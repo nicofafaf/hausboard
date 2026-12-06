@@ -1,0 +1,596 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import {
+  archiveTaskAction,
+  createAreaAction,
+  createTaskAction,
+  updateAreaAction,
+  updateTaskAction,
+} from "@/lib/taskActions";
+import {
+  FLOOR_OPTIONS,
+  TASK_RHYTHM_OPTIONS,
+  type AreaFormValues,
+  type TaskFormValues,
+} from "@/lib/taskInput";
+
+export interface ManagerTask {
+  id: string;
+  areaId: string;
+  areaName: string;
+  title: string;
+  details: string | null;
+  points: number;
+  scope: "SHARED" | "PRIVATE";
+  rhythmType: string;
+  dueOn: string | null;
+  ownerIds: string[];
+  archived: boolean;
+}
+
+export interface ManagerArea {
+  id: string;
+  name: string;
+  floor: string;
+  type: "SHARED" | "PRIVATE";
+  ownerIds: string[];
+}
+
+export interface ManagerPerson {
+  id: string;
+  name: string;
+}
+
+interface Props {
+  areas: ManagerArea[];
+  tasks: ManagerTask[];
+  people: ManagerPerson[];
+  viewer: { personId: string; role: "ADMIN" | "FAMILY" };
+}
+
+type Notice = { tone: "ok" | "bad"; text: string };
+
+function emptyTask(areas: ManagerArea[]): TaskFormValues {
+  return {
+    areaId: areas[0]?.id ?? "",
+    title: "",
+    details: "",
+    scope: areas[0]?.type === "PRIVATE" ? "PRIVATE" : "SHARED",
+    rhythm: "weekly",
+    points: "5",
+    dueOn: "",
+    ownerIds: [],
+  };
+}
+
+function emptyArea(): AreaFormValues {
+  return { name: "", floor: "EG", type: "SHARED", ownerIds: [] };
+}
+
+export default function TaskManager({ areas, tasks, people, viewer }: Props) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  const [taskOpen, setTaskOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<ManagerTask | null>(null);
+  const [taskForm, setTaskForm] = useState<TaskFormValues>(() => emptyTask(areas));
+
+  const [areaOpen, setAreaOpen] = useState(false);
+  const [editingArea, setEditingArea] = useState<ManagerArea | null>(null);
+  const [areaForm, setAreaForm] = useState<AreaFormValues>(() => emptyArea());
+
+  const activeTasks = tasks.filter((task) => !task.archived);
+  const archivedTasks = tasks.filter((task) => task.archived);
+  const canChooseOthers = viewer.role === "ADMIN";
+
+  const openNewTask = () => {
+    setEditingTask(null);
+    setTaskForm(emptyTask(areas));
+    setTaskOpen(true);
+  };
+
+  const openEditTask = (task: ManagerTask) => {
+    setEditingTask(task);
+    setTaskForm({
+      areaId: task.areaId,
+      title: task.title,
+      details: task.details ?? "",
+      scope: task.scope,
+      rhythm: task.rhythmType,
+      points: String(task.points),
+      dueOn: task.dueOn ?? "",
+      ownerIds: task.ownerIds,
+    });
+    setTaskOpen(true);
+  };
+
+  const chooseArea = (areaId: string) => {
+    const area = areas.find((item) => item.id === areaId);
+    setTaskForm((current) => ({
+      ...current,
+      areaId,
+      scope: area?.type === "PRIVATE" ? "PRIVATE" : current.scope,
+    }));
+  };
+
+  const saveTask = () => {
+    startTransition(async () => {
+      const result = editingTask
+        ? await updateTaskAction(editingTask.id, taskForm)
+        : await createTaskAction(taskForm);
+      if (!result.ok) {
+        setNotice({ tone: "bad", text: result.error });
+        return;
+      }
+      setNotice({
+        tone: "ok",
+        text: editingTask ? "Aufgabe gespeichert." : "Aufgabe angelegt.",
+      });
+      setTaskOpen(false);
+      setEditingTask(null);
+      router.refresh();
+    });
+  };
+
+  const toggleArchive = (task: ManagerTask) => {
+    startTransition(async () => {
+      const result = await archiveTaskAction(task.id, !task.archived);
+      setNotice(
+        result.ok
+          ? {
+              tone: "ok",
+              text: task.archived ? "Aufgabe wieder aktiv." : "Aufgabe archiviert – der Verlauf bleibt.",
+            }
+          : { tone: "bad", text: result.error },
+      );
+      router.refresh();
+    });
+  };
+
+  const openNewArea = () => {
+    setEditingArea(null);
+    setAreaForm(emptyArea());
+    setAreaOpen(true);
+  };
+
+  const openEditArea = (area: ManagerArea) => {
+    setEditingArea(area);
+    setAreaForm({
+      name: area.name,
+      floor: area.floor,
+      type: area.type,
+      ownerIds: area.ownerIds,
+    });
+    setAreaOpen(true);
+  };
+
+  const saveArea = () => {
+    startTransition(async () => {
+      const result = editingArea
+        ? await updateAreaAction(editingArea.id, areaForm)
+        : await createAreaAction(areaForm);
+      if (!result.ok) {
+        setNotice({ tone: "bad", text: result.error });
+        return;
+      }
+      setNotice({ tone: "ok", text: editingArea ? "Bereich gespeichert." : "Bereich angelegt." });
+      setAreaOpen(false);
+      setEditingArea(null);
+      router.refresh();
+    });
+  };
+
+  const toggleOwner = (id: string) => {
+    setTaskForm((current) => ({
+      ...current,
+      ownerIds: current.ownerIds.includes(id)
+        ? current.ownerIds.filter((owner) => owner !== id)
+        : [...current.ownerIds, id],
+    }));
+  };
+
+  const toggleAreaOwner = (id: string) => {
+    setAreaForm((current) => ({
+      ...current,
+      ownerIds: current.ownerIds.includes(id)
+        ? current.ownerIds.filter((owner) => owner !== id)
+        : [...current.ownerIds, id],
+    }));
+  };
+
+  return (
+    <section className="panel manage">
+      <h2 className="panel__title">Aufgaben &amp; Bereiche</h2>
+      <p className="panel__meta">
+        Alles, was hier steht, gilt sofort für Heute, Woche, Räume und TV. Archivieren löscht
+        nichts – der Verlauf bleibt.
+      </p>
+
+      {notice ? (
+        <div className={notice.tone === "ok" ? "admin__notice" : "admin__notice admin__notice--bad"}>
+          <p className="admin__notice-text">{notice.text}</p>
+          <button type="button" className="btn btn--quiet" onClick={() => setNotice(null)}>
+            Schließen
+          </button>
+        </div>
+      ) : null}
+
+      <div className="manage__actions">
+        <button type="button" className="btn" onClick={openNewTask} disabled={pending || areas.length === 0}>
+          + Aufgabe
+        </button>
+        <button type="button" className="btn btn--quiet" onClick={openNewArea} disabled={pending}>
+          + Bereich
+        </button>
+      </div>
+
+      {taskOpen ? (
+        <form
+          className="manage__form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            saveTask();
+          }}
+        >
+          <h3 className="manage__form-title">
+            {editingTask ? `Aufgabe bearbeiten: ${editingTask.title}` : "Neue Aufgabe"}
+          </h3>
+
+          <label className="manage__label" htmlFor="task-area">
+            Bereich
+          </label>
+          <select
+            id="task-area"
+            className="admin__input"
+            value={taskForm.areaId}
+            onChange={(event) => chooseArea(event.target.value)}
+          >
+            {areas.map((area) => (
+              <option key={area.id} value={area.id}>
+                {area.name} · {area.type === "PRIVATE" ? "privat" : "gemeinsam"}
+              </option>
+            ))}
+          </select>
+
+          <label className="manage__label" htmlFor="task-title">
+            Titel
+          </label>
+          <input
+            id="task-title"
+            className="admin__input"
+            value={taskForm.title}
+            onChange={(event) => setTaskForm({ ...taskForm, title: event.target.value })}
+            maxLength={120}
+            autoComplete="off"
+          />
+
+          <label className="manage__label" htmlFor="task-details">
+            Notiz (optional)
+          </label>
+          <textarea
+            id="task-details"
+            className="admin__input manage__textarea"
+            value={taskForm.details}
+            onChange={(event) => setTaskForm({ ...taskForm, details: event.target.value })}
+            maxLength={500}
+            rows={2}
+          />
+
+          <div className="manage__row">
+            <div>
+              <label className="manage__label" htmlFor="task-rhythm">
+                Rhythmus
+              </label>
+              <select
+                id="task-rhythm"
+                className="admin__input"
+                value={taskForm.rhythm}
+                onChange={(event) => setTaskForm({ ...taskForm, rhythm: event.target.value })}
+              >
+                {TASK_RHYTHM_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {taskForm.rhythm === "once" ? (
+              <div>
+                <label className="manage__label" htmlFor="task-due">
+                  Fällig am
+                </label>
+                <input
+                  id="task-due"
+                  type="date"
+                  className="admin__input"
+                  value={taskForm.dueOn}
+                  onChange={(event) => setTaskForm({ ...taskForm, dueOn: event.target.value })}
+                />
+              </div>
+            ) : (
+              <div>
+                <label className="manage__label" htmlFor="task-points">
+                  Punkte
+                </label>
+                <input
+                  id="task-points"
+                  type="number"
+                  min={0}
+                  max={100}
+                  className="admin__input"
+                  value={taskForm.points}
+                  onChange={(event) => setTaskForm({ ...taskForm, points: event.target.value })}
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="manage__row">
+            <div>
+              <label className="manage__label" htmlFor="task-scope">
+                Sichtbarkeit
+              </label>
+              <select
+                id="task-scope"
+                className="admin__input"
+                value={taskForm.scope}
+                onChange={(event) => setTaskForm({ ...taskForm, scope: event.target.value })}
+              >
+                <option value="SHARED">Gemeinsam</option>
+                <option value="PRIVATE">Privat</option>
+              </select>
+            </div>
+            {taskForm.rhythm === "once" ? (
+              <div>
+                <label className="manage__label" htmlFor="task-points-once">
+                  Punkte
+                </label>
+                <input
+                  id="task-points-once"
+                  type="number"
+                  min={0}
+                  max={100}
+                  className="admin__input"
+                  value={taskForm.points}
+                  onChange={(event) => setTaskForm({ ...taskForm, points: event.target.value })}
+                />
+              </div>
+            ) : null}
+          </div>
+
+          {taskForm.scope === "PRIVATE" ? (
+            <fieldset className="manage__owners">
+              <legend className="manage__label">Gehört zu</legend>
+              {people.map((person) => {
+                const disabled = !canChooseOthers && person.id !== viewer.personId;
+                return (
+                  <label key={person.id} className="manage__check">
+                    <input
+                      type="checkbox"
+                      checked={taskForm.ownerIds.includes(person.id)}
+                      disabled={disabled}
+                      onChange={() => toggleOwner(person.id)}
+                    />
+                    {person.name}
+                  </label>
+                );
+              })}
+            </fieldset>
+          ) : null}
+
+          {taskForm.scope === "PRIVATE" && taskForm.rhythm === "daily" ? (
+            <p className="panel__hint">Tägliche und private Aufgaben geben keine Punkte.</p>
+          ) : null}
+
+          <div className="manage__actions">
+            <button type="submit" className="btn" disabled={pending}>
+              {editingTask ? "Speichern" : "Anlegen"}
+            </button>
+            <button
+              type="button"
+              className="btn btn--quiet"
+              onClick={() => {
+                setTaskOpen(false);
+                setEditingTask(null);
+              }}
+            >
+              Abbrechen
+            </button>
+          </div>
+        </form>
+      ) : null}
+
+      {areaOpen ? (
+        <form
+          className="manage__form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            saveArea();
+          }}
+        >
+          <h3 className="manage__form-title">
+            {editingArea ? `Bereich bearbeiten: ${editingArea.name}` : "Neuer Bereich"}
+          </h3>
+          <label className="manage__label" htmlFor="area-name">
+            Name
+          </label>
+          <input
+            id="area-name"
+            className="admin__input"
+            value={areaForm.name}
+            onChange={(event) => setAreaForm({ ...areaForm, name: event.target.value })}
+            maxLength={60}
+            autoComplete="off"
+          />
+          <div className="manage__row">
+            <div>
+              <label className="manage__label" htmlFor="area-floor">
+                Stockwerk
+              </label>
+              <select
+                id="area-floor"
+                className="admin__input"
+                value={areaForm.floor}
+                onChange={(event) => setAreaForm({ ...areaForm, floor: event.target.value })}
+              >
+                {FLOOR_OPTIONS.map((floor) => (
+                  <option key={floor.value} value={floor.value}>
+                    {floor.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="manage__label" htmlFor="area-type">
+                Sichtbarkeit
+              </label>
+              <select
+                id="area-type"
+                className="admin__input"
+                value={areaForm.type}
+                onChange={(event) => setAreaForm({ ...areaForm, type: event.target.value })}
+              >
+                <option value="SHARED">Gemeinsam</option>
+                <option value="PRIVATE">Privat</option>
+              </select>
+            </div>
+          </div>
+
+          {areaForm.type === "PRIVATE" ? (
+            <fieldset className="manage__owners">
+              <legend className="manage__label">Gehört zu</legend>
+              {people.map((person) => {
+                const disabled = !canChooseOthers && person.id !== viewer.personId;
+                return (
+                  <label key={person.id} className="manage__check">
+                    <input
+                      type="checkbox"
+                      checked={areaForm.ownerIds.includes(person.id)}
+                      disabled={disabled}
+                      onChange={() => toggleAreaOwner(person.id)}
+                    />
+                    {person.name}
+                  </label>
+                );
+              })}
+            </fieldset>
+          ) : null}
+
+          <div className="manage__actions">
+            <button type="submit" className="btn" disabled={pending}>
+              {editingArea ? "Speichern" : "Anlegen"}
+            </button>
+            <button
+              type="button"
+              className="btn btn--quiet"
+              onClick={() => {
+                setAreaOpen(false);
+                setEditingArea(null);
+              }}
+            >
+              Abbrechen
+            </button>
+          </div>
+        </form>
+      ) : null}
+
+      <div className="manage__areas">
+        <h3 className="manage__subhead">Bereiche ({areas.length})</h3>
+        <ul className="manage__area-list">
+          {areas.map((area) => (
+            <li key={area.id} className="manage__area">
+              <span>
+                {area.name}
+                <span className="manage__muted">
+                  {" "}
+                  · {area.floor} · {area.type === "PRIVATE" ? "privat" : "gemeinsam"}
+                </span>
+              </span>
+              <button type="button" className="btn btn--quiet" onClick={() => openEditArea(area)}>
+                Bearbeiten
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="manage__tasks">
+        <h3 className="manage__subhead">Aufgaben ({activeTasks.length})</h3>
+        {areas.map((area) => {
+          const areaTasks = activeTasks.filter((task) => task.areaId === area.id);
+          if (areaTasks.length === 0) return null;
+          return (
+            <details key={area.id} className="manage__group">
+              <summary>
+                {area.name} <span className="manage__muted">· {areaTasks.length}</span>
+              </summary>
+              <ul className="manage__task-list">
+                {areaTasks.map((task) => (
+                  <li key={task.id} className="manage__task">
+                    <div className="manage__task-main">
+                      <strong>{task.title}</strong>
+                      <span className="manage__muted">
+                        {TASK_RHYTHM_OPTIONS.find((option) => option.value === task.rhythmType)
+                          ?.label ?? task.rhythmType}
+                        {task.rhythmType === "once" && task.dueOn ? ` · ${task.dueOn}` : ""}
+                        {task.scope === "PRIVATE" ? " · privat" : ""}
+                        {task.points > 0 ? ` · ${task.points} P.` : ""}
+                      </span>
+                    </div>
+                    <div className="manage__task-actions">
+                      <button
+                        type="button"
+                        className="btn btn--quiet"
+                        onClick={() => openEditTask(task)}
+                      >
+                        Bearbeiten
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn--quiet"
+                        disabled={pending}
+                        onClick={() => toggleArchive(task)}
+                      >
+                        Archivieren
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          );
+        })}
+      </div>
+
+      {archivedTasks.length > 0 ? (
+        <details className="manage__group manage__group--archived">
+          <summary>Archiviert ({archivedTasks.length})</summary>
+          <ul className="manage__task-list">
+            {archivedTasks.map((task) => (
+              <li key={task.id} className="manage__task">
+                <div className="manage__task-main">
+                  <strong>{task.title}</strong>
+                  <span className="manage__muted">
+                    {task.areaName} · {task.archived ? "archiviert" : ""}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn--quiet"
+                  disabled={pending}
+                  onClick={() => toggleArchive(task)}
+                >
+                  Wieder aktivieren
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </section>
+  );
+}

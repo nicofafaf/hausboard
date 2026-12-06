@@ -1,0 +1,24 @@
+# Caddy: automatisches HTTPS für genau eine Domain, Proxy auf die App.
+# Die Domain kommt aus der .env (DOMAIN=...), damit ein Wechsel auf eine
+# eigene Domain nur eine Zeile ändert.
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	reverse_proxy app:3000 {
+		# Server-Sent-Events (Live-Ansicht) nicht puffern.
+		flush_interval -1
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

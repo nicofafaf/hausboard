@@ -1,0 +1,31 @@
+import Link from "next/link";
+import MemoryGame from "@/components/games/MemoryGame";
+import Welcome from "@/components/Welcome";
+import { getViewer } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Memory · HausBoard" };
+
+export default async function SoloGamePage() {
+  const viewer = await getViewer();
+  if (!viewer) return <Welcome message={null} />;
+
+  return (
+    <div className="page">
+      <section className="hero">
+        <p className="eyebrow">Solo · Memory</p>
+        <h1 className="hero__title">Kurz gespielt</h1>
+        <p className="hero__meta">
+          Ein kleines Memory für zwischendurch. Ohne Punkte, ohne Verlauf – auch für Gäste.
+        </p>
+      </section>
+
+      <MemoryGame />
+
+      <p className="panel__hint">
+        <Link href="/spiele">Zurück zum Spiele-Hub</Link>
+      </p>
+    </div>
+  );
+}

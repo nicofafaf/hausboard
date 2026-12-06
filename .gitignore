@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+build/
+prisma/dev.db
+prisma/dev.db-journal
+prisma/dev.db-wal
+prisma/dev.db-shm
+tsconfig.tsbuildinfo
+next-env.d.ts
+.DS_Store
+*.log
+
+.env
+.env.*
+!.env.example
+
+# vom Docker-Build erzeugt
+prisma/seed.cjs

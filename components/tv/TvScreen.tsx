@@ -1,0 +1,348 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import TvHouse from "@/components/tv/TvHouse";
+import type { TvAmbientTask, TvColumn, TvTask, TvWeekItem } from "@/lib/tv";
+import type { TvHouse as TvHouseView } from "@/lib/tvHouse";
+import type { ReminderKind } from "@/lib/reminders";
+
+interface TvScreenProps {
+  initialTime: string;
+  dateLabel: string;
+  weekLabel: string;
+  columns: TvColumn[];
+  pool: TvTask[];
+  poolOpenCount: number;
+  team: { done: number; total: number; open: number };
+  weekItems: TvWeekItem[];
+  points: { personId: string; name: string; week: number }[];
+  ambientTasks: TvAmbientTask[];
+  initialAmbient: boolean;
+  reminderKind?: ReminderKind | null;
+  house: TvHouseView;
+  stock?: string | null;
+  wasteLine?: string | null;
+  openWasteLine?: string | null;
+}
+
+/** Ambient nach 10 Minuten ohne Änderung, stiller Fallback-Refresh jede Minute. */
+const IDLE_MS = 10 * 60 * 1000;
+const FALLBACK_MS = 60 * 1000;
+const CLOCK_MS = 15 * 1000;
+/** Ruhiger Stockwerk-Wechsel: ein Stockwerk alle 18 Sekunden. */
+const FLOOR_MS = 18 * 1000;
+
+const RAIL_TASKS = 2;
+const POOL_ITEMS = 2;
+
+function readClock(): string {
+  return new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date());
+}
+
+export default function TvScreen({
+  initialTime,
+  dateLabel,
+  weekLabel,
+  columns,
+  pool,
+  poolOpenCount,
+  team,
+  weekItems,
+  points,
+  ambientTasks,
+  initialAmbient,
+  reminderKind = null,
+  house,
+  stock = null,
+  wasteLine = null,
+  openWasteLine = null,
+}: TvScreenProps) {
+  const router = useRouter();
+  const [time, setTime] = useState(initialTime);
+  const [ambient, setAmbient] = useState(initialAmbient);
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const pinnedIndex = stock ? house.floors.findIndex((floor) => floor.floor === stock) : -1;
+  const [floorIndex, setFloorIndex] = useState(pinnedIndex >= 0 ? pinnedIndex : 0);
+  const activeFloor = house.floors[floorIndex] ?? house.floors[0];
+
+  const scheduleIdle = useCallback(() => {
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+    idleTimer.current = setTimeout(() => setAmbient(true), IDLE_MS);
+  }, []);
+
+  const wake = useCallback(() => {
+    setAmbient(false);
+    scheduleIdle();
+  }, [scheduleIdle]);
+
+  useEffect(() => {
+    scheduleIdle();
+    return () => {
+      if (idleTimer.current) clearTimeout(idleTimer.current);
+    };
+  }, [scheduleIdle]);
+
+  // Erinnerung nur im Ruhezustand und nur, wenn keine Spielrunde läuft
+  // (serverseitig geprüft); die eigene Route übernimmt den Bildschirm.
+  useEffect(() => {
+    if (ambient && reminderKind) router.push("/tv/erinnerung");
+  }, [ambient, reminderKind, router]);
+
+  // Uhr: aktualisiert sich leise, ohne Sekunden und ohne Blinken.
+  useEffect(() => {
+    const tick = () => setTime(readClock());
+    const interval = setInterval(tick, CLOCK_MS);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Stockwerke in fester Reihenfolge, ruhig überblendet. `?stock=` hält an.
+  useEffect(() => {
+    if (pinnedIndex >= 0 || ambient) return;
+    const reduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const interval = setInterval(() => {
+      setFloorIndex((current) => (current + 1) % house.floors.length);
+    }, FLOOR_MS);
+    return () => clearInterval(interval);
+  }, [pinnedIndex, ambient, house.floors.length]);
+
+  // Live über den bestehenden SSE-Kanal: Änderung aktualisiert und weckt.
+  useEffect(() => {
+    let source: EventSource | null = null;
+    try {
+      source = new EventSource("/api/events");
+    } catch {
+      return;
+    }
+
+    source.onmessage = (event) => {
+      try {
+        const payload = JSON.parse(event.data) as { type?: string };
+        if (payload.type === "change") {
+          wake();
+          router.refresh();
+        }
+      } catch {
+        // Heartbeat oder fremde Nachricht ignorieren.
+      }
+    };
+
+    return () => source?.close();
+  }, [router, wake]);
+
+  // Stiller Fallback, falls der Stream abbricht.
+  useEffect(() => {
+    const interval = setInterval(() => router.refresh(), FALLBACK_MS);
+    return () => clearInterval(interval);
+  }, [router]);
+
+  if (ambient) {
+    return (
+      <div className="tv-root tv-root--ambient">
+        <div className="tvx-ghost" aria-hidden>
+          <div className="tvx-ghost__inner">
+            <TvHouse floor={activeFloor} active />
+          </div>
+        </div>
+        <section className="tv-ambient" aria-label="HausBoard">
+          <p className="tv-ambient__clock">{time}</p>
+          <p className="tv-ambient__date">
+            {dateLabel} · {weekLabel}
+          </p>
+          {wasteLine ? <p className="tv-ambient__waste">{wasteLine}</p> : null}
+          {openWasteLine ? (
+            <p className="tv-ambient__waste tv-ambient__waste--open">{openWasteLine}</p>
+          ) : null}
+          {ambientTasks.length > 0 ? (
+            <ul className="tv-ambient__tasks">
+              {ambientTasks.map((task) => (
+                <li key={task.id} className="tv-ambient__row">
+                  <span>{task.title}</span>
+                  <span className="tv-ambient__reason">
+                    {task.areaName} · {task.reason}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="tv-ambient__reason">Alles erledigt für heute.</p>
+          )}
+        </section>
+      </div>
+    );
+  }
+
+  const percent = team.total > 0 ? Math.round((team.done / team.total) * 100) : 0;
+  const weekPoints = new Map(points.map((row) => [row.personId, row.week]));
+
+  return (
+    <div className="tv-root">
+      <header className="tv-header">
+        <p className="tv-clock">{time}</p>
+        <div className="tv-date">
+          <p className="tv-date__day">{dateLabel}</p>
+          <p className="tv-date__meta">
+            {weekLabel} · {team.open} offen
+          </p>
+          <span className="tv-brand">HausBoard</span>
+        </div>
+      </header>
+
+      <div className="tv-weekbar">
+        <span className="tv-weekbar__label">Diese Woche</span>
+        {wasteLine ? (
+          <span className="tv-weekbar__item tv-weekbar__item--waste">{wasteLine}</span>
+        ) : null}
+        {openWasteLine ? (
+          <span className="tv-weekbar__item tv-weekbar__item--waste-open">
+            {openWasteLine}
+          </span>
+        ) : null}
+        {weekItems.length === 0 && !wasteLine ? (
+          <span className="tv-weekbar__item tv-weekbar__item--quiet">nichts fällig</span>
+        ) : (
+          weekItems.map((item) => (
+            <span key={item.id} className="tv-weekbar__item">
+              {item.title}
+              <span className="tv-weekbar__owner"> – {item.ownerName}</span>
+            </span>
+          ))
+        )}
+      </div>
+
+      <main className="tvx-main">
+        <section className="tvx-house" aria-label={`Haus, ${activeFloor.label}`}>
+          <header className="tvx-house__head">
+            <div>
+              <p className="tvx-house__eyebrow">Haus</p>
+              <h1 className="tvx-house__title">{activeFloor.label}</h1>
+            </div>
+            <div className="tvx-house__side">
+              <p className="tvx-house__meta">
+                {activeFloor.openCount} offen · {activeFloor.rooms.length} Räume
+              </p>
+              <ol className="tvx-floors" aria-hidden="true">
+                {house.floors.map((floor) => (
+                  <li
+                    key={floor.floor}
+                    className={floor.floor === activeFloor.floor ? "is-active" : undefined}
+                  >
+                    {floor.short}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </header>
+
+          <div className="tvx-stage">
+            {house.floors.map((floor) => (
+              <TvHouse
+                key={floor.floor}
+                floor={floor}
+                active={floor.floor === activeFloor.floor}
+              />
+            ))}
+          </div>
+        </section>
+
+        <aside className="tvx-rail" aria-label="Wer was macht">
+          {columns.map((column) => {
+            const total = column.openCount + column.doneCount;
+            const visible = column.tasks.slice(0, RAIL_TASKS);
+            const hidden = column.tasks.length - visible.length;
+            const columnPercent = total > 0 ? Math.round((column.doneCount / total) * 100) : 0;
+
+            return (
+              <article key={column.personId} className="tvx-person">
+                <header className="tvx-person__head">
+                  <h2>{column.name}</h2>
+                  <p>
+                    {column.openCount} offen · {column.doneCount} erledigt
+                  </p>
+                </header>
+                <div className="tvx-person__bar" role="presentation">
+                  <div className="tvx-person__fill" style={{ width: `${columnPercent}%` }} />
+                </div>
+
+                {visible.length === 0 ? (
+                  <p className="tvx-person__empty">Diese Woche nicht dran</p>
+                ) : (
+                  <ul className="tvx-person__tasks">
+                    {visible.map((task) => (
+                      <li
+                        key={task.id}
+                        className={[
+                          "tvx-person__task",
+                          task.done ? "tvx-person__task--done" : "",
+                          task.overdue && !task.done ? "tvx-person__task--overdue" : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ")}
+                      >
+                        <span className="tvx-person__mark" aria-hidden="true">
+                          {task.done ? "✓" : "○"}
+                        </span>
+                        <span className="tvx-person__title">{task.title}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {hidden > 0 ? <p className="tvx-person__more">+{hidden} weitere</p> : null}
+
+                <p className="tvx-person__points">
+                  {weekPoints.get(column.personId) ?? 0} P. diese Woche
+                </p>
+              </article>
+            );
+          })}
+
+          <div className="tvx-pool">
+            <span className="tvx-pool__label">Gemeinsam · {poolOpenCount} offen</span>
+            <div className="tvx-pool__items">
+              {pool.slice(0, POOL_ITEMS).map((task) => (
+                <span
+                  key={task.id}
+                  className={task.done ? "tvx-pool__item tvx-pool__item--done" : "tvx-pool__item"}
+                >
+                  {task.title}
+                </span>
+              ))}
+              {pool.length > POOL_ITEMS ? (
+                <span className="tvx-pool__item tvx-pool__item--quiet">+{pool.length - POOL_ITEMS} weitere</span>
+              ) : null}
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <footer className="tv-footer">
+        <div className="tv-team">
+          <p className="tv-team__label">
+            heute {team.done} von {team.total} erledigt
+          </p>
+          <div className="tv-team__bar" role="presentation">
+            <div className="tv-team__fill" style={{ width: `${percent}%` }} />
+          </div>
+        </div>
+        <div className="tv-points">
+          {points.map((row) => (
+            <div key={row.personId} className="tv-point">
+              <span className="tv-point__name">{row.name}</span>
+              <span className="tv-point__value">{row.week} P.</span>
+            </div>
+          ))}
+        </div>
+      </footer>
+    </div>
+  );
+}

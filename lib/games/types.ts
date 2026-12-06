@@ -1,0 +1,218 @@
+/** Typen und Katalog-Metadaten für die Spiele. */
+import type { MinigameResult, MinigameRun } from "./rallye/minigames/framework";
+
+export type GameId = "quiz" | "reaktion" | "werbinich" | "rallye";
+
+export interface GameCover {
+  src: string;
+  srcSet: string;
+  alt: string;
+}
+
+export interface GameMeta {
+  id: GameId;
+  title: string;
+  tagline: string;
+  description: string;
+  rules: string[];
+  duration: string;
+  players: string;
+  /** Ohne Bild bleibt die Karte eine reine Token-Fläche. */
+  cover?: GameCover;
+}
+
+export const GAMES: Record<GameId, GameMeta> = {
+  quiz: {
+    id: "quiz",
+    title: "Haushalts-Quiz",
+    tagline: "Zehn Fragen, vier Tasten, wer zuerst richtig ist, holt mehr.",
+    description:
+      "Fragen aus dem echten Haushalt und neutralem Allgemeinwissen. Am TV steht die Frage, am Handy die vier Antworten.",
+    rules: [
+      "Zehn Fragen pro Runde, 25 Sekunden pro Frage.",
+      "Richtig und zuerst: 3 Punkte, danach 2, alle weiteren 1.",
+      "Falsch oder zu spät: 0 Punkte für diese Frage.",
+    ],
+    duration: "ca. 6 Minuten",
+    players: "ab 2 Spielern",
+    cover: {
+      src: "/assets/games/quiz-1280.webp",
+      srcSet: "/assets/games/quiz-640.webp 640w, /assets/games/quiz-1280.webp 1280w",
+      alt: "Drei leere Fragekarten mit goldenem Rand auf dunklem Tisch",
+    },
+  },
+  reaktion: {
+    id: "reaktion",
+    title: "Reaktionsduell",
+    tagline: "Warten, dann als Erste oder Erster drücken – nicht zu früh.",
+    description:
+      "Der Countdown startet unregelmäßig. Wer zuerst drückt, gewinnt die Runde. Zu früh heißt: Runde verloren.",
+    rules: [
+      "Fünf Runden, Startzeitpunkt zufällig zwischen 2,5 und 6 Sekunden.",
+      "Zu früh gedrückt: Runde verloren, klar angesagt.",
+      "Zeitstempel misst der Server, nicht das Handy.",
+    ],
+    duration: "ca. 4 Minuten",
+    players: "ab 2 Spielern",
+    cover: {
+      src: "/assets/games/reaktion-1280.webp",
+      srcSet: "/assets/games/reaktion-640.webp 640w, /assets/games/reaktion-1280.webp 1280w",
+      alt: "Zwei Hände über einem golden leuchtenden Knopf auf dunklem Tisch",
+    },
+  },
+  werbinich: {
+    id: "werbinich",
+    title: "Wer bin ich?",
+    tagline: "Ein Begriff am TV, Fragen und Raten am Handy.",
+    description:
+      "Der Begriff steht am TV, eine Person ratet am Handy. Die anderen antworten mit Ja oder Nein, bis der Begriff fällt.",
+    rules: [
+      "Fünf Begriffe pro Runde, pro Begriff ratet eine andere Person.",
+      "Die ratende Person stellt Ja/Nein-Fragen, die anderen antworten.",
+      "Keine Punkte – es zählt, wie viele Begriffe ihr gemeinsam löst.",
+    ],
+    duration: "ca. 8 Minuten",
+    players: "ab 2 Spielern",
+    cover: {
+      src: "/assets/games/werbinich-1280.webp",
+      srcSet: "/assets/games/werbinich-640.webp 640w, /assets/games/werbinich-1280.webp 1280w",
+      alt: "Karte mit goldenem Fragezeichen und Notizzetteln im dunklen Raum",
+    },
+  },
+  rallye: {
+    id: "rallye",
+    title: "Hausrallye",
+    tagline: "Ein Brett durchs echte Haus – würfeln, ziehen, Kachel erleben.",
+    description:
+      "Ein Rundweg durch Flur, Küche, Wohnen, Garten, Hobbyraum und Bad. Gewürfelt wird am Handy, gezogen am TV. Die Kacheln sind freundlich: Aufgaben zum Spaß, kleine Ereignisse, Tausch und Bonus.",
+    rules: [
+      "Zwei bis vier Personen, fünf bis fünfzehn Runden.",
+      "Wer dran ist, würfelt am Handy; die Figur zieht Kachel für Kachel am TV.",
+      "Aufgaben, Ereignisse und Bonus gelten nur im Spiel – die Haushaltspunkte bleiben unberührt.",
+    ],
+    duration: "ca. 20 Minuten",
+    players: "2 bis 4 Spieler",
+  },
+};
+
+export const GAME_IDS = Object.keys(GAMES) as GameId[];
+
+export function isGameId(value: string): value is GameId {
+  return value === "quiz" || value === "reaktion" || value === "werbinich" || value === "rallye";
+}
+
+export interface QuizQuestion {
+  id: string;
+  category: string;
+  difficulty: string;
+  question: string;
+  answers: string[];
+  correct: number;
+  explanation: string;
+}
+
+export interface WerTerm {
+  id: string;
+  term: string;
+  aliases: string[];
+  category: string;
+  hint: string;
+  explanation: string;
+}
+
+export interface GamePlayer {
+  id: string;
+  name: string;
+  guest: boolean;
+}
+
+export type GamePhase =
+  | "lobby"
+  | "brett"
+  | "minispiel_ankuendigung"
+  | "minispiel"
+  | "minispiel_ergebnis"
+  | "frage"
+  | "aufloesung"
+  | "warten"
+  | "go"
+  | "runde"
+  | "frage_wer"
+  | "geloest"
+  | "auswertung"
+  | "ergebnis";
+
+export interface LogLine {
+  at: number;
+  text: string;
+}
+
+interface BaseRoom {
+  code: string;
+  game: GameId;
+  hostId: string;
+  players: GamePlayer[];
+  phase: GamePhase;
+  round: number;
+  totalRounds: number;
+  createdAt: number;
+  updatedAt: number;
+  phaseAt: number;
+  nextAt: number | null;
+  finished: boolean;
+  log: LogLine[];
+}
+
+export interface QuizRoom extends BaseRoom {
+  game: "quiz";
+  questions: QuizQuestion[];
+  index: number;
+  answers: { playerId: string; choice: number; at: number }[];
+  revealed: boolean;
+  scores: Record<string, number>;
+  lastPoints: Record<string, number>;
+}
+
+export interface ReactionRoom extends BaseRoom {
+  game: "reaktion";
+  /** Server-Zeitpunkt des Startsignals – wird nie an Clients ausgeliefert. */
+  goAt: number | null;
+  roundWinnerId: string | null;
+  roundMs: number | null;
+  earlyIds: string[];
+  wins: Record<string, number>;
+  history: { round: number; winnerId: string | null; ms: number | null; earlyIds: string[] }[];
+}
+
+export interface WerRoom extends BaseRoom {
+  game: "werbinich";
+  term: WerTerm | null;
+  usedTermIds: string[];
+  guesserId: string | null;
+  openQuestion: { text: string; byId: string } | null;
+  questions: { text: string; answer: "ja" | "nein"; byName: string }[];
+  guesses: { text: string; byId: string }[];
+  solved: boolean;
+  solvedCount: number;
+  termsDone: number;
+}
+
+export interface RallyeRoom extends BaseRoom {
+  game: "rallye";
+  positions: Record<string, number>;
+  points: Record<string, number>;
+  turnIndex: number;
+  roundsPlayed: number;
+  lastRoll: { playerId: string; die: number } | null;
+  lastMove: { playerId: string; from: number; to: number; steps: number } | null;
+  lastEvent: string;
+  winnerId: string | null;
+  /** Laufendes Minispiel samt Eingaben; nur der Server schreibt hier hinein. */
+  minigame: MinigameRun | null;
+  minigameResult: MinigameResult | null;
+  minigameIndex: number;
+}
+
+export type Room = QuizRoom | ReactionRoom | WerRoom | RallyeRoom;
+
+export type Audience = "tv" | "play";

@@ -1,0 +1,50 @@
+import { subscribeRoom, viewRoom } from "@/lib/games/runtime";
+
+export const dynamic = "force-dynamic";
+
+/** Live-Stand eines Spielraums. `view=tv` sieht den Begriff, `view=play` nicht. */
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ code: string }> },
+) {
+  const { code } = await params;
+  const audience = new URL(request.url).searchParams.get("view") === "tv" ? "tv" : "play";
+  const initial = viewRoom(code, audience);
+  if (!initial) return new Response("Raum nicht gefunden", { status: 404 });
+
+  const encoder = new TextEncoder();
+  let unsubscribe: (() => void) | null = null;
+  let heartbeat: ReturnType<typeof setInterval> | null = null;
+
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      const send = (payload: unknown) => {
+        try {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
+        } catch {
+          // Client weg – Aufräumen in cancel().
+        }
+      };
+
+      send(initial);
+      unsubscribe = subscribeRoom(code, () => {
+        const snapshot = viewRoom(code, audience);
+        if (snapshot) send(snapshot);
+      });
+      heartbeat = setInterval(() => send({ type: "ping", at: Date.now() }), 20_000);
+    },
+    cancel() {
+      unsubscribe?.();
+      if (heartbeat) clearInterval(heartbeat);
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+      "X-Accel-Buffering": "no",
+    },
+  });
+}

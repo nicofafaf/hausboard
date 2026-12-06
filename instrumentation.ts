@@ -1,0 +1,15 @@
+/** Startet den Push-Zeitplan nur im Node-Server, nicht im Edge-Runtime. */
+export async function register() {
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  const { assertServerEnv } = await import("./lib/env");
+  try {
+    assertServerEnv();
+  } catch (error) {
+    // Lieber klar abbrechen als mit halber Konfiguration weiterlaufen; Docker
+    // zeigt den Fehler dann im Log und startet den Container neu.
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
+  const { startPushScheduler } = await import("./lib/push/scheduler");
+  startPushScheduler();
+}

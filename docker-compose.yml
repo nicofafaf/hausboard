@@ -1,0 +1,70 @@
+name: hausboard
+
+# Drei Dienste: Postgres, App, Caddy.
+# Alle Werte kommen aus der .env im gleichen Ordner (install.sh legt sie an).
+# Fehlt ein Pflichtwert, bricht `docker compose` mit einer klaren Meldung ab –
+# es gibt keine stillen Standardpasswörter.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hausboard
+      POSTGRES_USER: hausboard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt in .env (install.sh erzeugt es)}
+      TZ: Europe/Berlin
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hausboard -d hausboard"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    # Kein Port nach außen: nur die App im Compose-Netz erreicht die Datenbank.
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://hausboard:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt in .env}@db:5432/hausboard?schema=public
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET fehlt in .env (install.sh erzeugt es)}
+      DOMAIN: ${DOMAIN:?DOMAIN fehlt in .env (z. B. 167-233-173-198.sslip.io)}
+      TZ: Europe/Berlin
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:hausboard@localhost}
+    expose:
+      - "3000"
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN fehlt in .env (z. B. 167-233-173-198.sslip.io)}
+      TZ: Europe/Berlin
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:

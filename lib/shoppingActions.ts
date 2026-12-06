@@ -1,0 +1,62 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireFamily } from "./auth";
+import { publishChange } from "./events";
+import {
+  clearDoneShoppingItems,
+  createShoppingItem,
+  deleteShoppingItem,
+  setShoppingItemDone,
+} from "./repo";
+import { parseShoppingInput } from "./shopping";
+
+function refresh() {
+  publishChange();
+  revalidatePath("/");
+  revalidatePath("/einkauf");
+}
+
+function readId(formData: FormData): string | null {
+  const value = formData.get("id");
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+export async function addShoppingItemAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const parsed = parseShoppingInput(formData);
+  if (!parsed.ok) {
+    redirect(`/einkauf?fehler=${encodeURIComponent(parsed.error)}`);
+  }
+
+  await createShoppingItem({
+    ...parsed.value,
+    personId: viewer.personId,
+  });
+  refresh();
+  redirect("/einkauf?ok=1");
+}
+
+export async function toggleShoppingItemAction(formData: FormData): Promise<void> {
+  await requireFamily();
+  const id = readId(formData);
+  if (!id) return;
+  const done = formData.get("done") === "1";
+  await setShoppingItemDone(id, done);
+  refresh();
+}
+
+export async function deleteShoppingItemAction(formData: FormData): Promise<void> {
+  await requireFamily();
+  const id = readId(formData);
+  if (!id) return;
+  await deleteShoppingItem(id);
+  refresh();
+}
+
+export async function clearDoneShoppingItemsAction(): Promise<void> {
+  await requireFamily();
+  await clearDoneShoppingItems();
+  refresh();
+}

@@ -1,0 +1,104 @@
+import { completeTaskAction, triggerOnUseAction, undoTaskAction } from "@/lib/actions";
+import type { TaskView } from "@/lib/board";
+import { formatDate } from "@/lib/date";
+import type { PersonRecord } from "@/lib/types";
+
+interface TaskCardProps {
+  task: TaskView;
+  /** Bleibt für Aufrufer erhalten; die Person kommt serverseitig aus der Sitzung. */
+  people?: PersonRecord[];
+  viewerId: string;
+  showArea?: boolean;
+  showDetails?: boolean;
+  showWeek?: boolean;
+}
+
+export default function TaskCard({
+  task,
+  viewerId,
+  showArea = false,
+  showDetails = true,
+  showWeek = false,
+}: TaskCardProps) {
+  const done = task.completedInPeriod;
+  // on_use gibt es nur nach Auslösen – vorher nur "Nach Bedarf auslösen".
+  const canComplete = !task.isOnUse || Boolean(task.onUseRequestId);
+
+  return (
+    <article
+      className={[
+        "task",
+        done ? "task--done" : "",
+        task.overdue ? "task--overdue" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      <header>
+        {showArea ? (
+          <p className="task__area">
+            {task.areaName}
+            {task.floorLabel ? ` · ${task.floorLabel}` : ""}
+          </p>
+        ) : null}
+        <h3 className="task__title">{task.title}</h3>
+        {showDetails && task.details ? <p className="task__details">{task.details}</p> : null}
+      </header>
+
+      <ul className="tags">
+        <li className={done ? "tag tag--success" : "tag"}>
+          {done ? "erledigt" : task.statusLabel}
+        </li>
+        <li className="tag">{task.rhythmLabel}</li>
+        {showWeek ? <li className="tag">KW {task.weekNumber}</li> : null}
+        {task.voluntary ? <li className="tag tag--private">freiwillig</li> : null}
+        {task.points > 0 ? <li className="tag tag--points">{task.points} Punkte</li> : null}
+        <li className="tag tag--quiet">
+          {task.lastCompletedOn
+            ? `zuletzt ${formatDate(task.lastCompletedOn)}`
+            : "noch nie erledigt"}
+        </li>
+        {task.dueOn ? <li className="tag">fällig {formatDate(task.dueOn)}</li> : null}
+        {task.assigneeName ? <li className="tag tag--assignee">{task.assigneeName}</li> : null}
+        {task.overdue ? <li className="tag tag--warn">überfällig</li> : null}
+        {task.isOnUse && task.onUseRequestId && !done ? (
+          <li className="tag tag--warn">angefordert</li>
+        ) : null}
+      </ul>
+
+      <div className="task__actions">
+        {done ? (
+          <form action={undoTaskAction} className="inline">
+            <input type="hidden" name="taskId" value={task.id} />
+            <input
+              type="hidden"
+              name="occurrenceKey"
+              value={task.completedOccurrenceKey ?? task.occurrenceKey}
+            />
+            <button type="submit" className="btn btn--quiet">
+              Rückgängig
+            </button>
+          </form>
+        ) : canComplete ? (
+          <form action={completeTaskAction} className="inline">
+            <input type="hidden" name="taskId" value={task.id} />
+            <input type="hidden" name="personId" value={viewerId} />
+            <button type="submit" className="btn">
+              Erledigt
+            </button>
+          </form>
+        ) : null}
+
+        {task.isOnUse && !task.onUseRequestId ? (
+          <form action={triggerOnUseAction} className="inline">
+            <input type="hidden" name="taskId" value={task.id} />
+            <input type="hidden" name="personId" value={viewerId} />
+            <button type="submit" className="btn btn--ghost">
+              Nach Bedarf auslösen
+            </button>
+          </form>
+        ) : null}
+      </div>
+    </article>
+  );
+}

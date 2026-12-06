@@ -1,0 +1,253 @@
+// HausBoard – Datenmodell.
+// Postgres 16 im Compose-Stack. role/scope/rhythm bleiben Strings mit
+// TS-Union-Typen in lib/ und normalisierten Werten im Seed.
+// Konten: Person.role (ADMIN | FAMILY | GUEST), Familien-Codes nur als Hash,
+// Session-Token nur als Hash, Gast-Codes mit eigenem Ablauf.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Person {
+  id            String   @id
+  name          String
+  role          String   @default("FAMILY") // ADMIN | FAMILY | GUEST
+  rotationOrder Int? // Position in der Rotation, z. B. nico=0
+  active        Boolean  @default(true)
+  /// 18+-Freigabe für Abendspiele. Wird ausschließlich vom Admin gesetzt.
+  adult         Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  // Familien-Code: nur als Hash gespeichert (scrypt), niemals im Klartext.
+  codeHash  String?
+  codeSetAt DateTime?
+
+  pauses            PersonPause[]
+  areas             AreaOwner[]
+  tasks             TaskOwner[]
+  completions       TaskCompletion[]
+  onUseRequests     OnUseRequest[]
+  shoppingItems     ShoppingItem[]
+  pushSubscriptions PushSubscription[]
+  wastePutOuts      WasteConfirmation[] @relation("WastePutOut")
+  wasteBroughtIns   WasteConfirmation[] @relation("WasteBroughtIn")
+  sessions          Session[]
+}
+
+/// Angemeldete Person oder Gast. Der Cookie enthält nur ein Zufallstoken,
+/// in der Datenbank liegt dessen SHA-256-Hash.
+model Session {
+  id          String   @id @default(cuid())
+  tokenHash   String   @unique
+  personId    String?
+  person      Person?  @relation(fields: [personId], references: [id], onDelete: Cascade)
+  role        String // ADMIN | FAMILY | GUEST zum Zeitpunkt der Anmeldung
+  guestCodeId String?
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([personId])
+  @@index([expiresAt])
+}
+
+/// Gast-Code: 6 Ziffern, sechs Stunden gültig, nur einer aktiv.
+model GuestCode {
+  id        String    @id @default(cuid())
+  codeHash  String
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  @@index([expiresAt])
+}
+
+model PersonPause {
+  id        String   @id @default(cuid())
+  personId  String
+  person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  startsOn  String // YYYY-MM-DD
+  endsOn    String? // null = offen, bis auf Weiteres
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([personId, startsOn])
+}
+
+model Area {
+  id         String      @id
+  name       String
+  floor      String // EG | UG | oben | aussen
+  floorOrder Int         @default(0)
+  type       String      @default("SHARED") // SHARED | PRIVATE
+  sortOrder  Int         @default(0)
+  owners     AreaOwner[]
+  tasks      Task[]
+}
+
+model AreaOwner {
+  areaId   String
+  personId String
+  area     Area   @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([areaId, personId])
+}
+
+model Task {
+  id         String    @id
+  areaId     String
+  area       Area      @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  scope      String    @default("SHARED") // SHARED | PRIVATE
+  title      String
+  details    String?
+  points     Int       @default(0)
+  mandatory  Boolean   @default(true)
+  rhythm     String // daily | weekly | weekly_rotation | every_2_weeks | ...
+  monthsCsv  String? // semiannual mit Monaten, z. B. "3,10"
+  seasonFrom String? // seasonal, z. B. "11-01"
+  seasonTo   String? // seasonal, z. B. "03-31"
+  cadence    String? // seasonal, z. B. "weekly"
+  dueOn      String? // once: fester Kalendertag "YYYY-MM-DD"
+  archivedAt DateTime? // archiviert: bleibt im Verlauf, verschwindet aus den Ansichten
+  sortOrder  Int       @default(0)
+
+  owners        TaskOwner[]
+  completions   TaskCompletion[]
+  onUseRequests OnUseRequest[]
+}
+
+model TaskOwner {
+  taskId   String
+  personId String
+  task     Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  person   Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, personId])
+}
+
+model TaskCompletion {
+  id            String   @id @default(cuid())
+  taskId        String
+  task          Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  personId      String
+  person        Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  completedOn   String // YYYY-MM-DD (lokal)
+  weekKey       String // z. B. 2026-W49
+  occurrenceKey String // Tag, Kalenderwoche, Monat oder on_use:<id>
+  points        Int      @default(0)
+  source        String   @default("NORMAL") // NORMAL | TAKEOVER | ON_USE
+  createdAt     DateTime @default(now())
+
+  @@unique([taskId, occurrenceKey])
+  @@index([taskId, completedOn])
+  @@index([personId, completedOn])
+}
+
+/// Gerätebezogenes Web-Push-Abo. Der Endpunkt ist ein Geheimnis und wird nie
+/// an andere Personen ausgeliefert; pro Endpunkt existiert höchstens ein Abo.
+model PushSubscription {
+  id         String   @id @default(cuid())
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  personId   String
+  person     Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  @@index([personId])
+}
+
+/// Einmal pro Tag und Erinnerungsart versenden, auch nach einem Neustart.
+model PushRun {
+  id     String   @id @default(cuid())
+  dayKey String
+  kind   String
+  sentAt DateTime @default(now())
+
+  @@unique([dayKey, kind])
+}
+
+/// Müllplan: ein Rhythmus pro Müllart, verankert an einem bekannten Termin.
+/// Keine Gemeinde-API, keine geratenen Abholtage – die Familie trägt sie ein.
+model WasteSchedule {
+  kind      String   @id // rest | bio | papier | gelb | sonstiges
+  rhythm    String // weekly | every_2_weeks | every_4_weeks | once
+  startOn   String // YYYY-MM-DD, erster bekannter Abholtag
+  note      String?
+  updatedAt DateTime @updatedAt
+}
+
+/// Freiwillige Bestätigung zu genau einem Mülltermin. Keine Punkte, keine
+/// Kontrolle: nur wer wann rausgestellt bzw. wieder reingeholt hat.
+model WasteConfirmation {
+  id                  String    @id @default(cuid())
+  kind                String
+  date                String // YYYY-MM-DD
+  putOutAt            DateTime?
+  putOutByPersonId    String?
+  putOutBy            Person?   @relation("WastePutOut", fields: [putOutByPersonId], references: [id], onDelete: SetNull)
+  broughtInAt         DateTime?
+  broughtInByPersonId String?
+  broughtInBy         Person?   @relation("WasteBroughtIn", fields: [broughtInByPersonId], references: [id], onDelete: SetNull)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@unique([kind, date])
+  @@index([date])
+}
+
+/// Kleine Schlüssel-Wert-Ablage für haushaltsweite Einstellungen, etwa den
+/// Token des Kalender-Abos. Enthält keine Anmeldegeheimnisse.
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+/// Ausnahme zu genau einem Abholtag: verschoben oder ausgefallen. Der Rhythmus
+/// bleibt unangetastet, damit eine Verschiebung nicht die Grunddaten verbiegt.
+model WasteException {
+  id        String   @id @default(cuid())
+  kind      String
+  date      String // ursprünglicher Rhythmus-Termin YYYY-MM-DD
+  movedTo   String? // neuer Termin; null = fällt aus
+  createdAt DateTime @default(now())
+
+  @@unique([kind, date])
+  @@index([date])
+}
+
+/// Einkaufsliste: bewusst ohne Punkte, Rangliste oder Haushaltsaufgabe.
+/// Wer etwas einträgt, sieht es sofort auf allen Geräten.
+model ShoppingItem {
+  id                String    @id @default(cuid())
+  name              String
+  quantity          String?
+  category          String    @default("Sonstiges")
+  done              Boolean   @default(false)
+  createdByPersonId String?
+  createdBy         Person?   @relation(fields: [createdByPersonId], references: [id], onDelete: SetNull)
+  createdAt         DateTime  @default(now())
+  completedAt       DateTime?
+
+  @@index([done, category])
+}
+
+model OnUseRequest {
+  id                  String    @id @default(cuid())
+  taskId              String
+  task                Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  requestedByPersonId String?
+  requestedBy         Person?   @relation(fields: [requestedByPersonId], references: [id], onDelete: SetNull)
+  createdAt           DateTime  @default(now())
+  closedAt            DateTime?
+
+  @@index([taskId, closedAt])
+}

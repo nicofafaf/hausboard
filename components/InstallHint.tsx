@@ -1,0 +1,96 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+/**
+ * Ruhiger Installationshinweis: erscheint nur, wenn der Browser die App
+ * installieren kann (oder auf iOS mit der Teilen-Anleitung) und nie auf dem TV.
+ */
+export default function InstallHint() {
+  const pathname = usePathname();
+  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
+  const [visible, setVisible] = useState(false);
+  const [ios, setIos] = useState(false);
+
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+
+    try {
+      if (window.localStorage.getItem("hb-install-dismissed") === "1") return;
+    } catch {
+      // Ohne Speicher bleibt der Hinweis einfach ausblendbar.
+    }
+
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+    if (standalone) return;
+
+    const onPrompt = (event: Event) => {
+      event.preventDefault();
+      setDeferred(event as BeforeInstallPromptEvent);
+      setVisible(true);
+    };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", () => setVisible(false));
+
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
+      setIos(true);
+      setVisible(true);
+    }
+
+    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+  }, []);
+
+  if (pathname?.startsWith("/tv") || !visible) return null;
+
+  const install = async () => {
+    if (!deferred) return;
+    await deferred.prompt();
+    const choice = await deferred.userChoice;
+    if (choice.outcome === "accepted") setVisible(false);
+    setDeferred(null);
+  };
+
+  const dismiss = () => {
+    setVisible(false);
+    try {
+      window.localStorage.setItem("hb-install-dismissed", "1");
+    } catch {
+      // ignorieren
+    }
+  };
+
+  return (
+    <aside className="install" aria-label="HausBoard installieren">
+      <div className="install__text">
+        <p className="install__title">HausBoard aufs Handy</p>
+        {ios ? (
+          <p className="install__meta">
+            Teilen-Symbol antippen → „Zum Home-Bildschirm". Danach startet HausBoard wie eine App.
+          </p>
+        ) : (
+          <p className="install__meta">
+            Als App ablegen: schneller erreichbar, ohne Browserleiste.
+          </p>
+        )}
+      </div>
+      {!ios && deferred ? (
+        <button type="button" className="btn" onClick={install}>
+          Installieren
+        </button>
+      ) : null}
+      <button type="button" className="btn btn--quiet" onClick={dismiss}>
+        Später
+      </button>
+    </aside>
+  );
+}

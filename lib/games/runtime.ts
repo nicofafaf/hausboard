@@ -1,0 +1,163 @@
+/**
+ * Raumverwaltung im Speicher: Codes, Timer für zeitgesteuerte Übergänge und
+ * ein kleiner Ereignisbus für SSE. Kein Datenbankzugriff – eine Runde
+ * verschwindet mit dem Prozess oder nach zwei Stunden ohne Aktivität.
+ */
+import {
+  advance,
+  createRoom,
+  isRoomExpired,
+  joinRoom,
+  publicRoom,
+  restartRoom,
+  roomCode,
+  startRoom,
+} from "./engine";
+import type { Audience, GameId, NewPlayer, Room } from "./engine";
+import type { PublicRoom } from "./engine";
+
+const globalForGames = globalThis as unknown as {
+  hbRooms?: Map<string, Room>;
+  hbRoomListeners?: Map<string, Set<() => void>>;
+  hbRoomTimers?: Map<string, ReturnType<typeof setTimeout>>;
+};
+
+const rooms = (globalForGames.hbRooms ??= new Map<string, Room>());
+const listeners = (globalForGames.hbRoomListeners ??= new Map<string, Set<() => void>>());
+const timers = (globalForGames.hbRoomTimers ??= new Map<string, ReturnType<typeof setTimeout>>());
+
+function publish(code: string): void {
+  const set = listeners.get(code);
+  if (!set) return;
+  for (const listener of set) {
+    try {
+      listener();
+    } catch {
+      // Ein toter Stream darf die anderen nicht blockieren.
+    }
+  }
+}
+
+function clearTimer(code: string): void {
+  const timer = timers.get(code);
+  if (timer) clearTimeout(timer);
+  timers.delete(code);
+}
+
+function schedule(room: Room): void {
+  clearTimer(room.code);
+  if (room.nextAt === null) return;
+  const delay = Math.max(0, room.nextAt - Date.now());
+  const timer = setTimeout(() => {
+    const current = rooms.get(room.code);
+    if (!current) return;
+    const next = advance(current, Date.now());
+    if (next !== current) {
+      rooms.set(next.code, next);
+      publish(next.code);
+      schedule(next);
+    }
+  }, delay);
+  timer.unref?.();
+  timers.set(room.code, timer);
+}
+
+function store(room: Room): Room {
+  rooms.set(room.code, room);
+  schedule(room);
+  publish(room.code);
+  return room;
+}
+
+export function getRoom(code: string): Room | null {
+  const room = rooms.get(code);
+  if (!room) return null;
+  if (isRoomExpired(room, Date.now())) {
+    rooms.delete(code);
+    clearTimer(code);
+    return null;
+  }
+  const advanced = advance(room, Date.now());
+  if (advanced !== room) {
+    rooms.set(advanced.code, advanced);
+    schedule(advanced);
+  }
+  return rooms.get(code) ?? null;
+}
+
+export function viewRoom(code: string, audience: Audience): PublicRoom | null {
+  const room = getRoom(code);
+  return room ? publicRoom(room, audience) : null;
+}
+
+export function openRoom(game: GameId, host: NewPlayer): Room {
+  let code = roomCode();
+  let guard = 0;
+  while (rooms.has(code) && guard < 50) {
+    code = roomCode();
+    guard += 1;
+  }
+  return store(createRoom(game, host, code));
+}
+
+export function addPlayer(code: string, player: NewPlayer): Room | null {
+  const room = getRoom(code);
+  if (!room) return null;
+  const joined = joinRoom(room, player);
+  return store(joined);
+}
+
+export function startGame(
+  code: string,
+  actorId: string,
+  options: { rounds?: number } = {},
+): Room | null {
+  const room = getRoom(code);
+  if (!room) return null;
+  return store(startRoom(room, actorId, Date.now(), options));
+}
+
+export function restartGame(
+  code: string,
+  actorId: string,
+  options: { rounds?: number } = {},
+): Room | null {
+  const room = getRoom(code);
+  if (!room) return null;
+  return store(restartRoom(room, actorId, Date.now(), options));
+}
+
+/** Eine Mutation ausführen, speichern, alle Bildschirme wecken. */
+export function mutateRoom(code: string, mutate: (room: Room) => Room): Room | null {
+  const room = getRoom(code);
+  if (!room) return null;
+  const next = mutate(room);
+  return store(next);
+}
+
+export function subscribeRoom(code: string, listener: () => void): () => void {
+  const set = listeners.get(code) ?? new Set<() => void>();
+  set.add(listener);
+  listeners.set(code, set);
+  return () => {
+    set.delete(listener);
+    if (set.size === 0) listeners.delete(code);
+  };
+}
+
+export function roomExists(code: string): boolean {
+  return getRoom(code) !== null;
+}
+
+/** Läuft gerade eine Runde? Lobby und beendete Runden zählen nicht. */
+export function hasRunningGame(now: number = Date.now()): boolean {
+  for (const room of rooms.values()) {
+    if (isRoomExpired(room, now)) continue;
+    if (room.phase !== "lobby" && !room.finished) return true;
+  }
+  return false;
+}
+
+export function roomGame(code: string): GameId | null {
+  return getRoom(code)?.game ?? null;
+}

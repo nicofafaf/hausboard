@@ -1,0 +1,890 @@
+/**
+ * Spiele-Engine: reine Funktionen auf einem Raum-Objekt. Kein Netzwerk, keine
+ * Timer, keine Datenbank – dadurch testbar und ohne Nebenwirkungen.
+ *
+ * Der Server misst alle Zeitstempel (`now`), nie der Browser. Räume leben nur
+ * im Speicher und verschwinden mit dem Prozess bzw. nach zwei Stunden.
+ */
+import quizData from "../../data/quiz.json";
+import werData from "../../data/werbinich.json";
+import type {
+  Audience,
+  GameId,
+  GamePlayer,
+  LogLine,
+  QuizQuestion,
+  QuizRoom,
+  ReactionRoom,
+  Room,
+  WerRoom,
+  WerTerm,
+} from "./types";
+import { GAMES } from "./types";
+import {
+  RALLYE_DEFAULT_ROUNDS,
+  RALLYE_MAX_PLAYERS,
+  rallyeRanking,
+  startRallye,
+} from "./rallye/logic";
+import { RALLYE_TILES } from "./rallye/board";
+import { advanceRallye, clampRounds, rallyeMinigameInput } from "./rallye/logic";
+import {
+  MINIGAME_ANNOUNCE_MS,
+  MINIGAME_RESULT_MS,
+  applyMinigameInput,
+  beginMinigame,
+  evaluateMinigame,
+  minigameAnzeige,
+  minigameAuftrag,
+  minigameTitle,
+  pickMinigame,
+  pointsForResult,
+  type MinigameId,
+  type MinigameInput,
+  type MinigameResult,
+  type MinigameRun,
+} from "./rallye/minigames/framework";
+import type { RallyeRoom } from "./types";
+
+export const QUIZ_QUESTIONS_PER_ROUND = 10;
+export const QUIZ_QUESTION_MS = 25_000;
+export const QUIZ_REVEAL_MS = 6_000;
+export const REACTION_ROUNDS = 5;
+export const REACTION_WAIT_MIN_MS = 2_500;
+export const REACTION_WAIT_MAX_MS = 6_000;
+export const REACTION_GO_MS = 10_000;
+export const REACTION_RESULT_MS = 3_000;
+export const WER_TERMS = 5;
+export const WER_TERM_MS = 6 * 60_000;
+export const ROOM_TTL_MS = 2 * 60 * 60_000;
+export const MAX_PLAYERS = 8;
+
+const QUIZ_QUESTIONS = quizData.questions as QuizQuestion[];
+const WER_TERMS_CATALOG = werData.terms as WerTerm[];
+
+export function quizCatalog(): QuizQuestion[] {
+  return QUIZ_QUESTIONS;
+}
+
+export function werCatalog(): WerTerm[] {
+  return WER_TERMS_CATALOG;
+}
+
+export function roomCode(random: () => number = Math.random): string {
+  let code = "";
+  for (let index = 0; index < 4; index += 1) code += String(Math.floor(random() * 10));
+  return code;
+}
+
+function shuffle<T>(items: T[], random: () => number): T[] {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(random() * (index + 1));
+    [copy[index], copy[swap]] = [copy[swap], copy[index]];
+  }
+  return copy;
+}
+
+function log(room: Room, at: number, text: string): void {
+  room.log = [...room.log.slice(-5), { at, text } satisfies LogLine];
+  room.updatedAt = at;
+}
+
+function scoreForOrder(index: number): number {
+  if (index === 0) return 3;
+  if (index === 1) return 2;
+  return 1;
+}
+
+export interface NewPlayer {
+  id: string;
+  name: string;
+  guest: boolean;
+}
+
+/** Neue Runde: Gäste dürfen keine eigene Runde eröffnen. */
+export function createRoom(
+  game: GameId,
+  host: NewPlayer,
+  code: string,
+  now: number = Date.now(),
+): Room {
+  if (host.guest) throw new Error("Gäste können keine Runde starten.");
+  const players: GamePlayer[] = [{ id: host.id, name: host.name, guest: false }];
+  const base = {
+    code,
+    hostId: host.id,
+    players,
+    phase: "lobby" as const,
+    round: 1,
+    totalRounds:
+      game === "quiz"
+        ? QUIZ_QUESTIONS_PER_ROUND
+        : game === "reaktion"
+          ? REACTION_ROUNDS
+          : game === "rallye"
+            ? RALLYE_DEFAULT_ROUNDS
+            : WER_TERMS,
+    createdAt: now,
+    updatedAt: now,
+    phaseAt: now,
+    nextAt: null,
+    finished: false,
+    log: [{ at: now, text: `Runde eröffnet: ${GAMES[game].title}.` }],
+  };
+
+  if (game === "quiz") {
+    return {
+      ...base,
+      game: "quiz",
+      questions: [],
+      index: 0,
+      answers: [],
+      revealed: false,
+      scores: {},
+      lastPoints: {},
+    };
+  }
+  if (game === "reaktion") {
+    return {
+      ...base,
+      game: "reaktion",
+      goAt: null,
+      roundWinnerId: null,
+      roundMs: null,
+      earlyIds: [],
+      wins: {},
+      history: [],
+    };
+  }
+  if (game === "rallye") {
+    return {
+      ...base,
+      game: "rallye",
+      positions: {},
+      points: {},
+      turnIndex: 0,
+      roundsPlayed: 1,
+      lastRoll: null,
+      lastMove: null,
+      lastEvent: "",
+      winnerId: null,
+      minigame: null,
+      minigameResult: null,
+      minigameIndex: 0,
+    };
+  }
+  return {
+    ...base,
+    game: "werbinich",
+    term: null,
+    usedTermIds: [],
+    guesserId: null,
+    openQuestion: null,
+    questions: [],
+    guesses: [],
+    solved: false,
+    solvedCount: 0,
+    termsDone: 0,
+  };
+}
+
+export function playerById(room: Room, playerId: string): GamePlayer | undefined {
+  return room.players.find((player) => player.id === playerId);
+}
+
+export function isRoomExpired(room: Room, now: number = Date.now()): boolean {
+  return now - room.updatedAt > ROOM_TTL_MS;
+}
+
+export function canJoin(room: Room): boolean {
+  const limit = room.game === "rallye" ? RALLYE_MAX_PLAYERS : MAX_PLAYERS;
+  return room.phase === "lobby" && room.players.length < limit;
+}
+
+export function joinRoom(room: Room, player: NewPlayer, now: number = Date.now()): Room {
+  const next = structuredClone(room);
+  if (playerById(next, player.id)) return next;
+  if (!canJoin(next)) throw new Error("Die Runde läuft bereits.");
+  next.players = [...next.players, { id: player.id, name: player.name, guest: player.guest }];
+  log(next, now, `${player.name} ist dabei.`);
+  return next;
+}
+
+export function startRoom(
+  room: Room,
+  actorId: string,
+  now: number = Date.now(),
+  options: { rounds?: number } = {},
+): Room {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet die Runde.");
+  if (room.phase !== "lobby") throw new Error("Die Runde läuft bereits.");
+  if (room.players.length < 1) throw new Error("Es spielt noch niemand mit.");
+
+  if (room.game === "rallye") return startRallye(room, actorId, now, options.rounds);
+
+  const next = structuredClone(room) as Room;
+  if (next.game === "quiz") {
+    (next as QuizRoom).scores = Object.fromEntries(next.players.map((p) => [p.id, 0]));
+    (next as QuizRoom).questions = chooseQuizQuestions();
+    (next as QuizRoom).index = 0;
+    startQuizQuestion(next, now);
+  } else if (next.game === "reaktion") {
+    (next as ReactionRoom).wins = Object.fromEntries(next.players.map((p) => [p.id, 0]));
+    (next as ReactionRoom).history = [];
+    next.round = 1;
+    startReactionRound(next, now);
+  } else {
+    next.round = 1;
+    (next as WerRoom).solvedCount = 0;
+    (next as WerRoom).termsDone = 0;
+    (next as WerRoom).usedTermIds = [];
+    startWerTerm(next, now);
+  }
+  return next;
+}
+
+function chooseQuizQuestions(random: () => number = Math.random): QuizQuestion[] {
+  return shuffle(QUIZ_QUESTIONS, random).slice(0, QUIZ_QUESTIONS_PER_ROUND);
+}
+
+function startQuizQuestion(room: Room, now: number): void {
+  const quiz = room as QuizRoom;
+  quiz.phase = "frage";
+  quiz.revealed = false;
+  quiz.answers = [];
+  quiz.lastPoints = {};
+  quiz.phaseAt = now;
+  quiz.nextAt = now + QUIZ_QUESTION_MS;
+  log(quiz, now, `Frage ${quiz.index + 1} von ${quiz.questions.length}.`);
+}
+
+export function answerQuiz(room: QuizRoom, playerId: string, choice: number, now?: number): QuizRoom;
+export function answerQuiz(room: Room, playerId: string, choice: number, now?: number): Room;
+export function answerQuiz(
+  room: Room,
+  playerId: string,
+  choice: number,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "quiz") throw new Error("Kein Quiz.");
+  if (room.phase !== "frage" || room.nextAt === null || now > room.nextAt) {
+    throw new Error("Die Frage ist schon vorbei.");
+  }
+  if (!playerById(room, playerId)) throw new Error("Nicht in dieser Runde.");
+  if (room.answers.some((answer) => answer.playerId === playerId)) return room;
+  if (!Number.isInteger(choice) || choice < 0 || choice > 3) throw new Error("Ungültige Antwort.");
+
+  const next = structuredClone(room) as QuizRoom;
+  next.answers.push({ playerId, choice, at: now });
+  next.updatedAt = now;
+  if (next.answers.length >= next.players.length) {
+    revealQuiz(next, now);
+  }
+  return next;
+}
+
+function revealQuiz(room: QuizRoom, now: number): void {
+  if (room.revealed) return;
+  const question = room.questions[room.index];
+  const correct = room.answers
+    .filter((answer) => answer.choice === question.correct)
+    .sort((a, b) => a.at - b.at);
+  room.lastPoints = {};
+  correct.forEach((answer, index) => {
+    const points = scoreForOrder(index);
+    room.scores[answer.playerId] = (room.scores[answer.playerId] ?? 0) + points;
+    room.lastPoints[answer.playerId] = points;
+  });
+  if (correct.length === 0) {
+    log(room, now, "Niemand hatte es richtig.");
+  }
+  room.revealed = true;
+  room.phase = "aufloesung";
+  room.phaseAt = now;
+  room.nextAt = now + QUIZ_REVEAL_MS;
+  room.updatedAt = now;
+}
+
+function startReactionRound(room: Room, now: number, random: () => number = Math.random): void {
+  const reaction = room as ReactionRoom;
+  reaction.phase = "warten";
+  reaction.phaseAt = now;
+  reaction.roundWinnerId = null;
+  reaction.roundMs = null;
+  reaction.earlyIds = [];
+  const delay =
+    REACTION_WAIT_MIN_MS + Math.floor(random() * (REACTION_WAIT_MAX_MS - REACTION_WAIT_MIN_MS));
+  reaction.goAt = now + delay;
+  reaction.nextAt = reaction.goAt;
+  log(reaction, now, `Runde ${reaction.round}: warten …`);
+}
+
+export function pressReaction(room: ReactionRoom, playerId: string, now?: number): ReactionRoom;
+export function pressReaction(room: Room, playerId: string, now?: number): Room;
+export function pressReaction(room: Room, playerId: string, now: number = Date.now()): Room {
+  if (room.game !== "reaktion") throw new Error("Kein Reaktionsduell.");
+  if (!playerById(room, playerId)) throw new Error("Nicht in dieser Runde.");
+  if (room.phase !== "warten" && room.phase !== "go") return room;
+
+  const next = structuredClone(room) as ReactionRoom;
+  const player = playerById(next, playerId);
+  if (next.phase === "warten") {
+    next.earlyIds = [playerId];
+    next.roundWinnerId = null;
+    next.roundMs = null;
+    next.phase = "runde";
+    next.phaseAt = now;
+    next.nextAt = now + REACTION_RESULT_MS;
+    log(next, now, `${player?.name ?? "Jemand"} war zu früh – Runde verloren.`);
+    return next;
+  }
+
+  if (next.roundWinnerId !== null) return next;
+  next.roundWinnerId = playerId;
+  next.roundMs = next.goAt === null ? null : now - next.goAt;
+  next.wins[playerId] = (next.wins[playerId] ?? 0) + 1;
+  next.phase = "runde";
+  next.phaseAt = now;
+  next.nextAt = now + REACTION_RESULT_MS;
+  log(next, now, `${player?.name ?? "Jemand"} gewinnt Runde ${next.round} (${next.roundMs} ms).`);
+  return next;
+}
+
+function startWerTerm(room: Room, now: number, random: () => number = Math.random): void {
+  const wer = room as WerRoom;
+  const remaining = WER_TERMS_CATALOG.filter((term) => !wer.usedTermIds.includes(term.id));
+  const term = remaining[Math.floor(random() * remaining.length)] ?? WER_TERMS_CATALOG[0];
+  wer.usedTermIds = [...wer.usedTermIds, term.id];
+  wer.term = term;
+  wer.guesserId = wer.players[(wer.round - 1) % wer.players.length]?.id ?? null;
+  wer.openQuestion = null;
+  wer.questions = [];
+  wer.guesses = [];
+  wer.solved = false;
+  wer.phase = "frage_wer";
+  wer.phaseAt = now;
+  wer.nextAt = now + WER_TERM_MS;
+  const guesser = wer.players.find((player) => player.id === wer.guesserId);
+  log(wer, now, `Begriff ${wer.round}: ${guesser?.name ?? "jemand"} ratet.`);
+}
+
+export function askWerQuestion(room: WerRoom, playerId: string, text: string, now?: number): WerRoom;
+export function askWerQuestion(room: Room, playerId: string, text: string, now?: number): Room;
+export function askWerQuestion(
+  room: Room,
+  playerId: string,
+  text: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "werbinich") throw new Error("Kein Wer-bin-ich.");
+  if (room.phase !== "frage_wer") throw new Error("Gerade wird nicht gefragt.");
+  if (room.guesserId !== playerId) throw new Error("Nur die ratende Person fragt.");
+  if (room.openQuestion) throw new Error("Die letzte Frage ist noch offen.");
+  const trimmed = text.trim().slice(0, 140);
+  if (trimmed.length < 3) throw new Error("Die Frage ist zu kurz.");
+
+  const next = structuredClone(room) as WerRoom;
+  next.openQuestion = { text: trimmed, byId: playerId };
+  next.updatedAt = now;
+  return next;
+}
+
+export function answerWerQuestion(room: WerRoom, playerId: string, answer: "ja" | "nein", now?: number): WerRoom;
+export function answerWerQuestion(room: Room, playerId: string, answer: "ja" | "nein", now?: number): Room;
+export function answerWerQuestion(
+  room: Room,
+  playerId: string,
+  answer: "ja" | "nein",
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "werbinich") throw new Error("Kein Wer-bin-ich.");
+  if (room.phase !== "frage_wer") throw new Error("Gerade wird nicht geantwortet.");
+  if (room.guesserId === playerId) throw new Error("Die ratende Person antwortet nicht selbst.");
+  if (!room.openQuestion) throw new Error("Es liegt keine Frage vor.");
+  if (answer !== "ja" && answer !== "nein") throw new Error("Antwort ist ja oder nein.");
+
+  const next = structuredClone(room) as WerRoom;
+  const question = next.openQuestion!;
+  const player = playerById(next, playerId);
+  next.questions = [
+    ...next.questions,
+    { text: question.text, answer, byName: player?.name ?? "Jemand" },
+  ];
+  next.openQuestion = null;
+  next.updatedAt = now;
+  log(next, now, `${player?.name ?? "Jemand"} antwortet: ${answer}.`);
+  return next;
+}
+
+export function normalizeGuess(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/ä/g, "ae")
+    .replace(/ö/g, "oe")
+    .replace(/ü/g, "ue")
+    .replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+export function guessWer(room: WerRoom, playerId: string, text: string, now?: number): WerRoom;
+export function guessWer(room: Room, playerId: string, text: string, now?: number): Room;
+export function guessWer(room: Room, playerId: string, text: string, now: number = Date.now()): Room {
+  if (room.game !== "werbinich") throw new Error("Kein Wer-bin-ich.");
+  if (room.phase !== "frage_wer") throw new Error("Gerade wird nicht geraten.");
+  if (room.guesserId !== playerId) throw new Error("Nur die ratende Person rät.");
+  if (room.openQuestion) throw new Error("Erst die offene Frage beantworten.");
+  const guess = text.trim().slice(0, 120);
+  if (guess.length < 2) throw new Error("Der Tipp ist zu kurz.");
+
+  const next = structuredClone(room) as WerRoom;
+  const term = next.term;
+  const normalized = normalizeGuess(guess);
+  const hit =
+    term !== null &&
+    [term.term, ...term.aliases].some((candidate) => normalizeGuess(candidate) === normalized);
+
+  if (hit) {
+    next.solved = true;
+    next.solvedCount += 1;
+    next.phase = "geloest";
+    next.phaseAt = now;
+    next.nextAt = null;
+    log(next, now, `Richtig: ${term.term}.`);
+  } else {
+    next.guesses = [...next.guesses, { text: guess, byId: playerId }];
+    log(next, now, `„${guess}“ war es nicht.`);
+  }
+  next.updatedAt = now;
+  return next;
+}
+
+export function nextWerTerm(room: WerRoom, actorId: string, now?: number): WerRoom;
+export function nextWerTerm(room: Room, actorId: string, now?: number): Room;
+export function nextWerTerm(room: Room, actorId: string, now: number = Date.now()): Room {
+  if (room.game !== "werbinich") throw new Error("Kein Wer-bin-ich.");
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person schaltet weiter.");
+  if (room.phase !== "geloest" && room.phase !== "auswertung") {
+    throw new Error("Der Begriff läuft noch.");
+  }
+
+  const next = structuredClone(room) as WerRoom;
+  next.termsDone += 1;
+  if (next.termsDone >= WER_TERMS) {
+    next.phase = "ergebnis";
+    next.finished = true;
+    next.nextAt = null;
+    next.updatedAt = now;
+    log(next, now, `Runde vorbei: ${next.solvedCount} von ${WER_TERMS} Begriffen gelöst.`);
+    return next;
+  }
+  next.round += 1;
+  startWerTerm(next, now);
+  return next;
+}
+
+/** Zeitbasierte Übergänge; wird vom Server-Timer und bei jedem Lesen aufgerufen. */
+export function advance(room: Room, now: number = Date.now()): Room {
+  if (room.nextAt === null || now < room.nextAt) return room;
+
+  const next = structuredClone(room) as Room;
+
+  if (next.game === "rallye") return advanceRallye(next as RallyeRoom, now);
+
+  if (next.game === "quiz") {
+    const quiz = next as QuizRoom;
+    if (quiz.phase === "frage") {
+      revealQuiz(quiz, now);
+    } else if (quiz.phase === "aufloesung") {
+      if (quiz.index + 1 >= quiz.questions.length) {
+        quiz.phase = "ergebnis";
+        quiz.finished = true;
+        quiz.nextAt = null;
+        log(quiz, now, "Quiz vorbei.");
+      } else {
+        quiz.index += 1;
+        startQuizQuestion(quiz, now);
+      }
+    }
+    return quiz;
+  }
+
+  if (next.game === "reaktion") {
+    const reaction = next as ReactionRoom;
+    if (reaction.phase === "warten") {
+      reaction.phase = "go";
+      reaction.phaseAt = now;
+      reaction.nextAt = now + REACTION_GO_MS;
+      log(reaction, now, "JETZT!");
+    } else if (reaction.phase === "go") {
+      reaction.phase = "runde";
+      reaction.roundWinnerId = null;
+      reaction.roundMs = null;
+      reaction.phaseAt = now;
+      reaction.nextAt = now + REACTION_RESULT_MS;
+      log(reaction, now, "Niemand war schnell genug.");
+    } else if (reaction.phase === "runde") {
+      reaction.history = [
+        ...reaction.history,
+        {
+          round: reaction.round,
+          winnerId: reaction.roundWinnerId,
+          ms: reaction.roundMs,
+          earlyIds: reaction.earlyIds,
+        },
+      ];
+      if (reaction.round >= REACTION_ROUNDS) {
+        reaction.phase = "ergebnis";
+        reaction.finished = true;
+        reaction.nextAt = null;
+        log(reaction, now, "Fünf Runden vorbei.");
+      } else {
+        reaction.round += 1;
+        startReactionRound(reaction, now);
+      }
+    }
+    return reaction;
+  }
+
+  const wer = next as WerRoom;
+  if (wer.phase === "frage_wer") {
+    wer.phase = "auswertung";
+    wer.phaseAt = now;
+    wer.nextAt = null;
+    log(wer, now, `Zeit vorbei – gesucht war ${wer.term?.term ?? "?"}.`);
+  }
+  return wer;
+}
+
+export function restartRoom(
+  room: Room,
+  actorId: string,
+  now: number = Date.now(),
+  options: { rounds?: number } = {},
+): Room {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet noch einmal.");
+  const next = structuredClone(room) as Room;
+  next.finished = false;
+  next.round = 1;
+
+  if (next.game === "rallye") {
+    const rallye = next as RallyeRoom;
+    rallye.phase = "brett";
+    rallye.turnIndex = 0;
+    rallye.roundsPlayed = 1;
+    rallye.positions = Object.fromEntries(rallye.players.map((player) => [player.id, 0]));
+    rallye.points = Object.fromEntries(rallye.players.map((player) => [player.id, 0]));
+    rallye.lastRoll = null;
+    rallye.lastMove = null;
+    rallye.winnerId = null;
+    rallye.lastEvent = "Neue Runde – die erste Person würfelt.";
+    if (options.rounds !== undefined) rallye.totalRounds = clampRounds(options.rounds);
+    rallye.minigame = null;
+    rallye.minigameResult = null;
+    rallye.minigameIndex = 0;
+    rallye.phaseAt = now;
+    rallye.nextAt = null;
+    rallye.updatedAt = now;
+    return rallye;
+  }
+
+  if (next.game === "quiz") {
+    const quiz = next as QuizRoom;
+    quiz.questions = chooseQuizQuestions();
+    quiz.index = 0;
+    quiz.scores = Object.fromEntries(quiz.players.map((player) => [player.id, 0]));
+    quiz.answers = [];
+    quiz.revealed = false;
+    startQuizQuestion(quiz, now);
+  } else if (next.game === "reaktion") {
+    const reaction = next as ReactionRoom;
+    reaction.wins = Object.fromEntries(reaction.players.map((player) => [player.id, 0]));
+    reaction.history = [];
+    reaction.round = 1;
+    startReactionRound(reaction, now);
+  } else {
+    const wer = next as WerRoom;
+    wer.solvedCount = 0;
+    wer.termsDone = 0;
+    wer.usedTermIds = [];
+    wer.round = 1;
+    startWerTerm(wer, now);
+  }
+  return next;
+}
+
+export interface RankingRow {
+  playerId: string;
+  name: string;
+  guest: boolean;
+  value: number;
+  label: string;
+}
+
+export function ranking(room: Room): RankingRow[] {
+  if (room.game === "rallye") {
+    return rallyeRanking(room).map((row) => ({
+      playerId: row.playerId,
+      name: row.name,
+      guest: row.guest,
+      value: row.value,
+      label: row.label,
+    }));
+  }
+  if (room.game === "quiz") {
+    return [...room.players]
+      .map((player) => ({
+        playerId: player.id,
+        name: player.name,
+        guest: player.guest,
+        value: room.scores[player.id] ?? 0,
+        label: `${room.scores[player.id] ?? 0} P.`,
+      }))
+      .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, "de"));
+  }
+  if (room.game === "reaktion") {
+    return [...room.players]
+      .map((player) => ({
+        playerId: player.id,
+        name: player.name,
+        guest: player.guest,
+        value: room.wins[player.id] ?? 0,
+        label: `${room.wins[player.id] ?? 0} Siege`,
+      }))
+      .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, "de"));
+  }
+  return room.players.map((player) => ({
+    playerId: player.id,
+    name: player.name,
+    guest: player.guest,
+    value: room.solvedCount,
+    label: `${room.solvedCount} von ${WER_TERMS}`,
+  }));
+}
+
+export function canCreateRoom(player: { guest: boolean }): boolean {
+  return !player.guest;
+}
+
+// --- Öffentliche Sicht -----------------------------------------------------
+
+export interface PublicQuizState {
+  index: number;
+  total: number;
+  category: string;
+  difficulty: string;
+  question: string;
+  answers: string[];
+  revealed: boolean;
+  correct: number | null;
+  explanation: string | null;
+  counts: number[] | null;
+  answeredIds: string[];
+  scores: Record<string, number>;
+  lastPoints: Record<string, number>;
+}
+
+export interface PublicReactionState {
+  winnerId: string | null;
+  winnerName: string | null;
+  ms: number | null;
+  earlyNames: string[];
+  wins: Record<string, number>;
+  history: { round: number; winnerName: string | null; ms: number | null; earlyNames: string[] }[];
+}
+
+export interface PublicMinigameState {
+  id: MinigameId;
+  title: string;
+  auftrag: string;
+  phase: Room["phase"];
+  startsAt: number;
+  endsAt: number;
+  durationMs: number;
+  players: { playerId: string; name: string; score: number; label: string; position?: number; velocity?: number }[];
+  result: MinigameResult | null;
+}
+
+export interface PublicRallyeState {
+  minigame: PublicMinigameState | null;
+  positions: Record<string, number>;
+  points: Record<string, number>;
+  turnId: string | null;
+  turnName: string | null;
+  roundsPlayed: number;
+  totalRounds: number;
+  lastRoll: { playerId: string; die: number } | null;
+  lastMove: { playerId: string; from: number; to: number; steps: number } | null;
+  lastEvent: string;
+  winnerId: string | null;
+  boardSize: number;
+}
+
+export interface PublicWerState {
+  term: { term: string; category: string; hint: string; explanation: string } | null;
+  guesserId: string | null;
+  guesserName: string | null;
+  openQuestion: { text: string; byName: string } | null;
+  questions: { text: string; answer: "ja" | "nein"; byName: string }[];
+  guesses: string[];
+  solved: boolean;
+  solvedCount: number;
+  termsDone: number;
+}
+
+export interface PublicRoom {
+  code: string;
+  game: GameId;
+  hostId: string;
+  players: GamePlayer[];
+  phase: Room["phase"];
+  round: number;
+  totalRounds: number;
+  phaseAt: number;
+  nextAt: number | null;
+  finished: boolean;
+  log: LogLine[];
+  ranking: RankingRow[];
+  quiz: PublicQuizState | null;
+  reaktion: PublicReactionState | null;
+  wer: PublicWerState | null;
+  rallye: PublicRallyeState | null;
+}
+
+export function publicRoom(room: Room, audience: Audience, now: number = Date.now()): PublicRoom {
+  const nameOf = (id: string | null) =>
+    id === null ? null : (playerById(room, id)?.name ?? "Jemand");
+
+  let quiz: PublicQuizState | null = null;
+  if (room.game === "quiz") {
+    const question = room.questions[room.index] ?? null;
+    quiz = {
+      index: room.index,
+      total: room.questions.length,
+      category: question?.category ?? "",
+      difficulty: question?.difficulty ?? "",
+      question: question?.question ?? "",
+      answers: question?.answers ?? [],
+      revealed: room.revealed,
+      correct: room.revealed ? (question?.correct ?? null) : null,
+      explanation: room.revealed ? (question?.explanation ?? null) : null,
+      counts: room.revealed
+        ? (question?.answers.map(
+            (_, index) => room.answers.filter((answer) => answer.choice === index).length,
+          ) ?? null)
+        : null,
+      answeredIds: room.answers.map((answer) => answer.playerId),
+      scores: room.scores,
+      lastPoints: room.lastPoints,
+    };
+  }
+
+  let reaktion: PublicReactionState | null = null;
+  if (room.game === "reaktion") {
+    reaktion = {
+      winnerId: room.roundWinnerId,
+      winnerName: nameOf(room.roundWinnerId),
+      ms: room.roundMs,
+      earlyNames: room.earlyIds.map((id) => nameOf(id) ?? "Jemand"),
+      wins: room.wins,
+      history: room.history.map((entry) => ({
+        round: entry.round,
+        winnerName: nameOf(entry.winnerId),
+        ms: entry.ms,
+        earlyNames: entry.earlyIds.map((id) => nameOf(id) ?? "Jemand"),
+      })),
+    };
+  }
+
+  let wer: PublicWerState | null = null;
+  if (room.game === "werbinich") {
+    const revealTerm = audience === "tv" || room.phase !== "frage_wer";
+    wer = {
+      term:
+        room.term && revealTerm
+          ? {
+              term: room.term.term,
+              category: room.term.category,
+              hint: room.term.hint,
+              explanation: room.term.explanation,
+            }
+          : null,
+      guesserId: room.guesserId,
+      guesserName: nameOf(room.guesserId),
+      openQuestion: room.openQuestion
+        ? { text: room.openQuestion.text, byName: nameOf(room.openQuestion.byId) ?? "Jemand" }
+        : null,
+      questions: room.questions,
+      guesses: room.guesses.map((guess) => guess.text),
+      solved: room.solved,
+      solvedCount: room.solvedCount,
+      termsDone: room.termsDone,
+    };
+  }
+
+  let rallye: PublicRallyeState | null = null;
+  if (room.game === "rallye") {
+    const minigame: PublicMinigameState | null = room.minigame
+      ? {
+          id: room.minigame.id,
+          title: minigameTitle(room.minigame.id),
+          auftrag: minigameAuftrag(room.minigame.id),
+          phase: room.phase,
+          startsAt: room.minigame.startedAt,
+          endsAt: room.minigame.endsAt,
+          durationMs: room.minigame.endsAt - room.minigame.startedAt,
+          players: minigameAnzeige(room.minigame, now),
+          result: room.minigameResult,
+        }
+      : null;
+    rallye = {
+      minigame,
+      positions: room.positions,
+      points: room.points,
+      turnId: room.players[room.turnIndex]?.id ?? null,
+      turnName: room.players[room.turnIndex]?.name ?? null,
+      roundsPlayed: room.roundsPlayed,
+      totalRounds: room.totalRounds,
+      lastRoll: room.lastRoll,
+      lastMove: room.lastMove,
+      lastEvent: room.lastEvent,
+      winnerId: room.winnerId,
+      boardSize: RALLYE_TILES.length,
+    };
+  }
+
+  return {
+    code: room.code,
+    game: room.game,
+    hostId: room.hostId,
+    players: room.players,
+    phase: room.phase,
+    round: room.round,
+    totalRounds: room.totalRounds,
+    phaseAt: room.phaseAt,
+    // Beim Reaktionsduell bleibt der Startzeitpunkt geheim, sonst wäre die
+    // Fairness nur eine Frage des Auslesens.
+    nextAt: room.game === "reaktion" && room.phase === "warten" ? null : room.nextAt,
+    finished: room.finished,
+    log: room.log.slice(-5),
+    ranking: ranking(room),
+    quiz,
+    reaktion,
+    wer,
+    rallye,
+  };
+}
+
+export { rallyeMinigameInput } from "./rallye/logic";
+export { rollRallye, RALLYE_MIN_PLAYERS, RALLYE_MAX_PLAYERS, RALLYE_MIN_ROUNDS, RALLYE_MAX_ROUNDS, RALLYE_DEFAULT_ROUNDS } from "./rallye/logic";
+export { RALLYE_TILES, RALLYE_GOAL_INDEX, RALLYE_EFFECTS } from "./rallye/board";
+
+export type {
+  Audience,
+  GameId,
+  GamePlayer,
+  QuizRoom,
+  ReactionRoom,
+  Room,
+  WerRoom,
+} from "./types";

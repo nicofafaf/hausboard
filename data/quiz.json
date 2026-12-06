@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "h01",
+      "category": "Haushalt",
+      "difficulty": "leicht",
+      "question": "Wie viele Bereiche hat das HausBoard?",
+      "answers": ["8", "12", "16", "20"],
+      "correct": 2,
+      "explanation": "Der Katalog führt 16 Bereiche – von der Küche bis zum Ankleideraum."
+    },
+    {
+      "id": "h02",
+      "category": "Haushalt",
+      "difficulty": "leicht",
+      "question": "Wie viele Stockwerke kennt das Haus?",
+      "answers": ["2", "3", "4", "5"],
+      "correct": 2,
+      "explanation": "Erdgeschoss, Untergeschoss, Obergeschoss und Außenbereich."
+    },
+    {
+      "id": "h03",
+      "category": "Haushalt",
+      "difficulty": "leicht",
+      "question": "In welchem Stockwerk liegt die Waschküche?",
+      "answers": ["Erdgeschoss", "Untergeschoss", "Obergeschoss", "Außenbereich"],
+      "correct": 1,
+      "explanation": "Die Waschküche liegt im Untergeschoss, direkt neben Hobbyraum und Bad UG."
+    },
+    {
+      "id": "h04",
+      "category": "Haushalt",
+      "difficulty": "leicht",
+      "question": "Wo liegt der Hobbyraum?",
+      "answers": ["Erdgeschoss", "Obergeschoss", "Untergeschoss", "Garten"],
+      "correct": 2,
+      "explanation": "Der Hobbyraum gehört zum Untergeschoss."
+    },
+    {
+      "id": "h05",
+      "category": "Haushalt",
+      "difficulty": "mittel",
+      "question": "Welcher Bereich gehört nicht zum Erdgeschoss?",
+      "answers": ["Gäste-WC EG", "Gästezimmer", "Hobbyraum", "Flur / Haustür"],
+      "correct": 2,
+      "explanation": "Der Hobbyraum liegt im Untergeschoss, die anderen drei im Erdgeschoss."
+    },
+    {
+      "id": "h06",
+      "category": "Haushalt",
+      "difficulty": "leicht",
+      "question": "Wie oft wird die große Küchenreinigung fällig?",
+      "answers": ["täglich", "wöchentlich", "alle zwei Wochen", "halbjährlich"],
+      "correct": 1,
+      "explanation": "Die große Küchenreinigung läuft in der Wochenrotation."
+    },
+    {
+      "id": "h07",
+      "category": "Haushalt",
+      "difficulty": "mittel",
+      "question": "Wie viele Punkte bringt die große Küchenreinigung?",
+      "answers": ["5", "10", "15", "20"],
+      "correct": 2,
+      "explanation": "15 Punkte – so viel wie die große Garten- oder Fensterreinigung."
+    },
+    {
+      "id": "h08",
+      "category": "Haushalt",
+      "difficulty": "leicht",
+      "question": "Wie viele Punkte bringen tägliche Aufgaben?",
+      "answers": ["0", "1", "3", "5"],
+      "correct": 0,
+      "explanation": "Tägliche Aufgaben sind Pflicht ohne Punkte – sie halten das Haus nur in Ordnung."
+    },
+    {
+      "id": "h09",
+      "category": "Haushalt",
+      "difficulty": "mittel",
+      "question": "Was bedeutet „privat“ bei einem Bereich?",
+      "answers": [
+        "Er wird nie geputzt",
+        "Nur die zugeordneten Personen sehen ihn",
+        "Er gehört dem Admin",
+        "Er zählt doppelt"
+      ],
+      "correct": 1,
+      "explanation": "Private Bereiche und Aufgaben sehen ausschließlich die zugeordneten Personen – auch der Admin nicht."
+    },
+    {
+      "id": "h10",
+      "category": "Haushalt",
+      "difficulty": "mittel",
+      "question": "Wie viele private Bereiche gibt es?",
+      "answers": ["3", "4", "5", "6"],
+      "correct": 2,
+      "explanation": "Schlafzimmer und Bad von Selina & Nico, Zimmer, Bad und Ankleideraum von Lukas."
+    },
+    {
+      "id": "h11",
+      "category": "Haushalt",
+      "difficulty": "leicht",
+      "question": "Was passiert, wenn jemand pausiert?",
+      "answers": [
+        "Die Aufgaben verschwinden",
+        "Die Rotation überspringt die Person",
+        "Die Punkte verfallen",
+        "Der Bereich wird privat"
+      ],
+      "correct": 1,
+      "explanation": "Eine Pause überspringt nur die Auswahl der Rotation, die Aufgaben bleiben sichtbar."
+    },
+    {
+      "id": "h12",
+      "category": "Haushalt",
+      "difficulty": "leicht",
+      "question": "Wie wechselt die Wochenrotation?",
+      "answers": ["täglich", "jede Kalenderwoche", "jeden Monat", "nach Lust und Laune"],
+      "correct": 1,
+      "explanation": "Die Rotation hängt an der ISO-Kalenderwoche und verrutscht nicht dauerhaft."
+    },
+    {
+      "id": "h13",
+      "category": "Haushalt",
+      "difficulty": "mittel",
+      "question": "Welche Aufgabe ist „nach Bedarf“ (on_use)?",
+      "answers": [
+        "Große Küchenreinigung",
+        "Gästezimmer: Bettwäsche nach Benutzung wechseln",
+        "Mülleimer ausspülen",
+        "Spinnenweben entfernen"
+      ],
+      "correct": 1,
+      "explanation": "Die Gästezimmer-Bettwäsche wird erst ausgelöst, wenn jemand zu Besuch war."
+    },
+    {
+      "id": "h14",
+      "category": "Haushalt",
+      "difficulty": "mittel",
+      "question": "Wie oft werden die Fenster samt Rahmen geputzt?",
+      "answers": ["wöchentlich", "monatlich", "halbjährlich", "jährlich"],
+      "correct": 2,
+      "explanation": "Fenster stehen halbjährlich im Plan, mit Frühjahrs- und Herbstlauf."
+    },
+    {
+      "id": "h15",
+      "category": "Haushalt",
+      "difficulty": "mittel",
+      "question": "Wie oft werden Spinnenweben und Fußleisten fällig?",
+      "answers": ["jede Woche", "alle 2 Wochen", "alle 2 Monate", "halbjährlich"],
+      "correct": 1,
+      "explanation": "Spinnenweben und Fußleisten laufen alle zwei Wochen."
+    },
+    {
+      "id": "h16",
+      "category": "Haushalt",
+      "difficulty": "mittel",
+      "question": "Wie oft wird „Bett neu beziehen“ fällig?",
+      "answers": ["wöchentlich", "alle 2–3 Wochen", "monatlich", "halbjährlich"],
+      "correct": 1,
+      "explanation": "Bettwäsche steht alle zwei bis drei Wochen im Plan."
+    },
+    {
+      "id": "h17",
+      "category": "Haushalt",
+      "difficulty": "leicht",
+      "question": "Welcher Bereich liegt außen?",
+      "answers": ["Garten / Vorgarten / Stellplatz", "Treppenhaus", "Gäste-WC UG", "Ankleideraum"],
+      "correct": 0,
+      "explanation": "Garten, Vorgarten und Stellplatz bilden den Außenbereich."
+    },
+    {
+      "id": "h18",
+      "category": "Haushalt",
+      "difficulty": "mittel",
+      "question": "Wie viele Aufgaben hat der Katalog?",
+      "answers": ["24", "36", "44", "52"],
+      "correct": 2,
+      "explanation": "44 Aufgaben – tägliche, wöchentliche, monatliche und saisonale."
+    },
+    {
+      "id": "h19",
+      "category": "Haushalt",
+      "difficulty": "mittel",
+      "question": "Wie viele Aufgaben laufen in der Wochenrotation?",
+      "answers": ["5", "9", "14", "20"],
+      "correct": 1,
+      "explanation": "Neun Aufgaben rotieren Woche für Woche durch die Personen."
+    },
+    {
+      "id": "h20",
+      "category": "Haushalt",
+      "difficulty": "schwer",
+      "question": "Was bedeutet „erledigt“ in der App?",
+      "answers": [
+        "Die Aufgabe wurde irgendwann gemacht",
+        "Die Aufgabe ist für den aktuellen Rhythmus abgehakt",
+        "Jemand hat sie nur angesehen",
+        "Sie wurde gelöscht"
+      ],
+      "correct": 1,
+      "explanation": "Erledigt gilt pro Vorkommen: Tag, Woche, Monat oder ausgelöster Auftrag."
+    },
+    {
+      "id": "h21",
+      "category": "Haushalt",
+      "difficulty": "mittel",
+      "question": "Wo werden Haushaltspunkte gezählt?",
+      "answers": [
+        "Nur am TV",
+        "Pro Person, Woche und gesamt",
+        "Nur für Gäste",
+        "In der Spiele-Wertung"
+      ],
+      "correct": 1,
+      "explanation": "Die Punkte hängen an der Person und werden pro Woche und insgesamt gezeigt."
+    },
+    {
+      "id": "h22",
+      "category": "Haushalt",
+      "difficulty": "schwer",
+      "question": "Wer sieht einen fremden privaten Bereich?",
+      "answers": [
+        "Alle Familienmitglieder",
+        "Der Admin",
+        "Niemand außer den zugeordneten Personen",
+        "Gäste"
+      ],
+      "correct": 2,
+      "explanation": "Auch der Admin sieht fremde Privatbereiche nicht – die Maskierung gilt für alle."
+    },
+    {
+      "id": "a01",
+      "category": "Allgemeinwissen",
+      "difficulty": "leicht",
+      "question": "Was ist die Hauptstadt von Frankreich?",
+      "answers": ["Lyon", "Paris", "Marseille", "Nizza"],
+      "correct": 1,
+      "explanation": "Paris ist die Hauptstadt und größte Stadt Frankreichs."
+    },
+    {
+      "id": "a02",
+      "category": "Allgemeinwissen",
+      "difficulty": "leicht",
+      "question": "Welcher Planet ist der größte in unserem Sonnensystem?",
+      "answers": ["Erde", "Saturn", "Jupiter", "Neptun"],
+      "correct": 2,
+      "explanation": "Jupiter ist mit Abstand der größte Planet."
+    },
+    {
+      "id": "a03",
+      "category": "Allgemeinwissen",
+      "difficulty": "leicht",
+      "question": "Wie viele Minuten hat eine Stunde?",
+      "answers": ["30", "45", "60", "100"],
+      "correct": 2,
+      "explanation": "Eine Stunde hat 60 Minuten."
+    },
+    {
+      "id": "a04",
+      "category": "Allgemeinwissen",
+      "difficulty": "leicht",
+      "question": "Auf welchem Kontinent liegt die Sahara?",
+      "answers": ["Asien", "Afrika", "Australien", "Südamerika"],
+      "correct": 1,
+      "explanation": "Die Sahara liegt in Nordafrika."
+    },
+    {
+      "id": "a05",
+      "category": "Allgemeinwissen",
+      "difficulty": "leicht",
+      "question": "Wie viele Beine hat eine Spinne?",
+      "answers": ["6", "8", "10", "12"],
+      "correct": 1,
+      "explanation": "Spinnen haben acht Beine – Insekten haben sechs."
+    },
+    {
+      "id": "a06",
+      "category": "Allgemeinwissen",
+      "difficulty": "leicht",
+      "question": "Wie viele Tage hat ein Schaltjahr?",
+      "answers": ["364", "365", "366", "367"],
+      "correct": 2,
+      "explanation": "Alle vier Jahre kommt der 29. Februar dazu: 366 Tage."
+    },
+    {
+      "id": "a07",
+      "category": "Allgemeinwissen",
+      "difficulty": "mittel",
+      "question": "Welches dieser Tiere ist ein Säugetier?",
+      "answers": ["Delfin", "Hai", "Pinguin", "Krokodil"],
+      "correct": 0,
+      "explanation": "Delfine sind Säugetiere und atmen mit Lungen."
+    },
+    {
+      "id": "a08",
+      "category": "Allgemeinwissen",
+      "difficulty": "mittel",
+      "question": "Wie viele Bundesländer hat Deutschland?",
+      "answers": ["14", "15", "16", "17"],
+      "correct": 2,
+      "explanation": "Deutschland hat 16 Bundesländer."
+    },
+    {
+      "id": "a09",
+      "category": "Allgemeinwissen",
+      "difficulty": "mittel",
+      "question": "Welche Stadt liegt am Rhein?",
+      "answers": ["München", "Köln", "Hamburg", "Berlin"],
+      "correct": 1,
+      "explanation": "Köln liegt direkt am Rhein."
+    },
+    {
+      "id": "a10",
+      "category": "Allgemeinwissen",
+      "difficulty": "leicht",
+      "question": "Was ergibt 7 × 8?",
+      "answers": ["54", "56", "58", "64"],
+      "correct": 1,
+      "explanation": "7 × 8 = 56."
+    },
+    {
+      "id": "a11",
+      "category": "Allgemeinwissen",
+      "difficulty": "mittel",
+      "question": "Wie viele Saiten hat eine Standardgitarre?",
+      "answers": ["4", "5", "6", "7"],
+      "correct": 2,
+      "explanation": "Eine Standardgitarre hat sechs Saiten."
+    },
+    {
+      "id": "a12",
+      "category": "Allgemeinwissen",
+      "difficulty": "schwer",
+      "question": "Welches Metall ist bei Raumtemperatur flüssig?",
+      "answers": ["Blei", "Quecksilber", "Zinn", "Aluminium"],
+      "correct": 1,
+      "explanation": "Quecksilber ist das einzige Metall, das bei Raumtemperatur flüssig ist."
+    },
+    {
+      "id": "a13",
+      "category": "Allgemeinwissen",
+      "difficulty": "mittel",
+      "question": "Welcher Fluss ist der längste in Deutschland?",
+      "answers": ["Donau", "Rhein", "Elbe", "Weser"],
+      "correct": 1,
+      "explanation": "Der Rhein ist der längste Fluss, der Deutschland durchfließt."
+    },
+    {
+      "id": "a14",
+      "category": "Allgemeinwissen",
+      "difficulty": "leicht",
+      "question": "Welche Jahreszeit folgt auf den Winter?",
+      "answers": ["Sommer", "Herbst", "Frühling", "Nebelzeit"],
+      "correct": 2,
+      "explanation": "Nach dem Winter kommt der Frühling."
+    },
+    {
+      "id": "a15",
+      "category": "Allgemeinwissen",
+      "difficulty": "leicht",
+      "question": "Wie lange dauert ein reguläres Fußballspiel?",
+      "answers": ["60 Minuten", "80 Minuten", "90 Minuten", "120 Minuten"],
+      "correct": 2,
+      "explanation": "Zwei Halbzeiten à 45 Minuten – plus Nachspielzeit."
+    },
+    {
+      "id": "a16",
+      "category": "Allgemeinwissen",
+      "difficulty": "mittel",
+      "question": "Welcher Ozean ist der größte?",
+      "answers": ["Atlantik", "Indischer Ozean", "Pazifik", "Nordsee"],
+      "correct": 2,
+      "explanation": "Der Pazifik ist der größte Ozean der Erde."
+    },
+    {
+      "id": "a17",
+      "category": "Allgemeinwissen",
+      "difficulty": "leicht",
+      "question": "Was misst ein Thermometer?",
+      "answers": ["Druck", "Temperatur", "Luftfeuchte", "Lautstärke"],
+      "correct": 1,
+      "explanation": "Ein Thermometer misst die Temperatur."
+    },
+    {
+      "id": "a18",
+      "category": "Allgemeinwissen",
+      "difficulty": "mittel",
+      "question": "Wie viele Ecken hat ein Würfel?",
+      "answers": ["6", "8", "10", "12"],
+      "correct": 1,
+      "explanation": "Ein Würfel hat 8 Ecken, 12 Kanten und 6 Flächen."
+    },
+    {
+      "id": "a19",
+      "category": "Allgemeinwissen",
+      "difficulty": "mittel",
+      "question": "Welche Farbe hat Chlorophyll?",
+      "answers": ["rot", "blau", "grün", "gelb"],
+      "correct": 2,
+      "explanation": "Chlorophyll ist der grüne Farbstoff der Pflanzen."
+    },
+    {
+      "id": "a20",
+      "category": "Allgemeinwissen",
+      "difficulty": "leicht",
+      "question": "Wie viele Kontinente gibt es?",
+      "answers": ["5", "6", "7", "8"],
+      "correct": 2,
+      "explanation": "Es werden sieben Kontinente gezählt."
+    },
+    {
+      "id": "a21",
+      "category": "Allgemeinwissen",
+      "difficulty": "leicht",
+      "question": "In welchem Land steht der Eiffelturm?",
+      "answers": ["Italien", "Spanien", "Frankreich", "Belgien"],
+      "correct": 2,
+      "explanation": "Der Eiffelturm steht in Paris, Frankreich."
+    },
+    {
+      "id": "a22",
+      "category": "Allgemeinwissen",
+      "difficulty": "leicht",
+      "question": "Was ist die Hauptstadt von Italien?",
+      "answers": ["Mailand", "Rom", "Neapel", "Turin"],
+      "correct": 1,
+      "explanation": "Rom ist die Hauptstadt Italiens."
+    }
+  ]
+}

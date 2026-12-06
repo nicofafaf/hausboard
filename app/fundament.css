@@ -1,0 +1,391 @@
+/*
+ * Fundament (Auftrag 1): Typo-Skala, Bewegungsgrammatik, Tiefe, Akzentgrenze,
+ * TV-Distanz, leere Zustände und das Licht-Detail. Bewusst nur Tokens und
+ * Zustände – keine Funktion, keine Route, kein Text.
+ */
+
+:root {
+  /* Genau vier Stufen. Alles andere leitet sich hiervon ab. */
+  --type-display: clamp(2.2rem, 4.4vw, 3.4rem);
+  --type-title: clamp(1.25rem, 1.9vw, 1.6rem);
+  --type-value: clamp(1.05rem, 1.5vw, 1.3rem);
+  --type-text: clamp(0.875rem, 1vw, 0.95rem);
+
+  /* Genau drei Dauern und drei Kurven. */
+  --motion-enter: 240ms;
+  --motion-state: 160ms;
+  --motion-scene: 600ms;
+  --ease-enter: cubic-bezier(0.22, 1.12, 0.36, 1);
+  --ease-state: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-scene: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Bestehende Kurznamen zeigen auf die Grammatik, nicht auf Literale. */
+  --dur: var(--motion-state);
+  --ease: var(--ease-state);
+
+  /* Genau zwei Ebenen: Fläche und erhöhte Fläche, jeweils mit Lichtkante. */
+  --edge: rgba(255, 255, 255, 0.06);
+  --depth-1: 0 1px 0 var(--edge) inset, 0 10px 24px -18px rgba(0, 0, 0, 0.9);
+  --depth-2: 0 1px 0 var(--edge) inset, 0 26px 60px -34px rgba(0, 0, 0, 1);
+  --accent-wash: rgba(201, 162, 39, 0.1);
+}
+
+body {
+  font-size: var(--type-text);
+}
+
+h1,
+h2,
+h3,
+strong,
+b {
+  font-weight: 650;
+}
+
+/* ---------- Tiefe statt Rahmen ---------- */
+
+.board,
+.scores,
+.panel,
+.area,
+.roomcard,
+.entry,
+.tvx-house,
+.tvx-floor,
+.gamecard {
+  border-color: transparent;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 42%);
+  box-shadow: var(--depth-2);
+}
+
+.task,
+.check,
+.shop__item,
+.waste-confirm,
+.people__row {
+  box-shadow: var(--depth-1);
+}
+
+.people__row,
+.entry,
+.waste-confirm {
+  border-color: rgba(255, 255, 255, 0.04);
+}
+
+.people__row:last-child {
+  border-bottom: none;
+}
+
+/* ---------- Ein Akzent, hart begrenzt ---------- */
+
+/* Dekorativ war: Eyebrow, Abschnittsmarken, Listenpunkte, Fortschrittsbalken,
+   Trennlinien, Icons im Ruhezustand. Alles davon wird neutral. */
+.eyebrow,
+.subhead,
+.panel__title::after,
+.review__label,
+.floor > h2,
+.tv-brand,
+.tvx-house__eyebrow,
+.floor-tab__short,
+.plan__tag-name {
+  color: var(--muted);
+}
+
+/* Erlaubt bleibt der Akzent nur für: aktiver Zustand, überfällig, Belohnung. */
+.is-active > .eyebrow,
+[aria-current="page"],
+.is-overdue,
+.overdue,
+.is-reward,
+.reward {
+  color: var(--accent);
+}
+
+.btn {
+  background: linear-gradient(180deg, #232a33, #1a1f26);
+  color: var(--text);
+  border-color: transparent;
+  box-shadow: var(--depth-1);
+}
+
+.btn--quiet,
+.btn--ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+
+/* ---------- TV-Distanz ---------- */
+
+.tv-root {
+  --type-display: clamp(3.5rem, 14vmin, 12rem);
+  --type-title: clamp(2rem, 3.6vmin, 3rem);
+  --type-value: clamp(1.6rem, 2.4vmin, 2.2rem);
+  --type-text: clamp(1.5rem, 1.7vmin, 1.8rem);
+  --muted: #e2e7ec;
+  --line: #363d47;
+  --edge: rgba(255, 255, 255, 0.1);
+  font-size: var(--type-text);
+  font-weight: 500;
+}
+
+.tv-root :where(h1, h2, h3, strong, b) {
+  font-weight: 700;
+}
+
+/* Kein Text unter 24 px: die kleinste Stufe ist am TV 24 px, und alles
+   Unausgezeichnete erbt von .tv-root. */
+.tv-root :where(small, .tv-date, .tvx-house__meta) {
+  font-size: var(--type-text);
+}
+
+/* ---------- Leere Zustände und Fehler ---------- */
+
+.empty,
+.panel__meta.empty,
+.tvx-person__empty,
+.tv-ambient__empty,
+.roomstat__empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 16px 14px;
+  border-radius: 14px;
+  background: radial-gradient(120% 150% at 18% 0%, rgba(255, 255, 255, 0.045), transparent 62%);
+  box-shadow: 0 1px 0 var(--edge) inset;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.empty::before,
+.tvx-person__empty::before,
+.tv-ambient__empty::before,
+.roomstat__empty::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(242, 239, 233, 0.3);
+  box-shadow: 0 0 20px 5px rgba(242, 239, 233, 0.07);
+}
+
+.error,
+.form__error,
+.form-error,
+[role="alert"] {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border-color: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  box-shadow: var(--depth-1);
+}
+
+/* ---------- Licht durchs Haus ---------- */
+
+.house-light {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(34% 52% at 10% 46%, rgba(255, 205, 130, 0.14), transparent 72%),
+    radial-gradient(28% 44% at 58% 54%, rgba(255, 193, 112, 0.1), transparent 74%),
+    radial-gradient(24% 38% at 86% 40%, rgba(255, 214, 150, 0.07), transparent 76%);
+  animation: house-sweep var(--motion-scene) var(--ease-scene) 1 both;
+}
+
+html[data-light="off"] .house-light {
+  display: none;
+}
+
+/* Am TV atmend statt blinkend. */
+.house-light--tv,
+.tv-root .house-light {
+  background: radial-gradient(58% 78% at 22% 18%, rgba(255, 200, 120, 0.1), transparent 72%);
+  animation: house-breath 9s var(--ease-state) infinite;
+}
+
+@keyframes house-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-18%);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(18%);
+  }
+}
+
+@keyframes house-breath {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+/* ---------- Bewegung: eine Regel für alle drei ---------- */
+
+.house-sweep-replay {
+  animation: house-sweep var(--motion-scene) var(--ease-scene) 1 both;
+}
+
+.task:hover,
+.btn:hover,
+.check:hover,
+a:hover {
+  transition-duration: var(--motion-state);
+}
+
+.page-enter,
+.route-enter {
+  animation: page-enter var(--motion-enter) var(--ease-enter) 1 both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-enter: 0ms;
+    --motion-state: 0ms;
+    --motion-scene: 0ms;
+    --dur: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .house-light {
+    display: none;
+  }
+}
+
+.light-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.light-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+/* ---------- Akzent-Audit: dekorative Stellen sind jetzt neutral ----------
+ * Vorher gold, ohne Zustandsbedeutung: Eyebrows, Abschnittsmarken,
+ * Wochenleiste-Label, Hinweise, Rollen, Codes, Pfeile, Timer, Spiel-Metadaten.
+ * Gold bleibt: aktiver Zustand, überfällig, Belohnung (Punkte), Fokus. */
+.eyebrow,
+.room-hero__eyebrow,
+.tvx-house__eyebrow,
+.tv-weekbar__label,
+.tv-weekbar__item--waste,
+.tv-ambient__waste,
+.notice,
+.roomcard__arrow,
+.gate__link,
+.admin__code,
+.admin__notice,
+.admin__role,
+.gamecard__tag,
+.gamepad__room strong,
+.gamepad__role,
+.gamepad__log strong,
+.gamepad__foot a,
+.game-tv__eyebrow,
+.game-tv__code,
+.game-tv__count,
+.game-tv__timer,
+.tag--warn {
+  color: var(--muted);
+}
+
+.game-tv__explain {
+  border-left-color: rgba(255, 255, 255, 0.08);
+}
+
+.admin__notice {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Die Hausmarke war dekorativ gold; sie ist jetzt eine Lichtkante. */
+.brand__mark {
+  background: linear-gradient(135deg, #efece4, #9c968a);
+  box-shadow: 0 0 14px rgba(242, 239, 233, 0.18);
+}
+
+/* Leere Zustände etwas präsenter, ohne laut zu werden. */
+.empty,
+.tvx-person__empty,
+.roomstat__empty {
+  padding: 20px 16px;
+  background: radial-gradient(120% 150% at 16% 0%, rgba(255, 255, 255, 0.06), transparent 64%);
+}
+
+/* TV-Kontrast: gemusterte Muted-Literale auf die helle TV-Stufe ziehen. */
+.tv-brand,
+.tv-ambient__reason,
+.tvx-floors li,
+.tvx-person__more {
+  color: var(--muted);
+}
+
+/* TV auf schmalen Bildschirmen: untereinander statt nebeneinander, damit
+   nichts abgeschnitten wird. Die Distanzregeln bleiben unverändert. */
+@media (max-width: 900px) {
+  .tv-root {
+    overflow-x: auto;
+  }
+
+  .tv-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .tvx-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tvx-rail {
+    order: 2;
+  }
+
+  .tv-root :where(.tv-date, .tv-weekbar, .tvx-house__meta) {
+    white-space: normal;
+  }
+
+  .tv-root :where(.tv-clock, .tvx-house__title, .tv-ambient__clock) {
+    font-size: var(--type-title);
+  }
+}

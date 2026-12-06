@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "terms": [
+    {
+      "id": "w01",
+      "term": "Staubsauger",
+      "aliases": ["sauger", "staubsauger"],
+      "category": "Sache",
+      "hint": "Er brummt, hat einen Schlauch und mag Krümel.",
+      "explanation": "Ein Staubsauger – in fast jedem Bereich des Hauses im Einsatz."
+    },
+    {
+      "id": "w02",
+      "term": "Kühlschrank",
+      "aliases": ["kuehlschrank", "kühlschrank"],
+      "category": "Sache",
+      "hint": "Er ist kalt, hat eine Tür und summt leise.",
+      "explanation": "Der Kühlschrank in der Küche – regelmäßig kontrolliert und ausgewischt."
+    },
+    {
+      "id": "w03",
+      "term": "Waschmaschine",
+      "aliases": ["waschmaschine"],
+      "category": "Sache",
+      "hint": "Sie dreht sich im Kreis und wohnt im Untergeschoss.",
+      "explanation": "Die Waschmaschine steht in der Waschküche im UG."
+    },
+    {
+      "id": "w04",
+      "term": "Bügeleisen",
+      "aliases": ["buegeleisen", "bügeleisen"],
+      "category": "Sache",
+      "hint": "Es wird heiß und glättet Falten.",
+      "explanation": "Das Bügeleisen – heiß, schwer und nur kurz im Einsatz."
+    },
+    {
+      "id": "w05",
+      "term": "Zahnbürste",
+      "aliases": ["zahnbuerste", "zahnbürste"],
+      "category": "Sache",
+      "hint": "Klein, borstig, morgens und abends.",
+      "explanation": "Die Zahnbürste – im Bad zu Hause."
+    },
+    {
+      "id": "w06",
+      "term": "Kaffeemaschine",
+      "aliases": ["kaffeemaschine", "kaffee"],
+      "category": "Sache",
+      "hint": "Sie macht wach und riecht morgens gut.",
+      "explanation": "Die Kaffeemaschine – das erste Gerät des Tages."
+    },
+    {
+      "id": "w07",
+      "term": "Regenschirm",
+      "aliases": ["regenschirm", "schirm"],
+      "category": "Sache",
+      "hint": "Er wird nass und schützt trotzdem.",
+      "explanation": "Der Regenschirm – im Flur oder an der Haustür."
+    },
+    {
+      "id": "w08",
+      "term": "Fahrrad",
+      "aliases": ["fahrrad", "rad"],
+      "category": "Sache",
+      "hint": "Zwei Räder, ein Sattel, kein Motor.",
+      "explanation": "Das Fahrrad – steht oft im Stellplatz oder im Garten."
+    },
+    {
+      "id": "w09",
+      "term": "Brot",
+      "aliases": ["brot", "brotlaib"],
+      "category": "Sache",
+      "hint": "Es wird geschnitten und schmeckt mit Butter.",
+      "explanation": "Das Brot – in der Küche, oft neben dem Toaster."
+    },
+    {
+      "id": "w10",
+      "term": "Toaster",
+      "aliases": ["toaster"],
+      "category": "Sache",
+      "hint": "Er schiebt Brot nach oben und wird heiß.",
+      "explanation": "Der Toaster – klein, heiß, in der Küche."
+    },
+    {
+      "id": "w11",
+      "term": "Kissen",
+      "aliases": ["kissen"],
+      "category": "Sache",
+      "hint": "Weich, wird aufgeschüttelt, wohnt im Schlafzimmer.",
+      "explanation": "Das Kissen – im Schlafzimmer und auf dem Sofa."
+    },
+    {
+      "id": "w12",
+      "term": "Besen",
+      "aliases": ["besen"],
+      "category": "Sache",
+      "hint": "Lang, borstig, kehrt den Flur.",
+      "explanation": "Der Besen – für Flur, Treppenhaus und draußen."
+    },
+    {
+      "id": "w13",
+      "term": "Eimer",
+      "aliases": ["eimer"],
+      "category": "Sache",
+      "hint": "Er trägt Wasser und hat einen Bügel.",
+      "explanation": "Der Eimer – beim Putzen unverzichtbar."
+    },
+    {
+      "id": "w14",
+      "term": "Schwamm",
+      "aliases": ["schwamm"],
+      "category": "Sache",
+      "hint": "Weich, saugfähig, wird oft getauscht.",
+      "explanation": "Der Schwamm – in der Küche und im Bad."
+    },
+    {
+      "id": "w15",
+      "term": "Küche",
+      "aliases": ["kueche", "küche"],
+      "category": "Ort",
+      "hint": "Hier riecht es nach Essen und es gibt 15 Punkte zu holen.",
+      "explanation": "Die Küche im Erdgeschoss – täglich und wöchentlich im Plan."
+    },
+    {
+      "id": "w16",
+      "term": "Waschküche",
+      "aliases": ["waschkueche", "waschküche"],
+      "category": "Ort",
+      "hint": "Hier dreht sich die Trommel, im Untergeschoss.",
+      "explanation": "Die Waschküche im UG."
+    },
+    {
+      "id": "w17",
+      "term": "Garten",
+      "aliases": ["garten", "vorgarten"],
+      "category": "Ort",
+      "hint": "Draußen, grün, mit Rasenmähen im Plan.",
+      "explanation": "Der Garten – Teil des Außenbereichs."
+    },
+    {
+      "id": "w18",
+      "term": "Treppenhaus",
+      "aliases": ["treppenhaus", "treppe"],
+      "category": "Ort",
+      "hint": "Hier geht es nach oben und nichts darf liegen bleiben.",
+      "explanation": "Das Treppenhaus – täglich freihalten, wöchentlich putzen."
+    },
+    {
+      "id": "w19",
+      "term": "Hobbyraum",
+      "aliases": ["hobbyraum"],
+      "category": "Ort",
+      "hint": "Im Untergeschoss, mit Geräten und Pfandflaschen.",
+      "explanation": "Der Hobbyraum im UG."
+    },
+    {
+      "id": "w20",
+      "term": "Gästezimmer",
+      "aliases": ["gaestezimmer", "gästezimmer"],
+      "category": "Ort",
+      "hint": "Hier schläft Besuch, die Bettwäsche wird nach Bedarf gewechselt.",
+      "explanation": "Das Gästezimmer im Erdgeschoss."
+    },
+    {
+      "id": "w21",
+      "term": "Katze",
+      "aliases": ["katze"],
+      "category": "Tier",
+      "hint": "Sie schnurrt, schläft viel und hat Schnurrhaare.",
+      "explanation": "Die Katze – ein Haustier mit eigenen Regeln."
+    },
+    {
+      "id": "w22",
+      "term": "Pinguin",
+      "aliases": ["pinguin"],
+      "category": "Tier",
+      "hint": "Er kann nicht fliegen, aber gut schwimmen.",
+      "explanation": "Der Pinguin – ein Vogel, der im Wasser fliegt."
+    },
+    {
+      "id": "w23",
+      "term": "Eule",
+      "aliases": ["eule"],
+      "category": "Tier",
+      "hint": "Sie ist nachts wach und dreht den Kopf weit.",
+      "explanation": "Die Eule – Jägerin der Nacht."
+    },
+    {
+      "id": "w24",
+      "term": "Eiffelturm",
+      "aliases": ["eiffelturm"],
+      "category": "Ort",
+      "hint": "Aus Eisen, in Paris, sehr hoch.",
+      "explanation": "Der Eiffelturm in Paris."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+build
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+artifacts
+prisma/dev.db*
+tsconfig.tsbuildinfo
+next-env.d.ts
+*.log
+.DS_Store
