@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # HausBoard – Server-Einrichtung für Ubuntu/Debian (Hetzner Cloud o. ä.).
 #
-#   curl -fsSL https://raw.githubusercontent.com/<konto>/hausboard/main/deploy/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/nicofafaf/hausboard/main/deploy/install.sh | sudo bash
 #
 # Erster Aufruf: Docker installieren, Code nach /opt/hausboard holen, .env mit
 # erzeugten Geheimnissen anlegen, Stack bauen und starten, Healthcheck abwarten.
@@ -14,7 +14,7 @@
 #   HAUSBOARD_BRANCH Branch (Standard main)
 set -Eeuo pipefail
 
-REPO_URL="${HAUSBOARD_REPO:-https://github.com/hausboard/hausboard.git}"
+REPO_URL="${HAUSBOARD_REPO:-https://github.com/nicofafaf/hausboard.git}"
 APP_DIR="${HAUSBOARD_DIR:-/opt/hausboard}"
 BRANCH="${HAUSBOARD_BRANCH:-main}"
 DOMAIN="${DOMAIN:-}"

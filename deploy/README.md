@@ -16,7 +16,7 @@ Im Hetzner-Konto den Server `SmartHome` öffnen, oben auf **Konsole** gehen und
 diesen Block einfügen (er fragt nichts, er macht alles):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/DEIN-KONTO/hausboard/main/deploy/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/nicofafaf/hausboard/main/deploy/install.sh | sudo bash
 ```
 
 Das Script:
@@ -120,7 +120,7 @@ Antwortet die Adresse mit `503`, steht die Datenbank noch nicht oder ist voll.
 ## 4. Update einspielen
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/DEIN-KONTO/hausboard/main/deploy/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/nicofafaf/hausboard/main/deploy/install.sh | sudo bash
 ```
 
 Oder lokal, wenn das Repo schon da ist:
