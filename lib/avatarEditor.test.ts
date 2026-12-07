@@ -64,6 +64,18 @@ describe("Die Schrittfolge ist ehrlich", () => {
     expect(EDITOR_STEPS.filter((step) => step.preview === "3d")).toHaveLength(10);
   });
 
+  it("beschriftet 2D-Details nur dort, wo das GLB die Feinheit nicht kennt", () => {
+    expect(EDITOR_STEPS.filter((step) => step.detail === "portrait").map((step) => step.id)).toEqual([
+      "haare",
+      "bart",
+      "brauen",
+      "augen",
+      "gesicht",
+      "oberteil",
+      "accessoires",
+    ]);
+  });
+
   it("die Gastversion bleibt bei vier Schritten", () => {
     expect(GUEST_EDITOR_STEPS).toHaveLength(4);
     const fields = fieldIds(GUEST_EDITOR_STEPS);

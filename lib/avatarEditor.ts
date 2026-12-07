@@ -35,6 +35,8 @@ export interface EditorStep {
   nameField?: boolean;
   /** Ohne GLB zeigt die Hauptfläche bewusst die 2D-Figur. */
   preview: "3d" | "2d";
+  /** Das GLB kennt diese Feinheit nicht – ein beschriftetes 2D-Detail zeigt sie. */
+  detail?: "portrait";
 }
 
 export const EDITOR_STEPS: readonly EditorStep[] = [
@@ -62,6 +64,7 @@ export const EDITOR_STEPS: readonly EditorStep[] = [
     question: "Welche Frisur und Haarfarbe?",
     hint: "Die Frisur wählt zugleich das passende 3D-Modell – ein Menü, keine Dopplung.",
     preview: "3d",
+    detail: "portrait",
     groups: [
       { kind: "field", field: "hair", label: "Frisur", question: "Welche Frisur?" },
       { kind: "field", field: "hairColor", label: "Haarfarbe", question: "Welche Haarfarbe?" },
@@ -71,8 +74,9 @@ export const EDITOR_STEPS: readonly EditorStep[] = [
     id: "bart",
     label: "Bart",
     question: "Welcher Bart?",
-    hint: "Schnauzer und Kinnbart zeigt die 3D-Figur als Vollbart; die 2D-Kachel bleibt genau.",
+    hint: "Schnauzer und Kinnbart zeigt die 3D-Figur als Vollbart; das 2D-Detail bleibt genau.",
     preview: "3d",
+    detail: "portrait",
     groups: [{ kind: "field", field: "beard", label: "Bart", question: "Bart?" }],
   },
   {
@@ -80,6 +84,7 @@ export const EDITOR_STEPS: readonly EditorStep[] = [
     label: "Augenbrauen",
     question: "Welche Augenbrauen?",
     preview: "3d",
+    detail: "portrait",
     groups: [{ kind: "field", field: "brows", label: "Brauen", question: "Welche Brauen?" }],
   },
   {
@@ -87,6 +92,7 @@ export const EDITOR_STEPS: readonly EditorStep[] = [
     label: "Augen",
     question: "Welche Augen?",
     preview: "3d",
+    detail: "portrait",
     groups: [{ kind: "field", field: "eyes", label: "Augen", question: "Welche Augen?" }],
   },
   {
@@ -94,6 +100,7 @@ export const EDITOR_STEPS: readonly EditorStep[] = [
     label: "Gesicht",
     question: "Welche Gesichtsform und welcher Mund?",
     preview: "3d",
+    detail: "portrait",
     groups: [
       { kind: "field", field: "face", label: "Gesichtsform", question: "Welche Gesichtsform passt?" },
       { kind: "field", field: "mouth", label: "Mund", question: "Welcher Mund?" },
@@ -104,6 +111,7 @@ export const EDITOR_STEPS: readonly EditorStep[] = [
     label: "Oberteil",
     question: "Welche Shirtfarbe und welches Muster?",
     preview: "3d",
+    detail: "portrait",
     groups: [
       { kind: "field", field: "shirt", label: "Shirtfarbe", question: "Welche Shirtfarbe?" },
       { kind: "field", field: "pattern", label: "Muster", question: "Muster auf dem Shirt?" },
@@ -130,6 +138,7 @@ export const EDITOR_STEPS: readonly EditorStep[] = [
     label: "Accessoires",
     question: "Brille und Kopfbedeckung?",
     preview: "3d",
+    detail: "portrait",
     groups: [
       { kind: "field", field: "glasses", label: "Brille", question: "Brille oder nicht?" },
       { kind: "field", field: "hat", label: "Kopfbedeckung", question: "Noch eine Kopfbedeckung?" },

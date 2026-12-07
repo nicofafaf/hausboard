@@ -191,6 +191,18 @@ export default function AvatarEditor({
               label={`2D-Vorschau: ${description}`}
             />
           )}
+          {current.detail === "portrait" ? (
+            <div className="figur-preview__detail">
+              <AvatarPortrait
+                avatar={shownAvatar}
+                className="figur-preview__detail-portrait"
+                label={`2D-Detail: ${description}`}
+              />
+              <span className="figur-preview__detail-tag" aria-hidden="true">
+                2D-Detail
+              </span>
+            </div>
+          ) : null}
         </div>
         <div className="figur-preview__copy">
           <p className="figur-preview__label" aria-live="polite">

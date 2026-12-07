@@ -5862,6 +5862,7 @@ h1, h2, h3, strong, b {
 }
 
 .figur-preview__stage {
+  position: relative;
   flex: 0 1 320px;
   width: min(320px, 100%);
   height: clamp(240px, 38vmin, 340px);
@@ -5871,6 +5872,31 @@ h1, h2, h3, strong, b {
   overflow: hidden;
   border-radius: 14px;
   background: radial-gradient(circle at 50% 30%, rgba(201, 162, 39, 0.16), transparent 72%);
+}
+
+.figur-preview__detail {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(19, 23, 28, 0.92);
+}
+
+.figur-preview__detail-portrait {
+  width: 58px;
+  height: auto;
+}
+
+.figur-preview__detail-tag {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .figur-preview__3d,
