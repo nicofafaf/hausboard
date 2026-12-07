@@ -25,12 +25,13 @@ describe("Spiele-Bereich", () => {
 
   it("führt Partymodus und Karten wieder erreichbar mit", () => {
     const cards = gameCards();
-    expect(cards).toHaveLength(7);
+    expect(cards).toHaveLength(8);
     const hrefs = cards.map((card) => card.href);
     expect(hrefs).toContain("/party");
     expect(hrefs).toContain("/karten");
     expect(hrefs).toContain("/spiele/welt");
     expect(hrefs).toContain("/spiele/hausrallye");
+    expect(hrefs).toContain("/familieparty");
     expect(hrefs.every((href) => href.startsWith("/"))).toBe(true);
     expect(cards.every((card) => card.unit.trim().length > 0)).toBe(true);
   });

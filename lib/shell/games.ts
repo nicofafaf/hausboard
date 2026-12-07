@@ -51,7 +51,9 @@ export function gameCatalog(): GameLine[] {
       start:
         id === "spielabend"
           ? `Eröffnet den Abend: ${SPIELABEND_DISCIPLINES.length} Disziplinen, Handys treten mit dem Code bei.`
-          : "Runde am TV eröffnen, Handys treten mit dem Code bei.",
+          : id === "familieparty"
+            ? "Modus und Dauer am TV wählen, Handys treten mit dem Code bei."
+            : "Runde am TV eröffnen, Handys treten mit dem Code bei.",
     };
   });
 }
@@ -81,6 +83,14 @@ export function gameCards(): GameCard[] {
       unit: "Stationen",
       hint: `2–8 Spieler · ${HAUSRALLYE_DEFAULT_SECONDS} s pro Station`,
       href: "/spiele/hausrallye",
+    },
+    {
+      id: "familieparty",
+      title: "FamilieParty",
+      value: "20",
+      unit: "Felder",
+      hint: "2–4 Spieler · 5–20 Runden · Stadtkarte",
+      href: "/familieparty",
     },
     {
       id: "spielabend",

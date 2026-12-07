@@ -3,7 +3,14 @@ import type { CharacterStyles } from "@/lib/characters/assets";
 /** Typen und Katalog-Metadaten für die Spiele. */
 import type { MinigameId, MinigameResult, MinigameRun } from "./rallye/minigames/framework";
 
-export type GameId = "quiz" | "reaktion" | "werbinich" | "rallye" | "hausrallye" | "spielabend";
+export type GameId =
+  | "quiz"
+  | "reaktion"
+  | "werbinich"
+  | "rallye"
+  | "hausrallye"
+  | "familieparty"
+  | "spielabend";
 
 export interface GameCover {
   src: string;
@@ -110,6 +117,21 @@ export const GAMES: Record<GameId, GameMeta> = {
     duration: "ca. 10 Minuten",
     players: "2 bis 8 Spieler",
   },
+  familieparty: {
+    id: "familieparty",
+    title: "FamilieParty",
+    tagline: "Eine Stadt, 20 Felder, ein Abend mit Familie und Gästen.",
+    description:
+      "FamilieParty spielt in Neckarsulm und Heilbronn: Ihr zieht über die Stadtkarte, sammelt Hausschlüssel, goldene und rostige Schlüssel und trefft euch am Ende an der Schleuse Horkheim.",
+    rules: [
+      "Zwei bis vier Spieler, 5 bis 20 Runden – die Dauer bestimmt die Rundenzahl.",
+      "Gewürfelt wird am Handy, gezogen am TV. Die Stadtkarte ist fest, mit zwei Abkürzungen.",
+      "Wer führt, trägt die Laterne; Verfolger bekommen bei einer 1 oder 2 Aufwind.",
+      "Die letzte Runde kann doppelt zählen. Trinkspiel ist freiwillig, Wasser zählt immer.",
+    ],
+    duration: "15 bis 120 Minuten",
+    players: "2 bis 4 Spieler",
+  },
   spielabend: {
     id: "spielabend",
     title: "Spielabend",
@@ -135,6 +157,7 @@ export function isGameId(value: string): value is GameId {
     value === "werbinich" ||
     value === "rallye" ||
     value === "hausrallye" ||
+    value === "familieparty" ||
     value === "spielabend"
   );
 }
@@ -185,6 +208,9 @@ export type GamePhase =
   | "zwischenstand"
   | "station"
   | "aufloesung"
+  | "wurf"
+  | "feld"
+  | "finale"
   | "ergebnis";
 
 export interface LogLine {
@@ -290,6 +316,67 @@ export interface HausrallyeRoom extends BaseRoom {
   winnerIds: string[];
 }
 
+export type FamiliePartyMode = "family" | "duel" | "city" | "guests";
+export type FamiliePartyKey = "haus" | "golden" | "rostig";
+
+export interface FamiliePartyKeys {
+  haus: number;
+  golden: number;
+  rostig: number;
+}
+
+export interface FamiliePartyRoll {
+  playerId: string;
+  die: number;
+  /** Würfel plus Aufwind, ohne Sprung durch eine Abkürzung. */
+  steps: number;
+  tailwind: boolean;
+  free: boolean;
+}
+
+export interface FamiliePartyMove {
+  playerId: string;
+  from: number;
+  to: number;
+  steps: number;
+  /** Alle betretenen Felder in Reihenfolge, inklusive Abkürzungsziel. */
+  path: number[];
+  shortcut: string | null;
+}
+
+export interface FamiliePartyFieldResult {
+  fieldId: string;
+  name: string;
+  kind: "normal" | "event" | "key" | "encounter" | "shop" | "sluice";
+  quarter: string;
+  text: string;
+  key: FamiliePartyKey | null;
+  reward: string | null;
+  doubled: boolean;
+  shortcut: string | null;
+}
+
+export interface FamiliePartyRoom extends BaseRoom {
+  game: "familieparty";
+  mode: FamiliePartyMode;
+  durationMin: number;
+  maxPlayers: number;
+  lastRoundDouble: boolean;
+  drinks: boolean;
+  positions: Record<string, number>;
+  keys: Record<string, FamiliePartyKeys>;
+  coins: Record<string, number>;
+  turnIndex: number;
+  lastRoll: FamiliePartyRoll | null;
+  lastMove: FamiliePartyMove | null;
+  lastField: FamiliePartyFieldResult | null;
+  lastEvent: string;
+  /** Alle Führenden – bei Gleichstand mehrere. */
+  leaderIds: string[];
+  freeRollUsed: string[];
+  winnerIds: string[];
+}
+
 export type SpielabendDiscipline = MinigameId | "rallye";
 
 export interface SpielabendDisziplinErgebnis {
@@ -320,6 +407,13 @@ export interface SpielabendRoom extends BaseRoom {
   podium: SpielabendPodestRow[] | null;
 }
 
-export type Room = QuizRoom | ReactionRoom | WerRoom | RallyeRoom | HausrallyeRoom | SpielabendRoom;
+export type Room =
+  | QuizRoom
+  | ReactionRoom
+  | WerRoom
+  | RallyeRoom
+  | HausrallyeRoom
+  | FamiliePartyRoom
+  | SpielabendRoom;
 
 export type Audience = "tv" | "play";

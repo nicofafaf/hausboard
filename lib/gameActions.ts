@@ -26,6 +26,9 @@ import {
   rollRallye,
   answerHausrallye,
   skipHausrallyeRound,
+  rollFamiliePartyTurn,
+  freeRollFamiliePartyTurn,
+  resolveFamiliePartyTurn,
 } from "./games/engine";
 import type { GameId, NewPlayer } from "./games/engine";
 import {
@@ -73,6 +76,7 @@ function readField(formData: FormData, key: string): string {
 
 export async function createGameAction(formData: FormData): Promise<void> {
   const game = readField(formData, "game") as GameId;
+  if (game === "familieparty") redirect("/familieparty");
   if (
     game !== "quiz" &&
     game !== "reaktion" &&
@@ -238,6 +242,63 @@ export async function hausrallyeSkipAction(formData: FormData): Promise<void> {
   mutateRoom(code, (room) => {
     try {
       return skipHausrallyeRound(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function createFamiliePartyAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  if (me.guest) redirect("/familieparty");
+  const mode = readField(formData, "mode");
+  const durationMin = Number(readField(formData, "duration"));
+  const maxPlayers = Number(readField(formData, "players"));
+  const room = openRoom("familieparty", me, {
+    maxPlayers,
+    familieparty: {
+      mode:
+        mode === "duel" || mode === "city" || mode === "guests"
+          ? mode
+          : "family",
+      durationMin: Number.isFinite(durationMin) ? durationMin : undefined,
+      lastRoundDouble: readField(formData, "lastRoundDouble") === "on",
+      drinks: readField(formData, "drinks") === "on",
+    },
+  });
+  redirect(`/spiele/familieparty/${room.code}`);
+}
+
+export async function familiepartyRollAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      return rollFamiliePartyTurn(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyFreeRollAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      return freeRollFamiliePartyTurn(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyFieldAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      return resolveFamiliePartyTurn(room, me.id, Date.now());
     } catch {
       return room;
     }

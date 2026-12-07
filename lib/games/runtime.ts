@@ -13,7 +13,7 @@ import {
   roomCode,
   startRoom,
 } from "./engine";
-import type { Audience, GameId, NewPlayer, Room } from "./engine";
+import type { Audience, CreateRoomOptions, GameId, NewPlayer, Room } from "./engine";
 import type { PublicRoom } from "./engine";
 import { joinCodeFor, istJoinCode } from "./spielabend/join";
 
@@ -91,14 +91,18 @@ export function viewRoom(code: string, audience: Audience): PublicRoom | null {
   return room ? publicRoom(room, audience) : null;
 }
 
-export function openRoom(game: GameId, host: NewPlayer): Room {
+export function openRoom(
+  game: GameId,
+  host: NewPlayer,
+  options: CreateRoomOptions = {},
+): Room {
   let code = roomCode();
   let guard = 0;
   while (rooms.has(code) && guard < 50) {
     code = roomCode();
     guard += 1;
   }
-  return store(createRoom(game, host, code));
+  return store(createRoom(game, host, code, Date.now(), options));
 }
 
 export function addPlayer(code: string, player: NewPlayer): Room | null {

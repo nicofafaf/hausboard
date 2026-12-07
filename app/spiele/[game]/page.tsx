@@ -55,6 +55,10 @@ export default async function GameInfoPage({
           <p className="panel__hint">
             Die Hausrallye eröffnet die Verwaltung. Du kannst mit dem Code am TV beitreten.
           </p>
+        ) : game === "familieparty" ? (
+          <Link className="btn" href="/familieparty">
+            Modus und Dauer wählen
+          </Link>
         ) : (
           <form action={createGameAction}>
             <input type="hidden" name="game" value={game} />

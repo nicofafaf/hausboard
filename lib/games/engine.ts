@@ -10,6 +10,8 @@ import quizData from "../../data/quiz.json";
 import werData from "../../data/werbinich.json";
 import type {
   Audience,
+  FamiliePartyKeys,
+  FamiliePartyRoom,
   GameId,
   GamePlayer,
   LogLine,
@@ -69,6 +71,33 @@ import {
   submitHausrallyeAnswer,
 } from "./hausrallye/logic";
 import { HAUSRALLYE_ROUNDS, stationById } from "./hausrallye/stations";
+import {
+  FAMILIE_PARTY_START_COINS,
+  emptyFamiliePartyKeys,
+  ensureFamiliePartyPlayer,
+  familiePartyLeaderIds,
+  familiePartyModeLabel,
+  isFamiliePartyLast,
+  familiePartyRanking,
+  familiePartyWinnerNames,
+  freeRollFamilieParty,
+  normalizeFamiliePartyConfig,
+  resolveFamiliePartyField,
+  restartFamilieParty,
+  rollFamilieParty,
+  startFamilieParty,
+  type FamiliePartyCreateOptions,
+} from "./familieparty/logic";
+import {
+  CITY_FIELDS,
+  CITY_QUARTERS,
+  CITY_SHORTCUTS,
+  cityFieldByIndex,
+  fieldKindLabel,
+  type CityField,
+  type CityQuarter,
+  type CityShortcut,
+} from "./familieparty/board";
 import type { RallyeRoom, SpielabendDiscipline, SpielabendRoom } from "./types";
 
 export const QUIZ_QUESTIONS_PER_ROUND = 10;
@@ -131,14 +160,25 @@ export interface NewPlayer {
   avatarStyles?: CharacterStyles | null;
 }
 
+export interface CreateRoomOptions {
+  /** FamilieParty: 2 bis 4 Plätze, schon beim Eröffnen gewählt. */
+  maxPlayers?: number;
+  familieparty?: FamiliePartyCreateOptions;
+}
+
 /** Neue Runde: Gäste dürfen keine eigene Runde eröffnen. */
 export function createRoom(
   game: GameId,
   host: NewPlayer,
   code: string,
   now: number = Date.now(),
+  options: CreateRoomOptions = {},
 ): Room {
   if (host.guest) throw new Error("Gäste können keine Runde starten.");
+  const familyConfig = normalizeFamiliePartyConfig({
+    ...options.familieparty,
+    maxPlayers: options.maxPlayers ?? options.familieparty?.maxPlayers,
+  });
   const players: GamePlayer[] = [
     {
       id: host.id,
@@ -163,9 +203,11 @@ export function createRoom(
             ? RALLYE_DEFAULT_ROUNDS
             : game === "hausrallye"
               ? HAUSRALLYE_ROUNDS
-              : game === "spielabend"
-              ? SPIELABEND_DISCIPLINES.length
-              : WER_TERMS,
+              : game === "familieparty"
+                ? familyConfig.rounds
+                : game === "spielabend"
+                  ? SPIELABEND_DISCIPLINES.length
+                  : WER_TERMS,
     createdAt: now,
     updatedAt: now,
     phaseAt: now,
@@ -226,6 +268,35 @@ export function createRoom(
       answers: [],
       lastResult: null,
       points: {},
+      winnerIds: [],
+    };
+  }
+  if (game === "familieparty") {
+    const positions = Object.fromEntries(players.map((player) => [player.id, 0]));
+    const keys = Object.fromEntries(
+      players.map((player) => [player.id, emptyFamiliePartyKeys()]),
+    );
+    const coins = Object.fromEntries(
+      players.map((player) => [player.id, FAMILIE_PARTY_START_COINS]),
+    );
+    return {
+      ...base,
+      game: "familieparty",
+      mode: familyConfig.mode,
+      durationMin: familyConfig.durationMin,
+      maxPlayers: familyConfig.maxPlayers,
+      lastRoundDouble: familyConfig.lastRoundDouble,
+      drinks: familyConfig.drinks,
+      positions,
+      keys,
+      coins,
+      turnIndex: 0,
+      lastRoll: null,
+      lastMove: null,
+      lastField: null,
+      lastEvent: "Die Stadtkarte wartet auf den Start.",
+      leaderIds: players.map((player) => player.id),
+      freeRollUsed: [],
       winnerIds: [],
     };
   }
@@ -298,6 +369,9 @@ export function setPlayerStyles(
 }
 
 export function canJoin(room: Room): boolean {
+  if (room.game === "familieparty") {
+    return room.phase === "lobby" && room.players.length < room.maxPlayers;
+  }
   const limit =
     room.game === "rallye" || room.game === "spielabend" ? RALLYE_MAX_PLAYERS : MAX_PLAYERS;
   return room.phase === "lobby" && room.players.length < limit;
@@ -333,6 +407,7 @@ export function joinRoom(room: Room, player: NewPlayer, now: number = Date.now()
       avatarStyles: player.avatarStyles ?? null,
     },
   ];
+  if (next.game === "familieparty") ensureFamiliePartyPlayer(next, player.id);
   log(next, now, `${player.name} ist dabei.`);
   return next;
 }
@@ -351,6 +426,7 @@ export function startRoom(
   if (room.game === "hausrallye") {
     return startHausrallye(room, actorId, now, options);
   }
+  if (room.game === "familieparty") return startFamilieParty(room, actorId, now);
   if (room.game === "spielabend") return startSpielabend(room, actorId, now);
 
   const next = structuredClone(room) as Room;
@@ -701,6 +777,10 @@ export function restartRoom(
 
   if (next.game === "spielabend") return restartSpielabend(next as SpielabendRoom, actorId, now);
 
+  if (next.game === "familieparty") {
+    return restartFamilieParty(next as FamiliePartyRoom, actorId, now);
+  }
+
   if (next.game === "hausrallye") {
     return restartHausrallye(next as HausrallyeRoom, actorId, now);
   }
@@ -771,6 +851,9 @@ export function ranking(room: Room): RankingRow[] {
   }
   if (room.game === "hausrallye") {
     return hausrallyeRanking(room);
+  }
+  if (room.game === "familieparty") {
+    return familiePartyRanking(room);
   }
   if (room.game === "spielabend") {
     return spielabendRanking(room);
@@ -910,6 +993,47 @@ export interface PublicWerState {
   termsDone: number;
 }
 
+export interface PublicFamiliePartyBoard {
+  fields: CityField[];
+  quarters: CityQuarter[];
+  shortcuts: CityShortcut[];
+}
+
+export interface PublicFamiliePartyState {
+  mode: FamiliePartyRoom["mode"];
+  modeLabel: string;
+  drinks: boolean;
+  durationMin: number;
+  maxPlayers: number;
+  lastRoundDouble: boolean;
+  turnId: string | null;
+  turnName: string | null;
+  round: number;
+  totalRounds: number;
+  positions: Record<string, number>;
+  keys: Record<string, FamiliePartyKeys>;
+  coins: Record<string, number>;
+  leaderIds: string[];
+  leaderNames: string[];
+  freeRollAvailable: boolean;
+  lastRoll: FamiliePartyRoom["lastRoll"];
+  lastMove: FamiliePartyRoom["lastMove"];
+  lastField: FamiliePartyRoom["lastField"];
+  lastEvent: string;
+  currentField: {
+    id: string;
+    name: string;
+    kind: string;
+    kindLabel: string;
+    text: string;
+    quarter: string;
+  } | null;
+  /** Nur am TV: die vollständige Karte. Das Handy bekommt seine Aktion. */
+  board: PublicFamiliePartyBoard | null;
+  winnerIds: string[];
+  winnerNames: string[];
+}
+
 export interface PublicSpielabendState {
   index: number;
   total: number;
@@ -951,6 +1075,7 @@ export interface PublicRoom {
   rallye: PublicRallyeState | null;
   spielabend: PublicSpielabendState | null;
   hausrallye: PublicHausrallyeState | null;
+  familieparty: PublicFamiliePartyState | null;
 }
 
 function publicMinigameState(
@@ -1107,6 +1232,60 @@ export function publicRoom(room: Room, audience: Audience, now: number = Date.no
     };
   }
 
+  let familieparty: PublicFamiliePartyState | null = null;
+  if (room.game === "familieparty") {
+    const turn = room.players[room.turnIndex] ?? null;
+    const current = turn ? cityFieldByIndex(room.positions[turn.id] ?? 0) : null;
+    const leaders = familiePartyLeaderIds(room);
+    const board =
+      audience === "tv"
+        ? {
+            fields: CITY_FIELDS.map((field) => ({ ...field })),
+            quarters: CITY_QUARTERS.map((quarter) => ({ ...quarter })),
+            shortcuts: CITY_SHORTCUTS.map((shortcut) => ({ ...shortcut })),
+          }
+        : null;
+    familieparty = {
+      mode: room.mode,
+      modeLabel: familiePartyModeLabel(room.mode, room.drinks),
+      drinks: room.drinks,
+      durationMin: room.durationMin,
+      maxPlayers: room.maxPlayers,
+      lastRoundDouble: room.lastRoundDouble,
+      turnId: turn?.id ?? null,
+      turnName: turn?.name ?? null,
+      round: room.round,
+      totalRounds: room.totalRounds,
+      positions: room.positions,
+      keys: room.keys,
+      coins: room.coins,
+      leaderIds: leaders,
+      leaderNames: leaders
+        .map((id) => room.players.find((player) => player.id === id)?.name)
+        .filter((name): name is string => Boolean(name)),
+      freeRollAvailable: Boolean(
+        turn && isFamiliePartyLast(room, turn.id) && !room.freeRollUsed.includes(turn.id),
+      ),
+      lastRoll: room.lastRoll,
+      lastMove: room.lastMove,
+      lastField: room.lastField,
+      lastEvent: room.lastEvent,
+      currentField: current
+        ? {
+            id: current.id,
+            name: current.name,
+            kind: current.kind,
+            kindLabel: fieldKindLabel(current.kind),
+            text: current.text,
+            quarter: current.quarter,
+          }
+        : null,
+      board,
+      winnerIds: room.winnerIds,
+      winnerNames: familiePartyWinnerNames(room),
+    };
+  }
+
   let spielabend: PublicSpielabendState | null = null;
   if (room.game === "spielabend") {
     const discipline = spielabendDisziplin(room);
@@ -1150,6 +1329,7 @@ export function publicRoom(room: Room, audience: Audience, now: number = Date.no
     rallye,
     spielabend,
     hausrallye,
+    familieparty,
   };
 }
 
@@ -1172,6 +1352,36 @@ export function skipHausrallyeRound(
 ): Room {
   if (room.game !== "hausrallye") throw new Error("Keine Hausrallye.");
   return skipHausrallye(room, actorId, now);
+}
+
+/** FamilieParty: Würfel und Feldaktion bleiben getrennte Server-Schritte. */
+export function rollFamiliePartyTurn(
+  room: Room,
+  playerId: string,
+  now: number = Date.now(),
+  random?: () => number,
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return rollFamilieParty(room, playerId, now, random);
+}
+
+export function freeRollFamiliePartyTurn(
+  room: Room,
+  playerId: string,
+  now: number = Date.now(),
+  random?: () => number,
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return freeRollFamilieParty(room, playerId, now, random);
+}
+
+export function resolveFamiliePartyTurn(
+  room: Room,
+  playerId: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return resolveFamiliePartyField(room, playerId, now);
 }
 
 export { rallyeMinigameInput } from "./rallye/logic";

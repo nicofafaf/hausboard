@@ -16,6 +16,7 @@ import { GAMES } from "@/lib/games/types";
 import { useRoom } from "./useRoom";
 import RallyePad from "./RallyePad";
 import HausrallyePad from "./hausrallye/HausrallyePad";
+import FamiliePartyPad from "./familieparty/FamiliePartyPad";
 import SpielabendPad from "./spielabend/SpielabendPad";
 
 interface RoomControllerProps {
@@ -64,17 +65,23 @@ export default function RoomController({
         <div>
           <p className="eyebrow">{GAMES[room.game].title}</p>
           <h1 className="gamepad__title">
-            {room.game === "spielabend"
+            {room.game === "familieparty"
               ? room.phase === "lobby"
                 ? "Lobby"
-                : room.phase === "ergebnis"
-                  ? "Podest"
-                  : `Disziplin ${room.round}`
-              : room.phase === "lobby"
-                ? "Lobby"
-                : room.phase === "ergebnis"
-                  ? "Auswertung"
-                  : `Runde ${room.round}`}
+                : room.phase === "finale"
+                  ? "Finale"
+                  : `Runde ${room.round}`
+              : room.game === "spielabend"
+                ? room.phase === "lobby"
+                  ? "Lobby"
+                  : room.phase === "ergebnis"
+                    ? "Podest"
+                    : `Disziplin ${room.round}`
+                : room.phase === "lobby"
+                  ? "Lobby"
+                  : room.phase === "ergebnis"
+                    ? "Auswertung"
+                    : `Runde ${room.round}`}
           </h1>
         </div>
         <p className="gamepad__room">
@@ -96,6 +103,14 @@ export default function RoomController({
               </li>
             ))}
           </ul>
+          {room.game === "familieparty" && room.familieparty ? (
+            <p className="gamepad__hint">
+              {room.familieparty.modeLabel} · {room.familieparty.durationMin} Min. ·{" "}
+              {room.familieparty.totalRounds} Runden · Plätze {room.players.length} von{" "}
+              {room.familieparty.maxPlayers}
+              {room.familieparty.lastRoundDouble ? " · letzte Runde doppelt" : ""}
+            </p>
+          ) : null}
           {isHost ? (
             <form action={startGameRoomAction} className="gamepad__startform">
               <input type="hidden" name="code" value={code} />
@@ -134,9 +149,16 @@ export default function RoomController({
                   </p>
                 </>
               ) : null}
-              <button type="submit" className="btn gamepad__primary">
+              <button
+                type="submit"
+                className="btn gamepad__primary"
+                disabled={room.game === "familieparty" && room.players.length < 2}
+              >
                 Runde starten
               </button>
+              {room.game === "familieparty" && room.players.length < 2 ? (
+                <p className="gamepad__hint">FamilieParty braucht mindestens zwei Personen.</p>
+              ) : null}
             </form>
           ) : (
             <p className="gamepad__hint">Warte auf {room.players[0]?.name ?? "die Gastgeber-Person"} …</p>
@@ -165,6 +187,10 @@ export default function RoomController({
 
       {room.game === "hausrallye" && room.phase !== "lobby" && room.hausrallye ? (
         <HausrallyePad room={room} meId={meId} isHost={isHost} code={code} />
+      ) : null}
+
+      {room.game === "familieparty" && room.phase !== "lobby" && room.familieparty ? (
+        <FamiliePartyPad room={room} meId={meId} isHost={isHost} code={code} />
       ) : null}
 
       {room.game === "spielabend" && room.spielabend ? (

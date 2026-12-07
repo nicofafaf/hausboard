@@ -6,6 +6,7 @@ import "./fundament.css";
 import "./rallye.css";
 import "./karten.css";
 import "./hausrallye.css";
+import "./familieparty.css";
 import { NavLinks, TabBar } from "@/components/AppNav";
 import AccountMenu from "@/components/AccountMenu";
 import InstallHint from "@/components/InstallHint";
