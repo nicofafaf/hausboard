@@ -1,0 +1,73 @@
+import Link from "next/link";
+import WeltTv from "@/components/welt/WeltTv";
+import { getViewer } from "@/lib/auth";
+import { publicWelt } from "@/lib/spielewelt/engine";
+import { getWeltRoom } from "@/lib/spielewelt/runtime";
+import { weltOpenAction } from "@/lib/weltActions";
+
+export const dynamic = "force-dynamic";
+
+/** Die Bühne. Am TV geöffnet, ohne Anmeldung lesbar – nur der Spielstand. */
+export default async function WeltPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ code?: string }>;
+}) {
+  const params = await searchParams;
+  const code = (params.code ?? "").replace(/\D/g, "").slice(0, 4);
+  const room = code.length === 4 ? getWeltRoom(code) : null;
+
+  if (room) {
+    return <WeltTv code={room.code} initial={publicWelt(room, "tv", Date.now())} />;
+  }
+
+  const viewer = await getViewer();
+  const guest = viewer?.kind === "guest";
+
+  return (
+    <main className="welt-tv welt-tv--closed">
+      <div className="welt-tv__spots" aria-hidden />
+      <header className="welt-tv__head">
+        <p className="welt-tv__brand">Spielewelt · Blitzduell</p>
+        <p className="welt-tv__latency">Etappe E1</p>
+      </header>
+      <section className="welt-stage welt-stage--center">
+        <p className="welt-eyebrow">{code.length === 4 ? "Bühne geschlossen" : "Bühne"}</p>
+        <h1 className="welt-title">
+          {code.length === 4 ? "Diese Runde gibt es nicht mehr." : "Spielewelt"}
+        </h1>
+        <p className="welt-lead">
+          {code.length === 4
+            ? "Räume verschwinden nach zwei Stunden. Öffne eine neue Bühne – der Code steht dann groß hier."
+            : "Ein Fernseher, viele Handys, ein Reiz. Öffne die Bühne, und der Raumcode erscheint groß."}
+        </p>
+
+        {viewer === null ? (
+          <p className="welt-hint">
+            <Link className="welt-link" href="/">
+              Anmelden
+            </Link>{" "}
+            – oder mit dem Gast-Code der Familie mitspielen.
+          </p>
+        ) : guest ? (
+          <p className="welt-hint">
+            Gäste spielen mit. Eine Bühne eröffnet die Familie am Haushaltsgerät.
+          </p>
+        ) : (
+          <form action={weltOpenAction}>
+            <button type="submit" className="welt-btn welt-btn--go">
+              Bühne öffnen
+            </button>
+          </form>
+        )}
+
+        <p className="welt-hint">
+          Mitspielen am Handy: <strong>/spiele/welt/beitreten</strong>
+        </p>
+        <Link className="welt-link" href="/spiele">
+          Spiele-Hub
+        </Link>
+      </section>
+    </main>
+  );
+}

@@ -129,6 +129,28 @@ export default async function GamesPage({
       ) : null}
 
       <section className="panel">
+        <p className="eyebrow">Spielewelt · Etappe E1</p>
+        <h2 className="panel__title">Bühne &amp; Blitzduell</h2>
+        <p className="panel__meta">
+          Ein Fernseher als Bühne, jedes Handy als Controller. Fünf Runden, ein Reiz,
+          wer zuerst das richtige Feld tippt, holt den Punkt. Zeit misst der Server.
+        </p>
+        <div className="evening__actions">
+          <Link className="btn" href="/spiele/welt">
+            Bühne öffnen
+          </Link>
+          <Link className="btn btn--quiet" href="/spiele/welt/beitreten">
+            Mit Raumcode beitreten
+          </Link>
+        </div>
+        <p className="panel__hint">
+          {guest
+            ? "Gäste spielen mit; eine Bühne eröffnet die Familie."
+            : "Eigener Bereich mit eigenem Design – Spielpunkte bleiben in der Runde."}
+        </p>
+      </section>
+
+      <section className="panel">
         <h2 className="panel__title">Mit Code beitreten</h2>
         <p className="panel__meta">
           Der Code steht am TV. Vier Ziffern, keine Anmeldung nötig – die Sitzung zählt.
