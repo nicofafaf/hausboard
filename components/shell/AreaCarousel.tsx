@@ -15,6 +15,9 @@ import {
 
 const COUNT = AREAS.length;
 
+/** Ab diesem Weg in Pixeln wird aus dem Klick ein Wisch. */
+const DRAG_START_PX = 8;
+
 /** Die Konsole: ein Bereich pro Bildschirm, wischbar, mit Rastsprung. */
 export default function AreaCarousel() {
   const router = useRouter();
@@ -25,6 +28,7 @@ export default function AreaCarousel() {
   const lastChange = useRef(0);
   const startX = useRef(0);
   const draggingRef = useRef(false);
+  const pendingRef = useRef(false);
   const viewport = useRef<HTMLDivElement | null>(null);
   const indexRef = useRef(0);
   const dragRef = useRef(0);
@@ -85,28 +89,34 @@ export default function AreaCarousel() {
     }
   };
 
+  // Erst ein echter Zug wird zum Wisch – ein Klick bleibt ein Klick.
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     startX.current = event.clientX;
     dragRef.current = 0;
-    draggingRef.current = true;
-    setDragging(true);
-    try {
-      event.currentTarget.setPointerCapture?.(event.pointerId);
-    } catch {
-      // Ohne aktiven Zeiger (z. B. beiTestereignissen) läuft der Wisch trotzdem.
-    }
+    pendingRef.current = true;
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!draggingRef.current) return;
+    if (!pendingRef.current && !draggingRef.current) return;
     const width = viewport.current?.clientWidth ?? window.innerWidth ?? 1;
     const delta = Math.max(-width, Math.min(width, event.clientX - startX.current));
+    if (!draggingRef.current) {
+      if (Math.abs(delta) < DRAG_START_PX) return;
+      draggingRef.current = true;
+      setDragging(true);
+      try {
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+      } catch {
+        // Ohne aktiven Zeiger (z. B. bei Testereignissen) läuft der Wisch trotzdem.
+      }
+    }
     dragRef.current = delta;
     setDragX(delta);
   };
 
   const finishDrag = () => {
+    pendingRef.current = false;
     if (!draggingRef.current) return;
     draggingRef.current = false;
     const width = viewport.current?.clientWidth ?? window.innerWidth ?? 1;

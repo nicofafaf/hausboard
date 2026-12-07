@@ -42,7 +42,7 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 /** Auf der Konsole und in ihren Bereichen gibt es keine Tab-Leiste. */
-const CONSOLE_PATHS = new Set(["/", "/heute"]);
+const CONSOLE_PATHS = new Set(["/", "/heute", "/haushalt"]);
 
 /** Kopf-Navigation; zeigt Gästen ausschließlich Spiele. */
 export function NavLinks({ role, adult = false }: { role: Role | null; adult?: boolean }) {

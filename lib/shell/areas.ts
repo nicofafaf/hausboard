@@ -47,7 +47,7 @@ export const AREAS: Area[] = [
     id: "haushalt",
     title: "Haushalt",
     sentence: "Aufgaben, Räume und der Wochenplan – wer diese Woche in der Rotation steht.",
-    href: "/haus",
+    href: "/haushalt",
     image: "/kulissen/kueche-abend.jpg",
     order: 3,
   },
