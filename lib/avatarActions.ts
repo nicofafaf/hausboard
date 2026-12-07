@@ -7,7 +7,7 @@ import { canEditAvatar, isAvatarSeed, parseAvatarSeed, encodeAvatar } from "./av
 import { setPlayerAvatar, setPlayerStyles } from "./games/engine";
 import { getRoom, mutateRoom } from "./games/runtime";
 import { stylesFromForm } from "./characters/assets";
-import { loadPerson, savePersonAvatar, savePersonAvatarStyles } from "./repo";
+import { loadPerson, savePersonAvatar, savePersonAvatarStyles, savePersonName } from "./repo";
 
 function refresh() {
   revalidatePath("/");
@@ -18,8 +18,10 @@ function refresh() {
   revalidatePath("/bereich/charaktere");
 }
 
-function fail(message: string): never {
-  redirect(`/figur?fehler=${encodeURIComponent(message)}`);
+function fail(message: string, personId?: string): never {
+  redirect(
+    `/figur?fehler=${encodeURIComponent(message)}${personId ? `&person=${encodeURIComponent(personId)}` : ""}`,
+  );
 }
 
 /**
@@ -36,7 +38,16 @@ export async function saveAvatarAction(formData: FormData): Promise<void> {
   }
 
   const person = await loadPerson(targetId);
-  if (!person) fail("Diese Person gibt es nicht.");
+  if (!person) fail("Diese Person gibt es nicht.", targetId);
+
+  const rawName = formData.get("name");
+  if (typeof rawName === "string") {
+    const name = rawName.trim();
+    if (!name || name.length > 40) {
+      fail("Der Name braucht 1 bis 40 Zeichen.", targetId);
+    }
+    if (name !== person.name) await savePersonName(targetId, name);
+  }
 
   const raw = formData.get("seed");
   const seed = isAvatarSeed(raw) ? raw : encodeAvatar(parseAvatarSeed(String(raw ?? "")));
@@ -60,7 +71,9 @@ export async function clearAvatarAction(formData: FormData): Promise<void> {
 
   await savePersonAvatar(targetId, null);
   refresh();
-  redirect("/figur?geloescht=1");
+  redirect(
+    `/figur?geloescht=1${targetId === viewer.personId ? "" : `&person=${encodeURIComponent(targetId)}`}`,
+  );
 }
 
 /**

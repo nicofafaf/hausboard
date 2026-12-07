@@ -48,10 +48,10 @@ export default function AvatarFigure({ seed, avatar: given, className, label }: 
 
       <g transform={`translate(22 100) scale(${scale}) translate(-22 -100)`}>
         {/* Beine */}
-        <rect x="15" y="66" width="6" height="26" rx="2.5" fill={TEXT} fillOpacity="0.22" />
-        <rect x="23" y="66" width="6" height="26" rx="2.5" fill={TEXT} fillOpacity="0.22" />
-        <rect x="14" y="89" width="8" height="4" rx="2" fill={INK} />
-        <rect x="22" y="89" width="8" height="4" rx="2" fill={INK} />
+        <rect x="15" y="66" width="6" height="26" rx="2.5" fill={colors.pants} />
+        <rect x="23" y="66" width="6" height="26" rx="2.5" fill={colors.pants} />
+        <rect x="14" y="89" width="8" height="4" rx="2" fill={colors.shoes} />
+        <rect x="22" y="89" width="8" height="4" rx="2" fill={colors.shoes} />
 
         {/* Arme */}
         <rect x="6" y="42" width="5" height="24" rx="2.5" fill={colors.shirt} />

@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
+import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import AvatarFigure from "./AvatarFigure";
 import AvatarPortrait from "./AvatarPortrait";
 import {
@@ -12,34 +13,28 @@ import {
   type Avatar,
   type AvatarFieldId,
 } from "@/lib/avatar";
+import type { EditorStep } from "@/lib/avatarEditor";
 import {
-  CHARACTER_PARTS,
   STYLE_FIELDS,
   assetsOf,
   avatarWithStyles,
-  partFor,
-  type CharacterPartKind,
+  browsStyleFor,
+  hairStyleFor,
+  stylesForField,
   type CharacterStyles,
 } from "@/lib/characters/assets";
 
-/** Die Vorschaukachel braucht WebGL – im Zweifel bleibt es beim leeren Rahmen. */
+/** Die 3D-Kachel für Körper braucht WebGL – im Zweifel bleibt der Rahmen. */
 const StylePreview = dynamic(() => import("@/components/avatar3d/StylePreview"), {
   ssr: false,
   loading: () => <span className="figur-preview3d" aria-hidden="true" />,
 });
 
-type EditorStep = AvatarFieldId | CharacterPartKind;
-
-const STYLE_STEPS = CHARACTER_PARTS.map((part) => part.kind);
-
-function isPartKind(step: EditorStep): step is CharacterPartKind {
-  return (STYLE_FIELDS as readonly string[]).includes(step);
-}
-
 export interface AvatarEditorProps {
   initialAvatar: Avatar;
   initialStyles: CharacterStyles;
-  steps: AvatarFieldId[];
+  initialName?: string;
+  steps: readonly EditorStep[];
   action: (formData: FormData) => Promise<void>;
   /** Wem die Figur gehört (Familie) – leer bei Gästen. */
   personId?: string;
@@ -51,16 +46,14 @@ export interface AvatarEditorProps {
 }
 
 /**
- * Schritt für Schritt: eine Auswahl, große Kacheln, Vorschau immer oben.
- * Alle Kacheln sind echte Knöpfe – Tab und Pfeiltasten führen durch sie
- * hindurch, Enter und Leertaste wählen. Kein Formular, kein Absenden zwischendurch.
- *
- * Am Ende kommen vier Schritte für die echten 3D-Teile: Körper, Frisur, Bart
- * und Augenbrauen. Jede Kachel rendert dort das jeweilige GLB selbst.
+ * Schritt für Schritt: eine Einstellung je Menü, große Kacheln, Vorschau oben.
+ * Die Hauptvorschau ist das echte 3D-Modell; nur Hose und Schuhe zeigen die
+ * 2D-Figur, weil es dafür kein GLB gibt – und sagen das auch.
  */
 export default function AvatarEditor({
   initialAvatar,
   initialStyles,
+  initialName = "",
   steps,
   action,
   personId = "",
@@ -70,39 +63,65 @@ export default function AvatarEditor({
   backHref,
 }: AvatarEditorProps) {
   const [avatar, setAvatar] = useState<Avatar>(initialAvatar);
-  const [styles, setStyles] = useState<CharacterStyles>(initialStyles);
+  const [styles, setStyles] = useState<CharacterStyles>(() => {
+    // Die 3D-Teile folgen beim Öffnen dem gespeicherten Seed. Alte, doppelt
+    // gespeicherte Frisur-/Bart-/Brauenwerte können so nicht mehr von der
+    // sichtbaren Auswahl abweichen.
+    let next = initialStyles;
+    for (const field of ["hair", "beard", "brows"] as const) {
+      next = stylesForField(initialAvatar, next, field);
+    }
+    return next;
+  });
+  const [name, setName] = useState(initialName);
   const [step, setStep] = useState(0);
-  const optionsRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
-  const allSteps: EditorStep[] = [...steps, ...STYLE_STEPS];
-  const current = allSteps[Math.min(step, allSteps.length - 1)];
-  const styleKind = isPartKind(current) ? current : null;
-  const field = styleKind ? null : fieldById(current as AvatarFieldId);
-  const part = styleKind ? partFor(styleKind) : null;
-  const isLast = step === allSteps.length - 1;
+  const current = steps[Math.min(step, steps.length - 1)] ?? steps[0];
+  const isLast = step === steps.length - 1;
   const seed = encodeAvatar(avatar);
   const description = describeAvatar(avatar);
   const shownAvatar = avatarWithStyles(avatar, styles);
 
-  function choose(value: number) {
-    setAvatar((previous) => ({ ...previous, [current as AvatarFieldId]: value }));
+  function choose(field: AvatarFieldId, value: number) {
+    const next = { ...avatar, [field]: value };
+    setAvatar(next);
+    setStyles((previous) => stylesForField(next, previous, field));
   }
 
-  function chooseStyle(kind: CharacterPartKind, id: string) {
+  function chooseStyle(kind: "body" | "hair" | "beard" | "brows", id: string) {
+    if (kind === "body") {
+      setStyles((previous) => ({
+        ...previous,
+        body: id,
+        hair: hairStyleFor(avatar, id),
+      }));
+      return;
+    }
     setStyles((previous) => ({ ...previous, [kind]: id }));
   }
 
-  function go(delta: number) {
-    setStep((previous) => Math.min(Math.max(previous + delta, 0), allSteps.length - 1));
+  function random() {
+    const next = randomAvatar();
+    setAvatar(next);
+    setStyles((previous) => ({
+      ...previous,
+      hair: hairStyleFor(next, previous.body),
+      beard: stylesForField(next, previous, "beard").beard,
+      brows: browsStyleFor(next),
+    }));
   }
 
-  /** Pfeiltasten wandern durch die Kacheln, ohne die Seite zu scrollen. */
+  function go(delta: number) {
+    setStep((previous) => Math.min(Math.max(previous + delta, 0), steps.length - 1));
+  }
+
+  /** Pfeiltasten wandern durch die Kacheln einer Gruppe, ohne zu scrollen. */
   function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"];
     if (!keys.includes(event.key)) return;
     const buttons = Array.from(
-      optionsRef.current?.querySelectorAll<HTMLButtonElement>("button[data-option]") ?? [],
+      event.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-option]"),
     );
     if (buttons.length === 0) return;
     const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
@@ -132,12 +151,16 @@ export default function AvatarEditor({
           <h1 className="hero__title">{heading}</h1>
           <p className="hero__meta">{note}</p>
         </div>
-        <ol className="figur-dots" aria-label={`Schritt ${step + 1} von ${allSteps.length}`}>
-          {allSteps.map((id, index) => (
+        <ol className="figur-dots" aria-label={`Schritt ${step + 1} von ${steps.length}`}>
+          {steps.map((entry, index) => (
             <li
-              key={`${id}-${index}`}
+              key={entry.id}
               className={
-                index === step ? "figur-dots__dot is-active" : index < step ? "figur-dots__dot is-done" : "figur-dots__dot"
+                index === step
+                  ? "figur-dots__dot is-active"
+                  : index < step
+                    ? "figur-dots__dot is-done"
+                    : "figur-dots__dot"
               }
               aria-hidden="true"
             />
@@ -146,72 +169,141 @@ export default function AvatarEditor({
       </header>
 
       <div className="figur-preview">
-        <AvatarPortrait avatar={shownAvatar} className="figur-preview__portrait" label={description} />
-        <AvatarFigure avatar={shownAvatar} className="figur-preview__figure" label={description} />
-        <p className="figur-preview__label" aria-live="polite">
-          {description}
-        </p>
+        <div className="figur-preview__stage">
+          {current.preview === "3d" ? (
+            <Avatar3dStage
+              className="figur-preview__3d"
+              figures={[{ id: "editor", seed, styles }]}
+              layout="row"
+              label={`3D-Vorschau: ${description}`}
+              fallback={
+                <AvatarFigure
+                  avatar={shownAvatar}
+                  className="figur-preview__figure"
+                  label={description}
+                />
+              }
+            />
+          ) : (
+            <AvatarFigure
+              avatar={shownAvatar}
+              className="figur-preview__figure figur-preview__figure--2d"
+              label={`2D-Vorschau: ${description}`}
+            />
+          )}
+        </div>
+        <div className="figur-preview__copy">
+          <p className="figur-preview__label" aria-live="polite">
+            {description}
+          </p>
+          <p className="figur-preview__mode">
+            {current.preview === "3d"
+              ? "3D-Vorschau am TV-Modell"
+              : "2D-Vorschau – für dieses Kleidungsstück gibt es kein 3D-Modell"}
+          </p>
+        </div>
       </div>
 
       <section className="figur-step" aria-labelledby="figur-step-question">
         <p className="figur-step__count">
-          Schritt {step + 1} von {allSteps.length} · {styleKind ? part?.label : field?.label}
+          Schritt {step + 1} von {steps.length} · {current.label}
         </p>
         <h2 className="figur-step__question" id="figur-step-question">
-          {styleKind ? part?.question : field?.question}
+          {current.question}
         </h2>
-        {styleKind && part ? <p className="figur-step__hint">{part.hint}</p> : null}
+        {current.hint ? <p className="figur-step__hint">{current.hint}</p> : null}
 
-        <div
-          className={styleKind ? "figur-options figur-options--3d" : "figur-options"}
-          role="group"
-          aria-label={styleKind ? part?.question : field?.question}
-          onKeyDown={onKeyDown}
-          ref={optionsRef}
-        >
-          {styleKind
-            ? assetsOf(styleKind).map((asset) => {
-                const selected = styles[styleKind] === asset.id;
-                const preview = { ...styles, [styleKind]: asset.id } as CharacterStyles;
-                return (
-                  <button
-                    key={asset.id}
-                    type="button"
-                    data-option=""
-                    className={selected ? "figur-option figur-option--3d is-selected" : "figur-option figur-option--3d"}
-                    aria-pressed={selected}
-                    onClick={() => chooseStyle(styleKind, asset.id)}
-                  >
-                    <StylePreview styles={preview} label={`${asset.label} in 3D`} />
-                    <span className="figur-option__label">{asset.label}</span>
-                    {selected ? <span className="figur-option__check" aria-hidden="true">✓</span> : null}
-                  </button>
-                );
-              })
-            : field?.options.map((option, index) => {
-                const selected = avatar[current as AvatarFieldId] === index;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    data-option=""
-                    className={selected ? "figur-option is-selected" : "figur-option"}
-                    aria-pressed={selected}
-                    onClick={() => choose(index)}
-                  >
-                    {option.color && option.color.startsWith("#") ? (
-                      <span
-                        className="figur-option__swatch"
-                        style={{ background: option.color }}
-                        aria-hidden="true"
-                      />
-                    ) : null}
-                    <span className="figur-option__label">{option.label}</span>
-                    {selected ? <span className="figur-option__check" aria-hidden="true">✓</span> : null}
-                  </button>
-                );
-              })}
-        </div>
+        {current.groups.map((group, groupIndex) => {
+          const groupLabel = group.label;
+          return (
+            <div className="figur-group" key={`${current.id}-${groupIndex}`}>
+              {current.groups.length > 1 ? (
+                <h3 className="figur-group__title">{groupLabel}</h3>
+              ) : null}
+              <div
+                className={group.kind === "part" ? "figur-options figur-options--3d" : "figur-options"}
+                role="group"
+                aria-label={group.question}
+                onKeyDown={onKeyDown}
+              >
+                {group.kind === "part"
+                  ? assetsOf(group.part).map((asset) => {
+                      const selected = styles[group.part] === asset.id;
+                      const preview = { ...styles, [group.part]: asset.id } as CharacterStyles;
+                      return (
+                        <button
+                          key={asset.id}
+                          type="button"
+                          data-option=""
+                          className={
+                            selected
+                              ? "figur-option figur-option--3d is-selected"
+                              : "figur-option figur-option--3d"
+                          }
+                          aria-pressed={selected}
+                          onClick={() => chooseStyle(group.part, asset.id)}
+                        >
+                          <StylePreview styles={preview} label={`${asset.label} in 3D`} />
+                          <span className="figur-option__label">{asset.label}</span>
+                          {selected ? (
+                            <span className="figur-option__check" aria-hidden="true">
+                              ✓
+                            </span>
+                          ) : null}
+                        </button>
+                      );
+                    })
+                  : fieldById(group.field).options.map((option, index) => {
+                      const selected = avatar[group.field] === index;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          data-option=""
+                          className={selected ? "figur-option is-selected" : "figur-option"}
+                          aria-pressed={selected}
+                          onClick={() => choose(group.field, index)}
+                        >
+                          {option.color && option.color.startsWith("#") ? (
+                            <span
+                              className="figur-option__swatch"
+                              style={{ background: option.color }}
+                              aria-hidden="true"
+                            />
+                          ) : null}
+                          <span className="figur-option__label">{option.label}</span>
+                          {selected ? (
+                            <span className="figur-option__check" aria-hidden="true">
+                              ✓
+                            </span>
+                          ) : null}
+                        </button>
+                      );
+                    })}
+              </div>
+            </div>
+          );
+        })}
+
+        {current.nameField ? (
+          <label className="figur-name">
+            <span className="figur-name__label">Name</span>
+            <input
+              className="input"
+              type="text"
+              name="name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              maxLength={40}
+              required
+              autoComplete="off"
+              aria-describedby="figur-name-hint"
+            />
+            <span className="figur-name__hint" id="figur-name-hint">
+              Höchstens 40 Zeichen.
+            </span>
+          </label>
+        ) : null}
       </section>
 
       <div className="figur-actions">
@@ -223,11 +315,7 @@ export default function AvatarEditor({
         >
           Zurück
         </button>
-        <button
-          type="button"
-          className="btn btn--quiet"
-          onClick={() => setAvatar(randomAvatar())}
-        >
+        <button type="button" className="btn btn--quiet" onClick={random}>
           Zufall
         </button>
         {/*

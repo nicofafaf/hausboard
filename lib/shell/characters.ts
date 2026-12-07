@@ -16,6 +16,8 @@ export interface CharacterLine {
   paused: boolean;
   weekPoints: number;
   isViewer: boolean;
+  /** Ohne aktive Rotation – für Admins trotzdem bearbeitbar. */
+  inactive: boolean;
 }
 
 export interface CharacterCard {
@@ -50,10 +52,11 @@ export function characterLines(
   scores: PersonScore[],
   viewerId: string,
   dayKey: string,
+  includeInactive = false,
 ): CharacterLine[] {
   const byPerson = new Map(scores.map((row) => [row.personId, row]));
   return people
-    .filter((person) => person.active)
+    .filter((person) => includeInactive || person.active)
     .map((person) => ({
       id: person.id,
       name: person.name,
@@ -63,6 +66,7 @@ export function characterLines(
       paused: isPausedOn(pauses, person.id, dayKey),
       weekPoints: byPerson.get(person.id)?.week ?? 0,
       isViewer: person.id === viewerId,
+      inactive: !person.active,
     }));
 }
 

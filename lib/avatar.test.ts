@@ -6,8 +6,6 @@ import AvatarPortrait from "../components/avatar/AvatarPortrait";
 import {
   AVATAR_FIELDS,
   DEFAULT_AVATAR,
-  GUEST_STEP_FIELDS,
-  avatarSteps,
   canEditAvatar,
   describeAvatar,
   encodeAvatar,
@@ -152,23 +150,7 @@ describe("Beschreibung für die Vorlesehilfe", () => {
   });
 });
 
-describe("Schritte und Rechte", () => {
-  it("der Editor hat einen Schritt je Feld", () => {
-    const steps = avatarSteps(false);
-    expect(steps).toHaveLength(AVATAR_FIELDS.length);
-    expect(steps.map((step) => step.id)).toEqual(AVATAR_FIELDS.map((field) => field.id));
-    for (const step of steps) {
-      expect(step.options.length).toBeGreaterThan(0);
-      expect(step.question.length).toBeGreaterThan(0);
-    }
-  });
-
-  it("die Gäste-Schnellversion hat vier Schritte", () => {
-    const steps = avatarSteps(true);
-    expect(steps).toHaveLength(4);
-    expect(steps.map((step) => step.id)).toEqual([...GUEST_STEP_FIELDS]);
-  });
-
+describe("Rechte", () => {
   it("nur die eigene Figur, Admin darf alle", () => {
     expect(canEditAvatar({ personId: "nico", role: "FAMILY" }, "nico")).toBe(true);
     expect(canEditAvatar({ personId: "nico", role: "FAMILY" }, "selina")).toBe(false);

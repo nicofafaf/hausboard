@@ -3,14 +3,13 @@ import { redirect } from "next/navigation";
 import AvatarEditor from "@/components/avatar/AvatarEditor";
 import { clearAvatarAction, saveAvatarAction, saveGuestAvatarAction } from "@/lib/avatarActions";
 import { getViewer } from "@/lib/auth";
-import { canEditAvatar, DEFAULT_AVATAR, GUEST_STEP_FIELDS, AVATAR_FIELDS, parseAvatarSeed } from "@/lib/avatar";
+import { canEditAvatar, DEFAULT_AVATAR, parseAvatarSeed } from "@/lib/avatar";
+import { EDITOR_STEPS, GUEST_EDITOR_STEPS } from "@/lib/avatarEditor";
 import { resolveStyles } from "@/lib/characters/assets";
 import { getRoom } from "@/lib/games/runtime";
 import { loadPerson } from "@/lib/repo";
 
 export const dynamic = "force-dynamic";
-
-const ALL_STEPS = AVATAR_FIELDS.map((field) => field.id);
 
 /** Figur bauen: voll für die Familie, in vier Schritten für Gäste. */
 export default async function FigurPage({
@@ -52,11 +51,11 @@ export default async function FigurPage({
         <AvatarEditor
           initialAvatar={parseAvatarSeed(me.avatarSeed) ?? DEFAULT_AVATAR}
           initialStyles={resolveStyles(me.avatarStyles ?? null, me.avatarSeed)}
-          steps={[...GUEST_STEP_FIELDS]}
+          steps={GUEST_EDITOR_STEPS}
           action={saveGuestAvatarAction}
           code={code}
           heading={`Figur für ${me.name}`}
-          note="Acht Schritte, gilt für den Abend. Der Gastgeber sieht sie am TV."
+          note={`${GUEST_EDITOR_STEPS.length} Schritte, gilt für den Abend. Der Gastgeber sieht sie am TV.`}
           backHref={`/spiele/${room.game}/${code}`}
         />
       </div>
@@ -77,12 +76,12 @@ export default async function FigurPage({
   return (
     <div className="page">
       {params.gespeichert ? (
-        <p className="notice" role="status">
+        <p className="notice" role="status" aria-live="polite">
           Figur gespeichert. Am TV und in der Hausansicht ist sie sofort zu sehen.
         </p>
       ) : null}
       {params.geloescht ? (
-        <p className="notice" role="status">
+        <p className="notice" role="status" aria-live="polite">
           Figur entfernt – es gilt wieder die Initiale.
         </p>
       ) : null}
@@ -92,8 +91,16 @@ export default async function FigurPage({
         </p>
       ) : null}
 
+      {!own ? (
+        <p className="notice" role="note">
+          Du bearbeitest als Admin die Figur von {person.name}. Gespeichert wird nur diese
+          Person – deine eigene Figur bleibt unverändert.
+        </p>
+      ) : null}
+
       <AvatarEditor
         initialAvatar={stored}
+        initialName={person.name}
         initialStyles={resolveStyles(
           {
             body: person.bodyStyle,
@@ -103,12 +110,12 @@ export default async function FigurPage({
           },
           person.avatarSeed,
         )}
-        steps={ALL_STEPS}
+        steps={EDITOR_STEPS}
         action={saveAvatarAction}
         personId={person.id}
         heading={own ? "Deine Figur" : `Figur von ${person.name}`}
-        note="Siebzehn Schritte, jederzeit unterbrechbar. Frisur, Bart und Augenbrauen sind echte Modelle – sie erscheinen genauso am TV."
-        backHref="/haus"
+        note={`${EDITOR_STEPS.length} Schritte, jederzeit unterbrechbar. Die Hauptvorschau ist das echte 3D-Modell; nur Hose und Schuhe zeigen bewusst 2D.`}
+        backHref={own ? "/haus" : "/bereich/charaktere"}
       />
 
       {person.avatarSeed ? (

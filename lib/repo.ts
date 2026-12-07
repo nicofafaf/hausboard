@@ -703,6 +703,10 @@ export async function loadPerson(id: string) {
 }
 
 /** Figur speichern; ein leerer Wert nimmt sie wieder weg. */
+export async function savePersonName(personId: string, name: string): Promise<void> {
+  await prisma.person.update({ where: { id: personId }, data: { name } });
+}
+
 export async function savePersonAvatar(personId: string, seed: string | null): Promise<void> {
   // „Figur entfernen“ nimmt auch die 3D-Teile mit – sonst bliebe eine halbe Figur.
   await prisma.person.update({

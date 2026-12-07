@@ -50,7 +50,9 @@ export default function InstallHint() {
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
 
-  if (pathname?.startsWith("/tv") || !visible) return null;
+  // Auf dem Figuren-Editor würde der Hinweis die Vorschau und die letzte
+  // Knopfreihe verdecken – dort ist er bewusst aus.
+  if (pathname?.startsWith("/tv") || pathname?.startsWith("/figur") || !visible) return null;
 
   const install = async () => {
     if (!deferred) return;

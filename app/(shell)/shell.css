@@ -995,6 +995,24 @@ body:has(.areapage) .footer {
   color: var(--muted);
 }
 
+.people__edit {
+  flex: 0 0 auto;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .people__item {
+    flex-wrap: wrap;
+  }
+
+  .people__edit {
+    margin-left: 0;
+  }
+}
+
 /* Einstellungen: was bekannt ist, in einer ruhigen Liste. */
 .settings {
   display: grid;

@@ -22,12 +22,14 @@ export default async function CharacterAreaPage() {
   const snapshot = await loadSnapshot(dayKey);
   const people = snapshot.people.filter((person) => person.active);
   const scores = buildScoreBoard(people, await loadScoreEntries(), dayKey);
+  const isAdmin = viewer.role === "ADMIN";
   const lines = characterLines(
     snapshot.people,
     snapshot.pauses,
     scores.rows,
     viewer.personId,
     dayKey,
+    isAdmin,
   );
 
   return (
@@ -35,7 +37,7 @@ export default async function CharacterAreaPage() {
       content={{
         title: "Charaktere",
         sentence:
-          "Wer mitspielt: Figur, Rolle und Punkte dieser Woche – deine eigene Figur baust du im Editor.",
+          "Wer mitspielt: Figur, Rolle und Punkte dieser Woche – deine eigene Figur baust du im Editor, als Admin auch die der anderen.",
         cards: characterCards(
           snapshot.people,
           scores.rows,
@@ -80,12 +82,22 @@ export default async function CharacterAreaPage() {
                   <span className="people__meta">
                     {line.roleLabel}
                     {line.paused ? " · pausiert" : ""}
+                    {line.inactive ? " · nicht in Rotation" : ""}
                   </span>
                   <span className="people__points">
                     {line.weekPoints} Punkte diese Woche
                     {line.hasFigure ? "" : " · noch ohne eigene Figur"}
                   </span>
                 </span>
+                {isAdmin || line.isViewer ? (
+                  <a
+                    className="btn btn--quiet people__edit"
+                    href={`/figur?person=${line.id}`}
+                    aria-label={`Figur von ${line.name} bearbeiten`}
+                  >
+                    Bearbeiten
+                  </a>
+                ) : null}
               </li>
               );
             })}

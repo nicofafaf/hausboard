@@ -8,7 +8,7 @@
  * jede Person darf jedes Teil wählen.
  */
 import { avatarModelFor, type AvatarModel } from "../avatar3d";
-import { parseAvatarSeed, type Avatar } from "../avatar";
+import { parseAvatarSeed, type Avatar, type AvatarFieldId } from "../avatar";
 
 export type CharacterPartKind = "body" | "hair" | "beard" | "brows";
 
@@ -203,6 +203,36 @@ const HAIR_BY_SEED: Record<string, string> = {
 
 function bodyFor(model: AvatarModel): string {
   return model === "female" ? "body_female" : "body_male";
+}
+
+/** Die 3D-Frisur, die zu einer Seed-Frisur gehört – ohne eigenes Menü. */
+export function hairStyleFor(avatar: Avatar, body = "body_male"): string {
+  if (avatar.hair === 0 && body === "body_female") return "hair_buzzed_female";
+  return HAIR_BY_SEED[hairSeedName(avatar)] ?? "hair_simple_parted";
+}
+
+/** Bart und Brauen folgen der Seed-Auswahl; die GLBs haben je zwei Formen. */
+export function beardStyleFor(avatar: Avatar): string {
+  return avatar.beard === 0 ? "beard_none" : "beard_full";
+}
+
+export function browsStyleFor(avatar: Avatar): string {
+  return avatar.brows >= 2 ? "brows_female" : "brows_regular";
+}
+
+/**
+ * Eine Auswahl im Editor aktualisiert genau die betroffenen 3D-Teile. So gibt
+ * es ein Menü je Einstellung und trotzdem sofort das passende Modell.
+ */
+export function stylesForField(
+  avatar: Avatar,
+  current: CharacterStyles,
+  field: AvatarFieldId,
+): CharacterStyles {
+  if (field === "hair") return { ...current, hair: hairStyleFor(avatar, current.body) };
+  if (field === "beard") return { ...current, beard: beardStyleFor(avatar) };
+  if (field === "brows") return { ...current, brows: browsStyleFor(avatar) };
+  return current;
 }
 
 /**

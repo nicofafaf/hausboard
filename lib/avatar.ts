@@ -44,7 +44,9 @@ export type AvatarFieldId =
   | "shirt"
   | "pattern"
   | "height"
-  | "hat";
+  | "hat"
+  | "pants"
+  | "shoes";
 
 export const AVATAR_FIELDS: readonly AvatarField[] = [
   {
@@ -196,6 +198,28 @@ export const AVATAR_FIELDS: readonly AvatarField[] = [
       { id: "stirnband", label: "Stirnband", say: "mit Stirnband", color: "#c9a227" },
     ],
   },
+  {
+    id: "pants",
+    label: "Hose",
+    question: "Welche Hosenfarbe?",
+    options: [
+      { id: "jeans", label: "Jeans", say: "eine blaue Jeans", color: "#35506f" },
+      { id: "schwarz", label: "Schwarz", say: "eine schwarze Hose", color: "#24272b" },
+      { id: "grau", label: "Grau", say: "eine graue Hose", color: "#666b70" },
+      { id: "braun", label: "Braun", say: "eine braune Hose", color: "#6b503a" },
+    ],
+  },
+  {
+    id: "shoes",
+    label: "Schuhe",
+    question: "Welche Schuhe?",
+    options: [
+      { id: "sneaker", label: "Sneaker", say: "weiße Sneaker", color: "#e7e2d8" },
+      { id: "schwarz", label: "Schwarz", say: "schwarze Schuhe", color: "#1b1e22" },
+      { id: "braun", label: "Braun", say: "braune Schuhe", color: "#5a3a24" },
+      { id: "gruen", label: "Grün", say: "grüne Schuhe", color: "#4a7d55" },
+    ],
+  },
 ] as const;
 
 export type Avatar = Record<AvatarFieldId, number>;
@@ -215,10 +239,9 @@ export const DEFAULT_AVATAR: Avatar = {
   pattern: 0,
   height: 1,
   hat: 0,
+  pants: 0,
+  shoes: 0,
 };
-
-/** Die Schnellversion für Gäste: vier Schritte statt dreizehn. */
-export const GUEST_STEP_FIELDS: readonly AvatarFieldId[] = ["face", "hair", "shirt", "hat"];
 
 function clampField(id: AvatarFieldId, value: number): number {
   const field = AVATAR_FIELDS.find((entry) => entry.id === id);
@@ -238,10 +261,14 @@ export function optionFor(id: AvatarFieldId, avatar: Avatar): AvatarOption {
   return field.options[clampField(id, avatar[id])] ?? field.options[0];
 }
 
-/** Jede Ziffer im Seed steht für ein Feld; ein Zeichen zu wenig ist kaputt. */
+/**
+ * Jede Ziffer im Seed steht für ein Feld. Alte Seeds ohne Hose/Schuhe
+ * (14 Zeichen) bleiben gültig und bekommen die Standardwerte.
+ */
 export function isAvatarSeed(value: unknown): value is string {
   if (typeof value !== "string") return false;
-  if (value.length !== AVATAR_FIELDS.length + 1) return false;
+  const legacyLength = 1 + 13;
+  if (value.length !== AVATAR_FIELDS.length + 1 && value.length !== legacyLength) return false;
   if (!value.startsWith(AVATAR_VERSION)) return false;
   for (const char of value.slice(1)) {
     const index = DIGITS.indexOf(char);
@@ -266,9 +293,11 @@ export function parseAvatarSeed(seed: string | null | undefined): Avatar {
   if (!isAvatarSeed(seed)) return { ...DEFAULT_AVATAR };
   const avatar = { ...DEFAULT_AVATAR };
   AVATAR_FIELDS.forEach((field, index) => {
-    const raw = DIGITS.indexOf(seed[index + 1]);
+    const char = seed[index + 1];
+    if (char === undefined) return;
+    const raw = DIGITS.indexOf(char);
     const max = field.options.length - 1;
-    avatar[field.id] = raw > max ? DEFAULT_AVATAR[field.id] : raw;
+    avatar[field.id] = raw < 0 || raw > max ? DEFAULT_AVATAR[field.id] : raw;
   });
   return avatar;
 }
@@ -291,6 +320,8 @@ export interface AvatarColors {
   skin: string;
   hair: string;
   shirt: string;
+  pants: string;
+  shoes: string;
 }
 
 export function avatarColors(avatar: Avatar): AvatarColors {
@@ -301,6 +332,8 @@ export function avatarColors(avatar: Avatar): AvatarColors {
         ? (optionFor("skin", avatar).color ?? "#dbae87")
         : (optionFor("hairColor", avatar).color ?? "#5a3a24"),
     shirt: optionFor("shirt", avatar).color ?? "#3f6ea8",
+    pants: optionFor("pants", avatar).color ?? "#35506f",
+    shoes: optionFor("shoes", avatar).color ?? "#e7e2d8",
   };
 }
 
@@ -328,6 +361,7 @@ export function describeAvatar(avatar: Avatar): string {
   parts.push(optionFor("shirt", avatar).say);
   const pattern = patternId(avatar);
   if (pattern !== "solid") parts.push(optionFor("pattern", avatar).say);
+  parts.push(optionFor("pants", avatar).say, optionFor("shoes", avatar).say);
 
   const glasses = optionFor("glasses", avatar);
   if (glasses.id !== "keine") parts.push(glasses.say);
@@ -349,25 +383,4 @@ export function canEditAvatar(viewer: AvatarViewer | null, targetId: string): bo
   if (!viewer) return false;
   if (viewer.personId === targetId) return true;
   return viewer.role === "ADMIN";
-}
-
-export interface AvatarStep {
-  id: AvatarFieldId;
-  label: string;
-  question: string;
-  options: readonly AvatarOption[];
-}
-
-/** Die Schritte des Editors: die volle Fassung oder die Schnellversion. */
-export function avatarSteps(quick = false): AvatarStep[] {
-  const ids = quick ? GUEST_STEP_FIELDS : AVATAR_FIELDS.map((field) => field.id);
-  return ids.map((id) => {
-    const field = fieldById(id);
-    return {
-      id: field.id,
-      label: field.label,
-      question: field.question,
-      options: field.options,
-    };
-  });
 }

@@ -51,6 +51,7 @@ describe("Charaktere", () => {
     expect(lines).toHaveLength(2);
     expect(lines[0]).toMatchObject({
       name: "Nico",
+      inactive: false,
       hasFigure: true,
       figureSeed: "seed-1",
       weekPoints: 7,
@@ -63,6 +64,13 @@ describe("Charaktere", () => {
       weekPoints: 3,
       isViewer: true,
     });
+  });
+
+  it("zeigt dem Admin auch Personen ohne Rotation", () => {
+    const people = [person(), person({ id: "p3", name: "Biggi", role: "FAMILY", active: false })];
+    const lines = characterLines(people, [], [], "p1", DAY, true);
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toMatchObject({ name: "Biggi", inactive: true, weekPoints: 0 });
   });
 
   it("zählt Personen, Figuren und Wochenpunkte aus den Daten", () => {
