@@ -4,9 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getViewer } from "./auth";
 import { canEditAvatar, isAvatarSeed, parseAvatarSeed, encodeAvatar } from "./avatar";
-import { setPlayerAvatar } from "./games/engine";
+import { setPlayerAvatar, setPlayerStyles } from "./games/engine";
 import { getRoom, mutateRoom } from "./games/runtime";
-import { loadPerson, savePersonAvatar } from "./repo";
+import { stylesFromForm } from "./characters/assets";
+import { loadPerson, savePersonAvatar, savePersonAvatarStyles } from "./repo";
 
 function refresh() {
   revalidatePath("/");
@@ -14,6 +15,7 @@ function refresh() {
   revalidatePath("/tv");
   revalidatePath("/muell");
   revalidatePath("/haus");
+  revalidatePath("/bereich/charaktere");
 }
 
 function fail(message: string): never {
@@ -39,7 +41,9 @@ export async function saveAvatarAction(formData: FormData): Promise<void> {
   const raw = formData.get("seed");
   const seed = isAvatarSeed(raw) ? raw : encodeAvatar(parseAvatarSeed(String(raw ?? "")));
 
+  const styles = stylesFromForm((name: string) => formData.get(name), seed);
   await savePersonAvatar(targetId, seed);
+  await savePersonAvatarStyles(targetId, styles);
   refresh();
   redirect(`/figur?gespeichert=1${targetId === viewer.personId ? "" : `&person=${targetId}`}`);
 }
@@ -74,8 +78,11 @@ export async function saveGuestAvatarAction(formData: FormData): Promise<void> {
   const playerId = viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`;
   const raw = formData.get("seed");
   const seed = encodeAvatar(parseAvatarSeed(String(raw ?? "")));
+  const styles = stylesFromForm((name: string) => formData.get(name), seed);
 
-  mutateRoom(code, (current) => setPlayerAvatar(current, playerId, seed));
+  mutateRoom(code, (current) =>
+    setPlayerStyles(setPlayerAvatar(current, playerId, seed), playerId, styles),
+  );
   redirect(`/spiele/${room.game}/${code}`);
 }
 
@@ -95,6 +102,6 @@ export async function clearGuestAvatarAction(formData: FormData): Promise<void> 
   }
   if (!playerId.startsWith("g:")) redirect(`/spiele/${room.game}/${code}`);
 
-  mutateRoom(code, (current) => setPlayerAvatar(current, playerId, null));
+  mutateRoom(code, (current) => setPlayerStyles(setPlayerAvatar(current, playerId, null), playerId, null));
   redirect(`/spiele/${room.game}/${code}`);
 }

@@ -30,6 +30,13 @@ model Person {
   /// Figur als kompakter Seed (lib/avatar.ts) – nie ein Bild.
   avatarSeed String?
 
+  /// Gewählte 3D-Teile (lib/characters/assets.ts): je ein Asset-Bezeichner.
+  /// Leer heißt: die Vorgabe aus dem Seed gilt.
+  bodyStyle  String?
+  hairStyle  String?
+  beardStyle String?
+  browsStyle String?
+
   pauses            PersonPause[]
   areas             AreaOwner[]
   tasks             TaskOwner[]

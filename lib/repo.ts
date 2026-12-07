@@ -1,3 +1,4 @@
+import type { CharacterStyles } from "@/lib/characters/assets";
 /**
  * Datenzugriffsschicht. Alle Prisma-Aufrufe der App laufen hier durch,
  * damit ein späterer Wechsel auf Postgres/D1 nur diese Datei betrifft.
@@ -136,6 +137,10 @@ export async function loadSnapshot(dayKey: string): Promise<Snapshot> {
       rotationOrder: person.rotationOrder,
       active: person.active,
       avatarSeed: person.avatarSeed ?? null,
+      bodyStyle: person.bodyStyle ?? null,
+      hairStyle: person.hairStyle ?? null,
+      beardStyle: person.beardStyle ?? null,
+      browsStyle: person.browsStyle ?? null,
     })),
     pauses: personRows.flatMap((person) =>
       person.pauses.map((pause) => ({
@@ -683,20 +688,69 @@ export async function listWasteConfirmations(
 export async function loadPerson(id: string) {
   return prisma.person.findUnique({
     where: { id },
-    select: { id: true, name: true, role: true, active: true, avatarSeed: true },
+    select: {
+      id: true,
+      name: true,
+      role: true,
+      active: true,
+      avatarSeed: true,
+      bodyStyle: true,
+      hairStyle: true,
+      beardStyle: true,
+      browsStyle: true,
+    },
   });
 }
 
 /** Figur speichern; ein leerer Wert nimmt sie wieder weg. */
 export async function savePersonAvatar(personId: string, seed: string | null): Promise<void> {
-  await prisma.person.update({ where: { id: personId }, data: { avatarSeed: seed } });
+  // „Figur entfernen“ nimmt auch die 3D-Teile mit – sonst bliebe eine halbe Figur.
+  await prisma.person.update({
+    where: { id: personId },
+    data:
+      seed === null
+        ? {
+            avatarSeed: null,
+            bodyStyle: null,
+            hairStyle: null,
+            beardStyle: null,
+            browsStyle: null,
+          }
+        : { avatarSeed: seed },
+  });
+}
+
+/** Gewählte 3D-Teile speichern – vier Bezeichner, nie ein Bild. */
+export async function savePersonAvatarStyles(
+  personId: string,
+  styles: CharacterStyles,
+): Promise<void> {
+  await prisma.person.update({
+    where: { id: personId },
+    data: {
+      bodyStyle: styles.body,
+      hairStyle: styles.hair,
+      beardStyle: styles.beard,
+      browsStyle: styles.brows,
+    },
+  });
 }
 
 /** Eine aktive Familienperson – für Zusagen vom Handy oder vom TV. */
 export async function findFamilyPerson(id: string) {
   return prisma.person.findUnique({
     where: { id },
-    select: { id: true, name: true, role: true, active: true, avatarSeed: true },
+    select: {
+      id: true,
+      name: true,
+      role: true,
+      active: true,
+      avatarSeed: true,
+      bodyStyle: true,
+      hairStyle: true,
+      beardStyle: true,
+      browsStyle: true,
+    },
   });
 }
 

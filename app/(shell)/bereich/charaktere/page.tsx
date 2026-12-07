@@ -4,6 +4,7 @@ import { requireFamily } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import { loadScoreEntries, loadSnapshot } from "@/lib/repo";
 import { buildScoreBoard } from "@/lib/scores";
+import { avatarWithStyles, resolveStyles } from "@/lib/characters/assets";
 import { characterCards, characterLines } from "@/lib/shell/characters";
 
 export const dynamic = "force-dynamic";
@@ -49,13 +50,27 @@ export default async function CharacterAreaPage() {
       stage={
         <div className="people">
           <ul className="people__list" aria-label="Personen im Haus">
-            {lines.map((line) => (
+            {lines.map((line) => {
+              const person = snapshot.people.find((entry) => entry.id === line.id);
+              const styles = resolveStyles(
+                {
+                  body: person?.bodyStyle,
+                  hair: person?.hairStyle,
+                  beard: person?.beardStyle,
+                  brows: person?.browsStyle,
+                },
+                person?.avatarSeed ?? line.figureSeed,
+              );
+              return (
               <li
                 key={line.id}
                 className={line.isViewer ? "people__item is-viewer" : "people__item"}
               >
                 <span className="people__portrait">
-                  <AvatarPortrait seed={line.figureSeed} className="people__face" />
+                  <AvatarPortrait
+                    avatar={avatarWithStyles(line.figureSeed, styles)}
+                    className="people__face"
+                  />
                 </span>
                 <span className="people__body">
                   <span className="people__name">
@@ -72,7 +87,8 @@ export default async function CharacterAreaPage() {
                   </span>
                 </span>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       }

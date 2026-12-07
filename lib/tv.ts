@@ -21,6 +21,11 @@ export interface TvColumn {
   name: string;
   /** Figur als Seed, solange keine existiert bleibt die Initiale. */
   avatarSeed?: string | null;
+  /** Gewählte echte 3D-Teile – dieselben Werte wie im Editor. */
+  bodyStyle?: string | null;
+  hairStyle?: string | null;
+  beardStyle?: string | null;
+  browsStyle?: string | null;
   tasks: TvTask[];
   openCount: number;
   doneCount: number;
@@ -100,6 +105,10 @@ export function buildTvView(snapshot: Snapshot, scores: ScoreBoard): TvView {
       personId: person.id,
       name: person.name,
       avatarSeed: person.avatarSeed ?? null,
+      bodyStyle: person.bodyStyle ?? null,
+      hairStyle: person.hairStyle ?? null,
+      beardStyle: person.beardStyle ?? null,
+      browsStyle: person.browsStyle ?? null,
       tasks: personTasks,
       openCount: personTasks.length - doneCount,
       doneCount,

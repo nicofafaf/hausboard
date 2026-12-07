@@ -5936,6 +5936,73 @@ h1, h2, h3, strong, b {
   font-weight: 700;
 }
 
+.figur-step__hint {
+  margin: -6px 0 12px;
+  color: var(--muted);
+  font-size: var(--type-text);
+}
+
+/* Echte 3D-Teile: jede Kachel rendert ihr GLB selbst. */
+.figur-options--3d {
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+}
+
+.figur-option--3d {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px;
+  min-height: 44px;
+}
+
+.figur-option--3d .figur-option__label {
+  text-align: center;
+}
+
+.figur-option--3d .figur-option__check {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  margin: 0;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: var(--type-text);
+}
+
+.figur-preview3d {
+  display: block;
+  width: 100%;
+  height: 104px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, rgba(201, 162, 39, 0.16), transparent 70%), var(--surface);
+}
+
+.figur-preview3d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Am Handy eine Reihe zum Wischen statt eines zweispaltigen Rasters. */
+@media (max-width: 600px) {
+  .figur-options--3d {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 46%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    padding-bottom: 6px;
+  }
+
+  .figur-option--3d {
+    scroll-snap-align: start;
+  }
+}
+
 .figur-actions {
   display: flex;
   flex-wrap: wrap;

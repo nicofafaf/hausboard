@@ -13,6 +13,11 @@ export interface PersonRecord {
   active: boolean;
   /** Figur als Seed; null heißt: es gilt weiter die Initiale. */
   avatarSeed?: string | null;
+  /** Gewählte echte 3D-Teile; null heißt: die Vorgabe aus dem Seed gilt. */
+  bodyStyle?: string | null;
+  hairStyle?: string | null;
+  beardStyle?: string | null;
+  browsStyle?: string | null;
 }
 
 export interface PauseRecord {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { avatarWithStyles, resolveStyles } from "@/lib/characters/assets";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
@@ -332,6 +333,15 @@ export default function TvScreen({
                   figures={people.map((person, index) => ({
                     id: person.personId,
                     seed: person.avatarSeed ?? "",
+                    styles: resolveStyles(
+                      {
+                        body: person.bodyStyle,
+                        hair: person.hairStyle,
+                        beard: person.beardStyle,
+                        brows: person.browsStyle,
+                      },
+                      person.avatarSeed,
+                    ),
                     clip: "idle" as const,
                     place: index,
                   }))}
@@ -340,7 +350,20 @@ export default function TvScreen({
                     <div className="tvx-people3d__svg">
                       {people.map((person) => (
                         <span key={person.personId} className="tvx-people3d__person">
-                          <AvatarPortrait seed={person.avatarSeed} />
+                          <AvatarPortrait
+                            avatar={avatarWithStyles(
+                              person.avatarSeed,
+                              resolveStyles(
+                                {
+                                  body: person.bodyStyle,
+                                  hair: person.hairStyle,
+                                  beard: person.beardStyle,
+                                  brows: person.browsStyle,
+                                },
+                                person.avatarSeed,
+                              ),
+                            )}
+                          />
                           <span>{person.name}</span>
                         </span>
                       ))}

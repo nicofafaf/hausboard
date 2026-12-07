@@ -36,6 +36,7 @@ import {
   startGame,
 } from "./games/runtime";
 import { spielabendRollen } from "./games/spielabend/logic";
+import { resolveStyles } from "./characters/assets";
 import { loadPerson } from "./repo";
 
 async function viewerPlayer(): Promise<NewPlayer> {
@@ -49,6 +50,15 @@ async function viewerPlayer(): Promise<NewPlayer> {
       name: viewer.name,
       guest: false,
       avatarSeed: person?.avatarSeed ?? null,
+      avatarStyles: resolveStyles(
+        {
+          body: person?.bodyStyle,
+          hair: person?.hairStyle,
+          beard: person?.beardStyle,
+          brows: person?.browsStyle,
+        },
+        person?.avatarSeed,
+      ),
     };
   }
   return { id: `g:${viewer.sessionId}`, name: "Gast", guest: true };

@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveStyles } from "@/lib/characters/assets";
 import { useEffect, useRef, useState } from "react";
 import type { PublicRoom } from "@/lib/games/engine";
 import {
@@ -179,6 +180,7 @@ export default function RallyeTv({ code, initial }: { code: string; initial: Pub
                   return {
                     id: player.id,
                     seed: player.avatarSeed ?? "",
+                    styles: resolveStyles(player.avatarStyles, player.avatarSeed),
                     at: { x: center.left / 100, y: (center.top + 3) / 100 },
                     clip:
                       rallye?.lastMove?.playerId === player.id && !reduced

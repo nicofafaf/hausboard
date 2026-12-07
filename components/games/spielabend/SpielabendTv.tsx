@@ -1,5 +1,6 @@
 "use client";
 
+import { resolveStyles } from "@/lib/characters/assets";
 import { useEffect, useState } from "react";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
@@ -194,6 +195,7 @@ export default function SpielabendTv({ code, initial }: { code: string; initial:
                 return {
                   id: row.playerId,
                   seed: player?.avatarSeed ?? "",
+                  styles: resolveStyles(player?.avatarStyles, player?.avatarSeed),
                   clip: row.place === 1 ? ("cheer" as const) : ("idle" as const),
                   place: row.place - 1,
                 };

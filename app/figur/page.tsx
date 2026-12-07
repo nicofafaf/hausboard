@@ -4,6 +4,7 @@ import AvatarEditor from "@/components/avatar/AvatarEditor";
 import { clearAvatarAction, saveAvatarAction, saveGuestAvatarAction } from "@/lib/avatarActions";
 import { getViewer } from "@/lib/auth";
 import { canEditAvatar, DEFAULT_AVATAR, GUEST_STEP_FIELDS, AVATAR_FIELDS, parseAvatarSeed } from "@/lib/avatar";
+import { resolveStyles } from "@/lib/characters/assets";
 import { getRoom } from "@/lib/games/runtime";
 import { loadPerson } from "@/lib/repo";
 
@@ -50,11 +51,12 @@ export default async function FigurPage({
       <div className="page">
         <AvatarEditor
           initialAvatar={parseAvatarSeed(me.avatarSeed) ?? DEFAULT_AVATAR}
+          initialStyles={resolveStyles(me.avatarStyles ?? null, me.avatarSeed)}
           steps={[...GUEST_STEP_FIELDS]}
           action={saveGuestAvatarAction}
           code={code}
           heading={`Figur für ${me.name}`}
-          note="Vier Schritte, gilt für den Abend. Der Gastgeber sieht sie am TV."
+          note="Acht Schritte, gilt für den Abend. Der Gastgeber sieht sie am TV."
           backHref={`/spiele/${room.game}/${code}`}
         />
       </div>
@@ -92,11 +94,20 @@ export default async function FigurPage({
 
       <AvatarEditor
         initialAvatar={stored}
+        initialStyles={resolveStyles(
+          {
+            body: person.bodyStyle,
+            hair: person.hairStyle,
+            beard: person.beardStyle,
+            brows: person.browsStyle,
+          },
+          person.avatarSeed,
+        )}
         steps={ALL_STEPS}
         action={saveAvatarAction}
         personId={person.id}
         heading={own ? "Deine Figur" : `Figur von ${person.name}`}
-        note="Dreizehn Schritte, jederzeit unterbrechbar. Die Vorschau zeigt dieselbe Figur wie später am TV."
+        note="Siebzehn Schritte, jederzeit unterbrechbar. Frisur, Bart und Augenbrauen sind echte Modelle – sie erscheinen genauso am TV."
         backHref="/haus"
       />
 

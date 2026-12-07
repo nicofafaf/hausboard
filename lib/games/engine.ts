@@ -1,3 +1,4 @@
+import type { CharacterStyles } from "@/lib/characters/assets";
 /**
  * Spiele-Engine: reine Funktionen auf einem Raum-Objekt. Kein Netzwerk, keine
  * Timer, keine Datenbank – dadurch testbar und ohne Nebenwirkungen.
@@ -115,6 +116,8 @@ export interface NewPlayer {
   guest: boolean;
   /** Figur als Seed; bei Gästen gilt sie nur für diesen Abend. */
   avatarSeed?: string | null;
+  /** Gewählte 3D-Teile; bei Gästen ebenso nur für diesen Abend. */
+  avatarStyles?: CharacterStyles | null;
 }
 
 /** Neue Runde: Gäste dürfen keine eigene Runde eröffnen. */
@@ -126,7 +129,13 @@ export function createRoom(
 ): Room {
   if (host.guest) throw new Error("Gäste können keine Runde starten.");
   const players: GamePlayer[] = [
-    { id: host.id, name: host.name, guest: false, avatarSeed: host.avatarSeed ?? null },
+    {
+      id: host.id,
+      name: host.name,
+      guest: false,
+      avatarSeed: host.avatarSeed ?? null,
+      avatarStyles: host.avatarStyles ?? null,
+    },
   ];
   const base = {
     code,
@@ -243,6 +252,24 @@ export function setPlayerAvatar(room: Room, playerId: string, seed: string | nul
   return next;
 }
 
+/**
+ * Gewählte 3D-Teile einer Spielperson setzen oder verwerfen. Wie der Seed
+ * reine Anzeige – die Regeln der Runde bleiben unberührt.
+ */
+export function setPlayerStyles(
+  room: Room,
+  playerId: string,
+  styles: CharacterStyles | null,
+): Room {
+  if (!playerById(room, playerId)) return room;
+  const next = structuredClone(room);
+  next.players = next.players.map((player) =>
+    player.id === playerId ? { ...player, avatarStyles: styles } : player,
+  );
+  next.updatedAt = Date.now();
+  return next;
+}
+
 export function canJoin(room: Room): boolean {
   const limit =
     room.game === "rallye" || room.game === "spielabend" ? RALLYE_MAX_PLAYERS : MAX_PLAYERS;
@@ -256,7 +283,13 @@ export function joinRoom(room: Room, player: NewPlayer, now: number = Date.now()
     // Wer später eine Figur baut, kommt mit Seed zurück – der Platz zieht mit.
     if (!existing.avatarSeed && player.avatarSeed) {
       next.players = next.players.map((entry) =>
-        entry.id === player.id ? { ...entry, avatarSeed: player.avatarSeed } : entry,
+        entry.id === player.id
+          ? {
+              ...entry,
+              avatarSeed: player.avatarSeed,
+              avatarStyles: player.avatarStyles ?? entry.avatarStyles ?? null,
+            }
+          : entry,
       );
       next.updatedAt = now;
     }
@@ -265,7 +298,13 @@ export function joinRoom(room: Room, player: NewPlayer, now: number = Date.now()
   if (!canJoin(next)) throw new Error("Die Runde läuft bereits.");
   next.players = [
     ...next.players,
-    { id: player.id, name: player.name, guest: player.guest, avatarSeed: player.avatarSeed ?? null },
+    {
+      id: player.id,
+      name: player.name,
+      guest: player.guest,
+      avatarSeed: player.avatarSeed ?? null,
+      avatarStyles: player.avatarStyles ?? null,
+    },
   ];
   log(next, now, `${player.name} ist dabei.`);
   return next;

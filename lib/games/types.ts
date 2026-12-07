@@ -1,3 +1,5 @@
+import type { CharacterStyles } from "@/lib/characters/assets";
+
 /** Typen und Katalog-Metadaten für die Spiele. */
 import type { MinigameId, MinigameResult, MinigameRun } from "./rallye/minigames/framework";
 
@@ -146,6 +148,8 @@ export interface GamePlayer {
   guest: boolean;
   /** Figur als Seed; bei Gästen nur für diesen Abend. */
   avatarSeed?: string | null;
+  /** Gewählte 3D-Teile; bei Gästen ebenso nur für diesen Abend. */
+  avatarStyles?: CharacterStyles | null;
 }
 
 export type GamePhase =

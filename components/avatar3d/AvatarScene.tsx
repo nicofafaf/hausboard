@@ -10,6 +10,8 @@ import { useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { assetFor, type CharacterStyles } from "@/lib/characters/assets";
+import { FIGURE_UNITS, PartAttachment, normalizeFigure } from "./figureParts";
 import {
   AVATAR_ANIMATIONS,
   averageFps,
@@ -28,6 +30,8 @@ export interface StageFigure {
   at?: { x: number; y: number };
   /** Reihenfolge/Platzierung in Reihe und auf dem Podest. */
   place?: number;
+  /** Gewählte echte Teile; ohne Angabe entscheidet der Seed. */
+  styles?: CharacterStyles | null;
 }
 
 export type StageLayout = "row" | "board" | "podium";
@@ -40,33 +44,10 @@ export interface AvatarSceneProps {
   debugColors?: boolean;
 }
 
-/** Auf diese Höhe wird jedes Modell gebracht, egal was der Export liefert. */
-const FIGURE_UNITS = 1.75;
-
 const INK = "#0b0d10";
 /** Brett: so viele Welteinheiten stecken in einem Pixel. */
 const BOARD_PX = 1;
 const BOARD_FIGURE_PX = 78;
-
-/**
- * Modelle kommen in fremden Einheiten und mit beliebigem Ursprung. Hier wird
- * jedes Modell auf eine feste Höhe gebracht und mit den Füßen auf den Boden
- * gestellt – sonst steht die Figur halb im Haus.
- */
-function normalize(root: THREE.Object3D) {
-  root.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(root);
-  const size = new THREE.Vector3();
-  box.getSize(size);
-  const factor = FIGURE_UNITS / (size.y || FIGURE_UNITS);
-  root.scale.multiplyScalar(factor);
-  root.updateMatrixWorld(true);
-  const fitted = new THREE.Box3().setFromObject(root);
-  root.position.y -= fitted.min.y;
-  root.position.x -= (fitted.min.x + fitted.max.x) / 2;
-  root.position.z -= (fitted.min.z + fitted.max.z) / 2;
-  return root;
-}
 
 function materialColorFor(
   material: THREE.Material,
@@ -203,11 +184,16 @@ function Figure({
   walking: boolean;
 }) {
   const look = useMemo(() => avatar3dLook(figure.seed), [figure.seed]);
-  const { scene } = useGLTF(look.modelUrl);
+  const styles = figure.styles ?? null;
+  const bodyAsset = assetFor("body", styles?.body);
+  const hairAsset = assetFor("hair", styles?.hair);
+  const beardAsset = assetFor("beard", styles?.beard);
+  const browsAsset = assetFor("brows", styles?.brows);
+  const { scene } = useGLTF(bodyAsset?.path ?? look.modelUrl);
   const root = useMemo(() => {
     const copy = cloneSkinned(scene);
     paint(copy, look, debugColors);
-    return normalize(copy);
+    return normalizeFigure(copy);
   }, [scene, look, debugColors]);
 
   const mixer = useMemo(() => new THREE.AnimationMixer(root), [root]);
@@ -260,7 +246,10 @@ function Figure({
   return (
     <group ref={group} scale={scale}>
       <primitive object={root} />
-      {look.hasHair ? (
+      <PartAttachment parent={root} path={hairAsset?.none ? null : hairAsset?.path} />
+      <PartAttachment parent={root} path={beardAsset?.none ? null : beardAsset?.path} />
+      <PartAttachment parent={root} path={browsAsset?.path} />
+      {look.hasHair && !hairAsset?.path ? (
         <mesh position={[0, FIGURE_UNITS * 0.937, 0]} castShadow>
           <sphereGeometry args={[0.122, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2.05]} />
           <meshStandardMaterial color={look.hair} roughness={0.9} />

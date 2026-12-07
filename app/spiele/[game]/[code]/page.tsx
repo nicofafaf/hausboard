@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import AvatarFigure from "@/components/avatar/AvatarFigure";
+import { avatarWithStyles, resolveStyles } from "@/lib/characters/assets";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import RoomController from "@/components/games/RoomController";
 import Welcome from "@/components/Welcome";
@@ -81,7 +82,21 @@ export default async function RoomPage({
     // Die gespeicherte Figur zieht mit aufs Spielbrett.
     const person = viewer.kind === "family" ? await loadPerson(viewer.personId) : null;
     try {
-      addPlayer(code, { id: meId, name, guest, avatarSeed: person?.avatarSeed ?? null });
+      addPlayer(code, {
+        id: meId,
+        name,
+        guest,
+        avatarSeed: person?.avatarSeed ?? null,
+        avatarStyles: resolveStyles(
+          {
+            body: person?.bodyStyle,
+            hair: person?.hairStyle,
+            beard: person?.beardStyle,
+            brows: person?.browsStyle,
+          },
+          person?.avatarSeed,
+        ),
+      });
     } catch {
       // Runde läuft bereits – unten steht dann der Hinweis.
     }
@@ -120,7 +135,10 @@ export default async function RoomPage({
             <span className="review__label">für diesen Abend</span>
           </div>
           <div className="avatar-room__me">
-            <AvatarFigure seed={me.avatarSeed} className="avatar-room__figure" />
+            <AvatarFigure
+              avatar={avatarWithStyles(me.avatarSeed, resolveStyles(me.avatarStyles, me.avatarSeed))}
+              className="avatar-room__figure"
+            />
             <div>
               <p className="panel__meta">
                 {me.avatarSeed
@@ -137,7 +155,13 @@ export default async function RoomPage({
             <ul className="avatar-room__guests">
               {guests.map((player) => (
                 <li key={player.id}>
-                  <AvatarPortrait seed={player.avatarSeed} className="avatar-room__guest" />
+                  <AvatarPortrait
+                    avatar={avatarWithStyles(
+                      player.avatarSeed,
+                      resolveStyles(player.avatarStyles, player.avatarSeed),
+                    )}
+                    className="avatar-room__guest"
+                  />
                   <span className="avatar-room__name">{player.name}</span>
                   {player.avatarSeed ? (
                     <form action={clearGuestAvatarAction}>
