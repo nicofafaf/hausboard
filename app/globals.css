@@ -3087,6 +3087,9 @@ body:has(.tv-root) .tabbar {
 }
 
 .account__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   color: var(--muted);
   font-size: var(--type-text);
   text-decoration: none;

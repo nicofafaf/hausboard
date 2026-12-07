@@ -13,6 +13,8 @@ const KNOWN_ROUTES = [
   "/haushalt",
   "/bereich/muell",
   "/bereich/spiele",
+  "/bereich/charaktere",
+  "/bereich/einstellungen",
   "/spiele",
   "/haus",
   "/muell",
