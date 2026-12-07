@@ -20,6 +20,8 @@ import {
   WELT_AWAY_MS,
   WELT_COUNTDOWN_MS,
   WELT_OFFLINE_MS,
+  WELT_REIZ_GRACE_MS,
+  WELT_REIZ_MS,
   WELT_RESULT_MS,
   WELT_RETURN_GAP_MS,
   WELT_ROUNDS,
@@ -285,7 +287,7 @@ describe("Spielewelt: Reize und Fairness", () => {
 
   it("wertet bei Zeitablauf ohne Antwort ohne Sieger", () => {
     const room = started();
-    const timedOut = advanceWelt(room, room.nextAt!, random);
+    const timedOut = advanceWelt(room, room.nextAt! + WELT_REIZ_GRACE_MS + 1, random);
     expect(timedOut.phase).toBe("aufloesung");
     expect(timedOut.results.at(-1)?.winnerIds).toEqual([]);
     expect(timedOut.players.map((player) => player.score)).toEqual([0, 0]);

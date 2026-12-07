@@ -25,10 +25,11 @@ describe("Spiele-Bereich", () => {
 
   it("führt Partymodus und Karten wieder erreichbar mit", () => {
     const cards = gameCards();
-    expect(cards).toHaveLength(5);
+    expect(cards).toHaveLength(6);
     const hrefs = cards.map((card) => card.href);
     expect(hrefs).toContain("/party");
     expect(hrefs).toContain("/karten");
+    expect(hrefs).toContain("/spiele/welt");
     expect(hrefs.every((href) => href.startsWith("/"))).toBe(true);
     expect(cards.every((card) => card.unit.trim().length > 0)).toBe(true);
   });
@@ -40,6 +41,8 @@ describe("Spiele-Bereich", () => {
       String(SPIELABEND_DISCIPLINES.length),
     );
     expect(cards.find((card) => card.id === "karten")?.value).toBe(String(CARD_TABLES.length));
+    expect(cards.find((card) => card.id === "welt")?.title).toBe("Spielewelt");
+    expect(cards.find((card) => card.id === "welt")?.hint).toContain("2–8");
     expect(CARD_TABLES.map((table) => table.label)).toEqual(["Schwimmen", "Poker"]);
   });
 

@@ -63,6 +63,14 @@ export function gameCards(): GameCard[] {
       href: "/spiele",
     },
     {
+      id: "welt",
+      title: "Spielewelt",
+      value: "2–8",
+      unit: "Spieler",
+      hint: "Heute Abend · 2–8 Spieler am TV",
+      href: "/spiele/welt",
+    },
+    {
       id: "spielabend",
       title: "Spielabend",
       value: String(SPIELABEND_DISCIPLINES.length),

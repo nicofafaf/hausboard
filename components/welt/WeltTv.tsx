@@ -31,6 +31,9 @@ function useServerClock(serverNow: number): number {
 }
 
 function SeriesTable({ room }: { room: PublicWeltState }) {
+  const top = room.series.rows[0]?.score ?? 0;
+  const leaders = room.series.rows.filter((row) => row.score === top).length;
+  const highlight = top > 0 && leaders === 1;
   return (
     <ol className="welt-series" aria-label="Serientabelle">
       <li className="welt-series__head" aria-hidden>
@@ -40,7 +43,10 @@ function SeriesTable({ room }: { room: PublicWeltState }) {
         <span>Letzte Runde</span>
       </li>
       {room.series.rows.map((row) => (
-        <li key={row.playerId} className={row.place === 1 && row.score > 0 ? "is-first" : undefined}>
+                  <li
+            key={row.playerId}
+            className={highlight && row.place === 1 ? "is-first" : undefined}
+          >
           <span className="welt-series__place">{row.place}.</span>
           <span className="welt-series__name">{row.name}</span>
           <strong className="welt-series__score">{row.score}</strong>
@@ -91,7 +97,9 @@ export default function WeltTv({
           {room.match > 0 ? (
             <span className="welt-tv__round">
               Runde {room.match}
-              {room.phase !== "lobby" ? ` · Reiz ${Math.max(1, room.round)} von ${room.totalRounds}` : ""}
+              {room.phase === "countdown" || room.phase === "reiz" || room.phase === "aufloesung"
+                ? ` · Reiz ${Math.max(1, room.round)} von ${room.totalRounds}`
+                : ""}
             </span>
           ) : null}
         </p>
@@ -263,10 +271,10 @@ export default function WeltTv({
           <p className="welt-eyebrow">Runde {room.match} vorbei</p>
           <h1 className="welt-title">
             {room.series.matchWinners.length > 0
-              ? `${room.series.matchWinners.join(" & ")} ${
-                  room.series.matchWinners.length === 1 ? "gewinnt" : "gewinnen"
-                } die Runde`
-              : "Runde ohne Sieger"}
+              ? `${room.series.matchWinners[0]} gewinnt die Runde`
+              : room.series.matchTied
+                ? "Gleichstand"
+                : "Runde ohne Sieger"}
           </h1>
           <p className="welt-lead">Serie läuft weiter – entschieden wird am Handy.</p>
           <SeriesTable room={room} />
@@ -281,10 +289,10 @@ export default function WeltTv({
           <p className="welt-eyebrow">Siegerehrung · {room.match} Runden</p>
           <h1 className="welt-title">
             {room.series.leading.length > 0
-              ? `${room.series.leading.join(" & ")} ${
-                  room.series.leading.length === 1 ? "gewinnt" : "gewinnen"
-                } die Serie`
-              : "Serie beendet"}
+              ? `${room.series.leading[0]} gewinnt die Serie`
+              : room.series.leadingTied
+                ? "Gleichstand"
+                : "Serie beendet"}
           </h1>
           <SeriesTable room={room} />
           <p className="welt-hint">

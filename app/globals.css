@@ -6061,13 +6061,18 @@ h1, h2, h3, strong, b {
 .avatar-room__me {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 14px;
   margin-bottom: 12px;
 }
 
+/* Das SVG hat keine eigene Breite und nimmt sonst die volle Zeile ein; dann
+   schiebt es den Knopf aus dem 390-px-Bild. */
 .avatar-room__figure {
+  width: 72px;
   height: 72px;
-  flex: 0 0 auto;
+  flex: 0 0 72px;
+  max-width: 100%;
 }
 
 .avatar-room__guests {

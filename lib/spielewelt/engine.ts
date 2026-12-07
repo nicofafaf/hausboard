@@ -14,6 +14,8 @@
 export const WELT_ROUNDS = 5;
 export const WELT_COUNTDOWN_MS = 3_000;
 export const WELT_REIZ_MS = 8_000;
+/** Kurz nach dem sichtbaren Ende dürfen Tipps noch ankommen (Funkloch, Rennen). */
+export const WELT_REIZ_GRACE_MS = 750;
 export const WELT_RESULT_MS = 2_500;
 /** Gleichstand: beide bekommen den Punkt. */
 export const WELT_TIE_MS = 5;
@@ -179,7 +181,11 @@ export function buildReiz(round: number, now: number, random: () => number = Mat
     word: pick(WELT_WORDS, random),
   };
   const count = optionCountFor(round);
-  const options: WeltOption[] = [{ ...target, id: "o0" }];
+  // Kennungen gelten nur für diesen einen Reiz. Ein Tipp, der erst nach dem
+  // Rundenwechsel ankommt, fällt damit auf statt als falscher Tipp der
+  // nächsten Runde zu zählen (die Felder sehen sonst jede Runde gleich aus).
+  const stamp = `r${round}-${now}`;
+  const options: WeltOption[] = [{ ...target, id: `${stamp}-0` }];
   let guard = 0;
   while (options.length < count && guard < 200) {
     guard += 1;
@@ -190,7 +196,7 @@ export function buildReiz(round: number, now: number, random: () => number = Mat
     };
     if (sameTarget(candidate, target)) continue;
     if (options.some((option) => sameTarget(option, candidate))) continue;
-    options.push({ ...candidate, id: `o${options.length}` });
+    options.push({ ...candidate, id: `${stamp}-${options.length}` });
   }
   for (let index = options.length - 1; index > 0; index -= 1) {
     const swap = Math.floor(random() * (index + 1));
@@ -522,9 +528,15 @@ export function answerWelt(
   optionId: string,
   clientMs: number,
   now: number = Date.now(),
+  round?: number,
 ): WeltRoom {
   if (room.phase !== "reiz" || !room.reiz) throw new Error("Kein offener Reiz.");
   if (!weltPlayer(room, playerId)) throw new Error("Nicht im Raum.");
+  // Das Handy schickt die Runde mit, die es angezeigt hat. Sonst könnte ein
+  // Tipp aus der vorigen Runde als Antwort auf den neuen Reiz durchgehen.
+  if (round !== undefined && round !== room.reiz.round) {
+    throw new Error("Runde schon vorbei.");
+  }
   if (room.answers.some((answer) => answer.playerId === playerId)) {
     return room;
   }
@@ -629,7 +641,15 @@ export function advanceWelt(
   if (room.nextAt === null || now < room.nextAt) return room;
 
   if (room.phase === "countdown") return beginReiz(room, now, random);
-  if (room.phase === "reiz") return settleWelt(room, now);
+  if (room.phase === "reiz") {
+    // Nicht in derselben Millisekunde auswerten, in der der Reiz sichtbar
+    // endet: Ein Tipp, der gerade noch unterwegs war, zählt mit.
+    const graceEnd = (room.reiz?.shownAt ?? now) + WELT_REIZ_MS + WELT_REIZ_GRACE_MS;
+    if (now < graceEnd) {
+      return { ...room, nextAt: graceEnd, updatedAt: now };
+    }
+    return settleWelt(room, now);
+  }
   if (room.phase === "aufloesung") {
     if (room.round >= room.totalRounds) return finishMatch(room, now);
     const round = room.round + 1;
@@ -697,7 +717,9 @@ export interface PublicWeltState {
       place: number;
     }[];
     matchWinners: string[];
+    matchTied: boolean;
     leading: string[];
+    leadingTied: boolean;
   };
   reiz: { round: number; shownAt: number; target: WeltTarget; options: WeltOption[] } | null;
   reveal: {
@@ -742,15 +764,21 @@ export function publicWelt(
   const revealed = room.phase === "aufloesung" || room.phase === "ergebnis" || room.phase === "siegerehrung";
   const me = meId ? weltPlayer(room, meId) : undefined;
   const topScore = Math.max(0, ...room.players.map((player) => player.score));
+  const seriesLeaders =
+    topScore > 0 ? room.players.filter((player) => player.score === topScore) : [];
+  // Ein Gleichstand bekommt keinen Sieger: sonst stünde bei 0:0 oder 2:2
+  // „Nico gewinnt“ und beide Zeilen wären als Erster ausgezeichnet.
   const leading =
-    room.match > 0 && topScore > 0
-      ? room.players.filter((player) => player.score === topScore).map((player) => player.name)
-      : [];
+    room.match > 0 && seriesLeaders.length === 1 ? [seriesLeaders[0]!.name] : [];
+  const leadingTied = room.match > 0 && (seriesLeaders.length > 1 || topScore === 0);
   const matchTop = Math.max(0, ...room.players.map((player) => player.matchPoints));
+  const matchLeaders = room.players.filter((player) => player.matchPoints === matchTop);
   const matchWinners =
-    room.phase === "ergebnis" && matchTop > 0
-      ? room.players.filter((player) => player.matchPoints === matchTop).map((player) => player.name)
+    room.phase === "ergebnis" && matchTop > 0 && matchLeaders.length === 1
+      ? [matchLeaders[0]!.name]
       : [];
+  const matchTied =
+    room.phase === "ergebnis" && (matchTop === 0 || matchLeaders.length > 1);
 
   return {
     code: room.code,
@@ -784,7 +812,7 @@ export function publicWelt(
       };
     }),
     ranking,
-    series: { rows: ranking, matchWinners, leading },
+    series: { rows: ranking, matchWinners, matchTied, leading, leadingTied },
     reiz: room.reiz
       ? {
           round: room.reiz.round,

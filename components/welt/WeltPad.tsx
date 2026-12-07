@@ -94,7 +94,7 @@ export default function WeltPad({
       const response = await fetch(`/api/welt/${code}/answer`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ optionId: option.id, clientMs }),
+        body: JSON.stringify({ optionId: option.id, clientMs, round: room.reiz?.round }),
       });
       const data = (await response.json()) as {
         state?: PublicWeltState;
@@ -102,6 +102,7 @@ export default function WeltPad({
         error?: string;
       };
       if (!response.ok || !data.state) {
+        if (data.state) setRoom(data.state);
         setError(data.error ?? "Antwort kam nicht an.");
         setPending(null);
         return;
@@ -141,8 +142,11 @@ export default function WeltPad({
 
       {room.match > 0 ? (
         <p className="welt-pad__progress">
-          Runde {room.match} · Reiz {Math.max(1, room.round)} von {room.totalRounds} ·{" "}
-          {room.players.length} dabei
+          Runde {room.match}
+          {room.phase === "countdown" || room.phase === "reiz" || room.phase === "aufloesung"
+            ? ` · Reiz ${Math.max(1, room.round)} von ${room.totalRounds}`
+            : ""}{" "}
+          · {room.players.length} dabei
         </p>
       ) : (
         <p className="welt-pad__progress">{room.players.length} von {room.seats} Plätzen belegt</p>
@@ -318,8 +322,10 @@ export default function WeltPad({
           <p className="welt-eyebrow">Runde {room.match} vorbei</p>
           <h2 className="welt-pad__verdict">
             {room.series.matchWinners.length > 0
-              ? `${room.series.matchWinners.join(" & ")} gewinnt die Runde`
-              : "Runde ohne Sieger"}
+              ? `${room.series.matchWinners[0]} gewinnt die Runde`
+              : room.series.matchTied
+                ? "Gleichstand"
+                : "Runde ohne Sieger"}
           </h2>
           <PadSeries room={room} meId={meId} />
           {isHost ? (
@@ -351,8 +357,10 @@ export default function WeltPad({
           <p className="welt-eyebrow">Siegerehrung · {room.match} Runden</p>
           <h2 className="welt-pad__verdict">
             {room.series.leading.length > 0
-              ? `${room.series.leading.join(" & ")} gewinnt`
-              : "Serie beendet"}
+              ? `${room.series.leading[0]} gewinnt`
+              : room.series.leadingTied
+                ? "Gleichstand"
+                : "Serie beendet"}
           </h2>
           <PadSeries room={room} meId={meId} />
           {isHost ? (

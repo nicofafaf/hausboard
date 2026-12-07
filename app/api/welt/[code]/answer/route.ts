@@ -19,7 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
   const playerId = resolveWeltPlayer(code, sessionId, token);
   if (!playerId) return Response.json({ error: "Nicht im Raum" }, { status: 403 });
 
-  let body: { optionId?: unknown; clientMs?: unknown } = {};
+  let body: { optionId?: unknown; clientMs?: unknown; round?: unknown } = {};
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -27,11 +27,25 @@ export async function POST(request: Request, { params }: { params: Promise<{ cod
   }
   const optionId = typeof body.optionId === "string" ? body.optionId : "";
   const clientMs = Number(body.clientMs);
+  const round = Number(body.round);
   if (!optionId) return Response.json({ error: "Kein Feld" }, { status: 400 });
 
-  const { room, error } = answerWeltRoom(code, playerId, optionId, clientMs);
+  const { room, error } = answerWeltRoom(
+    code,
+    playerId,
+    optionId,
+    clientMs,
+    Number.isFinite(round) ? round : undefined,
+  );
   if (!room) return Response.json({ error: "Raum nicht gefunden" }, { status: 404 });
-  if (error) return Response.json({ error }, { status: 409 });
+  if (error) {
+    // Den aktuellen Reiz mitschicken: Ein Handy, das eine Runde hinterher ist,
+    // aktualisiert sich sofort, statt den nächsten Tipp zu verlieren.
+    return Response.json(
+      { error, state: publicWelt(room, "play", Date.now(), playerId) },
+      { status: 409, headers: { "Cache-Control": "no-store" } },
+    );
+  }
 
   const mine = room.answers.find((answer) => answer.playerId === playerId);
   return Response.json(

@@ -227,11 +227,15 @@ export function answerWeltRoom(
   playerId: string,
   optionId: string,
   clientMs: number,
+  round?: number,
 ): { room: WeltRoom | null; error: string | null } {
   const room = getWeltRoom(code);
   if (!room) return { room: null, error: "Raum nicht gefunden" };
   try {
-    return { room: store(answerWelt(room, playerId, optionId, clientMs, Date.now())), error: null };
+    return {
+      room: store(answerWelt(room, playerId, optionId, clientMs, Date.now(), round)),
+      error: null,
+    };
   } catch (error) {
     return { room, error: error instanceof Error ? error.message : "Antwort nicht möglich" };
   }
