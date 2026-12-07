@@ -3,6 +3,7 @@ import WasteConfirm from "@/components/waste/WasteConfirm";
 import WasteExceptionForm from "@/components/waste/WasteExceptionForm";
 import WasteForm from "@/components/waste/WasteForm";
 import WasteMonth from "@/components/waste/WasteMonth";
+import WasteReminderCard from "@/components/waste/WasteReminderCard";
 import { requireFamily } from "@/lib/auth";
 import {
   addDays,
@@ -12,7 +13,12 @@ import {
   monthKeyOf,
   todayKey,
 } from "@/lib/date";
-import { listWasteConfirmations, listWasteExceptions, listWasteSchedules } from "@/lib/repo";
+import {
+  listWasteConfirmations,
+  listWasteExceptions,
+  listWasteSchedules,
+  loadSnapshot,
+} from "@/lib/repo";
 import {
   buildWasteMonth,
   buildWasteView,
@@ -20,9 +26,11 @@ import {
   pickupWhen,
   rhythmLabel,
   staleWastePickups,
+  wastePickupsBetween,
   wasteType,
   type WasteEntry,
 } from "@/lib/waste";
+import { wasteReminderItems } from "@/lib/wasteReminder";
 import { deleteWasteExceptionAction, deleteWasteScheduleAction } from "@/lib/wasteActions";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +47,9 @@ function WasteCard({ entry, dayKey }: { entry: WasteEntry; dayKey: string }) {
       {entry.schedule ? (
         <>
           <p className="waste-card__rhythm">
-            {rhythmLabel(entry.schedule.rhythm)} · ab {formatDate(entry.schedule.startOn)}
+            {entry.schedule.source === "API"
+              ? `Echte Termine · ${(entry.schedule.terms ?? []).filter((term) => term.active).length} eingelesen`
+              : `${rhythmLabel(entry.schedule.rhythm)} · ab ${formatDate(entry.schedule.startOn)}`}
           </p>
           {entry.next ? (
             <p className="waste-card__next">
@@ -81,12 +91,59 @@ export default async function WastePage({
 }: {
   searchParams: Promise<{ ok?: string; fehler?: string; bearbeiten?: string }>;
 }) {
-  await requireFamily();
+  const viewer = await requireFamily();
   const params = await searchParams;
   const dayKey = todayKey();
-  const [schedules, exceptions] = await Promise.all([listWasteSchedules(), listWasteExceptions()]);
-  const confirmations = await listWasteConfirmations(addDays(dayKey, -7), addDays(dayKey, 1));
+  const [schedules, exceptions, snapshot] = await Promise.all([
+    listWasteSchedules(),
+    listWasteExceptions(),
+    loadSnapshot(dayKey),
+  ]);
+  // Zusagen und Verlauf brauchen ein paar Wochen Rückblick.
+  const confirmations = await listWasteConfirmations(addDays(dayKey, -120), addDays(dayKey, 8));
   const view = buildWasteView(schedules, dayKey, confirmations, exceptions);
+
+  const people = snapshot.people
+    .filter((person) => person.active && person.rotationOrder !== null)
+    .sort((a, b) => (a.rotationOrder ?? 0) - (b.rotationOrder ?? 0))
+    .map((person) => ({ id: person.id, name: person.name }));
+
+  const upcomingAll = wastePickupsBetween(
+    schedules,
+    dayKey,
+    addDays(dayKey, 120),
+    dayKey,
+    confirmations,
+    exceptions,
+  );
+  const nextThree = [...new Set(upcomingAll.map((pickup) => pickup.date))]
+    .slice(0, 3)
+    .map((date) => ({
+      date,
+      pickups: upcomingAll.filter((pickup) => pickup.date === date),
+    }));
+
+  const reminderItems = wasteReminderItems(
+    wastePickupsBetween(
+      schedules,
+      addDays(dayKey, 1),
+      addDays(dayKey, 7),
+      dayKey,
+      confirmations,
+      exceptions,
+    ),
+    dayKey,
+    snapshot.people,
+    snapshot.pauses,
+  );
+
+  const myClaim =
+    upcomingAll.find((pickup) => pickup.confirmation?.claimedByPersonId === viewer.personId) ??
+    null;
+  const history = confirmations
+    .filter((entry) => entry.date <= dayKey && (entry.putOutAt || entry.broughtInAt))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 5);
   const movedFrom =
     view.nextPickups.find((pickup) => pickup.movedFrom !== null)?.movedFrom ?? null;
   const months = [monthKeyOf(dayKey), monthKeyOf(addDays(dayKey, 31))].map((key) =>
@@ -157,6 +214,16 @@ export default async function WastePage({
         </p>
       ) : null}
 
+      {reminderItems.length > 0 ? (
+        <WasteReminderCard
+          items={reminderItems}
+          people={people}
+          mode="phone"
+          viewerId={viewer.personId}
+          viewerName={viewer.name}
+        />
+      ) : null}
+
       {view.nextPickups.length > 0 && view.nextDate ? (
         <section className={`panel waste-next waste-tone--${view.nextPickups[0].tone}`}>
           <div>
@@ -192,6 +259,82 @@ export default async function WastePage({
           Noch kein kommender Mülltermin. Trage unten den ersten bekannten Abholtag ein.
         </p>
       )}
+
+      {nextThree.length > 0 ? (
+        <section className="panel waste-three">
+          <div className="review__head">
+            <h2 className="panel__title">Die nächsten drei</h2>
+            <span className="review__label">ab heute</span>
+          </div>
+          <ol className="waste-three__list">
+            {nextThree.map((group) => {
+              const claim = group.pickups
+                .map((pickup) => pickup.confirmation?.claimedByName)
+                .find(Boolean);
+              return (
+                <li key={group.date} className="waste-three__item">
+                  <p className="waste-three__when">{pickupWhen(group.date, dayKey)}</p>
+                  <p className="waste-three__date">{formatLongDate(group.date)}</p>
+                  <p className="waste-three__kinds">
+                    {group.pickups.map((pickup) => pickup.label).join(" + ")}
+                  </p>
+                  <p className="waste-three__claim">
+                    {claim ? `${claim} stellt raus.` : "Noch niemand eingetragen."}
+                  </p>
+                  <div className="waste-three__actions">
+                    {group.pickups.map((pickup) => (
+                      <WasteConfirm
+                        key={`${pickup.kind}-${pickup.date}`}
+                        pickup={pickup}
+                        showKind
+                      />
+                    ))}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ) : null}
+
+      <section className="panel waste-mine">
+        <div className="review__head">
+          <h2 className="panel__title">Deine Zusage</h2>
+          <span className="review__label">{viewer.name}</span>
+        </div>
+        {myClaim ? (
+          <p className="waste-mine__line">
+            Du stellst am <strong>{formatLongDate(myClaim.date)}</strong> die{" "}
+            <strong>{myClaim.label}</strong> raus.
+          </p>
+        ) : (
+          <p className="panel__meta">
+            Noch keine Zusage. Oben bei „Morgen“ auf einen Namen tippen – oder es bleibt offen,
+            das ist auch in Ordnung.
+          </p>
+        )}
+      </section>
+
+      {history.length > 0 ? (
+        <section className="panel waste-history">
+          <div className="review__head">
+            <h2 className="panel__title">Verlauf</h2>
+            <span className="review__label">letzte Termine</span>
+          </div>
+          <ul className="waste-history__list">
+            {history.map((entry) => (
+              <li key={`${entry.kind}-${entry.date}`}>
+                <span className="waste-badge">{wasteType(entry.kind)?.short ?? entry.kind}</span>
+                <span className="waste-history__date">{formatDate(entry.date)}</span>
+                <span className="waste-history__who">
+                  {entry.putOutByName ? `rausgestellt: ${entry.putOutByName}` : "ohne Eintrag"}
+                  {entry.broughtInByName ? ` · reingeholt: ${entry.broughtInByName}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="panel waste-exceptions">
         <div className="review__head">

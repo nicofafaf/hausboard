@@ -37,7 +37,7 @@ describe("Kalender-Abo", () => {
     );
     expect(calendar.match(/BEGIN:VEVENT/g)).toHaveLength(2);
     expect(calendar.match(/END:VEVENT/g)).toHaveLength(2);
-    expect(calendar).toContain("SUMMARY:Gelber Sack rausstellen");
+    expect(calendar).toContain("SUMMARY:Gelbe Tonne rausstellen");
   });
 
   it("maskiert Sonderzeichen nach RFC 5545", () => {

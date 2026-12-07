@@ -631,6 +631,10 @@ select {
   --waste: #d6bd58;
 }
 
+.waste-tone--schadstoff {
+  --waste: #a888c9;
+}
+
 .waste-tone--sonstiges {
   --waste: #b79bd6;
 }
@@ -5555,4 +5559,225 @@ h1, h2, h3, strong, b {
 .shop__name,
 .plan__tag-name {
   font-size: var(--type-value);
+}
+
+/* ------------------------------------------------------------------ */
+/* Müll: Erinnerungskarte, die nächsten drei Termine, Verlauf          */
+/* ------------------------------------------------------------------ */
+
+.waste-remind {
+  display: grid;
+  gap: clamp(10px, 1.4vmin, 18px);
+  padding: clamp(14px, 1.8vmin, 24px);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--waste, var(--accent));
+  border-radius: clamp(12px, 1.4vmin, 20px);
+  background: var(--surface);
+}
+
+.waste-remind__item {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.waste-remind__lead {
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--type-text);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.waste-remind__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: var(--type-title);
+  line-height: 1.05;
+}
+
+.waste-remind__when,
+.waste-remind__question {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--type-text);
+}
+
+.waste-remind__status,
+.waste-remind__done {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--type-text);
+}
+
+.waste-remind__people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.waste-remind__person {
+  min-height: 44px;
+  min-width: 96px;
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--type-text);
+  cursor: pointer;
+}
+
+.waste-remind__person:hover {
+  border-color: var(--accent);
+}
+
+.waste-remind__person[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: rgba(201, 162, 39, 0.16);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.waste-remind__person:focus-visible,
+.waste-remind__done-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.waste-remind__done-form {
+  margin-top: 2px;
+}
+
+.waste-remind__done-button {
+  min-height: 44px;
+  padding: 10px 22px;
+  font-size: var(--type-text);
+}
+
+/* Am Fernseher größer, aber ohne eigene Bedienlogik. */
+.waste-remind--tv {
+  border-left-width: 6px;
+}
+
+.waste-remind--tv .waste-remind__title {
+  font-size: clamp(38px, 3.4vw, 64px);
+}
+
+.waste-remind--tv .waste-remind__person,
+.waste-remind--tv .waste-remind__done-button {
+  min-height: 64px;
+  min-width: 140px;
+  font-size: clamp(20px, 1.5vw, 30px);
+}
+
+.waste-remind--tv .waste-remind__lead,
+.waste-remind--tv .waste-remind__when,
+.waste-remind--tv .waste-remind__question,
+.waste-remind--tv .waste-remind__status,
+.waste-remind--tv .waste-remind__done {
+  font-size: clamp(18px, 1.4vw, 28px);
+}
+
+.waste-three__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vmin, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.waste-three__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: clamp(12px, 1.4vmin, 20px);
+  border: 1px solid var(--line);
+  border-radius: clamp(10px, 1.2vmin, 16px);
+  background: var(--surface-2);
+}
+
+.waste-three__when {
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--type-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.waste-three__date {
+  margin: 0;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: var(--type-title);
+  line-height: 1.1;
+}
+
+.waste-three__kinds,
+.waste-three__claim {
+  margin: 0;
+  font-size: var(--type-text);
+}
+
+.waste-three__claim {
+  color: var(--muted);
+}
+
+.waste-three__actions {
+  margin-top: 6px;
+}
+
+.waste-three__actions :is(button) {
+  min-height: 44px;
+}
+
+.waste-mine__line {
+  margin: 0;
+  font-size: var(--type-text);
+}
+
+.waste-history__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.waste-history__list li {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--type-text);
+}
+
+.waste-history__list li:last-child {
+  border-bottom: 0;
+}
+
+.waste-history__date {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.waste-history__who {
+  color: var(--muted);
+  min-width: 0;
+}
+
+@media (max-width: 700px) {
+  .waste-three__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Zwei Kürzel passen in eine Tageszelle, der Rest wird gezählt. */
+.waste-month__pickup--more {
+  border-left-color: var(--line);
+  color: var(--muted);
 }

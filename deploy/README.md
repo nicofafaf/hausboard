@@ -273,3 +273,38 @@ Fehlt in der `.env` ein Pflichtwert, bricht schon `docker compose` mit einer
 klaren Meldung ab – es gibt keine stillen Standardpasswörter. Dasselbe gilt
 für die App: Ohne `DATABASE_URL` oder (im Betrieb) ohne `SESSION_SECRET`
 startet sie nicht und schreibt den Grund ins Log.
+
+---
+
+## 10. Abfuhrtermine aktualisieren
+
+Die Termine kommen aus dem Abfallkalender des Landkreises (abfall.io). Dafür
+kommen einmalig drei Werte in die `.env`:
+
+```bash
+sudo nano /opt/hausboard/.env
+# ABFALL_API_KEY=...      der Schlüssel der Abfuhrtermine-Seite
+# ABFALL_ORT=Neckarsulm
+# ABFALL_STRASSE=Rathausstraße
+# ABFALL_HAUSNUMMER=Alle Hausnummern   (optional, das ist die Vorgabe)
+```
+
+Danach die Container einmal neu starten, damit die App die Werte sieht:
+`docker compose up -d`. Dann im Ordner `/opt/hausboard`:
+
+```bash
+# 1. Termine holen – schreibt nur data/abfall-neckarsulm.json, nichts in die Datenbank
+docker compose exec app node scripts/abfall-holen.mjs
+
+# 2. Termine übernehmen – wiederholbar, entfallene Termine werden nur inaktiv
+docker compose exec app node scripts/abfall-import.mjs
+```
+
+Der Import meldet, wie viele Termine neu, aktualisiert und inaktiv sind. Ein
+zweiter Lauf ändert nichts mehr. Der Müllplan in der App zeigt die Termine
+danach von selbst; „Rausgestellt“ und „wieder reingeholt“ bleiben erhalten,
+weil kein Termin gelöscht wird.
+
+Läuft der Abruf mit „Key abgelehnt“, ist `ABFALL_API_KEY` veraltet. Einen
+frischen findet man auf der Abfuhrtermine-Seite des Landkreises im
+Netzwerk-Tab des Browsers (Aufruf an `api.abfall.io`).

@@ -57,6 +57,9 @@ COPY --from=builder /app/data ./data
 # Familien-Codes von der Konsole (`npm run codes:neu`): Skript und npm-Scripts.
 # Das Skript ist bewusst reines JavaScript – im Image gibt es kein tsx.
 COPY --from=builder /app/scripts/codes.mjs ./scripts/codes.mjs
+# Abfuhrtermine holen und importieren – reines JavaScript, ohne tsx.
+COPY --from=builder /app/scripts/abfall-holen.mjs ./scripts/abfall-holen.mjs
+COPY --from=builder /app/scripts/abfall-import.mjs ./scripts/abfall-import.mjs
 COPY --from=builder /app/package.json ./package.json
 
 COPY deploy/docker-entrypoint.sh /usr/local/bin/hausboard-entrypoint.sh

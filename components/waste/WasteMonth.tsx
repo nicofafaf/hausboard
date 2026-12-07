@@ -32,7 +32,7 @@ export default function WasteMonth({ month }: { month: WasteMonthView }) {
             }
           >
             {cell.dayOfMonth ? <span className="waste-month__num">{cell.dayOfMonth}</span> : null}
-            {cell.pickups.map((pickup) => (
+            {cell.pickups.slice(0, 2).map((pickup) => (
               <span
                 key={pickup.kind}
                 className={`waste-month__pickup waste-tone--${pickup.tone}`}
@@ -41,6 +41,14 @@ export default function WasteMonth({ month }: { month: WasteMonthView }) {
                 {pickup.short}
               </span>
             ))}
+            {cell.pickups.length > 2 ? (
+              <span
+                className="waste-month__pickup waste-month__pickup--more"
+                title={cell.pickups.map((pickup) => pickup.label).join(", ")}
+              >
+                +{cell.pickups.length - 2}
+              </span>
+            ) : null}
           </div>
         ))}
       </div>

@@ -36,6 +36,7 @@ model Person {
   pushSubscriptions PushSubscription[]
   wastePutOuts      WasteConfirmation[] @relation("WastePutOut")
   wasteBroughtIns   WasteConfirmation[] @relation("WasteBroughtIn")
+  wasteClaims       WasteConfirmation[] @relation("WasteClaimed")
   sessions          Session[]
 }
 
@@ -174,13 +175,18 @@ model PushRun {
   @@unique([dayKey, kind])
 }
 
-/// Müllplan: ein Rhythmus pro Müllart, verankert an einem bekannten Termin.
-/// Keine Gemeinde-API, keine geratenen Abholtage – die Familie trägt sie ein.
+/// Müllplan: ein Rhythmus pro Müllart, verankert an einem bekannten Termin –
+/// oder die echten Termine einer externen Quelle. Beides liegt in diesem
+/// Modell, damit die Müllseite und die Erinnerungen nur eine Herkunft kennen.
 model WasteSchedule {
-  kind      String   @id // rest | bio | papier | gelb | sonstiges
+  kind      String   @id // rest | bio | papier | gelb | schadstoff | sonstiges
   rhythm    String // weekly | every_2_weeks | every_4_weeks | once
   startOn   String // YYYY-MM-DD, erster bekannter Abholtag
   note      String?
+  /// MANUAL = aus dem Rhythmus gerechnet, API = echte Termine der Quelle.
+  source    String   @default("MANUAL")
+  /// Echte Termine als JSON: [{ "date": "YYYY-MM-DD", "active": true }, …]
+  termsJson String?
   updatedAt DateTime @updatedAt
 }
 
@@ -196,6 +202,10 @@ model WasteConfirmation {
   broughtInAt         DateTime?
   broughtInByPersonId String?
   broughtInBy         Person?   @relation("WasteBroughtIn", fields: [broughtInByPersonId], references: [id], onDelete: SetNull)
+  /// Zusage vor dem Termin: „ich stelle sie raus“. Getrennt vom Vollzug.
+  claimedByPersonId   String?
+  claimedBy           Person?   @relation("WasteClaimed", fields: [claimedByPersonId], references: [id], onDelete: SetNull)
+  claimedAt           DateTime?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 

@@ -3,7 +3,7 @@ import { prisma } from "../db";
 import { addDays } from "../date";
 import { buildDailyClose, buildWeekStart, berlinTime, reminderWindow } from "../reminders";
 import { listWasteConfirmations, listWasteExceptions, listWasteSchedules, loadSnapshot } from "../repo";
-import { wasteLabelText, wastePickupsOn } from "../waste";
+import { isHazardousWaste, wasteLabelText, wastePickupsOn } from "../waste";
 import { getVapidConfig } from "./config";
 import { buildPushMessage, isPushWindow } from "./messages";
 
@@ -43,13 +43,15 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
     listWasteConfirmations(tomorrow, tomorrow),
     listWasteExceptions(),
   ]);
-  // Schon bestätigte Tonnen nicht noch einmal anmahnen.
+  // Schon bestätigte Tonnen nicht noch einmal anmahnen. Schadstoffe laufen
+  // bewusst nicht am Abend davor mit – dafür gibt es eine Woche vorher den
+  // Sammelstellen-Hinweis auf der Müllseite und am TV.
   const wasteTomorrow = wastePickupsOn(
     wasteRows,
     tomorrow,
     tomorrowConfirmations,
     wasteExceptions,
-  ).filter((pickup) => !pickup.confirmation?.putOutAt);
+  ).filter((pickup) => !pickup.confirmation?.putOutAt && !isHazardousWaste(pickup.kind));
   const wasteLabels = wasteTomorrow.map((pickup) => pickup.label);
 
   const alreadySent = await prisma.pushRun.findUnique({

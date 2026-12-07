@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import type { DailyCloseView, WeekStartView } from "@/lib/reminders";
 
 interface Props {
@@ -10,18 +10,30 @@ interface Props {
   dateLabel: string;
   weekly: WeekStartView | null;
   daily: DailyCloseView | null;
+  /** Müllkarte als fertig gerenderter Server-Teil (enthält die Formulare). */
+  waste?: ReactNode;
 }
 
 /** Ruhiger TV-Bildschirm, kein Overlay. Nach kurzer Zeit zurück zum Haus. */
 const RETURN_MS = 45 * 1000;
 
-export default function TvReminder({ kind, time, dateLabel, weekly, daily }: Props) {
+export default function TvReminder({ kind, time, dateLabel, weekly, daily, waste }: Props) {
   const router = useRouter();
 
   useEffect(() => {
     const back = () => router.replace("/tv?ambient=1&erledigt=1");
     const timer = window.setTimeout(back, RETURN_MS);
-    const onActivity = () => back();
+    // Berührungen in der Müllkarte sind Bedienung, kein „zurück“.
+    const insideWaste = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest?.(".waste-remind")) return true;
+      return Boolean(document.activeElement?.closest?.(".waste-remind"));
+    };
+    const onActivity = (event: Event) => {
+      if (event.type === "keydown" && insideWaste(event)) return;
+      if (event.type === "pointerdown" && insideWaste(event)) return;
+      back();
+    };
     window.addEventListener("keydown", onActivity);
     window.addEventListener("pointerdown", onActivity);
     return () => {
@@ -41,6 +53,8 @@ export default function TvReminder({ kind, time, dateLabel, weekly, daily }: Pro
           {dateLabel} · {time}
         </p>
       </header>
+
+      {waste}
 
       {kind === "wochenstart" && weekly ? <WeekStart view={weekly} /> : null}
       {kind === "tagesabschluss" && daily ? <DailyClose view={daily} /> : null}

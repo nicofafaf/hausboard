@@ -39,11 +39,11 @@ describe("Push-Nachrichten", () => {
       kind: "tagesabschluss",
       dayKey: "2026-12-07",
       openCount: 3,
-      wasteTomorrow: ["Restmüll", "Gelber Sack"],
+      wasteTomorrow: ["Restmüll", "Gelbe Tonne"],
     });
     expect(both.title).toBe("HausBoard · Tagesabschluss");
     expect(both.body).toBe(
-      "3 Dinge warten noch auf dich. Morgen: Restmüll + Gelber Sack rausstellen.",
+      "3 Dinge warten noch auf dich. Morgen: Restmüll + Gelbe Tonne rausstellen.",
     );
     expect(both.tag).toBe("hb-day-2026-12-07");
 

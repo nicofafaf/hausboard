@@ -17,7 +17,8 @@ export const WASTE_TYPES = [
   { kind: "rest", label: "Restmüll", short: "Rest", tone: "rest" },
   { kind: "bio", label: "Bioabfall", short: "Bio", tone: "bio" },
   { kind: "papier", label: "Papier & Karton", short: "Papier", tone: "papier" },
-  { kind: "gelb", label: "Gelber Sack", short: "Gelb", tone: "gelb" },
+  { kind: "gelb", label: "Gelbe Tonne", short: "Gelb", tone: "gelb" },
+  { kind: "schadstoff", label: "Schadstoffe", short: "Schadstoff", tone: "schadstoff" },
   { kind: "sonstiges", label: "Sonstiges", short: "Sonstiges", tone: "sonstiges" },
 ] as const;
 
@@ -32,11 +33,21 @@ export const WASTE_RHYTHMS = [
 
 export type WasteRhythm = (typeof WASTE_RHYTHMS)[number]["value"];
 
+/** Ein echter Termin aus einer externen Quelle, mit Aktiv-Kennzeichen. */
+export interface WasteTerm {
+  date: DayKey;
+  active: boolean;
+}
+
 export interface WasteScheduleView {
   kind: WasteKind;
   rhythm: WasteRhythm;
   startOn: DayKey;
   note: string | null;
+  /** MANUAL = aus dem Rhythmus gerechnet, API = echte Termine. */
+  source?: "MANUAL" | "API";
+  /** Nur bei source "API": die Termine der Quelle, inklusive entfallener. */
+  terms?: WasteTerm[] | null;
 }
 
 export interface WasteConfirmationView {
@@ -46,6 +57,10 @@ export interface WasteConfirmationView {
   putOutByName: string | null;
   broughtInAt: string | null;
   broughtInByName: string | null;
+  /** Zusage vor dem Termin („ich stelle sie raus“). */
+  claimedAt?: string | null;
+  claimedByName?: string | null;
+  claimedByPersonId?: string | null;
 }
 
 export interface WasteExceptionView {
@@ -83,7 +98,7 @@ export interface WasteView {
   /** Der früheste Termin; bleibt für einzelne Aufrufer erhalten. */
   next: WastePickup | null;
   nextDate: DayKey | null;
-  /** Alle Müllarten am frühesten Termin, z. B. Restmüll und Gelber Sack. */
+  /** Alle Müllarten am frühesten Termin, z. B. Restmüll und Gelbe Tonne. */
   nextPickups: WastePickup[];
   upcoming: WastePickup[];
   configuredCount: number;
@@ -159,6 +174,31 @@ export function parseWasteForm(formData: FormData):
 
 export function wasteType(kind: string) {
   return WASTE_TYPES.find((type) => type.kind === kind) ?? null;
+}
+
+/** Schadstoffe gehen zur Sammelstelle – anderer Vorlauf als die Tonnen. */
+export function isHazardousWaste(kind: WasteKind): boolean {
+  return kind === "schadstoff";
+}
+
+/** Liest die gespeicherten echten Termine; kaputtes JSON ergibt eine leere Liste. */
+export function parseWasteTerms(raw: string | null | undefined): WasteTerm[] {
+  if (!raw) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+  const terms: WasteTerm[] = [];
+  for (const entry of parsed) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const date = (entry as { date?: unknown }).date;
+    if (typeof date !== "string" || !isDayKey(date)) continue;
+    terms.push({ date, active: (entry as { active?: unknown }).active !== false });
+  }
+  return terms.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function isWasteKind(value: unknown): value is WasteKind {
@@ -246,7 +286,16 @@ export function wasteScheduleDates(
   from: DayKey,
   to: DayKey,
 ): DayKey[] {
-  if (!isDayKey(schedule.startOn) || from > to) return [];
+  if (from > to) return [];
+  // Echte Termine schlagen den Rhythmus: Sie kommen aus der Quelle und werden
+  // dort gepflegt, nicht hier gerechnet.
+  if (schedule.terms && schedule.terms.length > 0) {
+    return schedule.terms
+      .filter((term) => term.active && term.date >= from && term.date <= to)
+      .map((term) => term.date)
+      .sort();
+  }
+  if (!isDayKey(schedule.startOn)) return [];
   const step = rhythmStep(schedule);
   if (step === 0) {
     return schedule.startOn >= from && schedule.startOn <= to ? [schedule.startOn] : [];

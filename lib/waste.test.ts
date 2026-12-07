@@ -90,7 +90,7 @@ describe("Müllplan", () => {
       ],
       "2026-12-06",
     );
-    expect(view.entries).toHaveLength(5);
+    expect(view.entries).toHaveLength(6);
     expect(view.configuredCount).toBe(2);
     expect(view.next?.kind).toBe("rest");
     expect(view.nextDate).toBe("2026-12-07");
@@ -110,7 +110,7 @@ describe("Müllplan", () => {
     expect(view.nextDate).toBe("2026-12-07");
     expect(view.nextPickups.map((pickup) => pickup.label)).toEqual([
       "Restmüll",
-      "Gelber Sack",
+      "Gelbe Tonne",
     ]);
   });
 

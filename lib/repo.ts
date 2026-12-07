@@ -10,6 +10,7 @@ import type { ScoreEntry } from "./scores";
 import {
   isWasteKind,
   isWasteRhythm,
+  parseWasteTerms,
   type WasteConfirmationView,
   type WasteExceptionView,
   type WasteKind,
@@ -581,11 +582,18 @@ export async function listWasteSchedules(): Promise<WasteScheduleView[]> {
         rhythm: row.rhythm,
         startOn: row.startOn,
         note: row.note,
+        source: row.source === "API" ? "API" : "MANUAL",
+        terms: parseWasteTerms(row.termsJson),
       },
     ];
   });
 }
 
+/**
+ * Speichert einen Rhythmus. Eine Änderung von Hand ersetzt echte Termine:
+ * Die Zeile wird wieder MANUAL, sonst würden importierte Daten die Eingabe
+ * still überschreiben.
+ */
 export async function saveWasteSchedule(input: WasteScheduleView) {
   return prisma.wasteSchedule.upsert({
     where: { kind: input.kind },
@@ -593,12 +601,16 @@ export async function saveWasteSchedule(input: WasteScheduleView) {
       rhythm: input.rhythm,
       startOn: input.startOn,
       note: input.note,
+      source: "MANUAL",
+      termsJson: null,
     },
     create: {
       kind: input.kind,
       rhythm: input.rhythm,
       startOn: input.startOn,
       note: input.note,
+      source: "MANUAL",
+      termsJson: null,
     },
   });
 }
@@ -644,6 +656,7 @@ export async function listWasteConfirmations(
     include: {
       putOutBy: { select: { name: true } },
       broughtInBy: { select: { name: true } },
+      claimedBy: { select: { name: true } },
     },
     orderBy: { date: "asc" },
   });
@@ -657,8 +670,36 @@ export async function listWasteConfirmations(
         putOutByName: row.putOutBy?.name ?? null,
         broughtInAt: row.broughtInAt ? row.broughtInAt.toISOString() : null,
         broughtInByName: row.broughtInBy?.name ?? null,
+        claimedAt: row.claimedAt ? row.claimedAt.toISOString() : null,
+        claimedByName: row.claimedBy?.name ?? null,
+        claimedByPersonId: row.claimedByPersonId ?? null,
       },
     ];
+  });
+}
+
+/** Eine aktive Familienperson – für Zusagen vom Handy oder vom TV. */
+export async function findFamilyPerson(id: string) {
+  return prisma.person.findUnique({
+    where: { id },
+    select: { id: true, name: true, role: true, active: true },
+  });
+}
+
+/** Zusage für einen Termin: „diese Person stellt die Tonne raus“. */
+export async function claimWastePickup(kind: WasteKind, date: string, personId: string) {
+  return prisma.wasteConfirmation.upsert({
+    where: { kind_date: { kind, date } },
+    update: { claimedByPersonId: personId, claimedAt: new Date() },
+    create: { kind, date, claimedByPersonId: personId, claimedAt: new Date() },
+  });
+}
+
+/** Zusage zurücknehmen – der Termin bleibt sonst unberührt. */
+export async function clearWasteClaim(kind: WasteKind, date: string) {
+  await prisma.wasteConfirmation.updateMany({
+    where: { kind, date },
+    data: { claimedByPersonId: null, claimedAt: null },
   });
 }
 
