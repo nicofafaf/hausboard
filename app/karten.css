@@ -1,0 +1,439 @@
+/* ------------------------------------------------------------------ */
+/* Kartentisch: Bühne am TV, Hand am Handy                              */
+/* ------------------------------------------------------------------ */
+
+.cardtv {
+  position: fixed;
+  inset: 0;
+  /* über der Kopfzeile der App – am TV gibt es nur den Tisch */
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(16px, 2.2vw, 34px) clamp(18px, 2.6vw, 42px);
+  gap: clamp(10px, 1.2vw, 18px);
+  background: radial-gradient(120% 90% at 50% 0%, #12181d 0%, var(--bg) 62%);
+}
+
+.cardtv__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.cardtv__eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(11px, 0.85vw, 14px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.cardtv__title {
+  margin: 4px 0 0;
+  font-family: var(--font-head);
+  font-size: clamp(28px, 2.6vw, 46px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cardtv__code {
+  margin: 0;
+  text-align: right;
+  color: var(--muted);
+  font-size: clamp(12px, 0.95vw, 16px);
+}
+
+.cardtv__code strong {
+  display: block;
+  color: var(--text);
+  font-family: var(--font-head);
+  font-size: clamp(20px, 1.8vw, 32px);
+  letter-spacing: 0.08em;
+}
+
+.cardtv__code span {
+  font-size: 0.85em;
+}
+
+.cardtv__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #0c1013;
+}
+
+/* Die Szene füllt die Bühne, egal wie der Flex-Kasten gerade gemessen wird. */
+.cardtv__stage > div {
+  position: absolute !important;
+  inset: 0;
+}
+
+.cardtv__stage canvas {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.cardtv__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.cardtv__seats {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.cardtv__seat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: clamp(12px, 0.95vw, 16px);
+}
+
+.cardtv__seat.is-active {
+  border-color: rgba(201, 162, 39, 0.65);
+  background: rgba(201, 162, 39, 0.1);
+  color: var(--text);
+  box-shadow: 0 0 26px rgba(201, 162, 39, 0.14);
+}
+
+.cardtv__seat-name {
+  font-weight: 600;
+}
+
+.cardtv__seat-count {
+  font-size: 0.82em;
+}
+
+.cardtv__piles {
+  display: flex;
+  gap: 22px;
+  margin: 0;
+}
+
+.cardtv__pile {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--muted);
+  font-size: clamp(11px, 0.85vw, 14px);
+}
+
+.cardtv__pile strong {
+  color: var(--text);
+  font-size: clamp(14px, 1.1vw, 19px);
+  font-weight: 600;
+}
+
+.cardtv__open {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.cardtv__open-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #f5f1e6;
+  color: #191c20;
+  font-size: clamp(12px, 0.95vw, 16px);
+  font-weight: 600;
+}
+
+.cardtv__open-card.is-red {
+  color: #a8272b;
+}
+
+.cardtv__open-glyph {
+  font-size: 1.15em;
+}
+
+/* Ruhiger Platzhalter, solange die Szene lädt – kein Spinner. */
+.cardtable-placeholder {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(70% 60% at 50% 45%, rgba(27, 47, 38, 0.85), #0c1013 70%),
+    #0c1013;
+}
+
+/* 2D-Rückfallebene: derselbe Tisch ohne 3D. */
+.cardtable-flat {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: clamp(10px, 2vw, 28px);
+}
+
+.cardtable-flat__felt {
+  position: relative;
+  width: min(100%, 820px);
+  aspect-ratio: 16 / 10;
+  border-radius: 50%;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(255, 233, 200, 0.06), transparent 70%),
+    #1b2f26;
+  border: 2px solid rgba(176, 141, 58, 0.75);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45);
+  display: grid;
+  place-items: center;
+}
+
+.cardtable-flat__center {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 26px);
+}
+
+.cardtable-flat__stack,
+.cardtable-flat__discard {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  min-height: 62px;
+}
+
+.cardtable-flat__back {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: repeating-linear-gradient(45deg, #141a20 0 6px, #1c242c 6px 12px);
+  border: 1px solid rgba(176, 141, 58, 0.55);
+}
+
+.cardtable-flat__count {
+  position: relative;
+  z-index: 1;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cardtable-flat__open {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cardtable-flat__card {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 56px;
+  border-radius: 6px;
+  background: #f5f1e6;
+  color: #191c20;
+  font-size: 18px;
+}
+
+.cardtable-flat__card.is-red {
+  color: #a8272b;
+}
+
+.cardtable-flat__empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cardtable-flat__seat {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.72);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.cardtable-flat__seat:nth-of-type(2) {
+  bottom: auto;
+  top: 6%;
+}
+
+.cardtable-flat__seat:nth-of-type(3) {
+  left: 12%;
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.cardtable-flat__seat:nth-of-type(4) {
+  left: auto;
+  right: 12%;
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.cardtable-flat__seat em {
+  font-style: normal;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.cardtable-flat__seat.is-active {
+  border-color: rgba(201, 162, 39, 0.7);
+  color: var(--text);
+  box-shadow: 0 0 22px rgba(201, 162, 39, 0.25);
+}
+
+/* Hand am Handy */
+.hand {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hand__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.hand__eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hand__title {
+  margin: 2px 0 0;
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.hand__turn {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.hand__turn.is-active {
+  border-color: rgba(201, 162, 39, 0.7);
+  background: rgba(201, 162, 39, 0.12);
+  color: var(--text);
+}
+
+.hand__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hand__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 132px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid #d8d2c2;
+  background: #f5f1e6;
+  color: #191c20;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hand__card:disabled {
+  cursor: default;
+  opacity: 0.92;
+}
+
+.hand__card.is-red {
+  color: #a8272b;
+}
+
+.hand__card-rank {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hand__card-glyph {
+  font-size: 30px;
+  line-height: 1;
+}
+
+.hand__card-name {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #3a4048;
+}
+
+.hand__empty {
+  margin: 0;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  text-align: center;
+}
+
+.hand__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hand__actions form {
+  flex: 1 1 auto;
+}
+
+.hand__actions .btn {
+  width: 100%;
+  min-height: 48px;
+}
+
+.hand__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}

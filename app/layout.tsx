@@ -4,6 +4,7 @@ import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import "./fundament.css";
 import "./rallye.css";
+import "./karten.css";
 import { NavLinks, TabBar } from "@/components/AppNav";
 import AccountMenu from "@/components/AccountMenu";
 import InstallHint from "@/components/InstallHint";

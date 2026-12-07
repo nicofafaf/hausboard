@@ -6,6 +6,7 @@ import RoomController from "@/components/games/RoomController";
 import Welcome from "@/components/Welcome";
 import { clearGuestAvatarAction } from "@/lib/avatarActions";
 import { getViewer } from "@/lib/auth";
+import { loadPerson } from "@/lib/repo";
 import { addPlayer, getRoom } from "@/lib/games/runtime";
 import { publicRoom } from "@/lib/games/engine";
 import { GAMES, isGameId } from "@/lib/games/types";
@@ -77,8 +78,10 @@ export default async function RoomPage({
 
   if (!existing) {
     const name = guest ? paramsName || "Gast" : viewer.name;
+    // Die gespeicherte Figur zieht mit aufs Spielbrett.
+    const person = viewer.kind === "family" ? await loadPerson(viewer.personId) : null;
     try {
-      addPlayer(code, { id: meId, name, guest });
+      addPlayer(code, { id: meId, name, guest, avatarSeed: person?.avatarSeed ?? null });
     } catch {
       // Runde läuft bereits – unten steht dann der Hinweis.
     }

@@ -251,7 +251,17 @@ export function canJoin(room: Room): boolean {
 
 export function joinRoom(room: Room, player: NewPlayer, now: number = Date.now()): Room {
   const next = structuredClone(room);
-  if (playerById(next, player.id)) return next;
+  const existing = playerById(next, player.id);
+  if (existing) {
+    // Wer später eine Figur baut, kommt mit Seed zurück – der Platz zieht mit.
+    if (!existing.avatarSeed && player.avatarSeed) {
+      next.players = next.players.map((entry) =>
+        entry.id === player.id ? { ...entry, avatarSeed: player.avatarSeed } : entry,
+      );
+      next.updatedAt = now;
+    }
+    return next;
+  }
   if (!canJoin(next)) throw new Error("Die Runde läuft bereits.");
   next.players = [
     ...next.players,

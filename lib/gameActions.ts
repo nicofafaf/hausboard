@@ -226,8 +226,14 @@ export async function spielabendJoinAction(formData: FormData): Promise<void> {
   else playerId = `g:${await createEphemeralGuestSession(ROOM_TTL_MS)}`;
 
   clearAttempts(ip);
+  const person = family ? await loadPerson(family.personId) : null;
   try {
-    addPlayer(room.code, { id: playerId, name: family ? family.name : name, guest: !family });
+    addPlayer(room.code, {
+      id: playerId,
+      name: family ? family.name : name,
+      guest: !family,
+      avatarSeed: person?.avatarSeed ?? null,
+    });
   } catch {
     // Runde läuft bereits oder ist voll – die Seite zeigt dann den Stand.
   }
