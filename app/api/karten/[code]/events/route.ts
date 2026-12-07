@@ -1,5 +1,7 @@
 import { getTable, subscribeTable } from "@/lib/cards/runtime";
 import { tableView } from "@/lib/cards/table";
+import { schwimmenView } from "@/lib/cards/schwimmen";
+import { getSchwimmen, subscribeSchwimmen } from "@/lib/cards/schwimmenRuntime";
 
 export const dynamic = "force-dynamic";
 
@@ -7,6 +9,7 @@ export const dynamic = "force-dynamic";
 export async function GET(_request: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const encoder = new TextEncoder();
+  const schwimmen = getSchwimmen(code) !== null;
 
   let unsubscribe = () => {};
   let heartbeat: ReturnType<typeof setInterval> | null = null;
@@ -14,6 +17,15 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
   const stream = new ReadableStream({
     start(controller) {
       const send = () => {
+        if (schwimmen) {
+          const table = getSchwimmen(code);
+          if (!table) {
+            controller.close();
+            return;
+          }
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(schwimmenView(table))}\n\n`));
+          return;
+        }
         const table = getTable(code);
         if (!table) {
           controller.close();
@@ -23,7 +35,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
       };
 
       send();
-      unsubscribe = subscribeTable(code, send);
+      unsubscribe = schwimmen ? subscribeSchwimmen(code, send) : subscribeTable(code, send);
       heartbeat = setInterval(() => {
         try {
           controller.enqueue(encoder.encode(": ping\n\n"));

@@ -1,8 +1,7 @@
 import Link from "next/link";
 import Welcome from "@/components/Welcome";
 import { getViewer } from "@/lib/auth";
-import { joinTableAction, openTableAction } from "@/lib/cards/actions";
-import { getTable } from "@/lib/cards/runtime";
+import { joinSchwimmenAction, openSchwimmenAction } from "@/lib/cards/schwimmenActions";
 
 export const dynamic = "force-dynamic";
 
@@ -11,23 +10,22 @@ export const metadata = { title: "Kartentisch · HausBoard" };
 export default async function CardsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ fehler?: string; tisch?: string }>;
+  searchParams: Promise<{ fehler?: string }>;
 }) {
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
 
-  const { fehler, tisch } = await searchParams;
+  const { fehler } = await searchParams;
   const guest = viewer.kind !== "family";
-  const table = tisch ? getTable(tisch.replace(/\D/g, "").slice(0, 4)) : null;
 
   return (
     <div className="page">
       <section className="hero">
-        <p className="eyebrow">Kartentisch</p>
+        <p className="eyebrow">Kartentisch · Schwimmen</p>
         <h1 className="hero__title">Der Fernseher ist der Tisch, das Handy ist die Hand</h1>
         <p className="hero__meta">
-          Am TV liegen Stapel, offene Karten und Plätze. Die eigene Hand erscheint nur auf dem
-          eigenen Gerät – der Server mischt, gibt und deckt auf.
+          Drei Karten, Ziel 31 in einer Farbe, drei Gleiche zählen 30,5. Am TV liegen Stapel und
+          offene Karten – die eigene Hand bleibt auf dem eigenen Gerät.
         </p>
       </section>
 
@@ -42,11 +40,9 @@ export default async function CardsPage({
       <section className="panel">
         <h2 className="panel__title">Tisch eröffnen</h2>
         {guest ? (
-          <p className="panel__hint">
-            Gäste kommen mit dem Tischcode herein, der am TV steht.
-          </p>
+          <p className="panel__hint">Gäste kommen mit dem Tischcode herein, der am TV steht.</p>
         ) : (
-          <form action={openTableAction}>
+          <form action={openSchwimmenAction}>
             <button type="submit" className="btn">
               Neuen Tisch aufmachen
             </button>
@@ -56,7 +52,7 @@ export default async function CardsPage({
 
       <section className="panel">
         <h2 className="panel__title">Mit Code mitspielen</h2>
-        <form action={joinTableAction} className="joinform">
+        <form action={joinSchwimmenAction} className="joinform">
           <input
             name="code"
             inputMode="numeric"
@@ -64,7 +60,6 @@ export default async function CardsPage({
             maxLength={4}
             placeholder="0000"
             aria-label="Tischcode"
-            defaultValue={table?.code ?? ""}
             required
           />
           <button type="submit" className="btn btn--quiet">

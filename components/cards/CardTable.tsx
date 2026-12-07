@@ -117,7 +117,7 @@ function CardTile({
 }) {
   const map = faceUp && card ? texture : back;
   return (
-    <mesh position={position} rotation={[-Math.PI / 2, 0, rotation]} castShadow receiveShadow>
+    <mesh position={position} rotation={[0, rotation, 0]} castShadow receiveShadow>
       <boxGeometry args={[CARD_W, 0.008, CARD_H]} />
       <meshStandardMaterial attach="material-0" color="#e9e4d6" roughness={0.8} />
       <meshStandardMaterial attach="material-1" color="#e9e4d6" roughness={0.8} />
@@ -270,7 +270,7 @@ function Scene({ view, deals }: { view: TableView; deals: number[] }) {
       {/* Stapel in der Mitte: je fünf Karten ein Rücken. */}
       <group position={[-0.62, 0, 0]}>
         {Array.from({ length: Math.min(10, Math.max(1, Math.ceil(view.deckCount / 5))) }, (_, index) => (
-          <mesh key={index} position={[0, 0.006 + index * 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <mesh key={index} position={[0, 0.006 + index * 0.008, 0]}>
             <boxGeometry args={[CARD_W, 0.008, CARD_H]} />
             <meshStandardMaterial map={back} roughness={0.85} />
           </mesh>
@@ -311,7 +311,7 @@ function Scene({ view, deals }: { view: TableView; deals: number[] }) {
               <mesh
                 key={card}
                 position={[(card - 2) * 0.055, 0.01 + card * 0.008, (card - 2) * 0.03]}
-                rotation={[-Math.PI / 2, 0, (card - 2) * 0.06]}
+                rotation={[0, (card - 2) * 0.06, 0]}
               >
                 <boxGeometry args={[CARD_W, 0.006, CARD_H]} />
                 <meshStandardMaterial map={back} roughness={0.85} />

@@ -1,18 +1,14 @@
 import Link from "next/link";
-import CardTableTv from "@/components/cards/CardTableTv";
-import { getTable } from "@/lib/cards/runtime";
-import { tableView } from "@/lib/cards/table";
+import SchwimmenTv from "@/components/cards/SchwimmenTv";
+import { schwimmenView } from "@/lib/cards/schwimmen";
+import { getSchwimmen } from "@/lib/cards/schwimmenRuntime";
 
 export const dynamic = "force-dynamic";
 
 /** Öffentliche Anzeige: lesbar ohne Anmeldung, nur der Tisch – keine Hände. */
-export default async function CardTableTvPage({
-  params,
-}: {
-  params: Promise<{ code: string }>;
-}) {
+export default async function CardTableTvPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  const table = getTable(code);
+  const table = getSchwimmen(code);
   if (!table) {
     return (
       <main className="game-tv">
@@ -24,5 +20,5 @@ export default async function CardTableTvPage({
     );
   }
 
-  return <CardTableTv code={code} initial={tableView(table)} />;
+  return <SchwimmenTv code={code} initial={schwimmenView(table)} />;
 }

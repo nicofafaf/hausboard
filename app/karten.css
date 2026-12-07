@@ -437,3 +437,242 @@
   color: var(--muted);
   font-size: 12px;
 }
+
+/* ------------------------------------------------------------------ */
+/* Schwimmen: Klopf-Moment, Auflösung, Hand                             */
+/* ------------------------------------------------------------------ */
+
+/* Der Tisch geht dunkel, die Schrift nicht. */
+.schwimmen-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(9, 11, 14, 0.72), rgba(9, 11, 14, 0.9));
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+/* Ein Name, ein Wort, sonst nichts. */
+.schwimmen-drama {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.schwimmen-drama__name {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(56px, 8vw, 148px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #f7f4ee;
+  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.85);
+}
+
+.schwimmen-drama__word {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(32px, 4.4vw, 76px);
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f0d47a;
+  text-shadow: 0 0 32px rgba(201, 162, 39, 0.35);
+}
+
+.schwimmen-reveal {
+  display: flex;
+  gap: clamp(10px, 1.4vw, 24px);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.schwimmen-reveal__row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(10px, 1.1vw, 18px) clamp(12px, 1.4vw, 22px);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  min-width: clamp(190px, 16vw, 280px);
+}
+
+.schwimmen-reveal__row.is-loser {
+  border-color: rgba(201, 162, 39, 0.8);
+  box-shadow: 0 0 34px rgba(201, 162, 39, 0.16);
+}
+
+.schwimmen-reveal__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.schwimmen-reveal__name {
+  font-family: var(--font-head);
+  font-size: clamp(15px, 1.3vw, 21px);
+  color: var(--text);
+}
+
+/* Punktwerte in Messingziffern. */
+.schwimmen-reveal__score {
+  font-family: var(--font-head);
+  font-size: clamp(30px, 3.2vw, 56px);
+  font-weight: 700;
+  line-height: 1;
+  color: #e3c065;
+  text-shadow: 0 0 22px rgba(201, 162, 39, 0.28);
+}
+
+.schwimmen-reveal__cards {
+  display: flex;
+  gap: 8px;
+}
+
+.schwimmen-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: clamp(56px, 5.4vw, 92px);
+  padding: 8px 4px;
+  border-radius: 9px;
+  background: #f5f1e6;
+  color: #191c20;
+  border: 1px solid #d8d2c2;
+}
+
+.schwimmen-card.is-red {
+  color: #a8272b;
+}
+
+.schwimmen-card__glyph {
+  font-size: clamp(20px, 2vw, 32px);
+  line-height: 1;
+}
+
+.schwimmen-card__name {
+  font-size: clamp(9px, 0.68vw, 12px);
+  font-weight: 600;
+  color: #3a4048;
+  text-align: center;
+}
+
+.schwimmen-reveal__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.schwimmen-reveal__stroke {
+  font-size: clamp(11px, 0.9vw, 14px);
+  color: #e3c065;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.schwimmen-reveal__out {
+  font-size: clamp(11px, 0.9vw, 14px);
+  color: #d98a8a;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Striche als Punkte. */
+.sticke {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sticke__dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(242, 239, 233, 0.18);
+}
+
+.sticke__dot.is-set {
+  background: var(--accent);
+}
+
+.hand__strokes {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hand__score {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hand__actions--stack {
+  flex-direction: column;
+}
+
+.btn--knock {
+  background: linear-gradient(180deg, #f0d47a, #c9a227);
+  color: #171207;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cardtable-flat__reveal {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 86%;
+}
+
+.cardtable-flat__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(11, 13, 16, 0.7);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.cardtable-flat__row strong {
+  color: #e3c065;
+  font-size: 15px;
+}
+
+.cardtable-flat__row-name {
+  color: var(--muted);
+  margin-right: 2px;
+}
