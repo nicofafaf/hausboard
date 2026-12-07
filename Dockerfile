@@ -29,7 +29,7 @@ RUN npx esbuild prisma/seed.ts --bundle --platform=node --format=cjs \
 # ---------- Nur Produktions-Abhängigkeiten ----------
 FROM base AS prod-deps
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 # ---------- Laufzeit ----------
 FROM base AS runner
