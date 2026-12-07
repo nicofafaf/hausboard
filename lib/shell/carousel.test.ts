@@ -38,6 +38,7 @@ describe("Wisch und Tastatur", () => {
 
   it("nehmen am Handy dieselbe Schwelle", () => {
     expect(swipeStep(-60, 390)).toBe(1);
+    expect(swipeStep(-59, 390)).toBe(0);
     expect(swipeStep(-30, 390)).toBe(0);
   });
 

@@ -36,6 +36,9 @@ export default function AreaCarousel({
   const [sound, setSound] = useState(true);
   const lastChange = useRef(0);
   const startX = useRef(0);
+  const startY = useRef(0);
+  /** Nach den ersten Pixeln steht fest, ob die Geste waagerecht blättert oder senkrecht scrollt. */
+  const axisRef = useRef<"x" | "y" | null>(null);
   const viewport = useRef<HTMLDivElement | null>(null);
   const indexRef = useRef(0);
   const dragRef = useRef(0);
@@ -105,16 +108,29 @@ export default function AreaCarousel({
   const onPointerDown = (event: React.PointerEvent<HTMLElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     startX.current = event.clientX;
+    startY.current = event.clientY;
     dragRef.current = 0;
+    axisRef.current = null;
     pendingRef.current = true;
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLElement>) => {
     if (!pendingRef.current && !draggingRef.current) return;
     const width = viewport.current?.clientWidth ?? window.innerWidth ?? 1;
-    const delta = Math.max(-width, Math.min(width, event.clientX - startX.current));
+    const rawX = event.clientX - startX.current;
+    const rawY = event.clientY - startY.current;
     if (!draggingRef.current) {
-      if (Math.abs(delta) < DRAG_START_PX) return;
+      if (axisRef.current === null) {
+        if (Math.abs(rawX) < DRAG_START_PX && Math.abs(rawY) < DRAG_START_PX) return;
+        // Senkrechte Gesten gehören dem Scrollen, nicht dem Bereichswechsel.
+        if (Math.abs(rawY) >= Math.abs(rawX)) {
+          axisRef.current = "y";
+          pendingRef.current = false;
+          return;
+        }
+        axisRef.current = "x";
+      }
+      if (axisRef.current !== "x") return;
       draggingRef.current = true;
       setDragging(true);
       try {
@@ -123,12 +139,13 @@ export default function AreaCarousel({
         // Ohne aktiven Zeiger (z. B. bei Testereignissen) läuft der Wisch trotzdem.
       }
     }
-    dragRef.current = delta;
-    setDragX(delta);
+    dragRef.current = Math.max(-width, Math.min(width, rawX));
+    setDragX(dragRef.current);
   };
 
   const finishDrag = () => {
     pendingRef.current = false;
+    axisRef.current = null;
     if (!draggingRef.current) return;
     draggingRef.current = false;
     const width = viewport.current?.clientWidth ?? window.innerWidth ?? 1;

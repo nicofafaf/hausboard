@@ -237,10 +237,8 @@ export default function WeltPad({
 
       {room.phase === "reiz" && room.reiz ? (
         <div className="welt-pad__body">
-          <p className="welt-pad__task" aria-live="polite">
-            Tippe: <strong>{shapeName(room.reiz.target.shape)}</strong> ·{" "}
-            <strong>{colorOf(room.reiz.target.color).name}</strong> ·{" "}
-            <strong>{room.reiz.target.word}</strong>
+          <p className="welt-pad__task">
+            Der Reiz steht am TV. Tippe hier das passende Feld.
           </p>
           <div className={answered ? "welt-options welt-options--locked" : "welt-options"}>
             {room.reiz.options.map((option) => {

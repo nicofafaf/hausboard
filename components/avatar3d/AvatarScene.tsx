@@ -176,12 +176,16 @@ function Figure({
   clips,
   debugColors,
   walking,
+  spacing,
+  count,
 }: {
   figure: StageFigure;
   layout: StageLayout;
   clips: THREE.AnimationClip[];
   debugColors: boolean;
   walking: boolean;
+  spacing: number;
+  count: number;
 }) {
   const look = useMemo(() => avatar3dLook(figure.seed), [figure.seed]);
   const styles = figure.styles ?? null;
@@ -221,7 +225,8 @@ function Figure({
       0,
     );
   } else {
-    target.current.set((figure.place ?? 0) * 1.15 - 0.6, 0, 0);
+    const place = figure.place ?? 0;
+    target.current.set((place - (count - 1) / 2) * spacing, 0, 0);
   }
 
   const initialised = useRef(false);
@@ -298,6 +303,17 @@ function Watcher({
   return null;
 }
 
+function CameraRig({ layout, distance }: { layout: StageLayout; distance: number }) {
+  const { camera } = useThree();
+  useEffect(() => {
+    if (layout !== "row") return;
+    camera.position.set(0, 1.15, distance);
+    camera.lookAt(0, 0.95, 0);
+    camera.updateProjectionMatrix();
+  }, [camera, distance, layout]);
+  return null;
+}
+
 function Lights({ layout, shadows }: { layout: StageLayout; shadows: boolean }) {
   return (
     <>
@@ -314,7 +330,7 @@ function Lights({ layout, shadows }: { layout: StageLayout; shadows: boolean }) 
   );
 }
 
-function Stage({ layout }: { layout: StageLayout }) {
+function Stage({ layout, width = 1.9 }: { layout: StageLayout; width?: number }) {
   if (layout === "board") return null;
   if (layout === "podium") {
     return (
@@ -342,11 +358,11 @@ function Stage({ layout }: { layout: StageLayout }) {
   return (
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
-        <circleGeometry args={[1.9, 48]} />
+        <circleGeometry args={[width, 48]} />
         <meshStandardMaterial color="#14181d" roughness={0.95} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
-        <ringGeometry args={[1.9, 2.0, 48]} />
+        <ringGeometry args={[width, width + 0.1, 48]} />
         <meshBasicMaterial color="#c9a227" transparent opacity={0.35} />
       </mesh>
     </>
@@ -356,6 +372,11 @@ function Stage({ layout }: { layout: StageLayout }) {
 function Scene({ figures, layout, onFps, onReady, debugColors }: AvatarSceneProps) {
   const [fps, setFps] = useState<number | null>(null);
   const quality = qualityFor(fps);
+  const count = Math.max(1, figures.length);
+  // In einer Reihe (TV-Bühne) rücken die Figuren enger zusammen, je mehr dabei sind.
+  const spacing = layout === "row" && count > 3 ? Math.min(1.15, 6.4 / (count - 1)) : 1.15;
+  const stageWidth = layout === "row" ? Math.max(1.9, ((count - 1) * spacing) / 2 + 1.1) : 1.9;
+  const rowDistance = Math.max(4.4, (stageWidth * 2) / 0.947);
   const { animations } = useGLTF(AVATAR_ANIMATIONS);
 
   // Einmal beim ersten Start: was die Bibliothek wirklich mitbringt.
@@ -381,7 +402,11 @@ function Scene({ figures, layout, onFps, onReady, debugColors }: AvatarSceneProp
           ? { zoom: 1, position: [0, 0, 40], near: 0.1, far: 200 }
           : layout === "podium"
             ? { position: [0, 1.35, 4.6], fov: 30 }
-            : { position: [0, 1.15, 4.4], fov: 28 }
+            : {
+                // Der Abstand wächst mit der Reihe, sonst schneidet der Rahmen die äußeren Figuren ab.
+                position: [0, 1.15, rowDistance],
+                fov: 28,
+              }
       }
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
       onCreated={({ gl, camera }) => {
@@ -392,8 +417,9 @@ function Scene({ figures, layout, onFps, onReady, debugColors }: AvatarSceneProp
       style={{ width: "100%", height: "100%" }}
     >
       <Watcher onFps={onFps ?? setFps} onReady={onReady} />
+      <CameraRig layout={layout} distance={rowDistance} />
       <Lights layout={layout} shadows={quality.shadows} />
-      <Stage layout={layout} />
+      <Stage layout={layout} width={stageWidth} />
       <Suspense fallback={null}>
         {figures.map((figure, index) => (
           <Figure
@@ -403,6 +429,8 @@ function Scene({ figures, layout, onFps, onReady, debugColors }: AvatarSceneProp
             clips={animations}
             debugColors={Boolean(debugColors)}
             walking={walkers.has(figure.id)}
+            spacing={spacing}
+            count={count}
           />
         ))}
       </Suspense>

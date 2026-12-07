@@ -20,7 +20,7 @@ export const SWIPE_GUARD_MS = 300;
 export const SWIPE_THRESHOLD = 0.12;
 
 /** Mindestweg in Pixeln, damit ein kurzes Brett am Handy nicht umblättert. */
-export const SWIPE_MIN_PX = 40;
+export const SWIPE_MIN_PX = 60;
 
 /** Der Hintergrund wandert langsamer als die Karte. */
 export const PARALLAX = 0.4;

@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import type { PublicWeltState } from "@/lib/spielewelt/engine";
 import { WELT_COLORS, WELT_SHAPES } from "@/lib/spielewelt/engine";
 import { weltStartAction } from "@/lib/weltActions";
+import WeltFigures from "./WeltFigures";
 import WeltShape from "./WeltShape";
 import { useWeltRoom } from "./useWeltRoom";
 
@@ -148,42 +148,12 @@ export default function WeltTv({
             <h2 className="welt-h2">
               Dabei <span className="welt-muted">({room.players.length} von {room.seats})</span>
             </h2>
-            <ul className="welt-seats">
-              {room.players.map((player) => (
-                <li
-                  key={player.id}
-                  className={[
-                    "welt-seat",
-                    player.ready ? "is-ready" : "",
-                    player.presence === "weg" ? "is-away" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                >
-                  <AvatarPortrait seed={player.avatarSeed} className="welt-seat__figure" />
-                  <span className="welt-seat__name">{player.name}</span>
-                  <span className="welt-seat__state">
-                    {player.presence === "weg"
-                      ? "weg"
-                      : player.ready
-                        ? "bereit"
-                        : "wartet"}
-                    <span aria-hidden>
-                      {player.presence === "weg" ? " ⏸" : player.ready ? " ✓" : " …"}
-                    </span>
-                  </span>
-                </li>
-              ))}
-              {Array.from({ length: freeSeats }, (_, index) => (
-                <li key={`frei-${index}`} className="welt-seat is-free">
-                  <span className="welt-seat__figure welt-seat__figure--free" aria-hidden>
-                    +
-                  </span>
-                  <span className="welt-seat__name">frei</span>
-                  <span className="welt-seat__state">Platz {room.players.length + index + 1}</span>
-                </li>
-              ))}
-            </ul>
+            <WeltFigures players={room.players} />
+            {freeSeats > 0 ? (
+              <p className="welt-figures__free">
+                {freeSeats} {freeSeats === 1 ? "Platz" : "Plätze"} frei · Code oben am TV
+              </p>
+            ) : null}
             <p className="welt-hint">
               {room.players.length < 2
                 ? "Mindestens zwei Personen – der Code steht oben."
@@ -209,7 +179,7 @@ export default function WeltTv({
         </section>
       ) : null}
 
-      {room.phase === "reiz" && room.reiz ? (
+      {room.phase === "reiz" && room.reiz && room.reiz.target ? (
         <section className="welt-stage welt-stage--reiz">
           <div className="welt-reiz__target">
             <p className="welt-eyebrow">Finde diese Kombination</p>

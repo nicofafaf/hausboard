@@ -721,7 +721,11 @@ export interface PublicWeltState {
     leading: string[];
     leadingTied: boolean;
   };
-  reiz: { round: number; shownAt: number; target: WeltTarget; options: WeltOption[] } | null;
+  /**
+   * `target` steht nur am TV und erst in der Auflösung am Handy – sonst wäre
+   * die Lösung schon vor dem Tipp im Handy-State (und im HTML) lesbar.
+   */
+  reiz: { round: number; shownAt: number; target: WeltTarget | null; options: WeltOption[] } | null;
   reveal: {
     correctOptionId: string;
     winnerIds: string[];
@@ -817,7 +821,7 @@ export function publicWelt(
       ? {
           round: room.reiz.round,
           shownAt: room.reiz.shownAt,
-          target: room.reiz.target,
+          target: audience === "tv" || revealed ? room.reiz.target : null,
           options: room.reiz.options.map((option) => ({ ...option })),
         }
       : null,

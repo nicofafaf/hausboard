@@ -50,6 +50,56 @@ function nextRoundStart(room: WeltRoom): WeltRoom {
   return next;
 }
 
+describe("Audit-Regressionen: Handy verrät die Lösung nicht", () => {
+  it("lässt das Ziel im laufenden Reiz aus dem Handy-State weg", () => {
+    const room = started();
+    const tv = publicWelt(room, "tv", room.updatedAt);
+    const play = publicWelt(room, "play", room.updatedAt, host.id);
+
+    expect(tv.reiz?.target).not.toBeNull();
+    expect(play.reiz?.target).toBeNull();
+    expect(JSON.stringify(play)).not.toContain('"target":{');
+    expect(play.reveal).toBeNull();
+
+    // Auch nach dem eigenen Tipp bleibt der Reiz geheim, bis alle dran waren.
+    let answered = answerWelt(
+      room,
+      host.id,
+      room.reiz!.correctOptionId,
+      10,
+      room.reiz!.shownAt + 100,
+    );
+    const during = publicWelt(answered, "play", answered.updatedAt, host.id);
+    expect(during.phase).toBe("reiz");
+    expect(during.reiz?.target).toBeNull();
+    expect(during.reveal).toBeNull();
+
+    answered = answerWelt(
+      answered,
+      selina.id,
+      answered.reiz!.correctOptionId,
+      10,
+      answered.reiz!.shownAt + 140,
+    );
+
+    // Erst die Auswertung nennt das richtige Ziel.
+    expect(answered.phase).toBe("aufloesung");
+    const after = publicWelt(answered, "play", answered.updatedAt, host.id);
+    expect(after.phase).toBe("aufloesung");
+    expect(after.reveal?.correct).toEqual(room.reiz!.target);
+    expect(after.reveal?.correctOptionId).toBe(room.reiz!.correctOptionId);
+  });
+
+  it("legt das richtige Feld nicht immer auf dieselbe Position", () => {
+    const positions = new Set<number>();
+    for (let round = 0; round < 20; round += 1) {
+      const room = started();
+      positions.add(room.reiz!.options.findIndex((option) => option.id === room.reiz!.correctOptionId));
+    }
+    expect(positions.size).toBeGreaterThan(1);
+  });
+});
+
 describe("Audit-Regressionen: Duell-Auswertung", () => {
   it("gibt bei fünf Runden mit zwei richtigen Tipps in jeder Runde 0:5", () => {
     let room = started();

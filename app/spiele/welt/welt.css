@@ -758,7 +758,109 @@ body:has(.welt-page) main:not(.welt-page) {
   font-size: 14px;
 }
 
-/* ---------- Lobby-Plätze und Serie ---------- */
+/* ---------- Lobby-Bühne und Serie ---------- */
+
+.welt-figures {
+  display: grid;
+  gap: 8px;
+}
+
+.welt-figures__stage {
+  height: clamp(220px, 34vh, 360px);
+  border-radius: 18px;
+  border: 1px solid rgba(255, 246, 230, 0.14);
+  background:
+    radial-gradient(80% 60% at 50% 105%, rgba(38, 224, 240, 0.14), transparent 70%),
+    rgba(14, 10, 36, 0.72);
+  overflow: hidden;
+}
+
+.welt-figures__stage canvas {
+  display: block;
+}
+
+.welt-figures__fallback {
+  list-style: none;
+  margin: 0;
+  padding: 10px;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+}
+
+.welt-figures__fallback li {
+  display: grid;
+  justify-items: center;
+}
+
+.welt-figures__portrait {
+  width: min(72px, 100%);
+  height: auto;
+  border-radius: 14px;
+  background: #14181d;
+}
+
+.welt-figures__names {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px 8px;
+}
+
+.welt-figures__name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  padding: 3px 8px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: rgba(27, 17, 64, 0.55);
+}
+
+.welt-figures__name.is-ready {
+  border-color: rgba(198, 242, 78, 0.55);
+}
+
+.welt-figures__name.is-away {
+  opacity: 0.62;
+  border-style: dashed;
+}
+
+.welt-figures__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(15px, 1.7vmin, 22px);
+  font-weight: 700;
+}
+
+.welt-figures__state {
+  flex: 0 0 auto;
+  color: var(--welt-muted);
+  font-size: clamp(12px, 1.3vmin, 16px);
+  white-space: nowrap;
+}
+
+.welt-figures__name.is-ready .welt-figures__state {
+  color: var(--welt-lime);
+}
+
+.welt-figures__name.is-away .welt-figures__state {
+  color: #ff9a8a;
+}
+
+.welt-figures__free {
+  margin: 2px 0 0;
+  color: var(--welt-muted);
+  font-size: clamp(13px, 1.5vmin, 18px);
+}
 
 .welt-seats {
   list-style: none;
