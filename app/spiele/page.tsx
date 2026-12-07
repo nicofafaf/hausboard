@@ -34,8 +34,35 @@ export default async function GamesPage({
         <p className="notice">Diesen Raum gibt es nicht mehr. Bitte neuen Code eingeben.</p>
       ) : null}
 
+      <section className="panel panel--spielabend">
+        <p className="eyebrow">Spielabend</p>
+        <h2 className="panel__title">Sechs Disziplinen, ein Podest</h2>
+        <p className="panel__meta">
+          Zeiger stoppen, Schätzfrage, Farbfolge, Schnelltippen, Wippe und zum Schluss die
+          Hausrallye – mit Zwischenstand nach jeder Disziplin und dem Podest am Ende.
+        </p>
+        <div className="evening__actions">
+          {guest ? (
+            <p className="panel__hint">
+              Gäste spielen mit, wenn ein Haushaltsgerät den Abend eröffnet hat: Der Code am TV
+              gilt zehn Minuten und ersetzt den Gast-Code.
+            </p>
+          ) : (
+            <form action={createGameAction}>
+              <input type="hidden" name="game" value="spielabend" />
+              <button type="submit" className="btn">
+                Spielabend eröffnen
+              </button>
+            </form>
+          )}
+          <Link className="btn btn--quiet" href="/spiele/spielabend">
+            Regeln &amp; Beitreten
+          </Link>
+        </div>
+      </section>
+
       <div className="gamecards">
-        {GAME_IDS.map((id) => {
+        {GAME_IDS.filter((id) => id !== "spielabend").map((id) => {
           const meta = GAMES[id];
           return (
             <article key={id} className="gamecard">

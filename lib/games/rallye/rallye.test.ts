@@ -8,7 +8,7 @@ import {
   rollRallye,
   startRallye,
 } from "./logic";
-import { canJoin, createRoom, joinRoom, publicRoom, ranking, startRoom } from "../engine";
+import { canJoin, createRoom, joinRoom, publicRoom, ranking, restartRoom, startRoom } from "../engine";
 import type { RallyeRoom } from "../types";
 
 const NOW = 1_800_000_000_000;
@@ -233,5 +233,23 @@ describe("Auswertung", () => {
     const winner = rallyeRanking(room)[0];
     expect(winner.position).toBeGreaterThan(0);
     expect(publicRoom(room, "tv").rallye?.winnerId).not.toBeUndefined();
+  });
+});
+
+describe("Nochmal", () => {
+  it("behält die Rundenzahl, wenn keine neue gewählt wird", () => {
+    const room = started(["Nico", "Selina"], 11);
+    const fertig: RallyeRoom = { ...room, phase: "ergebnis", finished: true };
+    const neu = restartRoom(fertig, "p:nico", NOW + 1000) as RallyeRoom;
+    expect(neu.totalRounds).toBe(11);
+    expect(neu.phase).toBe("brett");
+    expect(neu.roundsPlayed).toBe(1);
+  });
+
+  it("übernimmt eine neu gewählte Rundenzahl", () => {
+    const room = started(["Nico", "Selina"], 11);
+    const fertig: RallyeRoom = { ...room, phase: "ergebnis", finished: true };
+    const neu = restartRoom(fertig, "p:nico", NOW + 1000, { rounds: 5 }) as RallyeRoom;
+    expect(neu.totalRounds).toBe(5);
   });
 });

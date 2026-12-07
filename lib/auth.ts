@@ -66,6 +66,26 @@ export async function createFamilySession(
   await setSessionCookie(token, FAMILY_SESSION_MS);
 }
 
+/**
+ * Kurzlebige Gast-Sitzung ohne Gast-Code – für den Beitritt zu einem laufenden
+ * Spielabend über den Code am TV. Sie gilt nur für diesen Abend und läuft mit
+ * ihm ab; der Haushalts-Gast-Code bleibt davon unberührt.
+ */
+export async function createEphemeralGuestSession(ttlMs: number): Promise<string> {
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + Math.max(60_000, ttlMs));
+  const session = await prisma.session.create({
+    data: {
+      tokenHash: tokenHash(token),
+      personId: null,
+      role: "GUEST",
+      expiresAt,
+    },
+  });
+  await setSessionCookie(token, expiresAt.getTime() - Date.now());
+  return session.id;
+}
+
 export async function createGuestSession(
   guestCodeId: string,
   codeExpiresAt: Date,

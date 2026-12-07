@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "fragen": [
+    {
+      "id": "s01",
+      "frage": "Wie viele Minuten läuft ein Spülmaschinen-Programm im Eco-Modus?",
+      "einheit": "Minuten",
+      "antwort": 230,
+      "hinweis": "Eco spült kalt und lange – genau deshalb spart es Strom."
+    },
+    {
+      "id": "s02",
+      "frage": "Wie viele Minuten dauert ein Baumwollprogramm bei 40 Grad?",
+      "einheit": "Minuten",
+      "antwort": 150,
+      "hinweis": "Mit Schleudern, ohne Vorwäsche."
+    },
+    {
+      "id": "s03",
+      "frage": "Wie kalt ist ein Gefrierschrank üblicherweise?",
+      "einheit": "Grad Celsius",
+      "antwort": -18,
+      "hinweis": "Die Angabe steht innen am Gerät."
+    },
+    {
+      "id": "s04",
+      "frage": "Wie kühl steht ein Kühlschrank im Normalfall?",
+      "einheit": "Grad Celsius",
+      "antwort": 7,
+      "hinweis": "Kälter ist nicht automatisch besser für Gemüse."
+    },
+    {
+      "id": "s05",
+      "frage": "Wie viele Minuten braucht ein Backofen, um auf 200 Grad zu kommen?",
+      "einheit": "Minuten",
+      "antwort": 10,
+      "hinweis": "Umluft geht meist schneller als Ober-/Unterhitze."
+    },
+    {
+      "id": "s06",
+      "frage": "Wie viele Minuten braucht ein Wasserkocher für einen Liter Wasser?",
+      "einheit": "Minuten",
+      "antwort": 3,
+      "hinweis": "Bei 2.000 Watt und kaltem Leitungswasser."
+    },
+    {
+      "id": "s07",
+      "frage": "Wie viel Spannung liegt in Deutschland an einer Steckdose?",
+      "einheit": "Volt",
+      "antwort": 230,
+      "hinweis": "Früher sagte man 220."
+    },
+    {
+      "id": "s08",
+      "frage": "Wie viel Strom lässt eine übliche Haushaltssicherung durch?",
+      "einheit": "Ampere",
+      "antwort": 16,
+      "hinweis": "Steht auf dem Automaten im Verteiler."
+    },
+    {
+      "id": "s09",
+      "frage": "Wie breit ist ein Standard-Backblech?",
+      "einheit": "Zentimeter",
+      "antwort": 60,
+      "hinweis": "Die zweite Zahl ist die Tiefe."
+    },
+    {
+      "id": "s10",
+      "frage": "Wie lang ist eine Standard-Matratze?",
+      "einheit": "Zentimeter",
+      "antwort": 200,
+      "hinweis": "Die Breite variiert, die Länge selten."
+    },
+    {
+      "id": "s11",
+      "frage": "Wie hoch ist eine übliche Treppenstufe?",
+      "einheit": "Zentimeter",
+      "antwort": 18,
+      "hinweis": "Zwei Mal Stufenhöhe plus Auftritt ergibt rund 63."
+    },
+    {
+      "id": "s12",
+      "frage": "Wie viele Liter fasst eine handelsübliche Badewanne?",
+      "einheit": "Liter",
+      "antwort": 150,
+      "hinweis": "Voll bis zum Überlauf gerechnet."
+    },
+    {
+      "id": "s13",
+      "frage": "Wie viele Liter fasst eine Standard-Restmülltonne?",
+      "einheit": "Liter",
+      "antwort": 120,
+      "hinweis": "Die kleine graue Tonne."
+    },
+    {
+      "id": "s14",
+      "frage": "Wie viele Milliliter fasst ein Teelöffel?",
+      "einheit": "Milliliter",
+      "antwort": 5,
+      "hinweis": "Ein Esslöffel ist dreimal so viel."
+    },
+    {
+      "id": "s15",
+      "frage": "Wie viele Milliliter fasst ein Esslöffel?",
+      "einheit": "Milliliter",
+      "antwort": 15,
+      "hinweis": "Damit lassen sich Rezepte ohne Waage retten."
+    },
+    {
+      "id": "s16",
+      "frage": "Wie viele Gramm wiegt ein Stück Würfelzucker?",
+      "einheit": "Gramm",
+      "antwort": 3,
+      "hinweis": "Ein Teelöffel Zucker wiegt ähnlich viel."
+    },
+    {
+      "id": "s17",
+      "frage": "Wie viele Minuten kochen Spaghetti al dente?",
+      "einheit": "Minuten",
+      "antwort": 8,
+      "hinweis": "Auf der Packung steht die genaue Zeit."
+    },
+    {
+      "id": "s18",
+      "frage": "Wie viele Minuten braucht ein weich gekochtes Ei?",
+      "einheit": "Minuten",
+      "antwort": 4,
+      "hinweis": "Ab dem Moment, in dem das Wasser kocht."
+    },
+    {
+      "id": "s19",
+      "frage": "Wie viele Minuten brauchen Kartoffeln, bis sie gar sind?",
+      "einheit": "Minuten",
+      "antwort": 20,
+      "hinweis": "Kleine Würfel gehen deutlich schneller."
+    },
+    {
+      "id": "s20",
+      "frage": "Wie viele Maßgedecke fasst ein Standard-Geschirrspüler?",
+      "einheit": "Maßgedecke",
+      "antwort": 12,
+      "hinweis": "Ein Maßgedeck sind Teller, Glas und Besteck für eine Person."
+    },
+    {
+      "id": "s21",
+      "frage": "Wie viele Grad sollte Warmwasser im Speicher mindestens haben?",
+      "einheit": "Grad Celsius",
+      "antwort": 60,
+      "hinweis": "Wegen Legionellen wird nicht darunter gespeichert."
+    },
+    {
+      "id": "s22",
+      "frage": "Wie viele Watt leistet eine übliche LED-Lampe, die eine 60-Watt-Glühbirne ersetzt?",
+      "einheit": "Watt",
+      "antwort": 9,
+      "hinweis": "Helligkeit misst man in Lumen, nicht in Watt."
+    },
+    {
+      "id": "s23",
+      "frage": "Wie viele Minuten braucht eine Tasse Wasser in der Mikrowelle, bis sie kocht?",
+      "einheit": "Minuten",
+      "antwort": 2,
+      "hinweis": "Bei 800 Watt und einer vollen Tasse."
+    },
+    {
+      "id": "s24",
+      "frage": "Wie viele Zentimeter hoch ist ein üblicher Küchenunterschrank?",
+      "einheit": "Zentimeter",
+      "antwort": 85,
+      "hinweis": "Damit passt die Arbeitsplatte auf angenehme Höhe."
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 /** Typen und Katalog-Metadaten für die Spiele. */
-import type { MinigameResult, MinigameRun } from "./rallye/minigames/framework";
+import type { MinigameId, MinigameResult, MinigameRun } from "./rallye/minigames/framework";
 
-export type GameId = "quiz" | "reaktion" | "werbinich" | "rallye";
+export type GameId = "quiz" | "reaktion" | "werbinich" | "rallye" | "spielabend";
 
 export interface GameCover {
   src: string;
@@ -93,12 +93,32 @@ export const GAMES: Record<GameId, GameMeta> = {
     duration: "ca. 20 Minuten",
     players: "2 bis 4 Spieler",
   },
+  spielabend: {
+    id: "spielabend",
+    title: "Spielabend",
+    tagline: "Sechs Disziplinen, ein Abend, ein Podest am Ende.",
+    description:
+      "Eine feste Folge: Zeiger stoppen, Schätzfrage, Farbfolge, Schnelltippen, Wippe und zum Schluss die Hausrallye. Nach jeder Disziplin steht der Zwischenstand am TV.",
+    rules: [
+      "Zwei bis vier Personen, sechs Disziplinen in fester Reihenfolge.",
+      "Pro Disziplin 2 Punkte für Platz 1, 1 Punkt für Platz 2 – Gleichstand teilt.",
+      "Am Ende steht das Podest; Spielpunkte bleiben in der Runde.",
+    ],
+    duration: "ca. 25 Minuten",
+    players: "2 bis 4 Spieler",
+  },
 };
 
 export const GAME_IDS = Object.keys(GAMES) as GameId[];
 
 export function isGameId(value: string): value is GameId {
-  return value === "quiz" || value === "reaktion" || value === "werbinich" || value === "rallye";
+  return (
+    value === "quiz" ||
+    value === "reaktion" ||
+    value === "werbinich" ||
+    value === "rallye" ||
+    value === "spielabend"
+  );
 }
 
 export interface QuizQuestion {
@@ -140,6 +160,7 @@ export type GamePhase =
   | "frage_wer"
   | "geloest"
   | "auswertung"
+  | "zwischenstand"
   | "ergebnis";
 
 export interface LogLine {
@@ -213,6 +234,36 @@ export interface RallyeRoom extends BaseRoom {
   minigameIndex: number;
 }
 
-export type Room = QuizRoom | ReactionRoom | WerRoom | RallyeRoom;
+export type SpielabendDiscipline = MinigameId | "rallye";
+
+export interface SpielabendDisziplinErgebnis {
+  id: SpielabendDiscipline;
+  title: string;
+  rows: { playerId: string; name: string; label: string }[];
+  punkte: Record<string, number>;
+}
+
+export interface SpielabendPodestRow {
+  playerId: string;
+  name: string;
+  place: number;
+  points: number;
+}
+
+export interface SpielabendRoom extends BaseRoom {
+  game: "spielabend";
+  /** 0-basiert: welche Disziplin gerade läuft. */
+  index: number;
+  /** Gesamtpunkte über alle Disziplinen. */
+  scores: Record<string, number>;
+  minigame: MinigameRun | null;
+  minigameResult: MinigameResult | null;
+  lastResult: SpielabendDisziplinErgebnis | null;
+  /** Die Hausrallye als letzte Disziplin; nur dort gesetzt. */
+  rallye: RallyeRoom | null;
+  podium: SpielabendPodestRow[] | null;
+}
+
+export type Room = QuizRoom | ReactionRoom | WerRoom | RallyeRoom | SpielabendRoom;
 
 export type Audience = "tv" | "play";

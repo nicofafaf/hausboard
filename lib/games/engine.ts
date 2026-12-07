@@ -36,15 +36,28 @@ import {
   evaluateMinigame,
   minigameAnzeige,
   minigameAuftrag,
+  minigameDetail,
+  minigameReihe,
   minigameTitle,
   pickMinigame,
   pointsForResult,
   type MinigameId,
+  type MinigameAnzeigeRow,
   type MinigameInput,
   type MinigameResult,
   type MinigameRun,
 } from "./rallye/minigames/framework";
-import type { RallyeRoom } from "./types";
+import {
+  SPIELABEND_DISCIPLINES,
+  advanceSpielabend,
+  restartSpielabend,
+  spielabendDisziplin,
+  spielabendDisziplinTitel,
+  spielabendRanking,
+  startSpielabend,
+} from "./spielabend/logic";
+import { joinCodeFor, joinFensterEnde } from "./spielabend/join";
+import type { RallyeRoom, SpielabendDiscipline, SpielabendRoom } from "./types";
 
 export const QUIZ_QUESTIONS_PER_ROUND = 10;
 export const QUIZ_QUESTION_MS = 25_000;
@@ -124,7 +137,9 @@ export function createRoom(
           ? REACTION_ROUNDS
           : game === "rallye"
             ? RALLYE_DEFAULT_ROUNDS
-            : WER_TERMS,
+            : game === "spielabend"
+              ? SPIELABEND_DISCIPLINES.length
+              : WER_TERMS,
     createdAt: now,
     updatedAt: now,
     phaseAt: now,
@@ -174,6 +189,19 @@ export function createRoom(
       minigameIndex: 0,
     };
   }
+  if (game === "spielabend") {
+    return {
+      ...base,
+      game: "spielabend",
+      index: 0,
+      scores: {},
+      minigame: null,
+      minigameResult: null,
+      lastResult: null,
+      rallye: null,
+      podium: null,
+    };
+  }
   return {
     ...base,
     game: "werbinich",
@@ -198,7 +226,8 @@ export function isRoomExpired(room: Room, now: number = Date.now()): boolean {
 }
 
 export function canJoin(room: Room): boolean {
-  const limit = room.game === "rallye" ? RALLYE_MAX_PLAYERS : MAX_PLAYERS;
+  const limit =
+    room.game === "rallye" || room.game === "spielabend" ? RALLYE_MAX_PLAYERS : MAX_PLAYERS;
   return room.phase === "lobby" && room.players.length < limit;
 }
 
@@ -222,6 +251,7 @@ export function startRoom(
   if (room.players.length < 1) throw new Error("Es spielt noch niemand mit.");
 
   if (room.game === "rallye") return startRallye(room, actorId, now, options.rounds);
+  if (room.game === "spielabend") return startSpielabend(room, actorId, now);
 
   const next = structuredClone(room) as Room;
   if (next.game === "quiz") {
@@ -490,6 +520,7 @@ export function advance(room: Room, now: number = Date.now()): Room {
   const next = structuredClone(room) as Room;
 
   if (next.game === "rallye") return advanceRallye(next as RallyeRoom, now);
+  if (next.game === "spielabend") return advanceSpielabend(next as SpielabendRoom, now);
 
   if (next.game === "quiz") {
     const quiz = next as QuizRoom;
@@ -567,6 +598,8 @@ export function restartRoom(
   next.finished = false;
   next.round = 1;
 
+  if (next.game === "spielabend") return restartSpielabend(next as SpielabendRoom, actorId, now);
+
   if (next.game === "rallye") {
     const rallye = next as RallyeRoom;
     rallye.phase = "brett";
@@ -630,6 +663,9 @@ export function ranking(room: Room): RankingRow[] {
       value: row.value,
       label: row.label,
     }));
+  }
+  if (room.game === "spielabend") {
+    return spielabendRanking(room);
   }
   if (room.game === "quiz") {
     return [...room.players]
@@ -697,11 +733,15 @@ export interface PublicMinigameState {
   id: MinigameId;
   title: string;
   auftrag: string;
+  /** Zusatztext des Spiels, z. B. die Frage der Schätzrunde. */
+  detail: string | null;
+  /** Bereits sichtbarer Anfang einer Farbreihe. */
+  reihe: number[] | null;
   phase: Room["phase"];
   startsAt: number;
   endsAt: number;
   durationMs: number;
-  players: { playerId: string; name: string; score: number; label: string; position?: number; velocity?: number }[];
+  players: MinigameAnzeigeRow[];
   result: MinigameResult | null;
 }
 
@@ -732,9 +772,31 @@ export interface PublicWerState {
   termsDone: number;
 }
 
+export interface PublicSpielabendState {
+  index: number;
+  total: number;
+  discipline: SpielabendDiscipline;
+  disciplineTitle: string;
+  scores: Record<string, number>;
+  standings: RankingRow[];
+  minigame: PublicMinigameState | null;
+  rallye: PublicRallyeState | null;
+  lastResult: {
+    id: SpielabendDiscipline;
+    title: string;
+    rows: { playerId: string; name: string; label: string }[];
+    punkte: Record<string, number>;
+  } | null;
+  joinCode: string;
+  joinExpiresAt: number;
+  podium: { playerId: string; name: string; place: number; points: number }[] | null;
+}
+
 export interface PublicRoom {
   code: string;
   game: GameId;
+  /** Serverzeit beim Erzeugen dieser Sicht – Clients rechnen Anzeigen damit weiter. */
+  now: number;
   hostId: string;
   players: GamePlayer[];
   phase: Room["phase"];
@@ -749,6 +811,47 @@ export interface PublicRoom {
   reaktion: PublicReactionState | null;
   wer: PublicWerState | null;
   rallye: PublicRallyeState | null;
+  spielabend: PublicSpielabendState | null;
+}
+
+function publicMinigameState(
+  run: MinigameRun,
+  phase: Room["phase"],
+  result: MinigameResult | null,
+  now: number,
+): PublicMinigameState {
+  return {
+    id: run.id,
+    title: minigameTitle(run.id),
+    auftrag: minigameAuftrag(run.id),
+    detail: minigameDetail(run, now),
+    reihe: minigameReihe(run, now),
+    phase,
+    startsAt: run.startedAt,
+    endsAt: run.endsAt,
+    durationMs: run.endsAt - run.startedAt,
+    players: minigameAnzeige(run, now),
+    result,
+  };
+}
+
+function publicRallyeState(room: RallyeRoom, now: number): PublicRallyeState {
+  return {
+    minigame: room.minigame
+      ? publicMinigameState(room.minigame, room.phase, room.minigameResult, now)
+      : null,
+    positions: room.positions,
+    points: room.points,
+    turnId: room.players[room.turnIndex]?.id ?? null,
+    turnName: room.players[room.turnIndex]?.name ?? null,
+    roundsPlayed: room.roundsPlayed,
+    totalRounds: room.totalRounds,
+    lastRoll: room.lastRoll,
+    lastMove: room.lastMove,
+    lastEvent: room.lastEvent,
+    winnerId: room.winnerId,
+    boardSize: RALLYE_TILES.length,
+  };
 }
 
 export function publicRoom(room: Room, audience: Audience, now: number = Date.now()): PublicRoom {
@@ -823,39 +926,33 @@ export function publicRoom(room: Room, audience: Audience, now: number = Date.no
   }
 
   let rallye: PublicRallyeState | null = null;
-  if (room.game === "rallye") {
-    const minigame: PublicMinigameState | null = room.minigame
-      ? {
-          id: room.minigame.id,
-          title: minigameTitle(room.minigame.id),
-          auftrag: minigameAuftrag(room.minigame.id),
-          phase: room.phase,
-          startsAt: room.minigame.startedAt,
-          endsAt: room.minigame.endsAt,
-          durationMs: room.minigame.endsAt - room.minigame.startedAt,
-          players: minigameAnzeige(room.minigame, now),
-          result: room.minigameResult,
-        }
-      : null;
-    rallye = {
-      minigame,
-      positions: room.positions,
-      points: room.points,
-      turnId: room.players[room.turnIndex]?.id ?? null,
-      turnName: room.players[room.turnIndex]?.name ?? null,
-      roundsPlayed: room.roundsPlayed,
-      totalRounds: room.totalRounds,
-      lastRoll: room.lastRoll,
-      lastMove: room.lastMove,
-      lastEvent: room.lastEvent,
-      winnerId: room.winnerId,
-      boardSize: RALLYE_TILES.length,
+  if (room.game === "rallye") rallye = publicRallyeState(room, now);
+
+  let spielabend: PublicSpielabendState | null = null;
+  if (room.game === "spielabend") {
+    const discipline = spielabendDisziplin(room);
+    spielabend = {
+      index: room.index,
+      total: SPIELABEND_DISCIPLINES.length,
+      discipline,
+      disciplineTitle: spielabendDisziplinTitel(discipline),
+      scores: room.scores,
+      standings: spielabendRanking(room),
+      minigame: room.minigame
+        ? publicMinigameState(room.minigame, room.phase, room.minigameResult, now)
+        : null,
+      rallye: room.rallye ? publicRallyeState(room.rallye, now) : null,
+      lastResult: room.lastResult,
+      joinCode: joinCodeFor(room.code, now),
+      joinExpiresAt: joinFensterEnde(now),
+      podium: room.podium,
     };
   }
 
   return {
     code: room.code,
     game: room.game,
+    now,
     hostId: room.hostId,
     players: room.players,
     phase: room.phase,
@@ -872,6 +969,7 @@ export function publicRoom(room: Room, audience: Audience, now: number = Date.no
     reaktion,
     wer,
     rallye,
+    spielabend,
   };
 }
 
@@ -886,5 +984,6 @@ export type {
   QuizRoom,
   ReactionRoom,
   Room,
+  SpielabendRoom,
   WerRoom,
 } from "./types";

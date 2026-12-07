@@ -15,6 +15,7 @@ import type { PublicRoom } from "@/lib/games/engine";
 import { GAMES } from "@/lib/games/types";
 import { useRoom } from "./useRoom";
 import RallyePad from "./RallyePad";
+import SpielabendPad from "./spielabend/SpielabendPad";
 
 interface RoomControllerProps {
   code: string;
@@ -62,11 +63,17 @@ export default function RoomController({
         <div>
           <p className="eyebrow">{GAMES[room.game].title}</p>
           <h1 className="gamepad__title">
-            {room.phase === "lobby"
-              ? "Lobby"
-              : room.phase === "ergebnis"
-                ? "Auswertung"
-                : `Runde ${room.round}`}
+            {room.game === "spielabend"
+              ? room.phase === "lobby"
+                ? "Lobby"
+                : room.phase === "ergebnis"
+                  ? "Podest"
+                  : `Disziplin ${room.round}`
+              : room.phase === "lobby"
+                ? "Lobby"
+                : room.phase === "ergebnis"
+                  ? "Auswertung"
+                  : `Runde ${room.round}`}
           </h1>
         </div>
         <p className="gamepad__room">
@@ -74,7 +81,7 @@ export default function RoomController({
         </p>
       </header>
 
-      {room.phase === "lobby" ? (
+      {room.phase === "lobby" && room.game !== "spielabend" ? (
         <div className="gamepad__lobby">
           <p className="gamepad__hint">
             Am TV öffnen: <code>{tvPath}</code> · Mitspielen: <code>{joinPath}</code>
@@ -130,6 +137,10 @@ export default function RoomController({
 
       {room.game === "rallye" && room.phase !== "lobby" && room.rallye ? (
         <RallyePad room={room} meId={meId} isHost={isHost} code={code} />
+      ) : null}
+
+      {room.game === "spielabend" && room.spielabend ? (
+        <SpielabendPad room={room} meId={meId} isHost={isHost} code={code} />
       ) : null}
 
       <footer className="gamepad__foot">

@@ -5,6 +5,7 @@ import type { PublicRoom } from "@/lib/games/engine";
 import { GAMES } from "@/lib/games/types";
 import { useRoom } from "./useRoom";
 import RallyeTv from "./RallyeTv";
+import SpielabendTv from "./spielabend/SpielabendTv";
 
 const LETTERS = ["A", "B", "C", "D"];
 
@@ -25,6 +26,7 @@ function useSecondsLeft(nextAt: number | null): number | null {
 
 export default function RoomTv({ code, initial }: { code: string; initial: PublicRoom }) {
   if (initial.game === "rallye") return <RallyeTv code={code} initial={initial} />;
+  if (initial.game === "spielabend") return <SpielabendTv code={code} initial={initial} />;
 
   return <RoomTvContent code={code} initial={initial} />;
 }

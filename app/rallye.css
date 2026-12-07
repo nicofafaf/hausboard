@@ -796,3 +796,647 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* ---------- Zeiger stoppen, Schätzfrage, Farbfolge (Auftrag 5) ---------- */
+
+.rallye-mini__frage {
+  margin: 6px 0 0;
+  max-width: 30ch;
+  font-size: var(--type-title);
+  line-height: 1.25;
+}
+
+.rallye-mini__loesung {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--type-title);
+}
+
+.rallye-mini__loesung strong {
+  color: var(--accent);
+}
+
+.rallye-mini--zeiger,
+.rallye-mini--farbfolge,
+.rallye-mini--schaetzung {
+  justify-content: center;
+}
+
+/* Die Frage ist hier der Hauptdarsteller, nicht das Beiwerk. */
+.rallye-mini--schaetzung .rallye-mini__frage {
+  max-width: 24ch;
+  font-family: var(--font-head);
+  font-size: var(--type-display);
+  line-height: 1.08;
+}
+
+.zeiger__rows,
+.farbfolge__rows,
+.schaetzung__list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vmin, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zeiger__row,
+.farbfolge__row {
+  display: grid;
+  grid-template-columns: clamp(140px, 14vw, 240px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  font-size: var(--type-title);
+}
+
+.zeiger__name,
+.farbfolge__name {
+  font-weight: 600;
+}
+
+.zeiger__value,
+.farbfolge__score {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.zeiger__value.is-stopped {
+  color: var(--accent);
+}
+
+.zeiger {
+  position: relative;
+  display: block;
+  height: clamp(30px, 3.6vmin, 46px);
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.04) 50%,
+    rgba(255, 255, 255, 0.12)
+  );
+}
+
+.zeiger__middle {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 4px;
+  margin-left: -2px;
+  background: rgba(201, 162, 39, 0.55);
+}
+
+.zeiger__marker {
+  position: absolute;
+  top: 50%;
+  width: clamp(20px, 2.2vw, 30px);
+  height: clamp(20px, 2.2vw, 30px);
+  border-radius: 50%;
+  background: #e9e4d8;
+  box-shadow: 0 0 16px -4px rgba(255, 255, 255, 0.7);
+  transform: translate(-50%, -50%);
+}
+
+.zeiger__marker--near {
+  background: var(--accent);
+  box-shadow: 0 0 22px -2px rgba(201, 162, 39, 0.9);
+}
+
+.schaetzung__list {
+  width: min(1100px, 100%);
+}
+
+.schaetzung__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: var(--type-title);
+}
+
+.schaetzung__list li.is-done {
+  background: rgba(201, 162, 39, 0.12);
+}
+
+.schaetzung__state {
+  color: var(--muted);
+}
+
+.schaetzung__list li.is-done .schaetzung__state {
+  color: var(--accent);
+}
+
+.farbfolge__reihe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(8px, 1.2vmin, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.farbfolge__chip {
+  display: block;
+  width: clamp(44px, 6vmin, 82px);
+  aspect-ratio: 1;
+  border-radius: 18px;
+  box-shadow: 0 12px 26px -16px #000;
+}
+
+.farbfolge__chip--0 {
+  background: var(--accent);
+}
+
+.farbfolge__chip--1 {
+  background: var(--success);
+}
+
+.farbfolge__chip--2 {
+  background: #75a7d6;
+}
+
+.farbfolge__chip--3 {
+  background: #d08a58;
+}
+
+.farbfolge__bar {
+  display: block;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.farbfolge__bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #e6d08a);
+  transition: width var(--motion-state) var(--ease-state);
+}
+
+/* Controller der neuen Minispiele */
+.rallye-miniPad__stop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 42vh;
+  border: 0;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #d6b13a, #a9821c);
+  color: #141414;
+  font-family: var(--font-head);
+  cursor: pointer;
+}
+
+.rallye-miniPad__stop.is-done {
+  background: linear-gradient(180deg, #2a3138, #1a1f25);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+.rallye-miniPad__stop-word {
+  font-size: clamp(2.2rem, 11vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rallye-miniPad__stop-label {
+  font-size: var(--type-text);
+}
+
+.rallye-miniPad__zahlform {
+  display: grid;
+  gap: 10px;
+}
+
+.rallye-miniPad__zahlform input {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: clamp(1.6rem, 8vw, 2.4rem);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.rallye-miniPad__frage {
+  margin: 0;
+  font-size: var(--type-title);
+  line-height: 1.3;
+}
+
+.rallye-miniPad__farben {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.rallye-miniPad__farbe {
+  min-height: 22vh;
+  border: 0;
+  border-radius: 22px;
+  cursor: pointer;
+}
+
+.rallye-miniPad__farbe:active {
+  transform: scale(0.98);
+}
+
+/* ---------- Spielabend ---------- */
+
+.joinform--abend {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+}
+
+@media (max-width: 620px) {
+  .joinform--abend {
+    grid-template-columns: 1fr;
+  }
+}
+
+.abend-tv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 20vw, 330px);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(12px, 2vmin, 26px);
+  padding: clamp(16px, 2.6vmin, 36px);
+}
+
+.abend-tv__head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.abend-tv__disziplin {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: var(--type-value);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.abend-tv__join {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+  text-align: right;
+}
+
+.abend-tv__join-label {
+  color: var(--muted);
+  font-size: var(--type-text);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.abend-tv__join-code {
+  color: var(--accent);
+  font-family: var(--font-head);
+  font-size: clamp(2rem, 3.6vmin, 3rem);
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+
+.abend-tv__join-hint {
+  color: var(--muted);
+  font-size: var(--type-text);
+}
+
+.abend-tv > section,
+.abend-tv > .rallye-mini {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0;
+}
+
+.abend-tv__rail {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  padding: clamp(12px, 1.6vmin, 20px);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.abend-tv__rail-title {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: var(--type-text);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.abend-standings {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--type-value);
+}
+
+.abend-standings__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.abend-standings__row.is-me {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.abend-standings__place {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.abend-standings__points {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.abend-standings.is-compact .abend-standings__row {
+  padding: 6px 10px;
+  font-size: var(--type-text);
+}
+
+.abend-zwischenstand {
+  display: grid;
+  gap: clamp(12px, 2vmin, 24px);
+  align-content: center;
+  justify-items: start;
+}
+
+.abend-zwischenstand__eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--type-value);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.abend-zwischenstand__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: var(--type-display);
+  line-height: 1.05;
+}
+
+.abend-zwischenstand__result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(980px, 100%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.abend-zwischenstand__result li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: var(--type-value);
+}
+
+.abend-zwischenstand__result strong {
+  color: var(--accent);
+}
+
+.abend-zwischenstand__total {
+  display: grid;
+  gap: 8px;
+  width: min(520px, 100%);
+}
+
+.abend-zwischenstand__total h2 {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--type-text);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.abend-rallye {
+  display: grid;
+  gap: clamp(12px, 2vmin, 22px);
+  align-content: start;
+}
+
+.abend-rallye__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.abend-rallye__title {
+  margin: 6px 0 0;
+  font-family: var(--font-head);
+  font-size: var(--type-display);
+  line-height: 1.05;
+}
+
+.abend-rallye__turn {
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--type-title);
+}
+
+.abend-rallye__track {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.abend-rallye__row {
+  display: grid;
+  grid-template-columns: clamp(140px, 14vw, 240px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  font-size: var(--type-title);
+}
+
+.abend-rallye__row.is-turn .abend-rallye__name {
+  color: var(--accent);
+}
+
+.abend-rallye__bar {
+  display: block;
+  height: clamp(16px, 2vmin, 26px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.abend-rallye__bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(201, 162, 39, 0.9), rgba(201, 162, 39, 0.35));
+  transition: width var(--motion-state) var(--ease-state);
+}
+
+.abend-rallye__value {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.abend-rallye__event {
+  margin: 0;
+  font-size: var(--type-value);
+}
+
+.abend-podium {
+  display: grid;
+  gap: clamp(10px, 1.8vmin, 20px);
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+}
+
+.abend-podium__eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--type-value);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.abend-podium__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: var(--type-display);
+  line-height: 1.05;
+}
+
+.abend-podium__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(760px, 100%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.abend-podium__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 18px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: var(--type-title);
+  text-align: left;
+}
+
+.abend-podium__row.is-place-1 {
+  background: rgba(201, 162, 39, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.5);
+}
+
+.abend-podium__place {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.abend-podium__points {
+  color: var(--muted);
+}
+
+.abend-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.abend-pad__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.abend-pad__meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--type-text);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.abend-pad__points {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-head);
+  font-size: var(--type-title);
+}
+
+.abend-pad__hint,
+.abend-pad__event {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--type-text);
+}
+
+.abend-pad__status {
+  margin: 0;
+  font-size: var(--type-title);
+}
+
+.abend-pad__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.abend-pad__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.abend-pad__list li.is-me {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.abend-pad__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: var(--type-text);
+}

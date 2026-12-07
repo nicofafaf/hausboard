@@ -7,8 +7,16 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getViewer } from "./auth";
 import {
+  clearAttempts,
+  clientIp,
+  createEphemeralGuestSession,
+  getViewer,
+  isIpLocked,
+  noteFailure,
+} from "./auth";
+import {
+  ROOM_TTL_MS,
   answerQuiz,
   answerWerQuestion,
   askWerQuestion,
@@ -24,8 +32,10 @@ import {
   mutateRoom,
   openRoom,
   restartGame,
+  roomByJoinCode,
   startGame,
 } from "./games/runtime";
+import { spielabendRollen } from "./games/spielabend/logic";
 
 async function viewerPlayer(): Promise<NewPlayer> {
   const viewer = await getViewer();
@@ -43,7 +53,13 @@ function readField(formData: FormData, key: string): string {
 
 export async function createGameAction(formData: FormData): Promise<void> {
   const game = readField(formData, "game") as GameId;
-  if (game !== "quiz" && game !== "reaktion" && game !== "werbinich" && game !== "rallye") {
+  if (
+    game !== "quiz" &&
+    game !== "reaktion" &&
+    game !== "werbinich" &&
+    game !== "rallye" &&
+    game !== "spielabend"
+  ) {
     redirect("/spiele");
   }
   const me = await viewerPlayer();
@@ -163,6 +179,51 @@ export async function rallyeRollAction(formData: FormData): Promise<void> {
       return room;
     }
   });
+}
+
+export async function spielabendRollAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      if (room.game !== "spielabend") return room;
+      return spielabendRollen(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+/**
+ * Beitritt zum Spielabend über den Code am TV – ohne Haushalts-Gast-Code.
+ * Wer noch keine Sitzung hat, bekommt eine, die nur für diesen Abend gilt.
+ */
+export async function spielabendJoinAction(formData: FormData): Promise<void> {
+  const code = readField(formData, "code").replace(/\D/g, "").slice(0, 6);
+  const name = readField(formData, "name").trim().slice(0, 20) || "Gast";
+  const ip = await clientIp();
+  if (isIpLocked(ip)) redirect("/spiele/spielabend/beitritt?fehler=gesperrt");
+
+  const room = roomByJoinCode(code);
+  if (!room) {
+    noteFailure(ip);
+    redirect("/spiele/spielabend/beitritt?fehler=code");
+  }
+
+  const viewer = await getViewer();
+  const family = viewer?.kind === "family" ? viewer : null;
+  let playerId: string;
+  if (family) playerId = `p:${family.personId}`;
+  else if (viewer && viewer.kind === "guest") playerId = `g:${viewer.sessionId}`;
+  else playerId = `g:${await createEphemeralGuestSession(ROOM_TTL_MS)}`;
+
+  clearAttempts(ip);
+  try {
+    addPlayer(room.code, { id: playerId, name: family ? family.name : name, guest: !family });
+  } catch {
+    // Runde läuft bereits oder ist voll – die Seite zeigt dann den Stand.
+  }
+  redirect(`/spiele/spielabend/${room.code}`);
 }
 
 export async function werNextAction(formData: FormData): Promise<void> {

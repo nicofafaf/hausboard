@@ -15,6 +15,7 @@ import {
 } from "./engine";
 import type { Audience, GameId, NewPlayer, Room } from "./engine";
 import type { PublicRoom } from "./engine";
+import { joinCodeFor, istJoinCode } from "./spielabend/join";
 
 const globalForGames = globalThis as unknown as {
   hbRooms?: Map<string, Room>;
@@ -160,4 +161,18 @@ export function hasRunningGame(now: number = Date.now()): boolean {
 
 export function roomGame(code: string): GameId | null {
   return getRoom(code)?.game ?? null;
+}
+
+/**
+ * Sucht den Spielabend zu einem Beitritts-Code am TV. Der Code ist nur im
+ * aktuellen Zehn-Minuten-Fenster gültig und gehört zu genau einem Raum.
+ */
+export function roomByJoinCode(code: string, now: number = Date.now()): Room | null {
+  if (!istJoinCode(code)) return null;
+  for (const room of rooms.values()) {
+    if (room.game !== "spielabend") continue;
+    if (isRoomExpired(room, now)) continue;
+    if (joinCodeFor(room.code, now) === code) return getRoom(room.code);
+  }
+  return null;
 }
