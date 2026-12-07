@@ -36,12 +36,20 @@ import {
   startGame,
 } from "./games/runtime";
 import { spielabendRollen } from "./games/spielabend/logic";
+import { loadPerson } from "./repo";
 
 async function viewerPlayer(): Promise<NewPlayer> {
   const viewer = await getViewer();
   if (!viewer) redirect("/");
   if (viewer.kind === "family") {
-    return { id: `p:${viewer.personId}`, name: viewer.name, guest: false };
+    // Die gespeicherte Figur zieht mit aufs Spielbrett.
+    const person = await loadPerson(viewer.personId);
+    return {
+      id: `p:${viewer.personId}`,
+      name: viewer.name,
+      guest: false,
+      avatarSeed: person?.avatarSeed ?? null,
+    };
   }
   return { id: `g:${viewer.sessionId}`, name: "Gast", guest: true };
 }

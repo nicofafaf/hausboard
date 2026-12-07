@@ -5781,3 +5781,244 @@ h1, h2, h3, strong, b {
   border-left-color: var(--line);
   color: var(--muted);
 }
+
+/* ------------------------------------------------------------------ */
+/* Figuren: Porträt, Ganzkörperform, Editor                            */
+/* ------------------------------------------------------------------ */
+
+.avatar-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.avatar-figure {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+
+.figur-editor {
+  display: grid;
+  gap: clamp(12px, 2vmin, 20px);
+}
+
+.figur-editor__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.figur-dots {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.figur-dots__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.figur-dots__dot.is-done {
+  background: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+
+.figur-dots__dot.is-active {
+  width: 22px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.figur-preview {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vmin, 22px);
+  padding: clamp(12px, 2vmin, 20px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.figur-preview__portrait {
+  width: clamp(96px, 22vw, 148px);
+  flex: 0 0 auto;
+}
+
+.figur-preview__figure {
+  height: clamp(84px, 18vw, 132px);
+  flex: 0 0 auto;
+}
+
+.figur-preview__label {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--type-text);
+  min-width: 0;
+}
+
+.figur-step__count {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: var(--type-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.figur-step__question {
+  margin: 0 0 12px;
+  font-family: var(--font-head);
+  font-size: var(--type-title);
+  line-height: 1.15;
+}
+
+.figur-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 10px;
+}
+
+.figur-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--type-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.figur-option:hover {
+  border-color: var(--accent);
+}
+
+.figur-option:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.figur-option.is-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.figur-option__swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+
+.figur-option__label {
+  min-width: 0;
+}
+
+.figur-option__check {
+  margin-left: auto;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.figur-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.figur-actions .btn {
+  min-height: 44px;
+}
+
+.figur-actions__done {
+  margin-left: auto;
+}
+
+.figur-actions__back {
+  margin: 0;
+  font-size: var(--type-text);
+}
+
+.figur-reset {
+  margin-top: 16px;
+}
+
+/* Am TV: Gesicht neben dem Namen, sonst die Initiale */
+.tvx-person__face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7em;
+  height: 1.7em;
+  margin-right: 0.45em;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  vertical-align: -0.35em;
+}
+
+.tvx-person__initial {
+  font-size: 0.7em;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Spielfigur auf dem Rallye-Brett */
+.rallye-piece__figure {
+  width: 86%;
+  height: 86%;
+}
+
+.rallye-piece__initial {
+  font-size: inherit;
+}
+
+/* Figuren-Panel im Spiele-Raum */
+.avatar-room__me {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.avatar-room__figure {
+  height: 72px;
+  flex: 0 0 auto;
+}
+
+.avatar-room__guests {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.avatar-room__guests li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar-room__guest {
+  width: 40px;
+  flex: 0 0 auto;
+}
+
+.avatar-room__name {
+  min-width: 0;
+}

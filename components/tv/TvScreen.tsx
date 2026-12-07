@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import TvHouse from "@/components/tv/TvHouse";
 import type { TvAmbientTask, TvColumn, TvTask, TvWeekItem } from "@/lib/tv";
 import type { TvHouse as TvHouseView } from "@/lib/tvHouse";
@@ -327,7 +328,18 @@ export default function TvScreen({
             return (
               <article key={column.personId} className="tvx-person">
                 <header className="tvx-person__head">
-                  <h2>{column.name}</h2>
+                  <h2>
+                    <span className="tvx-person__face" aria-hidden="true">
+                      {column.avatarSeed ? (
+                        <AvatarPortrait seed={column.avatarSeed} />
+                      ) : (
+                        <span className="tvx-person__initial">
+                          {column.name.slice(0, 1).toUpperCase()}
+                        </span>
+                      )}
+                    </span>
+                    {column.name}
+                  </h2>
                   <p>
                     {column.openCount} offen · {column.doneCount} erledigt
                   </p>

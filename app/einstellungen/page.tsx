@@ -1,8 +1,10 @@
+import Link from "next/link";
+import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import PushToggle from "@/components/PushToggle";
 import LightToggle from "@/components/LightToggle";
 import WasteFeedLink from "@/components/waste/WasteFeedLink";
 import { requireFamily } from "@/lib/auth";
-import { getSetting } from "@/lib/repo";
+import { getSetting, listPeople } from "@/lib/repo";
 import { WASTE_FEED_TOKEN_KEY } from "@/lib/wasteFeed";
 import { rotateWasteFeedTokenAction } from "@/lib/wasteActions";
 
@@ -17,6 +19,8 @@ export default async function SettingsPage({
 }) {
   const viewer = await requireFamily();
   const params = await searchParams;
+  const familyPeople = (await listPeople()).filter((person) => person.active && person.role !== "GUEST");
+  const avatarSeed = familyPeople.find((person) => person.id === viewer.personId)?.avatarSeed ?? null;
   const publicKey = process.env.VAPID_PUBLIC_KEY?.trim() || null;
 
   const token = await getSetting(WASTE_FEED_TOKEN_KEY);
@@ -73,6 +77,33 @@ export default async function SettingsPage({
             </form>
           </>
         )}
+      </section>
+
+      <section className="panel">
+        <h2 className="panel__title">Figur</h2>
+        <p className="panel__meta">
+          Deine Figur entsteht aus wenigen Auswahlen – Gesicht, Haare, Kleidung. Sie erscheint am TV
+          neben deinem Namen und auf dem Spielbrett; ohne Figur steht dort die Initiale.
+        </p>
+        <div className="avatar-room__me">
+          <AvatarPortrait seed={avatarSeed} className="avatar-room__figure" />
+          <Link className="btn" href="/figur">
+            {avatarSeed ? "Figur ändern" : "Figur gestalten"}
+          </Link>
+        </div>
+        {viewer.role === "ADMIN" ? (
+          <p className="panel__hint">
+            Als Admin bearbeitest du jede Figur: <Link href="/figur">eigene</Link>
+            {familyPeople
+              .filter((person) => person.id !== viewer.personId)
+              .map((person) => (
+                <span key={person.id}>
+                  {" · "}
+                  <Link href={`/figur?person=${person.id}`}>{person.name}</Link>
+                </span>
+              ))}
+          </p>
+        ) : null}
       </section>
 
       <section className="panel">

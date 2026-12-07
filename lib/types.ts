@@ -11,6 +11,8 @@ export interface PersonRecord {
   role: string; // ADMIN | FAMILY | GUEST
   rotationOrder: number | null;
   active: boolean;
+  /** Figur als Seed; null heißt: es gilt weiter die Initiale. */
+  avatarSeed?: string | null;
 }
 
 export interface PauseRecord {

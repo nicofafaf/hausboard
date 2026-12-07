@@ -139,8 +139,8 @@
   position: absolute;
   display: grid;
   place-items: center;
-  width: clamp(34px, 2vw, 38px);
-  height: clamp(34px, 2vw, 38px);
+  width: clamp(40px, 2.4vw, 46px);
+  height: clamp(40px, 2.4vw, 46px);
   border-radius: 999px;
   border: 2px solid currentColor;
   background: rgba(8, 10, 13, 0.92);

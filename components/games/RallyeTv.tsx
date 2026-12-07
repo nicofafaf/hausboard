@@ -9,6 +9,7 @@ import {
   ringCells,
   type RallyeTileType,
 } from "@/lib/games/rallye/board";
+import AvatarFigure from "@/components/avatar/AvatarFigure";
 import { useRoom } from "./useRoom";
 import { useDiceRoll } from "./rallye/useDiceRoll";
 import RallyeMinigame from "./rallye/RallyeMinigame";
@@ -181,7 +182,13 @@ export default function RallyeTv({ code, initial }: { code: string; initial: Pub
                       borderColor: color.hex,
                     }}
                   >
-                    {player.name.slice(0, 1).toUpperCase()}
+                    {player.avatarSeed ? (
+                      <AvatarFigure seed={player.avatarSeed} className="rallye-piece__figure" />
+                    ) : (
+                      <span className="rallye-piece__initial">
+                        {player.name.slice(0, 1).toUpperCase()}
+                      </span>
+                    )}
                   </span>
                 );
               })}

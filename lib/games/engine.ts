@@ -113,6 +113,8 @@ export interface NewPlayer {
   id: string;
   name: string;
   guest: boolean;
+  /** Figur als Seed; bei Gästen gilt sie nur für diesen Abend. */
+  avatarSeed?: string | null;
 }
 
 /** Neue Runde: Gäste dürfen keine eigene Runde eröffnen. */
@@ -123,7 +125,9 @@ export function createRoom(
   now: number = Date.now(),
 ): Room {
   if (host.guest) throw new Error("Gäste können keine Runde starten.");
-  const players: GamePlayer[] = [{ id: host.id, name: host.name, guest: false }];
+  const players: GamePlayer[] = [
+    { id: host.id, name: host.name, guest: false, avatarSeed: host.avatarSeed ?? null },
+  ];
   const base = {
     code,
     hostId: host.id,
@@ -225,6 +229,20 @@ export function isRoomExpired(room: Room, now: number = Date.now()): boolean {
   return now - room.updatedAt > ROOM_TTL_MS;
 }
 
+/**
+ * Figur einer Spielperson setzen oder verwerfen. Reine Anzeige – die Regeln
+ * der Runde bleiben unberührt.
+ */
+export function setPlayerAvatar(room: Room, playerId: string, seed: string | null): Room {
+  if (!playerById(room, playerId)) return room;
+  const next = structuredClone(room);
+  next.players = next.players.map((player) =>
+    player.id === playerId ? { ...player, avatarSeed: seed } : player,
+  );
+  next.updatedAt = Date.now();
+  return next;
+}
+
 export function canJoin(room: Room): boolean {
   const limit =
     room.game === "rallye" || room.game === "spielabend" ? RALLYE_MAX_PLAYERS : MAX_PLAYERS;
@@ -235,7 +253,10 @@ export function joinRoom(room: Room, player: NewPlayer, now: number = Date.now()
   const next = structuredClone(room);
   if (playerById(next, player.id)) return next;
   if (!canJoin(next)) throw new Error("Die Runde läuft bereits.");
-  next.players = [...next.players, { id: player.id, name: player.name, guest: player.guest }];
+  next.players = [
+    ...next.players,
+    { id: player.id, name: player.name, guest: player.guest, avatarSeed: player.avatarSeed ?? null },
+  ];
   log(next, now, `${player.name} ist dabei.`);
   return next;
 }

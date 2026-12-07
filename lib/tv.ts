@@ -19,6 +19,8 @@ export interface TvTask {
 export interface TvColumn {
   personId: string;
   name: string;
+  /** Figur als Seed, solange keine existiert bleibt die Initiale. */
+  avatarSeed?: string | null;
   tasks: TvTask[];
   openCount: number;
   doneCount: number;
@@ -97,6 +99,7 @@ export function buildTvView(snapshot: Snapshot, scores: ScoreBoard): TvView {
     return {
       personId: person.id,
       name: person.name,
+      avatarSeed: person.avatarSeed ?? null,
       tasks: personTasks,
       openCount: personTasks.length - doneCount,
       doneCount,

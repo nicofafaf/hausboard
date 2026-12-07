@@ -1,0 +1,100 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getViewer } from "./auth";
+import { canEditAvatar, isAvatarSeed, parseAvatarSeed, encodeAvatar } from "./avatar";
+import { setPlayerAvatar } from "./games/engine";
+import { getRoom, mutateRoom } from "./games/runtime";
+import { loadPerson, savePersonAvatar } from "./repo";
+
+function refresh() {
+  revalidatePath("/");
+  revalidatePath("/figur");
+  revalidatePath("/tv");
+  revalidatePath("/muell");
+  revalidatePath("/haus");
+}
+
+function fail(message: string): never {
+  redirect(`/figur?fehler=${encodeURIComponent(message)}`);
+}
+
+/**
+ * Figur einer Familienperson speichern. Jede Person nur ihre eigene,
+ * der Admin jede – dieselbe Regel wie beim Anlegen der Figur.
+ */
+export async function saveAvatarAction(formData: FormData): Promise<void> {
+  const viewer = await getViewer();
+  if (!viewer || viewer.kind !== "family") redirect("/?weiter=/figur");
+
+  const targetId = String(formData.get("person") ?? viewer.personId);
+  if (!canEditAvatar({ personId: viewer.personId, role: viewer.role }, targetId)) {
+    fail("Diese Figur gehört zu einer anderen Person.");
+  }
+
+  const person = await loadPerson(targetId);
+  if (!person) fail("Diese Person gibt es nicht.");
+
+  const raw = formData.get("seed");
+  const seed = isAvatarSeed(raw) ? raw : encodeAvatar(parseAvatarSeed(String(raw ?? "")));
+
+  await savePersonAvatar(targetId, seed);
+  refresh();
+  redirect(`/figur?gespeichert=1${targetId === viewer.personId ? "" : `&person=${targetId}`}`);
+}
+
+/** Figur wieder auf die Initiale zurücknehmen. */
+export async function clearAvatarAction(formData: FormData): Promise<void> {
+  const viewer = await getViewer();
+  if (!viewer || viewer.kind !== "family") redirect("/?weiter=/figur");
+
+  const targetId = String(formData.get("person") ?? viewer.personId);
+  if (!canEditAvatar({ personId: viewer.personId, role: viewer.role }, targetId)) {
+    fail("Diese Figur gehört zu einer anderen Person.");
+  }
+
+  await savePersonAvatar(targetId, null);
+  refresh();
+  redirect("/figur?geloescht=1");
+}
+
+/**
+ * Gastfigur für den laufenden Abend. Gäste schreiben nie in die Datenbank –
+ * der Seed hängt am Spieler im Raum und verschwindet mit ihm.
+ */
+export async function saveGuestAvatarAction(formData: FormData): Promise<void> {
+  const viewer = await getViewer();
+  if (!viewer) redirect("/");
+
+  const code = String(formData.get("code") ?? "").replace(/\D/g, "").slice(0, 4);
+  const room = getRoom(code);
+  if (!room) redirect("/spiele");
+
+  const playerId = viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`;
+  const raw = formData.get("seed");
+  const seed = encodeAvatar(parseAvatarSeed(String(raw ?? "")));
+
+  mutateRoom(code, (current) => setPlayerAvatar(current, playerId, seed));
+  redirect(`/spiele/${room.game}/${code}`);
+}
+
+/** Am Fernseher/am Handy des Gastgebers: Gastfigur wieder verwerfen. */
+export async function clearGuestAvatarAction(formData: FormData): Promise<void> {
+  const viewer = await getViewer();
+  if (!viewer || viewer.kind !== "family") redirect("/");
+
+  const code = String(formData.get("code") ?? "").replace(/\D/g, "").slice(0, 4);
+  const playerId = String(formData.get("player") ?? "");
+  const room = getRoom(code);
+  if (!room) redirect("/spiele");
+
+  const isHost = room.hostId === `p:${viewer.personId}`;
+  if (!isHost && viewer.role !== "ADMIN") {
+    redirect(`/spiele/${room.game}/${code}`);
+  }
+  if (!playerId.startsWith("g:")) redirect(`/spiele/${room.game}/${code}`);
+
+  mutateRoom(code, (current) => setPlayerAvatar(current, playerId, null));
+  redirect(`/spiele/${room.game}/${code}`);
+}

@@ -1,0 +1,113 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import AvatarEditor from "@/components/avatar/AvatarEditor";
+import { clearAvatarAction, saveAvatarAction, saveGuestAvatarAction } from "@/lib/avatarActions";
+import { getViewer } from "@/lib/auth";
+import { canEditAvatar, DEFAULT_AVATAR, GUEST_STEP_FIELDS, AVATAR_FIELDS, parseAvatarSeed } from "@/lib/avatar";
+import { getRoom } from "@/lib/games/runtime";
+import { loadPerson } from "@/lib/repo";
+
+export const dynamic = "force-dynamic";
+
+const ALL_STEPS = AVATAR_FIELDS.map((field) => field.id);
+
+/** Figur bauen: voll für die Familie, in vier Schritten für Gäste. */
+export default async function FigurPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ person?: string; code?: string; gespeichert?: string; geloescht?: string; fehler?: string }>;
+}) {
+  const viewer = await getViewer();
+  if (!viewer) redirect("/?weiter=/figur");
+
+  const params = await searchParams;
+
+  if (viewer.kind === "guest") {
+    const code = (params.code ?? "").replace(/\D/g, "").slice(0, 4);
+    const room = code ? getRoom(code) : null;
+    const me = room?.players.find((player) => player.id === `g:${viewer.sessionId}`) ?? null;
+
+    if (!room || !me) {
+      return (
+        <div className="page">
+          <section className="hero">
+            <p className="eyebrow">Figur</p>
+            <h1 className="hero__title">Erst mitspielen, dann Figur</h1>
+            <p className="hero__meta">
+              Die Gastfigur gehört zu einer laufenden Runde und gilt nur für diesen Abend.
+            </p>
+          </section>
+          <p>
+            <Link className="btn" href="/spiele">
+              Zum Spiele-Hub
+            </Link>
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="page">
+        <AvatarEditor
+          initialAvatar={parseAvatarSeed(me.avatarSeed) ?? DEFAULT_AVATAR}
+          steps={[...GUEST_STEP_FIELDS]}
+          action={saveGuestAvatarAction}
+          code={code}
+          heading={`Figur für ${me.name}`}
+          note="Vier Schritte, gilt für den Abend. Der Gastgeber sieht sie am TV."
+          backHref={`/spiele/${room.game}/${code}`}
+        />
+      </div>
+    );
+  }
+
+  const targetId = viewer.role === "ADMIN" && params.person ? params.person : viewer.personId;
+  if (!canEditAvatar({ personId: viewer.personId, role: viewer.role }, targetId)) {
+    redirect("/figur");
+  }
+
+  const person = await loadPerson(targetId);
+  if (!person) redirect("/figur");
+
+  const stored = parseAvatarSeed(person.avatarSeed);
+  const own = person.id === viewer.personId;
+
+  return (
+    <div className="page">
+      {params.gespeichert ? (
+        <p className="notice" role="status">
+          Figur gespeichert. Am TV und in der Hausansicht ist sie sofort zu sehen.
+        </p>
+      ) : null}
+      {params.geloescht ? (
+        <p className="notice" role="status">
+          Figur entfernt – es gilt wieder die Initiale.
+        </p>
+      ) : null}
+      {params.fehler ? (
+        <p className="notice notice--warn" role="alert">
+          {params.fehler}
+        </p>
+      ) : null}
+
+      <AvatarEditor
+        initialAvatar={stored}
+        steps={ALL_STEPS}
+        action={saveAvatarAction}
+        personId={person.id}
+        heading={own ? "Deine Figur" : `Figur von ${person.name}`}
+        note="Dreizehn Schritte, jederzeit unterbrechbar. Die Vorschau zeigt dieselbe Figur wie später am TV."
+        backHref="/haus"
+      />
+
+      {person.avatarSeed ? (
+        <form action={clearAvatarAction} className="figur-reset">
+          <input type="hidden" name="person" value={person.id} />
+          <button type="submit" className="btn btn--quiet">
+            Figur entfernen
+          </button>
+        </form>
+      ) : null}
+    </div>
+  );
+}

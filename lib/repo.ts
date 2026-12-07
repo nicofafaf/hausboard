@@ -135,6 +135,7 @@ export async function loadSnapshot(dayKey: string): Promise<Snapshot> {
       role: person.role,
       rotationOrder: person.rotationOrder,
       active: person.active,
+      avatarSeed: person.avatarSeed ?? null,
     })),
     pauses: personRows.flatMap((person) =>
       person.pauses.map((pause) => ({
@@ -678,11 +679,24 @@ export async function listWasteConfirmations(
   });
 }
 
+/** Eine Person mit ihrer Figur – für den Editor. */
+export async function loadPerson(id: string) {
+  return prisma.person.findUnique({
+    where: { id },
+    select: { id: true, name: true, role: true, active: true, avatarSeed: true },
+  });
+}
+
+/** Figur speichern; ein leerer Wert nimmt sie wieder weg. */
+export async function savePersonAvatar(personId: string, seed: string | null): Promise<void> {
+  await prisma.person.update({ where: { id: personId }, data: { avatarSeed: seed } });
+}
+
 /** Eine aktive Familienperson – für Zusagen vom Handy oder vom TV. */
 export async function findFamilyPerson(id: string) {
   return prisma.person.findUnique({
     where: { id },
-    select: { id: true, name: true, role: true, active: true },
+    select: { id: true, name: true, role: true, active: true, avatarSeed: true },
   });
 }
 

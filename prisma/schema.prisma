@@ -27,6 +27,9 @@ model Person {
   codeHash  String?
   codeSetAt DateTime?
 
+  /// Figur als kompakter Seed (lib/avatar.ts) – nie ein Bild.
+  avatarSeed String?
+
   pauses            PersonPause[]
   areas             AreaOwner[]
   tasks             TaskOwner[]

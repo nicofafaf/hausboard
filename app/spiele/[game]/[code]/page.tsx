@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import AvatarFigure from "@/components/avatar/AvatarFigure";
+import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import RoomController from "@/components/games/RoomController";
 import Welcome from "@/components/Welcome";
+import { clearGuestAvatarAction } from "@/lib/avatarActions";
 import { getViewer } from "@/lib/auth";
 import { addPlayer, getRoom } from "@/lib/games/runtime";
 import { publicRoom } from "@/lib/games/engine";
@@ -102,8 +105,59 @@ export default async function RoomPage({
     );
   }
 
+  const isHost = current.hostId === meId;
+  const guests = current.players.filter((player) => player.guest);
+
   return (
     <div className="page page--game">
+      {current.phase === "lobby" ? (
+        <section className="panel avatar-room" aria-label="Figuren">
+          <div className="review__head">
+            <h2 className="panel__title">Figuren</h2>
+            <span className="review__label">für diesen Abend</span>
+          </div>
+          <div className="avatar-room__me">
+            <AvatarFigure seed={me.avatarSeed} className="avatar-room__figure" />
+            <div>
+              <p className="panel__meta">
+                {me.avatarSeed
+                  ? "Deine Figur steht am TV auf dem Spielbrett."
+                  : "Ohne Figur spielt die Initiale – beides ist in Ordnung."}
+              </p>
+              <Link className="btn" href={`/figur?code=${code}`}>
+                {me.avatarSeed ? "Figur ändern" : "Figur erstellen"}
+              </Link>
+            </div>
+          </div>
+
+          {isHost && guests.length > 0 ? (
+            <ul className="avatar-room__guests">
+              {guests.map((player) => (
+                <li key={player.id}>
+                  <AvatarPortrait seed={player.avatarSeed} className="avatar-room__guest" />
+                  <span className="avatar-room__name">{player.name}</span>
+                  {player.avatarSeed ? (
+                    <form action={clearGuestAvatarAction}>
+                      <input type="hidden" name="code" value={code} />
+                      <input type="hidden" name="player" value={player.id} />
+                      <button type="submit" className="btn btn--quiet">
+                        Figur verwerfen
+                      </button>
+                    </form>
+                  ) : (
+                    <span className="panel__meta">ohne Figur</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          <p className="panel__meta">
+            Gastfiguren gelten nur für diesen Abend und werden nie gespeichert.
+          </p>
+        </section>
+      ) : null}
+
       <RoomController
         code={code}
         initial={publicRoom(current, "play")}

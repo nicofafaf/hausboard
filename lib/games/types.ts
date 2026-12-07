@@ -144,6 +144,8 @@ export interface GamePlayer {
   id: string;
   name: string;
   guest: boolean;
+  /** Figur als Seed; bei Gästen nur für diesen Abend. */
+  avatarSeed?: string | null;
 }
 
 export type GamePhase =
