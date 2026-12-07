@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { AREA_COUNT, nextArea } from "./areas";
 import {
+  AREA_EASE,
+  AREA_SLIDE_MS,
   SLIDE_MS,
   SWIPE_GUARD_MS,
   canChange,
   dragIndex,
+  keyCommand,
   keyDirection,
   slideDuration,
   swipeStep,
@@ -85,5 +88,27 @@ describe("Bewegung", () => {
 
   it("kennt alle sechs Bereiche", () => {
     expect(AREA_COUNT).toBe(6);
+  });
+});
+
+describe("Tastatur der Konsole", () => {
+  it("bewegt mit den Pfeilen", () => {
+    expect(keyCommand("ArrowRight")).toBe("next");
+    expect(keyCommand("ArrowLeft")).toBe("prev");
+    expect(keyCommand("ArrowDown")).toBe("next");
+    expect(keyCommand("ArrowUp")).toBe("prev");
+  });
+
+  it("öffnet mit Enter und geht mit Escape zurück", () => {
+    expect(keyCommand("Enter")).toBe("open");
+    expect(keyCommand("Escape")).toBe("back");
+    expect(keyCommand("a")).toBeNull();
+  });
+
+  it("nutzt 480 ms und weiches Auslaufen für den Bereichswechsel", () => {
+    expect(AREA_SLIDE_MS).toBe(480);
+    expect(slideDuration(false, AREA_SLIDE_MS)).toBe(480);
+    expect(slideDuration(true, AREA_SLIDE_MS)).toBe(0);
+    expect(AREA_EASE).toBe("cubic-bezier(0.16, 1, 0.3, 1)");
   });
 });

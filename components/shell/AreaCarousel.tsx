@@ -4,34 +4,43 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AREAS, areaAnnouncement, nextArea } from "@/lib/shell/areas";
+import { AREAS, areaAnnouncement, nextArea, type AreaId } from "@/lib/shell/areas";
 import {
+  AREA_EASE,
+  AREA_SLIDE_MS,
   PARALLAX,
   canChange,
-  keyDirection,
+  keyCommand,
   slideDuration,
   swipeStep,
 } from "@/lib/shell/carousel";
+import { playSnap, setSoundEnabled, soundEnabled } from "@/lib/shell/tone";
+import { buildRail } from "@/lib/shell/rail";
 
 const COUNT = AREAS.length;
 
 /** Ab diesem Weg in Pixeln wird aus dem Klick ein Wisch. */
 const DRAG_START_PX = 8;
 
-/** Die Konsole: ein Bereich pro Bildschirm, wischbar, mit Rastsprung. */
-export default function AreaCarousel() {
+/** Die Konsole: ein Bereich pro Bildschirm, Schiene unten, ein Öffnen-Knopf. */
+export default function AreaCarousel({
+  facts = {},
+}: {
+  facts?: Partial<Record<AreaId, string | null>>;
+}) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const [sound, setSound] = useState(true);
   const lastChange = useRef(0);
   const startX = useRef(0);
-  const draggingRef = useRef(false);
-  const pendingRef = useRef(false);
   const viewport = useRef<HTMLDivElement | null>(null);
   const indexRef = useRef(0);
   const dragRef = useRef(0);
+  const draggingRef = useRef(false);
+  const pendingRef = useRef(false);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -41,63 +50,66 @@ export default function AreaCarousel() {
     return () => query.removeEventListener("change", apply);
   }, []);
 
-  const go = useCallback((direction: number) => {
-    if (!canChange(lastChange.current, Date.now())) return;
-    lastChange.current = Date.now();
-    setIndex((current) => nextArea(current, direction, COUNT));
+  useEffect(() => {
+    setSound(soundEnabled());
   }, []);
 
-  const jump = useCallback((target: number) => {
-    if (!canChange(lastChange.current, Date.now())) return;
-    lastChange.current = Date.now();
-    setIndex(((target % COUNT) + COUNT) % COUNT);
-  }, []);
+  const snap = useCallback(() => {
+    playSnap(sound);
+  }, [sound]);
+
+  const go = useCallback(
+    (direction: number) => {
+      if (!canChange(lastChange.current, Date.now())) return;
+      lastChange.current = Date.now();
+      snap();
+      setIndex((current) => nextArea(current, direction, COUNT));
+    },
+    [snap],
+  );
+
+  const jump = useCallback(
+    (target: number) => {
+      if (!canChange(lastChange.current, Date.now())) return;
+      lastChange.current = Date.now();
+      snap();
+      setIndex(((target % COUNT) + COUNT) % COUNT);
+    },
+    [snap],
+  );
 
   // Tastatur gilt auf der ganzen Fläche, nicht erst nach einem Klick.
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName ?? "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable) {
         return;
       }
-      const direction = keyDirection(event.key);
-      if (direction !== 0) {
+      const command = keyCommand(event.key);
+      if (command === "next") {
         event.preventDefault();
-        go(direction);
-        return;
-      }
-      if (event.key === "Enter") {
+        go(1);
+      } else if (command === "prev") {
+        event.preventDefault();
+        go(-1);
+      } else if (command === "open") {
         event.preventDefault();
         router.push(AREAS[indexRef.current].href);
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [go, router]);
 
-  const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    const direction = keyDirection(event.key);
-    if (direction !== 0) {
-      event.preventDefault();
-      go(direction);
-      return;
-    }
-    if (event.key === "Enter") {
-      event.preventDefault();
-      router.push(AREAS[index].href);
-    }
-  };
-
-  // Erst ein echter Zug wird zum Wisch – ein Klick bleibt ein Klick.
-  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+  const onPointerDown = (event: React.PointerEvent<HTMLElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     startX.current = event.clientX;
     dragRef.current = 0;
     pendingRef.current = true;
   };
 
-  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+  const onPointerMove = (event: React.PointerEvent<HTMLElement>) => {
     if (!pendingRef.current && !draggingRef.current) return;
     const width = viewport.current?.clientWidth ?? window.innerWidth ?? 1;
     const delta = Math.max(-width, Math.min(width, event.clientX - startX.current));
@@ -124,20 +136,22 @@ export default function AreaCarousel() {
     setDragging(false);
     setDragX(0);
     dragRef.current = 0;
-    if (step !== 0) {
-      if (!canChange(lastChange.current, Date.now())) return;
-      lastChange.current = Date.now();
-      setIndex((current) => nextArea(current, step, COUNT));
-    }
+    if (step === 0) return;
+    if (!canChange(lastChange.current, Date.now())) return;
+    lastChange.current = Date.now();
+    snap();
+    setIndex((current) => nextArea(current, step, COUNT));
   };
 
   indexRef.current = index;
-  const duration = slideDuration(reduced);
+  const duration = slideDuration(reduced, AREA_SLIDE_MS);
+  const rail = buildRail(index);
+  const fact = facts[AREAS[index].id] ?? null;
 
   return (
     <main
       className="console"
-      onKeyDown={onKeyDown}
+      onKeyDown={(event) => event.key === "Escape" && event.preventDefault()}
       onDragStart={(event) => event.preventDefault()}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -156,6 +170,7 @@ export default function AreaCarousel() {
             width: `${COUNT * 100}%`,
             transform: `translate3d(calc(${(-index * 100) / COUNT}% + ${dragX}px), 0, 0)`,
             transitionDuration: `${dragging ? 0 : duration}ms`,
+            transitionTimingFunction: AREA_EASE,
           }}
         >
           {AREAS.map((area, position) => {
@@ -184,32 +199,18 @@ export default function AreaCarousel() {
                 </div>
 
                 <div className="console__card">
-                  <p className="console__eyebrow">
-                    Bereich {position + 1} von {COUNT}
-                  </p>
+                  {facts[area.id] ? (
+                    <p className="console__fact">{facts[area.id]}</p>
+                  ) : null}
                   <h2 className="console__title">{area.title}</h2>
                   <p className="console__sentence">{area.sentence}</p>
 
                   {area.links ? (
-                    <ul className="console__links">
+                    <ul className="console__modes" aria-label={`${area.title}: Modi`}>
                       {area.links.map((link) => (
-                        <li key={link.label} className="console__link-row">
-                          {link.href ? (
-                            <Link
-                              href={link.href}
-                              draggable={false}
-                              className="console__link"
-                              tabIndex={active ? 0 : -1}
-                            >
-                              <span>{link.label}</span>
-                              {link.note ? <small>{link.note}</small> : null}
-                            </Link>
-                          ) : (
-                            <span className="console__link console__link--soon">
-                              <span>{link.label}</span>
-                              {link.note ? <small>{link.note}</small> : null}
-                            </span>
-                          )}
+                        <li key={link.label} className="console__mode">
+                          <span>{link.label}</span>
+                          {link.note ? <small>{link.note}</small> : null}
                         </li>
                       ))}
                     </ul>
@@ -221,7 +222,7 @@ export default function AreaCarousel() {
                     draggable={false}
                     tabIndex={active ? 0 : -1}
                   >
-                    Raum öffnen
+                    Öffnen
                     <span aria-hidden>→</span>
                   </Link>
                 </div>
@@ -248,19 +249,35 @@ export default function AreaCarousel() {
         <span aria-hidden>›</span>
       </button>
 
-      <nav className="console__dots" aria-label="Bereiche">
-        {AREAS.map((area, position) => (
+      <nav className="console__rail" aria-label="Bereiche">
+        {rail.map((item, position) => (
           <button
-            key={area.id}
+            key={item.id}
             type="button"
-            className={position === index ? "console__dot is-active" : "console__dot"}
-            aria-label={area.title}
-            aria-current={position === index ? "true" : undefined}
+            className={item.active ? "console__railitem is-active" : "console__railitem"}
+            aria-current={item.active ? "true" : undefined}
+            aria-label={item.title}
             onClick={() => jump(position)}
           >
-            <span aria-hidden />
+            <span className="console__segment" aria-hidden />
+            <span className="console__railname">{item.title}</span>
           </button>
         ))}
+        <button
+          type="button"
+          className="console__sound"
+          aria-pressed={sound}
+          aria-label={sound ? "Ton ausschalten" : "Ton einschalten"}
+          onClick={() => {
+            const next = !sound;
+            setSound(next);
+            setSoundEnabled(next);
+            if (next) playSnap(true);
+          }}
+        >
+          <span aria-hidden>{sound ? "♪" : "×"}</span>
+          <span className="console__soundlabel">Ton</span>
+        </button>
       </nav>
 
       <p className="visually-hidden" aria-live="polite">

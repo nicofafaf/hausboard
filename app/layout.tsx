@@ -10,6 +10,7 @@ import AccountMenu from "@/components/AccountMenu";
 import InstallHint from "@/components/InstallHint";
 import LiveRefresher from "@/components/LiveRefresher";
 import HouseLight from "@/components/HouseLight";
+import EscapeToConsole from "@/components/shell/EscapeToConsole";
 import { getViewer } from "@/lib/auth";
 
 const inter = Inter({
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="de">
       <body className={`${inter.variable} ${interTight.variable}`}>
         <HouseLight />
+        <EscapeToConsole />
         <div className="shell">
           <header className="topbar">
             <Link href="/" className="brand">

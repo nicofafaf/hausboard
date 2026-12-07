@@ -7,6 +7,12 @@ import { AREA_COUNT, nextArea } from "./areas";
 /** Dauer einer Bewegung am Fernseher. */
 export const SLIDE_MS = 400;
 
+/** Der Übergang zwischen zwei Bereichen der Konsole. */
+export const AREA_SLIDE_MS = 480;
+
+/** Weich auslaufend, kein Nachfedern. */
+export const AREA_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+
 /** Frühestens nach dieser Pause rastet der nächste Wechsel ein. */
 export const SWIPE_GUARD_MS = 300;
 
@@ -54,6 +60,17 @@ export function canChange(lastChangeAt: number, now: number, guard = SWIPE_GUARD
 }
 
 /** Ohne Bewegung wird geschnitten statt geschoben. */
-export function slideDuration(reducedMotion: boolean): number {
-  return reducedMotion ? 0 : SLIDE_MS;
+export function slideDuration(reducedMotion: boolean, duration = SLIDE_MS): number {
+  return reducedMotion ? 0 : duration;
+}
+
+export type ConsoleCommand = "next" | "prev" | "open" | "back" | null;
+
+/** Tastatur der Konsole: Pfeile bewegen, Enter öffnet, Escape geht zurück. */
+export function keyCommand(key: string): ConsoleCommand {
+  if (key === "ArrowRight" || key === "ArrowDown" || key === "PageDown") return "next";
+  if (key === "ArrowLeft" || key === "ArrowUp" || key === "PageUp") return "prev";
+  if (key === "Enter" || key === " ") return "open";
+  if (key === "Escape") return "back";
+  return null;
 }
