@@ -35,6 +35,19 @@ const FLOOR_MS = 18 * 1000;
 
 const RAIL_TASKS = 2;
 const POOL_ITEMS = 2;
+/**
+ * Stufen der rechten Spalte, von üppig nach knapp. Erst weichen Aufgabenzeilen,
+ * dann der Gemeinsam-Pool, zuletzt die Punktezeile – Kopf und Fortschrittsbalken
+ * bleiben immer vollständig.
+ */
+const RAIL_STEPS = [
+  { rows: RAIL_TASKS, pool: "items" },
+  { rows: 1, pool: "items" },
+  { rows: 1, pool: "label" },
+  { rows: 1, pool: "none" },
+  { rows: 0, pool: "none" },
+  { rows: 0, pool: "none" },
+] as const;
 
 function readClock(): string {
   return new Intl.DateTimeFormat("de-DE", {
@@ -66,10 +79,55 @@ export default function TvScreen({
   const [time, setTime] = useState(initialTime);
   const [ambient, setAmbient] = useState(initialAmbient);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const railRef = useRef<HTMLElement | null>(null);
+  const railHeight = useRef(0);
+  const [railTier, setRailTier] = useState(0);
+  const railStep = RAIL_STEPS[Math.min(railTier, RAIL_STEPS.length - 1)];
 
   const pinnedIndex = stock ? house.floors.findIndex((floor) => floor.floor === stock) : -1;
   const [floorIndex, setFloorIndex] = useState(pinnedIndex >= 0 ? pinnedIndex : 0);
   const activeFloor = house.floors[floorIndex] ?? house.floors[0];
+
+  // Rechte Spalte: Höhenbudget statt Überlauf. Die Karten behalten Kopfzeile
+  // und Fortschrittsbalken; zuerst weichen Aufgabenzeilen, dann der Pool.
+  // Gemessen wird am gerenderten Inhalt, damit es ohne feste Pixelwerte passt.
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+
+    let stepped = false;
+    let frame = 0;
+
+    // Erst im nächsten Frame messen: direkt nach dem Commit ist das Layout
+    // noch nicht verlässlich, und eine zu frühe Messung schaltet eine Stufe
+    // zu weit.
+    const fit = () => {
+      frame = 0;
+      if (Math.abs(rail.clientHeight - railHeight.current) > 1) {
+        railHeight.current = rail.clientHeight;
+        setRailTier(0);
+        return;
+      }
+      if (stepped) return;
+      if (rail.scrollHeight - rail.clientHeight > 1) {
+        stepped = true;
+        setRailTier((tier) => (tier < RAIL_STEPS.length - 1 ? tier + 1 : tier));
+      }
+    };
+
+    const schedule = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fit);
+    };
+
+    schedule();
+    const observer = new ResizeObserver(schedule);
+    observer.observe(rail);
+    return () => {
+      observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [railTier]);
 
   const scheduleIdle = useCallback(() => {
     if (idleTimer.current) clearTimeout(idleTimer.current);
@@ -254,10 +312,15 @@ export default function TvScreen({
           </div>
         </section>
 
-        <aside className="tvx-rail" aria-label="Wer was macht">
+        <aside
+          className="tvx-rail"
+          aria-label="Wer was macht"
+          ref={railRef}
+          data-rail-tier={railTier}
+        >
           {columns.map((column) => {
             const total = column.openCount + column.doneCount;
-            const visible = column.tasks.slice(0, RAIL_TASKS);
+            const visible = column.tasks.slice(0, railStep.rows);
             const hidden = column.tasks.length - visible.length;
             const columnPercent = total > 0 ? Math.round((column.doneCount / total) * 100) : 0;
 
@@ -273,9 +336,9 @@ export default function TvScreen({
                   <div className="tvx-person__fill" style={{ width: `${columnPercent}%` }} />
                 </div>
 
-                {visible.length === 0 ? (
+                {column.tasks.length === 0 ? (
                   <p className="tvx-person__empty">Diese Woche nicht dran</p>
-                ) : (
+                ) : visible.length === 0 ? null : (
                   <ul className="tvx-person__tasks">
                     {visible.map((task) => (
                       <li
@@ -306,22 +369,30 @@ export default function TvScreen({
             );
           })}
 
-          <div className="tvx-pool">
-            <span className="tvx-pool__label">Gemeinsam · {poolOpenCount} offen</span>
-            <div className="tvx-pool__items">
-              {pool.slice(0, POOL_ITEMS).map((task) => (
-                <span
-                  key={task.id}
-                  className={task.done ? "tvx-pool__item tvx-pool__item--done" : "tvx-pool__item"}
-                >
-                  {task.title}
-                </span>
-              ))}
-              {pool.length > POOL_ITEMS ? (
-                <span className="tvx-pool__item tvx-pool__item--quiet">+{pool.length - POOL_ITEMS} weitere</span>
+          {railStep.pool !== "none" ? (
+            <div className="tvx-pool">
+              <span className="tvx-pool__label">Gemeinsam · {poolOpenCount} offen</span>
+              {railStep.pool === "items" ? (
+                <div className="tvx-pool__items">
+                  {pool.slice(0, POOL_ITEMS).map((task) => (
+                    <span
+                      key={task.id}
+                      className={
+                        task.done ? "tvx-pool__item tvx-pool__item--done" : "tvx-pool__item"
+                      }
+                    >
+                      {task.title}
+                    </span>
+                  ))}
+                  {pool.length > POOL_ITEMS ? (
+                    <span className="tvx-pool__item tvx-pool__item--quiet">
+                      +{pool.length - POOL_ITEMS} weitere
+                    </span>
+                  ) : null}
+                </div>
               ) : null}
             </div>
-          </div>
+          ) : null}
         </aside>
       </main>
 

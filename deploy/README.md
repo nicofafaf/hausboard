@@ -69,8 +69,44 @@ Mit dem Code der Admin-Person (Nico) auf der Startseite anmelden. Danach unter
 **`/verwaltung`** für alle eigene Codes setzen – die Startcodes sind danach
 ungültig.
 
-**Codes oder Verwaltungszugang vergessen?** Als Admin in `/verwaltung` für
-jede Person einen neuen Code setzen – der wird genau einmal angezeigt.
+### Codes neu setzen – auch wenn das Log weg ist
+
+Die Startcodes stehen nur im Log des **ersten** Starts. Wird der Container neu
+gebaut, ist dieses Log weg – und die Codes selbst sind nicht mehr zu retten:
+In der Datenbank liegt nur ein Hash, auch wir können sie nicht auslesen. Neue
+Codes setzt man deshalb direkt im laufenden Container, ohne Anmeldung:
+
+```bash
+cd /opt/hausboard
+
+# für eine Person
+docker compose exec app npm run codes:neu -- --person Nico
+
+# für alle Familienpersonen auf einmal
+docker compose exec app npm run codes:neu -- --alle
+```
+
+Der neue Code erscheint **genau einmal** auf der Konsole – nie in einer Datei,
+nie im App-Log. Wer ihn verliert, setzt einfach noch einmal einen neuen; der
+alte wird dabei ungültig und die bisherigen Geräte dieser Person sind
+abgemeldet.
+
+Nur nachsehen, wer wann einen Code bekommen hat (ohne den Code selbst):
+
+```bash
+cd /opt/hausboard
+docker compose exec app npm run codes:status
+```
+
+`--person` nimmt den Namen (auch klein geschrieben) oder die Kennung, und es
+reicht der Anfang: „Nico“ oder „nic“. Passt eine Angabe auf mehrere Personen,
+sagt das Script das und ändert nichts.
+
+> Derselbe Weg funktioniert auf dem eigenen Rechner: `npm run codes:neu --
+> --person Nico`, solange die `.env` mit `DATABASE_URL` vorhanden ist.
+
+**Verwaltungszugang vergessen?** Wer den Admin-Code verliert, setzt ihn mit
+`--person Nico` neu und kommt damit wieder in `/verwaltung` hinein.
 
 Wer gar nicht mehr hineinkommt, kann die Anmeldung von außen prüfen:
 
@@ -207,7 +243,7 @@ eine aktive `ufw`-Firewall öffnet das Script selbst).
 | „Zertifikat“-Warnung im Browser | DNS prüfen (`dig +short deine-domain`), Ports 80/443 offen? `docker compose logs caddy` |
 | App startet nicht | `docker compose logs app` – dort steht z. B. „SESSION_SECRET fehlt“ |
 | Alles neu bauen | `docker compose up -d --build --force-recreate` |
-| Login-Code vergessen | in `/verwaltung` neu setzen (siehe Abschnitt 2) |
+| Login-Code vergessen | `docker compose exec app npm run codes:neu -- --person Nico` (Abschnitt 2) |
 
 Logs werden nicht ins Unendliche wachsen: Docker rotiert sie (Standard:
 10 MB pro Container). Wer mehr braucht, kann in `docker-compose.yml` unter

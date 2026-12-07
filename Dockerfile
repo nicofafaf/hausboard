@@ -54,6 +54,10 @@ COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/data ./data
+# Familien-Codes von der Konsole (`npm run codes:neu`): Skript und npm-Scripts.
+# Das Skript ist bewusst reines JavaScript – im Image gibt es kein tsx.
+COPY --from=builder /app/scripts/codes.mjs ./scripts/codes.mjs
+COPY --from=builder /app/package.json ./package.json
 
 COPY deploy/docker-entrypoint.sh /usr/local/bin/hausboard-entrypoint.sh
 RUN chmod 0755 /usr/local/bin/hausboard-entrypoint.sh \

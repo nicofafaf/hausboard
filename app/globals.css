@@ -1417,19 +1417,21 @@ body:has(.tv-root) .footer {
   text-transform: uppercase;
 }
 
+/* Zwei Zeilen statt einer: lange Aufgabentitel brechen an Wortgrenzen um,
+   statt mitten im Wort abgeschnitten zu werden. */
 .tv-weekbar {
   display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: clamp(6px, 1.2vmin, 16px);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: clamp(4px, 0.9vmin, 12px) clamp(6px, 1.2vmin, 16px);
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: clamp(14px, 2.4vmin, 30px);
   padding: clamp(6px, 1vmin, 12px) clamp(12px, 2vmin, 26px);
   background: var(--surface);
   font-size: var(--type-text);
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .tv-weekbar__label {
@@ -1440,8 +1442,11 @@ body:has(.tv-root) .footer {
 }
 
 .tv-weekbar__item {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
   min-width: 0;
 }
 
@@ -2588,11 +2593,18 @@ body:has(.tv-root) .tabbar {
   min-width: 0;
 }
 
+/* Kopfzeile: Titel und Beiwert teilen sich die Breite, beide dürfen schrumpfen.
+   Vorher lief der Beiwert über die Spalte hinaus unter die Personenspalte. */
 .tvx-house__head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(8px, 1.2vmin, 20px);
+  min-width: 0;
+}
+
+.tvx-house__head > div {
+  min-width: 0;
 }
 
 .tvx-house__eyebrow {
@@ -2606,7 +2618,8 @@ body:has(.tv-root) .tabbar {
 .tvx-house__title {
   margin: 0;
   font-family: var(--font-head);
-  font-size: var(--type-text);
+  /* Auch „Obergeschoss“ muss neben den Beiwert passen: breitenabhängig kappen. */
+  font-size: min(var(--type-text), 7.3vw);
   line-height: 1;
   letter-spacing: -0.02em;
 }
@@ -2615,7 +2628,9 @@ body:has(.tv-root) .tabbar {
   margin: 0;
   color: var(--muted);
   font-size: var(--type-text);
-  white-space: nowrap;
+  text-align: right;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .tvx-house__side {
@@ -2758,6 +2773,14 @@ body:has(.tv-root) .tabbar {
   color: var(--text);
 }
 
+/* Neben dem großen Titel ist unter 1700 px kein Platz mehr für die Chips:
+   sonst schieben sie sich über die Überschrift. */
+@media (max-width: 1700px) {
+  .tvx-floors {
+    display: none;
+  }
+}
+
 /* Rechte Spalte: Personen kompakt */
 .tvx-rail {
   display: flex;
@@ -2765,15 +2788,18 @@ body:has(.tv-root) .tabbar {
   gap: clamp(6px, 0.9vmin, 14px);
   min-height: 0;
   min-width: 0;
+  /* Karten schrumpfen nie unter ihren Inhalt; was nicht passt, blendet
+     TvScreen stufenweise aus (Aufgabenzeilen zuerst, dann der Pool). */
+  overflow: hidden;
 }
 
 .tvx-person {
   display: flex;
-  flex: 1 1 0;
+  flex: 1 0 auto;
   flex-direction: column;
-  gap: clamp(3px, 0.55vmin, 8px);
+  gap: clamp(2px, 0.45vmin, 6px);
   min-height: 0;
-  padding: clamp(9px, 1.25vmin, 18px);
+  padding: clamp(7px, 1.05vmin, 15px);
   border: 1px solid var(--line);
   border-radius: clamp(10px, 1.2vmin, 18px);
   background: var(--surface);
@@ -2782,6 +2808,7 @@ body:has(.tv-root) .tabbar {
 
 .tvx-person__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
@@ -2796,7 +2823,8 @@ body:has(.tv-root) .tabbar {
   margin: 0;
   color: var(--muted);
   font-size: var(--type-text);
-  white-space: nowrap;
+  /* Schmale Spalte: lieber in die nächste Zeile als abgeschnitten. */
+  white-space: normal;
 }
 
 .tvx-person__bar {
@@ -2865,9 +2893,34 @@ body:has(.tv-root) .tabbar {
 }
 
 .tvx-person__empty {
-  margin: auto 0;
+  margin: 0;
   color: var(--muted);
   font-size: var(--type-text);
+}
+
+/* Im TV-Rahmen ohne eigene Fläche: die Karte selbst ist schon die Fläche. */
+.tvx-rail .tvx-person__empty {
+  padding: 0;
+  background: none;
+}
+
+/* Engste Stufen: erst der Leertext, ganz zuletzt die Punktezeile. */
+.tvx-rail[data-rail-tier="4"] .tvx-person__empty,
+.tvx-rail[data-rail-tier="5"] .tvx-person__empty {
+  display: none;
+}
+
+.tvx-rail[data-rail-tier="5"] .tvx-person__points {
+  display: none;
+}
+
+/* Auf 720p bleibt nur Name, Balken und der Hinweis – dafür ohne Luft. */
+.tvx-rail[data-rail-tier="5"] {
+  gap: 2px;
+}
+
+.tvx-rail[data-rail-tier="5"] .tvx-person {
+  padding: 3px 8px;
 }
 
 .tvx-person__more {
