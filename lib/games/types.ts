@@ -3,7 +3,7 @@ import type { CharacterStyles } from "@/lib/characters/assets";
 /** Typen und Katalog-Metadaten für die Spiele. */
 import type { MinigameId, MinigameResult, MinigameRun } from "./rallye/minigames/framework";
 
-export type GameId = "quiz" | "reaktion" | "werbinich" | "rallye" | "spielabend";
+export type GameId = "quiz" | "reaktion" | "werbinich" | "rallye" | "hausrallye" | "spielabend";
 
 export interface GameCover {
   src: string;
@@ -83,7 +83,7 @@ export const GAMES: Record<GameId, GameMeta> = {
   },
   rallye: {
     id: "rallye",
-    title: "Hausrallye",
+    title: "Hausrallye Brett",
     tagline: "Ein Brett durchs echte Haus – würfeln, ziehen, Kachel erleben.",
     description:
       "Ein Rundweg durch Flur, Küche, Wohnen, Garten, Hobbyraum und Bad. Gewürfelt wird am Handy, gezogen am TV. Die Kacheln sind freundlich: Aufgaben zum Spaß, kleine Ereignisse, Tausch und Bonus.",
@@ -94,6 +94,21 @@ export const GAMES: Record<GameId, GameMeta> = {
     ],
     duration: "ca. 20 Minuten",
     players: "2 bis 4 Spieler",
+  },
+  hausrallye: {
+    id: "hausrallye",
+    title: "Hausrallye",
+    tagline: "Sechs echte Stationen, ein Haus, ein Abend.",
+    description:
+      "Ihr zieht mit dem Handy durch Küche, Wohnzimmer, Flur, Gäste-WC, Waschküche und Garten. An jeder Station wartet genau eine Aufgabe; der Fernseher zeigt Station, Countdown und den Live-Stand.",
+    rules: [
+      "Zwei bis acht Personen, sechs Stationen ohne Wiederholung.",
+      "Pro Station 20, 45 oder 90 Sekunden – die Zeit misst der Server.",
+      "Teilnahme gibt 1 Punkt, die Hausmehrheit 2 Punkte, die schnellste richtige Antwort 1 Bonuspunkt.",
+      "Gleichstand teilt den Sieg; niemand verliert Punkte.",
+    ],
+    duration: "ca. 10 Minuten",
+    players: "2 bis 8 Spieler",
   },
   spielabend: {
     id: "spielabend",
@@ -119,6 +134,7 @@ export function isGameId(value: string): value is GameId {
     value === "reaktion" ||
     value === "werbinich" ||
     value === "rallye" ||
+    value === "hausrallye" ||
     value === "spielabend"
   );
 }
@@ -167,6 +183,8 @@ export type GamePhase =
   | "geloest"
   | "auswertung"
   | "zwischenstand"
+  | "station"
+  | "aufloesung"
   | "ergebnis";
 
 export interface LogLine {
@@ -240,6 +258,38 @@ export interface RallyeRoom extends BaseRoom {
   minigameIndex: number;
 }
 
+export interface HausrallyeAnswer {
+  playerId: string;
+  value: string;
+  /** Serverzeit – nie die Uhr des Handys. */
+  at: number;
+}
+
+export interface HausrallyeRoundResult {
+  stationId: string;
+  stationName: string;
+  room: string;
+  /** Alle Antworten mit der höchsten Hausmehrheit. */
+  correctValues: string[];
+  correctLabels: string[];
+  submitted: number;
+  points: Record<string, number>;
+  fastestId: string | null;
+}
+
+export interface HausrallyeRoom extends BaseRoom {
+  game: "hausrallye";
+  /** Gezogene Reihenfolge; jede Station genau einmal. */
+  stationIds: string[];
+  stationIndex: number;
+  durationMs: number;
+  guestMode: "family" | "guests";
+  answers: HausrallyeAnswer[];
+  lastResult: HausrallyeRoundResult | null;
+  points: Record<string, number>;
+  winnerIds: string[];
+}
+
 export type SpielabendDiscipline = MinigameId | "rallye";
 
 export interface SpielabendDisziplinErgebnis {
@@ -270,6 +320,6 @@ export interface SpielabendRoom extends BaseRoom {
   podium: SpielabendPodestRow[] | null;
 }
 
-export type Room = QuizRoom | ReactionRoom | WerRoom | RallyeRoom | SpielabendRoom;
+export type Room = QuizRoom | ReactionRoom | WerRoom | RallyeRoom | HausrallyeRoom | SpielabendRoom;
 
 export type Audience = "tv" | "play";

@@ -111,7 +111,7 @@ export function addPlayer(code: string, player: NewPlayer): Room | null {
 export function startGame(
   code: string,
   actorId: string,
-  options: { rounds?: number } = {},
+  options: { rounds?: number; seconds?: number; mode?: "family" | "guests" } = {},
 ): Room | null {
   const room = getRoom(code);
   if (!room) return null;

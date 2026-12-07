@@ -15,6 +15,7 @@ import type { PublicRoom } from "@/lib/games/engine";
 import { GAMES } from "@/lib/games/types";
 import { useRoom } from "./useRoom";
 import RallyePad from "./RallyePad";
+import HausrallyePad from "./hausrallye/HausrallyePad";
 import SpielabendPad from "./spielabend/SpielabendPad";
 
 interface RoomControllerProps {
@@ -110,6 +111,29 @@ export default function RoomController({
                   </select>
                 </label>
               ) : null}
+              {room.game === "hausrallye" ? (
+                <>
+                  <label className="gamepad__rounds">
+                    <span>Zeit pro Station</span>
+                    <select name="seconds" defaultValue="45">
+                      <option value="20">20 Sekunden</option>
+                      <option value="45">45 Sekunden</option>
+                      <option value="90">90 Sekunden</option>
+                    </select>
+                  </label>
+                  <label className="gamepad__rounds">
+                    <span>Modus</span>
+                    <select name="mode" defaultValue="guests">
+                      <option value="guests">Mit Gästen</option>
+                      <option value="family">Nur zuhause</option>
+                    </select>
+                  </label>
+                  <p className="gamepad__hint">
+                    „Nur zuhause“ lässt Gäste draußen. Bei „Mit Gästen“ spielen sie ohne Konto
+                    mit; gespeichert wird nichts.
+                  </p>
+                </>
+              ) : null}
               <button type="submit" className="btn gamepad__primary">
                 Runde starten
               </button>
@@ -137,6 +161,10 @@ export default function RoomController({
 
       {room.game === "rallye" && room.phase !== "lobby" && room.rallye ? (
         <RallyePad room={room} meId={meId} isHost={isHost} code={code} />
+      ) : null}
+
+      {room.game === "hausrallye" && room.phase !== "lobby" && room.hausrallye ? (
+        <HausrallyePad room={room} meId={meId} isHost={isHost} code={code} />
       ) : null}
 
       {room.game === "spielabend" && room.spielabend ? (

@@ -51,6 +51,10 @@ export default async function GameInfoPage({
           <p className="panel__hint">
             Gäste können mitspielen, aber keine Runde eröffnen. Frag nach dem Raumcode am TV.
           </p>
+        ) : game === "hausrallye" && viewer.role !== "ADMIN" ? (
+          <p className="panel__hint">
+            Die Hausrallye eröffnet die Verwaltung. Du kannst mit dem Code am TV beitreten.
+          </p>
         ) : (
           <form action={createGameAction}>
             <input type="hidden" name="game" value={game} />

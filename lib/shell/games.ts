@@ -6,6 +6,10 @@
 import { GAME_IDS, GAMES, type GameId } from "../games/types";
 import { SPIELABEND_DISCIPLINES } from "../games/spielabend/logic";
 import { MAX_PLAYERS, ROUNDS, START_COINS } from "../party/game";
+import {
+  HAUSRALLYE_DEFAULT_SECONDS,
+  HAUSRALLYE_ROUNDS,
+} from "../games/hausrallye/stations";
 
 export interface GameLine {
   id: GameId;
@@ -69,6 +73,14 @@ export function gameCards(): GameCard[] {
       unit: "Spieler",
       hint: "Heute Abend · 2–8 Spieler am TV",
       href: "/spiele/welt",
+    },
+    {
+      id: "hausrallye",
+      title: "Hausrallye",
+      value: String(HAUSRALLYE_ROUNDS),
+      unit: "Stationen",
+      hint: `2–8 Spieler · ${HAUSRALLYE_DEFAULT_SECONDS} s pro Station`,
+      href: "/spiele/hausrallye",
     },
     {
       id: "spielabend",

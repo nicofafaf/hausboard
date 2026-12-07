@@ -24,6 +24,8 @@ import {
   nextWerTerm,
   pressReaction,
   rollRallye,
+  answerHausrallye,
+  skipHausrallyeRound,
 } from "./games/engine";
 import type { GameId, NewPlayer } from "./games/engine";
 import {
@@ -76,9 +78,16 @@ export async function createGameAction(formData: FormData): Promise<void> {
     game !== "reaktion" &&
     game !== "werbinich" &&
     game !== "rallye" &&
+    game !== "hausrallye" &&
     game !== "spielabend"
   ) {
     redirect("/bereich/spiele");
+  }
+  if (game === "hausrallye") {
+    const viewer = await getViewer();
+    if (!viewer || viewer.kind !== "family" || viewer.role !== "ADMIN") {
+      redirect("/spiele/hausrallye");
+    }
   }
   const me = await viewerPlayer();
   if (me.guest) redirect("/bereich/spiele");
@@ -104,8 +113,19 @@ export async function startGameRoomAction(formData: FormData): Promise<void> {
   const me = await viewerPlayer();
   const code = readField(formData, "code");
   const rounds = Number(readField(formData, "rounds"));
+  const seconds = Number(readField(formData, "seconds"));
+  const mode = readField(formData, "mode") === "family" ? "family" : "guests";
+  const room = getRoom(code);
+  if (room?.game === "hausrallye") {
+    const viewer = await getViewer();
+    if (!viewer || viewer.kind !== "family" || viewer.role !== "ADMIN") return;
+  }
   try {
-    startGame(code, me.id, Number.isFinite(rounds) ? { rounds } : {});
+    startGame(code, me.id, {
+      ...(Number.isFinite(rounds) ? { rounds } : {}),
+      ...(Number.isFinite(seconds) ? { seconds } : {}),
+      mode,
+    });
   } catch {
     // Nur die Gastgeber-Person startet; alles andere bleibt still.
   }
@@ -193,6 +213,31 @@ export async function rallyeRollAction(formData: FormData): Promise<void> {
     try {
       if (room.game !== "rallye") return room;
       return rollRallye(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function hausrallyeAnswerAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  const value = readField(formData, "answer");
+  mutateRoom(code, (room) => {
+    try {
+      return answerHausrallye(room, me.id, value, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function hausrallyeSkipAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      return skipHausrallyeRound(room, me.id, Date.now());
     } catch {
       return room;
     }

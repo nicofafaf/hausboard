@@ -17,6 +17,7 @@ import type {
   QuizRoom,
   ReactionRoom,
   Room,
+  HausrallyeRoom,
   WerRoom,
   WerTerm,
 } from "./types";
@@ -58,6 +59,16 @@ import {
   startSpielabend,
 } from "./spielabend/logic";
 import { joinCodeFor, joinFensterEnde } from "./spielabend/join";
+import {
+  advanceHausrallye,
+  hausrallyeRanking,
+  hausrallyeWinnerNames,
+  restartHausrallye,
+  skipHausrallye,
+  startHausrallye,
+  submitHausrallyeAnswer,
+} from "./hausrallye/logic";
+import { HAUSRALLYE_ROUNDS, stationById } from "./hausrallye/stations";
 import type { RallyeRoom, SpielabendDiscipline, SpielabendRoom } from "./types";
 
 export const QUIZ_QUESTIONS_PER_ROUND = 10;
@@ -150,7 +161,9 @@ export function createRoom(
           ? REACTION_ROUNDS
           : game === "rallye"
             ? RALLYE_DEFAULT_ROUNDS
-            : game === "spielabend"
+            : game === "hausrallye"
+              ? HAUSRALLYE_ROUNDS
+              : game === "spielabend"
               ? SPIELABEND_DISCIPLINES.length
               : WER_TERMS,
     createdAt: now,
@@ -200,6 +213,20 @@ export function createRoom(
       minigame: null,
       minigameResult: null,
       minigameIndex: 0,
+    };
+  }
+  if (game === "hausrallye") {
+    return {
+      ...base,
+      game: "hausrallye",
+      stationIds: [],
+      stationIndex: 0,
+      durationMs: 45_000,
+      guestMode: "guests",
+      answers: [],
+      lastResult: null,
+      points: {},
+      winnerIds: [],
     };
   }
   if (game === "spielabend") {
@@ -314,13 +341,16 @@ export function startRoom(
   room: Room,
   actorId: string,
   now: number = Date.now(),
-  options: { rounds?: number } = {},
+  options: { rounds?: number; seconds?: number; mode?: "family" | "guests" } = {},
 ): Room {
   if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet die Runde.");
   if (room.phase !== "lobby") throw new Error("Die Runde läuft bereits.");
   if (room.players.length < 1) throw new Error("Es spielt noch niemand mit.");
 
   if (room.game === "rallye") return startRallye(room, actorId, now, options.rounds);
+  if (room.game === "hausrallye") {
+    return startHausrallye(room, actorId, now, options);
+  }
   if (room.game === "spielabend") return startSpielabend(room, actorId, now);
 
   const next = structuredClone(room) as Room;
@@ -590,6 +620,7 @@ export function advance(room: Room, now: number = Date.now()): Room {
   const next = structuredClone(room) as Room;
 
   if (next.game === "rallye") return advanceRallye(next as RallyeRoom, now);
+  if (next.game === "hausrallye") return advanceHausrallye(next as HausrallyeRoom, now);
   if (next.game === "spielabend") return advanceSpielabend(next as SpielabendRoom, now);
 
   if (next.game === "quiz") {
@@ -670,6 +701,10 @@ export function restartRoom(
 
   if (next.game === "spielabend") return restartSpielabend(next as SpielabendRoom, actorId, now);
 
+  if (next.game === "hausrallye") {
+    return restartHausrallye(next as HausrallyeRoom, actorId, now);
+  }
+
   if (next.game === "rallye") {
     const rallye = next as RallyeRoom;
     rallye.phase = "brett";
@@ -733,6 +768,9 @@ export function ranking(room: Room): RankingRow[] {
       value: row.value,
       label: row.label,
     }));
+  }
+  if (room.game === "hausrallye") {
+    return hausrallyeRanking(room);
   }
   if (room.game === "spielabend") {
     return spielabendRanking(room);
@@ -830,6 +868,36 @@ export interface PublicRallyeState {
   boardSize: number;
 }
 
+export interface PublicHausrallyeState {
+  mode: "family" | "guests";
+  durationMs: number;
+  station: {
+    index: number;
+    total: number;
+    id: string;
+    name: string;
+    prompt: string;
+    example: string;
+    kind: "number" | "choice" | "action";
+    actionLabel: string | null;
+    options: { id: string; label: string }[] | null;
+  } | null;
+  submittedIds: string[];
+  points: Record<string, number>;
+  lastResult: {
+    stationId: string;
+    stationName: string;
+    room: string;
+    correctLabels: string[];
+    submitted: number;
+    points: Record<string, number>;
+    fastestId: string | null;
+    fastestName: string | null;
+  } | null;
+  winnerIds: string[];
+  winnerNames: string[];
+}
+
 export interface PublicWerState {
   term: { term: string; category: string; hint: string; explanation: string } | null;
   guesserId: string | null;
@@ -882,6 +950,7 @@ export interface PublicRoom {
   wer: PublicWerState | null;
   rallye: PublicRallyeState | null;
   spielabend: PublicSpielabendState | null;
+  hausrallye: PublicHausrallyeState | null;
 }
 
 function publicMinigameState(
@@ -998,6 +1067,46 @@ export function publicRoom(room: Room, audience: Audience, now: number = Date.no
   let rallye: PublicRallyeState | null = null;
   if (room.game === "rallye") rallye = publicRallyeState(room, now);
 
+  let hausrallye: PublicHausrallyeState | null = null;
+  if (room.game === "hausrallye") {
+    const station = stationById(room.stationIds[room.stationIndex]);
+    const result = room.lastResult;
+    hausrallye = {
+      mode: room.guestMode,
+      durationMs: room.durationMs,
+      station: station
+        ? {
+            index: room.stationIndex + 1,
+            total: room.totalRounds,
+            id: station.id,
+            name: station.name,
+            prompt: station.prompt,
+            example: station.example,
+            kind: station.kind,
+            actionLabel: station.actionLabel ?? null,
+            options: station.options ? station.options.map((option) => ({ ...option })) : null,
+          }
+        : null,
+      submittedIds: room.answers.map((answer) => answer.playerId),
+      points: room.points,
+      lastResult:
+        result && (room.phase === "aufloesung" || room.phase === "ergebnis")
+          ? {
+              stationId: result.stationId,
+              stationName: result.stationName,
+              room: result.room,
+              correctLabels: result.correctLabels,
+              submitted: result.submitted,
+              points: result.points,
+              fastestId: result.fastestId,
+              fastestName: nameOf(result.fastestId),
+            }
+          : null,
+      winnerIds: room.winnerIds,
+      winnerNames: hausrallyeWinnerNames(room),
+    };
+  }
+
   let spielabend: PublicSpielabendState | null = null;
   if (room.game === "spielabend") {
     const discipline = spielabendDisziplin(room);
@@ -1040,7 +1149,29 @@ export function publicRoom(room: Room, audience: Audience, now: number = Date.no
     wer,
     rallye,
     spielabend,
+    hausrallye,
   };
+}
+
+/** Eingabe einer Station; nur der Server darf diese Funktion aufrufen. */
+export function answerHausrallye(
+  room: Room,
+  playerId: string,
+  value: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "hausrallye") throw new Error("Keine Hausrallye.");
+  return submitHausrallyeAnswer(room, playerId, value, now);
+}
+
+/** Gastgeber-Person darf die Auflösung/die nächste Station früher starten. */
+export function skipHausrallyeRound(
+  room: Room,
+  actorId: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "hausrallye") throw new Error("Keine Hausrallye.");
+  return skipHausrallye(room, actorId, now);
 }
 
 export { rallyeMinigameInput } from "./rallye/logic";

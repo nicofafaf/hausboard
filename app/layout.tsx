@@ -5,6 +5,7 @@ import "./globals.css";
 import "./fundament.css";
 import "./rallye.css";
 import "./karten.css";
+import "./hausrallye.css";
 import { NavLinks, TabBar } from "@/components/AppNav";
 import AccountMenu from "@/components/AccountMenu";
 import InstallHint from "@/components/InstallHint";
