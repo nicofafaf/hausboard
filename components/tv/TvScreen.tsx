@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
+import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import TvHouse from "@/components/tv/TvHouse";
 import type { TvAmbientTask, TvColumn, TvTask, TvWeekItem } from "@/lib/tv";
 import type { TvHouse as TvHouseView } from "@/lib/tvHouse";
@@ -310,6 +311,44 @@ export default function TvScreen({
                 active={floor.floor === activeFloor.floor}
               />
             ))}
+
+            {/* Wer in diesem Stockwerk etwas zu tun hat, steht dort als Figur. */}
+            {(() => {
+              const names = new Set(
+                activeFloor.rooms.flatMap((room) => [room.name, room.short]),
+              );
+              const seeded = columns.filter((column) => Boolean(column.avatarSeed));
+              // Erst wer in diesem Stockwerk etwas zu tun hat, sonst die
+              // Figuren dieses Haushalts – aber nie mehr als vier.
+              const onFloor = seeded.filter((column) =>
+                column.tasks.some((task) => names.has(task.areaName)),
+              );
+              const people = (onFloor.length > 0 ? onFloor : seeded).slice(0, 4);
+              if (people.length === 0) return null;
+              return (
+                <Avatar3dStage
+                  className="tvx-people3d"
+                  layout="row"
+                  figures={people.map((person, index) => ({
+                    id: person.personId,
+                    seed: person.avatarSeed ?? "",
+                    clip: "idle" as const,
+                    place: index,
+                  }))}
+                  label={`Figuren im ${activeFloor.label}`}
+                  fallback={
+                    <div className="tvx-people3d__svg">
+                      {people.map((person) => (
+                        <span key={person.personId} className="tvx-people3d__person">
+                          <AvatarPortrait seed={person.avatarSeed} />
+                          <span>{person.name}</span>
+                        </span>
+                      ))}
+                    </div>
+                  }
+                />
+              );
+            })()}
           </div>
         </section>
 

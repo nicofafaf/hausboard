@@ -6022,3 +6022,102 @@ h1, h2, h3, strong, b {
 .avatar-room__name {
   min-width: 0;
 }
+
+/* ------------------------------------------------------------------ */
+/* Figuren in 3D: Hülle, Platzhalter, ruhige Bühnen                     */
+/* ------------------------------------------------------------------ */
+
+.avatar3d-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 90% at 50% 100%, rgba(201, 162, 39, 0.14), transparent 60%),
+    var(--surface);
+  border: 1px solid var(--line);
+}
+
+.avatar3d-placeholder::after {
+  content: "";
+  display: block;
+  width: 54%;
+  height: 54%;
+  margin: 22% auto 0;
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.06);
+}
+
+/* Stockwerk am TV: Figuren stehen vor dem Haus */
+.tvx-people3d {
+  position: absolute;
+  left: clamp(12px, 1.6vw, 28px);
+  bottom: clamp(8px, 1.2vw, 20px);
+  width: clamp(180px, 22vw, 320px);
+  height: clamp(150px, 19vw, 260px);
+  pointer-events: none;
+}
+
+.tvx-people3d__svg {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.tvx-people3d__person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 64px;
+  color: var(--muted);
+  font-size: var(--type-text);
+}
+
+.tvx-people3d__person .avatar-portrait {
+  width: 56px;
+  border-radius: 10px;
+}
+
+/* Brett: die Szene liegt deckungsgleich über den Kacheln */
+.rallye-pieces--3d {
+  pointer-events: none;
+}
+
+.rallye-pieces--3d canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* Podest: Figuren auf der Scheibe */
+.abend-podium__stage {
+  width: min(520px, 62vw);
+  height: clamp(200px, 26vw, 320px);
+  margin: 0 auto clamp(8px, 1.4vmin, 18px);
+}
+
+.abend-podium__svg {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 18px;
+  height: 100%;
+}
+
+.abend-podium__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 96px;
+  color: var(--muted);
+  font-size: var(--type-text);
+}
+
+.abend-podium__figure.is-place-1 .avatar-portrait {
+  width: 96px;
+}
+
+.abend-podium__figure .avatar-portrait {
+  width: 72px;
+}

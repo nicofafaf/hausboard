@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import AvatarPortrait from "@/components/avatar/AvatarPortrait";
+import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import type { PublicRoom } from "@/lib/games/engine";
 import { useRoom } from "../useRoom";
 import RallyeMinigame from "../rallye/RallyeMinigame";
@@ -179,6 +181,38 @@ export default function SpielabendTv({ code, initial }: { code: string; initial:
         <section className="abend-podium">
           <p className="abend-podium__eyebrow">Podest</p>
           <h1 className="abend-podium__title">{ab.podium[0]?.name ?? "Niemand"} gewinnt den Abend</h1>
+          <Avatar3dStage
+            className="abend-podium__stage"
+            layout="podium"
+            figures={ab.podium
+              .filter((row) => {
+                const player = room.players.find((entry) => entry.id === row.playerId);
+                return Boolean(player?.avatarSeed);
+              })
+              .map((row) => {
+                const player = room.players.find((entry) => entry.id === row.playerId);
+                return {
+                  id: row.playerId,
+                  seed: player?.avatarSeed ?? "",
+                  clip: row.place === 1 ? ("cheer" as const) : ("idle" as const),
+                  place: row.place - 1,
+                };
+              })}
+            label="Figuren auf dem Podest"
+            fallback={
+              <div className="abend-podium__svg">
+                {ab.podium.map((row) => {
+                  const player = room.players.find((entry) => entry.id === row.playerId);
+                  return (
+                    <span key={row.playerId} className={`abend-podium__figure is-place-${row.place}`}>
+                      <AvatarPortrait seed={player?.avatarSeed} />
+                      <span>{row.name}</span>
+                    </span>
+                  );
+                })}
+              </div>
+            }
+          />
           <ol className="abend-podium__list">
             {ab.podium.map((row) => (
               <li key={row.playerId} className={`abend-podium__row is-place-${row.place}`}>

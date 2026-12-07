@@ -10,6 +10,7 @@ import {
   type RallyeTileType,
 } from "@/lib/games/rallye/board";
 import AvatarFigure from "@/components/avatar/AvatarFigure";
+import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import { useRoom } from "./useRoom";
 import { useDiceRoll } from "./rallye/useDiceRoll";
 import RallyeMinigame from "./rallye/RallyeMinigame";
@@ -166,33 +167,57 @@ export default function RallyeTv({ code, initial }: { code: string; initial: Pub
               );
             })}
 
-            <div className="rallye-pieces" aria-hidden>
-              {room.players.map((player, index) => {
-                const position = shown[player.id] ?? 0;
-                const center = cellCenter(CELLS[Math.min(position, CELLS.length - 1)]);
-                const color = RALLYE_COLORS[index % RALLYE_COLORS.length];
-                return (
-                  <span
-                    key={player.id}
-                    className="rallye-piece"
-                    style={{
-                      left: `${center.left + 2.2}%`,
-                      top: `${center.top + 3.2}%`,
-                      color: color.hex,
-                      borderColor: color.hex,
-                    }}
-                  >
-                    {player.avatarSeed ? (
-                      <AvatarFigure seed={player.avatarSeed} className="rallye-piece__figure" />
-                    ) : (
-                      <span className="rallye-piece__initial">
-                        {player.name.slice(0, 1).toUpperCase()}
+            {/* 3D-Figuren laufen über dem Brett; ohne WebGL steht hier das SVG. */}
+            <Avatar3dStage
+              className="rallye-pieces rallye-pieces--3d"
+              layout="board"
+              figures={room.players
+                .filter((player) => Boolean(player.avatarSeed))
+                .map((player, index) => {
+                  const position = shown[player.id] ?? 0;
+                  const center = cellCenter(CELLS[Math.min(position, CELLS.length - 1)]);
+                  return {
+                    id: player.id,
+                    seed: player.avatarSeed ?? "",
+                    at: { x: center.left / 100, y: (center.top + 3) / 100 },
+                    clip:
+                      rallye?.lastMove?.playerId === player.id && !reduced
+                        ? ("walk" as const)
+                        : ("idle" as const),
+                    place: index,
+                  };
+                })}
+              label="Figuren auf dem Spielbrett"
+              fallback={
+                <div className="rallye-pieces" aria-hidden>
+                  {room.players.map((player, index) => {
+                    const position = shown[player.id] ?? 0;
+                    const center = cellCenter(CELLS[Math.min(position, CELLS.length - 1)]);
+                    const color = RALLYE_COLORS[index % RALLYE_COLORS.length];
+                    return (
+                      <span
+                        key={player.id}
+                        className="rallye-piece"
+                        style={{
+                          left: `${center.left + 2.2}%`,
+                          top: `${center.top + 3.2}%`,
+                          color: color.hex,
+                          borderColor: color.hex,
+                        }}
+                      >
+                        {player.avatarSeed ? (
+                          <AvatarFigure seed={player.avatarSeed} className="rallye-piece__figure" />
+                        ) : (
+                          <span className="rallye-piece__initial">
+                            {player.name.slice(0, 1).toUpperCase()}
+                          </span>
+                        )}
                       </span>
-                    )}
-                  </span>
-                );
-              })}
-            </div>
+                    );
+                  })}
+                </div>
+              }
+            />
 
             <div className="rallye-center">
               <p className="rallye-center__turn">
