@@ -87,7 +87,7 @@ export default async function PartyPage({
       </section>
 
       <p className="panel__hint">
-        <Link href="/spiele">Zurück zu den Spielen</Link>
+        <Link href="/bereich/spiele">Zurück zu den Spielen</Link>
       </p>
     </div>
   );

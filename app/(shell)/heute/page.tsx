@@ -49,7 +49,7 @@ export default async function HeutePage({
           : null;
     return <Welcome message={message} />;
   }
-  if (viewer.kind === "guest") redirect("/spiele");
+  if (viewer.kind === "guest") redirect("/bereich/spiele");
 
   const dayKey = todayKey();
   const snapshot = await loadSnapshot(dayKey);

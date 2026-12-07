@@ -69,7 +69,7 @@ export default function EveningGame({ cover }: { cover: Cover }) {
             <button type="button" className="btn" onClick={start}>
               Ich bin 18+ und spiele freiwillig
             </button>
-            <Link className="btn btn--quiet" href="/spiele">
+            <Link className="btn btn--quiet" href="/bereich/spiele">
               Zurück
             </Link>
           </div>
@@ -94,7 +94,7 @@ export default function EveningGame({ cover }: { cover: Cover }) {
           <button type="button" className="btn" onClick={start}>
             Noch einmal mischen
           </button>
-          <Link className="btn btn--quiet" href="/spiele">
+          <Link className="btn btn--quiet" href="/bereich/spiele">
             Zurück zu den Spielen
           </Link>
         </div>
@@ -123,7 +123,7 @@ export default function EveningGame({ cover }: { cover: Cover }) {
         <p className="eyebrow">
           Abend · Karte {index + 1} von {deck.length}
         </p>
-        <Link className="evening__end" href="/spiele">
+        <Link className="evening__end" href="/bereich/spiele">
           Beenden
         </Link>
       </div>

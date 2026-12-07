@@ -73,7 +73,7 @@ export async function saveGuestAvatarAction(formData: FormData): Promise<void> {
 
   const code = String(formData.get("code") ?? "").replace(/\D/g, "").slice(0, 4);
   const room = getRoom(code);
-  if (!room) redirect("/spiele");
+  if (!room) redirect("/bereich/spiele");
 
   const playerId = viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`;
   const raw = formData.get("seed");
@@ -94,7 +94,7 @@ export async function clearGuestAvatarAction(formData: FormData): Promise<void> 
   const code = String(formData.get("code") ?? "").replace(/\D/g, "").slice(0, 4);
   const playerId = String(formData.get("player") ?? "");
   const room = getRoom(code);
-  if (!room) redirect("/spiele");
+  if (!room) redirect("/bereich/spiele");
 
   const isHost = room.hostId === `p:${viewer.personId}`;
   if (!isHost && viewer.role !== "ADMIN") {

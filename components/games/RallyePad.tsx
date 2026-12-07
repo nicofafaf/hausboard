@@ -105,7 +105,7 @@ export default function RallyePad({
               Warte auf „Nochmal spielen“ von der Gastgeber-Person.
             </p>
           )}
-          <Link className="btn btn--quiet" href="/spiele">
+          <Link className="btn btn--quiet" href="/bereich/spiele">
             Anderes Spiel
           </Link>
         </div>

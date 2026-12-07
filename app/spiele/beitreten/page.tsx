@@ -31,7 +31,7 @@ export default async function JoinByCodePage({
         </p>
       </section>
       <p>
-        <Link className="btn" href="/spiele">
+        <Link className="btn" href="/bereich/spiele">
           Zurück zum Spiele-Hub
         </Link>
       </p>

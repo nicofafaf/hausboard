@@ -63,7 +63,7 @@ export async function enterCodeAction(formData: FormData): Promise<void> {
     clearAttempts(ip);
     await createGuestSession(guestCode.id, guestCode.expiresAt);
     revalidatePath("/", "layout");
-    redirect("/spiele");
+    redirect("/bereich/spiele");
   }
 
   const state = noteFailure(ip);

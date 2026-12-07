@@ -60,7 +60,7 @@ export function gameCards(): GameCard[] {
       value: String(GAME_IDS.length),
       unit: "Spiele",
       hint: "Runde starten oder mit Code beitreten",
-      href: "/spiele",
+      href: "/bereich/spiele",
     },
     {
       id: "welt",

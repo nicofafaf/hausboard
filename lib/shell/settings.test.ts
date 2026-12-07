@@ -35,8 +35,13 @@ describe("Einstellungen", () => {
     expect(text).toContain("Push ist auf dem Server vorbereitet");
   });
 
-  it("gibt vier Karten mit echten Zielen", () => {
+  it("zeigt keine Push-Karte, solange der Schlüssel fehlt", () => {
     const cards = settingsCards(scene);
+    expect(cards.map((card) => card.id)).toEqual(["personen", "kalender", "bereiche"]);
+  });
+
+  it("gibt mit Push-Schlüssel vier Karten mit echten Zielen", () => {
+    const cards = settingsCards({ ...scene, pushReady: true });
     expect(cards).toHaveLength(4);
     expect(cards.map((card) => card.id)).toEqual(["personen", "kalender", "push", "bereiche"]);
     for (const card of cards) {
@@ -45,7 +50,7 @@ describe("Einstellungen", () => {
     }
     expect(cards[0].value).toBe("3");
     expect(cards[1].value).toBe("an");
-    expect(cards[2].value).toBe("aus");
+    expect(cards[2].value).toBe("bereit");
     expect(cards[3].value).toBe(String(AREA_COUNT));
   });
 });

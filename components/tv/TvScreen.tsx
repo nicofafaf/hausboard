@@ -215,6 +215,7 @@ export default function TvScreen({
           </div>
         </div>
         <section className="tv-ambient" aria-label="HausBoard">
+          <h1 className="tv-ambient__title">Erinnerung</h1>
           <p className="tv-ambient__clock">{time}</p>
           <p className="tv-ambient__date">
             {dateLabel} · {weekLabel}

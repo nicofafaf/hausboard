@@ -29,7 +29,7 @@ export default async function WeltJoinPage({
       <WeltKeypad isGuest={!family} error={params.fehler} />
 
       <p className="welt-hint">
-        <Link className="welt-link" href="/spiele">
+        <Link className="welt-link" href="/bereich/spiele">
           Spiele-Hub
         </Link>
       </p>

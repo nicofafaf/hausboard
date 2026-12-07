@@ -33,7 +33,7 @@ export default async function EveningPage() {
           </p>
         </section>
         <p className="panel__hint">
-          <Link href="/spiele">Zurück zu den Spielen</Link>
+          <Link href="/bereich/spiele">Zurück zu den Spielen</Link>
         </p>
       </div>
     );
@@ -43,7 +43,7 @@ export default async function EveningPage() {
     <div className="page">
       <EveningGame cover={COVER} />
       <p className="panel__hint">
-        <Link href="/spiele">Zurück zum Spiele-Hub</Link>
+        <Link href="/bereich/spiele">Zurück zum Spiele-Hub</Link>
       </p>
     </div>
   );

@@ -24,7 +24,7 @@ export default async function SoloGamePage() {
       <MemoryGame />
 
       <p className="panel__hint">
-        <Link href="/spiele">Zurück zum Spiele-Hub</Link>
+        <Link href="/bereich/spiele">Zurück zum Spiele-Hub</Link>
       </p>
     </div>
   );

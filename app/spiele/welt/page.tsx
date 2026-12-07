@@ -71,7 +71,7 @@ export default async function WeltPage({
         <p className="welt-hint">
           Mitspielen am Handy: <strong>/spiele/welt/beitreten</strong>
         </p>
-        <Link className="welt-link" href="/spiele">
+        <Link className="welt-link" href="/bereich/spiele">
           Spiele-Hub
         </Link>
       </section>

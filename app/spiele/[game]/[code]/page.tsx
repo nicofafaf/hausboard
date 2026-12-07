@@ -38,7 +38,7 @@ export default async function RoomPage({
             Diesen Raum gibt es nicht mehr. Räume verschwinden nach zwei Stunden ohne Aktivität.
           </p>
         </section>
-        <Link className="btn" href="/spiele">
+        <Link className="btn" href="/bereich/spiele">
           Zurück zum Spiele-Hub
         </Link>
       </div>
@@ -116,7 +116,7 @@ export default async function RoomPage({
             dann eine neue Runde.
           </p>
         </section>
-        <Link className="btn" href="/spiele">
+        <Link className="btn" href="/bereich/spiele">
           Zurück zum Spiele-Hub
         </Link>
       </div>

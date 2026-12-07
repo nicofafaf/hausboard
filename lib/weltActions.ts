@@ -57,7 +57,7 @@ function avatarFor(person: { avatarSeed: string | null } | null): string | null 
 
 export async function weltOpenAction(): Promise<void> {
   const player = await me();
-  if (player.guest) redirect("/spiele?fehler=welt");
+  if (player.guest) redirect("/bereich/spiele?fehler=welt");
   const person = await loadPerson(player.viewer.kind === "family" ? player.viewer.personId : "");
   const { room, token } = openWeltRoom({
     id: player.id,

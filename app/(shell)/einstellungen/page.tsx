@@ -41,7 +41,7 @@ export default async function SettingsPage({
         </p>
       ) : null}
 
-      <PushToggle publicKey={publicKey} />
+      {publicKey ? <PushToggle publicKey={publicKey} /> : null}
 
       <section className="panel">
         <h2 className="panel__title">Licht</h2>

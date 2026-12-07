@@ -15,7 +15,7 @@ const FAMILY_NAV: NavItem[] = [
   { href: "/woche", label: "Woche" },
   { href: "/raeume", label: "Räume" },
   { href: "/verlauf", label: "Verlauf" },
-  { href: "/spiele", label: "Spiele" },
+  { href: "/bereich/spiele", label: "Spiele" },
   { href: "/einkauf", label: "Einkauf" },
   { href: "/muell", label: "Müll" },
   { href: "/verwaltung", label: "Pflegen" },
@@ -23,7 +23,7 @@ const FAMILY_NAV: NavItem[] = [
 
 const ADULT_NAV_ITEM: NavItem = { href: "/spiele/abend", label: "Abend" };
 
-const GUEST_NAV: NavItem[] = [{ href: "/spiele", label: "Spiele" }];
+const GUEST_NAV: NavItem[] = [{ href: "/bereich/spiele", label: "Spiele" }];
 
 function itemsFor(role: Role | null, adult = false): NavItem[] {
   if (role === null) return [];
@@ -37,7 +37,11 @@ function itemsFor(role: Role | null, adult = false): NavItem[] {
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
   // „Spiele“ nicht zusätzlich markieren, wenn der eigene Abendbereich offen ist.
-  if (href === "/spiele" && pathname.startsWith("/spiele/abend")) return false;
+  if (href === "/bereich/spiele") {
+    // Die Spielewelt und die einzelnen Runden liegen weiter unter /spiele/*.
+    if (pathname.startsWith("/spiele/abend")) return false;
+    return pathname === "/bereich/spiele" || pathname.startsWith("/spiele");
+  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -50,6 +54,9 @@ const CONSOLE_PATHS = new Set([
   "/bereich/spiele",
   "/bereich/charaktere",
   "/bereich/einstellungen",
+  "/figur",
+  "/einstellungen",
+  "/verwaltung",
 ]);
 
 /** Kopf-Navigation; zeigt Gästen ausschließlich Spiele. */
@@ -126,7 +133,7 @@ const ICONS: Record<string, React.ReactNode> = {
       <path d="M12 7.6V12l3.1 2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   ),
-  "/spiele": (
+  "/bereich/spiele": (
     <svg viewBox="0 0 24 24" aria-hidden>
       <rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
       <rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -136,7 +143,7 @@ const ICONS: Record<string, React.ReactNode> = {
   ),
 };
 
-const TAB_ORDER = ["/", "/haus", "/woche", "/spiele", "/verlauf"];
+const TAB_ORDER = ["/", "/haus", "/woche", "/bereich/spiele", "/verlauf"];
 
 /** Untere Tab-Bar fürs Handy; Gäste sehen nur Spiele. */
 export function TabBar({ role }: { role: Role | null }) {

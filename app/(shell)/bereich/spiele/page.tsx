@@ -1,5 +1,7 @@
+import Link from "next/link";
 import AreaPage from "@/components/shell/AreaPage";
-import { requireFamily } from "@/lib/auth";
+import Welcome from "@/components/Welcome";
+import { getViewer } from "@/lib/auth";
 import { createGameAction } from "@/lib/gameActions";
 import { eveningAction, gameCards, gameCatalog } from "@/lib/shell/games";
 
@@ -12,7 +14,9 @@ export const metadata = { title: "Spiele · HausBoard" };
  * Kartentisch und Solo-Runde – und der Spielabend als eine Hauptaktion.
  */
 export default async function GamesAreaPage() {
-  await requireFamily();
+  const viewer = await getViewer();
+  if (!viewer) return <Welcome message={null} />;
+  const guest = viewer.kind === "guest";
   const games = gameCatalog();
   const action = eveningAction();
 
@@ -23,7 +27,7 @@ export default async function GamesAreaPage() {
         sentence:
           "Der Abend am Fernseher: Runde eröffnen, Handys als Controller – die Spielpunkte bleiben im Spiel.",
         cards: gameCards(),
-        action: { label: action.label, hint: action.hint, href: "/spiele" },
+        action: { label: action.label, hint: action.hint, href: "/bereich/spiele" },
       }}
       stage={
         <div className="games">
@@ -41,13 +45,20 @@ export default async function GamesAreaPage() {
         </div>
       }
       action={
-        <form action={createGameAction} className="areapage__form">
-          <input type="hidden" name="game" value={action.game} />
-          <button type="submit" className="areapage__action">
-            {action.label}
-            <small>{action.hint}</small>
-          </button>
-        </form>
+        guest ? (
+          <Link className="areapage__action" href="/spiele/beitreten">
+            Mit Code beitreten
+            <small>Der Code steht am TV</small>
+          </Link>
+        ) : (
+          <form action={createGameAction} className="areapage__form">
+            <input type="hidden" name="game" value={action.game} />
+            <button type="submit" className="areapage__action">
+              {action.label}
+              <small>{action.hint}</small>
+            </button>
+          </form>
+        )
       }
     />
   );

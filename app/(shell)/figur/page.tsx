@@ -39,7 +39,7 @@ export default async function FigurPage({
             </p>
           </section>
           <p>
-            <Link className="btn" href="/spiele">
+            <Link className="btn" href="/bereich/spiele">
               Zum Spiele-Hub
             </Link>
           </p>

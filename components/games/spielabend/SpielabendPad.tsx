@@ -150,7 +150,7 @@ export default function SpielabendPad({
           ) : (
             <p className="abend-pad__hint">Warte auf „Nochmal“ von der Gastgeber-Person …</p>
           )}
-          <Link className="btn btn--quiet" href="/spiele">
+          <Link className="btn btn--quiet" href="/bereich/spiele">
             Anderes Spiel
           </Link>
         </div>

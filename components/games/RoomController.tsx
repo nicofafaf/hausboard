@@ -50,7 +50,7 @@ export default function RoomController({
         <p className="notice">
           Du bist noch nicht in dieser Runde. Öffne den Raum erneut oder frag nach dem Code.
         </p>
-        <Link className="btn" href="/spiele">
+        <Link className="btn" href="/bereich/spiele">
           Zum Spiele-Hub
         </Link>
       </section>
@@ -145,7 +145,7 @@ export default function RoomController({
 
       <footer className="gamepad__foot">
         <span>{isGuest ? "Gastmodus · Spielpunkte bleiben in dieser Runde" : "Spielpunkte zählen nicht für den Haushalt"}</span>
-        <Link href="/spiele">Spiele-Hub</Link>
+        <Link href="/bereich/spiele">Spiele-Hub</Link>
       </footer>
     </section>
   );
@@ -445,7 +445,7 @@ function ResultPad({ room, isHost, code }: { room: PublicRoom; isHost: boolean; 
       ) : (
         <p className="gamepad__hint">Warte auf „Nochmal“ von der Gastgeber-Person …</p>
       )}
-      <Link className="btn btn--quiet" href="/spiele">
+      <Link className="btn btn--quiet" href="/bereich/spiele">
         Anderes Spiel
       </Link>
     </div>

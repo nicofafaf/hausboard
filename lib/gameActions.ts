@@ -78,10 +78,10 @@ export async function createGameAction(formData: FormData): Promise<void> {
     game !== "rallye" &&
     game !== "spielabend"
   ) {
-    redirect("/spiele");
+    redirect("/bereich/spiele");
   }
   const me = await viewerPlayer();
-  if (me.guest) redirect("/spiele");
+  if (me.guest) redirect("/bereich/spiele");
   const room = openRoom(game, me);
   redirect(`/spiele/${room.game}/${room.code}`);
 }
@@ -90,7 +90,7 @@ export async function joinGameAction(formData: FormData): Promise<void> {
   const me = await viewerPlayer();
   const code = readField(formData, "code").replace(/\D/g, "").slice(0, 4);
   const room = getRoom(code);
-  if (!room) redirect("/spiele?fehler=code");
+  if (!room) redirect("/bereich/spiele?fehler=code");
   const name = me.guest ? readField(formData, "name").trim().slice(0, 20) || "Gast" : me.name;
   try {
     addPlayer(code, { ...me, name });

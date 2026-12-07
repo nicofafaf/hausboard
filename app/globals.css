@@ -1690,6 +1690,16 @@ body:has(.tv-root) .footer {
   text-align: center;
 }
 
+.tv-ambient__title {
+  margin: 0 0 clamp(4px, 1vmin, 14px);
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-size: clamp(14px, 1.5vmin, 24px);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
 .tv-ambient__clock {
   margin: 0;
   font-family: var(--font-head);

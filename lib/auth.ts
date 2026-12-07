@@ -176,7 +176,7 @@ export async function destroyGuestSessions(): Promise<void> {
 export async function requireFamily(): Promise<FamilyViewer> {
   const viewer = await getViewer();
   if (!viewer) redirect("/");
-  if (viewer.kind !== "family") redirect("/spiele");
+  if (viewer.kind !== "family") redirect("/bereich/spiele");
   return viewer;
 }
 

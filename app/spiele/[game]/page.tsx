@@ -59,7 +59,7 @@ export default async function GameInfoPage({
             </button>
           </form>
         )}
-        <Link className="btn btn--quiet" href="/spiele">
+        <Link className="btn btn--quiet" href="/bereich/spiele">
           Zurück zum Hub
         </Link>
       </div>

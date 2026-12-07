@@ -59,7 +59,7 @@ export default async function SpielabendBeitrittPage({
 
       <p className="panel__hint">
         Wer schon im Haushalt angemeldet ist, kommt mit demselben Code direkt in den Abend.{" "}
-        <Link href="/spiele">Zurück zum Spiele-Hub</Link>
+        <Link href="/bereich/spiele">Zurück zum Spiele-Hub</Link>
       </p>
     </div>
   );

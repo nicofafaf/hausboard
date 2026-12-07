@@ -83,14 +83,19 @@ export function settingsCards(scene: SettingsScene): SettingsCard[] {
       hint: scene.calendarLinked ? "Link vorhanden" : "noch kein Link erzeugt",
       href: "/muell",
     },
-    {
-      id: "push",
-      title: "Benachrichtigungen",
-      value: scene.pushReady ? "bereit" : "aus",
-      unit: "Push",
-      hint: "gerätebezogen, jederzeit abbestellbar",
-      href: "/einstellungen",
-    },
+    // Ohne Schlüssel keine Karte: eine Funktion, die nicht geht, wird nicht beworben.
+    ...(scene.pushReady
+      ? [
+          {
+            id: "push",
+            title: "Benachrichtigungen",
+            value: "bereit",
+            unit: "Push",
+            hint: "gerätebezogen, jederzeit abbestellbar",
+            href: "/einstellungen",
+          },
+        ]
+      : []),
     {
       id: "bereiche",
       title: "Bereiche",

@@ -213,7 +213,7 @@ export default function WeltPad({
             </p>
           ) : null}
 
-          <Link className="welt-link" href="/spiele">
+          <Link className="welt-link" href="/bereich/spiele">
             Zurück zum Spiele-Hub
           </Link>
         </div>
@@ -346,7 +346,7 @@ export default function WeltPad({
           ) : (
             <p className="welt-hint">Gastgeber-Person entscheidet: nächste Runde oder Siegerehrung.</p>
           )}
-          <Link className="welt-link" href="/spiele">
+          <Link className="welt-link" href="/bereich/spiele">
             Anderes Spiel
           </Link>
         </div>
@@ -381,7 +381,7 @@ export default function WeltPad({
           ) : (
             <p className="welt-hint">Gastgeber-Person entscheidet über „nochmal“ oder weiter.</p>
           )}
-          <Link className="welt-link" href="/spiele">
+          <Link className="welt-link" href="/bereich/spiele">
             Anderes Spiel
           </Link>
         </div>

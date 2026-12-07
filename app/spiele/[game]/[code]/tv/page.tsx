@@ -22,7 +22,7 @@ export default async function RoomTvPage({
       <main className="game-tv">
         <h1 className="game-tv__title">Raum beendet</h1>
         <p className="game-tv__hint">
-          <Link href="/spiele">Neue Runde im Spiele-Hub</Link>
+          <Link href="/bereich/spiele">Neue Runde im Spiele-Hub</Link>
         </p>
       </main>
     );
