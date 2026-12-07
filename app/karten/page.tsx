@@ -71,6 +71,14 @@ export default async function CardsPage({
         </p>
       </section>
 
+      <section className="panel">
+        <h2 className="panel__title">Pokerabend</h2>
+        <p className="panel__hint">
+          Fünf Karten, einmal tauschen, eine Setzrunde – Chips ohne Geldwert. Der Tisch steht unter
+          <Link href="/poker"> /poker</Link>.
+        </p>
+      </section>
+
       <p className="panel__hint">
         <Link href="/spiele">Zurück zu den Spielen</Link>
       </p>
