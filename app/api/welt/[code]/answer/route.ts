@@ -1,18 +1,23 @@
 import { getViewer } from "@/lib/auth";
-import { answerWeltRoom } from "@/lib/spielewelt/runtime";
+import { answerWeltRoom, resolveWeltPlayer } from "@/lib/spielewelt/runtime";
 import { publicWelt } from "@/lib/spielewelt/engine";
+import { readWeltResume } from "@/lib/spielewelt/resume";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Antwort aus dem Blitzduell. Auth über die bestehende Sitzung (Familie oder
- * Gast), die Zeit kommt vom Server. `clientMs` ist nur Diagnose.
+ * Antwort aus dem Blitzduell. Auth über die bestehende Sitzung, bei einem
+ * gesperrten/neu geladenen Handy zusätzlich über den Resume-Token. Die Zeit
+ * kommt vom Server, `clientMs` ist nur Diagnose.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const viewer = await getViewer();
   if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
-  const playerId = viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`;
+  const sessionId = viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`;
+  const token = await readWeltResume(code);
+  const playerId = resolveWeltPlayer(code, sessionId, token);
+  if (!playerId) return Response.json({ error: "Nicht im Raum" }, { status: 403 });
 
   let body: { optionId?: unknown; clientMs?: unknown } = {};
   try {

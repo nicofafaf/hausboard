@@ -4,7 +4,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { PublicWeltState, WeltOption } from "@/lib/spielewelt/engine";
 import { WELT_COLORS, WELT_SHAPES } from "@/lib/spielewelt/engine";
-import { weltReadyAction, weltRestartAction, weltStartAction } from "@/lib/weltActions";
+import {
+  weltEndSeriesAction,
+  weltNextAction,
+  weltReadyAction,
+  weltResetAction,
+  weltStartAction,
+} from "@/lib/weltActions";
 import WeltShape from "./WeltShape";
 import { useWeltRoom } from "./useWeltRoom";
 
@@ -29,6 +35,23 @@ function useServerClock(serverNow: number): number {
   return Date.now() + offset;
 }
 
+function PadSeries({ room, meId }: { room: PublicWeltState; meId: string }) {
+  return (
+    <ol className="welt-series welt-series--pad" aria-label="Serientabelle">
+      {room.series.rows.map((row) => (
+        <li key={row.playerId} className={row.playerId === meId ? "is-me" : undefined}>
+          <span className="welt-series__place">{row.place}.</span>
+          <span className="welt-series__name">{row.name}</span>
+          <strong className="welt-series__score">{row.score}</strong>
+          <span className="welt-series__last">
+            {row.lastPoints === null ? "–" : `+${row.lastPoints}`}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export default function WeltPad({
   code,
   initial,
@@ -43,8 +66,8 @@ export default function WeltPad({
   const { room, rtt, setRoom } = useWeltRoom(code, "play", initial, meId);
   const [pending, setPending] = useState<string | null>(null);
   const [lastMs, setLastMs] = useState<number | null>(null);
-  const shownAtRef = useRef(0);
   const [error, setError] = useState<string | null>(null);
+  const shownAtRef = useRef(0);
   const serverNow = useServerClock(room.now);
   const me = room.me;
   const isHost = room.hostId === meId;
@@ -59,7 +82,7 @@ export default function WeltPad({
     setPending(null);
     setError(null);
     if (room.phase === "reiz") shownAtRef.current = performance.now();
-  }, [room.round, room.phase]);
+  }, [room.round, room.phase, room.match]);
 
   const answer = async (option: WeltOption) => {
     if (room.phase !== "reiz" || answered) return;
@@ -71,10 +94,7 @@ export default function WeltPad({
       const response = await fetch(`/api/welt/${code}/answer`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          optionId: option.id,
-          clientMs,
-        }),
+        body: JSON.stringify({ optionId: option.id, clientMs }),
       });
       const data = (await response.json()) as {
         state?: PublicWeltState;
@@ -94,52 +114,71 @@ export default function WeltPad({
     }
   };
 
+  const title =
+    room.phase === "lobby"
+      ? "Bereit?"
+      : room.phase === "countdown"
+        ? "Gleich"
+        : room.phase === "reiz"
+          ? `Reiz ${room.round}`
+          : room.phase === "aufloesung"
+            ? "Auflösung"
+            : room.phase === "ergebnis"
+              ? "Runde vorbei"
+              : "Siegerehrung";
+
   return (
     <section className="welt-pad">
       <header className="welt-pad__head">
         <div>
-          <p className="welt-eyebrow">Spielewelt</p>
-          <h1 className="welt-pad__title">
-            {room.phase === "lobby"
-              ? "Bereit?"
-              : room.phase === "countdown"
-                ? "Gleich"
-                : room.phase === "reiz"
-                  ? `Runde ${room.round}`
-                  : room.phase === "aufloesung"
-                    ? "Auflösung"
-                    : "Ergebnis"}
-          </h1>
+          <p className="welt-eyebrow">Spielewelt · Serie</p>
+          <h1 className="welt-pad__title">{title}</h1>
         </div>
         <p className="welt-pad__room">
           Raum <strong>{code}</strong>
         </p>
       </header>
 
-      {room.phase !== "lobby" && room.phase !== "ergebnis" ? (
+      {room.match > 0 ? (
         <p className="welt-pad__progress">
-          Runde {room.round} von {room.totalRounds} · {room.players.length} dabei
+          Runde {room.match} · Reiz {Math.max(1, room.round)} von {room.totalRounds} ·{" "}
+          {room.players.length} dabei
         </p>
-      ) : null}
+      ) : (
+        <p className="welt-pad__progress">{room.players.length} von {room.seats} Plätzen belegt</p>
+      )}
 
       {room.phase === "lobby" ? (
         <div className="welt-pad__body">
           <p className="welt-muted">
             {room.players.length < 2
               ? "Allein geht es nicht – hol mindestens eine Person dazu."
-              : "Sobald alle bereit sind, startet die Gastgeber-Person."}
+              : room.allReady
+                ? "Alle bereit. Die Gastgeber-Person startet."
+                : "Sobald alle bereit sind, kann gestartet werden."}
           </p>
+
           <ul className="welt-roster welt-roster--pad">
             {room.players.map((player) => (
-              <li key={player.id} className={player.ready ? "welt-roster__row is-ready" : "welt-roster__row"}>
+              <li
+                key={player.id}
+                className={[
+                  "welt-roster__row",
+                  player.ready ? "is-ready" : "",
+                  player.presence === "weg" ? "is-away" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
                 <span className="welt-roster__name">
                   {player.name}
                   {player.id === meId ? " · du" : ""}
-                  {player.id === room.hostId ? " · Gastgeber" : ""}
                 </span>
-                <span className={player.online ? "welt-roster__state" : "welt-roster__state is-offline"}>
-                  {player.ready ? "bereit" : "wartet"}
-                  <span aria-hidden>{player.ready ? " ✓" : " …"}</span>
+                <span className="welt-roster__state">
+                  {player.presence === "weg" ? "weg" : player.ready ? "bereit" : "wartet"}
+                  <span aria-hidden>
+                    {player.presence === "weg" ? " ⏸" : player.ready ? " ✓" : " …"}
+                  </span>
                 </span>
               </li>
             ))}
@@ -157,12 +196,18 @@ export default function WeltPad({
             <form action={weltStartAction}>
               <input type="hidden" name="code" value={code} />
               <button type="submit" className="welt-btn welt-btn--go" disabled={!room.canStart}>
-                {room.canStart ? "Blitzduell starten" : "Warten, bis alle bereit sind"}
+                {room.canStart ? "Runde starten" : "Warten, bis alle bereit sind"}
               </button>
             </form>
           ) : (
             <p className="welt-hint">Gastgeber-Person startet, wenn alle bereit sind.</p>
           )}
+
+          {isHost && !room.allReady && room.players.length >= 2 ? (
+            <p className="welt-hint">
+              Am TV steht „Trotzdem starten“, falls jemand nicht bereit wird.
+            </p>
+          ) : null}
 
           <Link className="welt-link" href="/spiele">
             Zurück zum Spiele-Hub
@@ -175,10 +220,14 @@ export default function WeltPad({
           <p className="welt-count welt-count--pad" aria-live="assertive" aria-atomic="true">
             {countdown}
           </p>
-          <p className="welt-muted">Finger aufs Feld. Nicht aufs Handy schauen – der Reiz steht am TV.</p>
+          <p className="welt-muted">Finger aufs Feld. Der Reiz steht am TV.</p>
           <p className="welt-pad__score">
-            Dein Punktestand: <strong>{me?.score ?? 0}</strong>
+            Deine Serie: <strong>{me?.score ?? 0}</strong>
+            {me?.lastPoints !== null && me?.lastPoints !== undefined
+              ? ` · letzte Runde +${me.lastPoints}`
+              : ""}
           </p>
+          <PadSeries room={room} meId={meId} />
         </div>
       ) : null}
 
@@ -189,11 +238,7 @@ export default function WeltPad({
             <strong>{colorOf(room.reiz.target.color).name}</strong> ·{" "}
             <strong>{room.reiz.target.word}</strong>
           </p>
-          <div
-            className={
-              answered ? "welt-options welt-options--locked" : "welt-options"
-            }
-          >
+          <div className={answered ? "welt-options welt-options--locked" : "welt-options"}>
             {room.reiz.options.map((option) => {
               const isCorrect = room.reveal?.correctOptionId === option.id;
               const mine = answered === option.id;
@@ -201,11 +246,7 @@ export default function WeltPad({
                 <button
                   key={option.id}
                   type="button"
-                  className={[
-                    "welt-option",
-                    mine ? "is-mine" : "",
-                    isCorrect ? "is-correct" : "",
-                  ]
+                  className={["welt-option", mine ? "is-mine" : "", isCorrect ? "is-correct" : ""]
                     .filter(Boolean)
                     .join(" ")}
                   style={{ color: colorOf(option.color).hex }}
@@ -227,7 +268,7 @@ export default function WeltPad({
               ? lastMs !== null
                 ? `Getippt in ${lastMs} ms. Warte auf die anderen.`
                 : "Getippt. Warte auf die anderen."
-              : "Ein Tipp zählt – danach ist die Runde für dich zu."}
+              : "Ein Tipp zählt – danach ist der Reiz für dich zu."}
           </p>
           {error ? (
             <p className="welt-notice" role="alert">
@@ -239,7 +280,7 @@ export default function WeltPad({
 
       {room.phase === "aufloesung" && room.reveal ? (
         <div className="welt-pad__body welt-pad__body--center" aria-live="polite">
-          <p className="welt-eyebrow">Runde {room.round}</p>
+          <p className="welt-eyebrow">Reiz {room.round}</p>
           <h2 className="welt-pad__verdict">
             {me?.answeredOptionId === room.reveal.correctOptionId
               ? "Richtig!"
@@ -267,36 +308,70 @@ export default function WeltPad({
             </span>
           </div>
           <p className="welt-pad__score">
-            Dein Punktestand: <strong>{me?.score ?? 0}</strong>
+            Deine Serie: <strong>{me?.score ?? 0}</strong>
           </p>
         </div>
       ) : null}
 
       {room.phase === "ergebnis" ? (
         <div className="welt-pad__body" aria-live="polite">
-          <p className="welt-eyebrow">Nach fünf Runden</p>
+          <p className="welt-eyebrow">Runde {room.match} vorbei</p>
           <h2 className="welt-pad__verdict">
-            {room.ranking[0]?.name === meId ? "Du gewinnst" : `${room.ranking[0]?.name ?? "Niemand"} gewinnt`}
+            {room.series.matchWinners.length > 0
+              ? `${room.series.matchWinners.join(" & ")} gewinnt die Runde`
+              : "Runde ohne Sieger"}
           </h2>
-          <ol className="welt-scores">
-            {room.ranking.map((row) => (
-              <li key={row.playerId} className={row.playerId === meId ? "is-me" : undefined}>
-                <span>
-                  {row.place}. {row.name}
-                </span>
-                <strong>{row.score}</strong>
-              </li>
-            ))}
-          </ol>
+          <PadSeries room={room} meId={meId} />
           {isHost ? (
-            <form action={weltRestartAction}>
-              <input type="hidden" name="code" value={code} />
-              <button type="submit" className="welt-btn">
-                Noch einmal
-              </button>
-            </form>
+            <div className="welt-actions">
+              <form action={weltNextAction}>
+                <input type="hidden" name="code" value={code} />
+                <button type="submit" className="welt-btn welt-btn--go">
+                  Nächste Runde (Punkte behalten)
+                </button>
+              </form>
+              <form action={weltEndSeriesAction}>
+                <input type="hidden" name="code" value={code} />
+                <button type="submit" className="welt-btn welt-btn--quiet">
+                  Siegerehrung
+                </button>
+              </form>
+            </div>
           ) : (
-            <p className="welt-hint">Gastgeber-Person entscheidet über „noch einmal“.</p>
+            <p className="welt-hint">Gastgeber-Person entscheidet: nächste Runde oder Siegerehrung.</p>
+          )}
+          <Link className="welt-link" href="/spiele">
+            Anderes Spiel
+          </Link>
+        </div>
+      ) : null}
+
+      {room.phase === "siegerehrung" ? (
+        <div className="welt-pad__body" aria-live="polite">
+          <p className="welt-eyebrow">Siegerehrung · {room.match} Runden</p>
+          <h2 className="welt-pad__verdict">
+            {room.series.leading.length > 0
+              ? `${room.series.leading.join(" & ")} gewinnt`
+              : "Serie beendet"}
+          </h2>
+          <PadSeries room={room} meId={meId} />
+          {isHost ? (
+            <div className="welt-actions">
+              <form action={weltResetAction}>
+                <input type="hidden" name="code" value={code} />
+                <button type="submit" className="welt-btn">
+                  Nochmal (neue Serie)
+                </button>
+              </form>
+              <form action={weltNextAction}>
+                <input type="hidden" name="code" value={code} />
+                <button type="submit" className="welt-btn welt-btn--quiet">
+                  Neue Runde (Punkte behalten)
+                </button>
+              </form>
+            </div>
+          ) : (
+            <p className="welt-hint">Gastgeber-Person entscheidet über „nochmal“ oder weiter.</p>
           )}
           <Link className="welt-link" href="/spiele">
             Anderes Spiel
@@ -305,7 +380,7 @@ export default function WeltPad({
       ) : null}
 
       <footer className="welt-pad__foot">
-        <span>{isGuest ? "Gastmodus · nichts wird gespeichert" : "Punkte bleiben in dieser Runde"}</span>
+        <span>{isGuest ? "Gastmodus · nichts wird gespeichert" : "Punkte bleiben in dieser Serie"}</span>
         <span>{rtt === null ? "Messung …" : `${rtt} ms`}</span>
       </footer>
     </section>

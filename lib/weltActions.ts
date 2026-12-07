@@ -1,9 +1,9 @@
 /**
- * Server-Actions der Spielewelt (Etappe E1).
+ * Server-Actions der Spielewelt (Etappe E2).
  *
  * Dieselbe Anmeldung wie überall: Familie über den Familien-Code, Gäste über
- * den bestehenden sechsstündigen Gastmodus. Keine zweite Anmeldung, keine
- * Datenbank – Räume leben nur im Speicher.
+ * den bestehenden sechsstündigen Gastmodus oder ganz ohne Konto. Keine zweite
+ * Anmeldung, keine Datenbank – Räume und Serien leben nur im Speicher.
  */
 "use server";
 
@@ -18,13 +18,18 @@ import {
 } from "./auth";
 import {
   addWeltPlayer,
+  endWeltSeries,
   getWeltRoom,
+  nextWeltMatch,
   openWeltRoom,
   readyWelt,
-  restartWeltRoom,
+  resetWeltSeries,
+  resolveWeltPlayer,
   startWeltRoom,
 } from "./spielewelt/runtime";
 import { WELT_TTL_MS } from "./spielewelt/engine";
+import { readWeltResume, writeWeltResume } from "./spielewelt/resume";
+import { loadPerson } from "./repo";
 
 async function me() {
   const viewer = await getViewer();
@@ -42,15 +47,30 @@ function field(formData: FormData, key: string): string {
   return typeof value === "string" ? value : "";
 }
 
+function codeOf(formData: FormData): string {
+  return field(formData, "code").replace(/\D/g, "").slice(0, 4);
+}
+
+function avatarFor(person: { avatarSeed: string | null } | null): string | null {
+  return person?.avatarSeed ?? null;
+}
+
 export async function weltOpenAction(): Promise<void> {
   const player = await me();
   if (player.guest) redirect("/spiele?fehler=welt");
-  const room = openWeltRoom({ id: player.id, name: player.name, guest: false });
+  const person = await loadPerson(player.viewer.kind === "family" ? player.viewer.personId : "");
+  const { room, token } = openWeltRoom({
+    id: player.id,
+    name: player.name,
+    guest: false,
+    avatarSeed: avatarFor(person),
+  });
+  await writeWeltResume(room.code, token);
   redirect(`/spiele/welt?code=${room.code}`);
 }
 
 export async function weltJoinAction(formData: FormData): Promise<void> {
-  const code = field(formData, "code").replace(/\D/g, "").slice(0, 4);
+  const code = codeOf(formData);
   if (code.length !== 4) redirect("/spiele/welt/beitreten?fehler=code");
 
   const ip = await clientIp();
@@ -63,9 +83,12 @@ export async function weltJoinAction(formData: FormData): Promise<void> {
 
   const viewer = await getViewer();
   const guestName = field(formData, "name").trim().slice(0, 20) || "Gast";
+  const token = await readWeltResume(code);
   let id: string;
   let name: string;
   let guest: boolean;
+  let person: Awaited<ReturnType<typeof loadPerson>> = null;
+
   if (viewer === null) {
     // Wie beim Spielabend: eine Sitzung, die nur für diesen Abend gilt.
     id = `g:${await createEphemeralGuestSession(WELT_TTL_MS)}`;
@@ -75,6 +98,7 @@ export async function weltJoinAction(formData: FormData): Promise<void> {
     id = `p:${viewer.personId}`;
     name = viewer.name;
     guest = false;
+    person = await loadPerson(viewer.personId);
   } else {
     id = `g:${viewer.sessionId}`;
     name = guestName;
@@ -83,7 +107,12 @@ export async function weltJoinAction(formData: FormData): Promise<void> {
 
   clearAttempts(ip);
   try {
-    addWeltPlayer(code, { id, name, guest });
+    const joined = addWeltPlayer(
+      code,
+      { id, name, guest, avatarSeed: avatarFor(person) },
+      token,
+    );
+    if (joined.token) await writeWeltResume(code, joined.token);
   } catch {
     // Voll oder schon gestartet – die Handy-Seite zeigt den Stand.
   }
@@ -92,26 +121,53 @@ export async function weltJoinAction(formData: FormData): Promise<void> {
 
 export async function weltReadyAction(formData: FormData): Promise<void> {
   const player = await me();
-  const code = field(formData, "code").replace(/\D/g, "").slice(0, 4);
-  const ready = field(formData, "ready") === "1";
-  readyWelt(code, player.id, ready);
+  const code = codeOf(formData);
+  const token = await readWeltResume(code);
+  const playerId = resolveWeltPlayer(code, player.id, token) ?? player.id;
+  readyWelt(code, playerId, field(formData, "ready") === "1");
 }
 
 export async function weltStartAction(formData: FormData): Promise<void> {
   const player = await me();
-  const code = field(formData, "code").replace(/\D/g, "").slice(0, 4);
   try {
-    startWeltRoom(code, player.id);
+    startWeltRoom(codeOf(formData), player.id, field(formData, "force") === "1");
   } catch {
-    // Nur die Gastgeber-Person startet und nur mit allen Bereiten.
+    // Nur die Gastgeber-Person startet; „force“ bleibt eine bewusste Auswahl.
   }
 }
 
+export async function weltNextAction(formData: FormData): Promise<void> {
+  const player = await me();
+  try {
+    nextWeltMatch(codeOf(formData), player.id);
+  } catch {
+    // Nur die Gastgeber-Person, nur nach einer Runde.
+  }
+}
+
+export async function weltEndSeriesAction(formData: FormData): Promise<void> {
+  const player = await me();
+  try {
+    endWeltSeries(codeOf(formData), player.id);
+  } catch {
+    // Nur die Gastgeber-Person, nur nach einer Runde.
+  }
+}
+
+export async function weltResetAction(formData: FormData): Promise<void> {
+  const player = await me();
+  try {
+    resetWeltSeries(codeOf(formData), player.id);
+  } catch {
+    // Nur die Gastgeber-Person, nur nach einer Runde.
+  }
+}
+
+/** Kompatibilität: „Nochmal“ setzt die Serie zurück. */
 export async function weltRestartAction(formData: FormData): Promise<void> {
   const player = await me();
-  const code = field(formData, "code").replace(/\D/g, "").slice(0, 4);
   try {
-    restartWeltRoom(code, player.id);
+    resetWeltSeries(codeOf(formData), player.id);
   } catch {
     // siehe oben
   }

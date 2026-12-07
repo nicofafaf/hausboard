@@ -14,14 +14,21 @@ export default async function WeltPage({
   searchParams: Promise<{ code?: string }>;
 }) {
   const params = await searchParams;
+  const viewer = await getViewer();
   const code = (params.code ?? "").replace(/\D/g, "").slice(0, 4);
   const room = code.length === 4 ? getWeltRoom(code) : null;
 
   if (room) {
-    return <WeltTv code={room.code} initial={publicWelt(room, "tv", Date.now())} />;
+    const myId = viewer?.kind === "family" ? `p:${viewer.personId}` : null;
+    return (
+      <WeltTv
+        code={room.code}
+        initial={publicWelt(room, "tv", Date.now())}
+        canForceStart={myId !== null && room.hostId === myId}
+      />
+    );
   }
 
-  const viewer = await getViewer();
   const guest = viewer?.kind === "guest";
 
   return (
@@ -29,7 +36,7 @@ export default async function WeltPage({
       <div className="welt-tv__spots" aria-hidden />
       <header className="welt-tv__head">
         <p className="welt-tv__brand">Spielewelt · Blitzduell</p>
-        <p className="welt-tv__latency">Etappe E1</p>
+        <p className="welt-tv__latency">2–8 Spieler · eine Serie</p>
       </header>
       <section className="welt-stage welt-stage--center">
         <p className="welt-eyebrow">{code.length === 4 ? "Bühne geschlossen" : "Bühne"}</p>

@@ -2,8 +2,15 @@ import Link from "next/link";
 import WeltPad from "@/components/welt/WeltPad";
 import Welcome from "@/components/Welcome";
 import { getViewer } from "@/lib/auth";
+import { loadPerson } from "@/lib/repo";
 import { publicWelt } from "@/lib/spielewelt/engine";
-import { addWeltPlayer, getWeltRoom, touchWeltPlayer } from "@/lib/spielewelt/runtime";
+import {
+  addWeltPlayer,
+  getWeltRoom,
+  reattachWeltPlayer,
+  visitWeltPlayer,
+} from "@/lib/spielewelt/runtime";
+import { readWeltResume } from "@/lib/spielewelt/resume";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +24,9 @@ export default async function WeltControllerPage({
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
 
-  const meId = viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`;
+  const sessionId = viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`;
   const name = viewer.kind === "family" ? viewer.name : "Gast";
+  const token = await readWeltResume(code);
 
   let room = getWeltRoom(code);
   if (!room) {
@@ -39,36 +47,54 @@ export default async function WeltControllerPage({
     );
   }
 
-  if (!room.players.some((player) => player.id === meId)) {
-    if (room.phase === "lobby") {
-      try {
-        room = addWeltPlayer(code, { id: meId, name, guest: viewer.kind === "guest" }) ?? room;
-      } catch {
-        // Voll – unten steht der Hinweis.
+  // Erst der eigene Platz, dann der Resume-Token (gesperrtes Handy), dann neu.
+  let meId: string | null = room.players.some((player) => player.id === sessionId)
+    ? sessionId
+    : null;
+  if (meId === null) {
+    const reattached = reattachWeltPlayer(code, token);
+    if (reattached) {
+      room = reattached.room;
+      meId = reattached.playerId;
+    }
+  }
+  if (meId === null && room.phase === "lobby") {
+    const person = viewer.kind === "family" ? await loadPerson(viewer.personId) : null;
+    try {
+      const joined = addWeltPlayer(
+        code,
+        { id: sessionId, name, guest: viewer.kind === "guest", avatarSeed: person?.avatarSeed ?? null },
+        token,
+      );
+      if (joined.room) {
+        room = joined.room;
+        meId = sessionId;
       }
+    } catch {
+      // Voll – unten steht der Hinweis.
     }
   }
 
-  const me = room.players.find((player) => player.id === meId);
-  if (!me) {
+  const me = meId ? room.players.find((player) => player.id === meId) : undefined;
+  if (!me || !meId) {
     return (
       <div className="page welt-joinpage">
         <section className="welt-joinhead">
           <p className="welt-eyebrow">Spielewelt</p>
           <h1 className="welt-joinhead__title">Runde läuft schon</h1>
           <p className="welt-muted">
-            Du kannst nach der Auswertung wieder einsteigen. Die Gastgeber-Person startet
-            dann eine neue Runde.
+            Du kannst nach der Runde wieder einsteigen. Die Gastgeber-Person startet dann
+            eine neue Runde.
           </p>
         </section>
-        <Link className="btn" href="/spiele">
-          Zum Spiele-Hub
+        <Link className="btn" href="/spiele/welt/beitreten">
+          Mit Code beitreten
         </Link>
       </div>
     );
   }
 
-  touchWeltPlayer(code, meId);
+  visitWeltPlayer(code, meId);
 
   return (
     <div className="welt-page">

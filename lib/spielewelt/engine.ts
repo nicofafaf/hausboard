@@ -1,13 +1,14 @@
 /**
- * Blitzduell – reine Spiellogik für Etappe E1 der Spielewelt.
+ * Blitzduell + Serie – reine Spiellogik der Spielewelt (Etappe E2).
  *
- * Bewusst getrennt von `lib/games/engine.ts`: die Spielewelt ist ein eigener
- * Bereich mit eigener Bildsprache und eigenen Regeln. Nichts hier greift in
- * Haushalt, Rallye oder Spielabend ein.
+ * Getrennt von `lib/games/engine.ts`: eigener Bereich, eigene Regeln, keine
+ * Berührung von Haushalt, Rallye oder Spielabend.
  *
- * Fairness-Grundsatz: Jede Zeit kommt vom Server. Der Client darf seine
- * gemessene Dauer mitschicken, sie wird aber nur als Diagnose gespeichert und
- * kann das Ergebnis nicht verbessern.
+ * Fairness: Jede Zeit kommt vom Server. Der Client darf seine gemessene Dauer
+ * mitschicken, sie wird aber nur als Diagnose gespeichert.
+ *
+ * Serie: Eine „Runde“ ist ein Blitzduell über fünf Reize. Punkte laufen über
+ * die Serie weiter; „Letzte Runde“ zeigt, was die Person zuletzt geholt hat.
  */
 
 export const WELT_ROUNDS = 5;
@@ -18,9 +19,16 @@ export const WELT_RESULT_MS = 2_500;
 export const WELT_TIE_MS = 5;
 export const WELT_MIN_PLAYERS = 2;
 export const WELT_MAX_PLAYERS = 8;
+export const WELT_SEATS = 8;
 export const WELT_TTL_MS = 2 * 60 * 60_000;
 /** Ab dieser Stille gilt eine Person als weg – der letzte Stand bleibt gültig. */
 export const WELT_OFFLINE_MS = 12_000;
+/** Ab 90 s wird der Platz als „weg“ markiert, aber nie gelöscht. */
+export const WELT_AWAY_MS = 90_000;
+/** Ab dieser Pause gilt ein Wiederkommen als „X ist zurück“. */
+export const WELT_RETURN_GAP_MS = 5_000;
+/** So lange bleibt „X ist zurück“ am TV stehen. */
+export const WELT_NOTICE_MS = 6_000;
 
 export const WELT_COLORS = [
   { id: "cyan", name: "Cyan", hex: "#26E0F0" },
@@ -74,15 +82,25 @@ export interface WeltPlayer {
   name: string;
   guest: boolean;
   ready: boolean;
+  /** Punkte über die ganze Serie. */
   score: number;
+  /** Punkte in der laufenden Runde. */
+  matchPoints: number;
+  /** Punkte in der zuletzt beendeten Runde. */
+  lastPoints: number | null;
+  matchesPlayed: number;
+  avatarSeed: string | null;
+  /** Für die Wiederaufnahme nach Reload/Sperre; wird nie öffentlich gezeigt. */
+  resumeToken: string | null;
   joinedAt: number;
   lastSeenAt: number;
+  /** Letzter Aufbau der Handy-Seite – trennt „offen“ von „neu geladen“. */
+  lastPageAt: number;
 }
 
 export interface WeltAnswer {
   playerId: string;
   optionId: string;
-  /** Server-Ankunft. */
   at: number;
   /** Ab Reiz-Auslieferung, autoritativ vom Server. */
   serverMs: number;
@@ -92,32 +110,34 @@ export interface WeltAnswer {
 
 export interface WeltRoundResult {
   round: number;
-  correctOptionId: number | string;
+  correctOptionId: string;
   winnerIds: string[];
   winnerNames: string[];
-  /** Schnellste gültige Antwort in ms, sonst null. */
   ms: number | null;
-  /** Menschenlesbare Auflösung für TV und Handy. */
   correct: WeltTarget;
 }
 
-export type WeltPhase = "lobby" | "countdown" | "reiz" | "aufloesung" | "ergebnis";
+export type WeltPhase = "lobby" | "countdown" | "reiz" | "aufloesung" | "ergebnis" | "siegerehrung";
 
 export interface WeltRoom {
   code: string;
   hostId: string;
   players: WeltPlayer[];
   phase: WeltPhase;
+  /** Runde der Serie, 1-basiert; 0 heißt: noch keine Runde gespielt. */
+  match: number;
   round: number;
   totalRounds: number;
   createdAt: number;
   updatedAt: number;
   phaseAt: number;
   nextAt: number | null;
+  /** true nur am Ende der Serie (Siegerehrung). */
   finished: boolean;
   reiz: WeltReiz | null;
   answers: WeltAnswer[];
   results: WeltRoundResult[];
+  lastReturn: { playerId: string; name: string; at: number } | null;
   log: { at: number; text: string }[];
 }
 
@@ -125,6 +145,7 @@ export interface NewWeltPlayer {
   id: string;
   name: string;
   guest: boolean;
+  avatarSeed?: string | null;
 }
 
 function clampName(name: string): string {
@@ -144,7 +165,7 @@ function sameTarget(a: WeltTarget, b: WeltTarget): boolean {
   return a.shape === b.shape && a.color === b.color && a.word === b.word;
 }
 
-/** 2 Felder in Runde 1, danach 3 oder 4 – nie mehr als vier. */
+/** 2 Felder in Reiz 1, danach 3 oder 4 – nie mehr als vier. */
 export function optionCountFor(round: number): number {
   if (round <= 1) return 2;
   if (round === 2) return 3;
@@ -169,11 +190,8 @@ export function buildReiz(round: number, now: number, random: () => number = Mat
     };
     if (sameTarget(candidate, target)) continue;
     if (options.some((option) => sameTarget(option, candidate))) continue;
-    // Mindestens ein Merkmal muss sich unterscheiden, sonst wäre die Lösung
-    // nicht eindeutig – das ist durch sameTarget bereits garantiert.
     options.push({ ...candidate, id: `o${options.length}` });
   }
-  // Mischen, damit die richtige Antwort nicht immer an erster Stelle steht.
   for (let index = options.length - 1; index > 0; index -= 1) {
     const swap = Math.floor(random() * (index + 1));
     [options[index], options[swap]] = [options[swap]!, options[index]!];
@@ -182,27 +200,42 @@ export function buildReiz(round: number, now: number, random: () => number = Mat
   return { round, shownAt: now, target, options, correctOptionId: correct.id };
 }
 
+function newPlayer(
+  player: NewWeltPlayer,
+  now: number,
+  token: string | null,
+  guest: boolean,
+): WeltPlayer {
+  return {
+    id: player.id,
+    name: clampName(player.name),
+    guest,
+    ready: false,
+    score: 0,
+    matchPoints: 0,
+    lastPoints: null,
+    matchesPlayed: 0,
+    avatarSeed: player.avatarSeed ?? null,
+    resumeToken: token,
+    joinedAt: now,
+    lastSeenAt: now,
+    lastPageAt: now,
+  };
+}
+
 export function createWeltRoom(
   host: NewWeltPlayer,
   code: string,
   now: number = Date.now(),
+  token: string | null = null,
 ): WeltRoom {
   if (host.guest) throw new Error("Gäste eröffnen keine Spielewelt.");
   return {
     code,
     hostId: host.id,
-    players: [
-      {
-        id: host.id,
-        name: clampName(host.name),
-        guest: false,
-        ready: false,
-        score: 0,
-        joinedAt: now,
-        lastSeenAt: now,
-      },
-    ],
+    players: [newPlayer(host, now, token, false)],
     phase: "lobby",
+    match: 0,
     round: 0,
     totalRounds: WELT_ROUNDS,
     createdAt: now,
@@ -213,6 +246,7 @@ export function createWeltRoom(
     reiz: null,
     answers: [],
     results: [],
+    lastReturn: null,
     log: [{ at: now, text: "Bühne geöffnet." }],
   };
 }
@@ -221,19 +255,44 @@ export function weltPlayer(room: WeltRoom, playerId: string): WeltPlayer | undef
   return room.players.find((player) => player.id === playerId);
 }
 
+export function weltPlayerByToken(room: WeltRoom, token: string | null): WeltPlayer | undefined {
+  if (!token) return undefined;
+  return room.players.find((player) => player.resumeToken === token);
+}
+
+/**
+ * Beitritt oder Rückkehr. Dieselbe Kennung (oder derselbe Resume-Token) landet
+ * auf demselben Platz, mit denselben Punkten – nie als zweiter Eintrag.
+ */
 export function joinWelt(
   room: WeltRoom,
   player: NewWeltPlayer,
   now: number = Date.now(),
+  token: string | null = null,
 ): WeltRoom {
-  const existing = weltPlayer(room, player.id);
+  const byId = weltPlayer(room, player.id);
+  const byToken = byId ? undefined : weltPlayerByToken(room, token);
+  // Ein fremder Token darf keinen laufenden Platz übernehmen: Er zählt nur
+  // als Rückkehr, wenn die Person wirklich eine Weile weg war. Sonst würde
+  // ein zweites Gerät (oder ein geteilter Browser) den Platz kapern.
+  const existing =
+    byId ?? (byToken && now - byToken.lastSeenAt >= WELT_RETURN_GAP_MS ? byToken : undefined);
   if (existing) {
+    const returned = now - existing.lastPageAt >= WELT_RETURN_GAP_MS;
     return {
       ...room,
       updatedAt: now,
+      lastReturn: returned ? { playerId: existing.id, name: existing.name, at: now } : room.lastReturn,
       players: room.players.map((entry) =>
-        entry.id === player.id
-          ? { ...entry, name: clampName(player.name), lastSeenAt: now }
+        entry.id === existing.id
+          ? {
+              ...entry,
+              name: clampName(player.name),
+              avatarSeed: player.avatarSeed ?? entry.avatarSeed,
+              resumeToken: entry.resumeToken ?? token,
+              lastSeenAt: now,
+              lastPageAt: now,
+            }
           : entry,
       ),
     };
@@ -243,28 +302,61 @@ export function joinWelt(
   return {
     ...room,
     updatedAt: now,
-    players: [
-      ...room.players,
-      {
-        id: player.id,
-        name: clampName(player.name),
-        guest: player.guest,
-        ready: false,
-        score: 0,
-        joinedAt: now,
-        lastSeenAt: now,
-      },
-    ],
+    players: [...room.players, newPlayer(player, now, token, player.guest)],
   };
 }
 
-/** Lebenszeichen: hält den letzten gültigen Zustand am Leben. */
+/** Rückkehr über den Resume-Token, auch wenn die Sitzung neu ist. */
+export function reattachWelt(
+  room: WeltRoom,
+  token: string | null,
+  now: number = Date.now(),
+): { room: WeltRoom; playerId: string } | null {
+  const player = weltPlayerByToken(room, token);
+  if (!player) return null;
+  const returned = now - player.lastPageAt >= WELT_RETURN_GAP_MS;
+  const next: WeltRoom = {
+    ...room,
+    updatedAt: now,
+    lastReturn: returned ? { playerId: player.id, name: player.name, at: now } : room.lastReturn,
+    players: room.players.map((entry) =>
+      entry.id === player.id
+        ? { ...entry, lastSeenAt: now, lastPageAt: now }
+        : entry,
+    ),
+  };
+  return { room: next, playerId: player.id };
+}
+
+/** Lebenszeichen des offenen Handys (Polling) – hält nur „da“. */
 export function touchWelt(room: WeltRoom, playerId: string, now: number): WeltRoom {
   if (!weltPlayer(room, playerId)) return room;
   return {
     ...room,
     players: room.players.map((entry) =>
       entry.id === playerId ? { ...entry, lastSeenAt: now } : entry,
+    ),
+  };
+}
+
+/**
+ * Aufbau der Handy-Seite. War die Person länger als die Pause nicht da, meldet
+ * die Bühne „X ist zurück“. Ein Polling-Lebenszeichen zählt dafür nicht.
+ */
+export function visitWelt(room: WeltRoom, playerId: string, now: number): WeltRoom {
+  const player = weltPlayer(room, playerId);
+  if (!player) return room;
+  const returned = now - player.lastPageAt >= WELT_RETURN_GAP_MS;
+  return {
+    ...room,
+    updatedAt: now,
+    lastReturn: returned
+      ? { playerId: player.id, name: player.name, at: now }
+      : room.lastReturn,
+    players: room.players.map((entry) =>
+      entry.id === playerId
+        ? { ...entry, lastSeenAt: now, lastPageAt: now }
+        : entry,
     ),
   };
 }
@@ -286,25 +378,35 @@ export function setWeltReady(
   };
 }
 
-export function canStartWelt(room: WeltRoom): boolean {
-  return (
-    room.phase === "lobby" &&
-    room.players.length >= WELT_MIN_PLAYERS &&
-    room.players.every((player) => player.ready)
-  );
+export function allReadyWelt(room: WeltRoom): boolean {
+  return room.players.length >= WELT_MIN_PLAYERS && room.players.every((player) => player.ready);
 }
 
+export function canStartWelt(room: WeltRoom): boolean {
+  return room.phase === "lobby" && allReadyWelt(room);
+}
+
+/** Startet die erste oder nächste Runde. `force` erlaubt Start ohne alle Bereiten. */
 export function startWelt(
   room: WeltRoom,
   actorId: string,
   now: number = Date.now(),
+  options: { force?: boolean } = {},
 ): WeltRoom {
   if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet.");
-  if (!canStartWelt(room)) throw new Error("Es fehlen Bereite.");
+  if (room.phase !== "lobby") throw new Error("Es läuft bereits eine Runde.");
+  if (room.players.length < WELT_MIN_PLAYERS) throw new Error("Es fehlen Mitspielende.");
+  if (!allReadyWelt(room) && !options.force) throw new Error("Es fehlen Bereite.");
   const next: WeltRoom = {
     ...room,
-    players: room.players.map((player) => ({ ...player, score: 0, lastSeenAt: now })),
+    players: room.players.map((player) => ({
+      ...player,
+      matchPoints: 0,
+      ready: true,
+      lastSeenAt: now,
+    })),
     phase: "countdown",
+    match: room.match + 1,
     round: 1,
     phaseAt: now,
     nextAt: now + WELT_COUNTDOWN_MS,
@@ -312,10 +414,93 @@ export function startWelt(
     reiz: null,
     answers: [],
     results: [],
+    lastReturn: null,
     updatedAt: now,
   };
-  log(next, now, "Blitzduell gestartet.");
+  log(next, now, `Runde ${next.match} gestartet${options.force ? " (trotzdem)" : ""}.`);
   return next;
+}
+
+/** Nächste Runde der laufenden Serie, Punkte bleiben. */
+export function nextMatchWelt(room: WeltRoom, actorId: string, now: number = Date.now()): WeltRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet.");
+  if (room.phase !== "ergebnis" && room.phase !== "siegerehrung") {
+    throw new Error("Gerade läuft eine Runde.");
+  }
+  const next: WeltRoom = {
+    ...room,
+    players: room.players.map((player) => ({ ...player, matchPoints: 0, lastSeenAt: now })),
+    phase: "countdown",
+    match: room.match + 1,
+    round: 1,
+    phaseAt: now,
+    nextAt: now + WELT_COUNTDOWN_MS,
+    finished: false,
+    reiz: null,
+    answers: [],
+    results: [],
+    lastReturn: null,
+    updatedAt: now,
+  };
+  log(next, now, `Runde ${next.match} gestartet (Serie bleibt).`);
+  return next;
+}
+
+/** Beendet die Serie: Siegerehrung, Punkte bleiben stehen. */
+export function endSeriesWelt(room: WeltRoom, actorId: string, now: number = Date.now()): WeltRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person beendet die Serie.");
+  if (room.phase !== "ergebnis") throw new Error("Die Runde ist noch nicht vorbei.");
+  const next: WeltRoom = {
+    ...room,
+    phase: "siegerehrung",
+    finished: true,
+    phaseAt: now,
+    nextAt: null,
+    updatedAt: now,
+  };
+  log(next, now, "Siegerehrung.");
+  return next;
+}
+
+/** Neue Serie: Punkte auf null, zurück in die Lobby. */
+export function resetSeriesWelt(room: WeltRoom, actorId: string, now: number = Date.now()): WeltRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet neu.");
+  if (room.phase !== "ergebnis" && room.phase !== "siegerehrung") {
+    throw new Error("Die Runde läuft noch.");
+  }
+  const next: WeltRoom = {
+    ...room,
+    players: room.players.map((player) => ({
+      ...player,
+      score: 0,
+      matchPoints: 0,
+      lastPoints: null,
+      matchesPlayed: 0,
+      ready: false,
+    })),
+    phase: "lobby",
+    match: 0,
+    round: 0,
+    phaseAt: now,
+    nextAt: null,
+    finished: false,
+    reiz: null,
+    answers: [],
+    results: [],
+    lastReturn: null,
+    updatedAt: now,
+  };
+  log(next, now, "Neue Serie.");
+  return next;
+}
+
+/** Kompatibilität mit E1: „nochmal“ setzt die Serie zurück. */
+export function restartWelt(room: WeltRoom, actorId: string, now: number = Date.now()): WeltRoom {
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet noch einmal.");
+  if (room.phase === "ergebnis" || room.phase === "siegerehrung") {
+    return resetSeriesWelt(room, actorId, now);
+  }
+  throw new Error("Die Runde läuft noch.");
 }
 
 function beginReiz(room: WeltRoom, now: number, random: () => number): WeltRoom {
@@ -348,7 +533,6 @@ export function answerWelt(
   }
   const serverMs = Math.max(0, Math.round(now - room.reiz.shownAt));
   const claimed = Number.isFinite(clientMs) ? Math.max(0, Math.round(clientMs)) : serverMs;
-  // Der Client kann behaupten, was er will – autoritativ bleibt der Server.
   const answer: WeltAnswer = {
     playerId,
     optionId,
@@ -364,7 +548,6 @@ export function answerWelt(
     ),
     updatedAt: now,
   };
-  // Alle haben geantwortet: sofort auflösen, damit niemand auf die Uhr wartet.
   if (answeredRoom.answers.length >= answeredRoom.players.length) {
     return settleWelt(answeredRoom, now);
   }
@@ -372,7 +555,7 @@ export function answerWelt(
 }
 
 /**
- * Wertet eine Runde aus. Die schnellste gültige Antwort gewinnt; liegt eine
+ * Wertet einen Reiz aus. Die schnellste gültige Antwort gewinnt; liegt eine
  * zweite innerhalb von 5 ms, bekommen beide den Punkt.
  */
 export function settleWelt(room: WeltRoom, now: number = Date.now()): WeltRoom {
@@ -390,9 +573,7 @@ export function settleWelt(room: WeltRoom, now: number = Date.now()): WeltRoom {
       else break;
     }
   }
-  const winnerNames = winnerIds.map(
-    (id) => weltPlayer(room, id)?.name ?? "Jemand",
-  );
+  const winnerNames = winnerIds.map((id) => weltPlayer(room, id)?.name ?? "Jemand");
   const result: WeltRoundResult = {
     round: room.round,
     correctOptionId: room.reiz.correctOptionId,
@@ -404,7 +585,9 @@ export function settleWelt(room: WeltRoom, now: number = Date.now()): WeltRoom {
   const next: WeltRoom = {
     ...room,
     players: room.players.map((player) =>
-      winnerIds.includes(player.id) ? { ...player, score: player.score + 1 } : player,
+      winnerIds.includes(player.id)
+        ? { ...player, score: player.score + 1, matchPoints: player.matchPoints + 1 }
+        : player,
     ),
     phase: "aufloesung",
     phaseAt: now,
@@ -416,10 +599,25 @@ export function settleWelt(room: WeltRoom, now: number = Date.now()): WeltRoom {
     next,
     now,
     winnerIds.length === 0
-      ? `Runde ${room.round}: niemand richtig.`
-      : `Runde ${room.round}: ${winnerNames.join(" und ")} (${ms} ms).`,
+      ? `Reiz ${room.round}: niemand richtig.`
+      : `Reiz ${room.round}: ${winnerNames.join(" und ")} (${ms} ms).`,
   );
   return next;
+}
+
+function finishMatch(room: WeltRoom, now: number): WeltRoom {
+  return {
+    ...room,
+    players: room.players.map((player) => ({
+      ...player,
+      lastPoints: player.matchPoints,
+      matchesPlayed: player.matchesPlayed + 1,
+    })),
+    phase: "ergebnis",
+    phaseAt: now,
+    nextAt: null,
+    updatedAt: now,
+  };
 }
 
 /** Zeitgesteuerte Übergänge; wird von Runtime und Tests gleich benutzt. */
@@ -433,18 +631,9 @@ export function advanceWelt(
   if (room.phase === "countdown") return beginReiz(room, now, random);
   if (room.phase === "reiz") return settleWelt(room, now);
   if (room.phase === "aufloesung") {
-    if (room.round >= room.totalRounds) {
-      return {
-        ...room,
-        phase: "ergebnis",
-        finished: true,
-        nextAt: null,
-        phaseAt: now,
-        updatedAt: now,
-      };
-    }
+    if (room.round >= room.totalRounds) return finishMatch(room, now);
     const round = room.round + 1;
-    const next: WeltRoom = {
+    return {
       ...room,
       round,
       phase: "countdown",
@@ -454,31 +643,15 @@ export function advanceWelt(
       answers: [],
       updatedAt: now,
     };
-    return next;
   }
   return room;
-}
-
-export function restartWelt(room: WeltRoom, actorId: string, now: number = Date.now()): WeltRoom {
-  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet noch einmal.");
-  return {
-    ...room,
-    players: room.players.map((player) => ({ ...player, score: 0, ready: false })),
-    phase: "lobby",
-    round: 0,
-    phaseAt: now,
-    nextAt: null,
-    finished: false,
-    reiz: null,
-    answers: [],
-    results: [],
-    updatedAt: now,
-  };
 }
 
 export function isWeltExpired(room: WeltRoom, now: number = Date.now()): boolean {
   return now - room.updatedAt > WELT_TTL_MS;
 }
+
+export type WeltPresence = "da" | "kurz-weg" | "weg";
 
 export interface PublicWeltPlayer {
   id: string;
@@ -486,12 +659,17 @@ export interface PublicWeltPlayer {
   guest: boolean;
   ready: boolean;
   score: number;
+  lastPoints: number | null;
+  avatarSeed: string | null;
   online: boolean;
+  away: boolean;
+  presence: WeltPresence;
 }
 
 export interface PublicWeltState {
   code: string;
   phase: WeltPhase;
+  match: number;
   round: number;
   totalRounds: number;
   now: number;
@@ -500,10 +678,28 @@ export interface PublicWeltState {
   nextAt: number | null;
   finished: boolean;
   canStart: boolean;
+  allReady: boolean;
+  seats: number;
   players: PublicWeltPlayer[];
-  ranking: { playerId: string; name: string; score: number; place: number }[];
+  ranking: {
+    playerId: string;
+    name: string;
+    score: number;
+    lastPoints: number | null;
+    place: number;
+  }[];
+  series: {
+    rows: {
+      playerId: string;
+      name: string;
+      score: number;
+      lastPoints: number | null;
+      place: number;
+    }[];
+    matchWinners: string[];
+    leading: string[];
+  };
   reiz: { round: number; shownAt: number; target: WeltTarget; options: WeltOption[] } | null;
-  /** Erst nach der Auflösung sichtbar. */
   reveal: {
     correctOptionId: string;
     winnerIds: string[];
@@ -513,8 +709,14 @@ export interface PublicWeltState {
   } | null;
   results: { round: number; winnerNames: string[]; ms: number | null }[];
   answeredIds: string[];
-  /** Nur für die eigene Person – nie für andere. */
-  me: { id: string; score: number; ready: boolean; answeredOptionId: string | null } | null;
+  notice: { name: string; at: number } | null;
+  me: {
+    id: string;
+    score: number;
+    lastPoints: number | null;
+    ready: boolean;
+    answeredOptionId: string | null;
+  } | null;
 }
 
 export function publicWelt(
@@ -523,21 +725,37 @@ export function publicWelt(
   now: number = Date.now(),
   meId: string | null = null,
 ): PublicWeltState {
-  const ranking = [...room.players]
-    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "de"))
-    .map((player, index, list) => ({
+  const sorted = [...room.players].sort(
+    (a, b) => b.score - a.score || a.name.localeCompare(b.name, "de"),
+  );
+  const ranking = sorted.map((player) => {
+    const place = sorted.findIndex((entry) => entry.score === player.score) + 1;
+    return {
       playerId: player.id,
       name: player.name,
       score: player.score,
-      place: list.findIndex((entry) => entry.score === player.score) + 1 || index + 1,
-    }));
+      lastPoints: player.lastPoints,
+      place,
+    };
+  });
   const lastResult = room.results[room.results.length - 1] ?? null;
-  const revealed = room.phase === "aufloesung" || room.phase === "ergebnis";
+  const revealed = room.phase === "aufloesung" || room.phase === "ergebnis" || room.phase === "siegerehrung";
   const me = meId ? weltPlayer(room, meId) : undefined;
+  const topScore = Math.max(0, ...room.players.map((player) => player.score));
+  const leading =
+    room.match > 0 && topScore > 0
+      ? room.players.filter((player) => player.score === topScore).map((player) => player.name)
+      : [];
+  const matchTop = Math.max(0, ...room.players.map((player) => player.matchPoints));
+  const matchWinners =
+    room.phase === "ergebnis" && matchTop > 0
+      ? room.players.filter((player) => player.matchPoints === matchTop).map((player) => player.name)
+      : [];
 
   return {
     code: room.code,
     phase: room.phase,
+    match: room.match,
     round: room.round,
     totalRounds: room.totalRounds,
     now,
@@ -546,15 +764,27 @@ export function publicWelt(
     nextAt: room.nextAt,
     finished: room.finished,
     canStart: canStartWelt(room),
-    players: room.players.map((player) => ({
-      id: player.id,
-      name: player.name,
-      guest: player.guest,
-      ready: player.ready,
-      score: player.score,
-      online: now - player.lastSeenAt <= WELT_OFFLINE_MS,
-    })),
+    allReady: allReadyWelt(room),
+    seats: WELT_SEATS,
+    players: room.players.map((player) => {
+      const silence = now - player.lastSeenAt;
+      const away = silence >= WELT_AWAY_MS;
+      const online = silence <= WELT_OFFLINE_MS;
+      return {
+        id: player.id,
+        name: player.name,
+        guest: player.guest,
+        ready: player.ready,
+        score: player.score,
+        lastPoints: player.lastPoints,
+        avatarSeed: player.avatarSeed,
+        online,
+        away,
+        presence: away ? "weg" : online ? "da" : "kurz-weg",
+      };
+    }),
     ranking,
+    series: { rows: ranking, matchWinners, leading },
     reiz: room.reiz
       ? {
           round: room.reiz.round,
@@ -566,7 +796,7 @@ export function publicWelt(
     reveal:
       revealed && lastResult
         ? {
-            correctOptionId: lastResult.correctOptionId as string,
+            correctOptionId: lastResult.correctOptionId,
             winnerIds: lastResult.winnerIds,
             winnerNames: lastResult.winnerNames,
             ms: lastResult.ms,
@@ -579,10 +809,15 @@ export function publicWelt(
       ms: result.ms,
     })),
     answeredIds: room.answers.map((answer) => answer.playerId),
+    notice:
+      room.lastReturn && now - room.lastReturn.at <= WELT_NOTICE_MS
+        ? { name: room.lastReturn.name, at: room.lastReturn.at }
+        : null,
     me: me
       ? {
           id: me.id,
           score: me.score,
+          lastPoints: me.lastPoints,
           ready: me.ready,
           answeredOptionId:
             audience === "play"
