@@ -10,7 +10,9 @@ WORKDIR /app
 # ---------- Abhängigkeiten für den Build ----------
 FROM base AS deps
 COPY package.json package-lock.json ./
-RUN npm ci
+# --ignore-scripts: `postinstall` ruft `prisma generate` auf, hier liegt das Schema
+# noch nicht; generiert wird im Builder, wo prisma/ vorhanden ist.
+RUN npm ci --ignore-scripts
 
 # ---------- Bauen ----------
 FROM base AS builder
