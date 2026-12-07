@@ -34,7 +34,7 @@ export const AREAS: Area[] = [
     id: "spiele",
     title: "Spiele",
     sentence: "Ein Abend am Fernseher, das Handy als Controller – Partymodus, Karten, Rallye.",
-    href: "/spiele",
+    href: "/bereich/spiele",
     image: "/kulissen/pokertisch-spotlicht.jpg",
     order: 2,
     links: [
@@ -55,7 +55,7 @@ export const AREAS: Area[] = [
     id: "muell",
     title: "Müll",
     sentence: "Welche Tonne morgen an die Straße muss und wer sie rausstellt.",
-    href: "/muell",
+    href: "/bereich/muell",
     image: "/kulissen/tonnen-nacht.jpg",
     order: 4,
   },

@@ -11,6 +11,8 @@ import {
 const KNOWN_ROUTES = [
   "/heute",
   "/haushalt",
+  "/bereich/muell",
+  "/bereich/spiele",
   "/spiele",
   "/haus",
   "/muell",
