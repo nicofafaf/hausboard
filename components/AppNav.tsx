@@ -41,11 +41,14 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Auf der Konsole und in ihren Bereichen gibt es keine Tab-Leiste. */
+const CONSOLE_PATHS = new Set(["/", "/heute"]);
+
 /** Kopf-Navigation; zeigt Gästen ausschließlich Spiele. */
 export function NavLinks({ role, adult = false }: { role: Role | null; adult?: boolean }) {
   const pathname = usePathname() ?? "/";
   const items = itemsFor(role, adult);
-  if (items.length === 0) return null;
+  if (items.length === 0 || CONSOLE_PATHS.has(pathname)) return null;
 
   return (
     <nav className="nav" aria-label="Ansichten">
@@ -137,7 +140,7 @@ export function TabBar({ role }: { role: Role | null }) {
         ? GUEST_NAV
         : itemsFor(role).filter((item) => TAB_ORDER.includes(item.href));
 
-  if (items.length === 0) return null;
+  if (items.length === 0 || CONSOLE_PATHS.has(pathname)) return null;
 
   return (
     <nav className="tabbar" aria-label="Hauptnavigation">
