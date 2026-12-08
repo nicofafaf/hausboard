@@ -1,0 +1,294 @@
+/* Karten, Hand und Shop für FamilieParty. Farben und Strichstärken kommen als
+   CSS-Variablen aus `lib/familieparty/design.ts`; hier steht kein Hex-Wert. */
+
+.screenReader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Eine Karte --------------------------------------------------------- */
+
+.card {
+  --fpc-w: 172px;
+  display: grid;
+  gap: 6px;
+  width: var(--fpc-w);
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--fpc-brass) 32%, transparent);
+  border-radius: 14px;
+  background: linear-gradient(160deg, var(--fpc-card), var(--fpc-ink));
+  color: var(--fpc-cream);
+}
+
+/* Typ über Rahmenform: nicht nur Farbe. */
+.card[data-type="schluessel"] {
+  border-radius: 14px 14px 26px 14px;
+}
+.card[data-type="rennen"] {
+  border-radius: 14px 26px 14px 14px;
+  border-style: dashed;
+}
+.card[data-type="uebung"] {
+  border-radius: 26px;
+}
+.card[data-type="sonder"] {
+  border-radius: 4px;
+  border-width: 2px;
+}
+
+.cardPhone {
+  --fpc-w: min(100%, 320px);
+}
+
+.motif {
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--fpc-ink);
+}
+
+.cardImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.typeTag {
+  color: var(--fpc-brass);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.name {
+  color: var(--fpc-cream);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.effect {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--fpc-muted);
+  font-size: 0.74rem;
+  line-height: 1.32;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.value {
+  color: var(--fpc-brass-deep);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.valueKey {
+  color: var(--fpc-brass);
+}
+
+/* --- Kartenrücken ------------------------------------------------------- */
+
+.cardDown {
+  padding: 6px;
+}
+
+.back {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--fpc-ink);
+}
+
+.backPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.backFrame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* --- Hand --------------------------------------------------------------- */
+
+.hand {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.handLabel {
+  margin: 0;
+  color: var(--fpc-brass);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.handList {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 4px;
+  min-width: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+}
+
+.handItem {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+
+.caption {
+  color: var(--fpc-muted);
+  font-size: 0.68rem;
+}
+
+.single {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  justify-self: center;
+  width: 100%;
+}
+
+/* --- Shop --------------------------------------------------------------- */
+
+.shop {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.currency {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.currencyItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid color-mix(in srgb, var(--fpc-brass) 30%, transparent);
+  border-radius: 999px;
+  color: var(--fpc-cream);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.currencyIcon {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.shopList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shopItem {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--fpc-brass) 22%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--fpc-card) 88%, transparent);
+}
+
+.shopIcon {
+  width: 44px;
+  height: 44px;
+  display: block;
+}
+
+.shopText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.shopName {
+  color: var(--fpc-cream);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.shopEffect {
+  overflow: hidden;
+  color: var(--fpc-muted);
+  font-size: 0.72rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+
+.price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fpc-brass);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.priceIcon {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+@media (max-width: 420px) {
+  .card {
+    --fpc-w: 100%;
+  }
+
+  .shopItem {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
+  .shopIcon {
+    width: 36px;
+    height: 36px;
+  }
+}

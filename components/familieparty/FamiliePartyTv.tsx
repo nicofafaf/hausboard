@@ -13,6 +13,9 @@ import {
   familiepartyTvSeatAction,
 } from "@/lib/gameActions";
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
+import { FamiliePartyHand } from "@/components/familieparty/FamiliePartyHand";
+import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
+import { minigameCardByTitle } from "@/lib/familieparty/cards";
 import RaceStage from "./RaceStage";
 import RecordTone from "./RecordTone";
 import { useTvFocus } from "./useTvFocus";
@@ -414,6 +417,7 @@ function ResultStage({ fp }: { fp: PublicFamiliePartyState }) {
         ) : (
           <p className="fp-result__hint">Noch kein Minispiel im Album.</p>
         )}
+        <AlbumHand album={fp.album} />
       </div>
       <p className="fp-result__hint">Nochmal startet die Gastgeber-Person am Handy.</p>
     </section>
@@ -467,6 +471,14 @@ function ChoiceStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: numb
         <strong>{game.chooserName ?? "Die aktive Person"}</strong> wählt. Pfeiltasten und Enter;
         nach 8 Sekunden liegt Karte 1.
       </p>
+      <FamiliePartyHand
+        cardIds={game.choices.map((choice) => `verdeckt-${choice.index}`)}
+        label="Drei verdeckte Karten"
+        faceDown
+        captions={game.choices.map((choice) =>
+          choice.reward === "duell" ? "Duell mit Einsatz" : "Normale Punkte",
+        )}
+      />
       <form ref={formRef} action={familiepartyChoiceAction} className="fp-choice__cards">
         <input type="hidden" name="code" value={code} />
         {game.choices.map((choice, index) => (
@@ -712,19 +724,23 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
   );
 }
 
+/** Die gespielten Minispiele als Kartenreihe – Zuordnung über den Titel. */
+function AlbumHand({ album }: { album: PublicFamiliePartyState["album"] }) {
+  const ids = album
+    .map((entry) => minigameCardByTitle(entry.title)?.id)
+    .filter((id): id is string => Boolean(id));
+  if (ids.length === 0) return null;
+  return <FamiliePartyHand cardIds={ids} label="Gespielte Karten" />;
+}
+
 function ShopOffer({ fp }: { fp: PublicFamiliePartyState }) {
+  const activeId = fp.turnId;
+  const coins = activeId ? (fp.coins[activeId] ?? 0) : 0;
+  const keys = activeId ? (fp.keys[activeId] ?? null) : null;
   return (
     <section className="fp-shop" aria-label="Shop-Angebot">
       <p className="fp-shop__kicker">Shop-Angebot · Taler</p>
-      <ul>
-        {fp.shop.map((item) => (
-          <li key={item.id}>
-            <strong>{item.name}</strong>
-            <span>{item.price}</span>
-            <small>{item.effect}</small>
-          </li>
-        ))}
-      </ul>
+      <FamiliePartyShop items={fp.shop} coins={coins} keys={keys} label="Shop-Angebot am TV" />
     </section>
   );
 }

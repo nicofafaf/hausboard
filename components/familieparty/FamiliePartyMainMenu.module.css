@@ -47,9 +47,9 @@
     );
 }
 
-/* Das Foto liegt erst über der gezeichneten Ebene, wenn es wirklich geladen
-   ist. Fehlt die Datei, bleibt der Bildschirm ruhig – kein sichtbarer
-   Alt-Text und keine Überlappung mit Titel oder Einträgen. */
+/* Das Foto liegt über der gezeichneten Ebene. Fehlt die Datei, verhindert
+   `color: transparent` + `font-size: 0`, dass der Alt-Text sichtbar über
+   Titel oder Einträgen steht – die Ersatzfläche bleibt ruhig. */
 .heroImage {
   position: absolute;
   inset: 0;
@@ -58,12 +58,8 @@
   height: 100%;
   object-fit: cover;
   object-position: center 42%;
-  opacity: 0;
-  transition: opacity 220ms ease;
-}
-
-.heroImageLoaded {
-  opacity: 1;
+  color: transparent;
+  font-size: 0;
 }
 
 .heroScrim {

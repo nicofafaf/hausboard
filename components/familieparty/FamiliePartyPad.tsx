@@ -23,6 +23,8 @@ import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import type { FamiliePartyItemId, FamiliePartyKeys } from "@/lib/games/types";
 import type { FamilyMinigamePhoneTask } from "@/lib/familieparty/minigames/types";
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
+import FamiliePartyCard from "@/components/familieparty/FamiliePartyCard";
+import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
 import RacePad from "./RacePad";
 import RecordTone from "./RecordTone";
 
@@ -539,6 +541,7 @@ function MinigamePanel({
             <p className="fp-pad__duel-time">
               Du wählst · noch {secondsLeft(game.choiceEndsAt ?? effectiveNow, effectiveNow)} Sekunden
             </p>
+            <FamiliePartyCard faceDown size="phone" />
             <form action={familiepartyChoiceAction} className="fp-choice__cards fp-choice__cards--pad">
               <input type="hidden" name="code" value={code} />
               {game.choices.map((choice) => (
@@ -773,28 +776,19 @@ function ShopPanel({
       <p className="gamepad__hint">
         Höchstens 3 Gegenstände und ein Kauf pro Runde. Kaufen nur, wenn du dran bist.
       </p>
-      <ul className="fp-pad__shop">
-        {fp.shop.map((item) => (
-          <li key={item.id}>
-            <div>
-              <strong>{item.name}</strong>
-              <small>{item.effect}</small>
-            </div>
-            <span className="fp-pad__price">{item.price} Taler</span>
-            <form action={familiepartyBuyAction}>
-              <input type="hidden" name="code" value={code} />
-              <input type="hidden" name="item" value={item.id} />
-              <button
-                type="submit"
-                className="btn btn--quiet"
-                disabled={disabled || Boolean(fp.shopLockReason) || coins < item.price || count >= 3}
-              >
-                Kaufen
-              </button>
-            </form>
-          </li>
-        ))}
-      </ul>
+      <FamiliePartyShop
+        items={fp.shop}
+        coins={coins}
+        keys={fp.keys[meId] ?? null}
+        label="Shop am Handy"
+        buy={{
+          code,
+          carried: count,
+          maxCarried: 3,
+          disabled,
+          lockReason: fp.shopLockReason,
+        }}
+      />
     </details>
   );
 }

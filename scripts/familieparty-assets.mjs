@@ -8,6 +8,7 @@
  * gelieferten Fotos (Hero, Kartenrücken, Bühne) bleiben Rasterbilder und
  * werden hier bewusst nicht erzeugt.
  */
+import { existsSync } from "node:fs";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -473,12 +474,29 @@ function wrapText(text, maxChars) {
   return lines;
 }
 
-function textLines(lines, x, y, size, leading, color, font = SERIF, weight = "400", anchor = "start") {
+function textLines(
+  lines,
+  x,
+  y,
+  size,
+  leading,
+  color,
+  font = SERIF,
+  weight = "400",
+  anchor = "start",
+  maxWidth = 0,
+) {
   return lines
-    .map(
-      (entry, index) =>
-        `<text x="${x}" y="${y + index * leading}" font-family="${font}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}">${esc(entry)}</text>`,
-    )
+    .map((entry, index) => {
+      // Lange Titel duerfen nicht aus der Karte laufen: geschaetzte Breite
+      // pruefen und den Text sonst auf die Innenbreite stauchen.
+      const estimated = String(entry).length * size * 0.55;
+      const fit =
+        maxWidth > 0 && estimated > maxWidth
+          ? ` textLength="${maxWidth}" lengthAdjust="spacingAndGlyphs"`
+          : "";
+      return `<text x="${x}" y="${y + index * leading}" font-family="${font}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}"${fit}>${esc(entry)}</text>`;
+    })
     .join("");
 }
 
@@ -524,12 +542,12 @@ function buildCard(card) {
     // Kicker + Titel
     `<g data-zone="title">`,
     textLines([card.kicker.toUpperCase()], 74, 566, 24, 26, type.accent, SANS, "600"),
-    textLines(titleLines, 74, 624, 52, 56, P.cream, SERIF, "700"),
+    textLines(titleLines, 74, 624, 52, 56, P.cream, SERIF, "700", "start", W - 148),
     `</g>`,
     // Wirkung
     `<g data-zone="effect">`,
     line(74, 726, W - 74, 726, P.brassDeep, S.hair),
-    textLines(effectLines, 74, 772, 30, 38, P.creamMuted, SANS, "400"),
+    textLines(effectLines, 74, 772, 30, 38, P.creamMuted, SANS, "400", "start", W - 148),
     `</g>`,
     // Wert / Taler
     `<g data-zone="value">`,
@@ -747,10 +765,14 @@ function buildTile(quarter) {
 /* --- Manifest ------------------------------------------------------------ */
 
 const USED_WHERE = {
-  schluessel: "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
-  rennen: "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
-  uebung: "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
-  sonder: "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+  schluessel:
+    "vorgesehen: Schlüsselfeld-Karte am TV; heute nur im Kartenstapel (Einbindung folgt)",
+  rennen:
+    "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
+  uebung:
+    "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
+  sonder:
+    "vorgesehen: Sonderfeld-Übersicht am TV (noch keine Einbaustelle)",
 };
 
 function buildManifest(files) {
@@ -761,9 +783,27 @@ function buildManifest(files) {
     palette: P,
     stroke: S,
     photos: [
-      { file: "keyart-mainmenu.jpg", purpose: "Hero im Hauptmenü", raster: true, delivered: false },
-      { file: "card-back.jpg", purpose: "Kartenrücken der Handkarten (3:4)", raster: true, delivered: false },
-      { file: "backdrop-neckar.jpg", purpose: "Bühne unter dem Brett", raster: true, delivered: false },
+      {
+        file: "keyart-mainmenu.jpg",
+        purpose: "Hero im Hauptmenü",
+        usedWhere: "im Einsatz: Hero der Komponente FamiliePartyMainMenu",
+        raster: true,
+        delivered: existsSync(path.join(OUT, "keyart-mainmenu.jpg")),
+      },
+      {
+        file: "card-back.jpg",
+        purpose: "Kartenrücken der Handkarten (3:4)",
+        usedWhere: "im Einsatz: Kartenrücken in FamiliePartyCard (faceDown), Rahmen aus card-back-frame.svg",
+        raster: true,
+        delivered: existsSync(path.join(OUT, "card-back.jpg")),
+      },
+      {
+        file: "backdrop-neckar.jpg",
+        purpose: "Bühne unter dem Brett",
+        usedWhere: "im Einsatz: Hintergrund von .fp-board (app/familieparty.css)",
+        raster: true,
+        delivered: existsSync(path.join(OUT, "backdrop-neckar.jpg")),
+      },
     ],
     files,
   };

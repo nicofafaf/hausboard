@@ -103,11 +103,14 @@ keine fertige Kartendefinition. Diese Zuordnungen sind gesetzt, nicht belegt:
     Kleingedrucktes in System-Sans. Das Projekt hat keine Display-Schrift für
     Karten; im Bild steht keine fremde Schriftdatei, Beschriftung bleibt
     SVG-Text.
-12. **Einsatzort im Manifest.** Nur die Viertelkacheln sind wirklich verdrahtet
-    (Viertel-Emblem im TV-Brett über `app/familieparty.css`). Karten,
-    Shop-Icons und Währungs-Icons sind dort als „vorgesehen … (Einbindung
-    folgt)" markiert, weil es noch keine Kartenhand und keine Bild-Liste im
-    Spiel gibt.
+12. **Einsatzort im Manifest.** Verdrahtet sind inzwischen: Viertelkacheln
+    (Emblem im TV-Brett), Taler-/Schlüssel-Icons und Shop-Icons
+    (`FamiliePartyShop` am TV und am Handy), Kartenrücken
+    (`FamiliePartyCard` mit `faceDown`, Foto plus `card-back-frame.svg`) und
+    die Übungs-/Rennkarten in der Album-Reihe am TV, zugeordnet über den
+    Minispiel-Titel. Die sieben Sonderkarten und die acht Schlüsselkarten
+    stehen weiter als „vorgesehen" im Manifest: für sie gibt es im Spiel
+    noch keine Fläche.
 13. **Kartenrücken.** `card-back-frame.svg` ist für ein 3:4-Foto
     `card-back.jpg` mit transparenter Mitte gebaut. Das Foto fehlt noch; ohne
     es zeigt `card-back.svg` den vollständigen Rücken.

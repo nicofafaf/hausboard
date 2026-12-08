@@ -71,8 +71,6 @@ const themeVars = {
 export default function FamiliePartyMainMenu() {
   const [active, setActive] = useState(0);
   const [heroFailed, setHeroFailed] = useState(false);
-  /** Erst nach `onLoad` sichtbar: ohne Datei kein sichtbarer Alt-Text im Hero. */
-  const [heroLoaded, setHeroLoaded] = useState(false);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
 
   const focusEntry = useCallback((index: number) => {
@@ -113,13 +111,12 @@ export default function FamiliePartyMainMenu() {
         <div className={styles.heroArt} aria-hidden="true" />
         {heroFailed ? null : (
           <img
-            className={`${styles.heroImage} ${heroLoaded ? styles.heroImageLoaded : ""}`}
+            className={styles.heroImage}
             src={FP_PHOTOS.hero}
             alt="Abendliche Stadtansicht mit Weinbergen, Fluss und Figuren auf dem Weg – Keyart zu FamilieParty"
             width={1392}
             height={752}
             decoding="async"
-            onLoad={() => setHeroLoaded(true)}
             onError={() => setHeroFailed(true)}
           />
         )}

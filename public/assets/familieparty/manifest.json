@@ -33,20 +33,23 @@
     {
       "file": "keyart-mainmenu.jpg",
       "purpose": "Hero im Hauptmenü",
+      "usedWhere": "im Einsatz: Hero der Komponente FamiliePartyMainMenu",
       "raster": true,
-      "delivered": false
+      "delivered": true
     },
     {
       "file": "card-back.jpg",
       "purpose": "Kartenrücken der Handkarten (3:4)",
+      "usedWhere": "im Einsatz: Kartenrücken in FamiliePartyCard (faceDown), Rahmen aus card-back-frame.svg",
       "raster": true,
-      "delivered": false
+      "delivered": true
     },
     {
       "file": "backdrop-neckar.jpg",
       "purpose": "Bühne unter dem Brett",
+      "usedWhere": "im Einsatz: Hintergrund von .fp-board (app/familieparty.css)",
       "raster": true,
-      "delivered": false
+      "delivered": true
     }
   ],
   "files": [
@@ -55,7 +58,7 @@
       "name": "Zweirad- und NSU-Museum",
       "size": "750×1000",
       "purpose": "Schlüsselkarte „Zweirad- und NSU-Museum“: Zwischen alten Motorrädern findest du einen Hausschlüssel.",
-      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "usedWhere": "vorgesehen: Schlüsselfeld-Karte am TV; heute nur im Kartenstapel (Einbindung folgt)",
       "type": "schluessel",
       "motif": "museum"
     },
@@ -64,7 +67,7 @@
       "name": "Stadtkirche",
       "size": "750×1000",
       "purpose": "Schlüsselkarte „Stadtkirche“: In der Stadtkirche glänzt ein goldener Schlüssel im Licht.",
-      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "usedWhere": "vorgesehen: Schlüsselfeld-Karte am TV; heute nur im Kartenstapel (Einbindung folgt)",
       "type": "schluessel",
       "motif": "kirche"
     },
@@ -73,7 +76,7 @@
       "name": "Kilianskirche",
       "size": "750×1000",
       "purpose": "Schlüsselkarte „Kilianskirche“: Hinter der Kilianskirche liegt ein rostiger Schlüssel im Gebüsch.",
-      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "usedWhere": "vorgesehen: Schlüsselfeld-Karte am TV; heute nur im Kartenstapel (Einbindung folgt)",
       "type": "schluessel",
       "motif": "kirche-turm"
     },
@@ -82,7 +85,7 @@
       "name": "Neckarturm",
       "size": "750×1000",
       "purpose": "Schlüsselkarte „Neckarturm“: Oben am Neckarturm findest du einen zweiten goldenen Schlüssel.",
-      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "usedWhere": "vorgesehen: Schlüsselfeld-Karte am TV; heute nur im Kartenstapel (Einbindung folgt)",
       "type": "schluessel",
       "motif": "turm"
     },
@@ -91,7 +94,7 @@
       "name": "Bildungscampus",
       "size": "750×1000",
       "purpose": "Schlüsselkarte „Bildungscampus“: Auf dem Bildungscampus steckt ein Hausschlüssel in einer Bank.",
-      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "usedWhere": "vorgesehen: Schlüsselfeld-Karte am TV; heute nur im Kartenstapel (Einbindung folgt)",
       "type": "schluessel",
       "motif": "bank"
     },
@@ -100,7 +103,7 @@
       "name": "Trappensee",
       "size": "750×1000",
       "purpose": "Schlüsselkarte „Trappensee“: Am Trappensee liegt ein rostiger Schlüssel zwischen den Steinen.",
-      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "usedWhere": "vorgesehen: Schlüsselfeld-Karte am TV; heute nur im Kartenstapel (Einbindung folgt)",
       "type": "schluessel",
       "motif": "see"
     },
@@ -109,7 +112,7 @@
       "name": "Goldener Schlüsselfund",
       "size": "750×1000",
       "purpose": "Schlüsselkarte „Goldener Schlüsselfund“: Die Zielmarke wandert weiter, ein goldener Schlüssel bleibt.",
-      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "usedWhere": "vorgesehen: Schlüsselfeld-Karte am TV; heute nur im Kartenstapel (Einbindung folgt)",
       "type": "schluessel",
       "motif": "fund"
     },
@@ -118,7 +121,7 @@
       "name": "Rostiger Schlüsselfund",
       "size": "750×1000",
       "purpose": "Schlüsselkarte „Rostiger Schlüsselfund“: Kurz vor der Schleuse liegt ein rostiger Schlüssel im Kies.",
-      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "usedWhere": "vorgesehen: Schlüsselfeld-Karte am TV; heute nur im Kartenstapel (Einbindung folgt)",
       "type": "schluessel",
       "motif": "kies"
     },
@@ -127,7 +130,7 @@
       "name": "Hafenlauf",
       "size": "750×1000",
       "purpose": "Rennkarte „Hafenlauf“: Acht Schritte, vier Checkpoints. Wer zuerst im Ziel ist, beendet das Rennen.",
-      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "rennen",
       "motif": "hafen"
     },
@@ -136,7 +139,7 @@
       "name": "Hafenlauf Nordkai",
       "size": "750×1000",
       "purpose": "Rennkarte „Hafenlauf Nordkai“: Halte kurz und lass im richtigen Moment los. Drei saubere Halte bis zum Checkpoint.",
-      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "rennen",
       "motif": "kai-nord"
     },
@@ -145,7 +148,7 @@
       "name": "Hafenlauf Südkai",
       "size": "750×1000",
       "purpose": "Rennkarte „Hafenlauf Südkai“: Tippe im Takt. Sechs Takte bis zum Checkpoint, kein Tipp daneben.",
-      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "rennen",
       "motif": "kai-sued"
     },
@@ -154,7 +157,7 @@
       "name": "Hafenlauf Westtor",
       "size": "750×1000",
       "purpose": "Rennkarte „Hafenlauf Westtor“: Folge dem Pfeil: links oder rechts. Acht richtige Richtungen bis zum Checkpoint.",
-      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "rennen",
       "motif": "tor-west"
     },
@@ -163,7 +166,7 @@
       "name": "Hafenlauf Ostschleuse",
       "size": "750×1000",
       "purpose": "Rennkarte „Hafenlauf Ostschleuse“: Tippe abwechselnd links und rechts. Acht Schritte pro Checkpoint.",
-      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "rennen",
       "motif": "schleuse-ost"
     },
@@ -172,7 +175,7 @@
       "name": "Hafenlauf bei Nacht",
       "size": "750×1000",
       "purpose": "Rennkarte „Hafenlauf bei Nacht“: Tippe im Takt der Laternen. Sieben Takte bis zum Checkpoint.",
-      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "rennen",
       "motif": "nacht-laterne"
     },
@@ -181,7 +184,7 @@
       "name": "Hafenlauf im Regen",
       "size": "750×1000",
       "purpose": "Rennkarte „Hafenlauf im Regen“: Halte eine Sekunde und lass dann los. Sechs saubere Halte bis zum Checkpoint.",
-      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "rennen",
       "motif": "regen"
     },
@@ -190,7 +193,7 @@
       "name": "Hafenlauf Binnenhafen",
       "size": "750×1000",
       "purpose": "Rennkarte „Hafenlauf Binnenhafen“: Folge dem Pfeil: links oder rechts. Neun richtige Richtungen bis zum Checkpoint.",
-      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "rennen",
       "motif": "binnenhafen"
     },
@@ -199,7 +202,7 @@
       "name": "Schleusenwärter",
       "size": "750×1000",
       "purpose": "Übungskarte „Schleusenwärter“: Drei Schleusungen; die Summe der Abweichung entscheidet.",
-      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "uebung",
       "motif": "schleuse"
     },
@@ -208,7 +211,7 @@
       "name": "Glockentakt",
       "size": "750×1000",
       "purpose": "Übungskarte „Glockentakt“: Perfekte und gute Schläge im Glockenmuster zählen.",
-      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "uebung",
       "motif": "glocke"
     },
@@ -217,7 +220,7 @@
       "name": "Basstakt",
       "size": "750×1000",
       "purpose": "Übungskarte „Basstakt“: Gehaltene Schläge zählen; Tempodrift kostet Punkte.",
-      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "uebung",
       "motif": "bass"
     },
@@ -226,7 +229,7 @@
       "name": "Blitzduell",
       "size": "750×1000",
       "purpose": "Übungskarte „Blitzduell“: Wer zuerst zwei Runden holt, gewinnt. Fehlstart verliert die Runde.",
-      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "uebung",
       "motif": "blitz"
     },
@@ -235,7 +238,7 @@
       "name": "Blindstopp",
       "size": "750×1000",
       "purpose": "Übungskarte „Blindstopp“: In Best of 3 gewinnt, wer öfter näher an fünf Sekunden stoppt.",
-      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "uebung",
       "motif": "stoppuhr"
     },
@@ -244,7 +247,7 @@
       "name": "Zahlenjagd",
       "size": "750×1000",
       "purpose": "Übungskarte „Zahlenjagd“: Richtige Zahlen in der Zeit zählen; die größte Zahl im Feld ist gesucht.",
-      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "uebung",
       "motif": "zahlen"
     },
@@ -253,7 +256,7 @@
       "name": "Merkfolge",
       "size": "750×1000",
       "purpose": "Übungskarte „Merkfolge“: Die richtig behaltenen Schritte zählen, ein Fehler beendet die Folge.",
-      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "usedWhere": "im Einsatz: Album-Reihe am TV nach dem Minispiel, Zuordnung über den Minispiel-Titel",
       "type": "uebung",
       "motif": "folge"
     },
@@ -262,7 +265,7 @@
       "name": "Duell am Neckar",
       "size": "750×1000",
       "purpose": "Sonderkarte „Duell am Neckar“: Ein Duell während des Zuges; danach folgt das normale Rundenminispiel.",
-      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "usedWhere": "vorgesehen: Sonderfeld-Übersicht am TV (noch keine Einbaustelle)",
       "type": "sonder",
       "motif": "duell"
     },
@@ -271,7 +274,7 @@
       "name": "Ereignis am Neckar",
       "size": "750×1000",
       "purpose": "Sonderkarte „Ereignis am Neckar“: Ein bewusst benanntes Ereignis ohne Ort auf der Karte.",
-      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "usedWhere": "vorgesehen: Sonderfeld-Übersicht am TV (noch keine Einbaustelle)",
       "type": "sonder",
       "motif": "ereignis"
     },
@@ -280,7 +283,7 @@
       "name": "Shop am Weindorf",
       "size": "750×1000",
       "purpose": "Sonderkarte „Shop am Weindorf“: Drei Karten liegen aus, höchstens ein Kauf pro Besuch.",
-      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "usedWhere": "vorgesehen: Sonderfeld-Übersicht am TV (noch keine Einbaustelle)",
       "type": "sonder",
       "motif": "shop"
     },
@@ -289,7 +292,7 @@
       "name": "Nachtfeld Laube",
       "size": "750×1000",
       "purpose": "Sonderkarte „Nachtfeld Laube“: Nachts zählt jeder Wurf am Bukowski-Feld mindestens drei.",
-      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "usedWhere": "vorgesehen: Sonderfeld-Übersicht am TV (noch keine Einbaustelle)",
       "type": "sonder",
       "motif": "nacht"
     },
@@ -298,7 +301,7 @@
       "name": "Gabelung Stadtpark",
       "size": "750×1000",
       "purpose": "Sonderkarte „Gabelung Stadtpark“: Hauptweg oder Abkürzung über die Laube – du wählst den Weg.",
-      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "usedWhere": "vorgesehen: Sonderfeld-Übersicht am TV (noch keine Einbaustelle)",
       "type": "sonder",
       "motif": "gabelung"
     },
@@ -307,7 +310,7 @@
       "name": "Schleuse Horkheim",
       "size": "750×1000",
       "purpose": "Sonderkarte „Schleuse Horkheim“: Am Ende werden alle Schlüssel in die Schleuse gesteckt.",
-      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "usedWhere": "vorgesehen: Sonderfeld-Übersicht am TV (noch keine Einbaustelle)",
       "type": "sonder",
       "motif": "finale"
     },
@@ -316,7 +319,7 @@
       "name": "Wandernde Zielmarke",
       "size": "750×1000",
       "purpose": "Sonderkarte „Wandernde Zielmarke“: Nur exaktes Landen löst aus; ein Treffer gibt einen Schlüssel.",
-      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "usedWhere": "vorgesehen: Sonderfeld-Übersicht am TV (noch keine Einbaustelle)",
       "type": "sonder",
       "motif": "zielmarke"
     },
