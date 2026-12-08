@@ -353,6 +353,7 @@ export function createRoom(
       lastItemUse: null,
       extraRolls: Object.fromEntries(players.map((player) => [player.id, 0])),
       routeChoices: Object.fromEntries(players.map((player) => [player.id, null])),
+      junction: null,
       encounter: null,
       messages: [],
       duel: null,

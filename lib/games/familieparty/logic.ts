@@ -25,9 +25,17 @@ import {
   cityFieldIndex,
   fieldKindLabel,
   keyName,
-  shortcutFromIndex,
   CITY_START_NODE,
 } from "./board";
+import {
+  BOARD_FINAL_ID,
+  boardAdvance,
+  boardJunctionOptions,
+  boardNode,
+  boardNodeLabel,
+  boardOutgoingEdges,
+  type BoardEdge,
+} from "./board-graph";
 import { positionIndex, positionNodeId } from "./board-position";
 import {
   FAMILIE_PARTY_ITEMS,
@@ -64,6 +72,8 @@ import { writeFamilyPartyRecords } from "./records";
 export const FAMILIE_PARTY_MIN_PLAYERS = 2;
 export const FAMILIE_PARTY_MAX_PLAYERS = 4;
 export const FAMILIE_PARTY_START_COINS = 10;
+export const FAMILIE_PARTY_TALER_GAIN = 3;
+export const FAMILIE_PARTY_NIGHT_LOSS = 3;
 export const FAMILIE_PARTY_DEFAULT_DURATION = 20;
 export const FAMILIE_PARTY_DEFAULT_ROUNDS = 7;
 export const FAMILIE_PARTY_MAX_ITEMS = 3;
@@ -346,6 +356,7 @@ function zeroPlayerState(room: FamiliePartyRoom): void {
   room.lastShopRound = Object.fromEntries(room.players.map((player) => [player.id, 0]));
   room.extraRolls = Object.fromEntries(room.players.map((player) => [player.id, 0]));
   room.routeChoices = Object.fromEntries(room.players.map((player) => [player.id, null]));
+  room.junction = null;
   room.freeRollUsed = [];
   room.winnerIds = [];
   room.leaderIds = room.players.map((player) => player.id);
@@ -418,14 +429,22 @@ function applyField(
   shortcut: string | null,
 ): FamiliePartyFieldResult {
   const field = cityFieldByIndex(positionIndex(room.positions[playerId])) ?? CITY_FIELDS[0];
-  const doubled = room.lastRoundDouble && room.round >= room.totalRounds;
+  const doubled = room.round >= Math.max(1, room.totalRounds - 4);
   let reward: string | null = null;
 
+  if (field.effect === "taler") {
+    const amount = FAMILIE_PARTY_TALER_GAIN * (doubled ? 2 : 1);
+    addCoins(room, playerId, amount);
+    reward = `${amount} Taler`;
+  } else if (field.effect === "nacht") {
+    addCoins(room, playerId, -FAMILIE_PARTY_NIGHT_LOSS);
+    reward = `Nachtfeld: −${FAMILIE_PARTY_NIGHT_LOSS} Taler`;
+  }
+
   if (field.kind === "key" && field.key) {
-    const amount = doubled ? 2 : 1;
     const current = room.keys[playerId] ?? emptyFamiliePartyKeys();
-    room.keys[playerId] = { ...current, [field.key]: current[field.key] + amount };
-    reward = `${amount} ${keyName(field.key)}`;
+    room.keys[playerId] = { ...current, [field.key]: current[field.key] + 1 };
+    reward = `1 ${keyName(field.key)}`;
   } else if (field.kind === "sluice") {
     reward = "Das Tor zur Schleuse ist erreicht.";
   } else if (field.kind === "encounter") {
@@ -457,6 +476,137 @@ function applyField(
   return result;
 }
 
+function setJunction(
+  room: FamiliePartyRoom,
+  playerId: string,
+  remainingSteps: number,
+  now: number,
+): void {
+  const nodeId = positionNodeId(room.positions[playerId]);
+  const options = boardJunctionOptions(nodeId);
+  if (!options) throw new Error("Keine Gabelung an dieser Position.");
+  room.junction = {
+    playerId,
+    nodeId,
+    remainingSteps,
+    options: options.map((edge) => ({
+      to: edge.to,
+      label: boardNodeLabel(edge.to),
+      shortcut: edge.shortcut,
+      cost: edge.cost,
+    })),
+  };
+  room.phase = "gabelung";
+  const name = room.players.find((player) => player.id === playerId)?.name ?? "Jemand";
+  room.lastEvent = `${name} steht an der Gabelung ${boardNodeLabel(nodeId)}: Ziel wählen.`;
+  log(room, now, room.lastEvent);
+}
+
+function takeGraphEdge(
+  room: FamiliePartyRoom,
+  playerId: string,
+  edge: BoardEdge,
+  path: number[],
+): string | null {
+  if (edge.cost > 0 && coinsOf(room, playerId) < edge.cost) {
+    throw new Error(`Diese Abkürzung kostet ${edge.cost} Taler.`);
+  }
+  if (edge.cost > 0) addCoins(room, playerId, -edge.cost);
+  room.positions[playerId] = edge.to;
+  path.push(boardNode(edge.to)?.index ?? 0);
+  return edge.shortcut ? edge.label ?? `Abkürzung nach ${boardNodeLabel(edge.to)}` : null;
+}
+
+function finishMove(
+  room: FamiliePartyRoom,
+  playerId: string,
+  now: number,
+  random: () => number,
+  shortcut: string | null,
+  from: number,
+  path: number[],
+): FamiliePartyRoom {
+  const to = positionIndex(room.positions[playerId]);
+  room.lastMove = { playerId, from, to, steps: path.length, path, shortcut };
+  const result = applyField(room, playerId, now, shortcut);
+  room.phase = "feld";
+  room.junction = null;
+  if (
+    result.kind === "event" &&
+    !room.minigame &&
+    !room.duel &&
+    room.minigameRound !== room.round
+  ) {
+    startFamiliePartyMinigame(room, result.fieldId, now, random, "feld", undefined, {
+      practice: true,
+      choice: true,
+    });
+    return room;
+  }
+  if (boardJunctionOptions(positionNodeId(room.positions[playerId]))) {
+    // Exakt auf der Gabelung gelandet: Feld zählt, die Wahl gilt für den
+    // nächsten Zug.
+    setJunction(room, playerId, 0, now);
+    return room;
+  }
+  const player = room.players.find((entry) => entry.id === playerId);
+  const rewardText = result.reward ? ` · ${result.reward}` : "";
+  const shortcutText = shortcut ? ` · Abkürzung: ${shortcut}` : "";
+  log(room, now, `${player?.name ?? "Jemand"} landet auf ${result.name}${shortcutText}${rewardText}.`);
+  refreshFamiliePartyLeaders(room);
+  return room;
+}
+
+/** Läuft Schritt für Schritt über die Graphkanten; an Gabelungen hält es an. */
+function advanceAlongGraph(
+  room: FamiliePartyRoom,
+  playerId: string,
+  steps: number,
+  now: number,
+  random: () => number,
+): FamiliePartyRoom {
+  const from = positionIndex(room.positions[playerId]);
+  const path: number[] = [];
+  let shortcut: string | null = null;
+  let remaining = steps;
+
+  while (remaining > 0) {
+    const cursor = positionNodeId(room.positions[playerId]);
+    if (cursor === BOARD_FINAL_ID) break;
+    const outgoing = boardOutgoingEdges(cursor);
+    if (outgoing.length === 0) break;
+
+    let choice: string | undefined;
+    if (outgoing.length === 2) {
+      const stored = room.routeChoices[playerId] ?? null;
+      if (!stored) {
+        room.lastMove = {
+          playerId,
+          from,
+          to: positionIndex(cursor),
+          steps: path.length,
+          path,
+          shortcut,
+        };
+        setJunction(room, playerId, remaining, now);
+        return room;
+      }
+      if (stored === "main") choice = outgoing.find((edge) => !edge.shortcut)?.to;
+      else if (stored === "shortcut") choice = outgoing.find((edge) => edge.shortcut)?.to;
+      else choice = stored;
+      room.routeChoices[playerId] = null;
+    }
+
+    const to = boardAdvance(cursor, choice);
+    const edge = outgoing.find((entry) => entry.to === to);
+    if (!edge) throw new Error(`Keine Kante von ${cursor} nach ${to}.`);
+    shortcut = takeGraphEdge(room, playerId, edge, path) ?? shortcut;
+    remaining -= 1;
+  }
+
+  return finishMove(room, playerId, now, random, shortcut, from, path);
+}
+
 function performMove(
   room: FamiliePartyRoom,
   playerId: string,
@@ -475,45 +625,16 @@ function performMove(
   const leaders = familiePartyLeaderIds(next);
   const tailwind = !leaders.includes(playerId) && rolled <= 2;
   const steps = rolled + (tailwind ? 1 : 0);
-  let cursor = from;
-  const path: number[] = [];
-  for (let step = 0; step < steps; step += 1) {
-    if (cursor >= CITY_FINAL_INDEX) break;
-    cursor += 1;
-    path.push(cursor);
-  }
-
-  let shortcut: string | null = null;
-  const shortcutAtLanding = shortcutFromIndex(cursor);
-  const route = next.routeChoices[playerId] ?? null;
-  if (shortcutAtLanding && route !== "main") {
-    const target = cityFieldIndex(shortcutAtLanding.to);
-    if (target > cursor) {
-      cursor = target;
-      path.push(target);
-      shortcut = shortcutAtLanding.label;
-    }
-  }
-  next.routeChoices[playerId] = null;
-
-  next.positions[playerId] = positionNodeId(cursor);
   next.lastRoll = { playerId, die: rolled, steps, tailwind, free };
-  next.lastMove = { playerId, from, to: cursor, steps, path, shortcut };
-  const result = applyField(next, playerId, now, shortcut);
-  next.phase = "feld";
-  if (result.kind === "event" && !next.minigame && !next.duel && next.minigameRound !== next.round) {
-    startFamiliePartyMinigame(next, result.fieldId, now, random, "feld", undefined, { practice: true, choice: true });
-  }
-
+  next.lastMove = null;
+  const moved = advanceAlongGraph(next, playerId, steps, now, random);
   const tailwindText = tailwind ? " · Aufwind +1" : "";
-  const shortcutText = shortcut ? ` · Abkürzung: ${shortcut}` : "";
-  const rewardText = result.reward ? ` · ${result.reward}` : "";
   log(
-    next,
+    moved,
     now,
-    `${player.name} würfelt ${die}${tailwindText} und landet auf ${result.name}${shortcutText}${rewardText}.`,
+    `${player.name} würfelt ${die}${tailwindText} und zieht ${steps} ${steps === 1 ? "Feld" : "Felder"}.`,
   );
-  return next;
+  return moved;
 }
 
 function rollDie(random: () => number): number {
@@ -559,10 +680,12 @@ export function freeRollFamilieParty(
 
   const next = performMove(room, playerId, rollDie(random), true, now, random);
   next.freeRollUsed = [...next.freeRollUsed, playerId];
-  next.phase = "wurf";
-  if (next.minigame) next.minigame.resume = "wurf";
-  next.lastEvent = `Gratiswurf von ${current.name} – danach bleibt die Person am Zug.`;
-  log(next, now, next.lastEvent);
+  if (next.phase !== "gabelung") {
+    next.phase = "wurf";
+    if (next.minigame) next.minigame.resume = "wurf";
+    next.lastEvent = `Gratiswurf von ${current.name} – danach bleibt die Person am Zug.`;
+    log(next, now, next.lastEvent);
+  }
   return next;
 }
 
@@ -575,6 +698,7 @@ export function resolveFamiliePartyField(
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   if (room.phase !== "feld") throw new Error("Es liegt kein Feld zum Abschließen vor.");
   assertNoOpenOverlay(room);
+  if (room.junction) throw new Error("Erst die Gabelung wählen.");
   const current = room.players[room.turnIndex];
   if (!current || current.id !== playerId) throw new Error("Du bist nicht am Zug.");
 
@@ -1924,6 +2048,62 @@ export function restartFamilieParty(
   const next = structuredClone(room);
   next.phase = "lobby";
   return startFamilieParty(next, actorId, now);
+}
+
+/**
+ * Wegwahl an einer Gabelung. Nur die aktive Person, nur an einer echten
+ * Gabelung, nur eines der beiden angebotenen Ziele.
+ */
+export function chooseFamiliePartyJunction(
+  room: FamiliePartyRoom,
+  playerId: string,
+  to: string,
+  now: number = Date.now(),
+  random: () => number = Math.random,
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  const pending = room.junction;
+  if (room.phase !== "gabelung" || !pending) throw new Error("Gerade steht keine Wegwahl an.");
+  if (pending.playerId !== playerId) throw new Error("Nur die aktive Person wählt den Weg.");
+  const option = pending.options.find((entry) => entry.to === to);
+  if (!option) throw new Error("Dieses Ziel liegt nicht an dieser Gabelung.");
+  if (option.cost > 0 && coinsOf(room, playerId) < option.cost) {
+    throw new Error(`Diese Abkürzung kostet ${option.cost} Taler.`);
+  }
+
+  const next = structuredClone(room);
+  next.junction = null;
+  const player = next.players.find((entry) => entry.id === playerId);
+
+  if (pending.remainingSteps === 0) {
+    // Exakt gelandet: Die Wahl gilt für den nächsten Zug.
+    next.routeChoices[playerId] = to;
+    next.phase = "feld";
+    next.lastEvent = `${player?.name ?? "Jemand"} wählt ${option.label} für den nächsten Zug.`;
+    log(next, now, next.lastEvent);
+    return next;
+  }
+
+  const edge = boardOutgoingEdges(pending.nodeId).find((entry) => entry.to === to);
+  if (!edge) throw new Error("Diese Kante gibt es nicht.");
+  const approach = room.lastMove?.playerId === playerId ? room.lastMove.path : [];
+  const path: number[] = [];
+  takeGraphEdge(next, playerId, edge, path);
+  next.phase = "wurf";
+  next.lastEvent = `${player?.name ?? "Jemand"} wählt ${option.label}.`;
+  log(next, now, next.lastEvent);
+  const moved = advanceAlongGraph(next, playerId, pending.remainingSteps - 1, now, random);
+  if (moved.lastMove) {
+    moved.lastMove = {
+      playerId,
+      from: positionIndex(pending.nodeId),
+      to: positionIndex(moved.positions[playerId]),
+      steps: 1 + moved.lastMove.steps,
+      path: [...approach, boardNode(to)?.index ?? 0, ...moved.lastMove.path],
+      shortcut: edge.shortcut ? edge.label ?? option.label : moved.lastMove.shortcut,
+    };
+  }
+  return moved;
 }
 
 /** Merkt eine gesehene Übung im Serverzustand; schreibt keine Taler oder Schlüssel. */

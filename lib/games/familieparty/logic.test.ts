@@ -13,6 +13,7 @@ import {
   FAMILIE_PARTY_MINIGAME_RESULT_MS,
   FAMILIE_PARTY_START_COINS,
   advanceFamilieParty,
+  chooseFamiliePartyJunction,
   familiePartyLeaderIds,
   familiePartyRanking,
   freeRollFamilieParty,
@@ -165,9 +166,11 @@ describe("FamilieParty – Rundenkern", () => {
   it("nimmt die feste Abkürzung nur beim Landen", () => {
     const room = started();
     const atSteg = structuredClone(room);
-    atSteg.positions[nico.id] = 3;
+    atSteg.positions[nico.id] = "local-weindorf";
     atSteg.turnIndex = 0;
-    const moved = rollFamilieParty(atSteg, nico.id, T + 10, () => 0);
+    let moved = rollFamilieParty(atSteg, nico.id, T + 10, () => 1 / 6);
+    expect(moved.phase).toBe("gabelung");
+    moved = chooseFamiliePartyJunction(moved, nico.id, "local-laube", T + 11);
     expect(moved.positions[nico.id]).toBe("local-laube");
     expect(moved.lastMove?.shortcut).toContain("Laube");
     expect(moved.lastMove?.path).toEqual([4, 7]);
@@ -211,18 +214,19 @@ describe("FamilieParty – Rundenkern", () => {
     expect(() => freeRollFamilieParty(free, selina.id, T + 11, () => 0)).toThrow();
     free = clearMinigame(free);
     const normal = rollFamilieParty(free, selina.id, T + 12, () => 0);
-    // Aufwind gilt weiter: von Feld 2 über den Stadtpark auf die Laube.
-    expect(normal.positions[selina.id]).toBe("local-laube");
-    expect(normal.lastMove?.shortcut).toContain("Laube");
+    // Aufwind gilt weiter: von Feld 2 bis zur Gabelung Stadtpark.
+    expect(normal.positions[selina.id]).toBe("local-stadtpark");
+    expect(normal.phase).toBe("gabelung");
   });
 
-  it("verdoppelt Schlüssel in der letzten Runde", () => {
+  it("verdoppelt in den letzten fünf Runden nur Taler, keine Schlüssel", () => {
     const room = started({ durationMin: 15, lastRoundDouble: true });
     room.round = room.totalRounds;
     room.turnIndex = 0;
     const moved = rollFamilieParty(room, nico.id, T + 10, () => 0);
     expect(moved.lastField?.doubled).toBe(true);
-    expect(moved.keys[nico.id].haus).toBe(2);
+    expect(moved.keys[nico.id].haus).toBe(1);
+    expect(moved.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS);
   });
 
   it("beendet nach der letzten Runde im Finale-Zustand", () => {

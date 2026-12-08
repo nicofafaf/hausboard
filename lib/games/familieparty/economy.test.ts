@@ -11,6 +11,7 @@ import {
   betFamiliePartyMinigame,
   buyFamiliePartyItem,
   challengeFamiliePartyDuel,
+  chooseFamiliePartyJunction,
   familiePartyOdds,
   inputFamiliePartyMinigame,
   openFamiliePartyMinigame,
@@ -106,6 +107,8 @@ describe("FamilieParty – Wirtschaft", () => {
   it("lässt den Glückswürfel 1 bis 10 wählen", () => {
     let room = withItem(newRoom(), nico.id, "glueckswuerfel");
     room = useFamiliePartyItem(room, nico.id, "glueckswuerfel", T + 10, { value: 10 });
+    expect(room.phase).toBe("gabelung");
+    room = chooseFamiliePartyJunction(room, nico.id, "local-ballei", T + 11);
     expect(room.positions[nico.id]).toBe("local-scala");
     expect(room.lastRoll?.die).toBe(10);
     expect(room.inventory[nico.id]).toEqual([]);
@@ -124,10 +127,12 @@ describe("FamilieParty – Wirtschaft", () => {
 
   it("lässt das Bukowski-Armband am Nachtfeld mindestens 3 würfeln", () => {
     let room = withItem(newRoom(), nico.id, "bukowski");
-    room.positions[nico.id] = 15;
+    room.positions[nico.id] = "local-bukowski";
     room = rollFamilieParty(room, nico.id, T + 10, () => 0);
     expect(room.lastRoll?.die).toBe(3);
-    expect(room.positions[nico.id]).toBe("schluesselfund-rostig");
+    expect(room.phase).toBe("gabelung");
+    room = chooseFamiliePartyJunction(room, nico.id, "schluesselfund-rostig", T + 11);
+    expect(room.positions[nico.id]).toBe("local-schleuse-horkheim");
     expect(room.inventory[nico.id]).toContain("bukowski");
   });
 

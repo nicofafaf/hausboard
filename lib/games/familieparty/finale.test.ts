@@ -166,7 +166,7 @@ describe("FamilieParty – Finale an der Schleuse", () => {
     expect(room.finale?.result?.winnerNames.length).toBeGreaterThan(0);
   });
 
-  it("verdoppelt Schlüssel in der letzten Runde und startet danach das Finale", () => {
+  it("gibt in der letzten Runde einen Schlüssel und startet danach das Finale", () => {
     let room = roomWith(2, { lastRoundDouble: true });
     room.totalRounds = 1;
     room.round = 1;
@@ -180,7 +180,7 @@ describe("FamilieParty – Finale an der Schleuse", () => {
     room = clearMinigame(room);
     room = resolveFamiliePartyField(room, B.id, T + 40);
     room = clearMinigame(room);
-    expect(totalKeys(room.keys[A.id])).toBe(2);
+    expect(totalKeys(room.keys[A.id])).toBe(1);
     expect(room.phase).toBe("finale");
     expect(room.finale?.status).toBe("lauf");
   });

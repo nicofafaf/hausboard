@@ -236,6 +236,7 @@ export type GamePhase =
   | "aufloesung"
   | "wurf"
   | "feld"
+  | "gabelung"
   | "finale"
   | "ergebnis";
 
@@ -544,6 +545,21 @@ export interface FamiliePartyRoll {
   free: boolean;
 }
 
+export interface FamiliePartyJunctionOption {
+  to: string;
+  label: string;
+  shortcut: boolean;
+  cost: number;
+}
+
+export interface FamiliePartyJunction {
+  playerId: string;
+  nodeId: string;
+  /** Schritte nach der Wahl; 0 = exakt auf der Gabelung gelandet. */
+  remainingSteps: number;
+  options: FamiliePartyJunctionOption[];
+}
+
 export interface FamiliePartyMove {
   playerId: string;
   from: number;
@@ -591,7 +607,10 @@ export interface FamiliePartyRoom extends BaseRoom {
   lastShop: FamiliePartyShopPurchase | null;
   lastItemUse: FamiliePartyItemUse | null;
   extraRolls: Record<string, number>;
-  routeChoices: Record<string, "main" | "shortcut" | null>;
+  /** Legacy-Stadtplan ("main"/"shortcut") oder eine konkrete Knoten-ID. */
+  routeChoices: Record<string, string | null>;
+  /** Offene Wegwahl an einer Gabelung; blockiert Würfeln und Feldabschluss. */
+  junction: FamiliePartyJunction | null;
   encounter: FamiliePartyEncounter | null;
   messages: FamiliePartyMessage[];
   duel: FamiliePartyDuel | null;
