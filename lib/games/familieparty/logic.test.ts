@@ -65,40 +65,43 @@ describe("FamilieParty – Stadtkarte", () => {
     expect(CITY_FIELDS).toHaveLength(20);
     expect(CITY_QUARTERS).toHaveLength(5);
     expect(new Set(CITY_FIELDS.map((field) => field.quarter)).size).toBe(5);
-    expect(CITY_FIELDS[0].name).toBe("Neckarsulm Altstadt");
+    expect(CITY_FIELDS[0].name).toBe("Marktplatz Neckarsulm");
     expect(CITY_FIELDS[CITY_FINAL_INDEX].name).toBe("Schleuse Horkheim");
     expect(CITY_FIELDS[CITY_FINAL_INDEX].kind).toBe("sluice");
-    expect(CITY_FIELDS.map((field) => field.name)).toEqual(
-      expect.arrayContaining([
-        "Zweirad- und NSU-Museum",
-        "Audi Forum",
-        "Stadtkirche",
-        "Neckarsteg",
-        "Hafen",
-        "Radweg am Kanal",
-        "Heilbronn Hbf",
-        "Kilianskirche",
-        "Marktplatz mit Rathaus",
-        "Neckarturm",
-        "experimenta",
-        "Bildungscampus",
-        "Deutschhof",
-        "Stadtgalerie",
-        "Bukowski Hafenstraße 36",
-        "Theresienwiese",
-        "Trappensee",
-        "Wartberg",
-      ]),
-    );
+    expect(CITY_FIELDS.map((field) => field.name)).toEqual([
+      "Marktplatz Neckarsulm",
+      "Deutsches Zweirad- und NSU-Museum",
+      "Audi Forum",
+      "Neckarsulmer Weindorf",
+      "Stadtpark Neckarsulm",
+      "Ballei Neckarsulm",
+      "Duell am Neckar",
+      "Laube",
+      "Ereignis am Neckar",
+      "Scheuerberg",
+      "Scala-Kino",
+      "Nacht am Neckar",
+      "Ereignis vor Böckingen",
+      "Taler-Runde am Weg",
+      "Goldener Schlüsselfund",
+      "Bukowski",
+      "Taler-Runde vor Horkheim",
+      "Duell vor Horkheim",
+      "Rostiger Schlüsselfund",
+      "Schleuse Horkheim",
+    ]);
     expect(new Set(CITY_FIELDS.map((field) => field.kind))).toEqual(
-      new Set(["normal", "event", "key", "encounter", "shop", "sluice"]),
+      new Set(["normal", "event", "key", "encounter", "shop", "sluice", "night"]),
     );
   });
 
   it("verbindet die Felder fest und hat genau zwei Abkürzungen", () => {
     expect(CITY_PATHS.filter((path) => path.kind === "main")).toHaveLength(19);
     expect(CITY_SHORTCUTS).toHaveLength(2);
-    expect(CITY_SHORTCUTS.map((shortcut) => shortcut.from)).toEqual(["neckarsteg", "wartberg"]);
+    expect(CITY_SHORTCUTS.map((shortcut) => shortcut.from)).toEqual([
+      "local-stadtpark",
+      "local-bukowski",
+    ]);
     for (const shortcut of CITY_SHORTCUTS) {
       const from = CITY_FIELDS.find((field) => field.id === shortcut.from)!;
       const to = CITY_FIELDS.find((field) => field.id === shortcut.to)!;
@@ -140,9 +143,9 @@ describe("FamilieParty – Rundenkern", () => {
     const room = started();
     const next = rollFamilieParty(room, nico.id, T + 10, () => 0);
     expect(next.lastRoll).toMatchObject({ playerId: nico.id, die: 1, steps: 1, tailwind: false });
-    expect(next.positions[nico.id]).toBe(1);
+    expect(next.positions[nico.id]).toBe("local-museum");
     expect(next.lastMove?.path).toEqual([1]);
-    expect(next.lastField?.fieldId).toBe("museum");
+    expect(next.lastField?.fieldId).toBe("local-museum");
     expect(next.keys[nico.id].haus).toBe(1);
     expect(next.phase).toBe("feld");
     expect(() => rollFamilieParty(next, nico.id, T + 11, () => 0)).toThrow();
@@ -165,8 +168,8 @@ describe("FamilieParty – Rundenkern", () => {
     atSteg.positions[nico.id] = 3;
     atSteg.turnIndex = 0;
     const moved = rollFamilieParty(atSteg, nico.id, T + 10, () => 0);
-    expect(moved.positions[nico.id]).toBe(7);
-    expect(moved.lastMove?.shortcut).toContain("Neckarsteg");
+    expect(moved.positions[nico.id]).toBe("local-laube");
+    expect(moved.lastMove?.shortcut).toContain("Laube");
     expect(moved.lastMove?.path).toEqual([4, 7]);
   });
 
@@ -186,13 +189,13 @@ describe("FamilieParty – Rundenkern", () => {
     const moved = rollFamilieParty(room, selina.id, T + 10, () => 1 / 6);
     expect(moved.lastRoll?.die).toBe(2);
     expect(moved.lastRoll?.tailwind).toBe(true);
-    expect(moved.positions[selina.id]).toBe(3);
+    expect(moved.positions[selina.id]).toBe("local-weindorf");
 
     const leaderRoom = started();
     leaderRoom.keys[nico.id] = { haus: 2, golden: 0, rostig: 0 };
     const leaderMove = rollFamilieParty(leaderRoom, nico.id, T + 10, () => 1 / 6);
     expect(leaderMove.lastRoll?.tailwind).toBe(false);
-    expect(leaderMove.positions[nico.id]).toBe(2);
+    expect(leaderMove.positions[nico.id]).toBe("local-audi-forum");
   });
 
   it("gibt dem eindeutig Letzten genau einen Gratiswurf", () => {
@@ -203,14 +206,14 @@ describe("FamilieParty – Rundenkern", () => {
     expect(free.phase).toBe("wurf");
     expect(free.turnIndex).toBe(1);
     expect(free.freeRollUsed).toContain(selina.id);
-    expect(free.positions[selina.id]).toBe(2);
+    expect(free.positions[selina.id]).toBe("local-audi-forum");
     expect(free.lastRoll?.free).toBe(true);
     expect(() => freeRollFamilieParty(free, selina.id, T + 11, () => 0)).toThrow();
     free = clearMinigame(free);
     const normal = rollFamilieParty(free, selina.id, T + 12, () => 0);
-    // Aufwind gilt weiter: von Feld 2 über den Neckarsteg auf den Hauptbahnhof.
-    expect(normal.positions[selina.id]).toBe(7);
-    expect(normal.lastMove?.shortcut).toContain("Neckarsteg");
+    // Aufwind gilt weiter: von Feld 2 über den Stadtpark auf die Laube.
+    expect(normal.positions[selina.id]).toBe("local-laube");
+    expect(normal.lastMove?.shortcut).toContain("Laube");
   });
 
   it("verdoppelt Schlüssel in der letzten Runde", () => {
@@ -242,7 +245,7 @@ describe("FamilieParty – Rundenkern", () => {
     const moved = rollFamilieParty(room, nico.id, T + 10, () => 0);
     const reconnected = joinRoom(moved, nico, T + 20) as FamiliePartyRoom;
     expect(reconnected.players).toHaveLength(2);
-    expect(reconnected.positions[nico.id]).toBe(1);
+    expect(reconnected.positions[nico.id]).toBe("local-museum");
     expect(reconnected.keys[nico.id].haus).toBe(1);
     expect(reconnected.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS);
   });
@@ -271,7 +274,7 @@ describe("FamilieParty – Rundenkern", () => {
     expect(restarted.players).toHaveLength(2);
     expect(restarted.phase).toBe("wurf");
     expect(restarted.round).toBe(1);
-    expect(restarted.positions[nico.id]).toBe(0);
+    expect(restarted.positions[nico.id]).toBe("local-marktplatz");
     expect(totalKeys(restarted.keys[nico.id])).toBe(0);
     expect(restarted.freeRollUsed).toEqual([]);
   });

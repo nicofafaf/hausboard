@@ -20,7 +20,9 @@ function choiceRoom(): FamiliePartyRoom {
   });
   const joined = joinRoom(base, bert, T + 1) as FamiliePartyRoom;
   const started = startRoom(joined, anna.id, T + 2) as FamiliePartyRoom;
-  return rollFamilieParty(started, anna.id, T + 10, () => 0.2);
+  const atEvent = structuredClone(started);
+  atEvent.positions[anna.id] = "local-laube";
+  return rollFamilieParty(atEvent, anna.id, T + 10, () => 0);
 }
 
 describe("FamilieParty – 1-aus-3-Wahl", () => {

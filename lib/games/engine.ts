@@ -132,6 +132,7 @@ import {
   type CityQuarter,
   type CityShortcut,
 } from "./familieparty/board";
+import { positionIndex } from "./familieparty/board-position";
 import type { RallyeRoom, SpielabendDiscipline, SpielabendRoom } from "./types";
 import {
   PIN_PLACES,
@@ -1799,7 +1800,9 @@ export function publicRoom(
     const scoped = isTv || isSpectator ? null : viewerId;
     const scopeMap = <T>(values: Record<string, T>): Record<string, T> =>
       scoped && scoped in values ? { [scoped]: values[scoped] } : scoped ? {} : values;
-    const visiblePosition = scoped ? (room.positions[scoped] ?? 0) : (turn ? (room.positions[turn.id] ?? 0) : 0);
+    const visiblePosition = positionIndex(
+      scoped ? room.positions[scoped] : turn ? room.positions[turn.id] : undefined,
+    );
     const current = isTv || scoped ? cityFieldByIndex(visiblePosition) : null;
     const leaders = familiePartyLeaderIds(room);
     const board =
@@ -1811,14 +1814,14 @@ export function publicRoom(
           }
         : null;
     const myTurn = Boolean(scoped && turn?.id === scoped);
-    const field = scoped ? cityFieldByIndex(room.positions[scoped] ?? 0) : null;
+    const field = scoped ? cityFieldByIndex(positionIndex(room.positions[scoped])) : null;
     const duelTargets =
       scoped && myTurn && !room.duel && !room.minigame
         ? room.players
             .filter((player) => player.id !== scoped)
             .filter(
               (player) =>
-                (room.positions[player.id] ?? 0) === (room.positions[scoped] ?? 0) ||
+                positionIndex(room.positions[player.id]) === positionIndex(room.positions[scoped]) ||
                 field?.kind === "encounter",
             )
             .map((player) => ({ id: player.id, name: player.name }))
@@ -1852,7 +1855,9 @@ export function publicRoom(
       turnName: turn?.name ?? null,
       round: room.round,
       totalRounds: room.totalRounds,
-      positions: scopeMap(room.positions),
+      positions: Object.fromEntries(
+        Object.entries(scopeMap(room.positions)).map(([id, value]) => [id, positionIndex(value)]),
+      ),
       keys: scopeMap(room.keys),
       coins: scopeMap(room.coins),
       leaderIds: leaders,

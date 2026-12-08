@@ -430,8 +430,10 @@ describe("FamilieParty – Minispiel im Raum", () => {
     });
     const joined = joinRoom(base, bert, T + 1) as FamiliePartyRoom;
     const started = startRoom(joined, anna.id, T + 2) as FamiliePartyRoom;
-    const atEvent = rollFamilieParty(started, anna.id, T + 10, () => 0.2);
-    expect(atEvent.positions[anna.id]).toBe(2);
+    const atEventStart = structuredClone(started);
+    atEventStart.positions[anna.id] = "local-laube";
+    const atEvent = rollFamilieParty(atEventStart, anna.id, T + 10, () => 0);
+    expect(atEvent.positions[anna.id]).toBe("ereignis-neckar");
     expect(atEvent.minigame?.gameId).toBeTruthy();
     expect(atEvent.minigame?.status).toBe("auswahl");
     expect(atEvent.minigame?.offerEndsAt).toBeNull();

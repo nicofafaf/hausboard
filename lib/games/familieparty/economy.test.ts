@@ -97,7 +97,7 @@ describe("FamilieParty – Wirtschaft", () => {
   it("setzt die Fahrkarte als Bewegung ohne Wurf ein", () => {
     let room = withItem(newRoom(), nico.id, "fahrkarte");
     room = useFamiliePartyItem(room, nico.id, "fahrkarte", T + 10);
-    expect(room.positions[nico.id]).toBe(3);
+    expect(room.positions[nico.id]).toBe("local-weindorf");
     expect(room.phase).toBe("feld");
     expect(room.inventory[nico.id]).toEqual([]);
     expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS);
@@ -106,7 +106,7 @@ describe("FamilieParty – Wirtschaft", () => {
   it("lässt den Glückswürfel 1 bis 10 wählen", () => {
     let room = withItem(newRoom(), nico.id, "glueckswuerfel");
     room = useFamiliePartyItem(room, nico.id, "glueckswuerfel", T + 10, { value: 10 });
-    expect(room.positions[nico.id]).toBe(10);
+    expect(room.positions[nico.id]).toBe("local-scala");
     expect(room.lastRoll?.die).toBe(10);
     expect(room.inventory[nico.id]).toEqual([]);
   });
@@ -119,7 +119,7 @@ describe("FamilieParty – Wirtschaft", () => {
     expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS + 3);
     expect(room.inventory[nico.id]).toEqual([]);
     expect(room.lastItemUse?.text).toContain("Abkürzung");
-    expect(room.lastItemUse?.text).toContain("Wartberg");
+    expect(room.lastItemUse?.text).toContain("Horkheim");
   });
 
   it("lässt das Bukowski-Armband am Nachtfeld mindestens 3 würfeln", () => {
@@ -127,7 +127,7 @@ describe("FamilieParty – Wirtschaft", () => {
     room.positions[nico.id] = 15;
     room = rollFamilieParty(room, nico.id, T + 10, () => 0);
     expect(room.lastRoll?.die).toBe(3);
-    expect(room.positions[nico.id]).toBe(18);
+    expect(room.positions[nico.id]).toBe("schluesselfund-rostig");
     expect(room.inventory[nico.id]).toContain("bukowski");
   });
 
@@ -158,7 +158,7 @@ describe("FamilieParty – Wirtschaft", () => {
     let room = withItem(newRoom(), nico.id, "bootsschluessel");
     room.positions[nico.id] = 2;
     room = useFamiliePartyItem(room, nico.id, "bootsschluessel", T + 10);
-    expect(room.positions[nico.id]).toBe(7);
+    expect(room.positions[nico.id]).toBe("local-laube");
     expect(room.lastMove?.shortcut).toContain("Bootsschlüssel");
     expect(room.inventory[nico.id]).toEqual([]);
   });
@@ -180,15 +180,15 @@ describe("FamilieParty – Wirtschaft", () => {
     room = useFamiliePartyItem(room, nico.id, "stadtplan", T + 10, { route: "main" });
     expect(room.routeChoices[nico.id]).toBe("main");
     room = rollFamilieParty(room, nico.id, T + 20, () => 0);
-    expect(room.positions[nico.id]).toBe(4);
+    expect(room.positions[nico.id]).toBe("local-stadtpark");
     expect(room.lastMove?.shortcut).toBeNull();
   });
 
   it("weicht mit dem Bukowski-Armband einer Begegnung aus", () => {
     let room = withItem(newRoom(), nico.id, "bukowski");
-    room.positions[nico.id] = 8;
+    room.positions[nico.id] = "local-ballei";
     room = rollFamilieParty(room, nico.id, T + 10, () => 0);
-    expect(room.positions[nico.id]).toBe(9);
+    expect(room.positions[nico.id]).toBe("duell-neckar");
     expect(room.encounter?.playerId).toBe(nico.id);
     room = useFamiliePartyItem(room, nico.id, "bukowski", T + 20);
     expect(room.encounter).toBeNull();
@@ -198,7 +198,7 @@ describe("FamilieParty – Wirtschaft", () => {
 
   it("zahlt ohne Armband die Begegnung und gewährt die Schleusen-Marke", () => {
     let room = newRoom();
-    room.positions[nico.id] = 8;
+    room.positions[nico.id] = "local-ballei";
     room = rollFamilieParty(room, nico.id, T + 10, () => 0);
     room = resolveFamiliePartyField(room, nico.id, T + 20);
     expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS - 2);
@@ -305,9 +305,9 @@ describe("FamilieParty – Wetten", () => {
 
   it("startet nur am Ereignisfeld und nicht aus der Lobby", () => {
     const room = newRoom(3);
-    room.positions[nico.id] = 2;
+    room.positions[nico.id] = "ereignis-neckar";
     const opened = openFamiliePartyMinigame(room, nico.id, T + 10, () => 0.4);
-    expect(opened.minigame?.fieldId).toBe("audi");
+    expect(opened.minigame?.fieldId).toBe("ereignis-neckar");
     const lobby = createRoom("familieparty", nico, "8081", T, { maxPlayers: 4 });
     expect(() => openFamiliePartyMinigame(lobby as FamiliePartyRoom, nico.id, T + 1)).toThrow();
   });

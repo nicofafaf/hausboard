@@ -557,7 +557,7 @@ export interface FamiliePartyMove {
 export interface FamiliePartyFieldResult {
   fieldId: string;
   name: string;
-  kind: "normal" | "event" | "key" | "encounter" | "shop" | "sluice";
+  kind: "normal" | "event" | "key" | "encounter" | "shop" | "sluice" | "night";
   quarter: string;
   text: string;
   key: FamiliePartyKey | null;
@@ -573,7 +573,8 @@ export interface FamiliePartyRoom extends BaseRoom {
   maxPlayers: number;
   lastRoundDouble: boolean;
   drinks: boolean;
-  positions: Record<string, number>;
+  /** Knoten-ID je Person; alte Spielstände dürfen noch Zahlen enthalten. */
+  positions: Record<string, string | number>;
   keys: Record<string, FamiliePartyKeys>;
   coins: Record<string, number>;
   turnIndex: number;

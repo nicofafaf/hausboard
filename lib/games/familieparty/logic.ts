@@ -21,13 +21,14 @@ import {
   CITY_FIELDS,
   CITY_FINAL_INDEX,
   CITY_SHORTCUTS,
-  CITY_START_INDEX,
   cityFieldByIndex,
   cityFieldIndex,
   fieldKindLabel,
   keyName,
   shortcutFromIndex,
+  CITY_START_NODE,
 } from "./board";
+import { positionIndex, positionNodeId } from "./board-position";
 import {
   FAMILIE_PARTY_ITEMS,
   familiePartyItem,
@@ -237,7 +238,7 @@ export function familiePartyKeysLabel(keys: FamiliePartyKeys | undefined): strin
 function scoreOf(room: FamiliePartyRoom, playerId: string): ScoreTuple {
   return [
     totalKeys(room.keys[playerId]),
-    room.positions[playerId] ?? CITY_START_INDEX,
+    positionIndex(room.positions[playerId]),
     room.coins[playerId] ?? FAMILIE_PARTY_START_COINS,
   ];
 }
@@ -281,7 +282,7 @@ export function refreshFamiliePartyLeaders(room: FamiliePartyRoom): void {
 
 /** Neue Person im Raum: Startwerte nur einmal setzen, Reconnect behält alles. */
 export function ensureFamiliePartyPlayer(room: FamiliePartyRoom, playerId: string): void {
-  if (!(playerId in room.positions)) room.positions[playerId] = CITY_START_INDEX;
+  if (!(playerId in room.positions)) room.positions[playerId] = CITY_START_NODE;
   if (!(playerId in room.keys)) room.keys[playerId] = emptyFamiliePartyKeys();
   if (!(playerId in room.coins)) room.coins[playerId] = FAMILIE_PARTY_START_COINS;
   if (!(playerId in room.inventory)) room.inventory[playerId] = [];
@@ -336,7 +337,7 @@ function isSpectator(room: FamiliePartyRoom, playerId: string): boolean {
 }
 
 function zeroPlayerState(room: FamiliePartyRoom): void {
-  room.positions = Object.fromEntries(room.players.map((player) => [player.id, CITY_START_INDEX]));
+  room.positions = Object.fromEntries(room.players.map((player) => [player.id, CITY_START_NODE]));
   room.keys = Object.fromEntries(room.players.map((player) => [player.id, emptyFamiliePartyKeys()]));
   room.coins = Object.fromEntries(
     room.players.map((player) => [player.id, FAMILIE_PARTY_START_COINS]),
@@ -416,7 +417,7 @@ function applyField(
   now: number,
   shortcut: string | null,
 ): FamiliePartyFieldResult {
-  const field = cityFieldByIndex(room.positions[playerId] ?? CITY_START_INDEX) ?? CITY_FIELDS[0];
+  const field = cityFieldByIndex(positionIndex(room.positions[playerId])) ?? CITY_FIELDS[0];
   const doubled = room.lastRoundDouble && room.round >= room.totalRounds;
   let reward: string | null = null;
 
@@ -468,7 +469,7 @@ function performMove(
   const player = next.players.find((entry) => entry.id === playerId);
   if (!player) throw new Error("Nicht in dieser Runde.");
 
-  const from = next.positions[playerId] ?? CITY_START_INDEX;
+  const from = positionIndex(next.positions[playerId]);
   const nightArmband = hasItem(next, playerId, "bukowski") && from === 15;
   const rolled = nightArmband ? Math.max(3, die) : die;
   const leaders = familiePartyLeaderIds(next);
@@ -495,7 +496,7 @@ function performMove(
   }
   next.routeChoices[playerId] = null;
 
-  next.positions[playerId] = cursor;
+  next.positions[playerId] = positionNodeId(cursor);
   next.lastRoll = { playerId, die: rolled, steps, tailwind, free };
   next.lastMove = { playerId, from, to: cursor, steps, path, shortcut };
   const result = applyField(next, playerId, now, shortcut);
@@ -1566,9 +1567,9 @@ export function challengeFamiliePartyDuel(
   if (coinsOf(room, challengerId) < stake || coinsOf(room, targetId) < stake) {
     throw new Error("Beide brauchen genug Taler für den Einsatz.");
   }
-  const position = room.positions[challengerId] ?? CITY_START_INDEX;
+  const position = positionIndex(room.positions[challengerId]);
   const field = cityFieldByIndex(position);
-  const sameField = (room.positions[targetId] ?? CITY_START_INDEX) === position;
+  const sameField = positionIndex(room.positions[targetId]) === position;
   if (!sameField && field?.kind !== "encounter") {
     throw new Error("Duell nur am selben Feld oder auf einem Begegnungsfeld.");
   }
@@ -1635,7 +1636,7 @@ export function openFamiliePartyMinigame(
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   assertTurn(room, playerId);
   assertNoOpenOverlay(room);
-  const field = cityFieldByIndex(room.positions[playerId] ?? CITY_START_INDEX);
+  const field = cityFieldByIndex(positionIndex(room.positions[playerId]));
   if (field?.kind !== "event") throw new Error("Die Glücksrunde startet an einem Ereignisfeld.");
   return startFamiliePartyMinigame(
     room,
@@ -1789,10 +1790,10 @@ export function useFamiliePartyItem(
 
   if (item.id === "bootsschluessel") {
     if (next.phase !== "wurf") throw new Error("Der Bootsschlüssel gilt vor dem Wurf.");
-    const from = next.positions[playerId] ?? CITY_START_INDEX;
+    const from = positionIndex(next.positions[playerId]);
     if (from >= 7) throw new Error("Der Neckarsteg liegt hinter dir.");
     removeItem(next, playerId, item.id);
-    next.positions[playerId] = 7;
+    next.positions[playerId] = positionNodeId(7);
     next.lastRoll = { playerId, die: 0, steps: 7 - from, tailwind: false, free: false };
     next.lastMove = {
       playerId,
@@ -1809,12 +1810,12 @@ export function useFamiliePartyItem(
   }
 
   if (item.id === "taschenlampe") {
-    if (next.phase !== "feld" || (next.positions[playerId] ?? CITY_START_INDEX) !== 15) {
+    if (next.phase !== "feld" || positionIndex(next.positions[playerId]) !== 15) {
       throw new Error("Die Taschenlampe wirkt nur am Nachtfeld Bukowski.");
     }
     removeItem(next, playerId, item.id);
     addCoins(next, playerId, FAMILIE_PARTY_LAMP_BONUS);
-    const position = next.positions[playerId] ?? CITY_START_INDEX;
+    const position = positionIndex(next.positions[playerId]);
     const nextShortcut =
       CITY_SHORTCUTS.find((shortcut) => cityFieldIndex(shortcut.from) >= position) ?? null;
     if (next.lastField) {
@@ -1876,7 +1877,7 @@ export function useFamiliePartyItem(
   }
 
   if (item.id === "schleusenmarke") {
-    if ((next.positions[playerId] ?? CITY_START_INDEX) !== CITY_FINAL_INDEX) {
+    if (positionIndex(next.positions[playerId]) !== CITY_FINAL_INDEX) {
       throw new Error("Die Schleusen-Marke gilt erst an der Schleuse.");
     }
     removeItem(next, playerId, item.id);
@@ -1892,7 +1893,7 @@ export function familiePartyRanking(room: FamiliePartyRoom): FamiliePartyRanking
   return [...room.players]
     .map((player) => {
       const value = totalKeys(room.keys[player.id]);
-      const position = (room.positions[player.id] ?? CITY_START_INDEX) + 1;
+      const position = positionIndex(room.positions[player.id]) + 1;
       const coins = room.coins[player.id] ?? FAMILIE_PARTY_START_COINS;
       return {
         playerId: player.id,
