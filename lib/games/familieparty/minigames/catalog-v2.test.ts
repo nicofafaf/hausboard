@@ -82,8 +82,17 @@ describe("FamilieParty – 30er-Katalog (Etappe 0)", () => {
     }
   });
 
-  it("hält die 30 neuen Karten unfertig und die acht alten Legacy-Karten startbar", () => {
-    expect(MINIGAME_CATALOG.every((game) => game.implemented === false)).toBe(true);
+  it("führt die ersten sechs Karten als fertig und die übrigen 24 als offen", () => {
+    const fertig = MINIGAME_CATALOG.filter((game) => game.implemented).map((game) => game.id);
+    expect(fertig).toEqual([
+      "karte-01-hafen-blitz",
+      "karte-02-zahlenjagd-campus",
+      "karte-03-merkfolge-kilianskirche",
+      "karte-04-neckarturm-wie-weit",
+      "karte-05-altstadt-wo-war-das",
+      "karte-06-rathaus-sortieren",
+    ]);
+    expect(MINIGAME_CATALOG.filter((game) => !game.implemented)).toHaveLength(24);
     expect(MINIGAME_CATALOG.every((game) => game.legacy === false)).toBe(true);
     expect(LEGACY_MINIGAMES).toHaveLength(8);
     expect(LEGACY_MINIGAMES.every((game) => game.implemented && game.legacy)).toBe(true);

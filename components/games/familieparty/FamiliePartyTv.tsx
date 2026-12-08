@@ -616,6 +616,12 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
             </p>
           ) : (
             <>
+              {tv.image ? (
+                <figure className="fp-game__photo">
+                  <img src={tv.image.src} alt={tv.image.alt} />
+                  <figcaption>{tv.image.credit}</figcaption>
+                </figure>
+              ) : null}
               <ol
                 className={`fp-game__grid fp-game__grid--${tv.columns}`}
                 aria-label={`${game.title} Bühne`}

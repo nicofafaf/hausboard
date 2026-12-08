@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   familyPartyDeckGuarantees,
+  implementedCatalogCards,
   planEtappe0Deck,
+  planEtappe1Deck,
   planFamilyPartyDeck,
   type FamilyDeckCard,
 } from "./deck";
-import { LEGACY_MINIGAMES } from "./catalog";
+import { LEGACY_MINIGAMES, MINIGAME_CATALOG } from "./catalog";
 
 function fixture(): FamilyDeckCard[] {
   return [
@@ -111,6 +113,45 @@ describe("FamilieParty – Deck (Etappe 0)", () => {
         expect(deck.slice(index - 3, index).map((card) => card.id)).not.toContain(deck[index].id);
       }
     }
+  });
+
+  it("zieht in Etappe 1 die sechs fertigen Karten und die acht Legacy-Karten", () => {
+    const fertig = implementedCatalogCards();
+    expect(fertig.map((card) => card.id).sort()).toEqual(
+      MINIGAME_CATALOG.filter((game) => game.implemented)
+        .map((game) => game.id)
+        .sort(),
+    );
+    expect(fertig.every((card) => card.mode === "ffa")).toBe(true);
+
+    const erlaubt = new Set<string>([
+      ...LEGACY_MINIGAMES.map((game) => game.id),
+      ...fertig.map((card) => card.id),
+    ]);
+    for (let run = 0; run < 2_000; run += 1) {
+      const deck = planEtappe1Deck({ rounds: 6, players: 4 });
+      expect(deck).toHaveLength(6);
+      for (const card of deck) expect(erlaubt.has(card.id), card.id).toBe(true);
+      // Jede Karte belegt genau ihr eigenes Feld: keine Karte steht für zwei Spiele.
+      for (const card of deck) {
+        const treffer = MINIGAME_CATALOG.filter((game) => game.id === card.id);
+        expect(treffer.length, card.id).toBeLessThanOrEqual(1);
+      }
+      for (let index = 3; index < deck.length; index += 1) {
+        expect(deck.slice(index - 3, index).map((card) => card.id)).not.toContain(deck[index].id);
+      }
+    }
+  });
+
+  it("hält jede fertige Karte im Deck erreichbar und keine doppelt", () => {
+    const ids = implementedCatalogCards().map((card) => card.id);
+    // Die Bildkarte steht nur im Deck, solange ein lizenziertes Foto vorliegt.
+    expect(ids.includes("karte-05-altstadt-wo-war-das")).toBe(true);
+    const seen = new Set<string>();
+    for (let run = 0; run < 2_000; run += 1) {
+      for (const card of planEtappe1Deck({ rounds: 6, players: 4 })) seen.add(card.id);
+    }
+    for (const id of ids) expect(seen.has(id), id).toBe(true);
   });
 
   it("bricht mit klarer Meldung ab, wenn der Katalog die Garantien nicht hergibt", () => {

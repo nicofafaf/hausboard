@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "hinweis": "Nur lizenziert belegte Ortsfotos. Jede Zeile nennt Quelle, Lizenz und Urheber; ein Feld ohne vollständigen Nachweis wird nicht geladen und die Karte fällt aus dem Deck.",
+  "raster": { "columns": 5, "rows": 4 },
+  "fotos": [
+    {
+      "id": "heidelberg-schloss",
+      "ort": "Heidelberg",
+      "motiv": "das Schloss auf dem Hügel",
+      "src": "/images/wo-liegt-was/places/dach-heidelberg.jpg",
+      "alt": "Blick über den Neckar auf die Heidelberger Altstadt mit Schloss und Alter Brücke",
+      "feld": 6,
+      "credit": {
+        "source": "Wikimedia Commons",
+        "license": "CC BY-SA 3.0",
+        "author": "Miholz",
+        "url": "https://commons.wikimedia.org/wiki/File:Heidelberg_corr.jpg"
+      }
+    },
+    {
+      "id": "freiburg-muenster",
+      "ort": "Freiburg im Breisgau",
+      "motiv": "die beiden Münstertürme",
+      "src": "/images/wo-liegt-was/places/dach-freiburg.jpg",
+      "alt": "Blick vom Schlossberg über die Dächer von Freiburg zum Münster",
+      "feld": 9,
+      "credit": {
+        "source": "Wikimedia Commons",
+        "license": "CC BY-SA 4.0",
+        "author": "H.Helmlechner",
+        "url": "https://commons.wikimedia.org/wiki/File:Schlossbergblick_Freiburg_i._B._14.jpg"
+      }
+    },
+    {
+      "id": "salzburg-festung",
+      "ort": "Salzburg",
+      "motiv": "die Festung auf dem Berg",
+      "src": "/images/wo-liegt-was/places/dach-salzburg.jpg",
+      "alt": "Blick über die Salzburger Altstadt zur Festung Hohensalzburg",
+      "feld": 8,
+      "credit": {
+        "source": "Wikimedia Commons",
+        "license": "CC BY 3.0",
+        "author": "Andreas Praefcke",
+        "url": "https://commons.wikimedia.org/wiki/File:Salzburg_Altstadt_vom_M%C3%B6nchsberg.jpg"
+      }
+    },
+    {
+      "id": "graz-uhrturm",
+      "ort": "Graz",
+      "motiv": "der Uhrturm auf dem Schlossberg",
+      "src": "/images/wo-liegt-was/places/dach-graz.jpg",
+      "alt": "Blick über die Dächer von Graz zum Uhrturm auf dem Schlossberg",
+      "feld": 7,
+      "credit": {
+        "source": "Wikimedia Commons",
+        "license": "CC BY-SA 3.0 at",
+        "author": "Ralf Roletschek",
+        "url": "https://commons.wikimedia.org/wiki/File:16-07-06-Rathaus_Graz_Turmblick-RR2_0275.jpg"
+      }
+    }
+  ]
+}

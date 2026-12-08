@@ -93,3 +93,85 @@ Regressionsschutz eingecheckt.
   belastbaren Belege.
 - Kein vollständiger Durchlauf auf einem echten Zweitgerät; die zweite Person
   wurde über eine bestehende Sitzung im selben Browser ausgeführt.
+
+## Etappe 1 – die ersten sechs Katalogkarten
+
+Die ersten sechs der 30 Katalogkarten sind gebaut, im Katalog als
+`implemented: true` markiert und über `FAMILY_MINIGAME_IDS` im Modulbestand.
+Alle sechs sind Zeitspiele mit Punkten je Spieler; die Übung läuft am TV als
+echte gemeinsame Runde und zählt nicht.
+
+| Karte | Datei | Form | Dauer | Wertung |
+| --- | --- | --- | --- | --- |
+| 01 Hafen-Blitz | `minigame-01-hafen-blitz.ts` | Zeit | 8 s | Treffer minus Fehltipps; Grün tippen, Rot stehen lassen |
+| 02 Zahlenjagd am Campus | `minigame-02-zahlenjagd-campus.ts` | Zeit | 10 s | Treffer; Stufe nach Runde: Suchen → Differenz → Produkt, Fehltipp 200 ms Sperre |
+| 03 Merkfolge an der Kilianskirche | `minigame-03-merkfolge-kilianskirche.ts` | Zeit | 13 s | Länge der längsten fehlerfreien Folge, ein Schritt ≥ 600 ms |
+| 04 Neckarturm: Wie weit? | `minigame-04-neckarturm-wie-weit.ts` | Schätzen | 10 s | kleinste Abweichung zur echten Strecke in Metern |
+| 05 Altstadt: Wo war das? | `minigame-05-altstadt-wo-war-das.ts` | Schätzen | 12 s | Feldabstand im 5×4-Raster, kleinste Summe |
+| 06 Rathaus: Sortieren | `minigame-06-rathaus-sortieren.ts` | Zeit | 15 s | richtige Nachbarschaftspaare, „Fertig“ in der Zeit gibt ein Paar Bonus |
+
+### Was außerdem entstand
+
+- `minigames/karten-common.ts`: gemeinsame Helfer (Kopie, Zufallszugriff,
+  TV-/Handy-Grundsicht, Feldbeschriftung) statt sechsmal derselben Funktion.
+- `data/familieparty/orts_fotos.json`: der Ortsfoto-Katalog für Karte 05.
+- `catalog.ts`: sechs neue Meta-Einträge mit `practiceMs` (15 s für A/B,
+  20 s für D) und `implemented: true` für genau diese sechs Karten; die
+  Übungsdauer der Legacy-Karten bleibt unverändert.
+- `framework.ts`: die sechs IDs im Modulbestand; `games.ts`: Registrierung
+  über `KARTEN_MODULES`, je Karte eine eigene Datei.
+- `deck.ts`: `implementedCatalogCards()` und `planEtappe1Deck()` legen die
+  fertigen Karten mit dem Modus ihrer Karte ins Deck; die Gewichtung bleibt
+  die von `planFamilyPartyDeck`, Bildkarten ohne Foto fallen heraus.
+- Handy: neue Modi `grid` (Rasterflächen, 320 px vier Spalten) und `range`
+  (Schieberegler plus großer Bestätigen-Knopf), `sequence` mit eigener
+  Feldzahl, `choice` als große Trefferflächen.
+- TV: lizenziertes Foto mit Bildnachweis über dem Raster, flachere Kacheln
+  für fünf Spalten.
+- Lokaler Brettabend (`v2/MinigameHeat.tsx`): Raster und Regler ergänzt,
+  damit die neuen Karten auch dort bedienbar sind.
+
+### Tests
+
+| Test | Inhalt |
+| --- | --- |
+| `minigame-01-hafen-blitz.test.ts` | Signalfolge, Treffer/Fehltipp, Wertung, Übung ohne Wertung und Rekord |
+| `minigame-02-zahlenjagd-campus.test.ts` | Feld, 200-ms-Sperre, kein Doppeltreffer, Stufen nach Runde, Übung ohne Wertung |
+| `minigame-03-merkfolge-kilianskirche.test.ts` | Vormachen, Verlängerung, Fehler, Übung ohne Wertung |
+| `minigame-04-neckarturm-wie-weit.test.ts` | eine Schätzung je Person, Abweichung, Auflösung, Übung ohne Wertung |
+| `minigame-05-altstadt-wo-war-das.test.ts` | Fotokatalog, Feldabstand, Bildnachweis, Übung ohne Wertung |
+| `minigame-06-rathaus-sortieren.test.ts` | Sortieren, Nachbarschaftspaare, Fertig-Bonus, Übung ohne Wertung |
+| `karten-partie.test.ts` | vollständige Partie mit allen sechs neuen Karten bis zur Siegerehrung |
+| `deck.test.ts` | Etappe-1-Deck zieht nur fertige Karten, jede Karte belegt ein Feld, Bildkarte nur mit Foto |
+| `catalog-v2.test.ts`, `minigame-pool.test.ts`, `choice.test.ts` | Katalogstand und Zählungen (37 Module) nachgezogen |
+
+### Screenshots
+
+In `docs/screenshots/`, je Karte am TV mit 1280 × 720 und am Handy mit
+390 × 844 und 320 × 568:
+
+`karte-01-hafen-blitz-…`, `karte-02-zahlenjagd-campus-…`,
+`karte-03-merkfolge-kilianskirche-…`, `karte-04-neckarturm-wie-weit-…`,
+`karte-05-altstadt-wo-war-das-…`, `karte-06-rathaus-sortieren-…`
+(jeweils `-tv-1280.png`, `-pad-390.png`, `-pad-320.png`).
+
+### Prüfungen
+
+| Befehl | Ergebnis |
+| --- | --- |
+| `npx tsc --noEmit` | 0 |
+| `npx vitest run` | TESTS_LINE |
+| `npm run build` | 0 |
+
+### Grenzen dieser Runde
+
+- Die Screenshots entstanden im echten Raum-Pad und Raum-TV. Damit jede Karte
+  sicher dran kam, startete eine temporäre Entwicklungsroute die jeweilige
+  Karte; die Route ist wieder gelöscht und nicht im Commit.
+- Es gab kein `orts_fotos.json` im Projekt. Der Katalog nutzt deshalb die
+  bereits lizenzierten Fotos aus `data/wo-liegt-was/places.json` (Quelle,
+  Lizenz, Urheber und URL je Zeile). Das Zielfeld im Raster ist redaktionell
+  gesetzt. Fehlt ein Bild oder ein Nachweis, fällt die Zeile beim Laden heraus
+  und die Karte fällt aus dem Deck – ein Platzhalterbild gibt es nicht.
+- Geprüft wurde am selben Rechner (TV 1280, Handy 390 und 320). Ein echtes
+  Zweitgerät und ein Deploy waren nicht Teil dieser Runde.

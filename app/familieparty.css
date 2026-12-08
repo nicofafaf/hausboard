@@ -3705,3 +3705,132 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* --------------------------------------------------------------------------
+ * Etappe 1: die sechs Katalogkarten
+ * ----------------------------------------------------------------------- */
+
+/* TV-Raster für fünf Spalten (Zahlenjagd, Altstadt) und eine Spalte (Sortieren). */
+.fp-game__grid--5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.fp-game__grid--1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fp-game__photo {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.fp-game__photo img {
+  width: 100%;
+  max-height: 34vh;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.fp-game__photo figcaption {
+  font-size: clamp(11px, 0.9vw, 14px);
+  color: var(--muted);
+}
+
+/* Handy: Raster-Trefferflächen, jede mindestens 44 px hoch. */
+.fp-pad__gridtitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 18px;
+}
+
+.fp-pad__grid {
+  display: grid;
+  gap: 6px;
+}
+
+.fp-pad__grid form {
+  display: grid;
+}
+
+.fp-pad__gridcell {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid rgba(143, 211, 189, 0.35);
+  border-radius: 10px;
+  background: rgba(94, 156, 139, 0.16);
+  color: var(--text);
+  font-family: var(--font-head);
+  font-size: 16px;
+}
+
+.fp-pad__gridcell:disabled {
+  opacity: 0.45;
+}
+
+/* Bei 320 px wird aus dem 5×4-Feld ein 4×5-Feld. */
+@media (max-width: 360px) {
+  .fp-pad__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+.fp-pad__zones {
+  display: grid;
+  gap: 10px;
+}
+
+.fp-pad__zones form {
+  display: grid;
+}
+
+.fp-pad__zone {
+  min-height: 44px;
+  height: clamp(88px, 22vh, 140px);
+  width: 100%;
+  font-family: var(--font-head);
+  font-size: clamp(18px, 5vw, 24px);
+}
+
+.fp-pad__range {
+  display: grid;
+  gap: 8px;
+  align-items: center;
+}
+
+.fp-pad__range output {
+  font-family: var(--font-head);
+  font-size: clamp(28px, 9vw, 40px);
+  text-align: center;
+}
+
+.fp-pad__range input[type="range"] {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--accent, #5e9c8b);
+}
+
+.fp-pad__range-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Fünf Spalten am TV: flachere Kacheln, damit das ganze Feld ins Bild passt. */
+.fp-game__grid--5 .fp-game__cell {
+  min-height: clamp(38px, 4.2vw, 62px);
+  font-size: clamp(15px, 1.5vw, 22px);
+}
+
+/* Bildkarten: Foto und Raster müssen zusammen auf eine 720er-Bühne passen. */
+.fp-game__photo img {
+  max-height: 30vh;
+}
+
+.fp-game__grid--5 .fp-game__cell {
+  min-height: clamp(30px, 3.4vw, 52px);
+  font-size: clamp(13px, 1.3vw, 19px);
+}

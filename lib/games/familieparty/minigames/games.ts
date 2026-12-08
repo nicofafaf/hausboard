@@ -20,6 +20,12 @@ import type {
 import { scoreRows } from "./scoring";
 import { FLAGSHIP_MODULES } from "./flagship";
 import { RACE_MODULES } from "./race";
+import hafenBlitz from "./minigame-01-hafen-blitz";
+import zahlenjagdCampus from "./minigame-02-zahlenjagd-campus";
+import merkfolgeKilianskirche from "./minigame-03-merkfolge-kilianskirche";
+import neckarturmWieWeit from "./minigame-04-neckarturm-wie-weit";
+import altstadtWoWarDas from "./minigame-05-altstadt-wo-war-das";
+import rathausSortieren from "./minigame-06-rathaus-sortieren";
 
 function clone<T>(value: T): T {
   return structuredClone(value);
@@ -981,8 +987,19 @@ function card<T extends { title: string; description: string }>(base: T, title: 
   return { ...base, title, description };
 }
 
+/** Etappe 1: die ersten sechs Katalogkarten, je eine eigene Datei. */
+export const KARTEN_MODULES = {
+  "karte-01-hafen-blitz": hafenBlitz,
+  "karte-02-zahlenjagd-campus": zahlenjagdCampus,
+  "karte-03-merkfolge-kilianskirche": merkfolgeKilianskirche,
+  "karte-04-neckarturm-wie-weit": neckarturmWieWeit,
+  "karte-05-altstadt-wo-war-das": altstadtWoWarDas,
+  "karte-06-rathaus-sortieren": rathausSortieren,
+} as const;
+
 export const FAMILY_MINIGAME_MODULES = {
   ...BASE_MINIGAME_MODULES,
+  ...KARTEN_MODULES,
   "blitzreaktion-hoch": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion hoch", "Reagiere oben am Bildschirm, bevor das Licht kippt."),
   "blitzreaktion-tief": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion tief", "Die Trefferzone liegt unten."),
   "blitzreaktion-nacht": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion Nacht", "Dunkle Bühne, heller Blitz."),

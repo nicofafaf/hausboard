@@ -16,6 +16,8 @@ export interface FamilyMinigameMeta {
   duelCapable?: boolean;
   /** Ein Satz für die Übungsauflösung: „Im echten Spiel zählt: …“. */
   goal: string;
+  /** Feste Übungsdauer der Katalogkarten (15 s für A/B, 20 s für D). */
+  practiceMs?: number;
 }
 
 const metric = (
@@ -187,6 +189,44 @@ export const FAMILY_MINIGAME_META: Record<FamilyMinigameId, FamilyMinigameMeta> 
     metric: metric("treffer", "Treffer", "Treffer", "higher", false),
     goal: "Im echten Spiel zählt, wie viele der wenigen Symbole du richtig wiedererkennst.",
   },
+  /* Etappe 1: die ersten sechs Katalogkarten. Alle sind Zeitspiele; die
+   * Übung dauert 15 Sekunden (Muster A/B) oder 20 Sekunden (Muster D). */
+  "karte-01-hafen-blitz": {
+    form: "time",
+    metric: metric("treffer", "Treffer", "Treffer", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel zählen Treffer: Grün tippen, Rot stehen lassen – ein Fehltipp kostet einen Treffer.",
+  },
+  "karte-02-zahlenjagd-campus": {
+    form: "time",
+    metric: metric("treffer", "Treffer", "Treffer", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel zählt jede richtige Kachel; ein Fehltipp kostet nur 200 ms Sperre.",
+  },
+  "karte-03-merkfolge-kilianskirche": {
+    form: "time",
+    metric: metric("schritte", "Längste Folge", "Schritte", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel zählt die längste fehlerfreie Glockenfolge.",
+  },
+  "karte-04-neckarturm-wie-weit": {
+    form: "estimate",
+    metric: metric("abweichung", "Abweichung", "m", "lower"),
+    practiceMs: 20_000,
+    goal: "Im echten Spiel gewinnt die kleinste Abweichung zur echten Strecke in Metern.",
+  },
+  "karte-05-altstadt-wo-war-das": {
+    form: "estimate",
+    metric: metric("abweichung", "Feldabstand", "Felder", "lower"),
+    practiceMs: 20_000,
+    goal: "Im echten Spiel zählt der Feldabstand zum richtigen Feld; die kleinste Summe gewinnt.",
+  },
+  "karte-06-rathaus-sortieren": {
+    form: "time",
+    metric: metric("paare", "Richtige Paare", "Paare", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel zählen die richtigen Nachbarschaftspaare; „Fertig“ in der Zeit gibt ein Paar Bonus.",
+  },
 };
 
 export function familyMinigameMeta(id: FamilyMinigameId): FamilyMinigameMeta {
@@ -196,6 +236,7 @@ export function familyMinigameMeta(id: FamilyMinigameId): FamilyMinigameMeta {
 /** Übungsdauer: Zeitspiel max(12 s, D/2), Überleben 15 s, Rennen die Strecke, maximal 45 s. */
 export function familyMinigamePracticeDuration(id: FamilyMinigameId, durationMs: number): number {
   const meta = FAMILY_MINIGAME_META[id];
+  if (meta.practiceMs) return meta.practiceMs;
   if (meta.duelCapable) return Math.min(45_000, Math.max(15_000, durationMs));
   if (meta.form === "survival" || meta.form === "estimate") {
     return Math.min(45_000, Math.max(12_000, 15_000));
@@ -278,7 +319,8 @@ export interface FamilyCatalogGame {
   practiceTypes: FamilyPracticeType[];
   carrierImage: string;
   playerMatrix: { 2: FamilyPlayerSlot; 3: FamilyPlayerSlot; 4: FamilyPlayerSlot };
-  implemented: false;
+  /** True, sobald das Modul wirklich spielbar ist und im Deck liegen darf. */
+  implemented: boolean;
   legacy: false;
 }
 
@@ -305,6 +347,7 @@ function entry(
   durationSeconds: number,
   practiceTypes: FamilyPracticeType[],
   carrierImage: string,
+  implemented = false,
 ): FamilyCatalogGame {
   return {
     id,
@@ -316,18 +359,18 @@ function entry(
     practiceTypes,
     carrierImage,
     playerMatrix: playerMatrix(mode),
-    implemented: false,
+    implemented,
     legacy: false,
   };
 }
 
 export const MINIGAME_CATALOG: readonly FamilyCatalogGame[] = [
-  entry("karte-01-hafen-blitz", "Hafen-Blitz", "Hafen", "Neckar", "ffa", 8, ["A"], "Kranarm mit grünem Licht"),
-  entry("karte-02-zahlenjagd-campus", "Zahlenjagd am Campus", "Bildungscampus", "Bildung", "ffa", 10, ["A"], "Lupe über einem Zahlenfeld"),
-  entry("karte-03-merkfolge-kilianskirche", "Merkfolge an der Kilianskirche", "Kilianskirche", "Heilbronn Mitte", "ffa", 13, ["B"], "drei Glockenfenster"),
-  entry("karte-04-neckarturm-wie-weit", "Neckarturm: Wie weit?", "Neckarturm", "Heilbronn Mitte", "ffa", 10, ["D"], "zwei Kartenmarker mit Dehnungslinie"),
-  entry("karte-05-altstadt-wo-war-das", "Altstadt: Wo war das?", "Neckarsulm Altstadt", "Neckarsulm", "ffa", 12, ["D"], "Fotorahmen über einem 5×4-Felderraster"),
-  entry("karte-06-rathaus-sortieren", "Rathaus: Sortieren", "Marktplatz mit Rathaus", "Heilbronn Mitte", "ffa", 15, ["A"], "vier Stufen"),
+  entry("karte-01-hafen-blitz", "Hafen-Blitz", "Hafen", "Neckar", "ffa", 8, ["A"], "Kranarm mit grünem Licht", true),
+  entry("karte-02-zahlenjagd-campus", "Zahlenjagd am Campus", "Bildungscampus", "Bildung", "ffa", 10, ["A"], "Lupe über einem Zahlenfeld", true),
+  entry("karte-03-merkfolge-kilianskirche", "Merkfolge an der Kilianskirche", "Kilianskirche", "Heilbronn Mitte", "ffa", 13, ["B"], "drei Glockenfenster", true),
+  entry("karte-04-neckarturm-wie-weit", "Neckarturm: Wie weit?", "Neckarturm", "Heilbronn Mitte", "ffa", 10, ["D"], "zwei Kartenmarker mit Dehnungslinie", true),
+  entry("karte-05-altstadt-wo-war-das", "Altstadt: Wo war das?", "Neckarsulm Altstadt", "Neckarsulm", "ffa", 12, ["D"], "Fotorahmen über einem 5×4-Felderraster", true),
+  entry("karte-06-rathaus-sortieren", "Rathaus: Sortieren", "Marktplatz mit Rathaus", "Heilbronn Mitte", "ffa", 15, ["A"], "vier Stufen", true),
   entry("karte-07-stadtgalerie-farbcode", "Stadtgalerie: Farbcode", "Stadtgalerie", "Bildung", "ffa", 10, ["B"], "drei Formen, eine Lücke"),
   entry("karte-08-neckarsteg-pegel", "Neckarsteg: Pegel", "Neckarsteg", "Neckar", "ffa", 10, ["D"], "Wasserlinie am Steg"),
   entry("karte-09-deutschhof-was-passt-nicht", "Deutschhof: Was passt nicht?", "Deutschhof", "Bildung", "ffa", 8, ["A"], "sechs Motive, eines passt nicht"),

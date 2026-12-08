@@ -364,6 +364,53 @@ function InputPad({
     );
   }
 
+  if (task.mode === "grid") {
+    return (
+      <div className={styles.choiceGrid} role="group" aria-label="Felderraster">
+        {(task.options ?? []).map((option) => {
+          const index = Number(option.id);
+          return (
+            <button
+              key={option.id}
+              type="button"
+              disabled={task.disabled}
+              onClick={() => send({ kind: "cell", index, value: index })}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (task.mode === "range") {
+    return (
+      <form
+        className={styles.sliderRow}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const value = Number(new FormData(event.currentTarget).get("range"));
+          send({ kind: "estimate", value });
+        }}
+      >
+        <input
+          name="range"
+          type="range"
+          min={task.min ?? 0}
+          max={task.max ?? 100}
+          step={task.step ?? 1}
+          defaultValue={Math.round(((task.min ?? 0) + (task.max ?? 100)) / 2)}
+          disabled={task.disabled}
+          aria-label="Strecke in Metern"
+        />
+        <button type="submit" className={styles.send} disabled={task.disabled}>
+          {task.confirmLabel ?? "Bestätigen"}
+        </button>
+      </form>
+    );
+  }
+
   if (task.mode === "memory") {
     return (
       <div className={styles.choiceGrid} role="group">

@@ -36,7 +36,14 @@ export type FamilyMinigameId =
   | "blindstopp-fein"
   | "blindstopp-grob"
   | "schaetzen-nah"
-  | "gedaechtniswette-kurz";
+  | "gedaechtniswette-kurz"
+  // Etappe 1: die ersten sechs Katalogkarten.
+  | "karte-01-hafen-blitz"
+  | "karte-02-zahlenjagd-campus"
+  | "karte-03-merkfolge-kilianskirche"
+  | "karte-04-neckarturm-wie-weit"
+  | "karte-05-altstadt-wo-war-das"
+  | "karte-06-rathaus-sortieren";
 
 export type FamilyMinigameMode = "ffa" | "team" | "duel";
 
@@ -196,6 +203,15 @@ export interface FamilyMinigameTvView {
   solution: string | null;
   /** Nur bei Rennen: Strecke, Läufer und Checkpoint-Marken am TV. */
   race?: FamilyMinigameRaceTv | null;
+  /** Nur bei Bildkarten: lizenziertes Ortsfoto samt Nachweis. */
+  image?: FamilyMinigameTvImage | null;
+}
+
+export interface FamilyMinigameTvImage {
+  src: string;
+  alt: string;
+  /** Ein Satz Bildnachweis, z. B. „Foto: Name · CC BY-SA 4.0“. */
+  credit: string;
 }
 
 export interface FamilyMinigameOption {
@@ -209,7 +225,24 @@ export interface FamilyMinigamePhoneTask {
   title: string;
   instruction: string;
   detail: string | null;
-  mode: "tap" | "number" | "sequence" | "slider" | "estimate" | "sort" | "choice" | "memory" | "race";
+  mode:
+    | "tap"
+    | "number"
+    | "sequence"
+    | "slider"
+    | "range"
+    | "estimate"
+    | "sort"
+    | "choice"
+    | "grid"
+    | "memory"
+    | "race";
+  /** Spalten der Trefferflächen; bei 320 px bricht das Raster auf vier um. */
+  columns?: number;
+  /** „zones“ macht aus den Optionen große Flächen statt schmaler Knöpfe. */
+  layout?: "zones";
+  /** Eigene Beschriftung des Bestätigen-Knopfs (Range-Spiele). */
+  confirmLabel?: string;
   /** Optionale Zweitsteuerung; bleibt am Handy, nie am TV. */
   controls?: ("hold" | "release" | "open")[];
   /** Beschriftete Hand für die Übung, z. B. „Daumen halten“. */

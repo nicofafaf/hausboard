@@ -7,7 +7,8 @@
  * frei und erklärbar, letzte Karte ein Duell, keine Wiederholung in drei
  * aufeinanderfolgenden Ziehungen.
  */
-import { LEGACY_MINIGAMES } from "./catalog";
+import { LEGACY_MINIGAMES, MINIGAME_CATALOG } from "./catalog";
+import { ortsFotoVerfuegbar } from "./minigame-05-altstadt-wo-war-das";
 
 export type FamilyDeckMode = "ffa" | "team" | "duel";
 
@@ -170,5 +171,29 @@ export function planEtappe0Deck(input: Omit<FamilyDeckInput, "cards" | "enforceG
     id: game.id,
     mode: "ffa",
   }));
+  return planFamilyPartyDeck({ ...input, cards, enforceGuarantees: false });
+}
+
+/**
+ * Die Karten, die Etappe 1 wirklich spielen kann: die fertigen Katalogkarten
+ * mit genau dem Modus ihrer Karte. Bildkarten ohne lizenziertes Foto fallen
+ * hier heraus und belegen kein Feld im Deck.
+ */
+export function implementedCatalogCards(): FamilyDeckCard[] {
+  return MINIGAME_CATALOG.filter((game) => game.implemented)
+    .filter((game) => game.id !== "karte-05-altstadt-wo-war-das" || ortsFotoVerfuegbar())
+    .map((game) => ({ id: game.id, mode: game.mode }));
+}
+
+/**
+ * Etappe 1: Legacy-Karten plus die fertigen Katalogkarten. Die Gewichtung
+ * bleibt die von `planFamilyPartyDeck`; solange keine Duellkarten fertig sind,
+ * laufen die Garantien wie in Etappe 0 aus.
+ */
+export function planEtappe1Deck(input: Omit<FamilyDeckInput, "cards" | "enforceGuarantees">): FamilyDeckCard[] {
+  const cards: FamilyDeckCard[] = [
+    ...LEGACY_MINIGAMES.map((game) => ({ id: game.id, mode: "ffa" as const })),
+    ...implementedCatalogCards(),
+  ];
   return planFamilyPartyDeck({ ...input, cards, enforceGuarantees: false });
 }

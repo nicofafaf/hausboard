@@ -55,6 +55,12 @@ export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
   "blindstopp-grob",
   "schaetzen-nah",
   "gedaechtniswette-kurz",
+  "karte-01-hafen-blitz",
+  "karte-02-zahlenjagd-campus",
+  "karte-03-merkfolge-kilianskirche",
+  "karte-04-neckarturm-wie-weit",
+  "karte-05-altstadt-wo-war-das",
+  "karte-06-rathaus-sortieren",
 ];
 
 /** Die fünf Flaggschiffe ersetzen die alten Platzhalter im Partiemodus. */

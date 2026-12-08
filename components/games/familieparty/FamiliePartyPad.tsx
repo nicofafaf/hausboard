@@ -130,11 +130,13 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
   const [number, setNumber] = useState("");
   const [slider, setSlider] = useState(5);
   const [estimate, setEstimate] = useState("");
+  const [range, setRange] = useState(0);
   useEffect(() => {
     setNumber("");
     setSlider(5);
     setEstimate("");
-  }, [task.gameId]);
+    setRange(Math.round((((task.min ?? 0) + (task.max ?? 100)) / 2) / Math.max(1, task.step ?? 1)) * Math.max(1, task.step ?? 1));
+  }, [task.gameId, task.min, task.max, task.step]);
 
   if (task.mode === "race") return <RacePad task={task} code={code} />;
 
@@ -216,22 +218,94 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
   }
 
   if (task.mode === "sequence") {
+    const felder = task.options?.length
+      ? task.options
+      : Array.from({ length: 9 }, (_, index) => ({ id: String(index), label: String(index + 1) }));
     return (
       <div className="fp-pad__task">
         <p className="fp-pad__status" role="status" aria-live="polite">{task.status}</p>
         <p className="gamepad__hint">Fortschritt {task.progress ?? 0} von {task.sequenceLength ?? 0}</p>
-        <div className="fp-pad__cellgrid" aria-label="Merkfolge">
-          {Array.from({ length: 9 }, (_, index) => (
-            <form action={familiepartyMinigameInputAction} key={index}>
+        <div
+          className="fp-pad__cellgrid"
+          style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(5, task.columns ?? 3))}, minmax(0, 1fr))` }}
+          aria-label="Merkfolge"
+        >
+          {felder.map((feld) => (
+            <form action={familiepartyMinigameInputAction} key={feld.id}>
               <input type="hidden" name="code" value={code} />
               <input type="hidden" name="kind" value="cell" />
-              <input type="hidden" name="value" value={index} />
-              <button type="submit" className="fp-pad__cell" disabled={task.disabled} aria-label={`Feld ${index + 1}`}>
-                {index + 1}
+              <input type="hidden" name="value" value={feld.id} />
+              <button type="submit" className="fp-pad__cell" disabled={task.disabled} aria-label={`Feld ${feld.label}`}>
+                {feld.label}
               </button>
             </form>
           ))}
         </div>
+      </div>
+    );
+  }
+
+  if (task.mode === "grid") {
+    return (
+      <div className="fp-pad__task">
+        <p className="fp-pad__status" role="status" aria-live="polite">{task.status}</p>
+        {task.detail ? <p className="gamepad__hint">{task.detail}</p> : null}
+        <p className="fp-pad__gridtitle">{task.instruction}</p>
+        <div
+          className="fp-pad__grid"
+          style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(6, task.columns ?? 4))}, minmax(0, 1fr))` }}
+          aria-label="Felderraster"
+        >
+          {(task.options ?? []).map((option) => (
+            <form action={familiepartyMinigameInputAction} key={option.id}>
+              <input type="hidden" name="code" value={code} />
+              <input type="hidden" name="kind" value="cell" />
+              <input type="hidden" name="index" value={option.id} />
+              <input type="hidden" name="value" value={option.id} />
+              <button type="submit" className="fp-pad__gridcell" disabled={task.disabled} aria-label={`Feld ${option.label}`}>
+                {option.label}
+              </button>
+            </form>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (task.mode === "range") {
+    const min = task.min ?? 0;
+    const max = task.max ?? 100;
+    const step = task.step ?? 1;
+    return (
+      <div className="fp-pad__task">
+        <p className="fp-pad__status">{task.instruction}</p>
+        {task.detail ? <p className="gamepad__hint">{task.detail}</p> : null}
+        <div className="fp-pad__range">
+          <output aria-live="polite">{range} m</output>
+          <input
+            type="range"
+            min={min}
+            max={max}
+            step={step}
+            value={range}
+            onChange={(event) => setRange(Number(event.target.value))}
+            disabled={task.disabled}
+            aria-label="Strecke in Metern"
+          />
+          <span className="fp-pad__range-ends" aria-hidden>
+            <span>{min} m</span>
+            <span>{max} m</span>
+          </span>
+        </div>
+        <form action={familiepartyMinigameInputAction}>
+          <input type="hidden" name="code" value={code} />
+          <input type="hidden" name="kind" value="estimate" />
+          <input type="hidden" name="value" value={range} />
+          <button type="submit" className="btn gamepad__primary fp-pad__bigtap" disabled={task.disabled}>
+            {task.confirmLabel ?? "Bestätigen"}
+          </button>
+        </form>
+        <p className="gamepad__hint">{task.status}</p>
       </div>
     );
   }
@@ -316,16 +390,26 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
   }
 
   if (task.mode === "choice") {
+    const zones = task.layout === "zones";
     return (
       <div className="fp-pad__task">
         <p className="fp-pad__status">{task.instruction}</p>
-        <div className="fp-pad__choices">
+        <div
+          className={zones ? "fp-pad__zones" : "fp-pad__choices"}
+          style={zones ? { gridTemplateColumns: `repeat(${Math.max(1, Math.min(2, task.columns ?? 2))}, minmax(0, 1fr))` } : undefined}
+        >
           {(task.options ?? []).map((option) => (
             <form action={familiepartyMinigameInputAction} key={option.id}>
               <input type="hidden" name="code" value={code} />
               <input type="hidden" name="kind" value="choice" />
               <input type="hidden" name="value" value={option.id} />
-              <button type="submit" className="btn btn--quiet" disabled={task.disabled}>{option.label}</button>
+              <button
+                type="submit"
+                className={zones ? "btn gamepad__primary fp-pad__zone" : "btn btn--quiet"}
+                disabled={task.disabled}
+              >
+                {option.label}
+              </button>
             </form>
           ))}
         </div>
