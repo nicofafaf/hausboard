@@ -1,0 +1,984 @@
+<!doctype html>
+<!--
+  FamilieParty · 3D-Generator "taler"
+  Einzeldatei ohne Build. three.js liegt lokal unter ./vendor/ (kein CDN, kein
+  HDR-Import), deshalb über einen HTTP-Server öffnen, z. B.:
+    npx serve public/assets/familieparty3d
+  oder im Projekt: http://localhost:3000/assets/familieparty3d/taler-generator.html
+  Button "Als .glb speichern" exportiert taler.glb (Ursprung unten mittig).
+-->
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FamilieParty · Taler (Schritt 1)</title>
+    <style>
+      :root {
+        --panel: rgba(15, 21, 22, 0.86);
+        --gold: #d8b271;
+        --teal: #59b3b6;
+        --cream: #f0e6d2;
+        --muted: #9aa4a3;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        background: radial-gradient(120% 90% at 50% 8%, #162021 0%, #0b1112 42%, #06090a 100%);
+        color: var(--cream);
+        font: 14px/1.45 "Inter", "Segoe UI", system-ui, sans-serif;
+        overflow: hidden;
+      }
+      canvas#view { display: block; width: 100%; height: 100%; }
+      #hud {
+        position: fixed; top: 18px; left: 18px; width: 268px;
+        background: var(--panel);
+        border: 1px solid rgba(216, 178, 113, 0.28);
+        border-radius: 14px; padding: 16px 16px 13px;
+        backdrop-filter: blur(12px) saturate(120%);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 233, 195, 0.12);
+      }
+      #hud h1 {
+        margin: 0; font-size: 15px; letter-spacing: 0.16em;
+        text-transform: uppercase; color: var(--cream); font-weight: 600;
+      }
+      #hud h1 span { color: var(--gold); }
+      #hud p.sub { margin: 5px 0 13px; font-size: 11.5px; color: var(--muted); letter-spacing: 0.03em; }
+      .row { display: flex; gap: 8px; }
+      button {
+        flex: 1; cursor: pointer; font: inherit; font-size: 12px;
+        color: var(--cream); background: linear-gradient(180deg, #1b2425, #131a1b);
+        border: 1px solid rgba(216, 178, 113, 0.3);
+        border-radius: 9px; padding: 8px 10px;
+        transition: border-color 140ms ease, background 140ms ease, transform 90ms ease;
+      }
+      button:hover { border-color: rgba(216, 178, 113, 0.65); background: linear-gradient(180deg, #222e2f, #17201f); }
+      button:active { transform: translateY(1px); }
+      button.primary {
+        border-color: rgba(216, 178, 113, 0.75);
+        background: linear-gradient(180deg, #3a2f1c, #241c10); color: #f7e6c4;
+      }
+      button.primary:hover { background: linear-gradient(180deg, #4a3a22, #2c2213); }
+      button[disabled] { opacity: 0.55; cursor: default; }
+      #status { margin: 11px 0 0; font-size: 11px; color: var(--muted); min-height: 15px; letter-spacing: 0.02em; }
+      #status.ok { color: var(--gold); }
+      #status.err { color: #e08b6f; }
+      #hint {
+        position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+        font-size: 11.5px; letter-spacing: 0.06em; color: rgba(240, 230, 210, 0.42); white-space: nowrap;
+      }
+      #veil {
+        position: fixed; inset: 0; display: grid; place-items: center;
+        background: #070a0b; color: var(--gold); letter-spacing: 0.22em;
+        font-size: 11px; text-transform: uppercase; transition: opacity 420ms ease;
+      }
+      #veil.gone { opacity: 0; pointer-events: none; }
+      @media (max-width: 620px) {
+        #hud { left: 10px; right: 10px; width: auto; top: 10px; }
+        #hint { font-size: 10px; }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+
+    <div id="hud">
+      <h1>Taler <span>· Schritt 1</span></h1>
+      <p class="sub">FamilieParty · Messing, 34 mm · Neckarwelle, Randriffelung</p>
+      <div class="row">
+        <button id="save" class="primary">Als .glb speichern</button>
+      </div>
+      <div class="row" style="margin-top: 8px">
+        <button id="spin">Drehen: aus</button>
+        <button id="reset">Ansicht</button>
+      </div>
+      <p id="status">Bereit.</p>
+    </div>
+
+    <p id="hint">Ziehen = drehen · Mausrad = zoomen · 2 Finger = verschieben</p>
+    <div id="veil">Münze wird geprägt …</div>
+
+    <script type="module">
+      import * as THREE from "three";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+      import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+      import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+      const statusEl = document.getElementById("status");
+      const setStatus = (text, kind = "") => {
+        statusEl.textContent = text;
+        statusEl.className = kind;
+      };
+      window.addEventListener("error", (event) => {
+        setStatus("Fehler: " + (event.message || "unbekannt"), "err");
+      });
+
+      /* ------------------------------------------------------------------ *
+       * 1. Maße (1 Einheit = 1 cm) – 34 mm Münze
+       * ------------------------------------------------------------------ */
+      const HALF = 0.130;       // halbe Dicke (26 mm/2 … 2,6 mm)
+      const FIELD_TOP = 0.108;  // Feld liegt 0,22 mm unter dem Rand
+      const REEDS = 156;        // Riffelung
+      const TEX = 384;
+
+      /* ------------------------------------------------------------------ *
+       * 2. Zufall und Canvas-Werkzeuge
+       * ------------------------------------------------------------------ */
+      function makeRandom(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), 1 | t);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rand = makeRandom(20260608);
+      const canvas2d = (size = TEX) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = size;
+        return canvas;
+      };
+      const ctx2d = (canvas) => canvas.getContext("2d", { willReadFrequently: true });
+      const textureFrom = (canvas, srgb = false) => {
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.anisotropy = 8;
+        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+        if (srgb) texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      };
+
+      /* ------------------------------------------------------------------ *
+       * 3. PBR-Maps
+       *    Lathe-UVs: u = um den Rand, v = über das Profil. Senkrechte
+       *    Striche werden so zu radialen Bürstspuren auf den Flächen und
+       *    zu feinen Längslinien an der Riffelung.
+       * ------------------------------------------------------------------ */
+      function buildPatinaMask() {
+        const canvas = canvas2d();
+        const g = ctx2d(canvas);
+        g.fillStyle = "#000";
+        g.fillRect(0, 0, TEX, TEX);
+
+        // Wenige, kleine Oxidnester – Patina sitzt in Ritzen, nicht flächig
+        for (let i = 0; i < 34; i += 1) {
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          const radius = 22 + rand() * 96;
+          const alpha = 0.10 + rand() * 0.22;
+          const grad = g.createRadialGradient(x, y, 0, x, y, radius);
+          grad.addColorStop(0, `rgba(255,255,255,${alpha})`);
+          grad.addColorStop(0.45, `rgba(255,255,255,${alpha * 0.4})`);
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+          g.fillStyle = grad;
+          g.beginPath();
+          g.arc(x, y, radius, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // Feine Körnung
+        for (let i = 0; i < 5200; i += 1) {
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          g.fillStyle = `rgba(255,255,255,${0.03 + rand() * 0.12})`;
+          g.beginPath();
+          g.arc(x, y, 0.4 + rand() * 1.3, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // Grünspan sammelt sich im Absatz zwischen Feld und Rand
+        g.globalCompositeOperation = "lighter";
+        for (const [v, strength, width] of [[0.255, 0.55, 40], [0.745, 0.55, 40]]) {
+          const y = v * TEX;
+          const band = g.createLinearGradient(0, y - width, 0, y + width);
+          band.addColorStop(0, "rgba(255,255,255,0)");
+          band.addColorStop(0.5, `rgba(255,255,255,${strength})`);
+          band.addColorStop(1, "rgba(255,255,255,0)");
+          g.fillStyle = band;
+          g.fillRect(0, y - width, TEX, width * 2);
+        }
+        g.globalCompositeOperation = "source-over";
+        return canvas;
+      }
+
+      function buildColorMap(mask) {
+        const canvas = canvas2d();
+        const g = ctx2d(canvas);
+
+        // Warmes Messing, das zur Mitte hin heller wird
+        const base = g.createLinearGradient(0, 0, 0, TEX);
+        base.addColorStop(0.0, "#8a5f2c");
+        base.addColorStop(0.14, "#bd8a45");
+        base.addColorStop(0.30, "#e0b271");
+        base.addColorStop(0.42, "#c9974f");
+        base.addColorStop(0.52, "#f2cf93");
+        base.addColorStop(0.68, "#c8934a");
+        base.addColorStop(0.86, "#a97433");
+        base.addColorStop(1.0, "#7f5626");
+        g.fillStyle = base;
+        g.fillRect(0, 0, TEX, TEX);
+
+        // Feine radiale Bürstspuren
+        for (let i = 0; i < 620; i += 1) {
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          const length = 8 + rand() * 55;
+          const light = rand() < 0.5;
+          const alpha = 0.010 + rand() * 0.026;
+          g.strokeStyle = light ? `rgba(255,238,202,${alpha})` : `rgba(74,48,18,${alpha})`;
+          g.lineWidth = rand() < 0.2 ? 1.4 : 0.7;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.lineTo(x + (rand() - 0.5) * 3, y + length);
+          g.stroke();
+        }
+
+        // Polierte Hochpunkte
+        g.globalCompositeOperation = "lighter";
+        for (let i = 0; i < 180; i += 1) {
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          const radius = 5 + rand() * 26;
+          const grad = g.createRadialGradient(x, y, 0, x, y, radius);
+          grad.addColorStop(0, "rgba(255,236,196,0.13)");
+          grad.addColorStop(1, "rgba(255,236,196,0)");
+          g.fillStyle = grad;
+          g.beginPath();
+          g.arc(x, y, radius, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.globalCompositeOperation = "source-over";
+
+        // Grünspan
+        const patina = canvas2d();
+        const p = ctx2d(patina);
+        p.fillStyle = "#2f5548";
+        p.fillRect(0, 0, TEX, TEX);
+        p.globalCompositeOperation = "destination-in";
+        p.drawImage(mask, 0, 0);
+        g.globalAlpha = 0.16;
+        g.drawImage(patina, 0, 0);
+        g.globalAlpha = 1;
+
+        // Zarte helle Kruste
+        const crust = canvas2d();
+        const c = ctx2d(crust);
+        c.fillStyle = "#8fb4a0";
+        c.fillRect(0, 0, TEX, TEX);
+        c.globalCompositeOperation = "destination-in";
+        c.globalAlpha = 0.5;
+        c.drawImage(mask, 0, 0);
+        g.globalCompositeOperation = "screen";
+        g.globalAlpha = 0.14;
+        g.drawImage(crust, 0, 0);
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = "source-over";
+
+        // Kratzer
+        for (let i = 0; i < 90; i += 1) {
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          const angle = rand() * Math.PI * 2;
+          const length = 8 + rand() * 55;
+          g.strokeStyle = `rgba(255,246,222,${0.05 + rand() * 0.09})`;
+          g.lineWidth = 0.5 + rand() * 0.5;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
+          g.stroke();
+        }
+        return canvas;
+      }
+
+      function buildRoughnessMap(mask) {
+        const canvas = canvas2d();
+        const g = ctx2d(canvas);
+        g.fillStyle = "#565656";
+        g.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 1700; i += 1) {
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          const length = 20 + rand() * 180;
+          const polished = rand() < 0.58;
+          g.strokeStyle = polished
+            ? `rgba(0,0,0,${0.05 + rand() * 0.09})`
+            : `rgba(255,255,255,${0.03 + rand() * 0.06})`;
+          g.lineWidth = 0.7 + rand() * 1.1;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.lineTo(x + (rand() - 0.5) * 3, y + length);
+          g.stroke();
+        }
+        g.globalCompositeOperation = "lighter";
+        g.globalAlpha = 0.62;
+        g.drawImage(mask, 0, 0);
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = "source-over";
+        return canvas;
+      }
+
+      function buildMetalnessMap(mask) {
+        const canvas = canvas2d();
+        const g = ctx2d(canvas);
+        g.fillStyle = "#ffffff";
+        g.fillRect(0, 0, TEX, TEX);
+        g.globalCompositeOperation = "multiply";
+        g.filter = "invert(1)";
+        g.drawImage(mask, 0, 0);
+        g.filter = "none";
+        g.globalCompositeOperation = "source-over";
+        return canvas;
+      }
+
+      function buildHeightMap(mask) {
+        const canvas = canvas2d();
+        const g = ctx2d(canvas);
+        g.fillStyle = "#808080";
+        g.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 1100; i += 1) {
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          const length = 18 + rand() * 170;
+          g.strokeStyle = rand() < 0.5
+            ? `rgba(255,255,255,${0.02 + rand() * 0.04})`
+            : `rgba(0,0,0,${0.02 + rand() * 0.04})`;
+          g.lineWidth = 0.6 + rand() * 0.9;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.lineTo(x + (rand() - 0.5) * 3, y + length);
+          g.stroke();
+        }
+        g.globalCompositeOperation = "lighter";
+        g.globalAlpha = 0.4;
+        g.drawImage(mask, 0, 0);
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = "source-over";
+        return canvas;
+      }
+
+      function normalFromHeight(heightCanvas, strength = 1.1) {
+        const size = heightCanvas.width;
+        const source = ctx2d(heightCanvas).getImageData(0, 0, size, size).data;
+        const target = canvas2d(size);
+        const out = ctx2d(target);
+        const image = out.createImageData(size, size);
+        const height = (x, y) => {
+          const xx = (x + size) % size;
+          const yy = (y + size) % size;
+          return source[(yy * size + xx) * 4] / 255;
+        };
+        for (let y = 0; y < size; y += 1) {
+          for (let x = 0; x < size; x += 1) {
+            const dx = (height(x + 1, y) - height(x - 1, y)) * strength;
+            const dy = (height(x, y + 1) - height(x, y - 1)) * strength;
+            const len = Math.hypot(dx, dy, 1);
+            const i = (y * size + x) * 4;
+            image.data[i] = ((-dx / len) * 0.5 + 0.5) * 255;
+            image.data[i + 1] = ((-dy / len) * 0.5 + 0.5) * 255;
+            image.data[i + 2] = (1 / len) * 255;
+            image.data[i + 3] = 255;
+          }
+        }
+        out.putImageData(image, 0, 0);
+        return target;
+      }
+
+      /* ------------------------------------------------------------------ *
+       * 4. Studio-Umgebung aus Canvas (kein HDR-Import)
+       * ------------------------------------------------------------------ */
+      function buildEnvironment(renderer) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 512;
+        const g = canvas.getContext("2d");
+
+        const sky = g.createLinearGradient(0, 0, 0, 512);
+        sky.addColorStop(0.0, "#2f4142");
+        sky.addColorStop(0.32, "#1d2829");
+        sky.addColorStop(0.47, "#33291b");
+        sky.addColorStop(0.55, "#161c1c");
+        sky.addColorStop(1.0, "#040607");
+        g.fillStyle = sky;
+        g.fillRect(0, 0, 1024, 512);
+
+        const blob = (x, y, radius, stops, alpha = 1) => {
+          const grad = g.createRadialGradient(x, y, 0, x, y, radius);
+          stops.forEach(([offset, color]) => grad.addColorStop(offset, color));
+          g.globalAlpha = alpha;
+          g.fillStyle = grad;
+          g.beginPath();
+          g.arc(x, y, radius, 0, Math.PI * 2);
+          g.fill();
+          g.globalAlpha = 1;
+        };
+
+        blob(292, 158, 240, [
+          [0, "rgba(255,232,190,0.98)"],
+          [0.32, "rgba(255,208,146,0.44)"],
+          [1, "rgba(255,200,130,0)"],
+        ]);
+        blob(748, 120, 170, [
+          [0, "rgba(255,198,128,0.8)"],
+          [0.4, "rgba(255,180,105,0.26)"],
+          [1, "rgba(255,180,105,0)"],
+        ]);
+        blob(524, 306, 290, [
+          [0, "rgba(92,188,192,0.4)"],
+          [0.45, "rgba(70,156,162,0.15)"],
+          [1, "rgba(70,156,162,0)"],
+        ]);
+        blob(884, 56, 180, [
+          [0, "rgba(204,236,236,0.62)"],
+          [1, "rgba(204,236,236,0)"],
+        ]);
+        for (const [x, width, alpha] of [[178, 22, 0.55], [640, 16, 0.3], [988, 12, 0.24]]) {
+          const grad = g.createLinearGradient(x - width, 0, x + width, 0);
+          grad.addColorStop(0, "rgba(255,245,224,0)");
+          grad.addColorStop(0.5, `rgba(255,245,224,${alpha})`);
+          grad.addColorStop(1, "rgba(255,245,224,0)");
+          g.fillStyle = grad;
+          g.fillRect(x - width, 16, width * 2, 220);
+        }
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+        const target = pmrem.fromEquirectangular(texture);
+        texture.dispose();
+        pmrem.dispose();
+        return target.texture;
+      }
+
+      /* ------------------------------------------------------------------ *
+       * 5. Münzquerschnitt: schmaler erhabener Rand, gerundete Außenkante
+       * ------------------------------------------------------------------ */
+      function coinProfile() {
+        const points = [];
+        const add = (r, y) => points.push(new THREE.Vector2(r, y));
+        // unteres Feld
+        add(0.001, -FIELD_TOP);
+        add(0.720, -FIELD_TOP - 0.0008);
+        add(1.240, -FIELD_TOP - 0.0018);
+        add(1.440, -FIELD_TOP - 0.0030);
+        add(1.462, -FIELD_TOP - 0.0075);
+        // steiler Absatz zur Randauflage
+        add(1.470, -0.1265);
+        add(1.500, -0.1290);
+        add(1.550, -0.1305);
+        add(1.600, -0.1295);
+        // gerundete Außenkante
+        add(1.628, -0.1245);
+        add(1.652, -0.1130);
+        add(1.670, -0.0960);
+        add(1.682, -0.0700);
+        add(1.687, -0.0400);
+        add(1.687, 0.0400);
+        add(1.682, 0.0700);
+        add(1.670, 0.0960);
+        add(1.652, 0.1130);
+        add(1.628, 0.1245);
+        // obere Randauflage
+        add(1.600, 0.1295);
+        add(1.550, 0.1305);
+        add(1.500, 0.1290);
+        add(1.470, 0.1265);
+        add(1.462, FIELD_TOP + 0.0075);
+        add(1.440, FIELD_TOP + 0.0030);
+        add(1.240, FIELD_TOP + 0.0018);
+        add(0.720, FIELD_TOP + 0.0008);
+        add(0.001, FIELD_TOP);
+        return points;
+      }
+
+      /** Durchgehende Riffelung über die ganze Außenkante. */
+      function milledEdge(geometry) {
+        const position = geometry.attributes.position;
+        for (let i = 0; i < position.count; i += 1) {
+          const x = position.getX(i);
+          const y = position.getY(i);
+          const z = position.getZ(i);
+          const radius = Math.hypot(x, z);
+          if (radius < 1.60) continue;
+          const fade = THREE.MathUtils.clamp((0.105 - Math.abs(y)) / 0.028, 0, 1);
+          if (fade <= 0) continue;
+          const angle = Math.atan2(z, x);
+          const groove = 0.5 + 0.5 * Math.cos(REEDS * angle);
+          const scale = (radius - 0.0068 * fade * groove) / radius;
+          position.setX(i, x * scale);
+          position.setZ(i, z * scale);
+        }
+        position.needsUpdate = true;
+        geometry.computeVertexNormals();
+        return geometry;
+      }
+
+      /* ------------------------------------------------------------------ *
+       * 6. Relief-Geometrien
+       * ------------------------------------------------------------------ */
+      /** Verjüngtes Rohr entlang einer Kurve – weiche Wassergrate statt Kugelketten. */
+      function taperedTube(curve, radiusAt, tubularSegments = 240, radialSegments = 14, closed = false) {
+        const frames = curve.computeFrenetFrames(tubularSegments, closed);
+        const positions = [];
+        const normals = [];
+        const uvs = [];
+        const indices = [];
+        for (let i = 0; i <= tubularSegments; i += 1) {
+          const t = i / tubularSegments;
+          const point = curve.getPointAt(t);
+          const normal = frames.normals[i];
+          const binormal = frames.binormals[i];
+          const radius = radiusAt(t);
+          for (let j = 0; j <= radialSegments; j += 1) {
+            const v = (j / radialSegments) * Math.PI * 2;
+            const sin = Math.sin(v);
+            const cos = -Math.cos(v);
+            const nx = cos * normal.x + sin * binormal.x;
+            const ny = cos * normal.y + sin * binormal.y;
+            const nz = cos * normal.z + sin * binormal.z;
+            positions.push(point.x + radius * nx, point.y + radius * ny, point.z + radius * nz);
+            normals.push(nx, ny, nz);
+            uvs.push(t, j / radialSegments);
+          }
+        }
+        for (let i = 1; i <= tubularSegments; i += 1) {
+          for (let j = 1; j <= radialSegments; j += 1) {
+            const a = (radialSegments + 1) * (i - 1) + (j - 1);
+            const b = (radialSegments + 1) * i + (j - 1);
+            const c = (radialSegments + 1) * i + j;
+            const d = (radialSegments + 1) * (i - 1) + j;
+            indices.push(a, b, d, b, c, d);
+          }
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+        geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        geometry.setIndex(indices);
+        return geometry;
+      }
+
+      /**
+       * Wasserband: eine geschwungene Rippe mit gerundeter Oberkante. Als
+       * Band (nicht als Rohr) liest sie sich wie geprägtes Wasser; die
+       * seitliche Breite läuft zu den Enden hin aus, damit keine Schnittkante
+       * stehen bleibt.
+       */
+      function crestBand(width, amplitude, thickness, phase, z, y, rot = 0) {
+        const steps = 150;
+        const top = [];
+        for (let i = 0; i <= steps; i += 1) {
+          const t = i / steps;
+          const hump = Math.pow(0.5 + 0.5 * Math.cos(Math.PI * 2 * t + phase), 1.45);
+          top.push(new THREE.Vector2(-width / 2 + width * t, amplitude * hump));
+        }
+        const shape = new THREE.Shape();
+        shape.moveTo(top[0].x, top[0].y + 0.0001);
+        for (const point of top) shape.lineTo(point.x, point.y);
+        for (let i = steps; i >= 0; i -= 1) {
+          const t = i / steps;
+          const band = thickness * (0.20 + 0.80 * Math.pow(Math.sin(Math.PI * t), 0.5));
+          shape.lineTo(top[i].x, top[i].y - band);
+        }
+        shape.closePath();
+        const geometry = new THREE.ExtrudeGeometry(shape, {
+          depth: 0.020,
+          bevelEnabled: true,
+          bevelThickness: 0.012,
+          bevelSize: 0.055,
+          bevelSegments: 4,
+          curveSegments: 24,
+          steps: 1,
+        });
+        geometry.rotateX(-Math.PI / 2);
+        // Zu den Enden hin absinken: so bleibt keine Schnittkante stehen,
+        // die Welle läuft flach ins Feld aus.
+        const position = geometry.attributes.position;
+        const halfWidth = width / 2;
+        const fadeStart = halfWidth * 0.58;
+        for (let i = 0; i < position.count; i += 1) {
+          const px = position.getX(i);
+          const py = position.getY(i);
+          if (py <= 0) continue;
+          const t = THREE.MathUtils.clamp((halfWidth - Math.abs(px)) / (halfWidth - fadeStart), 0, 1);
+          const eased = t * t * (3 - 2 * t);
+          position.setY(i, py * eased);
+        }
+        position.needsUpdate = true;
+        geometry.computeVertexNormals();
+        geometry.rotateY(rot);
+        geometry.translate(0, y, z);
+        return geometry;
+      }
+
+      /**
+       * Backt eine Abdunklung in die unteren Flanken der Reliefs. Ohne diesen
+       * Trick schweben die Prägestege optisch über dem Feld, weil die
+       * Schattenkarte für 0,2 mm hohe Kanten zu grob ist.
+       */
+      function bakeCreaseShade(geometry, floor = 0.46) {
+        const normal = geometry.attributes.normal;
+        const colors = new Float32Array(normal.count * 3);
+        for (let i = 0; i < normal.count; i += 1) {
+          const up = THREE.MathUtils.clamp(normal.getY(i) * 0.5 + 0.5, 0, 1);
+          const shade = floor + (1 - floor) * Math.pow(up, 0.75);
+          colors[i * 3] = shade;
+          colors[i * 3 + 1] = shade * 0.97;
+          colors[i * 3 + 2] = shade * 0.92;
+        }
+        geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        return geometry;
+      }
+
+      function beadRing(count, radius, y, beadRadius) {
+        const parts = [];
+        for (let i = 0; i < count; i += 1) {
+          const angle = (i / count) * Math.PI * 2;
+          const bead = new THREE.SphereGeometry(beadRadius, 9, 7);
+          bead.translate(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+          parts.push(bead);
+        }
+        const merged = mergeGeometries(parts, false);
+        parts.forEach((part) => part.dispose());
+        return merged;
+      }
+
+      function dropletGeometry(radius, height) {
+        const points = [];
+        const steps = 30;
+        for (let i = 0; i <= steps; i += 1) {
+          const t = i / steps;
+          const y = t * height;
+          const r = radius * Math.sin(Math.PI * Math.pow(t, 0.78));
+          points.push(new THREE.Vector2(Math.max(r, 0.0006), y));
+        }
+        return new THREE.LatheGeometry(points, 64);
+      }
+
+      function ringMesh(radius, tube, y) {
+        const ring = new THREE.TorusGeometry(radius, tube, 8, 180);
+        ring.rotateX(-Math.PI / 2);
+        ring.translate(0, y, 0);
+        return ring;
+      }
+
+      /* ------------------------------------------------------------------ *
+       * 7. Szene
+       * ------------------------------------------------------------------ */
+      const canvas = document.getElementById("view");
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        powerPreference: "high-performance",
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070a0b);
+      scene.fog = new THREE.Fog(0x070a0b, 7.5, 18);
+      scene.environment = buildEnvironment(renderer);
+      scene.environmentIntensity = 1.0;
+
+      const camera = new THREE.PerspectiveCamera(33, window.innerWidth / window.innerHeight, 0.05, 100);
+      const cameraHome = new THREE.Vector3(1.72, 3.58, 3.30);
+      camera.position.copy(cameraHome);
+
+      const controls = new OrbitControls(camera, canvas);
+      controls.target.set(0, 0.06, 0);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.rotateSpeed = 0.62;
+      controls.zoomSpeed = 0.65;
+      controls.minDistance = 2.0;
+      controls.maxDistance = 9;
+      controls.minPolarAngle = 0.12;
+      controls.maxPolarAngle = 1.47;
+      controls.update();
+
+      const keyLight = new THREE.DirectionalLight(0xffd2a0, 3.4);
+      keyLight.position.set(4.2, 6.2, 3.2);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 16;
+      keyLight.shadow.camera.left = -2.6;
+      keyLight.shadow.camera.right = 2.6;
+      keyLight.shadow.camera.top = 2.6;
+      keyLight.shadow.camera.bottom = -2.6;
+      keyLight.shadow.bias = -0.00035;
+      keyLight.shadow.normalBias = 0.012;
+      keyLight.shadow.radius = 2.2;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0x8fd2d7, 0.95);
+      fillLight.position.set(-5.0, 3.0, -2.4);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0xfff1d6, 2.1);
+      rimLight.position.set(-1.6, 2.2, -6.0);
+      scene.add(rimLight);
+
+      scene.add(new THREE.HemisphereLight(0x9dc7cb, 0x140f0a, 0.38));
+
+      function groundTexture() {
+        const size = 512;
+        const canvasGround = canvas2d(size);
+        const g = ctx2d(canvasGround);
+        g.fillStyle = "#050708";
+        g.fillRect(0, 0, size, size);
+        const pool = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size * 0.5);
+        pool.addColorStop(0, "rgba(46,58,58,0.95)");
+        pool.addColorStop(0.4, "rgba(20,27,27,0.85)");
+        pool.addColorStop(1, "rgba(5,7,8,0)");
+        g.fillStyle = pool;
+        g.fillRect(0, 0, size, size);
+        for (let i = 0; i < 8000; i += 1) {
+          g.fillStyle = `rgba(255,255,255,${rand() * 0.018})`;
+          g.fillRect(rand() * size, rand() * size, 1, 1);
+        }
+        return canvasGround;
+      }
+      const ground = new THREE.Mesh(
+        new THREE.CircleGeometry(12, 96),
+        new THREE.MeshStandardMaterial({
+          map: textureFrom(groundTexture(), true),
+          color: 0x333b3b,
+          roughness: 0.9,
+          metalness: 0.08,
+        }),
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.002;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      /* ------------------------------------------------------------------ *
+       * 8. Münze
+       * ------------------------------------------------------------------ */
+      const maskCanvas = buildPatinaMask();
+      const colorTexture = textureFrom(buildColorMap(maskCanvas), true);
+      const roughnessTexture = textureFrom(buildRoughnessMap(maskCanvas));
+      const metalnessTexture = textureFrom(buildMetalnessMap(maskCanvas));
+      const normalTexture = textureFrom(normalFromHeight(buildHeightMap(maskCanvas), 0.95));
+
+      const brass = new THREE.MeshStandardMaterial({
+        map: colorTexture,
+        roughnessMap: roughnessTexture,
+        metalnessMap: metalnessTexture,
+        metalness: 1,
+        roughness: 1,
+        normalMap: normalTexture,
+        normalScale: new THREE.Vector2(0.34, 0.34),
+        envMapIntensity: 1.25,
+      });
+
+      // Prägung: polierter, etwas heller als das Feld
+      const brassPolished = brass.clone();
+      brassPolished.roughness = 0.62;
+      brassPolished.color = new THREE.Color(0xffe9c6);
+      brassPolished.normalScale = new THREE.Vector2(0.22, 0.22);
+      brassPolished.envMapIntensity = 1.55;
+      brassPolished.vertexColors = true;
+
+      const model = new THREE.Group();
+      model.name = "taler";
+
+      const body = new THREE.Mesh(milledEdge(new THREE.LatheGeometry(coinProfile(), 504)), brass);
+      body.name = "taler_koerper";
+      body.castShadow = true;
+      body.receiveShadow = true;
+      model.add(body);
+
+      // Zierringe am Feldrand
+      const fieldRings = new THREE.Mesh(
+        bakeCreaseShade(
+          mergeGeometries(
+            [
+              ringMesh(1.432, 0.0058, FIELD_TOP + 0.0055),
+              ringMesh(1.396, 0.0038, FIELD_TOP + 0.0035),
+              ringMesh(1.352, 0.0028, FIELD_TOP + 0.0028),
+            ],
+            false,
+          ),
+        ),
+        brassPolished,
+      );
+      fieldRings.name = "taler_feldringe";
+      fieldRings.castShadow = true;
+      fieldRings.receiveShadow = true;
+      model.add(fieldRings);
+
+      // Perlenkranz auf dem erhabenen Rand
+      const beads = new THREE.Mesh(bakeCreaseShade(beadRing(104, 1.556, 0.1282, 0.0074)), brassPolished);
+      beads.name = "taler_perlenkranz";
+      beads.castShadow = true;
+      beads.receiveShadow = true;
+      model.add(beads);
+
+      // Wasser: drei gestaffelte Wellenbänder
+      const waveBands = [
+        { width: 2.42, amplitude: 0.235, thickness: 0.185, phase: 0.30, z: 0.42, lift: 0.0, rot: 0, name: "taler_welle_hinten" },
+        { width: 2.18, amplitude: 0.220, thickness: 0.172, phase: 0.62, z: 0.10, lift: 0.001, rot: 0, name: "taler_welle_mitte" },
+        { width: 1.92, amplitude: 0.200, thickness: 0.158, phase: 0.90, z: -0.22, lift: 0.002, rot: 0, name: "taler_welle_vorn" },
+      ];
+      for (const spec of waveBands) {
+        const band = new THREE.Mesh(
+          bakeCreaseShade(
+            crestBand(spec.width, spec.amplitude, spec.thickness, spec.phase, spec.z, FIELD_TOP + spec.lift, spec.rot),
+          ),
+          brassPolished,
+        );
+        band.name = spec.name;
+        band.castShadow = true;
+        band.receiveShadow = true;
+        model.add(band);
+      }
+
+      // Gischt auf den Kämmen
+      const foam = [];
+      const middle = waveBands[1];
+      for (let i = 0; i < 12; i += 1) {
+        const t = 0.18 + rand() * 0.66;
+        const x = -middle.width / 2 + middle.width * t;
+        const hump = Math.pow(0.5 + 0.5 * Math.cos(Math.PI * 2 * t + middle.phase), 1.45);
+        const z = middle.z + middle.amplitude * hump;
+        const size = 0.0065 + rand() * 0.0095;
+        const bead = new THREE.SphereGeometry(size, 8, 6);
+        bead.translate(x + (rand() - 0.5) * 0.05, FIELD_TOP + 0.024 + rand() * 0.004, z + (rand() - 0.5) * 0.04);
+        foam.push(bead);
+      }
+      const foamMesh = new THREE.Mesh(bakeCreaseShade(mergeGeometries(foam, false)), brassPolished);
+      foamMesh.name = "taler_gischt";
+      foamMesh.castShadow = true;
+      model.add(foamMesh);
+
+      // Rückseite: nur Ring und Mittelpunkt, damit sie nicht leer wirkt
+      const backRing = new THREE.Mesh(bakeCreaseShade(ringMesh(1.10, 0.0068, -FIELD_TOP - 0.0035)), brassPolished);
+      backRing.name = "taler_rueckseite_ring";
+      backRing.castShadow = true;
+      model.add(backRing);
+      const backDot = new THREE.Mesh(new THREE.SphereGeometry(0.030, 16, 12), brassPolished);
+      backDot.name = "taler_rueckseite_punkt";
+      backDot.position.y = -FIELD_TOP - 0.004;
+      backDot.scale.y = 0.5;
+      model.add(backDot);
+
+      /* ------------------------------------------------------------------ *
+       * 9. Ursprung unten mittig: Weltmatrix in die Geometrien backen
+       * ------------------------------------------------------------------ */
+      model.position.y = HALF;
+      model.updateMatrixWorld(true);
+      model.traverse((node) => {
+        if (!node.isMesh) return;
+        node.geometry = node.geometry.clone();
+        node.geometry.applyMatrix4(node.matrixWorld);
+        node.position.set(0, 0, 0);
+        node.rotation.set(0, 0, 0);
+        node.scale.set(1, 1, 1);
+      });
+      model.position.set(0, 0, 0);
+      model.updateMatrixWorld(true);
+      scene.add(model);
+
+      /* ------------------------------------------------------------------ *
+       * 10. Bedienung
+       * ------------------------------------------------------------------ */
+      let spinning = false;
+      let lastTime = performance.now();
+
+      const spinButton = document.getElementById("spin");
+      spinButton.addEventListener("click", () => {
+        spinning = !spinning;
+        spinButton.textContent = `Drehen: ${spinning ? "an" : "aus"}`;
+      });
+
+      document.getElementById("reset").addEventListener("click", () => {
+        camera.position.copy(cameraHome);
+        controls.target.set(0, 0.06, 0);
+        controls.update();
+      });
+
+      const saveButton = document.getElementById("save");
+      saveButton.addEventListener("click", async () => {
+        saveButton.disabled = true;
+        setStatus("Exportiere …");
+        try {
+          const exporter = new GLTFExporter();
+          const result = await exporter.parseAsync(model, { binary: true, onlyVisible: true });
+          const blob = new Blob([result], { type: "model/gltf-binary" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "taler.glb";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          setStatus(`taler.glb · ${(blob.size / 1024).toFixed(0)} KB · 2 Maps`, "ok");
+        } catch (error) {
+          console.error(error);
+          setStatus("Export fehlgeschlagen: " + error.message, "err");
+        } finally {
+          saveButton.disabled = false;
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+      });
+
+      function animate(now) {
+        const delta = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        if (spinning) model.rotation.y += delta * 0.5;
+        controls.update();
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+
+      if (new URLSearchParams(location.search).has("selftest")) {
+        let meshes = 0;
+        let triangles = 0;
+        model.traverse((node) => {
+          if (!node.isMesh) return;
+          meshes += 1;
+          const index = node.geometry.index;
+          triangles += (index ? index.count : node.geometry.attributes.position.count) / 3;
+        });
+        const exporter = new GLTFExporter();
+        exporter
+          .parseAsync(model, { binary: true, onlyVisible: true })
+          .then((data) => {
+            console.log(
+              `[taler] glb=${data.byteLength} bytes meshes=${meshes} tris=${Math.round(triangles)}`,
+            );
+            setStatus(`Selbsttest: ${(data.byteLength / 1024).toFixed(0)} KB`, "ok");
+          })
+          .catch((error) => {
+            console.log("[taler] export fehlgeschlagen: " + error.message);
+            setStatus("Export fehlgeschlagen: " + error.message, "err");
+          });
+      }
+
+      window.__talerReady = true;
+      document.getElementById("status").textContent = "Bereit · Riffelung, Welle, Patina";
+      requestAnimationFrame(() => document.getElementById("veil").classList.add("gone"));
+    </script>
+  </body>
+</html>
