@@ -56,7 +56,13 @@ export type FamilyMinigameId =
   | "karte-14-nsu-museum-zwillingsblick"
   | "karte-15-stadtgalerie-team-tresor"
   | "karte-16-hafen-lotsen"
-  | "karte-17-marktplatz-marktstand";
+  | "karte-17-marktplatz-marktstand"
+  // Etappe 4: Team II, Karten 18 bis 22.
+  | "karte-18-kilianskirche-glockenfolge"
+  | "karte-19-audi-forum-taktstrasse"
+  | "karte-20-experimenta-forschungsteam"
+  | "karte-21-deutschhof-bildergeschichte"
+  | "karte-22-boeckingen-kurierfahrt";
 
 export type FamilyMinigameMode = "ffa" | "team" | "duel";
 
@@ -189,10 +195,17 @@ export interface FamilyMinigameEvaluation {
   hitRate?: string;
 }
 
+export interface FamilyMinigameImage {
+  src: string;
+  alt: string;
+}
+
 export interface FamilyMinigameTvCell {
   label: string;
   /** „mark“ ist eine beschriftete Marke am Rand, etwa außerhalb der Skala. */
   tone?: "idle" | "active" | "good" | "bad" | "hidden" | "mark";
+  /** Bildkarten zeigen je Feld ein lizenziertes Bild. */
+  image?: FamilyMinigameImage;
 }
 
 export interface FamilyMinigameTvPlayer {
@@ -276,6 +289,8 @@ export interface FamilyMinigamePhoneTask {
   race?: FamilyMinigameRacePhone;
   /** Ab wann die Handy-Eingabe geöffnet ist (Countdown oder Merkfenster). */
   availableAt?: number;
+  /** Nur bei Bildkarten: das eigene Bild, nie das der anderen Person. */
+  image?: FamilyMinigameImage;
   disabled: boolean;
   submitted: boolean;
   status: string;

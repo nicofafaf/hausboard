@@ -23,7 +23,7 @@ type LotsenState = {
   playAt: number;
   endsAt: number;
   baken: { at: number; lane: number }[];
-  moves: { at: number; lane: number }[];
+  moves: Record<string, { at: number; lane: number }[]>;
 };
 
 function start(players: FamilyMinigamePlayer[] = [A, B, C, D], teams = TEAMS) {
@@ -38,7 +38,7 @@ describe("Karte 16 · Hafen: Lotsen", () => {
 
   it("fährt ohne Steuerrad nur bis zur ersten Bake und hängt nicht", () => {
     const w = start();
-    const { strecke, treffer } = lotsenStrecke(w.run.state as LotsenState);
+    const { strecke, treffer } = lotsenStrecke(w.run.state as LotsenState, "t1");
     expect(strecke).toBeGreaterThan(0);
     expect(strecke).toBeLessThan(LOTSEN_STRECKE);
     expect(treffer).toBeGreaterThan(0);
@@ -54,11 +54,11 @@ describe("Karte 16 · Hafen: Lotsen", () => {
     let run = w.run;
     // Erste Bake liegt in der Mitte: einmal nach links reicht.
     run = applyFamilyMinigameInput(run, B.id, { kind: "choice", value: "0" }, w.countdownEndsAt + 100);
-    expect(lotsenSpurAt(run.state as LotsenState, w.countdownEndsAt + 100)).toBe(0);
+    expect(lotsenSpurAt(run.state as LotsenState, w.countdownEndsAt + 100, "t1")).toBe(0);
     // Vor der dritten Bake zurück nach rechts.
     run = applyFamilyMinigameInput(run, B.id, { kind: "choice", value: "1" }, w.countdownEndsAt + 8_000);
 
-    const { strecke, treffer } = lotsenStrecke(run.state as LotsenState);
+    const { strecke, treffer } = lotsenStrecke(run.state as LotsenState, "t1");
     expect(treffer).toBe(0);
     expect(strecke).toBe(LOTSEN_STRECKE);
 

@@ -72,6 +72,11 @@ export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
   "karte-15-stadtgalerie-team-tresor",
   "karte-16-hafen-lotsen",
   "karte-17-marktplatz-marktstand",
+  "karte-18-kilianskirche-glockenfolge",
+  "karte-19-audi-forum-taktstrasse",
+  "karte-20-experimenta-forschungsteam",
+  "karte-21-deutschhof-bildergeschichte",
+  "karte-22-boeckingen-kurierfahrt",
 ];
 
 /** Die fünf Flaggschiffe ersetzen die alten Platzhalter im Partiemodus. */

@@ -40,13 +40,17 @@ interface LotsenState extends TeamSetup {
   playAt: number;
   endsAt: number;
   baken: Bake[];
-  /** Spurwechsel mit Serverzeit. */
-  moves: { at: number; lane: number }[];
+  /** Spurwechsel mit Serverzeit – je Team ein eigenes Boot. */
+  moves: Record<string, { at: number; lane: number }[]>;
 }
 
-export function lotsenSpurAt(state: { playAt: number; moves: { at: number; lane: number }[] }, at: number): number {
+export function lotsenSpurAt(
+  state: { playAt: number; moves: Record<string, { at: number; lane: number }[]> },
+  at: number,
+  team: string,
+): number {
   let lane = 1;
-  for (const move of [...state.moves].sort((a, b) => a.at - b.at)) {
+  for (const move of [...(state.moves[team] ?? [])].sort((a, b) => a.at - b.at)) {
     if (move.at <= at) lane = move.lane;
   }
   return lane;
@@ -57,14 +61,14 @@ export function lotsenSpurAt(state: { playAt: number; moves: { at: number; lane:
  * kostet 600 ms Halt; erst ein Spurwechsel bringt weiter. Die Schleife ist
  * durch die Serverzeit begrenzt und kann nicht hängen.
  */
-export function lotsenStrecke(state: LotsenState): { strecke: number; treffer: number } {
+export function lotsenStrecke(state: LotsenState, team: string): { strecke: number; treffer: number } {
   let strecke = 0;
   let treffer = 0;
   let halt = -1;
   for (let at = state.playAt; at <= state.endsAt; at += LOTSEN_TEMPO_MS) {
     if (at < halt) continue;
     if (strecke >= LOTSEN_STRECKE) break;
-    const lane = lotsenSpurAt(state, at);
+    const lane = lotsenSpurAt(state, at, team);
     const naechste = strecke + 1;
     const bake = state.baken.find((entry) => entry.at === naechste && entry.lane === lane);
     if (bake) {
@@ -93,7 +97,9 @@ const hafenLotsen: FamilyMinigameModule<LotsenState> = {
       playAt: context.playAt,
       endsAt: context.endsAt,
       baken,
-      moves: [],
+      moves: Object.fromEntries(
+        [...new Set(context.players.map((player) => context.teams[player.id] ?? player.id))].map((team) => [team, []]),
+      ),
     };
   },
   input(state, _playerId, input, at) {
@@ -108,29 +114,35 @@ const hafenLotsen: FamilyMinigameModule<LotsenState> = {
           : undefined;
     if (!richtung) return state;
     if (at < state.playAt || at > state.endsAt) return state;
-    const current = lotsenSpurAt(state, at);
+    const team = state.teams[_playerId] ?? _playerId;
+    const current = lotsenSpurAt(state, at, team);
     const next = richtung === "up" ? current - 1 : current + 1;
     const lane = Math.max(0, Math.min(LOTSEN_SPUREN - 1, next));
     if (lane === current) return state;
-    if (state.moves.length > 200) return state;
-    return { ...copy(state), moves: [...state.moves, { at, lane }] };
+    const eigene = state.moves[team] ?? [];
+    if (eigene.length > 200) return state;
+    return { ...copy(state), moves: { ...state.moves, [team]: [...eigene, { at, lane }] } };
   },
   evaluate(state, players) {
-    const { strecke, treffer } = lotsenStrecke(state);
-    const rows: FamilyMinigameRow[] = players.map((player) => ({
+    const rows: FamilyMinigameRow[] = players.map((player) => {
+      const team = state.teams[player.id] ?? player.id;
+      const { strecke, treffer } = lotsenStrecke(state, team);
+      return {
       playerId: player.id,
       name: player.name,
-      score: strecke,
-      label: `${strecke} von ${LOTSEN_STRECKE} m · ${treffer} Baken berührt`,
-      valid: strecke > 0,
-    }));
+        score: strecke,
+        label: `${strecke} von ${LOTSEN_STRECKE} m · ${treffer} Baken berührt`,
+        valid: strecke > 0,
+      };
+    });
     const evaluation: FamilyMinigameEvaluation = scoreCard(rows, players, state.mode, state.teams);
+    const beste = rows.reduce((best, row) => Math.max(best, row.score), 0);
     evaluation.coreValues = Object.fromEntries(
       rows.map((row) => [
         row.playerId,
         {
-          value: strecke,
-          display: row.valid ? `${strecke} m bis zum Anleger` : "nicht abgelegt",
+          value: row.score,
+          display: row.valid ? `${row.score} m bis zum Anleger` : "nicht abgelegt",
           unit: "m",
           better: "higher" as const,
           recordEligible: row.valid,
@@ -138,16 +150,20 @@ const hafenLotsen: FamilyMinigameModule<LotsenState> = {
       ]),
     );
     evaluation.solution =
-      strecke >= LOTSEN_STRECKE
+      beste >= LOTSEN_STRECKE
         ? `Anleger erreicht in ${state.endsAt - state.playAt} ms`
-        : `${strecke} von ${LOTSEN_STRECKE} m · Baken lagen in ${state.baken
+        : `${beste} von ${LOTSEN_STRECKE} m · Baken lagen in ${state.baken
             .map((bake) => `${bake.at} m ${SPUR_NAMEN[bake.lane]}`)
             .join(", ")}`;
     return evaluation;
   },
   tv(state, players, now, phase, evaluation) {
-    const lane = lotsenSpurAt(state, now);
-    const { strecke } = lotsenStrecke(state);
+    const teamIds = [...new Set(players.map((player) => state.teams[player.id] ?? player.id))];
+    const fuehrend = teamIds
+      .map((team) => ({ team, ...lotsenStrecke(state, team) }))
+      .sort((a, b) => b.strecke - a.strecke)[0];
+    const lane = lotsenSpurAt(state, now, fuehrend?.team ?? teamIds[0] ?? "");
+    const strecke = fuehrend?.strecke ?? 0;
     const cells = Array.from({ length: LOTSEN_SPUREN }, (_, index) => ({
       label: index === lane ? (phase === "result" ? "Boot" : "▲ Boot") : SPUR_NAMEN[index],
       tone: index === lane ? ("active" as const) : ("idle" as const),
@@ -170,7 +186,7 @@ const hafenLotsen: FamilyMinigameModule<LotsenState> = {
           playerId: player.id,
           name: player.name,
           status: phase === "result" ? row?.label ?? "–" : role === "a" ? "liest die Karte" : role === "b" ? "steuert" : "liest und steuert",
-          value: `${strecke} m`,
+          value: `${lotsenStrecke(state, state.teams[player.id] ?? player.id).strecke} m`,
           tone: phase === "result"
             ? row?.valid
               ? ("good" as const)
@@ -183,7 +199,7 @@ const hafenLotsen: FamilyMinigameModule<LotsenState> = {
   phone(state, playerId, _players, now, phase) {
     const { role } = teamRoleOf(state.teams, playerId);
     const steuert = role === "b" || role === "solo";
-    const strecke = lotsenStrecke(state).strecke;
+    const strecke = lotsenStrecke(state, state.teams[playerId] ?? playerId).strecke;
     const karte = state.baken
       .map((bake) => `Bake ${bake.at} m ${SPUR_NAMEN[bake.lane]}`)
       .join(" · ");

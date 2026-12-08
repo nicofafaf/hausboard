@@ -378,3 +378,131 @@ Karte 07, 10 und 11 aus Etappe 2 sind nachgeholt und ebenfalls angesehen.
   Kartentest, aber kein Bild.
 - Geprüft wurde am selben Rechner (TV 1280, Handy 390 und 320), kein
   Zweitgerät, kein Deploy, kein Push.
+
+## Etappe 4 – Karten 18 bis 22, Team II
+
+Die fünf Teamkarten sind gebaut, im Katalog als `implemented: true` markiert und
+über `implementedCatalogCards()` im Deck. 22 der 30 Katalogkarten sind damit
+spielbar, acht fehlen noch (die Duellkarten). Brett, `logic.ts`, `board-*` und
+`economy` blieben unberührt.
+
+| Karte | Datei | Form | Dauer | Wertung |
+| --- | --- | --- | --- | --- |
+| 18 Kilianskirche: Glockenfolge | `minigame-18-kilianskirche-glockenfolge.ts` | Zeit | 14 s | längste gemeinsam fehlerfrei nachgetippte Folge; Schlag alle 700 ms, also nie unter 600 ms |
+| 19 Audi Forum: Taktstraße | `minigame-19-audi-forum-taktstrasse.ts` | Zeit | 12 s | fehlerfreie Takte; Takt 750 ms, Trefferfenster ±180 ms |
+| 20 experimenta: Forschungsteam | `minigame-20-experimenta-forschungsteam.ts` | Zeit | 10 s | richtige Reihenfolgen von leicht nach schwer, drei Runden à 3 s |
+| 21 Deutschhof: Bildergeschichte | `minigame-21-deutschhof-bildergeschichte.ts` | Zeit | 14 s | richtige Nachbarschaftspaare von drei; vier Szenen, zwei Karten je Handy |
+| 22 Böckingen: Kurierfahrt | `minigame-22-boeckingen-kurierfahrt.ts` | Zeit | 12 s | angekommene Pakete (25/55/85/110 m) auf der Strecke bis 120 m |
+
+### Punkte gehen ans Team, nicht an Einzelne
+
+Alle fünf Karten merken Modus und Teamzuordnung im eigenen Zustand
+(`teamSetup`) und werten über `scoreCard`; im Modus `team` läuft das durch
+`scoreFlagship`, also gleicher Award für alle Mitglieder und `winnerIds` = Team.
+Die Karten sind echte Teamaufgaben: 18 verteilt die Glocken reihum auf die
+Handys (`bell % members.length`), 19 zählt ein Takt, wenn mindestens eine Person
+im Fenster tippt, 20 und 21 sammeln die Reihenfolgen bzw. Platzierungen aller
+Mitglieder, 22 trennt Ansage und Steuerung. Ohne zweites Handy ist die Rolle
+`solo`; die Runde endet mit der Serverzeit statt zu hängen
+(`minigame-team.test.ts`, jetzt für 18–22 mitgeprüft).
+
+Übungsrunden: 20 s für 18, 21 und 22, 15 s für 19 und 20. Die Übung läuft
+gemeinsam am TV, zählt keine Taler und schreibt keinen Rekord
+(`writeFamilyPartyRecords` mit `practice: true` → `newRecordIds: []`).
+
+### Belege statt Platzhalter
+
+- **Karte 18** braucht keinen Ton: jede Glocke hat eine sichtbare Note am TV
+  (♪ ♫ ♩ 𝄞) und die Zelle blinkt 200 ms auf. Wertung und Tippen hängen an
+  keiner Tonausgabe; `minigame-18-…test.ts` prüft die stumme Variante
+  ausdrücklich.
+- **Karte 19** lässt den Puls am TV mitlaufen: das laufende Feld leuchtet
+  140 ms, zusätzlich steht der Takt als Zahl da.
+- **Karte 20** nutzt belegte Dichten (LEIFIphysik, „Dichten verschiedener
+  Stoffe“; Quelle im Modulkopf): Kork 0,15 · Eis 0,92 · Wasser 1,00 · Glas
+  2,50 · Aluminium 2,70 · Eisen 7,80 g/cm³. Die Kugeln verhalten sich sichtbar
+  danach – leichter als Wasser schwebt oben (`float`), schwerer sinkt
+  (`sink`) –, das TV nennt Dichte und Verhalten, das Handy nur den Namen. Die
+  Auflösung ist ein Satz („Dichte: Glas ist schwerer als Wasser“).
+- **Karte 21** nimmt die vier Fotos aus `data/familieparty/orts_fotos.json`,
+  je Zeile mit Quelle, Lizenz und Urheber (Freiburg, Heidelberg, Salzburg,
+  Graz; CC BY-SA 3.0/4.0 und CC BY 3.0, Autoren Miholz, H. Helmlechner,
+  Andreas Praefcke, Ralf Roletschek). Die wahre Reihenfolge ist die Reise von
+  West nach Ost über die Längengrade 7,85° · 8,72° · 13,05° · 15,44° O.
+- **Karte 22** zeigt die Route von oben und schreibt die Ansage zusätzlich als
+  Text ans TV („Bake 35 m voraus, Mitte“), damit stumme Runden nicht brechen.
+
+### Gefundene und behobene Fehler
+
+1. **Karte 16 und 22 hatten ein gemeinsames Boot.** Beide Teams steuerten
+   dasselbe Fahrzeug, also kamen alle vier Personen auf dieselbe Strecke und
+   die Teamwertung war wertlos (der Teamtest schlug mit
+   `winnerIds` = alle fehl). Jetzt hält der Zustand die Spurwechsel je Team
+   (`moves: Record<team, …>`), das TV zeigt das führende Team, jedes Handy die
+   eigene Strecke. Karte 16 als Nacharbeit mitgezogen.
+2. **Karte 20 verriet die Lösung am TV:** die Kugeln standen dort schon in der
+   richtigen Reihenfolge. Die Anzeige läuft jetzt über eine feste Permutation
+   (`kugelAnzeige`), gewertet wird weiter gegen `runde`.
+3. **Karte 21 verriet die Lösung ebenso:** die Bildzellen am TV standen in der
+   wahren Reihenfolge. Sie werden jetzt nach ID sortiert angezeigt; den Platz
+   nennt die Beschriftung.
+4. **Karte 21: „?. Freiburg im Breisgau“** als Platzhalter war unlesbar; jetzt
+   „Platz offen · Freiburg im Breisgau“.
+5. **Karte 21 am Handy bei 320 px:** die vier Platzflächen lagen unter der
+   festen Navigation. Foto auf 96 px begrenzt, Zonen auf 46 px und engeren
+   Abstand – alle vier sind jetzt ohne Scrollen sichtbar.
+6. **Karte 22 schrieb „1 Pakete“.** `paketWort` unterscheidet Einzahl/Mehrzahl
+   in Zeile, Kerntext und Auflösung.
+7. **Karte 19 beschriftete die Felder „Takt 1, 3, 5 …“,** weil jedes Feld zwei
+   Takte abdeckt. Jetzt steht der Bereich da („Takt 1–2“).
+
+### Was außerdem entstand
+
+- `types.ts`: fünf IDs, `FamilyMinigameImage`, `TvCell.image`, `PhoneTask.image`.
+- `FamiliePartyTv.tsx`: Bildzelle mit `has-photo`; `FamiliePartyPad.tsx`:
+  Kartenbild als `.fp-pad__photo`; `app/familieparty.css`: Stile dafür und die
+  engeren Zonen bei 320 px.
+- `data/familieparty/orts_fotos.json` war schon da (Etappe 1) und wird jetzt
+  tatsächlich benutzt.
+
+### Tests
+
+| Test | Inhalt |
+| --- | --- |
+| `minigame-18-kilianskirche-glockenfolge.test.ts` | Glocken reihum auf beide Handys, Schlagabstand 700 ms, Folge ohne Ton wertbar |
+| `minigame-19-audi-forum-taktstrasse.test.ts` | Treffer nur im Fenster, zu früh/spät ist Ausschuss, Puls am TV |
+| `minigame-20-experimenta-forschungsteam.test.ts` | belegte Dichten, Reihenfolge leicht → schwer, Anzeige nicht in Lösungsreihenfolge |
+| `minigame-21-deutschhof-bildergeschichte.test.ts` | zwei Karten je Handy, Nachbarschaftspaare, Fotos aus dem Set |
+| `minigame-22-boeckingen-kurierfahrt.test.ts` | Bake stoppt das Fahrzeug, Ansage als Text am TV, je Team eigene Spur |
+| `minigame-team.test.ts` | Punkte ans Team, ohne zweites Handy sauberes Ende, Übung ohne Rekord – für 13–22 |
+| `minigame-pool.test.ts`, `choice.test.ts`, `catalog-v2.test.ts`, `deck.test.ts` | Zählungen nachgezogen: 53 Module im Pool, 27 Zeit, 22 fertige Karten, 10 Teamkarten |
+
+### Screenshots
+
+`docs/screenshots/` mit `karte-18-kilianskirche-glockenfolge-…`,
+`karte-19-audi-forum-taktstrasse-…`, `karte-20-experimenta-forschungsteam-…`,
+`karte-21-deutschhof-bildergeschichte-…`, `karte-22-boeckingen-kurierfahrt-…`
+(jeweils `-tv-1280.png`, `-pad-390.png`, `-pad-320.png`). Alle 15 wurden
+angesehen; die Fehler 4–7 oben stammen aus diesen Bildern.
+
+### Prüfungen
+
+| Befehl | Ergebnis |
+| --- | --- |
+| `npx tsc --noEmit` | 0 |
+| `npx vitest run` | 933 Tests in 114 Dateien grün |
+| `npm run build` | 0 |
+
+### Grenzen dieser Runde
+
+- Die Screenshots entstanden über eine temporäre Entwicklungsroute, die die
+  jeweilige Karte direkt startet; die Route ist gelöscht und nicht im Commit.
+- Je Karte ist ein Handy fotografiert. Bei 18, 21 und 22 zeigt es die Seite mit
+  der Eingabe; die andere Seite deckt derselbe Kartentest ab, aber kein Bild.
+- Karte 18 spielt ohne Ton, aber mit sichtbarer Note; ein echter
+  Gehörlosentest mit Personen fand nicht statt.
+- Die Teamgarantie im Deck bleibt bei 0, solange keine Duellkarte fertig ist
+  (siehe Etappe 3); die Karten kommen im Spiel über die 1-aus-3-Wahl auf den
+  Tisch.
+- Geprüft wurde am selben Rechner (TV 1280, Handy 390 und 320), kein
+  Zweitgerät, kein Deploy, kein Push.

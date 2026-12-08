@@ -295,6 +295,37 @@ export const FAMILY_MINIGAME_META: Record<FamilyMinigameId, FamilyMinigameMeta> 
     practiceMs: 15_000,
     goal: "Im echten Spiel zählen die richtig gerechneten Beträge; je Team zählt die schnellste richtige Antwort.",
   },
+  /* Etappe 4: Team II, Karten 18 bis 22. Auch hier gehen die Punkte ans Team. */
+  "karte-18-kilianskirche-glockenfolge": {
+    form: "time",
+    metric: metric("serie", "Längste Glockenfolge", "Glocken", "higher"),
+    practiceMs: 20_000,
+    goal: "Im echten Spiel zählt die längste gemeinsam fehlerfrei mitgetippte Glockenfolge.",
+  },
+  "karte-19-audi-forum-taktstrasse": {
+    form: "time",
+    metric: metric("takte", "Fehlerfreie Takte", "Takte", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel zählen nur Takte, die im Trefferfenster getippt werden; alles andere ist Ausschuss.",
+  },
+  "karte-20-experimenta-forschungsteam": {
+    form: "time",
+    metric: metric("reihenfolgen", "Richtige Reihenfolgen", "Reihenfolgen", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel zählt jede Kugelreihe, die ihr von leicht nach schwer tippt.",
+  },
+  "karte-21-deutschhof-bildergeschichte": {
+    form: "time",
+    metric: metric("paare", "Nachbarschaftspaare", "Paare", "higher"),
+    practiceMs: 20_000,
+    goal: "Im echten Spiel zählen die Nachbarschaftspaare, die in der richtigen Reihenfolge liegen.",
+  },
+  "karte-22-boeckingen-kurierfahrt": {
+    form: "time",
+    metric: metric("pakete", "Angekommene Pakete", "Pakete", "higher"),
+    practiceMs: 20_000,
+    goal: "Im echten Spiel zählen die Pakete, die ihr in der Zeit ans Ziel bringt.",
+  },
 };
 
 export function familyMinigameMeta(id: FamilyMinigameId): FamilyMinigameMeta {
@@ -450,11 +481,11 @@ export const MINIGAME_CATALOG: readonly FamilyCatalogGame[] = [
   entry("karte-15-stadtgalerie-team-tresor", "Stadtgalerie: Team-Tresor", "Stadtgalerie", "Bildung", "team", 12, ["C"], "zwei Schlüsselhälften", true),
   entry("karte-16-hafen-lotsen", "Hafen: Lotsen", "Hafen", "Neckar", "team", 12, ["C"], "Karte und Steuerrad", true),
   entry("karte-17-marktplatz-marktstand", "Marktplatz: Marktstand", "Marktplatz mit Rathaus", "Heilbronn Mitte", "team", 10, ["A"], "Münzen und Kassenbon", true),
-  entry("karte-18-kilianskirche-glockenfolge", "Kilianskirche: Glockenfolge", "Kilianskirche", "Heilbronn Mitte", "team", 14, ["B"], "geteilte Glocke"),
-  entry("karte-19-audi-forum-taktstrasse", "Audi Forum: Taktstraße", "Audi Forum", "Neckarsulm", "team", 12, ["B"], "Fließband und Metronom"),
-  entry("karte-20-experimenta-forschungsteam", "experimenta: Forschungsteam", "experimenta", "Bildung", "team", 10, ["A"], "schwebender und sinkender Würfel"),
-  entry("karte-21-deutschhof-bildergeschichte", "Deutschhof: Bildergeschichte", "Deutschhof", "Bildung", "team", 14, ["C"], "vier Szenenbilder"),
-  entry("karte-22-boeckingen-kurierfahrt", "Böckingen: Kurierfahrt", "Böckingen", "Böckingen & draußen", "team", 12, ["C"], "Route mit Sperrbake"),
+  entry("karte-18-kilianskirche-glockenfolge", "Kilianskirche: Glockenfolge", "Kilianskirche", "Heilbronn Mitte", "team", 14, ["B"], "geteilte Glocke", true),
+  entry("karte-19-audi-forum-taktstrasse", "Audi Forum: Taktstraße", "Audi Forum", "Neckarsulm", "team", 12, ["B"], "Fließband und Metronom", true),
+  entry("karte-20-experimenta-forschungsteam", "experimenta: Forschungsteam", "experimenta", "Bildung", "team", 10, ["A"], "schwebender und sinkender Würfel", true),
+  entry("karte-21-deutschhof-bildergeschichte", "Deutschhof: Bildergeschichte", "Deutschhof", "Bildung", "team", 14, ["C"], "vier Szenenbilder", true),
+  entry("karte-22-boeckingen-kurierfahrt", "Böckingen: Kurierfahrt", "Böckingen", "Böckingen & draußen", "team", 12, ["C"], "Route mit Sperrbake", true),
   entry("karte-23-marktplatz-duell-tipp", "Marktplatz: Duell-Tipp", "Marktplatz mit Rathaus", "Heilbronn Mitte", "duel", 8, ["E"], "zwei Hände, ein Ziel"),
   entry("karte-24-schleuse-zweikampf", "Schleuse: Zweikampf", "Schleuse Horkheim", "Neckar", "duel", 8, ["E"], "Tor und zwei Handys"),
   entry("karte-25-deutschhof-reizbild", "Deutschhof: Reizbild", "Deutschhof", "Bildung", "duel", 7, ["E"], "fünf Motive, ein Schatten"),

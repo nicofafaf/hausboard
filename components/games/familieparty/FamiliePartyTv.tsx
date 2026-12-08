@@ -627,8 +627,14 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
                 aria-label={`${game.title} Bühne`}
               >
                 {tv.cells.map((cell, index) => (
-                  <li key={`${cell.label}-${index}`} className={`fp-game__cell is-${cell.tone ?? "idle"}`}>
-                    {cell.label}
+                  <li
+                    key={`${cell.label}-${index}`}
+                    className={`fp-game__cell is-${cell.tone ?? "idle"}${cell.image ? " has-photo" : ""}`}
+                  >
+                    {cell.image ? (
+                      <img className="fp-game__cell-photo" src={cell.image.src} alt={cell.image.alt} loading="lazy" />
+                    ) : null}
+                    <span>{cell.label}</span>
                   </li>
                 ))}
               </ol>

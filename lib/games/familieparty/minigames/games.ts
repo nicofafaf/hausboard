@@ -37,6 +37,11 @@ import nsuMuseumZwillingsblick from "./minigame-14-nsu-museum-zwillingsblick";
 import stadtgalerieTeamTresor from "./minigame-15-stadtgalerie-team-tresor";
 import hafenLotsen from "./minigame-16-hafen-lotsen";
 import marktplatzMarktstand from "./minigame-17-marktplatz-marktstand";
+import kilianskircheGlockenfolge from "./minigame-18-kilianskirche-glockenfolge";
+import audiForumTaktstrasse from "./minigame-19-audi-forum-taktstrasse";
+import experimentaForschungsteam from "./minigame-20-experimenta-forschungsteam";
+import deutschhofBildergeschichte from "./minigame-21-deutschhof-bildergeschichte";
+import boeckingenKurierfahrt from "./minigame-22-boeckingen-kurierfahrt";
 
 function clone<T>(value: T): T {
   return structuredClone(value);
@@ -1017,6 +1022,11 @@ export const KARTEN_MODULES = {
   "karte-15-stadtgalerie-team-tresor": stadtgalerieTeamTresor,
   "karte-16-hafen-lotsen": hafenLotsen,
   "karte-17-marktplatz-marktstand": marktplatzMarktstand,
+  "karte-18-kilianskirche-glockenfolge": kilianskircheGlockenfolge,
+  "karte-19-audi-forum-taktstrasse": audiForumTaktstrasse,
+  "karte-20-experimenta-forschungsteam": experimentaForschungsteam,
+  "karte-21-deutschhof-bildergeschichte": deutschhofBildergeschichte,
+  "karte-22-boeckingen-kurierfahrt": boeckingenKurierfahrt,
 } as const;
 
 export const FAMILY_MINIGAME_MODULES = {

@@ -501,6 +501,11 @@ function MinigamePanel({
           view="pad"
         />
       ) : null}
+      {task?.image ? (
+        <figure className="fp-pad__photo">
+          <img src={task.image.src} alt={task.image.alt} loading="lazy" />
+        </figure>
+      ) : null}
       {game.status === "uebung" && game.practice?.result ? (
         <div className="fp-practice-result">
           <p className="gamepad__hint">Übung vorbei. Kein Taler, kein Rekord – nur euer Kernwert.</p>

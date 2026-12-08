@@ -161,7 +161,7 @@ describe("FamilieParty – Deck (Etappe 0)", () => {
       if (modus(id) === "team") continue;
       expect(seen.has(id), id).toBe(true);
     }
-    expect(ids.filter((id) => modus(id) === "team")).toHaveLength(5);
+    expect(ids.filter((id) => modus(id) === "team")).toHaveLength(10);
   });
 
   it("bricht mit klarer Meldung ab, wenn der Katalog die Garantien nicht hergibt", () => {

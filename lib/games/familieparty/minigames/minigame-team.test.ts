@@ -33,6 +33,11 @@ const TEAM_KARTEN: FamilyMinigameId[] = [
   "karte-15-stadtgalerie-team-tresor",
   "karte-16-hafen-lotsen",
   "karte-17-marktplatz-marktstand",
+  "karte-18-kilianskirche-glockenfolge",
+  "karte-19-audi-forum-taktstrasse",
+  "karte-20-experimenta-forschungsteam",
+  "karte-21-deutschhof-bildergeschichte",
+  "karte-22-boeckingen-kurierfahrt",
 ];
 
 type State = Record<string, unknown>;
@@ -41,8 +46,8 @@ function start(id: FamilyMinigameId, players: FamilyMinigamePlayer[] = [A, B, C,
   return startFamilyMinigameRun(id, players, T, () => 0.3, 1, { mode: "team", teams });
 }
 
-/** Eine Aktion nur von Anna; Bert gibt nichts ein und muss trotzdem punkten. */
-function annasZug(id: FamilyMinigameId, run: ReturnType<typeof start>["run"], at: number) {
+/** Eine gültige Aktion des Teams – Bert gibt dabei nichts ein und muss trotzdem punkten. */
+function teamZug(id: FamilyMinigameId, run: ReturnType<typeof start>["run"], at: number) {
   const state = run.state as State;
   if (id === "karte-13-neckarsteg-doppelpass") {
     return applyFamilyMinigameInput(run, A.id, { kind: "tap" }, at);
@@ -54,6 +59,37 @@ function annasZug(id: FamilyMinigameId, run: ReturnType<typeof start>["run"], at
   if (id === "karte-15-stadtgalerie-team-tresor") {
     const code = state.code as number[];
     return applyFamilyMinigameInput(run, A.id, { kind: "choice", value: String(code[0]) }, at);
+  }
+  if (id === "karte-18-kilianskirche-glockenfolge") {
+    const data = (state.teamsData as Record<string, { members: string[]; schlaege: { at: number; bell: number }[] }>).t1;
+    const schlag = data.schlaege[0];
+    const besitzer = data.members[schlag.bell % data.members.length];
+    return applyFamilyMinigameInput(run, besitzer, { kind: "choice", value: String(schlag.bell) }, schlag.at);
+  }
+  if (id === "karte-19-audi-forum-taktstrasse") {
+    const takte = state.takte as number[];
+    return applyFamilyMinigameInput(run, A.id, { kind: "tap" }, takte[0]);
+  }
+  if (id === "karte-20-experimenta-forschungsteam") {
+    // Eine Reihenfolge ist erst mit allen vier Kugeln geschafft.
+    const runden = state.runden as string[][];
+    return runden[0].reduce(
+      (current, kugel, index) =>
+        applyFamilyMinigameInput(current, A.id, { kind: "choice", value: kugel }, at + index * 10),
+      run,
+    );
+  }
+  if (id === "karte-21-deutschhof-bildergeschichte") {
+    // Beide Handys legen ihre zwei Karten, damit ein Nachbarschaftspaar entsteht.
+    const fensterMs = (state.fensterMs as number) ?? 7_000;
+    const zweites = at + fensterMs;
+    let current = applyFamilyMinigameInput(run, A.id, { kind: "choice", value: "0" }, at);
+    current = applyFamilyMinigameInput(current, B.id, { kind: "choice", value: "1" }, at + 50);
+    current = applyFamilyMinigameInput(current, A.id, { kind: "choice", value: "2" }, zweites);
+    return applyFamilyMinigameInput(current, B.id, { kind: "choice", value: "3" }, zweites + 50);
+  }
+  if (id === "karte-22-boeckingen-kurierfahrt") {
+    return applyFamilyMinigameInput(run, B.id, { kind: "choice", value: "1" }, at);
   }
   return applyFamilyMinigameInput(
     run,
@@ -70,7 +106,7 @@ describe("Teamspiele 13–17", () => {
     for (const id of TEAM_KARTEN) {
       if (id === "karte-16-hafen-lotsen") continue; // eigene Wertung im Kartentest
       const w = start(id);
-      const run = annasZug(id, w.run, w.countdownEndsAt + 100);
+      const run = teamZug(id, w.run, w.countdownEndsAt + 100);
       const evaluation = evaluateFamilyMinigame(run, w.endsAt);
       expect(evaluation.awards[A.id], id).toBe(evaluation.awards[B.id]);
       expect(evaluation.winnerIds, id).toContain(A.id);
@@ -125,5 +161,10 @@ describe("Teamspiele 13–17", () => {
     expect(familyMinigamePracticeMs("karte-15-stadtgalerie-team-tresor")).toBe(20_000);
     expect(familyMinigamePracticeMs("karte-16-hafen-lotsen")).toBe(20_000);
     expect(familyMinigamePracticeMs("karte-17-marktplatz-marktstand")).toBe(15_000);
+    expect(familyMinigamePracticeMs("karte-18-kilianskirche-glockenfolge")).toBe(20_000);
+    expect(familyMinigamePracticeMs("karte-19-audi-forum-taktstrasse")).toBe(15_000);
+    expect(familyMinigamePracticeMs("karte-20-experimenta-forschungsteam")).toBe(15_000);
+    expect(familyMinigamePracticeMs("karte-21-deutschhof-bildergeschichte")).toBe(20_000);
+    expect(familyMinigamePracticeMs("karte-22-boeckingen-kurierfahrt")).toBe(20_000);
   });
 });
