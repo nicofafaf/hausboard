@@ -1479,6 +1479,13 @@
   outline-offset: -3px;
 }
 
+/* TV-Fokusring: 3 px, ohne Maus sichtbar, auf jedem Bildschirm gleich. */
+.fp-tv :is(button, a[href], select, input, [tabindex]):focus-visible {
+  outline: 3px solid #f0a94a;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
 @media (max-width: 820px) {
   .fp-duel,
   .fp-minigame {

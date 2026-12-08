@@ -45,6 +45,8 @@ import {
   practiceFamiliePartyMinigameTurn,
 } from "./games/engine";
 import type { GameId, NewPlayer } from "./games/engine";
+import { markFamiliePartyPracticeSeen } from "./games/familieparty/logic";
+import { isAnyGameId } from "./games/familieparty/minigames/catalog";
 import {
   addPlayer,
   getRoom,
@@ -592,7 +594,15 @@ export async function familiepartyPracticeAction(formData: FormData): Promise<vo
         return practiceFamiliePartyMinigameTurn(room, me.id, action, Date.now());
       }
       if (decision === "ueben" || decision === "kenne") {
-        return decideFamiliePartyPracticeTurn(room, me.id, decision, Date.now());
+        const now = Date.now();
+        const next =
+          decision === "kenne" &&
+          room.game === "familieparty" &&
+          room.minigame &&
+          isAnyGameId(room.minigame.gameId)
+            ? markFamiliePartyPracticeSeen(room, me.id, room.minigame.gameId, now)
+            : room;
+        return decideFamiliePartyPracticeTurn(next, me.id, decision, now);
       }
       return room;
     } catch {

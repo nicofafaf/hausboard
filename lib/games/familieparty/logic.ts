@@ -56,6 +56,8 @@ import type {
   FamilyMinigamePlayer,
   FamilyMinigameTeam,
 } from "./minigames/types";
+import type { AnyGameId } from "./minigames/catalog";
+import { familyPracticeSeen, rememberFamilyPracticeSeen } from "./practice-seen";
 import { writeFamilyPartyRecords } from "./records";
 
 export const FAMILIE_PARTY_MIN_PLAYERS = 2;
@@ -1921,4 +1923,30 @@ export function restartFamilieParty(
   const next = structuredClone(room);
   next.phase = "lobby";
   return startFamilieParty(next, actorId, now);
+}
+
+/** Merkt eine gesehene Übung im Serverzustand; schreibt keine Taler oder Schlüssel. */
+export function markFamiliePartyPracticeSeen(
+  room: FamiliePartyRoom,
+  playerId: string,
+  gameId: AnyGameId,
+  now: number,
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty-Runde.");
+  if (!room.players.some((player) => player.id === playerId)) {
+    throw new Error("Diese Person spielt nicht mit.");
+  }
+  const next = structuredClone(room);
+  const seen = next.practiceSeen?.[playerId] ?? [];
+  next.practiceSeen = {
+    ...(next.practiceSeen ?? {}),
+    [playerId]: seen.includes(gameId) ? seen : [...seen, gameId],
+  };
+  next.updatedAt = now;
+  rememberFamilyPracticeSeen(playerId, gameId);
+  return next;
+}
+
+export function familiePartyPracticeSeen(room: FamiliePartyRoom, playerId: string): AnyGameId[] {
+  return [...new Set([...(room.practiceSeen?.[playerId] ?? []), ...familyPracticeSeen(playerId)])];
 }

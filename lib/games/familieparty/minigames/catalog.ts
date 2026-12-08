@@ -203,3 +203,183 @@ export function familyMinigamePracticeDuration(id: FamilyMinigameId, durationMs:
   if (meta.form === "race") return Math.min(45_000, durationMs);
   return Math.min(45_000, Math.max(12_000, Math.round(durationMs / 2)));
 }
+
+/* -------------------------------------------------------------------------
+ * Etappe 0: der 30er-Katalog und die acht Legacy-Karten.
+ *
+ * Alle Angaben stammen aus der Designbibel (Revision 21): Name, Ort, Viertel,
+ * Modus, Aufgabendauer D, Übungstyp, Trägerbild und Spielerzahl-Matrix.
+ * Wo die Bibel eine Angabe nicht hergibt, bleibt sie leer (null) und wird in
+ * `CATALOG_OPEN_FIELDS` genannt – es wird nichts ergänzt.
+ * ---------------------------------------------------------------------- */
+
+export type CatalogGameId =
+  | "karte-01-hafen-blitz"
+  | "karte-02-zahlenjagd-campus"
+  | "karte-03-merkfolge-kilianskirche"
+  | "karte-04-neckarturm-wie-weit"
+  | "karte-05-altstadt-wo-war-das"
+  | "karte-06-rathaus-sortieren"
+  | "karte-07-stadtgalerie-farbcode"
+  | "karte-08-neckarsteg-pegel"
+  | "karte-09-deutschhof-was-passt-nicht"
+  | "karte-10-wartberg-hoehenblick"
+  | "karte-11-theresienwiese-lueckenlauf"
+  | "karte-12-schleuse-torpuzzle"
+  | "karte-13-neckarsteg-doppelpass"
+  | "karte-14-nsu-museum-zwillingsblick"
+  | "karte-15-stadtgalerie-team-tresor"
+  | "karte-16-hafen-lotsen"
+  | "karte-17-marktplatz-marktstand"
+  | "karte-18-kilianskirche-glockenfolge"
+  | "karte-19-audi-forum-taktstrasse"
+  | "karte-20-experimenta-forschungsteam"
+  | "karte-21-deutschhof-bildergeschichte"
+  | "karte-22-boeckingen-kurierfahrt"
+  | "karte-23-marktplatz-duell-tipp"
+  | "karte-24-schleuse-zweikampf"
+  | "karte-25-deutschhof-reizbild"
+  | "karte-26-neckarturm-turmduell"
+  | "karte-27-altstadt-brezelduell"
+  | "karte-28-bukowski-nachtduell"
+  | "karte-29-neckarsteg-pegelduell"
+  | "karte-30-wartberg-gipfelduell";
+
+export type LegacyGameId =
+  | "blitzreaktion"
+  | "zahlenjagd"
+  | "merkfolge"
+  | "schieber"
+  | "schaetzen"
+  | "sortieren"
+  | "duelltipp"
+  | "gedaechtniswette";
+
+export type AnyGameId = CatalogGameId | LegacyGameId;
+
+export type FamilyCatalogMode = "ffa" | "team" | "duel";
+export type FamilyCatalogQuarter =
+  | "Neckarsulm"
+  | "Neckar"
+  | "Heilbronn Mitte"
+  | "Bildung"
+  | "Böckingen & draußen";
+export type FamilyPracticeType = "A" | "B" | "C" | "D" | "E";
+export type FamilyPlayerSlot = FamilyCatalogMode | "none";
+
+export interface FamilyCatalogGame {
+  id: CatalogGameId;
+  name: string;
+  place: string;
+  quarter: FamilyCatalogQuarter;
+  mode: FamilyCatalogMode;
+  /** Aufgabendauer D aus der Zeitformel `taskEnd = 8 + D`. */
+  durationSeconds: number;
+  practiceTypes: FamilyPracticeType[];
+  carrierImage: string;
+  playerMatrix: { 2: FamilyPlayerSlot; 3: FamilyPlayerSlot; 4: FamilyPlayerSlot };
+  implemented: false;
+  legacy: false;
+}
+
+export interface FamilyLegacyGame {
+  id: LegacyGameId;
+  name: string;
+  implemented: true;
+  legacy: true;
+  /** Legacy-Karten laufen außerhalb des 30er-Decks als freie Karten. */
+  mode: "ffa";
+}
+
+function playerMatrix(mode: FamilyCatalogMode): FamilyCatalogGame["playerMatrix"] {
+  if (mode === "team") return { 2: "none", 3: "team", 4: "team" };
+  return { 2: mode, 3: mode, 4: mode };
+}
+
+function entry(
+  id: CatalogGameId,
+  name: string,
+  place: string,
+  quarter: FamilyCatalogQuarter,
+  mode: FamilyCatalogMode,
+  durationSeconds: number,
+  practiceTypes: FamilyPracticeType[],
+  carrierImage: string,
+): FamilyCatalogGame {
+  return {
+    id,
+    name,
+    place,
+    quarter,
+    mode,
+    durationSeconds,
+    practiceTypes,
+    carrierImage,
+    playerMatrix: playerMatrix(mode),
+    implemented: false,
+    legacy: false,
+  };
+}
+
+export const MINIGAME_CATALOG: readonly FamilyCatalogGame[] = [
+  entry("karte-01-hafen-blitz", "Hafen-Blitz", "Hafen", "Neckar", "ffa", 8, ["A"], "Kranarm mit grünem Licht"),
+  entry("karte-02-zahlenjagd-campus", "Zahlenjagd am Campus", "Bildungscampus", "Bildung", "ffa", 10, ["A"], "Lupe über einem Zahlenfeld"),
+  entry("karte-03-merkfolge-kilianskirche", "Merkfolge an der Kilianskirche", "Kilianskirche", "Heilbronn Mitte", "ffa", 13, ["B"], "drei Glockenfenster"),
+  entry("karte-04-neckarturm-wie-weit", "Neckarturm: Wie weit?", "Neckarturm", "Heilbronn Mitte", "ffa", 10, ["D"], "zwei Kartenmarker mit Dehnungslinie"),
+  entry("karte-05-altstadt-wo-war-das", "Altstadt: Wo war das?", "Neckarsulm Altstadt", "Neckarsulm", "ffa", 12, ["D"], "Fotorahmen über einem 5×4-Felderraster"),
+  entry("karte-06-rathaus-sortieren", "Rathaus: Sortieren", "Marktplatz mit Rathaus", "Heilbronn Mitte", "ffa", 15, ["A"], "vier Stufen"),
+  entry("karte-07-stadtgalerie-farbcode", "Stadtgalerie: Farbcode", "Stadtgalerie", "Bildung", "ffa", 10, ["B"], "drei Formen, eine Lücke"),
+  entry("karte-08-neckarsteg-pegel", "Neckarsteg: Pegel", "Neckarsteg", "Neckar", "ffa", 10, ["D"], "Wasserlinie am Steg"),
+  entry("karte-09-deutschhof-was-passt-nicht", "Deutschhof: Was passt nicht?", "Deutschhof", "Bildung", "ffa", 8, ["A"], "sechs Motive, eines passt nicht"),
+  entry("karte-10-wartberg-hoehenblick", "Wartberg: Höhenblick", "Wartberg", "Böckingen & draußen", "ffa", 10, ["D"], "Skyline mit Maßstab"),
+  entry("karte-11-theresienwiese-lueckenlauf", "Theresienwiese: Lückenlauf", "Theresienwiese", "Böckingen & draußen", "ffa", 8, ["B"], "Papierband mit Lücke"),
+  entry("karte-12-schleuse-torpuzzle", "Schleuse: Torpuzzle", "Schleuse Horkheim", "Neckar", "ffa", 12, ["B"], "drei Ringe im Tor"),
+  entry("karte-13-neckarsteg-doppelpass", "Neckarsteg: Doppelpass", "Neckarsteg", "Neckar", "team", 12, ["C"], "zwei Hände, ein Ball"),
+  entry("karte-14-nsu-museum-zwillingsblick", "NSU-Museum: Zwillingsblick", "Zweirad- und NSU-Museum", "Neckarsulm", "team", 12, ["C"], "Auge und Hand"),
+  entry("karte-15-stadtgalerie-team-tresor", "Stadtgalerie: Team-Tresor", "Stadtgalerie", "Bildung", "team", 12, ["C"], "zwei Schlüsselhälften"),
+  entry("karte-16-hafen-lotsen", "Hafen: Lotsen", "Hafen", "Neckar", "team", 12, ["C"], "Karte und Steuerrad"),
+  entry("karte-17-marktplatz-marktstand", "Marktplatz: Marktstand", "Marktplatz mit Rathaus", "Heilbronn Mitte", "team", 10, ["A"], "Münzen und Kassenbon"),
+  entry("karte-18-kilianskirche-glockenfolge", "Kilianskirche: Glockenfolge", "Kilianskirche", "Heilbronn Mitte", "team", 14, ["B"], "geteilte Glocke"),
+  entry("karte-19-audi-forum-taktstrasse", "Audi Forum: Taktstraße", "Audi Forum", "Neckarsulm", "team", 12, ["B"], "Fließband und Metronom"),
+  entry("karte-20-experimenta-forschungsteam", "experimenta: Forschungsteam", "experimenta", "Bildung", "team", 10, ["A"], "schwebender und sinkender Würfel"),
+  entry("karte-21-deutschhof-bildergeschichte", "Deutschhof: Bildergeschichte", "Deutschhof", "Bildung", "team", 14, ["C"], "vier Szenenbilder"),
+  entry("karte-22-boeckingen-kurierfahrt", "Böckingen: Kurierfahrt", "Böckingen", "Böckingen & draußen", "team", 12, ["C"], "Route mit Sperrbake"),
+  entry("karte-23-marktplatz-duell-tipp", "Marktplatz: Duell-Tipp", "Marktplatz mit Rathaus", "Heilbronn Mitte", "duel", 8, ["E"], "zwei Hände, ein Ziel"),
+  entry("karte-24-schleuse-zweikampf", "Schleuse: Zweikampf", "Schleuse Horkheim", "Neckar", "duel", 8, ["E"], "Tor und zwei Handys"),
+  entry("karte-25-deutschhof-reizbild", "Deutschhof: Reizbild", "Deutschhof", "Bildung", "duel", 7, ["E"], "fünf Motive, ein Schatten"),
+  entry("karte-26-neckarturm-turmduell", "Neckarturm: Turmduell", "Neckarturm", "Heilbronn Mitte", "duel", 12, ["E"], "zwei Türme"),
+  entry("karte-27-altstadt-brezelduell", "Altstadt: Brezelduell", "Neckarsulm Altstadt", "Neckarsulm", "duel", 7, ["E"], "Brezel mit Mitte"),
+  entry("karte-28-bukowski-nachtduell", "Bukowski: Nachtduell", "Bukowski, Hafenstraße 36", "Böckingen & draußen", "duel", 14, ["B", "E"], "flackerndes Licht, vier Formen"),
+  entry("karte-29-neckarsteg-pegelduell", "Neckarsteg: Pegelduell", "Neckarsteg", "Neckar", "duel", 7, ["D", "E"], "zwei Fähnchen am Wasser"),
+  entry("karte-30-wartberg-gipfelduell", "Wartberg: Gipfelduell", "Wartberg", "Böckingen & draußen", "duel", 12, ["E"], "zwei Kletterer an Griffen"),
+];
+
+export const LEGACY_MINIGAMES: readonly FamilyLegacyGame[] = [
+  { id: "blitzreaktion", name: "Blitzreaktion", mode: "ffa", implemented: true, legacy: true },
+  { id: "zahlenjagd", name: "Zahlenjagd", mode: "ffa", implemented: true, legacy: true },
+  { id: "merkfolge", name: "Merkfolge", mode: "ffa", implemented: true, legacy: true },
+  { id: "schieber", name: "Schieber", mode: "ffa", implemented: true, legacy: true },
+  { id: "schaetzen", name: "Schätzen", mode: "ffa", implemented: true, legacy: true },
+  { id: "sortieren", name: "Sortieren", mode: "ffa", implemented: true, legacy: true },
+  { id: "duelltipp", name: "Duell-Tipp", mode: "ffa", implemented: true, legacy: true },
+  { id: "gedaechtniswette", name: "Gedächtnis-Wette", mode: "ffa", implemented: true, legacy: true },
+];
+
+/** Angaben, die die Designbibel für den Katalog nicht hergibt. */
+export const CATALOG_OPEN_FIELDS: readonly string[] = [];
+
+export function catalogGame(id: CatalogGameId): FamilyCatalogGame | undefined {
+  return MINIGAME_CATALOG.find((game) => game.id === id);
+}
+
+export function isCatalogGameId(id: string): id is CatalogGameId {
+  return MINIGAME_CATALOG.some((game) => game.id === id);
+}
+
+export function isLegacyGameId(id: string): id is LegacyGameId {
+  return LEGACY_MINIGAMES.some((game) => game.id === id);
+}
+
+export function isAnyGameId(id: string): id is AnyGameId {
+  return isCatalogGameId(id) || isLegacyGameId(id);
+}

@@ -1,4 +1,5 @@
 import type { CharacterStyles } from "@/lib/characters/assets";
+import type { AnyGameId } from "./familieparty/minigames/catalog";
 
 /** Typen und Katalog-Metadaten für die Spiele. */
 import type { MinigameId, MinigameResult, MinigameRun } from "./rallye/minigames/framework";
@@ -601,6 +602,8 @@ export interface FamiliePartyRoom extends BaseRoom {
   minigameRound: number | null;
   /** Ergebnis jeder gespielten Glücksrunde für das Album. */
   minigameAlbum: FamiliePartyAlbumEntry[];
+  /** Serverzustand: pro Person und Gerät gesehene Übungen. Gast-IDs enden mit der Session. */
+  practiceSeen: Record<string, AnyGameId[]>;
   /** Siege, Niederlagen und Remis aus Duellen. */
   duelRecord: Record<string, FamiliePartyDuelRecord>;
   /** Kurzcode und Personen, die nur zuschauen und wetten. */

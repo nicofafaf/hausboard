@@ -14,6 +14,7 @@ import {
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
 import RaceStage from "./RaceStage";
 import RecordTone from "./RecordTone";
+import { useTvFocus } from "./useTvFocus";
 
 function totalKeys(keys: PublicFamiliePartyState["keys"][string] | undefined): number {
   return (keys?.haus ?? 0) + (keys?.golden ?? 0) + (keys?.rostig ?? 0);
@@ -629,9 +630,12 @@ function Rail({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
 export default function FamiliePartyTv({ code, initial }: { code: string; initial: PublicRoom }) {
   const room = useRoom(code, "tv", initial);
   const fp = room.familieparty;
+  const stageRef = useRef<HTMLElement | null>(null);
+  useTvFocus(stageRef);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
       if (target && /^(INPUT|SELECT|TEXTAREA|BUTTON|A)$/.test(target.tagName)) return;
       const step = Math.max(240, window.innerHeight * 0.8);
@@ -655,7 +659,7 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
 
   if (!fp) {
     return (
-      <main className="game-tv fp-tv">
+      <main className="game-tv fp-tv" ref={stageRef}>
         <p className="game-tv__hint">FamilieParty wird geladen …</p>
       </main>
     );
@@ -663,7 +667,7 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
 
   if (room.phase === "lobby") {
     return (
-      <main className="game-tv fp-tv fp-tv--lobby">
+      <main className="game-tv fp-tv fp-tv--lobby" ref={stageRef}>
         <header className="fp-tv__head">
           <p className="fp-tv__kicker">FamilieParty · Lobby</p>
           <p className="game-tv__room">Raum {room.code}</p>
@@ -716,9 +720,10 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
 
   return (
     <main
+      ref={stageRef}
       className={`game-tv fp-tv${room.phase === "finale" ? " fp-tv--finale" : ""}`}
       tabIndex={0}
-      aria-label="FamilieParty TV-Bühne, mit Pfeiltasten scrollen"
+      aria-label="FamilieParty TV-Bühne, mit Pfeiltasten bedienen"
     >
       <header className="fp-tv__head">
         <div>

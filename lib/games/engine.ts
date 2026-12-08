@@ -28,6 +28,7 @@ import type {
   WerTerm,
 } from "./types";
 import { GAMES } from "./types";
+import { familyPracticeSeen } from "./familieparty/practice-seen";
 import {
   RALLYE_DEFAULT_ROUNDS,
   RALLYE_MAX_PLAYERS,
@@ -359,6 +360,7 @@ export function createRoom(
       minigameHistory: [],
       minigameRound: null,
       minigameAlbum: [],
+      practiceSeen: {},
       duelRecord: Object.fromEntries(
         players.map((player) => [player.id, { wins: 0, losses: 0, draws: 0 }]),
       ),
@@ -1276,6 +1278,8 @@ export interface PublicFamiliePartyState {
   tvPlayerName: string | null;
   finale: PublicFamiliePartyFinale | null;
   album: PublicFamiliePartyAlbumEntry[];
+  /** Nur die eigene Merkliste; nie die der anderen. */
+  practiceSeen: import("./familieparty/minigames/catalog").AnyGameId[];
   records: { gameId: import("./familieparty/minigames/types").FamilyMinigameId; line: string }[];
   result: PublicFamiliePartyFinale["result"];
   myRole: "player" | "spectator" | "tv";
@@ -1897,6 +1901,9 @@ export function publicRoom(
         title: entry.title,
         winnerNames: entry.winnerNames,
       })),
+      practiceSeen: scoped
+        ? [...new Set([...(room.practiceSeen?.[scoped] ?? []), ...familyPracticeSeen(scoped)])]
+        : [],
       records: eveningRecords(room.code),
       result: publicFamiliePartyFinale(room, isTv || isSpectator, viewerId)?.result ?? null,
       myRole: isTv ? "tv" : isSpectator ? "spectator" : "player",
