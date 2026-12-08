@@ -1,11 +1,12 @@
 # Weltkarte 2.0: Ortsdaten, 2.5D-Diorama und Assets
 
-Stand: 8. Dezember 2026 · M1 umgesetzt, M2/M3 offen.
+Stand: 8. Dezember 2026 · M1/M2 umgesetzt, M3 offen.
 
 ## M1-Status
 
-- `data/world/places.json` enthält die **11 freigegebenen Pins** und den
-  internen Marstall-Eintrag ohne Pin, Adresse und Koordinaten.
+- `data/world/places.json` enthält die **10 freigegebenen Pins**, das
+  Weindorf als pinlosen Saison-Ort und den internen Marstall-Eintrag ohne
+  Pin, Adresse und Koordinaten.
 - Die vier falschen Bilder sind gelöscht; `local-laube`, `local-marstall`,
   `local-shooters` und `local-kesselhaus` tragen `photoPending: true` und
   keinen Credit. Im Spiel erscheint ein neutraler Platzhalter.
@@ -13,6 +14,24 @@ Stand: 8. Dezember 2026 · M1 umgesetzt, M2/M3 offen.
   und `npm run build` sind grün.
 - Echte Fotos folgen von Nico unter `public/images/world/incoming/`; erst
   dann werden die Pending-Einträge auf echte Bilder und Credits umgestellt.
+
+## M2-Status
+
+- `/weltkarte` rendert das runde 2,5D-Diorama mit **10 Pins** (8 mit
+  „Foto folgt“, 2 mit vorhandenem Foto). Das Weindorf bleibt pinlos.
+- 360°-Drehung per Ziehen und Pfeiltasten, zwei Zoomstufen per +/−,
+  Mausrad und Zwei-Finger; Suche mit Umlaut-/ß-Normalisierung (auch
+  „Bockingen“ und „boeckingen“).
+- Pins bleiben aufrecht; bei überlappenden 88-px-Zielen am Handy gewinnt der
+  **nächstgelegene Pin** zum Berührungspunkt, nicht der zuletzt gezeichnete.
+- Tastatur: Pfeile drehen, +/− zoomen, `/` fokussiert die Suche, Enter wählt
+  den fokussierten Pin, Escape schließt. `aria-live` meldet Auswahl und Zoom.
+- Messung: 1280 px `scrollWidth 1265`; 390 px `375`; 320 px `305` – kein
+  horizontaler Überlauf. Pin- und Ergebnisziele am Handy sind 88 px hoch.
+- Screenshots: `artifacts/weltkarte/m2-tv-gedreht.png` und
+  `artifacts/weltkarte/m2-handy-390.png`.
+- `npx tsc --noEmit`, `npm run welt:pruefen`, `npx vitest run` (766 Tests in
+  77 Dateien) und `npm run build` sind grün.
 
 Dieses Dokument korrigiert den falschen Start: Die bisherige „Weltkarte“ ist
 keine Karte, sondern eine fest gezeichnete SVG-Fläche mit erfundenen Feldern.
@@ -52,9 +71,9 @@ Vom Nutzer bestätigt:
    bleibt ein persönliches Erinnerungsbild; kein öffentlicher Pin.
 3. **Drehbares 2.5D-Diorama.** Runde, isometrische Kartenfläche, mit Finger
    oder Maus 360° drehbar, Pins bleiben aufrecht und lesbar.
-4. **3 persönliche + 9 bekannte Orte** als erster Satz. Weil Marstallstraße
-   49E kein Pin wird, sind es effektiv **2 persönliche + 9 bekannte = 11
-   Pins**.
+4. **3 persönliche + 9 bekannte Orte** als erster Satz. Marstallstraße 49E
+   bleibt ohne Pin; das Weindorf ist ein Fest auf dem Marktplatz und bekommt
+   ebenfalls keinen eigenen Punkt. Damit sind es **10 Pins**.
 5. **ECC-Arbeitsweise hier anwenden.** ECC ist ein Agent-Harness für Claude
    Code/Codex, kein Ortsverzeichnis. Übernommen wird die Schleife
    `plan → test → implement → review → verify → remember`; nichts wird
@@ -77,7 +96,12 @@ liegt nicht auf dieser Karte und bekommt keinen Pin.
 | 8 | **Ballei Neckarsulm** | bekannt, Kultur | Deutschordensplatz 1, 74172 Neckarsulm · 49.19437, 9.22632 | Bei Veranstaltungen und Führungen | Außerhalb des Programms; dann nur von außen |
 | 9 | **Scala-Kino** | bekannt, Kino | Benefizgasse 5, 74172 Neckarsulm · 49.19260, 9.22594 | Abendvorstellung unter der Woche | Freitag/Samstag ohne Reservierung; Programm vorher prüfen |
 | 10 | **Schleuse Horkheim** | bekannt, Technik | Obere Kanalstraße, 74081 Heilbronn-Horkheim · 49.11721, 9.16553 | Tageslicht, wenn ein Schiff durchfährt | Nachts und ohne Schiffsverkehr |
-| 11 | **Neckarsulmer Weindorf** | saisonal, Fest | Marktplatz, 74172 Neckarsulm · 49.19155, 9.22515 | Juni, wenn das Weindorf läuft | Außerhalb der Saison; dann kein Pin oder „saisonal“-Status |
+| 11 | **Neckarsulmer Weindorf** | saisonal, Fest, **kein Pin** | Marktplatz, 74172 Neckarsulm | Juni, wenn das Weindorf läuft | Außerhalb der Saison |
+
+**Weindorf:** Die Quellen nennen als Ort „Marktplatz und Fußgängerzone“,
+keinen eigenen Punkt. Zwei Pins auf derselben Koordinate wären ein sichtbarer
+Fehler; deshalb bleibt nur der Marktplatz-Pin, das Weindorf ist ein Event ohne
+Kartenpunkt.
 
 **Marstallstraße 49E** · 49.38041, 8.57888 · nur Foto, kein Pin. Das Bild
 wird als privates Erinnerungsfoto im Ortsarchiv geführt, nicht als öffentlicher
@@ -277,18 +301,18 @@ wird er kein Feld. Die Karte bleibt im Neckarraum; Marstall ist nur Foto.
 
 ### M1 – Daten und Fotos
 
-- `data/world/places.json` mit 11 Pins + 1 Foto ohne Pin.
+- `data/world/places.json` mit 10 Pins, 1 pinlosen Saison-Ort und 1 Foto ohne Pin.
 - Jeder Ort hat Koordinaten, Quelle, `checkedAt`, Foto und Credit.
 - Die drei privaten Fotos sind als Dateien vorhanden und beschnitten.
 - Die vier bekannten Fotofehler sind ersetzt.
 - Tests: Schema, eindeutige IDs, Koordinaten im Neckarraum, Dateien
   existieren, keine zwei Orte mit derselben ID.
-- **Fertig, wenn** `npx vitest run` grün ist und ein Datenreport die 11 Pins
+- **Fertig, wenn** `npx vitest run` grün ist und ein Datenreport die 10 Pins
   ausgibt.
 
 ### M2 – Weltkarte 2.5D
 
-- `WorldMap` rendert die runde Scheibe, dreht 360°, zoomt, sucht.
+- `WorldDiorama` rendert die runde Scheibe, dreht 360°, zoomt, sucht.
 - Pins bleiben aufrecht, Fokusring ist sichtbar, Detailkarte öffnet.
 - Tastatur und `prefers-reduced-motion` funktionieren.
 - 320 px und 390 px ohne horizontalen Überlauf.

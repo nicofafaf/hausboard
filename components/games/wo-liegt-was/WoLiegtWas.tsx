@@ -320,11 +320,16 @@ export default function WoLiegtWas({
         <p className="wlw__turn" role="status">
           {resolution ? "Auflösung" : `${active.name} setzt die Fahne`} · Zoom {resolution ? "Welt" : ZOOM_LABEL[state.zoom - 1]}
         </p>
-        <form action={createWoLiegtWasRoomAction}>
-          <button type="submit" className="wlw__button">
-            Neue Partie im Raum
-          </button>
-        </form>
+        <div className="wlw__head-actions">
+          <form action={createWoLiegtWasRoomAction}>
+            <button type="submit" className="wlw__button">
+              Neue Partie im Raum
+            </button>
+          </form>
+          <a className="wlw__button wlw__map-link" href="/weltkarte">
+            Karte entdecken
+          </a>
+        </div>
       </header>
 
       <div className="wlw__body">

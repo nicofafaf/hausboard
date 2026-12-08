@@ -17,6 +17,23 @@
   margin-bottom: 18px;
 }
 
+.wlw__head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.wlw__map-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(243, 179, 76, 0.65);
+  background: transparent;
+  color: var(--wlw-gold);
+  text-decoration: none;
+}
+
 .wlw__kicker {
   margin: 0 0 6px;
   color: var(--wlw-gold);

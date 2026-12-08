@@ -357,9 +357,8 @@
       "category": "seasonal",
       "area": "neckarsulm",
       "address": "Marktplatz, 74172 Neckarsulm",
-      "lat": 49.1915534,
-      "lon": 9.2251467,
-      "mapPin": true,
+      "mapPin": false,
+      "pinNote": "Kein eigener Pin: Das Weindorf findet auf dem Marktplatz und in der Fußgängerzone statt.",
       "photoPending": true,
       "facts": [
         "Das Weindorf findet im Juni auf dem Marktplatz statt.",

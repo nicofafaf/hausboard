@@ -34,6 +34,7 @@ export interface WorldPlace {
   lat?: number;
   lon?: number;
   mapPin: boolean;
+  pinNote?: string;
   internalOnly?: boolean;
   private?: boolean;
   photoPending?: boolean;

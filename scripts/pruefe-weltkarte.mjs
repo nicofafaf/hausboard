@@ -16,7 +16,6 @@ const approved = [
   "local-ballei",
   "local-scala",
   "local-schleuse-horkheim",
-  "local-weindorf",
 ];
 const bannedFiles = [
   "local-laube.jpg",
@@ -77,6 +76,26 @@ for (const place of places) {
   }
 }
 
+const pinKeys = places
+  .filter((place) => place.mapPin === true)
+  .map((place) => `${place.lat},${place.lon}`);
+if (new Set(pinKeys).size !== pinKeys.length) {
+  fail("Zwei Pins liegen exakt auf derselben Koordinate.");
+}
+
+const weindorf = byId.get("local-weindorf");
+if (!weindorf) {
+  fail("local-weindorf: Eintrag fehlt.");
+} else {
+  if (weindorf.mapPin !== false) fail("local-weindorf: mapPin muss false sein.");
+  if (weindorf.lat !== undefined || weindorf.lon !== undefined) {
+    fail("local-weindorf: darf keine eigene Koordinate tragen.");
+  }
+  if (!String(weindorf.pinNote ?? "").includes("Marktplatz")) {
+    fail("local-weindorf: pinNote fehlt.");
+  }
+}
+
 const marstall = byId.get("local-marstall");
 if (!marstall) {
   fail("local-marstall: interner Eintrag fehlt.");
@@ -128,5 +147,5 @@ if (errors.length > 0) {
 const pins = places.filter((place) => place.mapPin);
 const pending = pins.filter((place) => place.photoPending);
 console.log(
-  `Weltkarte M1 ok: ${pins.length} Pins (${approved.length} freigegeben, ${pending.length} mit Foto-Platzhalter), 1 interner Eintrag, ${game.places.length} alte Spielorte inkl. 2 Pending-Altorte.`,
+  `Weltkarte M1 ok: ${pins.length} Pins (${approved.length} freigegeben, ${pending.length} mit Foto-Platzhalter), 1 pinloser Saison-Ort, 1 interner Eintrag, ${game.places.length} alte Spielorte inkl. 2 Pending-Altorte.`,
 );

@@ -14,18 +14,22 @@ const APPROVED = [
   "local-ballei",
   "local-scala",
   "local-schleuse-horkheim",
-  "local-weindorf",
 ];
 
 describe("Weltkarte M1 – Ortsmodell", () => {
-  it("enthält genau die elf freigegebenen Pins und keine doppelten IDs", () => {
-    expect(APPROVED).toHaveLength(11);
-    expect(WORLD_PINS).toHaveLength(11);
+  it("enthält genau die zehn freigegebenen Pins und keine doppelten IDs", () => {
+    expect(APPROVED).toHaveLength(10);
+    expect(WORLD_PINS).toHaveLength(10);
     for (const id of APPROVED) {
       expect(WORLD_PINS.some((place) => place.id === id)).toBe(true);
     }
     const ids = WORLD_PLACES.map((place) => place.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("setzt keine zwei Pins exakt auf dieselbe Koordinate", () => {
+    const keys = WORLD_PINS.map((place) => `${place.lat},${place.lon}`);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 
   it("hat für jeden Pin Koordinaten, Fakten, Zeiten und eine Quelle", () => {
@@ -64,6 +68,14 @@ describe("Weltkarte M1 – Ortsmodell", () => {
     }
   });
 
+  it("gibt dem Weindorf keinen zweiten Pin auf dem Marktplatz", () => {
+    const weindorf = WORLD_PLACES.find((place) => place.id === "local-weindorf");
+    expect(weindorf?.mapPin).toBe(false);
+    expect(weindorf?.lat).toBeUndefined();
+    expect(weindorf?.lon).toBeUndefined();
+    expect(weindorf?.pinNote).toContain("Marktplatz");
+  });
+
   it("hält Marstall intern: kein Pin, keine Adresse, keine Koordinaten", () => {
     const privatePlace = WORLD_PLACES.find((place) => place.id === "local-marstall");
     expect(privatePlace).toBeTruthy();
@@ -80,7 +92,8 @@ describe("Weltkarte M1 – Ortsmodell", () => {
 
   it("übersetzt nur Pins ins Spiel und lässt Pending-Bilder leer", () => {
     const game = worldGamePlaces();
-    expect(game).toHaveLength(WORLD_PINS.length);
+    expect(game).toHaveLength(10);
+    expect(game.some((place) => place.id === "local-weindorf")).toBe(false);
     for (const place of game) {
       if (place.photoPending) {
         expect(place.questionImage).toBeUndefined();
