@@ -2602,6 +2602,14 @@
   }
 }
 
+.fp-practice__goal {
+  margin: 14px 2px 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--fp-gold, #f3c969);
+  color: var(--fp-ink, #f8f4ea);
+  font-weight: 700;
+}
+
 .fp-practice__hint {
   margin: 10px 2px 0;
   color: rgba(248, 244, 234, 0.7);

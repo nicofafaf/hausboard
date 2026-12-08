@@ -220,6 +220,11 @@ export default function PracticeRoom({
               <small>{task?.hand ?? "Hand am Handy"}</small>
             </div>
           </div>
+          {phase === "result" ? (
+            <p className="fp-practice__goal" role="status" aria-live="polite">
+              {game.goal}
+            </p>
+          ) : null}
           <p className="fp-practice__hint">
             Am TV wird nur gezeigt, nie eingegeben. Die eigene Eingabe bleibt am Handy.
           </p>
