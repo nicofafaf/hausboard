@@ -50,3 +50,64 @@ Generator erzeugt:
 Bis die Dateien da sind, greifen im Hauptmenü und auf der Bühne die
 Vektor-Ersatzflächen; der Kartenrücken ist mit `card-back.svg` auch ohne Foto
 vollständig.
+
+## Annahmen, wo das Datenmodell nichts vorgibt
+
+Der Auftrag nennt 30 Karten (8 Schlüssel, 8 Rennen, 7 Ü-Events, 7 Sonder),
+9 Shop-Items, 5 Viertel und Taler/Schlüssel als Icons. Das Repo enthält dafür
+keine fertige Kartendefinition. Diese Zuordnungen sind gesetzt, nicht belegt:
+
+1. **8 Schlüsselkarten.** Es gibt keinen Kartenkatalog mit acht Schlüsseln.
+   Gesetzt sind die sechs Schlüsselfelder aus `lib/games/familieparty/board.ts`
+   (museum, stadtkirche, kilian, neckarturm, bildungscampus, trappensee, jeweils
+   mit ihrer Schlüsselart) plus die zwei Schlüsselknoten aus
+   `lib/games/familieparty/board-graph.ts` (schluesselfund-golden,
+   schluesselfund-rostig). Ein Schlüsselfeld hätte auch doppelt zählen können;
+   dann wären es acht Karten für sechs Orte.
+2. **8 Rennen.** Eins zu eins die acht Einträge aus
+   `lib/games/familieparty/minigames/race-cards.json` (Nummern 9–16), Namen und
+   Wirkungstexte unverändert übernommen.
+3. **7 Ü-Events.** Gesetzt sind die fünf Flaggschiffe aus
+   `minigames/catalog.ts` (schleusenwaerter, glockentakt, basstakt, blitzduell,
+   blindstopp) plus zwei Bestandsspiele aus `minigames/games.ts` (zahlenjagd,
+   merkfolge). Warum genau diese zwei: sie sind die einzigen reinen TV-plus-Handy-
+   Spiele mit Zeitspiel-Form neben den Flaggschiffen.
+4. **7 Sonder.** Gesetzt sind sieben Brettrollen aus den neun
+   `BOARD_EFFECT_LABELS` in `board-graph.ts`: duell, ereignis, shop, nacht,
+   gabelung, finale, zielmarke. „start" und „taler" sind weggelassen, weil sie
+   keine eigene Karte tragen.
+5. **Talerwerte.** Nur wo im Code eine Zahl steht: Shop-Preise aus
+   `items.ts`, Abkürzung 2 Taler aus `BOARD_SHORTCUT_COST`. Schlüsselkarten
+   zeigen „1 Schlüssel" (Plan: ein Zieltreffer = 1 Schlüssel). Renn- und
+   Ereigniskarten tragen bewusst **keinen** Talerwert, weil es dafür keine Zahl
+   im Code gibt.
+6. **Fünf Viertel.** Die Kacheln folgen den gespielten Vierteln aus
+   `board.ts:41` (Neckarsulm, Neckar & Schleuse, Heilbronn Mitte, Bildung,
+   Böckingen & draußen) und nicht den Vierteln des neuen Graphen, weil das
+   TV-Brett heute `CITY_FIELDS` rendert. Feld 20 (Schleuse) gehört laut
+   `CITY_FIELDS` zum Viertel „Neckar & Schleuse", darum die Spanne „5–7 · 20".
+7. **Neun Shop-Icons.** `docs/FAMILIEPARTY-PLAN.md` §5 nennt zehn Items mit
+   anderen Namen (Wurfglück, Doppelwurf, …). `items.ts` hat neun. Maßgeblich ist
+   der Code, also neun Icons; die Plan-Tabelle ist damit veraltet.
+8. **Kartengröße 750 × 1000 (3:4)** und die Zonenfolge Motiv / Titel / Wirkung /
+   Taler sind aus der Auftragsvorgabe „3:4 am Handy" abgeleitet; einen
+   Layout-Standard für Karten gab es im Projekt nicht.
+9. **Farbzuordnung der Typen.** Schlüssel = Messing, Rennen = Ziegel, Übung =
+   Moos, Sonder = Schiefer. Reine Design-Entscheidung; die Unterscheidung hängt
+   zusätzlich an Rahmenform, Muster und Typ-Text.
+10. **Motive.** Jedes Motiv ist eine eigene Zeichnung zum realen Namen (Museum,
+    Stadtkirche, Neckarturm, Trappensee …). Die Orte sind belegt, die
+    Bildkomposition ist meine Setzung – es wurden keine Fotos als Motiv
+    verwendet.
+11. **Schrift.** Karten tragen Titel in einer Serifenschrift (Georgia-Stack),
+    Kleingedrucktes in System-Sans. Das Projekt hat keine Display-Schrift für
+    Karten; im Bild steht keine fremde Schriftdatei, Beschriftung bleibt
+    SVG-Text.
+12. **Einsatzort im Manifest.** Nur die Viertelkacheln sind wirklich verdrahtet
+    (Viertel-Emblem im TV-Brett über `app/familieparty.css`). Karten,
+    Shop-Icons und Währungs-Icons sind dort als „vorgesehen … (Einbindung
+    folgt)" markiert, weil es noch keine Kartenhand und keine Bild-Liste im
+    Spiel gibt.
+13. **Kartenrücken.** `card-back-frame.svg` ist für ein 3:4-Foto
+    `card-back.jpg` mit transparenter Mitte gebaut. Das Foto fehlt noch; ohne
+    es zeigt `card-back.svg` den vollständigen Rücken.
