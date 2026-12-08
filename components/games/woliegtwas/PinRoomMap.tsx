@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { type LatLon, mapPoint, screenToGeo } from "@/lib/games/wo-liegt-was/logic";
 
 export interface MapPin {
@@ -50,6 +51,7 @@ export default function PinRoomMap({
   const truthPoint = truth ? mapPoint(truth.lat, truth.lon) : null;
   const center = resolution ? { x: 500, y: 250 } : zoom >= 3 ? draftPoint : { x: 500, y: 250 };
   const own = draft ? mapPoint(draft.lat, draft.lon) : null;
+  const lastTap = useRef<{ at: number; x: number; y: number } | null>(null);
 
   return (
     <div className={`wr-map${resolution ? " is-resolution" : ""}`}>
@@ -61,6 +63,19 @@ export default function PinRoomMap({
         className="wr-map__svg"
         onPointerDown={(event) => {
           if (disabled || resolution || !onPin) return;
+          const at = Date.now();
+          const previous = lastTap.current;
+          if (
+            event.pointerType === "touch" &&
+            previous &&
+            at - previous.at < 320 &&
+            Math.hypot(event.clientX - previous.x, event.clientY - previous.y) < 32
+          ) {
+            lastTap.current = null;
+            onZoom(1);
+            return;
+          }
+          lastTap.current = { at, x: event.clientX, y: event.clientY };
           event.currentTarget.setPointerCapture(event.pointerId);
           onPin(pointFromEvent(event, center, scale));
         }}
