@@ -1,0 +1,880 @@
+<!doctype html>
+<!--
+  FamilieParty · 3D-Generator "taler-stapel"
+  Einzeldatei ohne Build. three.js liegt lokal unter ./vendor/ (kein CDN, kein
+  HDR-Import), deshalb über einen HTTP-Server öffnen, z. B.:
+    npx serve public/assets/familieparty3d
+  oder im Projekt: http://localhost:3000/assets/familieparty3d/taler-stapel-generator.html
+  Button "Als .glb speichern" exportiert taler-stapel.glb (Ursprung unten
+  mittig, unterste Münze liegt auf y = 0).
+
+  LOD: die oberste Münze trägt Welle, Perlenkranz und echte Riffelung, die
+  verdeckten Lagen sind leichte Münzen, deren Riffelung aus einer Normalmap
+  kommt. Dadurch bleibt der Stapel unter ~25k Dreiecken.
+-->
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FamilieParty · Taler-Stapel (Schritt 3)</title>
+    <style>
+      :root {
+        --panel: rgba(15, 21, 22, 0.86);
+        --gold: #d8b271;
+        --cream: #f0e6d2;
+        --muted: #9aa4a3;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        background: radial-gradient(120% 90% at 50% 8%, #162021 0%, #0b1112 42%, #06090a 100%);
+        color: var(--cream);
+        font: 14px/1.45 "Inter", "Segoe UI", system-ui, sans-serif;
+        overflow: hidden;
+      }
+      canvas#view { display: block; width: 100%; height: 100%; }
+      #hud {
+        position: fixed; top: 18px; left: 18px; width: 276px;
+        background: var(--panel);
+        border: 1px solid rgba(216, 178, 113, 0.28);
+        border-radius: 14px; padding: 16px 16px 13px;
+        backdrop-filter: blur(12px) saturate(120%);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 233, 195, 0.12);
+      }
+      #hud h1 {
+        margin: 0; font-size: 15px; letter-spacing: 0.16em;
+        text-transform: uppercase; color: var(--cream); font-weight: 600;
+      }
+      #hud h1 span { color: var(--gold); }
+      #hud p.sub { margin: 5px 0 13px; font-size: 11.5px; color: var(--muted); letter-spacing: 0.03em; }
+      .row { display: flex; gap: 8px; }
+      button {
+        flex: 1; cursor: pointer; font: inherit; font-size: 12px;
+        color: var(--cream); background: linear-gradient(180deg, #1b2425, #131a1b);
+        border: 1px solid rgba(216, 178, 113, 0.3);
+        border-radius: 9px; padding: 8px 10px;
+        transition: border-color 140ms ease, background 140ms ease, transform 90ms ease;
+      }
+      button:hover { border-color: rgba(216, 178, 113, 0.65); background: linear-gradient(180deg, #222e2f, #17201f); }
+      button:active { transform: translateY(1px); }
+      button.primary {
+        border-color: rgba(216, 178, 113, 0.75);
+        background: linear-gradient(180deg, #3a2f1c, #241c10); color: #f7e6c4;
+      }
+      button.primary:hover { background: linear-gradient(180deg, #4a3a22, #2c2213); }
+      button[disabled] { opacity: 0.55; cursor: default; }
+      #status { margin: 11px 0 0; font-size: 11px; color: var(--muted); min-height: 15px; letter-spacing: 0.02em; }
+      #status.ok { color: var(--gold); }
+      #status.err { color: #e08b6f; }
+      #hint {
+        position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+        font-size: 11.5px; letter-spacing: 0.06em; color: rgba(240, 230, 210, 0.42); white-space: nowrap;
+      }
+      #veil {
+        position: fixed; inset: 0; display: grid; place-items: center;
+        background: #070a0b; color: var(--gold); letter-spacing: 0.22em;
+        font-size: 11px; text-transform: uppercase; transition: opacity 420ms ease;
+      }
+      #veil.gone { opacity: 0; pointer-events: none; }
+      @media (max-width: 620px) {
+        #hud { left: 10px; right: 10px; width: auto; top: 10px; }
+        #hint { font-size: 10px; }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+
+    <div id="hud">
+      <h1>Taler-Stapel <span>· Schritt 3</span></h1>
+      <p class="sub">FamilieParty · 9 Münzen, Messing mit Patina</p>
+      <div class="row">
+        <button id="save" class="primary">Als .glb speichern</button>
+      </div>
+      <div class="row" style="margin-top: 8px">
+        <button id="spin">Drehen: aus</button>
+        <button id="reset">Ansicht</button>
+      </div>
+      <p id="status">Bereit.</p>
+    </div>
+
+    <p id="hint">Ziehen = drehen · Mausrad = zoomen · 2 Finger = verschieben</p>
+    <div id="veil">Stapel wird geschichtet …</div>
+
+    <script type="module">
+      import * as THREE from "three";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+      import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+      import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+      const statusEl = document.getElementById("status");
+      const setStatus = (text, kind = "") => {
+        statusEl.textContent = text;
+        statusEl.className = kind;
+      };
+      window.addEventListener("error", (event) => {
+        setStatus("Fehler: " + (event.message || "unbekannt"), "err");
+      });
+
+      /* ------------------------------------------------------------------ *
+       * 1. Maße (1 Einheit = 1 cm) – wie beim Einzel-Taler
+       * ------------------------------------------------------------------ */
+      const FIELD_TOP = 0.108;
+      const THICK = 0.262;
+      const HALF = THICK / 2;
+      const REEDS = 148;
+      const COIN_COUNT = 9;
+      const GAP = 0.013;
+      const TEX = 384;
+
+      /* ------------------------------------------------------------------ *
+       * 2. Zufall und Canvas-Werkzeuge
+       * ------------------------------------------------------------------ */
+      function makeRandom(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), 1 | t);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rand = makeRandom(20260610);
+      const canvas2d = (size = TEX) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = size;
+        return canvas;
+      };
+      const ctx2d = (canvas) => canvas.getContext("2d", { willReadFrequently: true });
+      const textureFrom = (canvas, srgb = false) => {
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.anisotropy = 8;
+        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+        if (srgb) texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      };
+
+      /* ------------------------------------------------------------------ *
+       * 3. Maps
+       * ------------------------------------------------------------------ */
+      function patinaMask() {
+        const canvas = canvas2d();
+        const g = ctx2d(canvas);
+        g.fillStyle = "#000";
+        g.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 30; i += 1) {
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          const radius = 18 + rand() * 90;
+          const alpha = 0.08 + rand() * 0.2;
+          const grad = g.createRadialGradient(x, y, 0, x, y, radius);
+          grad.addColorStop(0, `rgba(255,255,255,${alpha})`);
+          grad.addColorStop(0.45, `rgba(255,255,255,${alpha * 0.4})`);
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+          g.fillStyle = grad;
+          g.beginPath();
+          g.arc(x, y, radius, 0, Math.PI * 2);
+          g.fill();
+        }
+        for (let i = 0; i < 9000; i += 1) {
+          g.fillStyle = `rgba(255,255,255,${0.03 + rand() * 0.1})`;
+          g.beginPath();
+          g.arc(rand() * TEX, rand() * TEX, 0.4 + rand() * 1.2, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.globalCompositeOperation = "lighter";
+        for (const [v, strength] of [[0.255, 0.5], [0.745, 0.5]]) {
+          const y = v * TEX;
+          const band = g.createLinearGradient(0, y - 34, 0, y + 34);
+          band.addColorStop(0, "rgba(255,255,255,0)");
+          band.addColorStop(0.5, `rgba(255,255,255,${strength})`);
+          band.addColorStop(1, "rgba(255,255,255,0)");
+          g.fillStyle = band;
+          g.fillRect(0, y - 34, TEX, 68);
+        }
+        g.globalCompositeOperation = "source-over";
+        return canvas;
+      }
+
+      function brassColor(mask) {
+        const canvas = canvas2d();
+        const g = ctx2d(canvas);
+        const base = g.createLinearGradient(0, 0, 0, TEX);
+        base.addColorStop(0.0, "#8a5f2c");
+        base.addColorStop(0.14, "#bd8a45");
+        base.addColorStop(0.30, "#e0b271");
+        base.addColorStop(0.42, "#c9974f");
+        base.addColorStop(0.52, "#f2cf93");
+        base.addColorStop(0.68, "#c8934a");
+        base.addColorStop(0.86, "#a97433");
+        base.addColorStop(1.0, "#7f5626");
+        g.fillStyle = base;
+        g.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 700; i += 1) {
+          g.strokeStyle = rand() < 0.5
+            ? `rgba(255,238,202,${0.010 + rand() * 0.024})`
+            : `rgba(74,48,18,${0.010 + rand() * 0.024})`;
+          g.lineWidth = rand() < 0.2 ? 1.4 : 0.7;
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.lineTo(x + (rand() - 0.5) * 3, y + 8 + rand() * 55);
+          g.stroke();
+        }
+        const patina = canvas2d();
+        const p = ctx2d(patina);
+        p.fillStyle = "#2f5548";
+        p.fillRect(0, 0, TEX, TEX);
+        p.globalCompositeOperation = "destination-in";
+        p.drawImage(mask, 0, 0);
+        g.globalAlpha = 0.16;
+        g.drawImage(patina, 0, 0);
+        g.globalAlpha = 1;
+        return canvas;
+      }
+
+      function roughMap(mask) {
+        const canvas = canvas2d();
+        const g = ctx2d(canvas);
+        g.fillStyle = "#565656";
+        g.fillRect(0, 0, TEX, TEX);
+        g.globalCompositeOperation = "lighter";
+        g.globalAlpha = 0.62;
+        g.drawImage(mask, 0, 0);
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = "source-over";
+        return canvas;
+      }
+
+      function metalMap(mask) {
+        const canvas = canvas2d();
+        const g = ctx2d(canvas);
+        g.fillStyle = "#ffffff";
+        g.fillRect(0, 0, TEX, TEX);
+        g.globalCompositeOperation = "multiply";
+        g.filter = "invert(1)";
+        g.drawImage(mask, 0, 0);
+        g.filter = "none";
+        g.globalCompositeOperation = "source-over";
+        return canvas;
+      }
+
+      function heightMap(mask) {
+        const canvas = canvas2d();
+        const g = ctx2d(canvas);
+        g.fillStyle = "#808080";
+        g.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 1100; i += 1) {
+          g.strokeStyle = rand() < 0.5
+            ? `rgba(255,255,255,${0.02 + rand() * 0.04})`
+            : `rgba(0,0,0,${0.02 + rand() * 0.04})`;
+          g.lineWidth = 0.6 + rand() * 0.9;
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.lineTo(x + (rand() - 0.5) * 3, y + 8 + rand() * 50);
+          g.stroke();
+        }
+        g.globalCompositeOperation = "lighter";
+        g.globalAlpha = 0.4;
+        g.drawImage(mask, 0, 0);
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = "source-over";
+        return canvas;
+      }
+
+      /**
+       * Riffelung als Normalmap für die verdeckten Lagen: senkrechte Streifen
+       * laufen in der Lathe-UV (u) einmal um die Münze und werden damit zu
+       * radialen Rillen an der Kante.
+       */
+      function reedingHeight(reeds = 148) {
+        const canvas = canvas2d(512);
+        const g = ctx2d(canvas);
+        g.fillStyle = "#808080";
+        g.fillRect(0, 0, 512, 512);
+        for (let x = 0; x < 512; x += 1) {
+          const phase = (x / 512) * reeds * Math.PI * 2;
+          const value = 128 + 64 * Math.cos(phase);
+          g.fillStyle = `rgb(${value},${value},${value})`;
+          g.fillRect(x, 0, 1, 512);
+        }
+        return canvas;
+      }
+
+      function normalFromHeight(heightCanvas, strength = 1.1) {
+        const size = heightCanvas.width;
+        const source = ctx2d(heightCanvas).getImageData(0, 0, size, size).data;
+        const target = canvas2d(size);
+        const out = ctx2d(target);
+        const image = out.createImageData(size, size);
+        const height = (x, y) => {
+          const xx = (x + size) % size;
+          const yy = (y + size) % size;
+          return source[(yy * size + xx) * 4] / 255;
+        };
+        for (let y = 0; y < size; y += 1) {
+          for (let x = 0; x < size; x += 1) {
+            const dx = (height(x + 1, y) - height(x - 1, y)) * strength;
+            const dy = (height(x, y + 1) - height(x, y - 1)) * strength;
+            const len = Math.hypot(dx, dy, 1);
+            const i = (y * size + x) * 4;
+            image.data[i] = ((-dx / len) * 0.5 + 0.5) * 255;
+            image.data[i + 1] = ((-dy / len) * 0.5 + 0.5) * 255;
+            image.data[i + 2] = (1 / len) * 255;
+            image.data[i + 3] = 255;
+          }
+        }
+        out.putImageData(image, 0, 0);
+        return target;
+      }
+
+      /* ------------------------------------------------------------------ *
+       * 4. Studio-Umgebung aus Canvas (kein HDR-Import)
+       * ------------------------------------------------------------------ */
+      function buildEnvironment(renderer) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 512;
+        const g = canvas.getContext("2d");
+
+        const sky = g.createLinearGradient(0, 0, 0, 512);
+        sky.addColorStop(0.0, "#2f4142");
+        sky.addColorStop(0.32, "#1d2829");
+        sky.addColorStop(0.47, "#33291b");
+        sky.addColorStop(0.55, "#161c1c");
+        sky.addColorStop(1.0, "#040607");
+        g.fillStyle = sky;
+        g.fillRect(0, 0, 1024, 512);
+
+        const blob = (x, y, radius, stops) => {
+          const grad = g.createRadialGradient(x, y, 0, x, y, radius);
+          stops.forEach(([offset, color]) => grad.addColorStop(offset, color));
+          g.fillStyle = grad;
+          g.beginPath();
+          g.arc(x, y, radius, 0, Math.PI * 2);
+          g.fill();
+        };
+
+        blob(292, 158, 240, [
+          [0, "rgba(255,232,190,0.98)"],
+          [0.32, "rgba(255,208,146,0.44)"],
+          [1, "rgba(255,200,130,0)"],
+        ]);
+        blob(748, 120, 170, [
+          [0, "rgba(255,198,128,0.8)"],
+          [0.4, "rgba(255,180,105,0.26)"],
+          [1, "rgba(255,180,105,0)"],
+        ]);
+        blob(524, 306, 290, [
+          [0, "rgba(92,188,192,0.4)"],
+          [0.45, "rgba(70,156,162,0.15)"],
+          [1, "rgba(70,156,162,0)"],
+        ]);
+        blob(884, 56, 180, [
+          [0, "rgba(204,236,236,0.62)"],
+          [1, "rgba(204,236,236,0)"],
+        ]);
+        for (const [x, width, alpha] of [[178, 40, 0.4], [640, 28, 0.26], [988, 20, 0.2]]) {
+          const grad = g.createLinearGradient(x - width, 0, x + width, 0);
+          grad.addColorStop(0, "rgba(255,245,224,0)");
+          grad.addColorStop(0.5, `rgba(255,245,224,${alpha})`);
+          grad.addColorStop(1, "rgba(255,245,224,0)");
+          g.fillStyle = grad;
+          g.fillRect(x - width, 16, width * 2, 220);
+        }
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+        const target = pmrem.fromEquirectangular(texture);
+        texture.dispose();
+        pmrem.dispose();
+        return target.texture;
+      }
+
+      /* ------------------------------------------------------------------ *
+       * 5. Geometrie
+       * ------------------------------------------------------------------ */
+      function coinProfile() {
+        const points = [];
+        const add = (r, y) => points.push(new THREE.Vector2(r, y));
+        add(0.001, -FIELD_TOP);
+        add(0.720, -FIELD_TOP - 0.0008);
+        add(1.240, -FIELD_TOP - 0.0018);
+        add(1.440, -FIELD_TOP - 0.0030);
+        add(1.462, -FIELD_TOP - 0.0075);
+        add(1.470, -0.1265);
+        add(1.500, -0.1290);
+        add(1.550, -0.1305);
+        add(1.600, -0.1295);
+        add(1.628, -0.1245);
+        add(1.652, -0.1130);
+        add(1.670, -0.0960);
+        add(1.682, -0.0700);
+        add(1.687, -0.0400);
+        add(1.687, 0.0400);
+        add(1.682, 0.0700);
+        add(1.670, 0.0960);
+        add(1.652, 0.1130);
+        add(1.628, 0.1245);
+        add(1.600, 0.1295);
+        add(1.550, 0.1305);
+        add(1.500, 0.1290);
+        add(1.470, 0.1265);
+        add(1.462, FIELD_TOP + 0.0075);
+        add(1.440, FIELD_TOP + 0.0030);
+        add(1.240, FIELD_TOP + 0.0018);
+        add(0.720, FIELD_TOP + 0.0008);
+        add(0.001, FIELD_TOP);
+        return points;
+      }
+
+      function milledEdge(geometry) {
+        const position = geometry.attributes.position;
+        for (let i = 0; i < position.count; i += 1) {
+          const x = position.getX(i);
+          const y = position.getY(i);
+          const z = position.getZ(i);
+          const radius = Math.hypot(x, z);
+          if (radius < 1.60) continue;
+          const fade = THREE.MathUtils.clamp((0.105 - Math.abs(y)) / 0.028, 0, 1);
+          if (fade <= 0) continue;
+          const angle = Math.atan2(z, x);
+          const groove = 0.5 + 0.5 * Math.cos(REEDS * angle);
+          const scale = (radius - 0.0066 * fade * groove) / radius;
+          position.setX(i, x * scale);
+          position.setZ(i, z * scale);
+        }
+        position.needsUpdate = true;
+        geometry.computeVertexNormals();
+        return geometry;
+      }
+
+      function bakeCreaseShade(geometry, floor = 0.46) {
+        const normal = geometry.attributes.normal;
+        const colors = new Float32Array(normal.count * 3);
+        for (let i = 0; i < normal.count; i += 1) {
+          const up = THREE.MathUtils.clamp(normal.getY(i) * 0.5 + 0.5, 0, 1);
+          const shade = floor + (1 - floor) * Math.pow(up, 0.75);
+          colors[i * 3] = shade;
+          colors[i * 3 + 1] = shade * 0.97;
+          colors[i * 3 + 2] = shade * 0.92;
+        }
+        geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        return geometry;
+      }
+
+      /** Wasserband mit gerundetem Querschnitt, das zu den Enden ausläuft. */
+      function crestBand(width, amplitude, thickness, phase, z, y) {
+        const steps = 96;
+        const top = [];
+        for (let i = 0; i <= steps; i += 1) {
+          const t = i / steps;
+          const hump = Math.pow(0.5 + 0.5 * Math.cos(Math.PI * 2 * t + phase), 1.45);
+          top.push(new THREE.Vector2(-width / 2 + width * t, amplitude * hump));
+        }
+        const shape = new THREE.Shape();
+        shape.moveTo(top[0].x, top[0].y + 0.0001);
+        for (const point of top) shape.lineTo(point.x, point.y);
+        for (let i = steps; i >= 0; i -= 1) {
+          const t = i / steps;
+          const band = thickness * (0.2 + 0.8 * Math.pow(Math.sin(Math.PI * t), 0.5));
+          shape.lineTo(top[i].x, top[i].y - band);
+        }
+        shape.closePath();
+        const geometry = new THREE.ExtrudeGeometry(shape, {
+          depth: 0.020,
+          bevelEnabled: true,
+          bevelThickness: 0.012,
+          bevelSize: 0.05,
+          bevelSegments: 3,
+          curveSegments: 16,
+          steps: 1,
+        });
+        geometry.rotateX(-Math.PI / 2);
+        const position = geometry.attributes.position;
+        const halfWidth = width / 2;
+        const fadeStart = halfWidth * 0.58;
+        for (let i = 0; i < position.count; i += 1) {
+          const px = position.getX(i);
+          const py = position.getY(i);
+          if (py <= 0) continue;
+          const t = THREE.MathUtils.clamp((halfWidth - Math.abs(px)) / (halfWidth - fadeStart), 0, 1);
+          position.setY(i, py * (t * t * (3 - 2 * t)));
+        }
+        position.needsUpdate = true;
+        geometry.computeVertexNormals();
+        geometry.translate(0, y, z);
+        return geometry;
+      }
+
+      function ringMesh(radius, tube, y) {
+        const ring = new THREE.TorusGeometry(radius, tube, 8, 150);
+        ring.rotateX(-Math.PI / 2);
+        ring.translate(0, y, 0);
+        return ring;
+      }
+
+      function beadRing(count, radius, y, beadRadius) {
+        const parts = [];
+        for (let i = 0; i < count; i += 1) {
+          const angle = (i / count) * Math.PI * 2;
+          const bead = new THREE.SphereGeometry(beadRadius, 8, 6);
+          bead.translate(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+          parts.push(bead);
+        }
+        const merged = mergeGeometries(parts, false);
+        parts.forEach((part) => part.dispose());
+        return merged;
+      }
+
+      /* ------------------------------------------------------------------ *
+       * 6. Szene
+       * ------------------------------------------------------------------ */
+      const canvas = document.getElementById("view");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070a0b);
+      scene.fog = new THREE.Fog(0x070a0b, 8, 20);
+      scene.environment = buildEnvironment(renderer);
+      scene.environmentIntensity = 1.0;
+
+      const camera = new THREE.PerspectiveCamera(33, window.innerWidth / window.innerHeight, 0.05, 100);
+      const cameraHome = new THREE.Vector3(4.0, 5.0, 6.15);
+      camera.position.copy(cameraHome);
+
+      const controls = new OrbitControls(camera, canvas);
+      controls.target.set(0, 1.25, 0);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.rotateSpeed = 0.62;
+      controls.zoomSpeed = 0.65;
+      controls.minDistance = 3;
+      controls.maxDistance = 14;
+      controls.minPolarAngle = 0.1;
+      controls.maxPolarAngle = 1.5;
+      controls.update();
+
+      const keyLight = new THREE.DirectionalLight(0xffd2a0, 3.0);
+      keyLight.position.set(4.4, 6.4, 3.2);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 18;
+      keyLight.shadow.camera.left = -4;
+      keyLight.shadow.camera.right = 4;
+      keyLight.shadow.camera.top = 4;
+      keyLight.shadow.camera.bottom = -4;
+      keyLight.shadow.bias = -0.0004;
+      keyLight.shadow.normalBias = 0.01;
+      keyLight.shadow.radius = 2.2;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0x8fd2d7, 0.9);
+      fillLight.position.set(-5.0, 3.4, -2.6);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0xfff1d6, 1.9);
+      rimLight.position.set(-1.8, 2.6, -6.4);
+      scene.add(rimLight);
+
+      scene.add(new THREE.HemisphereLight(0x9dc7cb, 0x140f0a, 0.38));
+
+      function groundTexture() {
+        const size = 512;
+        const c = canvas2d(size);
+        const g = ctx2d(c);
+        g.fillStyle = "#050708";
+        g.fillRect(0, 0, size, size);
+        const pool = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size * 0.5);
+        pool.addColorStop(0, "rgba(52,64,64,0.95)");
+        pool.addColorStop(0.45, "rgba(22,29,29,0.85)");
+        pool.addColorStop(1, "rgba(5,7,8,0)");
+        g.fillStyle = pool;
+        g.fillRect(0, 0, size, size);
+        for (let i = 0; i < 7000; i += 1) {
+          g.fillStyle = `rgba(255,255,255,${rand() * 0.018})`;
+          g.fillRect(rand() * size, rand() * size, 1, 1);
+        }
+        return c;
+      }
+      const ground = new THREE.Mesh(
+        new THREE.CircleGeometry(12, 96),
+        new THREE.MeshStandardMaterial({
+          map: textureFrom(groundTexture(), true),
+          color: 0x394242,
+          roughness: 0.9,
+          metalness: 0.08,
+        }),
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.002;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // weicher Kontaktschatten unter dem Stapel
+      const contactCanvas = canvas2d(256);
+      const cc = ctx2d(contactCanvas);
+      const contact = cc.createRadialGradient(128, 128, 12, 128, 128, 126);
+      contact.addColorStop(0, "rgba(0,0,0,0.7)");
+      contact.addColorStop(0.4, "rgba(0,0,0,0.38)");
+      contact.addColorStop(1, "rgba(0,0,0,0)");
+      cc.fillStyle = contact;
+      cc.fillRect(0, 0, 256, 256);
+      const contactShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.4, 4.4),
+        new THREE.MeshBasicMaterial({
+          map: textureFrom(contactCanvas),
+          transparent: true,
+          depthWrite: false,
+          opacity: 0.9,
+        }),
+      );
+      contactShadow.rotation.x = -Math.PI / 2;
+      contactShadow.position.y = 0.0012;
+      scene.add(contactShadow);
+
+      /* ------------------------------------------------------------------ *
+       * 7. Materialien
+       * ------------------------------------------------------------------ */
+      const mask = patinaMask();
+      const colorTex = textureFrom(brassColor(mask), true);
+      const roughTex = textureFrom(roughMap(mask));
+      const metalTex = textureFrom(metalMap(mask));
+      const normalTex = textureFrom(normalFromHeight(heightMap(mask), 0.95));
+      const reedTex = textureFrom(normalFromHeight(reedingHeight(120), 1.6));
+
+      // sichtbare Flächen: feine Bürstung
+      const brass = new THREE.MeshStandardMaterial({
+        map: colorTex,
+        roughnessMap: roughTex,
+        metalnessMap: metalTex,
+        normalMap: normalTex,
+        normalScale: new THREE.Vector2(0.3, 0.3),
+        metalness: 1,
+        roughness: 1,
+        envMapIntensity: 1.25,
+      });
+
+      // Relief: polierter und mit Kantenabdunklung
+      const brassRelief = brass.clone();
+      brassRelief.roughness = 0.66;
+      brassRelief.color = new THREE.Color(0xffe9c6);
+      brassRelief.normalScale = new THREE.Vector2(0.18, 0.18);
+      brassRelief.envMapIntensity = 1.5;
+      brassRelief.vertexColors = true;
+
+      // verdeckte Lagen: Riffelung aus der Normalmap
+      const brassStacked = brass.clone();
+      brassStacked.normalMap = reedTex;
+      brassStacked.normalScale = new THREE.Vector2(0.9, 0.42);
+
+      /* ------------------------------------------------------------------ *
+       * 8. Münzen und Stapel
+       * ------------------------------------------------------------------ */
+      const model = new THREE.Group();
+      model.name = "taler_stapel";
+
+      const detailGeometry = milledEdge(new THREE.LatheGeometry(coinProfile(), 384));
+      const simpleGeometry = new THREE.LatheGeometry(coinProfile(), 64);
+      simpleGeometry.computeVertexNormals();
+
+      /** Voll detaillierte Münze (nur die oberste Lage). */
+      function detailedCoin() {
+        const group = new THREE.Group();
+        group.name = "taler_oben";
+
+        const body = new THREE.Mesh(detailGeometry, brass);
+        body.name = "taler_koerper";
+        body.castShadow = true;
+        body.receiveShadow = true;
+        group.add(body);
+
+        const rings = new THREE.Mesh(
+          bakeCreaseShade(
+            mergeGeometries(
+              [ringMesh(1.432, 0.0055, FIELD_TOP + 0.0050), ringMesh(1.396, 0.0036, FIELD_TOP + 0.0032)],
+              false,
+            ),
+          ),
+          brassRelief,
+        );
+        rings.name = "taler_feldringe";
+        rings.castShadow = true;
+        group.add(rings);
+
+        const beads = new THREE.Mesh(
+          bakeCreaseShade(beadRing(96, 1.556, 0.1282, 0.0072)),
+          brassRelief,
+        );
+        beads.name = "taler_perlenkranz";
+        beads.castShadow = true;
+        group.add(beads);
+
+        const waves = [
+          [2.42, 0.235, 0.185, 0.30, 0.42],
+          [2.18, 0.220, 0.172, 0.62, 0.10],
+          [1.92, 0.200, 0.158, 0.90, -0.22],
+        ];
+        waves.forEach(([width, amplitude, thickness, phase, z], index) => {
+          const band = new THREE.Mesh(
+            bakeCreaseShade(crestBand(width, amplitude, thickness, phase, z, FIELD_TOP + index * 0.001)),
+            brassRelief,
+          );
+          band.name = `taler_welle_${index + 1}`;
+          band.castShadow = true;
+          band.receiveShadow = true;
+          group.add(band);
+        });
+
+        return group;
+      }
+
+      /** Leichte Münze für die verdeckten Lagen. */
+      function simpleCoin(name) {
+        const coin = new THREE.Mesh(simpleGeometry, brassStacked);
+        coin.name = name;
+        coin.castShadow = true;
+        coin.receiveShadow = true;
+        return coin;
+      }
+
+      const stackTop = (COIN_COUNT - 1) * (THICK + GAP);
+      for (let i = 0; i < COIN_COUNT; i += 1) {
+        const isTop = i === COIN_COUNT - 1;
+        const coin = isTop ? detailedCoin() : simpleCoin(`taler_lage_${i + 1}`);
+
+        // handgestapelt: leichte Verdrehung und minimaler Versatz
+        const yaw = (rand() - 0.5) * 0.5;
+        const shiftX = (rand() - 0.5) * 0.06;
+        const shiftZ = (rand() - 0.5) * 0.06;
+        coin.rotation.y = yaw;
+        coin.rotation.x = (rand() - 0.5) * 0.006;
+        coin.rotation.z = (rand() - 0.5) * 0.006;
+        coin.position.set(shiftX, i * (THICK + GAP) + HALF, shiftZ);
+        model.add(coin);
+      }
+
+      // eine Münze sitzt sichtbar schief obenauf
+      const top = model.children[model.children.length - 1];
+      top.rotation.z += 0.02;
+      top.position.y += 0.004;
+
+      // Unterkante exakt auf y = 0 legen (die leichte Neigung senkt sonst
+      // den tiefsten Punkt unter den Boden).
+      model.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(model);
+      model.position.y -= bounds.min.y;
+      model.updateMatrixWorld(true);
+      scene.add(model);
+
+      /* ------------------------------------------------------------------ *
+       * 9. Bedienung
+       * ------------------------------------------------------------------ */
+      let spinning = false;
+      let lastTime = performance.now();
+
+      const spinButton = document.getElementById("spin");
+      spinButton.addEventListener("click", () => {
+        spinning = !spinning;
+        spinButton.textContent = `Drehen: ${spinning ? "an" : "aus"}`;
+      });
+
+      document.getElementById("reset").addEventListener("click", () => {
+        camera.position.copy(cameraHome);
+        controls.target.set(0, 1.25, 0);
+        controls.update();
+      });
+
+      const saveButton = document.getElementById("save");
+      saveButton.addEventListener("click", async () => {
+        saveButton.disabled = true;
+        setStatus("Exportiere …");
+        try {
+          const exporter = new GLTFExporter();
+          const result = await exporter.parseAsync(model, { binary: true, onlyVisible: true });
+          const blob = new Blob([result], { type: "model/gltf-binary" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "taler-stapel.glb";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          setStatus(`taler-stapel.glb · ${(blob.size / 1024).toFixed(0)} KB · ${COIN_COUNT} Münzen`, "ok");
+        } catch (error) {
+          console.error(error);
+          setStatus("Export fehlgeschlagen: " + error.message, "err");
+        } finally {
+          saveButton.disabled = false;
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+      });
+
+      function animate(now) {
+        const delta = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        if (spinning) model.rotation.y += delta * 0.4;
+        controls.update();
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+
+      if (new URLSearchParams(location.search).has("selftest")) {
+        let meshes = 0;
+        let triangles = 0;
+        model.traverse((node) => {
+          if (!node.isMesh) return;
+          meshes += 1;
+          const index = node.geometry.index;
+          triangles += (index ? index.count : node.geometry.attributes.position.count) / 3;
+        });
+        const box = new THREE.Box3().setFromObject(model);
+        const exporter = new GLTFExporter();
+        exporter
+          .parseAsync(model, { binary: true, onlyVisible: true })
+          .then((data) => {
+            console.log(
+              `[stapel] glb=${data.byteLength} bytes meshes=${meshes} tris=${Math.round(triangles)} ` +
+                `hoehe=${(box.max.y - box.min.y).toFixed(3)} unten=${box.min.y.toFixed(3)} muenzen=${COIN_COUNT}`,
+            );
+            setStatus(`Selbsttest: ${(data.byteLength / 1024).toFixed(0)} KB · ${meshes} Meshes`, "ok");
+          })
+          .catch((error) => {
+            console.log("[stapel] export fehlgeschlagen: " + error.message);
+            setStatus("Export fehlgeschlagen: " + error.message, "err");
+          });
+      }
+
+      document.getElementById("status").textContent = `Bereit · ${COIN_COUNT} Münzen, oberste Lage detailliert`;
+      requestAnimationFrame(() => document.getElementById("veil").classList.add("gone"));
+    </script>
+  </body>
+</html>
