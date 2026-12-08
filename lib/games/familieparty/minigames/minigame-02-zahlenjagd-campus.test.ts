@@ -87,6 +87,15 @@ describe("Karte 02 · Zahlenjagd am Campus", () => {
     expect(Math.floor((at + 200 - w.countdownEndsAt) / CAMPUS_TASK_MS)).toBe(0);
   });
 
+  it("füllt das Feld auch bei einem festen Zufallswert zu Ende", () => {
+    // Regression: Ein konstanter Zufallswert darf das Auffüllen nicht blockieren.
+    const w = startFamilyMinigameRun("karte-02-zahlenjagd-campus", [A, B], T, () => 0.2, 1);
+    const state = w.run.state as CampusState;
+    expect(state.cells).toHaveLength(20);
+    expect(new Set(state.cells).size).toBe(20);
+    for (const task of state.tasks) expect(state.cells).toContain(task.answer);
+  });
+
   it("nimmt ab Runde 3 Differenzen und ab Runde 5 Produkte", () => {
     expect(start(1).run.state).toMatchObject({ tasks: expect.any(Array) });
     const early = start(1).run.state as CampusState;

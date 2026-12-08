@@ -73,8 +73,11 @@ export function buildCampusCells(tasks: CampusTask[], random: () => number): num
     used.add(task.answer);
     cells.push(task.answer);
   }
-  while (cells.length < CAMPUS_COLUMNS * CAMPUS_ROWS) {
-    const value = 12 + Math.floor(random() * 88);
+  // Auffüllen ohne Endlosschleife: Ein fester Zufallswert darf das Feld nicht
+  // blockieren, deshalb läuft der Startwert in Siebenerschritten durch 12–99.
+  const start = 12 + Math.floor(random() * 88);
+  for (let offset = 0; cells.length < CAMPUS_COLUMNS * CAMPUS_ROWS && offset < 100; offset += 1) {
+    const value = 12 + ((start - 12 + offset * 7) % 88);
     if (used.has(value)) continue;
     used.add(value);
     cells.push(value);

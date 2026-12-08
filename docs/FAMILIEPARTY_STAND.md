@@ -160,8 +160,16 @@ In `docs/screenshots/`, je Karte am TV mit 1280 × 720 und am Handy mit
 | Befehl | Ergebnis |
 | --- | --- |
 | `npx tsc --noEmit` | 0 |
-| `npx vitest run` | TESTS_LINE |
+| `npx vitest run` | 892 Tests in 97 Dateien grün |
 | `npm run build` | 0 |
+
+### Gefundener Fehler
+
+`lesson.test.ts` lief in eine Endlosschleife: Das Zahlenfeld füllte seine
+Kacheln per Zurückweisen auf, und ein konstanter Zufallswert lieferte immer
+dieselbe, schon belegte Zahl. `buildCampusCells` läuft jetzt in festen
+Siebenerschritten durch 12–99; `minigame-02-zahlenjagd-campus.test.ts` hält
+den Fall mit einem festen Zufallswert als Regression fest.
 
 ### Grenzen dieser Runde
 
