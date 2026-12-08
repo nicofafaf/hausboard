@@ -36,6 +36,7 @@ import {
   challengeFamiliePartyDuelTurn,
   tapFamiliePartyDuelTurn,
   betFamiliePartyMinigameTurn,
+  chooseFamiliePartyMinigameTurn,
   decideFamiliePartyPracticeTurn,
   practiceFamiliePartyMinigameTurn,
 } from "./games/engine";
@@ -496,6 +497,19 @@ export async function familiepartyBetAction(formData: FormData): Promise<void> {
   mutateRoom(code, (room) => {
     try {
       return betFamiliePartyMinigameTurn(room, me.id, pick, stake, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyChoiceAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  const index = Number(readField(formData, "index"));
+  mutateRoom(code, (room) => {
+    try {
+      return chooseFamiliePartyMinigameTurn(room, me.id, index, Date.now());
     } catch {
       return room;
     }

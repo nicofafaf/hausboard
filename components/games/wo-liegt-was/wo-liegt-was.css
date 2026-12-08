@@ -1,0 +1,359 @@
+.wlw {
+  --wlw-ink: #f4efe2;
+  --wlw-gold: #f3b34c;
+  min-height: 100dvh;
+  margin: 0;
+  padding: clamp(18px, 3vw, 40px);
+  background: radial-gradient(circle at 20% 0%, #1e4b52, #0b1d24 55%, #071218);
+  color: var(--wlw-ink);
+}
+
+.wlw__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.wlw__kicker {
+  margin: 0 0 6px;
+  color: var(--wlw-gold);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.wlw h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 54px);
+  line-height: 1.05;
+}
+
+.wlw__turn {
+  margin: 0;
+  font-weight: 700;
+}
+
+.wlw__body {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.8fr);
+  gap: clamp(14px, 2vw, 24px);
+  align-items: stretch;
+}
+
+.wlw__photo {
+  position: relative;
+  overflow: hidden;
+  min-height: 260px;
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  background: #10252d;
+}
+
+.wlw__photo img {
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  object-fit: cover;
+  display: block;
+}
+
+.wlw__photo img.is-question {
+  animation: wlw-pull-back 8s ease-out both;
+}
+
+.wlw__photo img.is-answer {
+  animation: wlw-answer-in 0.5s ease-out both;
+}
+
+.wlw__photo figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 12px 14px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+  font-size: 13px;
+}
+
+@keyframes wlw-pull-back {
+  from { transform: scale(1.8); }
+  to { transform: scale(1); }
+}
+
+@keyframes wlw-answer-in {
+  from { transform: scale(1.05); opacity: 0.4; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.wlw-map {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  background: #0b2333;
+}
+
+.wlw-map__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.wlw-land path {
+  fill: #3f6b58;
+  stroke: #8ab28d;
+  stroke-width: 1;
+}
+
+.wlw-graticule path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 1;
+}
+
+.wlw-map__hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(5, 16, 22, 0.8);
+  font-size: 13px;
+}
+
+.wlw-map__hud button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.wlw-map__hint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  left: 12px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(5, 16, 22, 0.82);
+  font-size: 12px;
+}
+
+.wlw-flag circle {
+  fill: #ff6b57;
+  stroke: #fff;
+  stroke-width: 1;
+}
+
+.wlw-flag path {
+  fill: none;
+  stroke: #ff6b57;
+  stroke-width: 2;
+}
+
+.wlw-flag text {
+  fill: #fff;
+  font-weight: 700;
+}
+
+.wlw-flag--own circle { fill: var(--wlw-gold); }
+.wlw-flag--own path { stroke: var(--wlw-gold); }
+
+.wlw-map.is-resolution .wlw-flag--other {
+  animation: wlw-flag-drop 0.5s ease-out both;
+}
+
+.wlw-flag--truth circle { fill: #7ef0b2; }
+.wlw-flag--truth text { fill: #7ef0b2; }
+
+.wlw-flight {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+  animation: wlw-dash 1.2s linear infinite;
+}
+
+@keyframes wlw-flag-drop {
+  from { transform: translateY(-30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes wlw-dash {
+  to { stroke-dashoffset: -24; }
+}
+
+.wlw__phone {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(5, 16, 22, 0.92);
+}
+
+.wlw__flag-button,
+.wlw__button {
+  min-height: 64px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--wlw-gold);
+  color: #1c1408;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.wlw__flag-button:disabled,
+.wlw__button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wlw__hint {
+  margin: 12px 0;
+  color: rgba(244, 239, 226, 0.78);
+  font-size: 14px;
+}
+
+.wlw__resolution {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid rgba(243, 179, 76, 0.45);
+  border-radius: 18px;
+  background: rgba(5, 16, 22, 0.7);
+}
+
+.wlw__resolution h2 {
+  margin: 0 0 6px;
+  font-size: 28px;
+}
+
+.wlw__distance {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--wlw-gold);
+}
+
+.wlw__flags,
+.wlw__scores {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wlw__flags li,
+.wlw__scores li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.wlw__flags em {
+  color: var(--wlw-gold);
+  font-style: normal;
+}
+
+.wlw__answer-photo {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  margin-top: 14px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.wlw__credit {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.wlw__gold {
+  color: var(--wlw-gold);
+  font-weight: 800;
+}
+
+.wlw--phone {
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 12px;
+}
+
+.wlw--phone .wlw__body {
+  grid-template-columns: 1fr;
+}
+
+.wlw--phone .wlw__photo {
+  min-height: 180px;
+}
+
+.wlw--phone .wlw__photo img {
+  min-height: 180px;
+}
+
+.wlw--phone .wlw-map__svg {
+  min-height: 340px;
+}
+
+.wlw--phone .wlw__head h1 {
+  font-size: 24px;
+}
+
+.wlw--phone .wlw__resolution {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .wlw__body {
+    grid-template-columns: 1fr;
+  }
+
+  .wlw__photo {
+    min-height: 200px;
+  }
+
+  .wlw__photo img {
+    min-height: 200px;
+  }
+}
+
+.wlw-citydetail path {
+  fill: none;
+  stroke: rgba(230, 240, 220, 0.38);
+  stroke-width: 3;
+}
+
+.wlw-citydetail .wlw-river {
+  stroke: #2f7f9c;
+  stroke-width: 14;
+  opacity: 0.75;
+}
+
+.wlw-citydetail rect {
+  fill: rgba(182, 207, 164, 0.18);
+  stroke: rgba(230, 240, 220, 0.18);
+}

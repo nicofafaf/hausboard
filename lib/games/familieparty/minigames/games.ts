@@ -963,7 +963,7 @@ const gedaechtniswette: FamilyMinigameModule<MemoryState> = {
   },
 };
 
-export const FAMILY_MINIGAME_MODULES = {
+const BASE_MINIGAME_MODULES = {
   blitzreaktion,
   zahlenjagd,
   merkfolge,
@@ -974,6 +974,31 @@ export const FAMILY_MINIGAME_MODULES = {
   gedaechtniswette,
   ...FLAGSHIP_MODULES,
   ...RACE_MODULES,
+} as const;
+
+/** Weitere Karten derselben Spielidee: keine neuen Module, nur neue Kartenflächen. */
+function card<T extends { title: string; description: string }>(base: T, title: string, description: string) {
+  return { ...base, title, description };
+}
+
+export const FAMILY_MINIGAME_MODULES = {
+  ...BASE_MINIGAME_MODULES,
+  "hafenlauf-nord": card(BASE_MINIGAME_MODULES.hafenlauf, "Hafenlauf Nordkai", "Ein kurzer Lauf über den Nordkai."),
+  "hafenlauf-sued": card(BASE_MINIGAME_MODULES.hafenlauf, "Hafenlauf Südkai", "Ein Lauf gegen die Zeit am Südkai."),
+  "hafenlauf-west": card(BASE_MINIGAME_MODULES.hafenlauf, "Hafenlauf Westtor", "Tempo und saubere Checkpoints am Westtor."),
+  "hafenlauf-ost": card(BASE_MINIGAME_MODULES.hafenlauf, "Hafenlauf Ostschleuse", "Der Lauf entlang der Ostschleuse."),
+  "hafenlauf-nacht": card(BASE_MINIGAME_MODULES.hafenlauf, "Hafenlauf bei Nacht", "Dieselbe Strecke, nur im Laternenlicht."),
+  "hafenlauf-regen": card(BASE_MINIGAME_MODULES.hafenlauf, "Hafenlauf im Regen", "Nasse Planken, gleiche Checkpoints."),
+  "blitzreaktion-hoch": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion hoch", "Reagiere oben am Bildschirm, bevor das Licht kippt."),
+  "blitzreaktion-tief": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion tief", "Die Trefferzone liegt unten."),
+  "blitzreaktion-nacht": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion Nacht", "Dunkle Bühne, heller Blitz."),
+  "blitzreaktion-regen": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion Regen", "Der Regen verdeckt den ersten Moment."),
+  "blitzreaktion-wind": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion Wind", "Der Wind verschiebt die Anzeige."),
+  "blitzreaktion-eng": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion eng", "Kurze Abstände, wenig Luft."),
+  "blindstopp-fein": card(BASE_MINIGAME_MODULES.blindstopp, "Blind-Stopp fein", "Fünf Sekunden, ganz fein dosiert."),
+  "blindstopp-grob": card(BASE_MINIGAME_MODULES.blindstopp, "Blind-Stopp grob", "Fünf Sekunden ohne jede Anzeige."),
+  "schaetzen-nah": card(BASE_MINIGAME_MODULES.schaetzen, "Schätzen nah dran", "Eine Schätzung, ein enger Korridor."),
+  "gedaechtniswette-kurz": card(BASE_MINIGAME_MODULES.gedaechtniswette, "Gedächtnis-Wette kurz", "Weniger Symbole, gleiche Wette."),
 } as const;
 
 export const FAMILY_MINIGAME_CATALOG: {

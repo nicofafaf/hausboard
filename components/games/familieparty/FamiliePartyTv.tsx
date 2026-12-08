@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import { fieldKindLabel } from "@/lib/games/familieparty/board";
 import { familyMinigameMeta } from "@/lib/games/familieparty/minigames/catalog";
 import { useRoom } from "../useRoom";
-import { familiepartyPracticeAction } from "@/lib/gameActions";
+import { familiepartyChoiceAction, familiepartyPracticeAction } from "@/lib/gameActions";
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
 import RecordTone from "./RecordTone";
 
@@ -240,6 +240,79 @@ function ResultStage({ fp }: { fp: PublicFamiliePartyState }) {
   );
 }
 
+function ChoiceStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: number; code: string }) {
+  const game = fp.minigame;
+  const [selected, setSelected] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+  const cardsRef = useRef<HTMLButtonElement[]>([]);
+  const choiceCount = game?.choices.length ?? 0;
+
+  useEffect(() => {
+    if (choiceCount === 0) return;
+    cardsRef.current[0]?.focus();
+  }, [choiceCount]);
+
+  useEffect(() => {
+    if (choiceCount === 0) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        const step = event.key === "ArrowRight" ? 1 : -1;
+        setSelected((current) => {
+          const next = (current + step + choiceCount) % choiceCount;
+          cardsRef.current[next]?.focus();
+          return next;
+        });
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        cardsRef.current[selected]?.click();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [choiceCount, selected]);
+
+  if (!game || choiceCount === 0) return null;
+
+  return (
+    <section className="fp-game fp-choice" aria-live="polite" aria-label="Kartenwahl">
+      <header className="fp-game__head">
+        <div>
+          <p className="fp-game__kicker">Minispiel · Kartenwahl</p>
+          <h2>Wähle eine Karte</h2>
+        </div>
+        <p className="fp-game__clock">Noch {secondsLeft(game.choiceEndsAt ?? now, now)} s</p>
+      </header>
+      <p className="fp-game__instruction">
+        <strong>{game.chooserName ?? "Die aktive Person"}</strong> wählt. Pfeiltasten und Enter;
+        nach 8 Sekunden liegt Karte 1.
+      </p>
+      <form ref={formRef} action={familiepartyChoiceAction} className="fp-choice__cards">
+        <input type="hidden" name="code" value={code} />
+        {game.choices.map((choice, index) => (
+          <button
+            key={choice.index}
+            ref={(node) => {
+              if (node) cardsRef.current[index] = node;
+            }}
+            type="submit"
+            name="index"
+            value={choice.index}
+            className={`fp-choice__card${selected === index ? " is-selected" : ""}`}
+            onClick={() => setSelected(index)}
+          >
+            <span className="fp-choice__form">{choice.form === "time" ? "Zeit" : choice.form === "race" ? "Rennen" : choice.form === "survival" ? "Überleben" : "Schätzen"}</span>
+            <strong>{choice.durationSec} Sekunden</strong>
+            <span className="fp-choice__reward">
+              {choice.reward === "duell" ? "Duell mit Einsatz" : "Normale Punkte"}
+            </span>
+          </button>
+        ))}
+      </form>
+    </section>
+  );
+}
+
 function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: number; code: string }) {
   const game = fp.minigame;
   if (!game) return null;
@@ -319,7 +392,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
       {game.status === "wetten" ? (
         <>
           <p className="fp-game__instruction">
-            Am Handy auf eine Person wetten · Einsatz 1 bis 10 Taler · Gewinnquote folgt der Rangfolge.
+            {game.form === "time" ? "Zeitspiel" : game.form === "race" ? "Rennen" : game.form === "survival" ? "Überleben" : "Schätzen"} · Am Handy auf eine Person wetten · Einsatz 1 bis 10 Taler.
           </p>
           <ul className="fp-game__entrants">
             {game.entrants.map((entry, index) => (
@@ -647,7 +720,9 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
 
       {room.phase !== "finale" && room.phase !== "ergebnis"
         ? fp.minigame
-          ? <MinigameStage fp={fp} now={room.now} code={code} />
+          ? fp.minigame?.status === "auswahl"
+            ? <ChoiceStage fp={fp} now={room.now} code={code} />
+            : <MinigameStage fp={fp} now={room.now} code={code} />
           : <DuelBanner fp={fp} />
         : null}
 

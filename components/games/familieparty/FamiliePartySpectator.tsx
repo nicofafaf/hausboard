@@ -89,17 +89,34 @@ function Stage({ fp, code, now }: { fp: PublicFamiliePartyState; code: string; n
   return (
     <section className="fp-watch__stage" aria-live="polite">
       <p className="fp-watch__kicker">
-        Minispiel · {game.status === "wetten" ? "Wettfenster" : game.status === "lauf" ? "Läuft" : "Ergebnis"}
+        Minispiel · {game.status === "auswahl" ? "Kartenwahl" : game.status === "wetten" ? "Wettfenster" : game.status === "lauf" ? "Läuft" : "Ergebnis"}
       </p>
-      <h1>{game.title}</h1>
+      <h1>{game.status === "auswahl" ? "Kartenwahl" : game.title}</h1>
       <p className="fp-watch__lead">{game.tv?.instruction ?? fp.lastEvent}</p>
       <p className="fp-watch__hint">
-        {game.status === "wetten"
-          ? `Noch ${secondsLeft(game.bettingEndsAt, now)} ${secondsLeft(game.bettingEndsAt, now) === 1 ? "Sekunde" : "Sekunden"} · Einsatz 1 bis 10 Taler`
-          : game.status === "lauf"
+        {game.status === "auswahl"
+          ? `${game.chooserName ?? "Die aktive Person"} wählt · noch ${secondsLeft(game.choiceEndsAt ?? now, now)} Sekunden`
+          : game.status === "wetten"
+            ? `Noch ${secondsLeft(game.bettingEndsAt, now)} ${secondsLeft(game.bettingEndsAt, now) === 1 ? "Sekunde" : "Sekunden"} · Einsatz 1 bis 10 Taler`
+            : game.status === "lauf"
             ? `Noch ${secondsLeft(game.endsAt, now)} ${secondsLeft(game.endsAt, now) === 1 ? "Sekunde" : "Sekunden"}`
             : "Die Auswertung steht am TV."}
       </p>
+      {game.status === "auswahl" ? (
+        <ul className="fp-choice__cards fp-watch__choices">
+          {game.choices.map((choice) => (
+            <li key={choice.index} className="fp-choice__card">
+              <span className="fp-choice__form">
+                {choice.form === "time" ? "Zeit" : choice.form === "race" ? "Rennen" : choice.form === "survival" ? "Überleben" : "Schätzen"}
+              </span>
+              <strong>{choice.durationSec} Sekunden</strong>
+              <span className="fp-choice__reward">
+                {choice.reward === "duell" ? "Duell mit Einsatz" : "Normale Punkte"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {game.status === "wetten" ? (
         <>
           <ul className="fp-watch__entrants">

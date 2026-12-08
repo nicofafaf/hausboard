@@ -19,12 +19,38 @@ export type FamilyMinigameId =
   | "basstakt"
   | "blitzduell"
   | "blindstopp"
-  | "hafenlauf";
+  | "hafenlauf"
+  | "hafenlauf-nord"
+  | "hafenlauf-sued"
+  | "hafenlauf-west"
+  | "hafenlauf-ost"
+  | "hafenlauf-nacht"
+  | "hafenlauf-regen"
+  | "blitzreaktion-hoch"
+  | "blitzreaktion-tief"
+  | "blitzreaktion-nacht"
+  | "blitzreaktion-regen"
+  | "blitzreaktion-wind"
+  | "blitzreaktion-eng"
+  | "blindstopp-fein"
+  | "blindstopp-grob"
+  | "schaetzen-nah"
+  | "gedaechtniswette-kurz";
 
 export type FamilyMinigameMode = "ffa" | "team" | "duel";
 
 /** Genau eine Spielform und genau ein Kernwert pro Karte. */
-export type FamilyMinigameForm = "time" | "race" | "survival" | "estimate" | "duel";
+export type FamilyMinigameForm = "time" | "race" | "survival" | "estimate";
+export type FamilyMinigameChoiceReward = "punkte" | "duell";
+
+export interface FamilyMinigameChoice {
+  id: string;
+  gameId: FamilyMinigameId;
+  form: FamilyMinigameForm;
+  durationMs: number;
+  reward: FamilyMinigameChoiceReward;
+}
+
 
 export interface FamilyMinigameMetric {
   key: string;

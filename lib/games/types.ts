@@ -475,7 +475,14 @@ export interface FamiliePartyMinigame {
   teams: Record<string, string>;
   teamDefinitions: import("./familieparty/minigames/types").FamilyMinigameTeam[];
   /** Angebot -> Übung -> Wetten -> Lauf (Countdown + Aufgabe) -> Ergebnis. */
-  status: "angebot" | "uebung" | "wetten" | "lauf" | "ergebnis";
+  status: "auswahl" | "angebot" | "uebung" | "wetten" | "lauf" | "ergebnis";
+  /** 1-aus-3-Wahl vor dem Übungsangebot. */
+  choiceEndsAt: number | null;
+  chooserId: string | null;
+  choices: import("./familieparty/minigames/types").FamilyMinigameChoice[];
+  chosenIndex: number | null;
+  /** Ob nach der Wahl das Übungsangebot folgt. */
+  practiceOffer: boolean;
   /** Ende des 6-Sekunden-Angebots; null, wenn kein Angebot läuft. */
   offerEndsAt: number | null;
   knownIds: string[];

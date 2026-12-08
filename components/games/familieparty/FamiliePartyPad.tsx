@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import {
   familiepartyBetAction,
   familiepartyBuyAction,
+  familiepartyChoiceAction,
   familiepartyDuelAction,
   familiepartyDuelTapAction,
   familiepartyFieldAction,
@@ -428,10 +429,42 @@ function MinigamePanel({
             Weiter am TV
           </a>
         </div>
+      ) : game.status === "auswahl" ? (
+        game.chooserId === meId ? (
+          <>
+            <p className="fp-pad__duel-time">
+              Du wählst · noch {secondsLeft(game.choiceEndsAt ?? effectiveNow, effectiveNow)} Sekunden
+            </p>
+            <form action={familiepartyChoiceAction} className="fp-choice__cards fp-choice__cards--pad">
+              <input type="hidden" name="code" value={code} />
+              {game.choices.map((choice) => (
+                <button
+                  key={choice.index}
+                  type="submit"
+                  name="index"
+                  value={choice.index}
+                  className="fp-choice__card"
+                >
+                  <span className="fp-choice__form">
+                    {choice.form === "time" ? "Zeit" : choice.form === "race" ? "Rennen" : choice.form === "survival" ? "Überleben" : "Schätzen"}
+                  </span>
+                  <strong>{choice.durationSec} Sekunden</strong>
+                  <span className="fp-choice__reward">
+                    {choice.reward === "duell" ? "Duell mit Einsatz" : "Normale Punkte"}
+                  </span>
+                </button>
+              ))}
+            </form>
+          </>
+        ) : (
+          <p className="fp-pad__status" role="status">
+            {game.chooserName ?? "Die aktive Person"} wählt …
+          </p>
+        )
       ) : game.status === "wetten" ? (
         <>
           <p className="fp-pad__duel-time">
-            Wettfenster: noch {secondsLeft(game.bettingEndsAt, effectiveNow)} Sekunden
+            {game.form === "time" ? "Zeitspiel" : game.form === "race" ? "Rennen" : game.form === "survival" ? "Überleben" : "Schätzen"} · Wettfenster: noch {secondsLeft(game.bettingEndsAt, effectiveNow)} Sekunden
           </p>
           <ul className="fp-pad__odds">
             {game.entrants.map((entry) => (

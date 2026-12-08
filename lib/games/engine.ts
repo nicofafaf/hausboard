@@ -88,6 +88,7 @@ import {
   familiePartyShopLockReason,
   openFamiliePartyMinigame,
   inputFamiliePartyMinigame,
+  chooseFamiliePartyMinigame,
   decideFamiliePartyPractice,
   practiceFamiliePartyMinigame,
   retryFamiliePartyFinale,
@@ -1091,7 +1092,18 @@ export interface PublicFamiliePartyMinigame {
   mode: import("./familieparty/minigames/types").FamilyMinigameMode;
   teams: Record<string, string>;
   teamDefinitions: import("./familieparty/minigames/types").FamilyMinigameTeam[];
-  status: "angebot" | "uebung" | "wetten" | "lauf" | "ergebnis";
+  status: "auswahl" | "angebot" | "uebung" | "wetten" | "lauf" | "ergebnis";
+  choiceEndsAt: number | null;
+  chooserId: string | null;
+  chooserName: string | null;
+  chosenIndex: number | null;
+  choices: {
+    index: number;
+    form: import("./familieparty/minigames/types").FamilyMinigameForm;
+    durationSec: number;
+    reward: "punkte" | "duell";
+  }[];
+  form: import("./familieparty/minigames/types").FamilyMinigameForm;
   offerEndsAt: number | null;
   knownByMe: boolean;
   practice: {
@@ -1409,13 +1421,23 @@ function publicFamiliePartyMinigame(
     name: nameOf(id) ?? "Jemand",
     award: game.awards[id] ?? 0,
   }));
-  const tv = revealsStage ? familyMinigameTv(activeRun, now, stageEvaluation) : null;
+  const tv =
+    revealsStage && game.status !== "auswahl"
+      ? familyMinigameTv(activeRun, now, stageEvaluation)
+      : null;
   const phone =
     !revealsStage &&
     viewerId &&
+    game.status !== "auswahl" &&
     (game.status === "lauf" || (game.status === "uebung" && !practiceEvaluation))
       ? familyMinigamePhone(activeRun, viewerId, now, stageEvaluation)
       : null;
+  const choices = game.choices.map((choice, index) => ({
+    index,
+    form: choice.form,
+    durationSec: Math.ceil(choice.durationMs / 1_000),
+    reward: choice.reward,
+  }));
   const practiceRows =
     practiceEvaluation &&
     game.ranking
@@ -1427,12 +1449,18 @@ function publicFamiliePartyMinigame(
   return {
     id: game.id,
     gameId: game.gameId,
-    title: game.title,
+    title: game.status === "auswahl" ? "Kartenwahl" : game.title,
     fieldId: game.fieldId,
     mode: game.mode,
     teams: game.teams,
     teamDefinitions: game.teamDefinitions,
     status: game.status,
+    choiceEndsAt: game.choiceEndsAt,
+    chooserId: game.chooserId,
+    chooserName: nameOf(game.chooserId),
+    chosenIndex: game.chosenIndex,
+    choices,
+    form: game.run.form,
     offerEndsAt: game.offerEndsAt,
     knownByMe: viewerId ? game.knownIds.includes(viewerId) : false,
     startsAt: game.startsAt,
@@ -1978,6 +2006,16 @@ export function betFamiliePartyMinigameTurn(
 ): Room {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   return betFamiliePartyMinigame(room, playerId, pickId, stake, now);
+}
+
+export function chooseFamiliePartyMinigameTurn(
+  room: Room,
+  playerId: string,
+  index: number,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return chooseFamiliePartyMinigame(room, playerId, index, now);
 }
 
 export function decideFamiliePartyPracticeTurn(

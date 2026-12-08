@@ -38,6 +38,22 @@ export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
   "blitzduell",
   "blindstopp",
   "hafenlauf",
+  "hafenlauf-nord",
+  "hafenlauf-sued",
+  "hafenlauf-west",
+  "hafenlauf-ost",
+  "hafenlauf-nacht",
+  "hafenlauf-regen",
+  "blitzreaktion-hoch",
+  "blitzreaktion-tief",
+  "blitzreaktion-nacht",
+  "blitzreaktion-regen",
+  "blitzreaktion-wind",
+  "blitzreaktion-eng",
+  "blindstopp-fein",
+  "blindstopp-grob",
+  "schaetzen-nah",
+  "gedaechtniswette-kurz",
 ];
 
 /** Die fünf Flaggschiffe ersetzen die alten Platzhalter im Partiemodus. */
@@ -49,6 +65,7 @@ export const FAMILY_MINIGAME_ACTIVE_IDS: FamilyMinigameId[] = [
   "blindstopp",
 ];
 
+export const FAMILY_MINIGAME_CHOICE_MS = 8_000;
 export const FAMILY_MINIGAME_OFFER_MS = 6_000;
 export const FAMILY_MINIGAME_BETTING_MS = 5_000;
 export const FAMILY_MINIGAME_COUNTDOWN_MS = 3_000;
@@ -91,6 +108,35 @@ export function familyMinigameMetaFor(id: FamilyMinigameId): FamilyMinigameMeta 
 
 export function familyMinigamePracticeMs(id: FamilyMinigameId): number {
   return familyMinigamePracticeDuration(id, MODULES[id].durationMs);
+}
+
+/**
+ * Drei Karten für die Wahl. Solange der Katalog drei Formen hergibt, sind
+ * alle drei Formen verschieden; sonst bleiben nur zwei übrig.
+ */
+export function pickFamilyMinigameChoices(
+  history: FamilyMinigameId[],
+  random: () => number = Math.random,
+  poolIds: FamilyMinigameId[] = FAMILY_MINIGAME_IDS,
+): FamilyMinigameId[] {
+  const byForm = new Map<string, FamilyMinigameId[]>();
+  for (const id of poolIds) {
+    const form = familyMinigameMeta(id).form;
+    byForm.set(form, [...(byForm.get(form) ?? []), id]);
+  }
+  const forms = [...byForm.keys()].sort();
+  for (let index = forms.length - 1; index > 0; index -= 1) {
+    const swap = Math.floor(random() * (index + 1));
+    [forms[index], forms[swap]] = [forms[swap], forms[index]];
+  }
+  const picked: FamilyMinigameId[] = [];
+  for (const form of forms.slice(0, 3)) {
+    const pool = (byForm.get(form) ?? []).filter((id) => !history.includes(id));
+    const candidates = pool.length > 0 ? pool : (byForm.get(form) ?? []);
+    const id = candidates[Math.floor(random() * candidates.length)];
+    if (id) picked.push(id);
+  }
+  return picked.slice(0, 3);
 }
 
 /** Wählt ein noch nicht gespieltes Flaggschiff; nach fünf Spielen beginnt ein Zyklus. */

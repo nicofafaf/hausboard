@@ -43,6 +43,20 @@ export default async function FamiliePartyPage() {
         </Link>
       </section>
 
+      <section className="fp-menu__practice" aria-labelledby="fp-pin-title">
+        <div>
+          <p className="fp-menu__kicker">Eigenes Spiel</p>
+          <h2 id="fp-pin-title">Wo liegt was?</h2>
+          <p>
+            Karten-Pin mit vier Zoomstufen: Foto ansehen, Fahne setzen, Distanz messen.
+            Zwei Orte in der Partie, fünf im Einzelspiel – ohne Katalogeintrag.
+          </p>
+        </div>
+        <Link className="btn" href="/wo-liegt-was">
+          Karte öffnen
+        </Link>
+      </section>
+
       {guest ? (
         <section className="fp-menu__guest">
           <p className="fp-menu__kicker">Gastmodus</p>
