@@ -43,6 +43,7 @@ import {
   nextPinPlaceTurn,
   decideFamiliePartyPracticeTurn,
   practiceFamiliePartyMinigameTurn,
+  chooseFamiliePartyJunction,
 } from "./games/engine";
 import type { GameId, NewPlayer } from "./games/engine";
 import { markFamiliePartyPracticeSeen } from "./games/familieparty/logic";
@@ -577,6 +578,20 @@ export async function familiepartyChoiceAction(formData: FormData): Promise<void
   mutateRoom(code, (room) => {
     try {
       return chooseFamiliePartyMinigameTurn(room, me.id, index, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyJunctionAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  const to = readField(formData, "to");
+  mutateRoom(code, (room) => {
+    try {
+      if (room.game !== "familieparty") return room;
+      return chooseFamiliePartyJunction(room, me.id, to, Date.now());
     } catch {
       return room;
     }

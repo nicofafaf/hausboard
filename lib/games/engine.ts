@@ -1254,6 +1254,8 @@ export interface PublicFamiliePartyState {
   lastMove: FamiliePartyRoom["lastMove"];
   lastField: FamiliePartyRoom["lastField"];
   lastEvent: string;
+  /** Offene Wegwahl; nur die aktive Person und der TV sehen sie. */
+  junction: FamiliePartyRoom["junction"];
   currentField: {
     id: string;
     name: string;
@@ -1872,6 +1874,10 @@ export function publicRoom(
       lastMove,
       lastField,
       lastEvent: room.lastEvent,
+      junction:
+        room.junction && (isTv || room.junction.playerId === scoped)
+          ? structuredClone(room.junction)
+          : null,
       currentField: current
         ? {
             id: current.id,
@@ -2168,6 +2174,7 @@ export function practiceFamiliePartyMinigameTurn(
   return practiceFamiliePartyMinigame(room, playerId, action, now);
 }
 
+export { chooseFamiliePartyJunction } from "./familieparty/logic";
 export { rallyeMinigameInput } from "./rallye/logic";
 export { rollRallye, RALLYE_MIN_PLAYERS, RALLYE_MAX_PLAYERS, RALLYE_MIN_ROUNDS, RALLYE_MAX_ROUNDS, RALLYE_DEFAULT_ROUNDS } from "./rallye/logic";
 export { RALLYE_TILES, RALLYE_GOAL_INDEX, RALLYE_EFFECTS } from "./rallye/board";
