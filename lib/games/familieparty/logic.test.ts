@@ -231,8 +231,9 @@ describe("FamilieParty – Rundenkern", () => {
     next = clearMinigame(rollFamilieParty(next, selina.id, T + 30, () => 0));
     next = clearMinigame(resolveFamiliePartyField(next, selina.id, T + 40));
     expect(next.phase).toBe("finale");
-    expect(next.finished).toBe(true);
-    expect(next.winnerIds).toEqual([nico.id]);
+    expect(next.finale?.status).toBe("lauf");
+    expect(next.finale?.order[0]).toBe(nico.id);
+    expect(next.finished).toBe(false);
     expect(familiePartyRanking(next)[0].value).toBe(1);
   });
 

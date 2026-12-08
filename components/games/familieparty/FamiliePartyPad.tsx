@@ -8,6 +8,8 @@ import {
   familiepartyDuelAction,
   familiepartyDuelTapAction,
   familiepartyFieldAction,
+  familiepartyFinaleRetryAction,
+  familiepartyFinaleTapAction,
   familiepartyFreeRollAction,
   familiepartyMinigameAction,
   familiepartyMinigameInputAction,
@@ -51,8 +53,8 @@ function itemName(id: FamiliePartyItemId): string {
   )[id];
 }
 
-function secondsLeft(until: number, now: number): number {
-  return Math.max(0, Math.ceil((until - now) / 1000));
+function secondsLeft(until: number | null, now: number): number {
+  return until === null ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
 }
 
 function DuelPanel({
@@ -583,6 +585,9 @@ function ShopPanel({
 /** Handy-Controller: eine klare Aktion, Gepäck und Shop bleiben aufklappbar. */
 export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
   const fp = room.familieparty;
+  const finalClock = useClock(
+    room.phase === "finale" && fp?.finale?.status === "lauf",
+  );
   if (!fp) return <p className="gamepad__hint">Die Stadtkarte wird geladen …</p>;
 
   const me = room.players.find((player) => player.id === meId) ?? null;
@@ -597,38 +602,115 @@ export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
   const canAct = myTurn && !busy && (room.phase === "wurf" || room.phase === "feld");
   const canStartMinigame = canAct && myField?.kind === "event";
 
-  if (room.phase === "finale") {
+  if (room.phase === "finale" || room.phase === "ergebnis") {
+    const finale = fp.finale;
+    const now = Math.max(room.now, finalClock);
+    const myFinale = finale?.order.find((row) => row.playerId === meId);
+    const myResult = fp.result?.rows.find((row) => row.playerId === meId);
+    const isAtGate = finale?.status === "lauf" && finale.currentPlayerId === meId;
     return (
-      <div className="gamepad__body fp-pad">
+      <div className="gamepad__body fp-pad fp-pad--finale">
         <p className="gamepad__meta">Finale · Schleuse Horkheim</p>
         <h2 className="fp-pad__title">
-          {fp.winnerNames.length > 0
-            ? `${fp.winnerNames.join(" & ")} ${fp.winnerNames.length === 1 ? "gewinnt" : "gewinnen"}`
-            : "Diesmal ohne Sieger"}
+          {finale?.status === "ergebnis" || room.phase === "ergebnis"
+            ? fp.winnerNames.length > 0
+              ? `${fp.winnerNames.join(" & ")} ${fp.winnerNames.length === 1 ? "gewinnt" : "gewinnen"}`
+              : "Diesmal ohne Sieger"
+            : isAtGate
+              ? "Du bist am Schleusentor"
+              : `${finale?.currentName ?? "Jemand"} ist am Tor`}
         </h2>
-        <p className="gamepad__hint" role="status" aria-live="polite">
-          {fp.winnerNames.length > 0
-            ? "Die Schlüssel sind in der Schleuse. Nochmal? Die Gastgeber-Person startet eine neue Runde."
-            : "Die Runde ist vorbei. Beim nächsten Mal klappt es."}
+        <p className="fp-pad__status" role="status" aria-live="assertive">
+          {finale?.status === "lauf"
+            ? isAtGate
+              ? finale.retryPending
+                ? "Verpasst. Nutze die Schleusen-Marke für einen zweiten Versuch."
+                : "Tippe, wenn das Tor am TV offen ist."
+              : "Du siehst die Bühne am TV. Warte auf deinen Versuch."
+            : "Die Partie ist entschieden."}
         </p>
-        <div className="fp-pad__own" aria-label="Dein Stand">
-          <span>{total(myKeys)} Schlüssel</span>
-          <span>{myCoins} Taler</span>
-          <span>Feld {myFieldNumber}</span>
-        </div>
-        {isHost ? (
-          <form action={restartGameRoomAction}>
-            <input type="hidden" name="code" value={code} />
-            <button type="submit" className="btn gamepad__primary">
-              Nochmal
-            </button>
-          </form>
-        ) : (
-          <p className="gamepad__hint">Warte auf „Nochmal“ von der Gastgeber-Person …</p>
-        )}
-        <Link className="btn btn--quiet" href="/bereich/spiele">
-          Zurück zur Konsole
-        </Link>
+
+        {finale?.status === "lauf" ? (
+          <>
+            <div className="fp-pad__own" aria-label="Dein Stand">
+              <span>{myFinale?.keys ?? total(myKeys)} Schlüssel</span>
+              <span>{myFinale?.hits ?? 0} Finaltreffer</span>
+              <span>Durchgang {Math.min(finale.gate + 1, finale.gates)} von {finale.gates}</span>
+            </div>
+            {isAtGate ? (
+              <>
+                <p className="fp-pad__finale-time">
+                  Noch {secondsLeft(finale.turnEndsAt, now)}{" "}
+                  {secondsLeft(finale.turnEndsAt, now) === 1 ? "Sekunde" : "Sekunden"}
+                </p>
+                {finale.retryPending ? (
+                  myFinale?.hasMarker && !finale.retryUsed ? (
+                    <form action={familiepartyFinaleRetryAction}>
+                      <input type="hidden" name="code" value={code} />
+                      <button type="submit" className="btn gamepad__primary fp-pad__bigtap">
+                        Schleusen-Marke einsetzen
+                      </button>
+                    </form>
+                  ) : (
+                    <p className="gamepad__hint">Keine Marke im Gepäck. Der Zug geht weiter.</p>
+                  )
+                ) : (
+                  <form action={familiepartyFinaleTapAction}>
+                    <input type="hidden" name="code" value={code} />
+                    <button type="submit" className="btn gamepad__primary fp-pad__bigtap">
+                      JETZT TIPPEN
+                    </button>
+                  </form>
+                )}
+              </>
+            ) : (
+              <p className="gamepad__hint">Die Reihenfolge folgt den Schlüsseln. Wer vorn liegt, steht zuerst am Tor.</p>
+            )}
+            <ol className="fp-pad__finale-order">
+              {finale.order.map((row, index) => (
+                <li key={row.playerId} className={row.isCurrent ? "is-current" : ""}>
+                  <span>{index + 1}.</span>
+                  <strong>{row.name}</strong>
+                  <span>{row.keys} Schlüssel</span>
+                  <span>{row.hits} Treffer</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        ) : myResult ? (
+          <>
+            <div className="fp-pad__own" aria-label="Dein Ergebnis">
+              <span>Platz {myResult.place}</span>
+              <span>{myResult.keys} Schlüssel</span>
+              <span>{myResult.hits} Finaltreffer</span>
+              <span>{myResult.coins} Taler</span>
+            </div>
+            <p className="gamepad__hint">
+              {myResult.minigameWins === 1 ? "1 Minispiel gewonnen" : `${myResult.minigameWins} Minispiele gewonnen`}{" "}
+              · Duelle: {myResult.duelWins} {myResult.duelWins === 1 ? "Sieg" : "Siege"},{" "}
+              {myResult.duelLosses} {myResult.duelLosses === 1 ? "Niederlage" : "Niederlagen"},{" "}
+              {myResult.duelDraws} {myResult.duelDraws === 1 ? "Remis" : "Remis"}
+            </p>
+          </>
+        ) : null}
+
+        {room.phase === "ergebnis" || finale?.status === "ergebnis" ? (
+          <>
+            {isHost ? (
+              <form action={restartGameRoomAction}>
+                <input type="hidden" name="code" value={code} />
+                <button type="submit" className="btn gamepad__primary">
+                  Nochmal
+                </button>
+              </form>
+            ) : (
+              <p className="gamepad__hint">Warte auf „Nochmal“ von der Gastgeber-Person …</p>
+            )}
+            <Link className="btn btn--quiet" href="/bereich/spiele">
+              Zurück zur Konsole
+            </Link>
+          </>
+        ) : null}
       </div>
     );
   }

@@ -48,7 +48,14 @@ import {
   startGame,
 } from "./games/runtime";
 import { spielabendRollen } from "./games/spielabend/logic";
+import {
+  betFamiliePartyMinigame,
+  joinFamiliePartySpectator,
+  retryFamiliePartyFinale,
+  tapFamiliePartyFinale,
+} from "./games/familieparty/logic";
 import type { FamilyMinigameInput } from "./games/familieparty/minigames/types";
+import type { FamiliePartyRoom } from "./games/types";
 import { resolveStyles } from "./characters/assets";
 import { loadPerson } from "./repo";
 
@@ -352,6 +359,81 @@ export async function familiepartyMinigameAction(formData: FormData): Promise<vo
   mutateRoom(code, (room) => {
     try {
       return startFamiliePartyMinigameTurn(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyFinaleTapAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      return tapFamiliePartyFinale(room as FamiliePartyRoom, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyFinaleRetryAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      return retryFamiliePartyFinale(room as FamiliePartyRoom, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+async function spectatorIdentity(create: boolean): Promise<{ id: string; name: string } | null> {
+  const viewer = await getViewer();
+  if (!viewer) {
+    if (!create) return null;
+    const sessionId = await createEphemeralGuestSession(ROOM_TTL_MS);
+    return { id: `s:${sessionId}`, name: "Zuschauer" };
+  }
+  if (viewer.kind === "family") return { id: `s:${viewer.personId}`, name: viewer.name };
+  return { id: `s:${viewer.sessionId}`, name: "Zuschauer" };
+}
+
+export async function joinFamiliePartySpectatorAction(formData: FormData): Promise<void> {
+  const code = readField(formData, "code");
+  const room = getRoom(code);
+  if (!room || room.game !== "familieparty") redirect("/bereich/spiele?fehler=code");
+  const viewer = await getViewer();
+  if (viewer && room.players.some((player) =>
+    player.id === (viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`),
+  )) {
+    redirect(`/spiele/familieparty/${code}`);
+  }
+  const identity = await spectatorIdentity(true);
+  if (!identity) redirect(`/spiele/familieparty/${code}/zuschauer`);
+  const name = viewer?.kind === "family"
+    ? viewer.name
+    : readField(formData, "name").trim().slice(0, 20) || "Zuschauer";
+  mutateRoom(code, (current) => {
+    try {
+      return joinFamiliePartySpectator(current as FamiliePartyRoom, { ...identity, name }, Date.now());
+    } catch {
+      return current;
+    }
+  });
+  redirect(`/spiele/familieparty/${code}/zuschauer`);
+}
+
+export async function familiepartySpectatorBetAction(formData: FormData): Promise<void> {
+  const identity = await spectatorIdentity(false);
+  if (!identity) redirect("/");
+  const code = readField(formData, "code");
+  const pick = readField(formData, "pick");
+  const stake = Number(readField(formData, "stake"));
+  mutateRoom(code, (room) => {
+    try {
+      return betFamiliePartyMinigame(room as FamiliePartyRoom, identity.id, pick, stake, Date.now());
     } catch {
       return room;
     }

@@ -403,6 +403,68 @@ export interface FamiliePartyMinigameBet {
   payout: number | null;
 }
 
+export interface FamiliePartySpectator {
+  id: string;
+  name: string;
+  joinedAt: number;
+}
+
+export interface FamiliePartyAlbumEntry {
+  round: number;
+  gameId: FamilyMinigameId;
+  title: string;
+  winnerIds: string[];
+  winnerNames: string[];
+}
+
+export interface FamiliePartyDuelRecord {
+  wins: number;
+  losses: number;
+  draws: number;
+}
+
+export interface FamiliePartyFinaleAttempt {
+  playerId: string;
+  gate: number;
+  at: number;
+  hit: boolean;
+  offsetMs: number;
+  auto: boolean;
+  retry: boolean;
+}
+
+export interface FamiliePartyFinaleResultRow {
+  playerId: string;
+  name: string;
+  hits: number;
+  bestOffsetMs: number | null;
+  keys: number;
+  total: number;
+}
+
+export interface FamiliePartyFinale {
+  status: "lauf" | "ergebnis";
+  /** Reihenfolge nach Schlüsseln; bei Gleichstand Position, Taler, Name. */
+  order: string[];
+  turnIndex: number;
+  gate: number;
+  gates: number;
+  attempts: FamiliePartyFinaleAttempt[];
+  retryPending: boolean;
+  retryUsed: string[];
+  turnStartedAt: number;
+  turnEndsAt: number;
+  /** Nur der Server und das TV kennen das Timing-Fenster. */
+  windowStart: number;
+  windowEnd: number;
+  result: {
+    rows: FamiliePartyFinaleResultRow[];
+    winnerIds: string[];
+    winnerNames: string[];
+    solution: string;
+  } | null;
+}
+
 export interface FamiliePartyMinigame {
   id: string;
   gameId: FamilyMinigameId;
@@ -499,6 +561,16 @@ export interface FamiliePartyRoom extends BaseRoom {
   minigameHistory: FamilyMinigameId[];
   /** Eine Runde startet höchstens ein Minispiel (Feld oder Rundenende). */
   minigameRound: number | null;
+  /** Ergebnis jeder gespielten Glücksrunde für das Album. */
+  minigameAlbum: FamiliePartyAlbumEntry[];
+  /** Siege, Niederlagen und Remis aus Duellen. */
+  duelRecord: Record<string, FamiliePartyDuelRecord>;
+  /** Kurzcode und Personen, die nur zuschauen und wetten. */
+  spectatorCode: string;
+  spectators: FamiliePartySpectator[];
+  spectatorCoins: Record<string, number>;
+  /** Das Abschlussspiel an der Schleuse Horkheim. */
+  finale: FamiliePartyFinale | null;
 }
 
 export type SpielabendDiscipline = MinigameId | "rallye";

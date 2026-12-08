@@ -70,7 +70,9 @@ export default function RoomController({
                 ? "Lobby"
                 : room.phase === "finale"
                   ? "Finale"
-                  : `Runde ${room.round}`
+                  : room.phase === "ergebnis"
+                    ? "Siegerehrung"
+                    : `Runde ${room.round}`
               : room.game === "spielabend"
                 ? room.phase === "lobby"
                   ? "Lobby"

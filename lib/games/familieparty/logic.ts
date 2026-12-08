@@ -5,12 +5,16 @@
 import type {
   FamiliePartyDuel,
   FamiliePartyFieldResult,
+  FamiliePartyFinale,
+  FamiliePartyFinaleAttempt,
+  FamiliePartyFinaleResultRow,
   FamiliePartyItemId,
   FamiliePartyKey,
   FamiliePartyKeys,
   FamiliePartyMinigame,
   FamiliePartyMode,
   FamiliePartyRoom,
+  FamiliePartySpectator,
   LogLine,
 } from "../types";
 import {
@@ -56,6 +60,13 @@ export const FAMILIE_PARTY_LAMP_BONUS = 3;
 export const FAMILIE_PARTY_SLUICE_BONUS = 5;
 export const FAMILIE_PARTY_ENCOUNTER_COST = 2;
 export const FAMILIE_PARTY_CONSOLATION_COINS = 5;
+export const FAMILIE_PARTY_FINALE_GATES = 2;
+export const FAMILIE_PARTY_FINALE_TURN_MS = 4_000;
+export const FAMILIE_PARTY_FINALE_RETRY_MS = 3_000;
+export const FAMILIE_PARTY_FINALE_WINDOWS = [900, 550] as const;
+export const FAMILIE_PARTY_FINALE_RETRY_WINDOW = 700;
+export const FAMILIE_PARTY_SPECTATOR_START_COINS = 10;
+
 export const FAMILIE_PARTY_ODDS = {
   leader: 1.5,
   self: 2.0,
@@ -182,6 +193,13 @@ export function emptyFamiliePartyKeys(): FamiliePartyKeys {
   return { haus: 0, golden: 0, rostig: 0 };
 }
 
+/** Eigener, kurzer Zuschauer-Code; nie derselbe wie der Raumcode. */
+export function familiePartySpectatorCode(code: string): string {
+  const digits = Number(code.replace(/\D/g, "")) || 0;
+  const candidate = String((digits + 3141) % 10_000).padStart(4, "0");
+  return candidate === code ? String((Number(candidate) + 7) % 10_000).padStart(4, "0") : candidate;
+}
+
 export function totalKeys(keys: FamiliePartyKeys | undefined): number {
   return (keys?.haus ?? 0) + (keys?.golden ?? 0) + (keys?.rostig ?? 0);
 }
@@ -255,7 +273,49 @@ export function ensureFamiliePartyPlayer(room: FamiliePartyRoom, playerId: strin
   if (!(playerId in room.routeChoices)) room.routeChoices[playerId] = null;
   if (!room.minigameHistory) room.minigameHistory = [];
   if (room.minigameRound === undefined) room.minigameRound = null;
+  if (!room.minigameAlbum) room.minigameAlbum = [];
+  if (!room.duelRecord) room.duelRecord = {};
+  if (!(playerId in room.duelRecord)) room.duelRecord[playerId] = { wins: 0, losses: 0, draws: 0 };
+  if (!room.spectatorCode) room.spectatorCode = familiePartySpectatorCode(room.code);
+  if (!room.spectators) room.spectators = [];
+  if (!room.spectatorCoins) room.spectatorCoins = {};
+  if (room.finale === undefined) room.finale = null;
   if (!room.leaderIds.includes(playerId)) refreshFamiliePartyLeaders(room);
+}
+
+/** Zuschauer ohne Konto und ohne Figur; niemals Teil der Spielerliste. */
+export function joinFamiliePartySpectator(
+  room: FamiliePartyRoom,
+  spectator: Omit<FamiliePartySpectator, "joinedAt">,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  if (room.players.some((player) => player.id === spectator.id)) {
+    throw new Error("Du spielst bereits mit.");
+  }
+  if (!room.spectatorCode) room.spectatorCode = familiePartySpectatorCode(room.code);
+  if (!room.spectators) room.spectators = [];
+  if (!room.spectatorCoins) room.spectatorCoins = {};
+  const existing = room.spectators.find((entry) => entry.id === spectator.id);
+  if (existing) {
+    existing.name = spectator.name;
+    return room;
+  }
+  room.spectators.push({ ...spectator, joinedAt: now });
+  if (!(spectator.id in room.spectatorCoins)) {
+    room.spectatorCoins[spectator.id] = FAMILIE_PARTY_SPECTATOR_START_COINS;
+  }
+  room.lastEvent = `${spectator.name} schaut zu und kann wetten.`;
+  log(room, now, room.lastEvent);
+  return room;
+}
+
+function spectatorCoinsOf(room: FamiliePartyRoom, spectatorId: string): number {
+  return room.spectatorCoins[spectatorId] ?? FAMILIE_PARTY_SPECTATOR_START_COINS;
+}
+
+function isSpectator(room: FamiliePartyRoom, playerId: string): boolean {
+  return (room.spectators ?? []).some((spectator) => spectator.id === playerId);
 }
 
 function zeroPlayerState(room: FamiliePartyRoom): void {
@@ -280,6 +340,14 @@ function zeroPlayerState(room: FamiliePartyRoom): void {
   room.minigame = null;
   room.minigameHistory = [];
   room.minigameRound = null;
+  room.minigameAlbum = [];
+  room.duelRecord = Object.fromEntries(
+    room.players.map((player) => [player.id, { wins: 0, losses: 0, draws: 0 }]),
+  );
+  room.spectatorCoins = Object.fromEntries(
+    (room.spectators ?? []).map((spectator) => [spectator.id, FAMILIE_PARTY_SPECTATOR_START_COINS]),
+  );
+  room.finale = null;
 }
 
 /** Startet eine Runde. Nur die Gastgeber-Person, zwei bis vier Spieler. */
@@ -513,7 +581,7 @@ export function resolveFamiliePartyField(
   if (lastPlayer) {
     const previousRound = next.round;
     if (next.round >= next.totalRounds) {
-      if (next.minigameRound === next.round) return finishFamilieParty(next, now);
+      if (next.minigameRound === next.round) return startFamiliePartyFinale(next, now);
       startFamiliePartyMinigame(next, "rundenende", now, Math.random, "finale");
       return next;
     }
@@ -541,20 +609,267 @@ export function resolveFamiliePartyField(
   return next;
 }
 
-function finishFamilieParty(room: FamiliePartyRoom, now: number): FamiliePartyRoom {
+function finaleOrder(room: FamiliePartyRoom): string[] {
+  return [...room.players]
+    .sort((a, b) => {
+      const byScore = -compareScore(scoreOf(room, a.id), scoreOf(room, b.id));
+      return byScore || a.name.localeCompare(b.name, "de");
+    })
+    .map((player) => player.id);
+}
+
+function hasSchleusenmarke(room: FamiliePartyRoom, playerId: string): boolean {
+  return hasItem(room, playerId, "schleusenmarke");
+}
+
+function openFinaleTurn(
+  room: FamiliePartyRoom,
+  now: number,
+  random: () => number,
+  retry = false,
+): void {
+  const finale = room.finale;
+  if (!finale) return;
+  if (finale.gate >= finale.gates) {
+    resolveFamiliePartyFinale(room, now);
+    return;
+  }
+  if (finale.turnIndex >= finale.order.length) {
+    finale.gate += 1;
+    finale.turnIndex = 0;
+    if (finale.gate >= finale.gates) {
+      resolveFamiliePartyFinale(room, now);
+      return;
+    }
+  }
+  const width = retry
+    ? FAMILIE_PARTY_FINALE_RETRY_WINDOW
+    : (FAMILIE_PARTY_FINALE_WINDOWS[finale.gate] ?? FAMILIE_PARTY_FINALE_RETRY_WINDOW);
+  const turnMs = retry ? FAMILIE_PARTY_FINALE_RETRY_MS : FAMILIE_PARTY_FINALE_TURN_MS;
+  const margin = 700;
+  const latestStart = Math.max(margin, turnMs - width - margin);
+  const start = now + margin + Math.floor(random() * (latestStart - margin + 1));
+  finale.windowStart = start;
+  finale.windowEnd = start + width;
+  finale.turnStartedAt = now;
+  finale.turnEndsAt = now + turnMs;
+  finale.retryPending = false;
+  room.phase = "finale";
+  room.nextAt = finale.turnEndsAt;
+  room.phaseAt = now;
+  const name = room.players.find((player) => player.id === finale.order[finale.turnIndex])?.name ?? "Jemand";
+  room.lastEvent = retry
+    ? `${name} bekommt mit der Schleusen-Marke einen zweiten Versuch.`
+    : `${name} steht am Schleusentor · ${finale.gate + 1}. Durchgang.`;
+  log(room, now, room.lastEvent);
+}
+
+/** Startet das Abschlussspiel an der Schleuse Horkheim. */
+export function startFamiliePartyFinale(
+  room: FamiliePartyRoom,
+  now: number,
+  random: () => number = Math.random,
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  if (room.finale && room.phase === "finale") return room;
   const next = structuredClone(room);
   next.phase = "finale";
-  next.finished = true;
-  next.phaseAt = now;
-  next.nextAt = null;
-  next.leaderIds = familiePartyLeaderIds(next);
-  next.winnerIds = [...next.leaderIds];
-  const names = next.winnerIds
-    .map((id) => next.players.find((player) => player.id === id)?.name)
-    .filter((name): name is string => Boolean(name));
-  next.lastEvent = `Finale an der Schleuse Horkheim: ${names.join(" & ") || "niemand"} vorn.`;
-  log(next, now, next.lastEvent);
+  next.finished = false;
+  next.finale = {
+    status: "lauf",
+    order: finaleOrder(next),
+    turnIndex: 0,
+    gate: 0,
+    gates: FAMILIE_PARTY_FINALE_GATES,
+    attempts: [],
+    retryPending: false,
+    retryUsed: [],
+    turnStartedAt: now,
+    turnEndsAt: now,
+    windowStart: 0,
+    windowEnd: 0,
+    result: null,
+  };
+  next.winnerIds = [];
+  openFinaleTurn(next, now, random);
   return next;
+}
+
+function advanceFinaleTurn(room: FamiliePartyRoom, now: number): void {
+  const finale = room.finale;
+  if (!finale) return;
+  finale.turnIndex += 1;
+  finale.retryPending = false;
+  openFinaleTurn(room, now, Math.random);
+}
+
+/** Ein Tipp am Schleusentor; nur die Serverzeit entscheidet über das Fenster. */
+export function tapFamiliePartyFinale(
+  room: FamiliePartyRoom,
+  playerId: string,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  const finale = room.finale;
+  if (room.phase !== "finale" || !finale || finale.status !== "lauf") {
+    throw new Error("Das Finale läuft nicht.");
+  }
+  if (finale.order[finale.turnIndex] !== playerId) throw new Error("Du bist nicht am Schleusentor.");
+  if (finale.retryPending) throw new Error("Erst die Schleusen-Marke einsetzen oder warten.");
+  if (now > finale.turnEndsAt) throw new Error("Der Versuch ist vorbei.");
+
+  const next = structuredClone(room);
+  const state = next.finale!;
+  const hit = now >= state.windowStart && now <= state.windowEnd;
+  const center = (state.windowStart + state.windowEnd) / 2;
+  state.attempts.push({
+    playerId,
+    gate: state.gate,
+    at: now,
+    hit,
+    offsetMs: Math.round(Math.abs(now - center)),
+    auto: false,
+    retry: state.retryUsed.includes(playerId),
+  });
+  const name = next.players.find((player) => player.id === playerId)?.name ?? "Jemand";
+  if (hit) {
+    next.lastEvent = `${name} trifft das Schleusentor.`;
+    log(next, now, next.lastEvent);
+    advanceFinaleTurn(next, now);
+    return next;
+  }
+  if (hasSchleusenmarke(next, playerId) && !state.retryUsed.includes(playerId)) {
+    state.retryPending = true;
+    state.turnEndsAt = now + FAMILIE_PARTY_FINALE_RETRY_MS;
+    state.windowStart = 0;
+    state.windowEnd = 0;
+    next.nextAt = state.turnEndsAt;
+    next.lastEvent = `${name} verfehlt das Tor. Die Schleusen-Marke kann einen zweiten Versuch öffnen.`;
+    log(next, now, next.lastEvent);
+    return next;
+  }
+  next.lastEvent = `${name} verfehlt das Schleusentor.`;
+  log(next, now, next.lastEvent);
+  advanceFinaleTurn(next, now);
+  return next;
+}
+
+/** Verbraucht die Schleusen-Marke genau einmal für einen zweiten Versuch. */
+export function retryFamiliePartyFinale(
+  room: FamiliePartyRoom,
+  playerId: string,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  const finale = room.finale;
+  if (room.phase !== "finale" || !finale || finale.status !== "lauf") {
+    throw new Error("Das Finale läuft nicht.");
+  }
+  if (finale.order[finale.turnIndex] !== playerId) throw new Error("Du bist nicht am Schleusentor.");
+  if (!finale.retryPending) throw new Error("Es gibt gerade keinen zweiten Versuch.");
+  if (now > finale.turnEndsAt) throw new Error("Der zweite Versuch ist vorbei.");
+  if (finale.retryUsed.includes(playerId)) throw new Error("Die Schleusen-Marke ist verbraucht.");
+  if (!hasSchleusenmarke(room, playerId)) throw new Error("Keine Schleusen-Marke im Gepäck.");
+
+  const next = structuredClone(room);
+  const state = next.finale!;
+  removeItem(next, playerId, "schleusenmarke");
+  state.retryUsed.push(playerId);
+  state.retryPending = false;
+  openFinaleTurn(next, now, Math.random, true);
+  return next;
+}
+
+function minigameWins(room: FamiliePartyRoom, playerId: string): number {
+  return (room.minigameAlbum ?? []).filter((entry) => entry.winnerIds.includes(playerId)).length;
+}
+
+/** Endrangliste: Schlüssel plus Finaltreffer, dann Taler, Album-Siege und Duelle. */
+export function familiePartyFinaleRanking(room: FamiliePartyRoom): (FamiliePartyFinaleResultRow & {
+  place: number;
+  coins: number;
+  minigameWins: number;
+  duelWins: number;
+  duelLosses: number;
+  duelDraws: number;
+  winner: boolean;
+})[] {
+  const finale = room.finale;
+  const rows = room.players.map((player) => {
+    const hits = finale?.attempts.filter((attempt) => attempt.playerId === player.id && attempt.hit).length ?? 0;
+    const attempts = finale?.attempts.filter((attempt) => attempt.playerId === player.id) ?? [];
+    const bestOffsetMs = attempts.length > 0
+      ? Math.min(...attempts.filter((attempt) => attempt.hit).map((attempt) => attempt.offsetMs))
+      : null;
+    const keys = totalKeys(room.keys[player.id]);
+    const duel = room.duelRecord?.[player.id] ?? { wins: 0, losses: 0, draws: 0 };
+    return {
+      playerId: player.id,
+      name: player.name,
+      hits,
+      bestOffsetMs: Number.isFinite(bestOffsetMs) ? bestOffsetMs : null,
+      keys,
+      total: keys + hits,
+      coins: room.coins[player.id] ?? FAMILIE_PARTY_START_COINS,
+      minigameWins: minigameWins(room, player.id),
+      duelWins: duel.wins,
+      duelLosses: duel.losses,
+      duelDraws: duel.draws,
+      place: 0,
+      winner: false,
+    };
+  });
+  rows.sort((a, b) => {
+    if (a.total !== b.total) return b.total - a.total;
+    if (a.bestOffsetMs !== b.bestOffsetMs) {
+      if (a.bestOffsetMs === null) return 1;
+      if (b.bestOffsetMs === null) return -1;
+      return a.bestOffsetMs - b.bestOffsetMs;
+    }
+    if (a.coins !== b.coins) return b.coins - a.coins;
+    if (a.minigameWins !== b.minigameWins) return b.minigameWins - a.minigameWins;
+    if (a.duelWins !== b.duelWins) return b.duelWins - a.duelWins;
+    return a.name.localeCompare(b.name, "de");
+  });
+  rows.forEach((row, index) => {
+    row.place = index + 1;
+    row.winner = false;
+  });
+  // Die Tiebreak-Reihenfolge entscheidet; nur Platz 1 gewinnt.
+  if (rows[0]) rows[0].winner = true;
+  return rows;
+}
+
+function resolveFamiliePartyFinale(room: FamiliePartyRoom, now: number): void {
+  const finale = room.finale;
+  if (!finale) return;
+  const ranking = familiePartyFinaleRanking(room);
+  const winnerIds = ranking.filter((row) => row.winner).map((row) => row.playerId);
+  const winnerNames = winnerIds
+    .map((id) => room.players.find((player) => player.id === id)?.name)
+    .filter((name): name is string => Boolean(name));
+  finale.status = "ergebnis";
+  finale.result = {
+    rows: ranking.map(({ playerId, name, hits, bestOffsetMs, keys, total }) => ({
+      playerId,
+      name,
+      hits,
+      bestOffsetMs,
+      keys,
+      total,
+    })),
+    winnerIds,
+    winnerNames,
+    solution: `Schleuse Horkheim: ${winnerNames.join(" & ") || "niemand"} gewinnt.`,
+  };
+  room.phase = "ergebnis";
+  room.finished = true;
+  room.phaseAt = now;
+  room.nextAt = null;
+  room.winnerIds = winnerIds;
+  room.lastEvent = finale.result.solution;
+  refreshFamiliePartyLeaders(room);
+  log(room, now, room.lastEvent);
 }
 
 export function familiePartyInventory(
@@ -683,16 +998,26 @@ export function betFamiliePartyMinigame(
   const game = room.minigame;
   if (!game || game.status !== "wetten") throw new Error("Die Wettrunde ist nicht offen.");
   if (now >= game.bettingEndsAt) throw new Error("Das Wettfenster ist zu.");
-  if (!room.players.some((player) => player.id === playerId)) throw new Error("Nicht in dieser Runde.");
+  if (!room.players.some((player) => player.id === playerId) && !isSpectator(room, playerId)) {
+    throw new Error("Nicht in dieser Runde.");
+  }
   if (!game.ranking.includes(pickId)) throw new Error("Auf diese Person kann nicht gewettet werden.");
   if (!Number.isInteger(stake) || stake < 1 || stake > FAMILIE_PARTY_MAX_STAKE) {
     throw new Error("Einsatz muss zwischen 1 und 10 Talern liegen.");
   }
   if (game.bets.some((bet) => bet.playerId === playerId)) throw new Error("Du hast schon gewettet.");
-  if (coinsOf(room, playerId) < stake) throw new Error("Zu wenig Taler.");
+  const spectator = isSpectator(room, playerId);
+  if (spectator ? spectatorCoinsOf(room, playerId) < stake : coinsOf(room, playerId) < stake) {
+    throw new Error("Zu wenig Taler.");
+  }
 
   const next = structuredClone(room);
-  addCoins(next, playerId, -stake);
+  next.spectatorCoins ??= {};
+  if (spectator) {
+    next.spectatorCoins[playerId] = spectatorCoinsOf(next, playerId) - stake;
+  } else {
+    addCoins(next, playerId, -stake);
+  }
   next.minigame!.bets.push({
     playerId,
     pickId,
@@ -700,7 +1025,10 @@ export function betFamiliePartyMinigame(
     odds: familiePartyOdds(next, playerId, pickId),
     payout: null,
   });
-  const name = next.players.find((player) => player.id === playerId)?.name ?? "Jemand";
+  const name =
+    next.players.find((player) => player.id === playerId)?.name ??
+    next.spectators.find((entry) => entry.id === playerId)?.name ??
+    "Jemand";
   const pick = next.players.find((player) => player.id === pickId)?.name ?? "Jemand";
   next.lastEvent = `${name} setzt ${stake} Taler auf ${pick}.`;
   refreshFamiliePartyLeaders(next);
@@ -737,7 +1065,11 @@ function resolveFamiliePartyMinigame(room: FamiliePartyRoom, now: number): void 
   for (const bet of game.bets) {
     if (evaluation.winnerIds.includes(bet.pickId)) {
       bet.payout = Math.floor(bet.stake * bet.odds);
-      addCoins(room, bet.playerId, bet.payout);
+      if (isSpectator(room, bet.playerId)) {
+        room.spectatorCoins[bet.playerId] = spectatorCoinsOf(room, bet.playerId) + bet.payout;
+      } else {
+        addCoins(room, bet.playerId, bet.payout);
+      }
     } else {
       bet.payout = 0;
     }
@@ -750,6 +1082,18 @@ function resolveFamiliePartyMinigame(room: FamiliePartyRoom, now: number): void 
       game.consolationIds.push(player.id);
     }
   }
+  room.minigameAlbum = [
+    ...(room.minigameAlbum ?? []),
+    {
+      round: room.round,
+      gameId: game.gameId,
+      title: game.title,
+      winnerIds: [...evaluation.winnerIds],
+      winnerNames: evaluation.winnerIds
+        .map((id) => room.players.find((player) => player.id === id)?.name)
+        .filter((name): name is string => Boolean(name)),
+    },
+  ];
   game.status = "ergebnis";
   game.resultAt = now;
   room.nextAt = now + FAMILIE_PARTY_MINIGAME_RESULT_MS;
@@ -793,6 +1137,16 @@ function resolveFamiliePartyDuel(room: FamiliePartyRoom, now: number, timeout: b
       ? duel.targetId
       : duel.challengerId
     : null;
+  room.duelRecord ??= {};
+  const record = (id: string) =>
+    (room.duelRecord[id] ??= { wins: 0, losses: 0, draws: 0 });
+  if (winnerId && loserId) {
+    record(winnerId).wins += 1;
+    record(loserId).losses += 1;
+  } else {
+    record(duel.challengerId).draws += 1;
+    record(duel.targetId).draws += 1;
+  }
   if (winnerId && loserId) {
     addCoins(room, loserId, -duel.stake);
     addCoins(room, winnerId, duel.stake);
@@ -911,8 +1265,30 @@ export function advanceFamilieParty(
   room: FamiliePartyRoom,
   now: number = Date.now(),
 ): FamiliePartyRoom {
-  if (!room.duel && !room.minigame) return room;
+  if (!room.duel && !room.minigame && !(room.phase === "finale" && room.finale?.status === "lauf")) {
+    return room;
+  }
   const next = structuredClone(room);
+  if (next.phase === "finale" && next.finale?.status === "lauf" && now >= next.finale.turnEndsAt) {
+    const finale = next.finale;
+    const playerId = finale.order[finale.turnIndex];
+    if (playerId) {
+      finale.attempts.push({
+        playerId,
+        gate: finale.gate,
+        at: now,
+        hit: false,
+        offsetMs: 0,
+        auto: true,
+        retry: finale.retryPending,
+      });
+      next.lastEvent = `${next.players.find((player) => player.id === playerId)?.name ?? "Jemand"} fehlt – der Zug geht automatisch weiter.`;
+      log(next, now, next.lastEvent);
+    }
+    advanceFinaleTurn(next, now);
+    next.updatedAt = now;
+    return next;
+  }
   const game = next.minigame;
   if (game) {
     if (game.status === "wetten" && now >= game.bettingEndsAt) {
@@ -933,7 +1309,7 @@ export function advanceFamilieParty(
       next.nextAt = nextOverlayAt(next);
       if (game.resume === "finale") {
         next.phaseAt = now;
-        return finishFamilieParty(next, now);
+        return startFamiliePartyFinale(next, now);
       }
       next.phase = game.resume;
       next.phaseAt = now;

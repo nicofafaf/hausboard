@@ -110,6 +110,122 @@ function secondsLeft(until: number, now: number): number {
   return Math.max(0, Math.ceil((until - now) / 1000));
 }
 
+function FinaleStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
+  const finale = fp.finale;
+  if (!finale) return null;
+  const open = finale.window ? now >= finale.window.start && now <= finale.window.end : false;
+  return (
+    <section className="fp-finale" aria-live="polite" aria-label="Finale an der Schleuse Horkheim">
+      <header className="fp-finale__head">
+        <div>
+          <p className="fp-finale__kicker">Finale · Schleuse Horkheim</p>
+          <h2>Schleusentor</h2>
+        </div>
+        <p className="fp-finale__clock">
+          {finale.turnEndsAt ? `Noch ${secondsLeft(finale.turnEndsAt, now)} s` : "Ergebnis"}
+        </p>
+      </header>
+      <p className="fp-finale__lead">
+        {finale.currentName ?? "Niemand"} ist am Tor · Durchgang {Math.min(finale.gate + 1, finale.gates)} von {finale.gates}
+      </p>
+      <div className={`fp-finale__gate ${open ? "is-open" : ""}`} aria-label="Timing-Fenster">
+        <div className="fp-finale__gatebar">
+          <span className="fp-finale__gatefill" />
+          {finale.window ? (
+            <span
+              className="fp-finale__target"
+              style={{
+                left: `${Math.max(0, Math.min(100, ((finale.window.start - now) / 4000) * 100 + 50))}%`,
+                width: `${Math.max(8, Math.min(40, ((finale.window.end - finale.window.start) / 4000) * 100))}%`,
+              }}
+            />
+          ) : null}
+        </div>
+        <strong>{open ? "JETZT" : "Warten"}</strong>
+        <small>Das Fenster wird mit jedem Durchgang enger.</small>
+      </div>
+      {finale.retryPending ? (
+        <p className="fp-finale__retry">
+          Verpasst. {finale.currentHasMarker ? "Die Schleusen-Marke öffnet einen zweiten Versuch." : "Keine Marke im Gepäck."}
+        </p>
+      ) : null}
+      <ol className="fp-finale__order">
+        {finale.order.map((row, index) => (
+          <li key={row.playerId} className={row.isCurrent ? "is-current" : ""}>
+            <span>{index + 1}.</span>
+            <strong>{row.name}</strong>
+            <span>{row.keys} Schlüssel</span>
+            <span>{row.hits} Treffer</span>
+            {row.hasMarker ? <span className="fp-finale__marker">Marke</span> : null}
+          </li>
+        ))}
+      </ol>
+      {finale.lastAttempt ? (
+        <p className="fp-finale__last">
+          {finale.lastAttempt.name}: {finale.lastAttempt.auto ? "automatisch verpasst" : finale.lastAttempt.hit ? "Treffer" : "verpasst"}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+function ResultStage({ fp }: { fp: PublicFamiliePartyState }) {
+  const result = fp.result;
+  if (!result) return null;
+  return (
+    <section className="fp-result" aria-live="polite" aria-label="Siegerehrung">
+      <header className="fp-result__head">
+        <p className="fp-result__kicker">Siegerehrung · Schleuse Horkheim</p>
+        <h2>{result.winnerNames.join(" & ") || "Kein Sieger"}</h2>
+        <p>{result.solution}</p>
+      </header>
+      <table className="fp-result__table">
+        <thead>
+          <tr>
+            <th>Platz</th>
+            <th>Person</th>
+            <th>Schlüssel</th>
+            <th>Finaltreffer</th>
+            <th>Taler</th>
+            <th>Minispiele</th>
+            <th>Duelle</th>
+          </tr>
+        </thead>
+        <tbody>
+          {result.rows.map((row) => (
+            <tr key={row.playerId} className={row.winner ? "is-winner" : ""}>
+              <td>{row.place}.</td>
+              <td>{row.name}</td>
+              <td>{row.keys}</td>
+              <td>{row.hits}</td>
+              <td>{row.coins}</td>
+              <td>{row.minigameWins}</td>
+              <td>{row.duelWins} S · {row.duelLosses} N · {row.duelDraws} U</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="fp-result__album">
+        <p className="fp-result__kicker">Album der Partie</p>
+        {fp.album.length > 0 ? (
+          <ol>
+            {fp.album.map((entry, index) => (
+              <li key={`${entry.round}-${entry.gameId}-${index}`}>
+                <span>Runde {entry.round}</span>
+                <strong>{entry.title}</strong>
+                <span>{entry.winnerNames.join(" & ") || "kein Sieger"}</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="fp-result__hint">Noch kein Minispiel im Album.</p>
+        )}
+      </div>
+      <p className="fp-result__hint">Nochmal startet die Gastgeber-Person am Handy.</p>
+    </section>
+  );
+}
+
 function MinigameStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
   const game = fp.minigame;
   if (!game) return null;
@@ -401,7 +517,11 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
         <div>
           <p className="fp-tv__kicker">{fp.modeLabel}</p>
           <h1 className="fp-tv__title">
-            {room.phase === "finale" ? "Finale an der Schleuse" : "Die Stadtkarte"}
+            {room.phase === "finale"
+              ? "Schleuse Horkheim"
+              : room.phase === "ergebnis"
+                ? "Siegerehrung"
+                : "Die Stadtkarte"}
           </h1>
         </div>
         <div className="fp-tv__status">
@@ -409,36 +529,27 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
             Runde <strong>{Math.min(fp.round, fp.totalRounds)}</strong> von {fp.totalRounds}
           </p>
           <p>Raum {room.code}</p>
+          <p className="fp-tv__watch">
+            <Link href={fp.spectatorPath}>
+              Zuschauer-Code <strong>{fp.spectatorCode}</strong> · {fp.spectatorPath}
+            </Link>
+          </p>
           {fp.lastRoundDouble && fp.round >= fp.totalRounds ? (
             <span className="fp-badge">Letzte Runde zählt doppelt</span>
           ) : null}
         </div>
       </header>
 
-      {room.phase === "finale" ? (
-        <section className="fp-final" aria-label="Finale">
-          <p className="fp-final__kicker">Alle Schlüssel an der Schleuse Horkheim</p>
-          <h2>
-            {fp.winnerNames.length > 0
-              ? fp.winnerNames.join(" & ")
-              : "Diesmal ohne Sieger"}
-          </h2>
-          <p className="fp-final__sub">
-            {fp.winnerNames.length > 1
-              ? "teilen sich den Sieg"
-              : fp.winnerNames.length === 1
-                ? "gewinnt FamilieParty"
-                : "Die Stadtrunde ist vorbei"}
-          </p>
-          <p className="fp-final__meta">
-            {room.totalRounds} Runden · {room.players.length} Spieler · {fp.durationMin} Minuten
-          </p>
-        </section>
-      ) : null}
+      {room.phase === "finale" && fp.finale ? <FinaleStage fp={fp} now={room.now} /> : null}
+      {room.phase === "ergebnis" ? <ResultStage fp={fp} /> : null}
 
-      {fp.minigame ? <MinigameStage fp={fp} now={room.now} /> : <DuelBanner fp={fp} />}
+      {room.phase !== "finale" && room.phase !== "ergebnis"
+        ? fp.minigame
+          ? <MinigameStage fp={fp} now={room.now} />
+          : <DuelBanner fp={fp} />
+        : null}
 
-      {!fp.minigame ? (
+      {!fp.minigame && room.phase !== "finale" && room.phase !== "ergebnis" ? (
         <>
           <div className="fp-stage">
             <CityBoard room={room} fp={fp} />
@@ -455,13 +566,15 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
       <footer className="fp-tv__foot">
         <span>{fp.modeLabel}</span>
         <span>
-          {fp.minigame
-            ? `${fp.minigame.title} · ${fp.minigame.status === "wetten" ? "Wetten am Handy" : fp.minigame.status === "lauf" ? "Jetzt spielen" : "Auswertung"}`
+          {room.phase === "ergebnis"
+            ? "Nochmal am Handy der Gastgeber-Person"
             : room.phase === "finale"
-              ? "Nochmal am Handy der Gastgeber-Person"
-              : room.phase === "feld"
-                ? `${fp.turnName ?? "Jemand"} löst das Feld aus`
-                : `${fp.turnName ?? "Jemand"} würfelt`}
+              ? `${fp.finale?.currentName ?? "Jemand"} am Schleusentor`
+              : fp.minigame
+                ? `${fp.minigame.title} · ${fp.minigame.status === "wetten" ? "Wetten am Handy" : fp.minigame.status === "lauf" ? "Jetzt spielen" : "Auswertung"}`
+                : room.phase === "feld"
+                  ? `${fp.turnName ?? "Jemand"} löst das Feld aus`
+                  : `${fp.turnName ?? "Jemand"} würfelt`}
         </span>
         <Link href="/bereich/spiele">Zurück zur Konsole</Link>
       </footer>
