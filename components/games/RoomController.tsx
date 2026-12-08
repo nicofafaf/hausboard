@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import {
+  familiepartyLobbyPracticeAction,
+  familiepartyPracticeAction,
   quizAnswerAction,
   reactionPressAction,
   restartGameRoomAction,
@@ -177,6 +179,28 @@ export default function RoomController({
           ) : (
             <p className="gamepad__hint">Warte auf {room.players[0]?.name ?? "die Gastgeber-Person"} …</p>
           )}
+          {isHost &&
+          room.game === "familieparty" &&
+          room.familieparty?.minigame?.status === "uebung" &&
+          room.familieparty.minigame.practice?.result ? (
+            <form action={familiepartyPracticeAction} className="gamepad__startform">
+              <input type="hidden" name="code" value={code} />
+              <button type="submit" name="action" value="weiter" className="btn gamepad__primary">
+                Übung beenden
+              </button>
+            </form>
+          ) : null}
+          {isHost && room.game === "familieparty" && room.players.length >= 2 ? (
+            <form action={familiepartyLobbyPracticeAction} className="gamepad__startform">
+              <input type="hidden" name="code" value={code} />
+              <button type="submit" className="btn btn--quiet">
+                Übungskarte ausprobieren
+              </button>
+              <p className="gamepad__hint">
+                Eine Karte aus dem Katalog ohne Taler, Rekord oder Wertung.
+              </p>
+            </form>
+          ) : null}
           <Link className="btn btn--quiet" href={tvPath} target="_blank">
             TV-Ansicht öffnen
           </Link>
@@ -203,7 +227,9 @@ export default function RoomController({
         <HausrallyePad room={room} meId={meId} isHost={isHost} code={code} />
       ) : null}
 
-      {room.game === "familieparty" && room.phase !== "lobby" && room.familieparty ? (
+      {room.game === "familieparty" &&
+      (room.phase !== "lobby" || room.familieparty?.minigame) &&
+      room.familieparty ? (
         <FamiliePartyPad room={room} meId={meId} isHost={isHost} code={code} />
       ) : null}
 

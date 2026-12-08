@@ -654,7 +654,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
           )}
           {!tv.race && tv.solution ? <p className="fp-game__solution">Auflösung: {tv.solution}</p> : null}
         </>
-      ) : (
+      ) : game.status === "uebung" && game.practice?.result ? null : (
         <p className="fp-game__instruction">Das Minispiel wird geladen …</p>
       )}
 
@@ -854,7 +854,7 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
     );
   }
 
-  if (room.phase === "lobby") {
+  if (room.phase === "lobby" && !fp.minigame) {
     return (
       <main className="game-tv fp-tv fp-tv--lobby" ref={stageRef}>
         <header className="fp-tv__head">

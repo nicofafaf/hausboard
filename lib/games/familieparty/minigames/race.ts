@@ -432,12 +432,13 @@ export function raceKeyInput(
   key: string,
   phase: "down" | "up" = "down",
 ): FamilyMinigameInput | null {
+  const tapOrHold = key === " " || key === "Spacebar" || key === "Enter";
   if (pattern === "hold") {
-    if (key === " " || key === "Spacebar") return { kind: phase === "down" ? "hold" : "release" };
+    if (tapOrHold) return { kind: phase === "down" ? "hold" : "release" };
     return null;
   }
   if (pattern === "rhythm") {
-    return phase === "down" && (key === " " || key === "Spacebar") ? { kind: "tap" } : null;
+    return phase === "down" && tapOrHold ? { kind: "tap" } : null;
   }
   if (key === "ArrowLeft") return { kind: "tap", value: "left" };
   if (key === "ArrowRight") return { kind: "tap", value: "right" };

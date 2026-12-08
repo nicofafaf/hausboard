@@ -66,6 +66,7 @@ import type {
   FamilyMinigameTeam,
 } from "./minigames/types";
 import type { AnyGameId } from "./minigames/catalog";
+import { implementedCatalogCards } from "./minigames/deck";
 import { familyPracticeSeen, rememberFamilyPracticeSeen } from "./practice-seen";
 import { writeFamilyPartyRecords } from "./records";
 
@@ -393,6 +394,11 @@ export function startFamilieParty(
   if (room.players.length > room.maxPlayers) throw new Error("Der Raum ist voll.");
 
   const next = structuredClone(room);
+  // Ein offenes Lobby-Übungsangebot fällt beim Start weg, es ist keine Runde.
+  if (next.minigame?.fieldId === "lobby") {
+    next.minigame = null;
+    next.minigameRound = 0;
+  }
   const config = normalizeFamiliePartyConfig({
     mode: next.mode,
     durationMin: next.durationMin,
@@ -1149,6 +1155,52 @@ function minigameSetup(
   return { participants: all, mode: "ffa", teams: {}, teamDefinitions: [] };
 }
 
+/**
+ * Übungsangebot in der Lobby: eine Karte aus dem Katalog, bevor die Partie
+ * läuft. Es zählt nicht, kostet nichts und führt danach zurück in die Lobby.
+ */
+export function offerFamiliePartyLobbyPractice(
+  room: FamiliePartyRoom,
+  now: number = Date.now(),
+  random: () => number = Math.random,
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  if (room.phase !== "lobby") throw new Error("Üben geht in der Lobby.");
+  if (room.minigame) return room;
+  if (room.players.length < FAMILIE_PARTY_MIN_PLAYERS) {
+    throw new Error(`Üben braucht mindestens ${FAMILIE_PARTY_MIN_PLAYERS} Personen.`);
+  }
+  const cards = implementedCatalogCards()
+    .map((card) => card.id as FamilyMinigameId)
+    .filter((id) => FAMILY_MINIGAME_IDS.includes(id));
+  if (cards.length === 0) return room;
+  const index = Math.min(cards.length - 1, Math.floor(random() * cards.length));
+  const next = startFamiliePartyMinigame(room, "lobby", now, random, "wurf", cards[index], {
+    practice: true,
+  });
+  if (!next.minigame) return room;
+  // Eine Lobby-Übung ist keine Runde: sie zählt nicht in die Historie.
+  next.minigameHistory = (next.minigameHistory ?? []).filter((id) => id !== cards[index]);
+  next.minigameRound = 0;
+  next.lastEvent = `Übungsangebot in der Lobby: ${next.minigame.title}.`;
+  return next;
+}
+
+function closeFamiliePartyLobbyPractice(
+  room: FamiliePartyRoom,
+  now: number,
+  text: string,
+): FamiliePartyRoom {
+  room.minigame = null;
+  room.minigameRound = 0;
+  room.phase = "lobby";
+  room.phaseAt = now;
+  room.nextAt = null;
+  room.lastEvent = text;
+  log(room, now, text);
+  return room;
+}
+
 /** Startet ein echtes Minispiel; die Auswahl wiederholt sich erst nach fünf Spielen. */
 export function startFamiliePartyMinigame(
   room: FamiliePartyRoom,
@@ -1306,6 +1358,9 @@ export function decideFamiliePartyPractice(
   if (decision === "kenne") {
     current.knownIds = [...new Set([...current.knownIds, playerId])];
     const allKnown = current.ranking.every((id) => current.knownIds.includes(id));
+    if (allKnown && current.fieldId === "lobby") {
+      return closeFamiliePartyLobbyPractice(next, now, "Alle kennen die Karte – zurück in die Lobby.");
+    }
     if (allKnown) {
       // Nicht bis zum Angebotsende warten: Die Wetten bekommen ihre vollen
       // fünf Sekunden ab jetzt, nicht den Rest eines verschobenen Fensters.
@@ -1398,6 +1453,10 @@ export function practiceFamiliePartyMinigame(
     next.lastEvent = `${current.title}: Nochmal üben.`;
     log(next, now, next.lastEvent);
     return next;
+  }
+
+  if (current.fieldId === "lobby") {
+    return closeFamiliePartyLobbyPractice(next, now, "Übung beendet – die Lobby wartet.");
   }
 
   const real = startFamilyMinigameRun(
@@ -1809,6 +1868,11 @@ export function advanceFamilieParty(
       return next;
     }
     if (game.status === "angebot" && game.offerEndsAt !== null && now >= game.offerEndsAt) {
+      if (game.fieldId === "lobby") {
+        closeFamiliePartyLobbyPractice(next, now, "Keine Übung gewählt – zurück in die Lobby.");
+        next.updatedAt = now;
+        return next;
+      }
       game.status = "wetten";
       game.offerEndsAt = null;
       next.nextAt = game.bettingEndsAt;

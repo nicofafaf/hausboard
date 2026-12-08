@@ -111,6 +111,7 @@ import {
   restartFamilieParty,
   rollFamilieParty,
   startFamilieParty,
+  offerFamiliePartyLobbyPractice,
   type FamiliePartyCreateOptions,
 } from "./familieparty/logic";
 import { FAMILIE_PARTY_ITEMS } from "./familieparty/items";
@@ -2177,6 +2178,17 @@ export function practiceFamiliePartyMinigameTurn(
 ): Room {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   return practiceFamiliePartyMinigame(room, playerId, action, now);
+}
+
+/** Lobby-Übung: nur die Gastgeber-Person, eine Katalogkarte, ohne Wertung. */
+export function offerFamiliePartyLobbyPracticeTurn(
+  room: Room,
+  playerId: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  if (room.hostId !== playerId) throw new Error("Nur die Gastgeber-Person startet die Übung.");
+  return offerFamiliePartyLobbyPractice(room, now);
 }
 
 export { chooseFamiliePartyJunction } from "./familieparty/logic";

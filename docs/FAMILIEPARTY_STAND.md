@@ -756,3 +756,66 @@ Alle 39 wurden angesehen; die Fehler 1 bis 6 stammen aus diesen Bildern.
   sind höchstens 20 Runden einstellbar.
 - Geprüft wurde am selben Rechner (TV 1280, Handy 390 und 320), kein
   Zweitgerät, kein Deploy, kein Push.
+
+## ECC-Prüfrunde 2: Lobby-Übung, TV-Links, Renn-Tastatur
+
+Basis war Commit `d2f9c0d`. Diese Runde schließt drei offene Punkte aus dem
+ersten Browserlauf.
+
+### 1. Übungsrunde mit einer Katalogkarte
+
+Die Übungsangebote hingen bisher an Ereignisfeldern und zogen damit auch
+Legacy-Karten. Jetzt gibt es in der Lobby der Gastgeber-Person die Schaltfläche
+„Übungskarte ausprobieren“ (`offerFamiliePartyLobbyPractice`): Sie zieht eine
+der 30 Katalogkarten, zeigt am TV sechs Sekunden das Angebot „Erst üben?“ und
+startet bei „Üben“ dieselbe Bühne wie im echten Spiel.
+
+- Kein Taler, kein Rekord, kein Album-Eintrag: Die Übung schreibt nie in
+  `coins`, `awards` oder `eveningRecords`; der Test prüft die Taler vor und nach
+  der Runde.
+- „Weiter“ (Gastgeber-Person) oder Ablauf des Angebots führt zurück in die
+  Lobby; `minigameRound` bleibt 0, die Karte landet nicht in der Historie.
+- Belegt im Browser (Raum 0880, Karte 23 „Marktplatz: Duell-Tipp“):
+  `ecc-uebung-katalog-anfrage-1280.png` (Angebot am TV) und
+  `ecc-uebung-katalog-tv-1280.png` (Abschluss „ÜBUNG · ZÄHLT NICHT“, 0
+  Rundensiege, Taler Selina/Nico/Lukas je 10 vor und nach der Runde).
+- Test: `lib/games/familieparty/practice-lobby.test.ts` (Angebot ist eine
+  Katalogkarte, Übung ohne Wertung, Rückweg in die Lobby, Ablauf des Angebots).
+
+### 2. Zwei 15-px-Textlinks am TV
+
+Betroffen sind „Zuschauer-Code …“ (`fp-tv__watch`) und „Zurück zur Konsole“
+(`fp-tv__foot`) – beide rund 15 px hoch. Die Ausnahme „inline“ aus WCAG 2.5.8
+gilt hier **nicht**: Beide Links stehen allein, nicht in einem Satz. Deshalb
+sind sie jetzt echte Ziele mit mindestens 44 px Höhe. Der Innenabstand von
+14 px erzeugt die Fläche, ein gleich großer negativer Außenabstand hält Text
+und Zeile an ihrem Platz. Die Messung im Browser steht noch aus.
+
+### 3. Tastatur im Rennen
+
+`RaceStage` hängt an `window.keydown`/`keyup` und schickt die Eingabe über
+`raceKeyInput` an den Server: Pfeil links/rechts für die Tippmuster, Leertaste
+für Tippen und Halten. Neu: **Enter** wirkt wie die Leertaste
+(`race.test.ts` prüft das). Der Fokusring der Bühne ist der 3-px-Ring aus der
+Navigation.
+
+Ein Beleg im Browser fehlt: Der Durchlauf brach ab, bevor eine Rennkarte
+gezogen wurde. Die Rennkarten sind Legacy-Karten (`hafenlauf`, `hafenlauf-*`);
+die 30 Katalogkarten enthalten kein Rennen, und die Lobby-Übung zieht nur
+Katalogkarten. Im echten Spiel erscheint ein Rennen also nur, wenn der
+Zufall es zieht.
+
+### Prüfungen
+
+| Befehl | Ergebnis |
+| --- | --- |
+| `npx tsc --noEmit` | 0 |
+| `npx vitest run` | 988 Tests in 126 Dateien grün |
+| `npm run build` | 0 |
+
+### Offen
+
+- Renn-Tastatur im Browser belegen (Screenshot
+  `ecc-race-tv-1280-keyboard.png` fehlt).
+- 44-px-Ziele der beiden TV-Links im Browser messen.
+- Echtes Zweitgerät, GLB-Einbau, Push.

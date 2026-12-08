@@ -43,6 +43,7 @@ import {
   nextPinPlaceTurn,
   decideFamiliePartyPracticeTurn,
   practiceFamiliePartyMinigameTurn,
+  offerFamiliePartyLobbyPracticeTurn,
   chooseFamiliePartyJunction,
 } from "./games/engine";
 import type { GameId, NewPlayer } from "./games/engine";
@@ -634,6 +635,18 @@ export async function familiepartyPracticeAction(formData: FormData): Promise<vo
         return decideFamiliePartyPracticeTurn(next, me.id, decision, now);
       }
       return room;
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyLobbyPracticeAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      return offerFamiliePartyLobbyPracticeTurn(room, me.id, Date.now());
     } catch {
       return room;
     }

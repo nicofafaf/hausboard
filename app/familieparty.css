@@ -1050,6 +1050,17 @@
   font-size: clamp(10px, 0.8vw, 14px);
 }
 
+/* Reine Anzeige-Links, per Pfeiltaste erreichbar: 44 px Zielhöhe über
+   Innenabstand, die negativen Außenabstände halten die Zeile an ihrem Platz. */
+.fp-tv__foot a,
+.fp-tv__watch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -14px;
+  padding-block: 14px;
+}
+
 .fp-tv__foot a {
   color: #f0a94a;
   text-decoration: underline;

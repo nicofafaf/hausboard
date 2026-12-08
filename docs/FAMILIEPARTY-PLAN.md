@@ -292,3 +292,15 @@ Schild schützt nicht vor Duell-Einsätzen. Aussetzer gilt nicht im Duell.
 - `tsc`, `vitest` und `build` sind grün.
 - Doku ist aktuell.
 - Alles ist committet und gepusht.
+
+## 12. Stand nach der zweiten ECC-Prüfrunde
+
+- 30 von 30 Katalogkarten sind umgesetzt (`implemented: true`), das Deck einer
+  Partie besteht nur aus Katalogkarten.
+- Übungsrunden gibt es jetzt auch in der Lobby: `offerFamiliePartyLobbyPractice`
+  zieht eine Katalogkarte, ohne Taler, Rekord oder Album-Eintrag.
+- Die zwei 15-px-Textlinks am TV haben 44 px Zielhöhe (Innenabstand mit
+  negativem Außenabstand, Anzeige unverändert).
+- Renn-Tastatur: Pfeile plus Leertaste/Enter, Fokusring 3 px; ein Browserbeleg
+  für ein echtes Rennen fehlt noch.
+- Offen: Renn-Beleg im Browser, echtes Zweitgerät, GLB-Einbau, Push.

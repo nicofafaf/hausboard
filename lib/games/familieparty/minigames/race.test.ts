@@ -228,6 +228,10 @@ describe("Strecken-Modul – vier Eingabemuster", () => {
     expect(raceKeyInput("rhythm", " ")).toEqual({ kind: "tap" });
     expect(raceKeyInput("hold", " ", "down")).toEqual({ kind: "hold" });
     expect(raceKeyInput("hold", " ", "up")).toEqual({ kind: "release" });
+    // Enter zählt wie die Leertaste, damit am TV auch Enter allein reicht.
+    expect(raceKeyInput("rhythm", "Enter")).toEqual({ kind: "tap" });
+    expect(raceKeyInput("hold", "Enter", "down")).toEqual({ kind: "hold" });
+    expect(raceKeyInput("hold", "Enter", "up")).toEqual({ kind: "release" });
   });
 
   it("alle vier Muster führen über dieselbe Engine ins Ziel", () => {
