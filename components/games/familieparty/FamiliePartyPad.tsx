@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   familiepartyBetAction,
   familiepartyBuyAction,
@@ -12,6 +12,7 @@ import {
   familiepartyFinaleRetryAction,
   familiepartyFinaleTapAction,
   familiepartyFreeRollAction,
+  familiepartyJunctionAction,
   familiepartyMinigameAction,
   familiepartyMinigameInputAction,
   familiepartyRollAction,
@@ -698,6 +699,84 @@ function ShopPanel({
   );
 }
 
+function JunctionPanel({
+  fp,
+  code,
+  meId,
+}: {
+  fp: PublicFamiliePartyState;
+  code: string;
+  meId: string;
+}) {
+  const junction = fp.junction;
+  const [selected, setSelected] = useState(0);
+  const panel = useRef<HTMLElement | null>(null);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const options = junction?.options ?? [];
+  const mine = junction?.playerId === meId;
+
+  useEffect(() => {
+    setSelected(0);
+    panel.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [junction?.nodeId, junction?.playerId]);
+
+  useEffect(() => {
+    if (!mine || options.length === 0) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(event.key)) {
+        event.preventDefault();
+        const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
+        setSelected((current) => {
+          const next = (current + (forward ? 1 : -1) + options.length) % options.length;
+          buttons.current[next]?.focus();
+          return next;
+        });
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        buttons.current[selected]?.click();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mine, options.length, selected]);
+
+  if (!junction) return null;
+
+  return (
+    <section ref={panel} className="fp-junction fp-pad__junction" aria-live="assertive" aria-label="Wegwahl">
+      <p className="fp-pad__kicker">Gabelung · {junction.nodeId === "local-stadtpark" ? "Stadtpark" : "Bukowski"}</p>
+      <h3>{mine ? "Welchen Weg nimmst du?" : "Wegwahl läuft"}</h3>
+      <p className="fp-junction__hint">
+        {mine
+          ? `Noch ${junction.remainingSteps} ${junction.remainingSteps === 1 ? "Schritt" : "Schritte"}. Pfeiltasten wählen, Enter bestätigt.`
+          : `${fp.turnName ?? "Die aktive Person"} wählt am Handy oder am TV.`}
+      </p>
+      <div className="fp-junction__targets">
+        {options.map((option, index) => (
+          <form key={option.to} action={familiepartyJunctionAction}>
+            <input type="hidden" name="code" value={code} />
+            <input type="hidden" name="to" value={option.to} />
+            <button
+              type="submit"
+              ref={(node) => {
+                buttons.current[index] = node;
+              }}
+              className={`fp-junction__target${selected === index ? " is-selected" : ""}`}
+              onClick={() => setSelected(index)}
+              disabled={!mine}
+            >
+              <span className="fp-junction__label">{option.label}</span>
+              <span className="fp-junction__meta">
+                {option.shortcut ? `Abkürzung · ${option.cost} Taler` : "Hauptweg · kostenlos"}
+              </span>
+            </button>
+          </form>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** Handy-Controller: eine klare Aktion, Gepäck und Shop bleiben aufklappbar. */
 export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
   const fp = room.familieparty;
@@ -871,6 +950,7 @@ export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
 
       {fp.duel || fp.lastDuel ? <DuelPanel fp={fp} code={code} now={room.now} /> : null}
       {fp.minigame ? <MinigamePanel fp={fp} code={code} meId={meId} now={room.now} /> : null}
+      {room.phase === "gabelung" && !busy ? <JunctionPanel fp={fp} code={code} meId={meId} /> : null}
 
       {!busy && room.phase === "wurf" ? (
         <>
@@ -992,9 +1072,9 @@ export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
 
       <p className="gamepad__hint">
         {fp.lastRoundDouble && fp.round >= fp.totalRounds
-          ? "Letzte Runde: Schlüssel zählen doppelt."
+          ? "Letzte fünf Runden: Taler auf Feldern zählen doppelt."
           : fp.lastRoundDouble
-            ? "Die letzte Runde zählt doppelt."
+            ? "Die letzten fünf Runden verdoppeln Taler auf Feldern."
             : "Wer führt, trägt die Laterne. Verfolger bekommen bei 1 oder 2 Aufwind."}
       </p>
       {fp.drinks ? (

@@ -554,13 +554,66 @@
   white-space: nowrap;
 }
 
-.fp-quarter--neckarsulm { border-color: rgba(200, 169, 126, 0.55); color: #d8bd91; }
-.fp-quarter--neckar { border-color: rgba(110, 127, 120, 0.85); color: #a9c4bd; }
-.fp-quarter--heilbronn { border-color: rgba(168, 80, 60, 0.7); color: #e0a18f; }
-.fp-quarter--bildung { border-color: rgba(77, 106, 120, 0.8); color: #a9c7d6; }
-.fp-quarter--boeckingen { border-color: rgba(27, 42, 91, 0.95); color: #aebce6; }
+.fp-quarter--neckarsulm-mitte {
+  border-color: rgba(200, 169, 126, 0.55);
+  color: #d8bd91;
+}
+
+.fp-quarter--neckarsulm-sued {
+  border-color: rgba(110, 127, 120, 0.85);
+  color: #a9c4bd;
+}
+
+.fp-quarter--heilbronn {
+  border-color: rgba(168, 80, 60, 0.7);
+  color: #e0a18f;
+}
+
+.fp-quarter--boeckingen {
+  border-color: rgba(77, 106, 120, 0.8);
+  color: #a9c7d6;
+}
+
+.fp-quarter--horkheim {
+  border-color: rgba(27, 42, 91, 0.95);
+  color: #aebce6;
+}
+
+.fp-board__canvas {
+  position: relative;
+  display: grid;
+  min-height: 0;
+}
+
+.fp-board__edges {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.fp-board__edges path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.fp-board__edges .is-path {
+  stroke: rgba(200, 169, 126, 0.4);
+  stroke-width: 2;
+}
+
+.fp-board__edges .is-shortcut {
+  stroke: rgba(240, 169, 74, 0.85);
+  stroke-width: 2.5;
+  stroke-dasharray: 6 5;
+}
 
 .fp-board__grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-template-rows: repeat(4, minmax(0, 1fr));
@@ -569,6 +622,147 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* --- Gabelung als eigene Phase ----------------------------------------- */
+
+.fp-junction {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: clamp(12px, 1.4vw, 20px);
+  border: 1px solid rgba(240, 169, 74, 0.55);
+  border-radius: 16px;
+  background: radial-gradient(circle at 88% 0, rgba(240, 169, 74, 0.16), transparent 48%),
+    rgba(20, 24, 29, 0.96);
+}
+
+.fp-junction h2,
+.fp-junction h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  line-height: 1;
+}
+
+.fp-junction h2 {
+  font-size: clamp(24px, 2.4vw, 42px);
+}
+
+.fp-junction h3 {
+  font-size: clamp(24px, 7vw, 34px);
+}
+
+.fp-junction__head p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: clamp(12px, 1vw, 16px);
+}
+
+.fp-junction__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.fp-junction__targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.fp-junction__targets form {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+}
+
+.fp-junction__target {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  min-height: 88px;
+  align-content: center;
+  gap: 5px;
+  padding: 12px 14px;
+  border: 2px solid rgba(200, 169, 126, 0.45);
+  border-radius: 14px;
+  background: rgba(14, 17, 21, 0.9);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fp-junction__target.is-selected,
+.fp-junction__target:focus-visible {
+  border-color: #f0a94a;
+  outline: 3px solid rgba(240, 169, 74, 0.45);
+  outline-offset: 2px;
+}
+
+.fp-junction__target:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.fp-junction__label {
+  font-family: var(--font-head);
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 800;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.fp-junction__meta {
+  color: #f0a94a;
+  font-size: clamp(11px, 0.9vw, 14px);
+  font-weight: 700;
+}
+
+.fp-junction--tv {
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 10px 16px;
+}
+
+.fp-junction--tv .fp-junction__target {
+  min-height: 64px;
+  padding: 8px 14px;
+}
+
+.fp-junction--tv .fp-junction__label {
+  font-size: clamp(18px, 1.7vw, 28px);
+}
+
+.fp-pad__junction {
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .fp-junction__targets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fp-junction__target {
+    min-height: 72px;
+    padding: 10px 12px;
+  }
+}
+
+@media (max-width: 340px) {
+  .fp-junction {
+    padding: 10px;
+  }
+
+  .fp-junction__label {
+    font-size: 19px;
+  }
+
+  .fp-junction__meta {
+    font-size: 11px;
+  }
 }
 
 .fp-field {
@@ -586,11 +780,22 @@
   overflow: hidden;
 }
 
-.fp-field--q-neckarsulm { border-left-color: #c8a97e; }
-.fp-field--q-neckar { border-left-color: #6e7f78; }
+.fp-field--q-neckarsulm-mitte { border-left-color: #c8a97e; }
+.fp-field--q-neckarsulm-sued { border-left-color: #6e7f78; }
 .fp-field--q-heilbronn { border-left-color: #a8503c; }
-.fp-field--q-bildung { border-left-color: #4d6a78; }
-.fp-field--q-boeckingen { border-left-color: #1b2a5b; }
+.fp-field--q-boeckingen { border-left-color: #4d6a78; }
+.fp-field--q-horkheim { border-left-color: #1b2a5b; }
+
+.fp-field.is-junction {
+  border-color: rgba(240, 169, 74, 0.65);
+}
+
+.fp-field__fork {
+  margin-top: auto;
+  color: #f0a94a;
+  font-size: clamp(8px, 0.62vw, 11px);
+  line-height: 1.15;
+}
 
 .fp-field--key {
   background: linear-gradient(155deg, rgba(200, 169, 126, 0.18), rgba(14, 17, 21, 0.96));

@@ -9,6 +9,7 @@ import {
   boardNode,
   boardNodeAt,
   boardNodeLabel,
+  type BoardEffectKind,
   type BoardQuarterId,
 } from "./board-graph";
 
@@ -35,6 +36,8 @@ export interface CityField {
   name: string;
   quarter: CityQuarterId;
   kind: CityFieldKind;
+  /** Primärrolle aus dem Graphen (taler, nacht, gabelung …). */
+  effect: BoardEffectKind;
   /** Nur bei kind "key" gesetzt. */
   key?: FamiliePartyKey;
   text: string;
@@ -84,6 +87,7 @@ export const CITY_FIELDS: readonly CityField[] = BOARD_NODES.map((node) => ({
   name: boardNodeLabel(node.id),
   quarter: node.quarter,
   kind: kindOf(node.effect),
+  effect: node.effect.kind,
   key: node.effect.key,
   text: `${BOARD_EFFECT_LABELS[node.effect.kind]}${node.event ? ` · ${node.event}` : ""}`,
 }));

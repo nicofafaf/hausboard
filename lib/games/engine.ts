@@ -124,11 +124,13 @@ import {
 } from "./familieparty/minigames/framework";
 import {
   CITY_FIELDS,
+  CITY_PATHS,
   CITY_QUARTERS,
   CITY_SHORTCUTS,
   cityFieldByIndex,
   fieldKindLabel,
   type CityField,
+  type CityPath,
   type CityQuarter,
   type CityShortcut,
 } from "./familieparty/board";
@@ -1087,6 +1089,8 @@ export interface PublicFamiliePartyBoard {
   fields: CityField[];
   quarters: CityQuarter[];
   shortcuts: CityShortcut[];
+  /** Alle Kanten des Weggraphen, auch die Hauptwege. */
+  paths: CityPath[];
 }
 
 export interface PublicFamiliePartyDuel {
@@ -1814,6 +1818,7 @@ export function publicRoom(
             fields: CITY_FIELDS.map((field) => ({ ...field })),
             quarters: CITY_QUARTERS.map((quarter) => ({ ...quarter })),
             shortcuts: CITY_SHORTCUTS.map((shortcut) => ({ ...shortcut })),
+            paths: CITY_PATHS.map((path) => ({ ...path })),
           }
         : null;
     const myTurn = Boolean(scoped && turn?.id === scoped);

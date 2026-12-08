@@ -584,6 +584,20 @@ export async function familiepartyChoiceAction(formData: FormData): Promise<void
   });
 }
 
+export async function familiepartyTvJunctionAction(formData: FormData): Promise<void> {
+  const code = readField(formData, "code");
+  const to = readField(formData, "to");
+  mutateRoom(code, (room) => {
+    try {
+      if (room.game !== "familieparty") return room;
+      const playerId = room.tvPlayerId ?? room.hostId;
+      return chooseFamiliePartyJunction(room, playerId, to, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
 export async function familiepartyJunctionAction(formData: FormData): Promise<void> {
   const me = await viewerPlayer();
   const code = readField(formData, "code");

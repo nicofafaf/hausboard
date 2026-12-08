@@ -9,6 +9,7 @@ import { useRoom } from "../useRoom";
 import {
   familiepartyChoiceAction,
   familiepartyPracticeAction,
+  familiepartyTvJunctionAction,
   familiepartyTvSeatAction,
 } from "@/lib/gameActions";
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
@@ -22,11 +23,76 @@ function totalKeys(keys: PublicFamiliePartyState["keys"][string] | undefined): n
 
 function CityBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
   const board = fp.board;
-  if (!board) return null;
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  const fieldsRef = useRef(new Map<string, HTMLLIElement>());
+  const [edges, setEdges] = useState<{ from: string; to: string; shortcut: boolean; d: string }[]>([]);
+  const [edgeSize, setEdgeSize] = useState({ width: 0, height: 0 });
+  const [step, setStep] = useState<{ playerId: string; position: number } | null>(null);
+  const lastMove = fp.lastMove;
+  const moveKey = lastMove ? `${lastMove.playerId}:${lastMove.from}:${lastMove.path.join(".")}` : null;
   const currentPosition = fp.turnId ? (fp.positions[fp.turnId] ?? 0) : null;
 
+  useEffect(() => {
+    if (!lastMove || lastMove.path.length === 0) return;
+    let index = 0;
+    setStep({ playerId: lastMove.playerId, position: lastMove.from });
+    const timer = window.setInterval(() => {
+      if (index >= lastMove.path.length) {
+        window.clearInterval(timer);
+        setStep(null);
+        return;
+      }
+      setStep({ playerId: lastMove.playerId, position: lastMove.path[index] });
+      index += 1;
+    }, 260);
+    return () => window.clearInterval(timer);
+  }, [moveKey]);
+
+  useEffect(() => {
+    const root = boardRef.current;
+    if (!root || !board) return;
+    const update = () => {
+      const rootBox = root.getBoundingClientRect();
+      const lines: { from: string; to: string; shortcut: boolean; d: string }[] = [];
+      for (const path of board.paths) {
+        const from = fieldsRef.current.get(path.from)?.getBoundingClientRect();
+        const to = fieldsRef.current.get(path.to)?.getBoundingClientRect();
+        if (!from || !to) continue;
+        const x1 = from.left + from.width / 2 - rootBox.left;
+        const y1 = from.top + from.height / 2 - rootBox.top;
+        const x2 = to.left + to.width / 2 - rootBox.left;
+        const y2 = to.top + to.height / 2 - rootBox.top;
+        const bend = path.kind === "shortcut" ? Math.min(38, Math.abs(x2 - x1) * 0.12) : 0;
+        lines.push({
+          from: path.from,
+          to: path.to,
+          shortcut: path.kind === "shortcut",
+          d: `M ${x1} ${y1} Q ${(x1 + x2) / 2} ${(y1 + y2) / 2 - bend} ${x2} ${y2}`,
+        });
+      }
+      setEdges(lines);
+      setEdgeSize({ width: rootBox.width, height: rootBox.height });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(root);
+    for (const node of fieldsRef.current.values()) observer.observe(node);
+    return () => observer.disconnect();
+  }, [board?.paths.length, fp.positions, room.players.length]);
+
+  useEffect(() => {
+    if (currentPosition === null) return;
+    const node = boardRef.current?.querySelector(`[data-field="${currentPosition}"]`);
+    node?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  }, [currentPosition]);
+
+  if (!board) return null;
+
+  const positionOf = (playerId: string) =>
+    step?.playerId === playerId ? step.position : (fp.positions[playerId] ?? 0);
+
   return (
-    <div className="fp-board" aria-label="Stadtkarte">
+    <div className="fp-board" aria-label="Stadtkarte" ref={boardRef}>
       <div className="fp-board__legend">
         {board.quarters.map((quarter) => (
           <span key={quarter.id} className={`fp-quarter fp-quarter--${quarter.id}`}>
@@ -34,64 +100,172 @@ function CityBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
           </span>
         ))}
       </div>
-      <ol className="fp-board__grid">
-        {board.fields.map((field) => {
-          const people = room.players.filter(
-            (player) => (fp.positions[player.id] ?? 0) === field.index,
-          );
-          const shortcut = board.shortcuts.find((entry) => entry.from === field.id);
-          const destination = shortcut
-            ? board.fields.find((entry) => entry.id === shortcut.to)?.name
-            : null;
-          const isCurrent = currentPosition === field.index;
-          return (
-            <li
-              key={field.id}
-              className={[
-                "fp-field",
-                `fp-field--${field.kind}`,
-                `fp-field--q-${field.quarter}`,
-                isCurrent ? "is-current" : "",
-                field.kind === "sluice" ? "is-finale" : "",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              aria-label={`Feld ${field.index + 1}: ${field.name}, ${field.kind}`}
-            >
-              <span className="fp-field__number">{field.index + 1}</span>
-              <span className="fp-field__name">{field.name}</span>
-              <span className="fp-field__kind">{fieldKindLabel(field.kind)}</span>
-              {shortcut && destination ? (
-                <span className="fp-field__shortcut">Abkürzung → {destination}</span>
-              ) : null}
-              {people.length > 0 ? (
-                <span className="fp-field__people" aria-label={`Hier: ${people.map((player) => player.name).join(", ")}`}>
-                  {people.map((player) => {
-                    const leader = fp.leaderIds.includes(player.id);
-                    return (
-                      <span
-                        key={player.id}
-                        className={[
-                          "fp-token",
-                          leader ? "is-leader" : "",
-                          player.id === fp.turnId ? "is-turn" : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" ")}
-                        title={player.name}
-                      >
-                        {player.name.slice(0, 1)}
-                        {leader ? <span className="fp-token__lantern" aria-label="Laterne">●</span> : null}
-                      </span>
-                    );
-                  })}
+      <div className="fp-board__canvas">
+        <svg
+          className="fp-board__edges"
+          viewBox={`0 0 ${Math.max(1, edgeSize.width)} ${Math.max(1, edgeSize.height)}`}
+          preserveAspectRatio="none"
+          aria-hidden
+        >
+          {edges.map((edge) => (
+            <path
+              key={`${edge.from}-${edge.to}`}
+              d={edge.d}
+              className={edge.shortcut ? "is-shortcut" : "is-path"}
+            />
+          ))}
+        </svg>
+        <ol className="fp-board__grid">
+          {board.fields.map((field) => {
+            const people = room.players.filter((player) => positionOf(player.id) === field.index);
+            const outgoing = board.paths.filter((path) => path.from === field.id);
+            const shortcut = board.shortcuts.find((entry) => entry.from === field.id);
+            const destination = shortcut
+              ? board.fields.find((entry) => entry.id === shortcut.to)?.name
+              : null;
+            const isCurrent = currentPosition === field.index;
+            return (
+              <li
+                key={field.id}
+                data-field={field.index}
+                ref={(node) => {
+                  if (node) fieldsRef.current.set(field.id, node);
+                  else fieldsRef.current.delete(field.id);
+                }}
+                className={[
+                  "fp-field",
+                  `fp-field--${field.kind}`,
+                  `fp-field--q-${field.quarter}`,
+                  isCurrent ? "is-current" : "",
+                  field.effect === "gabelung" ? "is-junction" : "",
+                  field.kind === "sluice" ? "is-finale" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                aria-label={`Feld ${field.index + 1}: ${field.name}, ${field.kind}`}
+              >
+                <span className="fp-field__number">{field.index + 1}</span>
+                <span className="fp-field__name">{field.name}</span>
+                <span className="fp-field__kind">
+                  {field.effect === "gabelung" ? "Gabelung" : fieldKindLabel(field.kind)}
                 </span>
-              ) : null}
-            </li>
-          );
-        })}
-      </ol>
+                {outgoing.length > 1 ? (
+                  <span className="fp-field__fork">
+                    {outgoing
+                      .map((path) => board.fields.find((entry) => entry.id === path.to)?.name ?? path.to)
+                      .join(" / ")}
+                  </span>
+                ) : shortcut && destination ? (
+                  <span className="fp-field__shortcut">Abkürzung → {destination}</span>
+                ) : null}
+                {people.length > 0 ? (
+                  <span className="fp-field__people" aria-label={`Hier: ${people.map((player) => player.name).join(", ")}`}>
+                    {people.map((player) => {
+                      const leader = fp.leaderIds.includes(player.id);
+                      return (
+                        <span
+                          key={player.id}
+                          className={[
+                            "fp-token",
+                            leader ? "is-leader" : "",
+                            player.id === fp.turnId ? "is-turn" : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" ")}
+                          title={player.name}
+                        >
+                          {player.name.slice(0, 1)}
+                          {leader ? <span className="fp-token__lantern" aria-label="Laterne">●</span> : null}
+                        </span>
+                      );
+                    })}
+                  </span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
     </div>
+  );
+}
+
+function TvJunction({
+  fp,
+  code,
+  hostId,
+}: {
+  fp: PublicFamiliePartyState;
+  code: string;
+  hostId: string;
+}) {
+  const junction = fp.junction;
+  const [selected, setSelected] = useState(0);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const options = junction?.options ?? [];
+  const canChoose = Boolean(
+    junction && (fp.tvPlayerId === junction.playerId || (!fp.tvPlayerId && hostId === junction.playerId)),
+  );
+
+  useEffect(() => {
+    setSelected(0);
+  }, [junction?.nodeId, junction?.playerId]);
+
+  useEffect(() => {
+    if (!canChoose || options.length === 0) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        const forward = event.key === "ArrowRight";
+        setSelected((current) => {
+          const next = (current + (forward ? 1 : -1) + options.length) % options.length;
+          buttons.current[next]?.focus();
+          return next;
+        });
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        buttons.current[selected]?.click();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [canChoose, options.length, selected]);
+
+  if (!junction) return null;
+  return (
+    <section className="fp-junction fp-junction--tv" aria-live="assertive" aria-label="Wegwahl am TV">
+      <div className="fp-junction__head">
+        <p className="fp-tv__kicker">Gabelung</p>
+        <h2>{junction.nodeId === "local-stadtpark" ? "Stadtpark" : "Bukowski"}</h2>
+        <p>
+          {canChoose
+            ? "Pfeiltasten links/rechts wählen, Enter bestätigt."
+            : "Die aktive Person wählt am Handy."}
+        </p>
+      </div>
+      <div className="fp-junction__targets">
+        {options.map((option, index) => (
+          <form key={option.to} action={familiepartyTvJunctionAction}>
+            <input type="hidden" name="code" value={code} />
+            <input type="hidden" name="to" value={option.to} />
+            <button
+              type="submit"
+              ref={(node) => {
+                buttons.current[index] = node;
+              }}
+              className={`fp-junction__target${selected === index ? " is-selected" : ""}`}
+              onClick={() => setSelected(index)}
+              disabled={!canChoose}
+            >
+              <span className="fp-junction__label">{option.label}</span>
+              <span className="fp-junction__meta">
+                {option.shortcut ? `Abkürzung · ${option.cost} Taler` : "Hauptweg · kostenlos"}
+              </span>
+            </button>
+          </form>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -765,6 +939,9 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
 
       {!fp.minigame && room.phase !== "finale" && room.phase !== "ergebnis" ? (
         <>
+          {room.phase === "gabelung" ? (
+            <TvJunction fp={fp} code={code} hostId={room.hostId} />
+          ) : null}
           <div className="fp-stage">
             <CityBoard room={room} fp={fp} />
             <Rail room={room} fp={fp} />
@@ -786,9 +963,11 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
               ? `${fp.finale?.currentName ?? "Jemand"} am Schleusentor`
               : fp.minigame
                 ? `${fp.minigame.title} · ${fp.minigame.status === "wetten" ? "Wetten am Handy" : fp.minigame.status === "lauf" ? "Jetzt spielen" : "Auswertung"}`
-                : room.phase === "feld"
-                  ? `${fp.turnName ?? "Jemand"} löst das Feld aus`
-                  : `${fp.turnName ?? "Jemand"} würfelt`}
+                : room.phase === "gabelung"
+                  ? `${fp.turnName ?? "Jemand"} wählt den Weg`
+                  : room.phase === "feld"
+                    ? `${fp.turnName ?? "Jemand"} löst das Feld aus`
+                    : `${fp.turnName ?? "Jemand"} würfelt`}
         </span>
         <Link href="/bereich/spiele">Zurück zur Konsole</Link>
       </footer>
