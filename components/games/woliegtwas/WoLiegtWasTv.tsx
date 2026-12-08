@@ -188,7 +188,10 @@ export default function WoLiegtWasTv({
           </ul>
           <p className="wr-hint">Die Gastgeber-Person schaltet nach den fünf Sekunden weiter.</p>
           <p className="wr-credit">
-            Bild: {place?.credit.author} · {place?.credit.license} · {place?.credit.source}
+            Bild: {place?.credit.author} · {place?.credit.license} ·{" "}
+            <a href={place?.credit.url} target="_blank" rel="noreferrer">
+              {place?.credit.source}
+            </a>
           </p>
         </section>
       )}

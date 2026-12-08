@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   ALL_PLACES,
@@ -131,6 +133,19 @@ describe("Wo liegt was? – Geo und Wertung", () => {
     expect(loaded.map((entry) => entry.id)).toEqual(["ok"]);
     expect(ALL_PLACES.length).toBeGreaterThanOrEqual(60);
     for (const entry of ALL_PLACES) {
+      expect(entry.credit.license.length).toBeGreaterThan(0);
+      expect(entry.credit.author.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("hat für jeden Ort ein eigenes Foto mit vollständigem Bildnachweis", () => {
+    const images = ALL_PLACES.map((entry) => entry.questionImage);
+    expect(new Set(images).size).toBe(ALL_PLACES.length);
+    for (const entry of ALL_PLACES) {
+      expect(entry.answerImage).toBe(entry.questionImage);
+      expect(existsSync(join(process.cwd(), "public", entry.questionImage))).toBe(true);
+      expect(entry.credit.source).toBe("Wikimedia Commons");
+      expect(entry.credit.url).toContain("commons.wikimedia.org/wiki/File:");
       expect(entry.credit.license.length).toBeGreaterThan(0);
       expect(entry.credit.author.length).toBeGreaterThan(0);
     }

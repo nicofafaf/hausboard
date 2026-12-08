@@ -397,7 +397,10 @@ export default function WoLiegtWas({
           </button>
           <img className="wlw__answer-photo" src={place.answerImage} alt={`${place.name}: ${place.altText}`} />
           <p className="wlw__credit">
-            Bild: {place.credit.author} · {place.credit.license} · {place.credit.source}
+            Bild: {place.credit.author} · {place.credit.license} ·{" "}
+            <a href={place.credit.url} target="_blank" rel="noreferrer">
+              {place.credit.source}
+            </a>
           </p>
         </section>
       ) : null}
