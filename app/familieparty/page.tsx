@@ -34,13 +34,19 @@ export default async function FamiliePartyPage() {
           <p className="fp-menu__kicker">Spiele-Bibliothek</p>
           <h2 id="fp-practice-title">Übungsmodus</h2>
           <p>
-            Schleusen-Wärter, Glocken-Takt, Bass-Takt, Blitzduell und Blind-Stopp vorher
-            ausprobieren: eigener Raum, kein Einsatz, keine Taler, keine Wertung.
+            Jede der 30 Karten vorher ausprobieren: eigener Raum, gleiche Bühne, kein Einsatz,
+            keine Taler, keine Wertung. Beim Minispiel „Üben“ wählen – im echten Spiel zählt
+            danach nur die Runde.
           </p>
         </div>
-        <Link className="btn" href="/familieparty/uebung">
-          Fünf Spiele üben
-        </Link>
+        <form action={createFamiliePartyAction}>
+          <input type="hidden" name="mode" value="family" />
+          <input type="hidden" name="duration" value="20" />
+          <input type="hidden" name="players" value="4" />
+          <button type="submit" className="btn">
+            Übungsrunde eröffnen
+          </button>
+        </form>
       </section>
 
       <section className="fp-menu__practice" aria-labelledby="fp-pin-title">

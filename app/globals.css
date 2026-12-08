@@ -3099,7 +3099,10 @@ body:has(.tv-root) .tabbar {
 .account__link {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
+  /* Am Handy ein 44-px-Fingerziel, nicht eine 24-px-Textzeile. */
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 4px;
   color: var(--muted);
   font-size: var(--type-text);
   text-decoration: none;
@@ -3916,6 +3919,11 @@ body:has(.tv-root) .tabbar {
 }
 
 .gamepad__foot a {
+  /* Fingerziel statt Textzeile: am Handy mindestens 44 px hoch. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 4px;
   color: var(--accent);
 }
 

@@ -36,14 +36,14 @@ describe("Bereichshülle", () => {
     expect(page.sections[3]).toBe("fuss");
   });
 
-  it("nimmt drei bis sechs Karten", () => {
+  it("nimmt drei bis acht Karten", () => {
     expect(CARD_MIN).toBe(3);
-    expect(CARD_MAX).toBe(6);
+    expect(CARD_MAX).toBe(8);
     expect(() => buildAreaPage({ ...content, cards: [card("a"), card("b")] })).toThrow();
     expect(() =>
       buildAreaPage({
         ...content,
-        cards: [card("a"), card("b"), card("c"), card("d"), card("e"), card("f"), card("g")],
+        cards: [card("a"), card("b"), card("c"), card("d"), card("e"), card("f"), card("g"), card("h"), card("i")],
       }),
     ).toThrow();
     expect(
