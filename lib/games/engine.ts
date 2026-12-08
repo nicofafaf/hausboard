@@ -2191,6 +2191,17 @@ export function offerFamiliePartyLobbyPracticeTurn(
   return offerFamiliePartyLobbyPractice(room, now);
 }
 
+/** Lobby-Rennen: dieselbe Übungsregel, aber eine Legacy-Rennstrecke. */
+export function offerFamiliePartyLobbyRaceTurn(
+  room: Room,
+  playerId: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  if (room.hostId !== playerId) throw new Error("Nur die Gastgeber-Person startet die Übung.");
+  return offerFamiliePartyLobbyPractice(room, now, Math.random, "rennen");
+}
+
 export { chooseFamiliePartyJunction } from "./familieparty/logic";
 export { rallyeMinigameInput } from "./rallye/logic";
 export { rollRallye, RALLYE_MIN_PLAYERS, RALLYE_MAX_PLAYERS, RALLYE_MIN_ROUNDS, RALLYE_MAX_ROUNDS, RALLYE_DEFAULT_ROUNDS } from "./rallye/logic";

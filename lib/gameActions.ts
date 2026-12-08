@@ -44,6 +44,7 @@ import {
   decideFamiliePartyPracticeTurn,
   practiceFamiliePartyMinigameTurn,
   offerFamiliePartyLobbyPracticeTurn,
+  offerFamiliePartyLobbyRaceTurn,
   chooseFamiliePartyJunction,
 } from "./games/engine";
 import type { GameId, NewPlayer } from "./games/engine";
@@ -647,6 +648,18 @@ export async function familiepartyLobbyPracticeAction(formData: FormData): Promi
   mutateRoom(code, (room) => {
     try {
       return offerFamiliePartyLobbyPracticeTurn(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyLobbyRaceAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      return offerFamiliePartyLobbyRaceTurn(room, me.id, Date.now());
     } catch {
       return room;
     }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   familiepartyLobbyPracticeAction,
+  familiepartyLobbyRaceAction,
   familiepartyPracticeAction,
   quizAnswerAction,
   reactionPressAction,
@@ -198,6 +199,17 @@ export default function RoomController({
               </button>
               <p className="gamepad__hint">
                 Eine Karte aus dem Katalog ohne Taler, Rekord oder Wertung.
+              </p>
+            </form>
+          ) : null}
+          {isHost && room.game === "familieparty" && room.players.length >= 2 ? (
+            <form action={familiepartyLobbyRaceAction} className="gamepad__startform">
+              <input type="hidden" name="code" value={code} />
+              <button type="submit" className="btn btn--quiet">
+                Rennen üben
+              </button>
+              <p className="gamepad__hint">
+                Hafenlauf zum Steuerung lernen: Pfeiltasten, Leertaste oder Enter. Zählt nicht.
               </p>
             </form>
           ) : null}

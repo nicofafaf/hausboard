@@ -304,3 +304,12 @@ Schild schützt nicht vor Duell-Einsätzen. Aussetzer gilt nicht im Duell.
 - Renn-Tastatur: Pfeile plus Leertaste/Enter, Fokusring 3 px; ein Browserbeleg
   für ein echtes Rennen fehlt noch.
 - Offen: Renn-Beleg im Browser, echtes Zweitgerät, GLB-Einbau, Push.
+
+## 13. Nachzug: Rennen üben
+
+- Die Lobby bietet neben „Übungskarte ausprobieren“ jetzt „Rennen üben“ an:
+  ein `hafenlauf…` als Übungsrunde ohne Wertung, damit die TV-Tastatur vor dem
+  ersten echten Rennen geübt werden kann.
+- Offen bleiben der Browserbeleg für ein Rennen
+  (`ecc-race-tv-1280-keyboard.png`) und die gemessenen 44-px-Zahlen der zwei
+  TV-Links; das Browser-Werkzeug war im Chat nicht mehr verfügbar.

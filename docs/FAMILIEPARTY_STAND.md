@@ -810,7 +810,7 @@ Zufall es zieht.
 | Befehl | Ergebnis |
 | --- | --- |
 | `npx tsc --noEmit` | 0 |
-| `npx vitest run` | 988 Tests in 126 Dateien grün |
+| `npx vitest run` | 990 Tests in 126 Dateien grün |
 | `npm run build` | 0 |
 
 ### Offen
@@ -819,3 +819,20 @@ Zufall es zieht.
   `ecc-race-tv-1280-keyboard.png` fehlt).
 - 44-px-Ziele der beiden TV-Links im Browser messen.
 - Echtes Zweitgerät, GLB-Einbau, Push.
+
+### 4. „Rennen üben“ in der Lobby
+
+Die Rennen sind Legacy-Karten und kamen bisher nur als Glücksrunde. Jetzt hat
+die Lobby der Gastgeber-Person einen zweiten Knopf, **„Rennen üben“**
+(`offerFamiliePartyLobbyRaceTurn`): Er bietet einen `hafenlauf…` als
+Übungsrunde an, mit derselben Bühne am TV und derselben Regel wie die
+Übungskarte – „ÜBUNG · ZÄHLT NICHT“, keine Taler, kein Rekord, kein Album-
+Eintrag, danach zurück in die Lobby.
+
+- Test: `practice-lobby.test.ts` prüft Angebot (Renn-ID), Übungsdurchlauf,
+  gleiche Taler vorher/nachher, leere `scores`/`awards`/`newRecordIds`,
+  leeres Album, leere Historie, keinen Eintrag in `eveningRecords`.
+- Was noch fehlt: der Browserbeleg. Das Browser-Werkzeug ist in diesem Chat
+  nicht mehr verfügbar, deshalb gibt es weder
+  `ecc-race-tv-1280-keyboard.png` noch die gemessenen Zahlen der zwei
+  44-px-Links. Beides bleibt offen.

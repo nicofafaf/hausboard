@@ -67,6 +67,7 @@ import type {
 } from "./minigames/types";
 import type { AnyGameId } from "./minigames/catalog";
 import { implementedCatalogCards } from "./minigames/deck";
+import { RACE_CARDS } from "./minigames/race";
 import { familyPracticeSeen, rememberFamilyPracticeSeen } from "./practice-seen";
 import { writeFamilyPartyRecords } from "./records";
 
@@ -1158,11 +1159,13 @@ function minigameSetup(
 /**
  * Übungsangebot in der Lobby: eine Karte aus dem Katalog, bevor die Partie
  * läuft. Es zählt nicht, kostet nichts und führt danach zurück in die Lobby.
+ * Mit `pool: "rennen"` kommt eine Legacy-Rennstrecke – zum Steuerung lernen.
  */
 export function offerFamiliePartyLobbyPractice(
   room: FamiliePartyRoom,
   now: number = Date.now(),
   random: () => number = Math.random,
+  pool: "katalog" | "rennen" = "katalog",
 ): FamiliePartyRoom {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   if (room.phase !== "lobby") throw new Error("Üben geht in der Lobby.");
@@ -1170,9 +1173,10 @@ export function offerFamiliePartyLobbyPractice(
   if (room.players.length < FAMILIE_PARTY_MIN_PLAYERS) {
     throw new Error(`Üben braucht mindestens ${FAMILIE_PARTY_MIN_PLAYERS} Personen.`);
   }
-  const cards = implementedCatalogCards()
-    .map((card) => card.id as FamilyMinigameId)
-    .filter((id) => FAMILY_MINIGAME_IDS.includes(id));
+  const cards = (pool === "rennen"
+    ? RACE_CARDS.map((card) => card.id as FamilyMinigameId)
+    : implementedCatalogCards().map((card) => card.id as FamilyMinigameId)
+  ).filter((id) => FAMILY_MINIGAME_IDS.includes(id));
   if (cards.length === 0) return room;
   const index = Math.min(cards.length - 1, Math.floor(random() * cards.length));
   const next = startFamiliePartyMinigame(room, "lobby", now, random, "wurf", cards[index], {
