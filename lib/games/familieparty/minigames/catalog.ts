@@ -227,6 +227,43 @@ export const FAMILY_MINIGAME_META: Record<FamilyMinigameId, FamilyMinigameMeta> 
     practiceMs: 15_000,
     goal: "Im echten Spiel zählen die richtigen Nachbarschaftspaare; „Fertig“ in der Zeit gibt ein Paar Bonus.",
   },
+  /* Etappe 2: Karten 07 bis 12. Zeitspiele üben 15 Sekunden, Schätzspiele 20. */
+  "karte-07-stadtgalerie-farbcode": {
+    form: "time",
+    metric: metric("luecken", "Richtige Lücken", "Lücken", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel zählt jede richtig gefüllte Lücke; die längste Serie entscheidet den Gleichstand.",
+  },
+  "karte-08-neckarsteg-pegel": {
+    form: "estimate",
+    metric: metric("abweichung", "Abweichung", "cm", "lower"),
+    practiceMs: 20_000,
+    goal: "Im echten Spiel gewinnt die kleinste Abweichung zum echten Pegelstand in Zentimetern.",
+  },
+  "karte-09-deutschhof-was-passt-nicht": {
+    form: "time",
+    metric: metric("treffer", "Treffer", "Treffer", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel zählt jedes gefundene falsche Motiv; ein Fehltipp kostet 200 ms.",
+  },
+  "karte-10-wartberg-hoehenblick": {
+    form: "estimate",
+    metric: metric("abweichung", "Abweichung", "m", "lower"),
+    practiceMs: 20_000,
+    goal: "Im echten Spiel gewinnt die kleinste Abweichung zur belegten Höhe des Bauwerks.",
+  },
+  "karte-11-theresienwiese-lueckenlauf": {
+    form: "time",
+    metric: metric("abweichung", "Abstand zur Lücke", "%", "lower"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel zählt der beste der drei Versuche; die Lückenmitte bringt den Bonus.",
+  },
+  "karte-12-schleuse-torpuzzle": {
+    form: "time",
+    metric: metric("sekunden", "Zeit bis Tor offen", "s", "lower"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel zählt die Zeit, bis alle drei Ringe gleichzeitig auf ihren Marken sitzen.",
+  },
 };
 
 export function familyMinigameMeta(id: FamilyMinigameId): FamilyMinigameMeta {
@@ -371,12 +408,12 @@ export const MINIGAME_CATALOG: readonly FamilyCatalogGame[] = [
   entry("karte-04-neckarturm-wie-weit", "Neckarturm: Wie weit?", "Neckarturm", "Heilbronn Mitte", "ffa", 10, ["D"], "zwei Kartenmarker mit Dehnungslinie", true),
   entry("karte-05-altstadt-wo-war-das", "Altstadt: Wo war das?", "Neckarsulm Altstadt", "Neckarsulm", "ffa", 12, ["D"], "Fotorahmen über einem 5×4-Felderraster", true),
   entry("karte-06-rathaus-sortieren", "Rathaus: Sortieren", "Marktplatz mit Rathaus", "Heilbronn Mitte", "ffa", 15, ["A"], "vier Stufen", true),
-  entry("karte-07-stadtgalerie-farbcode", "Stadtgalerie: Farbcode", "Stadtgalerie", "Bildung", "ffa", 10, ["B"], "drei Formen, eine Lücke"),
-  entry("karte-08-neckarsteg-pegel", "Neckarsteg: Pegel", "Neckarsteg", "Neckar", "ffa", 10, ["D"], "Wasserlinie am Steg"),
-  entry("karte-09-deutschhof-was-passt-nicht", "Deutschhof: Was passt nicht?", "Deutschhof", "Bildung", "ffa", 8, ["A"], "sechs Motive, eines passt nicht"),
-  entry("karte-10-wartberg-hoehenblick", "Wartberg: Höhenblick", "Wartberg", "Böckingen & draußen", "ffa", 10, ["D"], "Skyline mit Maßstab"),
-  entry("karte-11-theresienwiese-lueckenlauf", "Theresienwiese: Lückenlauf", "Theresienwiese", "Böckingen & draußen", "ffa", 8, ["B"], "Papierband mit Lücke"),
-  entry("karte-12-schleuse-torpuzzle", "Schleuse: Torpuzzle", "Schleuse Horkheim", "Neckar", "ffa", 12, ["B"], "drei Ringe im Tor"),
+  entry("karte-07-stadtgalerie-farbcode", "Stadtgalerie: Farbcode", "Stadtgalerie", "Bildung", "ffa", 10, ["B"], "drei Formen, eine Lücke", true),
+  entry("karte-08-neckarsteg-pegel", "Neckarsteg: Pegel", "Neckarsteg", "Neckar", "ffa", 10, ["D"], "Wasserlinie am Steg", true),
+  entry("karte-09-deutschhof-was-passt-nicht", "Deutschhof: Was passt nicht?", "Deutschhof", "Bildung", "ffa", 8, ["A"], "sechs Motive, eines passt nicht", true),
+  entry("karte-10-wartberg-hoehenblick", "Wartberg: Höhenblick", "Wartberg", "Böckingen & draußen", "ffa", 10, ["D"], "Skyline mit Maßstab", true),
+  entry("karte-11-theresienwiese-lueckenlauf", "Theresienwiese: Lückenlauf", "Theresienwiese", "Böckingen & draußen", "ffa", 8, ["B"], "Papierband mit Lücke", true),
+  entry("karte-12-schleuse-torpuzzle", "Schleuse: Torpuzzle", "Schleuse Horkheim", "Neckar", "ffa", 12, ["B"], "drei Ringe im Tor", true),
   entry("karte-13-neckarsteg-doppelpass", "Neckarsteg: Doppelpass", "Neckarsteg", "Neckar", "team", 12, ["C"], "zwei Hände, ein Ball"),
   entry("karte-14-nsu-museum-zwillingsblick", "NSU-Museum: Zwillingsblick", "Zweirad- und NSU-Museum", "Neckarsulm", "team", 12, ["C"], "Auge und Hand"),
   entry("karte-15-stadtgalerie-team-tresor", "Stadtgalerie: Team-Tresor", "Stadtgalerie", "Bildung", "team", 12, ["C"], "zwei Schlüsselhälften"),

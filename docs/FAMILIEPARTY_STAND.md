@@ -183,3 +183,95 @@ den Fall mit einem festen Zufallswert als Regression fest.
   und die Karte fällt aus dem Deck – ein Platzhalterbild gibt es nicht.
 - Geprüft wurde am selben Rechner (TV 1280, Handy 390 und 320). Ein echtes
   Zweitgerät und ein Deploy waren nicht Teil dieser Runde.
+
+## Etappe 2 – Karten 07 bis 12
+
+Die Karten 07 bis 12 sind gebaut, im Katalog als `implemented: true` markiert
+und über `FAMILY_MINIGAME_IDS` im Modulbestand. Zwölf der 30 Katalogkarten sind
+damit spielbar; die Deck-Gewichtung blieb unverändert.
+
+| Karte | Datei | Form | Dauer | Wertung |
+| --- | --- | --- | --- | --- |
+| 07 Stadtgalerie: Farbcode | `minigame-07-stadtgalerie-farbcode.ts` | Zeit | 10 s | richtig gefüllte Lücken; die längste Serie entscheidet den Gleichstand |
+| 08 Neckarsteg: Pegel | `minigame-08-neckarsteg-pegel.ts` | Schätzen | 10 s | kleinste Abweichung zum Stand nach Ablauf der Zeit in Zentimetern |
+| 09 Deutschhof: Was passt nicht? | `minigame-09-deutschhof-was-passt-nicht.ts` | Zeit | 8 s | gefundene falsche Motive; ein Fehltipp kostet 200 ms Sperre |
+| 10 Wartberg: Höhenblick | `minigame-10-wartberg-hoehenblick.ts` | Schätzen | 10 s | kleinste Abweichung zur belegten Bauwerkshöhe |
+| 11 Theresienwiese: Lückenlauf | `minigame-11-theresienwiese-lueckenlauf.ts` | Zeit | 8 s | bester von drei Versuchen; Lückenmitte bringt den Bonus |
+| 12 Schleuse: Torpuzzle | `minigame-12-schleuse-torpuzzle.ts` | Zeit | 12 s | Zeit, bis alle drei Ringe gleichzeitig auf ihren Marken sitzen |
+
+Übungsrunden: 15 s für die Zeitspiele, 20 s für die beiden Schätzspiele. Die
+Übung läuft gemeinsam am TV, zählt keine Taler und schreibt keinen Rekord.
+
+### Belegte Zahlen statt Platzhalter
+
+- **Karte 08** nutzt den Pegel HEILBRONN SCHLEUSE UP (Neckar-km 113,3,
+  Pegelnullpunkt 148,82 m ü. NHN) mit dem am 07.12.2026 veröffentlichten Stand
+  von 218 cm. Quelle: PEGELONLINE der Wasserstraßen- und Schifffahrtsverwaltung
+  des Bundes, Datenlizenz Deutschland – Zero 2.0. Die Hochwassergrenze ist der
+  Meldewasserstand 500 cm des HMO-Pegels Lauffen/Neckar (HMO-Nr. 24), der an die
+  Integrierte Leitstelle Heilbronn meldet – Quelle: Hochwassermeldeordnung
+  Baden-Württemberg, Fassung 1. April 2025. Der Anstieg innerhalb der zehn
+  Sekunden ist Spielrahmen, kein Messwert, und steht so im Code.
+- **Karte 10** schätzt nur Höhen, die belegt sind: Kiliansturm 62 m (Stadt
+  Heilbronn, Tourismus), Wartbergturm ca. 22,5 m (Wikipedia, Liste der
+  Baudenkmäler in Heilbronn), Neckarturm rund 45 m (goruma, Heilbronn). Die
+  Quelle steht am TV unter der Auflösung.
+- **Karte 07 und 09** arbeiten ohne Bilder: Formen und Motivnamen stehen als
+  Text im DOM. Die Motive in Karte 09 sind echte Orte und Dinge aus Heilbronn
+  und dem Umland.
+
+### Was außerdem entstand
+
+- `types.ts`: sechs IDs, `unit` an der Handy-Aufgabe (Karte 08 schätzt in
+  Zentimetern, Karte 10 in Metern).
+- `FamiliePartyPad.tsx`: Regler zeigt die Einheit der Karte an, statt überall
+  Meter anzunehmen.
+- `app/familieparty.css`: Raster mit sechs, sieben und zehn Spalten; lange
+  Motivnamen brechen im Knopf um; bei 320 px kleinere Schrift, damit die
+  Trefferflächen mindestens 44 px bleiben.
+
+### Tests
+
+| Test | Inhalt |
+| --- | --- |
+| `minigame-07-stadtgalerie-farbcode.test.ts` | ein Tipp je Muster, Trefferzählung, Serie, Übung ohne Wertung |
+| `minigame-08-neckarsteg-pegel.test.ts` | belegter Startstand, Zielstand, Abweichung, Einheit cm, Übung ohne Wertung |
+| `minigame-09-deutschhof-was-passt-nicht.test.ts` | 200-ms-Sperre nach Fehltipp, Treffer, Raster am Handy, Übung ohne Wertung |
+| `minigame-10-wartberg-hoehenblick.test.ts` | belegte Höhen, Abweichung, Regler bis 400 m, Übung ohne Wertung |
+| `minigame-11-theresienwiese-lueckenlauf.test.ts` | Zeigerstellung, bester von drei Versuchen, kein vierter Versuch, Übung ohne Wertung |
+| `minigame-12-schleuse-torpuzzle.test.ts` | Einrasten auf der Marke, Sperre bei Fehltipp, Zeit bis Tor offen, Übung ohne Wertung |
+| `karten-partie.test.ts` | zwei vollständige Partien: eine mit den sechs Karten aus Etappe 1, eine mit den sechs aus Etappe 2 |
+| `minigame-pool.test.ts`, `choice.test.ts`, `catalog-v2.test.ts` | Zählungen nachgezogen: 43 Module im Pool, 17 Zeit / 8 Rennen / 7 Überleben / 11 Schätzen, zwölf fertige Karten |
+
+Die Partie mit allen zwölf Karten in einem Lauf endet nach achtzehn Feldern an
+der Schleuse; deshalb laufen die zwölf Karten als zwei vollständige Partien,
+damit jede Karte wirklich auf den Tisch kommt.
+
+### Screenshots
+
+In `docs/screenshots/`, je Karte am TV mit 1280 × 720 und am Handy mit
+390 × 844 und 320 × 568:
+
+`karte-07-stadtgalerie-farbcode-…`, `karte-08-neckarsteg-pegel-…`,
+`karte-09-deutschhof-was-passt-nicht-…`, `karte-10-wartberg-hoehenblick-…`,
+`karte-11-theresienwiese-lueckenlauf-…`, `karte-12-schleuse-torpuzzle-…`
+(jeweils `-tv-1280.png`, `-pad-390.png`, `-pad-320.png`).
+
+### Prüfungen
+
+| Befehl | Ergebnis |
+| --- | --- |
+| `npx tsc --noEmit` | 0 |
+| `npx vitest run` | 905 Tests in 103 Dateien grün |
+| `npm run build` | 0 |
+
+### Grenzen dieser Runde
+
+- Die Screenshots entstanden wieder über eine temporäre Entwicklungsroute, die
+  die jeweilige Karte direkt startet; die Route ist gelöscht und nicht im
+  Commit.
+- Die Hochwassermarke liegt bei 500 cm und damit außerhalb der 300-cm-Skala des
+  Reglers; sie steht deshalb als beschrifteter Hinweis am TV, nicht als Strich
+  im Band.
+- Geprüft wurde am selben Rechner (TV 1280, Handy 390 und 320), kein
+  Zweitgerät, kein Deploy, kein Push.

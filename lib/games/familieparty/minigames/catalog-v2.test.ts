@@ -82,7 +82,7 @@ describe("FamilieParty – 30er-Katalog (Etappe 0)", () => {
     }
   });
 
-  it("führt die ersten sechs Karten als fertig und die übrigen 24 als offen", () => {
+  it("führt die ersten zwölf Karten als fertig und die übrigen 18 als offen", () => {
     const fertig = MINIGAME_CATALOG.filter((game) => game.implemented).map((game) => game.id);
     expect(fertig).toEqual([
       "karte-01-hafen-blitz",
@@ -91,8 +91,14 @@ describe("FamilieParty – 30er-Katalog (Etappe 0)", () => {
       "karte-04-neckarturm-wie-weit",
       "karte-05-altstadt-wo-war-das",
       "karte-06-rathaus-sortieren",
+      "karte-07-stadtgalerie-farbcode",
+      "karte-08-neckarsteg-pegel",
+      "karte-09-deutschhof-was-passt-nicht",
+      "karte-10-wartberg-hoehenblick",
+      "karte-11-theresienwiese-lueckenlauf",
+      "karte-12-schleuse-torpuzzle",
     ]);
-    expect(MINIGAME_CATALOG.filter((game) => !game.implemented)).toHaveLength(24);
+    expect(MINIGAME_CATALOG.filter((game) => !game.implemented)).toHaveLength(18);
     expect(MINIGAME_CATALOG.every((game) => game.legacy === false)).toBe(true);
     expect(LEGACY_MINIGAMES).toHaveLength(8);
     expect(LEGACY_MINIGAMES.every((game) => game.implemented && game.legacy)).toBe(true);

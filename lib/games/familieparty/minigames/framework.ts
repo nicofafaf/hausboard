@@ -61,6 +61,12 @@ export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
   "karte-04-neckarturm-wie-weit",
   "karte-05-altstadt-wo-war-das",
   "karte-06-rathaus-sortieren",
+  "karte-07-stadtgalerie-farbcode",
+  "karte-08-neckarsteg-pegel",
+  "karte-09-deutschhof-was-passt-nicht",
+  "karte-10-wartberg-hoehenblick",
+  "karte-11-theresienwiese-lueckenlauf",
+  "karte-12-schleuse-torpuzzle",
 ];
 
 /** Die fünf Flaggschiffe ersetzen die alten Platzhalter im Partiemodus. */

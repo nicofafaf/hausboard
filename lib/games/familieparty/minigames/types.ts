@@ -43,7 +43,14 @@ export type FamilyMinigameId =
   | "karte-03-merkfolge-kilianskirche"
   | "karte-04-neckarturm-wie-weit"
   | "karte-05-altstadt-wo-war-das"
-  | "karte-06-rathaus-sortieren";
+  | "karte-06-rathaus-sortieren"
+  // Etappe 2: Karten 07 bis 12.
+  | "karte-07-stadtgalerie-farbcode"
+  | "karte-08-neckarsteg-pegel"
+  | "karte-09-deutschhof-was-passt-nicht"
+  | "karte-10-wartberg-hoehenblick"
+  | "karte-11-theresienwiese-lueckenlauf"
+  | "karte-12-schleuse-torpuzzle";
 
 export type FamilyMinigameMode = "ffa" | "team" | "duel";
 
@@ -243,6 +250,8 @@ export interface FamilyMinigamePhoneTask {
   layout?: "zones";
   /** Eigene Beschriftung des Bestätigen-Knopfs (Range-Spiele). */
   confirmLabel?: string;
+  /** Einheit der Regler-Anzeige; ohne Angabe Meter. */
+  unit?: string;
   /** Optionale Zweitsteuerung; bleibt am Handy, nie am TV. */
   controls?: ("hold" | "release" | "open")[];
   /** Beschriftete Hand für die Übung, z. B. „Daumen halten“. */

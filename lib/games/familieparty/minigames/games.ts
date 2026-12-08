@@ -26,6 +26,12 @@ import merkfolgeKilianskirche from "./minigame-03-merkfolge-kilianskirche";
 import neckarturmWieWeit from "./minigame-04-neckarturm-wie-weit";
 import altstadtWoWarDas from "./minigame-05-altstadt-wo-war-das";
 import rathausSortieren from "./minigame-06-rathaus-sortieren";
+import stadtgalerieFarbcode from "./minigame-07-stadtgalerie-farbcode";
+import neckarstegPegel from "./minigame-08-neckarsteg-pegel";
+import deutschhofWasPasstNicht from "./minigame-09-deutschhof-was-passt-nicht";
+import wartbergHoehenblick from "./minigame-10-wartberg-hoehenblick";
+import theresienwieseLueckenlauf from "./minigame-11-theresienwiese-lueckenlauf";
+import schleuseTorpuzzle from "./minigame-12-schleuse-torpuzzle";
 
 function clone<T>(value: T): T {
   return structuredClone(value);
@@ -995,6 +1001,12 @@ export const KARTEN_MODULES = {
   "karte-04-neckarturm-wie-weit": neckarturmWieWeit,
   "karte-05-altstadt-wo-war-das": altstadtWoWarDas,
   "karte-06-rathaus-sortieren": rathausSortieren,
+  "karte-07-stadtgalerie-farbcode": stadtgalerieFarbcode,
+  "karte-08-neckarsteg-pegel": neckarstegPegel,
+  "karte-09-deutschhof-was-passt-nicht": deutschhofWasPasstNicht,
+  "karte-10-wartberg-hoehenblick": wartbergHoehenblick,
+  "karte-11-theresienwiese-lueckenlauf": theresienwieseLueckenlauf,
+  "karte-12-schleuse-torpuzzle": schleuseTorpuzzle,
 } as const;
 
 export const FAMILY_MINIGAME_MODULES = {

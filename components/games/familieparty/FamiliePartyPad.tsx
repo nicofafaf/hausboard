@@ -276,12 +276,13 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
     const min = task.min ?? 0;
     const max = task.max ?? 100;
     const step = task.step ?? 1;
+    const unit = task.unit ?? "m";
     return (
       <div className="fp-pad__task">
         <p className="fp-pad__status">{task.instruction}</p>
         {task.detail ? <p className="gamepad__hint">{task.detail}</p> : null}
         <div className="fp-pad__range">
-          <output aria-live="polite">{range} m</output>
+          <output aria-live="polite">{range} {unit}</output>
           <input
             type="range"
             min={min}
@@ -290,11 +291,11 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
             value={range}
             onChange={(event) => setRange(Number(event.target.value))}
             disabled={task.disabled}
-            aria-label="Strecke in Metern"
+            aria-label={`Wert in ${unit}`}
           />
           <span className="fp-pad__range-ends" aria-hidden>
-            <span>{min} m</span>
-            <span>{max} m</span>
+            <span>{min} {unit}</span>
+            <span>{max} {unit}</span>
           </span>
         </div>
         <form action={familiepartyMinigameInputAction}>
