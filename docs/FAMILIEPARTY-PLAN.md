@@ -241,6 +241,16 @@ Schild schützt nicht vor Duell-Einsätzen. Aussetzer gilt nicht im Duell.
 - Kompletter Ablauf: Lobby, Zug, Gabelung, Duell, Minispiel, Ziel, Finale.
 - Screenshots und Doku.
 
+### Umsetzungsstand ab Phase 5
+
+- Die neue Bühne läuft unter `/familieparty/brett` als lokaler Brettabend:
+  TV und Handy sind getrennte Oberflächen, das Gerät wandert weiter.
+- Die bestehende Raum-/Reconnect-Runde unter `/spiele/familieparty/[code]`
+  bleibt unverändert; die neue lokale Runde ersetzt sie noch nicht.
+- Minispiele laufen als Durchgänge pro Person mit derselben Karte und demselben
+  Seed, damit alle dieselbe Aufgabe sehen. Die Wertung bleibt 10/5/3/1.
+- Das Karten-Minispiel nutzt die vorhandenen Foto-Orte aus „Wo liegt was?“.
+
 ## 10. Nicht-Ziele
 
 - Kein Deploy.
