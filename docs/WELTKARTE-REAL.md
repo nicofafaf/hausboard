@@ -119,7 +119,7 @@ Die Marke „Horkheim-Schleuse" startet auf Feld 19 und wandert:
 
 ```text
 19 Schleuse
-→ 1 Marktplatz
+→ 1 Museum
 → 7 Laube
 → 10 Scala
 → 13 Taler-Runde

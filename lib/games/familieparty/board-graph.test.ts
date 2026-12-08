@@ -214,7 +214,7 @@ describe("FamilieParty – Weg-Graph", () => {
   it("lässt das Ziel über sechs Positionen wandern und meidet Gabelungen", () => {
     expect(BOARD_GOAL_POSITIONS).toEqual([
       "local-schleuse-horkheim",
-      "local-marktplatz",
+      "local-museum",
       "local-laube",
       "local-scala",
       "taler-runde-weg",
@@ -228,12 +228,12 @@ describe("FamilieParty – Weg-Graph", () => {
       expect(boardNode(goal)).toBeTruthy();
     }
 
-    expect(nextBoardGoal("local-schleuse-horkheim")).toBe("local-marktplatz");
+    expect(nextBoardGoal("local-schleuse-horkheim")).toBe("local-museum");
     expect(nextBoardGoal("schluesselfund-rostig")).toBe("local-schleuse-horkheim");
 
     expect(() => claimBoardGoal(boardGoalNode(), "local-museum")).toThrow();
     const next = claimBoardGoal(boardGoalNode(), boardGoalNode());
-    expect(next).toBe("local-marktplatz");
+    expect(next).toBe("local-museum");
     expect(next).not.toBe(boardGoalNode());
   });
 

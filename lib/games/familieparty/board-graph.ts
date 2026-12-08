@@ -297,7 +297,7 @@ export const BOARD_EDGES: readonly BoardEdge[] = [
  */
 export const BOARD_GOAL_POSITIONS: readonly string[] = [
   "local-schleuse-horkheim",
-  "local-marktplatz",
+  "local-museum",
   "local-laube",
   "local-scala",
   "taler-runde-weg",
