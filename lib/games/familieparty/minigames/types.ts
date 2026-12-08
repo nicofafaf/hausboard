@@ -68,7 +68,11 @@ export type FamilyMinigameId =
   | "karte-24-schleuse-zweikampf"
   | "karte-25-deutschhof-reizbild"
   | "karte-26-neckarturm-turmduell"
-  | "karte-27-altstadt-brezelduell";
+  | "karte-27-altstadt-brezelduell"
+  // Etappe 6: Duell II, Karten 28 bis 30.
+  | "karte-28-bukowski-nachtduell"
+  | "karte-29-neckarsteg-pegelduell"
+  | "karte-30-wartberg-gipfelduell";
 
 export type FamilyMinigameMode = "ffa" | "team" | "duel";
 

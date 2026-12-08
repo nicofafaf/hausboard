@@ -47,6 +47,9 @@ import schleuseZweikampf from "./minigame-24-schleuse-zweikampf";
 import deutschhofReizbild from "./minigame-25-deutschhof-reizbild";
 import neckarturmTurmduell from "./minigame-26-neckarturm-turmduell";
 import altstadtBrezelduell from "./minigame-27-altstadt-brezelduell";
+import bukowskiNachtduell from "./minigame-28-bukowski-nachtduell";
+import neckarstegPegelduell from "./minigame-29-neckarsteg-pegelduell";
+import wartbergGipfelduell from "./minigame-30-wartberg-gipfelduell";
 
 function clone<T>(value: T): T {
   return structuredClone(value);
@@ -1037,6 +1040,9 @@ export const KARTEN_MODULES = {
   "karte-25-deutschhof-reizbild": deutschhofReizbild,
   "karte-26-neckarturm-turmduell": neckarturmTurmduell,
   "karte-27-altstadt-brezelduell": altstadtBrezelduell,
+  "karte-28-bukowski-nachtduell": bukowskiNachtduell,
+  "karte-29-neckarsteg-pegelduell": neckarstegPegelduell,
+  "karte-30-wartberg-gipfelduell": wartbergGipfelduell,
 } as const;
 
 export const FAMILY_MINIGAME_MODULES = {

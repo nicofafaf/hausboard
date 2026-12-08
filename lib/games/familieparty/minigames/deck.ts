@@ -186,15 +186,14 @@ export function implementedCatalogCards(): FamilyDeckCard[] {
 }
 
 /**
- * Legacy-Karten plus die fertigen Katalogkarten. Seit Etappe 5 sind die ersten
- * Duellkarten fertig, deshalb greifen die Team- und Duellgarantien jetzt
- * wirklich: `planFamilyPartyDeck` zieht Duelle und Teamkarten nach Plan, statt
- * sie nur zu erlauben. Bei zwei Personen bleiben Teamkarten draußen.
+ * Das Deck der vollständigen Partie: nur die 30 Katalogkarten.
+ *
+ * Seit Etappe 6 ist der Katalog vollständig, deshalb mischen die alten
+ * Legacy-Karten nicht mehr mit – sie hätten dieselben Spielideen ein zweites
+ * Mal ins Deck gebracht. Die Garantien (1/1/2/3/4 Duelle und Teamkarten bei
+ * 5/7/10/15/20 Runden) werden geplant, nicht nur erlaubt; bei zwei Personen
+ * bleiben Teamkarten draußen.
  */
 export function planEtappe1Deck(input: Omit<FamilyDeckInput, "cards" | "enforceGuarantees">): FamilyDeckCard[] {
-  const cards: FamilyDeckCard[] = [
-    ...LEGACY_MINIGAMES.map((game) => ({ id: game.id, mode: "ffa" as const })),
-    ...implementedCatalogCards(),
-  ];
-  return planFamilyPartyDeck({ ...input, cards, enforceGuarantees: true });
+  return planFamilyPartyDeck({ ...input, cards: implementedCatalogCards(), enforceGuarantees: true });
 }

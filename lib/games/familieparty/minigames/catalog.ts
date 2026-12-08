@@ -363,6 +363,29 @@ export const FAMILY_MINIGAME_META: Record<FamilyMinigameId, FamilyMinigameMeta> 
     practiceMs: 15_000,
     goal: "Im echten Spiel gewinnt die kleinste Summe der Abweichungen.",
   },
+  /* Etappe 6: Duell II. Merkfolge und Schätzung brauchen 20 s Übung, das
+   * Gipfelduell 15 s wie die schnelle Variante am Turm. */
+  "karte-28-bukowski-nachtduell": {
+    form: "time",
+    duelCapable: true,
+    metric: metric("schritte", "Längste Folge", "Schritte", "higher"),
+    practiceMs: 20_000,
+    goal: "Im echten Spiel zählt die längste fehlerfreie Folge; bei Gleichstand die schnellere Zeit.",
+  },
+  "karte-29-neckarsteg-pegelduell": {
+    form: "estimate",
+    duelCapable: true,
+    metric: metric("abweichung", "Abweichung", "cm", "lower"),
+    practiceMs: 20_000,
+    goal: "Im echten Spiel gewinnt die kleinste Abweichung; bei Gleichstand entscheidet das Stechen.",
+  },
+  "karte-30-wartberg-gipfelduell": {
+    form: "time",
+    duelCapable: true,
+    metric: metric("hoehe", "Höhe", "Griffe", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel zählt die Höhe nach achtzehn schnellen Griffen.",
+  },
 };
 
 export function familyMinigameMeta(id: FamilyMinigameId): FamilyMinigameMeta {
@@ -528,9 +551,9 @@ export const MINIGAME_CATALOG: readonly FamilyCatalogGame[] = [
   entry("karte-25-deutschhof-reizbild", "Deutschhof: Reizbild", "Deutschhof", "Bildung", "duel", 7, ["E"], "fünf Motive, ein Schatten", true),
   entry("karte-26-neckarturm-turmduell", "Neckarturm: Turmduell", "Neckarturm", "Heilbronn Mitte", "duel", 12, ["E"], "zwei Türme", true),
   entry("karte-27-altstadt-brezelduell", "Altstadt: Brezelduell", "Neckarsulm Altstadt", "Neckarsulm", "duel", 7, ["E"], "Brezel mit Mitte", true),
-  entry("karte-28-bukowski-nachtduell", "Bukowski: Nachtduell", "Bukowski, Hafenstraße 36", "Böckingen & draußen", "duel", 14, ["B", "E"], "flackerndes Licht, vier Formen"),
-  entry("karte-29-neckarsteg-pegelduell", "Neckarsteg: Pegelduell", "Neckarsteg", "Neckar", "duel", 7, ["D", "E"], "zwei Fähnchen am Wasser"),
-  entry("karte-30-wartberg-gipfelduell", "Wartberg: Gipfelduell", "Wartberg", "Böckingen & draußen", "duel", 12, ["E"], "zwei Kletterer an Griffen"),
+  entry("karte-28-bukowski-nachtduell", "Bukowski: Nachtduell", "Bukowski, Hafenstraße 36", "Böckingen & draußen", "duel", 14, ["B", "E"], "flackerndes Licht, vier Formen", true),
+  entry("karte-29-neckarsteg-pegelduell", "Neckarsteg: Pegelduell", "Neckarsteg", "Neckar", "duel", 7, ["D", "E"], "zwei Fähnchen am Wasser", true),
+  entry("karte-30-wartberg-gipfelduell", "Wartberg: Gipfelduell", "Wartberg", "Böckingen & draußen", "duel", 12, ["E"], "zwei Kletterer an Griffen", true),
 ];
 
 export const LEGACY_MINIGAMES: readonly FamilyLegacyGame[] = [

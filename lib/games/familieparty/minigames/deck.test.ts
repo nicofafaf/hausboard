@@ -159,7 +159,19 @@ describe("FamilieParty – Deck (Etappe 0)", () => {
     // sind erreichbar, nicht nur die freien Karten.
     for (const id of ids) expect(seen.has(id), id).toBe(true);
     expect(ids.filter((id) => modus(id) === "team")).toHaveLength(10);
-    expect(ids.filter((id) => modus(id) === "duel")).toHaveLength(5);
+    expect(ids.filter((id) => modus(id) === "duel")).toHaveLength(8);
+  });
+
+  it("deckt den vollständigen Katalog: 12 frei, 10 Team, 8 Duell", () => {
+    const katalog = MINIGAME_CATALOG.map((game) => ({ id: game.id, mode: game.mode, implemented: game.implemented }));
+    expect(katalog.filter((card) => card.mode === "ffa")).toHaveLength(12);
+    expect(katalog.filter((card) => card.mode === "team")).toHaveLength(10);
+    expect(katalog.filter((card) => card.mode === "duel")).toHaveLength(8);
+    expect(katalog.every((card) => card.implemented)).toBe(true);
+    // Das Deck zieht alle 30 – ohne Legacy-Karten, die dieselben Ideen doppeln.
+    const ids = implementedCatalogCards().map((card) => card.id);
+    expect(ids).toHaveLength(30);
+    expect(ids.some((id) => LEGACY_MINIGAMES.some((game) => game.id === id))).toBe(false);
   });
 
   it("greift jetzt wirklich: Team- und Duellkarten werden nach Plan gezogen", () => {

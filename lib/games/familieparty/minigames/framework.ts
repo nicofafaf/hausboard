@@ -82,6 +82,9 @@ export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
   "karte-25-deutschhof-reizbild",
   "karte-26-neckarturm-turmduell",
   "karte-27-altstadt-brezelduell",
+  "karte-28-bukowski-nachtduell",
+  "karte-29-neckarsteg-pegelduell",
+  "karte-30-wartberg-gipfelduell",
 ];
 
 /** Die fünf Flaggschiffe ersetzen die alten Platzhalter im Partiemodus. */

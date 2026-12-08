@@ -1839,11 +1839,35 @@
   text-align: center;
 }
 
+/*
+ * Sechzehn Pegelmarken (29) und achtzehn Griffe (30) brauchen vier bis fünf
+ * Reihen; mit voller Höhe schoben sie die Spielerzeilen unter den Fuß.
+ */
+.fp-game__grid--dense .fp-game__cell {
+  min-height: clamp(38px, 4vw, 62px);
+  padding: 4px 8px;
+  font-size: clamp(14px, 1.5vw, 22px);
+}
+
 .fp-game__cell.is-active {
   border-color: #8fd3bd;
   background: #1d5748;
   color: #eafff6;
   box-shadow: 0 0 26px rgba(94, 156, 139, 0.45);
+}
+
+/*
+ * Karte 28 (Nachtduell) taktet mit 1,4 Hz. Wer Bewegung reduziert haben will,
+ * bekommt statt harter Schaltwechsel ein weiches Ein- und Ausblenden.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .fp-game__cell {
+    transition:
+      background-color 900ms ease-in-out,
+      border-color 900ms ease-in-out,
+      color 900ms ease-in-out,
+      box-shadow 900ms ease-in-out;
+  }
 }
 
 .fp-game__cell.is-good {

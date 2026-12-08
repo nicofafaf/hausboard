@@ -486,7 +486,14 @@ function MinigamePanel({
   return (
     <section className="fp-pad__minigame" aria-live="polite" aria-label="Minispiel">
       <p className="fp-pad__kicker">
-        Minispiel · {game.mode === "team" ? "Team" : game.mode === "duel" ? "Duell" : "Jeder gegen jeden"}
+        Minispiel ·{" "}
+        {game.status === "uebung"
+          ? "Übung"
+          : game.mode === "team"
+            ? "Team"
+            : game.mode === "duel"
+              ? "Duell"
+              : "Jeder gegen jeden"}
       </p>
       <h3>{game.title}</h3>
       {game.status === "uebung" ? (

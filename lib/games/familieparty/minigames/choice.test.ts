@@ -72,14 +72,14 @@ describe("FamilieParty – 1-aus-3-Wahl", () => {
     expect(room.minigame?.gameId).toBe(first);
   });
 
-  it("hält die Verteilung 32 Zeit, 8 Rennen, 7 Überleben, 11 Schätzen", () => {
-    expect(FAMILY_MINIGAME_IDS).toHaveLength(58);
+  it("hält die Verteilung 34 Zeit, 8 Rennen, 7 Überleben, 12 Schätzen", () => {
+    expect(FAMILY_MINIGAME_IDS).toHaveLength(61);
     const counts: Record<string, number> = {};
     for (const id of FAMILY_MINIGAME_IDS) {
       const form = FAMILY_MINIGAME_META[id].form;
       counts[form] = (counts[form] ?? 0) + 1;
     }
-    expect(counts).toEqual({ time: 32, race: 8, survival: 7, estimate: 11 });
+    expect(counts).toEqual({ time: 34, race: 8, survival: 7, estimate: 12 });
     expect(FAMILY_MINIGAME_ACTIVE_IDS).toHaveLength(5);
     expect(FAMILY_MINIGAME_META.blitzduell.duelCapable).toBe(true);
     expect(FAMILY_MINIGAME_META.blindstopp.duelCapable).toBe(true);

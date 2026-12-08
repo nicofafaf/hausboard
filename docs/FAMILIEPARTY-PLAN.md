@@ -251,6 +251,22 @@ Schild schützt nicht vor Duell-Einsätzen. Aussetzer gilt nicht im Duell.
   Seed, damit alle dieselbe Aufgabe sehen. Die Wertung bleibt 10/5/3/1.
 - Das Karten-Minispiel nutzt die vorhandenen Foto-Orte aus „Wo liegt was?“.
 
+### Kartenstand (Etappe 6, 8. Dezember 2026)
+
+- 30 von 30 Katalogkarten sind gebaut und auf `implemented: true` – verteilt
+  auf 12 freie, 10 Team- und 8 Duellkarten. Jede Karte hat eine eigene Datei,
+  einen Meta-Eintrag mit `practiceMs` und einen eigenen Test.
+- Das Deck zieht nur noch diese 30 Karten; die acht Legacy-Einträge bleiben für
+  alte Räume, sind aber in keiner Partie mehr im Deck. Die Garantien planen bei
+  5/7/10/15/20 Runden 1/1/2/3/4 Duelle und dieselbe Zahl Teamkarten (bei zwei
+  Personen keine Teamkarten); über 300 Zufallsdecks kamen alle 30 Karten vor.
+- Alle 30 Übungsrunden laufen ohne Taler und ohne Rekordbuch
+  (`minigame-uebung.test.ts`), ein Komplettlauf über 30 Runden mit Shop und
+  Siegerehrung deckt alle Karten ab (`karten-komplett.test.ts`).
+- Offen bleiben die Grenzen aus dem Stand: kein Zweitgerät, kein Deploy, kein
+  Push, kein Gehörlosentest mit Personen; im Browser sind höchstens 20 Runden
+  einstellbar, der 30-Runden-Lauf ist ein Test.
+
 ## 10. Nicht-Ziele
 
 - Kein Deploy.

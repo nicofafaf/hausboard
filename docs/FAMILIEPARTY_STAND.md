@@ -624,3 +624,135 @@ Fehler 2 bis 4 stammen aus diesen Bildern.
   Personen fand nicht statt.
 - Geprüft wurde am selben Rechner (TV 1280, Handy 390 und 320), kein
   Zweitgerät, kein Deploy, kein Push.
+
+## Etappe 6 – Karten 28 bis 30, der Katalog ist vollständig
+
+Die drei letzten Duellkarten sind gebaut; alle 30 Katalogkarten stehen auf
+`implemented: true`. Brett, `logic.ts`, `board-*` und `economy` blieben
+unangetastet.
+
+| Karte | Datei | Form | Dauer | Wertung |
+| --- | --- | --- | --- | --- |
+| 28 Bukowski: Nachtduell | `minigame-28-bukowski-nachtduell.ts` | Zeit | 14 s | längste fehlerfreie Folge; bei Gleichstand die schnellere Zeit |
+| 29 Neckarsteg: Pegelduell | `minigame-29-neckarsteg-pegelduell.ts` | Schätzung | 7 s | kleinste Abweichung in cm; bei Gleichstand entscheidet das Stechen |
+| 30 Wartberg: Gipfelduell | `minigame-30-wartberg-gipfelduell.ts` | Zeit | 12 s | Höhe nach achtzehn Griffen |
+
+### Karte 28: vier Formen, 1,4 Hz
+
+Das Licht zeigt eine wachsende Folge aus vier Formen (Kreis, Kreuz, Stern,
+Welle), jede Person tippt gleichzeitig nach. Ein Schritt dauert 700 ms, davon
+350 ms an und 350 ms aus – das sind 1,4 Hz und damit deutlich unter der
+3-Hz-Grenze, ab der Flackern für Epilepsie gefährlich wird. Ein falscher Tipp
+beendet nur die eigene Folge; gewertet wird die längste fehlerfreie Folge,
+bei Gleichstand die frühere Zeit. `@media (prefers-reduced-motion: reduce)`
+blendet die Felder über 900 ms weich ein und aus, statt hart zu schalten.
+
+### Karte 29: echte Pegel, ein Stechen
+
+Fahne A steht am Pegelnullpunkt (0 cm), Fahne B auf dem belegten Stand von
+218 cm – dieselbe Quelle wie Karte 08 (PEGELONLINE, Stand 7. Dezember 2026,
+Abfluss Neckar). Am TV steht eine Skala von 0 bis 300 cm in 20-cm-Schritten,
+das Handy schätzt in Zentimetern. Beide schätzen gleichzeitig; nach 3,5 s
+beginnt das Stechen: dieselben Fahnen, aber ohne Teilung am TV. Gewertet wird
+die Summe aus erster Abweichung und Stechabweichung, wobei das Stechen
+höchstens 300 cm zählt – ohne Stechen bleibt es bei der ersten Schätzung.
+
+### Karte 30: schneller und härter als der Turm
+
+Der Unterschied zu Karte 26 steckt in Tempo und Strafe, nicht nur in der Zahl:
+ein Griff ist 650 ms offen statt 900 ms, das Trefferfenster ist 420 ms breit
+statt 700 ms, ab dem zwölften von achtzehn Griffen beschleunigt der Aufstieg
+auf 550 ms, und ein Fehlgriff kostet zwei Sprossen statt einer. Die Höhe kann
+nicht unter null fallen; am Ende zählt die Höhe, dann die Zahl der Griffe.
+
+### Deck-Zählung: Soll und Ist
+
+| Prüfung | Soll (Plan) | Ist |
+| --- | --- | --- |
+| Katalogkarten | 30 | 30 |
+| frei / Team / Duell | 12 / 10 / 8 | 12 / 10 / 8 |
+| `implemented` | 30 | 30 |
+| Duelle im Deck bei 5/7/10/15/20 Runden | 1/1/2/3/4 | 1/1/2/3/4 |
+| Teamkarten im Deck, ab drei Personen | wie Duelle | 1/1/2/3/4 |
+| Teamkarten bei zwei Personen | 0 | 0 |
+| erreichbare Karten über 300 Zufallsdecks | 30 | 30 |
+
+Die Gewichtung stimmt; die Ursache für die frühere Lücke lag nicht in der
+Erwartung, sondern im Deck: `planEtappe1Deck` mischte acht Legacy-Einträge
+(`blitzreaktion`, `zahlenjagd`, `merkfolge`, `schieber`, `schaetzen`,
+`sortieren`, `duelltipp`, `gedaechtniswette`) unter die Katalogkarten. Mit
+vollständigem Katalog hätten sie dieselben Ideen ein zweites Mal ins Deck
+gebracht, und bei 20 Runden wäre keine der 30 Karten sicher zweimal drangekommen.
+Das Deck zieht jetzt ausschließlich `implementedCatalogCards()`; die
+Legacy-Module bleiben für alte Räume erhalten und sind in keiner Partie mehr
+im Deck.
+
+### Übungsrunden und Komplettlauf
+
+- `minigame-uebung.test.ts` spielt alle 30 Karten je einmal als Übungsrunde
+  (`practice: true`) mit zwei Personen durch: Dauer gleich `practiceMs`, zwei
+  gewertete Zeilen mit endlichem Wert, TV-Bühne gefüllt, `writeFamilyPartyRecords`
+  schreibt nichts, das Rekordbuch bleibt leer. Neun Karten verlangen für eine
+  gültige Zeile die richtige Antwort (01, 02, 09, 14, 15, 17, 18, 20, 28); sie
+  stehen als `OHNE_BLINDLOESUNG` im Test und werden von ihren Kartentests
+  abgedeckt. Die übrigen 21 werten schon mit der ersten beliebigen Eingabe
+  gültig.
+- `karten-komplett.test.ts` spielt eine Partie mit drei Personen über 30 Runden,
+  in der jede der 30 Karten einmal in einer Ergebnisphase auftaucht. Weil
+  `FAMILIE_PARTY_DURATIONS` höchstens 20 Runden vergibt, setzt der Test die
+  Rundenzahl dieser einen Partie direkt auf 30 – eine zweite Partie wäre kein
+  Komplettlauf. Geprüft sind alle drei Modi (frei, Team, Duell), ein echter
+  Shop-Kauf (Fahrkarte, exakt 5 Taler) und die Siegerehrung
+  (`phase === "ergebnis"`, `winnerIds.length > 0`).
+
+### Gefundene und behobene Fehler
+
+1. **„Stechen ohne Skala“ stand schon in der ersten Runde.** Das Handy von
+   Karte 29 drehte die Bedingung um und blendete die Teilung zu früh aus. Jetzt
+   zeigt Runde 1 die Teilung, erst das Stechen nicht mehr.
+2. **Die Lösung von Karte 29 rechnete den Abstand falsch.** Sie zog die
+   Schätzung von 218 ab statt den Betrag der Abweichung zu nehmen, sodass eine
+   Schätzung über dem Ziel eine negative Abweichung ergab. Die Auflösung nutzt
+   jetzt `pegelduellAbweichung`.
+3. **Jede Fahne markierte zwei Skalenstriche.** Der Radius von 20 cm traf
+   benachbarte Marken; bei 20-cm-Teilung leuchteten drei Felder für zwei
+   Fahnen. Der Radius liegt jetzt bei 10 cm, jede Fahne hat genau eine Marke.
+4. **Der TV zeigte bei Karte 28 die Schrittzahl doppelt.** Unter „0 Schritte“
+   stand noch einmal eine 0. Dort steht jetzt der Stand der Ebene („1 / 3“).
+5. **Sechzehn und achtzehn Felder schoben die Spielerzeilen unter den Fuß.**
+   Mit voller Feldhöhe passten vier bis fünf Reihen nicht mehr über die
+   Spielerzeilen bei 1280 px. Ein `fp-game__grid--dense` verkleinert Felder ab
+   dreizehn Marken (Karten 29 und 30).
+6. **Die Übungsrunde hieß am Handy „Minispiel · Duell“.** Sie zeigt jetzt
+   „Minispiel · Übung“, passend zum Abzeichen „Übung · zählt nicht“.
+
+### Screenshots
+
+`docs/screenshots/` mit `karte-28-bukowski-nachtduell-…`,
+`karte-29-neckarsteg-pegelduell-…`, `karte-30-wartberg-gipfelduell-…` (jeweils
+`-tv-1280.png`, `-pad-390.png`, `-pad-320.png`) und je einer Übungsrunde pro
+Spiel (`karte-01-…-uebung.png` bis `karte-30-…-uebung.png`, Handy 390 px).
+Alle 39 wurden angesehen; die Fehler 1 bis 6 stammen aus diesen Bildern.
+
+### Prüfungen
+
+| Befehl | Ergebnis |
+| --- | --- |
+| `npx tsc --noEmit` | 0 |
+| `npx vitest run` | 984 Tests in 125 Dateien grün |
+| `npm run build` | 0 |
+
+### Grenzen dieser Runde
+
+- Die Screenshots entstanden über eine temporäre Entwicklungsroute, die eine
+  Karte in Runde 3 (Teilnehmer Selina und Nico) startet; die Route ist gelöscht
+  und nicht im Commit.
+- Die Übungsbilder zeigen die Übungsrunde, aber mit nachgestellten Eingaben:
+  bei Karten mit Merkfenster (03, 28) steht deshalb 0 auf dem Zettel. Dass die
+  Runde wirklich gewertet wird, deckt der Übungstest ab.
+- Je Karte ist ein Handy fotografiert; das zweite Handy zeigt dieselbe Karte
+  mit vertauschter Rolle, aber kein Bild.
+- Der Komplettlauf über 30 Runden läuft im Test, nicht im Browser; im Browser
+  sind höchstens 20 Runden einstellbar.
+- Geprüft wurde am selben Rechner (TV 1280, Handy 390 und 320), kein
+  Zweitgerät, kein Deploy, kein Push.
