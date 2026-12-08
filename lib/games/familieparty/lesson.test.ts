@@ -8,6 +8,7 @@ import {
   familyMinigameCatalog,
   startFamilyMinigameRun,
 } from "./minigames/framework";
+import { RACE_CARDS } from "./minigames/race";
 import {
   advanceFamilieParty,
   decideFamiliePartyPractice,
@@ -173,18 +174,29 @@ describe("Spielformen und Kernwerte", () => {
 
   it("Rennen endet beim ersten Ziel, ist nie unentschieden und lässt andere zu Ende laufen", () => {
     const w = run("hafenlauf");
+    const card = RACE_CARDS.find((entry) => entry.id === "hafenlauf")!;
     let first = w.run;
     let finishAt = 0;
-    for (let index = 0; index < 8; index += 1) {
-      finishAt = w.countdownEndsAt + 200 + index * 30;
-      first = applyFamilyMinigameInput(first, A.id, { kind: "tap" }, finishAt);
+    for (let index = 0; index < card.length; index += 1) {
+      finishAt = w.countdownEndsAt + 200 + index * 90;
+      first = applyFamilyMinigameInput(
+        first,
+        A.id,
+        { kind: "tap", value: index % 2 === 0 ? "left" : "right" },
+        finishAt,
+      );
     }
     expect(first.endsAt).toBe(Math.min(w.endsAt, finishAt + 5_000));
-    const afterA = applyFamilyMinigameInput(first, A.id, { kind: "tap" }, finishAt + 10);
+    const afterA = applyFamilyMinigameInput(first, A.id, { kind: "tap", value: "left" }, finishAt + 10);
     expect(afterA.state).toEqual(first.state);
     let second = first;
     for (let index = 0; index < 7; index += 1) {
-      second = applyFamilyMinigameInput(second, B.id, { kind: "tap" }, finishAt + 100 + index * 20);
+      second = applyFamilyMinigameInput(
+        second,
+        B.id,
+        { kind: "tap", value: index % 2 === 0 ? "left" : "right" },
+        finishAt + 100 + index * 20,
+      );
     }
     expect(second.state).not.toEqual(first.state);
     const evaluation = evaluateFamilyMinigame(second, second.endsAt);

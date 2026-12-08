@@ -103,6 +103,8 @@ import {
   familiePartyRanking,
   familiePartyWinnerNames,
   freeRollFamilieParty,
+  claimFamiliePartyTvController,
+  inputFamiliePartyTvMinigame,
   normalizeFamiliePartyConfig,
   resolveFamiliePartyField,
   restartFamilieParty,
@@ -1269,6 +1271,9 @@ export interface PublicFamiliePartyState {
   duelTargets: { id: string; name: string }[];
   messages: { id: string; fromId: string; fromName: string; toId: string; toName: string; text: string; at: number }[];
   minigame: PublicFamiliePartyMinigame | null;
+  /** Person, die am TV mit Pfeiltasten/Leertaste steuert (optional). */
+  tvPlayerId: string | null;
+  tvPlayerName: string | null;
   finale: PublicFamiliePartyFinale | null;
   album: PublicFamiliePartyAlbumEntry[];
   records: { gameId: import("./familieparty/minigames/types").FamilyMinigameId; line: string }[];
@@ -1883,6 +1888,8 @@ export function publicRoom(
       minigame: room.minigame
         ? publicFamiliePartyMinigame(room.minigame, room, isTv, viewerId, now, isSpectator)
         : null,
+      tvPlayerId: room.tvPlayerId ?? null,
+      tvPlayerName: nameOf(room.tvPlayerId ?? null),
       finale: publicFamiliePartyFinale(room, isTv || isSpectator, viewerId),
       album: (room.minigameAlbum ?? []).map((entry) => ({
         round: entry.round,
@@ -2041,6 +2048,24 @@ export function inputFamiliePartyMinigameTurn(
 ): Room {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   return inputFamiliePartyMinigame(room, playerId, input, now);
+}
+
+export function claimFamiliePartyTvControllerTurn(
+  room: Room,
+  playerId: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return claimFamiliePartyTvController(room, playerId, now);
+}
+
+export function inputFamiliePartyTvMinigameTurn(
+  room: Room,
+  input: FamilyMinigameInput,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return inputFamiliePartyTvMinigame(room, input, now);
 }
 
 export function buyFamiliePartyItemTurn(

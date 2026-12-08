@@ -33,6 +33,8 @@ import {
   useFamiliePartyItemTurn,
   startFamiliePartyMinigameTurn,
   inputFamiliePartyMinigameTurn,
+  inputFamiliePartyTvMinigameTurn,
+  claimFamiliePartyTvControllerTurn,
   challengeFamiliePartyDuelTurn,
   tapFamiliePartyDuelTurn,
   betFamiliePartyMinigameTurn,
@@ -467,6 +469,33 @@ export async function familiepartyMinigameInputAction(formData: FormData): Promi
   mutateRoom(code, (room) => {
     try {
       return inputFamiliePartyMinigameTurn(room, me.id, { kind, value, index, direction }, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyTvSeatAction(formData: FormData): Promise<void> {
+  const code = readField(formData, "code");
+  const playerId = readField(formData, "playerId");
+  mutateRoom(code, (room) => {
+    try {
+      return claimFamiliePartyTvControllerTurn(room, playerId, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyTvRaceInputAction(formData: FormData): Promise<void> {
+  const code = readField(formData, "code");
+  const kind = readField(formData, "kind") as FamilyMinigameInput["kind"];
+  const rawValue = readField(formData, "value");
+  const numeric = Number(rawValue);
+  const value = rawValue === "" ? undefined : Number.isFinite(numeric) ? numeric : rawValue;
+  mutateRoom(code, (room) => {
+    try {
+      return inputFamiliePartyTvMinigameTurn(room, { kind, value }, Date.now());
     } catch {
       return room;
     }

@@ -120,7 +120,7 @@ export function writeFamilyPartyRecords(input: {
   const newRecordIds: string[] = [];
   for (const row of evaluation.rows) {
     const core = evaluation.coreValues[row.playerId];
-    if (!core || !row.valid) continue;
+    if (!core || !row.valid || core.recordEligible === false) continue;
     const current = personalBest(gameId, row.playerId);
     if (!current || isBetter(core.value, current.value, meta.metric.better)) {
       book.rows.push({

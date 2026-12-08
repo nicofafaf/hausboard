@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "card": 9,
+      "id": "hafenlauf",
+      "name": "Hafenlauf",
+      "description": "Acht Schritte, vier Checkpoints. Wer zuerst im Ziel ist, beendet das Rennen.",
+      "pattern": "alternate",
+      "length": 32,
+      "checkpoints": 4,
+      "theme": "hafen",
+      "instruction": "Tippe abwechselnd links und rechts. Nach jedem achten Schritt kommt ein Checkpoint."
+    },
+    {
+      "card": 10,
+      "id": "hafenlauf-nord",
+      "name": "Hafenlauf Nordkai",
+      "description": "Ein kurzer Lauf über den Nordkai.",
+      "pattern": "hold",
+      "length": 15,
+      "checkpoints": 5,
+      "theme": "nord",
+      "holdMs": 850,
+      "instruction": "Halte kurz und lass im richtigen Moment los. Drei saubere Halte bis zum Checkpoint."
+    },
+    {
+      "card": 11,
+      "id": "hafenlauf-sued",
+      "name": "Hafenlauf Südkai",
+      "description": "Ein Lauf gegen die Zeit am Südkai.",
+      "pattern": "rhythm",
+      "length": 24,
+      "checkpoints": 4,
+      "theme": "sued",
+      "beatMs": 560,
+      "instruction": "Tippe im Takt. Sechs Takte bis zum Checkpoint, kein Tipp daneben."
+    },
+    {
+      "card": 12,
+      "id": "hafenlauf-west",
+      "name": "Hafenlauf Westtor",
+      "description": "Tempo und saubere Checkpoints am Westtor.",
+      "pattern": "direction",
+      "length": 32,
+      "checkpoints": 4,
+      "theme": "west",
+      "instruction": "Folge dem Pfeil: links oder rechts. Acht richtige Richtungen bis zum Checkpoint."
+    },
+    {
+      "card": 13,
+      "id": "hafenlauf-ost",
+      "name": "Hafenlauf Ostschleuse",
+      "description": "Der Lauf entlang der Ostschleuse.",
+      "pattern": "alternate",
+      "length": 40,
+      "checkpoints": 5,
+      "theme": "ost",
+      "instruction": "Tippe abwechselnd links und rechts. Acht Schritte pro Checkpoint."
+    },
+    {
+      "card": 14,
+      "id": "hafenlauf-nacht",
+      "name": "Hafenlauf bei Nacht",
+      "description": "Dieselbe Strecke, nur im Laternenlicht.",
+      "pattern": "rhythm",
+      "length": 28,
+      "checkpoints": 4,
+      "theme": "nacht",
+      "beatMs": 520,
+      "instruction": "Tippe im Takt der Laternen. Sieben Takte bis zum Checkpoint."
+    },
+    {
+      "card": 15,
+      "id": "hafenlauf-regen",
+      "name": "Hafenlauf im Regen",
+      "description": "Nasse Planken, gleiche Checkpoints.",
+      "pattern": "hold",
+      "length": 18,
+      "checkpoints": 3,
+      "theme": "regen",
+      "holdMs": 1000,
+      "instruction": "Halte eine Sekunde und lass dann los. Sechs saubere Halte bis zum Checkpoint."
+    },
+    {
+      "card": 16,
+      "id": "hafenlauf-binnen",
+      "name": "Hafenlauf Binnenhafen",
+      "description": "Ein langer Lauf durch den Binnenhafen.",
+      "pattern": "direction",
+      "length": 36,
+      "checkpoints": 4,
+      "theme": "binnen",
+      "instruction": "Folge dem Pfeil: links oder rechts. Neun richtige Richtungen bis zum Checkpoint."
+    }
+  ]
+}

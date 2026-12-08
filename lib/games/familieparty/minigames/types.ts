@@ -26,6 +26,7 @@ export type FamilyMinigameId =
   | "hafenlauf-ost"
   | "hafenlauf-nacht"
   | "hafenlauf-regen"
+  | "hafenlauf-binnen"
   | "blitzreaktion-hoch"
   | "blitzreaktion-tief"
   | "blitzreaktion-nacht"
@@ -66,6 +67,52 @@ export interface FamilyMinigameCoreValue {
   display: string;
   unit: string;
   better: "lower" | "higher";
+  /** Nur ein echtes Ziel schreibt einen Rekord; unfertige Rennen bleiben draußen. */
+  recordEligible?: boolean;
+}
+
+export type FamilyMinigameRacePattern = "alternate" | "hold" | "rhythm" | "direction";
+
+export interface FamilyMinigameRaceLane {
+  playerId: string;
+  name: string;
+  color: number;
+  progress: number;
+  step: number;
+  checkpoint: number;
+  finished: boolean;
+  place: number;
+  next: "left" | "right" | "hold" | "release" | "tap";
+  last: string | null;
+  remaining: string;
+}
+
+export interface FamilyMinigameRaceTv {
+  cardNumber: number;
+  cardName: string;
+  theme: string;
+  pattern: FamilyMinigameRacePattern;
+  length: number;
+  checkpoints: number;
+  checkpointsAt: number[];
+  lanes: FamilyMinigameRaceLane[];
+  instruction: string;
+  announcement: string | null;
+  finishAt: number | null;
+}
+
+export interface FamilyMinigameRacePhone {
+  cardNumber: number;
+  cardName: string;
+  pattern: FamilyMinigameRacePattern;
+  progress: number;
+  step: number;
+  length: number;
+  checkpoint: number;
+  checkpoints: number;
+  next: "left" | "right" | "hold" | "release" | "tap";
+  last: string | null;
+  remaining: string;
 }
 
 export interface FamilyMinigameTeam {
@@ -147,6 +194,8 @@ export interface FamilyMinigameTvView {
   players: FamilyMinigameTvPlayer[];
   footer: string | null;
   solution: string | null;
+  /** Nur bei Rennen: Strecke, Läufer und Checkpoint-Marken am TV. */
+  race?: FamilyMinigameRaceTv | null;
 }
 
 export interface FamilyMinigameOption {
@@ -160,7 +209,7 @@ export interface FamilyMinigamePhoneTask {
   title: string;
   instruction: string;
   detail: string | null;
-  mode: "tap" | "number" | "sequence" | "slider" | "estimate" | "sort" | "choice" | "memory";
+  mode: "tap" | "number" | "sequence" | "slider" | "estimate" | "sort" | "choice" | "memory" | "race";
   /** Optionale Zweitsteuerung; bleibt am Handy, nie am TV. */
   controls?: ("hold" | "release" | "open")[];
   /** Beschriftete Hand für die Übung, z. B. „Daumen halten“. */
@@ -174,6 +223,8 @@ export interface FamilyMinigamePhoneTask {
   progress?: number;
   bet?: number | null;
   memoryStep?: "bet" | "pick";
+  /** Nur bei Rennen: eigener Fortschritt, eigene Checkpoints, keine Fremddaten. */
+  race?: FamilyMinigameRacePhone;
   /** Ab wann die Handy-Eingabe geöffnet ist (Countdown oder Merkfenster). */
   availableAt?: number;
   disabled: boolean;

@@ -22,6 +22,7 @@ import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import type { FamiliePartyItemId, FamiliePartyKeys } from "@/lib/games/types";
 import type { FamilyMinigamePhoneTask } from "@/lib/games/familieparty/minigames/types";
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
+import RacePad from "./RacePad";
 import RecordTone from "./RecordTone";
 
 interface Props {
@@ -133,6 +134,8 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
     setSlider(5);
     setEstimate("");
   }, [task.gameId]);
+
+  if (task.mode === "race") return <RacePad task={task} code={code} />;
 
   if (task.mode === "tap") {
     return (
@@ -512,6 +515,10 @@ function MinigamePanel({
         effectiveNow < game.countdownEndsAt ? (
           <p className="fp-pad__status" role="status" aria-live="assertive">
             Countdown: {secondsLeft(game.countdownEndsAt, effectiveNow)} · Handy bereit machen.
+          </p>
+        ) : fp.tvPlayerId === meId ? (
+          <p className="fp-pad__status" role="status">
+            Du steuerst dieses Rennen am TV: Pfeiltasten links/rechts, Leertaste zum Tippen oder Halten.
           </p>
         ) : task ? (
           <MinigamePad task={task} code={code} />

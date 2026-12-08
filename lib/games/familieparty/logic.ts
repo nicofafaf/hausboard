@@ -1355,6 +1355,7 @@ export function inputFamiliePartyMinigame(
   playerId: string,
   input: FamilyMinigameInput,
   now: number = Date.now(),
+  channel: "phone" | "tv" = "phone",
 ): FamiliePartyRoom {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   const game = room.minigame;
@@ -1362,6 +1363,12 @@ export function inputFamiliePartyMinigame(
     throw new Error("Gerade läuft kein Minispiel.");
   }
   if (!game.ranking.includes(playerId)) throw new Error("Du bist nicht in diesem Minispiel.");
+  if (channel === "phone" && room.tvPlayerId === playerId) {
+    throw new Error("Du steuerst dieses Rennen am TV.");
+  }
+  if (channel === "tv" && room.tvPlayerId !== playerId) {
+    throw new Error("Diese Person steuert nicht am TV.");
+  }
   const next = structuredClone(room);
   if (game.status === "uebung" && next.minigame!.practiceRun) {
     next.minigame!.practiceRun = applyFamilyMinigameInput(
@@ -1381,6 +1388,35 @@ export function inputFamiliePartyMinigame(
   const name = next.players.find((player) => player.id === playerId)?.name ?? "Jemand";
   next.lastEvent = `${name} spielt ${game.title}.`;
   return next;
+}
+
+/** Am TV kann genau eine Person die Pfeiltasten und die Leertaste übernehmen. */
+export function claimFamiliePartyTvController(
+  room: FamiliePartyRoom,
+  playerId: string,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  if (!room.players.some((player) => player.id === playerId)) {
+    throw new Error("Diese Person ist nicht in der Partie.");
+  }
+  const next = structuredClone(room);
+  next.tvPlayerId = playerId;
+  const name = next.players.find((player) => player.id === playerId)?.name ?? "Jemand";
+  next.lastEvent = `${name} steuert am TV mit Pfeiltasten und Leertaste.`;
+  log(next, now, next.lastEvent);
+  return next;
+}
+
+/** Tastatureingabe am TV; die Serverzeit bleibt die einzige Wahrheit. */
+export function inputFamiliePartyTvMinigame(
+  room: FamiliePartyRoom,
+  input: FamilyMinigameInput,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  const playerId = room.tvPlayerId ?? null;
+  if (!playerId) throw new Error("Am TV steuert noch niemand.");
+  return inputFamiliePartyMinigame(room, playerId, input, now, "tv");
 }
 
 function resolveFamiliePartyMinigame(room: FamiliePartyRoom, now: number): void {

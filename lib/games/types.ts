@@ -609,6 +609,8 @@ export interface FamiliePartyRoom extends BaseRoom {
   spectatorCoins: Record<string, number>;
   /** Das Abschlussspiel an der Schleuse Horkheim. */
   finale: FamiliePartyFinale | null;
+  /** Optional: diese Person bedient das Rennen am TV mit Pfeiltasten/Leertaste. */
+  tvPlayerId?: string | null;
 }
 
 export type SpielabendDiscipline = MinigameId | "rallye";

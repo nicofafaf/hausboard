@@ -80,9 +80,9 @@ export const FAMILY_MINIGAME_META: Record<FamilyMinigameId, FamilyMinigameMeta> 
     goal: "Im echten Spiel zählt die Nähe deiner Schätzung; dafür gibt es keinen Rekord, sondern eine Trefferquote.",
   },
   sortieren: {
-    form: "race",
-    metric: metric("zielzeit", "Zielzeit", "ms", "lower"),
-    goal: "Im echten Spiel gewinnt, wer die Strecke zuerst und mit den wenigsten Fehlern abschließt.",
+    form: "time",
+    metric: metric("zielzeit", "Zielzeit", "s", "lower"),
+    goal: "Im echten Spiel zählt, wie viele Kartenpaare du in der Zeit richtig sortierst.",
   },
   duelltipp: {
     form: "time",
@@ -97,38 +97,43 @@ export const FAMILY_MINIGAME_META: Record<FamilyMinigameId, FamilyMinigameMeta> 
   },
   hafenlauf: {
     form: "race",
-    metric: metric("zielzeit", "Zielzeit", "ms", "lower"),
+    metric: metric("zielzeit", "Zielzeit", "s", "lower"),
     goal: "Im echten Spiel endet das Rennen, sobald die erste Person im Ziel ist; die Zielzeit entscheidet.",
   },
   "hafenlauf-nord": {
     form: "race",
-    metric: metric("zielzeit", "Zielzeit", "ms", "lower"),
+    metric: metric("zielzeit", "Zielzeit", "s", "lower"),
     goal: "Im echten Spiel zählt die Zielzeit über den Nordkai.",
   },
   "hafenlauf-sued": {
     form: "race",
-    metric: metric("zielzeit", "Zielzeit", "ms", "lower"),
+    metric: metric("zielzeit", "Zielzeit", "s", "lower"),
     goal: "Im echten Spiel zählt die Zielzeit am Südkai.",
   },
   "hafenlauf-west": {
     form: "race",
-    metric: metric("zielzeit", "Zielzeit", "ms", "lower"),
+    metric: metric("zielzeit", "Zielzeit", "s", "lower"),
     goal: "Im echten Spiel zählt die Zielzeit am Westtor.",
   },
   "hafenlauf-ost": {
     form: "race",
-    metric: metric("zielzeit", "Zielzeit", "ms", "lower"),
+    metric: metric("zielzeit", "Zielzeit", "s", "lower"),
     goal: "Im echten Spiel zählt die Zielzeit an der Ostschleuse.",
   },
   "hafenlauf-nacht": {
     form: "race",
-    metric: metric("zielzeit", "Zielzeit", "ms", "lower"),
+    metric: metric("zielzeit", "Zielzeit", "s", "lower"),
     goal: "Im echten Spiel zählt die Zielzeit bei Nacht.",
   },
   "hafenlauf-regen": {
     form: "race",
-    metric: metric("zielzeit", "Zielzeit", "ms", "lower"),
+    metric: metric("zielzeit", "Zielzeit", "s", "lower"),
     goal: "Im echten Spiel zählt die Zielzeit im Regen.",
+  },
+  "hafenlauf-binnen": {
+    form: "race",
+    metric: metric("zielzeit", "Zielzeit", "s", "lower"),
+    goal: "Im echten Spiel zählt die Zielzeit durch den Binnenhafen.",
   },
   "blitzreaktion-hoch": {
     form: "survival",

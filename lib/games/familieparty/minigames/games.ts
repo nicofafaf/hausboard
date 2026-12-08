@@ -983,12 +983,6 @@ function card<T extends { title: string; description: string }>(base: T, title: 
 
 export const FAMILY_MINIGAME_MODULES = {
   ...BASE_MINIGAME_MODULES,
-  "hafenlauf-nord": card(BASE_MINIGAME_MODULES.hafenlauf, "Hafenlauf Nordkai", "Ein kurzer Lauf über den Nordkai."),
-  "hafenlauf-sued": card(BASE_MINIGAME_MODULES.hafenlauf, "Hafenlauf Südkai", "Ein Lauf gegen die Zeit am Südkai."),
-  "hafenlauf-west": card(BASE_MINIGAME_MODULES.hafenlauf, "Hafenlauf Westtor", "Tempo und saubere Checkpoints am Westtor."),
-  "hafenlauf-ost": card(BASE_MINIGAME_MODULES.hafenlauf, "Hafenlauf Ostschleuse", "Der Lauf entlang der Ostschleuse."),
-  "hafenlauf-nacht": card(BASE_MINIGAME_MODULES.hafenlauf, "Hafenlauf bei Nacht", "Dieselbe Strecke, nur im Laternenlicht."),
-  "hafenlauf-regen": card(BASE_MINIGAME_MODULES.hafenlauf, "Hafenlauf im Regen", "Nasse Planken, gleiche Checkpoints."),
   "blitzreaktion-hoch": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion hoch", "Reagiere oben am Bildschirm, bevor das Licht kippt."),
   "blitzreaktion-tief": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion tief", "Die Trefferzone liegt unten."),
   "blitzreaktion-nacht": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion Nacht", "Dunkle Bühne, heller Blitz."),

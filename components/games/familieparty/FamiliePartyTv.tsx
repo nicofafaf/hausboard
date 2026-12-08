@@ -6,8 +6,13 @@ import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import { fieldKindLabel } from "@/lib/games/familieparty/board";
 import { familyMinigameMeta } from "@/lib/games/familieparty/minigames/catalog";
 import { useRoom } from "../useRoom";
-import { familiepartyChoiceAction, familiepartyPracticeAction } from "@/lib/gameActions";
+import {
+  familiepartyChoiceAction,
+  familiepartyPracticeAction,
+  familiepartyTvSeatAction,
+} from "@/lib/gameActions";
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
+import RaceStage from "./RaceStage";
 import RecordTone from "./RecordTone";
 
 function totalKeys(keys: PublicFamiliePartyState["keys"][string] | undefined): number {
@@ -418,9 +423,19 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
         </>
       ) : tv && !(inPractice && game.practice?.result) ? (
         <>
-          <p className="fp-game__instruction">{tv.instruction}</p>
-          {tv.detail ? <p className="fp-game__detail">{tv.detail}</p> : null}
-          {countdown ? (
+          {!tv.race ? <p className="fp-game__instruction">{tv.instruction}</p> : null}
+          {!tv.race && tv.detail ? <p className="fp-game__detail">{tv.detail}</p> : null}
+          {tv.race ? (
+            <RaceStage
+              race={tv.race}
+              code={code}
+              phase={countdown ? "countdown" : game.status === "ergebnis" ? "result" : "task"}
+              countdown={countdown ? secondsLeft(game.countdownEndsAt, now) : null}
+              result={game.result}
+              tvPlayerId={fp.tvPlayerId}
+              tvPlayerName={fp.tvPlayerName}
+            />
+          ) : countdown ? (
             <p className="fp-game__countdown" aria-live="assertive">
               {secondsLeft(game.countdownEndsAt, now)}
             </p>
@@ -447,7 +462,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
               </ul>
             </>
           )}
-          {tv.solution ? <p className="fp-game__solution">Auflösung: {tv.solution}</p> : null}
+          {!tv.race && tv.solution ? <p className="fp-game__solution">Auflösung: {tv.solution}</p> : null}
         </>
       ) : (
         <p className="fp-game__instruction">Das Minispiel wird geladen …</p>
@@ -483,7 +498,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
         </div>
       ) : null}
 
-      {game.status === "ergebnis" && game.result ? (
+      {game.status === "ergebnis" && game.result && !game.tv?.race ? (
         <ol className="fp-game__result" aria-label="Ergebnis">
           {game.result.ranking.map((row) => (
             <li key={row.playerId}>
@@ -675,6 +690,23 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
             <p className="fp-lobby__hint">
               Am Handy den Raum öffnen. Gestartet wird von der Gastgeber-Person.
             </p>
+            <form action={familiepartyTvSeatAction} className="fp-lobby__tvseat">
+              <input type="hidden" name="code" value={room.code} />
+              <label>
+                <span>Am TV steuern</span>
+                <select name="playerId" defaultValue={fp.tvPlayerId ?? room.hostId}>
+                  {room.players.map((player) => (
+                    <option key={player.id} value={player.id}>
+                      {player.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button type="submit" className="btn btn--quiet">
+                Tastatur übernehmen
+              </button>
+              <small>Pfeiltasten links/rechts, Leertaste zum Tippen oder Halten.</small>
+            </form>
           </div>
           <CityBoard room={room} fp={fp} />
         </section>

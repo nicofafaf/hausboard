@@ -1,0 +1,145 @@
+"use client";
+
+import type { FamilyMinigamePhoneTask } from "@/lib/games/familieparty/minigames/types";
+import { familiepartyMinigameInputAction } from "@/lib/gameActions";
+import { useRaceSound } from "./useRaceSound";
+
+function Hidden({ code, kind, value }: { code: string; kind: string; value?: string }) {
+  return (
+    <>
+      <input type="hidden" name="code" value={code} />
+      <input type="hidden" name="kind" value={kind} />
+      {value !== undefined ? <input type="hidden" name="value" value={value} /> : null}
+    </>
+  );
+}
+
+export default function RacePad({
+  task,
+  code,
+}: {
+  task: FamilyMinigamePhoneTask;
+  code: string;
+}) {
+  const race = task.race;
+  useRaceSound({
+    countdown: null,
+    checkpoint: race?.checkpoint ?? 0,
+    finished: race?.remaining === "Im Ziel",
+  });
+  if (!race) return null;
+
+  const pips = Array.from({ length: race.checkpoints }, (_, index) => index + 1);
+  const next = race.next;
+
+  return (
+    <div className="fp-pad__race">
+      <p className="fp-pad__race-kicker">
+        Karte {String(race.cardNumber).padStart(2, "0")} · {race.cardName}
+      </p>
+      <p className="fp-pad__status" role="status" aria-live="assertive">
+        {task.status}
+      </p>
+
+      <div
+        className="fp-pad__race-progress"
+        role="progressbar"
+        aria-label="Dein Fortschritt"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={race.progress}
+      >
+        <span style={{ width: `${race.progress}%` }} />
+      </div>
+      <div className="fp-pad__race-numbers">
+        <strong>{race.progress}%</strong>
+        <span>
+          Checkpoint {race.checkpoint} von {race.checkpoints}
+        </span>
+        <span>{race.remaining}</span>
+      </div>
+      <ol className="fp-pad__race-pips" aria-label="Deine Checkpoints">
+        {pips.map((pip) => (
+          <li key={pip} className={pip <= race.checkpoint ? "is-done" : ""}>
+            <span aria-hidden>{pip <= race.checkpoint ? "✓" : "○"}</span>
+            <span className="fp-sr">Checkpoint {pip}</span>
+          </li>
+        ))}
+      </ol>
+
+      {race.pattern === "alternate" || race.pattern === "direction" ? (
+        <div className="fp-pad__race-surfaces">
+          <form action={familiepartyMinigameInputAction}>
+            <Hidden code={code} kind="tap" value="left" />
+            <button
+              type="submit"
+              className={`btn gamepad__primary fp-pad__race-surface${next === "left" ? " is-next" : ""}`}
+              disabled={task.disabled}
+              aria-keyshortcuts="ArrowLeft"
+            >
+              <span aria-hidden>◀</span>
+              <strong>LINKS</strong>
+            </button>
+          </form>
+          <form action={familiepartyMinigameInputAction}>
+            <Hidden code={code} kind="tap" value="right" />
+            <button
+              type="submit"
+              className={`btn gamepad__primary fp-pad__race-surface${next === "right" ? " is-next" : ""}`}
+              disabled={task.disabled}
+              aria-keyshortcuts="ArrowRight"
+            >
+              <span aria-hidden>▶</span>
+              <strong>RECHTS</strong>
+            </button>
+          </form>
+        </div>
+      ) : null}
+
+      {race.pattern === "hold" ? (
+        <div className="fp-pad__race-surfaces">
+          <form action={familiepartyMinigameInputAction}>
+            <Hidden code={code} kind="hold" />
+            <button
+              type="submit"
+              className={`btn gamepad__primary fp-pad__race-surface${next === "hold" ? " is-next" : ""}`}
+              disabled={task.disabled || next === "release"}
+            >
+              <span aria-hidden>●</span>
+              <strong>HALTEN</strong>
+            </button>
+          </form>
+          <form action={familiepartyMinigameInputAction}>
+            <Hidden code={code} kind="release" />
+            <button
+              type="submit"
+              className={`btn fp-pad__race-surface${next === "release" ? " is-next" : ""}`}
+              disabled={task.disabled || next === "hold"}
+            >
+              <span aria-hidden>■</span>
+              <strong>LOSLASSEN</strong>
+            </button>
+          </form>
+        </div>
+      ) : null}
+
+      {race.pattern === "rhythm" ? (
+        <form action={familiepartyMinigameInputAction} className="fp-pad__race-single">
+          <Hidden code={code} kind="tap" />
+          <button
+            type="submit"
+            className="btn gamepad__primary fp-pad__race-surface fp-pad__race-surface--single"
+            disabled={task.disabled}
+            aria-keyshortcuts="Space"
+          >
+            <span aria-hidden>♪</span>
+            <strong>JETZT TIPPEN</strong>
+          </button>
+        </form>
+      ) : null}
+
+      <p className="gamepad__hint">{task.hand}</p>
+      {race.last ? <p className="gamepad__hint">{race.last}</p> : null}
+    </div>
+  );
+}

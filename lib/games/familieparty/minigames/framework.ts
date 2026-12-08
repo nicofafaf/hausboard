@@ -44,6 +44,7 @@ export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
   "hafenlauf-ost",
   "hafenlauf-nacht",
   "hafenlauf-regen",
+  "hafenlauf-binnen",
   "blitzreaktion-hoch",
   "blitzreaktion-tief",
   "blitzreaktion-nacht",
