@@ -36,6 +36,7 @@ function place(id: string, lat: number, lon: number, bucket: Place["bucket"] = "
     resolution: "Satz zum Ort.",
     credit: { source: "Test", license: "CC0", author: "Test", url: "/q.jpg" },
     altText: "Testbild",
+    photoPending: false,
   };
 }
 
@@ -133,21 +134,42 @@ describe("Wo liegt was? – Geo und Wertung", () => {
     expect(loaded.map((entry) => entry.id)).toEqual(["ok"]);
     expect(ALL_PLACES.length).toBeGreaterThanOrEqual(60);
     for (const entry of ALL_PLACES) {
-      expect(entry.credit.license.length).toBeGreaterThan(0);
-      expect(entry.credit.author.length).toBeGreaterThan(0);
+      if (entry.photoPending) {
+        expect(entry.credit).toBeUndefined();
+        continue;
+      }
+      expect(entry.credit?.license.length).toBeGreaterThan(0);
+      expect(entry.credit?.author.length).toBeGreaterThan(0);
     }
   });
 
-  it("hat für jeden Ort ein eigenes Foto mit vollständigem Bildnachweis", () => {
-    const images = ALL_PLACES.map((entry) => entry.questionImage);
-    expect(new Set(images).size).toBe(ALL_PLACES.length);
-    for (const entry of ALL_PLACES) {
+  it("lässt Pending-Orte ohne Bild und Credit zu, aber nie mit einem falschen Nachweis", () => {
+    const pending = {
+      ...place("pending", 49.19, 9.22),
+      questionImage: undefined,
+      answerImage: undefined,
+      credit: undefined,
+      photoPending: true,
+    };
+    expect(loadPlaces([pending]).map((entry) => entry.id)).toEqual(["pending"]);
+    expect(
+      loadPlaces([{ ...pending, credit: { source: "x" } }]),
+    ).toHaveLength(0);
+    expect(loadPlaces([{ ...pending, questionImage: "/falsch.jpg" }])).toHaveLength(0);
+  });
+
+  it("hat für jeden Ort mit Foto ein eigenes Bild und einen vollständigen Nachweis", () => {
+    const withPhoto = ALL_PLACES.filter((entry) => !entry.photoPending);
+    const images = withPhoto.map((entry) => entry.questionImage);
+    expect(new Set(images).size).toBe(withPhoto.length);
+    for (const entry of withPhoto) {
       expect(entry.answerImage).toBe(entry.questionImage);
-      expect(existsSync(join(process.cwd(), "public", entry.questionImage))).toBe(true);
-      expect(entry.credit.source).toBe("Wikimedia Commons");
-      expect(entry.credit.url).toContain("commons.wikimedia.org/wiki/File:");
-      expect(entry.credit.license.length).toBeGreaterThan(0);
-      expect(entry.credit.author.length).toBeGreaterThan(0);
+      expect(entry.questionImage).toBeTruthy();
+      expect(existsSync(join(process.cwd(), "public", entry.questionImage!))).toBe(true);
+      expect(entry.credit?.source).toBe("Wikimedia Commons");
+      expect(entry.credit?.url).toContain("commons.wikimedia.org/wiki/File:");
+      expect(entry.credit?.license.length).toBeGreaterThan(0);
+      expect(entry.credit?.author.length).toBeGreaterThan(0);
     }
   });
 

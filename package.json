@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start -H 0.0.0.0 -p 3000",
     "test": "vitest run",
+    "welt:pruefen": "node scripts/pruefe-weltkarte.mjs",
     "test:watch": "vitest",
     "db:generate": "prisma generate",
     "db:push": "prisma db push --skip-generate",

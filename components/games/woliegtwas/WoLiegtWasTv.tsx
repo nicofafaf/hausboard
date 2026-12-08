@@ -104,6 +104,7 @@ export default function WoLiegtWasTv({
 
   const answer = pin.answer;
   const place = answer?.place ?? null;
+  const hasPhoto = resolution ? Boolean(place?.answerImage) : Boolean(pin.questionImage);
   const answerPins: MapPin[] = answer
     ? answer.rows.map((row) => ({
         id: row.playerId,
@@ -133,12 +134,27 @@ export default function WoLiegtWasTv({
 
       <div className="wr-tv__body">
         <figure className="wr-tv__photo">
-          <img
-            src={resolution ? place?.answerImage : pin.questionImage}
-            alt={resolution ? `${place?.name ?? ""}: ${place?.altText ?? ""}` : pin.altText ?? "Gesuchter Ort"}
-          />
+          {hasPhoto ? (
+            <img
+              src={resolution ? place?.answerImage : pin.questionImage}
+              alt={resolution ? `${place?.name ?? ""}: ${place?.altText ?? ""}` : pin.altText ?? "Gesuchter Ort"}
+            />
+          ) : (
+            <div
+              className="wr-tv__photo-placeholder"
+              role="img"
+              aria-label="Foto folgt: Für diesen Ort liegt noch kein geprüftes Bild vor."
+            >
+              <span>Foto folgt</span>
+              <small>Für diesen Ort liegt noch kein geprüftes Bild vor.</small>
+            </div>
+          )}
           <figcaption>
-            {resolution ? place?.name : "Foto startet als Detail und zieht sich auf die Totale."}
+            {hasPhoto
+              ? resolution
+                ? place?.name
+                : "Foto startet als Detail und zieht sich auf die Totale."
+              : "Foto folgt · kein geprüftes Bild, keine Behauptung."}
           </figcaption>
         </figure>
         <PinRoomMap
@@ -187,12 +203,16 @@ export default function WoLiegtWasTv({
             ))}
           </ul>
           <p className="wr-hint">Die Gastgeber-Person schaltet nach den fünf Sekunden weiter.</p>
-          <p className="wr-credit">
-            Bild: {place?.credit.author} · {place?.credit.license} ·{" "}
-            <a href={place?.credit.url} target="_blank" rel="noreferrer">
-              {place?.credit.source}
-            </a>
-          </p>
+          {place?.credit ? (
+            <p className="wr-credit">
+              Bild: {place.credit.author} · {place.credit.license} ·{" "}
+              <a href={place.credit.url} target="_blank" rel="noreferrer">
+                {place.credit.source}
+              </a>
+            </p>
+          ) : (
+            <p className="wr-credit">Noch kein Bildnachweis. Foto folgt.</p>
+          )}
         </section>
       )}
     </div>

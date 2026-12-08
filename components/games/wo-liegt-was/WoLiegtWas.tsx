@@ -255,6 +255,7 @@ export default function WoLiegtWas({
   const ownSubmission = state.submissions.find((row) => row.playerId === active.id);
   const distance = ownSubmission?.distanceKm ?? (ownPin ? haversineKm(ownPin, place) : null);
   const radius = goldRadiusKm(place.bucket);
+  const hasPhoto = place.photoPending !== true && Boolean(place.questionImage);
 
   function movePin(pin: LatLon) {
     setState((current) => setPin(current, active.id, pin, Date.now(), false));
@@ -328,12 +329,29 @@ export default function WoLiegtWas({
 
       <div className="wlw__body">
         <figure className="wlw__photo" key={place.id}>
-          <img
-            src={resolution && view === "tv" ? place.answerImage : place.questionImage}
-            alt={resolution && view === "tv" ? `${place.name}: ${place.altText}` : "Detailausschnitt des gesuchten Ortes"}
-            className={resolution && view === "tv" ? "is-answer" : "is-question"}
-          />
-          <figcaption>{resolution && view === "tv" ? place.name : "Foto startet als Detail und zieht sich auf die Totale."}</figcaption>
+          {hasPhoto ? (
+            <img
+              src={resolution && view === "tv" ? place.answerImage : place.questionImage}
+              alt={resolution && view === "tv" ? `${place.name}: ${place.altText}` : "Detailausschnitt des gesuchten Ortes"}
+              className={resolution && view === "tv" ? "is-answer" : "is-question"}
+            />
+          ) : (
+            <div
+              className="wlw__photo-placeholder"
+              role="img"
+              aria-label="Foto folgt: Für diesen Ort liegt noch kein geprüftes Bild vor."
+            >
+              <span>Foto folgt</span>
+              <small>Für diesen Ort liegt noch kein geprüftes Bild vor.</small>
+            </div>
+          )}
+          <figcaption>
+            {hasPhoto
+              ? resolution && view === "tv"
+                ? place.name
+                : "Foto startet als Detail und zieht sich auf die Totale."
+              : "Foto folgt · kein geprüftes Bild, keine Behauptung."}
+          </figcaption>
         </figure>
         <WorldMap
           state={state}
@@ -395,13 +413,24 @@ export default function WoLiegtWas({
           <button type="button" className="wlw__button" onClick={next}>
             {state.index + 1 >= state.places.length ? "Runde beenden" : "Nächster Ort"}
           </button>
-          <img className="wlw__answer-photo" src={place.answerImage} alt={`${place.name}: ${place.altText}`} />
-          <p className="wlw__credit">
-            Bild: {place.credit.author} · {place.credit.license} ·{" "}
-            <a href={place.credit.url} target="_blank" rel="noreferrer">
-              {place.credit.source}
-            </a>
-          </p>
+          {hasPhoto && place.answerImage ? (
+            <img className="wlw__answer-photo" src={place.answerImage} alt={`${place.name}: ${place.altText}`} />
+          ) : (
+            <div className="wlw__photo-placeholder wlw__photo-placeholder--answer">
+              <span>Foto folgt</span>
+              <small>Für diesen Ort liegt noch kein geprüftes Bild vor.</small>
+            </div>
+          )}
+          {place.credit ? (
+            <p className="wlw__credit">
+              Bild: {place.credit.author} · {place.credit.license} ·{" "}
+              <a href={place.credit.url} target="_blank" rel="noreferrer">
+                {place.credit.source}
+              </a>
+            </p>
+          ) : (
+            <p className="wlw__credit">Noch kein Bildnachweis. Foto folgt.</p>
+          )}
         </section>
       ) : null}
 

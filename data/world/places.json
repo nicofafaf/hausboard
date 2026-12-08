@@ -1,0 +1,407 @@
+{
+  "version": 2,
+  "updatedAt": "2026-12-08",
+  "places": [
+    {
+      "id": "local-laube",
+      "name": "Laube",
+      "kind": "personal",
+      "category": "night",
+      "area": "heilbronn",
+      "address": "Viehweide 13, 74080 Heilbronn-Böckingen",
+      "lat": 49.1292524,
+      "lon": 9.1947754,
+      "mapPin": true,
+      "photoPending": true,
+      "facts": [
+        "Seit über 40 Jahren Heilbronner Nachtleben.",
+        "Der Satz „Stirbt die Laube, stirbt Heilbronn“ steht auf der eigenen Seite.",
+        "Freier Eintritt; Getränke an der Bar."
+      ],
+      "opening": {
+        "label": "Fr/Sa 21–04/05, Di 21–03",
+        "source": "https://www.gartenlaube.com/besuch",
+        "checkedAt": "2026-12-08"
+      },
+      "bestTime": "Freitag oder Samstag ab 21 Uhr",
+      "avoidTime": "Vor 21 Uhr und außerhalb der Öffnungstage",
+      "story": "Erst Familie, dann Freunde: An Heiligabend trifft sich Heilbronn hier.",
+      "tags": [
+        "Nachtleben",
+        "seit 40 Jahren",
+        "Böckingen"
+      ],
+      "resolution": "Die Gartenlaube liegt in Heilbronn-Böckingen, nicht in Neckarsulm.",
+      "altText": "Eingang der Gartenlaube",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "local-bukowski",
+      "name": "Bukowski",
+      "kind": "personal",
+      "category": "night",
+      "area": "heilbronn",
+      "address": "Hafenstraße 36, 74076 Heilbronn",
+      "lat": 49.1495771,
+      "lon": 9.2050216,
+      "mapPin": true,
+      "photoPending": true,
+      "facts": [
+        "Elektronischer Club mit Bar und Afterparty.",
+        "Nur Barzahlung; Raucherclub.",
+        "Die Afterparty läuft am Wochenende bis 8:30 Uhr."
+      ],
+      "opening": {
+        "label": "Fr/Sa 23–08:30",
+        "source": "http://www.bukowski-live.de/",
+        "checkedAt": "2026-12-08"
+      },
+      "bestTime": "Freitag oder Samstag ab 23 Uhr",
+      "avoidTime": "Vor 23 Uhr und Montag bis Donnerstag",
+      "story": "Cuisine Electronique: Der Club liegt am Heilbronner Hafen, nicht in der Innenstadt.",
+      "tags": [
+        "Nachtleben",
+        "elektronisch",
+        "Hafen"
+      ],
+      "resolution": "Das Bukowski liegt an der Hafenstraße in Heilbronn.",
+      "altText": "Fassade des Bukowski",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "local-marktplatz",
+      "name": "Marktplatz Neckarsulm",
+      "kind": "known",
+      "category": "sight",
+      "area": "neckarsulm",
+      "address": "Marktplatz, 74172 Neckarsulm",
+      "lat": 49.1915534,
+      "lon": 9.2251467,
+      "mapPin": true,
+      "facts": [
+        "Rathaus, Löwenbrunnen und Große Kelter stehen am Platz.",
+        "Wochenmarkt und Feste finden hier statt.",
+        "„Donnerstags in die City“ läuft im Juli und August."
+      ],
+      "opening": {
+        "label": "Immer zugänglich; Veranstaltungen laut Programm",
+        "source": "https://www.neckarsulm.de/startseite/willkommen/veranstaltungen.html",
+        "checkedAt": "2026-12-08"
+      },
+      "bestTime": "Wochenmarkt, Feste und „Donnerstags in die City“",
+      "avoidTime": "Montagvormittag ohne Anlass",
+      "story": "Der Marktplatz ist der Treffpunkt der Stadt – nicht nur für Touristen.",
+      "tags": [
+        "Treffpunkt",
+        "Wochenmarkt",
+        "Innenstadt"
+      ],
+      "photo": {
+        "src": "/images/wo-liegt-was/places/local-neckarsulm.jpg",
+        "alt": "Marktplatz Neckarsulm mit Rathaus und Weihnachtsbeleuchtung",
+        "credit": {
+          "source": "Wikimedia Commons",
+          "license": "CC BY-SA 4.0",
+          "author": "Roman Eisele",
+          "url": "https://commons.wikimedia.org/wiki/File:Neckarsulm_-_Altstadt_-_Marktplatz_-_Ansicht_von_Osten_mit_Weihnachtsbeleuchtung_(1).jpg"
+        }
+      },
+      "resolution": "Der Marktplatz liegt in der Neckarsulmer Altstadt.",
+      "altText": "Marktplatz mit Rathaus",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "local-museum",
+      "name": "Deutsches Zweirad- und NSU-Museum",
+      "kind": "known",
+      "category": "culture",
+      "area": "neckarsulm",
+      "address": "Deutschordensplatz, 74172 Neckarsulm",
+      "lat": 49.1944,
+      "lon": 9.2264,
+      "mapPin": true,
+      "photoPending": true,
+      "facts": [
+        "Das Museum sitzt im ehemaligen Deutschordensschloss.",
+        "Gezeigt werden Motorräder, Fahrräder und NSU-Geschichte.",
+        "Zum 70. Jubiläum 2026 wurden die Öffnungszeiten angepasst."
+      ],
+      "opening": {
+        "label": "Di–Fr 10:30–16, Sa/So 10–17, Mo zu",
+        "source": "https://www.neckarsulm.de/startseite/willkommen/museen.html",
+        "checkedAt": "2026-12-08"
+      },
+      "bestTime": "Dienstag bis Freitag vormittags",
+      "avoidTime": "Montag und die letzte Stunde vor Schluss",
+      "story": "NSU war Fahrrad, Motorrad und Auto – das Museum erzählt alle drei.",
+      "tags": [
+        "Museum",
+        "NSU",
+        "Motorrad"
+      ],
+      "resolution": "Das Museum liegt am Deutschordensplatz in Neckarsulm.",
+      "altText": "Deutsches Zweirad- und NSU-Museum",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "local-audi-forum",
+      "name": "Audi Forum",
+      "kind": "known",
+      "category": "culture",
+      "area": "neckarsulm",
+      "address": "NSU-Straße 1, 74172 Neckarsulm",
+      "lat": 49.1943306,
+      "lon": 9.2218416,
+      "mapPin": true,
+      "photoPending": true,
+      "facts": [
+        "Ausstellung und Veranstaltungsort am Audi-Standort Neckarsulm.",
+        "Das Forum zeigt Fahrzeuge und wechselnde Ausstellungen.",
+        "Der Standort produziert unter anderem den A8."
+      ],
+      "opening": {
+        "label": "Mo–Fr 8–16, Wochenende zu",
+        "source": "http://www.audi.de/audiforumneckarsulm",
+        "checkedAt": "2026-12-08"
+      },
+      "bestTime": "Werktags vormittags",
+      "avoidTime": "Wochenende und Feiertage",
+      "story": "Hinter dem Forum beginnt das Werk – Neckarsulm ist Audi-Stadt.",
+      "tags": [
+        "Audi",
+        "Ausstellung",
+        "Werk"
+      ],
+      "resolution": "Das Audi Forum liegt an der NSU-Straße in Neckarsulm.",
+      "altText": "Audi Forum Neckarsulm",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "local-stadtpark",
+      "name": "Stadtpark Neckarsulm",
+      "kind": "known",
+      "category": "outdoor",
+      "area": "neckarsulm",
+      "address": "Stadtpark, 74172 Neckarsulm",
+      "lat": 49.1927051,
+      "lon": 9.2287009,
+      "mapPin": true,
+      "photoPending": true,
+      "facts": [
+        "Rund fünf Hektar Grünfläche mit See.",
+        "Skatepark und Calisthenics-Anlage gehören dazu.",
+        "Der Park liegt zwischen Innenstadt und Neckar."
+      ],
+      "opening": {
+        "label": "Immer zugänglich",
+        "source": "https://www.neckarsulm.de/startseite/willkommen/freizeit+geniessen.html",
+        "checkedAt": "2026-12-08"
+      },
+      "bestTime": "Vormittag oder früher Abend bei trockenem Wetter",
+      "avoidTime": "Regen, Sturm und Dunkelheit",
+      "story": "Der Stadtpark ist die grüne Pause zwischen Marktplatz und Neckar.",
+      "tags": [
+        "Park",
+        "See",
+        "Skatepark"
+      ],
+      "resolution": "Der Stadtpark liegt östlich der Neckarsulmer Innenstadt.",
+      "altText": "Stadtpark Neckarsulm",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "local-scheuerberg",
+      "name": "Scheuerberg",
+      "kind": "known",
+      "category": "outdoor",
+      "area": "neckarsulm",
+      "address": "Scheuerberg, 74172 Neckarsulm",
+      "lat": 49.195983,
+      "lon": 9.250903,
+      "mapPin": true,
+      "photoPending": true,
+      "facts": [
+        "Weinberglage östlich von Neckarsulm.",
+        "Von oben sieht man über das Neckartal.",
+        "Die Wege sind teilweise steil und unbefestigt."
+      ],
+      "opening": {
+        "label": "Immer zugänglich; Tageslicht empfohlen",
+        "source": "https://www.openstreetmap.org/?mlat=49.195983&mlon=9.250903#map=15/49.195983/9.250903",
+        "checkedAt": "2026-12-08"
+      },
+      "bestTime": "Sonnenuntergang bei klarer Sicht",
+      "avoidTime": "Nässe, Dunkelheit und rutschige Weinbergwege",
+      "story": "Der Scheuerberg ist kein Aussichtsturm, sondern ein Stück Weinberg mit Blick.",
+      "tags": [
+        "Weinberg",
+        "Aussicht",
+        "Sonnenuntergang"
+      ],
+      "resolution": "Der Scheuerberg liegt östlich von Neckarsulm.",
+      "altText": "Blick vom Scheuerberg",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "local-ballei",
+      "name": "Ballei Neckarsulm",
+      "kind": "known",
+      "category": "culture",
+      "area": "neckarsulm",
+      "address": "Deutschordensplatz 1, 74172 Neckarsulm",
+      "lat": 49.1943683,
+      "lon": 9.2263196,
+      "mapPin": true,
+      "photoPending": true,
+      "facts": [
+        "Die Ballei ist das ehemalige Verwaltungsgebäude des Deutschen Ordens.",
+        "Heute finden dort Kulturveranstaltungen statt.",
+        "Sie steht direkt neben dem Deutschordensschloss."
+      ],
+      "opening": {
+        "label": "Nur bei Veranstaltungen und Führungen",
+        "source": "https://www.neckarsulm.de/startseite/willkommen/veranstaltungen.html",
+        "checkedAt": "2026-12-08"
+      },
+      "bestTime": "Bei Veranstaltungen und Führungen",
+      "avoidTime": "Außerhalb des Programms",
+      "story": "Ohne Programm ist die Ballei nur eine Fassade – mit Programm ein Abend.",
+      "tags": [
+        "Kultur",
+        "Deutscher Orden",
+        "Veranstaltung"
+      ],
+      "resolution": "Die Ballei liegt am Deutschordensplatz in Neckarsulm.",
+      "altText": "Ballei Neckarsulm",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "local-scala",
+      "name": "Scala-Kino",
+      "kind": "known",
+      "category": "culture",
+      "area": "neckarsulm",
+      "address": "Benefizgasse 5, 74172 Neckarsulm",
+      "lat": 49.1925988,
+      "lon": 9.2259414,
+      "mapPin": true,
+      "photoPending": true,
+      "facts": [
+        "Das Kino liegt in der Neckarsulmer Innenstadt.",
+        "Es zeigt Kinofilme in mehreren Sälen.",
+        "Das Programm wechselt wöchentlich."
+      ],
+      "opening": {
+        "label": "Abendvorstellungen; Programm prüfen",
+        "source": "https://www.neckarsulm.de/startseite/willkommen/veranstaltungen.html",
+        "checkedAt": "2026-12-08"
+      },
+      "bestTime": "Abendvorstellung unter der Woche",
+      "avoidTime": "Freitag/Samstag ohne Reservierung",
+      "story": "Kino mitten in der Stadt: kurzer Weg, kein Parkhaus nötig.",
+      "tags": [
+        "Kino",
+        "Innenstadt",
+        "Abend"
+      ],
+      "resolution": "Das Scala-Kino liegt an der Benefizgasse in Neckarsulm.",
+      "altText": "Scala-Kino Neckarsulm",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "local-schleuse-horkheim",
+      "name": "Schleuse Horkheim",
+      "kind": "known",
+      "category": "transport",
+      "area": "heilbronn",
+      "address": "Obere Kanalstraße, 74081 Heilbronn-Horkheim",
+      "lat": 49.1172144,
+      "lon": 9.1655293,
+      "mapPin": true,
+      "facts": [
+        "Die Schleuse liegt am Neckar zwischen Heilbronn und Lauffen.",
+        "Sie hat zwei Kammern und überwindet die Staustufe.",
+        "Schiffe werden hier mehrere Meter gehoben oder gesenkt."
+      ],
+      "opening": {
+        "label": "Immer zugänglich; Schleusenbetrieb tagsüber",
+        "source": "https://de.wikipedia.org/wiki/Schleuse_Horkheim",
+        "checkedAt": "2026-12-08"
+      },
+      "bestTime": "Tageslicht, wenn ein Schiff durchfährt",
+      "avoidTime": "Nachts und ohne Schiffsverkehr",
+      "story": "Technik zum Zuschauen: Die Schleuse ist kostenlos und selten voll.",
+      "tags": [
+        "Neckar",
+        "Schifffahrt",
+        "Technik"
+      ],
+      "photo": {
+        "src": "/images/wo-liegt-was/places/local-horkheim.jpg",
+        "alt": "Schleuse Horkheim am Neckar",
+        "credit": {
+          "source": "Wikimedia Commons",
+          "license": "CC BY-SA 3.0",
+          "author": "Peter Schmelzle",
+          "url": "https://commons.wikimedia.org/wiki/File:Horkheim-schleuse.jpg"
+        }
+      },
+      "resolution": "Die Schleuse Horkheim liegt am Neckar bei Heilbronn-Horkheim.",
+      "altText": "Schleuse Horkheim",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "local-weindorf",
+      "name": "Neckarsulmer Weindorf",
+      "kind": "seasonal",
+      "category": "seasonal",
+      "area": "neckarsulm",
+      "address": "Marktplatz, 74172 Neckarsulm",
+      "lat": 49.1915534,
+      "lon": 9.2251467,
+      "mapPin": true,
+      "photoPending": true,
+      "facts": [
+        "Das Weindorf findet im Juni auf dem Marktplatz statt.",
+        "Winzer aus der Region schenken dort aus.",
+        "Der Termin wechselt jährlich; das Programm steht auf der Stadtseite."
+      ],
+      "opening": {
+        "label": "Juni, laut Veranstaltungskalender",
+        "source": "https://www.neckarsulm.de/startseite/willkommen/veranstaltungen.html",
+        "checkedAt": "2026-12-08"
+      },
+      "bestTime": "Juni, wenn das Weindorf läuft",
+      "avoidTime": "Außerhalb der Saison",
+      "story": "Ein paar Wochen im Jahr wird der Marktplatz zum Weindorf.",
+      "tags": [
+        "Wein",
+        "Fest",
+        "saisonal"
+      ],
+      "resolution": "Das Weindorf steht im Juni auf dem Neckarsulmer Marktplatz.",
+      "altText": "Neckarsulmer Weindorf",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "id": "local-marstall",
+      "name": "Privates Foto",
+      "kind": "personal",
+      "category": "personal",
+      "area": "private",
+      "mapPin": false,
+      "internalOnly": true,
+      "private": true,
+      "photoPending": true,
+      "facts": [],
+      "story": "Erinnerungsfoto von Nico. Kein Kartenpunkt, keine Adresse in ausgelieferten Daten.",
+      "tags": [
+        "privat",
+        "Foto folgt"
+      ],
+      "resolution": "Privates Erinnerungsfoto. Kein öffentlicher Ort.",
+      "altText": "Foto folgt",
+      "checkedAt": "2026-12-08"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import placesJson from "@/data/wo-liegt-was/places.json";
+import { worldGamePlaces } from "@/lib/games/world/places";
 
 export type PlaceBucket = "world" | "dach" | "europe" | "local";
 
@@ -17,11 +18,13 @@ export interface Place {
   lon: number;
   zoomStart: number;
   zoomMax: number;
-  questionImage: string;
-  answerImage: string;
+  questionImage?: string;
+  answerImage?: string;
   resolution: string;
-  credit: PlaceCredit;
+  credit?: PlaceCredit;
   altText: string;
+  /** Noch kein geprüftes Foto: Die Oberfläche zeigt einen neutralen Platzhalter. */
+  photoPending?: boolean;
 }
 
 export type LatLon = { lat: number; lon: number };
@@ -75,6 +78,31 @@ export function isValidPlace(value: unknown): value is Place {
   if (!value || typeof value !== "object") return false;
   const place = value as Partial<Place>;
   const credit = place.credit as Partial<PlaceCredit> | undefined;
+  const pending = place.photoPending === true;
+  const completeCredit = Boolean(
+    credit &&
+      typeof credit.source === "string" &&
+      credit.source.length > 0 &&
+      typeof credit.license === "string" &&
+      credit.license.length > 0 &&
+      typeof credit.author === "string" &&
+      credit.author.length > 0 &&
+      typeof credit.url === "string" &&
+      credit.url.length > 0,
+  );
+  const completePhoto = Boolean(
+    typeof place.questionImage === "string" &&
+      place.questionImage.length > 0 &&
+      typeof place.answerImage === "string" &&
+      place.answerImage.length > 0,
+  );
+  // Ein Pending-Ort darf weder ein Bild noch einen Credit tragen: Kein Bild ist
+  // besser als ein falsches Bild und ein falscher Bildnachweis.
+  const photoState = pending
+    ? place.questionImage === undefined &&
+      place.answerImage === undefined &&
+      place.credit === undefined
+    : completePhoto && completeCredit;
   return Boolean(
     place.id &&
       place.name &&
@@ -95,21 +123,9 @@ export function isValidPlace(value: unknown): value is Place {
       place.zoomStart <= 4 &&
       place.zoomMax >= place.zoomStart &&
       place.zoomMax <= 4 &&
-      typeof place.questionImage === "string" &&
-      place.questionImage.length > 0 &&
-      typeof place.answerImage === "string" &&
-      place.answerImage.length > 0 &&
       typeof place.resolution === "string" &&
       typeof place.altText === "string" &&
-      credit &&
-      typeof credit.source === "string" &&
-      credit.source.length > 0 &&
-      typeof credit.license === "string" &&
-      credit.license.length > 0 &&
-      typeof credit.author === "string" &&
-      credit.author.length > 0 &&
-      typeof credit.url === "string" &&
-      credit.url.length > 0,
+      photoState,
   );
 }
 
@@ -118,11 +134,12 @@ export function loadPlaces(raw: unknown = placesJson.places): Place[] {
   if (!Array.isArray(raw)) throw new Error("Ortsdaten müssen eine Liste sein.");
   return raw.filter(isValidPlace).map((place) => ({
     ...place,
-    credit: { ...place.credit },
+    ...(place.credit ? { credit: { ...place.credit } } : {}),
   }));
 }
 
-export const ALL_PLACES: Place[] = loadPlaces();
+/** Welt-/DACH-Orte plus die kanonischen lokalen Pins aus `data/world/places.json`. */
+export const ALL_PLACES: Place[] = [...loadPlaces(), ...worldGamePlaces()];
 
 export function placeBuckets(places: Place[]): PlaceBucket[] {
   return [...new Set(places.map((place) => place.bucket))];

@@ -99,6 +99,33 @@
   font-size: 13px;
 }
 
+.wr-tv__photo-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  padding: 24px;
+  text-align: center;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 8px, transparent 8px 16px),
+    #10252d;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.wr-tv__photo-placeholder span {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.wr-tv__photo-placeholder small {
+  max-width: 28ch;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.76;
+}
+
 @keyframes wr-pull {
   from { transform: scale(1.8); }
   to { transform: scale(1); }
