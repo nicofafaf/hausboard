@@ -6309,3 +6309,23 @@ h1, h2, h3, strong, b {
 .abend-podium__figure .avatar-portrait {
   width: 72px;
 }
+
+.game-tv__qr {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+
+.game-tv__qr img {
+  width: clamp(120px, 18vmin, 220px);
+  height: auto;
+  border-radius: 10px;
+  background: #fff;
+  padding: 8px;
+}
+
+.game-tv__qr span {
+  color: var(--muted);
+  font-size: var(--type-small);
+}

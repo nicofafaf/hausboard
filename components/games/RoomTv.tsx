@@ -9,6 +9,7 @@ import HausrallyeTv from "./hausrallye/HausrallyeTv";
 import FamiliePartyTv from "./familieparty/FamiliePartyTv";
 import SpielabendTv from "./spielabend/SpielabendTv";
 import WoLiegtWasTv from "./woliegtwas/WoLiegtWasTv";
+import PinJoinQr from "./woliegtwas/PinJoinQr";
 
 const LETTERS = ["A", "B", "C", "D"];
 
@@ -59,6 +60,7 @@ function RoomTvContent({ code, initial }: { code: string; initial: PublicRoom })
           <h1 className="game-tv__title">Mitspielen</h1>
           <p className="game-tv__code">{room.code}</p>
           <p className="game-tv__path">/spiele/{room.game}/{room.code}</p>
+          {room.game === "woliegtwas" ? <PinJoinQr code={room.code} /> : null}
           <ul className="game-tv__players">
             {room.players.map((player) => (
               <li key={player.id}>{player.name}</li>
