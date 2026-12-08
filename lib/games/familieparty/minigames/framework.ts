@@ -67,6 +67,11 @@ export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
   "karte-10-wartberg-hoehenblick",
   "karte-11-theresienwiese-lueckenlauf",
   "karte-12-schleuse-torpuzzle",
+  "karte-13-neckarsteg-doppelpass",
+  "karte-14-nsu-museum-zwillingsblick",
+  "karte-15-stadtgalerie-team-tresor",
+  "karte-16-hafen-lotsen",
+  "karte-17-marktplatz-marktstand",
 ];
 
 /** Die fünf Flaggschiffe ersetzen die alten Platzhalter im Partiemodus. */

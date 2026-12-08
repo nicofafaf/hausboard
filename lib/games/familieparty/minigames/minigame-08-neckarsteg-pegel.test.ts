@@ -65,8 +65,13 @@ describe("Karte 08 · Neckarsteg: Pegel", () => {
     expect(phone.submitted).toBe(true);
 
     const tv = familyMinigameTv(run, at);
-    expect(tv.detail).toContain("Hochwassermarke");
-    expect(tv.cells.length).toBe(Math.ceil(PEGEL_MAX_CM / 20));
+    expect(tv.detail).toContain("Hochwasser");
+    // Das 300-cm-Band plus eine beschriftete Marke am Rand für die 500 cm.
+    expect(tv.cells.length).toBe(Math.ceil(PEGEL_MAX_CM / 20) + 1);
+    const marke = tv.cells[tv.cells.length - 1];
+    expect(marke.tone).toBe("mark");
+    expect(marke.label).toContain(`${PEGEL_HOCHWASSER_CM} cm`);
+    expect(marke.label).toContain("außerhalb der Skala");
   });
 
   it("lässt die Übungsrunde aus Wertung und Rekordbuch", () => {

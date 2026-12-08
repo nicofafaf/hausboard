@@ -50,7 +50,13 @@ export type FamilyMinigameId =
   | "karte-09-deutschhof-was-passt-nicht"
   | "karte-10-wartberg-hoehenblick"
   | "karte-11-theresienwiese-lueckenlauf"
-  | "karte-12-schleuse-torpuzzle";
+  | "karte-12-schleuse-torpuzzle"
+  // Etappe 3: die Teamspiele 13 bis 17.
+  | "karte-13-neckarsteg-doppelpass"
+  | "karte-14-nsu-museum-zwillingsblick"
+  | "karte-15-stadtgalerie-team-tresor"
+  | "karte-16-hafen-lotsen"
+  | "karte-17-marktplatz-marktstand";
 
 export type FamilyMinigameMode = "ffa" | "team" | "duel";
 
@@ -185,7 +191,8 @@ export interface FamilyMinigameEvaluation {
 
 export interface FamilyMinigameTvCell {
   label: string;
-  tone?: "idle" | "active" | "good" | "bad" | "hidden";
+  /** „mark“ ist eine beschriftete Marke am Rand, etwa außerhalb der Skala. */
+  tone?: "idle" | "active" | "good" | "bad" | "hidden" | "mark";
 }
 
 export interface FamilyMinigameTvPlayer {
@@ -246,8 +253,8 @@ export interface FamilyMinigamePhoneTask {
     | "race";
   /** Spalten der Trefferflächen; bei 320 px bricht das Raster auf vier um. */
   columns?: number;
-  /** „zones“ macht aus den Optionen große Flächen statt schmaler Knöpfe. */
-  layout?: "zones";
+  /** „zones“ macht aus den Optionen große Flächen, „keys“ ein schmales Tastenfeld. */
+  layout?: "zones" | "keys";
   /** Eigene Beschriftung des Bestätigen-Knopfs (Range-Spiele). */
   confirmLabel?: string;
   /** Einheit der Regler-Anzeige; ohne Angabe Meter. */

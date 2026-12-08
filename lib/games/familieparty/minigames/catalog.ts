@@ -264,6 +264,37 @@ export const FAMILY_MINIGAME_META: Record<FamilyMinigameId, FamilyMinigameMeta> 
     practiceMs: 15_000,
     goal: "Im echten Spiel zählt die Zeit, bis alle drei Ringe gleichzeitig auf ihren Marken sitzen.",
   },
+  /* Etappe 3: die Teamspiele 13 bis 17. Die Punkte gehen an das Team. */
+  "karte-13-neckarsteg-doppelpass": {
+    form: "time",
+    metric: metric("serie", "Längste Serie", "Pässe", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel zählt die längste Ballwechsel-Serie des Teams.",
+  },
+  "karte-14-nsu-museum-zwillingsblick": {
+    form: "time",
+    metric: metric("paare", "Richtige Paare", "Paare", "higher"),
+    practiceMs: 20_000,
+    goal: "Im echten Spiel zählen die Paare, die ihr gemeinsam richtig benennt.",
+  },
+  "karte-15-stadtgalerie-team-tresor": {
+    form: "time",
+    metric: metric("stellen", "Offene Stellen", "Stellen", "higher"),
+    practiceMs: 20_000,
+    goal: "Im echten Spiel zählen die Stellen, die eure beiden Schlüsselhälften öffnen.",
+  },
+  "karte-16-hafen-lotsen": {
+    form: "time",
+    metric: metric("strecke", "Strecke bis zum Anleger", "m", "higher"),
+    practiceMs: 20_000,
+    goal: "Im echten Spiel zählt die Strecke, die euer Boot bis zum Anleger schafft.",
+  },
+  "karte-17-marktplatz-marktstand": {
+    form: "time",
+    metric: metric("betraege", "Richtige Beträge", "Beträge", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel zählen die richtig gerechneten Beträge; je Team zählt die schnellste richtige Antwort.",
+  },
 };
 
 export function familyMinigameMeta(id: FamilyMinigameId): FamilyMinigameMeta {
@@ -414,11 +445,11 @@ export const MINIGAME_CATALOG: readonly FamilyCatalogGame[] = [
   entry("karte-10-wartberg-hoehenblick", "Wartberg: Höhenblick", "Wartberg", "Böckingen & draußen", "ffa", 10, ["D"], "Skyline mit Maßstab", true),
   entry("karte-11-theresienwiese-lueckenlauf", "Theresienwiese: Lückenlauf", "Theresienwiese", "Böckingen & draußen", "ffa", 8, ["B"], "Papierband mit Lücke", true),
   entry("karte-12-schleuse-torpuzzle", "Schleuse: Torpuzzle", "Schleuse Horkheim", "Neckar", "ffa", 12, ["B"], "drei Ringe im Tor", true),
-  entry("karte-13-neckarsteg-doppelpass", "Neckarsteg: Doppelpass", "Neckarsteg", "Neckar", "team", 12, ["C"], "zwei Hände, ein Ball"),
-  entry("karte-14-nsu-museum-zwillingsblick", "NSU-Museum: Zwillingsblick", "Zweirad- und NSU-Museum", "Neckarsulm", "team", 12, ["C"], "Auge und Hand"),
-  entry("karte-15-stadtgalerie-team-tresor", "Stadtgalerie: Team-Tresor", "Stadtgalerie", "Bildung", "team", 12, ["C"], "zwei Schlüsselhälften"),
-  entry("karte-16-hafen-lotsen", "Hafen: Lotsen", "Hafen", "Neckar", "team", 12, ["C"], "Karte und Steuerrad"),
-  entry("karte-17-marktplatz-marktstand", "Marktplatz: Marktstand", "Marktplatz mit Rathaus", "Heilbronn Mitte", "team", 10, ["A"], "Münzen und Kassenbon"),
+  entry("karte-13-neckarsteg-doppelpass", "Neckarsteg: Doppelpass", "Neckarsteg", "Neckar", "team", 12, ["C"], "zwei Hände, ein Ball", true),
+  entry("karte-14-nsu-museum-zwillingsblick", "NSU-Museum: Zwillingsblick", "Zweirad- und NSU-Museum", "Neckarsulm", "team", 12, ["C"], "Auge und Hand", true),
+  entry("karte-15-stadtgalerie-team-tresor", "Stadtgalerie: Team-Tresor", "Stadtgalerie", "Bildung", "team", 12, ["C"], "zwei Schlüsselhälften", true),
+  entry("karte-16-hafen-lotsen", "Hafen: Lotsen", "Hafen", "Neckar", "team", 12, ["C"], "Karte und Steuerrad", true),
+  entry("karte-17-marktplatz-marktstand", "Marktplatz: Marktstand", "Marktplatz mit Rathaus", "Heilbronn Mitte", "team", 10, ["A"], "Münzen und Kassenbon", true),
   entry("karte-18-kilianskirche-glockenfolge", "Kilianskirche: Glockenfolge", "Kilianskirche", "Heilbronn Mitte", "team", 14, ["B"], "geteilte Glocke"),
   entry("karte-19-audi-forum-taktstrasse", "Audi Forum: Taktstraße", "Audi Forum", "Neckarsulm", "team", 12, ["B"], "Fließband und Metronom"),
   entry("karte-20-experimenta-forschungsteam", "experimenta: Forschungsteam", "experimenta", "Bildung", "team", 10, ["A"], "schwebender und sinkender Würfel"),

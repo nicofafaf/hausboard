@@ -20,6 +20,7 @@ import type {
   FamilyMinigameEvaluation,
   FamilyMinigameModule,
   FamilyMinigameRow,
+  FamilyMinigameTvCell,
 } from "./types";
 import { scoreRows } from "./scoring";
 import { cardPhone, cardTv, copy } from "./karten-common";
@@ -116,13 +117,18 @@ const neckarstegPegel: FamilyMinigameModule<PegelState> = {
     const stand = pegelStandCm(state, now);
     const ziel = pegelStandCm(state, state.endsAt);
     const felder = Math.ceil(PEGEL_MAX_CM / PEGEL_TEILUNG_CM);
-    const cells = Array.from({ length: felder }, (_, index) => {
+    const cells: FamilyMinigameTvCell[] = Array.from({ length: felder }, (_, index) => {
       const wert = (index + 1) * PEGEL_TEILUNG_CM;
       const erreicht = wert <= (phase === "result" ? ziel : stand);
       return {
         label: `${wert}`,
         tone: erreicht ? ("active" as const) : ("idle" as const),
       };
+    });
+    // Die Hochwassergrenze liegt über dem Band: als beschriftete Marke am Rand.
+    cells.push({
+      label: `Hochwasser (${PEGEL_HOCHWASSER_CM} cm, außerhalb der Skala)`,
+      tone: "mark",
     });
     const rows = players.map((player) => {
       const guess = state.guesses[player.id];
@@ -153,7 +159,7 @@ const neckarstegPegel: FamilyMinigameModule<PegelState> = {
       phase === "result"
         ? `Stand nach zehn Sekunden: ${ziel} cm`
         : "Wie hoch steht der Neckar, wenn die Zeit um ist?",
-      `Ein Feld = ${PEGEL_TEILUNG_CM} cm · Hochwassermarke ${PEGEL_HOCHWASSER_CM} cm (außerhalb der Skala)`,
+      `Ein Feld = ${PEGEL_TEILUNG_CM} cm · rechte Marke: Hochwasser ${PEGEL_HOCHWASSER_CM} cm, außerhalb der Skala`,
       cells,
       Math.ceil(felder / 2),
       rows,

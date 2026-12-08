@@ -32,6 +32,11 @@ import deutschhofWasPasstNicht from "./minigame-09-deutschhof-was-passt-nicht";
 import wartbergHoehenblick from "./minigame-10-wartberg-hoehenblick";
 import theresienwieseLueckenlauf from "./minigame-11-theresienwiese-lueckenlauf";
 import schleuseTorpuzzle from "./minigame-12-schleuse-torpuzzle";
+import neckarstegDoppelpass from "./minigame-13-neckarsteg-doppelpass";
+import nsuMuseumZwillingsblick from "./minigame-14-nsu-museum-zwillingsblick";
+import stadtgalerieTeamTresor from "./minigame-15-stadtgalerie-team-tresor";
+import hafenLotsen from "./minigame-16-hafen-lotsen";
+import marktplatzMarktstand from "./minigame-17-marktplatz-marktstand";
 
 function clone<T>(value: T): T {
   return structuredClone(value);
@@ -1007,6 +1012,11 @@ export const KARTEN_MODULES = {
   "karte-10-wartberg-hoehenblick": wartbergHoehenblick,
   "karte-11-theresienwiese-lueckenlauf": theresienwieseLueckenlauf,
   "karte-12-schleuse-torpuzzle": schleuseTorpuzzle,
+  "karte-13-neckarsteg-doppelpass": neckarstegDoppelpass,
+  "karte-14-nsu-museum-zwillingsblick": nsuMuseumZwillingsblick,
+  "karte-15-stadtgalerie-team-tresor": stadtgalerieTeamTresor,
+  "karte-16-hafen-lotsen": hafenLotsen,
+  "karte-17-marktplatz-marktstand": marktplatzMarktstand,
 } as const;
 
 export const FAMILY_MINIGAME_MODULES = {

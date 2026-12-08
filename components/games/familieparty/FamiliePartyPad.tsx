@@ -392,11 +392,13 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
 
   if (task.mode === "choice") {
     const zones = task.layout === "zones";
+    // „keys“ hält zehn Ziffern auch bei 320 px in zwei Reihen statt einer langen Spalte.
+    const keys = task.layout === "keys";
     return (
       <div className="fp-pad__task">
         <p className="fp-pad__status">{task.instruction}</p>
         <div
-          className={zones ? "fp-pad__zones" : "fp-pad__choices"}
+          className={zones ? "fp-pad__zones" : keys ? "fp-pad__choices fp-pad__choices--small" : "fp-pad__choices"}
           style={zones ? { gridTemplateColumns: `repeat(${Math.max(1, Math.min(2, task.columns ?? 2))}, minmax(0, 1fr))` } : undefined}
         >
           {(task.options ?? []).map((option) => (

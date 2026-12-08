@@ -1856,6 +1856,15 @@
   background: rgba(150, 48, 48, 0.22);
 }
 
+.fp-game__cell.is-mark {
+  border-style: dashed;
+  border-color: rgba(224, 168, 106, 0.6);
+  background: rgba(224, 168, 106, 0.1);
+  color: #f2d7b8;
+  font-size: clamp(12px, 1.1vw, 17px);
+  line-height: 1.25;
+}
+
 .fp-game__cell.is-hidden {
   color: transparent;
   opacity: 0.35;
@@ -3792,6 +3801,20 @@
   width: 100%;
   font-family: var(--font-head);
   font-size: clamp(18px, 5vw, 24px);
+}
+
+/* Große Flächen mit langen Motivnamen bleiben bei 320 px lesbar und passen
+ * in zwei Reihen, damit in einer kurzen Runde nichts weggescrollt werden muss. */
+@media (max-width: 390px) {
+  .fp-pad__zone {
+    height: auto;
+    min-height: 52px;
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
 }
 
 .fp-pad__range {

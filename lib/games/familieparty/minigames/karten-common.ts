@@ -7,14 +7,20 @@
  * beiden Grundsichten –, steht hier einmal statt sechsmal.
  */
 import type {
+  FamilyMinigameContext,
+  FamilyMinigameEvaluation,
   FamilyMinigameId,
   FamilyMinigameOption,
   FamilyMinigamePhase,
   FamilyMinigamePhoneTask,
+  FamilyMinigamePlayer,
+  FamilyMinigameRow,
   FamilyMinigameTvCell,
   FamilyMinigameTvPlayer,
   FamilyMinigameTvView,
 } from "./types";
+import { scoreFlagship } from "./flagship";
+import { scoreRows } from "./scoring";
 
 export function copy<T>(value: T): T {
   return structuredClone(value);
@@ -28,7 +34,8 @@ export function pickOne<T>(items: readonly T[], random: () => number): T {
 export function shuffle<T>(items: readonly T[], random: () => number): T[] {
   const values = [...items];
   for (let index = values.length - 1; index > 0; index -= 1) {
-    const swap = Math.floor(random() * (index + 1));
+    // Bei `random() === 1` bleibt der Tausch im Feld.
+    const swap = Math.min(index, Math.floor(random() * (index + 1)));
     [values[index], values[swap]] = [values[swap], values[index]];
   }
   return values;
@@ -79,6 +86,57 @@ export function cardPhone(
     status: phase === "countdown" ? "Gleich geht es los." : "",
     ...options,
   };
+}
+
+/**
+ * Teamspiele: Mode und Teamzuordnung gehören in den Zustand, damit die
+ * Wertung auch nach dem Start noch weiß, wer mit wem spielt.
+ */
+export interface TeamSetup {
+  mode: FamilyMinigameContext["mode"];
+  teams: Record<string, string>;
+}
+
+export function teamSetup(context: FamilyMinigameContext): TeamSetup {
+  return { mode: context.mode, teams: context.teams };
+}
+
+/** Punkte gehen ans Team: Bei "team" bekommen alle Mitglieder denselben Anteil. */
+export function scoreCard(
+  rows: FamilyMinigameRow[],
+  players: FamilyMinigamePlayer[],
+  mode: FamilyMinigameContext["mode"],
+  teams: Record<string, string>,
+): FamilyMinigameEvaluation {
+  return mode === "team" ? scoreFlagship(rows, players, mode, teams) : scoreRows(rows, players);
+}
+
+/**
+ * Mitglieder eines Teams in fester Reihenfolge – allein aus der Zuordnung,
+ * damit auch `input` ohne Spielerliste auskommt. Ohne Team bleibt die Person allein.
+ */
+export function teamMembersOf(teams: Record<string, string>, playerId: string): string[] {
+  const team = teams[playerId];
+  if (team === undefined) return [playerId];
+  const members = Object.keys(teams)
+    .filter((id) => teams[id] === team)
+    .sort();
+  return members.length > 0 ? members : [playerId];
+}
+
+export type TeamRole = "a" | "b" | "solo";
+
+/**
+ * Asymmetrische Karten: Die erste Person im Team sieht die eine Hälfte, die
+ * zweite die andere. Ohne zweites Handy macht dieselbe Person beides.
+ */
+export function teamRoleOf(
+  teams: Record<string, string>,
+  playerId: string,
+): { role: TeamRole; members: string[] } {
+  const members = teamMembersOf(teams, playerId);
+  if (members.length < 2) return { role: "solo", members };
+  return { role: members[0] === playerId ? "a" : "b", members };
 }
 
 /** Beschriftetes Raster für Karten, die Felder nummerieren (A1 … E4). */

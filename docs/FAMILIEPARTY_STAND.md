@@ -270,8 +270,111 @@ In `docs/screenshots/`, je Karte am TV mit 1280 × 720 und am Handy mit
 - Die Screenshots entstanden wieder über eine temporäre Entwicklungsroute, die
   die jeweilige Karte direkt startet; die Route ist gelöscht und nicht im
   Commit.
-- Die Hochwassermarke liegt bei 500 cm und damit außerhalb der 300-cm-Skala des
-  Reglers; sie steht deshalb als beschrifteter Hinweis am TV, nicht als Strich
-  im Band.
+- Die Hochwassermarke liegt bei 500 cm und damit außerhalb der 300-cm-Skala.
+  In Etappe 3 nachgezogen: Sie steht jetzt als beschriftete Marke am rechten
+  Bandrand („Hochwasser (500 cm, außerhalb der Skala)“), der echte Wert steht
+  zusätzlich in der Auflösung.
+- Geprüft wurde am selben Rechner (TV 1280, Handy 390 und 320), kein
+  Zweitgerät, kein Deploy, kein Push.
+
+## Etappe 3 – Karten 13 bis 17, die Teamspiele
+
+Die fünf Teamkarten sind gebaut, im Katalog als `implemented: true` markiert und
+über `FAMILY_MINIGAME_IDS` im Modulbestand. 17 der 30 Katalogkarten sind damit
+spielbar; die Deck-Gewichtung blieb unverändert.
+
+| Karte | Datei | Form | Dauer | Wertung |
+| --- | --- | --- | --- | --- |
+| 13 Neckarsteg: Doppelpass | `minigame-13-neckarsteg-doppelpass.ts` | Zeit | 12 s | längste Ballwechsel-Serie des Teams; Takt 800 ms, also nie unter 600 ms |
+| 14 NSU-Museum: Zwillingsblick | `minigame-14-nsu-museum-zwillingsblick.ts` | Zeit | 12 s | richtige Paare in vier Runden à 3 s; einer sieht das Motiv, der andere sechs Auswahlmotive |
+| 15 Stadtgalerie: Team-Tresor | `minigame-15-stadtgalerie-team-tresor.ts` | Zeit | 12 s | geöffnete Stellen von sechs; gerade Stellen links, ungerade rechts, Fehltipp kostet 300 ms |
+| 16 Hafen: Lotsen | `minigame-16-hafen-lotsen.ts` | Zeit | 12 s | Strecke bis zum Anleger (120 m); jede Bake in der eigenen Spur kostet 600 ms Halt |
+| 17 Marktplatz: Marktstand | `minigame-17-marktplatz-marktstand.ts` | Zeit | 10 s | richtig gerechnete Beträge in drei Runden à 3,3 s; je Team zählt nur die schnellste richtige Antwort |
+
+### Punkte gehen ans Team, nicht an Einzelne
+
+Alle fünf Karten merken sich Modus und Teamzuordnung im eigenen Zustand
+(`teamSetup`) und werten über `scoreCard`: im Modus `team` läuft die Wertung
+durch `scoreFlagship`, sodass alle Mitglieder denselben Award bekommen und
+`winnerIds` das ganze Team nennt. Im Modus `ffa` bleibt es bei `scoreRows`.
+Karte 13 und 17 rechnen die Teamserie bzw. die Treffer aus den Eingaben aller
+Mitglieder, damit auch die Person punktet, die selbst nichts getippt hat.
+
+`teamMembersOf` und `teamRoleOf` arbeiten allein aus der Teamzuordnung – so
+kommt auch `input` ohne Spielerliste aus. Ohne zweites Handy ist die Rolle
+`solo`: dieselbe Person sieht und bedient beides, die Runde endet mit der
+Serverzeit statt zu hängen. Das prüft `minigame-team.test.ts` für alle fünf
+Karten.
+
+Übungsrunden: 15 s für Karte 13 und 17, 20 s für 14, 15 und 16. Die Übung läuft
+gemeinsam am TV, zählt keine Taler und schreibt keinen Rekord.
+
+### Barrierefreiheit
+
+- **Karte 14** zeigt Motiv und Auswahl zusätzlich am TV, damit auch ohne
+  Sprechen lösbar ist, wer nicht sprechen kann oder will.
+- **Karte 16** legt die Karte bewusst nur auf ein Handy; das Steuerhandy sieht
+  sie nicht. Dafür stehen die Hindernisse am TV als Text („Bake 35 m voraus,
+  Mitte“), sodass eine sehbehinderte Person am TV mitlesen kann.
+- **Karte 17** zeigt den Kassenbon schon während der Aufgabe als Kontrolle; die
+  Bonzeilen ergeben denselben Betrag wie die Münzen (4,90 €, 3,25 €, 5,00 €).
+
+### Was außerdem entstand
+
+- `karten-common.ts`: `teamSetup`, `scoreCard`, `teamMembersOf`, `teamRoleOf`;
+  `shuffle` bleibt auch bei `random() === 1` im Feld.
+- `types.ts`: fünf IDs, Ton `mark` für beschriftete Marken am Rasterrand,
+  `layout: "keys"` für ein schmales Ziffernfeld.
+- `FamiliePartyPad.tsx`: `keys` hält zehn Ziffern auch bei 320 px in zwei Reihen.
+- `app/familieparty.css`: Stil für die Marke am Bandrand; große Motivflächen
+  brechen bei 320 px um, statt Text abzuschneiden.
+- **Karte 08 (Nacharbeit):** Die Hochwassergrenze ist jetzt eine beschriftete
+  Marke am rechten Bandrand des 300-cm-Bands; der echte Wert (500 cm) steht
+  weiterhin in der Auflösung.
+
+### Tests
+
+| Test | Inhalt |
+| --- | --- |
+| `minigame-13-neckarsteg-doppelpass.test.ts` | Takt über 600 ms, Serie aus den Tipps beider Personen, zu später Tipp bricht die Serie |
+| `minigame-14-nsu-museum-zwillingsblick.test.ts` | Motiv auf einem Handy, sechs Motive auf dem anderen, Motiv und Auswahl am TV, richtige Paare |
+| `minigame-15-stadtgalerie-team-tresor.test.ts` | eigene Stellen je Hälfte, 300-ms-Sperre nach Fehltipp, offene Stellen am TV |
+| `minigame-16-hafen-lotsen.test.ts` | Bake stoppt das Boot, Spurwechsel bringt es bis zum Anleger, Karte nur auf einem Handy, Hindernisse als Text am TV |
+| `minigame-17-marktplatz-marktstand.test.ts` | Münzen ergeben die Bonbeträge, nur die schnellste richtige Antwort je Team zählt, gleiches Ziffernfeld auf beiden Handys |
+| `minigame-team.test.ts` | Punkte gehen an das Team statt an die Person mit der Eingabe; ohne zweites Handy endet jede der fünf Karten sauber; Übungsrunden schreiben keinen Rekord |
+| `minigame-08-neckarsteg-pegel.test.ts` | Marke am Bandrand mit 500 cm und „außerhalb der Skala“ |
+| `minigame-pool.test.ts`, `choice.test.ts`, `catalog-v2.test.ts`, `deck.test.ts` | Zählungen nachgezogen: 48 Module im Pool, 22 Zeit / 8 Rennen / 7 Überleben / 11 Schätzen, 17 fertige Karten, 13 offen |
+
+### Screenshots
+
+In `docs/screenshots/`, je Karte am TV mit 1280 × 800 und am Handy mit
+390 × 844 und 320 × 568:
+
+`karte-13-neckarsteg-doppelpass-…`, `karte-14-nsu-museum-zwillingsblick-…`,
+`karte-15-stadtgalerie-team-tresor-…`, `karte-16-hafen-lotsen-…`,
+`karte-17-marktplatz-marktstand-…` (jeweils `-tv-1280.png`, `-pad-390.png`,
+`-pad-320.png`). Alle 15 wurden angesehen; die fehlenden Pad-320-Bilder von
+Karte 07, 10 und 11 aus Etappe 2 sind nachgeholt und ebenfalls angesehen.
+
+### Prüfungen
+
+| Befehl | Ergebnis |
+| --- | --- |
+| `npx tsc --noEmit` | 0 |
+| `npx vitest run` | 920 Tests in 109 Dateien grün |
+| `npm run build` | 0 |
+
+### Grenzen dieser Runde
+
+- Solange keine Duellkarte fertig ist, bleibt die Teamgarantie im Deck bei 0:
+  Die fünf Teamkarten liegen über `implementedCatalogCards()` im Deck, werden
+  aber erst gezogen, wenn es Duellkarten gibt. `deck.test.ts` hält das
+  ausdrücklich fest, statt es zu verdecken. Im Spiel selbst kommen die Karten
+  über die 1-aus-3-Wahl des Rahmens auf den Tisch.
+- Die Screenshots entstanden über eine temporäre Entwicklungsroute, die die
+  jeweilige Karte direkt startet; die Route ist gelöscht und nicht im Commit.
+- Je Karte ist ein Handy fotografiert. Bei den asymmetrischen Karten 14 und 16
+  ist das die Auswahl- bzw. Steuerseite; die andere Seite zeigt derselbe
+  Kartentest, aber kein Bild.
 - Geprüft wurde am selben Rechner (TV 1280, Handy 390 und 320), kein
   Zweitgerät, kein Deploy, kein Push.

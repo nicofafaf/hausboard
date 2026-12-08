@@ -122,7 +122,10 @@ describe("FamilieParty – Deck (Etappe 0)", () => {
         .map((game) => game.id)
         .sort(),
     );
-    expect(fertig.every((card) => card.mode === "ffa")).toBe(true);
+    // Jede fertige Karte trägt den Modus ihrer Katalogkarte – auch „team“.
+    for (const card of fertig) {
+      expect(card.mode, card.id).toBe(MINIGAME_CATALOG.find((game) => game.id === card.id)?.mode);
+    }
 
     const erlaubt = new Set<string>([
       ...LEGACY_MINIGAMES.map((game) => game.id),
@@ -151,7 +154,14 @@ describe("FamilieParty – Deck (Etappe 0)", () => {
     for (let run = 0; run < 2_000; run += 1) {
       for (const card of planEtappe1Deck({ rounds: 6, players: 4 })) seen.add(card.id);
     }
-    for (const id of ids) expect(seen.has(id), id).toBe(true);
+    const modus = (id: string) => MINIGAME_CATALOG.find((game) => game.id === id)?.mode;
+    for (const id of ids) {
+      // Teamkarten erreichen das Deck erst, wenn es Duellkarten gibt: ohne sie
+      // bleibt die Teamgarantie 0 und das Deck vergibt keinen Teamplatz.
+      if (modus(id) === "team") continue;
+      expect(seen.has(id), id).toBe(true);
+    }
+    expect(ids.filter((id) => modus(id) === "team")).toHaveLength(5);
   });
 
   it("bricht mit klarer Meldung ab, wenn der Katalog die Garantien nicht hergibt", () => {
