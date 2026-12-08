@@ -82,7 +82,7 @@ describe("FamilieParty – 30er-Katalog (Etappe 0)", () => {
     }
   });
 
-  it("führt die ersten 22 Karten als fertig und die übrigen 8 als offen", () => {
+  it("führt die ersten 27 Karten als fertig und die übrigen 3 als offen", () => {
     const fertig = MINIGAME_CATALOG.filter((game) => game.implemented).map((game) => game.id);
     expect(fertig).toEqual([
       "karte-01-hafen-blitz",
@@ -107,8 +107,13 @@ describe("FamilieParty – 30er-Katalog (Etappe 0)", () => {
       "karte-20-experimenta-forschungsteam",
       "karte-21-deutschhof-bildergeschichte",
       "karte-22-boeckingen-kurierfahrt",
+      "karte-23-marktplatz-duell-tipp",
+      "karte-24-schleuse-zweikampf",
+      "karte-25-deutschhof-reizbild",
+      "karte-26-neckarturm-turmduell",
+      "karte-27-altstadt-brezelduell",
     ]);
-    expect(MINIGAME_CATALOG.filter((game) => !game.implemented)).toHaveLength(8);
+    expect(MINIGAME_CATALOG.filter((game) => !game.implemented)).toHaveLength(3);
     expect(MINIGAME_CATALOG.every((game) => game.legacy === false)).toBe(true);
     expect(LEGACY_MINIGAMES).toHaveLength(8);
     expect(LEGACY_MINIGAMES.every((game) => game.implemented && game.legacy)).toBe(true);

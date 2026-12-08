@@ -506,3 +506,121 @@ angesehen; die Fehler 4–7 oben stammen aus diesen Bildern.
   Tisch.
 - Geprüft wurde am selben Rechner (TV 1280, Handy 390 und 320), kein
   Zweitgerät, kein Deploy, kein Push.
+
+## Etappe 5 – Karten 23 bis 27, die Duelle
+
+Die fünf Duellkarten sind gebaut, im Katalog als `implemented: true` markiert und
+über `implementedCatalogCards()` im Deck. 27 der 30 Katalogkarten sind damit
+spielbar; offen sind nur noch die drei Duelle 28–30. Brett, `logic.ts`,
+`board-*` und `economy` blieben unangetastet.
+
+| Karte | Datei | Form | Dauer | Wertung |
+| --- | --- | --- | --- | --- |
+| 23 Marktplatz: Duell-Tipp | `minigame-23-marktplatz-duell-tipp.ts` | Zeit | 8 s | Rundensiege in Best of 3; das Ziel wandert mit 1,3 s pro Weg, gewertet wird der Abstand zur Mitte |
+| 24 Schleuse: Zweikampf | `minigame-24-schleuse-zweikampf.ts` | Zeit | 8 s | gewonnene Signale von vier; Tor 400 ms offen, Fehltipp sperrt 300 ms |
+| 25 Deutschhof: Reizbild | `minigame-25-deutschhof-reizbild.ts` | Zeit | 7 s | erkannte Schatten in Best of five; fünf Züge à 1,3 s, Fehltipp sperrt 300 ms |
+| 26 Neckarturm: Turmduell | `minigame-26-neckarturm-turmduell.ts` | Zeit | 12 s | Höhe nach zwölf Griffen; Griff 700 ms offen, verpasst oder falsche Seite rutscht eine Sprosse |
+| 27 Altstadt: Brezelduell | `minigame-27-altstadt-brezelduell.ts` | Zeit | 7 s | Summe der Abweichungen in Schritten; Ziel schrumpft von Runde zu Runde (2 · 1 · 0) |
+
+### Duellregel: 8 und 2, einmal pro Duell
+
+Die Duelle werten über `scoreCard` und damit über `scoreFlagship`: Sieger 8 Taler,
+Verlierer 2, bei Gleichstand 5/5 – dieselben Zahlen wie im bestehenden Duell.
+`logic.ts` zahlt die Awards genau einmal beim Auflösen der Runde aus, nicht je
+Rundensieg der Karte. `minigame-duell.test.ts` prüft beides: die Beträge je Karte
+und einen echten Raumdurchlauf, in dem nach dem Duell exakt +8 und +2 auf den
+Talerständen stehen und ein zweites Aufräumen nichts mehr bucht.
+
+Zwei Duell-Handys sind das Minimum, kein Muss: Zuschauer-Handys bekommen keine
+Aufgabe (`familyMinigamePhone` → `null`) und jede Eingabe wird abgewiesen; ohne
+zweites Handy läuft die Runde mit einer Person zu Ende, weil die Serverzeit das
+Ende setzt. Übungsrunden laufen gemeinsam am TV, kosten keine Taler und
+schreiben keinen Rekord (`practice: true` → `newRecordIds: []`).
+
+### Deck: die Garantien greifen jetzt
+
+`planEtappe1Deck` übergab bisher `enforceGuarantees: false` – die Team- und
+Duellquote war damit nur erlaubt, nicht geplant, und Teamkarten kamen nie ins
+Deck. Seit es fertige Duellkarten gibt, plant das Deck sie ein: bei 5/7/10/15/20
+Runden genau 1/1/2/3/4 Duelle und dieselbe Zahl Teamkarten (bei zwei Personen
+keine Teamkarten), die letzte Karte ist ein Duell. `deck.test.ts` prüft das für
+drei Zufallsströme je Rundenzahl und hält außerdem fest, dass jede fertige Karte
+– auch jede Team- und Duellkarte – im Deck wirklich vorkommt.
+
+### Gefundene und behobene Fehler
+
+1. **Die Duellwertung lief an der Duellregel vorbei.** `scoreCard` schickte nur
+   den Team-Modus an `scoreFlagship`, alles andere an `scoreRows`. Im Duell bekam
+   der Verlierer damit gar keinen Taler (8/5/3/2 statt 8/2). Jetzt geht jeder
+   Modus außer `ffa` über `scoreFlagship`.
+2. **Das TV-Raster kannte nur 2, 3 und 4 Spalten.** Für 11 Bandmarken (23), fünf
+   Motive (25) und zwölf Griffe (26) gab es keine CSS-Klasse, das Raster fiel auf
+   eine Spalte zurück und die Karten sahen leer aus. Die Spaltenzahl steht jetzt
+   als `gridTemplateColumns` direkt am Raster.
+3. **Das Handy rastete Zonen auf zwei Spalten ein.** Die Brezel (27) zeigte bei
+   320 px zwei Spalten à fünf Felder statt 3×3. Die Obergrenze liegt jetzt bei
+   drei Spalten; die anderen Zonenkarten übergeben weiterhin zwei.
+4. **Ungespielte Felder waren unsichtbar.** 24 und 26 nutzten den Ton `hidden`
+   für noch nicht offene Signale und Griffe – am TV standen leere Kästen. Jetzt
+   stehen alle Felder beschriftet da, das offene leuchtet, vergebene Signale
+   nennen die Person.
+5. **Wer nicht tippte, wirkte perfekt.** In 24, 25 und 27 ergab „keine Eingabe“
+   den besten Wert (100 bzw. 0 Abweichung), sodass ein stilles Handy das Duell
+   gewinnen konnte. Ungültige Zeilen liegen jetzt unter jedem echten Ergebnis.
+6. **Die Turmhöhe war mitten im Spiel immer null.** `turmStand` zählte auch die
+   noch nicht gespielten Griffe als verpasst. Mit `now` zählen nur vergangene
+   Griffe; am Ende bleibt es bei allen zwölf.
+7. **Das Deck plante die Garantien nicht ein** (siehe oben) – behoben in
+   `deck.ts`, nicht im Test.
+
+### Was außerdem entstand
+
+- `types.ts`: fünf IDs; `catalog.ts`: fünf Meta-Einträge mit `duelCapable`,
+  `practiceMs` 15 s (26: 20 s) und fünf Katalogeinträge auf `implemented: true`.
+- `FamiliePartyTv.tsx`: Spaltenzahl für Raster über vier Felder hinaus.
+- `FamiliePartyPad.tsx`: Zonen bis drei Spalten.
+- `karten-common.ts`: `scoreCard` wertet Duelle über `scoreFlagship`.
+
+### Tests
+
+| Test | Inhalt |
+| --- | --- |
+| `minigame-23-marktplatz-duell-tipp.test.ts` | wanderndes Ziel, ein Tipp je Runde, Best-of-three endet früher, Skala am TV |
+| `minigame-24-schleuse-zweikampf.test.ts` | vier Tore à 400 ms, erster Tipp gewinnt, 300-ms-Sperre, sichtbares Aufleuchten |
+| `minigame-25-deutschhof-reizbild.test.ts` | fünf Runden mit Schatten, Fehltipp-Sperre, Best-of-five, Schatten am TV |
+| `minigame-26-neckarturm-turmduell.test.ts` | Griffe im Wechsel, Klettern und Rutschen, Höhe nach Ablauf, offener Griff am TV |
+| `minigame-27-altstadt-brezelduell.test.ts` | schrumpfendes Ziel, Summe der Abweichungen, kleinste gewinnt, neun Flächen |
+| `minigame-duell.test.ts` | 8/2 je Karte, Taler genau einmal pro Duell, Zuschauer abgewiesen, fehlendes zweites Handy, Übung ohne Taler und Rekord |
+| `deck.test.ts` | Garantien greifen jetzt: Duelle und Teamkarten nach Plan, letzte Karte Duell, alle fertigen Karten erreichbar |
+| `minigame-pool.test.ts`, `choice.test.ts`, `catalog-v2.test.ts` | Zählungen nachgezogen: 58 Module, 32 Zeit, 27 fertige Karten, 3 offen |
+
+### Screenshots
+
+`docs/screenshots/` mit `karte-23-marktplatz-duell-tipp-…`,
+`karte-24-schleuse-zweikampf-…`, `karte-25-deutschhof-reizbild-…`,
+`karte-26-neckarturm-turmduell-…`, `karte-27-altstadt-brezelduell-…` (jeweils
+`-tv-1280.png`, `-pad-390.png`, `-pad-320.png`). Alle 15 wurden angesehen; die
+Fehler 2 bis 4 stammen aus diesen Bildern.
+
+### Prüfungen
+
+| Befehl | Ergebnis |
+| --- | --- |
+| `npx tsc --noEmit` | 0 |
+| `npx vitest run` | 964 Tests in 120 Dateien grün |
+| `npm run build` | 0 |
+
+### Grenzen dieser Runde
+
+- Die Screenshots entstanden über eine temporäre Entwicklungsroute, die eine
+  Karte in Runde 3 (Duellmodus, Teilnehmer Selina und Nico) direkt startet; die
+  Route ist gelöscht und nicht im Commit.
+- Je Karte ist ein Handy fotografiert (das der ersten Duellperson); das zweite
+  Handy zeigt dieselbe Karte mit vertauschter Rolle, aber kein Bild. Ein
+  Zuschauer-Handy ist nicht fotografiert – der Test deckt es ab.
+- Die Eingaben der beiden Handys wurden serverseitig nachgestellt, nicht mit
+  zwei echten Geräten gleichzeitig gespielt.
+- Karte 24 setzt auf sichtbares Aufleuchten statt Ton; ein Gehörlosentest mit
+  Personen fand nicht statt.
+- Geprüft wurde am selben Rechner (TV 1280, Handy 390 und 320), kein
+  Zweitgerät, kein Deploy, kein Push.

@@ -326,6 +326,43 @@ export const FAMILY_MINIGAME_META: Record<FamilyMinigameId, FamilyMinigameMeta> 
     practiceMs: 20_000,
     goal: "Im echten Spiel zählen die Pakete, die ihr in der Zeit ans Ziel bringt.",
   },
+  /* Etappe 5: die Duelle 23 bis 27. Alle sind Zeitspiele im Duell-Muster E;
+   * die Übung dauert 15 s, beim Turmduell 20 s wie beim Vorbild Karte 16. */
+  "karte-23-marktplatz-duell-tipp": {
+    form: "time",
+    duelCapable: true,
+    metric: metric("siege", "Rundensiege", "Siege", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel gewinnt, wer in Best of 3 öfter näher an der Mitte tippt.",
+  },
+  "karte-24-schleuse-zweikampf": {
+    form: "time",
+    duelCapable: true,
+    metric: metric("signale", "Signale", "Signale", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel gewinnt, wer die meisten Torsignale zuerst erwischt.",
+  },
+  "karte-25-deutschhof-reizbild": {
+    form: "time",
+    duelCapable: true,
+    metric: metric("runden", "Runden", "Runden", "higher"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel gewinnt, wer zuerst drei Schatten erkennt.",
+  },
+  "karte-26-neckarturm-turmduell": {
+    form: "time",
+    duelCapable: true,
+    metric: metric("hoehe", "Höhe", "Griffe", "higher"),
+    practiceMs: 20_000,
+    goal: "Im echten Spiel zählt die Höhe nach zwölf Griffen; ein verpasster Griff lässt rutschen.",
+  },
+  "karte-27-altstadt-brezelduell": {
+    form: "time",
+    duelCapable: true,
+    metric: metric("abweichung", "Summe Abweichung", "Schritte", "lower"),
+    practiceMs: 15_000,
+    goal: "Im echten Spiel gewinnt die kleinste Summe der Abweichungen.",
+  },
 };
 
 export function familyMinigameMeta(id: FamilyMinigameId): FamilyMinigameMeta {
@@ -486,11 +523,11 @@ export const MINIGAME_CATALOG: readonly FamilyCatalogGame[] = [
   entry("karte-20-experimenta-forschungsteam", "experimenta: Forschungsteam", "experimenta", "Bildung", "team", 10, ["A"], "schwebender und sinkender Würfel", true),
   entry("karte-21-deutschhof-bildergeschichte", "Deutschhof: Bildergeschichte", "Deutschhof", "Bildung", "team", 14, ["C"], "vier Szenenbilder", true),
   entry("karte-22-boeckingen-kurierfahrt", "Böckingen: Kurierfahrt", "Böckingen", "Böckingen & draußen", "team", 12, ["C"], "Route mit Sperrbake", true),
-  entry("karte-23-marktplatz-duell-tipp", "Marktplatz: Duell-Tipp", "Marktplatz mit Rathaus", "Heilbronn Mitte", "duel", 8, ["E"], "zwei Hände, ein Ziel"),
-  entry("karte-24-schleuse-zweikampf", "Schleuse: Zweikampf", "Schleuse Horkheim", "Neckar", "duel", 8, ["E"], "Tor und zwei Handys"),
-  entry("karte-25-deutschhof-reizbild", "Deutschhof: Reizbild", "Deutschhof", "Bildung", "duel", 7, ["E"], "fünf Motive, ein Schatten"),
-  entry("karte-26-neckarturm-turmduell", "Neckarturm: Turmduell", "Neckarturm", "Heilbronn Mitte", "duel", 12, ["E"], "zwei Türme"),
-  entry("karte-27-altstadt-brezelduell", "Altstadt: Brezelduell", "Neckarsulm Altstadt", "Neckarsulm", "duel", 7, ["E"], "Brezel mit Mitte"),
+  entry("karte-23-marktplatz-duell-tipp", "Marktplatz: Duell-Tipp", "Marktplatz mit Rathaus", "Heilbronn Mitte", "duel", 8, ["E"], "zwei Hände, ein Ziel", true),
+  entry("karte-24-schleuse-zweikampf", "Schleuse: Zweikampf", "Schleuse Horkheim", "Neckar", "duel", 8, ["E"], "Tor und zwei Handys", true),
+  entry("karte-25-deutschhof-reizbild", "Deutschhof: Reizbild", "Deutschhof", "Bildung", "duel", 7, ["E"], "fünf Motive, ein Schatten", true),
+  entry("karte-26-neckarturm-turmduell", "Neckarturm: Turmduell", "Neckarturm", "Heilbronn Mitte", "duel", 12, ["E"], "zwei Türme", true),
+  entry("karte-27-altstadt-brezelduell", "Altstadt: Brezelduell", "Neckarsulm Altstadt", "Neckarsulm", "duel", 7, ["E"], "Brezel mit Mitte", true),
   entry("karte-28-bukowski-nachtduell", "Bukowski: Nachtduell", "Bukowski, Hafenstraße 36", "Böckingen & draußen", "duel", 14, ["B", "E"], "flackerndes Licht, vier Formen"),
   entry("karte-29-neckarsteg-pegelduell", "Neckarsteg: Pegelduell", "Neckarsteg", "Neckar", "duel", 7, ["D", "E"], "zwei Fähnchen am Wasser"),
   entry("karte-30-wartberg-gipfelduell", "Wartberg: Gipfelduell", "Wartberg", "Böckingen & draußen", "duel", 12, ["E"], "zwei Kletterer an Griffen"),

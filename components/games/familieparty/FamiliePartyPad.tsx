@@ -399,7 +399,8 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
         <p className="fp-pad__status">{task.instruction}</p>
         <div
           className={zones ? "fp-pad__zones" : keys ? "fp-pad__choices fp-pad__choices--small" : "fp-pad__choices"}
-          style={zones ? { gridTemplateColumns: `repeat(${Math.max(1, Math.min(2, task.columns ?? 2))}, minmax(0, 1fr))` } : undefined}
+          // Bis zu drei Spalten: Die Brezel braucht ihr 3×3-Raster auch bei 320 px.
+          style={zones ? { gridTemplateColumns: `repeat(${Math.max(1, Math.min(3, task.columns ?? 2))}, minmax(0, 1fr))` } : undefined}
         >
           {(task.options ?? []).map((option) => (
             <form action={familiepartyMinigameInputAction} key={option.id}>

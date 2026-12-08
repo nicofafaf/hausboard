@@ -101,14 +101,18 @@ export function teamSetup(context: FamilyMinigameContext): TeamSetup {
   return { mode: context.mode, teams: context.teams };
 }
 
-/** Punkte gehen ans Team: Bei "team" bekommen alle Mitglieder denselben Anteil. */
+/**
+ * Wertung je Modus: frei 8/5/3/2, Team 5/2 pro Person, Duell 8/2.
+ * Duelle laufen deshalb ebenfalls über `scoreFlagship` – sonst bekäme der
+ * Verlierer keinen Taler und die Duellregel wäre nicht die bestehende.
+ */
 export function scoreCard(
   rows: FamilyMinigameRow[],
   players: FamilyMinigamePlayer[],
   mode: FamilyMinigameContext["mode"],
   teams: Record<string, string>,
 ): FamilyMinigameEvaluation {
-  return mode === "team" ? scoreFlagship(rows, players, mode, teams) : scoreRows(rows, players);
+  return mode === "ffa" ? scoreRows(rows, players) : scoreFlagship(rows, players, mode, teams);
 }
 
 /**

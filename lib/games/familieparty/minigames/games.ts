@@ -42,6 +42,11 @@ import audiForumTaktstrasse from "./minigame-19-audi-forum-taktstrasse";
 import experimentaForschungsteam from "./minigame-20-experimenta-forschungsteam";
 import deutschhofBildergeschichte from "./minigame-21-deutschhof-bildergeschichte";
 import boeckingenKurierfahrt from "./minigame-22-boeckingen-kurierfahrt";
+import marktplatzDuellTipp from "./minigame-23-marktplatz-duell-tipp";
+import schleuseZweikampf from "./minigame-24-schleuse-zweikampf";
+import deutschhofReizbild from "./minigame-25-deutschhof-reizbild";
+import neckarturmTurmduell from "./minigame-26-neckarturm-turmduell";
+import altstadtBrezelduell from "./minigame-27-altstadt-brezelduell";
 
 function clone<T>(value: T): T {
   return structuredClone(value);
@@ -1027,6 +1032,11 @@ export const KARTEN_MODULES = {
   "karte-20-experimenta-forschungsteam": experimentaForschungsteam,
   "karte-21-deutschhof-bildergeschichte": deutschhofBildergeschichte,
   "karte-22-boeckingen-kurierfahrt": boeckingenKurierfahrt,
+  "karte-23-marktplatz-duell-tipp": marktplatzDuellTipp,
+  "karte-24-schleuse-zweikampf": schleuseZweikampf,
+  "karte-25-deutschhof-reizbild": deutschhofReizbild,
+  "karte-26-neckarturm-turmduell": neckarturmTurmduell,
+  "karte-27-altstadt-brezelduell": altstadtBrezelduell,
 } as const;
 
 export const FAMILY_MINIGAME_MODULES = {

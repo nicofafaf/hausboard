@@ -155,13 +155,44 @@ describe("FamilieParty – Deck (Etappe 0)", () => {
       for (const card of planEtappe1Deck({ rounds: 6, players: 4 })) seen.add(card.id);
     }
     const modus = (id: string) => MINIGAME_CATALOG.find((game) => game.id === id)?.mode;
-    for (const id of ids) {
-      // Teamkarten erreichen das Deck erst, wenn es Duellkarten gibt: ohne sie
-      // bleibt die Teamgarantie 0 und das Deck vergibt keinen Teamplatz.
-      if (modus(id) === "team") continue;
-      expect(seen.has(id), id).toBe(true);
-    }
+    // Seit es Duellkarten gibt, greifen die Garantien: Team- und Duellkarten
+    // sind erreichbar, nicht nur die freien Karten.
+    for (const id of ids) expect(seen.has(id), id).toBe(true);
     expect(ids.filter((id) => modus(id) === "team")).toHaveLength(10);
+    expect(ids.filter((id) => modus(id) === "duel")).toHaveLength(5);
+  });
+
+  it("greift jetzt wirklich: Team- und Duellkarten werden nach Plan gezogen", () => {
+    for (const rounds of [5, 7, 10, 15, 20]) {
+      const guarantees = familyPartyDeckGuarantees(rounds, 4);
+      for (const seed of [1, 7, 42]) {
+        const deck = planEtappe1Deck({ rounds, players: 4, random: seeded(seed) });
+        expect(deck, `${rounds} Runden, Seed ${seed}`).toHaveLength(rounds);
+        expect(deck.filter((card) => card.mode === "duel"), `${rounds}/${seed}`).toHaveLength(
+          guarantees.duels,
+        );
+        expect(deck.filter((card) => card.mode === "team"), `${rounds}/${seed}`).toHaveLength(
+          guarantees.teams,
+        );
+        // Die letzte Karte ist ein Duell, die erste bleibt frei und erklärbar.
+        expect(deck[deck.length - 1].mode, `${rounds}/${seed}`).toBe("duel");
+        expect(deck[0].mode, `${rounds}/${seed}`).toBe("ffa");
+        // Gezogen werden nur echte, fertige Karten – Katalog oder Legacy.
+        for (const card of deck) {
+          const katalog = MINIGAME_CATALOG.find((game) => game.id === card.id);
+          const legacy = LEGACY_MINIGAMES.find((game) => game.id === card.id);
+          expect(katalog?.implemented ?? legacy?.implemented, card.id).toBe(true);
+          expect(card.mode, card.id).toBe(katalog ? katalog.mode : "ffa");
+        }
+      }
+    }
+
+    // Zwei Personen: Duelle ja, Teamkarten nein.
+    for (const seed of [3, 11]) {
+      const deck = planEtappe1Deck({ rounds: 10, players: 2, random: seeded(seed) });
+      expect(deck.filter((card) => card.mode === "team")).toHaveLength(0);
+      expect(deck.filter((card) => card.mode === "duel")).toHaveLength(2);
+    }
   });
 
   it("bricht mit klarer Meldung ab, wenn der Katalog die Garantien nicht hergibt", () => {

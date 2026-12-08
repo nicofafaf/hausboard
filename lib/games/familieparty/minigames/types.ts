@@ -62,7 +62,13 @@ export type FamilyMinigameId =
   | "karte-19-audi-forum-taktstrasse"
   | "karte-20-experimenta-forschungsteam"
   | "karte-21-deutschhof-bildergeschichte"
-  | "karte-22-boeckingen-kurierfahrt";
+  | "karte-22-boeckingen-kurierfahrt"
+  // Etappe 5: die Duelle 23 bis 27.
+  | "karte-23-marktplatz-duell-tipp"
+  | "karte-24-schleuse-zweikampf"
+  | "karte-25-deutschhof-reizbild"
+  | "karte-26-neckarturm-turmduell"
+  | "karte-27-altstadt-brezelduell";
 
 export type FamilyMinigameMode = "ffa" | "team" | "duel";
 

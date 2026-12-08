@@ -624,6 +624,9 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
               ) : null}
               <ol
                 className={`fp-game__grid fp-game__grid--${tv.columns}`}
+                // Karten mit mehr als vier Feldern (Band, Takte, Griffe) brauchen
+                // ihre Spaltenzahl auch dann, wenn es keine eigene CSS-Klasse gibt.
+                style={{ gridTemplateColumns: `repeat(${Math.min(12, Math.max(1, tv.columns))}, minmax(0, 1fr))` }}
                 aria-label={`${game.title} Bühne`}
               >
                 {tv.cells.map((cell, index) => (
