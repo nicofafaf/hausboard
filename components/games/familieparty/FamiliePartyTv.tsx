@@ -106,42 +106,101 @@ function DuelBanner({ fp }: { fp: PublicFamiliePartyState }) {
   );
 }
 
-function MinigameBanner({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
+function secondsLeft(until: number, now: number): number {
+  return Math.max(0, Math.ceil((until - now) / 1000));
+}
+
+function MinigameStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
   const game = fp.minigame;
   if (!game) return null;
+  const tv = game.tv;
+  const countdown = game.status === "lauf" && now < game.countdownEndsAt;
   return (
-    <section className="fp-minigame" aria-live="polite" aria-label="Glücksrunde">
-      <p className="fp-minigame__kicker">
-        Glücksrunde · {game.status === "wetten" ? "Wettfenster" : game.status === "lauf" ? "Lauf" : "Ergebnis"}
-      </p>
-      <h2>{game.title}</h2>
-      {game.status === "wetten" ? (
-        <p className="fp-minigame__hint">
-          Noch {Math.max(0, Math.ceil((game.bettingEndsAt - now) / 1000))} Sekunden ·
-          Einsatz 1 bis 10 Taler.
+    <section className="fp-game" aria-live="polite" aria-label={`Minispiel ${game.title}`}>
+      <header className="fp-game__head">
+        <div>
+          <p className="fp-game__kicker">
+            Minispiel · {game.status === "wetten" ? "Wetten" : game.status === "lauf" ? (countdown ? "Countdown" : "Aufgabe") : "Auswertung"}
+          </p>
+          <h2>{game.title}</h2>
+        </div>
+        <p className="fp-game__clock">
+          {game.status === "wetten"
+            ? `Noch ${secondsLeft(game.bettingEndsAt, now)} s`
+            : game.status === "lauf"
+              ? countdown
+                ? `Start in ${secondsLeft(game.countdownEndsAt, now)}`
+                : `Noch ${secondsLeft(game.endsAt, now)} s`
+              : "Ergebnis"}
         </p>
-      ) : null}
-      <ul className="fp-minigame__entrants">
-        {game.entrants.map((entry, index) => (
-          <li key={entry.id}>
-            <span>{index + 1}.</span>
-            <strong>{entry.name}</strong>
-            <small>Quote {entry.odds.toFixed(1).replace(".", ",")}</small>
-          </li>
-        ))}
-      </ul>
-      {game.bets.length > 0 ? (
-        <ul className="fp-minigame__bets">
-          {game.bets.map((bet) => (
-            <li key={bet.playerId}>
-              {bet.playerName}: {bet.stake} auf {bet.pickName} · Quote {bet.odds.toFixed(1).replace(".", ",")}
-              {bet.payout !== null ? ` · ${bet.payout} Taler` : ""}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {game.result ? (
-        <ol className="fp-minigame__result">
+      </header>
+
+      {game.status === "wetten" ? (
+        <>
+          <p className="fp-game__instruction">
+            Am Handy auf eine Person wetten · Einsatz 1 bis 10 Taler · Gewinnquote folgt der Rangfolge.
+          </p>
+          <ul className="fp-game__entrants">
+            {game.entrants.map((entry, index) => (
+              <li key={entry.id}>
+                <span>{index + 1}.</span>
+                <strong>{entry.name}</strong>
+                <small>Quote {entry.odds.toFixed(1).replace(".", ",")}</small>
+              </li>
+            ))}
+          </ul>
+          {game.bets.length > 0 ? (
+            <ul className="fp-game__bets">
+              {game.bets.map((bet) => (
+                <li key={bet.playerId}>
+                  {bet.playerName}: {bet.stake} auf {bet.pickName} · Quote {bet.odds.toFixed(1).replace(".", ",")}
+                  {bet.payout !== null ? ` · ${bet.payout} Taler` : ""}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="fp-game__hint">Noch keine Wette. Das Handy bleibt bei dir.</p>
+          )}
+        </>
+      ) : tv ? (
+        <>
+          <p className="fp-game__instruction">{tv.instruction}</p>
+          {tv.detail ? <p className="fp-game__detail">{tv.detail}</p> : null}
+          {countdown ? (
+            <p className="fp-game__countdown" aria-live="assertive">
+              {secondsLeft(game.countdownEndsAt, now)}
+            </p>
+          ) : (
+            <>
+              <ol
+                className={`fp-game__grid fp-game__grid--${tv.columns}`}
+                aria-label={`${game.title} Bühne`}
+              >
+                {tv.cells.map((cell, index) => (
+                  <li key={`${cell.label}-${index}`} className={`fp-game__cell is-${cell.tone ?? "idle"}`}>
+                    {cell.label}
+                  </li>
+                ))}
+              </ol>
+              <ul className="fp-game__players" aria-label="Spielerstatus">
+                {tv.players.map((row) => (
+                  <li key={row.playerId} className={`is-${row.tone ?? "idle"}`}>
+                    <strong>{row.name}</strong>
+                    <span>{row.status}</span>
+                    {row.value ? <b>{row.value}</b> : null}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {tv.solution ? <p className="fp-game__solution">Auflösung: {tv.solution}</p> : null}
+        </>
+      ) : (
+        <p className="fp-game__instruction">Das Minispiel wird geladen …</p>
+      )}
+
+      {game.status === "ergebnis" && game.result ? (
+        <ol className="fp-game__result" aria-label="Ergebnis">
           {game.result.ranking.map((row) => (
             <li key={row.playerId}>
               <span>{row.name}</span>
@@ -149,6 +208,9 @@ function MinigameBanner({ fp, now }: { fp: PublicFamiliePartyState; now: number 
             </li>
           ))}
         </ol>
+      ) : null}
+      {game.status === "ergebnis" && game.result?.tiedTop ? (
+        <p className="fp-game__hint">Gleichstand: Die betroffenen Plätze teilen die Rangsumme.</p>
       ) : null}
     </section>
   );
@@ -374,27 +436,32 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
         </section>
       ) : null}
 
-      <DuelBanner fp={fp} />
-      <MinigameBanner fp={fp} now={room.now} />
+      {fp.minigame ? <MinigameStage fp={fp} now={room.now} /> : <DuelBanner fp={fp} />}
 
-      <div className="fp-stage">
-        <CityBoard room={room} fp={fp} />
-        <Rail room={room} fp={fp} />
-      </div>
+      {!fp.minigame ? (
+        <>
+          <div className="fp-stage">
+            <CityBoard room={room} fp={fp} />
+            <Rail room={room} fp={fp} />
+          </div>
 
-      <section className="fp-economy" aria-label="Wirtschaft">
-        <ShopOffer fp={fp} />
-        <InventoryBoard room={room} fp={fp} />
-      </section>
+          <section className="fp-economy" aria-label="Wirtschaft">
+            <ShopOffer fp={fp} />
+            <InventoryBoard room={room} fp={fp} />
+          </section>
+        </>
+      ) : null}
 
       <footer className="fp-tv__foot">
         <span>{fp.modeLabel}</span>
         <span>
-          {room.phase === "finale"
-            ? "Nochmal am Handy der Gastgeber-Person"
-            : room.phase === "feld"
-              ? `${fp.turnName ?? "Jemand"} löst das Feld aus`
-              : `${fp.turnName ?? "Jemand"} würfelt`}
+          {fp.minigame
+            ? `${fp.minigame.title} · ${fp.minigame.status === "wetten" ? "Wetten am Handy" : fp.minigame.status === "lauf" ? "Jetzt spielen" : "Auswertung"}`
+            : room.phase === "finale"
+              ? "Nochmal am Handy der Gastgeber-Person"
+              : room.phase === "feld"
+                ? `${fp.turnName ?? "Jemand"} löst das Feld aus`
+                : `${fp.turnName ?? "Jemand"} würfelt`}
         </span>
         <Link href="/bereich/spiele">Zurück zur Konsole</Link>
       </footer>

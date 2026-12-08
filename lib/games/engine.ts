@@ -85,6 +85,7 @@ import {
   familiePartyOdds,
   familiePartyShopLockReason,
   openFamiliePartyMinigame,
+  inputFamiliePartyMinigame,
   tapFamiliePartyDuel,
   useFamiliePartyItem,
   familiePartyLeaderIds,
@@ -101,6 +102,13 @@ import {
   type FamiliePartyCreateOptions,
 } from "./familieparty/logic";
 import { FAMILIE_PARTY_ITEMS } from "./familieparty/items";
+import {
+  familyMinigamePhone,
+  familyMinigameTv,
+  type FamilyMinigameInput,
+  type FamilyMinigamePhoneTask,
+  type FamilyMinigameTvView,
+} from "./familieparty/minigames/framework";
 import {
   CITY_FIELDS,
   CITY_QUARTERS,
@@ -322,6 +330,8 @@ export function createRoom(
       duel: null,
       lastDuel: null,
       minigame: null,
+      minigameHistory: [],
+      minigameRound: null,
     };
   }
   if (game === "spielabend") {
@@ -1059,20 +1069,28 @@ export interface PublicFamiliePartyBet {
 
 export interface PublicFamiliePartyMinigame {
   id: string;
+  gameId: string;
   title: string;
   fieldId: string;
   status: "wetten" | "lauf" | "ergebnis";
   startsAt: number;
   bettingEndsAt: number;
+  countdownEndsAt: number;
   endsAt: number;
   entrants: { id: string; name: string; odds: number }[];
   bets: PublicFamiliePartyBet[];
   myBet: PublicFamiliePartyBet | null;
+  /** Nur am TV: die gemeinsame Bühne. */
+  tv: FamilyMinigameTvView | null;
+  /** Nur am Handy und nur für Teilnehmende. */
+  phone: FamilyMinigamePhoneTask | null;
   result: {
     winnerId: string | null;
     winnerName: string | null;
     ranking: { playerId: string; name: string; award: number }[];
     consolationIds: string[];
+    tiedTop: boolean;
+    solution: string | null;
   } | null;
 }
 
@@ -1264,6 +1282,7 @@ function publicFamiliePartyMinigame(
   room: FamiliePartyRoom,
   isTv: boolean,
   viewerId: string | null,
+  now: number,
 ): PublicFamiliePartyMinigame {
   const nameOf = (id: string | null) =>
     id === null ? null : (playerById(room, id)?.name ?? "Jemand");
@@ -1277,13 +1296,26 @@ function publicFamiliePartyMinigame(
     odds: bet.odds,
     payout: bet.payout,
   }));
+  const evaluation = game.evaluation;
+  const resultRanking = game.ranking.map((id) => ({
+    playerId: id,
+    name: nameOf(id) ?? "Jemand",
+    award: game.awards[id] ?? 0,
+  }));
+  const tv = isTv ? familyMinigameTv(game.run, now, evaluation) : null;
+  const phone =
+    !isTv && viewerId && game.status !== "wetten"
+      ? familyMinigamePhone(game.run, viewerId, now, evaluation)
+      : null;
   return {
     id: game.id,
+    gameId: game.gameId,
     title: game.title,
     fieldId: game.fieldId,
     status: game.status,
     startsAt: game.startsAt,
     bettingEndsAt: game.bettingEndsAt,
+    countdownEndsAt: game.countdownEndsAt,
     endsAt: game.endsAt,
     entrants: game.ranking.map((id) => ({
       id,
@@ -1292,17 +1324,21 @@ function publicFamiliePartyMinigame(
     })),
     bets: isTv ? bets : bets.filter((bet) => bet.playerId === viewerId),
     myBet: viewerId ? (bets.find((bet) => bet.playerId === viewerId) ?? null) : null,
+    tv,
+    phone,
     result:
       game.status === "ergebnis"
         ? {
-            winnerId: game.ranking[0] ?? null,
-            winnerName: nameOf(game.ranking[0] ?? null),
-            ranking: game.ranking.map((id) => ({
-              playerId: id,
-              name: nameOf(id) ?? "Jemand",
-              award: game.awards[id] ?? 0,
-            })),
-            consolationIds: game.consolationIds,
+            winnerId: evaluation?.winnerIds[0] ?? null,
+            winnerName: nameOf(evaluation?.winnerIds[0] ?? null),
+            ranking:
+              isTv || !viewerId
+                ? resultRanking
+                : resultRanking.filter((row) => row.playerId === viewerId),
+            consolationIds: isTv ? game.consolationIds : game.consolationIds.filter((id) => id === viewerId),
+            tiedTop: evaluation?.tiedTop ?? false,
+            // Die Auflösung bleibt am TV; das Handy bekommt nie die Lösung.
+            solution: isTv ? (evaluation?.solution ?? null) : null,
           }
         : null,
   };
@@ -1525,7 +1561,7 @@ export function publicRoom(
       duelTargets,
       messages,
       minigame: room.minigame
-        ? publicFamiliePartyMinigame(room.minigame, room, isTv, viewerId)
+        ? publicFamiliePartyMinigame(room.minigame, room, isTv, viewerId, now)
         : null,
       winnerIds: room.winnerIds,
       winnerNames: familiePartyWinnerNames(room),
@@ -1640,6 +1676,16 @@ export function startFamiliePartyMinigameTurn(
 ): Room {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   return openFamiliePartyMinigame(room, playerId, now);
+}
+
+export function inputFamiliePartyMinigameTurn(
+  room: Room,
+  playerId: string,
+  input: FamilyMinigameInput,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return inputFamiliePartyMinigame(room, playerId, input, now);
 }
 
 export function buyFamiliePartyItemTurn(

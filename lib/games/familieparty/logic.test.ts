@@ -10,7 +10,9 @@ import {
 } from "./board";
 import {
   FAMILIE_PARTY_DURATIONS,
+  FAMILIE_PARTY_MINIGAME_RESULT_MS,
   FAMILIE_PARTY_START_COINS,
+  advanceFamilieParty,
   familiePartyLeaderIds,
   familiePartyRanking,
   freeRollFamilieParty,
@@ -39,6 +41,23 @@ function newRoom(options: Parameters<typeof normalizeFamiliePartyConfig>[0] = {}
 function started(options: Parameters<typeof normalizeFamiliePartyConfig>[0] = {}) {
   const room = newRoom(options);
   return startRoom(room, nico.id, T + 2) as FamiliePartyRoom;
+}
+
+/** Spielt ein automatisch geöffnetes Minispiel bis zum Ende durch. */
+function clearMinigame(room: FamiliePartyRoom): FamiliePartyRoom {
+  let next = room;
+  let guard = 0;
+  while (next.minigame && guard < 4) {
+    next = advanceFamilieParty(next, next.minigame.endsAt);
+    if (next.minigame?.resultAt !== null) {
+      next = advanceFamilieParty(
+        next,
+        (next.minigame?.resultAt ?? next.minigame?.endsAt ?? T) + FAMILIE_PARTY_MINIGAME_RESULT_MS,
+      );
+    }
+    guard += 1;
+  }
+  return next;
 }
 
 describe("FamilieParty – Stadtkarte", () => {
@@ -180,13 +199,14 @@ describe("FamilieParty – Rundenkern", () => {
     const room = started();
     room.keys[nico.id] = { haus: 2, golden: 0, rostig: 0 };
     room.turnIndex = 1;
-    const free = freeRollFamilieParty(room, selina.id, T + 10, () => 0);
+    let free = freeRollFamilieParty(room, selina.id, T + 10, () => 0);
     expect(free.phase).toBe("wurf");
     expect(free.turnIndex).toBe(1);
     expect(free.freeRollUsed).toContain(selina.id);
     expect(free.positions[selina.id]).toBe(2);
     expect(free.lastRoll?.free).toBe(true);
     expect(() => freeRollFamilieParty(free, selina.id, T + 11, () => 0)).toThrow();
+    free = clearMinigame(free);
     const normal = rollFamilieParty(free, selina.id, T + 12, () => 0);
     // Aufwind gilt weiter: von Feld 2 über den Neckarsteg auf den Hauptbahnhof.
     expect(normal.positions[selina.id]).toBe(7);
@@ -206,10 +226,10 @@ describe("FamilieParty – Rundenkern", () => {
     const room = started();
     room.totalRounds = 1;
     room.round = 1;
-    let next = rollFamilieParty(room, nico.id, T + 10, () => 0);
-    next = resolveFamiliePartyField(next, nico.id, T + 20);
-    next = rollFamilieParty(next, selina.id, T + 30, () => 0);
-    next = resolveFamiliePartyField(next, selina.id, T + 40);
+    let next = clearMinigame(rollFamilieParty(room, nico.id, T + 10, () => 0));
+    next = clearMinigame(resolveFamiliePartyField(next, nico.id, T + 20));
+    next = clearMinigame(rollFamilieParty(next, selina.id, T + 30, () => 0));
+    next = clearMinigame(resolveFamiliePartyField(next, selina.id, T + 40));
     expect(next.phase).toBe("finale");
     expect(next.finished).toBe(true);
     expect(next.winnerIds).toEqual([nico.id]);

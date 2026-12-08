@@ -12,6 +12,7 @@ import {
   buyFamiliePartyItem,
   challengeFamiliePartyDuel,
   familiePartyOdds,
+  inputFamiliePartyMinigame,
   openFamiliePartyMinigame,
   resolveFamiliePartyField,
   rollFamilieParty,
@@ -248,7 +249,7 @@ describe("FamilieParty – Wetten", () => {
   it("öffnet das Wettfenster fünf Sekunden und zahlt die Quote", () => {
     let room = newRoom(3);
     room.coins[nico.id] = 20;
-    room = startFamiliePartyMinigame(room, "audi", T + 10, () => 0.5);
+    room = startFamiliePartyMinigame(room, "audi", T + 10, () => 0.5, "feld", "blitzreaktion");
     const winner = room.minigame!.ranking[0];
     room = betFamiliePartyMinigame(room, nico.id, winner, 4, T + 1_000);
     expect(room.coins[nico.id]).toBe(16);
@@ -257,6 +258,12 @@ describe("FamilieParty – Wetten", () => {
     );
     room = advanceFamilieParty(room, T + 10 + FAMILIE_PARTY_BET_WINDOW_MS);
     expect(room.minigame?.status).toBe("lauf");
+    room = inputFamiliePartyMinigame(
+      room,
+      nico.id,
+      { kind: "tap" },
+      room.minigame!.countdownEndsAt + 6_000,
+    );
     room = advanceFamilieParty(room, room.minigame!.endsAt);
     expect(room.minigame?.status).toBe("ergebnis");
     const bet = room.minigame!.bets.find((entry) => entry.playerId === nico.id)!;

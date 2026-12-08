@@ -1512,3 +1512,405 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 }
+/* Phase 3: gemeinsame Minispiel-Bühne am TV und die Aufgaben am Handy. */
+.fp-game {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: clamp(10px, 1.4vw, 20px);
+  align-content: start;
+  padding: clamp(14px, 1.8vw, 28px);
+  border: 1px solid rgba(94, 156, 139, 0.55);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 84% 0%, rgba(94, 156, 139, 0.2), transparent 46%),
+    radial-gradient(circle at 4% 100%, rgba(240, 169, 74, 0.12), transparent 42%),
+    rgba(16, 20, 25, 0.96);
+}
+
+.fp-game__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.fp-game__kicker {
+  margin: 0 0 4px;
+  color: #8fd3bd;
+  font-size: clamp(10px, 0.8vw, 13px);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.fp-game h2 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(26px, 3.4vw, 58px);
+  line-height: 0.95;
+}
+
+.fp-game__clock {
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid rgba(143, 211, 189, 0.45);
+  border-radius: 999px;
+  color: #d9f5e9;
+  font-family: var(--font-head);
+  font-size: clamp(16px, 1.6vw, 28px);
+  white-space: nowrap;
+}
+
+.fp-game__instruction {
+  margin: 0;
+  font-size: clamp(18px, 2vw, 34px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.fp-game__detail {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(13px, 1.1vw, 19px);
+  line-height: 1.35;
+}
+
+.fp-game__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(11px, 0.9vw, 15px);
+}
+
+.fp-game__countdown {
+  margin: 0;
+  color: #f0a94a;
+  font-family: var(--font-head);
+  font-size: clamp(70px, 13vw, 190px);
+  line-height: 0.85;
+  text-align: center;
+  text-shadow: 0 0 34px rgba(240, 169, 74, 0.45);
+}
+
+.fp-game__grid {
+  display: grid;
+  gap: clamp(8px, 1vw, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-game__grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fp-game__grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fp-game__grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.fp-game__cell {
+  display: grid;
+  min-height: clamp(62px, 7vw, 116px);
+  place-items: center;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  font-family: var(--font-head);
+  font-size: clamp(20px, 2.4vw, 42px);
+  line-height: 1;
+  text-align: center;
+}
+
+.fp-game__cell.is-active {
+  border-color: #8fd3bd;
+  background: #1d5748;
+  color: #eafff6;
+  box-shadow: 0 0 26px rgba(94, 156, 139, 0.45);
+}
+
+.fp-game__cell.is-good {
+  border-color: #8fd3bd;
+  background: rgba(94, 156, 139, 0.24);
+}
+
+.fp-game__cell.is-bad {
+  border-color: rgba(224, 106, 106, 0.65);
+  background: rgba(150, 48, 48, 0.22);
+}
+
+.fp-game__cell.is-hidden {
+  color: transparent;
+  opacity: 0.35;
+}
+
+.fp-game__players {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-game__players li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 4px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.fp-game__players li.is-good,
+.fp-game__players li.is-done {
+  border-left-color: #8fd3bd;
+}
+
+.fp-game__players li.is-bad {
+  border-left-color: #e06a6a;
+}
+
+.fp-game__players li.is-waiting {
+  border-left-color: #f0a94a;
+}
+
+.fp-game__players strong {
+  font-size: clamp(12px, 1vw, 17px);
+}
+
+.fp-game__players span,
+.fp-game__players b {
+  color: var(--muted);
+  font-size: clamp(10px, 0.82vw, 14px);
+  line-height: 1.3;
+}
+
+.fp-game__players b {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.fp-game__solution {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(94, 156, 139, 0.14);
+  font-size: clamp(13px, 1.1vw, 19px);
+  font-weight: 700;
+}
+
+.fp-game__entrants,
+.fp-game__bets,
+.fp-game__result {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-game__entrants li,
+.fp-game__result li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.fp-game__entrants span,
+.fp-game__bets {
+  color: var(--muted);
+}
+
+.fp-game__entrants strong,
+.fp-game__result strong {
+  color: #f0a94a;
+}
+
+/* Handy: jede Aufgabe bleibt eine eigene, große Fläche. */
+.fp-pad__task {
+  display: grid;
+  gap: 10px;
+}
+
+.fp-pad__bigtap {
+  min-height: 124px;
+  width: 100%;
+  font-family: var(--font-head);
+  font-size: clamp(24px, 8vw, 38px);
+  letter-spacing: 0.04em;
+}
+
+.fp-pad__numberform {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.fp-pad__numberform input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #101419;
+  color: var(--text);
+  font: inherit;
+  font-size: 20px;
+}
+
+.fp-pad__numberform button,
+.fp-pad__task > form > button {
+  min-height: 44px;
+}
+
+.fp-pad__cellgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fp-pad__cellgrid form {
+  display: grid;
+}
+
+.fp-pad__cell {
+  min-height: 58px;
+  width: 100%;
+  border: 1px solid rgba(143, 211, 189, 0.35);
+  border-radius: 12px;
+  background: rgba(94, 156, 139, 0.14);
+  color: var(--text);
+  font-family: var(--font-head);
+  font-size: 24px;
+}
+
+.fp-pad__cell:disabled {
+  opacity: 0.45;
+}
+
+.fp-pad__cellgrid--symbols .fp-pad__cell {
+  font-size: 28px;
+}
+
+.fp-pad__slider {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  gap: 10px;
+  align-items: center;
+}
+
+.fp-pad__slider output {
+  padding: 8px;
+  border: 1px solid rgba(143, 211, 189, 0.4);
+  border-radius: 10px;
+  background: rgba(94, 156, 139, 0.12);
+  font-family: var(--font-head);
+  font-size: 30px;
+  text-align: center;
+}
+
+.fp-pad__slider button {
+  min-height: 48px;
+  font-size: 24px;
+}
+
+.fp-pad__sortlist {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-pad__sortlist > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 14px;
+}
+
+.fp-pad__sortbuttons {
+  display: flex;
+  gap: 4px;
+}
+
+.fp-pad__sortbuttons button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 20px;
+}
+
+.fp-pad__choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fp-pad__choices form {
+  display: grid;
+}
+
+.fp-pad__choices button {
+  min-height: 48px;
+  width: 100%;
+}
+
+.fp-pad__choices--small {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 820px) {
+  .fp-game__grid--4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .fp-game__grid--4 .fp-game__cell:last-child:nth-child(3n + 1) {
+    grid-column: span 3;
+  }
+}
+
+@media (max-width: 390px) {
+  .fp-game {
+    padding: 12px;
+  }
+
+  .fp-game__grid--3,
+  .fp-game__grid--4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .fp-pad__minigame {
+    padding: 10px;
+  }
+
+  .fp-pad__numberform {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fp-pad__choices {
+    grid-template-columns: 1fr;
+  }
+
+  .fp-pad__choices--small {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

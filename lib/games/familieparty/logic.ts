@@ -29,6 +29,15 @@ import {
   familiePartyItemName,
   familiePartyItemPrice,
 } from "./items";
+import {
+  FAMILY_MINIGAME_IDS,
+  applyFamilyMinigameInput,
+  evaluateFamilyMinigame,
+  pickFamilyMinigame,
+  startFamilyMinigameRun,
+  type FamilyMinigameId,
+  type FamilyMinigameInput,
+} from "./minigames/framework";
 
 export const FAMILIE_PARTY_MIN_PLAYERS = 2;
 export const FAMILIE_PARTY_MAX_PLAYERS = 4;
@@ -244,6 +253,8 @@ export function ensureFamiliePartyPlayer(room: FamiliePartyRoom, playerId: strin
   if (!(playerId in room.lastShopRound)) room.lastShopRound[playerId] = 0;
   if (!(playerId in room.extraRolls)) room.extraRolls[playerId] = 0;
   if (!(playerId in room.routeChoices)) room.routeChoices[playerId] = null;
+  if (!room.minigameHistory) room.minigameHistory = [];
+  if (room.minigameRound === undefined) room.minigameRound = null;
   if (!room.leaderIds.includes(playerId)) refreshFamiliePartyLeaders(room);
 }
 
@@ -267,6 +278,8 @@ function zeroPlayerState(room: FamiliePartyRoom): void {
   room.duel = null;
   room.lastDuel = null;
   room.minigame = null;
+  room.minigameHistory = [];
+  room.minigameRound = null;
 }
 
 /** Startet eine Runde. Nur die Gastgeber-Person, zwei bis vier Spieler. */
@@ -400,6 +413,9 @@ function performMove(
   next.lastMove = { playerId, from, to: cursor, steps, path, shortcut };
   const result = applyField(next, playerId, now, shortcut);
   next.phase = "feld";
+  if (result.kind === "event" && !next.minigame && !next.duel && next.minigameRound !== next.round) {
+    startFamiliePartyMinigame(next, result.fieldId, now, random, "feld");
+  }
 
   const tailwindText = tailwind ? " · Aufwind +1" : "";
   const shortcutText = shortcut ? ` · Abkürzung: ${shortcut}` : "";
@@ -456,6 +472,7 @@ export function freeRollFamilieParty(
   const next = performMove(room, playerId, rollDie(random), true, now, random);
   next.freeRollUsed = [...next.freeRollUsed, playerId];
   next.phase = "wurf";
+  if (next.minigame) next.minigame.resume = "wurf";
   next.lastEvent = `Gratiswurf von ${current.name} – danach bleibt die Person am Zug.`;
   log(next, now, next.lastEvent);
   return next;
@@ -491,17 +508,31 @@ export function resolveFamiliePartyField(
     refreshFamiliePartyLeaders(next);
     return next;
   }
-  if (next.round >= next.totalRounds && next.turnIndex >= next.players.length - 1) {
-    return finishFamilieParty(next, now);
+
+  const lastPlayer = next.turnIndex >= next.players.length - 1;
+  if (lastPlayer) {
+    const previousRound = next.round;
+    if (next.round >= next.totalRounds) {
+      if (next.minigameRound === next.round) return finishFamilieParty(next, now);
+      startFamiliePartyMinigame(next, "rundenende", now, Math.random, "finale");
+      return next;
+    }
+    next.turnIndex = 0;
+    next.round += 1;
+    next.phase = "wurf";
+    next.phaseAt = now;
+    next.nextAt = null;
+    if (next.minigameRound !== previousRound) {
+      startFamiliePartyMinigame(next, "rundenende", now, Math.random, "wurf");
+      next.minigameRound = previousRound;
+      return next;
+    }
+    next.lastEvent = `Weiter mit ${next.players[0]?.name ?? "der ersten Person"}.`;
+    log(next, now, next.lastEvent);
+    return next;
   }
 
   next.turnIndex += 1;
-  if (next.turnIndex >= next.players.length) {
-    next.turnIndex = 0;
-    next.round += 1;
-  }
-  if (next.round > next.totalRounds) return finishFamilieParty(next, now);
-
   next.phase = "wurf";
   next.phaseAt = now;
   next.nextAt = null;
@@ -595,50 +626,47 @@ export function familiePartyOdds(
   return FAMILIE_PARTY_ODDS.self;
 }
 
-/** Eine Glücksrunde startet an einem Ereignisfeld; die Läufe bleiben verdeckt. */
+/** Startet ein echtes Minispiel; die Auswahl wiederholt sich erst nach acht Spielen. */
 export function startFamiliePartyMinigame(
   room: FamiliePartyRoom,
   fieldId: string,
   now: number,
   random: () => number = Math.random,
-  resumePhase: "wurf" | "feld" = "feld",
+  resume: "wurf" | "feld" | "finale" = "feld",
+  forcedGameId?: FamilyMinigameId,
 ): FamiliePartyRoom {
   if (room.minigame || room.duel) return room;
-  const entrants = room.players.map((player) => player.id);
-  const scores = Object.fromEntries(
-    entrants.map((id) => [
-      id,
-      1 + Math.floor(random() * 6) + 1 + Math.floor(random() * 6) + 1 + Math.floor(random() * 6),
-    ]),
-  );
-  const ranking = [...entrants].sort(
-    (a, b) =>
-      (scores[b] ?? 0) - (scores[a] ?? 0) ||
-      compareScore(scoreOf(room, b), scoreOf(room, a)),
-  );
-  const awardValues = [8, 5, 3, 2];
-  const awards = Object.fromEntries(
-    ranking.map((id, index) => [id, awardValues[index] ?? 0]),
-  );
+  const history = [...(room.minigameHistory ?? [])];
+  if (history.length >= FAMILY_MINIGAME_IDS.length) history.length = 0;
+  const gameId = forcedGameId ?? pickFamilyMinigame(history, random);
+  const started = startFamilyMinigameRun(gameId, room.players, now, random, room.round);
   const minigame: FamiliePartyMinigame = {
-    id: `mg:${now}:${room.round}`,
-    title: "Schleusenlauf",
+    id: `mg:${now}:${room.round}:${gameId}`,
+    gameId,
+    title: started.run.title,
     fieldId,
     status: "wetten",
     startsAt: now,
-    bettingEndsAt: now + FAMILIE_PARTY_BET_WINDOW_MS,
-    endsAt: now + FAMILIE_PARTY_BET_WINDOW_MS + FAMILIE_PARTY_MINIGAME_RUN_MS,
-    scores,
-    ranking,
-    awards,
+    bettingEndsAt: started.bettingEndsAt,
+    countdownEndsAt: started.countdownEndsAt,
+    endsAt: started.endsAt,
+    run: started.run,
+    scores: {},
+    ranking: room.players.map((player) => player.id),
+    awards: {},
     bets: [],
     consolationIds: [],
     resultAt: null,
-    resumePhase,
+    resume,
+    evaluation: null,
+    tv: null,
+    phone: null,
   };
   room.minigame = minigame;
+  room.minigameHistory = [...history, gameId];
+  room.minigameRound = room.round;
   room.nextAt = minigame.bettingEndsAt;
-  room.lastEvent = "Schleusenlauf: 5 Sekunden zum Wetten, dann fällt die Entscheidung.";
+  room.lastEvent = `${minigame.title}: 5 Sekunden Wetten, dann Countdown und Aufgabe.`;
   log(room, now, room.lastEvent);
   return room;
 }
@@ -680,19 +708,41 @@ export function betFamiliePartyMinigame(
   return next;
 }
 
+/** Eingabe aus dem Handy; der Server prüft Zeitfenster und Spielzustand. */
+export function inputFamiliePartyMinigame(
+  room: FamiliePartyRoom,
+  playerId: string,
+  input: FamilyMinigameInput,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  const game = room.minigame;
+  if (!game || game.status !== "lauf") throw new Error("Gerade läuft kein Minispiel.");
+  const next = structuredClone(room);
+  next.minigame!.run = applyFamilyMinigameInput(game.run, playerId, input, now);
+  next.updatedAt = now;
+  const name = next.players.find((player) => player.id === playerId)?.name ?? "Jemand";
+  next.lastEvent = `${name} spielt ${game.title}.`;
+  return next;
+}
+
 function resolveFamiliePartyMinigame(room: FamiliePartyRoom, now: number): void {
   const game = room.minigame;
   if (!game || game.status !== "lauf") return;
-  const winnerId = game.ranking[0] ?? null;
+  const evaluation = evaluateFamilyMinigame(game.run, now);
+  game.evaluation = evaluation;
+  game.ranking = evaluation.rows.map((row) => row.playerId);
+  game.awards = evaluation.awards;
+  game.scores = Object.fromEntries(evaluation.rows.map((row) => [row.playerId, row.score]));
   for (const bet of game.bets) {
-    if (bet.pickId === winnerId) {
+    if (evaluation.winnerIds.includes(bet.pickId)) {
       bet.payout = Math.floor(bet.stake * bet.odds);
       addCoins(room, bet.playerId, bet.payout);
     } else {
       bet.payout = 0;
     }
   }
-  for (const id of game.ranking) addCoins(room, id, game.awards[id] ?? 0);
+  for (const row of evaluation.rows) addCoins(room, row.playerId, game.awards[row.playerId] ?? 0);
   game.consolationIds = [];
   for (const player of room.players) {
     if (coinsOf(room, player.id) < FAMILIE_PARTY_CONSOLATION_COINS) {
@@ -703,8 +753,10 @@ function resolveFamiliePartyMinigame(room: FamiliePartyRoom, now: number): void 
   game.status = "ergebnis";
   game.resultAt = now;
   room.nextAt = now + FAMILIE_PARTY_MINIGAME_RESULT_MS;
-  const winnerName = room.players.find((player) => player.id === winnerId)?.name ?? "Niemand";
-  room.lastEvent = `Schleusenlauf: ${winnerName} gewinnt. Die Taler sind ausgezahlt.`;
+  const winnerNames = evaluation.winnerIds
+    .map((id) => room.players.find((player) => player.id === id)?.name)
+    .filter((name): name is string => Boolean(name));
+  room.lastEvent = `${game.title}: ${winnerNames.join(" & ") || "niemand"} gewinnt. ${evaluation.solution}`;
   refreshFamiliePartyLeaders(room);
   log(room, now, room.lastEvent);
 }
@@ -866,19 +918,26 @@ export function advanceFamilieParty(
     if (game.status === "wetten" && now >= game.bettingEndsAt) {
       game.status = "lauf";
       next.nextAt = game.endsAt;
-      next.lastEvent = "Die Wetten sind zu – der Schleusenlauf läuft.";
+      next.lastEvent = `${game.title}: Die Wetten sind zu – Countdown, dann Aufgabe.`;
       log(next, now, next.lastEvent);
-    } else if (game.status === "lauf" && now >= game.endsAt) {
+    }
+    if (game.status === "lauf" && now >= game.endsAt) {
       resolveFamiliePartyMinigame(next, now);
-    } else if (
+    }
+    if (
       game.status === "ergebnis" &&
       game.resultAt !== null &&
       now >= game.resultAt + FAMILIE_PARTY_MINIGAME_RESULT_MS
     ) {
-      next.phase = game.resumePhase;
       next.minigame = null;
       next.nextAt = nextOverlayAt(next);
-      next.lastEvent = "Die Glücksrunde ist vorbei – weiter am Feld.";
+      if (game.resume === "finale") {
+        next.phaseAt = now;
+        return finishFamilieParty(next, now);
+      }
+      next.phase = game.resume;
+      next.phaseAt = now;
+      next.lastEvent = `${game.title} ist vorbei – weiter.`;
       log(next, now, next.lastEvent);
     }
   }

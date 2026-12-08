@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
   familiepartyBetAction,
   familiepartyBuyAction,
@@ -9,12 +10,14 @@ import {
   familiepartyFieldAction,
   familiepartyFreeRollAction,
   familiepartyMinigameAction,
+  familiepartyMinigameInputAction,
   familiepartyRollAction,
   familiepartyUseItemAction,
   restartGameRoomAction,
 } from "@/lib/gameActions";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import type { FamiliePartyItemId, FamiliePartyKeys } from "@/lib/games/types";
+import type { FamilyMinigamePhoneTask } from "@/lib/games/familieparty/minigames/types";
 
 interface Props {
   room: PublicRoom;
@@ -106,6 +109,220 @@ function DuelPanel({
   );
 }
 
+function useClock(active: boolean): number {
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const timer = window.setInterval(() => setClock(Date.now()), 250);
+    return () => window.clearInterval(timer);
+  }, [active]);
+  return clock;
+}
+
+function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: string }) {
+  const [number, setNumber] = useState("");
+  const [slider, setSlider] = useState(5);
+  const [estimate, setEstimate] = useState("");
+  useEffect(() => {
+    setNumber("");
+    setSlider(5);
+    setEstimate("");
+  }, [task.gameId]);
+
+  if (task.mode === "tap") {
+    return (
+      <div className="fp-pad__task">
+        <p className="fp-pad__status" role="status" aria-live="assertive">{task.status}</p>
+        <form action={familiepartyMinigameInputAction}>
+          <input type="hidden" name="code" value={code} />
+          <input type="hidden" name="kind" value="tap" />
+          <button type="submit" className="btn gamepad__primary fp-pad__bigtap" disabled={task.disabled}>
+            {task.phase === "task" ? "JETZT TIPPEN" : "Bereit"}
+          </button>
+        </form>
+      </div>
+    );
+  }
+
+  if (task.mode === "number") {
+    return (
+      <div className="fp-pad__task">
+        <p className="fp-pad__status">{task.instruction}</p>
+        {task.detail ? <p className="gamepad__hint">{task.detail}</p> : null}
+        <form action={familiepartyMinigameInputAction} className="fp-pad__numberform">
+          <input type="hidden" name="code" value={code} />
+          <input type="hidden" name="kind" value="number" />
+          <input
+            name="value"
+            type="number"
+            inputMode="numeric"
+            min={task.min ?? 0}
+            max={task.max ?? 999}
+            value={number}
+            onChange={(event) => setNumber(event.target.value)}
+            disabled={task.disabled}
+            aria-label="Deine Zahl"
+            required
+          />
+          <button type="submit" className="btn" disabled={task.disabled}>
+            Tippen
+          </button>
+        </form>
+        <p className="gamepad__hint">{task.status}</p>
+      </div>
+    );
+  }
+
+  if (task.mode === "sequence") {
+    return (
+      <div className="fp-pad__task">
+        <p className="fp-pad__status" role="status" aria-live="polite">{task.status}</p>
+        <p className="gamepad__hint">Fortschritt {task.progress ?? 0} von {task.sequenceLength ?? 0}</p>
+        <div className="fp-pad__cellgrid" aria-label="Merkfolge">
+          {Array.from({ length: 9 }, (_, index) => (
+            <form action={familiepartyMinigameInputAction} key={index}>
+              <input type="hidden" name="code" value={code} />
+              <input type="hidden" name="kind" value="cell" />
+              <input type="hidden" name="value" value={index} />
+              <button type="submit" className="fp-pad__cell" disabled={task.disabled} aria-label={`Feld ${index + 1}`}>
+                {index + 1}
+              </button>
+            </form>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (task.mode === "slider") {
+    return (
+      <div className="fp-pad__task">
+        <p className="fp-pad__status">{task.detail ?? task.instruction}</p>
+        <div className="fp-pad__slider">
+          <button type="button" className="btn btn--quiet" disabled={task.disabled || slider <= (task.min ?? 0)} onClick={() => setSlider((value) => Math.max(task.min ?? 0, value - 1))} aria-label="Kleiner">−</button>
+          <output aria-live="polite">{slider}</output>
+          <button type="button" className="btn btn--quiet" disabled={task.disabled || slider >= (task.max ?? 10)} onClick={() => setSlider((value) => Math.min(task.max ?? 10, value + 1))} aria-label="Größer">+</button>
+        </div>
+        <form action={familiepartyMinigameInputAction}>
+          <input type="hidden" name="code" value={code} />
+          <input type="hidden" name="kind" value="slider" />
+          <input type="hidden" name="value" value={slider} />
+          <button type="submit" className="btn" disabled={task.disabled}>Hälfte setzen</button>
+        </form>
+        <p className="gamepad__hint">{task.status}</p>
+      </div>
+    );
+  }
+
+  if (task.mode === "estimate") {
+    return (
+      <div className="fp-pad__task">
+        <p className="fp-pad__status">{task.detail ?? task.instruction}</p>
+        <form action={familiepartyMinigameInputAction} className="fp-pad__numberform">
+          <input type="hidden" name="code" value={code} />
+          <input type="hidden" name="kind" value="estimate" />
+          <input
+            name="value"
+            type="number"
+            inputMode="decimal"
+            step={task.step ?? 1}
+            value={estimate}
+            onChange={(event) => setEstimate(event.target.value)}
+            disabled={task.disabled}
+            aria-label="Deine Schätzung"
+            required
+          />
+          <button type="submit" className="btn" disabled={task.disabled}>Schätzen</button>
+        </form>
+        <p className="gamepad__hint">{task.status}</p>
+      </div>
+    );
+  }
+
+  if (task.mode === "sort") {
+    return (
+      <div className="fp-pad__task">
+        <p className="fp-pad__status">{task.instruction}</p>
+        <ol className="fp-pad__sortlist">
+          {(task.cards ?? []).map((card, index) => (
+            <li key={card.id}>
+              <span>{card.label}</span>
+              <span className="fp-pad__sortbuttons">
+                {(["up", "down"] as const).map((direction) => (
+                  <form action={familiepartyMinigameInputAction} key={direction}>
+                    <input type="hidden" name="code" value={code} />
+                    <input type="hidden" name="kind" value="move" />
+                    <input type="hidden" name="index" value={index} />
+                    <input type="hidden" name="direction" value={direction} />
+                    <button type="submit" className="btn btn--quiet" disabled={task.disabled} aria-label={`${card.label} nach ${direction === "up" ? "oben" : "unten"}`}>
+                      {direction === "up" ? "↑" : "↓"}
+                    </button>
+                  </form>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <form action={familiepartyMinigameInputAction}>
+          <input type="hidden" name="code" value={code} />
+          <input type="hidden" name="kind" value="submit" />
+          <button type="submit" className="btn" disabled={task.disabled}>Abgeben</button>
+        </form>
+        <p className="gamepad__hint">{task.status}</p>
+      </div>
+    );
+  }
+
+  if (task.mode === "choice") {
+    return (
+      <div className="fp-pad__task">
+        <p className="fp-pad__status">{task.instruction}</p>
+        <div className="fp-pad__choices">
+          {(task.options ?? []).map((option) => (
+            <form action={familiepartyMinigameInputAction} key={option.id}>
+              <input type="hidden" name="code" value={code} />
+              <input type="hidden" name="kind" value="choice" />
+              <input type="hidden" name="value" value={option.id} />
+              <button type="submit" className="btn btn--quiet" disabled={task.disabled}>{option.label}</button>
+            </form>
+          ))}
+        </div>
+        <p className="gamepad__hint">{task.status}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fp-pad__task">
+      <p className="fp-pad__status">{task.instruction}</p>
+      {task.memoryStep === "bet" ? (
+        <div className="fp-pad__choices fp-pad__choices--small">
+          {(task.options ?? []).map((option) => (
+            <form action={familiepartyMinigameInputAction} key={option.id}>
+              <input type="hidden" name="code" value={code} />
+              <input type="hidden" name="kind" value="bet" />
+              <input type="hidden" name="value" value={option.id} />
+              <button type="submit" className="btn btn--quiet" disabled={task.disabled}>{option.label}</button>
+            </form>
+          ))}
+        </div>
+      ) : (
+        <div className="fp-pad__cellgrid fp-pad__cellgrid--symbols">
+          {(task.options ?? []).map((option) => (
+            <form action={familiepartyMinigameInputAction} key={option.id}>
+              <input type="hidden" name="code" value={code} />
+              <input type="hidden" name="kind" value="pick" />
+              <input type="hidden" name="value" value={option.id} />
+              <button type="submit" className="fp-pad__cell" disabled={task.disabled} aria-label={`Symbol ${option.label}`}>{option.label}</button>
+            </form>
+          ))}
+        </div>
+      )}
+      <p className="gamepad__hint">{task.status}</p>
+    </div>
+  );
+}
+
 function MinigamePanel({
   fp,
   code,
@@ -118,16 +335,32 @@ function MinigamePanel({
   now: number;
 }) {
   const game = fp.minigame;
+  const clock = useClock(game?.status === "lauf");
   if (!game) return null;
   const result = game.result;
+  const effectiveNow = Math.max(now, clock);
+  const task = game.phone
+    ? {
+        ...game.phone,
+        // Die Server-Sicht kann während des Countdowns entstanden sein. Die
+        // lokale Uhr öffnet die Eingabe, sobald das Serverfenster beginnt.
+        availableAt: game.phone.availableAt ?? game.countdownEndsAt,
+        disabled:
+          game.phone.disabled &&
+          !(
+            !game.phone.submitted &&
+            effectiveNow >= (game.phone.availableAt ?? game.countdownEndsAt)
+          ),
+      }
+    : null;
   return (
-    <section className="fp-pad__minigame" aria-live="polite" aria-label="Glücksrunde">
-      <p className="fp-pad__kicker">Glücksrunde</p>
+    <section className="fp-pad__minigame" aria-live="polite" aria-label="Minispiel">
+      <p className="fp-pad__kicker">Minispiel</p>
       <h3>{game.title}</h3>
       {game.status === "wetten" ? (
         <>
           <p className="fp-pad__duel-time">
-            Wettfenster: noch {secondsLeft(game.bettingEndsAt, now)} Sekunden
+            Wettfenster: noch {secondsLeft(game.bettingEndsAt, effectiveNow)} Sekunden
           </p>
           <ul className="fp-pad__odds">
             {game.entrants.map((entry) => (
@@ -172,20 +405,23 @@ function MinigamePanel({
           )}
         </>
       ) : game.status === "lauf" ? (
-        <p className="fp-pad__status">Die Wetten sind zu. Der Schleusenlauf läuft.</p>
+        effectiveNow < game.countdownEndsAt ? (
+          <p className="fp-pad__status" role="status" aria-live="assertive">
+            Countdown: {secondsLeft(game.countdownEndsAt, effectiveNow)} · Handy bereit machen.
+          </p>
+        ) : task ? (
+          <MinigamePad task={task} code={code} />
+        ) : (
+          <p className="fp-pad__status">Du schaust zu. Die anderen spielen gerade.</p>
+        )
       ) : result ? (
         <>
           <p className="fp-pad__status" role="status">
-            {result.winnerName ?? "Niemand"} gewinnt den Lauf.
+            {result.ranking.length > 0
+              ? result.ranking.map((row) => `${row.name}: +${row.award} Taler`).join(" · ")
+              : "Diesmal ohne gültige Wertung."}
           </p>
-          <ol className="fp-pad__result">
-            {result.ranking.map((row) => (
-              <li key={row.playerId}>
-                <span>{row.name}</span>
-                <strong>+{row.award} Taler</strong>
-              </li>
-            ))}
-          </ol>
+          {result.solution ? <p className="gamepad__hint">Auflösung: {result.solution}</p> : null}
           {result.consolationIds.includes(meId) ? (
             <p className="gamepad__hint">Trost-Taler: +1 Taler, weil du unter 5 Talern lagst.</p>
           ) : null}

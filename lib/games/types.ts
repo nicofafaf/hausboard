@@ -2,6 +2,13 @@ import type { CharacterStyles } from "@/lib/characters/assets";
 
 /** Typen und Katalog-Metadaten für die Spiele. */
 import type { MinigameId, MinigameResult, MinigameRun } from "./rallye/minigames/framework";
+import type {
+  FamilyMinigameEvaluation,
+  FamilyMinigameId,
+  FamilyMinigamePhoneTask,
+  FamilyMinigameRun,
+  FamilyMinigameTvView,
+} from "./familieparty/minigames/types";
 
 export type GameId =
   | "quiz"
@@ -398,20 +405,27 @@ export interface FamiliePartyMinigameBet {
 
 export interface FamiliePartyMinigame {
   id: string;
+  gameId: FamilyMinigameId;
   title: string;
   fieldId: string;
+  /** Wetten -> Lauf (Countdown + Aufgabe) -> Ergebnis. */
   status: "wetten" | "lauf" | "ergebnis";
   startsAt: number;
   bettingEndsAt: number;
+  countdownEndsAt: number;
   endsAt: number;
-  /** Nur der Server kennt die verdeckten Läufe bis zur Auflösung. */
+  /** Nur der Server kennt Zustand, Lösung und Rohpunkte bis zur Auflösung. */
+  run: FamilyMinigameRun;
   scores: Record<string, number>;
   ranking: string[];
   awards: Record<string, number>;
   bets: FamiliePartyMinigameBet[];
   consolationIds: string[];
   resultAt: number | null;
-  resumePhase: "wurf" | "feld";
+  resume: "wurf" | "feld" | "finale";
+  evaluation: FamilyMinigameEvaluation | null;
+  tv: FamilyMinigameTvView | null;
+  phone: FamilyMinigamePhoneTask | null;
 }
 
 export interface FamiliePartyEncounter {
@@ -481,6 +495,10 @@ export interface FamiliePartyRoom extends BaseRoom {
   duel: FamiliePartyDuel | null;
   lastDuel: FamiliePartyDuel | null;
   minigame: FamiliePartyMinigame | null;
+  /** Ohne Wiederholung, bis alle acht Spiele einmal dran waren. */
+  minigameHistory: FamilyMinigameId[];
+  /** Eine Runde startet höchstens ein Minispiel (Feld oder Rundenende). */
+  minigameRound: number | null;
 }
 
 export type SpielabendDiscipline = MinigameId | "rallye";

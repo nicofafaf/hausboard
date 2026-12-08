@@ -32,6 +32,7 @@ import {
   buyFamiliePartyItemTurn,
   useFamiliePartyItemTurn,
   startFamiliePartyMinigameTurn,
+  inputFamiliePartyMinigameTurn,
   challengeFamiliePartyDuelTurn,
   tapFamiliePartyDuelTurn,
   betFamiliePartyMinigameTurn,
@@ -47,6 +48,7 @@ import {
   startGame,
 } from "./games/runtime";
 import { spielabendRollen } from "./games/spielabend/logic";
+import type { FamilyMinigameInput } from "./games/familieparty/minigames/types";
 import { resolveStyles } from "./characters/assets";
 import { loadPerson } from "./repo";
 
@@ -350,6 +352,26 @@ export async function familiepartyMinigameAction(formData: FormData): Promise<vo
   mutateRoom(code, (room) => {
     try {
       return startFamiliePartyMinigameTurn(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyMinigameInputAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  const kind = readField(formData, "kind") as FamilyMinigameInput["kind"];
+  const rawValue = readField(formData, "value");
+  const numeric = Number(rawValue);
+  const value = rawValue === "" ? undefined : Number.isFinite(numeric) ? numeric : rawValue;
+  const rawIndex = readField(formData, "index");
+  const index = rawIndex === "" ? undefined : Number(rawIndex);
+  const directionRaw = readField(formData, "direction");
+  const direction = directionRaw === "up" || directionRaw === "down" ? directionRaw : undefined;
+  mutateRoom(code, (room) => {
+    try {
+      return inputFamiliePartyMinigameTurn(room, me.id, { kind, value, index, direction }, Date.now());
     } catch {
       return room;
     }
