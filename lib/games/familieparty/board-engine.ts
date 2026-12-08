@@ -1,4 +1,5 @@
 import type { FamiliePartyKey, FamiliePartyKeys } from "../types";
+import type { FamilyItemId } from "./items-v2";
 import {
   BOARD_FINAL_ID,
   BOARD_SHORTCUT_COST,
@@ -26,10 +27,21 @@ export interface BoardPlayerSeed {
   name: string;
 }
 
+export type BoardRollMode = "normal" | "double" | "chaos";
+
 export interface BoardPlayerState extends BoardPlayerSeed {
   position: string;
   coins: number;
   keys: FamiliePartyKeys;
+  items: FamilyItemId[];
+  rollBonus: number;
+  moveBonus: number;
+  rollMode: BoardRollMode;
+  nightShield: boolean;
+  lossShield: boolean;
+  freeShortcut: boolean;
+  skipMinigame: boolean;
+  lastShopRound: number;
 }
 
 export interface BoardJunctionPending {
@@ -152,6 +164,15 @@ export function createBoardState(
       position: BOARD_START_ID,
       coins: BOARD_START_COINS,
       keys: emptyKeys(),
+      items: [],
+      rollBonus: 0,
+      moveBonus: 0,
+      rollMode: "normal",
+      nightShield: false,
+      lossShield: false,
+      freeShortcut: false,
+      skipMinigame: false,
+      lastShopRound: 0,
     })),
     round: 1,
     totalRounds,
@@ -184,8 +205,8 @@ export function boardPlayer(state: BoardState, playerId: string): BoardPlayerSta
   return player;
 }
 
-export function rollBoardDie(random: () => number = Math.random): number {
-  return Math.min(6, Math.max(1, 1 + Math.floor(random() * 6)));
+export function rollBoardDie(random: () => number = Math.random, sides = 6): number {
+  return Math.min(sides, Math.max(1, 1 + Math.floor(random() * sides)));
 }
 
 /** Die letzten fünf Runden verdoppeln nur positive Taler aus Feldern. */
@@ -261,6 +282,16 @@ function applyLanding(state: BoardState, player: BoardPlayerState): BoardLanding
     keyDelta += 1;
   }
 
+  if (coinDelta < 0) {
+    if (node.night && player.nightShield) {
+      coinDelta = 0;
+      player.nightShield = false;
+    } else if (player.lossShield) {
+      coinDelta = 0;
+      player.lossShield = false;
+    }
+  }
+
   if (player.position === state.goal) {
     targetKey = "golden";
     keyDelta += 1;
@@ -305,11 +336,13 @@ function takeEdge(
   player: BoardPlayerState,
   edge: BoardEdge,
 ): void {
+  const free = edge.shortcut && player.freeShortcut;
   const prepaid = edge.shortcut && state.paidShortcuts[player.id] === edge.to;
-  if (edge.shortcut && !prepaid && player.coins < edge.cost) {
+  if (edge.shortcut && !free && !prepaid && player.coins < edge.cost) {
     throw new Error(`Shortcut braucht ${edge.cost} Taler.`);
   }
-  if (edge.cost > 0 && !prepaid) addCoins(state, player, -edge.cost);
+  if (edge.cost > 0 && !free && !prepaid) addCoins(state, player, -edge.cost);
+  if (free) player.freeShortcut = false;
   if (prepaid) state.paidShortcuts[player.id] = null;
   player.position = edge.to;
   if (state.lastRoll?.playerId === player.id) {
@@ -471,10 +504,22 @@ export function rollBoardTurn(
     return advanceBoardTurn(state);
   }
 
-  const die = rollBoardDie(random);
   const next = cloneState(state);
   const player = boardPlayer(next, playerId);
-  next.lastRoll = { playerId, die, steps: die, path: [], shortcut: null };
+  let die: number;
+  if (player.rollMode === "double") {
+    die = Math.max(rollBoardDie(random), rollBoardDie(random));
+  } else if (player.rollMode === "chaos") {
+    die = rollBoardDie(random, 10);
+  } else {
+    const base = rollBoardDie(random);
+    die = Math.min(player.rollBonus > 0 ? 7 : 6, base + player.rollBonus);
+  }
+  const steps = die + player.moveBonus;
+  player.rollMode = "normal";
+  player.rollBonus = 0;
+  player.moveBonus = 0;
+  next.lastRoll = { playerId, die, steps, path: [], shortcut: null };
   next.lastLanding = null;
   log(next, {
     type: "roll",
@@ -482,7 +527,7 @@ export function rollBoardTurn(
     text: `${player.name} würfelt ${die}.`,
   });
 
-  const arrived = moveSteps(next, player, die);
+  const arrived = moveSteps(next, player, steps);
   if (!arrived) return next;
   return advanceBoardTurn(next);
 }
@@ -503,7 +548,8 @@ export function chooseBoardJunction(
 
   const next = cloneState(state);
   const player = boardPlayer(next, playerId);
-  if (edge.shortcut && player.coins < BOARD_SHORTCUT_COST) {
+  const free = edge.shortcut && player.freeShortcut;
+  if (edge.shortcut && !free && player.coins < BOARD_SHORTCUT_COST) {
     throw new Error(`Shortcut braucht ${BOARD_SHORTCUT_COST} Taler.`);
   }
 
@@ -512,7 +558,8 @@ export function chooseBoardJunction(
   if (pending.remainingSteps === 0) {
     // Exakt gelandet: Die Wahl gilt für den nächsten Zug, der Shortcut wird
     // aber schon jetzt bezahlt.
-    if (edge.cost > 0) {
+    if (free) player.freeShortcut = false;
+    if (edge.cost > 0 && !free) {
       addCoins(next, player, -edge.cost);
       next.paidShortcuts[playerId] = to;
     } else {
