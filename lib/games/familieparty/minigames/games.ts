@@ -1,6 +1,7 @@
 /**
- * Die acht FamilieParty-Minispiele. Jedes Modul kennt nur seinen eigenen
- * Zustand und liefert getrennte TV-/Handy-Sichten. Punkte vergibt der Rahmen.
+ * Die FamilieParty-Minispiele: acht Bestandsmodule plus fünf Flaggschiffe.
+ * Jedes Modul kennt nur seinen eigenen Zustand und liefert getrennte
+ * TV-/Handy-Sichten. Punkte vergibt der Rahmen.
  */
 import type {
   FamilyMinigameContext,
@@ -17,6 +18,7 @@ import type {
   FamilyMinigameTvView,
 } from "./types";
 import { scoreRows } from "./scoring";
+import { FLAGSHIP_MODULES } from "./flagship";
 
 function clone<T>(value: T): T {
   return structuredClone(value);
@@ -969,6 +971,7 @@ export const FAMILY_MINIGAME_MODULES = {
   sortieren,
   duelltipp,
   gedaechtniswette,
+  ...FLAGSHIP_MODULES,
 } as const;
 
 export const FAMILY_MINIGAME_CATALOG: {

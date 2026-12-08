@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import { fieldKindLabel } from "@/lib/games/familieparty/board";
 import { useRoom } from "../useRoom";
+import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
 
 function totalKeys(keys: PublicFamiliePartyState["keys"][string] | undefined): number {
   return (keys?.haus ?? 0) + (keys?.golden ?? 0) + (keys?.rostig ?? 0);
@@ -236,7 +237,8 @@ function MinigameStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }
       <header className="fp-game__head">
         <div>
           <p className="fp-game__kicker">
-            Minispiel · {game.status === "wetten" ? "Wetten" : game.status === "lauf" ? (countdown ? "Countdown" : "Aufgabe") : "Auswertung"}
+            Minispiel · {game.mode === "team" ? "Team" : game.mode === "duel" ? "Duell" : "Jeder gegen jeden"} ·{" "}
+            {game.status === "wetten" ? "Wetten" : game.status === "lauf" ? (countdown ? "Countdown" : "Aufgabe") : "Auswertung"}
           </p>
           <h2>{game.title}</h2>
         </div>
@@ -250,6 +252,8 @@ function MinigameStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }
               : "Ergebnis"}
         </p>
       </header>
+
+      {game.status !== "ergebnis" ? <FamiliePartyPracticeOffer gameId={game.gameId} view="tv" /> : null}
 
       {game.status === "wetten" ? (
         <>

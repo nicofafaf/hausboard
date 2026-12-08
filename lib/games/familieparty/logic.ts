@@ -20,6 +20,7 @@ import type {
 import {
   CITY_FIELDS,
   CITY_FINAL_INDEX,
+  CITY_SHORTCUTS,
   CITY_START_INDEX,
   cityFieldByIndex,
   cityFieldIndex,
@@ -42,6 +43,11 @@ import {
   type FamilyMinigameId,
   type FamilyMinigameInput,
 } from "./minigames/framework";
+import type {
+  FamilyMinigameMode,
+  FamilyMinigamePlayer,
+  FamilyMinigameTeam,
+} from "./minigames/types";
 
 export const FAMILIE_PARTY_MIN_PLAYERS = 2;
 export const FAMILIE_PARTY_MAX_PLAYERS = 4;
@@ -452,9 +458,11 @@ function performMove(
   if (!player) throw new Error("Nicht in dieser Runde.");
 
   const from = next.positions[playerId] ?? CITY_START_INDEX;
+  const nightArmband = hasItem(next, playerId, "bukowski") && from === 15;
+  const rolled = nightArmband ? Math.max(3, die) : die;
   const leaders = familiePartyLeaderIds(next);
-  const tailwind = !leaders.includes(playerId) && die <= 2;
-  const steps = die + (tailwind ? 1 : 0);
+  const tailwind = !leaders.includes(playerId) && rolled <= 2;
+  const steps = rolled + (tailwind ? 1 : 0);
   let cursor = from;
   const path: number[] = [];
   for (let step = 0; step < steps; step += 1) {
@@ -477,7 +485,7 @@ function performMove(
   next.routeChoices[playerId] = null;
 
   next.positions[playerId] = cursor;
-  next.lastRoll = { playerId, die, steps, tailwind, free };
+  next.lastRoll = { playerId, die: rolled, steps, tailwind, free };
   next.lastMove = { playerId, from, to: cursor, steps, path, shortcut };
   const result = applyField(next, playerId, now, shortcut);
   next.phase = "feld";
@@ -776,6 +784,8 @@ export function retryFamiliePartyFinale(
   removeItem(next, playerId, "schleusenmarke");
   state.retryUsed.push(playerId);
   state.retryPending = false;
+  addCoins(next, playerId, FAMILIE_PARTY_SLUICE_BONUS);
+  next.lastEvent = `${next.players.find((player) => player.id === playerId)?.name ?? "Jemand"} löst die Schleusen-Marke für den zweiten Versuch: +${FAMILIE_PARTY_SLUICE_BONUS} Taler.`;
   openFinaleTurn(next, now, Math.random, true);
   return next;
 }
@@ -941,7 +951,69 @@ export function familiePartyOdds(
   return FAMILIE_PARTY_ODDS.self;
 }
 
-/** Startet ein echtes Minispiel; die Auswahl wiederholt sich erst nach acht Spielen. */
+/**
+ * Moduszyklus: Runde 1 FFA, Runde 2 Team, Runde 3 Duell, dann wieder von vorn.
+ * Bei zwei Personen gibt es kein Team; dort wechseln FFA und Duell.
+ * So kommen Duelle und Teamkarten bei 5/7/10/15/20 Runden sicher vor.
+ */
+function minigameSetup(
+  room: FamiliePartyRoom,
+  random: () => number,
+): {
+  participants: FamilyMinigamePlayer[];
+  mode: FamilyMinigameMode;
+  teams: Record<string, string>;
+  teamDefinitions: FamilyMinigameTeam[];
+} {
+  const all = room.players.map((player) => ({ id: player.id, name: player.name }));
+  const count = all.length;
+  const cycle = (Math.max(1, room.round) - 1) % 3;
+  const mode: FamilyMinigameMode =
+    count <= 1
+      ? "ffa"
+      : count === 2
+        ? cycle === 2
+          ? "duel"
+          : "ffa"
+        : cycle === 1
+          ? "team"
+          : cycle === 2
+            ? "duel"
+            : "ffa";
+
+  if (mode === "duel") {
+    const byCoins = [...all].sort(
+      (a, b) => (room.coins[a.id] ?? FAMILIE_PARTY_START_COINS) - (room.coins[b.id] ?? FAMILIE_PARTY_START_COINS),
+    );
+    const participants = count === 2 ? all : byCoins.slice(0, 2);
+    return {
+      participants,
+      mode,
+      teams: Object.fromEntries(participants.map((player, index) => [player.id, index === 0 ? "rot" : "blau"])),
+      teamDefinitions: [
+        { id: "rot", name: participants[0]?.name ?? "Rot", playerIds: participants[0] ? [participants[0].id] : [] },
+        { id: "blau", name: participants[1]?.name ?? "Blau", playerIds: participants[1] ? [participants[1].id] : [] },
+      ],
+    };
+  }
+
+  if (mode === "team") {
+    const red = count === 3 ? [all[0], all[1]] : all.filter((_, index) => index % 2 === 0);
+    const blue = count === 3 ? [all[2]] : all.filter((_, index) => index % 2 === 1);
+    const teams: Record<string, string> = {};
+    for (const player of red) teams[player.id] = "rot";
+    for (const player of blue) teams[player.id] = "blau";
+    const teamDefinitions: FamilyMinigameTeam[] = [
+      { id: "rot", name: count === 3 ? "Rot" : "Rot", playerIds: red.map((player) => player.id) },
+      { id: "blau", name: count === 3 ? "Solo" : "Blau", playerIds: blue.map((player) => player.id) },
+    ];
+    return { participants: all, mode, teams, teamDefinitions };
+  }
+
+  return { participants: all, mode: "ffa", teams: {}, teamDefinitions: [] };
+}
+
+/** Startet ein echtes Minispiel; die Auswahl wiederholt sich erst nach fünf Spielen. */
 export function startFamiliePartyMinigame(
   room: FamiliePartyRoom,
   fieldId: string,
@@ -954,12 +1026,23 @@ export function startFamiliePartyMinigame(
   const history = [...(room.minigameHistory ?? [])];
   if (history.length >= FAMILY_MINIGAME_IDS.length) history.length = 0;
   const gameId = forcedGameId ?? pickFamilyMinigame(history, random);
-  const started = startFamilyMinigameRun(gameId, room.players, now, random, room.round);
+  const setup = minigameSetup(room, random);
+  const started = startFamilyMinigameRun(
+    gameId,
+    setup.participants,
+    now,
+    random,
+    room.round,
+    { mode: setup.mode, teams: setup.teams, teamDefinitions: setup.teamDefinitions },
+  );
   const minigame: FamiliePartyMinigame = {
     id: `mg:${now}:${room.round}:${gameId}`,
     gameId,
     title: started.run.title,
     fieldId,
+    mode: setup.mode,
+    teams: setup.teams,
+    teamDefinitions: setup.teamDefinitions,
     status: "wetten",
     startsAt: now,
     bettingEndsAt: started.bettingEndsAt,
@@ -967,7 +1050,7 @@ export function startFamiliePartyMinigame(
     endsAt: started.endsAt,
     run: started.run,
     scores: {},
-    ranking: room.players.map((player) => player.id),
+    ranking: setup.participants.map((player) => player.id),
     awards: {},
     bets: [],
     consolationIds: [],
@@ -998,6 +1081,9 @@ export function betFamiliePartyMinigame(
   const game = room.minigame;
   if (!game || game.status !== "wetten") throw new Error("Die Wettrunde ist nicht offen.");
   if (now >= game.bettingEndsAt) throw new Error("Das Wettfenster ist zu.");
+  if (game.mode === "duel" && game.ranking.includes(playerId)) {
+    throw new Error("Im Duell wetten die anderen.");
+  }
   if (!room.players.some((player) => player.id === playerId) && !isSpectator(room, playerId)) {
     throw new Error("Nicht in dieser Runde.");
   }
@@ -1046,6 +1132,7 @@ export function inputFamiliePartyMinigame(
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   const game = room.minigame;
   if (!game || game.status !== "lauf") throw new Error("Gerade läuft kein Minispiel.");
+  if (!game.ranking.includes(playerId)) throw new Error("Du bist nicht in diesem Minispiel.");
   const next = structuredClone(room);
   next.minigame!.run = applyFamilyMinigameInput(game.run, playerId, input, now);
   next.updatedAt = now;
@@ -1404,13 +1491,21 @@ export function useFamiliePartyItem(
     }
     removeItem(next, playerId, item.id);
     addCoins(next, playerId, FAMILIE_PARTY_LAMP_BONUS);
+    const position = next.positions[playerId] ?? CITY_START_INDEX;
+    const nextShortcut =
+      CITY_SHORTCUTS.find((shortcut) => cityFieldIndex(shortcut.from) >= position) ?? null;
     if (next.lastField) {
       next.lastField = {
         ...next.lastField,
+        shortcut: nextShortcut?.label ?? next.lastField.shortcut,
         reward: `${next.lastField.reward ? `${next.lastField.reward} · ` : ""}Taschenlampe: +${FAMILIE_PARTY_LAMP_BONUS} Taler`,
       };
     }
-    setUse(`Taschenlampe: Nachtsicht, +${FAMILIE_PARTY_LAMP_BONUS} Taler.`);
+    setUse(
+      nextShortcut
+        ? `Taschenlampe: Nachtsicht, +${FAMILIE_PARTY_LAMP_BONUS} Taler. Nächste Abkürzung: ${nextShortcut.label}.`
+        : `Taschenlampe: Nachtsicht, +${FAMILIE_PARTY_LAMP_BONUS} Taler. Keine Abkürzung mehr vor dir.`,
+    );
     return next;
   }
 

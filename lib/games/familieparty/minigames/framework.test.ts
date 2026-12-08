@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createRoom, joinRoom, publicRoom, startRoom } from "../../engine";
 import type { FamiliePartyRoom } from "../../types";
 import {
+  FAMILY_MINIGAME_ACTIVE_IDS,
   FAMILY_MINIGAME_BETTING_MS,
   FAMILY_MINIGAME_COUNTDOWN_MS,
   FAMILY_MINIGAME_IDS,
@@ -85,11 +86,12 @@ function sortHandWithMoves(
 }
 
 describe("FamilieParty – Minispiel-Gerüst", () => {
-  it("registriert acht Spiele datengetrieben", () => {
+  it("registriert alle Spiele datengetrieben", () => {
     const catalog = familyMinigameCatalog();
-    expect(catalog).toHaveLength(8);
+    expect(catalog).toHaveLength(FAMILY_MINIGAME_IDS.length);
     expect(catalog.map((entry) => entry.id)).toEqual(FAMILY_MINIGAME_IDS);
-    expect(new Set(catalog.map((entry) => entry.id)).size).toBe(8);
+    expect(new Set(catalog.map((entry) => entry.id)).size).toBe(FAMILY_MINIGAME_IDS.length);
+    expect(FAMILY_MINIGAME_ACTIVE_IDS).toHaveLength(5);
     for (const entry of catalog) {
       expect(entry.title.length).toBeGreaterThan(2);
       expect(entry.description.length).toBeGreaterThan(10);
@@ -144,15 +146,15 @@ describe("FamilieParty – Minispiel-Gerüst", () => {
     expect(Object.values(evaluation.awards).reduce((sum, value) => sum + value, 0)).toBe(17);
   });
 
-  it("wählt acht Spiele ohne Wiederholung und beginnt danach einen neuen Zyklus", () => {
-    const used = FAMILY_MINIGAME_IDS.slice(0, 7);
-    expect(pickFamilyMinigame(used, () => 0)).toBe("gedaechtniswette");
-    expect(pickFamilyMinigame([...FAMILY_MINIGAME_IDS], () => 0)).toBe("blitzreaktion");
+  it("wählt fünf Flaggschiffe ohne Wiederholung und beginnt danach einen neuen Zyklus", () => {
+    const used = FAMILY_MINIGAME_ACTIVE_IDS.slice(0, 4);
+    expect(pickFamilyMinigame(used, () => 0)).toBe("blindstopp");
+    expect(pickFamilyMinigame([...FAMILY_MINIGAME_ACTIVE_IDS], () => 0)).toBe("schleusenwaerter");
     const seen = new Set<FamilyMinigameId>();
-    for (let index = 0; index < FAMILY_MINIGAME_IDS.length; index += 1) {
+    for (let index = 0; index < FAMILY_MINIGAME_ACTIVE_IDS.length; index += 1) {
       seen.add(pickFamilyMinigame([...seen], () => 0));
     }
-    expect(seen.size).toBe(8);
+    expect(seen.size).toBe(5);
   });
 });
 

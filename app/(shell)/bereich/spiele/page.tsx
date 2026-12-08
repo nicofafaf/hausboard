@@ -42,6 +42,10 @@ export default async function GamesAreaPage() {
               </li>
             ))}
           </ul>
+          <Link className="areapage__action games__practice" href="/familieparty/uebung">
+            Übungsmodus
+            <small>Schleusen-Wärter, Glocken-Takt, Bass-Takt, Blitzduell und Blind-Stopp ohne Einsatz üben</small>
+          </Link>
         </div>
       }
       action={

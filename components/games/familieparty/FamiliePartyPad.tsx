@@ -20,6 +20,7 @@ import {
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import type { FamiliePartyItemId, FamiliePartyKeys } from "@/lib/games/types";
 import type { FamilyMinigamePhoneTask } from "@/lib/games/familieparty/minigames/types";
+import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
 
 interface Props {
   room: PublicRoom;
@@ -135,13 +136,46 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
     return (
       <div className="fp-pad__task">
         <p className="fp-pad__status" role="status" aria-live="assertive">{task.status}</p>
-        <form action={familiepartyMinigameInputAction}>
-          <input type="hidden" name="code" value={code} />
-          <input type="hidden" name="kind" value="tap" />
-          <button type="submit" className="btn gamepad__primary fp-pad__bigtap" disabled={task.disabled}>
-            {task.phase === "task" ? "JETZT TIPPEN" : "Bereit"}
-          </button>
-        </form>
+        {task.hand ? <p className="gamepad__hint">{task.hand}</p> : null}
+        {task.controls?.length ? (
+          <div className="fp-pad__dosier">
+            {task.controls.includes("hold") ? (
+              <form action={familiepartyMinigameInputAction}>
+                <input type="hidden" name="code" value={code} />
+                <input type="hidden" name="kind" value="hold" />
+                <button type="submit" className="btn gamepad__primary fp-pad__bigtap" disabled={task.disabled}>
+                  HALTEN
+                </button>
+              </form>
+            ) : null}
+            {task.controls.includes("release") ? (
+              <form action={familiepartyMinigameInputAction}>
+                <input type="hidden" name="code" value={code} />
+                <input type="hidden" name="kind" value="release" />
+                <button type="submit" className="btn" disabled={task.disabled}>
+                  LOSLASSEN
+                </button>
+              </form>
+            ) : null}
+            {task.controls.includes("open") ? (
+              <form action={familiepartyMinigameInputAction}>
+                <input type="hidden" name="code" value={code} />
+                <input type="hidden" name="kind" value="open" />
+                <button type="submit" className="btn gamepad__primary fp-pad__bigtap" disabled={task.disabled}>
+                  TOR ÖFFNEN
+                </button>
+              </form>
+            ) : null}
+          </div>
+        ) : (
+          <form action={familiepartyMinigameInputAction}>
+            <input type="hidden" name="code" value={code} />
+            <input type="hidden" name="kind" value="tap" />
+            <button type="submit" className="btn gamepad__primary fp-pad__bigtap" disabled={task.disabled}>
+              {task.phase === "task" ? "JETZT TIPPEN" : "Bereit"}
+            </button>
+          </form>
+        )}
       </div>
     );
   }
@@ -357,8 +391,13 @@ function MinigamePanel({
     : null;
   return (
     <section className="fp-pad__minigame" aria-live="polite" aria-label="Minispiel">
-      <p className="fp-pad__kicker">Minispiel</p>
+      <p className="fp-pad__kicker">
+        Minispiel · {game.mode === "team" ? "Team" : game.mode === "duel" ? "Duell" : "Jeder gegen jeden"}
+      </p>
       <h3>{game.title}</h3>
+      {game.status !== "ergebnis" ? (
+        <FamiliePartyPracticeOffer gameId={game.gameId} playerId={meId} view="pad" />
+      ) : null}
       {game.status === "wetten" ? (
         <>
           <p className="fp-pad__duel-time">

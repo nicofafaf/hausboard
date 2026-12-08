@@ -118,6 +118,25 @@ describe("FamilieParty – Wirtschaft", () => {
     room = useFamiliePartyItem(room, nico.id, "taschenlampe", T + 10);
     expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS + 3);
     expect(room.inventory[nico.id]).toEqual([]);
+    expect(room.lastItemUse?.text).toContain("Abkürzung");
+    expect(room.lastItemUse?.text).toContain("Wartberg");
+  });
+
+  it("lässt das Bukowski-Armband am Nachtfeld mindestens 3 würfeln", () => {
+    let room = withItem(newRoom(), nico.id, "bukowski");
+    room.positions[nico.id] = 15;
+    room = rollFamilieParty(room, nico.id, T + 10, () => 0);
+    expect(room.lastRoll?.die).toBe(3);
+    expect(room.positions[nico.id]).toBe(18);
+    expect(room.inventory[nico.id]).toContain("bukowski");
+  });
+
+  it("hält die Schleusen-Marke bei höchstens einem Exemplar", () => {
+    let room = newRoom();
+    room.coins[nico.id] = 100;
+    room = buyFamiliePartyItem(room, nico.id, "schleusenmarke", T + 10);
+    room.round += 1;
+    expect(() => buyFamiliePartyItem(room, nico.id, "schleusenmarke", T + 20)).toThrow(/schon im Gepäck/);
   });
 
   it("verschickt mit dem Funkgerät genau eine Nachricht", () => {
@@ -280,7 +299,8 @@ describe("FamilieParty – Wetten", () => {
     room = advanceFamilieParty(room, T + 10 + FAMILIE_PARTY_BET_WINDOW_MS);
     room = advanceFamilieParty(room, room.minigame!.endsAt);
     expect(room.minigame!.consolationIds).toContain(selina.id);
-    expect(room.coins[selina.id]).toBeLessThan(5);
+    // Auch ohne Eingabe gibt es 2 Punkte; danach hebt der Trost-Taler auf 5.
+    expect(room.coins[selina.id]).toBe(5);
   });
 
   it("startet nur am Ereignisfeld und nicht aus der Lobby", () => {

@@ -13,7 +13,20 @@ export type FamilyMinigameId =
   | "schaetzen"
   | "sortieren"
   | "duelltipp"
-  | "gedaechtniswette";
+  | "gedaechtniswette"
+  | "schleusenwaerter"
+  | "glockentakt"
+  | "basstakt"
+  | "blitzduell"
+  | "blindstopp";
+
+export type FamilyMinigameMode = "ffa" | "team" | "duel";
+
+export interface FamilyMinigameTeam {
+  id: string;
+  name: string;
+  playerIds: string[];
+}
 
 export type FamilyMinigamePhase = "countdown" | "task" | "result";
 
@@ -23,7 +36,20 @@ export interface FamilyMinigamePlayer {
 }
 
 export interface FamilyMinigameInput {
-  kind: "tap" | "number" | "cell" | "slider" | "estimate" | "move" | "submit" | "choice" | "bet" | "pick";
+  kind:
+    | "tap"
+    | "hold"
+    | "release"
+    | "open"
+    | "number"
+    | "cell"
+    | "slider"
+    | "estimate"
+    | "move"
+    | "submit"
+    | "choice"
+    | "bet"
+    | "pick";
   value?: number | string;
   index?: number;
   direction?: "up" | "down";
@@ -85,6 +111,10 @@ export interface FamilyMinigamePhoneTask {
   instruction: string;
   detail: string | null;
   mode: "tap" | "number" | "sequence" | "slider" | "estimate" | "sort" | "choice" | "memory";
+  /** Optionale Zweitsteuerung; bleibt am Handy, nie am TV. */
+  controls?: ("hold" | "release" | "open")[];
+  /** Beschriftete Hand für die Übung, z. B. „Daumen halten“. */
+  hand?: string;
   options?: FamilyMinigameOption[];
   cards?: FamilyMinigameOption[];
   min?: number;
@@ -108,6 +138,9 @@ export interface FamilyMinigameContext {
   endsAt: number;
   random: () => number;
   round: number;
+  mode: FamilyMinigameMode;
+  teams: Record<string, string>;
+  teamDefinitions: FamilyMinigameTeam[];
 }
 
 export interface FamilyMinigameModule<S> {
@@ -144,4 +177,7 @@ export interface FamilyMinigameRun {
   endsAt: number;
   state: unknown;
   accepted: number;
+  mode: FamilyMinigameMode;
+  teams: Record<string, string>;
+  teamDefinitions: FamilyMinigameTeam[];
 }

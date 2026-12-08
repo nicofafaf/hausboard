@@ -16,8 +16,8 @@ export const FAMILIE_PARTY_ITEMS: readonly FamiliePartyItemDefinition[] = [
     id: "taschenlampe",
     name: "Taschenlampe",
     price: 5,
-    effect: "Nachtsicht am Nachtfeld",
-    description: "Am Bukowski-Nachtfeld gibt es 3 Taler Bonus.",
+    effect: "Nachtsicht und nächste Abkürzung",
+    description: "Am Bukowski-Nachtfeld gibt es 3 Taler Bonus und die nächste Abkürzung wird sichtbar.",
   },
   {
     id: "glueckswuerfel",
@@ -58,15 +58,15 @@ export const FAMILIE_PARTY_ITEMS: readonly FamiliePartyItemDefinition[] = [
     id: "bukowski",
     name: "Bukowski-Armband",
     price: 7,
-    effect: "Begegnung ausweichen",
-    description: "Weicht einer Begegnung aus, ohne Taler zu verlieren.",
+    effect: "Begegnung ausweichen, nachts mindestens 3",
+    description: "Weicht einer Begegnung aus; am Nachtfeld zählt jeder Wurf mindestens 3.",
   },
   {
     id: "schleusenmarke",
     name: "Schleusen-Marke",
     price: 15,
     effect: "Einlass an der Schleuse",
-    description: "Einmal Einlass an der Schleuse Horkheim, plus 5 Taler.",
+    description: "Einmal Einlass an der Schleuse Horkheim, plus 5 Taler. Der zweite Finalversuch bringt zusätzlich 5 Taler.",
   },
 ] as const;
 

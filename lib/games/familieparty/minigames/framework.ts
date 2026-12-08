@@ -1,5 +1,5 @@
 /**
- * Gemeinsames Gerüst für die acht FamilieParty-Minispiele.
+ * Gemeinsames Gerüst für die FamilieParty-Minispiele.
  *
  * Der Rahmen besitzt die Zeitfenster (Wetten, Countdown, Aufgabe, Auswertung),
  * prüft jede Eingabe gegen die Serverzeit und ruft nur registrierte Module auf.
@@ -27,6 +27,20 @@ export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
   "sortieren",
   "duelltipp",
   "gedaechtniswette",
+  "schleusenwaerter",
+  "glockentakt",
+  "basstakt",
+  "blitzduell",
+  "blindstopp",
+];
+
+/** Die fünf Flaggschiffe ersetzen die alten Platzhalter im Partiemodus. */
+export const FAMILY_MINIGAME_ACTIVE_IDS: FamilyMinigameId[] = [
+  "schleusenwaerter",
+  "glockentakt",
+  "basstakt",
+  "blitzduell",
+  "blindstopp",
 ];
 
 export const FAMILY_MINIGAME_BETTING_MS = 5_000;
@@ -63,14 +77,14 @@ export function familyMinigameCatalog(): {
   }));
 }
 
-/** Wählt ein noch nicht gespieltes Spiel; nach acht Spielen beginnt ein Zyklus. */
+/** Wählt ein noch nicht gespieltes Flaggschiff; nach fünf Spielen beginnt ein Zyklus. */
 export function pickFamilyMinigame(
   history: FamilyMinigameId[],
   random: () => number = Math.random,
 ): FamilyMinigameId {
   const used = new Set(history);
-  const available = FAMILY_MINIGAME_IDS.filter((id) => !used.has(id));
-  const pool = available.length > 0 ? available : FAMILY_MINIGAME_IDS;
+  const available = FAMILY_MINIGAME_ACTIVE_IDS.filter((id) => !used.has(id));
+  const pool = available.length > 0 ? available : FAMILY_MINIGAME_ACTIVE_IDS;
   return pool[Math.min(pool.length - 1, Math.max(0, Math.floor(random() * pool.length)))];
 }
 
@@ -80,26 +94,41 @@ export function startFamilyMinigameRun(
   now: number,
   random: () => number = Math.random,
   round = 1,
+  options: {
+    mode?: import("./types").FamilyMinigameMode;
+    teams?: Record<string, string>;
+    teamDefinitions?: import("./types").FamilyMinigameTeam[];
+  } = {},
 ): { run: FamilyMinigameRun; bettingEndsAt: number; countdownEndsAt: number; endsAt: number } {
   const module = MODULES[id];
   const bettingEndsAt = now + FAMILY_MINIGAME_BETTING_MS;
   const countdownEndsAt = bettingEndsAt + FAMILY_MINIGAME_COUNTDOWN_MS;
   const endsAt = countdownEndsAt + module.durationMs;
+  const mode = options.mode ?? "ffa";
+  const teams = options.teams ?? {};
+  const teamDefinitions = options.teamDefinitions ?? [];
+  const runPlayers = players.map((player) => ({ id: player.id, name: player.name }));
   const run: FamilyMinigameRun = {
     gameId: id,
     title: module.title,
-    players: players.map((player) => ({ id: player.id, name: player.name })),
+    players: runPlayers,
     startedAt: now,
     countdownEndsAt,
     endsAt,
     state: module.start({
-      players: players.map((player) => ({ id: player.id, name: player.name })),
+      players: runPlayers,
       playAt: countdownEndsAt,
       endsAt,
       random,
       round,
+      mode,
+      teams,
+      teamDefinitions,
     }),
     accepted: 0,
+    mode,
+    teams,
+    teamDefinitions,
   };
   return { run, bettingEndsAt, countdownEndsAt, endsAt };
 }

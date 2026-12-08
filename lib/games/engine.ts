@@ -1082,9 +1082,12 @@ export interface PublicFamiliePartyBet {
 
 export interface PublicFamiliePartyMinigame {
   id: string;
-  gameId: string;
+  gameId: import("./familieparty/minigames/types").FamilyMinigameId;
   title: string;
   fieldId: string;
+  mode: import("./familieparty/minigames/types").FamilyMinigameMode;
+  teams: Record<string, string>;
+  teamDefinitions: import("./familieparty/minigames/types").FamilyMinigameTeam[];
   status: "wetten" | "lauf" | "ergebnis";
   startsAt: number;
   bettingEndsAt: number;
@@ -1397,6 +1400,9 @@ function publicFamiliePartyMinigame(
     gameId: game.gameId,
     title: game.title,
     fieldId: game.fieldId,
+    mode: game.mode,
+    teams: game.teams,
+    teamDefinitions: game.teamDefinitions,
     status: game.status,
     startsAt: game.startsAt,
     bettingEndsAt: game.bettingEndsAt,

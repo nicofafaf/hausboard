@@ -29,6 +29,20 @@ export default async function FamiliePartyPage() {
         </p>
       </header>
 
+      <section className="fp-menu__practice" aria-labelledby="fp-practice-title">
+        <div>
+          <p className="fp-menu__kicker">Spiele-Bibliothek</p>
+          <h2 id="fp-practice-title">Übungsmodus</h2>
+          <p>
+            Schleusen-Wärter, Glocken-Takt, Bass-Takt, Blitzduell und Blind-Stopp vorher
+            ausprobieren: eigener Raum, kein Einsatz, keine Taler, keine Wertung.
+          </p>
+        </div>
+        <Link className="btn" href="/familieparty/uebung">
+          Fünf Spiele üben
+        </Link>
+      </section>
+
       {guest ? (
         <section className="fp-menu__guest">
           <p className="fp-menu__kicker">Gastmodus</p>

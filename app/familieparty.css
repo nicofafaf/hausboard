@@ -2400,3 +2400,385 @@
     white-space: nowrap;
   }
 }
+
+/* Übungsmodus: eigener Raum, ohne Wertung und ohne Einfluss auf die Partie. */
+.fp-menu__practice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 24px 0;
+  padding: 20px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.fp-menu__practice h2 {
+  margin: 2px 0 6px;
+}
+
+.fp-menu__practice p {
+  margin: 0;
+  max-width: 62ch;
+}
+
+.fp-practice {
+  min-height: 100vh;
+  padding: 28px clamp(16px, 4vw, 56px) 48px;
+  color: var(--fp-ink, #f8f4ea);
+  background: var(--fp-night, #101a24);
+}
+
+.fp-practice__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto 18px;
+}
+
+.fp-practice__head h1 {
+  margin: 4px 0 8px;
+  font-size: clamp(28px, 4vw, 48px);
+}
+
+.fp-practice__head p {
+  max-width: 64ch;
+  margin: 0;
+}
+
+.fp-practice__kicker {
+  margin: 0;
+  color: var(--fp-gold, #f3c969);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fp-practice__actions,
+.fp-practice__switch,
+.fp-practice__games,
+.fp-practice__controls,
+.fp-practice__library li div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.fp-practice__actions {
+  justify-content: flex-end;
+}
+
+.fp-practice__games {
+  max-width: 1100px;
+  margin: 0 auto 12px;
+}
+
+.fp-practice__games a,
+.fp-practice__switch button {
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.04);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.fp-practice__games a.is-current,
+.fp-practice__switch button.is-current {
+  border-color: var(--fp-gold, #f3c969);
+  background: rgba(243, 201, 105, 0.18);
+  font-weight: 800;
+}
+
+.fp-practice__switch {
+  max-width: 1100px;
+  margin: 0 auto 12px;
+}
+
+.fp-practice__note {
+  max-width: 1100px;
+  margin: 0 auto 18px;
+  color: rgba(248, 244, 234, 0.72);
+  font-size: 14px;
+}
+
+.fp-practice__tv,
+.fp-practice__phone,
+.fp-practice__library {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.fp-practice__screen {
+  min-height: 440px;
+  padding: clamp(20px, 4vw, 44px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(243, 201, 105, 0.12), transparent 56%),
+    rgba(8, 15, 22, 0.82);
+}
+
+.fp-practice__screen h2 {
+  margin: 8px 0 10px;
+  font-size: clamp(32px, 6vw, 64px);
+}
+
+.fp-practice__instruction {
+  margin: 0 0 6px;
+  font-size: clamp(19px, 2.4vw, 27px);
+}
+
+.fp-practice__detail {
+  margin: 0 0 18px;
+  color: var(--fp-gold, #f3c969);
+  font-weight: 700;
+}
+
+.fp-practice__count {
+  margin: 20px 0;
+  font-size: clamp(64px, 14vw, 140px);
+  font-weight: 900;
+  text-align: center;
+}
+
+.fp-practice__players {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-practice__players li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.fp-practice__players b {
+  font-size: 22px;
+}
+
+.fp-practice__hand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 12px 16px;
+  border: 1px dashed rgba(243, 201, 105, 0.45);
+  border-radius: 16px;
+  color: var(--fp-gold, #f3c969);
+}
+
+.fp-practice__handshape {
+  display: inline-grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(243, 201, 105, 0.16);
+  font-size: 26px;
+  animation: fp-practice-hand 2.4s ease-in-out infinite;
+}
+
+@keyframes fp-practice-hand {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(4px) scale(1.06);
+  }
+}
+
+.fp-practice__hint {
+  margin: 10px 2px 0;
+  color: rgba(248, 244, 234, 0.7);
+  font-size: 14px;
+}
+
+.fp-practice__phone {
+  width: min(390px, 100%);
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 26px;
+  background: rgba(8, 15, 22, 0.86);
+}
+
+.fp-practice__phonebar {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: rgba(248, 244, 234, 0.76);
+}
+
+.fp-practice__phonebar strong {
+  color: var(--fp-ink, #f8f4ea);
+}
+
+.fp-practice__task {
+  margin: 18px 0 6px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.fp-practice__status {
+  min-height: 48px;
+  margin: 4px 0 14px;
+  color: var(--fp-gold, #f3c969);
+}
+
+.fp-practice__controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.fp-practice__big {
+  min-height: 92px;
+  font-size: 20px;
+  touch-action: manipulation;
+}
+
+.fp-practice__result {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid rgba(243, 201, 105, 0.4);
+  border-radius: 16px;
+  background: rgba(243, 201, 105, 0.08);
+}
+
+.fp-practice__result p {
+  margin: 0 0 10px;
+}
+
+.fp-practice__remembered {
+  color: rgba(248, 244, 234, 0.72);
+  font-size: 13px;
+}
+
+.fp-practice__handtext {
+  margin: 18px 0 0;
+  color: rgba(248, 244, 234, 0.76);
+  font-size: 14px;
+}
+
+.fp-practice__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1100px;
+  margin: 28px auto 0;
+  color: rgba(248, 244, 234, 0.64);
+  font-size: 13px;
+}
+
+.fp-practice__library {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-practice__library li {
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.fp-practice__library h2 {
+  margin: 0 0 6px;
+}
+
+.fp-practice__library p {
+  margin: 0 0 12px;
+}
+
+.fp-practice-offer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(243, 201, 105, 0.42);
+  border-radius: 14px;
+  background: rgba(243, 201, 105, 0.1);
+}
+
+.fp-practice-offer p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.fp-practice-offer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fp-pad__dosier {
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .fp-menu__practice,
+  .fp-practice__head,
+  .fp-practice-offer {
+    display: grid;
+  }
+
+  .fp-practice__actions {
+    justify-content: flex-start;
+  }
+
+  .fp-practice {
+    padding: 18px 12px 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-practice__handshape {
+    animation: none;
+  }
+}
+
+/* Flaggschiffe: Muster- und Taktbühnen brauchen mehr als vier Spalten. */
+.fp-game__grid--8 {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.fp-game__grid--12 {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.fp-game__grid--8 .fp-game__cell,
+.fp-game__grid--12 .fp-game__cell {
+  min-height: clamp(48px, 5vw, 84px);
+  font-size: clamp(17px, 1.8vw, 30px);
+}
+
+@media (max-width: 720px) {
+  .fp-game__grid--8 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .fp-game__grid--12 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

@@ -470,6 +470,10 @@ export interface FamiliePartyMinigame {
   gameId: FamilyMinigameId;
   title: string;
   fieldId: string;
+  /** Jeder gegen jeden, Team oder Duell. */
+  mode: import("./familieparty/minigames/types").FamilyMinigameMode;
+  teams: Record<string, string>;
+  teamDefinitions: import("./familieparty/minigames/types").FamilyMinigameTeam[];
   /** Wetten -> Lauf (Countdown + Aufgabe) -> Ergebnis. */
   status: "wetten" | "lauf" | "ergebnis";
   startsAt: number;
@@ -557,7 +561,7 @@ export interface FamiliePartyRoom extends BaseRoom {
   duel: FamiliePartyDuel | null;
   lastDuel: FamiliePartyDuel | null;
   minigame: FamiliePartyMinigame | null;
-  /** Ohne Wiederholung, bis alle acht Spiele einmal dran waren. */
+  /** Ohne Wiederholung, bis alle aktiven Spiele einmal dran waren. */
   minigameHistory: FamilyMinigameId[];
   /** Eine Runde startet höchstens ein Minispiel (Feld oder Rundenende). */
   minigameRound: number | null;

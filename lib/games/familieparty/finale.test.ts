@@ -114,9 +114,11 @@ describe("FamilieParty – Finale an der Schleuse", () => {
     expect(final.finale?.attempts.at(-1)?.hit).toBe(false);
     expect(final.finale?.retryPending).toBe(true);
     expect(final.inventory[A.id]).toContain("schleusenmarke");
+    const coinsBefore = final.coins[A.id];
     final = retryFamiliePartyFinale(final, A.id, T + 100);
     expect(final.inventory[A.id]).not.toContain("schleusenmarke");
     expect(final.finale?.retryUsed).toContain(A.id);
+    expect(final.coins[A.id]).toBe(coinsBefore + 5);
     final = tapFamiliePartyFinale(final, A.id, final.finale!.windowStart + 1);
     expect(final.finale?.attempts.at(-1)?.hit).toBe(true);
   });
