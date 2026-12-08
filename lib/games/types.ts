@@ -318,11 +318,106 @@ export interface HausrallyeRoom extends BaseRoom {
 
 export type FamiliePartyMode = "family" | "duel" | "city" | "guests";
 export type FamiliePartyKey = "haus" | "golden" | "rostig";
+export type FamiliePartyItemId =
+  | "fahrkarte"
+  | "taschenlampe"
+  | "glueckswuerfel"
+  | "funkgeraet"
+  | "bootsschluessel"
+  | "brezel"
+  | "stadtplan"
+  | "bukowski"
+  | "schleusenmarke";
 
 export interface FamiliePartyKeys {
   haus: number;
   golden: number;
   rostig: number;
+}
+
+export interface FamiliePartyItemDefinition {
+  id: FamiliePartyItemId;
+  name: string;
+  price: number;
+  effect: string;
+  description: string;
+}
+
+export interface FamiliePartyShopPurchase {
+  playerId: string;
+  itemId: FamiliePartyItemId;
+  price: number;
+  round: number;
+  at: number;
+}
+
+export interface FamiliePartyItemUse {
+  playerId: string;
+  itemId: FamiliePartyItemId;
+  text: string;
+  at: number;
+}
+
+export interface FamiliePartyMessage {
+  id: string;
+  fromId: string;
+  toId: string;
+  text: string;
+  at: number;
+  round: number;
+}
+
+export interface FamiliePartyDuelTap {
+  playerId: string;
+  at: number;
+}
+
+export interface FamiliePartyDuel {
+  id: string;
+  challengerId: string;
+  targetId: string;
+  stake: number;
+  fieldIndex: number;
+  status: "reiz" | "entschieden";
+  startsAt: number;
+  endsAt: number;
+  taps: FamiliePartyDuelTap[];
+  winnerId: string | null;
+  loserId: string | null;
+  outcome: "tap" | "draw" | "timeout" | null;
+  message: string;
+}
+
+export interface FamiliePartyMinigameBet {
+  playerId: string;
+  pickId: string;
+  stake: number;
+  odds: number;
+  payout: number | null;
+}
+
+export interface FamiliePartyMinigame {
+  id: string;
+  title: string;
+  fieldId: string;
+  status: "wetten" | "lauf" | "ergebnis";
+  startsAt: number;
+  bettingEndsAt: number;
+  endsAt: number;
+  /** Nur der Server kennt die verdeckten Läufe bis zur Auflösung. */
+  scores: Record<string, number>;
+  ranking: string[];
+  awards: Record<string, number>;
+  bets: FamiliePartyMinigameBet[];
+  consolationIds: string[];
+  resultAt: number | null;
+  resumePhase: "wurf" | "feld";
+}
+
+export interface FamiliePartyEncounter {
+  playerId: string;
+  fieldId: string;
+  amount: number;
 }
 
 export interface FamiliePartyRoll {
@@ -375,6 +470,17 @@ export interface FamiliePartyRoom extends BaseRoom {
   leaderIds: string[];
   freeRollUsed: string[];
   winnerIds: string[];
+  inventory: Record<string, FamiliePartyItemId[]>;
+  lastShopRound: Record<string, number>;
+  lastShop: FamiliePartyShopPurchase | null;
+  lastItemUse: FamiliePartyItemUse | null;
+  extraRolls: Record<string, number>;
+  routeChoices: Record<string, "main" | "shortcut" | null>;
+  encounter: FamiliePartyEncounter | null;
+  messages: FamiliePartyMessage[];
+  duel: FamiliePartyDuel | null;
+  lastDuel: FamiliePartyDuel | null;
+  minigame: FamiliePartyMinigame | null;
 }
 
 export type SpielabendDiscipline = MinigameId | "rallye";

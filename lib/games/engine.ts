@@ -10,7 +10,10 @@ import quizData from "../../data/quiz.json";
 import werData from "../../data/werbinich.json";
 import type {
   Audience,
+  FamiliePartyDuel,
+  FamiliePartyItemDefinition,
   FamiliePartyKeys,
+  FamiliePartyMinigame,
   FamiliePartyRoom,
   GameId,
   GamePlayer,
@@ -73,8 +76,17 @@ import {
 import { HAUSRALLYE_ROUNDS, stationById } from "./hausrallye/stations";
 import {
   FAMILIE_PARTY_START_COINS,
+  advanceFamilieParty,
+  betFamiliePartyMinigame,
+  buyFamiliePartyItem,
+  challengeFamiliePartyDuel,
   emptyFamiliePartyKeys,
   ensureFamiliePartyPlayer,
+  familiePartyOdds,
+  familiePartyShopLockReason,
+  openFamiliePartyMinigame,
+  tapFamiliePartyDuel,
+  useFamiliePartyItem,
   familiePartyLeaderIds,
   familiePartyModeLabel,
   isFamiliePartyLast,
@@ -88,6 +100,7 @@ import {
   startFamilieParty,
   type FamiliePartyCreateOptions,
 } from "./familieparty/logic";
+import { FAMILIE_PARTY_ITEMS } from "./familieparty/items";
 import {
   CITY_FIELDS,
   CITY_QUARTERS,
@@ -298,6 +311,17 @@ export function createRoom(
       leaderIds: players.map((player) => player.id),
       freeRollUsed: [],
       winnerIds: [],
+      inventory: Object.fromEntries(players.map((player) => [player.id, []])),
+      lastShopRound: Object.fromEntries(players.map((player) => [player.id, 0])),
+      lastShop: null,
+      lastItemUse: null,
+      extraRolls: Object.fromEntries(players.map((player) => [player.id, 0])),
+      routeChoices: Object.fromEntries(players.map((player) => [player.id, null])),
+      encounter: null,
+      messages: [],
+      duel: null,
+      lastDuel: null,
+      minigame: null,
     };
   }
   if (game === "spielabend") {
@@ -698,6 +722,7 @@ export function advance(room: Room, now: number = Date.now()): Room {
   if (next.game === "rallye") return advanceRallye(next as RallyeRoom, now);
   if (next.game === "hausrallye") return advanceHausrallye(next as HausrallyeRoom, now);
   if (next.game === "spielabend") return advanceSpielabend(next as SpielabendRoom, now);
+  if (next.game === "familieparty") return advanceFamilieParty(next as FamiliePartyRoom, now);
 
   if (next.game === "quiz") {
     const quiz = next as QuizRoom;
@@ -999,6 +1024,58 @@ export interface PublicFamiliePartyBoard {
   shortcuts: CityShortcut[];
 }
 
+export interface PublicFamiliePartyDuel {
+  id: string;
+  challengerId: string;
+  challengerName: string;
+  targetId: string;
+  targetName: string;
+  stake: number;
+  status: "reiz" | "entschieden";
+  startsAt: number;
+  endsAt: number;
+  winnerId: string | null;
+  winnerName: string | null;
+  loserId: string | null;
+  loserName: string | null;
+  outcome: "tap" | "draw" | "timeout" | null;
+  message: string;
+  myRole: "challenger" | "target" | "spectator" | null;
+  myTapAt: number | null;
+  opponentTapped: boolean;
+  /** Nur am TV: beide Tipps nach der Auflösung. */
+  taps: { playerId: string; name: string; at: number }[] | null;
+}
+
+export interface PublicFamiliePartyBet {
+  playerId: string;
+  playerName: string;
+  pickId: string;
+  pickName: string;
+  stake: number;
+  odds: number;
+  payout: number | null;
+}
+
+export interface PublicFamiliePartyMinigame {
+  id: string;
+  title: string;
+  fieldId: string;
+  status: "wetten" | "lauf" | "ergebnis";
+  startsAt: number;
+  bettingEndsAt: number;
+  endsAt: number;
+  entrants: { id: string; name: string; odds: number }[];
+  bets: PublicFamiliePartyBet[];
+  myBet: PublicFamiliePartyBet | null;
+  result: {
+    winnerId: string | null;
+    winnerName: string | null;
+    ranking: { playerId: string; name: string; award: number }[];
+    consolationIds: string[];
+  } | null;
+}
+
 export interface PublicFamiliePartyState {
   mode: FamiliePartyRoom["mode"];
   modeLabel: string;
@@ -1030,6 +1107,17 @@ export interface PublicFamiliePartyState {
   } | null;
   /** Nur am TV: die vollständige Karte. Das Handy bekommt seine Aktion. */
   board: PublicFamiliePartyBoard | null;
+  inventory: Record<string, FamiliePartyRoom["inventory"][string]>;
+  shop: FamiliePartyItemDefinition[];
+  shopLockReason: string | null;
+  encounter: FamiliePartyRoom["encounter"];
+  lastShop: FamiliePartyRoom["lastShop"];
+  lastItemUse: FamiliePartyRoom["lastItemUse"];
+  duel: PublicFamiliePartyDuel | null;
+  lastDuel: PublicFamiliePartyDuel | null;
+  duelTargets: { id: string; name: string }[];
+  messages: { id: string; fromId: string; fromName: string; toId: string; toName: string; text: string; at: number }[];
+  minigame: PublicFamiliePartyMinigame | null;
   winnerIds: string[];
   winnerNames: string[];
 }
@@ -1118,7 +1206,114 @@ function publicRallyeState(room: RallyeRoom, now: number): PublicRallyeState {
   };
 }
 
-export function publicRoom(room: Room, audience: Audience, now: number = Date.now()): PublicRoom {
+function publicFamiliePartyDuel(
+  duel: FamiliePartyDuel,
+  room: FamiliePartyRoom,
+  isTv: boolean,
+  viewerId: string | null,
+): PublicFamiliePartyDuel {
+  const nameOf = (id: string | null) =>
+    id === null ? null : (playerById(room, id)?.name ?? "Jemand");
+  const myRole =
+    viewerId === duel.challengerId
+      ? "challenger"
+      : viewerId === duel.targetId
+        ? "target"
+        : viewerId
+          ? "spectator"
+          : null;
+  return {
+    id: duel.id,
+    challengerId: duel.challengerId,
+    challengerName: nameOf(duel.challengerId) ?? "Jemand",
+    targetId: duel.targetId,
+    targetName: nameOf(duel.targetId) ?? "Jemand",
+    stake: duel.stake,
+    status: duel.status,
+    startsAt: duel.startsAt,
+    endsAt: duel.endsAt,
+    winnerId: duel.winnerId,
+    winnerName: nameOf(duel.winnerId),
+    loserId: duel.loserId,
+    loserName: nameOf(duel.loserId),
+    outcome: duel.outcome,
+    message: duel.message,
+    myRole,
+    myTapAt: viewerId ? (duel.taps.find((tap) => tap.playerId === viewerId)?.at ?? null) : null,
+    opponentTapped: Boolean(
+      viewerId &&
+        duel.taps.some(
+          (tap) =>
+            tap.playerId !== viewerId &&
+            (tap.playerId === duel.challengerId || tap.playerId === duel.targetId),
+        ),
+    ),
+    taps:
+      isTv && duel.status === "entschieden"
+        ? duel.taps.map((tap) => ({
+            playerId: tap.playerId,
+            name: nameOf(tap.playerId) ?? "Jemand",
+            at: tap.at,
+          }))
+        : null,
+  };
+}
+
+function publicFamiliePartyMinigame(
+  game: FamiliePartyMinigame,
+  room: FamiliePartyRoom,
+  isTv: boolean,
+  viewerId: string | null,
+): PublicFamiliePartyMinigame {
+  const nameOf = (id: string | null) =>
+    id === null ? null : (playerById(room, id)?.name ?? "Jemand");
+  const referenceId = viewerId ?? room.hostId;
+  const bets = game.bets.map((bet) => ({
+    playerId: bet.playerId,
+    playerName: nameOf(bet.playerId) ?? "Jemand",
+    pickId: bet.pickId,
+    pickName: nameOf(bet.pickId) ?? "Jemand",
+    stake: bet.stake,
+    odds: bet.odds,
+    payout: bet.payout,
+  }));
+  return {
+    id: game.id,
+    title: game.title,
+    fieldId: game.fieldId,
+    status: game.status,
+    startsAt: game.startsAt,
+    bettingEndsAt: game.bettingEndsAt,
+    endsAt: game.endsAt,
+    entrants: game.ranking.map((id) => ({
+      id,
+      name: nameOf(id) ?? "Jemand",
+      odds: familiePartyOdds(room, referenceId, id),
+    })),
+    bets: isTv ? bets : bets.filter((bet) => bet.playerId === viewerId),
+    myBet: viewerId ? (bets.find((bet) => bet.playerId === viewerId) ?? null) : null,
+    result:
+      game.status === "ergebnis"
+        ? {
+            winnerId: game.ranking[0] ?? null,
+            winnerName: nameOf(game.ranking[0] ?? null),
+            ranking: game.ranking.map((id) => ({
+              playerId: id,
+              name: nameOf(id) ?? "Jemand",
+              award: game.awards[id] ?? 0,
+            })),
+            consolationIds: game.consolationIds,
+          }
+        : null,
+  };
+}
+
+export function publicRoom(
+  room: Room,
+  audience: Audience,
+  now: number = Date.now(),
+  viewerId: string | null = null,
+): PublicRoom {
   const nameOf = (id: string | null) =>
     id === null ? null : (playerById(room, id)?.name ?? "Jemand");
 
@@ -1234,17 +1429,53 @@ export function publicRoom(room: Room, audience: Audience, now: number = Date.no
 
   let familieparty: PublicFamiliePartyState | null = null;
   if (room.game === "familieparty") {
+    const isTv = audience === "tv";
     const turn = room.players[room.turnIndex] ?? null;
-    const current = turn ? cityFieldByIndex(room.positions[turn.id] ?? 0) : null;
+    const scoped = isTv ? null : viewerId;
+    const scopeMap = <T>(values: Record<string, T>): Record<string, T> =>
+      scoped && scoped in values ? { [scoped]: values[scoped] } : scoped ? {} : values;
+    const visiblePosition = scoped ? (room.positions[scoped] ?? 0) : (turn ? (room.positions[turn.id] ?? 0) : 0);
+    const current = isTv || scoped ? cityFieldByIndex(visiblePosition) : null;
     const leaders = familiePartyLeaderIds(room);
     const board =
-      audience === "tv"
+      isTv
         ? {
             fields: CITY_FIELDS.map((field) => ({ ...field })),
             quarters: CITY_QUARTERS.map((quarter) => ({ ...quarter })),
             shortcuts: CITY_SHORTCUTS.map((shortcut) => ({ ...shortcut })),
           }
         : null;
+    const myTurn = Boolean(scoped && turn?.id === scoped);
+    const field = scoped ? cityFieldByIndex(room.positions[scoped] ?? 0) : null;
+    const duelTargets =
+      scoped && myTurn && !room.duel && !room.minigame
+        ? room.players
+            .filter((player) => player.id !== scoped)
+            .filter(
+              (player) =>
+                (room.positions[player.id] ?? 0) === (room.positions[scoped] ?? 0) ||
+                field?.kind === "encounter",
+            )
+            .map((player) => ({ id: player.id, name: player.name }))
+        : [];
+    const messages = room.messages
+      .filter((message) => isTv || message.fromId === scoped || message.toId === scoped)
+      .slice(-4)
+      .map((message) => ({
+        id: message.id,
+        fromId: message.fromId,
+        fromName: nameOf(message.fromId) ?? "Jemand",
+        toId: message.toId,
+        toName: nameOf(message.toId) ?? "Jemand",
+        text: message.text,
+        at: message.at,
+      }));
+    const lastField =
+      isTv || (scoped && room.lastMove?.playerId === scoped) ? room.lastField : null;
+    const lastRoll =
+      isTv || (scoped && room.lastMove?.playerId === scoped) ? room.lastRoll : null;
+    const lastMove =
+      isTv || (scoped && room.lastMove?.playerId === scoped) ? room.lastMove : null;
     familieparty = {
       mode: room.mode,
       modeLabel: familiePartyModeLabel(room.mode, room.drinks),
@@ -1256,9 +1487,9 @@ export function publicRoom(room: Room, audience: Audience, now: number = Date.no
       turnName: turn?.name ?? null,
       round: room.round,
       totalRounds: room.totalRounds,
-      positions: room.positions,
-      keys: room.keys,
-      coins: room.coins,
+      positions: scopeMap(room.positions),
+      keys: scopeMap(room.keys),
+      coins: scopeMap(room.coins),
       leaderIds: leaders,
       leaderNames: leaders
         .map((id) => room.players.find((player) => player.id === id)?.name)
@@ -1266,9 +1497,9 @@ export function publicRoom(room: Room, audience: Audience, now: number = Date.no
       freeRollAvailable: Boolean(
         turn && isFamiliePartyLast(room, turn.id) && !room.freeRollUsed.includes(turn.id),
       ),
-      lastRoll: room.lastRoll,
-      lastMove: room.lastMove,
-      lastField: room.lastField,
+      lastRoll,
+      lastMove,
+      lastField,
       lastEvent: room.lastEvent,
       currentField: current
         ? {
@@ -1281,6 +1512,21 @@ export function publicRoom(room: Room, audience: Audience, now: number = Date.no
           }
         : null,
       board,
+      inventory: scopeMap(room.inventory),
+      shop: FAMILIE_PARTY_ITEMS.map((item) => ({ ...item })),
+      shopLockReason: scoped ? familiePartyShopLockReason(room, scoped) : null,
+      encounter:
+        isTv || (scoped && room.encounter?.playerId === scoped) ? room.encounter : null,
+      lastShop: isTv || (scoped && room.lastShop?.playerId === scoped) ? room.lastShop : null,
+      lastItemUse:
+        isTv || (scoped && room.lastItemUse?.playerId === scoped) ? room.lastItemUse : null,
+      duel: room.duel ? publicFamiliePartyDuel(room.duel, room, isTv, viewerId) : null,
+      lastDuel: room.lastDuel ? publicFamiliePartyDuel(room.lastDuel, room, isTv, viewerId) : null,
+      duelTargets,
+      messages,
+      minigame: room.minigame
+        ? publicFamiliePartyMinigame(room.minigame, room, isTv, viewerId)
+        : null,
       winnerIds: room.winnerIds,
       winnerNames: familiePartyWinnerNames(room),
     };
@@ -1322,7 +1568,10 @@ export function publicRoom(room: Room, audience: Audience, now: number = Date.no
     nextAt: room.game === "reaktion" && room.phase === "warten" ? null : room.nextAt,
     finished: room.finished,
     log: room.log.slice(-5),
-    ranking: ranking(room),
+    ranking:
+      audience === "play" && room.game === "familieparty" && viewerId
+        ? ranking(room).filter((row) => row.playerId === viewerId)
+        : ranking(room),
     quiz,
     reaktion,
     wer,
@@ -1382,6 +1631,72 @@ export function resolveFamiliePartyTurn(
 ): Room {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   return resolveFamiliePartyField(room, playerId, now);
+}
+
+export function startFamiliePartyMinigameTurn(
+  room: Room,
+  playerId: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return openFamiliePartyMinigame(room, playerId, now);
+}
+
+export function buyFamiliePartyItemTurn(
+  room: Room,
+  playerId: string,
+  itemId: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return buyFamiliePartyItem(room, playerId, itemId, now);
+}
+
+export function useFamiliePartyItemTurn(
+  room: Room,
+  playerId: string,
+  itemId: string,
+  now: number = Date.now(),
+  options: {
+    value?: number;
+    targetId?: string;
+    text?: string;
+    route?: "main" | "shortcut";
+  } = {},
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return useFamiliePartyItem(room, playerId, itemId, now, options);
+}
+
+export function challengeFamiliePartyDuelTurn(
+  room: Room,
+  challengerId: string,
+  targetId: string,
+  stake: number,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return challengeFamiliePartyDuel(room, challengerId, targetId, stake, now);
+}
+
+export function tapFamiliePartyDuelTurn(
+  room: Room,
+  playerId: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return tapFamiliePartyDuel(room, playerId, now);
+}
+
+export function betFamiliePartyMinigameTurn(
+  room: Room,
+  playerId: string,
+  pickId: string,
+  stake: number,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return betFamiliePartyMinigame(room, playerId, pickId, stake, now);
 }
 
 export { rallyeMinigameInput } from "./rallye/logic";

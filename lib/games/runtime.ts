@@ -86,9 +86,13 @@ export function getRoom(code: string): Room | null {
   return rooms.get(code) ?? null;
 }
 
-export function viewRoom(code: string, audience: Audience): PublicRoom | null {
+export function viewRoom(
+  code: string,
+  audience: Audience,
+  viewerId: string | null = null,
+): PublicRoom | null {
   const room = getRoom(code);
-  return room ? publicRoom(room, audience) : null;
+  return room ? publicRoom(room, audience, Date.now(), viewerId) : null;
 }
 
 export function openRoom(

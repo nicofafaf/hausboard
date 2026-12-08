@@ -3,9 +3,12 @@
  * Der Server entscheidet über Würfel, Zug und Feld; diese Datei bleibt testbar.
  */
 import type {
+  FamiliePartyDuel,
   FamiliePartyFieldResult,
+  FamiliePartyItemId,
   FamiliePartyKey,
   FamiliePartyKeys,
+  FamiliePartyMinigame,
   FamiliePartyMode,
   FamiliePartyRoom,
   LogLine,
@@ -20,12 +23,36 @@ import {
   keyName,
   shortcutFromIndex,
 } from "./board";
+import {
+  FAMILIE_PARTY_ITEMS,
+  familiePartyItem,
+  familiePartyItemName,
+  familiePartyItemPrice,
+} from "./items";
 
 export const FAMILIE_PARTY_MIN_PLAYERS = 2;
 export const FAMILIE_PARTY_MAX_PLAYERS = 4;
 export const FAMILIE_PARTY_START_COINS = 10;
 export const FAMILIE_PARTY_DEFAULT_DURATION = 20;
 export const FAMILIE_PARTY_DEFAULT_ROUNDS = 7;
+export const FAMILIE_PARTY_MAX_ITEMS = 3;
+export const FAMILIE_PARTY_MAX_STAKE = 10;
+export const FAMILIE_PARTY_BET_WINDOW_MS = 5_000;
+export const FAMILIE_PARTY_MINIGAME_RUN_MS = 10_000;
+export const FAMILIE_PARTY_MINIGAME_RESULT_MS = 5_000;
+export const FAMILIE_PARTY_DUEL_MS = 5_000;
+export const FAMILIE_PARTY_DUEL_TIE_MS = 25;
+export const FAMILIE_PARTY_TICKET_STEPS = 3;
+export const FAMILIE_PARTY_LAMP_BONUS = 3;
+export const FAMILIE_PARTY_SLUICE_BONUS = 5;
+export const FAMILIE_PARTY_ENCOUNTER_COST = 2;
+export const FAMILIE_PARTY_CONSOLATION_COINS = 5;
+export const FAMILIE_PARTY_ODDS = {
+  leader: 1.5,
+  self: 2.0,
+  penultimate: 2.5,
+  last: 3.0,
+} as const;
 
 export const FAMILIE_PARTY_DURATIONS = [
   { minutes: 15, rounds: 5 },
@@ -66,6 +93,49 @@ type ScoreTuple = readonly [keys: number, position: number, coins: number];
 function log(room: FamiliePartyRoom, at: number, text: string): void {
   room.log = [...room.log.slice(-5), { at, text } satisfies LogLine];
   room.updatedAt = at;
+}
+
+function coinsOf(room: FamiliePartyRoom, playerId: string): number {
+  return room.coins[playerId] ?? FAMILIE_PARTY_START_COINS;
+}
+
+function addCoins(room: FamiliePartyRoom, playerId: string, amount: number): void {
+  room.coins[playerId] = Math.max(0, coinsOf(room, playerId) + amount);
+}
+
+function inventoryOf(room: FamiliePartyRoom, playerId: string): FamiliePartyItemId[] {
+  return room.inventory[playerId] ?? [];
+}
+
+function hasItem(room: FamiliePartyRoom, playerId: string, itemId: FamiliePartyItemId): boolean {
+  return inventoryOf(room, playerId).includes(itemId);
+}
+
+function removeItem(room: FamiliePartyRoom, playerId: string, itemId: FamiliePartyItemId): void {
+  room.inventory[playerId] = inventoryOf(room, playerId).filter((entry) => entry !== itemId);
+}
+
+function currentPlayerId(room: FamiliePartyRoom): string | null {
+  return room.players[room.turnIndex]?.id ?? null;
+}
+
+function assertNoOpenOverlay(room: FamiliePartyRoom): void {
+  if (room.duel) throw new Error("Erst das Duell beenden.");
+  if (room.minigame) throw new Error("Erst die Glücksrunde beenden.");
+}
+
+function assertTurn(room: FamiliePartyRoom, playerId: string): void {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  if (room.phase !== "wurf" && room.phase !== "feld") throw new Error("Jetzt ist keine Aktion möglich.");
+  if (room.finished) throw new Error("Die Runde ist vorbei.");
+  if (currentPlayerId(room) !== playerId) throw new Error("Du bist nicht am Zug.");
+}
+
+function sortIdsByScore(room: FamiliePartyRoom, ids: string[], bestFirst: boolean): string[] {
+  return [...ids].sort((a, b) => {
+    const byScore = compareScore(scoreOf(room, a), scoreOf(room, b));
+    return bestFirst ? -byScore : byScore;
+  });
 }
 
 export function roundsForDuration(minutes: number): number {
@@ -170,6 +240,10 @@ export function ensureFamiliePartyPlayer(room: FamiliePartyRoom, playerId: strin
   if (!(playerId in room.positions)) room.positions[playerId] = CITY_START_INDEX;
   if (!(playerId in room.keys)) room.keys[playerId] = emptyFamiliePartyKeys();
   if (!(playerId in room.coins)) room.coins[playerId] = FAMILIE_PARTY_START_COINS;
+  if (!(playerId in room.inventory)) room.inventory[playerId] = [];
+  if (!(playerId in room.lastShopRound)) room.lastShopRound[playerId] = 0;
+  if (!(playerId in room.extraRolls)) room.extraRolls[playerId] = 0;
+  if (!(playerId in room.routeChoices)) room.routeChoices[playerId] = null;
   if (!room.leaderIds.includes(playerId)) refreshFamiliePartyLeaders(room);
 }
 
@@ -179,9 +253,20 @@ function zeroPlayerState(room: FamiliePartyRoom): void {
   room.coins = Object.fromEntries(
     room.players.map((player) => [player.id, FAMILIE_PARTY_START_COINS]),
   );
+  room.inventory = Object.fromEntries(room.players.map((player) => [player.id, []]));
+  room.lastShopRound = Object.fromEntries(room.players.map((player) => [player.id, 0]));
+  room.extraRolls = Object.fromEntries(room.players.map((player) => [player.id, 0]));
+  room.routeChoices = Object.fromEntries(room.players.map((player) => [player.id, null]));
   room.freeRollUsed = [];
   room.winnerIds = [];
   room.leaderIds = room.players.map((player) => player.id);
+  room.lastShop = null;
+  room.lastItemUse = null;
+  room.encounter = null;
+  room.messages = [];
+  room.duel = null;
+  room.lastDuel = null;
+  room.minigame = null;
 }
 
 /** Startet eine Runde. Nur die Gastgeber-Person, zwei bis vier Spieler. */
@@ -244,6 +329,17 @@ function applyField(
     reward = `${amount} ${keyName(field.key)}`;
   } else if (field.kind === "sluice") {
     reward = "Das Tor zur Schleuse ist erreicht.";
+  } else if (field.kind === "encounter") {
+    room.encounter = {
+      playerId,
+      fieldId: field.id,
+      amount: FAMILIE_PARTY_ENCOUNTER_COST,
+    };
+    reward = `Begegnung: ${FAMILIE_PARTY_ENCOUNTER_COST} Taler oder Armband.`;
+  } else if (field.kind === "event") {
+    reward = "Eine Glücksrunde startet – jetzt wetten.";
+  } else if (field.kind === "shop") {
+    reward = "Shop geöffnet.";
   }
 
   const result: FamiliePartyFieldResult = {
@@ -268,6 +364,7 @@ function performMove(
   die: number,
   free: boolean,
   now: number,
+  random: () => number = Math.random,
 ): FamiliePartyRoom {
   const next = structuredClone(room);
   const player = next.players.find((entry) => entry.id === playerId);
@@ -287,7 +384,8 @@ function performMove(
 
   let shortcut: string | null = null;
   const shortcutAtLanding = shortcutFromIndex(cursor);
-  if (shortcutAtLanding) {
+  const route = next.routeChoices[playerId] ?? null;
+  if (shortcutAtLanding && route !== "main") {
     const target = cityFieldIndex(shortcutAtLanding.to);
     if (target > cursor) {
       cursor = target;
@@ -295,6 +393,7 @@ function performMove(
       shortcut = shortcutAtLanding.label;
     }
   }
+  next.routeChoices[playerId] = null;
 
   next.positions[playerId] = cursor;
   next.lastRoll = { playerId, die, steps, tailwind, free };
@@ -327,9 +426,10 @@ export function rollFamilieParty(
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   if (room.phase !== "wurf") throw new Error("Jetzt wird nicht gewürfelt.");
   if (room.finished) throw new Error("Die Runde ist vorbei.");
+  assertNoOpenOverlay(room);
   const current = room.players[room.turnIndex];
   if (!current || current.id !== playerId) throw new Error("Du bist nicht am Zug.");
-  return performMove(room, playerId, rollDie(random), false, now);
+  return performMove(room, playerId, rollDie(random), false, now, random);
 }
 
 /**
@@ -345,6 +445,7 @@ export function freeRollFamilieParty(
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   if (room.phase !== "wurf") throw new Error("Der Gratiswurf geht nur vor dem eigenen Wurf.");
   if (room.finished) throw new Error("Die Runde ist vorbei.");
+  assertNoOpenOverlay(room);
   const current = room.players[room.turnIndex];
   if (!current || current.id !== playerId) throw new Error("Du bist nicht am Zug.");
   if (!isFamiliePartyLast(room, playerId)) {
@@ -352,7 +453,7 @@ export function freeRollFamilieParty(
   }
   if (room.freeRollUsed.includes(playerId)) throw new Error("Gratiswurf schon verbraucht.");
 
-  const next = performMove(room, playerId, rollDie(random), true, now);
+  const next = performMove(room, playerId, rollDie(random), true, now, random);
   next.freeRollUsed = [...next.freeRollUsed, playerId];
   next.phase = "wurf";
   next.lastEvent = `Gratiswurf von ${current.name} – danach bleibt die Person am Zug.`;
@@ -368,10 +469,28 @@ export function resolveFamiliePartyField(
 ): FamiliePartyRoom {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   if (room.phase !== "feld") throw new Error("Es liegt kein Feld zum Abschließen vor.");
+  assertNoOpenOverlay(room);
   const current = room.players[room.turnIndex];
   if (!current || current.id !== playerId) throw new Error("Du bist nicht am Zug.");
 
   const next = structuredClone(room);
+  if (next.encounter?.playerId === playerId) {
+    const cost = Math.min(next.encounter.amount, coinsOf(next, playerId));
+    addCoins(next, playerId, -cost);
+    next.encounter = null;
+    next.lastEvent = `${current.name} zahlt ${cost} Taler für die Begegnung.`;
+    log(next, now, next.lastEvent);
+  }
+  if ((next.extraRolls[playerId] ?? 0) > 0) {
+    next.extraRolls[playerId] = (next.extraRolls[playerId] ?? 0) - 1;
+    next.phase = "wurf";
+    next.phaseAt = now;
+    next.nextAt = null;
+    next.lastEvent = `Brezel: ${current.name} bekommt noch einen Wurf.`;
+    log(next, now, next.lastEvent);
+    refreshFamiliePartyLeaders(next);
+    return next;
+  }
   if (next.round >= next.totalRounds && next.turnIndex >= next.players.length - 1) {
     return finishFamilieParty(next, now);
   }
@@ -405,6 +524,515 @@ function finishFamilieParty(room: FamiliePartyRoom, now: number): FamiliePartyRo
   next.lastEvent = `Finale an der Schleuse Horkheim: ${names.join(" & ") || "niemand"} vorn.`;
   log(next, now, next.lastEvent);
   return next;
+}
+
+export function familiePartyInventory(
+  room: FamiliePartyRoom,
+  playerId: string,
+): FamiliePartyItemId[] {
+  return [...inventoryOf(room, playerId)];
+}
+
+export function familiePartyShopLockReason(
+  room: FamiliePartyRoom,
+  playerId: string,
+): string | null {
+  if (room.phase === "lobby" || room.phase === "finale" || room.finished) return "Jetzt ist der Shop zu.";
+  if (currentPlayerId(room) !== playerId) return "Kauf nur, wenn du dran bist.";
+  if (room.duel) return "Erst das Duell beenden.";
+  if (room.minigame) return "Erst die Glücksrunde beenden.";
+  if ((room.lastShopRound[playerId] ?? 0) === room.round) return "Diese Runde schon gekauft.";
+  if (inventoryOf(room, playerId).length >= FAMILIE_PARTY_MAX_ITEMS) return "Gepäck voll (3 Gegenstände).";
+  return null;
+}
+
+/** Ein Kauf pro Runde, höchstens drei Gegenstände, nur am eigenen Zug. */
+export function buyFamiliePartyItem(
+  room: FamiliePartyRoom,
+  playerId: string,
+  itemId: string,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  assertTurn(room, playerId);
+  assertNoOpenOverlay(room);
+  const item = familiePartyItem(itemId);
+  if (!item) throw new Error("Diesen Gegenstand gibt es nicht.");
+  const lock = familiePartyShopLockReason(room, playerId);
+  if (lock) throw new Error(lock);
+  if (inventoryOf(room, playerId).includes(item.id)) throw new Error("Dieser Gegenstand ist schon im Gepäck.");
+  if (coinsOf(room, playerId) < item.price) throw new Error("Zu wenig Taler.");
+  if (inventoryOf(room, playerId).length >= FAMILIE_PARTY_MAX_ITEMS) {
+    throw new Error("Gepäck voll (3 Gegenstände).");
+  }
+
+  const next = structuredClone(room);
+  addCoins(next, playerId, -item.price);
+  next.inventory[playerId] = [...inventoryOf(next, playerId), item.id];
+  next.lastShopRound[playerId] = next.round;
+  next.lastShop = { playerId, itemId: item.id, price: item.price, round: next.round, at: now };
+  next.lastEvent = `${next.players.find((player) => player.id === playerId)?.name ?? "Jemand"} kauft ${item.name} für ${item.price} Taler.`;
+  refreshFamiliePartyLeaders(next);
+  log(next, now, next.lastEvent);
+  return next;
+}
+
+/** Quote nach der laufenden Rangfolge; die eigene Person bleibt bei 2,0. */
+export function familiePartyOdds(
+  room: FamiliePartyRoom,
+  bettorId: string,
+  pickId: string,
+): number {
+  if (bettorId === pickId) return FAMILIE_PARTY_ODDS.self;
+  if (familiePartyLeaderIds(room).includes(pickId)) return FAMILIE_PARTY_ODDS.leader;
+  const worstFirst = sortIdsByScore(
+    room,
+    room.players.map((player) => player.id),
+    false,
+  );
+  if (worstFirst[0] === pickId) return FAMILIE_PARTY_ODDS.last;
+  if (worstFirst[1] === pickId) return FAMILIE_PARTY_ODDS.penultimate;
+  return FAMILIE_PARTY_ODDS.self;
+}
+
+/** Eine Glücksrunde startet an einem Ereignisfeld; die Läufe bleiben verdeckt. */
+export function startFamiliePartyMinigame(
+  room: FamiliePartyRoom,
+  fieldId: string,
+  now: number,
+  random: () => number = Math.random,
+  resumePhase: "wurf" | "feld" = "feld",
+): FamiliePartyRoom {
+  if (room.minigame || room.duel) return room;
+  const entrants = room.players.map((player) => player.id);
+  const scores = Object.fromEntries(
+    entrants.map((id) => [
+      id,
+      1 + Math.floor(random() * 6) + 1 + Math.floor(random() * 6) + 1 + Math.floor(random() * 6),
+    ]),
+  );
+  const ranking = [...entrants].sort(
+    (a, b) =>
+      (scores[b] ?? 0) - (scores[a] ?? 0) ||
+      compareScore(scoreOf(room, b), scoreOf(room, a)),
+  );
+  const awardValues = [8, 5, 3, 2];
+  const awards = Object.fromEntries(
+    ranking.map((id, index) => [id, awardValues[index] ?? 0]),
+  );
+  const minigame: FamiliePartyMinigame = {
+    id: `mg:${now}:${room.round}`,
+    title: "Schleusenlauf",
+    fieldId,
+    status: "wetten",
+    startsAt: now,
+    bettingEndsAt: now + FAMILIE_PARTY_BET_WINDOW_MS,
+    endsAt: now + FAMILIE_PARTY_BET_WINDOW_MS + FAMILIE_PARTY_MINIGAME_RUN_MS,
+    scores,
+    ranking,
+    awards,
+    bets: [],
+    consolationIds: [],
+    resultAt: null,
+    resumePhase,
+  };
+  room.minigame = minigame;
+  room.nextAt = minigame.bettingEndsAt;
+  room.lastEvent = "Schleusenlauf: 5 Sekunden zum Wetten, dann fällt die Entscheidung.";
+  log(room, now, room.lastEvent);
+  return room;
+}
+
+/** Einsatz 1 bis 10 Taler; Schlüssel werden nie angefasst. */
+export function betFamiliePartyMinigame(
+  room: FamiliePartyRoom,
+  playerId: string,
+  pickId: string,
+  stake: number,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  const game = room.minigame;
+  if (!game || game.status !== "wetten") throw new Error("Die Wettrunde ist nicht offen.");
+  if (now >= game.bettingEndsAt) throw new Error("Das Wettfenster ist zu.");
+  if (!room.players.some((player) => player.id === playerId)) throw new Error("Nicht in dieser Runde.");
+  if (!game.ranking.includes(pickId)) throw new Error("Auf diese Person kann nicht gewettet werden.");
+  if (!Number.isInteger(stake) || stake < 1 || stake > FAMILIE_PARTY_MAX_STAKE) {
+    throw new Error("Einsatz muss zwischen 1 und 10 Talern liegen.");
+  }
+  if (game.bets.some((bet) => bet.playerId === playerId)) throw new Error("Du hast schon gewettet.");
+  if (coinsOf(room, playerId) < stake) throw new Error("Zu wenig Taler.");
+
+  const next = structuredClone(room);
+  addCoins(next, playerId, -stake);
+  next.minigame!.bets.push({
+    playerId,
+    pickId,
+    stake,
+    odds: familiePartyOdds(next, playerId, pickId),
+    payout: null,
+  });
+  const name = next.players.find((player) => player.id === playerId)?.name ?? "Jemand";
+  const pick = next.players.find((player) => player.id === pickId)?.name ?? "Jemand";
+  next.lastEvent = `${name} setzt ${stake} Taler auf ${pick}.`;
+  refreshFamiliePartyLeaders(next);
+  log(next, now, next.lastEvent);
+  return next;
+}
+
+function resolveFamiliePartyMinigame(room: FamiliePartyRoom, now: number): void {
+  const game = room.minigame;
+  if (!game || game.status !== "lauf") return;
+  const winnerId = game.ranking[0] ?? null;
+  for (const bet of game.bets) {
+    if (bet.pickId === winnerId) {
+      bet.payout = Math.floor(bet.stake * bet.odds);
+      addCoins(room, bet.playerId, bet.payout);
+    } else {
+      bet.payout = 0;
+    }
+  }
+  for (const id of game.ranking) addCoins(room, id, game.awards[id] ?? 0);
+  game.consolationIds = [];
+  for (const player of room.players) {
+    if (coinsOf(room, player.id) < FAMILIE_PARTY_CONSOLATION_COINS) {
+      addCoins(room, player.id, 1);
+      game.consolationIds.push(player.id);
+    }
+  }
+  game.status = "ergebnis";
+  game.resultAt = now;
+  room.nextAt = now + FAMILIE_PARTY_MINIGAME_RESULT_MS;
+  const winnerName = room.players.find((player) => player.id === winnerId)?.name ?? "Niemand";
+  room.lastEvent = `Schleusenlauf: ${winnerName} gewinnt. Die Taler sind ausgezahlt.`;
+  refreshFamiliePartyLeaders(room);
+  log(room, now, room.lastEvent);
+}
+
+function nextOverlayAt(room: FamiliePartyRoom): number | null {
+  if (room.duel) return room.duel.endsAt;
+  const game = room.minigame;
+  if (!game) return null;
+  if (game.status === "wetten") return game.bettingEndsAt;
+  if (game.status === "lauf") return game.endsAt;
+  if (game.resultAt !== null) return game.resultAt + FAMILIE_PARTY_MINIGAME_RESULT_MS;
+  return null;
+}
+
+function resolveFamiliePartyDuel(room: FamiliePartyRoom, now: number, timeout: boolean): void {
+  const duel = room.duel;
+  if (!duel || duel.status !== "reiz") return;
+  let winnerId: string | null = null;
+  let outcome: "tap" | "draw" | "timeout" = timeout ? "timeout" : "draw";
+  if (duel.taps.length >= 2) {
+    const [first, second] = duel.taps;
+    if (Math.abs(first.at - second.at) > FAMILIE_PARTY_DUEL_TIE_MS) {
+      outcome = "tap";
+      winnerId = first.at < second.at ? first.playerId : second.playerId;
+    } else {
+      outcome = "draw";
+    }
+  } else if (duel.taps.length === 1 && timeout) {
+    winnerId = duel.taps[0].playerId;
+    outcome = "timeout";
+  }
+  const loserId = winnerId
+    ? winnerId === duel.challengerId
+      ? duel.targetId
+      : duel.challengerId
+    : null;
+  if (winnerId && loserId) {
+    addCoins(room, loserId, -duel.stake);
+    addCoins(room, winnerId, duel.stake);
+  }
+  duel.status = "entschieden";
+  duel.winnerId = winnerId;
+  duel.loserId = loserId;
+  duel.outcome = outcome;
+  const winnerName = room.players.find((player) => player.id === winnerId)?.name;
+  const loserName = room.players.find((player) => player.id === loserId)?.name;
+  duel.message = winnerName && loserName
+    ? `${winnerName} gewinnt das Duell gegen ${loserName} und erhält ${duel.stake} Taler.`
+    : "Gleichstand – niemand zahlt.";
+  room.lastDuel = duel;
+  room.duel = null;
+  room.nextAt = nextOverlayAt(room);
+  room.lastEvent = duel.message;
+  refreshFamiliePartyLeaders(room);
+  log(room, now, duel.message);
+}
+
+/** Zwei Personen am selben Feld oder die aktuelle Person auf einem Duellfeld. */
+export function challengeFamiliePartyDuel(
+  room: FamiliePartyRoom,
+  challengerId: string,
+  targetId: string,
+  stake: number,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  assertTurn(room, challengerId);
+  assertNoOpenOverlay(room);
+  if (challengerId === targetId) throw new Error("Du kannst nicht gegen dich selbst antreten.");
+  if (!room.players.some((player) => player.id === targetId)) throw new Error("Diese Person ist nicht dabei.");
+  if (!Number.isInteger(stake) || stake < 1 || stake > FAMILIE_PARTY_MAX_STAKE) {
+    throw new Error("Einsatz muss zwischen 1 und 10 Talern liegen.");
+  }
+  if (coinsOf(room, challengerId) < stake || coinsOf(room, targetId) < stake) {
+    throw new Error("Beide brauchen genug Taler für den Einsatz.");
+  }
+  const position = room.positions[challengerId] ?? CITY_START_INDEX;
+  const field = cityFieldByIndex(position);
+  const sameField = (room.positions[targetId] ?? CITY_START_INDEX) === position;
+  if (!sameField && field?.kind !== "encounter") {
+    throw new Error("Duell nur am selben Feld oder auf einem Begegnungsfeld.");
+  }
+
+  const next = structuredClone(room);
+  const nowDuel: FamiliePartyDuel = {
+    id: `duel:${now}:${challengerId}:${targetId}`,
+    challengerId,
+    targetId,
+    stake,
+    fieldIndex: position,
+    status: "reiz",
+    startsAt: now,
+    endsAt: now + FAMILIE_PARTY_DUEL_MS,
+    taps: [],
+    winnerId: null,
+    loserId: null,
+    outcome: null,
+    message: "",
+  };
+  next.duel = nowDuel;
+  next.nextAt = nowDuel.endsAt;
+  const challenger = next.players.find((player) => player.id === challengerId)?.name ?? "Jemand";
+  const target = next.players.find((player) => player.id === targetId)?.name ?? "Jemand";
+  next.lastEvent = `Duell: ${challenger} gegen ${target} um ${stake} Taler. Jetzt tippen!`;
+  log(next, now, next.lastEvent);
+  return next;
+}
+
+/** Ein Tipp pro Person; die Serverzeit entscheidet, nicht das Handy. */
+export function tapFamiliePartyDuel(
+  room: FamiliePartyRoom,
+  playerId: string,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  const duel = room.duel;
+  if (!duel || duel.status !== "reiz") throw new Error("Gerade läuft kein Duell.");
+  if (playerId !== duel.challengerId && playerId !== duel.targetId) {
+    throw new Error("Du bist nicht Teil dieses Duells.");
+  }
+  if (duel.taps.some((tap) => tap.playerId === playerId)) throw new Error("Du hast schon getippt.");
+  if (now > duel.endsAt) throw new Error("Das Duell ist vorbei.");
+
+  const next = structuredClone(room);
+  next.duel!.taps.push({ playerId, at: now });
+  if (next.duel!.taps.length >= 2) {
+    resolveFamiliePartyDuel(next, now, false);
+    return next;
+  }
+  const name = next.players.find((player) => player.id === playerId)?.name ?? "Jemand";
+  next.lastEvent = `${name} hat getippt – warte auf die andere Person.`;
+  log(next, now, next.lastEvent);
+  return next;
+}
+
+/** Zeitgeber für Wettrunde und Duell; wird vom Server-Timer und bei jedem Lesen gerufen. */
+export function openFamiliePartyMinigame(
+  room: FamiliePartyRoom,
+  playerId: string,
+  now: number = Date.now(),
+  random: () => number = Math.random,
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  assertTurn(room, playerId);
+  assertNoOpenOverlay(room);
+  const field = cityFieldByIndex(room.positions[playerId] ?? CITY_START_INDEX);
+  if (field?.kind !== "event") throw new Error("Die Glücksrunde startet an einem Ereignisfeld.");
+  return startFamiliePartyMinigame(room, field.id, now, random, room.phase === "wurf" ? "wurf" : "feld");
+}
+
+export function advanceFamilieParty(
+  room: FamiliePartyRoom,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (!room.duel && !room.minigame) return room;
+  const next = structuredClone(room);
+  const game = next.minigame;
+  if (game) {
+    if (game.status === "wetten" && now >= game.bettingEndsAt) {
+      game.status = "lauf";
+      next.nextAt = game.endsAt;
+      next.lastEvent = "Die Wetten sind zu – der Schleusenlauf läuft.";
+      log(next, now, next.lastEvent);
+    } else if (game.status === "lauf" && now >= game.endsAt) {
+      resolveFamiliePartyMinigame(next, now);
+    } else if (
+      game.status === "ergebnis" &&
+      game.resultAt !== null &&
+      now >= game.resultAt + FAMILIE_PARTY_MINIGAME_RESULT_MS
+    ) {
+      next.phase = game.resumePhase;
+      next.minigame = null;
+      next.nextAt = nextOverlayAt(next);
+      next.lastEvent = "Die Glücksrunde ist vorbei – weiter am Feld.";
+      log(next, now, next.lastEvent);
+    }
+  }
+  if (next.duel && now >= next.duel.endsAt) {
+    resolveFamiliePartyDuel(next, now, true);
+  }
+  next.updatedAt = now;
+  return next;
+}
+
+/** Item-Einsatz: jede Wirkung prüft der Server gegen den Raumzustand. */
+export function useFamiliePartyItem(
+  room: FamiliePartyRoom,
+  playerId: string,
+  itemId: string,
+  now: number = Date.now(),
+  options: {
+    value?: number;
+    targetId?: string;
+    text?: string;
+    route?: "main" | "shortcut";
+  } = {},
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  assertTurn(room, playerId);
+  assertNoOpenOverlay(room);
+  const item = familiePartyItem(itemId);
+  if (!item) throw new Error("Diesen Gegenstand gibt es nicht.");
+  if (!hasItem(room, playerId, item.id)) throw new Error("Dieser Gegenstand ist nicht im Gepäck.");
+
+  const next = structuredClone(room);
+  const name = next.players.find((player) => player.id === playerId)?.name ?? "Jemand";
+  const setUse = (text: string) => {
+    next.lastItemUse = { playerId, itemId: item.id, text, at: now };
+    next.lastEvent = `${name}: ${text}`;
+    refreshFamiliePartyLeaders(next);
+    log(next, now, next.lastEvent);
+  };
+
+  if (item.id === "fahrkarte") {
+    if (next.phase !== "wurf") throw new Error("Die Fahrkarte gilt vor dem Wurf.");
+    removeItem(next, playerId, item.id);
+    const moved = performMove(next, playerId, FAMILIE_PARTY_TICKET_STEPS, false, now, Math.random);
+    moved.lastItemUse = { playerId, itemId: item.id, text: "Fahrkarte: 3 Felder ohne Wurf.", at: now };
+    moved.lastEvent = `${name} fährt mit der Fahrkarte 3 Felder ohne Wurf.`;
+    log(moved, now, moved.lastEvent);
+    return moved;
+  }
+
+  if (item.id === "glueckswuerfel") {
+    if (next.phase !== "wurf") throw new Error("Der Glückswürfel gilt vor dem Wurf.");
+    const value = Number(options.value);
+    if (!Number.isInteger(value) || value < 1 || value > 10) {
+      throw new Error("Der Glückswürfel zeigt 1 bis 10.");
+    }
+    removeItem(next, playerId, item.id);
+    const moved = performMove(next, playerId, value, false, now, Math.random);
+    moved.lastItemUse = { playerId, itemId: item.id, text: `Glückswürfel: ${value} gewählt.`, at: now };
+    moved.lastEvent = `${name} wählt mit dem Glückswürfel die ${value}.`;
+    log(moved, now, moved.lastEvent);
+    return moved;
+  }
+
+  if (item.id === "bootsschluessel") {
+    if (next.phase !== "wurf") throw new Error("Der Bootsschlüssel gilt vor dem Wurf.");
+    const from = next.positions[playerId] ?? CITY_START_INDEX;
+    if (from >= 7) throw new Error("Der Neckarsteg liegt hinter dir.");
+    removeItem(next, playerId, item.id);
+    next.positions[playerId] = 7;
+    next.lastRoll = { playerId, die: 0, steps: 7 - from, tailwind: false, free: false };
+    next.lastMove = {
+      playerId,
+      from,
+      to: 7,
+      steps: 7 - from,
+      path: [7],
+      shortcut: "Bootsschlüssel über den Neckarsteg",
+    };
+    applyField(next, playerId, now, "Bootsschlüssel über den Neckarsteg");
+    next.phase = "feld";
+    setUse("Bootsschlüssel: direkt zum Hauptbahnhof.");
+    return next;
+  }
+
+  if (item.id === "taschenlampe") {
+    if (next.phase !== "feld" || (next.positions[playerId] ?? CITY_START_INDEX) !== 15) {
+      throw new Error("Die Taschenlampe wirkt nur am Nachtfeld Bukowski.");
+    }
+    removeItem(next, playerId, item.id);
+    addCoins(next, playerId, FAMILIE_PARTY_LAMP_BONUS);
+    if (next.lastField) {
+      next.lastField = {
+        ...next.lastField,
+        reward: `${next.lastField.reward ? `${next.lastField.reward} · ` : ""}Taschenlampe: +${FAMILIE_PARTY_LAMP_BONUS} Taler`,
+      };
+    }
+    setUse(`Taschenlampe: Nachtsicht, +${FAMILIE_PARTY_LAMP_BONUS} Taler.`);
+    return next;
+  }
+
+  if (item.id === "funkgeraet") {
+    const targetId = options.targetId ?? "";
+    const text = (options.text ?? "").trim().slice(0, 140);
+    if (!text) throw new Error("Die Nachricht ist leer.");
+    if (targetId === playerId) throw new Error("Du kannst dir nicht selbst funken.");
+    if (!next.players.some((player) => player.id === targetId)) throw new Error("Diese Person ist nicht dabei.");
+    removeItem(next, playerId, item.id);
+    next.messages = [
+      ...next.messages.slice(-9),
+      { id: `msg:${now}:${playerId}`, fromId: playerId, toId: targetId, text, at: now, round: next.round },
+    ];
+    const target = next.players.find((player) => player.id === targetId)?.name ?? "Jemand";
+    setUse(`Funkgerät: Nachricht an ${target}.`);
+    return next;
+  }
+
+  if (item.id === "brezel") {
+    if (next.phase !== "wurf") throw new Error("Die Brezel gilt vor dem Wurf.");
+    removeItem(next, playerId, item.id);
+    next.extraRolls[playerId] = (next.extraRolls[playerId] ?? 0) + 1;
+    setUse("Brezel: +1 Wurf nach diesem Feld.");
+    return next;
+  }
+
+  if (item.id === "stadtplan") {
+    if (next.phase !== "wurf") throw new Error("Der Stadtplan gilt vor dem Wurf.");
+    const route = options.route === "main" ? "main" : "shortcut";
+    removeItem(next, playerId, item.id);
+    next.routeChoices[playerId] = route;
+    setUse(route === "main" ? "Stadtplan: Hauptweg gewählt." : "Stadtplan: Abkürzung gewählt.");
+    return next;
+  }
+
+  if (item.id === "bukowski") {
+    if (next.phase !== "feld" || next.encounter?.playerId !== playerId) {
+      throw new Error("Das Armband wirkt nur bei einer Begegnung.");
+    }
+    removeItem(next, playerId, item.id);
+    next.encounter = null;
+    setUse("Bukowski-Armband: der Begegnung ausgewichen.");
+    return next;
+  }
+
+  if (item.id === "schleusenmarke") {
+    if ((next.positions[playerId] ?? CITY_START_INDEX) !== CITY_FINAL_INDEX) {
+      throw new Error("Die Schleusen-Marke gilt erst an der Schleuse.");
+    }
+    removeItem(next, playerId, item.id);
+    addCoins(next, playerId, FAMILIE_PARTY_SLUICE_BONUS);
+    setUse(`Schleusen-Marke: Einlass gewährt, +${FAMILIE_PARTY_SLUICE_BONUS} Taler.`);
+    return next;
+  }
+
+  throw new Error("Dieser Gegenstand hat keine Wirkung.");
 }
 
 export function familiePartyRanking(room: FamiliePartyRoom): FamiliePartyRankingRow[] {

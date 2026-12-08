@@ -1,3 +1,4 @@
+import { getViewer } from "@/lib/auth";
 import { subscribeRoom, viewRoom } from "@/lib/games/runtime";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,14 @@ export async function GET(
 ) {
   const { code } = await params;
   const audience = new URL(request.url).searchParams.get("view") === "tv" ? "tv" : "play";
-  const initial = viewRoom(code, audience);
+  const viewer = audience === "play" ? await getViewer() : null;
+  const viewerId =
+    viewer?.kind === "family"
+      ? `p:${viewer.personId}`
+      : viewer?.kind === "guest"
+        ? `g:${viewer.sessionId}`
+        : null;
+  const initial = viewRoom(code, audience, viewerId);
   if (!initial) return new Response("Raum nicht gefunden", { status: 404 });
 
   const encoder = new TextEncoder();
@@ -28,7 +36,7 @@ export async function GET(
 
       send(initial);
       unsubscribe = subscribeRoom(code, () => {
-        const snapshot = viewRoom(code, audience);
+        const snapshot = viewRoom(code, audience, viewerId);
         if (snapshot) send(snapshot);
       });
       heartbeat = setInterval(() => send({ type: "ping", at: Date.now() }), 20_000);

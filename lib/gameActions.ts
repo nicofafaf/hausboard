@@ -29,6 +29,12 @@ import {
   rollFamiliePartyTurn,
   freeRollFamiliePartyTurn,
   resolveFamiliePartyTurn,
+  buyFamiliePartyItemTurn,
+  useFamiliePartyItemTurn,
+  startFamiliePartyMinigameTurn,
+  challengeFamiliePartyDuelTurn,
+  tapFamiliePartyDuelTurn,
+  betFamiliePartyMinigameTurn,
 } from "./games/engine";
 import type { GameId, NewPlayer } from "./games/engine";
 import {
@@ -299,6 +305,91 @@ export async function familiepartyFieldAction(formData: FormData): Promise<void>
   mutateRoom(code, (room) => {
     try {
       return resolveFamiliePartyTurn(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyBuyAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  const item = readField(formData, "item");
+  mutateRoom(code, (room) => {
+    try {
+      return buyFamiliePartyItemTurn(room, me.id, item, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyUseItemAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  const item = readField(formData, "item");
+  const value = Number(readField(formData, "value"));
+  const route = readField(formData, "route") === "main" ? "main" : "shortcut";
+  mutateRoom(code, (room) => {
+    try {
+      return useFamiliePartyItemTurn(room, me.id, item, Date.now(), {
+        ...(Number.isFinite(value) ? { value } : {}),
+        targetId: readField(formData, "target"),
+        text: readField(formData, "text"),
+        route,
+      });
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyMinigameAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      return startFamiliePartyMinigameTurn(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyDuelAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  const target = readField(formData, "target");
+  const stake = Number(readField(formData, "stake"));
+  mutateRoom(code, (room) => {
+    try {
+      return challengeFamiliePartyDuelTurn(room, me.id, target, stake, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyDuelTapAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      return tapFamiliePartyDuelTurn(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyBetAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  const pick = readField(formData, "pick");
+  const stake = Number(readField(formData, "stake"));
+  mutateRoom(code, (room) => {
+    try {
+      return betFamiliePartyMinigameTurn(room, me.id, pick, stake, Date.now());
     } catch {
       return room;
     }

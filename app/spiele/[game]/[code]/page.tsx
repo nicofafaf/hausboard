@@ -187,7 +187,7 @@ export default async function RoomPage({
 
       <RoomController
         code={code}
-        initial={publicRoom(current, "play")}
+        initial={publicRoom(current, "play", Date.now(), meId)}
         meId={meId}
         isGuest={guest}
         tvPath={`/spiele/${current.game}/${code}/tv`}

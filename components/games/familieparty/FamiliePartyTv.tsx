@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import { fieldKindLabel } from "@/lib/games/familieparty/board";
 import { useRoom } from "../useRoom";
@@ -84,6 +85,116 @@ function CityBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
   );
 }
 
+function DuelBanner({ fp }: { fp: PublicFamiliePartyState }) {
+  const duel = fp.duel ?? fp.lastDuel;
+  if (!duel) return null;
+  return (
+    <section className={`fp-duel ${duel.status === "entschieden" ? "is-done" : ""}`} aria-live="assertive">
+      <p className="fp-duel__kicker">
+        {duel.status === "reiz" ? "Duell-Ansage" : "Duell entschieden"}
+      </p>
+      <div className="fp-duel__names">
+        <strong>{duel.challengerName}</strong>
+        <span aria-hidden>⚔</span>
+        <strong>{duel.targetName}</strong>
+      </div>
+      <p className="fp-duel__stake">Einsatz {duel.stake} Taler</p>
+      <p className="fp-duel__message">
+        {duel.status === "reiz" ? "Jetzt tippen – die Serverzeit entscheidet." : duel.message}
+      </p>
+    </section>
+  );
+}
+
+function MinigameBanner({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
+  const game = fp.minigame;
+  if (!game) return null;
+  return (
+    <section className="fp-minigame" aria-live="polite" aria-label="Glücksrunde">
+      <p className="fp-minigame__kicker">
+        Glücksrunde · {game.status === "wetten" ? "Wettfenster" : game.status === "lauf" ? "Lauf" : "Ergebnis"}
+      </p>
+      <h2>{game.title}</h2>
+      {game.status === "wetten" ? (
+        <p className="fp-minigame__hint">
+          Noch {Math.max(0, Math.ceil((game.bettingEndsAt - now) / 1000))} Sekunden ·
+          Einsatz 1 bis 10 Taler.
+        </p>
+      ) : null}
+      <ul className="fp-minigame__entrants">
+        {game.entrants.map((entry, index) => (
+          <li key={entry.id}>
+            <span>{index + 1}.</span>
+            <strong>{entry.name}</strong>
+            <small>Quote {entry.odds.toFixed(1).replace(".", ",")}</small>
+          </li>
+        ))}
+      </ul>
+      {game.bets.length > 0 ? (
+        <ul className="fp-minigame__bets">
+          {game.bets.map((bet) => (
+            <li key={bet.playerId}>
+              {bet.playerName}: {bet.stake} auf {bet.pickName} · Quote {bet.odds.toFixed(1).replace(".", ",")}
+              {bet.payout !== null ? ` · ${bet.payout} Taler` : ""}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {game.result ? (
+        <ol className="fp-minigame__result">
+          {game.result.ranking.map((row) => (
+            <li key={row.playerId}>
+              <span>{row.name}</span>
+              <strong>+{row.award} Taler</strong>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </section>
+  );
+}
+
+function ShopOffer({ fp }: { fp: PublicFamiliePartyState }) {
+  return (
+    <section className="fp-shop" aria-label="Shop-Angebot">
+      <p className="fp-shop__kicker">Shop-Angebot · Taler</p>
+      <ul>
+        {fp.shop.map((item) => (
+          <li key={item.id}>
+            <strong>{item.name}</strong>
+            <span>{item.price}</span>
+            <small>{item.effect}</small>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function InventoryBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
+  return (
+    <section className="fp-bags" aria-label="Gepäck">
+      <p className="fp-bags__kicker">Gepäck · höchstens 3</p>
+      <ul>
+        {room.players.map((player) => {
+          const items = fp.inventory[player.id] ?? [];
+          return (
+            <li key={player.id}>
+              <span className="fp-bags__person">{player.name}</span>
+              <span className="fp-bags__coins">{fp.coins[player.id] ?? 0} Taler</span>
+              <span className="fp-bags__items">
+                {items.length === 0
+                  ? "leer"
+                  : items.map((id) => fp.shop.find((item) => item.id === id)?.name ?? id).join(" · ")}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function Rail({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
   const maxKeys = Math.max(0, ...room.ranking.map((row) => row.value));
   return (
@@ -116,6 +227,11 @@ function Rail({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
               <span className="fp-rail__small">
                 Feld {(fp.positions[row.playerId] ?? 0) + 1} · {fp.coins[row.playerId] ?? 0} Taler
               </span>
+              <span className="fp-rail__bag">
+                {(fp.inventory[row.playerId] ?? [])
+                  .map((id) => fp.shop.find((item) => item.id === id)?.name ?? id)
+                  .join(" · ") || "Gepäck leer"}
+              </span>
               {player?.guest ? <span className="fp-rail__guest">Gast</span> : null}
             </li>
           );
@@ -145,6 +261,29 @@ function Rail({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
 export default function FamiliePartyTv({ code, initial }: { code: string; initial: PublicRoom }) {
   const room = useRoom(code, "tv", initial);
   const fp = room.familieparty;
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && /^(INPUT|SELECT|TEXTAREA|BUTTON|A)$/.test(target.tagName)) return;
+      const step = Math.max(240, window.innerHeight * 0.8);
+      if (event.key === "ArrowDown" || event.key === "PageDown") {
+        window.scrollBy({ top: step, behavior: "smooth" });
+        event.preventDefault();
+      } else if (event.key === "ArrowUp" || event.key === "PageUp") {
+        window.scrollBy({ top: -step, behavior: "smooth" });
+        event.preventDefault();
+      } else if (event.key === "Home") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        event.preventDefault();
+      } else if (event.key === "End") {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+        event.preventDefault();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   if (!fp) {
     return (
@@ -191,7 +330,11 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
   }
 
   return (
-    <main className={`game-tv fp-tv${room.phase === "finale" ? " fp-tv--finale" : ""}`}>
+    <main
+      className={`game-tv fp-tv${room.phase === "finale" ? " fp-tv--finale" : ""}`}
+      tabIndex={0}
+      aria-label="FamilieParty TV-Bühne, mit Pfeiltasten scrollen"
+    >
       <header className="fp-tv__head">
         <div>
           <p className="fp-tv__kicker">{fp.modeLabel}</p>
@@ -231,10 +374,18 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
         </section>
       ) : null}
 
+      <DuelBanner fp={fp} />
+      <MinigameBanner fp={fp} now={room.now} />
+
       <div className="fp-stage">
         <CityBoard room={room} fp={fp} />
         <Rail room={room} fp={fp} />
       </div>
+
+      <section className="fp-economy" aria-label="Wirtschaft">
+        <ShopOffer fp={fp} />
+        <InventoryBoard room={room} fp={fp} />
+      </section>
 
       <footer className="fp-tv__foot">
         <span>{fp.modeLabel}</span>
