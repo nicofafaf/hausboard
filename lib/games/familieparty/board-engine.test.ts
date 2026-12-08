@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { boardNode, boardOutgoingEdges } from "./board-graph";
 import {
   BOARD_CONSOLATION_COINS,
   BOARD_NIGHT_LOSS,
@@ -63,6 +64,19 @@ describe("FamilieParty – Bewegungs- und Regelkern", () => {
     expect(game.turnIndex).toBe(1);
     expect(game.lastRoll).toMatchObject({ playerId: "a", die: 1, steps: 1 });
     expect(game.lastRoll?.path).toEqual(["local-museum"]);
+  });
+
+  it("geht nur vorwärts und nur über vorhandene Kanten", () => {
+    const game = rollBoardTurn(state(), "a", () => 0.7);
+    const path = game.lastRoll?.path ?? [];
+    expect(path.length).toBeGreaterThan(1);
+    let from = "local-marktplatz";
+    for (const to of path) {
+      const edge = boardOutgoingEdges(from).find((entry) => entry.to === to);
+      expect(edge, `${from} → ${to}`).toBeTruthy();
+      expect(boardNode(to)!.index).toBeGreaterThan(boardNode(from)!.index);
+      from = to;
+    }
   });
 
   it("hält an einer Gabelung an und läuft mit Restschritten weiter", () => {
@@ -148,6 +162,13 @@ describe("FamilieParty – Bewegungs- und Regelkern", () => {
     expect(game.players[0].coins).toBe(BOARD_START_COINS + BOARD_TALER_GAIN * 2);
     expect(game.lastLanding?.doubledCoins).toBe(true);
     expect(boardCoinMultiplier(game)).toBe(2);
+
+    // Bei sieben Runden beginnen die letzten fünf in Runde 3.
+    const seven = state(7);
+    seven.round = 2;
+    expect(boardCoinMultiplier(seven)).toBe(1);
+    seven.round = 3;
+    expect(boardCoinMultiplier(seven)).toBe(2);
   });
 
   it("zieht auf Nachtfeldern drei Taler ab, auch auf Bukowski", () => {

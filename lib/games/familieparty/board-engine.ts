@@ -4,6 +4,7 @@ import {
   BOARD_FINAL_ID,
   BOARD_SHORTCUT_COST,
   BOARD_START_ID,
+  boardAdvance,
   boardGoalNode,
   boardJunctionOptions,
   boardNode,
@@ -393,19 +394,21 @@ function moveSteps(
     const outgoing = boardOutgoingEdges(player.position);
     if (outgoing.length === 0) break;
 
-    let edge: BoardEdge | undefined;
+    // `boardAdvance` ist die einzige Quelle für den nächsten Knoten: Es prüft
+    // die Kante, verlangt an einer Gabelung eine Wahl und verhindert Rückwege.
+    let choice: string | undefined;
     if (outgoing.length === 2) {
       const stored = state.routeChoices[player.id];
       if (!stored) {
         setJunctionPending(state, player, remaining);
         return false;
       }
-      edge = outgoing.find((entry) => entry.to === stored);
-      if (!edge) throw new Error(`Ungültige Wegwahl: ${stored}`);
-      state.routeChoices[player.id] = null;
-    } else {
-      edge = outgoing[0];
+      choice = stored;
     }
+    const to = boardAdvance(player.position, choice);
+    const edge = outgoing.find((entry) => entry.to === to);
+    if (!edge) throw new Error(`Keine Kante von ${player.position} nach ${to}.`);
+    if (outgoing.length === 2) state.routeChoices[player.id] = null;
 
     takeEdge(state, player, edge);
     remaining -= 1;
