@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Welcome from "@/components/Welcome";
-import { createFamiliePartyAction } from "@/lib/gameActions";
+import { createFamiliePartyAction, createWoLiegtWasRoomAction } from "@/lib/gameActions";
 import { getViewer } from "@/lib/auth";
 import { FAMILIE_PARTY_DURATIONS } from "@/lib/games/familieparty/logic";
 
@@ -52,9 +52,16 @@ export default async function FamiliePartyPage() {
             Zwei Orte in der Partie, fünf im Einzelspiel – ohne Katalogeintrag.
           </p>
         </div>
-        <Link className="btn" href="/wo-liegt-was">
-          Karte öffnen
-        </Link>
+        <div className="fp-menu__pin-actions">
+          <Link className="btn" href="/wo-liegt-was">
+            Einzelspiel
+          </Link>
+          <form action={createWoLiegtWasRoomAction}>
+            <button type="submit" className="btn">
+              Partie als Raum
+            </button>
+          </form>
+        </div>
       </section>
 
       {guest ? (

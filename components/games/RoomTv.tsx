@@ -8,6 +8,7 @@ import RallyeTv from "./RallyeTv";
 import HausrallyeTv from "./hausrallye/HausrallyeTv";
 import FamiliePartyTv from "./familieparty/FamiliePartyTv";
 import SpielabendTv from "./spielabend/SpielabendTv";
+import WoLiegtWasTv from "./woliegtwas/WoLiegtWasTv";
 
 const LETTERS = ["A", "B", "C", "D"];
 
@@ -48,6 +49,10 @@ function RoomTvContent({ code, initial }: { code: string; initial: PublicRoom })
           {seconds !== null ? <span className="game-tv__timer"> · {seconds}s</span> : null}
         </p>
       </header>
+
+      {room.game === "woliegtwas" && room.phase !== "lobby" && room.woliegtwas ? (
+        <WoLiegtWasTv code={code} initial={room} />
+      ) : null}
 
       {room.phase === "lobby" ? (
         <section className="game-tv__lobby">

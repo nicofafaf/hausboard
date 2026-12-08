@@ -23,6 +23,7 @@ import type {
   ReactionRoom,
   Room,
   HausrallyeRoom,
+  WoLiegtWasRoom,
   WerRoom,
   WerTerm,
 } from "./types";
@@ -129,6 +130,18 @@ import {
   type CityShortcut,
 } from "./familieparty/board";
 import type { RallyeRoom, SpielabendDiscipline, SpielabendRoom } from "./types";
+import {
+  PIN_PLACES,
+  advancePinRoom,
+  initialPinRoom,
+  nextPinPlace,
+  pinScoreRows,
+  restartPinRoom,
+  revealPinRound,
+  setPinRoom,
+  startPinRoom,
+} from "./wo-liegt-was/room";
+import type { PublicPinState } from "./wo-liegt-was/room";
 
 export const QUIZ_QUESTIONS_PER_ROUND = 10;
 export const QUIZ_QUESTION_MS = 25_000;
@@ -237,7 +250,9 @@ export function createRoom(
                 ? familyConfig.rounds
                 : game === "spielabend"
                   ? SPIELABEND_DISCIPLINES.length
-                  : WER_TERMS,
+                  : game === "woliegtwas"
+                    ? PIN_PLACES
+                    : WER_TERMS,
     createdAt: now,
     updatedAt: now,
     phaseAt: now,
@@ -350,6 +365,9 @@ export function createRoom(
       spectatorCoins: {},
       finale: null,
     };
+  }
+  if (game === "woliegtwas") {
+    return initialPinRoom(base, now, Math.random);
   }
   if (game === "spielabend") {
     return {
@@ -478,6 +496,7 @@ export function startRoom(
     return startHausrallye(room, actorId, now, options);
   }
   if (room.game === "familieparty") return startFamilieParty(room, actorId, now);
+  if (room.game === "woliegtwas") return startPinRoom(room, actorId, now);
   if (room.game === "spielabend") return startSpielabend(room, actorId, now);
 
   const next = structuredClone(room) as Room;
@@ -750,6 +769,7 @@ export function advance(room: Room, now: number = Date.now()): Room {
   if (next.game === "hausrallye") return advanceHausrallye(next as HausrallyeRoom, now);
   if (next.game === "spielabend") return advanceSpielabend(next as SpielabendRoom, now);
   if (next.game === "familieparty") return advanceFamilieParty(next as FamiliePartyRoom, now);
+  if (next.game === "woliegtwas") return advancePinRoom(next as WoLiegtWasRoom, now);
 
   if (next.game === "quiz") {
     const quiz = next as QuizRoom;
@@ -833,6 +853,10 @@ export function restartRoom(
     return restartFamilieParty(next as FamiliePartyRoom, actorId, now);
   }
 
+  if (next.game === "woliegtwas") {
+    return restartPinRoom(next as WoLiegtWasRoom, actorId, now);
+  }
+
   if (next.game === "hausrallye") {
     return restartHausrallye(next as HausrallyeRoom, actorId, now);
   }
@@ -906,6 +930,14 @@ export function ranking(room: Room): RankingRow[] {
   }
   if (room.game === "familieparty") {
     return familiePartyRanking(room);
+  }
+  if (room.game === "woliegtwas") {
+    return pinScoreRows(room).map((row) => ({
+      ...row,
+      guest: room.players.find((player) => player.id === row.playerId)?.guest ?? false,
+      value: row.points,
+      label: `${row.points} P.`,
+    }));
   }
   if (room.game === "spielabend") {
     return spielabendRanking(room);
@@ -1292,6 +1324,7 @@ export interface PublicRoom {
   spielabend: PublicSpielabendState | null;
   hausrallye: PublicHausrallyeState | null;
   familieparty: PublicFamiliePartyState | null;
+  woliegtwas: PublicPinState | null;
 }
 
 function publicMinigameState(
@@ -1708,6 +1741,44 @@ export function publicRoom(
     };
   }
 
+  let woliegtwas: PublicPinState | null = null;
+  if (room.game === "woliegtwas") {
+    const isTv = audience === "tv";
+    const place = room.places[room.index];
+    const ownPin = viewerId ? (room.pins[viewerId] ?? null) : null;
+    const submitted = Boolean(viewerId && room.submitted[viewerId]);
+    const answer =
+      isTv && room.phase !== "frage" && room.lastResult
+        ? {
+            place: room.lastResult.place,
+            rows: room.lastResult.rows,
+            goldNames: room.lastResult.goldNames,
+          }
+        : null;
+    woliegtwas = {
+      index: room.index,
+      total: room.places.length,
+      phase: room.phase === "frage" ? "frage" : room.finished ? "ergebnis" : "aufloesung",
+      endsAt: room.phase === "frage" ? room.endsAt : null,
+      revealEndsAt: room.revealEndsAt,
+      ownPin,
+      submitted,
+      submittedCount: Object.values(room.submitted).filter(Boolean).length,
+      totalPlayers: room.players.length,
+      ownScore: viewerId ? (room.scores[viewerId] ?? 0) : null,
+      canAdvance: room.phase === "aufloesung" && room.revealEndsAt !== null && now >= room.revealEndsAt,
+      ...(isTv && place
+        ? {
+            questionImage: place.questionImage,
+            altText: place.altText,
+            zoomStart: place.zoomStart,
+            zoomMax: place.zoomMax,
+            answer,
+          }
+        : {}),
+    };
+  }
+
   let familieparty: PublicFamiliePartyState | null = null;
   if (room.game === "familieparty") {
     const isTv = audience === "tv";
@@ -1878,6 +1949,7 @@ export function publicRoom(
     spielabend,
     hausrallye,
     familieparty,
+    woliegtwas,
   };
 }
 
@@ -1939,6 +2011,26 @@ export function startFamiliePartyMinigameTurn(
 ): Room {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   return openFamiliePartyMinigame(room, playerId, now);
+}
+
+export function setPinRoomTurn(
+  room: Room,
+  playerId: string,
+  lat: number,
+  lon: number,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "woliegtwas") throw new Error("Kein Wo-liegt-was-Raum.");
+  return setPinRoom(room, playerId, { lat, lon }, now);
+}
+
+export function nextPinPlaceTurn(
+  room: Room,
+  actorId: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "woliegtwas") throw new Error("Kein Wo-liegt-was-Raum.");
+  return nextPinPlace(room, actorId, now);
 }
 
 export function inputFamiliePartyMinigameTurn(

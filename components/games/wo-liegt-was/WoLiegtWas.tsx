@@ -19,6 +19,7 @@ import {
   zoomStep,
 } from "@/lib/games/wo-liegt-was/logic";
 import "./wo-liegt-was.css";
+import { createWoLiegtWasRoomAction } from "@/lib/gameActions";
 
 const PLAYERS = [
   { id: "p:nico", name: "Nico" },
@@ -318,6 +319,11 @@ export default function WoLiegtWas({
         <p className="wlw__turn" role="status">
           {resolution ? "Auflösung" : `${active.name} setzt die Fahne`} · Zoom {resolution ? "Welt" : ZOOM_LABEL[state.zoom - 1]}
         </p>
+        <form action={createWoLiegtWasRoomAction}>
+          <button type="submit" className="wlw__button">
+            Neue Partie im Raum
+          </button>
+        </form>
       </header>
 
       <div className="wlw__body">

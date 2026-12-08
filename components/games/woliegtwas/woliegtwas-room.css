@@ -1,0 +1,382 @@
+.wr-tv,
+.wr-pad {
+  --wr-ink: #f4efe2;
+  --wr-gold: #f3b34c;
+  color: var(--wr-ink);
+}
+
+.wr-tv {
+  min-height: 100dvh;
+  padding: clamp(16px, 2.5vw, 34px);
+  background: radial-gradient(circle at 20% 0%, #1e4b52, #0b1d24 55%, #071218);
+}
+
+.wr-tv__head,
+.wr-pad__head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.wr-tv__kicker,
+.wr-pad__kicker {
+  margin: 0 0 4px;
+  color: var(--wr-gold);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.wr-tv h1 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 58px);
+  line-height: 1.03;
+}
+
+.wr-tv__progress,
+.wr-pad__timer {
+  margin: 0;
+  font-weight: 800;
+}
+
+.wr-tv__timer {
+  position: relative;
+  overflow: hidden;
+  height: 28px;
+  margin: 14px 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.wr-tv__timer span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #f3b34c, #e46d4f);
+  transition: width 0.2s linear;
+}
+
+.wr-tv__timer strong {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.wr-tv__body {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.9fr);
+  gap: clamp(12px, 2vw, 22px);
+}
+
+.wr-tv__photo {
+  position: relative;
+  overflow: hidden;
+  min-height: 300px;
+  margin: 0;
+  border-radius: 18px;
+  background: #10252d;
+}
+
+.wr-tv__photo img {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  object-fit: cover;
+  animation: wr-pull 8s ease-out both;
+}
+
+.wr-tv__photo figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 10px 12px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.82));
+  font-size: 13px;
+}
+
+@keyframes wr-pull {
+  from { transform: scale(1.8); }
+  to { transform: scale(1); }
+}
+
+.wr-map {
+  position: relative;
+  overflow: hidden;
+  min-height: 340px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  background: #0b2333;
+}
+
+.wr-map__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 340px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.wr-land path {
+  fill: #3f6b58;
+  stroke: #8ab28d;
+  stroke-width: 1;
+}
+
+.wr-graticule path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+}
+
+.wr-map__hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(5, 16, 22, 0.85);
+  font-size: 13px;
+}
+
+.wr-map__hud button {
+  width: 64px;
+  height: 64px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.wr-flag circle {
+  fill: #ff6b57;
+  stroke: #fff;
+  stroke-width: 1;
+}
+
+.wr-flag path {
+  fill: none;
+  stroke: #ff6b57;
+  stroke-width: 2;
+}
+
+.wr-flag text {
+  fill: #fff;
+  font-weight: 700;
+}
+
+.wr-flag.is-mine circle,
+.wr-flag.is-mine path {
+  fill: var(--wr-gold);
+  stroke: var(--wr-gold);
+}
+
+.wr-flag.is-gold circle {
+  fill: #ffd166;
+}
+
+.wr-flag.is-truth circle {
+  fill: #7ef0b2;
+}
+
+.wr-flag.is-truth text {
+  fill: #7ef0b2;
+}
+
+.wr-flight {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+  animation: wr-dash 1.2s linear infinite;
+}
+
+@keyframes wr-dash {
+  to { stroke-dashoffset: -24; }
+}
+
+.wr-citydetail path {
+  fill: none;
+  stroke: rgba(230, 240, 220, 0.38);
+  stroke-width: 3;
+}
+
+.wr-citydetail .wr-river {
+  stroke: #2f7f9c;
+  stroke-width: 14;
+}
+
+.wr-citydetail rect {
+  fill: rgba(182, 207, 164, 0.18);
+  stroke: rgba(230, 240, 220, 0.18);
+}
+
+.wr-tv__footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.wr-tv__result {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid rgba(243, 179, 76, 0.45);
+  border-radius: 16px;
+  background: rgba(5, 16, 22, 0.72);
+}
+
+.wr-tv__rows,
+.wr-scores {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wr-tv__rows li,
+.wr-scores li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.wr-tv__rows em {
+  color: var(--wr-gold);
+  font-style: normal;
+}
+
+.wr-gold {
+  margin: 0 0 8px;
+  color: var(--wr-gold);
+  font-size: clamp(20px, 2.4vw, 34px);
+  font-weight: 900;
+}
+
+.wr-credit {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.wr-hint {
+  margin: 10px 0;
+  color: rgba(244, 239, 226, 0.8);
+  font-size: 14px;
+}
+
+.wr-button {
+  min-height: 64px;
+  min-width: 64px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--wr-gold);
+  color: #1c1408;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.wr-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wr-button:focus-visible,
+.wr-map__hud button:focus-visible,
+.wr-map__svg:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.wr-button--wide {
+  width: 100%;
+}
+
+.wr-pad {
+  padding: 8px 0 24px;
+}
+
+.wr-pad h2 {
+  margin: 0;
+  font-size: clamp(22px, 6vw, 30px);
+}
+
+.wr-pad .wr-map {
+  min-height: 360px;
+  margin-top: 10px;
+}
+
+.wr-pad .wr-map__svg {
+  min-height: 360px;
+}
+
+.wr-pad__actions {
+  margin-top: 10px;
+}
+
+.wr-pad__submit {
+  margin: 0;
+}
+
+.wr-timebar {
+  overflow: hidden;
+  height: 10px;
+  margin: 10px 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.wr-timebar span {
+  display: block;
+  height: 100%;
+  background: var(--wr-gold);
+  transition: width 0.25s linear;
+}
+
+.wr-pad .wr-map__hud button {
+  width: 64px;
+  height: 64px;
+}
+
+@media (max-width: 720px) {
+  .wr-tv__body {
+    grid-template-columns: 1fr;
+  }
+
+  .wr-tv__photo,
+  .wr-tv__photo img {
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 360px) {
+  .wr-pad,
+  .wr-tv {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .wr-map__hud button {
+    width: 56px;
+    height: 56px;
+  }
+
+  .wr-button {
+    min-height: 64px;
+    padding: 0 14px;
+  }
+}

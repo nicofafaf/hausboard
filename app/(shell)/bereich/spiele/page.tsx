@@ -58,9 +58,13 @@ export default async function GamesAreaPage() {
               </small>
             </button>
           </form>
+          <Link className="areapage__action games__pin" href="/spiele/woliegtwas">
+            Wo liegt was? · Partie im Raum
+            <small>TV und Handys per Code verbunden – zwei Orte, Fahnen, Fluglinie und Goldring.</small>
+          </Link>
           <Link className="areapage__action games__pin" href="/wo-liegt-was?orte=5">
             Wo liegt was? · Einzelspiel
-            <small>Karten-Pin mit vier Zoomstufen, Foto und Fluglinie – fünf Orte, rund 2:10 Minuten.</small>
+            <small>Am selben Gerät, fünf Orte, rund 2:10 Minuten – ohne Raum und ohne Taler.</small>
           </Link>
           <section className="fp-records" aria-label="Familienrekorde">
             <h3>Rekordbuch</h3>

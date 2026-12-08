@@ -18,6 +18,7 @@ import RallyePad from "./RallyePad";
 import HausrallyePad from "./hausrallye/HausrallyePad";
 import FamiliePartyPad from "./familieparty/FamiliePartyPad";
 import SpielabendPad from "./spielabend/SpielabendPad";
+import WoLiegtWasPad from "./woliegtwas/WoLiegtWasPad";
 
 interface RoomControllerProps {
   code: string;
@@ -83,7 +84,9 @@ export default function RoomController({
                   ? "Lobby"
                   : room.phase === "ergebnis"
                     ? "Auswertung"
-                    : `Runde ${room.round}`}
+                    : room.game === "woliegtwas"
+                      ? "Wo liegt was?"
+                      : `Runde ${room.round}`}
           </h1>
         </div>
         <p className="gamepad__room">
@@ -154,12 +157,21 @@ export default function RoomController({
               <button
                 type="submit"
                 className="btn gamepad__primary"
-                disabled={room.game === "familieparty" && room.players.length < 2}
+                disabled={
+                  (room.game === "familieparty" || room.game === "woliegtwas") &&
+                  room.players.length < 2
+                }
               >
                 Runde starten
               </button>
               {room.game === "familieparty" && room.players.length < 2 ? (
                 <p className="gamepad__hint">FamilieParty braucht mindestens zwei Personen.</p>
+              ) : null}
+              {room.game === "woliegtwas" ? (
+                <p className="gamepad__hint">
+                  Zwei Orte, je 25 Sekunden. Am TV läuft die Karte, hier setzt du deine Fahne.
+                  {room.players.length < 2 ? " Mindestens zwei Personen." : ""}
+                </p>
               ) : null}
             </form>
           ) : (
@@ -193,6 +205,10 @@ export default function RoomController({
 
       {room.game === "familieparty" && room.phase !== "lobby" && room.familieparty ? (
         <FamiliePartyPad room={room} meId={meId} isHost={isHost} code={code} />
+      ) : null}
+
+      {room.game === "woliegtwas" && room.phase !== "lobby" && room.woliegtwas ? (
+        <WoLiegtWasPad code={code} initial={room} meId={meId} isHost={isHost} />
       ) : null}
 
       {room.game === "spielabend" && room.spielabend ? (

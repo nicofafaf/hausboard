@@ -17,7 +17,8 @@ export type GameId =
   | "rallye"
   | "hausrallye"
   | "familieparty"
-  | "spielabend";
+  | "spielabend"
+  | "woliegtwas";
 
 export interface GameCover {
   src: string;
@@ -124,6 +125,20 @@ export const GAMES: Record<GameId, GameMeta> = {
     duration: "ca. 10 Minuten",
     players: "2 bis 8 Spieler",
   },
+  woliegtwas: {
+    id: "woliegtwas",
+    title: "Wo liegt was?",
+    tagline: "Foto, Karte, Fahne – wer trifft den Ort am genauesten?",
+    description:
+      "Ein Karten-Pin über mehrere Orte: Am TV steht das Foto und die Vektorkarte, am Handy setzt jede Person ihre Fahne. Die Distanz entscheidet.",
+    rules: [
+      "Zwei Orte pro Partie, je 25 Sekunden für die Fahne.",
+      "8/5/3/2 Punkte nach Distanz; exakt gleiche Distanzen teilen.",
+      "Goldring: 25 km weltweit, 2 km in DACH, 200 m lokal – einmalig +2 Taler pro Person.",
+    ],
+    duration: "ca. 1 Minute",
+    players: "2 bis 8 Spieler",
+  },
   familieparty: {
     id: "familieparty",
     title: "FamilieParty",
@@ -165,7 +180,8 @@ export function isGameId(value: string): value is GameId {
     value === "rallye" ||
     value === "hausrallye" ||
     value === "familieparty" ||
-    value === "spielabend"
+    value === "spielabend" ||
+    value === "woliegtwas"
   );
 }
 
@@ -200,6 +216,8 @@ export interface GamePlayer {
 
 export type GamePhase =
   | "lobby"
+  | "pin_frage"
+  | "pin_aufloesung"
   | "brett"
   | "minispiel_ankuendigung"
   | "minispiel"
@@ -623,6 +641,21 @@ export interface SpielabendRoom extends BaseRoom {
   podium: SpielabendPodestRow[] | null;
 }
 
+export interface WoLiegtWasRoom extends BaseRoom {
+  game: "woliegtwas";
+  places: import("./wo-liegt-was/logic").Place[];
+  index: number;
+  endsAt: number;
+  revealEndsAt: number | null;
+  pins: Record<string, import("./wo-liegt-was/logic").LatLon>;
+  submitted: Record<string, boolean>;
+  scores: Record<string, number>;
+  roundPoints: Record<string, number>;
+  coins: Record<string, number>;
+  goldPaid: Record<string, boolean>;
+  lastResult: import("./wo-liegt-was/room").PinRoundResult | null;
+}
+
 export type Room =
   | QuizRoom
   | ReactionRoom
@@ -630,6 +663,7 @@ export type Room =
   | RallyeRoom
   | HausrallyeRoom
   | FamiliePartyRoom
-  | SpielabendRoom;
+  | SpielabendRoom
+  | WoLiegtWasRoom;
 
 export type Audience = "tv" | "play";

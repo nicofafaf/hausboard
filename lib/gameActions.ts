@@ -37,6 +37,8 @@ import {
   tapFamiliePartyDuelTurn,
   betFamiliePartyMinigameTurn,
   chooseFamiliePartyMinigameTurn,
+  setPinRoomTurn,
+  nextPinPlaceTurn,
   decideFamiliePartyPracticeTurn,
   practiceFamiliePartyMinigameTurn,
 } from "./games/engine";
@@ -92,6 +94,13 @@ function readField(formData: FormData, key: string): string {
   return typeof value === "string" ? value : "";
 }
 
+export async function createWoLiegtWasRoomAction(): Promise<void> {
+  const me = await viewerPlayer();
+  if (me.guest) redirect("/bereich/spiele");
+  const room = openRoom("woliegtwas", me);
+  redirect(`/spiele/woliegtwas/${room.code}`);
+}
+
 export async function createGameAction(formData: FormData): Promise<void> {
   const game = readField(formData, "game") as GameId;
   if (game === "familieparty") redirect("/familieparty");
@@ -101,7 +110,8 @@ export async function createGameAction(formData: FormData): Promise<void> {
     game !== "werbinich" &&
     game !== "rallye" &&
     game !== "hausrallye" &&
-    game !== "spielabend"
+    game !== "spielabend" &&
+    game !== "woliegtwas"
   ) {
     redirect("/bereich/spiele");
   }
@@ -497,6 +507,32 @@ export async function familiepartyBetAction(formData: FormData): Promise<void> {
   mutateRoom(code, (room) => {
     try {
       return betFamiliePartyMinigameTurn(room, me.id, pick, stake, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function pinSetAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  const lat = Number(readField(formData, "lat"));
+  const lon = Number(readField(formData, "lon"));
+  mutateRoom(code, (room) => {
+    try {
+      return setPinRoomTurn(room, me.id, lat, lon, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function pinNextAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      return nextPinPlaceTurn(room, me.id, Date.now());
     } catch {
       return room;
     }
