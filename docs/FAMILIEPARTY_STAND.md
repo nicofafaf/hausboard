@@ -60,11 +60,11 @@ Belegt:
 Screenshots (außerhalb des Repositories in `artifacts/`):
 
 - `fp-browser-round-2.png` bis `fp-browser-round-5.png` – Rundenstände des ersten Laufs;
-- `fp-browser-finale.png` – Finale;
-- `fp-browser-result.png` – Siegerehrung des ersten Laufs;
+- `fp-browser-finale.png` und `fp-browser-result.png` – Siegerehrung des ersten Laufs;
 - `fp-browser-shop.png` – Shop-Kauf;
 - `fp-browser-run2-round2.png` bis `fp-browser-run2-round5.png` – Rundenstände des Laufs mit Shop;
-- `fp-browser-run2-finale.png`, `fp-browser-run2-result.png` – Finale und Siegerehrung des zweiten Laufs;
+- `fp-browser-run2-finale.png` – Finale des zweiten Laufs;
+- `fp-browser-run2-result.png` – Siegerehrung des zweiten Laufs;
 - `fp-junction-pad2.png`, `fp-junction-320b.png`, `fp-junction-tv2.png` – Gabelung auf Pad, 320 px und TV.
 
 ## Gefundene Fehler
