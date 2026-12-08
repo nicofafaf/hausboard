@@ -1,0 +1,288 @@
+/* Hauptmenü FamilieParty. Alle Farben kommen als CSS-Variablen aus
+   `lib/familieparty/design.ts`; hier steht kein eigener Hex-Wert. */
+
+.menu {
+  display: grid;
+  gap: clamp(12px, 1.8vw, 22px);
+  width: 100%;
+  min-width: 0;
+}
+
+/* --- Keyart ------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  height: clamp(150px, 19vw, 300px);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--fp-brass) 34%, transparent);
+  border-radius: clamp(16px, 2.6vw, 28px);
+  background: var(--fp-ink);
+}
+
+/* Gezeichnete Ebene: trägt den Bildschirm auch ohne die Fotodatei. */
+.heroArt {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--fp-ink-raised);
+  background-image:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 22px,
+      color-mix(in srgb, var(--fp-brass) 11%, transparent) 22px 23px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 44px,
+      color-mix(in srgb, var(--fp-teal) 38%, transparent) 44px 45px
+    ),
+    radial-gradient(
+      120% 90% at 12% 8%,
+      color-mix(in srgb, var(--fp-teal) 78%, var(--fp-ink)) 0%,
+      var(--fp-ink) 72%
+    );
+}
+
+/* Das Foto liegt erst über der gezeichneten Ebene, wenn es wirklich geladen
+   ist. Fehlt die Datei, bleibt der Bildschirm ruhig – kein sichtbarer
+   Alt-Text und keine Überlappung mit Titel oder Einträgen. */
+.heroImage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.heroImageLoaded {
+  opacity: 1;
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--fp-ink) 92%, transparent) 0%,
+      color-mix(in srgb, var(--fp-ink) 58%, transparent) 46%,
+      transparent 78%
+    ),
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--fp-ink) 88%, transparent) 0%,
+      color-mix(in srgb, var(--fp-ink) 24%, transparent) 46%,
+      transparent 76%
+    );
+}
+
+.heroText {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: clamp(14px, 2.2vw, 30px);
+}
+
+.kicker {
+  margin: 0;
+  color: var(--fp-brass);
+  font-size: clamp(0.66rem, 0.9vw, 0.78rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  color: var(--fp-cream);
+  font-size: clamp(1.85rem, 4.6vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+
+.lead {
+  display: -webkit-box;
+  margin: 2px 0 0;
+  max-width: 46ch;
+  overflow: hidden;
+  color: var(--fp-cream-muted);
+  font-size: clamp(0.8rem, 1.1vw, 0.98rem);
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* --- Vier Einträge ------------------------------------------------------ */
+
+.nav {
+  min-width: 0;
+}
+
+.list {
+  display: grid;
+  gap: clamp(8px, 1.1vw, 12px);
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  list-style: none;
+}
+
+.item {
+  min-width: 0;
+}
+
+.link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 16px);
+  min-width: 0;
+  min-height: 48px;
+  padding: clamp(10px, 1.5vw, 16px) clamp(12px, 1.6vw, 18px);
+  border: 1px solid color-mix(in srgb, var(--fp-brass) 26%, transparent);
+  border-radius: clamp(12px, 1.8vw, 18px);
+  background:
+    linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--fp-ink-card) 96%, transparent),
+      color-mix(in srgb, var(--fp-ink-raised) 92%, transparent)
+    );
+  color: var(--fp-cream);
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+
+.link:hover {
+  border-color: color-mix(in srgb, var(--fp-brass) 62%, transparent);
+  background: color-mix(in srgb, var(--fp-ink-card) 88%, var(--fp-teal-deep));
+}
+
+/* Fokusring: 3 px, deutlich auf dunklem Grund, nie nur über Farbe. */
+.link:focus,
+.link:focus-visible {
+  outline: 3px solid var(--fp-brass-bright);
+  outline-offset: 3px;
+}
+
+.number {
+  color: var(--fp-brass);
+  font-size: clamp(0.72rem, 1vw, 0.86rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.label {
+  color: var(--fp-cream);
+  font-size: clamp(1rem, 1.5vw, 1.22rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hint {
+  overflow: hidden;
+  color: var(--fp-cream-muted);
+  font-size: clamp(0.72rem, 1vw, 0.84rem);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arrow {
+  color: var(--fp-brass);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1;
+}
+
+/* Flache Bildschirme (TV 1280×720): Hero, Titel und Einträge müssen ohne
+   Scrollen zusammenpassen, sonst fällt der vierte Eintrag aus dem Bild. */
+@media (max-height: 820px) and (min-width: 700px) {
+  .menu {
+    gap: 10px;
+  }
+
+  .hero {
+    height: clamp(118px, 20vh, 168px);
+  }
+
+  .heroText {
+    padding: 12px 18px;
+  }
+
+  .title {
+    font-size: clamp(1.5rem, 3vw, 2.3rem);
+  }
+
+  .lead {
+    font-size: 0.82rem;
+    -webkit-line-clamp: 1;
+  }
+
+  .list {
+    gap: 7px;
+  }
+
+  .link {
+    min-height: 42px;
+    padding: 7px 14px;
+  }
+
+  .label {
+    font-size: 1rem;
+  }
+
+  .hint {
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero {
+    height: clamp(132px, 42vw, 190px);
+  }
+
+  .heroText {
+    padding: 12px 14px;
+  }
+
+  .lead {
+    -webkit-line-clamp: 2;
+    font-size: 0.78rem;
+  }
+
+  .link {
+    padding: 9px 11px;
+    gap: 9px;
+  }
+
+  .hint {
+    font-size: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
+}

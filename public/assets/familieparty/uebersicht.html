@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>FamilieParty · Asset-Übersicht</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #0b0d10;
+        --card: #18212b;
+        --brass: #c8a97e;
+        --cream: #f2ead9;
+        --muted: #cfc4ae;
+      }
+      body {
+        margin: 0;
+        padding: 32px;
+        background: var(--ink);
+        color: var(--cream);
+        font: 15px/1.5 system-ui, sans-serif;
+      }
+      h1,
+      h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 700;
+      }
+      h1 {
+        font-size: 32px;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 36px 0 14px;
+        color: var(--brass);
+      }
+      p.lead {
+        color: var(--muted);
+        margin: 0 0 8px;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .cards {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      }
+      .icons {
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      }
+      figure {
+        margin: 0;
+        background: var(--card);
+        border: 1px solid rgba(200, 169, 126, 0.3);
+        border-radius: 12px;
+        padding: 8px;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+        background: #131a22;
+      }
+      figcaption {
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--muted);
+        word-break: break-word;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>FamilieParty · Asset-Übersicht</h1>
+    <p class="lead">
+      50 erzeugte Vektor-Dateien aus <code>lib/familieparty/design.ts</code>. Diese Seite dient nur
+      der Sichtprüfung; sie ist kein Teil der App.
+    </p>
+
+    <h2>Karten (30)</h2>
+    <div class="grid cards" id="cards"></div>
+
+    <h2>Kartenrücken</h2>
+    <div class="grid icons">
+      <figure><img src="card-back.svg" alt="Kartenrücken" /><figcaption>card-back.svg</figcaption></figure>
+      <figure><img src="card-back-frame.svg" alt="Rahmen-Overlay" style="background: #17414b" /><figcaption>card-back-frame.svg</figcaption></figure>
+    </div>
+
+    <h2>Shop-Items (9)</h2>
+    <div class="grid icons" id="shop"></div>
+
+    <h2>Taler und Schlüssel (4)</h2>
+    <div class="grid icons" id="currency"></div>
+
+    <h2>Viertel-Kacheln (5)</h2>
+    <div class="grid icons" id="tiles"></div>
+
+    <script>
+      const groups = {
+        cards: ["schluessel-museum","schluessel-stadtkirche","schluessel-kilian","schluessel-neckarturm","schluessel-bildungscampus","schluessel-trappensee","schluessel-fund-golden","schluessel-fund-rostig","rennen-hafenlauf","rennen-hafenlauf-nord","rennen-hafenlauf-sued","rennen-hafenlauf-west","rennen-hafenlauf-ost","rennen-hafenlauf-nacht","rennen-hafenlauf-regen","rennen-hafenlauf-binnen","uebung-schleusenwaerter","uebung-glockentakt","uebung-basstakt","uebung-blitzduell","uebung-blindstopp","uebung-zahlenjagd","uebung-merkfolge","sonder-duell","sonder-ereignis","sonder-shop","sonder-nacht","sonder-gabelung","sonder-finale","sonder-zielmarke"].map((id) => ["cards/" + id + ".svg", id]),
+        shop: ["fahrkarte","taschenlampe","glueckswuerfel","funkgeraet","bootsschluessel","brezel","stadtplan","armstrong","schleusenmarke"].filter((id) => id !== "armstrong").map((id) => ["shop/" + id + ".svg", id]),
+        currency: ["taler","schluessel-haus","schluessel-golden","schluessel-rostig"].map((id) => ["currency/" + id + ".svg", id]),
+        tiles: ["neckarsulm-mitte","neckarsulm-sued","heilbronn","boeckingen","horkheim"].map((id) => ["tiles/" + id + ".svg", id]),
+      };
+      for (const [target, entries] of Object.entries(groups)) {
+        const host = document.getElementById(target);
+        host.innerHTML = entries
+          .map(
+            ([src, label]) =>
+              '<figure><img loading="lazy" src="' + src + '" alt="' + label + '" /><figcaption>' + label + "</figcaption></figure>",
+          )
+          .join("");
+      }
+    </script>
+  </body>
+</html>

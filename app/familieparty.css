@@ -529,12 +529,26 @@
   min-height: 0;
 }
 
+/* Bühne unter dem Brett: `backdrop-neckar.jpg` liegt unter den Feldern, ein
+   Scrim hält Nummern und Namen lesbar. Fehlt die Datei, bleibt die Fläche
+   durch den Verlauf und die Rahmenlinie ruhig und lesbar. */
 .fp-board {
+  position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 6px;
   min-width: 0;
   min-height: 0;
+  padding: clamp(7px, 0.9vw, 16px);
+  border-radius: 18px;
+  background-color: #0b0d10;
+  background-image:
+    linear-gradient(180deg, rgba(11, 13, 16, 0.72) 0%, rgba(11, 13, 16, 0.88) 55%, rgba(11, 13, 16, 0.96) 100%),
+    url("/assets/familieparty/backdrop-neckar.jpg");
+  background-size: cover, cover;
+  background-position: center, center 42%;
+  background-repeat: no-repeat, no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(200, 169, 126, 0.22);
 }
 
 .fp-board__legend {
@@ -544,14 +558,19 @@
   min-width: 0;
 }
 
+/* Viertel-Emblem aus `public/assets/familieparty/tiles/<viertel>.svg`; jedes
+   Viertel hat dort ein eigenes Muster und eine eigene Form. */
 .fp-quarter {
-  padding: 3px 8px;
+  padding: 3px 8px 3px 23px;
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
   font-size: clamp(9px, 0.7vw, 12px);
   line-height: 1.2;
   white-space: nowrap;
+  background-repeat: no-repeat;
+  background-position: 6px center;
+  background-size: 13px 13px;
 }
 
 .fp-quarter--neckarsulm-mitte {

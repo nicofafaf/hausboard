@@ -1,0 +1,504 @@
+{
+  "generatedBy": "scripts/familieparty-assets.mjs",
+  "command": "npx tsx scripts/familieparty-assets.mjs",
+  "source": "lib/familieparty/design.ts",
+  "palette": {
+    "ink": "#0b0d10",
+    "inkRaised": "#131a22",
+    "inkCard": "#18212b",
+    "brass": "#c8a97e",
+    "brassDeep": "#8f7448",
+    "brassBright": "#e6d3ae",
+    "cream": "#f2ead9",
+    "creamMuted": "#cfc4ae",
+    "teal": "#17414b",
+    "tealDeep": "#0e2a31",
+    "wine": "#7a2b3a",
+    "wineDeep": "#4d1a25",
+    "olive": "#6b7a4b",
+    "oliveDeep": "#434d2f",
+    "slate": "#5b6b78",
+    "slateDeep": "#37424c",
+    "ember": "#b4553f",
+    "moss": "#5f8a6a"
+  },
+  "stroke": {
+    "hair": 1.5,
+    "line": 2.5,
+    "motif": 3.5,
+    "bold": 5,
+    "frame": 7
+  },
+  "photos": [
+    {
+      "file": "keyart-mainmenu.jpg",
+      "purpose": "Hero im Hauptmenü",
+      "raster": true,
+      "delivered": false
+    },
+    {
+      "file": "card-back.jpg",
+      "purpose": "Kartenrücken der Handkarten (3:4)",
+      "raster": true,
+      "delivered": false
+    },
+    {
+      "file": "backdrop-neckar.jpg",
+      "purpose": "Bühne unter dem Brett",
+      "raster": true,
+      "delivered": false
+    }
+  ],
+  "files": [
+    {
+      "file": "cards/schluessel-museum.svg",
+      "name": "Zweirad- und NSU-Museum",
+      "size": "750×1000",
+      "purpose": "Schlüsselkarte „Zweirad- und NSU-Museum“: Zwischen alten Motorrädern findest du einen Hausschlüssel.",
+      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "type": "schluessel",
+      "motif": "museum"
+    },
+    {
+      "file": "cards/schluessel-stadtkirche.svg",
+      "name": "Stadtkirche",
+      "size": "750×1000",
+      "purpose": "Schlüsselkarte „Stadtkirche“: In der Stadtkirche glänzt ein goldener Schlüssel im Licht.",
+      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "type": "schluessel",
+      "motif": "kirche"
+    },
+    {
+      "file": "cards/schluessel-kilian.svg",
+      "name": "Kilianskirche",
+      "size": "750×1000",
+      "purpose": "Schlüsselkarte „Kilianskirche“: Hinter der Kilianskirche liegt ein rostiger Schlüssel im Gebüsch.",
+      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "type": "schluessel",
+      "motif": "kirche-turm"
+    },
+    {
+      "file": "cards/schluessel-neckarturm.svg",
+      "name": "Neckarturm",
+      "size": "750×1000",
+      "purpose": "Schlüsselkarte „Neckarturm“: Oben am Neckarturm findest du einen zweiten goldenen Schlüssel.",
+      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "type": "schluessel",
+      "motif": "turm"
+    },
+    {
+      "file": "cards/schluessel-bildungscampus.svg",
+      "name": "Bildungscampus",
+      "size": "750×1000",
+      "purpose": "Schlüsselkarte „Bildungscampus“: Auf dem Bildungscampus steckt ein Hausschlüssel in einer Bank.",
+      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "type": "schluessel",
+      "motif": "bank"
+    },
+    {
+      "file": "cards/schluessel-trappensee.svg",
+      "name": "Trappensee",
+      "size": "750×1000",
+      "purpose": "Schlüsselkarte „Trappensee“: Am Trappensee liegt ein rostiger Schlüssel zwischen den Steinen.",
+      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "type": "schluessel",
+      "motif": "see"
+    },
+    {
+      "file": "cards/schluessel-fund-golden.svg",
+      "name": "Goldener Schlüsselfund",
+      "size": "750×1000",
+      "purpose": "Schlüsselkarte „Goldener Schlüsselfund“: Die Zielmarke wandert weiter, ein goldener Schlüssel bleibt.",
+      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "type": "schluessel",
+      "motif": "fund"
+    },
+    {
+      "file": "cards/schluessel-fund-rostig.svg",
+      "name": "Rostiger Schlüsselfund",
+      "size": "750×1000",
+      "purpose": "Schlüsselkarte „Rostiger Schlüsselfund“: Kurz vor der Schleuse liegt ein rostiger Schlüssel im Kies.",
+      "usedWhere": "vorgesehen: Handkarte am Handy und Feldkarte am TV (Einbindung folgt)",
+      "type": "schluessel",
+      "motif": "kies"
+    },
+    {
+      "file": "cards/rennen-hafenlauf.svg",
+      "name": "Hafenlauf",
+      "size": "750×1000",
+      "purpose": "Rennkarte „Hafenlauf“: Acht Schritte, vier Checkpoints. Wer zuerst im Ziel ist, beendet das Rennen.",
+      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "type": "rennen",
+      "motif": "hafen"
+    },
+    {
+      "file": "cards/rennen-hafenlauf-nord.svg",
+      "name": "Hafenlauf Nordkai",
+      "size": "750×1000",
+      "purpose": "Rennkarte „Hafenlauf Nordkai“: Halte kurz und lass im richtigen Moment los. Drei saubere Halte bis zum Checkpoint.",
+      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "type": "rennen",
+      "motif": "kai-nord"
+    },
+    {
+      "file": "cards/rennen-hafenlauf-sued.svg",
+      "name": "Hafenlauf Südkai",
+      "size": "750×1000",
+      "purpose": "Rennkarte „Hafenlauf Südkai“: Tippe im Takt. Sechs Takte bis zum Checkpoint, kein Tipp daneben.",
+      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "type": "rennen",
+      "motif": "kai-sued"
+    },
+    {
+      "file": "cards/rennen-hafenlauf-west.svg",
+      "name": "Hafenlauf Westtor",
+      "size": "750×1000",
+      "purpose": "Rennkarte „Hafenlauf Westtor“: Folge dem Pfeil: links oder rechts. Acht richtige Richtungen bis zum Checkpoint.",
+      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "type": "rennen",
+      "motif": "tor-west"
+    },
+    {
+      "file": "cards/rennen-hafenlauf-ost.svg",
+      "name": "Hafenlauf Ostschleuse",
+      "size": "750×1000",
+      "purpose": "Rennkarte „Hafenlauf Ostschleuse“: Tippe abwechselnd links und rechts. Acht Schritte pro Checkpoint.",
+      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "type": "rennen",
+      "motif": "schleuse-ost"
+    },
+    {
+      "file": "cards/rennen-hafenlauf-nacht.svg",
+      "name": "Hafenlauf bei Nacht",
+      "size": "750×1000",
+      "purpose": "Rennkarte „Hafenlauf bei Nacht“: Tippe im Takt der Laternen. Sieben Takte bis zum Checkpoint.",
+      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "type": "rennen",
+      "motif": "nacht-laterne"
+    },
+    {
+      "file": "cards/rennen-hafenlauf-regen.svg",
+      "name": "Hafenlauf im Regen",
+      "size": "750×1000",
+      "purpose": "Rennkarte „Hafenlauf im Regen“: Halte eine Sekunde und lass dann los. Sechs saubere Halte bis zum Checkpoint.",
+      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "type": "rennen",
+      "motif": "regen"
+    },
+    {
+      "file": "cards/rennen-hafenlauf-binnen.svg",
+      "name": "Hafenlauf Binnenhafen",
+      "size": "750×1000",
+      "purpose": "Rennkarte „Hafenlauf Binnenhafen“: Folge dem Pfeil: links oder rechts. Neun richtige Richtungen bis zum Checkpoint.",
+      "usedWhere": "TV: Rennbühne (RaceStage) als Rennkarte; Handy: Rennkarte über der Steuerung",
+      "type": "rennen",
+      "motif": "binnenhafen"
+    },
+    {
+      "file": "cards/uebung-schleusenwaerter.svg",
+      "name": "Schleusenwärter",
+      "size": "750×1000",
+      "purpose": "Übungskarte „Schleusenwärter“: Drei Schleusungen; die Summe der Abweichung entscheidet.",
+      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "type": "uebung",
+      "motif": "schleuse"
+    },
+    {
+      "file": "cards/uebung-glockentakt.svg",
+      "name": "Glockentakt",
+      "size": "750×1000",
+      "purpose": "Übungskarte „Glockentakt“: Perfekte und gute Schläge im Glockenmuster zählen.",
+      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "type": "uebung",
+      "motif": "glocke"
+    },
+    {
+      "file": "cards/uebung-basstakt.svg",
+      "name": "Basstakt",
+      "size": "750×1000",
+      "purpose": "Übungskarte „Basstakt“: Gehaltene Schläge zählen; Tempodrift kostet Punkte.",
+      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "type": "uebung",
+      "motif": "bass"
+    },
+    {
+      "file": "cards/uebung-blitzduell.svg",
+      "name": "Blitzduell",
+      "size": "750×1000",
+      "purpose": "Übungskarte „Blitzduell“: Wer zuerst zwei Runden holt, gewinnt. Fehlstart verliert die Runde.",
+      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "type": "uebung",
+      "motif": "blitz"
+    },
+    {
+      "file": "cards/uebung-blindstopp.svg",
+      "name": "Blindstopp",
+      "size": "750×1000",
+      "purpose": "Übungskarte „Blindstopp“: In Best of 3 gewinnt, wer öfter näher an fünf Sekunden stoppt.",
+      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "type": "uebung",
+      "motif": "stoppuhr"
+    },
+    {
+      "file": "cards/uebung-zahlenjagd.svg",
+      "name": "Zahlenjagd",
+      "size": "750×1000",
+      "purpose": "Übungskarte „Zahlenjagd“: Richtige Zahlen in der Zeit zählen; die größte Zahl im Feld ist gesucht.",
+      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "type": "uebung",
+      "motif": "zahlen"
+    },
+    {
+      "file": "cards/uebung-merkfolge.svg",
+      "name": "Merkfolge",
+      "size": "750×1000",
+      "purpose": "Übungskarte „Merkfolge“: Die richtig behaltenen Schritte zählen, ein Fehler beendet die Folge.",
+      "usedWhere": "TV: Minispiel-Auswahl; Handy: Übungsangebot vor dem Lauf",
+      "type": "uebung",
+      "motif": "folge"
+    },
+    {
+      "file": "cards/sonder-duell.svg",
+      "name": "Duell am Neckar",
+      "size": "750×1000",
+      "purpose": "Sonderkarte „Duell am Neckar“: Ein Duell während des Zuges; danach folgt das normale Rundenminispiel.",
+      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "type": "sonder",
+      "motif": "duell"
+    },
+    {
+      "file": "cards/sonder-ereignis.svg",
+      "name": "Ereignis am Neckar",
+      "size": "750×1000",
+      "purpose": "Sonderkarte „Ereignis am Neckar“: Ein bewusst benanntes Ereignis ohne Ort auf der Karte.",
+      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "type": "sonder",
+      "motif": "ereignis"
+    },
+    {
+      "file": "cards/sonder-shop.svg",
+      "name": "Shop am Weindorf",
+      "size": "750×1000",
+      "purpose": "Sonderkarte „Shop am Weindorf“: Drei Karten liegen aus, höchstens ein Kauf pro Besuch.",
+      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "type": "sonder",
+      "motif": "shop"
+    },
+    {
+      "file": "cards/sonder-nacht.svg",
+      "name": "Nachtfeld Laube",
+      "size": "750×1000",
+      "purpose": "Sonderkarte „Nachtfeld Laube“: Nachts zählt jeder Wurf am Bukowski-Feld mindestens drei.",
+      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "type": "sonder",
+      "motif": "nacht"
+    },
+    {
+      "file": "cards/sonder-gabelung.svg",
+      "name": "Gabelung Stadtpark",
+      "size": "750×1000",
+      "purpose": "Sonderkarte „Gabelung Stadtpark“: Hauptweg oder Abkürzung über die Laube – du wählst den Weg.",
+      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "type": "sonder",
+      "motif": "gabelung"
+    },
+    {
+      "file": "cards/sonder-finale.svg",
+      "name": "Schleuse Horkheim",
+      "size": "750×1000",
+      "purpose": "Sonderkarte „Schleuse Horkheim“: Am Ende werden alle Schlüssel in die Schleuse gesteckt.",
+      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "type": "sonder",
+      "motif": "finale"
+    },
+    {
+      "file": "cards/sonder-zielmarke.svg",
+      "name": "Wandernde Zielmarke",
+      "size": "750×1000",
+      "purpose": "Sonderkarte „Wandernde Zielmarke“: Nur exaktes Landen löst aus; ein Treffer gibt einen Schlüssel.",
+      "usedWhere": "TV-Brett: Sonderfeld (Duell, Ereignis, Shop, Nacht, Gabelung, Finale, Zielmarke)",
+      "type": "sonder",
+      "motif": "zielmarke"
+    },
+    {
+      "file": "card-back.svg",
+      "name": "Kartenrücken",
+      "size": "750×1000",
+      "purpose": "Vektor-Kartenrücken mit Doppelrahmen, Mittelraute und Schlüsselloch, vollständig ohne Foto",
+      "usedWhere": "vorgesehen: Rückseite der Handkarten am Handy im 3:4-Format (Einbindung folgt)",
+      "type": "back",
+      "motif": "card-back"
+    },
+    {
+      "file": "card-back-frame.svg",
+      "name": "Kartenrücken-Rahmen",
+      "size": "750×1000",
+      "purpose": "Transparentes Rahmen-Overlay, das über das Foto card-back.jpg gelegt wird",
+      "usedWhere": "vorgesehen: Rahmen-Overlay über card-back.jpg am Handy (Einbindung folgt)",
+      "type": "back",
+      "motif": "card-back-frame"
+    },
+    {
+      "file": "shop/fahrkarte.svg",
+      "name": "Fahrkarte",
+      "size": "256×256",
+      "purpose": "Shop-Icon „Fahrkarte“ für 5 Taler: Drei Felder weiter, ohne zu würfeln.",
+      "usedWhere": "vorgesehen: Shop-Liste mit Preis und Wirkung (Einbindung folgt)",
+      "type": "shop",
+      "motif": "fahrkarte"
+    },
+    {
+      "file": "shop/taschenlampe.svg",
+      "name": "Taschenlampe",
+      "size": "256×256",
+      "purpose": "Shop-Icon „Taschenlampe“ für 5 Taler: Nachtsicht und die nächste Abkürzung wird sichtbar.",
+      "usedWhere": "vorgesehen: Shop-Liste mit Preis und Wirkung (Einbindung folgt)",
+      "type": "shop",
+      "motif": "taschenlampe"
+    },
+    {
+      "file": "shop/glueckswuerfel.svg",
+      "name": "Glückswürfel",
+      "size": "256×256",
+      "purpose": "Shop-Icon „Glückswürfel“ für 8 Taler: Einmal einen Wurf zwischen 1 und 10 wählen.",
+      "usedWhere": "vorgesehen: Shop-Liste mit Preis und Wirkung (Einbindung folgt)",
+      "type": "shop",
+      "motif": "wuerfel"
+    },
+    {
+      "file": "shop/funkgeraet.svg",
+      "name": "Funkgerät",
+      "size": "256×256",
+      "purpose": "Shop-Icon „Funkgerät“ für 9 Taler: Genau eine kurze Nachricht an eine Mitspieler-Person.",
+      "usedWhere": "vorgesehen: Shop-Liste mit Preis und Wirkung (Einbindung folgt)",
+      "type": "shop",
+      "motif": "funkgeraet"
+    },
+    {
+      "file": "shop/bootsschluessel.svg",
+      "name": "Bootsschlüssel",
+      "size": "256×256",
+      "purpose": "Shop-Icon „Bootsschlüssel“ für 10 Taler: Vom linken Ufer direkt zum Hauptbahnhof.",
+      "usedWhere": "vorgesehen: Shop-Liste mit Preis und Wirkung (Einbindung folgt)",
+      "type": "shop",
+      "motif": "bootsschluessel"
+    },
+    {
+      "file": "shop/brezel.svg",
+      "name": "Brezel",
+      "size": "256×256",
+      "purpose": "Shop-Icon „Brezel“ für 12 Taler: Nach dem Feld gibt es einen zusätzlichen Wurf.",
+      "usedWhere": "vorgesehen: Shop-Liste mit Preis und Wirkung (Einbindung folgt)",
+      "type": "shop",
+      "motif": "brezel"
+    },
+    {
+      "file": "shop/stadtplan.svg",
+      "name": "Stadtplan",
+      "size": "256×256",
+      "purpose": "Shop-Icon „Stadtplan“ für 12 Taler: Beim nächsten Weg: Hauptweg oder Abkürzung.",
+      "usedWhere": "vorgesehen: Shop-Liste mit Preis und Wirkung (Einbindung folgt)",
+      "type": "shop",
+      "motif": "stadtplan"
+    },
+    {
+      "file": "shop/bukowski.svg",
+      "name": "Bukowski-Armband",
+      "size": "256×256",
+      "purpose": "Shop-Icon „Bukowski-Armband“ für 7 Taler: Weicht einer Begegnung aus; nachts zählt jeder Wurf mindestens 3.",
+      "usedWhere": "vorgesehen: Shop-Liste mit Preis und Wirkung (Einbindung folgt)",
+      "type": "shop",
+      "motif": "armband"
+    },
+    {
+      "file": "shop/schleusenmarke.svg",
+      "name": "Schleusen-Marke",
+      "size": "256×256",
+      "purpose": "Shop-Icon „Schleusen-Marke“ für 15 Taler: Einmal Einlass an der Schleuse Horkheim, plus 5 Taler.",
+      "usedWhere": "vorgesehen: Shop-Liste mit Preis und Wirkung (Einbindung folgt)",
+      "type": "shop",
+      "motif": "marke"
+    },
+    {
+      "file": "currency/taler.svg",
+      "name": "Taler",
+      "size": "256×256",
+      "purpose": "Währungs-Icon „Taler“ mit Wert 1 (Treibstoff: bezahlt Items und Abkürzungen.)",
+      "usedWhere": "vorgesehen: Taler- und Schlüsselzähler in TV-HUD und Handy-Kopfzeile (Einbindung folgt)",
+      "type": "currency",
+      "motif": "taler"
+    },
+    {
+      "file": "currency/schluessel-haus.svg",
+      "name": "Hausschlüssel",
+      "size": "256×256",
+      "purpose": "Währungs-Icon „Hausschlüssel“ mit Wert 1 (Wert 1 Schlüssel.)",
+      "usedWhere": "vorgesehen: Taler- und Schlüsselzähler in TV-HUD und Handy-Kopfzeile (Einbindung folgt)",
+      "type": "currency",
+      "motif": "key-haus"
+    },
+    {
+      "file": "currency/schluessel-golden.svg",
+      "name": "Goldener Schlüssel",
+      "size": "256×256",
+      "purpose": "Währungs-Icon „Goldener Schlüssel“ mit Wert 1 (Wert 1 Schlüssel.)",
+      "usedWhere": "vorgesehen: Taler- und Schlüsselzähler in TV-HUD und Handy-Kopfzeile (Einbindung folgt)",
+      "type": "currency",
+      "motif": "key-golden"
+    },
+    {
+      "file": "currency/schluessel-rostig.svg",
+      "name": "Rostiger Schlüssel",
+      "size": "256×256",
+      "purpose": "Währungs-Icon „Rostiger Schlüssel“ mit Wert 1 (Wert 1 Schlüssel.)",
+      "usedWhere": "vorgesehen: Taler- und Schlüsselzähler in TV-HUD und Handy-Kopfzeile (Einbindung folgt)",
+      "type": "currency",
+      "motif": "key-rostig"
+    },
+    {
+      "file": "tiles/neckarsulm.svg",
+      "name": "Neckarsulm",
+      "size": "480×480",
+      "purpose": "Feldkachel für das Viertel Neckarsulm, Felder 1–4",
+      "usedWhere": "im Einsatz: TV-Brett, Viertel-Emblem in der Legende (app/familieparty.css)",
+      "type": "tile",
+      "motif": "viertel-neckarsulm"
+    },
+    {
+      "file": "tiles/neckar.svg",
+      "name": "Neckar & Schleuse",
+      "size": "480×480",
+      "purpose": "Feldkachel für das Viertel Neckar & Schleuse, Felder 5–7 · 20",
+      "usedWhere": "im Einsatz: TV-Brett, Viertel-Emblem in der Legende (app/familieparty.css)",
+      "type": "tile",
+      "motif": "viertel-neckar"
+    },
+    {
+      "file": "tiles/heilbronn.svg",
+      "name": "Heilbronn Mitte",
+      "size": "480×480",
+      "purpose": "Feldkachel für das Viertel Heilbronn Mitte, Felder 8–11",
+      "usedWhere": "im Einsatz: TV-Brett, Viertel-Emblem in der Legende (app/familieparty.css)",
+      "type": "tile",
+      "motif": "viertel-heilbronn"
+    },
+    {
+      "file": "tiles/bildung.svg",
+      "name": "Bildung",
+      "size": "480×480",
+      "purpose": "Feldkachel für das Viertel Bildung, Felder 12–15",
+      "usedWhere": "im Einsatz: TV-Brett, Viertel-Emblem in der Legende (app/familieparty.css)",
+      "type": "tile",
+      "motif": "viertel-bildung"
+    },
+    {
+      "file": "tiles/boeckingen.svg",
+      "name": "Böckingen & draußen",
+      "size": "480×480",
+      "purpose": "Feldkachel für das Viertel Böckingen & draußen, Felder 16–19",
+      "usedWhere": "im Einsatz: TV-Brett, Viertel-Emblem in der Legende (app/familieparty.css)",
+      "type": "tile",
+      "motif": "viertel-boeckingen"
+    }
+  ]
+}

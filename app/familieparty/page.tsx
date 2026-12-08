@@ -20,16 +20,14 @@ export default async function FamiliePartyPage() {
 
   return (
     <main className="fp-menu">
-      <header className="fp-menu__head">
-        <p className="fp-menu__kicker">HausBoard · Partyspiel</p>
-        <h1>FamilieParty</h1>
-        <p>
-          Eine Stadt, 20 Felder, ein Abend. Ihr zieht von der Neckarsulmer Altstadt bis zur
-          Schleuse Horkheim, sammelt Schlüssel und haltet die Laterne.
-        </p>
-      </header>
+      <FamiliePartyMainMenu />
 
-      <section className="fp-menu__practice" aria-labelledby="fp-practice-title">
+      <section
+        className="fp-menu__practice"
+        id="fp-uebung"
+        style={{ scrollMarginTop: 84 }}
+        aria-labelledby="fp-practice-title"
+      >
         <div>
           <p className="fp-menu__kicker">Spiele-Bibliothek</p>
           <h2 id="fp-practice-title">Übungsmodus</h2>
@@ -71,7 +69,7 @@ export default async function FamiliePartyPage() {
       </section>
 
       {guest ? (
-        <section className="fp-menu__guest">
+        <section className="fp-menu__guest" id="fp-start" style={{ scrollMarginTop: 84 }}>
           <p className="fp-menu__kicker">Gastmodus</p>
           <h2>Mitspielen mit Code</h2>
           <p>
@@ -83,7 +81,12 @@ export default async function FamiliePartyPage() {
           </Link>
         </section>
       ) : (
-        <form action={createFamiliePartyAction} className="fp-menu__form">
+        <form
+          action={createFamiliePartyAction}
+          className="fp-menu__form"
+          id="fp-start"
+          style={{ scrollMarginTop: 84 }}
+        >
           <section className="fp-menu__section" aria-labelledby="fp-mode-title">
             <div className="fp-menu__sectionhead">
               <p className="fp-menu__step">1</p>
