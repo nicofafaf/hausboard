@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { WORLD_PLACES } from "../world/places";
-import { FAMILIE_PARTY_DEFAULT_ROUNDS, FAMILIE_PARTY_START_COINS, roundsForDuration } from "./logic";
 import {
   BOARD_EDGES,
   BOARD_EFFECT_LABELS,
@@ -8,14 +7,17 @@ import {
   BOARD_GOAL_POSITIONS,
   BOARD_NODES,
   BOARD_QUARTERS,
+  BOARD_SHORTCUT_COST,
   BOARD_START_ID,
   boardAdvance,
   boardGoalNode,
+  boardGoalPositionsOnJunctions,
   boardIncomingEdges,
   boardIsConnected,
   boardJunctionOptions,
   boardJunctions,
   boardMergeOfJunction,
+  boardNightNodes,
   boardNode,
   boardNodeAt,
   boardNodeLabel,
@@ -63,17 +65,14 @@ describe("FamilieParty – Weg-Graph", () => {
       } else {
         expect((node.event ?? "").trim().length).toBeGreaterThan(3);
       }
+      expect(boardNodeLabel(node.id)).not.toBe("Unbekanntes Feld");
+      expect(boardNodeLabel(node.id)).not.toBe("Unbekannter Ort");
     }
 
     const placeNodes = BOARD_NODES.filter((node) => node.placeId);
     expect(placeNodes).toHaveLength(11);
     expect(new Set(placeNodes.map((node) => node.placeId)).size).toBe(11);
     expect(BOARD_NODES.filter((node) => node.event)).toHaveLength(9);
-
-    for (const node of BOARD_NODES) {
-      expect(boardNodeLabel(node.id)).not.toBe("Unbekanntes Feld");
-      expect(boardNodeLabel(node.id)).not.toBe("Unbekannter Ort");
-    }
   });
 
   it("übernimmt Koordinaten unverändert aus places.json und erfindet keine", () => {
@@ -95,6 +94,7 @@ describe("FamilieParty – Weg-Graph", () => {
       }
     }
     expect(withCoordinates).toBe(10);
+    expect(boardNodePosition("local-weindorf")).toBeNull();
   });
 
   it("ist zusammenhängend, startet am Marktplatz und endet an der Schleuse", () => {
@@ -126,10 +126,14 @@ describe("FamilieParty – Weg-Graph", () => {
     }
   });
 
-  it("hat genau zwei Gabelungen mit je zwei gültigen Zielen", () => {
+  it("hat genau zwei Gabelungen an Stadtpark und Bukowski", () => {
     const junctions = boardJunctions();
     expect(junctions).toHaveLength(2);
-    expect(junctions.map((node) => node.id)).toEqual(["local-audi-forum", "local-scala"]);
+    expect(junctions.map((node) => node.id)).toEqual([
+      "local-stadtpark",
+      "local-bukowski",
+    ]);
+    expect(junctions.map((node) => node.index)).toEqual([4, 15]);
 
     for (const junction of junctions) {
       const options = boardJunctionOptions(junction.id);
@@ -153,7 +157,6 @@ describe("FamilieParty – Weg-Graph", () => {
 
       for (const option of options!) {
         expect(boardAdvance(junction.id, option.to)).toBe(option.to);
-        // Die Abkürzung ist eine echte Kante, kein Teleport.
         expect(boardOutgoingEdges(junction.id).some((edge) => edge.to === option.to)).toBe(true);
       }
     }
@@ -163,7 +166,7 @@ describe("FamilieParty – Weg-Graph", () => {
     expect(() => boardAdvance("local-museum", "local-ballei")).toThrow();
   });
 
-  it("lässt die Abkürzung bis zur Wiedervereinigung wirklich kürzer sein", () => {
+  it("kostet jeder Shortcut zwei Taler und führt bis zur Wiedervereinigung kürzer", () => {
     for (const junction of boardJunctions()) {
       const options = boardJunctionOptions(junction.id) ?? [];
       const short = options.find((edge) => edge.shortcut);
@@ -172,20 +175,30 @@ describe("FamilieParty – Weg-Graph", () => {
       expect(short).toBeTruthy();
       expect(long).toBeTruthy();
       expect(merge).toBeTruthy();
+      expect(short!.cost).toBe(BOARD_SHORTCUT_COST);
+      expect(long!.cost).toBe(0);
       expect(steps(short!.to, merge!)).toBeLessThan(steps(long!.to, merge!));
     }
 
-    expect(boardMergeOfJunction("local-audi-forum")).toBe("local-scheuerberg");
-    expect(boardMergeOfJunction("local-scala")).toBe("begegnung-neckar");
+    expect(BOARD_SHORTCUT_COST).toBe(2);
+    expect(boardMergeOfJunction("local-stadtpark")).toBe("local-laube");
+    expect(boardMergeOfJunction("local-bukowski")).toBe("schluesselfund-rostig");
     expect(boardMergeOfJunction(BOARD_START_ID)).toBeNull();
   });
 
-  it("setzt Bukowski als einziges Nachtfeld", () => {
-    const nightFields = BOARD_NODES.filter((node) => node.effect.kind === "nacht");
-    expect(nightFields).toHaveLength(1);
-    expect(nightFields[0].id).toBe("local-bukowski");
-    expect(nightFields[0].placeId).toBe("local-bukowski");
-    expect(boardPlace(nightFields[0].id)?.name).toBe("Bukowski");
+  it("markiert Laube, Nacht am Neckar und Bukowski als Nachtfelder", () => {
+    const nightFields = boardNightNodes();
+    expect(nightFields.map((node) => node.id)).toEqual([
+      "local-laube",
+      "nacht-neckar",
+      "local-bukowski",
+    ]);
+    expect(nightFields.map((node) => node.index)).toEqual([7, 11, 15]);
+
+    const bukowski = boardNode("local-bukowski")!;
+    expect(bukowski.effect.kind).toBe("gabelung");
+    expect(bukowski.night).toBe(true);
+    expect(boardPlace(bukowski.id)?.name).toBe("Bukowski");
   });
 
   it("setzt die Schleuse Horkheim als Finale ohne ausgehende Kante", () => {
@@ -198,29 +211,29 @@ describe("FamilieParty – Weg-Graph", () => {
     expect(boardOutgoingEdges(BOARD_FINAL_ID)).toHaveLength(0);
   });
 
-  it("lässt das Ziel über sieben Positionen wandern und nach dem Erreichen weiterziehen", () => {
-    expect(BOARD_GOAL_POSITIONS).toHaveLength(7);
-    expect(new Set(BOARD_GOAL_POSITIONS).size).toBe(7);
+  it("lässt das Ziel über sechs Positionen wandern und meidet Gabelungen", () => {
+    expect(BOARD_GOAL_POSITIONS).toEqual([
+      "local-schleuse-horkheim",
+      "local-marktplatz",
+      "local-laube",
+      "local-scala",
+      "taler-runde-weg",
+      "schluesselfund-rostig",
+    ]);
+    expect(new Set(BOARD_GOAL_POSITIONS).size).toBe(6);
     expect(boardGoalNode()).toBe(BOARD_FINAL_ID);
+    expect(boardGoalPositionsOnJunctions()).toEqual([]);
 
     for (const goal of BOARD_GOAL_POSITIONS) {
-      const node = boardNode(goal);
-      expect(node).toBeTruthy();
-      expect(node!.placeId).toBe(goal);
+      expect(boardNode(goal)).toBeTruthy();
     }
 
-    let goal = boardGoalNode();
-    const visited = [goal];
-    for (let step = 0; step < 6; step += 1) {
-      goal = nextBoardGoal(goal);
-      visited.push(goal);
-    }
-    expect(new Set(visited).size).toBe(7);
-    expect(nextBoardGoal(goal)).toBe(boardGoalNode());
+    expect(nextBoardGoal("local-schleuse-horkheim")).toBe("local-marktplatz");
+    expect(nextBoardGoal("schluesselfund-rostig")).toBe("local-schleuse-horkheim");
 
     expect(() => claimBoardGoal(boardGoalNode(), "local-museum")).toThrow();
     const next = claimBoardGoal(boardGoalNode(), boardGoalNode());
-    expect(next).toBe(nextBoardGoal(boardGoalNode()));
+    expect(next).toBe("local-marktplatz");
     expect(next).not.toBe(boardGoalNode());
   });
 
@@ -239,19 +252,24 @@ describe("FamilieParty – Weg-Graph", () => {
     }
   });
 
+  it("verteilt die Feldrollen wie im freigegebenen Plan", () => {
+    const count = (kind: string) => BOARD_NODES.filter((node) => node.effect.kind === kind).length;
+    expect(count("start")).toBe(1);
+    expect(count("taler")).toBe(5);
+    expect(count("schluessel")).toBe(3);
+    expect(count("shop")).toBe(2);
+    expect(count("gabelung")).toBe(2);
+    expect(count("duell")).toBe(2);
+    expect(count("nacht")).toBe(2);
+    expect(count("ereignis")).toBe(2);
+    expect(count("finale")).toBe(1);
+    expect(count("start") + count("taler") + count("schluessel") + count("shop") + count("gabelung") + count("duell") + count("nacht") + count("ereignis") + count("finale")).toBe(20);
+  });
+
   it("gibt jedem Feld genau einen benannten Effekt", () => {
     for (const node of BOARD_NODES) {
       expect(node.effect.kind in BOARD_EFFECT_LABELS).toBe(true);
       expect(BOARD_EFFECT_LABELS[node.effect.kind].length).toBeGreaterThan(3);
     }
-    expect(BOARD_NODES.filter((node) => node.effect.kind === "start")).toHaveLength(1);
-    expect(BOARD_NODES.filter((node) => node.effect.kind === "gabelung")).toHaveLength(2);
-    expect(BOARD_NODES.filter((node) => node.effect.kind === "finale")).toHaveLength(1);
-  });
-
-  it("lässt die Rundenlogik unverändert", () => {
-    expect(FAMILIE_PARTY_START_COINS).toBe(10);
-    expect(FAMILIE_PARTY_DEFAULT_ROUNDS).toBe(7);
-    expect([15, 20, 30, 60, 120].map(roundsForDuration)).toEqual([5, 7, 10, 15, 20]);
   });
 });

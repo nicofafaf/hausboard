@@ -2,14 +2,14 @@ import type { FamiliePartyKey } from "../types";
 import { WORLD_PLACES, type WorldPlace } from "../world/places";
 
 /**
- * FamilieParty – das Brett als Weg-Graph auf der echten Karte.
+ * FamilieParty – das Brett als Weg-Graph.
  *
  * Keine UI, keine Rundenlogik: nur Knoten, Kanten, Gabelungen, Effekte und das
  * wandernde Ziel. Jeder Knoten verweist entweder auf einen Ort aus
  * `data/world/places.json` oder auf ein ausdrücklich benanntes Ereignis.
  * Ereignisfelder tragen bewusst keine Koordinate – sie wären erfunden.
  *
- * Verbindliche Beschreibung: docs/WELTKARTE-REAL.md
+ * Verbindliche Beschreibung: docs/FAMILIEPARTY-PLAN.md
  */
 
 export type BoardQuarterId =
@@ -36,12 +36,10 @@ export type BoardEffectKind =
   | "start"
   | "taler"
   | "schluessel"
-  | "begegnung"
   | "duell"
-  | "minispiel"
+  | "ereignis"
   | "shop"
   | "nacht"
-  | "rast"
   | "gabelung"
   | "finale";
 
@@ -55,12 +53,10 @@ export const BOARD_EFFECT_LABELS: Record<BoardEffectKind, string> = {
   start: "Start",
   taler: "Taler",
   schluessel: "Schlüssel",
-  begegnung: "Begegnung",
   duell: "Duell",
-  minispiel: "Minispiel",
+  ereignis: "Ereignis",
   shop: "Shop",
   nacht: "Nachtfeld",
-  rast: "Rast",
   gabelung: "Gabelung: du wählst den Weg",
   finale: "Finale",
 };
@@ -74,6 +70,8 @@ export interface BoardNode {
   /** Bewusst benanntes Ereignis – oder null bei einem Ortsfeld. */
   event: string | null;
   effect: BoardEffect;
+  /** Nachtfeld, unabhängig von der Primärrolle (Bukowski ist Gabelung + Nacht). */
+  night?: boolean;
 }
 
 export interface BoardEdge {
@@ -81,11 +79,14 @@ export interface BoardEdge {
   to: string;
   /** Abkürzung: eine Kante wie jede andere, aber eine Wahl an der Gabelung. */
   shortcut: boolean;
+  /** Taler, die diese Kante beim Nehmen kostet. */
+  cost: number;
   label?: string;
 }
 
 export const BOARD_START_ID = "local-marktplatz";
 export const BOARD_FINAL_ID = "local-schleuse-horkheim";
+export const BOARD_SHORTCUT_COST = 2;
 
 export const BOARD_NODES: readonly BoardNode[] = [
   {
@@ -110,7 +111,7 @@ export const BOARD_NODES: readonly BoardNode[] = [
     quarter: "neckarsulm-mitte",
     placeId: "local-audi-forum",
     event: null,
-    effect: { kind: "gabelung" },
+    effect: { kind: "taler" },
   },
   {
     id: "local-weindorf",
@@ -121,123 +122,126 @@ export const BOARD_NODES: readonly BoardNode[] = [
     effect: { kind: "shop" },
   },
   {
-    id: "local-ballei",
-    index: 4,
-    quarter: "neckarsulm-sued",
-    placeId: "local-ballei",
-    event: null,
-    effect: { kind: "begegnung" },
-  },
-  {
     id: "local-stadtpark",
-    index: 5,
+    index: 4,
     quarter: "neckarsulm-sued",
     placeId: "local-stadtpark",
     event: null,
-    effect: { kind: "rast" },
+    effect: { kind: "gabelung" },
+  },
+  {
+    id: "local-ballei",
+    index: 5,
+    quarter: "neckarsulm-sued",
+    placeId: "local-ballei",
+    event: null,
+    effect: { kind: "taler" },
+  },
+  {
+    id: "duell-neckar",
+    index: 6,
+    quarter: "neckarsulm-sued",
+    placeId: null,
+    event: "Duell am Neckar",
+    effect: { kind: "duell" },
+  },
+  {
+    id: "local-laube",
+    index: 7,
+    quarter: "neckarsulm-sued",
+    placeId: "local-laube",
+    event: null,
+    effect: { kind: "nacht" },
+    night: true,
+  },
+  {
+    id: "ereignis-neckar",
+    index: 8,
+    quarter: "heilbronn",
+    placeId: null,
+    event: "Ereignis am Neckar",
+    effect: { kind: "ereignis" },
   },
   {
     id: "local-scheuerberg",
-    index: 6,
-    quarter: "neckarsulm-sued",
+    index: 9,
+    quarter: "heilbronn",
     placeId: "local-scheuerberg",
     event: null,
     effect: { kind: "taler" },
   },
   {
     id: "local-scala",
-    index: 7,
-    quarter: "neckarsulm-sued",
+    index: 10,
+    quarter: "heilbronn",
     placeId: "local-scala",
     event: null,
-    effect: { kind: "gabelung" },
+    effect: { kind: "shop" },
   },
   {
-    id: "schluesselfund-heilbronn",
-    index: 8,
+    id: "nacht-neckar",
+    index: 11,
     quarter: "heilbronn",
     placeId: null,
-    event: "Schlüsselfund auf dem Weg nach Heilbronn",
+    event: "Nacht am Neckar",
+    effect: { kind: "nacht" },
+    night: true,
+  },
+  {
+    id: "ereignis-boeckingen",
+    index: 12,
+    quarter: "boeckingen",
+    placeId: null,
+    event: "Ereignis vor Böckingen",
+    effect: { kind: "ereignis" },
+  },
+  {
+    id: "taler-runde-weg",
+    index: 13,
+    quarter: "boeckingen",
+    placeId: null,
+    event: "Taler-Runde am Weg",
+    effect: { kind: "taler" },
+  },
+  {
+    id: "schluesselfund-golden",
+    index: 14,
+    quarter: "boeckingen",
+    placeId: null,
+    event: "Goldener Schlüsselfund",
     effect: { kind: "schluessel", key: "golden" },
   },
   {
     id: "local-bukowski",
-    index: 9,
-    quarter: "heilbronn",
-    placeId: "local-bukowski",
-    event: null,
-    effect: { kind: "nacht" },
-  },
-  {
-    id: "taler-runde-neckar",
-    index: 10,
-    quarter: "heilbronn",
-    placeId: null,
-    event: "Taler-Runde am Neckar",
-    effect: { kind: "taler" },
-  },
-  {
-    id: "begegnung-neckar",
-    index: 11,
-    quarter: "heilbronn",
-    placeId: null,
-    event: "Begegnung am Neckar",
-    effect: { kind: "begegnung" },
-  },
-  {
-    id: "local-laube",
-    index: 12,
-    quarter: "boeckingen",
-    placeId: "local-laube",
-    event: null,
-    effect: { kind: "begegnung" },
-  },
-  {
-    id: "duell-boeckingen",
-    index: 13,
-    quarter: "boeckingen",
-    placeId: null,
-    event: "Duell in Böckingen",
-    effect: { kind: "duell" },
-  },
-  {
-    id: "minispiel-am-weg",
-    index: 14,
-    quarter: "boeckingen",
-    placeId: null,
-    event: "Minispiel am Weg",
-    effect: { kind: "minispiel" },
-  },
-  {
-    id: "rast-am-weg",
     index: 15,
     quarter: "boeckingen",
-    placeId: null,
-    event: "Rast am Weg",
-    effect: { kind: "rast" },
+    placeId: "local-bukowski",
+    event: null,
+    effect: { kind: "gabelung" },
+    night: true,
   },
   {
-    id: "taler-runde-schleuse",
+    id: "taler-runde-horkheim",
     index: 16,
     quarter: "horkheim",
     placeId: null,
-    event: "Taler-Runde an der Schleuse",
+    event: "Taler-Runde vor Horkheim",
     effect: { kind: "taler" },
   },
   {
-    id: "begegnung-schleuse",
+    id: "duell-horkheim",
     index: 17,
     quarter: "horkheim",
     placeId: null,
-    event: "Begegnung an der Schleuse",
-    effect: { kind: "begegnung" },
+    event: "Duell vor Horkheim",
+    effect: { kind: "duell" },
   },
   {
-    id: "schluesselfund-schleuse",
+    id: "schluesselfund-rostig",
     index: 18,
     quarter: "horkheim",
     placeId: null,
-    event: "Schlüsselfund an der Schleuse",
+    event: "Rostiger Schlüsselfund",
     effect: { kind: "schluessel", key: "rostig" },
   },
   {
@@ -251,51 +255,53 @@ export const BOARD_NODES: readonly BoardNode[] = [
 ];
 
 export const BOARD_EDGES: readonly BoardEdge[] = [
-  { from: "local-marktplatz", to: "local-museum", shortcut: false },
-  { from: "local-museum", to: "local-audi-forum", shortcut: false },
-  { from: "local-audi-forum", to: "local-weindorf", shortcut: false },
+  { from: "local-marktplatz", to: "local-museum", shortcut: false, cost: 0 },
+  { from: "local-museum", to: "local-audi-forum", shortcut: false, cost: 0 },
+  { from: "local-audi-forum", to: "local-weindorf", shortcut: false, cost: 0 },
+  { from: "local-weindorf", to: "local-stadtpark", shortcut: false, cost: 0 },
+  { from: "local-stadtpark", to: "local-ballei", shortcut: false, cost: 0 },
   {
-    from: "local-audi-forum",
-    to: "local-ballei",
+    from: "local-stadtpark",
+    to: "local-laube",
     shortcut: true,
-    label: "Abkürzung über die Ballei",
+    cost: BOARD_SHORTCUT_COST,
+    label: "Abkürzung über die Laube",
   },
-  { from: "local-weindorf", to: "local-stadtpark", shortcut: false },
-  { from: "local-ballei", to: "local-scheuerberg", shortcut: false },
-  { from: "local-stadtpark", to: "local-scheuerberg", shortcut: false },
-  { from: "local-scheuerberg", to: "local-scala", shortcut: false },
-  { from: "local-scala", to: "schluesselfund-heilbronn", shortcut: false },
+  { from: "local-ballei", to: "duell-neckar", shortcut: false, cost: 0 },
+  { from: "duell-neckar", to: "local-laube", shortcut: false, cost: 0 },
+  { from: "local-laube", to: "ereignis-neckar", shortcut: false, cost: 0 },
+  { from: "ereignis-neckar", to: "local-scheuerberg", shortcut: false, cost: 0 },
+  { from: "local-scheuerberg", to: "local-scala", shortcut: false, cost: 0 },
+  { from: "local-scala", to: "nacht-neckar", shortcut: false, cost: 0 },
+  { from: "nacht-neckar", to: "ereignis-boeckingen", shortcut: false, cost: 0 },
+  { from: "ereignis-boeckingen", to: "taler-runde-weg", shortcut: false, cost: 0 },
+  { from: "taler-runde-weg", to: "schluesselfund-golden", shortcut: false, cost: 0 },
+  { from: "schluesselfund-golden", to: "local-bukowski", shortcut: false, cost: 0 },
+  { from: "local-bukowski", to: "taler-runde-horkheim", shortcut: false, cost: 0 },
   {
-    from: "local-scala",
-    to: "local-bukowski",
+    from: "local-bukowski",
+    to: "schluesselfund-rostig",
     shortcut: true,
-    label: "Abkürzung über das Bukowski",
+    cost: BOARD_SHORTCUT_COST,
+    label: "Abkürzung über Horkheim",
   },
-  { from: "schluesselfund-heilbronn", to: "taler-runde-neckar", shortcut: false },
-  { from: "local-bukowski", to: "begegnung-neckar", shortcut: false },
-  { from: "taler-runde-neckar", to: "begegnung-neckar", shortcut: false },
-  { from: "begegnung-neckar", to: "local-laube", shortcut: false },
-  { from: "local-laube", to: "duell-boeckingen", shortcut: false },
-  { from: "duell-boeckingen", to: "minispiel-am-weg", shortcut: false },
-  { from: "minispiel-am-weg", to: "rast-am-weg", shortcut: false },
-  { from: "rast-am-weg", to: "taler-runde-schleuse", shortcut: false },
-  { from: "taler-runde-schleuse", to: "begegnung-schleuse", shortcut: false },
-  { from: "begegnung-schleuse", to: "schluesselfund-schleuse", shortcut: false },
-  { from: "schluesselfund-schleuse", to: "local-schleuse-horkheim", shortcut: false },
+  { from: "taler-runde-horkheim", to: "duell-horkheim", shortcut: false, cost: 0 },
+  { from: "duell-horkheim", to: "schluesselfund-rostig", shortcut: false, cost: 0 },
+  { from: "schluesselfund-rostig", to: "local-schleuse-horkheim", shortcut: false, cost: 0 },
 ];
 
 /**
  * Das wandernde Ziel „Horkheim-Schleuse" ist eine Marke, kein zweiter Ort.
  * Reihenfolge = Wanderrichtung; Position 0 ist der Start auf dem Finale.
+ * Die Route enthält bewusst keine Gabelung.
  */
 export const BOARD_GOAL_POSITIONS: readonly string[] = [
   "local-schleuse-horkheim",
   "local-marktplatz",
-  "local-museum",
-  "local-ballei",
-  "local-stadtpark",
-  "local-bukowski",
   "local-laube",
+  "local-scala",
+  "taler-runde-weg",
+  "schluesselfund-rostig",
 ];
 
 const nodesById = new Map<string, BoardNode>(BOARD_NODES.map((node) => [node.id, node]));
@@ -357,6 +363,10 @@ export function boardJunctions(): readonly BoardNode[] {
 export function boardJunctionOptions(id: string): readonly BoardEdge[] | null {
   const edges = boardOutgoingEdges(id);
   return edges.length === 2 ? edges : null;
+}
+
+export function boardNightNodes(): readonly BoardNode[] {
+  return BOARD_NODES.filter((node) => node.night === true);
 }
 
 /**
@@ -442,4 +452,8 @@ export function claimBoardGoal(current: string, nodeId: string): string {
     throw new Error(`Das Ziel steht auf ${boardNodeLabel(current)}, nicht auf ${boardNodeLabel(nodeId)}.`);
   }
   return nextBoardGoal(current);
+}
+
+export function boardGoalPositionsOnJunctions(): readonly string[] {
+  return BOARD_GOAL_POSITIONS.filter((id) => boardJunctionOptions(id) !== null);
 }
