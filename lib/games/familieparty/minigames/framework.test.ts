@@ -433,7 +433,8 @@ describe("FamilieParty – Minispiel im Raum", () => {
     const atEvent = rollFamilieParty(started, anna.id, T + 10, () => 0.2);
     expect(atEvent.positions[anna.id]).toBe(2);
     expect(atEvent.minigame?.gameId).toBeTruthy();
-    expect(atEvent.minigame?.status).toBe("wetten");
+    expect(atEvent.minigame?.status).toBe("angebot");
+    expect(atEvent.minigame?.offerEndsAt).toBe(T + 10 + 6_000);
     expect(atEvent.minigame?.resume).toBe("feld");
 
     const roundEnd = structuredClone(started);

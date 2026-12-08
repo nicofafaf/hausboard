@@ -2790,3 +2790,116 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+
+/* Übungsrunde 2.0: ruhiges Band, gemeinsames Angebot, Kernwerte. */
+.fp-practice-band {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.fp-practice-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.fp-practice-offer strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.fp-practice-offer p {
+  margin: 0;
+  max-width: 58ch;
+}
+
+.fp-practice-offer__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fp-practice-result {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.fp-game__record {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .fp-practice-offer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .fp-practice-offer__buttons .btn {
+    flex: 1 1 auto;
+    min-height: 48px;
+  }
+}
+
+.fp-records {
+  margin-top: 18px;
+}
+
+.fp-records h3 {
+  margin: 0 0 8px;
+}
+
+.fp-records ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-records li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.fp-records small {
+  opacity: 0.8;
+}
+
+.fp-game__timebar {
+  height: 10px;
+  margin: 0 0 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.fp-game__timebar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transition: width 0.2s linear;
+}

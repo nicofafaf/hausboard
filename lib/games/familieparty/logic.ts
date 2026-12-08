@@ -35,9 +35,13 @@ import {
   familiePartyItemPrice,
 } from "./items";
 import {
+  FAMILY_MINIGAME_BETTING_MS,
   FAMILY_MINIGAME_IDS,
+  FAMILY_MINIGAME_OFFER_MS,
   applyFamilyMinigameInput,
   evaluateFamilyMinigame,
+  familyMinigameMetaFor,
+  familyMinigamePracticeMs,
   pickFamilyMinigame,
   startFamilyMinigameRun,
   type FamilyMinigameId,
@@ -48,6 +52,7 @@ import type {
   FamilyMinigamePlayer,
   FamilyMinigameTeam,
 } from "./minigames/types";
+import { writeFamilyPartyRecords } from "./records";
 
 export const FAMILIE_PARTY_MIN_PLAYERS = 2;
 export const FAMILIE_PARTY_MAX_PLAYERS = 4;
@@ -490,7 +495,7 @@ function performMove(
   const result = applyField(next, playerId, now, shortcut);
   next.phase = "feld";
   if (result.kind === "event" && !next.minigame && !next.duel && next.minigameRound !== next.round) {
-    startFamiliePartyMinigame(next, result.fieldId, now, random, "feld");
+    startFamiliePartyMinigame(next, result.fieldId, now, random, "feld", undefined, { practice: true });
   }
 
   const tailwindText = tailwind ? " · Aufwind +1" : "";
@@ -590,7 +595,7 @@ export function resolveFamiliePartyField(
     const previousRound = next.round;
     if (next.round >= next.totalRounds) {
       if (next.minigameRound === next.round) return startFamiliePartyFinale(next, now);
-      startFamiliePartyMinigame(next, "rundenende", now, Math.random, "finale");
+      startFamiliePartyMinigame(next, "rundenende", now, Math.random, "finale", undefined, { practice: true });
       return next;
     }
     next.turnIndex = 0;
@@ -599,7 +604,7 @@ export function resolveFamiliePartyField(
     next.phaseAt = now;
     next.nextAt = null;
     if (next.minigameRound !== previousRound) {
-      startFamiliePartyMinigame(next, "rundenende", now, Math.random, "wurf");
+      startFamiliePartyMinigame(next, "rundenende", now, Math.random, "wurf", undefined, { practice: true });
       next.minigameRound = previousRound;
       return next;
     }
@@ -1021,16 +1026,19 @@ export function startFamiliePartyMinigame(
   random: () => number = Math.random,
   resume: "wurf" | "feld" | "finale" = "feld",
   forcedGameId?: FamilyMinigameId,
+  options: { practice?: boolean } = {},
 ): FamiliePartyRoom {
   if (room.minigame || room.duel) return room;
   const history = [...(room.minigameHistory ?? [])];
   if (history.length >= FAMILY_MINIGAME_IDS.length) history.length = 0;
   const gameId = forcedGameId ?? pickFamilyMinigame(history, random);
   const setup = minigameSetup(room, random);
+  const offer = options.practice ?? false;
+  const runStart = offer ? now + FAMILY_MINIGAME_OFFER_MS : now;
   const started = startFamilyMinigameRun(
     gameId,
     setup.participants,
-    now,
+    runStart,
     random,
     room.round,
     { mode: setup.mode, teams: setup.teams, teamDefinitions: setup.teamDefinitions },
@@ -1043,7 +1051,12 @@ export function startFamiliePartyMinigame(
     mode: setup.mode,
     teams: setup.teams,
     teamDefinitions: setup.teamDefinitions,
-    status: "wetten",
+    status: offer ? "angebot" : "wetten",
+    offerEndsAt: offer ? now + FAMILY_MINIGAME_OFFER_MS : null,
+    knownIds: [],
+    practiceRun: null,
+    practiceResult: null,
+    practiceGoal: familyMinigameMetaFor(gameId).goal,
     startsAt: now,
     bettingEndsAt: started.bettingEndsAt,
     countdownEndsAt: started.countdownEndsAt,
@@ -1059,14 +1072,154 @@ export function startFamiliePartyMinigame(
     evaluation: null,
     tv: null,
     phone: null,
+    recordLine: null,
+    newRecordIds: [],
   };
   room.minigame = minigame;
   room.minigameHistory = [...history, gameId];
   room.minigameRound = room.round;
-  room.nextAt = minigame.bettingEndsAt;
-  room.lastEvent = `${minigame.title}: 5 Sekunden Wetten, dann Countdown und Aufgabe.`;
+  room.nextAt = minigame.offerEndsAt ?? minigame.bettingEndsAt;
+  room.lastEvent = offer
+    ? `${minigame.title}: Erst üben? 6 Sekunden Entscheidung, dann Wetten.`
+    : `${minigame.title}: 5 Sekunden Wetten, dann Countdown und Aufgabe.`;
   log(room, now, room.lastEvent);
   return room;
+}
+
+/** Übungsangebot: „üben“ startet dieselbe Bühne, „kenne ich“ merkt nur. */
+export function decideFamiliePartyPractice(
+  room: FamiliePartyRoom,
+  playerId: string,
+  decision: "ueben" | "kenne",
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  if (room.duel) throw new Error("Erst das Duell beenden.");
+  const game = room.minigame;
+  if (!game || game.status !== "angebot") throw new Error("Gerade wird keine Übung angeboten.");
+  if (now > (game.offerEndsAt ?? now)) throw new Error("Das Übungsangebot ist vorbei.");
+  if (!game.ranking.includes(playerId)) throw new Error("Du bist nicht in diesem Minispiel.");
+
+  const next = structuredClone(room);
+  const current = next.minigame!;
+  if (decision === "kenne") {
+    current.knownIds = [...new Set([...current.knownIds, playerId])];
+    const allKnown = current.ranking.every((id) => current.knownIds.includes(id));
+    if (allKnown) {
+      // Nicht bis zum Angebotsende warten: Die Wetten bekommen ihre vollen
+      // fünf Sekunden ab jetzt, nicht den Rest eines verschobenen Fensters.
+      const real = startFamilyMinigameRun(
+        current.gameId,
+        current.run.players,
+        now,
+        Math.random,
+        room.round,
+        { mode: current.mode, teams: current.teams, teamDefinitions: current.teamDefinitions },
+      );
+      current.status = "wetten";
+      current.offerEndsAt = null;
+      current.run = real.run;
+      current.startsAt = now;
+      current.bettingEndsAt = real.bettingEndsAt;
+      current.countdownEndsAt = real.countdownEndsAt;
+      current.endsAt = real.endsAt;
+      next.nextAt = real.bettingEndsAt;
+      next.lastEvent = `${current.title}: Alle kennen es – Wetten, dann Aufgabe.`;
+      log(next, now, next.lastEvent);
+    }
+    return next;
+  }
+
+  const practice = startFamilyMinigameRun(
+    current.gameId,
+    current.run.players,
+    now - FAMILY_MINIGAME_BETTING_MS,
+    Math.random,
+    room.round,
+    {
+      mode: current.mode,
+      teams: current.teams,
+      teamDefinitions: current.teamDefinitions,
+      durationMs: familyMinigamePracticeMs(current.gameId),
+      practice: true,
+    },
+  );
+  current.status = "uebung";
+  current.offerEndsAt = null;
+  current.practiceRun = practice.run;
+  current.practiceResult = null;
+  current.countdownEndsAt = practice.countdownEndsAt;
+  current.endsAt = practice.endsAt;
+  next.nextAt = practice.endsAt;
+  next.lastEvent = `${current.title}: Übung · zählt nicht.`;
+  log(next, now, next.lastEvent);
+  return next;
+}
+
+/** „Nochmal üben“ startet die Übungsrunde neu; „Weiter“ bestätigt nur die Host-Person. */
+export function practiceFamiliePartyMinigame(
+  room: FamiliePartyRoom,
+  playerId: string,
+  action: "nochmal" | "weiter",
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  if (room.duel) throw new Error("Erst das Duell beenden.");
+  const game = room.minigame;
+  if (!game || game.status !== "uebung") throw new Error("Gerade läuft keine Übung.");
+  if (action === "weiter" && room.hostId !== playerId) {
+    throw new Error("Weiter bestätigt die Gastgeber-Person am TV.");
+  }
+  if (action === "weiter" && !game.practiceResult) throw new Error("Die Übungsrunde läuft noch.");
+
+  const next = structuredClone(room);
+  const current = next.minigame!;
+  if (action === "nochmal") {
+    const practice = startFamilyMinigameRun(
+      current.gameId,
+      current.run.players,
+      now - FAMILY_MINIGAME_BETTING_MS,
+      Math.random,
+      room.round,
+      {
+        mode: current.mode,
+        teams: current.teams,
+        teamDefinitions: current.teamDefinitions,
+        durationMs: familyMinigamePracticeMs(current.gameId),
+        practice: true,
+      },
+    );
+    current.practiceRun = practice.run;
+    current.practiceResult = null;
+    current.countdownEndsAt = practice.countdownEndsAt;
+    current.endsAt = practice.endsAt;
+    next.nextAt = practice.endsAt;
+    next.lastEvent = `${current.title}: Nochmal üben.`;
+    log(next, now, next.lastEvent);
+    return next;
+  }
+
+  const real = startFamilyMinigameRun(
+    current.gameId,
+    current.run.players,
+    now,
+    Math.random,
+    room.round,
+    { mode: current.mode, teams: current.teams, teamDefinitions: current.teamDefinitions },
+  );
+  current.status = "wetten";
+  current.practiceRun = null;
+  current.practiceResult = null;
+  current.run = real.run;
+  current.startsAt = now;
+  current.bettingEndsAt = real.bettingEndsAt;
+  current.countdownEndsAt = real.countdownEndsAt;
+  current.endsAt = real.endsAt;
+  current.bets = [];
+  next.nextAt = real.bettingEndsAt;
+  next.lastEvent = `${current.title}: Weiter – jetzt zählt es. 5 Sekunden Wetten.`;
+  log(next, now, next.lastEvent);
+  return next;
 }
 
 /** Einsatz 1 bis 10 Taler; Schlüssel werden nie angefasst. */
@@ -1131,10 +1284,25 @@ export function inputFamiliePartyMinigame(
 ): FamiliePartyRoom {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   const game = room.minigame;
-  if (!game || game.status !== "lauf") throw new Error("Gerade läuft kein Minispiel.");
+  if (!game || (game.status !== "lauf" && game.status !== "uebung")) {
+    throw new Error("Gerade läuft kein Minispiel.");
+  }
   if (!game.ranking.includes(playerId)) throw new Error("Du bist nicht in diesem Minispiel.");
   const next = structuredClone(room);
-  next.minigame!.run = applyFamilyMinigameInput(game.run, playerId, input, now);
+  if (game.status === "uebung" && next.minigame!.practiceRun) {
+    next.minigame!.practiceRun = applyFamilyMinigameInput(
+      next.minigame!.practiceRun!,
+      playerId,
+      input,
+      now,
+    );
+    next.minigame!.endsAt = next.minigame!.practiceRun.endsAt;
+    next.nextAt = next.minigame!.practiceRun.endsAt;
+  } else {
+    next.minigame!.run = applyFamilyMinigameInput(game.run, playerId, input, now);
+    next.minigame!.endsAt = next.minigame!.run.endsAt;
+    next.nextAt = next.minigame!.run.endsAt;
+  }
   next.updatedAt = now;
   const name = next.players.find((player) => player.id === playerId)?.name ?? "Jemand";
   next.lastEvent = `${name} spielt ${game.title}.`;
@@ -1181,6 +1349,15 @@ function resolveFamiliePartyMinigame(room: FamiliePartyRoom, now: number): void 
         .filter((name): name is string => Boolean(name)),
     },
   ];
+  const records = writeFamilyPartyRecords({
+    gameId: game.gameId,
+    partyId: room.code,
+    at: now,
+    evaluation,
+    practice: false,
+  });
+  game.recordLine = records.line;
+  game.newRecordIds = records.newRecordIds;
   game.status = "ergebnis";
   game.resultAt = now;
   room.nextAt = now + FAMILIE_PARTY_MINIGAME_RESULT_MS;
@@ -1196,6 +1373,8 @@ function nextOverlayAt(room: FamiliePartyRoom): number | null {
   if (room.duel) return room.duel.endsAt;
   const game = room.minigame;
   if (!game) return null;
+  if (game.status === "angebot") return game.offerEndsAt;
+  if (game.status === "uebung") return game.practiceResult ? null : game.practiceRun?.endsAt ?? null;
   if (game.status === "wetten") return game.bettingEndsAt;
   if (game.status === "lauf") return game.endsAt;
   if (game.resultAt !== null) return game.resultAt + FAMILIE_PARTY_MINIGAME_RESULT_MS;
@@ -1345,7 +1524,15 @@ export function openFamiliePartyMinigame(
   assertNoOpenOverlay(room);
   const field = cityFieldByIndex(room.positions[playerId] ?? CITY_START_INDEX);
   if (field?.kind !== "event") throw new Error("Die Glücksrunde startet an einem Ereignisfeld.");
-  return startFamiliePartyMinigame(room, field.id, now, random, room.phase === "wurf" ? "wurf" : "feld");
+  return startFamiliePartyMinigame(
+    room,
+    field.id,
+    now,
+    random,
+    room.phase === "wurf" ? "wurf" : "feld",
+    undefined,
+    { practice: true },
+  );
 }
 
 export function advanceFamilieParty(
@@ -1378,6 +1565,24 @@ export function advanceFamilieParty(
   }
   const game = next.minigame;
   if (game) {
+    if (game.status === "angebot" && game.offerEndsAt !== null && now >= game.offerEndsAt) {
+      game.status = "wetten";
+      game.offerEndsAt = null;
+      next.nextAt = game.bettingEndsAt;
+      next.lastEvent = `${game.title}: Keine Übung gewählt – die Wetten laufen.`;
+      log(next, now, next.lastEvent);
+    }
+    if (
+      game.status === "uebung" &&
+      game.practiceRun &&
+      !game.practiceResult &&
+      now >= game.practiceRun.endsAt
+    ) {
+      game.practiceResult = evaluateFamilyMinigame(game.practiceRun, now);
+      next.nextAt = null;
+      next.lastEvent = `${game.title}: Übung vorbei – zählt nicht.`;
+      log(next, now, next.lastEvent);
+    }
     if (game.status === "wetten" && now >= game.bettingEndsAt) {
       game.status = "lauf";
       next.nextAt = game.endsAt;

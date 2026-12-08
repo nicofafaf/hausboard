@@ -7,6 +7,7 @@
  */
 import type {
   FamilyMinigameContext,
+  FamilyMinigameCoreValue,
   FamilyMinigameEvaluation,
   FamilyMinigameId,
   FamilyMinigameInput,
@@ -167,6 +168,29 @@ function validRows(rows: FamilyMinigameRow[]): FamilyMinigameRow[] {
   return rows.filter((row) => row.valid);
 }
 
+function addCoreValues(
+  evaluation: FamilyMinigameEvaluation,
+  players: FamilyMinigamePlayer[],
+  valueOf: (playerId: string) => { value: number; display: string },
+  unit: string,
+  better: "lower" | "higher",
+): void {
+  evaluation.coreValues = Object.fromEntries(
+    players.map((player) => {
+      const entry = valueOf(player.id);
+      return [
+        player.id,
+        {
+          value: entry.value,
+          display: entry.display,
+          unit,
+          better,
+        } satisfies FamilyMinigameCoreValue,
+      ];
+    }),
+  );
+}
+
 /* --------------------------------------------------------------------------
  * 6. Schleusen-Wärter – Dosieren
  * ------------------------------------------------------------------------ */
@@ -276,6 +300,22 @@ const schleusenwaerter: FamilyMinigameModule<SluiceState> = {
     });
     const evaluation = scoreFlagship(rows, players, state.mode, state.teams);
     evaluation.solution = "Drei Schleusungen: 0–5 cm = 2, 6–12 cm = 1, darüber 0.";
+    addCoreValues(
+      evaluation,
+      players,
+      (playerId) => {
+        const current = sluiceSettle(state.players[playerId], now);
+        const results = [...current.results];
+        if (!current.done && current.gate < state.targets.length && current.fill > 0) {
+          const deviation = Math.abs(current.fill - state.targets[current.gate]);
+          results.push({ deviation, points: deviation <= 5 ? 2 : deviation <= 12 ? 1 : 0 });
+        }
+        const deviation = Math.round(results.reduce((sum, entry) => sum + entry.deviation, 0));
+        return { value: deviation, display: `${deviation} cm` };
+      },
+      "cm",
+      "lower",
+    );
     return evaluation;
   },
   tv(state, players, now, phase, evaluation) {
@@ -412,6 +452,17 @@ const glockentakt: FamilyMinigameModule<BellState> = {
     });
     const evaluation = scoreFlagship(rows, players, state.mode, state.teams);
     evaluation.solution = "Perfekt = 1, gut = 0,5, daneben = 0. Die letzten vier Schläge sind alle Glocken.";
+    addCoreValues(
+      evaluation,
+      players,
+      (playerId) => {
+        const progress = state.players[playerId];
+        const hits = progress.perfect + progress.good * 0.5;
+        return { value: hits, display: `${hits} Treffer` };
+      },
+      "Treffer",
+      "higher",
+    );
     return evaluation;
   },
   tv(state, players, now, phase, evaluation) {
@@ -529,6 +580,16 @@ const basstakt: FamilyMinigameModule<BassState> = {
     });
     const evaluation = scoreFlagship(rows, players, state.mode, state.teams);
     evaluation.solution = "Nicht schneller werden: Tempodrift zählt stärker als ein einzelner Fehler.";
+    addCoreValues(
+      evaluation,
+      players,
+      (playerId) => {
+        const progress = state.players[playerId];
+        return { value: progress.index, display: `${progress.index} Treffer` };
+      },
+      "Treffer",
+      "higher",
+    );
     return evaluation;
   },
   tv(state, players, now, phase, evaluation) {
@@ -576,87 +637,156 @@ const basstakt: FamilyMinigameModule<BassState> = {
 
 interface BlitzState extends BaseState {
   goAt: number;
-  taps: { playerId: string; at: number; ms: number }[];
+  goTimes: number[];
+  taps: { playerId: string; at: number; ms: number; round: number }[];
   earlyIds: string[];
+  earlyRounds: { playerId: string; round: number }[];
+}
+
+const BLITZ_ROUND_MS = 5_000;
+const BLITZ_ROUNDS = 3;
+
+function blitzRound(state: BlitzState, at: number): number {
+  return Math.max(0, Math.min(BLITZ_ROUNDS - 1, Math.floor((at - state.playAt) / BLITZ_ROUND_MS)));
+}
+
+function blitzWins(state: BlitzState, playerId: string): number {
+  let wins = 0;
+  for (let round = 0; round < BLITZ_ROUNDS; round += 1) {
+    if (state.earlyRounds.some((entry) => entry.playerId === playerId && entry.round === round)) continue;
+    const taps = state.taps.filter(
+      (tap) =>
+        tap.round === round &&
+        !state.earlyRounds.some((entry) => entry.playerId === tap.playerId && entry.round === round),
+    );
+    const fastest = [...taps].sort((a, b) => a.ms - b.ms)[0];
+    if (fastest?.playerId === playerId) wins += 1;
+  }
+  return wins;
 }
 
 const blitzduell: FamilyMinigameModule<BlitzState> = {
   id: "blitzduell",
   title: "Blitzduell",
-  description: "Warten, Signal sehen, zuerst tippen. Fehlstart ist eine Niederlage.",
+  description: "Drei kurze Duelle: Warten, Signal sehen, zuerst tippen. Wer zuerst zwei Runden hat, gewinnt.",
   durationMs: 15_000,
   start(context) {
+    const goTimes = Array.from({ length: BLITZ_ROUNDS }, (_, round) =>
+      context.playAt + round * BLITZ_ROUND_MS + 1_200 + Math.floor(context.random() * 2_500),
+    );
     return {
       mode: context.mode,
       teams: context.teams,
       teamDefinitions: context.teamDefinitions,
       playAt: context.playAt,
-      goAt: Math.min(context.endsAt - 1_000, context.playAt + 1_200 + Math.floor(context.random() * 3_000)),
+      goAt: goTimes[0],
+      goTimes,
       taps: [],
       earlyIds: [],
+      earlyRounds: [],
     };
   },
   input(state, playerId, input, at) {
     if (input.kind !== "tap") return state;
-    if (at < state.goAt) {
-      if (state.earlyIds.includes(playerId)) return state;
-      return { ...clone(state), earlyIds: [...state.earlyIds, playerId] };
+    const round = blitzRound(state, at);
+    if (at < state.goTimes[round]) {
+      if (state.earlyRounds.some((entry) => entry.playerId === playerId && entry.round === round)) return state;
+      return {
+        ...clone(state),
+        goAt: state.goTimes[round],
+        earlyIds: state.earlyIds.includes(playerId) ? state.earlyIds : [...state.earlyIds, playerId],
+        earlyRounds: [...state.earlyRounds, { playerId, round }],
+      };
     }
-    if (state.taps.some((tap) => tap.playerId === playerId)) return state;
+    if (state.taps.some((tap) => tap.playerId === playerId && tap.round === round)) return state;
     return {
       ...clone(state),
-      taps: [...state.taps, { playerId, at, ms: Math.max(0, at - state.goAt) }],
+      goAt: state.goTimes[round],
+      taps: [...state.taps, { playerId, at, ms: Math.max(0, at - state.goTimes[round]), round }],
     };
   },
   evaluate(state, players) {
+    const wins: Record<string, number> = Object.fromEntries(players.map((player) => [player.id, 0]));
+    const totalMs: Record<string, number> = Object.fromEntries(players.map((player) => [player.id, 0]));
+    for (let round = 0; round < BLITZ_ROUNDS; round += 1) {
+      const roundTaps = state.taps.filter((tap) => tap.round === round);
+      const early = state.earlyRounds.filter((entry) => entry.round === round).map((entry) => entry.playerId);
+      const valid = roundTaps.filter((tap) => !early.includes(tap.playerId));
+      const winner = [...valid].sort((a, b) => a.ms - b.ms)[0];
+      if (winner) wins[winner.playerId] = (wins[winner.playerId] ?? 0) + 1;
+      for (const tap of roundTaps) totalMs[tap.playerId] = (totalMs[tap.playerId] ?? 0) + tap.ms;
+    }
     const rows = players.map((player) => {
-      const early = state.earlyIds.includes(player.id);
-      const tap = state.taps.find((entry) => entry.playerId === player.id);
+      const playerTaps = state.taps.filter((tap) => tap.playerId === player.id);
+      const playerEarly = state.earlyRounds.filter((entry) => entry.playerId === player.id).length;
       return {
         playerId: player.id,
         name: player.name,
-        score: early || !tap ? 0 : 1_000_000 - tap.ms,
-        label: early ? "Fehlstart" : tap ? `${tap.ms} ms` : "nicht getippt",
-        valid: !early && Boolean(tap),
+        score: (wins[player.id] ?? 0) * 1_000_000 + (playerTaps.length > 0 ? 100_000 - totalMs[player.id] : -playerEarly),
+        label: `${wins[player.id] ?? 0} von ${BLITZ_ROUNDS} Runden${playerEarly ? ` · ${playerEarly} Fehlstart` : ""}`,
+        valid: playerTaps.length > 0,
       };
     });
     const evaluation = scoreFlagship(rows, players, state.mode, state.teams);
-    const winner = validRows(rows).sort((a, b) => b.score - a.score)[0];
-    evaluation.solution = winner ? `${winner.name} war zuerst.` : "Niemand hat gültig getippt.";
+    const winner = [...evaluation.rows].sort((a, b) => b.score - a.score)[0];
+    if (winner) {
+      evaluation.winnerIds = [winner.playerId];
+      evaluation.tiedTop = false;
+      evaluation.solution = `${winner.name} gewinnt Best of 3 mit ${wins[winner.playerId] ?? 0} Rundensiegen.`;
+    } else {
+      evaluation.solution = "Niemand hat getippt.";
+    }
+    addCoreValues(
+      evaluation,
+      players,
+      (playerId) => ({ value: wins[playerId] ?? 0, display: `${wins[playerId] ?? 0} Siege` }),
+      "Siege",
+      "higher",
+    );
     return evaluation;
   },
   tv(state, players, now, phase, evaluation) {
-    const armed = now >= state.goAt;
+    const round = blitzRound(state, now);
+    const goAt = state.goTimes[round] ?? state.goAt;
+    const armed = now >= goAt;
     return baseTv(
       "blitzduell",
       phase,
       state.mode,
       "Blitzduell",
-      phase === "result" ? "Die Stille ist vorbei." : armed ? "JETZT!" : "Warten. Nicht tippen.",
-      "Fehlstart = Niederlage",
-      [{ label: "Warten", tone: armed ? "idle" : "active" }, { label: "JETZT", tone: armed ? "active" : "hidden" }],
+      phase === "result" ? "Best of 3 ist vorbei." : armed ? "JETZT!" : "Warten. Nicht tippen.",
+      phase === "result"
+        ? (evaluation?.solution ?? "Aufgelöst.")
+        : `Runde ${round + 1} von ${BLITZ_ROUNDS} · Fehlstart verliert die Runde.`,
+      [
+        { label: `Runde ${round + 1}`, tone: "active" },
+        { label: "JETZT", tone: armed ? "active" : "hidden" },
+      ],
       2,
       players.map((player) => {
-        const early = state.earlyIds.includes(player.id);
-        const tap = state.taps.find((entry) => entry.playerId === player.id);
+        const early = state.earlyRounds.some((entry) => entry.playerId === player.id && entry.round === round);
+        const tap = state.taps.find((entry) => entry.playerId === player.id && entry.round === round);
         const row = evaluation?.rows.find((entry) => entry.playerId === player.id);
         return {
           playerId: player.id,
           name: player.name,
           status: phase === "result" ? row?.label ?? "–" : early ? "Fehlstart" : tap ? `${tap.ms} ms` : armed ? "bereit" : "wartet",
+          value: `${blitzWins(state, player.id)} Siege`,
           tone: phase === "result" ? (row?.valid ? "good" : "bad") : early ? "bad" : tap ? "good" : "waiting",
         };
       }),
     );
   },
-  phone(state, playerId, _players, _now, phase) {
-    const early = state.earlyIds.includes(playerId);
-    const tap = state.taps.find((entry) => entry.playerId === playerId);
-    return basePhone("blitzduell", phase, "Blitzduell", "Warte auf das Signal. Ein Tipp.", "tap", {
+  phone(state, playerId, _players, now, phase) {
+    const round = blitzRound(state, now);
+    const early = state.earlyRounds.some((entry) => entry.playerId === playerId && entry.round === round);
+    const tap = state.taps.find((entry) => entry.playerId === playerId && entry.round === round);
+    return basePhone("blitzduell", phase, "Blitzduell", "Warte auf das Signal. Ein Tipp pro Runde.", "tap", {
       hand: "Ein großer Knopf für den rechten Daumen.",
+      detail: `Runde ${round + 1} von ${BLITZ_ROUNDS}`,
       disabled: phase !== "task" || early || Boolean(tap),
       submitted: early || Boolean(tap),
-      status: early ? "Fehlstart – Niederlage." : tap ? `${tap.ms} ms gespeichert.` : "Noch nicht tippen.",
+      status: early ? "Fehlstart – diese Runde verloren." : tap ? `${tap.ms} ms gespeichert.` : "Noch nicht tippen.",
     });
   },
 };
@@ -668,13 +798,21 @@ const blitzduell: FamilyMinigameModule<BlitzState> = {
 interface BlindState extends BaseState {
   targetMs: number;
   taps: Record<string, number | null>;
+  roundStops: { playerId: string; round: number; ms: number }[];
+}
+
+const BLIND_ROUND_MS = 6_000;
+const BLIND_ROUNDS = 3;
+
+function blindRound(state: BlindState, at: number): number {
+  return Math.max(0, Math.min(BLIND_ROUNDS - 1, Math.floor((at - state.playAt) / BLIND_ROUND_MS)));
 }
 
 const blindstopp: FamilyMinigameModule<BlindState> = {
   id: "blindstopp",
   title: "Blind-Stopp",
-  description: "Stoppe den verdeckten Countdown möglichst genau bei fünf Sekunden.",
-  durationMs: 15_000,
+  description: "Drei kurze Durchgänge: Stoppe den verdeckten Countdown möglichst genau bei fünf Sekunden. Wer zuerst zwei Runden hat, gewinnt.",
+  durationMs: 18_000,
   start(context) {
     return {
       mode: context.mode,
@@ -683,59 +821,103 @@ const blindstopp: FamilyMinigameModule<BlindState> = {
       playAt: context.playAt,
       targetMs: 5_000,
       taps: Object.fromEntries(context.players.map((player) => [player.id, null])),
+      roundStops: [],
     };
   },
   input(state, playerId, input, at) {
     if (input.kind !== "tap") return state;
-    if (!(playerId in state.taps) || state.taps[playerId] !== null) return state;
-    return { ...clone(state), taps: { ...state.taps, [playerId]: Math.max(0, at - state.playAt) } };
+    if (!(playerId in state.taps)) return state;
+    const round = blindRound(state, at);
+    if (state.roundStops.some((entry) => entry.playerId === playerId && entry.round === round)) return state;
+    const ms = Math.max(0, at - state.playAt - round * BLIND_ROUND_MS);
+    const next = clone(state);
+    next.roundStops = [...next.roundStops, { playerId, round, ms }];
+    if (next.taps[playerId] === null) next.taps[playerId] = ms;
+    return next;
   },
   evaluate(state, players) {
+    const wins: Record<string, number> = Object.fromEntries(players.map((player) => [player.id, 0]));
+    const totalDeviation: Record<string, number> = Object.fromEntries(players.map((player) => [player.id, 0]));
+    for (let round = 0; round < BLIND_ROUNDS; round += 1) {
+      const stops = players
+        .map((player) => ({
+          player,
+          stop: state.roundStops.find((entry) => entry.playerId === player.id && entry.round === round),
+        }))
+        .filter((entry) => entry.stop);
+      const closest = [...stops].sort(
+        (a, b) => Math.abs(a.stop!.ms - state.targetMs) - Math.abs(b.stop!.ms - state.targetMs),
+      )[0];
+      if (closest) wins[closest.player.id] = (wins[closest.player.id] ?? 0) + 1;
+      for (const player of players) {
+        const stop = state.roundStops.find((entry) => entry.playerId === player.id && entry.round === round);
+        totalDeviation[player.id] = (totalDeviation[player.id] ?? 0) + (stop ? Math.abs(stop.ms - state.targetMs) : BLIND_ROUND_MS);
+      }
+    }
     const rows = players.map((player) => {
-      const tap = state.taps[player.id];
+      const playerStops = state.roundStops.filter((entry) => entry.playerId === player.id);
       return {
         playerId: player.id,
         name: player.name,
-        score: tap === null ? 0 : 1_000_000 - Math.abs(tap - state.targetMs),
-        label: tap === null ? "nicht gestoppt" : `${(tap / 1000).toFixed(2)} s · ${Math.abs(tap - state.targetMs)} ms daneben`,
-        valid: tap !== null,
+        score: (wins[player.id] ?? 0) * 1_000_000 - totalDeviation[player.id],
+        label: `${wins[player.id] ?? 0} Runden · ${totalDeviation[player.id]} ms daneben`,
+        valid: playerStops.length > 0,
       };
     });
     const evaluation = scoreFlagship(rows, players, state.mode, state.teams);
-    evaluation.solution = "Ziel: 5,00 Sekunden. Die Uhr war nie sichtbar.";
+    const winner = [...evaluation.rows].sort((a, b) => b.score - a.score)[0];
+    if (winner) {
+      evaluation.winnerIds = [winner.playerId];
+      evaluation.tiedTop = false;
+      evaluation.solution = `${winner.name} gewinnt Best of 3 nach Runden; Ziel war 5,00 s.`;
+    } else {
+      evaluation.solution = "Ziel: 5,00 Sekunden. Niemand hat gestoppt.";
+    }
+    addCoreValues(
+      evaluation,
+      players,
+      (playerId) => ({
+        value: totalDeviation[playerId] ?? 0,
+        display: `${totalDeviation[playerId] ?? 0} ms · ${wins[playerId] ?? 0} Runden`,
+      }),
+      "ms",
+      "lower",
+    );
     return evaluation;
   },
   tv(state, players, now, phase, evaluation) {
-    const pulse = Math.max(0.6, 1 - Math.abs(((now - state.playAt) % 2_000) - 1_000) / 2_000);
+    const round = blindRound(state, now);
     return baseTv(
       "blindstopp",
       phase,
       state.mode,
       "Blind-Stopp",
-      phase === "result" ? "Die Auflösung." : "Stoppe bei fünf Sekunden. Keine Uhr.",
+      phase === "result" ? "Die Auflösung." : `Runde ${round + 1} von ${BLIND_ROUNDS}: Stoppe bei fünf Sekunden. Keine Uhr.`,
       "Der Kreis atmet. Dein Gefühl entscheidet.",
       [{ label: phase === "result" ? "5,00 s" : "●", tone: phase === "result" ? "good" : "active" }],
       1,
       players.map((player) => {
-        const tap = state.taps[player.id];
+        const stop = state.roundStops.find((entry) => entry.playerId === player.id && entry.round === round);
         const row = evaluation?.rows.find((entry) => entry.playerId === player.id);
         return {
           playerId: player.id,
           name: player.name,
-          status: phase === "result" ? row?.label ?? "–" : tap === null ? "wartet" : "gestoppt",
-          value: tap === null ? "?" : `${(tap / 1000).toFixed(2)}`,
-          tone: phase === "result" ? (row?.valid ? "good" : "bad") : tap === null ? "waiting" : "done",
+          status: phase === "result" ? row?.label ?? "–" : stop ? "gestoppt" : "wartet",
+          value: stop ? `${(stop.ms / 1000).toFixed(2)}` : "?",
+          tone: phase === "result" ? (row?.valid ? "good" : "bad") : stop ? "done" : "waiting",
         };
       }),
     );
   },
-  phone(state, playerId, _players, _now, phase) {
-    const tap = state.taps[playerId];
+  phone(state, playerId, _players, now, phase) {
+    const round = blindRound(state, now);
+    const stop = state.roundStops.find((entry) => entry.playerId === playerId && entry.round === round);
     return basePhone("blindstopp", phase, "Blind-Stopp", "Stoppe bei fünf Sekunden. Keine Uhr am Handy.", "tap", {
       hand: "Ein Knopf. Kein Zähler, keine Zahl.",
-      disabled: phase !== "task" || tap !== null,
-      submitted: tap !== null,
-      status: tap !== null ? "Gestoppt. Warte auf die Auflösung." : "Fünf Sekunden im Gefühl.",
+      detail: `Runde ${round + 1} von ${BLIND_ROUNDS}`,
+      disabled: phase !== "task" || Boolean(stop),
+      submitted: Boolean(stop),
+      status: stop ? "Gestoppt. Warte auf die nächste Runde." : "Fünf Sekunden im Gefühl.",
     });
   },
 };

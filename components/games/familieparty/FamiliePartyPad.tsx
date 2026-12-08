@@ -21,6 +21,7 @@ import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import type { FamiliePartyItemId, FamiliePartyKeys } from "@/lib/games/types";
 import type { FamilyMinigamePhoneTask } from "@/lib/games/familieparty/minigames/types";
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
+import RecordTone from "./RecordTone";
 
 interface Props {
   room: PublicRoom;
@@ -371,7 +372,7 @@ function MinigamePanel({
   now: number;
 }) {
   const game = fp.minigame;
-  const clock = useClock(game?.status === "lauf");
+  const clock = useClock(game?.status === "lauf" || game?.status === "uebung");
   if (!game) return null;
   const result = game.result;
   const effectiveNow = Math.max(now, clock);
@@ -395,10 +396,39 @@ function MinigamePanel({
         Minispiel · {game.mode === "team" ? "Team" : game.mode === "duel" ? "Duell" : "Jeder gegen jeden"}
       </p>
       <h3>{game.title}</h3>
-      {game.status !== "ergebnis" ? (
-        <FamiliePartyPracticeOffer gameId={game.gameId} playerId={meId} view="pad" />
+      {game.status === "uebung" ? (
+        <p className="fp-practice-band" role="status">
+          Übung · zählt nicht
+        </p>
       ) : null}
-      {game.status === "wetten" ? (
+      {game.status === "angebot" ? (
+        <FamiliePartyPracticeOffer
+          gameId={game.gameId}
+          code={code}
+          playerId={meId}
+          view="pad"
+        />
+      ) : null}
+      {game.status === "uebung" && game.practice?.result ? (
+        <div className="fp-practice-result">
+          <p className="gamepad__hint">Übung vorbei. Kein Taler, kein Rekord – nur euer Kernwert.</p>
+          <ul className="fp-pad__odds">
+            {game.practice.result.rows.map((row) => (
+              <li key={row.playerId}>
+                <span>{row.name}</span>
+                <strong>{row.value}</strong>
+              </li>
+            ))}
+          </ul>
+          {game.practice.result.hitRate ? (
+            <p className="gamepad__hint">Trefferquote: {game.practice.result.hitRate}</p>
+          ) : null}
+          <p className="gamepad__hint">{game.practice.result.goal}</p>
+          <a className="btn btn--quiet" href="#tv">
+            Weiter am TV
+          </a>
+        </div>
+      ) : game.status === "wetten" ? (
         <>
           <p className="fp-pad__duel-time">
             Wettfenster: noch {secondsLeft(game.bettingEndsAt, effectiveNow)} Sekunden
@@ -445,7 +475,7 @@ function MinigamePanel({
             </form>
           )}
         </>
-      ) : game.status === "lauf" ? (
+      ) : game.status === "lauf" || game.status === "uebung" ? (
         effectiveNow < game.countdownEndsAt ? (
           <p className="fp-pad__status" role="status" aria-live="assertive">
             Countdown: {secondsLeft(game.countdownEndsAt, effectiveNow)} · Handy bereit machen.
@@ -462,6 +492,13 @@ function MinigamePanel({
               ? result.ranking.map((row) => `${row.name}: +${row.award} Taler`).join(" · ")
               : "Diesmal ohne gültige Wertung."}
           </p>
+          {result.recordLine ? (
+            <p className="gamepad__hint">
+              <RecordTone active={result.newRecordIds.includes(meId)} />
+              {result.newRecordIds.includes(meId) ? "Neuer Rekord! " : ""}
+              {result.recordLine}
+            </p>
+          ) : null}
           {result.solution ? <p className="gamepad__hint">Auflösung: {result.solution}</p> : null}
           {result.consolationIds.includes(meId) ? (
             <p className="gamepad__hint">Trost-Taler: +1 Taler, weil du unter 5 Talern lagst.</p>

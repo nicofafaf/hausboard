@@ -2,8 +2,10 @@ import Link from "next/link";
 import AreaPage from "@/components/shell/AreaPage";
 import Welcome from "@/components/Welcome";
 import { getViewer } from "@/lib/auth";
-import { createGameAction } from "@/lib/gameActions";
+import { createFamiliePartyAction, createGameAction } from "@/lib/gameActions";
 import { eveningAction, gameCards, gameCatalog } from "@/lib/shell/games";
+import { familyMinigameCatalog } from "@/lib/games/familieparty/minigames/framework";
+import { gameRecordSummary } from "@/lib/games/familieparty/records";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +19,9 @@ export default async function GamesAreaPage() {
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
   const guest = viewer.kind === "guest";
+  const playerId = viewer.kind === "family" ? `p:${viewer.personId}` : null;
   const games = gameCatalog();
+  const practiceCatalog = familyMinigameCatalog();
   const action = eveningAction();
 
   return (
@@ -42,10 +46,33 @@ export default async function GamesAreaPage() {
               </li>
             ))}
           </ul>
-          <Link className="areapage__action games__practice" href="/familieparty/uebung">
-            Übungsmodus
-            <small>Schleusen-Wärter, Glocken-Takt, Bass-Takt, Blitzduell und Blind-Stopp ohne Einsatz üben</small>
-          </Link>
+          <form action={createFamiliePartyAction} className="areapage__form games__practice">
+            <input type="hidden" name="mode" value="family" />
+            <input type="hidden" name="duration" value="20" />
+            <input type="hidden" name="players" value="4" />
+            <button type="submit" className="areapage__action">
+              Gemeinsame Übungsrunde
+              <small>
+                Gleicher Raum, gleiche Bühne wie eine Lobby. Beim Minispiel „Üben“ wählen – ohne
+                Wetten, Taler oder Rekord.
+              </small>
+            </button>
+          </form>
+          <section className="fp-records" aria-label="Familienrekorde">
+            <h3>Rekordbuch</h3>
+            <ul>
+              {practiceCatalog.map((entry) => {
+                const summary = gameRecordSummary(entry.id, playerId);
+                return (
+                  <li key={entry.id}>
+                    <strong>{entry.title}</strong>
+                    <span>{summary.family ?? "noch kein Rekord"}</span>
+                    {summary.personal ? <small>{summary.personal}</small> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         </div>
       }
       action={

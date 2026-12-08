@@ -88,6 +88,8 @@ import {
   familiePartyShopLockReason,
   openFamiliePartyMinigame,
   inputFamiliePartyMinigame,
+  decideFamiliePartyPractice,
+  practiceFamiliePartyMinigame,
   retryFamiliePartyFinale,
   tapFamiliePartyFinale,
   tapFamiliePartyDuel,
@@ -107,6 +109,7 @@ import {
   type FamiliePartyCreateOptions,
 } from "./familieparty/logic";
 import { FAMILIE_PARTY_ITEMS } from "./familieparty/items";
+import { eveningRecords } from "./familieparty/records";
 import {
   familyMinigamePhone,
   familyMinigameTv,
@@ -1088,7 +1091,17 @@ export interface PublicFamiliePartyMinigame {
   mode: import("./familieparty/minigames/types").FamilyMinigameMode;
   teams: Record<string, string>;
   teamDefinitions: import("./familieparty/minigames/types").FamilyMinigameTeam[];
-  status: "wetten" | "lauf" | "ergebnis";
+  status: "angebot" | "uebung" | "wetten" | "lauf" | "ergebnis";
+  offerEndsAt: number | null;
+  knownByMe: boolean;
+  practice: {
+    canContinue: boolean;
+    result: {
+      goal: string;
+      hitRate: string | null;
+      rows: { playerId: string; name: string; value: string }[];
+    } | null;
+  } | null;
   startsAt: number;
   bettingEndsAt: number;
   countdownEndsAt: number;
@@ -1107,6 +1120,8 @@ export interface PublicFamiliePartyMinigame {
     consolationIds: string[];
     tiedTop: boolean;
     solution: string | null;
+    recordLine: string | null;
+    newRecordIds: string[];
   } | null;
 }
 
@@ -1212,6 +1227,7 @@ export interface PublicFamiliePartyState {
   minigame: PublicFamiliePartyMinigame | null;
   finale: PublicFamiliePartyFinale | null;
   album: PublicFamiliePartyAlbumEntry[];
+  records: { gameId: import("./familieparty/minigames/types").FamilyMinigameId; line: string }[];
   result: PublicFamiliePartyFinale["result"];
   myRole: "player" | "spectator" | "tv";
   spectators: { id: string; name: string }[];
@@ -1385,16 +1401,29 @@ function publicFamiliePartyMinigame(
     payout: bet.payout,
   }));
   const evaluation = game.evaluation;
+  const practiceEvaluation = game.practiceResult;
+  const activeRun = game.status === "uebung" && game.practiceRun ? game.practiceRun : game.run;
+  const stageEvaluation = game.status === "uebung" ? practiceEvaluation : evaluation;
   const resultRanking = game.ranking.map((id) => ({
     playerId: id,
     name: nameOf(id) ?? "Jemand",
     award: game.awards[id] ?? 0,
   }));
-  const tv = revealsStage ? familyMinigameTv(game.run, now, evaluation) : null;
+  const tv = revealsStage ? familyMinigameTv(activeRun, now, stageEvaluation) : null;
   const phone =
-    !revealsStage && viewerId && game.status !== "wetten"
-      ? familyMinigamePhone(game.run, viewerId, now, evaluation)
+    !revealsStage &&
+    viewerId &&
+    (game.status === "lauf" || (game.status === "uebung" && !practiceEvaluation))
+      ? familyMinigamePhone(activeRun, viewerId, now, stageEvaluation)
       : null;
+  const practiceRows =
+    practiceEvaluation &&
+    game.ranking
+      .map((id) => {
+        const core = practiceEvaluation.coreValues?.[id];
+        return core ? { playerId: id, name: nameOf(id) ?? "Jemand", value: core.display } : null;
+      })
+      .filter((row): row is { playerId: string; name: string; value: string } => Boolean(row));
   return {
     id: game.id,
     gameId: game.gameId,
@@ -1404,6 +1433,8 @@ function publicFamiliePartyMinigame(
     teams: game.teams,
     teamDefinitions: game.teamDefinitions,
     status: game.status,
+    offerEndsAt: game.offerEndsAt,
+    knownByMe: viewerId ? game.knownIds.includes(viewerId) : false,
     startsAt: game.startsAt,
     bettingEndsAt: game.bettingEndsAt,
     countdownEndsAt: game.countdownEndsAt,
@@ -1417,6 +1448,21 @@ function publicFamiliePartyMinigame(
     myBet: viewerId ? (bets.find((bet) => bet.playerId === viewerId) ?? null) : null,
     tv,
     phone,
+    practice:
+      game.status === "angebot" || game.status === "uebung"
+        ? {
+            canContinue: Boolean(
+              practiceEvaluation && viewerId !== null && viewerId === room.hostId,
+            ),
+            result: practiceEvaluation
+              ? {
+                  goal: game.practiceGoal,
+                  hitRate: practiceEvaluation.hitRate ?? null,
+                  rows: practiceRows ?? [],
+                }
+              : null,
+          }
+        : null,
     result:
       game.status === "ergebnis"
         ? {
@@ -1432,6 +1478,8 @@ function publicFamiliePartyMinigame(
             tiedTop: evaluation?.tiedTop ?? false,
             // Die Auflösung bleibt am TV; das Handy bekommt nie die Lösung.
             solution: revealsStage ? (evaluation?.solution ?? null) : null,
+            recordLine: revealsStage ? game.recordLine : null,
+            newRecordIds: game.newRecordIds,
           }
         : null,
   };
@@ -1743,6 +1791,7 @@ export function publicRoom(
         title: entry.title,
         winnerNames: entry.winnerNames,
       })),
+      records: eveningRecords(room.code),
       result: publicFamiliePartyFinale(room, isTv || isSpectator, viewerId)?.result ?? null,
       myRole: isTv ? "tv" : isSpectator ? "spectator" : "player",
       spectators: (room.spectators ?? []).map((entry) => ({ id: entry.id, name: entry.name })),
@@ -1929,6 +1978,26 @@ export function betFamiliePartyMinigameTurn(
 ): Room {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   return betFamiliePartyMinigame(room, playerId, pickId, stake, now);
+}
+
+export function decideFamiliePartyPracticeTurn(
+  room: Room,
+  playerId: string,
+  decision: "ueben" | "kenne",
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return decideFamiliePartyPractice(room, playerId, decision, now);
+}
+
+export function practiceFamiliePartyMinigameTurn(
+  room: Room,
+  playerId: string,
+  action: "nochmal" | "weiter",
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return practiceFamiliePartyMinigame(room, playerId, action, now);
 }
 
 export { rallyeMinigameInput } from "./rallye/logic";

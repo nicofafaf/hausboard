@@ -18,9 +18,29 @@ export type FamilyMinigameId =
   | "glockentakt"
   | "basstakt"
   | "blitzduell"
-  | "blindstopp";
+  | "blindstopp"
+  | "hafenlauf";
 
 export type FamilyMinigameMode = "ffa" | "team" | "duel";
+
+/** Genau eine Spielform und genau ein Kernwert pro Karte. */
+export type FamilyMinigameForm = "time" | "race" | "survival" | "estimate" | "duel";
+
+export interface FamilyMinigameMetric {
+  key: string;
+  name: string;
+  unit: string;
+  better: "lower" | "higher";
+  /** Schätzspiele haben keinen Rekord, sondern eine Trefferquote. */
+  record: boolean;
+}
+
+export interface FamilyMinigameCoreValue {
+  value: number;
+  display: string;
+  unit: string;
+  better: "lower" | "higher";
+}
 
 export interface FamilyMinigameTeam {
   id: string;
@@ -70,6 +90,10 @@ export interface FamilyMinigameEvaluation {
   winnerIds: string[];
   tiedTop: boolean;
   solution: string;
+  /** Ein Kernwert pro Person; wird für Übung und Rekordbuch gelesen. */
+  coreValues?: Record<string, FamilyMinigameCoreValue>;
+  /** Nur für Schätzspiele: „3 von 3 nah dran“. */
+  hitRate?: string;
 }
 
 export interface FamilyMinigameTvCell {
@@ -166,6 +190,8 @@ export interface FamilyMinigameModule<S> {
     phase: FamilyMinigamePhase,
     evaluation: FamilyMinigameEvaluation | null,
   ): FamilyMinigamePhoneTask;
+  /** Rennen enden, sobald die erste Person im Ziel ist. */
+  endsAt?(state: S, now: number): number | null;
 }
 
 export interface FamilyMinigameRun {
@@ -180,4 +206,7 @@ export interface FamilyMinigameRun {
   mode: FamilyMinigameMode;
   teams: Record<string, string>;
   teamDefinitions: FamilyMinigameTeam[];
+  form: FamilyMinigameForm;
+  metric: FamilyMinigameMetric;
+  practice: boolean;
 }

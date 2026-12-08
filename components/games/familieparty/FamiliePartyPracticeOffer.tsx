@@ -1,51 +1,66 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FamilyMinigameId } from "@/lib/games/familieparty/minigames/types";
 import {
   markPracticeSeen,
   practiceGame,
-  practiceHref,
   readPracticeSeen,
 } from "@/lib/games/familieparty/practice";
+import { familiepartyPracticeAction } from "@/lib/gameActions";
 
 /**
- * Angebot beim ersten Auftauchen eines Spiels. Der Merker hängt an Person und
- * Gerät; „kenne ich“ überspringt nur das Angebot, nie die laufende Partie.
+ * Angebot im normalen Minispiel-Ablauf. „Kenne ich“ setzt den Merker pro
+ * Person und Gerät und überspringt das Angebot beim nächsten Mal.
  */
 export default function FamiliePartyPracticeOffer({
   gameId,
+  code,
   playerId,
   view,
 }: {
   gameId: FamilyMinigameId;
+  code: string;
   playerId?: string | null;
   view: "tv" | "pad";
 }) {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [seen, setSeen] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const knownRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    setVisible(!readPracticeSeen(window.localStorage, gameId, playerId));
+    const known = readPracticeSeen(window.localStorage, gameId, playerId);
+    setSeen(known);
+    setVisible(true);
   }, [gameId, playerId]);
 
+  useEffect(() => {
+    if (seen && visible) formRef.current?.requestSubmit(knownRef.current);
+  }, [seen, visible]);
+
   if (!visible) return null;
+  const game = practiceGame(gameId);
 
   return (
-    <aside className="fp-practice-offer" aria-label="Angebot: erst üben">
+    <div className="fp-practice-offer" aria-label="Angebot: erst üben">
       <div>
-        <strong>Neu: {practiceGame(gameId).title}</strong>
+        <strong>{game.title} zuerst üben?</strong>
         <p>
-          Erst sehen, wie es geht? Übe in einem eigenen Raum – ohne Einsatz, Taler oder Einfluss auf
-          die Partie.
+          {view === "tv" ? "Gemeinsam auf der Bühne" : "Gleiche Bühne, gleiche Zeit"}: eine echte
+          Übungsrunde ohne Wetten, Taler oder Rekord. Sechs Sekunden Entscheidung.
         </p>
       </div>
-      <div className="fp-practice-offer__actions">
-        <Link className="btn" href={practiceHref(gameId, view, playerId)} target="_blank">
+      <form ref={formRef} action={familiepartyPracticeAction} className="fp-practice-offer__buttons">
+        <input type="hidden" name="code" value={code} />
+        <button type="submit" name="decision" value="ueben" className="btn">
           Üben
-        </Link>
+        </button>
         <button
-          type="button"
+          ref={knownRef}
+          type="submit"
+          name="decision"
+          value="kenne"
           className="btn btn--quiet"
           onClick={() => {
             markPracticeSeen(window.localStorage, gameId, playerId);
@@ -54,7 +69,7 @@ export default function FamiliePartyPracticeOffer({
         >
           Kenne ich
         </button>
-      </div>
-    </aside>
+      </form>
+    </div>
   );
 }

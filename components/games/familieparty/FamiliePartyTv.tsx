@@ -4,8 +4,11 @@ import Link from "next/link";
 import { useEffect } from "react";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import { fieldKindLabel } from "@/lib/games/familieparty/board";
+import { familyMinigameMeta } from "@/lib/games/familieparty/minigames/catalog";
 import { useRoom } from "../useRoom";
+import { familiepartyPracticeAction } from "@/lib/gameActions";
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
+import RecordTone from "./RecordTone";
 
 function totalKeys(keys: PublicFamiliePartyState["keys"][string] | undefined): number {
   return (keys?.haus ?? 0) + (keys?.golden ?? 0) + (keys?.rostig ?? 0);
@@ -206,6 +209,16 @@ function ResultStage({ fp }: { fp: PublicFamiliePartyState }) {
           ))}
         </tbody>
       </table>
+      {fp.records.length > 0 ? (
+        <div className="fp-result__records">
+          <p className="fp-result__kicker">Rekord des Abends</p>
+          <ul>
+            {fp.records.map((entry) => (
+              <li key={entry.gameId}>{entry.line}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <div className="fp-result__album">
         <p className="fp-result__kicker">Album der Partie</p>
         {fp.album.length > 0 ? (
@@ -227,33 +240,81 @@ function ResultStage({ fp }: { fp: PublicFamiliePartyState }) {
   );
 }
 
-function MinigameStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
+function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: number; code: string }) {
   const game = fp.minigame;
   if (!game) return null;
   const tv = game.tv;
-  const countdown = game.status === "lauf" && now < game.countdownEndsAt;
+  const inPractice = game.status === "uebung";
+  const countdown =
+    (game.status === "lauf" || game.status === "uebung") && now < game.countdownEndsAt;
+  const meta = familyMinigameMeta(game.gameId);
+  const timeLeft = Math.max(0, game.endsAt - now);
+  const timeTotal = Math.max(1, game.endsAt - game.countdownEndsAt);
+  const timePercent = Math.max(0, Math.min(100, (timeLeft / timeTotal) * 100));
+  const showTimeBar =
+    meta.form === "time" &&
+    !countdown &&
+    (game.status === "lauf" || game.status === "uebung") &&
+    !game.practice?.result;
   return (
     <section className="fp-game" aria-live="polite" aria-label={`Minispiel ${game.title}`}>
       <header className="fp-game__head">
         <div>
           <p className="fp-game__kicker">
             Minispiel · {game.mode === "team" ? "Team" : game.mode === "duel" ? "Duell" : "Jeder gegen jeden"} ·{" "}
-            {game.status === "wetten" ? "Wetten" : game.status === "lauf" ? (countdown ? "Countdown" : "Aufgabe") : "Auswertung"}
+            {game.status === "angebot"
+              ? "Übungsangebot"
+              : game.status === "uebung"
+                ? "Übung"
+                : game.status === "wetten"
+                  ? "Wetten"
+                  : game.status === "lauf"
+                    ? (countdown ? "Countdown" : "Aufgabe")
+                    : "Auswertung"}
           </p>
           <h2>{game.title}</h2>
         </div>
         <p className="fp-game__clock">
-          {game.status === "wetten"
-            ? `Noch ${secondsLeft(game.bettingEndsAt, now)} s`
-            : game.status === "lauf"
-              ? countdown
-                ? `Start in ${secondsLeft(game.countdownEndsAt, now)}`
-                : `Noch ${secondsLeft(game.endsAt, now)} s`
-              : "Ergebnis"}
+          {game.status === "angebot"
+            ? `Noch ${secondsLeft(game.offerEndsAt ?? now, now)} s`
+            : game.status === "uebung"
+              ? game.practice?.result
+                ? "Übung vorbei"
+                : countdown
+                  ? `Start in ${secondsLeft(game.countdownEndsAt, now)}`
+                  : `Noch ${secondsLeft(game.endsAt, now)} s`
+              : game.status === "wetten"
+                ? `Noch ${secondsLeft(game.bettingEndsAt, now)} s`
+                : game.status === "lauf"
+                  ? countdown
+                    ? `Start in ${secondsLeft(game.countdownEndsAt, now)}`
+                    : `Noch ${secondsLeft(game.endsAt, now)} s`
+                  : "Ergebnis"}
         </p>
       </header>
 
-      {game.status !== "ergebnis" ? <FamiliePartyPracticeOffer gameId={game.gameId} view="tv" /> : null}
+      {inPractice ? (
+        <p className="fp-practice-band" role="status">
+          Übung · zählt nicht
+        </p>
+      ) : null}
+
+      {showTimeBar ? (
+        <div
+          className="fp-game__timebar"
+          role="progressbar"
+          aria-label="Zeit"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(timePercent)}
+        >
+          <span style={{ width: `${timePercent}%` }} />
+        </div>
+      ) : null}
+
+      {game.status === "angebot" ? (
+        <FamiliePartyPracticeOffer gameId={game.gameId} code={code} view="tv" />
+      ) : null}
 
       {game.status === "wetten" ? (
         <>
@@ -282,7 +343,7 @@ function MinigameStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }
             <p className="fp-game__hint">Noch keine Wette. Das Handy bleibt bei dir.</p>
           )}
         </>
-      ) : tv ? (
+      ) : tv && !(inPractice && game.practice?.result) ? (
         <>
           <p className="fp-game__instruction">{tv.instruction}</p>
           {tv.detail ? <p className="fp-game__detail">{tv.detail}</p> : null}
@@ -319,6 +380,36 @@ function MinigameStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }
         <p className="fp-game__instruction">Das Minispiel wird geladen …</p>
       )}
 
+      {game.status === "uebung" && game.practice?.result ? (
+        <div className="fp-practice-result">
+          <p className="fp-game__instruction">Übung vorbei. Nur euer Kernwert, keine Rangliste.</p>
+          <ul className="fp-game__players" aria-label="Übungsergebnis">
+            {game.practice.result.rows.map((row) => (
+              <li key={row.playerId}>
+                <strong>{row.name}</strong>
+                <span>{row.value}</span>
+              </li>
+            ))}
+          </ul>
+          {game.practice.result.hitRate ? (
+            <p className="fp-game__hint">Trefferquote: {game.practice.result.hitRate}</p>
+          ) : null}
+          <p className="fp-game__detail">{game.practice.result.goal}</p>
+          <form action={familiepartyPracticeAction} className="fp-practice-offer__buttons">
+            <input type="hidden" name="code" value={code} />
+            <button type="submit" name="action" value="nochmal" className="btn btn--quiet">
+              Nochmal üben
+            </button>
+            {game.practice.canContinue ? (
+              <button type="submit" name="action" value="weiter" className="btn">
+                Weiter
+              </button>
+            ) : null}
+          </form>
+          <p className="fp-game__hint">„Weiter“ bestätigt die Gastgeber-Person am TV.</p>
+        </div>
+      ) : null}
+
       {game.status === "ergebnis" && game.result ? (
         <ol className="fp-game__result" aria-label="Ergebnis">
           {game.result.ranking.map((row) => (
@@ -331,6 +422,13 @@ function MinigameStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }
       ) : null}
       {game.status === "ergebnis" && game.result?.tiedTop ? (
         <p className="fp-game__hint">Gleichstand: Die betroffenen Plätze teilen die Rangsumme.</p>
+      ) : null}
+      {game.status === "ergebnis" && game.result?.recordLine ? (
+        <p className="fp-game__record">
+          <RecordTone active={game.result.newRecordIds.length > 0} />
+          {game.result.newRecordIds.length > 0 ? <strong>Neuer Rekord! </strong> : null}
+          {game.result.recordLine}
+        </p>
       ) : null}
     </section>
   );
@@ -549,7 +647,7 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
 
       {room.phase !== "finale" && room.phase !== "ergebnis"
         ? fp.minigame
-          ? <MinigameStage fp={fp} now={room.now} />
+          ? <MinigameStage fp={fp} now={room.now} code={code} />
           : <DuelBanner fp={fp} />
         : null}
 

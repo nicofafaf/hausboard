@@ -474,8 +474,14 @@ export interface FamiliePartyMinigame {
   mode: import("./familieparty/minigames/types").FamilyMinigameMode;
   teams: Record<string, string>;
   teamDefinitions: import("./familieparty/minigames/types").FamilyMinigameTeam[];
-  /** Wetten -> Lauf (Countdown + Aufgabe) -> Ergebnis. */
-  status: "wetten" | "lauf" | "ergebnis";
+  /** Angebot -> Übung -> Wetten -> Lauf (Countdown + Aufgabe) -> Ergebnis. */
+  status: "angebot" | "uebung" | "wetten" | "lauf" | "ergebnis";
+  /** Ende des 6-Sekunden-Angebots; null, wenn kein Angebot läuft. */
+  offerEndsAt: number | null;
+  knownIds: string[];
+  practiceRun: FamilyMinigameRun | null;
+  practiceResult: FamilyMinigameEvaluation | null;
+  practiceGoal: string;
   startsAt: number;
   bettingEndsAt: number;
   countdownEndsAt: number;
@@ -492,6 +498,9 @@ export interface FamiliePartyMinigame {
   evaluation: FamilyMinigameEvaluation | null;
   tv: FamilyMinigameTvView | null;
   phone: FamilyMinigamePhoneTask | null;
+  /** Nur echte Partien; nie aus einer Übung. */
+  recordLine: string | null;
+  newRecordIds: string[];
 }
 
 export interface FamiliePartyEncounter {

@@ -19,6 +19,7 @@ import type {
 } from "./types";
 import { scoreRows } from "./scoring";
 import { FLAGSHIP_MODULES } from "./flagship";
+import { RACE_MODULES } from "./race";
 
 function clone<T>(value: T): T {
   return structuredClone(value);
@@ -972,6 +973,7 @@ export const FAMILY_MINIGAME_MODULES = {
   duelltipp,
   gedaechtniswette,
   ...FLAGSHIP_MODULES,
+  ...RACE_MODULES,
 } as const;
 
 export const FAMILY_MINIGAME_CATALOG: {

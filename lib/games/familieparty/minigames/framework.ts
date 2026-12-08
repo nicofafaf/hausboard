@@ -6,6 +6,11 @@
  * Neue Spiele werden in `games.ts` ergänzt; Auswahl und Ablauf bleiben gleich.
  */
 import { FAMILY_MINIGAME_MODULES } from "./games";
+import {
+  familyMinigameMeta,
+  familyMinigamePracticeDuration,
+  type FamilyMinigameMeta,
+} from "./catalog";
 import type {
   FamilyMinigameEvaluation,
   FamilyMinigameId,
@@ -32,6 +37,7 @@ export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
   "basstakt",
   "blitzduell",
   "blindstopp",
+  "hafenlauf",
 ];
 
 /** Die fünf Flaggschiffe ersetzen die alten Platzhalter im Partiemodus. */
@@ -43,6 +49,7 @@ export const FAMILY_MINIGAME_ACTIVE_IDS: FamilyMinigameId[] = [
   "blindstopp",
 ];
 
+export const FAMILY_MINIGAME_OFFER_MS = 6_000;
 export const FAMILY_MINIGAME_BETTING_MS = 5_000;
 export const FAMILY_MINIGAME_COUNTDOWN_MS = 3_000;
 export const FAMILY_MINIGAME_MAX_PER_SECOND = 12;
@@ -63,18 +70,27 @@ export function familyMinigameDescription(id: FamilyMinigameId): string {
   return MODULES[id].description;
 }
 
-export function familyMinigameCatalog(): {
+export function familyMinigameCatalog(): ({
   id: FamilyMinigameId;
   title: string;
   description: string;
   durationMs: number;
-}[] {
+} & FamilyMinigameMeta)[] {
   return FAMILY_MINIGAME_IDS.map((id) => ({
     id,
     title: MODULES[id].title,
     description: MODULES[id].description,
     durationMs: MODULES[id].durationMs,
+    ...familyMinigameMeta(id),
   }));
+}
+
+export function familyMinigameMetaFor(id: FamilyMinigameId): FamilyMinigameMeta {
+  return familyMinigameMeta(id);
+}
+
+export function familyMinigamePracticeMs(id: FamilyMinigameId): number {
+  return familyMinigamePracticeDuration(id, MODULES[id].durationMs);
 }
 
 /** Wählt ein noch nicht gespieltes Flaggschiff; nach fünf Spielen beginnt ein Zyklus. */
@@ -98,12 +114,16 @@ export function startFamilyMinigameRun(
     mode?: import("./types").FamilyMinigameMode;
     teams?: Record<string, string>;
     teamDefinitions?: import("./types").FamilyMinigameTeam[];
+    durationMs?: number;
+    practice?: boolean;
   } = {},
 ): { run: FamilyMinigameRun; bettingEndsAt: number; countdownEndsAt: number; endsAt: number } {
   const module = MODULES[id];
+  const meta = familyMinigameMeta(id);
+  const durationMs = Math.min(45_000, Math.max(1_000, options.durationMs ?? module.durationMs));
   const bettingEndsAt = now + FAMILY_MINIGAME_BETTING_MS;
   const countdownEndsAt = bettingEndsAt + FAMILY_MINIGAME_COUNTDOWN_MS;
-  const endsAt = countdownEndsAt + module.durationMs;
+  const endsAt = countdownEndsAt + durationMs;
   const mode = options.mode ?? "ffa";
   const teams = options.teams ?? {};
   const teamDefinitions = options.teamDefinitions ?? [];
@@ -129,6 +149,9 @@ export function startFamilyMinigameRun(
     mode,
     teams,
     teamDefinitions,
+    form: meta.form,
+    metric: meta.metric,
+    practice: options.practice ?? false,
   };
   return { run, bettingEndsAt, countdownEndsAt, endsAt };
 }
@@ -164,6 +187,8 @@ export function applyFamilyMinigameInput(
   next.accepted += 1;
   const module = MODULES[next.gameId];
   next.state = module.input(next.state, playerId, input, at);
+  const earlyEnd = module.endsAt?.(next.state, at);
+  if (earlyEnd !== null && earlyEnd !== undefined) next.endsAt = Math.min(next.endsAt, earlyEnd);
   return next;
 }
 
@@ -171,7 +196,26 @@ export function evaluateFamilyMinigame(
   run: FamilyMinigameRun,
   now: number,
 ): FamilyMinigameEvaluation {
-  return MODULES[run.gameId].evaluate(run.state, run.players, now);
+  const meta = familyMinigameMeta(run.gameId);
+  const evaluation = MODULES[run.gameId].evaluate(run.state, run.players, now);
+  if (meta.form === "estimate" && !evaluation.hitRate) {
+    const hits = evaluation.rows.filter((row) => row.valid).length;
+    evaluation.hitRate = `${hits} von ${evaluation.rows.length} nah dran`;
+  }
+  if (!evaluation.coreValues) {
+    evaluation.coreValues = Object.fromEntries(
+      evaluation.rows.map((row) => [
+        row.playerId,
+        {
+          value: row.score,
+          display: row.label,
+          unit: meta.metric.unit,
+          better: meta.metric.better,
+        },
+      ]),
+    );
+  }
+  return evaluation;
 }
 
 export function familyMinigameTv(
