@@ -122,15 +122,6 @@ export default async function FamiliePartyPage() {
                   <small>Die Karte im Mittelpunkt</small>
                 </span>
               </label>
-              <Link className="fp-mode fp-mode--link" href="/karten">
-                <span className="fp-mode__body">
-                  <strong>Kartentisch</strong>
-                  <small>Schwimmen und Poker am vorhandenen Tisch</small>
-                </span>
-                <span className="fp-mode__arrow" aria-hidden>
-                  →
-                </span>
-              </Link>
               <label className="fp-mode">
                 <input type="radio" name="mode" value="guests" />
                 <span className="fp-mode__body">

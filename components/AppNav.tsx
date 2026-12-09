@@ -13,7 +13,6 @@ const FAMILY_NAV: NavItem[] = [
   { href: "/", label: "Heute" },
   { href: "/haus", label: "Haus" },
   { href: "/woche", label: "Woche" },
-  { href: "/raeume", label: "Räume" },
   { href: "/verlauf", label: "Verlauf" },
   { href: "/bereich/spiele", label: "Spiele" },
   { href: "/einkauf", label: "Einkauf" },
@@ -21,25 +20,18 @@ const FAMILY_NAV: NavItem[] = [
   { href: "/verwaltung", label: "Pflegen" },
 ];
 
-const ADULT_NAV_ITEM: NavItem = { href: "/spiele/abend", label: "Abend" };
-
 const GUEST_NAV: NavItem[] = [{ href: "/bereich/spiele", label: "Spiele" }];
 
-function itemsFor(role: Role | null, adult = false): NavItem[] {
+function itemsFor(role: Role | null): NavItem[] {
   if (role === null) return [];
   if (role === "GUEST") return GUEST_NAV;
-  if (!adult) return FAMILY_NAV;
-  const items = [...FAMILY_NAV];
-  items.splice(items.findIndex((item) => item.href === "/verwaltung"), 0, ADULT_NAV_ITEM);
-  return items;
+  return FAMILY_NAV;
 }
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
-  // „Spiele“ nicht zusätzlich markieren, wenn der eigene Abendbereich offen ist.
+  // Die Spielewelt und die einzelnen Runden liegen weiter unter /spiele/*.
   if (href === "/bereich/spiele") {
-    // Die Spielewelt und die einzelnen Runden liegen weiter unter /spiele/*.
-    if (pathname.startsWith("/spiele/abend")) return false;
     return pathname === "/bereich/spiele" || pathname.startsWith("/spiele");
   }
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -60,9 +52,9 @@ const CONSOLE_PATHS = new Set([
 ]);
 
 /** Kopf-Navigation; zeigt Gästen ausschließlich Spiele. */
-export function NavLinks({ role, adult = false }: { role: Role | null; adult?: boolean }) {
+export function NavLinks({ role }: { role: Role | null }) {
   const pathname = usePathname() ?? "/";
-  const items = itemsFor(role, adult);
+  const items = itemsFor(role);
   if (items.length === 0 || CONSOLE_PATHS.has(pathname)) return null;
 
   return (
@@ -119,12 +111,6 @@ const ICONS: Record<string, React.ReactNode> = {
     <svg viewBox="0 0 24 24" aria-hidden>
       <rect x="3.8" y="5.2" width="16.4" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="1.6" />
       <path d="M8 3.4v3.4M16 3.4v3.4M4 10h16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  ),
-  "/raeume": (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path d="M4 20V6.5L12 3l8 3.5V20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M9.5 20v-6h5v6M4 20h16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   ),
   "/verlauf": (

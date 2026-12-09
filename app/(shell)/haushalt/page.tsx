@@ -78,7 +78,7 @@ export default async function HouseholdAreaPage() {
             value: String(house.roomCount),
             unit: "Räume",
             hint: `${house.floors.length} Stockwerke · ${house.taskCount} Aufgaben`,
-            href: "/raeume",
+            href: "/haus",
           },
           {
             id: "punkte",

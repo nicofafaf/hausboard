@@ -19,13 +19,13 @@ const KNOWN_ROUTES = [
   "/muell",
   "/figur",
   "/einstellungen",
-  "/party",
-  "/karten",
+  "/familieparty",
+  "/spiele/welt",
+  "/wo-liegt-was",
   "/woche",
   "/verlauf",
   "/einkauf",
   "/verwaltung",
-  "/raeume",
 ];
 
 describe("Bereiche der Konsole", () => {
@@ -58,11 +58,11 @@ describe("Bereiche der Konsole", () => {
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 
-  it("verlinkt in den Spielen Partymodus und Kartenspiele", () => {
+  it("verlinkt in den Spielen FamilieParty, Spielewelt und Wo liegt was", () => {
     const spiele = AREAS.find((area) => area.id === "spiele")!;
     expect(spiele.links).toHaveLength(3);
     const hrefs = spiele.links!.map((link) => link.href).filter(Boolean);
-    expect(hrefs).toEqual(["/party", "/karten"]);
+    expect(hrefs).toEqual(["/familieparty", "/spiele/welt", "/wo-liegt-was"]);
     for (const link of spiele.links!) {
       if (link.href) expect(KNOWN_ROUTES).toContain(link.href);
     }

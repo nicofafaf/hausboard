@@ -33,14 +33,14 @@ export const AREAS: Area[] = [
   {
     id: "spiele",
     title: "Spiele",
-    sentence: "Ein Abend am Fernseher, das Handy als Controller – Partymodus, Karten, Rallye.",
+    sentence: "Ein Abend am Fernseher, das Handy als Controller – FamilieParty, Spielewelt, Wo liegt was.",
     href: "/bereich/spiele",
     image: "/kulissen/pokertisch-spotlicht.jpg",
     order: 2,
     links: [
-      { label: "Partymodus", href: "/party", note: "Brett, Würfel, acht Runden" },
-      { label: "Trinkversion", note: "kommt später" },
-      { label: "Kartenspiele", href: "/karten", note: "Poker, Schwimmen am Tisch" },
+      { label: "FamilieParty", href: "/familieparty", note: "Stadtkarte, Schlüssel, 30 Minispiele" },
+      { label: "Spielewelt", href: "/spiele/welt", note: "Blitzduell am TV, Handys per Code" },
+      { label: "Wo liegt was?", href: "/wo-liegt-was", note: "Fahnen setzen, Distanz zählt" },
     ],
   },
   {

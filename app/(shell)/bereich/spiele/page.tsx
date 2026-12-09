@@ -3,7 +3,7 @@ import AreaPage from "@/components/shell/AreaPage";
 import Welcome from "@/components/Welcome";
 import { getViewer } from "@/lib/auth";
 import { createFamiliePartyAction, createGameAction } from "@/lib/gameActions";
-import { eveningAction, gameCards, gameCatalog } from "@/lib/shell/games";
+import { gameCards, gameCatalog, mainAction } from "@/lib/shell/games";
 import { familyMinigameCatalog } from "@/lib/games/familieparty/minigames/framework";
 import { gameRecordSummary } from "@/lib/games/familieparty/records";
 
@@ -22,7 +22,7 @@ export default async function GamesAreaPage() {
   const playerId = viewer.kind === "family" ? `p:${viewer.personId}` : null;
   const games = gameCatalog();
   const practiceCatalog = familyMinigameCatalog();
-  const action = eveningAction();
+  const action = mainAction();
 
   return (
     <AreaPage

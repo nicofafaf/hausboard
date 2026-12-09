@@ -4,7 +4,6 @@ import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import "./fundament.css";
 import "./rallye.css";
-import "./karten.css";
 import "./hausrallye.css";
 import "./familieparty.css";
 import { NavLinks, TabBar } from "@/components/AppNav";
@@ -55,7 +54,6 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const viewer = await getViewer();
   const role = viewer?.role ?? null;
-  const adult = viewer?.kind === "family" && viewer.adult;
 
   return (
     <html lang="de">
@@ -69,7 +67,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               HausBoard
             </Link>
             <div className="topbar__end">
-              <NavLinks role={role} adult={adult} />
+              <NavLinks role={role} />
               <AccountMenu viewer={viewer} />
             </div>
           </header>
