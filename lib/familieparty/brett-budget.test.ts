@@ -29,10 +29,10 @@ describe("brett-budget", () => {
     expect(decideBrettProfile({ width: 1280, deviceMemory: 8 })).toBe("tv");
   });
 
-  it("schaltet zuerst Schatten aus, dann Requisiten", () => {
+  it("lässt Schatten aus und spart dann Requisiten", () => {
     const first = brettQualityStep("tv", 0);
     const second = brettQualityStep("tv", 1);
-    expect(first.shadowMapSize).toBe(1024);
+    expect(first.shadows).toBe(false);
     expect(second.shadows).toBe(false);
     expect(second.propFactor).toBe(1);
     expect(brettQualityStep("tv", 2).propFactor).toBeLessThan(1);

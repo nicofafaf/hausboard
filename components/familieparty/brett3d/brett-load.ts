@@ -85,6 +85,29 @@ function triangleCount(geometry: THREE.BufferGeometry): number {
 }
 
 /**
+ * Aus jedem Standard-Material wird eine matte Lambert-Fläche: nur Farbe und
+ * Textur, keine Normal-Map, kein Metall, keine Rauheit. Das ist billiger zu
+ * rechnen und passt zum flachen Brett-Look.
+ */
+const surfaces = new Map<string, THREE.MeshLambertMaterial>();
+
+function matteSurface(source: THREE.Material, vertexColors: boolean): THREE.Material {
+  const standard = source as THREE.MeshStandardMaterial;
+  const cached = surfaces.get(source.uuid);
+  if (cached) return cached;
+  const matte = new THREE.MeshLambertMaterial({
+    color: standard.color ?? new THREE.Color(0xffffff),
+    map: standard.map ?? null,
+    transparent: standard.transparent === true,
+    opacity: standard.opacity ?? 1,
+    side: standard.side ?? THREE.FrontSide,
+    vertexColors,
+  });
+  surfaces.set(source.uuid, matte);
+  return matte;
+}
+
+/**
  * Alle Meshes mit demselben Material werden zu einer Geometrie zusammengelegt.
  * Aus 43 Würfel-Meshes werden so drei Draw Calls statt 43 – wichtig fürs Handy.
  */
@@ -107,20 +130,23 @@ function collectSubmeshes(root: THREE.Object3D): BrettSubmesh[] {
 
   const identity = new THREE.Matrix4();
   const merged: BrettSubmesh[] = [];
+  const withColor = (geometry: THREE.BufferGeometry) => geometry.getAttribute("color") !== undefined;
   for (const group of groups.values()) {
+    const vertexColors = group.geometries.some(withColor);
+    const material = matteSurface(group.material, vertexColors);
     if (group.geometries.length === 1) {
-      merged.push({ geometry: group.geometries[0], material: group.material, matrix: identity });
+      merged.push({ geometry: group.geometries[0], material, matrix: identity });
       continue;
     }
     try {
       const geometry = mergeGeometries(group.geometries, false);
       if (!geometry) throw new Error("merge fehlgeschlagen");
-      merged.push({ geometry, material: group.material, matrix: identity });
+      merged.push({ geometry, material, matrix: identity });
       for (const part of group.geometries) part.dispose();
     } catch {
       // Kein Zusammenlegen möglich (verschiedene Attribute): einzeln zeichnen.
       for (const part of group.geometries) {
-        merged.push({ geometry: part, material: group.material, matrix: identity });
+        merged.push({ geometry: part, material, matrix: identity });
       }
     }
   }

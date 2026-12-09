@@ -455,7 +455,7 @@ export function brettLayout(view: BrettBoardView, plan: BrettPlan): BrettLayout 
     const same = view.players.filter((entry) => entry.position === player.position);
     const position = same.findIndex((entry) => entry.id === player.id);
     const angle = (Math.PI * 2 * position) / Math.max(1, same.length) - Math.PI / 2;
-    const radius = same.length > 1 ? 0.02 : 0;
+    const radius = same.length > 1 ? 0.034 : 0;
     return {
       id: player.id,
       name: player.name,

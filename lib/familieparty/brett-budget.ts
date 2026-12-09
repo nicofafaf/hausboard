@@ -29,8 +29,8 @@ export const BRETT_BUDGETS: Readonly<Record<BrettProfile, BrettBudget>> = {
     maxTriangles: 250000,
     targetFps: 60,
     minFps: 30,
-    shadows: true,
-    shadowMapSize: 1024,
+    shadows: false,
+    shadowMapSize: 0,
   },
   phone: {
     profile: "phone",
@@ -76,7 +76,7 @@ export interface BrettQualityStep {
 
 /** Reihenfolge des Sparens: erst Schatten, dann Requisiten. */
 export const BRETT_QUALITY_LADDER: readonly BrettQualityStep[] = [
-  { step: 0, shadows: true, shadowMapSize: 1024, propFactor: 1, note: "volle Fassung" },
+  { step: 0, shadows: false, shadowMapSize: 0, propFactor: 1, note: "volle Fassung, Schatten aus" },
   { step: 1, shadows: false, shadowMapSize: 0, propFactor: 1, note: "Schatten aus" },
   { step: 2, shadows: false, shadowMapSize: 0, propFactor: 0.6, note: "keine Schatten, Zusatzrequisiten aus" },
   { step: 3, shadows: false, shadowMapSize: 0, propFactor: 0.3, note: "nur Kernrequisiten, zwei Viertel, 0,75 Auflösung" },

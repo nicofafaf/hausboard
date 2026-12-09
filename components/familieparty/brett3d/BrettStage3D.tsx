@@ -135,7 +135,11 @@ export default function BrettStage3D() {
 
   const layout = useMemo(() => brettLayout(view, plan), [view, plan]);
   const quality = brettQualityStep(profile, qualityStep);
-  const renderScale = qualityStep >= 3 ? 1 : 1.5;
+  // Innenauflösung: am Fernseher 0,7 bis 0,75 der Fenstergröße, am Handy bis 1,5.
+  const renderScale = useMemo(() => {
+    if (profile === "phone") return Math.min(window.devicePixelRatio || 1, 1.5);
+    return qualityStep >= 3 ? 0.7 : 0.75;
+  }, [profile, qualityStep]);
 
   const focus = useMemo(() => {
     const target =
@@ -209,9 +213,13 @@ export default function BrettStage3D() {
     setReady(true);
   }, []);
 
+  const statsRef = useRef<BrettSceneStats | null>(null);
+
   const handleStats = useCallback(
     (next: BrettSceneStats) => {
-      setStats(next);
+      statsRef.current = next;
+      // Ohne Debug-Karten muss die Messung keinen Neuaufbau auslösen.
+      if (debug) setStats(next);
       if (forcedQuality.current !== null) return;
       setQualityStep((step) =>
         nextBrettQualityStep(step, {
@@ -222,10 +230,10 @@ export default function BrettStage3D() {
         }),
       );
     },
-    [plan.budget],
+    [plan.budget, debug],
   );
 
-  const measurements = ready ? brettLoadReport() : [];
+  const measurements = useMemo(() => (ready ? brettLoadReport() : []), [ready]);
 
   useEffect(() => {
     if (!ready || typeof window === "undefined") return;
@@ -233,7 +241,7 @@ export default function BrettStage3D() {
       profile,
       debug,
       plan,
-      stats,
+      stats: statsRef.current ?? stats,
       loadMs,
       qualityStep,
       counter,
@@ -376,6 +384,8 @@ export default function BrettStage3D() {
               <li>
                 Sparstufe {qualityStep}: {BRETT_QUALITY_LADDER[qualityStep]?.note ?? "volle Fassung"}
               </li>
+              <li>Innenauflösung: {renderScale.toFixed(2)}× (Bild wird hochgezogen)</li>
+              <li>Zeichnen: nur bei Bewegung, Eingabe oder Kamerafahrt</li>
               <li>
                 Kamera: {cameraMode} · Ziel {boardRatio.target.map((value) => value.toFixed(2)).join(" / ")}
               </li>

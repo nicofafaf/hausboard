@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { BrettAssetId } from "@/lib/familieparty/brett-assets";
@@ -11,7 +11,13 @@ import {
   BRETT_CAMERA_FOV,
   BRETT_FIELD_SIZE,
   BRETT_PATH_WIDTH,
+  brettBoardSize,
   brettCameraPose,
+  brettFields,
+  brettLandmarks,
+  brettPathSegments,
+  brettRivers,
+  brettTerraces,
   type BrettCameraMode,
   type BrettLayout,
   type BrettPlacement,
@@ -211,10 +217,10 @@ function InstancedModel({
 }
 
 /** Grundplatte: der Tisch, auf dem die Landschaft liegt. */
-function Ground({ layout }: { layout: BrettLayout }) {
+function Ground() {
   const band = useMemo(() => {
     const brass = new THREE.Color("#6b5a1c");
-    const { width, depth } = layout.board;
+    const { width, depth } = brettBoardSize();
     const halfWidth = width / 2;
     const halfDepth = depth / 2;
     const corners: BrettPoint[] = [
@@ -235,12 +241,13 @@ function Ground({ layout }: { layout: BrettLayout }) {
       });
     }
     return ribbonGeometry(strips);
-  }, [layout]);
+  }, []);
 
+  const board = brettBoardSize();
   return (
     <>
       <mesh position={[0, -0.006, 0]} receiveShadow>
-        <boxGeometry args={[layout.board.width + 0.1, 0.012, layout.board.depth + 0.08]} />
+        <boxGeometry args={[board.width + 0.1, 0.012, board.depth + 0.08]} />
         <meshLambertMaterial color="#10151a" />
       </mesh>
       <mesh geometry={band}>
@@ -251,11 +258,12 @@ function Ground({ layout }: { layout: BrettLayout }) {
 }
 
 /** Terrassen: eigene Höhe, eigener Boden, dunkle Einfassung, Messingkante. */
-function Terraces({ layout }: { layout: BrettLayout }) {
+function Terraces() {
+  const terraces = useMemo(() => brettTerraces(), []);
   const bodies = useMemo(
     () =>
       mergedBoxes(
-        layout.terraces.map((terrace) => ({
+        terraces.map((terrace) => ({
           x: terrace.x,
           z: terrace.z,
           width: terrace.width,
@@ -265,13 +273,13 @@ function Terraces({ layout }: { layout: BrettLayout }) {
           color: "#0b0d10",
         })),
       ),
-    [layout],
+    [terraces],
   );
 
   const floors = useMemo(
     () =>
       mergedBoxes(
-        layout.terraces.map((terrace) => ({
+        terraces.map((terrace) => ({
           x: terrace.x,
           z: terrace.z,
           width: terrace.width - 0.01,
@@ -281,13 +289,13 @@ function Terraces({ layout }: { layout: BrettLayout }) {
           color: terrace.color,
         })),
       ),
-    [layout],
+    [terraces],
   );
 
   const frames = useMemo(() => {
     const strips: RibbonStrip[] = [];
     const brass = new THREE.Color(BRASS);
-    for (const terrace of layout.terraces) {
+    for (const terrace of terraces) {
       const halfWidth = (terrace.width - 0.006) / 2;
       const halfDepth = (terrace.depth - 0.006) / 2;
       const corners: BrettPoint[] = [
@@ -308,7 +316,7 @@ function Terraces({ layout }: { layout: BrettLayout }) {
       }
     }
     return ribbonGeometry(strips);
-  }, [layout]);
+  }, [terraces]);
 
   return (
     <>
@@ -330,10 +338,11 @@ function Terraces({ layout }: { layout: BrettLayout }) {
 }
 
 /** Der Neckar: ruhige Fläche, Wellen über Vertexfarben, kein Glanz. */
-function River({ layout }: { layout: BrettLayout }) {
+function River() {
+  const rivers = useMemo(() => brettRivers(), []);
   const geometries = useMemo(
     () =>
-      layout.rivers.map((band) => {
+      rivers.map((band) => {
         const geometry = new THREE.PlaneGeometry(band.width, band.depth, 48, 8);
         geometry.rotateX(-Math.PI / 2);
         geometry.translate(band.x, 0.0012, band.z);
@@ -355,7 +364,7 @@ function River({ layout }: { layout: BrettLayout }) {
         geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
         return geometry;
       }),
-    [layout],
+    [rivers],
   );
 
   useEffect(() => () => geometries.forEach((geometry) => geometry.dispose()), [geometries]);
@@ -372,11 +381,12 @@ function River({ layout }: { layout: BrettLayout }) {
 }
 
 /** Der Weg: durchgehendes Messingband über den Plattformen. */
-function PathBand({ layout }: { layout: BrettLayout }) {
+function PathBand() {
+  const path = useMemo(() => brettPathSegments(), []);
   const geometry = useMemo(() => {
     const brass = new THREE.Color("#e5c25a");
     const shortcut = new THREE.Color("#9c8a5f");
-    const strips: RibbonStrip[] = layout.path.map((segment) => ({
+    const strips: RibbonStrip[] = path.map((segment) => ({
       from: segment.from,
       to: segment.to,
       width: segment.shortcut ? BRETT_PATH_WIDTH * 0.85 : BRETT_PATH_WIDTH * 1.15,
@@ -385,13 +395,13 @@ function PathBand({ layout }: { layout: BrettLayout }) {
       toY: segment.toY + PLATFORM_HEIGHT + 0.0012,
     }));
     return ribbonGeometry(strips);
-  }, [layout]);
+  }, [path]);
 
   const bridges = useMemo(() => {
     const deck = new THREE.Color("#6a5334");
     const rail = new THREE.Color("#8a6f45");
     const strips: RibbonStrip[] = [];
-    for (const segment of layout.path) {
+    for (const segment of path) {
       const crossesRiver = segment.from.z * segment.to.z < 0;
       if (!crossesRiver) continue;
       const t = segment.from.z / (segment.from.z - segment.to.z);
@@ -419,7 +429,7 @@ function PathBand({ layout }: { layout: BrettLayout }) {
       }
     }
     return ribbonGeometry(strips);
-  }, [layout]);
+  }, [path]);
 
   useEffect(
     () => () => {
@@ -442,7 +452,9 @@ function PathBand({ layout }: { layout: BrettLayout }) {
 }
 
 /** Plattformen, Trittsteine und leuchtende Ringe je Feld. */
-function Fields({ layout }: { layout: BrettLayout }) {
+function Fields() {
+  const fields = useMemo(() => brettFields(), []);
+  const terraces = useMemo(() => brettTerraces(), []);
   const platforms = useRef<THREE.InstancedMesh>(null);
   const rings = useRef<THREE.InstancedMesh>(null);
   const stones = useRef<THREE.InstancedMesh>(null);
@@ -458,8 +470,8 @@ function Fields({ layout }: { layout: BrettLayout }) {
     const ringMesh = rings.current;
     const stoneMesh = stones.current;
     if (!platformMesh || !ringMesh || !stoneMesh) return;
-    const quarterColor = new Map(layout.terraces.map((terrace) => [terrace.id, terrace.color]));
-    layout.fields.forEach((field, index) => {
+    const quarterColor = new Map(terraces.map((terrace) => [terrace.id, terrace.color]));
+    fields.forEach((field, index) => {
       matrix.makeTranslation(field.x, field.y + PLATFORM_HEIGHT / 2, field.z);
       platformMesh.setMatrixAt(index, matrix);
       const base = new THREE.Color(quarterColor.get(field.quarter) ?? "#3b454f");
@@ -474,24 +486,24 @@ function Fields({ layout }: { layout: BrettLayout }) {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
-  }, [layout]);
+  }, [fields, terraces]);
 
   return (
     <>
       <instancedMesh
         ref={platforms}
-        args={[undefined, undefined, layout.fields.length]}
+        args={[undefined, undefined, fields.length]}
         receiveShadow
         frustumCulled={false}
       >
         <cylinderGeometry args={[BRETT_FIELD_SIZE / 2, BRETT_FIELD_SIZE / 2, PLATFORM_HEIGHT, 28]} />
         <meshLambertMaterial />
       </instancedMesh>
-      <instancedMesh ref={rings} args={[undefined, undefined, layout.fields.length]} frustumCulled={false}>
+      <instancedMesh ref={rings} args={[undefined, undefined, fields.length]} frustumCulled={false}>
         <primitive object={ringGeometry} attach="geometry" />
         <meshBasicMaterial transparent opacity={0.92} depthWrite={false} side={THREE.DoubleSide} />
       </instancedMesh>
-      <instancedMesh ref={stones} args={[undefined, undefined, layout.fields.length]} frustumCulled={false}>
+      <instancedMesh ref={stones} args={[undefined, undefined, fields.length]} frustumCulled={false}>
         <cylinderGeometry args={[0.014, 0.014, 0.0016, 18]} />
         <meshLambertMaterial color="#c9a227" />
       </instancedMesh>
@@ -500,7 +512,8 @@ function Fields({ layout }: { layout: BrettLayout }) {
 }
 
 /** Kulisse: Rathaus, Kiliansturm, Bäume, Kisten – dazu echte Modelle. */
-function Landmarks({ layout, profile, shadows }: { layout: BrettLayout; profile: BrettProfile; shadows: boolean }) {
+function Landmarks({ profile, shadows }: { profile: BrettProfile; shadows: boolean }) {
+  const landmarks = useMemo(() => brettLandmarks(), []);
   const buildings = useMemo(() => {
     const parts: THREE.BufferGeometry[] = [];
     const add = (geometry: THREE.BufferGeometry, landmark: { x: number; z: number; y: number }, color: string) => {
@@ -517,7 +530,7 @@ function Landmarks({ layout, profile, shadows }: { layout: BrettLayout; profile:
       parts.push(geometry);
     };
 
-    for (const landmark of layout.landmarks) {
+    for (const landmark of landmarks) {
       const scale = landmark.scale;
       if (landmark.kind === "rathaus") {
         const body = new THREE.BoxGeometry(0.17, 0.084, 0.1);
@@ -568,12 +581,12 @@ function Landmarks({ layout, profile, shadows }: { layout: BrettLayout; profile:
     const merged = mergeGeometries(parts, false);
     for (const part of parts) part.dispose();
     return merged;
-  }, [layout]);
+  }, [landmarks]);
 
-  const signs = layout.landmarks.filter(
+  const signs = landmarks.filter(
     (landmark) => landmark.kind === "schild-neckarsteg" || landmark.kind === "schild-wartberg",
   );
-  const shop = layout.landmarks.filter((landmark) => landmark.kind === "tresen");
+  const shop = landmarks.filter((landmark) => landmark.kind === "tresen");
 
   return (
     <>
@@ -619,52 +632,70 @@ function Landmarks({ layout, profile, shadows }: { layout: BrettLayout; profile:
   );
 }
 
-function Figures({ layout, profile, shadows }: { layout: BrettLayout; profile: BrettProfile; shadows: boolean }) {
-  const stems = useRef<THREE.InstancedMesh>(null);
-  const heads = useRef<THREE.InstancedMesh>(null);
-  const pedestals = useMemo(
-    () =>
-      layout.figures.map((figure) => ({
-        asset: "figuren-sockel" as const,
-        x: figure.x,
-        z: figure.z,
-        rotationY: 0,
-        y: figure.y,
-      })),
-    [layout],
+const PLAYER_COLORS = ["#f6c453", "#7fd1c7", "#e09ac0"];
+
+/** Spielfigur: dunkler Fuß, farbiger Körper, heller Kopf – groß genug fürs Sofa. */
+function Figure({
+  figure,
+  color,
+  animating,
+}: {
+  figure: BrettLayout["figures"][number];
+  color: string;
+  animating: boolean;
+}) {
+  const body = useRef<THREE.Group>(null);
+
+  useFrame((state) => {
+    const node = body.current;
+    if (!node) return;
+    const hop = figure.active && animating ? Math.abs(Math.sin(state.clock.elapsedTime * 3.2)) * 0.012 : 0;
+    node.position.y = figure.y + hop;
+  });
+
+  return (
+    <group position={[figure.x, 0, figure.z]}>
+      <mesh position={[0, figure.y + 0.0012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.03, 20]} />
+        <meshBasicMaterial color="#05070a" transparent opacity={0.5} depthWrite={false} />
+      </mesh>
+      <group ref={body} position={[0, figure.y, 0]}>
+        <mesh position={[0, 0.005, 0]}>
+          <cylinderGeometry args={[0.022, 0.026, 0.01, 16]} />
+          <meshLambertMaterial color="#161c22" />
+        </mesh>
+        <mesh position={[0, 0.032, 0]}>
+          <cylinderGeometry args={[0.014, 0.021, 0.044, 16]} />
+          <meshLambertMaterial color={color} />
+        </mesh>
+        <mesh position={[0, 0.052, 0]}>
+          <cylinderGeometry args={[0.024, 0.024, 0.008, 16]} />
+          <meshLambertMaterial color="#f4ead2" />
+        </mesh>
+        <mesh position={[0, 0.069, 0]}>
+          <sphereGeometry args={[0.022, 18, 14]} />
+          <meshLambertMaterial color="#fdf7e8" />
+        </mesh>
+        <mesh position={[0, 0.078, 0]}>
+          <sphereGeometry args={[0.008, 10, 8]} />
+          <meshLambertMaterial color={color} />
+        </mesh>
+      </group>
+    </group>
   );
+}
 
-  useEffect(() => {
-    const matrix = new THREE.Matrix4();
-    const active = new THREE.Color(BRASS);
-    const idle = new THREE.Color("#8f989f");
-    layout.figures.forEach((figure, index) => {
-      matrix.makeTranslation(figure.x, figure.y + 0.024, figure.z);
-      stems.current?.setMatrixAt(index, matrix);
-      matrix.makeTranslation(figure.x, figure.y + 0.05, figure.z);
-      heads.current?.setMatrixAt(index, matrix);
-      stems.current?.setColorAt(index, figure.active ? active : idle);
-      heads.current?.setColorAt(index, figure.active ? active : idle);
-    });
-    for (const mesh of [stems.current, heads.current]) {
-      if (!mesh) continue;
-      mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    }
-  }, [layout]);
-
-  const count = Math.max(1, layout.figures.length);
+function Figures({ layout, animating }: { layout: BrettLayout; animating: boolean }) {
   return (
     <>
-      <InstancedModel id="figuren-sockel" placements={pedestals} profile={profile} shadows={shadows} />
-      <instancedMesh ref={stems} args={[undefined, undefined, count]} frustumCulled={false}>
-        <cylinderGeometry args={[0.008, 0.011, 0.042, 12]} />
-        <meshLambertMaterial />
-      </instancedMesh>
-      <instancedMesh ref={heads} args={[undefined, undefined, count]} frustumCulled={false}>
-        <sphereGeometry args={[0.014, 16, 12]} />
-        <meshLambertMaterial />
-      </instancedMesh>
+      {layout.figures.map((figure, index) => (
+        <Figure
+          key={figure.id}
+          figure={figure}
+          color={PLAYER_COLORS[index % PLAYER_COLORS.length]}
+          animating={animating}
+        />
+      ))}
     </>
   );
 }
@@ -847,6 +878,22 @@ function CameraRig({
   return null;
 }
 
+/** Fordert nur dann neue Bilder an, wenn sich etwas bewegt. */
+function FramePump({ active }: { active: boolean }) {
+  const invalidate = useThree((state) => state.invalidate);
+
+  useEffect(() => {
+    if (!active) return;
+    let frame = requestAnimationFrame(function loop() {
+      invalidate();
+      frame = requestAnimationFrame(loop);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active, invalidate]);
+
+  return null;
+}
+
 function StatsWatcher({
   onStats,
   onReady,
@@ -915,7 +962,8 @@ function SceneContent({
   cameraMode,
   onStats,
   onReady,
-}: BrettSceneProps) {
+  animating,
+}: BrettSceneProps & { animating: boolean }) {
   const cameraDuration = reducedMotion || profile === "phone" ? 0 : 500;
   const showCoin = feedback?.kind === "taler";
   const showKey = feedback?.kind === "schluessel";
@@ -927,13 +975,13 @@ function SceneContent({
       <Lights shadows={shadows} shadowMapSize={shadowMapSize} />
 
       <Suspense fallback={null}>
-        <Ground layout={layout} />
-        <Terraces layout={layout} />
-        <River layout={layout} />
-        <Fields layout={layout} />
-        <PathBand layout={layout} />
-        <Landmarks layout={layout} profile={profile} shadows={shadows} />
-        <Figures layout={layout} profile={profile} shadows={shadows} />
+        <Ground />
+        <Terraces />
+        <River />
+        <Fields />
+        <PathBand />
+        <Landmarks profile={profile} shadows={shadows} />
+        <Figures layout={layout} animating={animating} />
 
         {finale ? (
           <Suspense fallback={null}>
@@ -978,8 +1026,21 @@ function FinaleModel({ profile, shadows }: { profile: BrettProfile; shadows: boo
 }
 
 export default function BrettScene(props: BrettSceneProps) {
+  const [busy, setBusy] = useState(true);
+  const timer = useRef<number | null>(null);
+
+  useEffect(() => {
+    setBusy(true);
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setBusy(false), 1300);
+    return () => {
+      if (timer.current !== null) window.clearTimeout(timer.current);
+    };
+  }, [props.layout, props.focus, props.feedback, props.cameraMode, props.reducedMotion]);
+
   return (
     <Canvas
+      frameloop="demand"
       dpr={props.renderScale}
       flat
       shadows={props.shadows ? { type: THREE.PCFShadowMap } : false}
@@ -990,18 +1051,19 @@ export default function BrettScene(props: BrettSceneProps) {
         far: 12,
       }}
       gl={{
-        antialias: true,
+        // Kein MSAA: das Bild wird ohnehin aus 0,75-facher Auflösung hochgezogen.
+        antialias: false,
         alpha: false,
-        powerPreference: props.profile === "tv" ? "high-performance" : "low-power",
+        powerPreference: "high-performance",
       }}
       onCreated={({ gl, scene }) => {
-        gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         gl.setClearColor(new THREE.Color("#0b0d10"), 1);
         scene.fog = new THREE.Fog("#0b0d10", 2.8, 4.6);
       }}
       style={{ width: "100%", height: "100%", display: "block" }}
     >
-      <SceneContent {...props} />
+      <SceneContent {...props} animating={busy} />
+      <FramePump active={busy} />
     </Canvas>
   );
 }
