@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FamiliePartyMainMenu from "@/components/familieparty/FamiliePartyMainMenu";
 import Welcome from "@/components/ui/Welcome";
 import { createFamiliePartyAction, createWoLiegtWasRoomAction } from "@/lib/gameActions";
 import { getViewer } from "@/lib/auth";
