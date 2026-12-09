@@ -141,6 +141,22 @@ Die LOD-Fassungen dieser Welle werden zusätzlich vereinfacht (glTF-Transform
 deshalb weniger Dreiecke als die volle Fassung, aber dieselbe Grundfläche
 und Höhe.
 
+## Welle 3: Shop-Tresen Weindorf
+
+| Datei | Maße L × H × B in cm | Dreiecke | Größe | LOD-Größe |
+| --- | --- | --- | --- | --- |
+| `shop-tresen-weindorf.glb` | 4,10 × 3,20 × 2,38 | 1.552 | 1,08 MB | 0,09 MB |
+
+Der Tresen steht auf einer Steinplatte, die Vorderseite zeigt nach −Z. Er hat
+eine Markise in Rot und Creme, einen Holztresen mit vier Frontfeldern und
+Messingleisten, eine Kiste mit Trauben, ein Fass daneben, ein hängendes
+Holzschild ohne Beschriftung und Messinghaken an der Rückwand. Kein Text,
+kein Logo.
+
+Budget: höchstens 3.500 Dreiecke (erreicht 1.552). Die LOD-Fassung hat
+1.390 Dreiecke (Grenze 1.500) und 0,09 MB (Grenze 0,25 MB). Sie entsteht
+wie bei Welle 2: vereinfachen, WebP, Draco.
+
 ## Inhalt der Assets
 
 Alle Modelle nutzen PBR-Metall/Rauheit mit selbst gezeichneten
@@ -154,6 +170,6 @@ Boden sind Hilfsmittel der Szene und werden nicht mit exportiert.
 - Dreiecke, Meshes und Byte-Zahl stammen aus dem Selbsttest der
   Generator-Seiten; die SHA-256 der exportierten Datei stimmt mit der
   SHA-256 überein, die die Seite beim Selbsttest berechnet hat.
-- Alle achtundzwanzig Dateien bestehen `gltf-transform validate`.
+- Alle dreißig Dateien bestehen `gltf-transform validate`.
 - Jede LOD-Datei lässt sich wieder dekodieren (Draco + WebP) und hat
   danach dieselbe Box wie die volle Fassung.
