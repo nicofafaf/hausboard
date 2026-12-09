@@ -4431,20 +4431,35 @@
   color: #9aa3ad;
   font-size: 12px;
 }
-/* Am TV liegt der Schalter fest in der Ecke: in jeder Phase erreichbar. */
-.fp-schalter--tv,
+/* Am TV sitzt der Schalter in der Seitenspalte, nicht über dem Brett.
+   So bleibt die Bühne frei und die Fläche über 70 %. Die Rangliste behält
+   ihre Höhe; Legende und Wirtschaft scrollen darunter. */
+.fp-schalter--tv {
+  margin: 0;
+  max-width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.fp-schalter--tv .fp-schalter__knopf {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 44px;
+  font-size: 28px;
+  padding: 4px 12px;
+}
+.fp-tv__side > .fp-rail {
+  min-height: 300px;
+}
 .fp-schalter--lobby {
-  position: fixed;
-  left: 28px;
-  bottom: 20px;
-  z-index: 30;
-  max-width: 520px;
+  margin: 0 0 8px;
+  max-width: 100%;
 }
 .fp-schalter--tv .fp-schalter__knopf,
 .fp-schalter--lobby .fp-schalter__knopf {
   min-height: 48px;
   font-size: 28px;
-  background: rgba(11, 13, 16, 0.92);
+  padding: 8px 16px;
 }
 .fp-schalter--tv .fp-schalter__zeichen,
 .fp-schalter--lobby .fp-schalter__zeichen {

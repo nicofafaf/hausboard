@@ -1020,16 +1020,6 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
         </div>
       </header>
 
-      <FeedbackSchalter
-        ton={prefs.ton}
-        bewegung={prefs.bewegung}
-        bereit={bereit}
-        setTon={setTon}
-        setBewegung={setBewegung}
-        className="fp-schalter--tv"
-        kompakt
-      />
-
       {room.phase !== "finale" && room.phase !== "ergebnis" ? (
         <ZugSequenz
           fp={fp}
@@ -1041,6 +1031,18 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
           bewegung={prefs.bewegung}
         />
       ) : null}
+
+      {(room.phase === "finale" || room.phase === "ergebnis") && (
+        <FeedbackSchalter
+          ton={prefs.ton}
+          bewegung={prefs.bewegung}
+          bereit={bereit}
+          setTon={setTon}
+          setBewegung={setBewegung}
+          className="fp-schalter--tv"
+          kompakt
+        />
+      )}
 
       {room.phase === "finale" && fp.finale ? <FinaleStage fp={fp} now={room.now} /> : null}
       {room.phase === "ergebnis" ? <ResultStage fp={fp} /> : null}
@@ -1099,6 +1101,15 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
               bewegung={prefs.bewegung}
             />
             <div className="fp-tv__side">
+              <FeedbackSchalter
+                ton={prefs.ton}
+                bewegung={prefs.bewegung}
+                bereit={bereit}
+                setTon={setTon}
+                setBewegung={setBewegung}
+                className="fp-schalter--tv"
+                kompakt
+              />
               <Rail room={room} fp={fp} />
               <ul className="fp-legend" aria-label="Feldarten am Brett">
                 {(Object.keys(CITY_EFFECT_MARKS) as Array<keyof typeof CITY_EFFECT_MARKS>).map(
