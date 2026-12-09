@@ -2,7 +2,6 @@ import type { CharacterStyles } from "@/lib/characters/assets";
 import type { AnyGameId } from "./familieparty/minigames/catalog";
 
 /** Typen und Katalog-Metadaten für die Spiele. */
-import type { MinigameId, MinigameResult, MinigameRun } from "./rallye/minigames/framework";
 import type {
   FamilyMinigameEvaluation,
   FamilyMinigameId,
@@ -15,10 +14,7 @@ export type GameId =
   | "quiz"
   | "reaktion"
   | "werbinich"
-  | "rallye"
-  | "hausrallye"
   | "familieparty"
-  | "spielabend"
   | "woliegtwas";
 
 export interface GameCover {
@@ -97,35 +93,6 @@ export const GAMES: Record<GameId, GameMeta> = {
       alt: "Karte mit goldenem Fragezeichen und Notizzetteln im dunklen Raum",
     },
   },
-  rallye: {
-    id: "rallye",
-    title: "Hausrallye Brett",
-    tagline: "Ein Brett durchs echte Haus – würfeln, ziehen, Kachel erleben.",
-    description:
-      "Ein Rundweg durch Flur, Küche, Wohnen, Garten, Hobbyraum und Bad. Gewürfelt wird am Handy, gezogen am TV. Die Kacheln sind freundlich: Aufgaben zum Spaß, kleine Ereignisse, Tausch und Bonus.",
-    rules: [
-      "Zwei bis vier Personen, fünf bis fünfzehn Runden.",
-      "Wer dran ist, würfelt am Handy; die Figur zieht Kachel für Kachel am TV.",
-      "Aufgaben, Ereignisse und Bonus gelten nur im Spiel – die Haushaltspunkte bleiben unberührt.",
-    ],
-    duration: "ca. 20 Minuten",
-    players: "2 bis 4 Spieler",
-  },
-  hausrallye: {
-    id: "hausrallye",
-    title: "Hausrallye",
-    tagline: "Sechs echte Stationen, ein Haus, ein Abend.",
-    description:
-      "Ihr zieht mit dem Handy durch Küche, Wohnzimmer, Flur, Gäste-WC, Waschküche und Garten. An jeder Station wartet genau eine Aufgabe; der Fernseher zeigt Station, Countdown und den Live-Stand.",
-    rules: [
-      "Zwei bis acht Personen, sechs Stationen ohne Wiederholung.",
-      "Pro Station 20, 45 oder 90 Sekunden – die Zeit misst der Server.",
-      "Teilnahme gibt 1 Punkt, die Hausmehrheit 2 Punkte, die schnellste richtige Antwort 1 Bonuspunkt.",
-      "Gleichstand teilt den Sieg; niemand verliert Punkte.",
-    ],
-    duration: "ca. 10 Minuten",
-    players: "2 bis 8 Spieler",
-  },
   woliegtwas: {
     id: "woliegtwas",
     title: "Wo liegt was?",
@@ -155,20 +122,6 @@ export const GAMES: Record<GameId, GameMeta> = {
     duration: "15 bis 120 Minuten",
     players: "2 bis 4 Spieler",
   },
-  spielabend: {
-    id: "spielabend",
-    title: "Spielabend",
-    tagline: "Sechs Disziplinen, ein Abend, ein Podest am Ende.",
-    description:
-      "Eine feste Folge: Zeiger stoppen, Schätzfrage, Farbfolge, Schnelltippen, Wippe und zum Schluss die Hausrallye. Nach jeder Disziplin steht der Zwischenstand am TV.",
-    rules: [
-      "Zwei bis vier Personen, sechs Disziplinen in fester Reihenfolge.",
-      "Pro Disziplin 2 Punkte für Platz 1, 1 Punkt für Platz 2 – Gleichstand teilt.",
-      "Am Ende steht das Podest; Spielpunkte bleiben in der Runde.",
-    ],
-    duration: "ca. 25 Minuten",
-    players: "2 bis 4 Spieler",
-  },
 };
 
 export const GAME_IDS = Object.keys(GAMES) as GameId[];
@@ -178,10 +131,7 @@ export function isGameId(value: string): value is GameId {
     value === "quiz" ||
     value === "reaktion" ||
     value === "werbinich" ||
-    value === "rallye" ||
-    value === "hausrallye" ||
     value === "familieparty" ||
-    value === "spielabend" ||
     value === "woliegtwas"
   );
 }
@@ -293,54 +243,6 @@ export interface WerRoom extends BaseRoom {
   solved: boolean;
   solvedCount: number;
   termsDone: number;
-}
-
-export interface RallyeRoom extends BaseRoom {
-  game: "rallye";
-  positions: Record<string, number>;
-  points: Record<string, number>;
-  turnIndex: number;
-  roundsPlayed: number;
-  lastRoll: { playerId: string; die: number } | null;
-  lastMove: { playerId: string; from: number; to: number; steps: number } | null;
-  lastEvent: string;
-  winnerId: string | null;
-  /** Laufendes Minispiel samt Eingaben; nur der Server schreibt hier hinein. */
-  minigame: MinigameRun | null;
-  minigameResult: MinigameResult | null;
-  minigameIndex: number;
-}
-
-export interface HausrallyeAnswer {
-  playerId: string;
-  value: string;
-  /** Serverzeit – nie die Uhr des Handys. */
-  at: number;
-}
-
-export interface HausrallyeRoundResult {
-  stationId: string;
-  stationName: string;
-  room: string;
-  /** Alle Antworten mit der höchsten Hausmehrheit. */
-  correctValues: string[];
-  correctLabels: string[];
-  submitted: number;
-  points: Record<string, number>;
-  fastestId: string | null;
-}
-
-export interface HausrallyeRoom extends BaseRoom {
-  game: "hausrallye";
-  /** Gezogene Reihenfolge; jede Station genau einmal. */
-  stationIds: string[];
-  stationIndex: number;
-  durationMs: number;
-  guestMode: "family" | "guests";
-  answers: HausrallyeAnswer[];
-  lastResult: HausrallyeRoundResult | null;
-  points: Record<string, number>;
-  winnerIds: string[];
 }
 
 export type FamiliePartyMode = "family" | "duel" | "city" | "guests";
@@ -636,36 +538,6 @@ export interface FamiliePartyRoom extends BaseRoom {
   tvPlayerId?: string | null;
 }
 
-export type SpielabendDiscipline = MinigameId | "rallye";
-
-export interface SpielabendDisziplinErgebnis {
-  id: SpielabendDiscipline;
-  title: string;
-  rows: { playerId: string; name: string; label: string }[];
-  punkte: Record<string, number>;
-}
-
-export interface SpielabendPodestRow {
-  playerId: string;
-  name: string;
-  place: number;
-  points: number;
-}
-
-export interface SpielabendRoom extends BaseRoom {
-  game: "spielabend";
-  /** 0-basiert: welche Disziplin gerade läuft. */
-  index: number;
-  /** Gesamtpunkte über alle Disziplinen. */
-  scores: Record<string, number>;
-  minigame: MinigameRun | null;
-  minigameResult: MinigameResult | null;
-  lastResult: SpielabendDisziplinErgebnis | null;
-  /** Die Hausrallye als letzte Disziplin; nur dort gesetzt. */
-  rallye: RallyeRoom | null;
-  podium: SpielabendPodestRow[] | null;
-}
-
 export interface WoLiegtWasRoom extends BaseRoom {
   game: "woliegtwas";
   places: import("./wo-liegt-was/logic").Place[];
@@ -685,10 +557,7 @@ export type Room =
   | QuizRoom
   | ReactionRoom
   | WerRoom
-  | RallyeRoom
-  | HausrallyeRoom
   | FamiliePartyRoom
-  | SpielabendRoom
   | WoLiegtWasRoom;
 
 export type Audience = "tv" | "play";

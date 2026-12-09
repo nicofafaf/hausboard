@@ -7,14 +7,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import {
-  clearAttempts,
-  clientIp,
-  createEphemeralGuestSession,
-  getViewer,
-  isIpLocked,
-  noteFailure,
-} from "./auth";
+import { createEphemeralGuestSession, getViewer } from "./auth";
 import {
   ROOM_TTL_MS,
   answerQuiz,
@@ -23,9 +16,6 @@ import {
   guessWer,
   nextWerTerm,
   pressReaction,
-  rollRallye,
-  answerHausrallye,
-  skipHausrallyeRound,
   rollFamiliePartyTurn,
   freeRollFamiliePartyTurn,
   resolveFamiliePartyTurn,
@@ -56,10 +46,8 @@ import {
   mutateRoom,
   openRoom,
   restartGame,
-  roomByJoinCode,
   startGame,
 } from "./games/runtime";
-import { spielabendRollen } from "./games/spielabend/logic";
 import {
   betFamiliePartyMinigame,
   joinFamiliePartySpectator,
@@ -115,18 +103,9 @@ export async function createGameAction(formData: FormData): Promise<void> {
     game !== "quiz" &&
     game !== "reaktion" &&
     game !== "werbinich" &&
-    game !== "rallye" &&
-    game !== "hausrallye" &&
-    game !== "spielabend" &&
     game !== "woliegtwas"
   ) {
     redirect("/bereich/spiele");
-  }
-  if (game === "hausrallye") {
-    const viewer = await getViewer();
-    if (!viewer || viewer.kind !== "family" || viewer.role !== "ADMIN") {
-      redirect("/spiele/hausrallye");
-    }
   }
   const me = await viewerPlayer();
   if (me.guest) redirect("/bereich/spiele");
@@ -154,11 +133,6 @@ export async function startGameRoomAction(formData: FormData): Promise<void> {
   const rounds = Number(readField(formData, "rounds"));
   const seconds = Number(readField(formData, "seconds"));
   const mode = readField(formData, "mode") === "family" ? "family" : "guests";
-  const room = getRoom(code);
-  if (room?.game === "hausrallye") {
-    const viewer = await getViewer();
-    if (!viewer || viewer.kind !== "family" || viewer.role !== "ADMIN") return;
-  }
   try {
     startGame(code, me.id, {
       ...(Number.isFinite(rounds) ? { rounds } : {}),
@@ -239,44 +213,6 @@ export async function werGuessAction(formData: FormData): Promise<void> {
   mutateRoom(code, (room) => {
     try {
       return guessWer(room, me.id, text, Date.now());
-    } catch {
-      return room;
-    }
-  });
-}
-
-export async function rallyeRollAction(formData: FormData): Promise<void> {
-  const me = await viewerPlayer();
-  const code = readField(formData, "code");
-  mutateRoom(code, (room) => {
-    try {
-      if (room.game !== "rallye") return room;
-      return rollRallye(room, me.id, Date.now());
-    } catch {
-      return room;
-    }
-  });
-}
-
-export async function hausrallyeAnswerAction(formData: FormData): Promise<void> {
-  const me = await viewerPlayer();
-  const code = readField(formData, "code");
-  const value = readField(formData, "answer");
-  mutateRoom(code, (room) => {
-    try {
-      return answerHausrallye(room, me.id, value, Date.now());
-    } catch {
-      return room;
-    }
-  });
-}
-
-export async function hausrallyeSkipAction(formData: FormData): Promise<void> {
-  const me = await viewerPlayer();
-  const code = readField(formData, "code");
-  mutateRoom(code, (room) => {
-    try {
-      return skipHausrallyeRound(room, me.id, Date.now());
     } catch {
       return room;
     }
@@ -664,57 +600,6 @@ export async function familiepartyLobbyRaceAction(formData: FormData): Promise<v
       return room;
     }
   });
-}
-
-export async function spielabendRollAction(formData: FormData): Promise<void> {
-  const me = await viewerPlayer();
-  const code = readField(formData, "code");
-  mutateRoom(code, (room) => {
-    try {
-      if (room.game !== "spielabend") return room;
-      return spielabendRollen(room, me.id, Date.now());
-    } catch {
-      return room;
-    }
-  });
-}
-
-/**
- * Beitritt zum Spielabend über den Code am TV – ohne Haushalts-Gast-Code.
- * Wer noch keine Sitzung hat, bekommt eine, die nur für diesen Abend gilt.
- */
-export async function spielabendJoinAction(formData: FormData): Promise<void> {
-  const code = readField(formData, "code").replace(/\D/g, "").slice(0, 6);
-  const name = readField(formData, "name").trim().slice(0, 20) || "Gast";
-  const ip = await clientIp();
-  if (isIpLocked(ip)) redirect("/spiele/spielabend/beitritt?fehler=gesperrt");
-
-  const room = roomByJoinCode(code);
-  if (!room) {
-    noteFailure(ip);
-    redirect("/spiele/spielabend/beitritt?fehler=code");
-  }
-
-  const viewer = await getViewer();
-  const family = viewer?.kind === "family" ? viewer : null;
-  let playerId: string;
-  if (family) playerId = `p:${family.personId}`;
-  else if (viewer && viewer.kind === "guest") playerId = `g:${viewer.sessionId}`;
-  else playerId = `g:${await createEphemeralGuestSession(ROOM_TTL_MS)}`;
-
-  clearAttempts(ip);
-  const person = family ? await loadPerson(family.personId) : null;
-  try {
-    addPlayer(room.code, {
-      id: playerId,
-      name: family ? family.name : name,
-      guest: !family,
-      avatarSeed: person?.avatarSeed ?? null,
-    });
-  } catch {
-    // Runde läuft bereits oder ist voll – die Seite zeigt dann den Stand.
-  }
-  redirect(`/spiele/spielabend/${room.code}`);
 }
 
 export async function werNextAction(formData: FormData): Promise<void> {

@@ -163,7 +163,7 @@ describe("Gastfigur gilt nur für den Abend", () => {
   it("hängt am Spieler im Raum, nicht an einer Person", () => {
     const seed = encodeAvatar(sample);
     const host = { id: "p:nico", name: "Nico", guest: false };
-    let room = createRoom("rallye", host, "4711", 1_000);
+    let room = createRoom("woliegtwas", host, "4711", 1_000);
     room = joinRoom(room, { id: "g:gast1", name: "Gast", guest: true, avatarSeed: seed }, 2_000);
 
     const guest = room.players.find((player) => player.id === "g:gast1");
@@ -183,7 +183,7 @@ describe("Familien-Figur zieht in den Spielraum", () => {
   it("trägt den Seed beim Wiedereinstieg nach", () => {
     const seed = encodeAvatar(sample);
     const host = { id: "p:nico", name: "Nico", guest: false, avatarSeed: null };
-    let room = createRoom("rallye", host, "4712", 1_000);
+    let room = createRoom("woliegtwas", host, "4712", 1_000);
     room = joinRoom(room, { id: "p:selina", name: "Selina", guest: false }, 2_000);
     expect(room.players.find((player) => player.id === "p:selina")?.avatarSeed).toBeNull();
 
@@ -196,7 +196,7 @@ describe("Familien-Figur zieht in den Spielraum", () => {
   it("überschreibt eine vorhandene Figur nicht mit null", () => {
     const seed = encodeAvatar(sample);
     const host = { id: "p:nico", name: "Nico", guest: false, avatarSeed: seed };
-    const room = createRoom("rallye", host, "4713", 1_000);
+    const room = createRoom("woliegtwas", host, "4713", 1_000);
     const again = joinRoom(room, { id: "p:nico", name: "Nico", guest: false, avatarSeed: null }, 2_000);
     expect(again.players[0]?.avatarSeed).toBe(seed);
   });

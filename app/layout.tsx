@@ -3,8 +3,6 @@ import Link from "next/link";
 import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import "./fundament.css";
-import "./rallye.css";
-import "./hausrallye.css";
 import "./familieparty.css";
 import { NavLinks, TabBar } from "@/components/AppNav";
 import AccountMenu from "@/components/AccountMenu";

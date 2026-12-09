@@ -12,13 +12,13 @@ const styles = {
 
 describe("3D-Teile am Spieler", () => {
   it("nimmt die Teile der gastgebenden Person mit in den Raum", () => {
-    const room = createRoom("rallye", { ...host, avatarStyles: styles }, "5001", 1_000);
+    const room = createRoom("woliegtwas", { ...host, avatarStyles: styles }, "5001", 1_000);
     expect(room.players[0]?.avatarStyles).toEqual(styles);
   });
 
   it("speichert die Teile einer Gästin beim Beitreten", () => {
     const room = joinRoom(
-      createRoom("rallye", host, "5002", 1_000),
+      createRoom("woliegtwas", host, "5002", 1_000),
       { id: "g:gast", name: "Gast", guest: true, avatarSeed: null, avatarStyles: styles },
       2_000,
     );
@@ -26,7 +26,7 @@ describe("3D-Teile am Spieler", () => {
   });
 
   it("setzt und verwirft die Teile, ohne die Runde anzutasten", () => {
-    const start = createRoom("spielabend", host, "5003", 1_000);
+    const start = createRoom("quiz", host, "5003", 1_000);
     const withStyles = setPlayerStyles(start, "p:nico", styles);
     expect(withStyles.players[0]?.avatarStyles).toEqual(styles);
     expect(withStyles.phase).toBe(start.phase);

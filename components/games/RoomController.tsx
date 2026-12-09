@@ -17,10 +17,7 @@ import {
 import type { PublicRoom } from "@/lib/games/engine";
 import { GAMES } from "@/lib/games/types";
 import { useRoom } from "./useRoom";
-import RallyePad from "./RallyePad";
-import HausrallyePad from "./hausrallye/HausrallyePad";
 import FamiliePartyPad from "./familieparty/FamiliePartyPad";
-import SpielabendPad from "./spielabend/SpielabendPad";
 import WoLiegtWasPad from "./woliegtwas/WoLiegtWasPad";
 
 interface RoomControllerProps {
@@ -77,13 +74,7 @@ export default function RoomController({
                   : room.phase === "ergebnis"
                     ? "Siegerehrung"
                     : `Runde ${room.round}`
-              : room.game === "spielabend"
-                ? room.phase === "lobby"
-                  ? "Lobby"
-                  : room.phase === "ergebnis"
-                    ? "Podest"
-                    : `Disziplin ${room.round}`
-                : room.phase === "lobby"
+              : room.phase === "lobby"
                   ? "Lobby"
                   : room.phase === "ergebnis"
                     ? "Auswertung"
@@ -97,7 +88,7 @@ export default function RoomController({
         </p>
       </header>
 
-      {room.phase === "lobby" && room.game !== "spielabend" ? (
+      {room.phase === "lobby" ? (
         <div className="gamepad__lobby">
           <p className="gamepad__hint">
             Am TV öffnen: <code>{tvPath}</code> · Mitspielen: <code>{joinPath}</code>
@@ -122,41 +113,6 @@ export default function RoomController({
           {isHost ? (
             <form action={startGameRoomAction} className="gamepad__startform">
               <input type="hidden" name="code" value={code} />
-              {room.game === "rallye" ? (
-                <label className="gamepad__rounds">
-                  <span>Runden</span>
-                  <select name="rounds" defaultValue="8">
-                    {Array.from({ length: 11 }, (_, index) => index + 5).map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ) : null}
-              {room.game === "hausrallye" ? (
-                <>
-                  <label className="gamepad__rounds">
-                    <span>Zeit pro Station</span>
-                    <select name="seconds" defaultValue="45">
-                      <option value="20">20 Sekunden</option>
-                      <option value="45">45 Sekunden</option>
-                      <option value="90">90 Sekunden</option>
-                    </select>
-                  </label>
-                  <label className="gamepad__rounds">
-                    <span>Modus</span>
-                    <select name="mode" defaultValue="guests">
-                      <option value="guests">Mit Gästen</option>
-                      <option value="family">Nur zuhause</option>
-                    </select>
-                  </label>
-                  <p className="gamepad__hint">
-                    „Nur zuhause“ lässt Gäste draußen. Bei „Mit Gästen“ spielen sie ohne Konto
-                    mit; gespeichert wird nichts.
-                  </p>
-                </>
-              ) : null}
               <button
                 type="submit"
                 className="btn gamepad__primary"
@@ -231,14 +187,6 @@ export default function RoomController({
         <WerPad room={room} meId={meId} isHost={isHost} code={code} />
       ) : null}
 
-      {room.game === "rallye" && room.phase !== "lobby" && room.rallye ? (
-        <RallyePad room={room} meId={meId} isHost={isHost} code={code} />
-      ) : null}
-
-      {room.game === "hausrallye" && room.phase !== "lobby" && room.hausrallye ? (
-        <HausrallyePad room={room} meId={meId} isHost={isHost} code={code} />
-      ) : null}
-
       {room.game === "familieparty" &&
       (room.phase !== "lobby" || room.familieparty?.minigame) &&
       room.familieparty ? (
@@ -247,10 +195,6 @@ export default function RoomController({
 
       {room.game === "woliegtwas" && room.phase !== "lobby" && room.woliegtwas ? (
         <WoLiegtWasPad code={code} initial={room} meId={meId} isHost={isHost} />
-      ) : null}
-
-      {room.game === "spielabend" && room.spielabend ? (
-        <SpielabendPad room={room} meId={meId} isHost={isHost} code={code} />
       ) : null}
 
       <footer className="gamepad__foot">
