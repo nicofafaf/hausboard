@@ -18,22 +18,19 @@ import {
   type BrettProfile,
 } from "@/lib/familieparty/brett-budget";
 import {
+  brettCameraPose,
+  brettFieldWorld,
   brettLayout,
   planBrett,
   planForQualityStep,
-  stageToWorld,
   type BrettBoardView,
 } from "@/lib/familieparty/brett-layout";
-import { stagePoint } from "@/lib/familieparty/board-stage";
 import BrettScene, { type BrettFeedback, type BrettSceneStats } from "./BrettScene";
 import { brettLoadReport } from "./brett-load";
 import { playBrassSound } from "./brett-sound";
 import styles from "./BrettStage3D.module.css";
 
-/**
- * Die 3D-Ansicht des Bretts unter /familieparty/brett?ansicht=3d.
- * Das 2D-Brett bleibt Standard; diese Ansicht ändert daran nichts.
- */
+/** Das 3D-Brett unter /familieparty/brett?ansicht=3d. */
 
 const PLAYER_SEEDS = [
   { id: "p:1", name: "Ada" },
@@ -41,19 +38,18 @@ const PLAYER_SEEDS = [
   { id: "p:3", name: "Cleo" },
 ];
 
-/** Kalt- und Warmzeit der ersten Sitzung, einmal je Seitenaufruf. */
 let coldLoadMs: number | null = null;
 let warmLoadMs: number | null = null;
 
 function readProfile(): BrettProfile {
-  const navigatorWithHints = navigator as Navigator & {
+  const hints = navigator as Navigator & {
     connection?: { saveData?: boolean };
     deviceMemory?: number;
   };
   return decideBrettProfile({
     width: window.innerWidth,
-    saveData: navigatorWithHints.connection?.saveData,
-    deviceMemory: navigatorWithHints.deviceMemory,
+    saveData: hints.connection?.saveData,
+    deviceMemory: hints.deviceMemory,
   });
 }
 
@@ -71,9 +67,9 @@ function useReducedMotion(): boolean {
 
 export default function BrettStage3D() {
   const [mounted, setMounted] = useState(false);
+  const [debug, setDebug] = useState(false);
   const [profile, setProfile] = useState<BrettProfile>("tv");
   const [qualityStep, setQualityStep] = useState(0);
-  const [sceneKey, setSceneKey] = useState(0);
   const [stats, setStats] = useState<BrettSceneStats | null>(null);
   const [loadMs, setLoadMs] = useState<{ cold: number | null; warm: number | null }>({
     cold: coldLoadMs,
@@ -82,6 +78,7 @@ export default function BrettStage3D() {
   const [ready, setReady] = useState(false);
   const [feedback, setFeedback] = useState<BrettFeedback | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
+  const [cameraMode, setCameraMode] = useState<"abschnitt" | "uebersicht">("abschnitt");
   const [status, setStatus] = useState("Das Brett steht. Würfeln startet den Zug.");
   const [counter, setCounter] = useState(10);
   const [shopOpen, setShopOpen] = useState(false);
@@ -94,7 +91,6 @@ export default function BrettStage3D() {
   const token = useRef(0);
   const timer = useRef<number | null>(null);
   const soundTimer = useRef<number | null>(null);
-  /** Feste Sparstufe aus `?stufe=0..3` – für Messungen, sonst null. */
   const forcedQuality = useRef<number | null>(null);
 
   useEffect(() => {
@@ -102,6 +98,7 @@ export default function BrettStage3D() {
     setMounted(true);
     startedAt.current = performance.now();
     const params = new URLSearchParams(window.location.search);
+    setDebug(params.get("debug") === "1");
     const raw = params.get("stufe");
     if (raw !== null) {
       const value = Number(raw);
@@ -112,11 +109,9 @@ export default function BrettStage3D() {
     }
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (timer.current !== null) window.clearTimeout(timer.current);
-      if (soundTimer.current !== null) window.clearTimeout(soundTimer.current);
-    };
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    if (soundTimer.current !== null) window.clearTimeout(soundTimer.current);
   }, []);
 
   const plan = useMemo(() => {
@@ -140,28 +135,31 @@ export default function BrettStage3D() {
 
   const layout = useMemo(() => brettLayout(view, plan), [view, plan]);
   const quality = brettQualityStep(profile, qualityStep);
+  const renderScale = qualityStep >= 3 ? 1 : 1.5;
 
   const focus = useMemo(() => {
-    if (!focusId) return null;
-    try {
-      return stageToWorld(stagePoint(focusId));
-    } catch {
-      return null;
-    }
-  }, [focusId]);
-
-  const announce = useCallback((text: string, nodeId: string | null, kind: BrettFeedback["kind"]) => {
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    if (soundTimer.current !== null) window.clearTimeout(soundTimer.current);
-    token.current += 1;
-    setStatus(text);
-    setFocusId(nodeId);
-    setFeedback({ kind, token: token.current });
-    timer.current = window.setTimeout(() => setFocusId(null), 1400);
-  }, []);
+    const target =
+      focusId ??
+      (cameraMode === "abschnitt" ? (state.players[state.turnIndex]?.position ?? null) : null);
+    if (!target) return null;
+    return brettFieldWorld(target);
+  }, [focusId, cameraMode, state.players, state.turnIndex]);
 
   const activePlayer = state.players[state.turnIndex] ?? null;
   const activePosition = activePlayer?.position ?? null;
+
+  const announce = useCallback(
+    (text: string, nodeId: string | null, kind: BrettFeedback["kind"]) => {
+      if (timer.current !== null) window.clearTimeout(timer.current);
+      if (soundTimer.current !== null) window.clearTimeout(soundTimer.current);
+      token.current += 1;
+      setStatus(text);
+      setFocusId(nodeId);
+      setFeedback({ kind, token: token.current });
+      timer.current = window.setTimeout(() => setFocusId(null), 1500);
+    },
+    [],
+  );
 
   const handleRoll = useCallback(() => {
     if (!activePlayer || state.finished) return;
@@ -189,11 +187,9 @@ export default function BrettStage3D() {
   }, [activePosition, announce]);
 
   const handleKey = useCallback(() => {
-    const node = state.players.find((player) => player.position === "local-museum")
-      ? "local-museum"
-      : activePosition;
+    const node = activePosition ?? "local-museum";
     announce("Schlüssel: das Feld leuchtet warm, der Schlüssel dreht sich einmal.", node, "schluessel");
-  }, [activePosition, announce, state.players]);
+  }, [activePosition, announce]);
 
   const handleLock = useCallback(() => {
     announce("Schleuse: die Tore öffnen, das Wasser steigt, das Licht geht an.", "local-schleuse-horkheim", "schleuse");
@@ -207,11 +203,8 @@ export default function BrettStage3D() {
 
   const handleReady = useCallback(() => {
     const value = performance.now() - startedAt.current;
-    if (coldLoadMs === null) {
-      coldLoadMs = value;
-    } else {
-      warmLoadMs = value;
-    }
+    if (coldLoadMs === null) coldLoadMs = value;
+    else warmLoadMs = value;
     setLoadMs({ cold: coldLoadMs, warm: warmLoadMs });
     setReady(true);
   }, []);
@@ -220,15 +213,14 @@ export default function BrettStage3D() {
     (next: BrettSceneStats) => {
       setStats(next);
       if (forcedQuality.current !== null) return;
-      setQualityStep((step) => {
-        const target = nextBrettQualityStep(step, {
+      setQualityStep((step) =>
+        nextBrettQualityStep(step, {
           fps: next.fps,
           drawCalls: next.drawCalls,
           triangles: next.triangles,
           budget: plan.budget,
-        });
-        return target;
-      });
+        }),
+      );
     },
     [plan.budget],
   );
@@ -237,29 +229,27 @@ export default function BrettStage3D() {
 
   useEffect(() => {
     if (!ready || typeof window === "undefined") return;
-    const debug = {
+    (window as unknown as { __fpBrett?: unknown }).__fpBrett = {
       profile,
+      debug,
       plan,
       stats,
       loadMs,
       qualityStep,
       counter,
+      cameraMode,
       assets: measurements.map((asset) => ({
         id: asset.requestedId,
         label: asset.label,
         fallback: asset.fallback,
-        status: asset.measurement?.ok === false ? "abweichend" : "ok",
         targetHeight: asset.measurement?.targetHeight ?? asset.asset.height,
         measuredHeight: asset.measurement?.measuredHeight ?? asset.asset.height,
-        targetWidth: asset.measurement?.targetWidth ?? asset.asset.width,
-        measuredWidth: asset.measurement?.measuredWidth ?? asset.asset.width,
         deviation: asset.measurement?.worstDeviation ?? 0,
         triangles: asset.triangles,
         loadMs: Math.round(asset.loadMs),
       })),
     };
-    (window as unknown as { __fpBrett?: unknown }).__fpBrett = debug;
-  }, [ready, profile, plan, stats, loadMs, qualityStep, counter, measurements]);
+  }, [ready, debug, profile, plan, stats, loadMs, qualityStep, counter, cameraMode, measurements]);
 
   if (!mounted) {
     return (
@@ -275,103 +265,101 @@ export default function BrettStage3D() {
     { label: "Taler", onClick: handleTaler, hint: "Taler springt in den Zähler" },
     { label: "Schlüssel", onClick: handleKey, hint: "Feld leuchtet, Schlüssel dreht sich" },
     { label: "Schleuse", onClick: handleLock, hint: "Tore auf, Wasser steigt, Licht" },
-    { label: "Shop", onClick: handleShop, hint: "Kurzer Schwenk zum Tresen" },
+    { label: "Shop", onClick: handleShop, hint: "Kauf am Tresen" },
   ];
+
+  const boardRatio = brettCameraPose(null, 1.54, "uebersicht");
 
   return (
     <main className={styles.page}>
-      <header className={styles.head}>
-        <div>
-          <p className={styles.kicker}>FamilieParty · 3D-Brett</p>
-          <h1>Die Stadtkarte in drei Dimensionen</h1>
-          <p className={styles.lead}>
-            Diese Ansicht ist eine Umschaltung. Das 2D-Brett bleibt der Standard und läuft
-            unverändert weiter.
-          </p>
+      <div className={styles.stage}>
+        <div className={styles.canvas}>
+          <BrettScene
+            profile={profile}
+            layout={layout}
+            focus={focus}
+            reducedMotion={reducedMotion}
+            feedback={feedback}
+            shadows={quality.shadows}
+            shadowMapSize={quality.shadowMapSize}
+            cameraMode={cameraMode}
+            renderScale={renderScale}
+            onStats={handleStats}
+            onReady={handleReady}
+          />
         </div>
-        <div className={styles.headRight}>
-          <span className={styles.badge}>
-            {profile === "tv" ? "TV-Fassung" : "Handy-Fassung"} · Sparstufe {qualityStep}
+        <div className={styles.stageHead}>
+          <span className={styles.badge}>FamilieParty</span>
+          <span className={styles.turn}>
+            {activePlayer ? `${activePlayer.name} ist am Zug` : "Auswertung"} · Runde{" "}
+            {Math.min(state.round, state.totalRounds)} / {state.totalRounds}
           </span>
-          <Link className={styles.link} href="/familieparty/brett">
-            Zum 2D-Brett
-          </Link>
+          <button
+            type="button"
+            className={styles.small}
+            onClick={() => setCameraMode((mode) => (mode === "abschnitt" ? "uebersicht" : "abschnitt"))}
+          >
+            {cameraMode === "abschnitt" ? "Gesamtbrett" : "Ans Feld"}
+          </button>
         </div>
-      </header>
+      </div>
 
-      <div className={styles.layout}>
-        <section className={styles.stage} aria-label="3D-Brett">
-          <div className={styles.canvas}>
-            <BrettScene
-              key={sceneKey}
-              profile={profile}
-              layout={layout}
-              planAssetIds={Object.keys(plan.counts) as never}
-              focus={focus}
-              reducedMotion={reducedMotion}
-              feedback={feedback}
-              shadows={quality.shadows}
-              shadowMapSize={quality.shadowMapSize}
-              onStats={handleStats}
-              onReady={handleReady}
-            />
-          </div>
+      <section className={styles.hud} aria-label="Spielstand">
+        <ul className={styles.players}>
+          {state.players.map((player) => (
+            <li key={player.id} className={player.id === activePlayer?.id ? styles.active : ""}>
+              <strong>{player.name}</strong>
+              <span>{player.coins} Taler</span>
+              <span>{totalBoardKeys(player.keys)} Schlüssel</span>
+            </li>
+          ))}
+        </ul>
 
-          <div className={styles.actions} role="group" aria-label="Ereignisse auslösen">
-            {actions.map((action) => (
-              <button
-                key={action.label}
-                type="button"
-                className={styles.action}
-                onClick={action.onClick}
-                title={action.hint}
-              >
-                {action.label}
-              </button>
-            ))}
+        <div className={styles.controls} role="group" aria-label="Ereignisse auslösen">
+          {actions.map((action) => (
             <button
+              key={action.label}
               type="button"
-              className={styles.actionGhost}
-              onClick={() => {
-                setSceneKey((key) => key + 1);
-                setReady(false);
-                startedAt.current = performance.now();
-              }}
+              className={styles.action}
+              onClick={action.onClick}
+              title={action.hint}
             >
-              Warm neu laden
+              {action.label}
             </button>
+          ))}
+        </div>
+
+        <p className={styles.status} aria-live="polite" role="status">
+          {status}
+        </p>
+
+        <dl className={styles.readouts}>
+          <div>
+            <dt>Würfel</dt>
+            <dd>{state.lastRoll?.die ?? "–"}</dd>
           </div>
+          <div>
+            <dt>Taler</dt>
+            <dd>{counter}</dd>
+          </div>
+          <div>
+            <dt>Schlüssel</dt>
+            <dd>{keys}</dd>
+          </div>
+          <div>
+            <dt>Schleuse</dt>
+            <dd>{feedback?.kind === "schleuse" ? "offen" : "zu"}</dd>
+          </div>
+        </dl>
 
-          <p className={styles.status} aria-live="polite" role="status">
-            {status}
-          </p>
+        <Link className={styles.link} href="/familieparty/brett">
+          Zum 2D-Brett
+        </Link>
+      </section>
 
-          <dl className={styles.readouts}>
-            <div>
-              <dt>Würfel</dt>
-              <dd>{state.lastRoll?.die ?? "–"}</dd>
-            </div>
-            <div>
-              <dt>Taler im Zähler</dt>
-              <dd>{counter}</dd>
-            </div>
-            <div>
-              <dt>Schlüssel</dt>
-              <dd>{keys}</dd>
-            </div>
-            <div>
-              <dt>Schleuse</dt>
-              <dd>{feedback?.kind === "schleuse" ? "offen" : "geschlossen"}</dd>
-            </div>
-            <div>
-              <dt>Shop</dt>
-              <dd>{shopOpen ? "Kauf quittiert" : "geschlossen"}</dd>
-            </div>
-          </dl>
-        </section>
-
-        <aside className={styles.panel} aria-label="Brett als Text und Messwerte">
-          <section>
+      {debug ? (
+        <aside className={styles.debug} aria-label="Messwerte">
+          <section className={styles.card}>
             <h2>Bildrate und Budget</h2>
             <ul className={styles.facts}>
               <li>Bildrate: {stats ? `${stats.fps} fps` : "wird gemessen"}</li>
@@ -386,21 +374,17 @@ export default function BrettStage3D() {
                 {loadMs.warm ? `${Math.round(loadMs.warm)} ms` : "–"}
               </li>
               <li>
-                Geplant: {plan.triangles.toLocaleString("de-DE")} Dreiecke, {plan.drawCalls} Draw
-                Calls
+                Sparstufe {qualityStep}: {BRETT_QUALITY_LADDER[qualityStep]?.note ?? "volle Fassung"}
               </li>
               <li>
-                Sparstufe {qualityStep}: {BRETT_QUALITY_LADDER[qualityStep]?.note ?? "volle Fassung"}
+                Kamera: {cameraMode} · Ziel {boardRatio.target.map((value) => value.toFixed(2)).join(" / ")}
               </li>
             </ul>
           </section>
 
-          <section>
+          <section className={styles.card}>
             <h2>Modelle: Soll und Ist</h2>
             <table className={styles.table}>
-              <caption className={styles.caption}>
-                Höhe und Grundfläche in Metern, Abweichung gegen die Datei
-              </caption>
               <thead>
                 <tr>
                   <th scope="col">Modell</th>
@@ -444,7 +428,7 @@ export default function BrettStage3D() {
             </table>
           </section>
 
-          <section>
+          <section className={styles.card}>
             <h2>Brett als Text</h2>
             <ul className={styles.facts}>
               {state.players.map((player) => (
@@ -455,20 +439,12 @@ export default function BrettStage3D() {
               ))}
               <li>Zielmarke: {boardNodeLabel(state.goal)}</li>
               <li>Würfel: {state.lastRoll?.die ?? "noch nicht gewürfelt"}</li>
-              <li>Taler im Zähler: {counter}</li>
-              <li>Schleuse: {feedback?.kind === "schleuse" ? "Tore offen, Wasser steigt" : "geschlossen"}</li>
+              <li>Schleuse: {feedback?.kind === "schleuse" ? "Tore offen" : "geschlossen"}</li>
               <li>Shop: {shopOpen ? "Kauf quittiert" : "kein Kauf"}</li>
-              {measurements
-                .filter((asset) => asset.fallback !== "none")
-                .map((asset) => (
-                  <li key={`fallback-${asset.requestedId}`}>
-                    {asset.label}: {asset.note ?? "nur als Silhouette gezeichnet"}
-                  </li>
-                ))}
             </ul>
           </section>
         </aside>
-      </div>
+      ) : null}
     </main>
   );
 }

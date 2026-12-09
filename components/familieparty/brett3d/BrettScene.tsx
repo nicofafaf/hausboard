@@ -3,23 +3,25 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { BrettAssetId } from "@/lib/familieparty/brett-assets";
-import { brettAsset } from "@/lib/familieparty/brett-assets";
+import { useBrettAsset } from "./brett-load";
 import type { BrettProfile } from "@/lib/familieparty/brett-budget";
 import {
   BRETT_CAMERA_FOV,
+  BRETT_FIELD_SIZE,
+  BRETT_PATH_WIDTH,
   brettCameraPose,
+  type BrettCameraMode,
   type BrettLayout,
   type BrettPlacement,
   type BrettPoint,
 } from "@/lib/familieparty/brett-layout";
-import { useBrettAsset, type LoadedBrettAsset } from "./brett-load";
 
 /**
- * Die 3D-Bühne des Bretts.
- *
- * Farben wie im Auftrag: Hintergrund #0b0d10, Fläche #14181d, Text #f2efe9,
- * Messing #c9a227, gedämpft #9aa3ad, Linie #262c34. Kein Neon.
+ * Das 3D-Brett als Landschaft: Grundplatte, Terrassen am Neckar, Messingweg,
+ * Plattformen mit Farbring und Kulisse. Farben: Hintergrund #0b0d10, Fläche
+ * #14181d, Text #f2efe9, Messing #c9a227, gedämpft #9aa3ad, Linie #262c34.
  */
 
 export type BrettFeedbackKind = "wurf" | "taler" | "schluessel" | "schleuse" | "shop";
@@ -39,25 +41,111 @@ export interface BrettSceneStats {
 export interface BrettSceneProps {
   profile: BrettProfile;
   layout: BrettLayout;
-  planAssetIds: BrettAssetId[];
   focus: BrettPoint | null;
   reducedMotion: boolean;
   feedback: BrettFeedback | null;
   shadows: boolean;
   shadowMapSize: number;
+  cameraMode: BrettCameraMode;
+  renderScale: number;
   onStats?: (stats: BrettSceneStats) => void;
   onReady?: () => void;
 }
 
 const BRASS = "#c9a227";
 const MUTED = "#9aa3ad";
-const PANEL = "#14181d";
-const LINE = "#262c34";
+const PLATFORM_HEIGHT = 0.006;
 
-/** Die Zählerfläche rechts; dorthin springt der Taler. */
-export const BRETT_COUNTER_POSITION: BrettPoint = { x: 0.5, z: 0.3 };
+/** Farbe je Feldtyp: Gold, Rot, Blau, Grün, Messing. */
+const EFFECT_COLOR: Record<string, string> = {
+  start: "#f6c453",
+  taler: "#f6c453",
+  schluessel: "#f6c453",
+  duell: "#ef8f7a",
+  nacht: "#ef8f7a",
+  ereignis: "#7fa8d8",
+  gabelung: "#7fa8d8",
+  shop: "#7fc47f",
+  finale: "#f2d98a",
+};
 
-function ModelMeshes({ loaded, shadows }: { loaded: LoadedBrettAsset; shadows: boolean }) {
+/** Die Zählerfläche; dorthin springt der Taler. */
+export const BRETT_COUNTER_POSITION: BrettPoint = { x: 0.4, z: 0.24 };
+
+interface ColorBox {
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  height: number;
+  y: number;
+  color: string;
+}
+
+/** Mehrere Kästen mit Vertexfarben: eine Terrappe kostet einen Draw Call. */
+function mergedBoxes(boxes: ColorBox[]): THREE.BufferGeometry | null {
+  const parts: THREE.BufferGeometry[] = [];
+  for (const box of boxes) {
+    const geometry = new THREE.BoxGeometry(box.width, box.height, box.depth);
+    geometry.translate(box.x, box.y, box.z);
+    const color = new THREE.Color(box.color);
+    const count = geometry.attributes.position.count;
+    const colors = new Float32Array(count * 3);
+    for (let index = 0; index < count; index += 1) {
+      colors[index * 3] = color.r;
+      colors[index * 3 + 1] = color.g;
+      colors[index * 3 + 2] = color.b;
+    }
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    parts.push(geometry);
+  }
+  const merged = mergeGeometries(parts, false);
+  for (const part of parts) part.dispose();
+  return merged;
+}
+
+interface RibbonStrip {
+  from: BrettPoint;
+  to: BrettPoint;
+  width: number;
+  color: THREE.Color;
+  fromY: number;
+  toY: number;
+}
+
+/** Bänder als eine Geometrie: Weg, Viertelrahmen und Uferlinien zusammen. */
+function ribbonGeometry(strips: RibbonStrip[]): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+  for (const strip of strips) {
+    const dx = strip.to.x - strip.from.x;
+    const dz = strip.to.z - strip.from.z;
+    const length = Math.hypot(dx, dz) || 1;
+    const nx = (-dz / length) * (strip.width / 2);
+    const nz = (dx / length) * (strip.width / 2);
+    const base = positions.length / 3;
+    const corners: Array<[number, number]> = [
+      [strip.from.x + nx, strip.from.z + nz],
+      [strip.from.x - nx, strip.from.z - nz],
+      [strip.to.x - nx, strip.to.z - nz],
+      [strip.to.x + nx, strip.to.z + nz],
+    ];
+    corners.forEach(([x, z], corner) => {
+      positions.push(x, corner < 2 ? strip.fromY : strip.toY, z);
+      colors.push(strip.color.r, strip.color.g, strip.color.b);
+    });
+    indices.push(base, base + 2, base + 1, base, base + 3, base + 2);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function ModelMeshes({ loaded, shadows }: { loaded: ReturnType<typeof useBrettAsset>; shadows: boolean }) {
   const meshes = useMemo(
     () =>
       loaded.submeshes.map((sub) => {
@@ -78,80 +166,7 @@ function ModelMeshes({ loaded, shadows }: { loaded: LoadedBrettAsset; shadows: b
   );
 }
 
-function InstancedSubmeshes({
-  loaded,
-  placements,
-  shadows,
-}: {
-  loaded: LoadedBrettAsset;
-  placements: BrettPlacement[];
-  shadows: boolean;
-}) {
-  const objects = useMemo(() => {
-    const up = new THREE.Vector3(0, 1, 0);
-    const position = new THREE.Vector3();
-    const quaternion = new THREE.Quaternion();
-    const scale = new THREE.Vector3(1, 1, 1);
-    const matrix = new THREE.Matrix4();
-    return loaded.submeshes.map((sub) => {
-      const mesh = new THREE.InstancedMesh(sub.geometry, sub.material, placements.length);
-      placements.forEach((placement, index) => {
-        position.set(placement.x, 0, placement.z);
-        quaternion.setFromAxisAngle(up, placement.rotationY);
-        matrix.compose(position, quaternion, scale).multiply(sub.matrix);
-        mesh.setMatrixAt(index, matrix);
-      });
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.castShadow = shadows && loaded.asset.shadow;
-      mesh.receiveShadow = false;
-      return mesh;
-    });
-  }, [loaded, placements, shadows]);
-
-  useEffect(() => {
-    return () => {
-      for (const object of objects) object.dispose();
-    };
-  }, [objects]);
-
-  return (
-    <>
-      {objects.map((object, index) => (
-        <primitive key={index} object={object} />
-      ))}
-    </>
-  );
-}
-
-/** 2D-Silhouette: gleiche Kontur, flach, Messingrand. Kein leerer Bildschirm. */
-function Silhouettes({
-  placements,
-  width,
-  depth,
-}: {
-  placements: BrettPlacement[];
-  width: number;
-  depth: number;
-}) {
-  return (
-    <>
-      {placements.map((placement, index) => (
-        <group key={index} position={[placement.x, 0.0015, placement.z]} rotation={[0, placement.rotationY, 0]}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[width, depth]} />
-            <meshBasicMaterial color={BRASS} transparent opacity={0.22} depthWrite={false} />
-          </mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0002, 0]}>
-            <ringGeometry args={[Math.min(width, depth) * 0.42, Math.min(width, depth) * 0.5, 24]} />
-            <meshBasicMaterial color={BRASS} transparent opacity={0.65} depthWrite={false} />
-          </mesh>
-        </group>
-      ))}
-    </>
-  );
-}
-
-function AssetPlacements({
+function InstancedModel({
   id,
   placements,
   profile,
@@ -163,140 +178,493 @@ function AssetPlacements({
   shadows: boolean;
 }) {
   const loaded = useBrettAsset(id, profile);
-  const asset = brettAsset(id);
-  if (placements.length === 0) return null;
-  if (loaded.fallback === "silhouette") {
-    return <Silhouettes placements={placements} width={asset.width} depth={asset.depth} />;
-  }
-  return <InstancedSubmeshes loaded={loaded} placements={placements} shadows={shadows} />;
+  const objects = useMemo(() => {
+    const up = new THREE.Vector3(0, 1, 0);
+    const position = new THREE.Vector3();
+    const quaternion = new THREE.Quaternion();
+    const scale = new THREE.Vector3(1, 1, 1);
+    const matrix = new THREE.Matrix4();
+    return loaded.submeshes.map((sub) => {
+      const mesh = new THREE.InstancedMesh(sub.geometry, sub.material, placements.length);
+      placements.forEach((placement, index) => {
+        position.set(placement.x, placement.y ?? 0, placement.z);
+        quaternion.setFromAxisAngle(up, placement.rotationY);
+        matrix.compose(position, quaternion, scale).multiply(sub.matrix);
+        mesh.setMatrixAt(index, matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.castShadow = shadows && loaded.asset.shadow;
+      return mesh;
+    });
+  }, [loaded, placements, shadows]);
+
+  useEffect(() => () => objects.forEach((object) => object.dispose()), [objects]);
+
+  if (loaded.fallback === "silhouette" || placements.length === 0) return null;
+  return (
+    <>
+      {objects.map((object, index) => (
+        <primitive key={index} object={object} />
+      ))}
+    </>
+  );
 }
 
-function BoardSurface({ layout }: { layout: BrettLayout }) {
-  const discs = useRef<THREE.InstancedMesh>(null);
-  const colors = useMemo(() => {
-    const table: Record<string, THREE.Color> = {
-      start: new THREE.Color("#40604f"),
-      taler: new THREE.Color("#7a6a35"),
-      schluessel: new THREE.Color("#7a6a35"),
-      duell: new THREE.Color("#5a4a63"),
-      ereignis: new THREE.Color("#46525f"),
-      shop: new THREE.Color("#4c6158"),
-      nacht: new THREE.Color("#33405a"),
-      gabelung: new THREE.Color("#4d5666"),
-      finale: new THREE.Color("#7a5f3a"),
-    };
-    return table;
-  }, []);
-
-  useEffect(() => {
-    const mesh = discs.current;
-    if (!mesh) return;
-    const matrix = new THREE.Matrix4();
-    layout.fields.forEach((field, index) => {
-      matrix.makeTranslation(field.x, 0, field.z);
-      mesh.setMatrixAt(index, matrix);
-      mesh.setColorAt(index, colors[field.effect] ?? new THREE.Color("#242b33"));
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  }, [layout, colors]);
+/** Grundplatte: der Tisch, auf dem die Landschaft liegt. */
+function Ground({ layout }: { layout: BrettLayout }) {
+  const band = useMemo(() => {
+    const brass = new THREE.Color("#6b5a1c");
+    const { width, depth } = layout.board;
+    const halfWidth = width / 2;
+    const halfDepth = depth / 2;
+    const corners: BrettPoint[] = [
+      { x: -halfWidth, z: -halfDepth },
+      { x: halfWidth, z: -halfDepth },
+      { x: halfWidth, z: halfDepth },
+      { x: -halfWidth, z: halfDepth },
+    ];
+    const strips: RibbonStrip[] = [];
+    for (let index = 0; index < 4; index += 1) {
+      strips.push({
+        from: corners[index],
+        to: corners[(index + 1) % 4],
+        width: 0.004,
+        color: brass,
+        fromY: 0.0016,
+        toY: 0.0016,
+      });
+    }
+    return ribbonGeometry(strips);
+  }, [layout]);
 
   return (
     <>
       <mesh position={[0, -0.006, 0]} receiveShadow>
-        <boxGeometry args={[1.26, 0.012, 0.82]} />
-        <meshLambertMaterial color="#232b33" />
+        <boxGeometry args={[layout.board.width + 0.1, 0.012, layout.board.depth + 0.08]} />
+        <meshLambertMaterial color="#10151a" />
       </mesh>
-      <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[1.22, 0.78]} />
-        <meshLambertMaterial color="#28313a" />
-      </mesh>
-      <instancedMesh ref={discs} args={[undefined, undefined, layout.fields.length]} frustumCulled={false}>
-        <cylinderGeometry args={[0.019, 0.019, 0.004, 20]} />
-        <meshStandardMaterial roughness={0.72} metalness={0.12} />
-      </instancedMesh>
-      {/* Messingrand als Linie, kein Neon. */}
-      <lineSegments>
-        <edgesGeometry args={[new THREE.BoxGeometry(1.26, 0.014, 0.82)]} />
-        <lineBasicMaterial color={LINE} />
-      </lineSegments>
-      <mesh position={[BRETT_COUNTER_POSITION.x, 0.0025, BRETT_COUNTER_POSITION.z]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.05, 0.054, 36]} />
-        <meshBasicMaterial color={BRASS} transparent opacity={0.5} />
+      <mesh geometry={band}>
+        <meshBasicMaterial vertexColors transparent opacity={0.75} depthWrite={false} />
       </mesh>
     </>
   );
 }
 
-function FigureTokens({ layout }: { layout: BrettLayout }) {
-  const stems = useRef<THREE.InstancedMesh>(null);
-  const heads = useRef<THREE.InstancedMesh>(null);
+/** Terrassen: eigene Höhe, eigener Boden, dunkle Einfassung, Messingkante. */
+function Terraces({ layout }: { layout: BrettLayout }) {
+  const bodies = useMemo(
+    () =>
+      mergedBoxes(
+        layout.terraces.map((terrace) => ({
+          x: terrace.x,
+          z: terrace.z,
+          width: terrace.width,
+          depth: terrace.depth,
+          height: terrace.height,
+          y: terrace.height / 2,
+          color: "#0b0d10",
+        })),
+      ),
+    [layout],
+  );
+
+  const floors = useMemo(
+    () =>
+      mergedBoxes(
+        layout.terraces.map((terrace) => ({
+          x: terrace.x,
+          z: terrace.z,
+          width: terrace.width - 0.01,
+          depth: terrace.depth - 0.01,
+          height: 0.0018,
+          y: terrace.height + 0.0006,
+          color: terrace.color,
+        })),
+      ),
+    [layout],
+  );
+
+  const frames = useMemo(() => {
+    const strips: RibbonStrip[] = [];
+    const brass = new THREE.Color(BRASS);
+    for (const terrace of layout.terraces) {
+      const halfWidth = (terrace.width - 0.006) / 2;
+      const halfDepth = (terrace.depth - 0.006) / 2;
+      const corners: BrettPoint[] = [
+        { x: terrace.x - halfWidth, z: terrace.z - halfDepth },
+        { x: terrace.x + halfWidth, z: terrace.z - halfDepth },
+        { x: terrace.x + halfWidth, z: terrace.z + halfDepth },
+        { x: terrace.x - halfWidth, z: terrace.z + halfDepth },
+      ];
+      for (let index = 0; index < 4; index += 1) {
+        strips.push({
+          from: corners[index],
+          to: corners[(index + 1) % 4],
+          width: 0.0035,
+          color: brass,
+          fromY: terrace.height + 0.0022,
+          toY: terrace.height + 0.0022,
+        });
+      }
+    }
+    return ribbonGeometry(strips);
+  }, [layout]);
+
+  return (
+    <>
+      {bodies ? (
+        <mesh geometry={bodies} receiveShadow>
+          <meshLambertMaterial vertexColors />
+        </mesh>
+      ) : null}
+      {floors ? (
+        <mesh geometry={floors} receiveShadow>
+          <meshLambertMaterial vertexColors />
+        </mesh>
+      ) : null}
+      <mesh geometry={frames}>
+        <meshBasicMaterial vertexColors transparent opacity={0.7} depthWrite={false} />
+      </mesh>
+    </>
+  );
+}
+
+/** Der Neckar: ruhige Fläche, Wellen über Vertexfarben, kein Glanz. */
+function River({ layout }: { layout: BrettLayout }) {
+  const geometries = useMemo(
+    () =>
+      layout.rivers.map((band) => {
+        const geometry = new THREE.PlaneGeometry(band.width, band.depth, 48, 8);
+        geometry.rotateX(-Math.PI / 2);
+        geometry.translate(band.x, 0.0012, band.z);
+        const base = new THREE.Color("#1b5b60");
+        const light = new THREE.Color("#31908c");
+        const position = geometry.attributes.position;
+        const colors = new Float32Array(position.count * 3);
+        for (let index = 0; index < position.count; index += 1) {
+          const wave =
+            (Math.sin(position.getX(index) * 42 + position.getZ(index) * 70) +
+              Math.sin(position.getX(index) * 17 - 1.2)) /
+            4 +
+            0.5;
+          const color = base.clone().lerp(light, Math.max(0, Math.min(1, wave)) * 0.6);
+          colors[index * 3] = color.r;
+          colors[index * 3 + 1] = color.g;
+          colors[index * 3 + 2] = color.b;
+        }
+        geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        return geometry;
+      }),
+    [layout],
+  );
+
+  useEffect(() => () => geometries.forEach((geometry) => geometry.dispose()), [geometries]);
+
+  return (
+    <>
+      {geometries.map((geometry, index) => (
+        <mesh key={index} geometry={geometry} receiveShadow>
+          <meshLambertMaterial vertexColors />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+/** Der Weg: durchgehendes Messingband über den Plattformen. */
+function PathBand({ layout }: { layout: BrettLayout }) {
+  const geometry = useMemo(() => {
+    const brass = new THREE.Color("#e5c25a");
+    const shortcut = new THREE.Color("#9c8a5f");
+    const strips: RibbonStrip[] = layout.path.map((segment) => ({
+      from: segment.from,
+      to: segment.to,
+      width: segment.shortcut ? BRETT_PATH_WIDTH * 0.85 : BRETT_PATH_WIDTH * 1.15,
+      color: segment.shortcut ? shortcut : brass,
+      fromY: segment.fromY + PLATFORM_HEIGHT + 0.0012,
+      toY: segment.toY + PLATFORM_HEIGHT + 0.0012,
+    }));
+    return ribbonGeometry(strips);
+  }, [layout]);
+
+  const bridges = useMemo(() => {
+    const deck = new THREE.Color("#6a5334");
+    const rail = new THREE.Color("#8a6f45");
+    const strips: RibbonStrip[] = [];
+    for (const segment of layout.path) {
+      const crossesRiver = segment.from.z * segment.to.z < 0;
+      if (!crossesRiver) continue;
+      const t = segment.from.z / (segment.from.z - segment.to.z);
+      const center = {
+        x: segment.from.x + (segment.to.x - segment.from.x) * t,
+        z: 0,
+      };
+      strips.push({
+        from: { x: center.x - 0.035, z: center.z },
+        to: { x: center.x + 0.035, z: center.z },
+        width: 0.05,
+        color: deck,
+        fromY: 0.009,
+        toY: 0.009,
+      });
+      for (const side of [-0.03, 0.03]) {
+        strips.push({
+          from: { x: center.x - 0.035, z: center.z + side },
+          to: { x: center.x + 0.035, z: center.z + side },
+          width: 0.004,
+          color: rail,
+          fromY: 0.011,
+          toY: 0.011,
+        });
+      }
+    }
+    return ribbonGeometry(strips);
+  }, [layout]);
+
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      bridges.dispose();
+    },
+    [geometry, bridges],
+  );
+
+  return (
+    <>
+      <mesh geometry={bridges} renderOrder={2}>
+        <meshLambertMaterial vertexColors />
+      </mesh>
+      <mesh geometry={geometry} renderOrder={4}>
+        <meshBasicMaterial vertexColors transparent opacity={0.92} depthWrite={false} />
+      </mesh>
+    </>
+  );
+}
+
+/** Plattformen, Trittsteine und leuchtende Ringe je Feld. */
+function Fields({ layout }: { layout: BrettLayout }) {
+  const platforms = useRef<THREE.InstancedMesh>(null);
+  const rings = useRef<THREE.InstancedMesh>(null);
+  const stones = useRef<THREE.InstancedMesh>(null);
+  const ringGeometry = useMemo(() => {
+    const geometry = new THREE.RingGeometry(BRETT_FIELD_SIZE * 0.37, BRETT_FIELD_SIZE * 0.46, 36);
+    geometry.rotateX(-Math.PI / 2);
+    return geometry;
+  }, []);
 
   useEffect(() => {
     const matrix = new THREE.Matrix4();
-    const active = new THREE.Color(BRASS);
-    const idle = new THREE.Color(MUTED);
-    layout.figures.forEach((figure, index) => {
-      matrix.makeTranslation(figure.x, 0.033, figure.z);
-      stems.current?.setMatrixAt(index, matrix);
-      matrix.makeTranslation(figure.x, 0.0405, figure.z);
-      heads.current?.setMatrixAt(index, matrix);
-      stems.current?.setColorAt(index, figure.active ? active : idle);
-      heads.current?.setColorAt(index, figure.active ? active : idle);
+    const platformMesh = platforms.current;
+    const ringMesh = rings.current;
+    const stoneMesh = stones.current;
+    if (!platformMesh || !ringMesh || !stoneMesh) return;
+    const quarterColor = new Map(layout.terraces.map((terrace) => [terrace.id, terrace.color]));
+    layout.fields.forEach((field, index) => {
+      matrix.makeTranslation(field.x, field.y + PLATFORM_HEIGHT / 2, field.z);
+      platformMesh.setMatrixAt(index, matrix);
+      const base = new THREE.Color(quarterColor.get(field.quarter) ?? "#3b454f");
+      platformMesh.setColorAt(index, base.lerp(new THREE.Color("#c9c3b4"), 0.35));
+      matrix.makeTranslation(field.x, field.y + PLATFORM_HEIGHT + 0.0008, field.z);
+      ringMesh.setMatrixAt(index, matrix);
+      ringMesh.setColorAt(index, new THREE.Color(EFFECT_COLOR[field.effect] ?? MUTED));
+      matrix.makeTranslation(field.x, field.y + PLATFORM_HEIGHT + 0.0016, field.z);
+      stoneMesh.setMatrixAt(index, matrix);
     });
-    if (stems.current) {
-      stems.current.instanceMatrix.needsUpdate = true;
-      if (stems.current.instanceColor) stems.current.instanceColor.needsUpdate = true;
-    }
-    if (heads.current) {
-      heads.current.instanceMatrix.needsUpdate = true;
-      if (heads.current.instanceColor) heads.current.instanceColor.needsUpdate = true;
+    for (const mesh of [platformMesh, ringMesh, stoneMesh]) {
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
   }, [layout]);
 
-  const count = Math.max(1, layout.figures.length);
   return (
     <>
-      <instancedMesh ref={stems} args={[undefined, undefined, count]} frustumCulled={false}>
-        <cylinderGeometry args={[0.0042, 0.0052, 0.03, 12]} />
-        <meshStandardMaterial roughness={0.45} metalness={0.55} />
+      <instancedMesh
+        ref={platforms}
+        args={[undefined, undefined, layout.fields.length]}
+        receiveShadow
+        frustumCulled={false}
+      >
+        <cylinderGeometry args={[BRETT_FIELD_SIZE / 2, BRETT_FIELD_SIZE / 2, PLATFORM_HEIGHT, 28]} />
+        <meshLambertMaterial />
       </instancedMesh>
-      <instancedMesh ref={heads} args={[undefined, undefined, count]} frustumCulled={false}>
-        <sphereGeometry args={[0.0072, 16, 12]} />
-        <meshStandardMaterial roughness={0.4} metalness={0.5} />
+      <instancedMesh ref={rings} args={[undefined, undefined, layout.fields.length]} frustumCulled={false}>
+        <primitive object={ringGeometry} attach="geometry" />
+        <meshBasicMaterial transparent opacity={0.92} depthWrite={false} side={THREE.DoubleSide} />
+      </instancedMesh>
+      <instancedMesh ref={stones} args={[undefined, undefined, layout.fields.length]} frustumCulled={false}>
+        <cylinderGeometry args={[0.014, 0.014, 0.0016, 18]} />
+        <meshLambertMaterial color="#c9a227" />
       </instancedMesh>
     </>
   );
 }
 
-function Figures({
-  layout,
-  profile,
-  shadows,
-}: {
-  layout: BrettLayout;
-  profile: BrettProfile;
-  shadows: boolean;
-}) {
-  const pedestal = useBrettAsset("figuren-sockel", profile);
-  const placements = useMemo(
+/** Kulisse: Rathaus, Kiliansturm, Bäume, Kisten – dazu echte Modelle. */
+function Landmarks({ layout, profile, shadows }: { layout: BrettLayout; profile: BrettProfile; shadows: boolean }) {
+  const buildings = useMemo(() => {
+    const parts: THREE.BufferGeometry[] = [];
+    const add = (geometry: THREE.BufferGeometry, landmark: { x: number; z: number; y: number }, color: string) => {
+      geometry.translate(landmark.x, landmark.y, landmark.z);
+      const c = new THREE.Color(color);
+      const count = geometry.attributes.position.count;
+      const colors = new Float32Array(count * 3);
+      for (let index = 0; index < count; index += 1) {
+        colors[index * 3] = c.r;
+        colors[index * 3 + 1] = c.g;
+        colors[index * 3 + 2] = c.b;
+      }
+      geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      parts.push(geometry);
+    };
+
+    for (const landmark of layout.landmarks) {
+      const scale = landmark.scale;
+      if (landmark.kind === "rathaus") {
+        const body = new THREE.BoxGeometry(0.17, 0.084, 0.1);
+        body.translate(0, 0.044, 0);
+        add(body, landmark, "#cdb894");
+        const roof = new THREE.ConeGeometry(0.115, 0.062, 4);
+        roof.rotateY(Math.PI / 4);
+        roof.translate(0, 0.117, 0);
+        add(roof, landmark, "#8f3f36");
+        const door = new THREE.BoxGeometry(0.026, 0.034, 0.006);
+        door.translate(0, 0.019, 0.052);
+        add(door, landmark, "#2b2320");
+        const clock = new THREE.CylinderGeometry(0.012, 0.012, 0.004, 14);
+        clock.rotateX(Math.PI / 2);
+        clock.translate(0, 0.064, 0.052);
+        add(clock, landmark, "#f2efe9");
+      }
+      if (landmark.kind === "turm") {
+        const tower = new THREE.CylinderGeometry(0.023 * scale, 0.028 * scale, 0.105 * scale, 12);
+        tower.translate(0, 0.0525 * scale, 0);
+        add(tower, landmark, "#cbbca2");
+        const collar = new THREE.CylinderGeometry(0.03 * scale, 0.03 * scale, 0.012 * scale, 12);
+        collar.translate(0, 0.108 * scale, 0);
+        add(collar, landmark, "#8a7a5e");
+        const spire = new THREE.ConeGeometry(0.033 * scale, 0.06 * scale, 12);
+        spire.translate(0, 0.143 * scale, 0);
+        add(spire, landmark, "#4f7468");
+      }
+      if (landmark.kind === "baum") {
+        const trunk = new THREE.CylinderGeometry(0.005 * scale, 0.007 * scale, 0.04 * scale, 8);
+        trunk.translate(0, 0.02 * scale, 0);
+        add(trunk, landmark, "#5a4632");
+        const lower = new THREE.ConeGeometry(0.034 * scale, 0.06 * scale, 9);
+        lower.translate(0, 0.06 * scale, 0);
+        add(lower, landmark, "#39603f");
+        const upper = new THREE.ConeGeometry(0.026 * scale, 0.05 * scale, 9);
+        upper.translate(0, 0.092 * scale, 0);
+        add(upper, landmark, "#416f47");
+      }
+      if (landmark.kind === "kiste") {
+        const crate = new THREE.BoxGeometry(0.036 * scale, 0.03 * scale, 0.032 * scale);
+        crate.translate(0, 0.015 * scale, 0);
+        add(crate, landmark, "#7a5a34");
+      }
+    }
+
+    if (parts.length === 0) return null;
+    const merged = mergeGeometries(parts, false);
+    for (const part of parts) part.dispose();
+    return merged;
+  }, [layout]);
+
+  const signs = layout.landmarks.filter(
+    (landmark) => landmark.kind === "schild-neckarsteg" || landmark.kind === "schild-wartberg",
+  );
+  const shop = layout.landmarks.filter((landmark) => landmark.kind === "tresen");
+
+  return (
+    <>
+      {buildings ? (
+        <mesh geometry={buildings} castShadow={shadows} receiveShadow>
+          <meshLambertMaterial vertexColors />
+        </mesh>
+      ) : null}
+      <InstancedModel
+        id="shop-tresen-weindorf"
+        placements={shop.map((landmark) => ({
+          asset: "shop-tresen-weindorf",
+          x: landmark.x,
+          z: landmark.z,
+          rotationY: landmark.rotationY,
+          y: landmark.y,
+        }))}
+        profile={profile}
+        shadows={shadows}
+      />
+      <Suspense fallback={null}>
+        {(["schild-neckarsteg", "schild-wartberg"] as const).map((id) => {
+          const group = signs.filter((landmark) => landmark.kind === id);
+          if (group.length === 0) return null;
+          return (
+            <InstancedModel
+              key={id}
+              id={id}
+              placements={group.map((landmark) => ({
+                asset: id,
+                x: landmark.x,
+                z: landmark.z,
+                rotationY: landmark.rotationY,
+                y: landmark.y,
+              }))}
+              profile={profile}
+              shadows={shadows}
+            />
+          );
+        })}
+      </Suspense>
+    </>
+  );
+}
+
+function Figures({ layout, profile, shadows }: { layout: BrettLayout; profile: BrettProfile; shadows: boolean }) {
+  const stems = useRef<THREE.InstancedMesh>(null);
+  const heads = useRef<THREE.InstancedMesh>(null);
+  const pedestals = useMemo(
     () =>
       layout.figures.map((figure) => ({
         asset: "figuren-sockel" as const,
         x: figure.x,
         z: figure.z,
         rotationY: 0,
+        y: figure.y,
       })),
     [layout],
   );
+
+  useEffect(() => {
+    const matrix = new THREE.Matrix4();
+    const active = new THREE.Color(BRASS);
+    const idle = new THREE.Color("#8f989f");
+    layout.figures.forEach((figure, index) => {
+      matrix.makeTranslation(figure.x, figure.y + 0.024, figure.z);
+      stems.current?.setMatrixAt(index, matrix);
+      matrix.makeTranslation(figure.x, figure.y + 0.05, figure.z);
+      heads.current?.setMatrixAt(index, matrix);
+      stems.current?.setColorAt(index, figure.active ? active : idle);
+      heads.current?.setColorAt(index, figure.active ? active : idle);
+    });
+    for (const mesh of [stems.current, heads.current]) {
+      if (!mesh) continue;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
+  }, [layout]);
+
+  const count = Math.max(1, layout.figures.length);
   return (
     <>
-      {pedestal.fallback === "silhouette" ? (
-        <Silhouettes placements={placements} width={0.011} depth={0.011} />
-      ) : (
-        <InstancedSubmeshes loaded={pedestal} placements={placements} shadows={shadows} />
-      )}
-      <FigureTokens layout={layout} />
+      <InstancedModel id="figuren-sockel" placements={pedestals} profile={profile} shadows={shadows} />
+      <instancedMesh ref={stems} args={[undefined, undefined, count]} frustumCulled={false}>
+        <cylinderGeometry args={[0.008, 0.011, 0.042, 12]} />
+        <meshLambertMaterial />
+      </instancedMesh>
+      <instancedMesh ref={heads} args={[undefined, undefined, count]} frustumCulled={false}>
+        <sphereGeometry args={[0.014, 16, 12]} />
+        <meshLambertMaterial />
+      </instancedMesh>
     </>
   );
 }
@@ -330,24 +698,19 @@ function DiceProp({
     if (!node) return;
     const elapsed = started.current > 0 ? performance.now() - started.current : Infinity;
     const t = Math.min(1, elapsed / 760);
-    node.position.set(placement.x, 0, placement.z);
+    node.position.set(placement.x, placement.y ?? 0, placement.z);
     node.rotation.set(0, placement.rotationY, 0);
     if (elapsed < 760) {
-      // Hebt, dreht, fällt, bleibt stehen.
-      const lift = Math.sin(Math.min(1, elapsed / 340) * Math.PI) * 0.045;
-      node.position.y = lift + Math.sin(Math.min(1, (elapsed % 400) / 400) * Math.PI) * 0.004;
+      node.position.y = (placement.y ?? 0) + Math.sin(Math.min(1, elapsed / 340) * Math.PI) * 0.06;
       node.rotation.y = placement.rotationY + t * Math.PI * 4;
       node.rotation.x = t * 0.5;
     }
   });
 
+  if (loaded.fallback === "silhouette") return null;
   return (
     <group ref={group}>
-      {loaded.fallback === "silhouette" ? (
-        <Silhouettes placements={[{ ...placement, x: 0, z: 0 }]} width={0.011} depth={0.011} />
-      ) : (
-        <ModelMeshes loaded={loaded} shadows={shadows} />
-      )}
+      <ModelMeshes loaded={loaded} shadows={shadows} />
     </group>
   );
 }
@@ -363,7 +726,7 @@ function CoinProp({
   shadows: boolean;
   feedback: BrettFeedback | null;
 }) {
-  const loaded = useBrettAsset(placement.asset, profile);
+  const loaded = useBrettAsset("taler", profile);
   const group = useRef<THREE.Group>(null);
   const progress = useRef(0);
 
@@ -375,19 +738,16 @@ function CoinProp({
     const ease = progress.current;
     node.position.set(
       THREE.MathUtils.lerp(placement.x, BRETT_COUNTER_POSITION.x, ease),
-      Math.sin(ease * Math.PI) * 0.06,
+      Math.sin(ease * Math.PI) * 0.07 + (placement.y ?? 0),
       THREE.MathUtils.lerp(placement.z, BRETT_COUNTER_POSITION.z, ease),
     );
     node.rotation.y = placement.rotationY + ease * Math.PI * 2;
   });
 
+  if (loaded.fallback === "silhouette") return null;
   return (
     <group ref={group}>
-      {loaded.fallback === "silhouette" ? (
-        <Silhouettes placements={[{ ...placement, x: 0, z: 0 }]} width={0.034} depth={0.034} />
-      ) : (
-        <ModelMeshes loaded={loaded} shadows={shadows} />
-      )}
+      <ModelMeshes loaded={loaded} shadows={shadows} />
     </group>
   );
 }
@@ -413,96 +773,35 @@ function KeyProp({
     if (!node) return;
     const elapsed = started.current > 0 ? performance.now() - started.current : Infinity;
     const t = Math.min(1, elapsed / 600);
-    node.position.set(placement.x, 0.002, placement.z);
+    node.position.set(placement.x, (placement.y ?? 0) + 0.004, placement.z);
     node.rotation.set(0, placement.rotationY + t * Math.PI * 2, 0);
-    const envelope = elapsed < 600 ? Math.sin(t * Math.PI) : 0;
     if (ring.current) {
       const material = ring.current.material as THREE.MeshBasicMaterial;
-      material.opacity = 0.18 + envelope * 0.5;
+      material.opacity = 0.2 + (elapsed < 600 ? Math.sin(t * Math.PI) * 0.6 : 0);
     }
   });
 
   return (
     <>
-      <mesh ref={ring} position={[placement.x, 0.003, placement.z]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.02, 0.026, 28]} />
-        <meshBasicMaterial color={BRASS} transparent opacity={0.18} depthWrite={false} />
+      <mesh ref={ring} position={[placement.x, (placement.y ?? 0) + 0.013, placement.z]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.03, 0.038, 28]} />
+        <meshBasicMaterial color={BRASS} transparent opacity={0.2} depthWrite={false} />
       </mesh>
       <group ref={group}>
-        {loaded.fallback === "silhouette" ? (
-          <Silhouettes placements={[{ ...placement, x: 0, z: 0 }]} width={0.042} depth={0.017} />
-        ) : (
-          <ModelMeshes loaded={loaded} shadows={shadows} />
-        )}
+        {loaded.fallback === "silhouette" ? null : <ModelMeshes loaded={loaded} shadows={shadows} />}
       </group>
     </>
-  );
-}
-
-function LockProp({
-  placement,
-  profile,
-  shadows,
-  feedback,
-}: {
-  placement: BrettPlacement;
-  profile: BrettProfile;
-  shadows: boolean;
-  feedback: BrettFeedback | null;
-}) {
-  const loaded = useBrettAsset("finale-schleuse-horkheim", profile);
-  const started = useEventClock(feedback, "schleuse");
-  const water = useRef<THREE.Mesh>(null);
-  const gateLeft = useRef<THREE.Group>(null);
-  const gateRight = useRef<THREE.Group>(null);
-
-  useFrame(() => {
-    const elapsed = started.current > 0 ? performance.now() - started.current : Infinity;
-    const t = Math.min(1, elapsed / 760);
-    const eased = t * t * (3 - 2 * t);
-    if (water.current) {
-      water.current.position.y = 0.004 + eased * 0.016;
-      const material = water.current.material as THREE.MeshStandardMaterial;
-      material.opacity = 0.25 + eased * 0.35;
-    }
-    if (gateLeft.current) gateLeft.current.rotation.y = -0.9 * eased;
-    if (gateRight.current) gateRight.current.rotation.y = 0.9 * eased;
-  });
-
-  return (
-    <group position={[placement.x, 0, placement.z]}>
-      {loaded.fallback === "silhouette" ? (
-        <Silhouettes placements={[{ ...placement, x: 0, z: 0 }]} width={0.06} depth={0.044} />
-      ) : (
-        <ModelMeshes loaded={loaded} shadows={shadows} />
-      )}
-      {/* Tore und Wasser sind Hilfsmittel der Szene, keine Teile des GLB. */}
-      <group ref={gateLeft} position={[-0.012, 0, 0.012]}>
-        <mesh position={[0, 0.014, 0]} castShadow={shadows}>
-          <boxGeometry args={[0.0016, 0.026, 0.022]} />
-          <meshStandardMaterial color={BRASS} metalness={0.6} roughness={0.35} />
-        </mesh>
-      </group>
-      <group ref={gateRight} position={[0.012, 0, 0.012]}>
-        <mesh position={[0, 0.014, 0]} castShadow={shadows}>
-          <boxGeometry args={[0.0016, 0.026, 0.022]} />
-          <meshStandardMaterial color={BRASS} metalness={0.6} roughness={0.35} />
-        </mesh>
-      </group>
-      <mesh ref={water} position={[0, 0.004, 0.004]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[0.04, 0.03]} />
-        <meshStandardMaterial color="#2b5a5a" transparent opacity={0.3} roughness={0.25} metalness={0.2} />
-      </mesh>
-    </group>
   );
 }
 
 function CameraRig({
   focus,
   duration,
+  mode,
 }: {
   focus: BrettPoint | null;
   duration: number;
+  mode: BrettCameraMode;
 }) {
   const { camera, size } = useThree();
   const aspect = size.height > 0 ? size.width / size.height : 16 / 9;
@@ -514,10 +813,10 @@ function CameraRig({
     start: number;
     duration: number;
   } | null>(null);
-  const target = useRef(new THREE.Vector3(0, 0.02, 0));
+  const target = useRef(new THREE.Vector3(0, 0.012, 0));
 
   useEffect(() => {
-    const pose = brettCameraPose(focus, aspect);
+    const pose = brettCameraPose(focus, aspect, mode);
     const toPosition = new THREE.Vector3(...pose.position);
     const toTarget = new THREE.Vector3(...pose.target);
     animation.current = {
@@ -533,15 +832,12 @@ function CameraRig({
       target.current.copy(toTarget);
       camera.lookAt(target.current);
     }
-  }, [camera, duration, focus?.x, focus?.z, aspect]);
+  }, [camera, duration, focus?.x, focus?.z, aspect, mode]);
 
   useFrame(() => {
     const current = animation.current;
     if (!current) return;
-    const t =
-      current.duration <= 0
-        ? 1
-        : Math.min(1, (performance.now() - current.start) / current.duration);
+    const t = current.duration <= 0 ? 1 : Math.min(1, (performance.now() - current.start) / current.duration);
     const eased = t * t * (3 - 2 * t);
     camera.position.lerpVectors(current.fromPosition, current.toPosition, eased);
     target.current.lerpVectors(current.fromTarget, current.toTarget, eased);
@@ -587,24 +883,23 @@ function StatsWatcher({
 function Lights({ shadows, shadowMapSize }: { shadows: boolean; shadowMapSize: number }) {
   return (
     <>
-      {/* Wenige Lichter: jede zusätzliche Lichtquelle kostet pro Pixel. */}
-      <ambientLight intensity={0.75} color="#f2efe9" />
-      <hemisphereLight args={["#f2efe9", "#28313a", 1.6]} />
+      <hemisphereLight args={["#eef3f6", "#2a323a", 2.1]} />
       <directionalLight
-        position={[0.9, 1.6, 1.1]}
-        intensity={3.2}
+        position={[0.8, 1.4, 0.9]}
+        intensity={2.6}
         color="#ffe9c8"
         castShadow={shadows}
         shadow-mapSize-width={shadowMapSize}
         shadow-mapSize-height={shadowMapSize}
-        shadow-camera-left={-0.7}
-        shadow-camera-right={0.7}
-        shadow-camera-top={0.5}
-        shadow-camera-bottom={-0.5}
+        shadow-camera-left={-0.85}
+        shadow-camera-right={0.85}
+        shadow-camera-top={0.65}
+        shadow-camera-bottom={-0.65}
         shadow-camera-near={0.1}
         shadow-camera-far={4}
-        shadow-bias={-0.0004}
+        shadow-bias={-0.0005}
       />
+      <directionalLight position={[-1, 0.8, -0.7]} intensity={0.55} color={BRASS} />
     </>
   );
 }
@@ -612,114 +907,97 @@ function Lights({ shadows, shadowMapSize }: { shadows: boolean; shadowMapSize: n
 function SceneContent({
   profile,
   layout,
-  planAssetIds,
   focus,
   reducedMotion,
   feedback,
   shadows,
   shadowMapSize,
+  cameraMode,
   onStats,
   onReady,
 }: BrettSceneProps) {
   const cameraDuration = reducedMotion || profile === "phone" ? 0 : 500;
+  const showCoin = feedback?.kind === "taler";
+  const showKey = feedback?.kind === "schluessel";
+  const finale = layout.finale;
 
   return (
     <>
-      <CameraRig focus={focus} duration={cameraDuration} />
+      <CameraRig focus={focus} duration={cameraDuration} mode={cameraMode} />
       <Lights shadows={shadows} shadowMapSize={shadowMapSize} />
-      <BoardSurface layout={layout} />
 
       <Suspense fallback={null}>
-        {layout.tiles.map((group) => (
-          <AssetPlacements
-            key={group.asset}
-            id={group.asset}
-            placements={group.placements}
-            profile={profile}
-            shadows={shadows}
-          />
-        ))}
-        <AssetPlacements
-          id="schild-neckarsteg"
-          placements={layout.props.filter((prop) => prop.asset === "schild-neckarsteg")}
-          profile={profile}
-          shadows={shadows}
-        />
-        <AssetPlacements
-          id="schild-wartberg"
-          placements={layout.props.filter((prop) => prop.asset === "schild-wartberg")}
-          profile={profile}
-          shadows={shadows}
-        />
-        <AssetPlacements
-          id="shop-tresen-weindorf"
-          placements={layout.props.filter((prop) => prop.asset === "shop-tresen-weindorf")}
-          profile={profile}
-          shadows={shadows}
-        />
+        <Ground layout={layout} />
+        <Terraces layout={layout} />
+        <River layout={layout} />
+        <Fields layout={layout} />
+        <PathBand layout={layout} />
+        <Landmarks layout={layout} profile={profile} shadows={shadows} />
         <Figures layout={layout} profile={profile} shadows={shadows} />
-        {layout.dice ? (
-          <DiceProp
-            placement={layout.dice}
-            profile={profile}
-            shadows={shadows}
-            feedback={feedback}
-          />
+
+        {finale ? (
+          <Suspense fallback={null}>
+            <group position={[finale.x, finale.y ?? 0, finale.z]} rotation={[0, finale.rotationY, 0]}>
+              <FinaleModel profile={profile} shadows={shadows} />
+            </group>
+          </Suspense>
         ) : null}
-        {layout.silhouettes.map((group) => (
-          <Silhouettes
-            key={`silhouette-${group.asset}`}
-            placements={group.placements}
-            width={brettAsset(group.asset).width}
-            depth={brettAsset(group.asset).depth}
-          />
+
+        {layout.dice ? (
+          <DiceProp placement={layout.dice} profile={profile} shadows={shadows} feedback={feedback} />
+        ) : null}
+
+        {showCoin && layout.coins[0] ? (
+          <CoinProp placement={layout.coins[0]} profile={profile} shadows={shadows} feedback={feedback} />
+        ) : null}
+        {layout.silhouettes.map((placement, index) => (
+          <mesh
+            key={`silhouette-${index}`}
+            position={[placement.x, (placement.y ?? 0) + 0.014, placement.z]}
+            rotation={[-Math.PI / 2, 0, 0]}
+          >
+            <ringGeometry args={[0.02, 0.03, 24]} />
+            <meshBasicMaterial color={BRASS} transparent opacity={0.5} depthWrite={false} />
+          </mesh>
         ))}
-        {layout.coins.map((coin, index) => (
-          <CoinProp
-            key={`coin-${index}`}
-            placement={coin}
-            profile={profile}
-            shadows={shadows}
-            feedback={feedback}
-          />
-        ))}
-        {layout.key ? (
+
+        {showKey && layout.key ? (
           <KeyProp placement={layout.key} profile={profile} shadows={shadows} feedback={feedback} />
         ) : null}
-        {layout.finale ? (
-          <LockProp
-            placement={layout.finale}
-            profile={profile}
-            shadows={shadows}
-            feedback={feedback}
-          />
-        ) : null}
+
         <StatsWatcher onStats={onStats} onReady={onReady} />
       </Suspense>
     </>
   );
 }
 
+function FinaleModel({ profile, shadows }: { profile: BrettProfile; shadows: boolean }) {
+  const loaded = useBrettAsset("finale-schleuse-horkheim", profile);
+  if (loaded.fallback === "silhouette") return null;
+  return <ModelMeshes loaded={loaded} shadows={shadows} />;
+}
+
 export default function BrettScene(props: BrettSceneProps) {
   return (
     <Canvas
-      dpr={1}
+      dpr={props.renderScale}
       flat
       shadows={props.shadows ? { type: THREE.PCFShadowMap } : false}
       camera={{
         fov: BRETT_CAMERA_FOV,
-        position: brettCameraPose(props.focus).position,
+        position: brettCameraPose(props.focus, 16 / 9, props.cameraMode).position,
         near: 0.01,
         far: 12,
       }}
       gl={{
-        antialias: props.profile === "tv",
+        antialias: true,
         alpha: false,
         powerPreference: props.profile === "tv" ? "high-performance" : "low-power",
       }}
       onCreated={({ gl, scene }) => {
+        gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         gl.setClearColor(new THREE.Color("#0b0d10"), 1);
-        scene.fog = new THREE.Fog("#0b0d10", 2.4, 4.2);
+        scene.fog = new THREE.Fog("#0b0d10", 2.8, 4.6);
       }}
       style={{ width: "100%", height: "100%", display: "block" }}
     >

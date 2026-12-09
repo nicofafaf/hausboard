@@ -1,14 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
+  BRETT_CAMERA_ELEVATION,
   BRETT_CAMERA_FOV,
+  BRETT_FIELD_SIZE,
   BRETT_QUARTER_TILE,
   brettCameraMoveMs,
   brettCameraPose,
+  brettFields,
+  brettGoalPoint,
+  brettLandmarks,
   brettLayout,
+  brettPathSegments,
+  brettRivers,
+  brettStartPoint,
+  brettTerraces,
   planBrett,
   planForQualityStep,
-  stageToWorld,
-  worldToStage,
   type BrettBoardView,
 } from "./brett-layout";
 import { BOARD_QUARTERS } from "./board-graph";
@@ -25,85 +32,99 @@ const view: BrettBoardView = {
 };
 
 describe("brett-layout", () => {
-  it("rechnet Bühnenpixel in Meter um", () => {
-    expect(stageToWorld({ x: 600, y: 380 })).toEqual({ x: 0, z: 0 });
-    const corner = stageToWorld({ x: 1200, y: 760 });
-    expect(corner.x).toBeCloseTo(0.6, 6);
-    expect(corner.z).toBeCloseTo(0.38, 6);
-    const back = worldToStage(corner);
-    expect(back.x).toBeCloseTo(1200, 6);
-    expect(back.y).toBeCloseTo(760, 6);
-  });
-
-  it("plant im TV-Budget und im Handy-Budget", () => {
-    const tv = planBrett("tv");
-    expect(tv.triangles).toBeLessThanOrEqual(tv.budget.maxTriangles);
-    expect(tv.drawCalls).toBeLessThanOrEqual(tv.budget.maxDrawCalls);
-    expect(tv.counts.wuerfel).toBe(1);
-    expect(tv.counts.taler).toBe(1);
-    expect(tv.counts.schluessel).toBe(1);
-    expect(tv.counts["finale-schleuse-horkheim"]).toBe(1);
-
-    const phone = planBrett("phone");
-    expect(phone.silhouettes).toContain("taler");
-    expect(tv.silhouettes).toHaveLength(0);
-    expect(phone.triangles).toBeLessThanOrEqual(phone.budget.maxTriangles);
-    expect(phone.drawCalls).toBeLessThanOrEqual(phone.budget.maxDrawCalls);
-    expect(phone.counts.wuerfel).toBe(1);
-  });
-
-  it("reduziert Requisiten bei einer Sparstufe", () => {
-    const full = planBrett("tv");
-    const lean = planForQualityStep(full, 2);
-    const sum = (plan: typeof full) =>
-      Object.values(plan.counts).reduce((total, count) => total + (count ?? 0), 0);
-    expect(sum(lean)).toBeLessThanOrEqual(sum(full));
-  });
-
-  it("kennt für jedes Viertel eine Kachel", () => {
+  it("legt 20 Felder auf fünf Viertel", () => {
+    const fields = brettFields();
+    expect(fields).toHaveLength(20);
     for (const quarter of BOARD_QUARTERS) {
-      expect(BRETT_QUARTER_TILE[quarter.id]).toBeTruthy();
+      expect(fields.filter((field) => field.quarter === quarter.id)).toHaveLength(4);
+    }
+    expect(brettStartPoint()).not.toEqual(brettGoalPoint());
+  });
+
+  it("gibt jedem Viertel eine Terrasse mit eigener Höhe und Farbe", () => {
+    const terraces = brettTerraces();
+    expect(terraces).toHaveLength(5);
+    const heights = terraces.map((terrace) => terrace.height);
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(0.002);
+    expect(Math.max(...heights)).toBeLessThanOrEqual(0.006);
+    expect(new Set(terraces.map((terrace) => terrace.color)).size).toBe(5);
+  });
+
+  it("führt den Weg ohne Lücke von Start bis Finale", () => {
+    const segments = brettPathSegments();
+    expect(segments.filter((segment) => !segment.shortcut)).toHaveLength(19);
+    expect(segments.filter((segment) => segment.shortcut)).toHaveLength(2);
+    const fields = brettFields();
+    for (let index = 0; index < fields.length - 1; index += 1) {
+      const edge = segments.find(
+        (segment) => !segment.shortcut && segment.from.x === fields[index].x && segment.from.z === fields[index].z,
+      );
+      expect(edge).toBeTruthy();
     }
   });
 
-  it("setzt die zwanzig Felder und die Figuren", () => {
-    const layout = brettLayout(view, planBrett("tv"));
-    expect(layout.fields).toHaveLength(20);
-    expect(layout.quarters).toHaveLength(5);
-    expect(layout.figures).toHaveLength(3);
-    expect(layout.figures[0].nodeId).toBe("local-marktplatz");
-    expect(layout.figures[0].active).toBe(false);
-    expect(layout.figures[1].active).toBe(true);
-    // Zwei Figuren auf einem Feld stehen versetzt.
-    const distance = Math.hypot(
-      layout.figures[0].x - layout.figures[1].x,
-      layout.figures[0].z - layout.figures[1].z,
-    );
-    expect(distance).toBeGreaterThan(0.01);
-    expect(layout.dice?.asset).toBe("wuerfel");
-    expect(layout.silhouettes).toHaveLength(0);
-    expect(layout.coins[0]?.asset).toBe("taler");
-    expect(layout.key?.asset).toBe("schluessel");
-    expect(layout.finale?.asset).toBe("finale-schleuse-horkheim");
-    // Ein InstancedMesh je Viertel, zusammen alle 20 Felder.
-    expect(layout.tiles).toHaveLength(5);
-    expect(layout.tiles.flatMap((group) => group.placements)).toHaveLength(20);
-    expect(new Set(layout.tiles.map((group) => group.asset)).size).toBe(5);
+  it("trennt die Hälften mit einem Fluss", () => {
+    const rivers = brettRivers();
+    expect(rivers.length).toBeGreaterThanOrEqual(1);
+    expect(rivers[0].width).toBeGreaterThan(0.9);
   });
 
-  it("hält die Kamera bei 30° und ohne Dauerbewegung", () => {
-    expect(BRETT_CAMERA_FOV).toBe(30);
-    const overview = brettCameraPose(null);
-    expect(overview.position[1]).toBeGreaterThan(0);
-    // Schmale Fläche: weiter weg, damit das Brett nicht abschneidet.
-    const narrow = brettCameraPose(null, 1);
-    const wide = brettCameraPose(null, 1.9);
-    expect(narrow.position[2]).toBeGreaterThan(wide.position[2]);
-    const focus = brettCameraPose({ x: 0.2, z: -0.1 });
-    expect(focus.target[0]).toBeCloseTo(0.2, 6);
-    expect(focus.position[2]).toBeGreaterThan(focus.target[2]);
+  it("stellt Gebäude und zwei Wegweiser als Kulisse", () => {
+    const kinds = brettLandmarks().map((landmark) => landmark.kind);
+    expect(kinds).toContain("rathaus");
+    expect(kinds).toContain("turm");
+    expect(kinds).toContain("schleuse");
+    expect(kinds).toContain("tresen");
+    expect(kinds.filter((kind) => kind === "baum").length).toBeGreaterThanOrEqual(4);
+    expect(kinds.filter((kind) => kind === "schild-neckarsteg")).toHaveLength(1);
+    expect(kinds.filter((kind) => kind === "schild-wartberg")).toHaveLength(1);
+  });
+
+  it("zeigt eine Plattform groß genug und füllt die Fläche", () => {
+    const canvasWidth = 1118;
+    const aspect = canvasWidth / 461;
+    const overview = brettCameraPose(null, aspect, "uebersicht");
+    const distance = Math.hypot(overview.position[1], overview.position[2]);
+    const halfFov = Math.atan(Math.tan((BRETT_CAMERA_FOV * Math.PI) / 180 / 2) * aspect);
+    const visibleWidth = 2 * Math.tan(halfFov) * distance;
+    expect((BRETT_FIELD_SIZE / visibleWidth) * canvasWidth).toBeGreaterThanOrEqual(70);
+    expect((BRETT_FIELD_SIZE / visibleWidth) * canvasWidth).toBeLessThanOrEqual(95);
+
+    const section = brettCameraPose({ x: 0.1, z: 0 }, aspect, "abschnitt");
+    expect(Math.hypot(section.position[1], section.position[2])).toBeLessThan(distance);
+    expect(BRETT_CAMERA_ELEVATION).toBeCloseTo((40 * Math.PI) / 180, 6);
+  });
+
+  it("plant im TV-Budget", () => {
+    const tv = planBrett("tv");
+    expect(tv.triangles).toBeLessThan(140000);
+    expect(tv.drawCalls).toBeLessThan(90);
+    expect(tv.counts.wuerfel).toBe(1);
+    expect(tv.counts["viertel-heilbronn"]).toBeUndefined();
+    expect(tv.counts["finale-schleuse-horkheim"]).toBe(1);
+    expect(tv.counts["shop-tresen-weindorf"]).toBe(1);
+    expect(tv.counts["taler"]).toBeUndefined();
+  });
+
+  it("lässt die Sparstufe wirklich Requisiten weg", () => {
+    const full = planBrett("tv");
+    const lean = planForQualityStep(full, 3);
+    expect(lean.triangles).toBeLessThan(full.triangles);
+    const count = (plan: typeof full) =>
+      Object.values(plan.counts).reduce((total, value) => total + (value ?? 0), 0);
+    expect(count(lean)).toBeLessThan(count(full));
     expect(brettCameraMoveMs("tv", false)).toBe(500);
     expect(brettCameraMoveMs("phone", false)).toBe(0);
-    expect(brettCameraMoveMs("tv", true)).toBe(0);
+  });
+
+  it("setzt Figuren auf ihr Feld", () => {
+    const layout = brettLayout(view, planBrett("tv"));
+    expect(layout.fields).toHaveLength(20);
+    expect(layout.figures).toHaveLength(3);
+    expect(layout.figures[0].nodeId).toBe("local-marktplatz");
+    expect(layout.figures[1].active).toBe(true);
+    expect(layout.figures[0].y).toBeGreaterThanOrEqual(0.002);
+    expect(layout.path).toHaveLength(21);
+    expect(BRETT_QUARTER_TILE["neckarsulm-mitte"]).toBe("viertel-neckarsulm-mitte");
   });
 });

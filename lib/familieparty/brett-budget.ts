@@ -77,9 +77,9 @@ export interface BrettQualityStep {
 /** Reihenfolge des Sparens: erst Schatten, dann Requisiten. */
 export const BRETT_QUALITY_LADDER: readonly BrettQualityStep[] = [
   { step: 0, shadows: true, shadowMapSize: 1024, propFactor: 1, note: "volle Fassung" },
-  { step: 1, shadows: true, shadowMapSize: 512, propFactor: 1, note: "Schattenauflösung halbiert" },
-  { step: 2, shadows: true, shadowMapSize: 256, propFactor: 0.6, note: "Schatten klein, Requisiten reduziert" },
-  { step: 3, shadows: false, shadowMapSize: 0, propFactor: 0.3, note: "keine Schatten, wenige Requisiten" },
+  { step: 1, shadows: false, shadowMapSize: 0, propFactor: 1, note: "Schatten aus" },
+  { step: 2, shadows: false, shadowMapSize: 0, propFactor: 0.6, note: "keine Schatten, Zusatzrequisiten aus" },
+  { step: 3, shadows: false, shadowMapSize: 0, propFactor: 0.3, note: "nur Kernrequisiten, zwei Viertel, 0,75 Auflösung" },
 ];
 
 export function brettQualityStep(profile: BrettProfile, step: number): BrettQualityStep {

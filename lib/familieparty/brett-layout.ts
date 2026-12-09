@@ -1,88 +1,350 @@
-import {
-  BOARD_STAGE_POSITIONS,
-  BOARD_STAGE_QUARTERS,
-  stagePoint,
-  tokenOffset,
-} from "./board-stage";
-import { BOARD_NODES, BOARD_QUARTERS, type BoardQuarterId } from "./board-graph";
-import { BRETT_ASSETS, brettAsset, type BrettAssetId } from "./brett-assets";
-import {
-  BRETT_BUDGETS,
-  BRETT_QUALITY_LADDER,
-  type BrettBudget,
-  type BrettProfile,
-} from "./brett-budget";
+import { BOARD_EDGES, BOARD_NODES, BOARD_QUARTERS, type BoardQuarterId } from "./board-graph";
+import { BRETT_BUDGETS, BRETT_QUALITY_LADDER, type BrettBudget, type BrettProfile } from "./brett-budget";
+import { brettAsset, type BrettAssetId } from "./brett-assets";
 
 /**
- * FamilieParty – Layout des 3D-Bretts in Metern.
+ * FamilieParty – das 3D-Brett als kleine Landschaft.
  *
- * Das 2D-Brett denkt in Pixeln auf 1200 × 760. Hier wird dieselbe Bühne in
- * Metern gedacht: 1 px = 1 mm, Mitte bei (600, 380). Damit ist das Brett
- * 1,20 m × 0,76 m groß und eine 4,2-cm-Kachel passt auf ein Feld.
+ * Nord- und Südufer liegen als Terrassen am Neckar, der als Band in der Mitte
+ * durchläuft. Jedes der fünf Viertel hat eigene Höhe und Bodenfarbe. Der Weg
+ * führt als Messingband von Start bis Finale, mit Trittsteinen an jedem Feld
+ * und zwei Abkürzungen mit Wegweiser.
+ *
+ * Maße in Metern, Positionen relativ zur Brettmitte.
  */
 
-export const BRETT_PX_TO_METER = 0.001;
-export const BRETT_STAGE_CENTER = { x: 600, y: 380 } as const;
-export const BRETT_WORLD_WIDTH = 1200 * BRETT_PX_TO_METER;
-export const BRETT_WORLD_DEPTH = 760 * BRETT_PX_TO_METER;
+export type BrettCameraMode = "abschnitt" | "uebersicht";
+
+/** Kantenlänge einer Feld-Plattform. */
+export const BRETT_FIELD_SIZE = 0.09;
+/** Sichtbare Breite im Ausschnitt. */
+export const BRETT_SECTION_WIDTH = 0.6;
+export const BRETT_CAMERA_FOV = 30;
+/** Kamera-Neigung über der Fläche: 40 Grad. */
+export const BRETT_CAMERA_ELEVATION = (40 * Math.PI) / 180;
+export const BRETT_PATH_WIDTH = 0.011;
+/** Dicke der Terrassen-Platte; die Höhen staffeln sich von 2 bis 6 mm. */
+export const BRETT_TERRACE_DEPTH = 0.24;
+
+/** Gedämpfte Bodenfarben: Wiese, Schiefer, Sandstein, Acker, Flussufer. */
+export const BRETT_QUARTER_COLORS: Readonly<Record<BoardQuarterId, string>> = {
+  "neckarsulm-mitte": "#3f5a48",
+  "neckarsulm-sued": "#4a5763",
+  heilbronn: "#6a5741",
+  boeckingen: "#5a4a3a",
+  horkheim: "#3d5a58",
+};
+
+interface QuarterBlock {
+  col: number;
+  row: number;
+  height: number;
+  order: ReadonlyArray<readonly [number, number]>;
+}
+
+/** Blockraster: drei Viertel am Nordufer, zwei am Südufer. Höhe 2 bis 6 mm. */
+const QUARTER_BLOCK: Readonly<Record<BoardQuarterId, QuarterBlock>> = {
+  "neckarsulm-mitte": { col: 0, row: 0, height: 0.002, order: [[-1, -1], [-1, 1], [1, 1], [1, -1]] },
+  "neckarsulm-sued": { col: 1, row: 0, height: 0.003, order: [[-1, -1], [-1, 1], [1, 1], [1, -1]] },
+  heilbronn: { col: 2, row: 0, height: 0.004, order: [[-1, -1], [-1, 1], [1, 1], [1, -1]] },
+  boeckingen: { col: 2, row: 1, height: 0.005, order: [[1, -1], [1, 1], [-1, 1], [-1, -1]] },
+  horkheim: { col: 1, row: 1, height: 0.006, order: [[1, -1], [1, 1], [-1, 1], [-1, -1]] },
+};
+
+const BLOCK_X = 0.3;
+const BLOCK_Z = 0.165;
+const FIELD_DX = 0.072;
+const FIELD_DZ = 0.06;
+const TERRACE_WIDTH = 0.285;
 
 export interface BrettPoint {
   x: number;
   z: number;
 }
 
-/** Bühnenpunkt in Metern, Mitte auf (0, 0), +z zeigt nach Süden (unten). */
-export function stageToWorld(point: { x: number; y: number }): BrettPoint {
+export interface BrettField {
+  id: string;
+  index: number;
+  quarter: BoardQuarterId;
+  effect: string;
+  x: number;
+  z: number;
+  y: number;
+}
+
+export interface BrettTerrace {
+  id: BoardQuarterId;
+  color: string;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  height: number;
+}
+
+export interface BrettRiverBand {
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+}
+
+export interface BrettPathSegment {
+  from: BrettPoint;
+  to: BrettPoint;
+  fromY: number;
+  toY: number;
+  shortcut: boolean;
+}
+
+export type BrettLandmarkKind =
+  | "rathaus"
+  | "turm"
+  | "schleuse"
+  | "tresen"
+  | "baum"
+  | "kiste"
+  | "schild-neckarsteg"
+  | "schild-wartberg";
+
+export interface BrettLandmark {
+  kind: BrettLandmarkKind;
+  x: number;
+  z: number;
+  rotationY: number;
+  scale: number;
+  y: number;
+}
+
+export interface BrettPlacement {
+  asset: BrettAssetId;
+  x: number;
+  z: number;
+  rotationY: number;
+  y?: number;
+}
+
+export interface BrettFigurePlacement {
+  id: string;
+  name: string;
+  x: number;
+  z: number;
+  y: number;
+  nodeId: string;
+  active: boolean;
+}
+
+export interface BrettBoardView {
+  players: readonly { id: string; name: string; position: string }[];
+  goal: string;
+  activeId: string | null;
+  die: number | null;
+}
+
+export interface BrettLayout {
+  fields: BrettField[];
+  terraces: BrettTerrace[];
+  rivers: BrettRiverBand[];
+  path: BrettPathSegment[];
+  landmarks: BrettLandmark[];
+  figures: BrettFigurePlacement[];
+  dice: BrettPlacement | null;
+  coins: BrettPlacement[];
+  silhouettes: BrettPlacement[];
+  key: BrettPlacement | null;
+  finale: BrettPlacement | null;
+  start: BrettPoint;
+  goal: BrettPoint;
+  board: { width: number; depth: number };
+}
+
+const byNodeId = new Map(BOARD_NODES.map((node) => [node.id, node]));
+const ORDER = new Map(
+  BOARD_QUARTERS.map((quarter) => [
+    quarter.id,
+    BOARD_NODES.filter((node) => node.quarter === quarter.id).map((node) => node.id),
+  ]),
+);
+
+function blockCenter(quarter: BoardQuarterId): BrettPoint {
+  const block = QUARTER_BLOCK[quarter];
   return {
-    x: (point.x - BRETT_STAGE_CENTER.x) * BRETT_PX_TO_METER,
-    z: (point.y - BRETT_STAGE_CENTER.y) * BRETT_PX_TO_METER,
+    x: (block.col - 1) * BLOCK_X,
+    z: (block.row === 0 ? -1 : 1) * BLOCK_Z,
   };
 }
 
-export function worldToStage(point: BrettPoint): { x: number; y: number } {
-  return {
-    x: point.x / BRETT_PX_TO_METER + BRETT_STAGE_CENTER.x,
-    y: point.z / BRETT_PX_TO_METER + BRETT_STAGE_CENTER.y,
-  };
+/** Alle Felder in Laufreihenfolge; Position aus Block und Ecke. */
+export function brettFields(): BrettField[] {
+  return BOARD_NODES.map((node) => {
+    const block = QUARTER_BLOCK[node.quarter];
+    const center = blockCenter(node.quarter);
+    const indexInQuarter = ORDER.get(node.quarter)?.indexOf(node.id) ?? 0;
+    const corner = block.order[indexInQuarter] ?? [0, 0];
+    return {
+      id: node.id,
+      index: node.index,
+      quarter: node.quarter,
+      effect: node.effect.kind,
+      x: center.x + corner[0] * FIELD_DX,
+      z: center.z + corner[1] * FIELD_DZ,
+      y: block.height,
+    };
+  });
 }
 
-/** Blickwinkel 30°, leicht von oben. */
-export const BRETT_CAMERA_FOV = 30;
+export function brettFieldWorld(id: string): BrettPoint | null {
+  const field = brettFields().find((entry) => entry.id === id);
+  return field ? { x: field.x, z: field.z } : null;
+}
 
-export interface BrettCameraPose {
-  position: [number, number, number];
-  target: [number, number, number];
+export function brettStartPoint(): BrettPoint {
+  const field = brettFields()[0];
+  return { x: field.x, z: field.z };
+}
+
+export function brettGoalPoint(): BrettPoint {
+  const fields = brettFields();
+  const field = fields[fields.length - 1];
+  return { x: field.x, z: field.z };
+}
+
+export function brettTerraces(): BrettTerrace[] {
+  return BOARD_QUARTERS.map((quarter) => {
+    const block = QUARTER_BLOCK[quarter.id];
+    const center = blockCenter(quarter.id);
+    return {
+      id: quarter.id,
+      color: BRETT_QUARTER_COLORS[quarter.id],
+      x: center.x,
+      z: center.z,
+      width: TERRACE_WIDTH,
+      depth: BRETT_TERRACE_DEPTH,
+      height: block.height,
+    };
+  });
+}
+
+/** Der Neckar: ein durchgehendes Band zwischen den Ufern. */
+export function brettRivers(): BrettRiverBand[] {
+  return [{ x: 0, z: 0, width: 1.06, depth: 0.085 }];
+}
+
+/** Der Weg: Feld zu Feld, dazu die zwei Abkürzungen aus dem Graphen. */
+export function brettPathSegments(): BrettPathSegment[] {
+  const fields = brettFields();
+  const byId = new Map(fields.map((field) => [field.id, field]));
+  const segments: BrettPathSegment[] = [];
+  for (let index = 0; index < fields.length - 1; index += 1) {
+    segments.push({
+      from: { x: fields[index].x, z: fields[index].z },
+      to: { x: fields[index + 1].x, z: fields[index + 1].z },
+      fromY: fields[index].y,
+      toY: fields[index + 1].y,
+      shortcut: false,
+    });
+  }
+  for (const edge of BOARD_EDGES.filter((entry) => entry.shortcut)) {
+    const from = byId.get(edge.from);
+    const to = byId.get(edge.to);
+    if (from && to) {
+      segments.push({
+        from: { x: from.x, z: from.z },
+        to: { x: to.x, z: to.z },
+        fromY: from.y,
+        toY: to.y,
+        shortcut: true,
+      });
+    }
+  }
+  return segments;
+}
+
+export function brettBoardSize(): { width: number; depth: number } {
+  return { width: 0.94, depth: 0.62 };
+}
+
+/** Kulisse: Bauten am Ufer, Bäume, Kisten und die zwei Wegweiser. */
+export function brettLandmarks(): BrettLandmark[] {
+  const landmarks: BrettLandmark[] = [
+    { kind: "rathaus", x: -0.29, z: -0.3, rotationY: 0.05, scale: 1, y: 0 },
+    { kind: "turm", x: 0.42, z: -0.3, rotationY: 0.4, scale: 1, y: 0 },
+    { kind: "turm", x: 0.14, z: -0.3, rotationY: 1.2, scale: 0.72, y: 0 },
+    { kind: "tresen", x: 0.32, z: 0.29, rotationY: -0.5, scale: 1, y: 0 },
+    { kind: "schleuse", x: -0.04, z: 0.29, rotationY: 0.15, scale: 1, y: 0 },
+    { kind: "baum", x: -0.45, z: -0.24, rotationY: 0.2, scale: 1.25, y: 0 },
+    { kind: "baum", x: -0.45, z: 0.18, rotationY: 1.1, scale: 1.1, y: 0 },
+    { kind: "baum", x: -0.19, z: -0.3, rotationY: 2.2, scale: 0.9, y: 0 },
+    { kind: "baum", x: 0.45, z: 0.15, rotationY: 0.6, scale: 1, y: 0 },
+    { kind: "baum", x: -0.31, z: 0.283, rotationY: 1.7, scale: 0.85, y: 0 },
+    { kind: "kiste", x: -0.23, z: -0.295, rotationY: 0.3, scale: 1.2, y: 0 },
+    { kind: "kiste", x: -0.2, z: -0.27, rotationY: -0.4, scale: 0.9, y: 0 },
+    { kind: "kiste", x: 0.38, z: 0.27, rotationY: 0.9, scale: 1.1, y: 0 },
+  ];
+
+  brettPathSegments()
+    .filter((segment) => segment.shortcut)
+    .forEach((segment, index) => {
+      landmarks.push({
+        kind: index === 0 ? "schild-neckarsteg" : "schild-wartberg",
+        x: (segment.from.x + segment.to.x) / 2,
+        z: (segment.from.z + segment.to.z) / 2 + (index === 0 ? -0.045 : 0.045),
+        rotationY: 0,
+        scale: 1,
+        y: 0,
+      });
+    });
+
+  return landmarks;
 }
 
 /**
- * Zwei Zustände: Übersicht und Fokus aufs aktive Feld. Der Abstand folgt dem
- * Seitenverhältnis der Fläche, damit das Brett nicht an den Rändern abschneidet.
+ * Kamera: 40 Grad über der Fläche. Der Ausschnitt zielt auf das aktive Feld,
+ * zieht aber zur Brettmitte, damit kein leeres Feld im Vordergrund steht.
  */
-export function brettCameraPose(focus: BrettPoint | null, aspect = 16 / 9): BrettCameraPose {
+export function brettCameraPose(
+  focus: BrettPoint | null,
+  aspect = 16 / 9,
+  mode: BrettCameraMode = "abschnitt",
+): { position: [number, number, number]; target: [number, number, number] } {
   const safeAspect = Math.max(0.4, Math.min(4, aspect));
   const vertical = (BRETT_CAMERA_FOV * Math.PI) / 180;
   const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * safeAspect);
-  const margin = 1.16;
-  const distance = Math.max(
-    ((BRETT_WORLD_DEPTH / 2) * margin) / Math.tan(vertical / 2),
-    ((BRETT_WORLD_WIDTH / 2) * margin) / Math.tan(horizontal / 2),
-  );
-  // Leicht von oben: rund 54° über der Fläche.
-  const elevation = 0.95;
-  if (!focus) {
-    return {
-      position: [0, Math.sin(elevation) * distance, Math.cos(elevation) * distance],
-      target: [0, 0, 0],
-    };
+  const board = brettBoardSize();
+  const center: BrettPoint = { x: 0, z: 0 };
+
+  let target = center;
+  if (mode === "abschnitt" && focus) {
+    // 35 % zur Brettmitte: das Feld bleibt Bildmitte, der Rand verschwindet nicht.
+    target = { x: focus.x * 0.65, z: focus.z * 0.65 };
   }
-  const close = Math.max(0.42, distance * 0.44);
+
+  // Hochformat: die Übersicht dreht sich, damit das lange Brett in die Höhe passt.
+  const portrait = safeAspect < 0.9 && mode === "uebersicht";
+  const spanWidth = portrait ? board.depth / 0.74 : board.width / 0.95;
+  const spanDepth = portrait ? board.width / 0.92 : board.depth / 0.86;
+  const width = mode === "abschnitt" ? BRETT_SECTION_WIDTH : spanWidth;
+  const depth = mode === "abschnitt" ? 0.46 : spanDepth;
+  const projectedDepth = depth * Math.cos(BRETT_CAMERA_ELEVATION);
+  const distance = Math.max(
+    width / 2 / Math.tan(horizontal / 2),
+    projectedDepth / 2 / Math.tan(vertical / 2),
+  );
+
+  const reach = Math.cos(BRETT_CAMERA_ELEVATION) * distance;
   return {
-    position: [
-      focus.x,
-      Math.sin(elevation) * close + 0.04,
-      focus.z + Math.cos(elevation) * close,
-    ],
-    target: [focus.x, 0.015, focus.z],
+    position: portrait
+      ? [
+          target.x + reach,
+          Math.sin(BRETT_CAMERA_ELEVATION) * distance + 0.02,
+          target.z,
+        ]
+      : [
+          target.x,
+          Math.sin(BRETT_CAMERA_ELEVATION) * distance + 0.02,
+          target.z + reach,
+        ],
+    target: [target.x, 0.012, target.z],
   };
 }
 
@@ -103,48 +365,37 @@ export const BRETT_QUARTER_TILE: Readonly<Record<BoardQuarterId, BrettAssetId>> 
 export interface BrettPlan {
   profile: BrettProfile;
   counts: Partial<Record<BrettAssetId, number>>;
-  /** Vorausberechnete Dreiecke aus der Registry. */
   triangles: number;
-  /** Vorausberechnete Draw Calls: ein Draw Call je Mesh-Art, nicht je Instanz. */
   drawCalls: number;
   budget: BrettBudget;
-  /** Viertel-Kacheln sind eingeplant (Dateien liegen vor). */
-  quarterTiles: boolean;
-  /** Requisiten, die als 2D-Silhouette gezeichnet werden (Budget). */
   silhouettes: BrettAssetId[];
 }
 
 export interface BrettPlanOptions {
-  /** Erst einschalten, wenn die fünf Viertel-Kacheln auf main liegen. */
-  quarterTiles?: boolean;
-  /** Anteil der Requisiten nach einer Sparstufe. */
   propFactor?: number;
 }
 
-/** Wie viel vom Budget die Vorausplanung nutzen darf (Rest ist Puffer). */
 const PLAN_HEADROOM = 0.95;
 
 /**
- * Füllt das Budget in fester Reihenfolge. Jede Requisite kommt einzeln dazu;
- * wird das Budget gerissen, fällt sie weg. So bleibt die Bildrate vorhersagbar.
+ * Füllt das Budget in fester Reihenfolge. Kernrequisiten bleiben immer,
+ * Zusatz fällt zuerst weg. Münze und Schlüssel werden nur bei ihrem Ereignis
+ * eingeblendet und zählen deshalb nicht zum Dauerbudget.
  */
-export function planBrett(profile: BrettProfile, options: BrettPlanOptions = {}): BrettPlan {
+export function planBrett(profile: BrettProfile, _options: BrettPlanOptions = {}): BrettPlan {
   const budget = BRETT_BUDGETS[profile];
   const limit = budget.maxTriangles * PLAN_HEADROOM;
-  const propFactor = options.propFactor ?? 1;
   const counts: Partial<Record<BrettAssetId, number>> = {};
   let triangles = 0;
-  let drawCalls = 2; // 20 Feld-Scheiben als zwei Instanzgruppen
-
+  let drawCalls = 8; // Grundplatte, Terrassen, Böden, Rahmen, Fluss, Weg, Plattformen, Ringe
   const types = new Set<BrettAssetId>();
+  const silhouettes: BrettAssetId[] = [];
 
-  function add(id: BrettAssetId, amount: number, force = false): boolean {
+  function add(id: BrettAssetId, amount: number): boolean {
     const asset = brettAsset(id);
     const nextTriangles = triangles + asset.triangles * amount;
-    // Nach dem Zusammenlegen je Material bleibt ein Draw Call pro Material.
     const nextDrawCalls = types.has(id) ? drawCalls : drawCalls + asset.materials;
-    const overBudget = nextTriangles > limit || nextDrawCalls > budget.maxDrawCalls;
-    if (overBudget && !force) return false;
+    if (nextTriangles > limit || nextDrawCalls > budget.maxDrawCalls) return false;
     counts[id] = (counts[id] ?? 0) + amount;
     triangles = nextTriangles;
     drawCalls = nextDrawCalls;
@@ -152,263 +403,128 @@ export function planBrett(profile: BrettProfile, options: BrettPlanOptions = {})
     return true;
   }
 
-  const quarterTiles = options.quarterTiles !== false;
-  const silhouettes: BrettAssetId[] = [];
-
-  // Kernrequisiten: Würfel, Taler, Schlüssel, Schleuse und Sockel.
-  // Sie bleiben auch in der kleinsten Sparstufe, damit das Brett lesbar ist.
   const core: Array<[BrettAssetId, number]> =
     profile === "tv"
       ? [
           ["wuerfel", 1],
-          ["taler", 1],
-          ["schluessel", 1],
           ["finale-schleuse-horkheim", 1],
+          ["shop-tresen-weindorf", 1],
           ["figuren-sockel", 4],
+          ["schild-neckarsteg", 1],
+          ["schild-wartberg", 1],
         ]
       : [
           ["wuerfel", 1],
           ["finale-schleuse-horkheim", 1],
-          ["schluessel", 1],
           ["figuren-sockel", 4],
         ];
-  // Zusatz: darf als Erstes wegfallen.
-  const extras: Array<[BrettAssetId, number]> = [
-    ["schild-neckarsteg", 1],
-    ["schild-wartberg", 1],
-    ["shop-tresen-weindorf", 1],
-    ["taler-stapel", 1],
-  ];
 
-  for (const [id, amount] of core) {
-    add(id, amount);
-  }
+  for (const [id, amount] of core) add(id, amount);
 
-  // Kacheln: ein InstancedMesh je Viertel über dessen Felder, kein Mesh je Feld.
-  if (quarterTiles) {
-    for (const quarter of BOARD_QUARTERS) {
-      const fields = BOARD_NODES.filter((node) => node.quarter === quarter.id).length;
-      add(BRETT_QUARTER_TILE[quarter.id], fields);
-    }
-  } else {
-    add("tile-normal", 5);
-  }
+  if (profile === "phone" && !counts["taler"]) silhouettes.push("taler");
 
-  for (const [id, amount] of extras) {
-    const scaled = Math.round(amount * propFactor);
-    if (scaled > 0) add(id, scaled);
-  }
-
-  // Am Handy reicht das Dreiecksbudget nicht für die Münze: Sie bleibt als
-  // Silhouette sichtbar, damit das Feld lesbar ist.
-  if (profile === "phone" && !counts["taler"]) {
-    silhouettes.push("taler");
-  }
-
-  return { profile, counts, triangles, drawCalls, budget, quarterTiles, silhouettes };
+  return { profile, counts, triangles, drawCalls, budget, silhouettes };
 }
 
-/** Sparstufe anwenden: weniger Requisiten, Schatten kommen aus der Stufe. */
 export function planForQualityStep(plan: BrettPlan, step: number): BrettPlan {
   const quality = BRETT_QUALITY_LADDER[Math.min(Math.max(step, 0), BRETT_QUALITY_LADDER.length - 1)];
-  if (quality.propFactor === 1) return plan;
-  return planBrett(plan.profile, {
-    quarterTiles: plan.quarterTiles,
-    propFactor: quality.propFactor,
-  });
-}
-
-export interface BrettPlacement {
-  asset: BrettAssetId;
-  x: number;
-  z: number;
-  rotationY: number;
-}
-
-export interface BrettField {
-  id: string;
-  quarter: BoardQuarterId;
-  x: number;
-  z: number;
-  effect: string;
-}
-
-export interface BrettFigurePlacement {
-  id: string;
-  name: string;
-  x: number;
-  z: number;
-  nodeId: string;
-  active: boolean;
-}
-
-export interface BrettBoardView {
-  players: readonly { id: string; name: string; position: string }[];
-  goal: string;
-  activeId: string | null;
-  die: number | null;
-}
-
-export interface BrettTileGroup {
-  asset: BrettAssetId;
-  placements: BrettPlacement[];
-}
-
-export interface BrettLayout {
-  fields: BrettField[];
-  tiles: BrettTileGroup[];
-  props: BrettPlacement[];
-  figures: BrettFigurePlacement[];
-  dice: BrettPlacement | null;
-  coins: BrettPlacement[];
-  silhouettes: BrettTileGroup[];
-  key: BrettPlacement | null;
-  finale: BrettPlacement | null;
-  quarters: { id: string; name: string; x: number; z: number }[];
-}
-
-const TALER_NODES = BOARD_NODES.filter((node) => node.effect.kind === "taler").map((node) => node.id);
-const KEY_NODES = BOARD_NODES.filter((node) => node.effect.kind === "schluessel").map((node) => node.id);
-const SHOP_NODES = BOARD_NODES.filter((node) => node.effect.kind === "shop").map((node) => node.id);
-
-/** Deterministische Drehung, damit nichts gleichgerichtet wirkt. */
-function rotationFor(seed: number): number {
-  return ((seed * 0.6180339887) % 1) * Math.PI * 2;
+  if (quality.propFactor >= 1) return plan;
+  const lean: BrettPlan = { ...plan, counts: { ...plan.counts } };
+  if (quality.propFactor < 1) {
+    lean.counts["schild-wartberg"] = 0;
+  }
+  if (quality.propFactor < 0.7) {
+    lean.counts["shop-tresen-weindorf"] = 0;
+    lean.counts["figuren-sockel"] = 3;
+  }
+  lean.triangles = Object.entries(lean.counts).reduce(
+    (total, [id, amount]) => total + brettAsset(id as BrettAssetId).triangles * (amount ?? 0),
+    0,
+  );
+  lean.drawCalls = plan.drawCalls;
+  return lean;
 }
 
 export function brettLayout(view: BrettBoardView, plan: BrettPlan): BrettLayout {
-  const fields: BrettField[] = BOARD_NODES.map((node) => {
-    const point = stageToWorld(stagePoint(node.id));
-    return { id: node.id, quarter: node.quarter, x: point.x, z: point.z, effect: node.effect.kind };
-  });
-  const byId = new Map(fields.map((field) => [field.id, field]));
-
-  const quarters = BOARD_STAGE_QUARTERS.map((quarter) => {
-    const point = stageToWorld({
-      x: quarter.x + quarter.width / 2,
-      y: quarter.y + quarter.height / 2,
-    });
-    return { id: quarter.id, name: quarter.name, x: point.x, z: point.z };
-  });
-
-  const tiles: BrettTileGroup[] = [];
-  if (plan.quarterTiles) {
-    // Ein InstancedMesh je Viertel: alle Felder dieses Viertels teilen die Kachel.
-    for (const quarter of BOARD_QUARTERS) {
-      const asset = BRETT_QUARTER_TILE[quarter.id];
-      const count = plan.counts[asset] ?? 0;
-      if (count <= 0) continue;
-      const placements: BrettPlacement[] = fields
-        .filter((field) => field.quarter === quarter.id)
-        .slice(0, count)
-        .map((field, index) => ({ asset, x: field.x, z: field.z, rotationY: rotationFor(index + 1) }));
-      if (placements.length > 0) tiles.push({ asset, placements });
-    }
-  } else {
-    const count = plan.counts["tile-normal"] ?? 0;
-    if (count > 0) {
-      tiles.push({
-        asset: "tile-normal",
-        placements: quarters.slice(0, count).map((quarter, index) => ({
-          asset: "tile-normal",
-          x: quarter.x,
-          z: quarter.z,
-          rotationY: rotationFor(index + 1),
-        })),
-      });
-    }
-  }
-
-  const props: BrettPlacement[] = [];
-  const signNodes = ["duell-neckar", "local-scheuerberg"];
-  if ((plan.counts["schild-neckarsteg"] ?? 0) > 0 && byId.get(signNodes[0])) {
-    const field = byId.get(signNodes[0]) as BrettField;
-    props.push({ asset: "schild-neckarsteg", x: field.x - 0.028, z: field.z + 0.018, rotationY: 0 });
-  }
-  if ((plan.counts["schild-wartberg"] ?? 0) > 0 && byId.get(signNodes[1])) {
-    const field = byId.get(signNodes[1]) as BrettField;
-    props.push({ asset: "schild-wartberg", x: field.x + 0.026, z: field.z - 0.016, rotationY: Math.PI });
-  }
-  const shops = SHOP_NODES.slice(0, plan.counts["shop-tresen-weindorf"] ?? 0);
-  for (const shopId of shops) {
-    const field = byId.get(shopId);
-    if (field) props.push({ asset: "shop-tresen-weindorf", x: field.x + 0.026, z: field.z + 0.02, rotationY: Math.PI });
-  }
+  const fields = brettFields();
+  const fieldById = new Map(fields.map((field) => [field.id, field]));
+  void byNodeId;
 
   const figures: BrettFigurePlacement[] = view.players.map((player) => {
-    const field = byId.get(player.position) ?? fields[0];
+    const field = fieldById.get(player.position) ?? fields[0];
     const same = view.players.filter((entry) => entry.position === player.position);
-    const index = same.findIndex((entry) => entry.id === player.id);
-    const offset = tokenOffset(index, Math.max(1, same.length));
+    const position = same.findIndex((entry) => entry.id === player.id);
+    const angle = (Math.PI * 2 * position) / Math.max(1, same.length) - Math.PI / 2;
+    const radius = same.length > 1 ? 0.02 : 0;
     return {
       id: player.id,
       name: player.name,
       nodeId: player.position,
-      x: field.x + offset.x * BRETT_PX_TO_METER,
-      z: field.z + offset.y * BRETT_PX_TO_METER,
+      x: field.x + Math.cos(angle) * radius,
+      z: field.z + Math.sin(angle) * radius,
+      y: field.y,
       active: player.id === view.activeId,
     };
   });
 
-  const start = byId.get("local-marktplatz") as BrettField;
+  const start = brettStartPoint();
   const dice: BrettPlacement | null =
     (plan.counts["wuerfel"] ?? 0) > 0
-      ? { asset: "wuerfel", x: start.x + 0.03, z: start.z + 0.028, rotationY: 0.4 }
+      ? { asset: "wuerfel", x: start.x + 0.075, z: start.z + 0.075, rotationY: 0.4, y: 0 }
       : null;
 
-  const coinFields = TALER_NODES.map((id) => byId.get(id)).filter((field): field is BrettField => Boolean(field));
-  const coins: BrettPlacement[] = [];
-  if ((plan.counts["taler"] ?? 0) > 0 && coinFields[0]) {
-    coins.push({ asset: "taler", x: coinFields[0].x + 0.012, z: coinFields[0].z + 0.01, rotationY: 0.2 });
-  }
-  if ((plan.counts["taler-stapel"] ?? 0) > 0 && coinFields[1]) {
-    coins.push({
-      asset: "taler-stapel",
-      x: coinFields[1].x + 0.014,
-      z: coinFields[1].z - 0.012,
-      rotationY: -0.35,
-    });
-  }
-
-  const silhouettes: BrettTileGroup[] = [];
-  if (plan.silhouettes.includes("taler") && coinFields[0]) {
-    silhouettes.push({
-      asset: "taler",
-      placements: [
-        {
-          asset: "taler",
-          x: coinFields[0].x + 0.012,
-          z: coinFields[0].z + 0.01,
-          rotationY: 0.2,
-        },
-      ],
-    });
-  }
-
-  const keyField = byId.get(KEY_NODES[0] ?? "");
-  const key: BrettPlacement | null =
-    (plan.counts["schluessel"] ?? 0) > 0 && keyField
-      ? { asset: "schluessel", x: keyField.x, z: keyField.z + 0.012, rotationY: 0.15 }
-      : null;
-
-  const finaleField = byId.get("local-schleuse-horkheim");
+  const finaleField = fieldById.get("local-schleuse-horkheim");
   const finale: BrettPlacement | null =
-    (plan.counts["finale-schleuse-horkheim"] ?? 0) > 0 && finaleField
-      ? { asset: "finale-schleuse-horkheim", x: finaleField.x, z: finaleField.z - 0.02, rotationY: -0.2 }
+    finaleField && (plan.counts["finale-schleuse-horkheim"] ?? 0) > 0
+      ? {
+          asset: "finale-schleuse-horkheim",
+          x: finaleField.x + 0.005,
+          z: finaleField.z + 0.05,
+          y: finaleField.y,
+          rotationY: -0.2,
+        }
       : null;
 
-  return { fields, tiles, props, figures, dice, coins, silhouettes, key, finale, quarters };
+  const coinField = fields.find((field) => field.effect === "taler") ?? fields[2];
+  const coins: BrettPlacement[] = [
+    { asset: "taler", x: coinField.x, z: coinField.z, y: coinField.y + 0.014, rotationY: 0.2 },
+  ];
+
+  const keyField = fields.find((field) => field.effect === "schluessel") ?? fields[1];
+  const key: BrettPlacement = {
+    asset: "schluessel",
+    x: keyField.x,
+    z: keyField.z,
+    y: keyField.y + 0.014,
+    rotationY: 0,
+  };
+
+  const silhouettes: BrettPlacement[] = plan.silhouettes.map((asset, index) => ({
+    asset,
+    x: planetX(index),
+    z: 0.05,
+    rotationY: 0,
+    y: 0.01,
+  }));
+
+  return {
+    fields,
+    terraces: brettTerraces(),
+    rivers: brettRivers(),
+    path: brettPathSegments(),
+    landmarks: brettLandmarks(),
+    figures,
+    dice,
+    coins,
+    silhouettes,
+    key,
+    finale,
+    start,
+    goal: brettGoalPoint(),
+    board: brettBoardSize(),
+  };
 }
 
-/** Übersicht aller Modelle mit Sollmaß – für die Textliste und die Messung. */
-export function brettAssetCatalogue(): Array<{ id: BrettAssetId; label: string; height: number }> {
-  return BRETT_ASSETS.map((asset) => ({ id: asset.id, label: asset.label, height: asset.height }));
-}
-
-/** Positionsliste der Felder als Text (gleiche Kontur wie die 2D-Bühne). */
-export function brettFieldList(): Array<{ id: string; x: number; z: number }> {
-  return Object.keys(BOARD_STAGE_POSITIONS).map((id) => {
-    const point = stageToWorld(stagePoint(id));
-    return { id, x: point.x, z: point.z };
-  });
+function planetX(index: number): number {
+  return -0.4 + index * 0.04;
 }
