@@ -28,8 +28,8 @@ Unter `public/3d` liegen derzeit genau diese Dateien:
 
 - `char/base_male.glb`, `char/base_female.glb` – die beiden Basis-Körper.
 - `char/hair/` – die acht oben genannten Frisur-, Bart- und Augenbrauen-Teile.
-  Dieses Verzeichnis wird auf dem Server eingebunden und ist nicht Teil des
-  Repos; die Dateien werden unter denselben Pfaden ausgeliefert.
+  Sie liegen im Repo und gehen mit dem Docker-Build ins Image; ein frischer
+  Klon ist damit vollständig.
 - `anim/ual1.glb` – die Animationsbibliothek 1.
 
 Alles andere aus den Paketen liegt nicht im Projekt.

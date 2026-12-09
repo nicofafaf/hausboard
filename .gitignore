@@ -20,9 +20,3 @@ artifacts/
 
 # vom Docker-Build erzeugt
 prisma/seed.cjs
-
-# 3D-Assets: liegen auf dem Server read-only unter /3d, nicht im Repo
-/public/3d/
-
-# Die Frisuren, Bärte und Augenbrauen liegen auf dem Server (read-only eingebunden).
-public/3d/char/hair/
