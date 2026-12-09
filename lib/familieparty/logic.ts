@@ -378,6 +378,8 @@ function zeroPlayerState(room: FamiliePartyRoom): void {
   room.lastCard = null;
   room.eventDeckIndex = 0;
   room.sluicePaid = [];
+  room.skipTurns = {};
+  room.lastSkip = null;
   room.duelRecord = Object.fromEntries(
     room.players.map((player) => [player.id, { wins: 0, losses: 0, draws: 0 }]),
   );
@@ -492,6 +494,10 @@ function applyField(
     } else if (drawn.wirkung === "schluessel") {
       const current = room.keys[playerId] ?? emptyFamiliePartyKeys();
       room.keys[playerId] = { ...current, rostig: current.rostig + drawn.betrag };
+    } else if (drawn.wirkung === "aussetzen") {
+      // Der nächste eigene Zug fällt aus; der Kern führt die Liste.
+      const skip = (room.skipTurns ??= {});
+      skip[playerId] = (skip[playerId] ?? 0) + Math.max(1, drawn.betrag);
     } else {
       // Position: eine Kante vor, ohne neue Feldaktion.
       const cursor = positionNodeId(room.positions[playerId]);
@@ -741,6 +747,41 @@ export function freeRollFamilieParty(
   return next;
 }
 
+/**
+ * Überspringt Züge, die eine Karte ausgesetzt hat. Läuft innerhalb der Runde
+ * und beim Rundenwechsel über die Null; das Rundenende mit Minispiel und das
+ * Finale bleiben der normalen Logik vorbehalten, damit der Kern die Wahrheit
+ * behält.
+ */
+function skipAusgesetzte(next: FamiliePartyRoom, now: number): void {
+  let guard = 0;
+  while (guard < next.players.length * 2) {
+    guard += 1;
+    const player = next.players[next.turnIndex];
+    if (!player) return;
+    const rest = next.skipTurns?.[player.id] ?? 0;
+    if (rest <= 0) return;
+    const letzterDerRunde = next.turnIndex >= next.players.length - 1;
+    const rundeEndet = next.round >= next.totalRounds || next.minigameRound === next.round;
+    if (letzterDerRunde && rundeEndet) return;
+    next.skipTurns[player.id] = rest - 1;
+    next.lastSkip = {
+      playerId: player.id,
+      name: player.name,
+      reason: next.lastCard?.wirkung === "aussetzen" ? next.lastCard.title : "Aussetzen",
+      rest: rest - 1,
+      at: now,
+    };
+    next.lastEvent = `${player.name} setzt aus${rest - 1 > 0 ? ` (${rest - 1} Züge offen)` : ""}.`;
+    log(next, now, next.lastEvent);
+    next.turnIndex += 1;
+    if (next.turnIndex >= next.players.length) {
+      next.turnIndex = 0;
+      next.round += 1;
+    }
+  }
+}
+
 /** Die eine Feldaktion: bestätigen und den Zug weitergeben. */
 export function resolveFamiliePartyField(
   room: FamiliePartyRoom,
@@ -793,6 +834,7 @@ export function resolveFamiliePartyField(
     }
     next.lastEvent = `Weiter mit ${next.players[0]?.name ?? "der ersten Person"}.`;
     log(next, now, next.lastEvent);
+    skipAusgesetzte(next, now);
     return next;
   }
 
@@ -802,6 +844,7 @@ export function resolveFamiliePartyField(
   next.nextAt = null;
   next.lastEvent = `Weiter mit ${next.players[next.turnIndex]?.name ?? "der nächsten Person"}.`;
   log(next, now, next.lastEvent);
+  skipAusgesetzte(next, now);
   return next;
 }
 

@@ -931,7 +931,9 @@ export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
   const myFieldNumber = myPosition + 1;
   const myCoins = fp.coins[meId] ?? 0;
   const busy = Boolean(fp.duel || fp.minigame);
-  const canAct = myTurn && !busy && (room.phase === "wurf" || room.phase === "feld");
+  const setztAus = fp.skipTurns > 0;
+  const canAct =
+    myTurn && !busy && !setztAus && (room.phase === "wurf" || room.phase === "feld");
   const canStartMinigame = canAct && myField?.kind === "event";
 
   if (room.phase === "finale" || room.phase === "ergebnis") {
@@ -1100,6 +1102,15 @@ export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
         <span>{myCoins} Taler</span>
       </div>
       <p className="fp-pad__keys">{keyText(myKeys)}</p>
+
+      {setztAus ? (
+        <p className="fp-pad__skip" role="status" aria-live="assertive">
+          <strong>Du setzt diese Runde aus.</strong>
+          <span>
+            Grund: {fp.lastSkip?.playerId === meId ? fp.lastSkip.reason : "Ereigniskarte"}
+          </span>
+        </p>
+      ) : null}
 
       <p className="fp-pad__status fp-pad__announce" role="status" aria-live="polite">
         {fp.lastEvent}

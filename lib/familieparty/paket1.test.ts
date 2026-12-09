@@ -293,7 +293,14 @@ describe("Paket 1 – ein Kern, ein Zug", () => {
   it("hat 30 Karten und fünf Wirkungen, der Stapel läuft im Kreis", () => {
     expect(EREIGNIS_KARTEN).toHaveLength(30);
     const wirkungen = new Set(EREIGNIS_KARTEN.map((karte) => karte.wirkung));
-    expect([...wirkungen].sort()).toEqual(["bonus", "schluessel", "strafe", "taler", "vor"]);
+    expect([...wirkungen].sort()).toEqual([
+      "aussetzen",
+      "bonus",
+      "schluessel",
+      "strafe",
+      "taler",
+      "vor",
+    ]);
     expect(new Set(EREIGNIS_KARTEN.map((karte) => karte.id)).size).toBe(30);
     expect(ereignisKarte(30).id).toBe(ereignisKarte(0).id);
     expect(ereignisKarte(-1).id).toBe(ereignisKarte(29).id);

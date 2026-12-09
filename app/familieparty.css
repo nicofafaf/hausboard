@@ -4161,3 +4161,125 @@
     width: calc(100% - 20px);
   }
 }
+
+/* --- Paket 2: 3D-Brett aus dem Serverstand, Aussetzen, Lesbarkeit --------- */
+.fp-stage--live {
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+/* Der TV bleibt eine Fläche: Brett groß, alles andere in der Seitenspalte. */
+.fp-tv:has(.fp-stage--live) {
+  height: 100dvh;
+  overflow: hidden;
+}
+.fp-tv__side {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.fp-tv__side .fp-economy {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+}
+/* Das Brett bleibt die Fläche. Kaufen passiert am Handy, nicht am TV. */
+.fp-tv__side .fp-economy > section:first-child {
+  display: none;
+}
+.fp-live {
+  position: relative;
+  min-height: 240px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0b0d10;
+}
+.fp-live__stage {
+  position: absolute;
+  inset: 0;
+}
+.fp-live__stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.fp-live__hud {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fp-live__hud li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 8px 14px;
+  border: 1px solid #262c34;
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.84);
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1.15;
+}
+.fp-live__hud li strong {
+  font-size: 28px;
+}
+.fp-live__hud li.is-active {
+  border-color: #c9a227;
+  box-shadow: inset 0 0 0 1px #c9a227;
+}
+.fp-live__skip {
+  color: #f6c453;
+}
+.fp-skip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+  margin: 0;
+  padding: 12px 18px;
+  border: 1px solid #c9a227;
+  border-radius: 12px;
+  background: #14181d;
+  color: #f2efe9;
+  font-size: 28px;
+}
+.fp-skip strong {
+  color: #f6c453;
+}
+.fp-pad__skip {
+  display: grid;
+  gap: 2px;
+  margin: 10px 0;
+  padding: 12px 14px;
+  border: 1px solid #c9a227;
+  border-radius: 12px;
+  background: #14181d;
+  color: #f2efe9;
+  font-size: 16px;
+}
+.fp-pad__skip strong {
+  font-size: 18px;
+}
+
+/* TV-Text: mindestens 28 px auf allen Leseflächen (Bühne, Kopf, Leiste). */
+.fp-tv .fp-rail :is(p, span, strong, li, dt, dd, h2, h3, small, em),
+.fp-tv__head :is(p, span, strong, a),
+.fp-tv__foot :is(span, a) {
+  font-size: max(28px, 1em);
+  line-height: 1.25;
+}
+.fp-tv__status p {
+  font-size: max(28px, 1em);
+}

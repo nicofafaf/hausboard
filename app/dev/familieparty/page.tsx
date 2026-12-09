@@ -1,0 +1,140 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import FamiliePartyPad from "@/components/familieparty/FamiliePartyPad";
+import FamiliePartyTv from "@/components/familieparty/FamiliePartyTv";
+import { publicRoom } from "@/lib/games/engine";
+import type { FamiliePartyRoom } from "@/lib/games/types";
+import { addPlayer, getRoom, mutateRoom, openRoom, startGame } from "@/lib/games/runtime";
+import { EREIGNIS_KARTEN } from "@/lib/familieparty/ereignis-karten";
+import {
+  chooseFamiliePartyJunction,
+  resolveFamiliePartyField,
+  rollFamilieParty,
+} from "@/lib/familieparty/logic";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * Nur für die Entwicklung: ein echter Raum ohne Login, damit TV und Handy
+ * zusammen prüfbar sind. In der Produktion gibt es diese Seite nicht.
+ *
+ * `/dev/familieparty?only=tv` zeigt nur die Bühne, `?a=roll` würfelt,
+ * `?a=field` löst das Feld aus, `?a=aussetzen` legt eine Aussetz-Karte vor.
+ */
+type DevStore = typeof globalThis & { __fpDevCode?: string };
+const store = globalThis as DevStore;
+
+const SPIELER = [
+  { id: "p:ada", name: "Ada", guest: false },
+  { id: "p:bo", name: "Bo", guest: false },
+  { id: "p:cy", name: "Cy", guest: false },
+];
+
+function dieRandom(die: number): () => number {
+  return () => (die - 0.5) / 6;
+}
+
+function neuenRaum(): string {
+  const room = openRoom("familieparty", SPIELER[0], {
+    maxPlayers: 4,
+    familieparty: { durationMin: 20 },
+  });
+  for (const spieler of SPIELER.slice(1)) addPlayer(room.code, spieler);
+  startGame(room.code, SPIELER[0].id);
+  store.__fpDevCode = room.code;
+  return room.code;
+}
+
+export default async function DevFamiliePartyPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  if (process.env.NODE_ENV === "production") notFound();
+
+  const params = await searchParams;
+  const aktion = typeof params.a === "string" ? params.a : null;
+  const only = typeof params.only === "string" ? params.only : null;
+
+  let code = store.__fpDevCode ?? null;
+  if (params.neu === "1" || !code || !getRoom(code)) code = neuenRaum();
+
+  const jetzt = Date.now();
+  if (aktion) {
+    const room = getRoom(code);
+    if (room && room.game === "familieparty") {
+      const spieler = room.players[room.turnIndex]?.id ?? room.hostId;
+      mutateRoom(code, (current) => {
+        const fp = current as FamiliePartyRoom;
+        try {
+          if (aktion === "roll" && fp.phase === "wurf") {
+            return rollFamilieParty(fp, spieler, Date.now(), dieRandom(3));
+          }
+          if (aktion === "field" && fp.phase === "feld" && !fp.minigame && !fp.junction) {
+            return resolveFamiliePartyField(fp, spieler, Date.now());
+          }
+          if (aktion === "junction" && fp.phase === "gabelung") {
+            const ziel = fp.junction?.options[0]?.to;
+            return ziel ? chooseFamiliePartyJunction(fp, spieler, ziel, Date.now()) : current;
+          }
+          if (aktion === "aussetzen") {
+            // Echte Karte: vor dem Ereignisfeld parken, Karte 6 ziehen, Wurf 1.
+            const index = EREIGNIS_KARTEN.findIndex((karte) => karte.wirkung === "aussetzen");
+            const next = structuredClone(fp);
+            next.positions[spieler] = 7;
+            next.routeChoices[spieler] = "main";
+            next.eventDeckIndex = index;
+            next.phase = "wurf";
+            next.junction = null;
+            const nachWurf = rollFamilieParty(next, spieler, Date.now(), dieRandom(1));
+            // Die Glücksrunde des Ereignisfelds ist hier nicht der Zweck.
+            nachWurf.minigame = null;
+            return nachWurf;
+          }
+        } catch {
+          return current;
+        }
+        return current;
+      });
+    }
+  }
+
+  const room = getRoom(code);
+  if (!room || room.game !== "familieparty") return <p>Kein Raum.</p>;
+  const frisch = getRoom(code) ?? room;
+  const now = Date.now();
+
+  const tv = <FamiliePartyTv code={code} initial={publicRoom(frisch, "tv", now)} />;
+  if (only === "tv") return tv;
+  if (only === "pad") {
+    return (
+      <FamiliePartyPad
+        room={publicRoom(frisch, "play", now, "p:ada")}
+        meId="p:ada"
+        isHost
+        code={code}
+      />
+    );
+  }
+
+  return (
+    <main style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 420px", gap: 12, padding: 8 }}>
+      <div>{tv}</div>
+      <div>
+        <p style={{ display: "flex", gap: 10, flexWrap: "wrap", fontSize: 16 }}>
+          <Link href="?a=roll">würfeln</Link>
+          <Link href="?a=field">Feld</Link>
+          <Link href="?a=junction">Weg</Link>
+          <Link href="?a=aussetzen">Aussetzen</Link>
+          <Link href="?neu=1">neuer Raum</Link>
+        </p>
+        <FamiliePartyPad
+          room={publicRoom(frisch, "play", now, "p:ada")}
+          meId="p:ada"
+          isHost
+          code={code}
+        />
+      </div>
+    </main>
+  );
+}

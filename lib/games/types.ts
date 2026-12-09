@@ -490,6 +490,17 @@ export interface FamiliePartyFieldResult {
   card: EreignisKarte | null;
 }
 
+/** Ein ausgesetzter Zug: wer, warum, und wie viele Züge noch offen sind. */
+export interface FamiliePartySkip {
+  playerId: string;
+  name: string;
+  /** Grund für TV und Handy, z. B. der Kartentitel. */
+  reason: string;
+  /** Züge, die nach diesem Aussetzen noch offen sind (0 = erledigt). */
+  rest: number;
+  at: number;
+}
+
 export interface FamiliePartyRoom extends BaseRoom {
   game: "familieparty";
   mode: FamiliePartyMode;
@@ -511,6 +522,10 @@ export interface FamiliePartyRoom extends BaseRoom {
   eventDeckIndex: number;
   /** Personen, die den Schleusenbonus schon bekommen haben. */
   sluicePaid: string[];
+  /** Züge, die eine Person aussetzt (Karte). Schlüssel = Personen-ID. */
+  skipTurns: Record<string, number>;
+  /** Letzter ausgesetzter Zug; der Regelkern setzt und räumt ihn. */
+  lastSkip: FamiliePartySkip | null;
   lastEvent: string;
   /** Alle Führenden – bei Gleichstand mehrere. */
   leaderIds: string[];

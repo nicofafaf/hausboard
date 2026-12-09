@@ -7,7 +7,13 @@ import { FAMILY_MINIGAME_IDS, familyMinigameTitle } from "./minigames/framework"
  * prüfbare Wirkung. Der Stapel läuft der Reihe nach durch und beginnt nach
  * 30 Karten wieder von vorn. Kein Feld bleibt ohne Folge.
  */
-export type EreignisWirkung = "taler" | "bonus" | "strafe" | "schluessel" | "vor";
+export type EreignisWirkung =
+  | "taler"
+  | "bonus"
+  | "strafe"
+  | "schluessel"
+  | "vor"
+  | "aussetzen";
 
 export interface EreignisKarte {
   /** Eine der 30 Katalogkarten. */
@@ -24,6 +30,7 @@ const WIRKUNGEN: readonly EreignisWirkung[] = [
   "vor",
   "strafe",
   "bonus",
+  "aussetzen",
 ];
 
 function text(wirkung: EreignisWirkung, betrag: number): string {
@@ -38,6 +45,8 @@ function text(wirkung: EreignisWirkung, betrag: number): string {
       return "+1 rostiger Schlüssel.";
     case "vor":
       return "Ein Feld vor, ohne neue Feldaktion.";
+    case "aussetzen":
+      return "Eine Runde aussetzen: der nächste eigene Zug fällt aus.";
   }
 }
 
@@ -49,7 +58,14 @@ export const EREIGNIS_KARTEN_IDS: readonly string[] = FAMILY_MINIGAME_IDS.filter
 /** 30 Karten, je Katalogkarte eine; die Wirkung wechselt der Reihe nach. */
 export const EREIGNIS_KARTEN: readonly EreignisKarte[] = EREIGNIS_KARTEN_IDS.map((id, index) => {
   const wirkung = WIRKUNGEN[index % WIRKUNGEN.length];
-  const betrag = wirkung === "taler" ? 3 : wirkung === "bonus" ? 5 : wirkung === "strafe" ? 2 : 1;
+  const betrag =
+    wirkung === "taler"
+      ? 3
+      : wirkung === "bonus"
+        ? 5
+        : wirkung === "strafe"
+          ? 2
+          : 1;
   return {
     id,
     title: familyMinigameTitle(id as Parameters<typeof familyMinigameTitle>[0]),

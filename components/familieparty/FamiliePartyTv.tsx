@@ -19,6 +19,7 @@ import { minigameCardByTitle } from "@/lib/familieparty/cards";
 import RaceStage from "./RaceStage";
 import RecordTone from "./RecordTone";
 import ZugSequenz from "./ZugSequenz";
+import BrettLive from "./brett3d/BrettLive";
 import { ZUG_SCHRITT_MS, ZUG_WURF_MS } from "@/lib/familieparty/zug-sequenz";
 import { useTvFocus } from "./useTvFocus";
 
@@ -943,6 +944,19 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
     );
   }
 
+  // Aussetzen zeigen: gerade ausgelöst oder als offene Karte im Umlauf.
+  const offenerAussetzer = Object.entries(fp.skipAll ?? {}).find(([, rest]) => rest > 0);
+  const skipHinweis =
+    fp.lastSkip && room.now - fp.lastSkip.at < 8_000
+      ? { name: fp.lastSkip.name, reason: fp.lastSkip.reason }
+      : offenerAussetzer
+        ? {
+            name:
+              room.players.find((player) => player.id === offenerAussetzer[0])?.name ?? "Jemand",
+            reason: fp.lastCard?.title ?? "Ereigniskarte",
+          }
+        : null;
+
   return (
     <main
       ref={stageRef}
@@ -968,7 +982,7 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
           <p>Raum {room.code}</p>
           <p className="fp-tv__watch">
             <Link href={fp.spectatorPath}>
-              Zuschauer-Code <strong>{fp.spectatorCode}</strong> · {fp.spectatorPath}
+              Zuschauer-Code <strong>{fp.spectatorCode}</strong>
             </Link>
           </p>
           {fp.lastRoundDouble && fp.round >= fp.totalRounds ? (
@@ -1003,15 +1017,22 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
           {room.phase === "gabelung" ? (
             <TvJunction fp={fp} code={code} hostId={room.hostId} />
           ) : null}
-          <div className="fp-stage">
-            <CityBoard room={room} fp={fp} />
-            <Rail room={room} fp={fp} />
+          {skipHinweis ? (
+            <p className="fp-skip" role="status">
+              <strong>{skipHinweis.name} setzt aus</strong>
+              <span>Grund: {skipHinweis.reason}</span>
+            </p>
+          ) : null}
+          <div className="fp-stage fp-stage--live">
+            <BrettLive fp={fp} players={room.players} code={room.code} now={room.now} />
+            <div className="fp-tv__side">
+              <Rail room={room} fp={fp} />
+              <section className="fp-economy" aria-label="Wirtschaft">
+                <ShopOffer fp={fp} />
+                <InventoryBoard room={room} fp={fp} />
+              </section>
+            </div>
           </div>
-
-          <section className="fp-economy" aria-label="Wirtschaft">
-            <ShopOffer fp={fp} />
-            <InventoryBoard room={room} fp={fp} />
-          </section>
         </>
       ) : null}
 
