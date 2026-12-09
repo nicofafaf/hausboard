@@ -10,6 +10,14 @@
   --type-title: clamp(1.25rem, 1.9vw, 1.6rem);
   --type-value: clamp(1.05rem, 1.5vw, 1.3rem);
   --type-text: clamp(0.875rem, 1vw, 0.95rem);
+}
+
+/* Ab 1000 px Breite steht am Board ein Fernseher: Beschriftungen, HUD-Werte,
+   Kicker und Hinweise lesen sich dann mit mindestens 16 px. */
+@media (min-width: 1000px) {
+  :root {
+    --type-text: 1rem;
+  }
 
   /* Genau drei Dauern und drei Kurven. */
   --motion-enter: 240ms;

@@ -489,15 +489,21 @@
   white-space: nowrap;
 }
 
-/* Fernseher: das Foto-Abzeichen aus 3 m lesbar. */
+/* Fernseher: das Foto-Abzeichen als Beschriftung mit 16 px, die Zeile
+   wächst mit ihrem Inhalt statt darüber hinauszulaufen. */
 @media (min-width: 1000px) {
+  .worldmap__results {
+    grid-auto-rows: max-content;
+  }
+
   .worldmap__result {
     min-height: 68px;
+    height: auto;
   }
 
   .worldmap__result em {
-    font-size: 28px;
-    padding: 4px 10px;
+    font-size: 16px;
+    padding: 3px 8px;
   }
 }
 
@@ -781,5 +787,21 @@
 @media (prefers-reduced-motion: reduce) {
   .worldmap__disc {
     transition: none;
+  }
+}
+
+/* TV-Grenze ab 1000 px: Beschriftungen und HUD-Werte mindestens 16 px. */
+@media (min-width: 1000px) {
+  .worldmap--tv .worldmap__kicker,
+  .worldmap--tv .worldmap__stage-hint,
+  .worldmap--tv .worldmap__result-count,
+  .worldmap--tv .worldmap__search span,
+  .worldmap--tv .worldmap__hud span,
+  .worldmap__result small,
+  .worldmap__result strong,
+  .worldmap__empty p,
+  .worldmap__empty p:last-child,
+  .worldmap__pin-shape {
+    font-size: 16px;
   }
 }

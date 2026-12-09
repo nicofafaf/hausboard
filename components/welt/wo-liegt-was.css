@@ -411,3 +411,14 @@
   fill: rgba(182, 207, 164, 0.18);
   stroke: rgba(230, 240, 220, 0.18);
 }
+
+/* TV-Grenze ab 1000 px: Beschriftungen, Kicker und Hinweise mindestens 16 px. */
+@media (min-width: 1000px) {
+  .wlw--tv .wlw__hint,
+  .wlw--tv .wlw__kicker,
+  .wlw--tv .wlw-map__hint,
+  .wlw--tv .wlw-map__hud span,
+  .wlw--tv .wlw__photo figcaption {
+    font-size: 16px;
+  }
+}

@@ -1083,3 +1083,24 @@ body:has(.areapage) .footer {
     font-size: 28px;
   }
 }
+
+/* TV-Grenze ab 1000 px: Beschriftungen, HUD-Werte, Kicker und Hinweise
+   mindestens 16 px; der Fakt-Satz der Konsole ist Inhalt und bleibt bei 28 px. */
+@media (min-width: 1000px) {
+  .console__fact {
+    font-size: 28px;
+  }
+  .console__railname,
+  .console__sound span,
+  .console__soundlabel,
+  .console-back,
+  .areapage__back,
+  .areapage__back span,
+  .cardrow__title,
+  .cardrow__unit,
+  .cardrow__hint,
+  .cardrow__count,
+  .areapage__action small {
+    font-size: 16px;
+  }
+}

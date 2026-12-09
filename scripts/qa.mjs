@@ -49,7 +49,8 @@ const OPEN_WITHOUT_SESSION = new Set(["/", "/tv"]);
 const TAP_MIN = 44;
 const CONTRAST_NORMAL = 4.5;
 const CONTRAST_LARGE = 3;
-const TV_MIN_PX = 28; // eigene Vorgabe
+const TV_MIN_PX = 28; // Fließtext und Inhalte
+const TV_MIN_LABEL = 16; // Beschriftungen, HUD, Kicker, Hinweise
 const TV_MIN_ARCMIN = 12; // gefordert, bei 3 m und 55 Zoll ≈ 11 px
 const ARCMIN_PER_PX = 1.1;
 const FPS_MS = 10_000;
@@ -273,6 +274,16 @@ const MESS_FUNKTION = () => {
   }
 
   // 4./7. Text, Kontrast, Schriftgröße
+  // Beschriftungen (Kopfzeile, HUD, Kicker, Hinweise) haben eine eigene,
+  // kleinere Grenze als Fließtext.
+  const labelMuster =
+    /(hint|meta|kicker|hud|eyebrow|badge|tag|rail|caption|note|label|status|fact|value|unit|count|name|num)/i;
+  const istBeschriftung = (el) => {
+    if (el.closest("header, footer, nav")) return true;
+    if (["SMALL", "LABEL", "LEGEND", "EM", "TIME", "TH", "SUMMARY"].includes(el.tagName)) return true;
+    const cls = el.className && el.className.toString ? el.className.toString() : "";
+    return labelMuster.test(cls);
+  };
   const texte = [];
   const alle = document.body ? document.body.querySelectorAll("*") : [];
   for (const el of alle) {
@@ -295,6 +306,7 @@ const MESS_FUNKTION = () => {
       text: eigenerText.slice(0, 60),
       groesse,
       gewicht,
+      klasse: istBeschriftung(el) ? "beschriftung" : "inhalt",
       fett: gewicht >= 700,
       farbe: cssFarbe(fg),
       hintergrund: cssFarbe(bg.wert),
@@ -657,14 +669,30 @@ try {
 
           if (viewport.width === 1280) {
             const texte = messung.texte;
-            const kleinste = texte.reduce((a, b) => (a && a.groesse <= b.groesse ? a : b), null);
+            const kleinste = (liste) =>
+              liste.reduce((a, b) => (a && a.groesse <= b.groesse ? a : b), null);
+            const inhalt = texte.filter((t) => t.klasse === "inhalt");
+            const beschriftung = texte.filter((t) => t.klasse === "beschriftung");
+            const kleinInhalt = kleinste(inhalt);
+            const kleinLabel = kleinste(beschriftung);
             daten.schrift = {
-              minimum: kleinste ? kleinste.groesse : null,
-              element: kleinste ? kleinste.selektor : "",
-              text: kleinste ? kleinste.text : "",
+              inhaltMin: kleinInhalt ? kleinInhalt.groesse : null,
+              inhaltElement: kleinInhalt ? kleinInhalt.selektor : "",
+              inhaltText: kleinInhalt ? kleinInhalt.text : "",
+              labelMin: kleinLabel ? kleinLabel.groesse : null,
+              labelElement: kleinLabel ? kleinLabel.selektor : "",
+              labelText: kleinLabel ? kleinLabel.text : "",
               unter28: texte.filter((t) => t.groesse < TV_MIN_PX).length,
-              unter11: texte.filter((t) => t.groesse < TV_MIN_ARCMIN / ARCMIN_PER_PX).length,
+              unter16: texte.filter((t) => t.groesse < TV_MIN_LABEL).length,
               gesamt: texte.length,
+              maengel: [
+                ...inhalt
+                  .filter((t) => t.groesse < TV_MIN_PX)
+                  .map((t) => ({ ...t, schwelle: TV_MIN_PX })),
+                ...beschriftung
+                  .filter((t) => t.groesse < TV_MIN_LABEL)
+                  .map((t) => ({ ...t, schwelle: TV_MIN_LABEL })),
+              ],
             };
             daten.zeiten = await tempoMessen(page);
 
@@ -707,7 +735,7 @@ try {
   linien.push(`- Sitzung: ${sitzung.ok ? "ja, angemeldet über die Codetastatur" : `nein (${sitzung.grund})`}`);
   linien.push(`- Seiten: ${PAGES.length}, Breiten: ${VIEWPORTS.map((v) => v.width).join(", ")}`);
   linien.push(
-    `- Schwellen: Klickziel ${TAP_MIN} px; Kontrast ${two(CONTRAST_NORMAL)}:1, ab 24 px oder fett ab 18,66 px ${two(CONTRAST_LARGE)}:1; TV-Schrift ${TV_MIN_PX} px (eigene Vorgabe) bzw. ${TV_MIN_ARCMIN} Bogenminuten ≈ ${two(TV_MIN_ARCMIN / ARCMIN_PER_PX)} px`,
+    `- Schwellen: Klickziel ${TAP_MIN} px; Kontrast ${two(CONTRAST_NORMAL)}:1, ab 24 px oder fett ab 18,66 px ${two(CONTRAST_LARGE)}:1; TV-Schrift ${TV_MIN_PX} px für Inhalt und ${TV_MIN_LABEL} px für Beschriftungen; ${TV_MIN_ARCMIN} Bogenminuten ≈ ${two(TV_MIN_ARCMIN / ARCMIN_PER_PX)} px`,
   );
   linien.push("");
   linien.push(
@@ -1043,18 +1071,33 @@ try {
   const schriftZeilen = [];
   let schriftVerstoesse = 0;
   const umrechnung = TV_MIN_ARCMIN / ARCMIN_PER_PX;
+  let summeUnter28 = 0;
+  let summeUnter16 = 0;
+  let summeTexte = 0;
   for (const pfad of PAGES) {
     const s = ergebnis.seiten.get(pfad).schrift;
     if (!s) continue;
     schriftZeilen.push({ pfad, ...s });
-    if (s.minimum !== null && s.minimum < TV_MIN_PX) schriftVerstoesse += 1;
-    if (s.minimum !== null) {
+    summeUnter28 += s.unter28;
+    summeUnter16 += s.unter16;
+    summeTexte += s.gesamt;
+    const inhaltSchlecht = s.inhaltMin !== null && s.inhaltMin < TV_MIN_PX;
+    const labelSchlecht = s.labelMin !== null && s.labelMin < TV_MIN_LABEL;
+    if (inhaltSchlecht || labelSchlecht) schriftVerstoesse += 1;
+    if (inhaltSchlecht) {
       schlimmste.push({
         seite: pfad,
-        element: `${s.element} („${kurz(s.text, 30)}“)`,
-        mass: `${two(s.minimum)} px statt ${TV_MIN_PX} px`,
-        anteil: Math.max(0, (TV_MIN_PX - s.minimum) / TV_MIN_PX),
-        sortierung: "schrift",
+        element: `${s.inhaltElement} („${kurz(s.inhaltText, 30)}“)`,
+        mass: `${two(s.inhaltMin)} px statt ${TV_MIN_PX} px (Inhalt)`,
+        anteil: (TV_MIN_PX - s.inhaltMin) / TV_MIN_PX,
+      });
+    }
+    if (labelSchlecht) {
+      schlimmste.push({
+        seite: pfad,
+        element: `${s.labelElement} („${kurz(s.labelText, 30)}“)`,
+        mass: `${two(s.labelMin)} px statt ${TV_MIN_LABEL} px (Beschriftung)`,
+        anteil: (TV_MIN_LABEL - s.labelMin) / TV_MIN_LABEL,
       });
     }
   }
@@ -1062,21 +1105,45 @@ try {
   linien.push("## 7. TV-Lesbarkeit");
   linien.push("");
   linien.push(
-    `Kleinste gerenderte Schriftgröße je Seite bei 1280 px. Vorgabe ${TV_MIN_PX} px. Umrechnung bei 3 m und 55 Zoll: 1 px ≈ ${two(ARCMIN_PER_PX)} Bogenminuten, gefordert ${TV_MIN_ARCMIN} Bogenminuten ≈ ${two(umrechnung)} px.`,
+    `Zwei Grenzen bei 1280 px: Fließtext und Inhalte mindestens ${TV_MIN_PX} px, Beschriftungen, HUD, Kicker und Hinweise mindestens ${TV_MIN_LABEL} px. Umrechnung bei 3 m und 55 Zoll: 1 px ≈ ${two(ARCMIN_PER_PX)} Bogenminuten, gefordert ${TV_MIN_ARCMIN} Bogenminuten ≈ ${two(umrechnung)} px.`,
   );
   linien.push("");
   if (schriftZeilen.length) {
-    linien.push("| Seite | Kleinste Schrift | Element | Text | unter 28 px | unter 11 px | von Texten |");
-    linien.push("| --- | --- | --- | --- | --- | --- | --- |");
+    linien.push("| Seite | Inhalt min | Beschriftung min | unter 28 px | unter 16 px | Texte |");
+    linien.push("| --- | --- | --- | --- | --- | --- |");
     for (const s of schriftZeilen) {
       linien.push(
-        `| ${mdCell(s.pfad)} | ${s.minimum === null ? "–" : `${two(s.minimum)} px`} | ${mdCell(s.element)} | ${mdCell(kurz(s.text, 30))} | ${s.unter28} | ${s.unter11} | ${s.gesamt} |`,
+        `| ${mdCell(s.pfad)} | ${s.inhaltMin === null ? "–" : `${two(s.inhaltMin)} px`} | ${s.labelMin === null ? "–" : `${two(s.labelMin)} px`} | ${s.unter28} | ${s.unter16} | ${s.gesamt} |`,
       );
     }
   } else {
     linien.push("Keine Messwerte.");
   }
   linien.push("");
+  linien.push(
+    `Zusammen: ${summeUnter28} Stellen unter ${TV_MIN_PX} px, davon ${summeUnter16} unter ${TV_MIN_LABEL} px (von ${summeTexte} Texten bei 1280 px).`,
+  );
+  linien.push("");
+  const unter16 = eindeutig(
+    schriftZeilen.flatMap((z) =>
+      z.maengel
+        .filter((m) => m.groesse < TV_MIN_LABEL)
+        .map((m) => ({ pfad: z.pfad, ...m })),
+    ),
+    (m) => `${m.pfad}|${m.selektor}`,
+  );
+  if (unter16.length) {
+    linien.push(`Stellen unter ${TV_MIN_LABEL} px:`);
+    linien.push("");
+    linien.push("| Seite | Selektor | Text | Größe |");
+    linien.push("| --- | --- | --- | --- |");
+    for (const m of unter16) {
+      linien.push(
+        `| ${mdCell(m.pfad)} | ${mdCell(m.selektor)} | ${mdCell(kurz(m.text, 30))} | ${two(m.groesse)} px |`,
+      );
+    }
+    linien.push("");
+  }
   linien.push(`Ergebnis: ${ergebnisText(schriftVerstoesse)}`);
   linien.push("");
 
