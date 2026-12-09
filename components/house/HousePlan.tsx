@@ -23,7 +23,12 @@ function metaFor(room: HouseRoom): string {
 export default function HousePlan({ floor }: { floor: HouseFloorView }) {
   const def = floorDef(floor.floor);
   const bounds = floorBounds(def);
-  const ordered = [...floor.rooms].sort((a, b) => a.col + a.row - (b.col + b.row));
+  // Tab-Reihenfolge folgt der sichtbaren Lage: erst oben, dann links nach rechts.
+  const ordered = [...floor.rooms].sort((a, b) => {
+    const left = roomShape(a).label;
+    const right = roomShape(b).label;
+    return left.y - right.y || left.x - right.x;
+  });
 
   const percentX = (x: number) => ((x - bounds.x) / bounds.width) * 100;
   const percentY = (y: number) => ((y - bounds.y) / bounds.height) * 100;

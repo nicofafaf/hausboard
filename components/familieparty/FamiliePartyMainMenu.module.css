@@ -120,6 +120,14 @@
   -webkit-line-clamp: 2;
 }
 
+/* Fernseher (1280 px): Kicker aus 3 m lesbar. */
+@media (min-width: 1000px) {
+  .kicker {
+    font-size: 28px;
+    letter-spacing: 0.08em;
+  }
+}
+
 /* --- Vier Einträge ------------------------------------------------------ */
 
 .nav {

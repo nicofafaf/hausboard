@@ -360,8 +360,9 @@ const MESS_FUNKTION = () => {
 
 // Fokusrahmen der Tab-Reihenfolge einsammeln.
 async function tabReihenfolge(page) {
-  await page.evaluate(() => window.scrollTo(0, 0));
   await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = "auto";
+    window.scrollTo(0, 0);
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   });
   const folge = [];
@@ -369,8 +370,19 @@ async function tabReihenfolge(page) {
   for (let i = 0; i < TAB_LIMIT; i += 1) {
     await page.keyboard.press("Tab");
     const info = await page.evaluate(() => {
+      // Ohne Scrollen messen: sonst verschiebt der Fokus die Seite und die
+      // Positionen sind nicht mehr vergleichbar.
+      window.scrollTo(0, 0);
       const a = document.activeElement;
       if (!a || a === document.body || a === document.documentElement) return null;
+      // Feste, klebende und absolut gesetzte Elemente haben keine feste
+      // Leseposition (Kopfzeile, Tab-Leiste, Karten-Pins).
+      let n = a;
+      while (n && n.nodeType === 1) {
+        const position = getComputedStyle(n).position;
+        if (position === "fixed" || position === "sticky" || position === "absolute") return null;
+        n = n.parentElement;
+      }
       const r = a.getBoundingClientRect();
       const text = (a.getAttribute("aria-label") || a.innerText || a.textContent || "").replace(/\s+/g, " ").trim();
       return {

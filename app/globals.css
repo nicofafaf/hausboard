@@ -787,6 +787,9 @@ select {
 
 .waste-card__link,
 .waste-remove {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--muted);
   font-size: var(--type-text);
   text-decoration: underline;
@@ -3517,7 +3520,8 @@ body:has(.tv-root) .tabbar {
 }
 
 .memory__card:not(.memory__card--open):not(.memory__card--matched) {
-  color: rgba(154, 163, 173, 0.18);
+  /* Sichtbar genug (6,5:1 auf der Karte), sonst wirkt die Rückseite leer. */
+  color: #9aa4af;
   font-size: var(--type-text);
 }
 

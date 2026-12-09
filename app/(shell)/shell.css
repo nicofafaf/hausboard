@@ -168,7 +168,7 @@
 
 .console__mode small {
   font-size: 0.86em;
-  color: rgba(242, 239, 233, 0.42);
+  color: rgba(242, 239, 233, 0.62);
 }
 
 /* Genau ein Knopf: „Öffnen", Messing, ruhig. */
@@ -202,7 +202,7 @@
   min-width: 64px;
   border: 0;
   background: transparent;
-  color: rgba(242, 239, 233, 0.4);
+  color: rgba(242, 239, 233, 0.55);
   font-size: clamp(40px, 4vw, 84px);
   line-height: 1;
   display: grid;
@@ -871,6 +871,25 @@ body:has(.areapage) .footer {
 .games {
   display: grid;
   gap: 8px;
+}
+
+/* Fernseher (1280 px): die kleinsten Schriften groß genug für 3 m Abstand. */
+@media (min-width: 1000px) {
+  .console__modes {
+    gap: 6px 28px;
+    font-size: 28px;
+    color: rgba(242, 239, 233, 0.78);
+  }
+
+  .console__mode small {
+    font-size: 28px;
+  }
+
+  .games__name,
+  .games__meta,
+  .games__start {
+    font-size: 28px;
+  }
 }
 
 .games__list {

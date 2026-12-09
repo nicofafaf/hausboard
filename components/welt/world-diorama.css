@@ -342,8 +342,8 @@
 .worldmap__hud button {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border: 1px solid transparent;
   border-radius: 50%;
   background: transparent;
@@ -487,6 +487,18 @@
   font-style: normal;
   font-weight: 900;
   white-space: nowrap;
+}
+
+/* Fernseher: das Foto-Abzeichen aus 3 m lesbar. */
+@media (min-width: 1000px) {
+  .worldmap__result {
+    min-height: 68px;
+  }
+
+  .worldmap__result em {
+    font-size: 28px;
+    padding: 4px 10px;
+  }
 }
 
 .worldmap__result em.is-pending,

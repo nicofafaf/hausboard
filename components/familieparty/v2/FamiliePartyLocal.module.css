@@ -137,8 +137,8 @@
 
 .chip,
 .chipActive {
-  width: 42px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--line);
   border-radius: 9px;
   background: rgba(5, 17, 22, 0.55);
@@ -163,6 +163,14 @@
   color: var(--ink);
   font: inherit;
   font-size: 0.8rem;
+}
+
+/* Fernseher: Platz-Label aus 3 m lesbar. */
+@media (min-width: 1000px) {
+  .people label span {
+    font-size: 28px;
+    letter-spacing: 0;
+  }
 }
 
 .rules {
