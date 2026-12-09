@@ -18,8 +18,20 @@ Generator-Seite und exportiert neu.
    und schreibt Bytes, Meshes, Dreiecke und die SHA-256 der Datei in die
    Konsole.
 
-Einheiten: 1 Einheit = 1 cm. Der Ursprung liegt unten mittig, damit die
-Assets direkt auf Boden oder Kachel stehen.
+Einheiten: **1 Einheit = 1 cm.** Die GLB speichern also 1,5 statt 0,015. Der
+Brett-Loader skaliert später mit Faktor 0,01. Alle Modelle dieser Serie
+bleiben bei Zentimetern.
+
+Der Ursprung liegt unten mittig, damit die Assets direkt auf Boden oder
+Kachel stehen. Zwei Modelle stehen nicht exakt auf null. Das ist so gewollt:
+
+- `wuerfel.glb`: Unterkante bei −0,019 cm (≈ −0,19 mm). Die Augen stehen
+  vor, der Körper selbst steht auf y = 0.
+- `taler.glb`: Unterkante bei −0,0005 cm (≈ −0,005 mm). Die Prägung steht
+  minimal vor.
+
+Wer die Modelle einbaut, muss diesen kleinen Versatz kennen oder die
+Unterkante selbst auslesen.
 
 ## Die sechs Dateien
 
@@ -92,6 +104,43 @@ Beide Schilder tragen keine Schrift. Die Tafel ist dunkles Teal, Pfosten und
 Relief sind Messing. Die LOD-Fassungen entstehen mit demselben Aufruf wie bei
 den ersten sechs Assets (WebP, dann Draco) und liegen bei 0,02 MB.
 
+## Welle 2: die fünf Viertel-Kacheln
+
+Alle fünf Kacheln haben dieselbe Grundfläche und dieselbe Höhe wie
+`tile-normal.glb`: 4,20 × 4,20 cm, 0,76 cm hoch. Die Plattform ist 0,36 cm
+dick, das Motiv steht höchstens 4 mm darüber. In der Mitte bleibt ein
+flacher Teller von 1,7 cm Durchmesser frei, damit eine Figur darauf steht.
+Kein Text, keine Figuren.
+
+| Datei | Maße L × H × B in cm | Dreiecke | Größe | LOD-Größe |
+| --- | --- | --- | --- | --- |
+| `viertel-neckarsulm-mitte.glb` | 4,20 × 0,76 × 4,20 | 1.004 | 0,85 MB | 0,05 MB |
+| `viertel-neckarsulm-sued.glb` | 4,20 × 0,76 × 4,20 | 1.220 | 0,89 MB | 0,06 MB |
+| `viertel-heilbronn.glb` | 4,20 × 0,76 × 4,20 | 944 | 0,80 MB | 0,05 MB |
+| `viertel-boeckingen.glb` | 4,20 × 0,76 × 4,20 | 908 | 0,85 MB | 0,05 MB |
+| `viertel-horkheim.glb` | 4,20 × 0,76 × 4,20 | 904 | 0,84 MB | 0,05 MB |
+
+Dreiecksbudget: höchstens 2.000 (erreicht 904 bis 1.220), LOD höchstens
+1.000 (erreicht 686 bis 998). Alle Kacheln liegen bei min.y = 0,000.
+
+Motiv je Kachel:
+
+- `viertel-neckarsulm-mitte`: Rathaus mit gestuftem Giebel, zwei schmale
+  Häuser, runder Brunnen.
+- `viertel-neckarsulm-sued`: fünf Reihenhäuser, drei runde Bäume,
+  Spielplatz mit Schaukel.
+- `viertel-heilbronn`: gotischer Kirchturm mit Spitze, Glasfassade,
+  Flussufer mit Kaimauer und zwei Kränen.
+- `viertel-boeckingen`: Bahnlinie mit zwei Schienen und Schwellen,
+  Backsteinfabrik mit Kamin, kleines Sportfeld, Stellwerk.
+- `viertel-horkheim`: Schleuse mit zwei Stemmtoren, Pegelhaus mit Latte,
+  Wehr mit fallendem Wasser.
+
+Die LOD-Fassungen dieser Welle werden zusätzlich vereinfacht (glTF-Transform
+`simplify`, Verhältnis 0,45 bis 0,5), danach WebP und Draco. Sie haben
+deshalb weniger Dreiecke als die volle Fassung, aber dieselbe Grundfläche
+und Höhe.
+
 ## Inhalt der Assets
 
 Alle Modelle nutzen PBR-Metall/Rauheit mit selbst gezeichneten
@@ -105,6 +154,6 @@ Boden sind Hilfsmittel der Szene und werden nicht mit exportiert.
 - Dreiecke, Meshes und Byte-Zahl stammen aus dem Selbsttest der
   Generator-Seiten; die SHA-256 der exportierten Datei stimmt mit der
   SHA-256 überein, die die Seite beim Selbsttest berechnet hat.
-- Alle achtzehn Dateien bestehen `gltf-transform validate`.
+- Alle achtundzwanzig Dateien bestehen `gltf-transform validate`.
 - Jede LOD-Datei lässt sich wieder dekodieren (Draco + WebP) und hat
   danach dieselbe Box wie die volle Fassung.
