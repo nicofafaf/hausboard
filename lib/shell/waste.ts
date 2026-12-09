@@ -10,7 +10,7 @@ import {
   type WasteKind,
   type WastePickup,
   type WasteView,
-} from "../waste";
+} from "../haushalt/waste";
 import { wasteWhen } from "./facts";
 
 export interface WasteLine {

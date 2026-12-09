@@ -1,18 +1,18 @@
 import AreaCarousel from "@/components/shell/AreaCarousel";
-import Welcome from "@/components/Welcome";
+import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
-import { buildTodayView } from "@/lib/board";
+import { buildTodayView } from "@/lib/haushalt/board";
 import { addDays, todayKey } from "@/lib/date";
 import { GAME_IDS } from "@/lib/games/types";
-import { buildHouseView } from "@/lib/house";
+import { buildHouseView } from "@/lib/haushalt/house";
 import {
   listWasteConfirmations,
   listWasteExceptions,
   listWasteSchedules,
   loadSnapshot,
 } from "@/lib/repo";
-import { assigneeForWeek } from "@/lib/rotation";
-import { buildWasteView } from "@/lib/waste";
+import { assigneeForWeek } from "@/lib/haushalt/rotation";
+import { buildWasteView } from "@/lib/haushalt/waste";
 import { buildAreaFacts, type ShellFacts } from "@/lib/shell/facts";
 import "./(shell)/shell.css";
 

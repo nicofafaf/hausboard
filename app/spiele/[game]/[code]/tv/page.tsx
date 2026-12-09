@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import RoomTv from "@/components/games/RoomTv";
+import RoomTv from "@/components/spiele/RoomTv";
 import { publicRoom } from "@/lib/games/engine";
 import { getRoom } from "@/lib/games/runtime";
 import { isGameId } from "@/lib/games/types";

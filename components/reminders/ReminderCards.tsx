@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { DailyCloseView, WeekStartView } from "@/lib/reminders";
+import type { DailyCloseView, WeekStartView } from "@/lib/haushalt/reminders";
 
 interface Props {
   weekly: WeekStartView | null;

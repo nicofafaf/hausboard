@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Welcome from "@/components/Welcome";
+import Welcome from "@/components/ui/Welcome";
 import { createGameAction } from "@/lib/gameActions";
 import { getViewer } from "@/lib/auth";
 import { GAMES, isGameId } from "@/lib/games/types";

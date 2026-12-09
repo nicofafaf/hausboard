@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildScoreBoard } from "./scores";
+import { buildScoreBoard } from "./haushalt/scores";
 import { buildTvView, TV_LIMITS } from "./tv";
 import type { Snapshot, TaskRecord } from "./types";
 

@@ -6,8 +6,8 @@ import {
   listWasteExceptions,
   listWasteSchedules,
 } from "@/lib/repo";
-import { buildWasteView } from "@/lib/waste";
-import { markWastePutOutAction } from "@/lib/wasteActions";
+import { buildWasteView } from "@/lib/haushalt/waste";
+import { markWastePutOutAction } from "@/lib/haushalt/wasteActions";
 import { wasteCards, wasteFollowUps, wasteLead, wastePutOut } from "@/lib/shell/waste";
 
 export const dynamic = "force-dynamic";

@@ -1,5 +1,5 @@
-import { completeTaskAction, triggerOnUseAction, undoTaskAction } from "@/lib/actions";
-import type { TaskView } from "@/lib/board";
+import { completeTaskAction, triggerOnUseAction, undoTaskAction } from "@/lib/haushalt/actions";
+import type { TaskView } from "@/lib/haushalt/board";
 import { formatDate } from "@/lib/date";
 import type { PersonRecord } from "@/lib/types";
 

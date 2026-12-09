@@ -1,5 +1,5 @@
 import type { CharacterStyles } from "@/lib/characters/assets";
-import type { AnyGameId } from "./familieparty/minigames/catalog";
+import type { AnyGameId } from "../familieparty/minigames/catalog";
 
 /** Typen und Katalog-Metadaten für die Spiele. */
 import type {
@@ -8,7 +8,7 @@ import type {
   FamilyMinigamePhoneTask,
   FamilyMinigameRun,
   FamilyMinigameTvView,
-} from "./familieparty/minigames/types";
+} from "../familieparty/minigames/types";
 
 export type GameId =
   | "quiz"
@@ -393,15 +393,15 @@ export interface FamiliePartyMinigame {
   title: string;
   fieldId: string;
   /** Jeder gegen jeden, Team oder Duell. */
-  mode: import("./familieparty/minigames/types").FamilyMinigameMode;
+  mode: import("../familieparty/minigames/types").FamilyMinigameMode;
   teams: Record<string, string>;
-  teamDefinitions: import("./familieparty/minigames/types").FamilyMinigameTeam[];
+  teamDefinitions: import("../familieparty/minigames/types").FamilyMinigameTeam[];
   /** Angebot -> Übung -> Wetten -> Lauf (Countdown + Aufgabe) -> Ergebnis. */
   status: "auswahl" | "angebot" | "uebung" | "wetten" | "lauf" | "ergebnis";
   /** 1-aus-3-Wahl vor dem Übungsangebot. */
   choiceEndsAt: number | null;
   chooserId: string | null;
-  choices: import("./familieparty/minigames/types").FamilyMinigameChoice[];
+  choices: import("../familieparty/minigames/types").FamilyMinigameChoice[];
   chosenIndex: number | null;
   /** Ob nach der Wahl das Übungsangebot folgt. */
   practiceOffer: boolean;
@@ -540,17 +540,17 @@ export interface FamiliePartyRoom extends BaseRoom {
 
 export interface WoLiegtWasRoom extends BaseRoom {
   game: "woliegtwas";
-  places: import("./wo-liegt-was/logic").Place[];
+  places: import("../welt/wo-liegt-was/logic").Place[];
   index: number;
   endsAt: number;
   revealEndsAt: number | null;
-  pins: Record<string, import("./wo-liegt-was/logic").LatLon>;
+  pins: Record<string, import("../welt/wo-liegt-was/logic").LatLon>;
   submitted: Record<string, boolean>;
   scores: Record<string, number>;
   roundPoints: Record<string, number>;
   coins: Record<string, number>;
   goldPaid: Record<string, boolean>;
-  lastResult: import("./wo-liegt-was/room").PinRoundResult | null;
+  lastResult: import("../welt/wo-liegt-was/room").PinRoundResult | null;
 }
 
 export type Room =

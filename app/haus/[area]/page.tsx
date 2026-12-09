@@ -8,8 +8,8 @@ import {
   buildHouseView,
   findHouseRoom,
   tasksForArea,
-} from "@/lib/house";
-import { floorLabel } from "@/lib/board";
+} from "@/lib/haushalt/house";
+import { floorLabel } from "@/lib/haushalt/board";
 import { loadSnapshot } from "@/lib/repo";
 import { requireFamily } from "@/lib/auth";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WastePickup, WasteView } from "../waste";
+import type { WastePickup, WasteView } from "../haushalt/waste";
 import {
   tonightHint,
   wasteCards,

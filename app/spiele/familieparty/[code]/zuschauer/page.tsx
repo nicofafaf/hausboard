@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import FamiliePartySpectator from "@/components/games/familieparty/FamiliePartySpectator";
+import FamiliePartySpectator from "@/components/familieparty/FamiliePartySpectator";
 import { getViewer } from "@/lib/auth";
 import { joinFamiliePartySpectatorAction } from "@/lib/gameActions";
 import { publicRoom } from "@/lib/games/engine";

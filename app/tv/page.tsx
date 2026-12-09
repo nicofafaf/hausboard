@@ -2,7 +2,7 @@ import TvScreen from "@/components/tv/TvScreen";
 import { now } from "@/lib/clock";
 import { addDays, formatClock, formatLongDate, todayKey, weekKeyOf } from "@/lib/date";
 import { hasRunningGame } from "@/lib/games/runtime";
-import { reminderForTv } from "@/lib/reminders";
+import { reminderForTv } from "@/lib/haushalt/reminders";
 import {
   listWasteConfirmations,
   listWasteExceptions,
@@ -10,11 +10,11 @@ import {
   loadScoreEntries,
   loadSnapshot,
 } from "@/lib/repo";
-import { isKnownFloor } from "@/lib/house";
-import { buildScoreBoard } from "@/lib/scores";
+import { isKnownFloor } from "@/lib/haushalt/house";
+import { buildScoreBoard } from "@/lib/haushalt/scores";
 import { buildTvView } from "@/lib/tv";
-import { buildTvHouse } from "@/lib/tvHouse";
-import { buildWasteView, staleWastePickups, wasteLabelText } from "@/lib/waste";
+import { buildTvHouse } from "@/lib/haushalt/tvHouse";
+import { buildWasteView, staleWastePickups, wasteLabelText } from "@/lib/haushalt/waste";
 
 export const dynamic = "force-dynamic";
 

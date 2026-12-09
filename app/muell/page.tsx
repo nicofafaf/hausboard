@@ -29,9 +29,9 @@ import {
   wastePickupsBetween,
   wasteType,
   type WasteEntry,
-} from "@/lib/waste";
-import { wasteReminderItems } from "@/lib/wasteReminder";
-import { deleteWasteExceptionAction, deleteWasteScheduleAction } from "@/lib/wasteActions";
+} from "@/lib/haushalt/waste";
+import { wasteReminderItems } from "@/lib/haushalt/wasteReminder";
+import { deleteWasteExceptionAction, deleteWasteScheduleAction } from "@/lib/haushalt/wasteActions";
 
 export const dynamic = "force-dynamic";
 

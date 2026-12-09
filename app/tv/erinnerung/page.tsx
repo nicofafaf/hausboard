@@ -3,17 +3,17 @@ import TvReminder from "@/components/tv/TvReminder";
 import WasteReminderCard from "@/components/waste/WasteReminderCard";
 import { now } from "@/lib/clock";
 import { addDays, formatClock, formatLongDate } from "@/lib/date";
-import { buildDailyClose, buildWeekStart, reminderWindow } from "@/lib/reminders";
+import { buildDailyClose, buildWeekStart, reminderWindow } from "@/lib/haushalt/reminders";
 import {
   listWasteConfirmations,
   listWasteExceptions,
   listWasteSchedules,
   loadSnapshot,
 } from "@/lib/repo";
-import { rotationCandidates } from "@/lib/rotation";
-import { wastePickupsBetween } from "@/lib/waste";
-import { wasteReminderItems } from "@/lib/wasteReminder";
-import { wasteTvToken } from "@/lib/wasteTvToken";
+import { rotationCandidates } from "@/lib/haushalt/rotation";
+import { wastePickupsBetween } from "@/lib/haushalt/waste";
+import { wasteReminderItems } from "@/lib/haushalt/wasteReminder";
+import { wasteTvToken } from "@/lib/haushalt/wasteTvToken";
 
 export const dynamic = "force-dynamic";
 

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import AreaPage from "@/components/shell/AreaPage";
-import Welcome from "@/components/Welcome";
+import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { createFamiliePartyAction, createGameAction } from "@/lib/gameActions";
 import { gameCards, gameCatalog, mainAction } from "@/lib/shell/games";
-import { familyMinigameCatalog } from "@/lib/games/familieparty/minigames/framework";
-import { gameRecordSummary } from "@/lib/games/familieparty/records";
+import { familyMinigameCatalog } from "@/lib/familieparty/minigames/framework";
+import { gameRecordSummary } from "@/lib/familieparty/records";
 
 export const dynamic = "force-dynamic";
 

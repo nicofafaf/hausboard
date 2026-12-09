@@ -2,7 +2,7 @@
  * Push-Texte und das Zeitfenster. Bewusst ohne Aufgaben-Titel und ohne
  * private Details: Eine Benachrichtigung landet auf dem Sperrbildschirm.
  */
-import type { ReminderKind } from "../reminders";
+import type { ReminderKind } from "../haushalt/reminders";
 
 export const PUSH_START_MINUTE = 18 * 60;
 /** Ab 21:00 keine Push-Nachrichten mehr – auch nicht am Wochenstart. */

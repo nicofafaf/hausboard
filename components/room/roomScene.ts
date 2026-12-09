@@ -4,7 +4,7 @@
  * Archetypen für die 16 Bereiche. Wird nur im Browser dynamisch geladen.
  */
 import * as THREE from "three";
-import type { Archetype } from "@/lib/house";
+import type { Archetype } from "@/lib/haushalt/house";
 
 const PALETTE = {
   oak: 0xc19660,

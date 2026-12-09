@@ -1,4 +1,4 @@
-import type { WasteMonthView } from "@/lib/waste";
+import type { WasteMonthView } from "@/lib/haushalt/waste";
 
 const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 

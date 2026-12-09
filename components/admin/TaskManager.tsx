@@ -8,13 +8,13 @@ import {
   createTaskAction,
   updateAreaAction,
   updateTaskAction,
-} from "@/lib/taskActions";
+} from "@/lib/haushalt/taskActions";
 import {
   FLOOR_OPTIONS,
   TASK_RHYTHM_OPTIONS,
   type AreaFormValues,
   type TaskFormValues,
-} from "@/lib/taskInput";
+} from "@/lib/haushalt/taskInput";
 
 export interface ManagerTask {
   id: string;

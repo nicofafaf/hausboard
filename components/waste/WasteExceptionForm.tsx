@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { saveWasteExceptionAction } from "@/lib/wasteActions";
+import { saveWasteExceptionAction } from "@/lib/haushalt/wasteActions";
 import {
   WASTE_EXCEPTION_MODES,
   WASTE_TYPES,
   type WasteExceptionMode,
   type WasteKind,
   type WasteScheduleView,
-} from "@/lib/waste";
+} from "@/lib/haushalt/waste";
 
 /**
  * Einzelne Abholung verschieben oder ausfallen lassen. Der Rhythmus bleibt

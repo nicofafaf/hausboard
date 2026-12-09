@@ -1,12 +1,12 @@
 import Link from "next/link";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
-import PushToggle from "@/components/PushToggle";
-import LightToggle from "@/components/LightToggle";
+import PushToggle from "@/components/ui/PushToggle";
+import LightToggle from "@/components/ui/LightToggle";
 import WasteFeedLink from "@/components/waste/WasteFeedLink";
 import { requireFamily } from "@/lib/auth";
 import { getSetting, listPeople } from "@/lib/repo";
-import { WASTE_FEED_TOKEN_KEY } from "@/lib/wasteFeed";
-import { rotateWasteFeedTokenAction } from "@/lib/wasteActions";
+import { WASTE_FEED_TOKEN_KEY } from "@/lib/haushalt/wasteFeed";
+import { rotateWasteFeedTokenAction } from "@/lib/haushalt/wasteActions";
 
 export const dynamic = "force-dynamic";
 

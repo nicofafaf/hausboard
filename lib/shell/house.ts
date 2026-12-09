@@ -2,8 +2,8 @@
  * Was der Bereich „Haushalt" zeigt: dieselben Aufgaben, die auch `/haus`
  * zählt – sichtbar nach Bereich und Person, nichts erfunden.
  */
-import { buildTaskViews } from "../board";
-import { buildHouseView } from "../house";
+import { buildTaskViews } from "../haushalt/board";
+import { buildHouseView } from "../haushalt/house";
 import type { Snapshot } from "../types";
 
 export interface HouseTaskLine {

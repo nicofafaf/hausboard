@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { TodayFilter } from "@/lib/todayFilter";
+import type { TodayFilter } from "@/lib/haushalt/todayFilter";
 
 interface PersonOption {
   id: string;

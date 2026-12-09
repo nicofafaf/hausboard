@@ -1,6 +1,6 @@
 import Link from "next/link";
-import MemoryGame from "@/components/games/MemoryGame";
-import Welcome from "@/components/Welcome";
+import MemoryGame from "@/components/spiele/MemoryGame";
+import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";

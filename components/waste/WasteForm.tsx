@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { saveWasteScheduleAction } from "@/lib/wasteActions";
+import { saveWasteScheduleAction } from "@/lib/haushalt/wasteActions";
 import {
   WASTE_RHYTHMS,
   WASTE_TYPES,
@@ -9,7 +9,7 @@ import {
   type WasteKind,
   type WasteRhythm,
   type WasteScheduleView,
-} from "@/lib/waste";
+} from "@/lib/haushalt/waste";
 
 interface Props {
   schedules: WasteScheduleView[];

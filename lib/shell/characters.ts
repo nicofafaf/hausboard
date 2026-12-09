@@ -3,7 +3,7 @@
  * und die Punkte dieser Woche. Nur was in Snapshot und Punkte-Stand steht.
  */
 import type { PauseRecord, PersonRecord } from "../types";
-import type { PersonScore } from "../scores";
+import type { PersonScore } from "../haushalt/scores";
 
 export interface CharacterLine {
   id: string;

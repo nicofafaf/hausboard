@@ -3,8 +3,8 @@
  * Wochenleiste und Ambient-Auswahl. Reine Funktionen, damit die Anzeige
  * testbar bleibt.
  */
-import { buildTaskViews, type TaskView } from "./board";
-import type { ScoreBoard } from "./scores";
+import { buildTaskViews, type TaskView } from "./haushalt/board";
+import type { ScoreBoard } from "./haushalt/scores";
 import type { Snapshot } from "./types";
 
 export interface TvTask {

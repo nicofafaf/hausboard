@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
-import type { DailyCloseView, WeekStartView } from "@/lib/reminders";
+import type { DailyCloseView, WeekStartView } from "@/lib/haushalt/reminders";
 
 interface Props {
   kind: "wochenstart" | "tagesabschluss";

@@ -1,8 +1,8 @@
 import HistoryFilters from "@/components/HistoryFilters";
-import { undoCompletionByIdAction } from "@/lib/actions";
+import { undoCompletionByIdAction } from "@/lib/haushalt/actions";
 import { requireFamily } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
-import { buildHistory, parseHistoryRange, rangeStart } from "@/lib/history";
+import { buildHistory, parseHistoryRange, rangeStart } from "@/lib/haushalt/history";
 import { listPeople, loadHistoryEntries } from "@/lib/repo";
 import type { PersonRecord } from "@/lib/types";
 

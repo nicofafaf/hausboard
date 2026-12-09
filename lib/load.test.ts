@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { HistoryEntry } from "./history";
+import type { HistoryEntry } from "./haushalt/history";
 import { buildLoadBalance } from "./load";
 import type { PersonRecord } from "./types";
 

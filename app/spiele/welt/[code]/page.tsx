@@ -1,6 +1,6 @@
 import Link from "next/link";
 import WeltPad from "@/components/welt/WeltPad";
-import Welcome from "@/components/Welcome";
+import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { loadPerson } from "@/lib/repo";
 import { publicWelt } from "@/lib/spielewelt/engine";

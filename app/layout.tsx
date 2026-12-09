@@ -4,11 +4,11 @@ import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import "./fundament.css";
 import "./familieparty.css";
-import { NavLinks, TabBar } from "@/components/AppNav";
-import AccountMenu from "@/components/AccountMenu";
-import InstallHint from "@/components/InstallHint";
-import LiveRefresher from "@/components/LiveRefresher";
-import HouseLight from "@/components/HouseLight";
+import { NavLinks, TabBar } from "@/components/ui/AppNav";
+import AccountMenu from "@/components/ui/AccountMenu";
+import InstallHint from "@/components/ui/InstallHint";
+import LiveRefresher from "@/components/ui/LiveRefresher";
+import HouseLight from "@/components/ui/HouseLight";
 import EscapeToConsole from "@/components/shell/EscapeToConsole";
 import { getViewer } from "@/lib/auth";
 

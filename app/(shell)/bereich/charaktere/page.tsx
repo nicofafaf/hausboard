@@ -3,7 +3,7 @@ import AreaPage from "@/components/shell/AreaPage";
 import { requireFamily } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import { loadScoreEntries, loadSnapshot } from "@/lib/repo";
-import { buildScoreBoard } from "@/lib/scores";
+import { buildScoreBoard } from "@/lib/haushalt/scores";
 import { avatarWithStyles, resolveStyles } from "@/lib/characters/assets";
 import { characterCards, characterLines } from "@/lib/shell/characters";
 

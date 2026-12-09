@@ -1,10 +1,10 @@
 import { formatClock } from "@/lib/date";
-import type { WastePickup } from "@/lib/waste";
+import type { WastePickup } from "@/lib/haushalt/waste";
 import {
   markWasteBroughtInAction,
   markWastePutOutAction,
   undoWasteConfirmationAction,
-} from "@/lib/wasteActions";
+} from "@/lib/haushalt/wasteActions";
 
 function timeLabel(iso: string): string {
   return formatClock(new Date(iso));

@@ -1,9 +1,9 @@
 import * as webpush from "web-push";
 import { prisma } from "../db";
 import { addDays } from "../date";
-import { buildDailyClose, buildWeekStart, berlinTime, reminderWindow } from "../reminders";
+import { buildDailyClose, buildWeekStart, berlinTime, reminderWindow } from "../haushalt/reminders";
 import { listWasteConfirmations, listWasteExceptions, listWasteSchedules, loadSnapshot } from "../repo";
-import { isHazardousWaste, wasteLabelText, wastePickupsOn } from "../waste";
+import { isHazardousWaste, wasteLabelText, wastePickupsOn } from "../haushalt/waste";
 import { getVapidConfig } from "./config";
 import { buildPushMessage, isPushWindow } from "./messages";
 

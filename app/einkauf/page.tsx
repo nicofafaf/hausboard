@@ -1,12 +1,12 @@
 import { requireFamily } from "@/lib/auth";
 import { listShoppingItems } from "@/lib/repo";
-import { SHOPPING_CATEGORIES, groupShoppingItems, type ShoppingItemView } from "@/lib/shopping";
+import { SHOPPING_CATEGORIES, groupShoppingItems, type ShoppingItemView } from "@/lib/haushalt/shopping";
 import {
   addShoppingItemAction,
   clearDoneShoppingItemsAction,
   deleteShoppingItemAction,
   toggleShoppingItemAction,
-} from "@/lib/shoppingActions";
+} from "@/lib/haushalt/shoppingActions";
 
 export const dynamic = "force-dynamic";
 

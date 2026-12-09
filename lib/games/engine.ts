@@ -27,7 +27,7 @@ import type {
   WerTerm,
 } from "./types";
 import { GAMES } from "./types";
-import { familyPracticeSeen } from "./familieparty/practice-seen";
+import { familyPracticeSeen } from "../familieparty/practice-seen";
 import {
   FAMILIE_PARTY_START_COINS,
   advanceFamilieParty,
@@ -65,16 +65,16 @@ import {
   startFamilieParty,
   offerFamiliePartyLobbyPractice,
   type FamiliePartyCreateOptions,
-} from "./familieparty/logic";
-import { FAMILIE_PARTY_ITEMS } from "./familieparty/items";
-import { eveningRecords } from "./familieparty/records";
+} from "../familieparty/logic";
+import { FAMILIE_PARTY_ITEMS } from "../familieparty/items";
+import { eveningRecords } from "../familieparty/records";
 import {
   familyMinigamePhone,
   familyMinigameTv,
   type FamilyMinigameInput,
   type FamilyMinigamePhoneTask,
   type FamilyMinigameTvView,
-} from "./familieparty/minigames/framework";
+} from "../familieparty/minigames/framework";
 import {
   CITY_FIELDS,
   CITY_PATHS,
@@ -86,8 +86,8 @@ import {
   type CityPath,
   type CityQuarter,
   type CityShortcut,
-} from "./familieparty/board";
-import { positionIndex } from "./familieparty/board-position";
+} from "../familieparty/board";
+import { positionIndex } from "../familieparty/board-position";
 import {
   PIN_PLACES,
   advancePinRoom,
@@ -98,8 +98,8 @@ import {
   revealPinRound,
   setPinRoom,
   startPinRoom,
-} from "./wo-liegt-was/room";
-import type { PublicPinState } from "./wo-liegt-was/room";
+} from "../welt/wo-liegt-was/room";
+import type { PublicPinState } from "../welt/wo-liegt-was/room";
 
 export const QUIZ_QUESTIONS_PER_ROUND = 10;
 export const QUIZ_QUESTION_MS = 25_000;
@@ -917,12 +917,12 @@ export interface PublicFamiliePartyBet {
 
 export interface PublicFamiliePartyMinigame {
   id: string;
-  gameId: import("./familieparty/minigames/types").FamilyMinigameId;
+  gameId: import("../familieparty/minigames/types").FamilyMinigameId;
   title: string;
   fieldId: string;
-  mode: import("./familieparty/minigames/types").FamilyMinigameMode;
+  mode: import("../familieparty/minigames/types").FamilyMinigameMode;
   teams: Record<string, string>;
-  teamDefinitions: import("./familieparty/minigames/types").FamilyMinigameTeam[];
+  teamDefinitions: import("../familieparty/minigames/types").FamilyMinigameTeam[];
   status: "auswahl" | "angebot" | "uebung" | "wetten" | "lauf" | "ergebnis";
   choiceEndsAt: number | null;
   chooserId: string | null;
@@ -930,11 +930,11 @@ export interface PublicFamiliePartyMinigame {
   chosenIndex: number | null;
   choices: {
     index: number;
-    form: import("./familieparty/minigames/types").FamilyMinigameForm;
+    form: import("../familieparty/minigames/types").FamilyMinigameForm;
     durationSec: number;
     reward: "punkte" | "duell";
   }[];
-  form: import("./familieparty/minigames/types").FamilyMinigameForm;
+  form: import("../familieparty/minigames/types").FamilyMinigameForm;
   offerEndsAt: number | null;
   knownByMe: boolean;
   practice: {
@@ -1076,8 +1076,8 @@ export interface PublicFamiliePartyState {
   finale: PublicFamiliePartyFinale | null;
   album: PublicFamiliePartyAlbumEntry[];
   /** Nur die eigene Merkliste; nie die der anderen. */
-  practiceSeen: import("./familieparty/minigames/catalog").AnyGameId[];
-  records: { gameId: import("./familieparty/minigames/types").FamilyMinigameId; line: string }[];
+  practiceSeen: import("../familieparty/minigames/catalog").AnyGameId[];
+  records: { gameId: import("../familieparty/minigames/types").FamilyMinigameId; line: string }[];
   result: PublicFamiliePartyFinale["result"];
   myRole: "player" | "spectator" | "tv";
   spectators: { id: string; name: string }[];
@@ -1839,7 +1839,7 @@ export function offerFamiliePartyLobbyRaceTurn(
   return offerFamiliePartyLobbyPractice(room, now, Math.random, "rennen");
 }
 
-export { chooseFamiliePartyJunction } from "./familieparty/logic";
+export { chooseFamiliePartyJunction } from "../familieparty/logic";
 
 export type {
   Audience,

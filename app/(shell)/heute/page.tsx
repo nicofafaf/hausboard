@@ -2,15 +2,15 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import "../shell.css";
 import ReminderCards from "@/components/reminders/ReminderCards";
-import ScoreStrip from "@/components/ScoreStrip";
+import ScoreStrip from "@/components/ui/ScoreStrip";
 import ShoppingTeaser from "@/components/shopping/ShoppingTeaser";
 import WasteTeaser from "@/components/waste/WasteTeaser";
 import TaskCard from "@/components/TaskCard";
 import TodayFilterBar from "@/components/TodayFilter";
-import Welcome from "@/components/Welcome";
-import { buildTodayView } from "@/lib/board";
+import Welcome from "@/components/ui/Welcome";
+import { buildTodayView } from "@/lib/haushalt/board";
 import { now } from "@/lib/clock";
-import { buildDailyClose, buildWeekStart, reminderWindow } from "@/lib/reminders";
+import { buildDailyClose, buildWeekStart, reminderWindow } from "@/lib/haushalt/reminders";
 import { addDays, formatLongDate, todayKey } from "@/lib/date";
 import {
   listShoppingItems,
@@ -20,9 +20,9 @@ import {
   loadScoreEntries,
   loadSnapshot,
 } from "@/lib/repo";
-import { buildScoreBoard } from "@/lib/scores";
-import { filterTodayView, parseTodayFilter } from "@/lib/todayFilter";
-import { buildWasteView, staleWastePickups } from "@/lib/waste";
+import { buildScoreBoard } from "@/lib/haushalt/scores";
+import { filterTodayView, parseTodayFilter } from "@/lib/haushalt/todayFilter";
+import { buildWasteView, staleWastePickups } from "@/lib/haushalt/waste";
 import { LOCKED_MESSAGE, WRONG_CODE_MESSAGE, getViewer } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";

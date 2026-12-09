@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { focusRank, splitFocus, type TaskView } from "./board";
+import { focusRank, splitFocus, type TaskView } from "./haushalt/board";
 import type { RhythmType } from "./rhythm";
 
 function task(id: string, rhythm: RhythmType, overrides: Partial<TaskView> = {}): TaskView {

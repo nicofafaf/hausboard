@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { todayKey } from "@/lib/date";
 import { getSetting, listWasteExceptions, listWasteSchedules } from "@/lib/repo";
-import { WASTE_FEED_TOKEN_KEY, buildWasteCalendar, tokensMatch } from "@/lib/wasteFeed";
-import { pickupFor, wasteOccurrences } from "@/lib/waste";
+import { WASTE_FEED_TOKEN_KEY, buildWasteCalendar, tokensMatch } from "@/lib/haushalt/wasteFeed";
+import { pickupFor, wasteOccurrences } from "@/lib/haushalt/waste";
 
 export const dynamic = "force-dynamic";
 

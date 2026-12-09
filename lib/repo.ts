@@ -5,9 +5,9 @@ import type { CharacterStyles } from "@/lib/characters/assets";
  */
 import { prisma } from "./db";
 import { addDays, isDayKey, weekKeyOf } from "./date";
-import type { HistoryEntry } from "./history";
+import type { HistoryEntry } from "./haushalt/history";
 import type { RhythmSpec, RhythmType } from "./rhythm";
-import type { ScoreEntry } from "./scores";
+import type { ScoreEntry } from "./haushalt/scores";
 import {
   isWasteKind,
   isWasteRhythm,
@@ -16,7 +16,7 @@ import {
   type WasteExceptionView,
   type WasteKind,
   type WasteScheduleView,
-} from "./waste";
+} from "./haushalt/waste";
 import type {
   AreaType,
   CompletionRecord,

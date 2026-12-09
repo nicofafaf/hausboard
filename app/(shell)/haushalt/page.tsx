@@ -1,10 +1,10 @@
 import AreaPage from "@/components/shell/AreaPage";
-import { completeTaskAction } from "@/lib/actions";
+import { completeTaskAction } from "@/lib/haushalt/actions";
 import { requireFamily } from "@/lib/auth";
 import { addDays, formatDate, todayKey } from "@/lib/date";
-import { buildHouseView } from "@/lib/house";
-import { buildScoreBoard } from "@/lib/scores";
-import { buildWasteView } from "@/lib/waste";
+import { buildHouseView } from "@/lib/haushalt/house";
+import { buildScoreBoard } from "@/lib/haushalt/scores";
+import { buildWasteView } from "@/lib/haushalt/waste";
 import { houseWeekTasks, summarizeHouseTasks } from "@/lib/shell/house";
 import {
   listWasteConfirmations,

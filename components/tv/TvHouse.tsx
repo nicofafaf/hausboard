@@ -1,5 +1,5 @@
-import { floorBounds, floorDef, roomShape } from "@/lib/house";
-import type { TvFloor } from "@/lib/tvHouse";
+import { floorBounds, floorDef, roomShape } from "@/lib/haushalt/house";
+import type { TvFloor } from "@/lib/haushalt/tvHouse";
 
 /**
  * Isometrisches Stockwerk für den Fernseher: reines SVG, keine Links, keine

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import FamiliePartyLocal from "@/components/games/familieparty/v2/FamiliePartyLocal";
+import FamiliePartyLocal from "@/components/familieparty/v2/FamiliePartyLocal";
 
 export const metadata: Metadata = {
   title: "FamilieParty · Brettabend",

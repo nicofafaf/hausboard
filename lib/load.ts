@@ -4,7 +4,7 @@
  * verteilt – als Anlass für einen Tausch, nicht als Wettbewerb.
  */
 import { addDays, startOfIsoWeek, type DayKey } from "./date";
-import type { HistoryEntry } from "./history";
+import type { HistoryEntry } from "./haushalt/history";
 import type { PersonRecord } from "./types";
 
 export interface LoadPerson {

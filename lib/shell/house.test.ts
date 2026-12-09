@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildHouseView } from "../house";
+import { buildHouseView } from "../haushalt/house";
 import type { AreaRecord, Snapshot, TaskRecord } from "../types";
 import { houseWeekTasks, summarizeHouseTasks } from "./house";
 

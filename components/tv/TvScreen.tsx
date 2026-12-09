@@ -7,8 +7,8 @@ import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import TvHouse from "@/components/tv/TvHouse";
 import type { TvAmbientTask, TvColumn, TvTask, TvWeekItem } from "@/lib/tv";
-import type { TvHouse as TvHouseView } from "@/lib/tvHouse";
-import type { ReminderKind } from "@/lib/reminders";
+import type { TvHouse as TvHouseView } from "@/lib/haushalt/tvHouse";
+import type { ReminderKind } from "@/lib/haushalt/reminders";
 
 interface TvScreenProps {
   initialTime: string;

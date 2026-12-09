@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PersonScore } from "../scores";
+import type { PersonScore } from "../haushalt/scores";
 import type { PauseRecord, PersonRecord } from "../types";
 import { characterCards, characterLines, isPausedOn, roleLabel } from "./characters";
 

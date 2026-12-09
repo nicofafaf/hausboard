@@ -1,6 +1,6 @@
 import { formatLongDate } from "@/lib/date";
-import { claimWasteAction, confirmWasteDoneAction } from "@/lib/wasteActions";
-import type { WasteReminderItem } from "@/lib/wasteReminder";
+import { claimWasteAction, confirmWasteDoneAction } from "@/lib/haushalt/wasteActions";
+import type { WasteReminderItem } from "@/lib/haushalt/wasteReminder";
 
 interface Props {
   items: WasteReminderItem[];

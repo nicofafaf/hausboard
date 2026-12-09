@@ -38,8 +38,8 @@ import {
   chooseFamiliePartyJunction,
 } from "./games/engine";
 import type { GameId, NewPlayer } from "./games/engine";
-import { markFamiliePartyPracticeSeen } from "./games/familieparty/logic";
-import { isAnyGameId } from "./games/familieparty/minigames/catalog";
+import { markFamiliePartyPracticeSeen } from "./familieparty/logic";
+import { isAnyGameId } from "./familieparty/minigames/catalog";
 import {
   addPlayer,
   getRoom,
@@ -53,8 +53,8 @@ import {
   joinFamiliePartySpectator,
   retryFamiliePartyFinale,
   tapFamiliePartyFinale,
-} from "./games/familieparty/logic";
-import type { FamilyMinigameInput } from "./games/familieparty/minigames/types";
+} from "./familieparty/logic";
+import type { FamilyMinigameInput } from "./familieparty/minigames/types";
 import type { FamiliePartyRoom } from "./games/types";
 import { resolveStyles } from "./characters/assets";
 import { loadPerson } from "./repo";

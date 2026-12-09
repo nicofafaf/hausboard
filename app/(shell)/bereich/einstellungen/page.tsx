@@ -3,7 +3,7 @@ import { requireFamily } from "@/lib/auth";
 import { AREA_COUNT } from "@/lib/shell/areas";
 import { settingsCards, settingsLines } from "@/lib/shell/settings";
 import { listPeople, getSetting } from "@/lib/repo";
-import { WASTE_FEED_TOKEN_KEY } from "@/lib/wasteFeed";
+import { WASTE_FEED_TOKEN_KEY } from "@/lib/haushalt/wasteFeed";
 
 export const dynamic = "force-dynamic";
 

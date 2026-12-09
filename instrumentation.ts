@@ -1,7 +1,7 @@
 /** Startet den Push-Zeitplan nur im Node-Server, nicht im Edge-Runtime. */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
-  const { assertServerEnv } = await import("./lib/env");
+  const { assertServerEnv } = await import("./lib/db/env");
   try {
     assertServerEnv();
   } catch (error) {

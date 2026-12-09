@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Archetype } from "@/lib/house";
+import type { Archetype } from "@/lib/haushalt/house";
 
 type Status = "loading" | "ready" | "fallback";
 

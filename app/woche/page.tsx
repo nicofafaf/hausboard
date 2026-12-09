@@ -1,8 +1,8 @@
 import TaskCard from "@/components/TaskCard";
-import { buildWeekView } from "@/lib/board";
+import { buildWeekView } from "@/lib/haushalt/board";
 import { addDays, endOfIsoWeek, startOfIsoWeek, todayKey, weekdayShort } from "@/lib/date";
 import { buildLoadBalance } from "@/lib/load";
-import { buildWeekReview } from "@/lib/review";
+import { buildWeekReview } from "@/lib/haushalt/review";
 import {
   listWasteConfirmations,
   listWasteExceptions,
@@ -10,7 +10,7 @@ import {
   loadHistoryEntries,
   loadSnapshot,
 } from "@/lib/repo";
-import { wastePickupsBetween } from "@/lib/waste";
+import { wastePickupsBetween } from "@/lib/haushalt/waste";
 import { requireFamily } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import HousePlan, { HouseRoomLink } from "@/components/house/HousePlan";
 import { formatLongDate, todayKey } from "@/lib/date";
-import { buildHouseView, isKnownFloor } from "@/lib/house";
+import { buildHouseView, isKnownFloor } from "@/lib/haushalt/house";
 import { loadSnapshot } from "@/lib/repo";
 import { requireFamily } from "@/lib/auth";
 

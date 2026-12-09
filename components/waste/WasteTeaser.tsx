@@ -1,7 +1,7 @@
 import Link from "next/link";
 import WasteConfirm from "@/components/waste/WasteConfirm";
 import { diffDays, formatDate, weekdayShort, type DayKey } from "@/lib/date";
-import { pickupWhen, type WastePickup, type WasteView } from "@/lib/waste";
+import { pickupWhen, type WastePickup, type WasteView } from "@/lib/haushalt/waste";
 
 /** Startseiten-Karte: nächster Termin samt Bestätigung, Details auf /muell. */
 export default function WasteTeaser({

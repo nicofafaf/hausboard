@@ -6,7 +6,7 @@ import {
   roomShape,
   type HouseFloorView,
   type HouseRoom,
-} from "@/lib/house";
+} from "@/lib/haushalt/house";
 
 function metaFor(room: HouseRoom): string {
   if (!room.tasksVisible) return "privat";

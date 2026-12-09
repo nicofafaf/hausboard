@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import Welcome from "@/components/Welcome";
+import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { roomGame } from "@/lib/games/runtime";
 

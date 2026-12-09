@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HISTORY_RANGES, type HistoryRange } from "@/lib/history";
+import { HISTORY_RANGES, type HistoryRange } from "@/lib/haushalt/history";
 import type { PersonRecord } from "@/lib/types";
 
 function href(personId: string | null, range: HistoryRange): string {

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import Welcome from "@/components/Welcome";
+import Welcome from "@/components/ui/Welcome";
 import { createFamiliePartyAction, createWoLiegtWasRoomAction } from "@/lib/gameActions";
 import { getViewer } from "@/lib/auth";
-import { FAMILIE_PARTY_DURATIONS } from "@/lib/games/familieparty/logic";
+import { FAMILIE_PARTY_DURATIONS } from "@/lib/familieparty/logic";
 
 export const dynamic = "force-dynamic";
 
