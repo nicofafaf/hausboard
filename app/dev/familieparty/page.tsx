@@ -3,14 +3,17 @@ import { notFound } from "next/navigation";
 import FamiliePartyPad from "@/components/familieparty/FamiliePartyPad";
 import FamiliePartyTv from "@/components/familieparty/FamiliePartyTv";
 import { publicRoom } from "@/lib/games/engine";
+import { familiepartyTvZollAction } from "@/lib/gameActions";
 import type { FamiliePartyRoom } from "@/lib/games/types";
 import { addPlayer, getRoom, mutateRoom, openRoom, startGame } from "@/lib/games/runtime";
 import { EREIGNIS_KARTEN } from "@/lib/familieparty/ereignis-karten";
 import {
   chooseFamiliePartyJunction,
+  decideFamiliePartyZoll,
   resolveFamiliePartyField,
   rollFamilieParty,
 } from "@/lib/familieparty/logic";
+import { CITY_FIELDS } from "@/lib/familieparty/board";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +76,26 @@ export default async function DevFamiliePartyPage({
           if (aktion === "field" && fp.phase === "feld" && !fp.minigame && !fp.junction) {
             return resolveFamiliePartyField(fp, spieler, Date.now());
           }
+          if (aktion === "zoll") {
+            // Auf das Feld vor dem Neckarsteg-Zoll stellen und mit Wurf 1 landen.
+            const zollIndex = CITY_FIELDS.findIndex((feld) => feld.id === "local-scheuerberg");
+            const davor = CITY_FIELDS[Math.max(0, zollIndex - 1)];
+            const next = structuredClone(fp);
+            next.positions[spieler] = davor.id;
+            next.routeChoices[spieler] = "main";
+            next.phase = "wurf";
+            next.junction = null;
+            next.minigame = null;
+            return rollFamilieParty(next, spieler, Date.now(), dieRandom(1));
+          }
+          if ((aktion === "zoll-open" || aktion === "zoll-zu") && fp.zoll) {
+            return decideFamiliePartyZoll(
+              fp,
+              fp.zoll.playerId,
+              aktion === "zoll-open",
+              Date.now(),
+            );
+          }
           if (aktion === "junction" && fp.phase === "gabelung") {
             const ziel = fp.junction?.options[0]?.to;
             return ziel ? chooseFamiliePartyJunction(fp, spieler, ziel, Date.now()) : current;
@@ -113,6 +136,7 @@ export default async function DevFamiliePartyPage({
         meId="p:ada"
         isHost
         code={code}
+        zollAction={familiepartyTvZollAction}
       />
     );
   }
@@ -126,6 +150,9 @@ export default async function DevFamiliePartyPage({
           <Link href="?a=field">Feld</Link>
           <Link href="?a=junction">Weg</Link>
           <Link href="?a=aussetzen">Aussetzen</Link>
+          <Link href="?a=zoll">Zoll</Link>
+          <Link href="?a=zoll-open">Zoll öffnen</Link>
+          <Link href="?a=zoll-zu">Zoll kassieren</Link>
           <Link href="?neu=1">neuer Raum</Link>
         </p>
         <FamiliePartyPad
@@ -133,6 +160,7 @@ export default async function DevFamiliePartyPage({
           meId="p:ada"
           isHost
           code={code}
+          zollAction={familiepartyTvZollAction}
         />
       </div>
     </main>

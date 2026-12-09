@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   familiepartyBetAction,
@@ -28,6 +29,8 @@ import FamiliePartyCard from "@/components/familieparty/FamiliePartyCard";
 import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
 import RacePad from "./RacePad";
 import RecordTone from "./RecordTone";
+import FeedbackSchalter from "./FeedbackSchalter";
+import { useFeedback, useVibration } from "./useFeedback";
 import { baueZugSequenz } from "@/lib/familieparty/zug-sequenz";
 
 interface Props {
@@ -35,6 +38,8 @@ interface Props {
   meId: string;
   isHost: boolean;
   code: string;
+  /** Nur für die Dev-Route: Zoll ohne Anmeldung entscheiden. */
+  zollAction?: (formData: FormData) => Promise<void>;
 }
 
 function keyText(keys: FamiliePartyKeys | undefined): string {
@@ -915,12 +920,22 @@ function JunctionPanel({
 }
 
 /** Handy-Controller: eine klare Aktion, Gepäck und Shop bleiben aufklappbar. */
-export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
+export default function FamiliePartyPad({
+  room,
+  meId,
+  isHost,
+  code,
+  zollAction = familiepartyZollAction,
+}: Props) {
   const fp = room.familieparty;
   const finalClock = useClock(
     room.phase === "finale" && fp?.finale?.status === "lauf",
   );
   const zugSperre = useZugSperre(fp, meId);
+  const router = useRouter();
+  const { prefs, bereit, setTon, setBewegung } = useFeedback("pad");
+  // Vibration nur, wo der Browser sie erlaubt; sonst bleibt es still.
+  const vibration = useVibration(fp, meId, prefs.bewegung);
   if (!fp) return <p className="gamepad__hint">Die Stadtkarte wird geladen …</p>;
 
   const me = room.players.find((player) => player.id === meId) ?? null;
@@ -946,6 +961,15 @@ export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
     return (
       <div className="gamepad__body fp-pad fp-pad--finale">
         <p className="gamepad__meta">Finale · Schleuse Horkheim</p>
+      <FeedbackSchalter
+        ton={prefs.ton}
+        bewegung={prefs.bewegung}
+        bereit={bereit}
+        setTon={setTon}
+        setBewegung={setBewegung}
+        kompakt
+      />
+
         <h2 className="fp-pad__title">
           {finale?.status === "ergebnis" || room.phase === "ergebnis"
             ? fp.winnerNames.length > 0
@@ -1060,6 +1084,15 @@ export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
         <p className="fp-pad__status" role="status" aria-live="polite">
           Der Zug läuft am TV. Danach bestätigst du dein Feld.
         </p>
+      <FeedbackSchalter
+        ton={prefs.ton}
+        bewegung={prefs.bewegung}
+        bereit={bereit}
+        setTon={setTon}
+        setBewegung={setBewegung}
+        kompakt
+      />
+
         <div className="fp-pad__roll">
           <button type="button" className="btn gamepad__primary fp-pad__roll-button" disabled>
             <span aria-hidden>🎲</span>
@@ -1089,13 +1122,26 @@ export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
   ) : null;
 
   return (
-    <div className="gamepad__body fp-pad">
+    <div
+      className={`gamepad__body fp-pad${prefs.bewegung ? "" : " fp-pad--still"}`}
+      data-bewegung={prefs.bewegung ? "an" : "aus"}
+      data-ton={prefs.ton ? "an" : "aus"}
+    >
       <div className="fp-pad__top">
         <p className="gamepad__meta">
           Runde {fp.round} von {fp.totalRounds} · {fp.modeLabel}
         </p>
         <p className="fp-pad__coins">{myCoins} Taler</p>
       </div>
+
+      <FeedbackSchalter
+        ton={prefs.ton}
+        bewegung={prefs.bewegung}
+        bereit={bereit}
+        setTon={setTon}
+        setBewegung={setBewegung}
+        kompakt
+      />
 
       <div className="fp-pad__own" aria-label="Dein Stand">
         <span>{total(myKeys)} Schlüssel</span>
@@ -1110,14 +1156,20 @@ export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
           {fp.zoll.playerId === meId ? (
             <>
               <p className="fp-pad__zoll-text">Du entscheidest für alle.</p>
-              <form action={familiepartyZollAction}>
+              <form
+                action={zollAction}
+                onSubmit={() => window.setTimeout(() => router.refresh(), 400)}
+              >
                 <input type="hidden" name="code" value={code} />
                 <input type="hidden" name="offen" value="1" />
                 <button type="submit" className="btn gamepad__primary fp-pad__zoll-btn">
                   Brücke öffnen · alle +1 Taler
                 </button>
               </form>
-              <form action={familiepartyZollAction}>
+              <form
+                action={zollAction}
+                onSubmit={() => window.setTimeout(() => router.refresh(), 400)}
+              >
                 <input type="hidden" name="code" value={code} />
                 <input type="hidden" name="offen" value="0" />
                 <button type="submit" className="btn btn--quiet fp-pad__zoll-btn">
@@ -1161,7 +1213,11 @@ export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
             <>
               <form action={familiepartyRollAction} className="fp-pad__roll">
                 <input type="hidden" name="code" value={code} />
-                <button type="submit" className="btn gamepad__primary fp-pad__roll-button">
+                <button
+                  type="submit"
+                  className="btn gamepad__primary fp-pad__roll-button"
+                  onClick={() => vibration.wurf()}
+                >
                   <span aria-hidden>🎲</span>
                   Würfeln
                 </button>

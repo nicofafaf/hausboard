@@ -4391,3 +4391,179 @@
     margin: 0;
   }
 }
+/* ------------------------------------------------------------------ */
+/* Paket 4: jede Aktion fühlt sich an – Schalter, Klangbild, Impulse.  */
+/* ------------------------------------------------------------------ */
+
+/* Ton und Bewegung: zwei Knöpfe mit Text und Symbol, nie nur Farbe. */
+.fp-schalter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fp-schalter__knopf {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 999px;
+  background: #14181d;
+  color: #f2efe9;
+  font-size: 16px;
+  cursor: pointer;
+}
+.fp-schalter__knopf[aria-pressed="true"] {
+  border-color: #c9a227;
+  background: #1d2229;
+}
+.fp-schalter__knopf:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}
+.fp-schalter__zeichen {
+  font-size: 18px;
+  color: #c9a227;
+}
+.fp-schalter__wartet {
+  color: #9aa3ad;
+  font-size: 12px;
+}
+/* Am TV liegt der Schalter fest in der Ecke: in jeder Phase erreichbar. */
+.fp-schalter--tv,
+.fp-schalter--lobby {
+  position: fixed;
+  left: 28px;
+  bottom: 20px;
+  z-index: 30;
+  max-width: 520px;
+}
+.fp-schalter--tv .fp-schalter__knopf,
+.fp-schalter--lobby .fp-schalter__knopf {
+  min-height: 48px;
+  font-size: 28px;
+  background: rgba(11, 13, 16, 0.92);
+}
+.fp-schalter--tv .fp-schalter__zeichen,
+.fp-schalter--lobby .fp-schalter__zeichen {
+  font-size: 24px;
+}
+.fp-schalter--tv .fp-schalter__wartet,
+.fp-schalter--lobby .fp-schalter__wartet {
+  font-size: 16px;
+}
+/* Am Handy sitzt der Schalter im Fluss, damit er nichts verdeckt. */
+.fp-schalter--kompakt {
+  margin: 6px 0 2px;
+}
+
+/* Taler fliegen zur Anzeige: kurz, leise, im Takt der Zahlung. */
+.fp-zug__coins {
+  position: relative;
+}
+.fp-zug__fly {
+  position: absolute;
+  right: 18px;
+  top: 26px;
+  color: #c9a227;
+  font-size: 18px;
+  pointer-events: none;
+  animation: fp-taler-flug 620ms ease-out both;
+}
+@keyframes fp-taler-flug {
+  0% {
+    opacity: 0;
+    transform: translate(-34px, 30px) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -22px) scale(0.9);
+  }
+}
+
+/* Die Ereigniskarte dreht sich auf. */
+.fp-zug__card.is-flip {
+  animation: fp-karte-dreh 340ms ease-out both;
+  transform-origin: left center;
+}
+@keyframes fp-karte-dreh {
+  from {
+    transform: perspective(600px) rotateY(88deg);
+    opacity: 0;
+  }
+  to {
+    transform: perspective(600px) rotateY(0deg);
+    opacity: 1;
+  }
+}
+
+/* Kleiner Impuls beim Landen: höchstens 1,02 – kein Hüpfen. */
+.fp-zug__coinvalue.is-land,
+.fp-zug__coins.is-land .fp-zug__coinvalue,
+.fp-live__coins.is-land {
+  display: inline-block;
+  animation: fp-impuls 260ms ease-out both;
+}
+@keyframes fp-impuls {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Das Feld leuchtet kurz in Messing, wenn die Wirkung kommt. Nur Deckkraft
+   und Rahmen: das kostet keinen teuren Schatten-Neuaufbau im Bild. */
+.fp-live__stage {
+  position: relative;
+}
+.fp-live__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid #c9a227;
+  border-radius: 12px;
+  opacity: 0;
+  pointer-events: none;
+}
+.fp-live.is-feld .fp-live__stage::after {
+  animation: fp-feld-messing 520ms ease-out both;
+}
+@keyframes fp-feld-messing {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* „Bewegung aus" und `prefers-reduced-motion`: alles steht still. */
+.fp-tv--still *,
+.fp-pad--still *,
+.fp-live.is-still *,
+.fp-zug.is-still * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-zug *,
+  .fp-live *,
+  .fp-pad * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

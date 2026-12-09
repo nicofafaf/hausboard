@@ -1,26 +1,47 @@
 "use client";
 
+import { useMemo } from "react";
 import type { PublicFamiliePartyState } from "@/lib/games/engine";
 import { zahlungsAnteil, zaehlwert } from "@/lib/familieparty/zug-sequenz";
 import { useZugLauf } from "./useZugLauf";
+import { useKlangTakt } from "./useFeedback";
 
 /**
  * Die sichtbare Zug-Sequenz am TV.
  *
  * Sie liest nur den Serverzustand (Wurf, Weg, Feldwirkung) und spielt daraus
  * Würfel, Feldschritt, Zählwerk und Feldwirkung. Ein Klick bricht ab und
- * springt zum Ergebnis. Den Takt teilt sie mit dem 3D-Brett.
+ * springt zum Ergebnis. Den Takt teilt sie mit dem 3D-Brett – und mit dem
+ * Klang: `useKlangTakt` liest dieselben Millisekunden.
  */
 export default function ZugSequenz({
   fp,
   code,
   name,
+  ton,
+  bewegung,
 }: {
   fp: PublicFamiliePartyState;
   code: string;
   name: string;
+  ton: boolean;
+  bewegung: boolean;
 }) {
   const { seq, frame, ms, laeuft, skip } = useZugLauf(fp, code);
+  const feld = fp.lastField;
+  const feldKlang = useMemo(
+    () =>
+      feld
+        ? {
+            kind: feld.kind,
+            coinDelta: feld.coinDelta,
+            keyDelta: feld.keyDelta,
+            cardTitle: feld.card?.title ?? null,
+          }
+        : null,
+    [feld],
+  );
+  useKlangTakt({ an: ton, seq, ms, laeuft, feld: feldKlang });
 
   if (!seq || !laeuft || !frame) return null;
 
@@ -30,10 +51,12 @@ export default function ZugSequenz({
   const anteil = zahlungsAnteil(seq, ms);
   const gezeigt = zaehlwert(coins - delta, delta, anteil);
   const card = fp.lastField?.card ?? null;
+  const fliegend = bewegung && delta > 0 ? Math.min(5, delta) : 0;
+  const landet = delta !== 0 && frame.phase === "zahlung";
 
   return (
     <section
-      className={`fp-zug fp-zug--${frame.phase}`}
+      className={`fp-zug fp-zug--${frame.phase}${bewegung ? "" : " is-still"}`}
       role="button"
       tabIndex={0}
       aria-label={`Zug von ${name}: Würfel ${frame.die ?? "?"}, ${seq.schritte} Felder. Klick überspringt die Sequenz.`}
@@ -58,12 +81,27 @@ export default function ZugSequenz({
           ))}
         </ol>
         {card && (frame.phase === "feld" || frame.phase === "zahlung") ? (
-          <p className="fp-zug__card">
+          <p
+            key={`${card.id}-${seq.key}`}
+            className={`fp-zug__card${bewegung ? " is-flip" : ""}`}
+          >
             <span>Karte</span> <strong>{card.title}</strong> · {card.text}
           </p>
         ) : null}
       </div>
-      <div className={`fp-zug__coins${delta !== 0 ? " is-changing" : ""}`}>
+      <div className={`fp-zug__coins${delta !== 0 ? " is-changing" : ""}${landet ? " is-land" : ""}`}>
+        {fliegend > 0
+          ? Array.from({ length: fliegend }, (_, index) => (
+              <span
+                key={index}
+                className="fp-zug__fly"
+                aria-hidden
+                style={{ animationDelay: `${index * 70}ms` }}
+              >
+                ●
+              </span>
+            ))
+          : null}
         <span className="fp-zug__coinvalue">{gezeigt}</span>
         <span className="fp-zug__coinlabel">
           {delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : "±0"} Taler

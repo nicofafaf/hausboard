@@ -1172,6 +1172,29 @@ try {
     );
   linien.push("");
 
+  // 8. Klang und Takt
+  linien.push("## 8. Klang, Takt und Laufzeit");
+  linien.push("");
+  if (klangDaten?.fehler) {
+    linien.push(`Messung fehlgeschlagen: ${mdCell(klangDaten.fehler)}`);
+  } else if (klangDaten) {
+    linien.push("| Klang | Anzahl im Zug |");
+    linien.push("| --- | --- |");
+    for (const [art, zahl] of Object.entries(klangDaten.arten ?? {})) {
+      linien.push(`| ${mdCell(art)} | ${zahl} |`);
+    }
+    linien.push("");
+    linien.push(
+      `Zugband sichtbar: ${klangDaten.zug ? "ja" : "nein"} · Talerflug/Impuls: ${klangDaten.flug} Elemente · fps bei 1280×720 mit Ton: ${String(klangDaten.fps).replace(".", ",")}`,
+    );
+    linien.push(
+      `Schalter „Bewegung aus“ nach Neuladen: ${klangDaten.gemerkt?.bewegung === "false" && klangDaten.gemerkt?.daten === "aus" ? "gespeichert" : "nicht gespeichert"}`,
+    );
+  } else {
+    linien.push("Keine Messung.");
+  }
+  linien.push("");
+
   linien.push(`Screenshots und dieser Bericht: \`${ordner}\``);
   linien.push(`Gesamt: ${verstoesseGesamt} Verstöße.`);
 
@@ -1281,6 +1304,92 @@ try {
       }
     } catch (error) {
       handy = { fehler: kurz(error.message, 160) };
+    } finally {
+      await page.close();
+    }
+  }
+
+
+  // 8. Klang, Takt und Laufzeit am TV (Paket 4): Ton an, ein echter Zug,
+  // Zähler je Klangart und fps bei 1280×720. Dazu der Schalter-Test:
+  // „Bewegung aus" bleibt nach dem Neuladen aus.
+  let klangDaten = null;
+  {
+    const page = await kontext.newPage();
+    try {
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(`${args.base}/dev/familieparty?neu=1`, {
+        waitUntil: "domcontentloaded",
+        timeout: 45_000,
+      });
+      await page.waitForTimeout(1500);
+      // Erste Geste startet den Klang; Ton ist am TV standardmäßig an.
+      await page.mouse.click(420, 24);
+      await page.evaluate(() => {
+        const link = [...document.querySelectorAll("a")].find(
+          (el) => el.textContent?.trim() === "würfeln",
+        );
+        if (link instanceof HTMLElement) link.click();
+      });
+      await page.waitForTimeout(1200);
+      const mitten = await page.evaluate(() => ({
+        zug: Boolean(document.querySelector(".fp-zug")),
+        flug: document.querySelectorAll(".fp-zug__fly, .fp-live__coins.is-land").length,
+      }));
+      await page.waitForTimeout(2600);
+      const messung = await page.evaluate(async () => {
+        const arten = {};
+        for (const eintrag of window.__fpKlang ?? []) {
+          arten[eintrag.art] = (arten[eintrag.art] ?? 0) + 1;
+        }
+        const start = performance.now();
+        let frames = 0;
+        await new Promise((fertig) => {
+          const tick = () => {
+            frames += 1;
+            if (performance.now() - start < 2000) requestAnimationFrame(tick);
+            else fertig(undefined);
+          };
+          requestAnimationFrame(tick);
+        });
+        return {
+          arten,
+          fps: Number((frames / ((performance.now() - start) / 1000)).toFixed(1)),
+          bewegung: document.querySelector(".fp-tv")?.getAttribute("data-bewegung") ?? null,
+        };
+      });
+      // Schalter: Bewegung aus, dann neu laden – die Wahl muss bleiben.
+      await page.getByRole("button", { name: /Bewegung/ }).click();
+      await page.waitForTimeout(200);
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForTimeout(900);
+      const gemerkt = await page.evaluate(() => ({
+        bewegung: document.querySelectorAll(".fp-schalter__knopf")[1]?.getAttribute("aria-pressed"),
+        daten: document.querySelector(".fp-tv")?.getAttribute("data-bewegung"),
+      }));
+      klangDaten = { ...mitten, ...messung, gemerkt };
+      const soll = ["wurf", "schritt", "taler"];
+      const fehlen = soll.filter((art) => !klangDaten.arten?.[art]);
+      if (fehlen.length) {
+        ergebnis.fehler.push(`Klang: ${fehlen.join(", ")} nicht ausgelöst`);
+        verstoesseGesamt += 1;
+      }
+      if (!klangDaten.zug) {
+        ergebnis.fehler.push("Klang: Zugband lief nicht");
+        verstoesseGesamt += 1;
+      }
+      if (klangDaten.fps < 50) {
+        ergebnis.fehler.push(`fps bei 1280×720: ${klangDaten.fps} < 50`);
+        verstoesseGesamt += 1;
+      }
+      if (klangDaten.gemerkt.bewegung !== "false" || klangDaten.gemerkt.daten !== "aus") {
+        ergebnis.fehler.push("Schalter „Bewegung“ bleibt nicht gespeichert");
+        verstoesseGesamt += 1;
+      }
+    } catch (error) {
+      klangDaten = { fehler: kurz(error.message, 160) };
+      ergebnis.fehler.push(`Klang-Messung: ${klangDaten.fehler}`);
+      verstoesseGesamt += 1;
     } finally {
       await page.close();
     }

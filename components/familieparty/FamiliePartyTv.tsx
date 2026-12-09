@@ -21,6 +21,9 @@ import RaceStage from "./RaceStage";
 import RecordTone from "./RecordTone";
 import ZugSequenz from "./ZugSequenz";
 import BrettLive from "./brett3d/BrettLive";
+import FeedbackSchalter from "./FeedbackSchalter";
+import { useFeedback } from "./useFeedback";
+import { teppichHoehe } from "./klang-spiel";
 import { ZUG_SCHRITT_MS, ZUG_WURF_MS } from "@/lib/familieparty/zug-sequenz";
 import { useTvFocus } from "./useTvFocus";
 
@@ -859,6 +862,20 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
   const fp = room.familieparty;
   const stageRef = useRef<HTMLElement | null>(null);
   useTvFocus(stageRef);
+  const { prefs, bereit, setTon, setBewegung } = useFeedback("tv");
+
+  // Wendepunkt: Zoll offen, Duell, Finale oder Minispiel heben den Teppich.
+  const wendepunkt = Boolean(
+    fp &&
+      (fp.zoll?.offen === null ||
+        fp.duel ||
+        fp.finale?.status === "lauf" ||
+        fp.minigame),
+  );
+  useEffect(() => {
+    if (!prefs.ton) return;
+    teppichHoehe(wendepunkt);
+  }, [prefs.ton, wendepunkt]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -899,6 +916,15 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
           <p className="fp-tv__kicker">FamilieParty · Lobby</p>
           <p className="game-tv__room">Raum {room.code}</p>
         </header>
+        <FeedbackSchalter
+          ton={prefs.ton}
+          bewegung={prefs.bewegung}
+          bereit={bereit}
+          setTon={setTon}
+          setBewegung={setBewegung}
+          className="fp-schalter--lobby"
+          kompakt
+        />
         <section className="fp-lobby">
           <div className="fp-lobby__intro">
             <p className="fp-lobby__kicker">Neckarsulm · Heilbronn · Schleuse Horkheim</p>
@@ -961,7 +987,9 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
   return (
     <main
       ref={stageRef}
-      className={`game-tv fp-tv${room.phase === "finale" ? " fp-tv--finale" : ""}`}
+      className={`game-tv fp-tv${room.phase === "finale" ? " fp-tv--finale" : ""}${prefs.bewegung ? "" : " fp-tv--still"}`}
+      data-bewegung={prefs.bewegung ? "an" : "aus"}
+      data-ton={prefs.ton ? "an" : "aus"}
       tabIndex={0}
       aria-label="FamilieParty TV-Bühne, mit Pfeiltasten bedienen"
     >
@@ -992,6 +1020,16 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
         </div>
       </header>
 
+      <FeedbackSchalter
+        ton={prefs.ton}
+        bewegung={prefs.bewegung}
+        bereit={bereit}
+        setTon={setTon}
+        setBewegung={setBewegung}
+        className="fp-schalter--tv"
+        kompakt
+      />
+
       {room.phase !== "finale" && room.phase !== "ergebnis" ? (
         <ZugSequenz
           fp={fp}
@@ -999,6 +1037,8 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
           name={
             room.players.find((player) => player.id === fp.lastMove?.playerId)?.name ?? "Jemand"
           }
+          ton={prefs.ton}
+          bewegung={prefs.bewegung}
         />
       ) : null}
 
@@ -1051,7 +1091,13 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
             </p>
           ) : null}
           <div className="fp-stage fp-stage--live">
-            <BrettLive fp={fp} players={room.players} code={room.code} now={room.now} />
+            <BrettLive
+              fp={fp}
+              players={room.players}
+              code={room.code}
+              now={room.now}
+              bewegung={prefs.bewegung}
+            />
             <div className="fp-tv__side">
               <Rail room={room} fp={fp} />
               <ul className="fp-legend" aria-label="Feldarten am Brett">

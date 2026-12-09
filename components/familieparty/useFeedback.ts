@@ -1,0 +1,206 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { PublicFamiliePartyState } from "@/lib/games/engine";
+import { klangPlan, type FeldKlang } from "@/lib/familieparty/klang";
+import type { ZugSequenz } from "@/lib/familieparty/zug-sequenz";
+import { klangBereit, klangStarten, klangStoppen, spieleKlang } from "./klang-spiel";
+
+/**
+ * Zwei Schalter, ein Ort: „Ton" und „Bewegung".
+ *
+ * Die Wahl liegt im Speicher des Geräts und gilt sofort. Ohne Wahl ist Ton am
+ * TV an, am Handy aus; Bewegung folgt `prefers-reduced-motion`.
+ */
+
+export type FeedbackUmfang = "tv" | "pad";
+
+export interface FeedbackPrefs {
+  ton: boolean;
+  bewegung: boolean;
+}
+
+const EREIGNIS = "fp-feedback";
+
+function speicherKey(umfang: FeedbackUmfang): string {
+  return `fp:feedback:${umfang}`;
+}
+
+function ruhigGewuenscht(): boolean {
+  if (typeof window === "undefined" || !window.matchMedia) return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function lesePrefs(umfang: FeedbackUmfang): FeedbackPrefs {
+  const standard: FeedbackPrefs = {
+    // Am TV ist der Ton an, am Handy aus – so steht es in der Abnahme.
+    ton: umfang === "tv",
+    bewegung: !ruhigGewuenscht(),
+  };
+  if (typeof window === "undefined") return standard;
+  try {
+    const roh = window.localStorage.getItem(speicherKey(umfang));
+    if (!roh) return standard;
+    const gelesen = JSON.parse(roh) as Partial<FeedbackPrefs>;
+    return {
+      ton: typeof gelesen.ton === "boolean" ? gelesen.ton : standard.ton,
+      bewegung: typeof gelesen.bewegung === "boolean" ? gelesen.bewegung : standard.bewegung,
+    };
+  } catch {
+    return standard;
+  }
+}
+
+export function schreibePrefs(umfang: FeedbackUmfang, prefs: FeedbackPrefs): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(speicherKey(umfang), JSON.stringify(prefs));
+  } catch {
+    // Privater Modus: die Wahl gilt nur für diese Sitzung.
+  }
+  window.dispatchEvent(new CustomEvent(EREIGNIS, { detail: { umfang, prefs } }));
+}
+
+export function useFeedback(umfang: FeedbackUmfang): {
+  prefs: FeedbackPrefs;
+  bereit: boolean;
+  setTon: (an: boolean) => void;
+  setBewegung: (an: boolean) => void;
+} {
+  const [prefs, setPrefs] = useState<FeedbackPrefs>(() => lesePrefs(umfang));
+  const [bereit, setBereit] = useState(false);
+
+  useEffect(() => {
+    setPrefs(lesePrefs(umfang));
+    setBereit(klangBereit());
+    const onEigen = (event: Event) => {
+      const detail = (event as CustomEvent<{ umfang: FeedbackUmfang; prefs: FeedbackPrefs }>).detail;
+      if (detail?.umfang === umfang) setPrefs(detail.prefs);
+    };
+    window.addEventListener(EREIGNIS, onEigen);
+    return () => window.removeEventListener(EREIGNIS, onEigen);
+  }, [umfang]);
+
+  // Der Browser erlaubt Ton erst nach einer Geste. Der erste Klick oder Tastendruck
+  // startet den Kontext, wenn Ton gewählt ist.
+  useEffect(() => {
+    if (!prefs.ton) return;
+    const start = () => {
+      klangStarten();
+      setBereit(klangBereit());
+    };
+    start();
+    window.addEventListener("pointerdown", start, { once: true });
+    window.addEventListener("keydown", start, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+    };
+  }, [prefs.ton]);
+
+  const setTon = useCallback(
+    (an: boolean) => {
+      const next = { ...lesePrefs(umfang), ton: an };
+      schreibePrefs(umfang, next);
+      setPrefs(next);
+      if (an) klangStarten();
+      else klangStoppen();
+      setBereit(klangBereit());
+    },
+    [umfang],
+  );
+
+  const setBewegung = useCallback(
+    (an: boolean) => {
+      const next = { ...lesePrefs(umfang), bewegung: an };
+      schreibePrefs(umfang, next);
+      setPrefs(next);
+    },
+    [umfang],
+  );
+
+  return { prefs, bereit, setTon, setBewegung };
+}
+
+/**
+ * Spielt den Klangplan im Takt der Zug-Sequenz. Dieselbe Uhr wie Band und
+ * Brett: die Zeit kommt aus `useZugLauf`, nicht aus einem eigenen Timer.
+ */
+export function useKlangTakt({
+  an,
+  seq,
+  ms,
+  laeuft,
+  feld,
+}: {
+  an: boolean;
+  seq: ZugSequenz | null;
+  ms: number;
+  laeuft: boolean;
+  feld: FeldKlang | null;
+}): void {
+  const plan = useMemo(() => (seq ? klangPlan({ seq, feld }) : []), [seq, feld]);
+  const gespielt = useRef(0);
+  const letzterZug = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (seq?.key !== letzterZug.current) {
+      letzterZug.current = seq?.key ?? null;
+      gespielt.current = 0;
+    }
+  }, [seq?.key]);
+
+  useEffect(() => {
+    if (!an || !seq || !laeuft) return;
+    while (gespielt.current < plan.length && plan[gespielt.current].bei <= ms) {
+      const ereignis = plan[gespielt.current];
+      gespielt.current += 1;
+      spieleKlang(ereignis.art, ereignis.stufe);
+    }
+  }, [an, ms, laeuft, plan, seq]);
+}
+
+/** Vibration, wo der Browser sie erlaubt; sonst still. */
+export function vibriere(muster: number | number[]): void {
+  if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
+  try {
+    navigator.vibrate(muster);
+  } catch {
+    // Kein Vibrationsmotor: kein Fehler.
+  }
+}
+
+/**
+ * Handy-Rückmeldung: Würfel beim eigenen Wurf, Ergebnis nach dem Zug und ein
+ * kurzer Impuls, wenn man am Zug ist. Nur wenn Bewegung an ist.
+ */
+export function useVibration(
+  fp: PublicFamiliePartyState | null | undefined,
+  meId: string,
+  an: boolean,
+): { wurf: () => void; ergebnis: () => void } {
+  const letzterMove = useRef<string | null>(null);
+  const warDran = useRef(false);
+
+  useEffect(() => {
+    if (!fp || !an) return;
+    const move = fp.lastMove;
+    const moveKey = move ? `${move.playerId}:${move.from}:${move.path.join(".")}` : null;
+    if (moveKey && moveKey !== letzterMove.current) {
+      letzterMove.current = moveKey;
+      if (move?.playerId === meId) vibriere([30, 40, 30]);
+    }
+    const dran = fp.turnId === meId;
+    if (dran && !warDran.current) vibriere(22);
+    warDran.current = dran;
+  }, [fp, meId, an]);
+
+  return {
+    wurf: () => {
+      if (an) vibriere(26);
+    },
+    ergebnis: () => {
+      if (an) vibriere([18, 30, 18]);
+    },
+  };
+}

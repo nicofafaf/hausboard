@@ -21,11 +21,13 @@ export default function BrettLive({
   players,
   code,
   now,
+  bewegung = true,
 }: {
   fp: PublicFamiliePartyState;
   players: readonly { id: string; name: string }[];
   code: string;
   now: number;
+  bewegung?: boolean;
 }) {
   const lauf = useZugLauf(fp, code);
   const plan = useMemo(() => planBrett("tv"), []);
@@ -64,8 +66,14 @@ export default function BrettLive({
     return keys.haus + keys.golden + keys.rostig;
   };
 
+  const phase = lauf.laeuft ? (lauf.frame?.phase ?? "ruhe") : "ruhe";
+  const landet = lauf.laeuft && phase === "zahlung";
+
   return (
-    <div className="fp-live">
+    <div
+      className={`fp-live${phase === "feld" ? " is-feld" : ""}${bewegung ? "" : " is-still"}`}
+      data-phase={phase}
+    >
       <div
         className="fp-live__stage"
         role="img"
@@ -77,7 +85,7 @@ export default function BrettLive({
           profile="tv"
           layout={layout}
           focus={null}
-          reducedMotion={false}
+          reducedMotion={!bewegung}
           feedback={null}
           shadows={quality.shadows}
           shadowMapSize={quality.shadowMapSize}
@@ -97,7 +105,11 @@ export default function BrettLive({
                 aria-label={`${player.name}: ${talerVon(player.id)} Taler, ${schluesselVon(player.id)} Schlüssel${setztAus ? ", setzt aus" : ""}`}
               >
                 <strong>{player.name}</strong>
-                <span className="fp-live__coins">{talerVon(player.id)} Taler</span>
+                <span
+                  className={`fp-live__coins${bewegung && landet && player.id === bewegend ? " is-land" : ""}`}
+                >
+                  {talerVon(player.id)} Taler
+                </span>
                 <span className="fp-live__keys">{schluesselVon(player.id)} Schlüssel</span>
                 {setztAus ? <span className="fp-live__skip">setzt aus</span> : null}
               </li>
