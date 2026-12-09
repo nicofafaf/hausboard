@@ -27,6 +27,7 @@ import FamiliePartyCard from "@/components/familieparty/FamiliePartyCard";
 import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
 import RacePad from "./RacePad";
 import RecordTone from "./RecordTone";
+import { baueZugSequenz } from "@/lib/familieparty/zug-sequenz";
 
 interface Props {
   room: PublicRoom;
@@ -116,6 +117,47 @@ function DuelPanel({
       {result && !duel ? <p className="gamepad__hint">Letztes Duell · {result.message}</p> : null}
     </section>
   );
+}
+
+/**
+ * Sperre während der sichtbaren Zug-Sequenz.
+ * Solange sie läuft, zeigt das Handy genau einen Knopf und keinen Wert,
+ * den der TV noch nicht gezeigt hat.
+ */
+function useZugSperre(fp: PublicFamiliePartyState | null | undefined, meId: string): boolean {
+  const [sperre, setSperre] = useState(false);
+  const move = fp?.lastMove ?? null;
+  const roll = fp?.lastRoll ?? null;
+  const key =
+    move && roll && move.playerId === meId
+      ? `${move.playerId}:${roll.die}:${move.from}:${move.path.join(".")}`
+      : null;
+
+  useEffect(() => {
+    if (!key || !move || !roll) {
+      setSperre(false);
+      return;
+    }
+    const sequence = baueZugSequenz({
+      playerId: meId,
+      die: roll.die,
+      from: move.from,
+      path: move.path,
+    });
+    if (!sequence) return;
+    try {
+      const storeKey = `fp-pad-zug:${key}`;
+      if (window.sessionStorage.getItem(storeKey) === "1") return;
+      window.sessionStorage.setItem(storeKey, "1");
+    } catch {
+      // Ohne Speicher läuft die Sperre trotzdem.
+    }
+    setSperre(true);
+    const timer = window.setTimeout(() => setSperre(false), sequence.dauerMs);
+    return () => window.clearTimeout(timer);
+  }, [key, meId, move, roll]);
+
+  return sperre;
 }
 
 function useClock(active: boolean): number {
@@ -877,6 +919,7 @@ export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
   const finalClock = useClock(
     room.phase === "finale" && fp?.finale?.status === "lauf",
   );
+  const zugSperre = useZugSperre(fp, meId);
   if (!fp) return <p className="gamepad__hint">Die Stadtkarte wird geladen …</p>;
 
   const me = room.players.find((player) => player.id === meId) ?? null;
@@ -1000,6 +1043,26 @@ export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
             </Link>
           </>
         ) : null}
+      </div>
+    );
+  }
+
+  if (zugSperre) {
+    return (
+      <div className="gamepad__body fp-pad fp-pad--sperre">
+        <p className="gamepad__meta">
+          Runde {fp.round} von {fp.totalRounds}
+        </p>
+        <h2 className="fp-pad__title">{me.name} zieht</h2>
+        <p className="fp-pad__status" role="status" aria-live="polite">
+          Der Zug läuft am TV. Danach bestätigst du dein Feld.
+        </p>
+        <div className="fp-pad__roll">
+          <button type="button" className="btn gamepad__primary fp-pad__roll-button" disabled>
+            <span aria-hidden>🎲</span>
+            Würfeln
+          </button>
+        </div>
       </div>
     );
   }

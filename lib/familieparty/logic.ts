@@ -37,6 +37,7 @@ import {
   type BoardEdge,
 } from "./board-graph";
 import { positionIndex, positionNodeId } from "./board-position";
+import { ereignisKarte, type EreignisKarte } from "./ereignis-karten";
 import {
   FAMILIE_PARTY_ITEMS,
   familiePartyItem,
@@ -90,6 +91,8 @@ export const FAMILIE_PARTY_LAMP_BONUS = 3;
 export const FAMILIE_PARTY_SLUICE_BONUS = 5;
 export const FAMILIE_PARTY_ENCOUNTER_COST = 2;
 export const FAMILIE_PARTY_CONSOLATION_COINS = 5;
+/** Wechselgeld am Shopfeld: ein echter Wert, damit das Feld nicht leer ist. */
+export const FAMILIE_PARTY_SHOP_CHANGE = 1;
 export const FAMILIE_PARTY_FINALE_GATES = 2;
 export const FAMILIE_PARTY_FINALE_TURN_MS = 4_000;
 export const FAMILIE_PARTY_FINALE_RETRY_MS = 3_000;
@@ -372,6 +375,9 @@ function zeroPlayerState(room: FamiliePartyRoom): void {
   room.minigameHistory = [];
   room.minigameRound = null;
   room.minigameAlbum = [];
+  room.lastCard = null;
+  room.eventDeckIndex = 0;
+  room.sluicePaid = [];
   room.duelRecord = Object.fromEntries(
     room.players.map((player) => [player.id, { wins: 0, losses: 0, draws: 0 }]),
   );
@@ -438,6 +444,10 @@ function applyField(
   const field = cityFieldByIndex(positionIndex(room.positions[playerId])) ?? CITY_FIELDS[0];
   const doubled = room.round >= Math.max(1, room.totalRounds - 4);
   let reward: string | null = null;
+  let card: EreignisKarte | null = null;
+  const coinsBefore = coinsOf(room, playerId);
+  const keysBefore = totalKeys(room.keys[playerId]);
+  room.lastCard = null;
 
   if (field.effect === "taler") {
     const amount = FAMILIE_PARTY_TALER_GAIN * (doubled ? 2 : 1);
@@ -453,7 +463,15 @@ function applyField(
     room.keys[playerId] = { ...current, [field.key]: current[field.key] + 1 };
     reward = `1 ${keyName(field.key)}`;
   } else if (field.kind === "sluice") {
-    reward = "Das Tor zur Schleuse ist erreicht.";
+    // Einmal pro Partie und Person; sonst wäre das letzte Feld eine Talerquelle.
+    const paid = (room.sluicePaid ??= []);
+    if (!paid.includes(playerId)) {
+      paid.push(playerId);
+      addCoins(room, playerId, FAMILIE_PARTY_SLUICE_BONUS);
+      reward = "Das Tor zur Schleuse ist erreicht.";
+    } else {
+      reward = "Das Tor zur Schleuse ist erreicht.";
+    }
   } else if (field.kind === "encounter") {
     room.encounter = {
       playerId,
@@ -462,9 +480,29 @@ function applyField(
     };
     reward = `Begegnung: ${FAMILIE_PARTY_ENCOUNTER_COST} Taler oder Armband.`;
   } else if (field.kind === "event") {
+    // Kein totes Feld: Die Karte wirkt sofort, der Stapel läuft der Reihe nach.
+    const drawn = ereignisKarte(room.eventDeckIndex ?? 0);
+    room.eventDeckIndex = (room.eventDeckIndex ?? 0) + 1;
+    room.lastCard = drawn;
+    card = drawn;
+    if (drawn.wirkung === "taler" || drawn.wirkung === "bonus") {
+      addCoins(room, playerId, drawn.betrag);
+    } else if (drawn.wirkung === "strafe") {
+      addCoins(room, playerId, -drawn.betrag);
+    } else if (drawn.wirkung === "schluessel") {
+      const current = room.keys[playerId] ?? emptyFamiliePartyKeys();
+      room.keys[playerId] = { ...current, rostig: current.rostig + drawn.betrag };
+    } else {
+      // Position: eine Kante vor, ohne neue Feldaktion.
+      const cursor = positionNodeId(room.positions[playerId]);
+      const outgoing = boardOutgoingEdges(cursor);
+      const edge = outgoing.find((entry) => !entry.shortcut) ?? outgoing[0];
+      if (edge) room.positions[playerId] = edge.to;
+    }
     reward = "Eine Glücksrunde startet – jetzt wetten.";
   } else if (field.kind === "shop") {
-    reward = "Shop geöffnet.";
+    addCoins(room, playerId, FAMILIE_PARTY_SHOP_CHANGE);
+    reward = `Shop geöffnet · ${FAMILIE_PARTY_SHOP_CHANGE} Wechselgeld`;
   }
 
   const result: FamiliePartyFieldResult = {
@@ -477,6 +515,9 @@ function applyField(
     reward,
     doubled,
     shortcut,
+    coinDelta: coinsOf(room, playerId) - coinsBefore,
+    keyDelta: totalKeys(room.keys[playerId]) - keysBefore,
+    card,
   };
   room.lastField = result;
   refreshFamiliePartyLeaders(room);
@@ -634,6 +675,10 @@ function performMove(
   const steps = rolled + (tailwind ? 1 : 0);
   next.lastRoll = { playerId, die: rolled, steps, tailwind, free };
   next.lastMove = null;
+  // Ein neuer Zug zeigt nie das Feld der vorigen Person (auch nicht an einer
+  // Gabelung, an der noch kein Feld ausgelöst wurde).
+  next.lastField = null;
+  next.lastCard = null;
   const moved = advanceAlongGraph(next, playerId, steps, now, random);
   const tailwindText = tailwind ? " · Aufwind +1" : "";
   log(

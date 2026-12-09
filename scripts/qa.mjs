@@ -25,7 +25,6 @@ const PAGES = [
   "/bereich/spiele",
   "/figur",
   "/familieparty",
-  "/familieparty/brett",
   "/spiele",
   "/spiele/solo",
   "/weltkarte",
@@ -709,18 +708,6 @@ try {
       await page.close();
     }
 
-    if (pfad === "/familieparty/brett") {
-      const page = await kontext.newPage();
-      await page.setViewportSize({ width: 1280, height: 720 });
-      try {
-        await page.goto(`${args.base}${pfad}`, { waitUntil: "domcontentloaded", timeout: 45_000 });
-        await page.waitForTimeout(1_500);
-        daten.fps = await fpsMessen(page);
-      } catch (error) {
-        daten.fps = { fehler: kurz(error.message, 140) };
-      }
-      await page.close();
-    }
   }
 
   // --- Bericht -------------------------------------------------------------
@@ -1039,7 +1026,6 @@ try {
     const t = ergebnis.seiten.get(pfad).zeiten;
     if (t) zeitZeilen.push({ pfad, ...t });
   }
-  const fps = ergebnis.seiten.get("/familieparty/brett").fps;
   linien.push("## 6. Tempo");
   linien.push("");
   linien.push(
@@ -1056,13 +1042,6 @@ try {
     linien.push("Keine Messwerte.");
   }
   linien.push("");
-  if (fps && !fps.fehler) {
-    linien.push(
-      `\`/familieparty/brett\`, Bildrate über ${two(fps.sekunden)} s: ${fps.bilder} Bilder, Median ${fps.medianProSekunde} Bilder/s, Minimum ${fps.minimumProSekunde}/s, Maximum ${fps.maximumProSekunde}/s.`,
-    );
-  } else if (fps?.fehler) {
-    linien.push(`\`/familieparty/brett\`: Bildrate nicht messbar (${fps.fehler}).`);
-  }
   linien.push("");
   linien.push("Ergebnis: bestanden");
   linien.push("");

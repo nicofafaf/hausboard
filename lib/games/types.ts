@@ -1,5 +1,6 @@
 import type { CharacterStyles } from "@/lib/characters/assets";
 import type { AnyGameId } from "../familieparty/minigames/catalog";
+import type { EreignisKarte } from "../familieparty/ereignis-karten";
 
 /** Typen und Katalog-Metadaten für die Spiele. */
 import type {
@@ -482,6 +483,11 @@ export interface FamiliePartyFieldResult {
   reward: string | null;
   doubled: boolean;
   shortcut: string | null;
+  /** Tatsächliche Änderung dieses Feldes; Grundlage für das Zählwerk am TV. */
+  coinDelta: number;
+  keyDelta: number;
+  /** Gezogene Ereigniskarte, nur auf einem Ereignisfeld. */
+  card: EreignisKarte | null;
 }
 
 export interface FamiliePartyRoom extends BaseRoom {
@@ -499,6 +505,12 @@ export interface FamiliePartyRoom extends BaseRoom {
   lastRoll: FamiliePartyRoll | null;
   lastMove: FamiliePartyMove | null;
   lastField: FamiliePartyFieldResult | null;
+  /** Zuletzt gezogene Ereigniskarte; bleibt bis zur nächsten Landung stehen. */
+  lastCard: EreignisKarte | null;
+  /** Nächste Position im Kartenstapel der Ereignisfelder. */
+  eventDeckIndex: number;
+  /** Personen, die den Schleusenbonus schon bekommen haben. */
+  sluicePaid: string[];
   lastEvent: string;
   /** Alle Führenden – bei Gleichstand mehrere. */
   leaderIds: string[];

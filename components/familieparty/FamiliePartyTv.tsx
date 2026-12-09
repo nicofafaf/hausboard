@@ -18,6 +18,8 @@ import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
 import { minigameCardByTitle } from "@/lib/familieparty/cards";
 import RaceStage from "./RaceStage";
 import RecordTone from "./RecordTone";
+import ZugSequenz from "./ZugSequenz";
+import { ZUG_SCHRITT_MS, ZUG_WURF_MS } from "@/lib/familieparty/zug-sequenz";
 import { useTvFocus } from "./useTvFocus";
 
 function totalKeys(keys: PublicFamiliePartyState["keys"][string] | undefined): number {
@@ -38,17 +40,24 @@ function CityBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
   useEffect(() => {
     if (!lastMove || lastMove.path.length === 0) return;
     let index = 0;
+    let timer: number | null = null;
+    // Erst würfeln, dann laufen: dieselbe Uhr wie die Sequenz über der Bühne.
     setStep({ playerId: lastMove.playerId, position: lastMove.from });
-    const timer = window.setInterval(() => {
-      if (index >= lastMove.path.length) {
-        window.clearInterval(timer);
-        setStep(null);
-        return;
-      }
-      setStep({ playerId: lastMove.playerId, position: lastMove.path[index] });
-      index += 1;
-    }, 260);
-    return () => window.clearInterval(timer);
+    const start = window.setTimeout(() => {
+      timer = window.setInterval(() => {
+        if (index >= lastMove.path.length) {
+          if (timer !== null) window.clearInterval(timer);
+          setStep(null);
+          return;
+        }
+        setStep({ playerId: lastMove.playerId, position: lastMove.path[index] });
+        index += 1;
+      }, ZUG_SCHRITT_MS);
+    }, ZUG_WURF_MS);
+    return () => {
+      window.clearTimeout(start);
+      if (timer !== null) window.clearInterval(timer);
+    };
   }, [moveKey]);
 
   useEffect(() => {
@@ -819,7 +828,18 @@ function Rail({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
         <div className="fp-rail__field">
           <span>{fp.lastField.name}</span>
           <strong>{fp.lastField.reward ?? "Feld ausgelöst"}</strong>
+          <small className="fp-rail__delta">
+            {fp.lastField.coinDelta > 0 ? `+${fp.lastField.coinDelta}` : fp.lastField.coinDelta} Taler
+            {fp.lastField.keyDelta !== 0 ? ` · ${fp.lastField.keyDelta > 0 ? "+" : ""}${fp.lastField.keyDelta} Schlüssel` : ""}
+          </small>
           {fp.lastField.shortcut ? <small>{fp.lastField.shortcut}</small> : null}
+        </div>
+      ) : null}
+      {fp.lastCard ? (
+        <div className="fp-rail__card">
+          <span>Ereigniskarte</span>
+          <strong>{fp.lastCard.title}</strong>
+          <small>{fp.lastCard.text}</small>
         </div>
       ) : null}
       <p className="fp-rail__hint">
@@ -956,6 +976,16 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
           ) : null}
         </div>
       </header>
+
+      {room.phase !== "finale" && room.phase !== "ergebnis" ? (
+        <ZugSequenz
+          fp={fp}
+          code={room.code}
+          name={
+            room.players.find((player) => player.id === fp.lastMove?.playerId)?.name ?? "Jemand"
+          }
+        />
+      ) : null}
 
       {room.phase === "finale" && fp.finale ? <FinaleStage fp={fp} now={room.now} /> : null}
       {room.phase === "ergebnis" ? <ResultStage fp={fp} /> : null}

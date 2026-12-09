@@ -260,6 +260,9 @@ export function createRoom(
       lastRoll: null,
       lastMove: null,
       lastField: null,
+      lastCard: null,
+      eventDeckIndex: 0,
+      sluicePaid: [],
       lastEvent: "Die Stadtkarte wartet auf den Start.",
       leaderIds: players.map((player) => player.id),
       freeRollUsed: [],
@@ -1046,6 +1049,7 @@ export interface PublicFamiliePartyState {
   lastRoll: FamiliePartyRoom["lastRoll"];
   lastMove: FamiliePartyRoom["lastMove"];
   lastField: FamiliePartyRoom["lastField"];
+  lastCard: FamiliePartyRoom["lastCard"];
   lastEvent: string;
   /** Offene Wegwahl; nur die aktive Person und der TV sehen sie. */
   junction: FamiliePartyRoom["junction"];
@@ -1561,6 +1565,7 @@ export function publicRoom(
       lastRoll,
       lastMove,
       lastField,
+      lastCard: isTv ? room.lastCard : null,
       lastEvent: room.lastEvent,
       junction:
         room.junction && (isTv || room.junction.playerId === scoped)

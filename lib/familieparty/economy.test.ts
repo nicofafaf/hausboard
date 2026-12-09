@@ -6,6 +6,7 @@ import {
   FAMILIE_PARTY_BET_WINDOW_MS,
   FAMILIE_PARTY_DUEL_MS,
   FAMILIE_PARTY_MAX_ITEMS,
+  FAMILIE_PARTY_SHOP_CHANGE,
   FAMILIE_PARTY_START_COINS,
   advanceFamilieParty,
   betFamiliePartyMinigame,
@@ -97,11 +98,14 @@ describe("FamilieParty – Wirtschaft", () => {
 
   it("setzt die Fahrkarte als Bewegung ohne Wurf ein", () => {
     let room = withItem(newRoom(), nico.id, "fahrkarte");
+    const before = room.coins[nico.id];
     room = useFamiliePartyItem(room, nico.id, "fahrkarte", T + 10);
     expect(room.positions[nico.id]).toBe("local-weindorf");
     expect(room.phase).toBe("feld");
     expect(room.inventory[nico.id]).toEqual([]);
-    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS);
+    // Das Ziel ist das Shopfeld: Es zahlt jetzt genau ein Taler Wechselgeld.
+    expect(room.lastField?.coinDelta).toBe(FAMILIE_PARTY_SHOP_CHANGE);
+    expect(room.coins[nico.id]).toBe(before + FAMILIE_PARTY_SHOP_CHANGE);
   });
 
   it("lässt den Glückswürfel 1 bis 10 wählen", () => {
