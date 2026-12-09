@@ -365,7 +365,7 @@
     width: 16%;
     min-width: 0;
     font-size: 32px;
-    color: rgba(242, 239, 233, 0.35);
+    color: rgba(242, 239, 233, 0.55);
   }
 
   .console__rail {
@@ -884,12 +884,6 @@ body:has(.areapage) .footer {
   .console__mode small {
     font-size: 28px;
   }
-
-  .games__name,
-  .games__meta,
-  .games__start {
-    font-size: 28px;
-  }
 }
 
 .games__list {
@@ -1078,5 +1072,14 @@ body:has(.areapage) .footer {
 
   .people__portrait {
     width: 72px;
+  }
+}
+
+/* Fernseher (1280 px): auch der Spiele-Katalog groß genug für 3 m. */
+@media (min-width: 1000px) {
+  .games__name,
+  .games__meta,
+  .games__start {
+    font-size: 28px;
   }
 }

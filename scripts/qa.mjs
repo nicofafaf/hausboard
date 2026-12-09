@@ -384,12 +384,21 @@ async function tabReihenfolge(page) {
         n = n.parentElement;
       }
       const r = a.getBoundingClientRect();
+      // Scrollen in inneren Listen mitrechnen, sonst wandern die Werte.
+      let oben = r.top + window.scrollY;
+      let links = r.left + window.scrollX;
+      let eltern = a.parentElement;
+      while (eltern) {
+        oben += eltern.scrollTop;
+        links += eltern.scrollLeft;
+        eltern = eltern.parentElement;
+      }
       const text = (a.getAttribute("aria-label") || a.innerText || a.textContent || "").replace(/\s+/g, " ").trim();
       return {
         tag: a.tagName.toLowerCase(),
         text: text.slice(0, 50),
-        oben: Math.round(r.top + window.scrollY),
-        links: Math.round(r.left + window.scrollX),
+        oben: Math.round(oben),
+        links: Math.round(links),
         breite: Math.round(r.width),
         hoehe: Math.round(r.height),
         schluessel: `${a.tagName}|${a.id}|${text.slice(0, 30)}|${Math.round(r.left)}|${Math.round(r.top + window.scrollY)}`,
