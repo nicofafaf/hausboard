@@ -15,7 +15,7 @@ Alle vier Commits liegen auf `origin/main`. `logic.ts` wurde für den Prüflauf 
 
 ## Automatischer Komplettlauf
 
-`lib/games/familieparty/full-run.test.ts` spielt eine vollständige Partie ohne Browser:
+`lib/familieparty/full-run.test.ts` spielt eine vollständige Partie ohne Browser:
 zwei Personen, 15 Minuten, fünf Runden, feste Würfelfolge, Minispiele über ihre
 Deadlines, eine manuelle Finale-Eingabe und der Rest automatisch.
 
@@ -35,7 +35,7 @@ Der Test prüft:
 Aufruf:
 
 ```bash
-npx vitest run lib/games/familieparty/full-run.test.ts --reporter=verbose
+npx vitest run lib/familieparty/full-run.test.ts --reporter=verbose
 ```
 
 Ergebnis: grün.
@@ -779,7 +779,7 @@ startet bei „Üben“ dieselbe Bühne wie im echten Spiel.
   `ecc-uebung-katalog-anfrage-1280.png` (Angebot am TV) und
   `ecc-uebung-katalog-tv-1280.png` (Abschluss „ÜBUNG · ZÄHLT NICHT“, 0
   Rundensiege, Taler Selina/Nico/Lukas je 10 vor und nach der Runde).
-- Test: `lib/games/familieparty/practice-lobby.test.ts` (Angebot ist eine
+- Test: `lib/familieparty/practice-lobby.test.ts` (Angebot ist eine
   Katalogkarte, Übung ohne Wertung, Rückweg in die Lobby, Ablauf des Angebots).
 
 ### 2. Zwei 15-px-Textlinks am TV

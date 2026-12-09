@@ -4,7 +4,7 @@ Stand: 8. Dezember 2026 · Phase 1 umgesetzt, **keine UI, kein Deploy**.
 
 Dieses Dokument beschreibt den freigegebenen Graphen. Der Gesamtplan steht in
 [`FAMILIEPARTY-PLAN.md`](./FAMILIEPARTY-PLAN.md). Die Rundenlogik
-(`lib/games/familieparty/logic.ts`) bleibt in dieser Phase unangetastet.
+(`lib/familieparty/logic.ts`) bleibt in dieser Phase unangetastet.
 
 ## 1. Entscheidung
 
@@ -145,7 +145,7 @@ Die Marke „Horkheim-Schleuse" startet auf Feld 19 und wandert:
 ## 8. Abnahme Phase 1
 
 - `npx tsc --noEmit` → 0
-- `npx vitest run lib/games/familieparty/board-graph.test.ts` → grün
+- `npx vitest run lib/familieparty/board-graph.test.ts` → grün
 - Gesamtsuite → grün
 - 20 Felder, 5 × 4, 21 Kanten, zwei Gabelungen, drei Nachtfelder.
 - Zielroute ohne Gabelung.

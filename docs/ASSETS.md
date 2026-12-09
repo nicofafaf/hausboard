@@ -15,7 +15,7 @@ im Bestand liegt.
 | Fantasy Races Kit | 47 | nichts | – | Komplett ungenutzt. Wäre der Bestand für andere Figurentypen (Elfen, Zwerge und Ähnliches) – erst sinnvoll, wenn der Haushalt so etwas braucht |
 | Animation Library 1 | 9 | `public/3d/anim/ual1.glb` | Lauf- und Stehbewegungen der Figuren an Brett, TV und Podest. Die Clip-Namen werden zur Laufzeit aus der Datei gelesen (`lib/avatar3d.ts`, `pickClip`) und den Rollen „stehen", „gehen", „jubeln", „nicken" zugeordnet | Eigene Clips für Sitzen, Winken und Übergeben; die Datei liefert nur, was sie eben liefert |
 | Animation Library 2 | 13 | nichts | – | Ungenutzt. Wäre die Ergänzung für weitere Bewegungen, ohne die erste Bibliothek anzufassen |
-| PokerSet | 295 | `public/3d/table/poker_table.glb`; die Karten selbst werden nicht aus dem Paket geladen, sondern im Code gezeichnet (`components/cards/cardTextures.ts`, Canvas-Texturen) | Pokertisch und Schwimmen am TV und am Handy: das Tischmodell trägt die 2D-Karten und Chips (`components/cards/PokerTableModel.tsx`, `PokerScene`, `SchwimmenScene`) | Weitere Tischmodelle, Stühle, Chips als echte Modelle statt gezeichneter Flächen |
+| PokerSet | 295 | nichts | – | Ungenutzt seit dem 9. Dezember 2026; der Kartentisch (Poker, Schwimmen) ist entfernt |
 | Medieval Village | 936 | nichts | – | Ungenutzt. Wäre der Bestand für eine begehbare Umgebung oder ein Haus von außen; das Projekt zeigt Räume bisher nur als Grundriss |
 | Stylized Nature | 454 | nichts | – | Ungenutzt. Wäre der Bestand für Garten, Terrasse und Außenbereiche |
 | Bestiary | 22 | nichts | – | Ungenutzt. Wäre der Bestand für Gegner oder Tiere in Spielen |
@@ -31,7 +31,6 @@ Unter `public/3d` liegen derzeit genau diese Dateien:
   Dieses Verzeichnis wird auf dem Server eingebunden und ist nicht Teil des
   Repos; die Dateien werden unter denselben Pfaden ausgeliefert.
 - `anim/ual1.glb` – die Animationsbibliothek 1.
-- `table/poker_table.glb` – der Pokertisch.
 
 Alles andere aus den Paketen liegt nicht im Projekt.
 
@@ -55,14 +54,10 @@ die vorhandene Haarfarbe, bleibt aber eine Zeichnung.
 
 - **Figuren am TV** (`components/tv/TvScreen.tsx`, `Avatar3dStage` mit
   `AvatarScene`): die Personen des Haushalts als Reihe, mit Animation.
-- **Rallye-Brett** (`components/games/RallyeTv.tsx`): die Spielfiguren laufen
-  über das Brett, ohne WebGL steht dort das SVG.
-- **Spielabend-Podest** (`components/games/spielabend/SpielabendTv.tsx`): die
-  ersten drei Plätze, die Siegerfigur jubelt.
+- **FamilieParty-Brett** (`components/familieparty/FamiliePartyTv.tsx`): die
+  Spielfiguren stehen auf der Stadtkarte, ohne WebGL steht dort das SVG.
 - **Figureneditor** (`app/figur`): die 3D-Vorschauen der auswählbaren Teile
   und daneben die SVG-Vorschau der ganzen Figur, die gespeichert wird.
-- **Pokertisch und Schwimmen** (`components/cards/PokerTableModel.tsx` und die
-  Szenen darum): das Tischmodell, darauf gezeichnete Karten.
 
 Der Partymodus zeigt am TV ein 2D-Brett ohne Figuren; dort gibt es nichts
 anzuwenden. Die Konsole zeigt Personen als Porträt (`AvatarPortrait`), also
