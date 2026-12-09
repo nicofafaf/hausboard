@@ -93,11 +93,11 @@ export function brettCameraMoveMs(profile: BrettProfile, reducedMotion: boolean)
 }
 
 export const BRETT_QUARTER_TILE: Readonly<Record<BoardQuarterId, BrettAssetId>> = {
-  "neckarsulm-mitte": "tile-neckarsulm-mitte",
-  "neckarsulm-sued": "tile-neckarsulm-sued",
-  heilbronn: "tile-heilbronn",
-  boeckingen: "tile-boeckingen",
-  horkheim: "tile-horkheim",
+  "neckarsulm-mitte": "viertel-neckarsulm-mitte",
+  "neckarsulm-sued": "viertel-neckarsulm-sued",
+  heilbronn: "viertel-heilbronn",
+  boeckingen: "viertel-boeckingen",
+  horkheim: "viertel-horkheim",
 };
 
 export interface BrettPlan {
@@ -110,6 +110,8 @@ export interface BrettPlan {
   budget: BrettBudget;
   /** Viertel-Kacheln sind eingeplant (Dateien liegen vor). */
   quarterTiles: boolean;
+  /** Requisiten, die als 2D-Silhouette gezeichnet werden (Budget). */
+  silhouettes: BrettAssetId[];
 }
 
 export interface BrettPlanOptions {
@@ -150,7 +152,10 @@ export function planBrett(profile: BrettProfile, options: BrettPlanOptions = {})
     return true;
   }
 
-  // Kernrequisiten: Würfel, Taler, Schlüssel, Schleuse, Sockel und Kacheln.
+  const quarterTiles = options.quarterTiles !== false;
+  const silhouettes: BrettAssetId[] = [];
+
+  // Kernrequisiten: Würfel, Taler, Schlüssel, Schleuse und Sockel.
   // Sie bleiben auch in der kleinsten Sparstufe, damit das Brett lesbar ist.
   const core: Array<[BrettAssetId, number]> =
     profile === "tv"
@@ -160,40 +165,47 @@ export function planBrett(profile: BrettProfile, options: BrettPlanOptions = {})
           ["schluessel", 1],
           ["finale-schleuse-horkheim", 1],
           ["figuren-sockel", 4],
-          ["tile-normal", 5],
         ]
       : [
           ["wuerfel", 1],
           ["finale-schleuse-horkheim", 1],
           ["schluessel", 1],
           ["figuren-sockel", 4],
-          ["tile-normal", 1],
         ];
   // Zusatz: darf als Erstes wegfallen.
   const extras: Array<[BrettAssetId, number]> = [
     ["schild-neckarsteg", 1],
     ["schild-wartberg", 1],
+    ["shop-tresen-weindorf", 1],
     ["taler-stapel", 1],
-    ["shop-tresen", 1],
   ];
 
   for (const [id, amount] of core) {
     add(id, amount);
   }
+
+  // Kacheln: ein InstancedMesh je Viertel über dessen Felder, kein Mesh je Feld.
+  if (quarterTiles) {
+    for (const quarter of BOARD_QUARTERS) {
+      const fields = BOARD_NODES.filter((node) => node.quarter === quarter.id).length;
+      add(BRETT_QUARTER_TILE[quarter.id], fields);
+    }
+  } else {
+    add("tile-normal", 5);
+  }
+
   for (const [id, amount] of extras) {
     const scaled = Math.round(amount * propFactor);
     if (scaled > 0) add(id, scaled);
   }
 
-  const quarterTiles = options.quarterTiles === true;
-  if (quarterTiles && profile === "tv" && !counts["tile-neckarsulm-mitte"]) {
-    // Die fünf Viertel-Kacheln ersetzen die neutrale Kachel an den Viertelmitten.
-    for (const quarter of BOARD_QUARTERS) {
-      add(BRETT_QUARTER_TILE[quarter.id], 1);
-    }
+  // Am Handy reicht das Dreiecksbudget nicht für die Münze: Sie bleibt als
+  // Silhouette sichtbar, damit das Feld lesbar ist.
+  if (profile === "phone" && !counts["taler"]) {
+    silhouettes.push("taler");
   }
 
-  return { profile, counts, triangles, drawCalls, budget, quarterTiles };
+  return { profile, counts, triangles, drawCalls, budget, quarterTiles, silhouettes };
 }
 
 /** Sparstufe anwenden: weniger Requisiten, Schatten kommen aus der Stufe. */
@@ -237,13 +249,19 @@ export interface BrettBoardView {
   die: number | null;
 }
 
+export interface BrettTileGroup {
+  asset: BrettAssetId;
+  placements: BrettPlacement[];
+}
+
 export interface BrettLayout {
   fields: BrettField[];
-  tiles: BrettPlacement[];
+  tiles: BrettTileGroup[];
   props: BrettPlacement[];
   figures: BrettFigurePlacement[];
   dice: BrettPlacement | null;
   coins: BrettPlacement[];
+  silhouettes: BrettTileGroup[];
   key: BrettPlacement | null;
   finale: BrettPlacement | null;
   quarters: { id: string; name: string; x: number; z: number }[];
@@ -273,12 +291,33 @@ export function brettLayout(view: BrettBoardView, plan: BrettPlan): BrettLayout 
     return { id: quarter.id, name: quarter.name, x: point.x, z: point.z };
   });
 
-  const tiles: BrettPlacement[] = quarters.slice(0, plan.counts["tile-normal"] ?? 0).map((quarter, index) => ({
-    asset: "tile-normal",
-    x: quarter.x,
-    z: quarter.z,
-    rotationY: rotationFor(index + 1),
-  }));
+  const tiles: BrettTileGroup[] = [];
+  if (plan.quarterTiles) {
+    // Ein InstancedMesh je Viertel: alle Felder dieses Viertels teilen die Kachel.
+    for (const quarter of BOARD_QUARTERS) {
+      const asset = BRETT_QUARTER_TILE[quarter.id];
+      const count = plan.counts[asset] ?? 0;
+      if (count <= 0) continue;
+      const placements: BrettPlacement[] = fields
+        .filter((field) => field.quarter === quarter.id)
+        .slice(0, count)
+        .map((field, index) => ({ asset, x: field.x, z: field.z, rotationY: rotationFor(index + 1) }));
+      if (placements.length > 0) tiles.push({ asset, placements });
+    }
+  } else {
+    const count = plan.counts["tile-normal"] ?? 0;
+    if (count > 0) {
+      tiles.push({
+        asset: "tile-normal",
+        placements: quarters.slice(0, count).map((quarter, index) => ({
+          asset: "tile-normal",
+          x: quarter.x,
+          z: quarter.z,
+          rotationY: rotationFor(index + 1),
+        })),
+      });
+    }
+  }
 
   const props: BrettPlacement[] = [];
   const signNodes = ["duell-neckar", "local-scheuerberg"];
@@ -290,10 +329,10 @@ export function brettLayout(view: BrettBoardView, plan: BrettPlan): BrettLayout 
     const field = byId.get(signNodes[1]) as BrettField;
     props.push({ asset: "schild-wartberg", x: field.x + 0.026, z: field.z - 0.016, rotationY: Math.PI });
   }
-  const shops = SHOP_NODES.slice(0, plan.counts["shop-tresen"] ?? 0);
+  const shops = SHOP_NODES.slice(0, plan.counts["shop-tresen-weindorf"] ?? 0);
   for (const shopId of shops) {
     const field = byId.get(shopId);
-    if (field) props.push({ asset: "shop-tresen", x: field.x + 0.026, z: field.z + 0.02, rotationY: Math.PI });
+    if (field) props.push({ asset: "shop-tresen-weindorf", x: field.x + 0.026, z: field.z + 0.02, rotationY: Math.PI });
   }
 
   const figures: BrettFigurePlacement[] = view.players.map((player) => {
@@ -331,6 +370,21 @@ export function brettLayout(view: BrettBoardView, plan: BrettPlan): BrettLayout 
     });
   }
 
+  const silhouettes: BrettTileGroup[] = [];
+  if (plan.silhouettes.includes("taler") && coinFields[0]) {
+    silhouettes.push({
+      asset: "taler",
+      placements: [
+        {
+          asset: "taler",
+          x: coinFields[0].x + 0.012,
+          z: coinFields[0].z + 0.01,
+          rotationY: 0.2,
+        },
+      ],
+    });
+  }
+
   const keyField = byId.get(KEY_NODES[0] ?? "");
   const key: BrettPlacement | null =
     (plan.counts["schluessel"] ?? 0) > 0 && keyField
@@ -343,7 +397,7 @@ export function brettLayout(view: BrettBoardView, plan: BrettPlan): BrettLayout 
       ? { asset: "finale-schleuse-horkheim", x: finaleField.x, z: finaleField.z - 0.02, rotationY: -0.2 }
       : null;
 
-  return { fields, tiles, props, figures, dice, coins, key, finale, quarters };
+  return { fields, tiles, props, figures, dice, coins, silhouettes, key, finale, quarters };
 }
 
 /** Übersicht aller Modelle mit Sollmaß – für die Textliste und die Messung. */

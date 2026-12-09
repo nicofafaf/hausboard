@@ -22,12 +22,12 @@ export type BrettAssetId =
   | "wuerfel"
   | "schluessel"
   | "tile-normal"
-  | "tile-neckarsulm-mitte"
-  | "tile-neckarsulm-sued"
-  | "tile-heilbronn"
-  | "tile-boeckingen"
-  | "tile-horkheim"
-  | "shop-tresen"
+  | "viertel-neckarsulm-mitte"
+  | "viertel-neckarsulm-sued"
+  | "viertel-heilbronn"
+  | "viertel-boeckingen"
+  | "viertel-horkheim"
+  | "shop-tresen-weindorf"
   | "finale-schleuse-horkheim"
   | "figuren-sockel"
   | "schild-neckarsteg"
@@ -80,9 +80,9 @@ export const BRETT_ASSETS: readonly BrettAsset[] = [
     id: "taler-stapel",
     label: "Talerstapel",
     height: 0.025,
-    nativeHeight: 0.025,
-    width: 0.0341,
-    depth: 0.0343,
+    nativeHeight: 0.02507,
+    width: 0.04068,
+    depth: 0.04068,
     fit: "height",
     scale: BRETT_MODEL_SCALE,
     shadow: true,
@@ -133,7 +133,7 @@ export const BRETT_ASSETS: readonly BrettAsset[] = [
     meshes: 6,
   },
   {
-    id: "tile-neckarsulm-mitte",
+    id: "viertel-neckarsulm-mitte",
     label: "Viertel-Kachel Neckarsulm Mitte",
     height: 0.0076,
     nativeHeight: 0.0076,
@@ -142,13 +142,12 @@ export const BRETT_ASSETS: readonly BrettAsset[] = [
     fit: "footprint",
     scale: BRETT_MODEL_SCALE,
     shadow: false,
-    triangles: 9800,
-    materials: 3,
-    meshes: 6,
-    estimated: true,
+    triangles: 1004,
+    materials: 5,
+    meshes: 27,
   },
   {
-    id: "tile-neckarsulm-sued",
+    id: "viertel-neckarsulm-sued",
     label: "Viertel-Kachel Neckarsulm Süd",
     height: 0.0076,
     nativeHeight: 0.0076,
@@ -157,13 +156,12 @@ export const BRETT_ASSETS: readonly BrettAsset[] = [
     fit: "footprint",
     scale: BRETT_MODEL_SCALE,
     shadow: false,
-    triangles: 9800,
-    materials: 3,
-    meshes: 6,
-    estimated: true,
+    triangles: 1220,
+    materials: 5,
+    meshes: 36,
   },
   {
-    id: "tile-heilbronn",
+    id: "viertel-heilbronn",
     label: "Viertel-Kachel Heilbronn",
     height: 0.0076,
     nativeHeight: 0.0076,
@@ -172,13 +170,12 @@ export const BRETT_ASSETS: readonly BrettAsset[] = [
     fit: "footprint",
     scale: BRETT_MODEL_SCALE,
     shadow: false,
-    triangles: 9800,
-    materials: 3,
-    meshes: 6,
-    estimated: true,
+    triangles: 944,
+    materials: 5,
+    meshes: 29,
   },
   {
-    id: "tile-boeckingen",
+    id: "viertel-boeckingen",
     label: "Viertel-Kachel Böckingen",
     height: 0.0076,
     nativeHeight: 0.0076,
@@ -187,13 +184,12 @@ export const BRETT_ASSETS: readonly BrettAsset[] = [
     fit: "footprint",
     scale: BRETT_MODEL_SCALE,
     shadow: false,
-    triangles: 9800,
-    materials: 3,
-    meshes: 6,
-    estimated: true,
+    triangles: 908,
+    materials: 6,
+    meshes: 29,
   },
   {
-    id: "tile-horkheim",
+    id: "viertel-horkheim",
     label: "Viertel-Kachel Horkheim",
     height: 0.0076,
     nativeHeight: 0.0076,
@@ -202,25 +198,23 @@ export const BRETT_ASSETS: readonly BrettAsset[] = [
     fit: "footprint",
     scale: BRETT_MODEL_SCALE,
     shadow: false,
-    triangles: 9800,
-    materials: 3,
-    meshes: 6,
-    estimated: true,
+    triangles: 904,
+    materials: 6,
+    meshes: 26,
   },
   {
-    id: "shop-tresen",
-    label: "Shop-Tresen",
-    height: 0.014,
-    nativeHeight: 0.014,
+    id: "shop-tresen-weindorf",
+    label: "Shop-Tresen Weindorf",
+    height: 0.032,
+    nativeHeight: 0.032,
     width: 0.042,
-    depth: 0.042,
+    depth: 0.0238,
     fit: "footprint",
     scale: BRETT_MODEL_SCALE,
     shadow: true,
-    triangles: 9800,
-    materials: 3,
-    meshes: 8,
-    estimated: true,
+    triangles: 1552,
+    materials: 7,
+    meshes: 60,
   },
   {
     id: "finale-schleuse-horkheim",
@@ -303,7 +297,7 @@ export function brettAssetPath(id: BrettAssetId, variant: "tv" | "lod" = "tv"): 
  * Alles andere fällt auf die 2D-Silhouette zurück.
  */
 export function brettAssetFallback(id: BrettAssetId): BrettAssetId | null {
-  if (id.startsWith("tile-") && id !== "tile-normal") return "tile-normal";
+  if (id.startsWith("viertel-")) return "tile-normal";
   return null;
 }
 

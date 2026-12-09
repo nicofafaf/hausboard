@@ -45,6 +45,8 @@ describe("brett-layout", () => {
     expect(tv.counts["finale-schleuse-horkheim"]).toBe(1);
 
     const phone = planBrett("phone");
+    expect(phone.silhouettes).toContain("taler");
+    expect(tv.silhouettes).toHaveLength(0);
     expect(phone.triangles).toBeLessThanOrEqual(phone.budget.maxTriangles);
     expect(phone.drawCalls).toBeLessThanOrEqual(phone.budget.maxDrawCalls);
     expect(phone.counts.wuerfel).toBe(1);
@@ -79,9 +81,14 @@ describe("brett-layout", () => {
     );
     expect(distance).toBeGreaterThan(0.01);
     expect(layout.dice?.asset).toBe("wuerfel");
+    expect(layout.silhouettes).toHaveLength(0);
     expect(layout.coins[0]?.asset).toBe("taler");
     expect(layout.key?.asset).toBe("schluessel");
     expect(layout.finale?.asset).toBe("finale-schleuse-horkheim");
+    // Ein InstancedMesh je Viertel, zusammen alle 20 Felder.
+    expect(layout.tiles).toHaveLength(5);
+    expect(layout.tiles.flatMap((group) => group.placements)).toHaveLength(20);
+    expect(new Set(layout.tiles.map((group) => group.asset)).size).toBe(5);
   });
 
   it("hält die Kamera bei 30° und ohne Dauerbewegung", () => {

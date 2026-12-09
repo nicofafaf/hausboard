@@ -18,7 +18,7 @@ describe("brett-assets", () => {
 
   it("nennt die Sollmaße aus dem Auftrag", () => {
     expect(brettAsset("tile-normal").width).toBe(0.042);
-    expect(brettAsset("shop-tresen").width).toBe(0.042);
+    expect(brettAsset("shop-tresen-weindorf").width).toBe(0.042);
     expect(brettAsset("figuren-sockel").height).toBe(0.015);
     expect(brettAsset("schild-neckarsteg").height).toBe(0.03);
     expect(brettAsset("finale-schleuse-horkheim").height).toBe(0.06);
@@ -75,20 +75,19 @@ describe("brett-assets", () => {
   });
 
   it("prüft geschätzte Modelle nur an der Grundfläche", () => {
-    const tile = brettAsset("tile-heilbronn");
-    expect(tile.estimated).toBe(true);
-    const measurement = measureBrettAsset(tile, { width: 0.042, height: 0.02, depth: 0.042 });
+    const tile = brettAsset("viertel-heilbronn");
+    const measurement = measureBrettAsset(tile, { width: 0.042, height: 0.0076, depth: 0.042 });
     expect(measurement.ok).toBe(true);
   });
 
   it("fällt bei fehlender Viertel-Kachel auf die neutrale Kachel zurück", () => {
-    expect(brettAssetFallback("tile-horkheim")).toBe("tile-normal");
+    expect(brettAssetFallback("viertel-horkheim")).toBe("tile-normal");
     expect(brettAssetFallback("tile-normal")).toBeNull();
-    expect(brettAssetFallback("shop-tresen")).toBeNull();
+    expect(brettAssetFallback("shop-tresen-weindorf")).toBeNull();
   });
 
   it("kennt die neuen Dateien schon vor dem Push", () => {
-    expect(BRETT_ASSETS.some((asset) => asset.id === "tile-boeckingen")).toBe(true);
-    expect(BRETT_ASSETS.some((asset) => asset.id === "shop-tresen")).toBe(true);
+    expect(BRETT_ASSETS.some((asset) => asset.id === "viertel-boeckingen")).toBe(true);
+    expect(BRETT_ASSETS.some((asset) => asset.id === "shop-tresen-weindorf")).toBe(true);
   });
 });

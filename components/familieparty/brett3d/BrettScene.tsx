@@ -630,12 +630,15 @@ function SceneContent({
       <BoardSurface layout={layout} />
 
       <Suspense fallback={null}>
-        <AssetPlacements
-          id="tile-normal"
-          placements={layout.tiles}
-          profile={profile}
-          shadows={shadows}
-        />
+        {layout.tiles.map((group) => (
+          <AssetPlacements
+            key={group.asset}
+            id={group.asset}
+            placements={group.placements}
+            profile={profile}
+            shadows={shadows}
+          />
+        ))}
         <AssetPlacements
           id="schild-neckarsteg"
           placements={layout.props.filter((prop) => prop.asset === "schild-neckarsteg")}
@@ -649,8 +652,8 @@ function SceneContent({
           shadows={shadows}
         />
         <AssetPlacements
-          id="shop-tresen"
-          placements={layout.props.filter((prop) => prop.asset === "shop-tresen")}
+          id="shop-tresen-weindorf"
+          placements={layout.props.filter((prop) => prop.asset === "shop-tresen-weindorf")}
           profile={profile}
           shadows={shadows}
         />
@@ -663,6 +666,14 @@ function SceneContent({
             feedback={feedback}
           />
         ) : null}
+        {layout.silhouettes.map((group) => (
+          <Silhouettes
+            key={`silhouette-${group.asset}`}
+            placements={group.placements}
+            width={brettAsset(group.asset).width}
+            depth={brettAsset(group.asset).depth}
+          />
+        ))}
         {layout.coins.map((coin, index) => (
           <CoinProp
             key={`coin-${index}`}
