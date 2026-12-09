@@ -56,13 +56,13 @@ describe("FamilieParty – Partiezustand", () => {
     expect(game.stage).toBe("turn");
   });
 
-  it("nimmt den Shortcut nur gegen zwei Taler und nur als Wahl", () => {
+  it("nimmt den Shortcut kostenlos und nur als Wahl", () => {
     let game = createFamilyGame(SEEDS, { totalRounds: 10 }, () => 0.2);
     game = roll(game, 4);
-    game = chooseFamilyJunction(game, "local-laube", () => 0);
-    expect(game.board.players[0].coins).toBe(8);
-    expect(game.board.paidShortcuts["p:anna"]).toBe("local-laube");
-    expect(game.board.routeChoices["p:anna"]).toBe("local-laube");
+    game = chooseFamilyJunction(game, "local-scheuerberg", () => 0);
+    expect(game.board.players[0].coins).toBe(10);
+    expect(game.board.paidShortcuts["p:anna"]).toBeNull();
+    expect(game.board.routeChoices["p:anna"]).toBe("local-scheuerberg");
   });
 
   it("öffnet auf dem Shopfeld drei Karten und verkauft höchstens einen Gegenstand", () => {

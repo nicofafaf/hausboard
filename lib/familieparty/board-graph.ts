@@ -41,7 +41,8 @@ export type BoardEffectKind =
   | "shop"
   | "nacht"
   | "gabelung"
-  | "finale";
+  | "finale"
+  | "zoll";
 
 export interface BoardEffect {
   kind: BoardEffectKind;
@@ -59,6 +60,7 @@ export const BOARD_EFFECT_LABELS: Record<BoardEffectKind, string> = {
   nacht: "Nachtfeld",
   gabelung: "Gabelung: du wählst den Weg",
   finale: "Finale",
+  zoll: "Zoll: Brücke öffnen oder schließen",
 };
 
 export interface BoardNode {
@@ -86,7 +88,7 @@ export interface BoardEdge {
 
 export const BOARD_START_ID = "local-marktplatz";
 export const BOARD_FINAL_ID = "local-schleuse-horkheim";
-export const BOARD_SHORTCUT_COST = 2;
+export const BOARD_SHORTCUT_COST = 0;
 
 export const BOARD_NODES: readonly BoardNode[] = [
   {
@@ -135,7 +137,7 @@ export const BOARD_NODES: readonly BoardNode[] = [
     quarter: "neckarsulm-sued",
     placeId: "local-ballei",
     event: null,
-    effect: { kind: "taler" },
+    effect: { kind: "shop" },
   },
   {
     id: "duell-neckar",
@@ -166,9 +168,9 @@ export const BOARD_NODES: readonly BoardNode[] = [
     id: "local-scheuerberg",
     index: 9,
     quarter: "heilbronn",
-    placeId: "local-scheuerberg",
-    event: null,
-    effect: { kind: "taler" },
+    placeId: null,
+    event: "Neckarsteg-Zoll",
+    effect: { kind: "zoll" },
   },
   {
     id: "local-scala",
@@ -225,8 +227,8 @@ export const BOARD_NODES: readonly BoardNode[] = [
     index: 16,
     quarter: "horkheim",
     placeId: null,
-    event: "Taler-Runde vor Horkheim",
-    effect: { kind: "taler" },
+    event: "Rostiger Schlüsselfund am Steg",
+    effect: { kind: "schluessel", key: "rostig" },
   },
   {
     id: "duell-horkheim",
@@ -241,8 +243,8 @@ export const BOARD_NODES: readonly BoardNode[] = [
     index: 18,
     quarter: "horkheim",
     placeId: null,
-    event: "Rostiger Schlüsselfund",
-    effect: { kind: "schluessel", key: "rostig" },
+    event: "Taler-Runde an der Schleuse",
+    effect: { kind: "taler" },
   },
   {
     id: "local-schleuse-horkheim",
@@ -262,10 +264,10 @@ export const BOARD_EDGES: readonly BoardEdge[] = [
   { from: "local-stadtpark", to: "local-ballei", shortcut: false, cost: 0 },
   {
     from: "local-stadtpark",
-    to: "local-laube",
+    to: "local-scheuerberg",
     shortcut: true,
-    cost: BOARD_SHORTCUT_COST,
-    label: "Abkürzung über die Laube",
+    cost: 0,
+    label: "Neckarsteg: kurz, ohne Shop und ohne Schlüssel",
   },
   { from: "local-ballei", to: "duell-neckar", shortcut: false, cost: 0 },
   { from: "duell-neckar", to: "local-laube", shortcut: false, cost: 0 },
@@ -282,8 +284,8 @@ export const BOARD_EDGES: readonly BoardEdge[] = [
     from: "local-bukowski",
     to: "schluesselfund-rostig",
     shortcut: true,
-    cost: BOARD_SHORTCUT_COST,
-    label: "Abkürzung über Horkheim",
+    cost: 0,
+    label: "Horkheimer Steg: kurz, ohne Taler und ohne Duell",
   },
   { from: "taler-runde-horkheim", to: "duell-horkheim", shortcut: false, cost: 0 },
   { from: "duell-horkheim", to: "schluesselfund-rostig", shortcut: false, cost: 0 },

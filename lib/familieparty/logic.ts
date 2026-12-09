@@ -93,6 +93,14 @@ export const FAMILIE_PARTY_ENCOUNTER_COST = 2;
 export const FAMILIE_PARTY_CONSOLATION_COINS = 5;
 /** Wechselgeld am Shopfeld: ein echter Wert, damit das Feld nicht leer ist. */
 export const FAMILIE_PARTY_SHOP_CHANGE = 1;
+/** Zoll am Neckarsteg: offen zahlt allen 1 Taler, geschlossen kassiert eine Person 4. */
+export const FAMILIE_PARTY_ZOLL_OPEN = 1;
+export const FAMILIE_PARTY_ZOLL_KEEPER = 4;
+export const FAMILIE_PARTY_ZOLL_OTHER = 1;
+/** Aufholen: wer hinten liegt, bekommt auf Talerfeldern 2 dazu. Kein Abzug vorn. */
+export const FAMILIE_PARTY_CATCHUP = 2;
+/** Entscheidungsfenster am Zoll; danach öffnet der Kern selbst. */
+export const FAMILIE_PARTY_ZOLL_WINDOW_MS = 20_000;
 export const FAMILIE_PARTY_FINALE_GATES = 2;
 export const FAMILIE_PARTY_FINALE_TURN_MS = 4_000;
 export const FAMILIE_PARTY_FINALE_RETRY_MS = 3_000;
@@ -175,6 +183,7 @@ function currentPlayerId(room: FamiliePartyRoom): string | null {
 function assertNoOpenOverlay(room: FamiliePartyRoom): void {
   if (room.duel) throw new Error("Erst das Duell beenden.");
   if (room.minigame) throw new Error("Erst die Glücksrunde beenden.");
+  if (room.zoll && room.zoll.offen === null) throw new Error("Erst den Zoll entscheiden.");
 }
 
 function assertTurn(room: FamiliePartyRoom, playerId: string): void {
@@ -380,6 +389,7 @@ function zeroPlayerState(room: FamiliePartyRoom): void {
   room.sluicePaid = [];
   room.skipTurns = {};
   room.lastSkip = null;
+  room.zoll = null;
   room.duelRecord = Object.fromEntries(
     room.players.map((player) => [player.id, { wins: 0, losses: 0, draws: 0 }]),
   );
@@ -437,6 +447,15 @@ export function startFamilieParty(
   return next;
 }
 
+/** Liegt diese Person deutlich hinten? Nur dann greift das Aufholen. */
+function liegtHinten(room: FamiliePartyRoom, playerId: string): boolean {
+  if (room.players.length < 2) return false;
+  const meins = scoreOf(room, playerId);
+  return room.players.some(
+    (player) => player.id !== playerId && compareScore(meins, scoreOf(room, player.id)) < 0,
+  );
+}
+
 function applyField(
   room: FamiliePartyRoom,
   playerId: string,
@@ -452,9 +471,22 @@ function applyField(
   room.lastCard = null;
 
   if (field.effect === "taler") {
-    const amount = FAMILIE_PARTY_TALER_GAIN * (doubled ? 2 : 1);
+    const hinten = liegtHinten(room, playerId);
+    const amount = FAMILIE_PARTY_TALER_GAIN * (doubled ? 2 : 1) + (hinten ? FAMILIE_PARTY_CATCHUP : 0);
     addCoins(room, playerId, amount);
-    reward = `${amount} Taler`;
+    reward = `${amount} Taler${hinten ? " · Aufholen" : ""}`;
+  } else if (field.effect === "zoll") {
+    // Der Wendepunkt: die Entscheidung gilt für alle und wird erst danach bezahlt.
+    room.zoll = {
+      playerId,
+      name: room.players.find((player) => player.id === playerId)?.name ?? "Jemand",
+      offen: null,
+      at: now,
+      text: null,
+    };
+    room.nextAt = now + FAMILIE_PARTY_ZOLL_WINDOW_MS;
+    room.phaseAt = now;
+    reward = "Zoll am Neckarsteg: Brücke öffnen oder schließen.";
   } else if (field.effect === "nacht") {
     addCoins(room, playerId, -FAMILIE_PARTY_NIGHT_LOSS);
     reward = `Nachtfeld: −${FAMILIE_PARTY_NIGHT_LOSS} Taler`;
@@ -814,6 +846,15 @@ export function resolveFamiliePartyField(
     return next;
   }
 
+  return weiterNachFeld(next, now);
+}
+
+/**
+ * Ein Feld ist abgeschlossen: Rundenende, Minispiel oder nächste Person.
+ * Der Kern hält die Reihenfolge an einer Stelle, damit Feld und Zoll gleich
+ * weiterzählen.
+ */
+function weiterNachFeld(next: FamiliePartyRoom, now: number): FamiliePartyRoom {
   const lastPlayer = next.turnIndex >= next.players.length - 1;
   if (lastPlayer) {
     const previousRound = next.round;
@@ -846,6 +887,54 @@ export function resolveFamiliePartyField(
   log(next, now, next.lastEvent);
   skipAusgesetzte(next, now);
   return next;
+}
+
+/**
+ * Der Zoll am Neckarsteg: eine Person entscheidet, alle spüren es.
+ * Offen: alle bekommen 1 Taler zurück. Geschlossen: die entscheidende Person
+ * nimmt 4 Taler, alle anderen zahlen 1.
+ */
+export function decideFamiliePartyZoll(
+  room: FamiliePartyRoom,
+  playerId: string,
+  offen: boolean,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  const zoll = room.zoll;
+  if (!zoll || zoll.offen !== null) throw new Error("Gerade steht kein Zoll an.");
+  if (zoll.playerId !== playerId) throw new Error("Nur die entscheidende Person öffnet den Zoll.");
+  if (room.phase !== "feld") throw new Error("Der Zoll kommt nach der Landung.");
+
+  const next = structuredClone(room);
+  const text = offen
+    ? `Zoll offen: alle bekommen ${FAMILIE_PARTY_ZOLL_OPEN} Taler zurück.`
+    : `Zoll zu: ${zoll.name} nimmt ${FAMILIE_PARTY_ZOLL_KEEPER} Taler, alle anderen zahlen ${FAMILIE_PARTY_ZOLL_OTHER}.`;
+  for (const player of next.players) {
+    const delta = offen
+      ? FAMILIE_PARTY_ZOLL_OPEN
+      : player.id === playerId
+        ? FAMILIE_PARTY_ZOLL_KEEPER
+        : -FAMILIE_PARTY_ZOLL_OTHER;
+    addCoins(next, player.id, delta);
+  }
+  next.zoll = { ...zoll, offen, text, at: now };
+  if (next.lastField) {
+    const eigen = offen
+      ? FAMILIE_PARTY_ZOLL_OPEN
+      : playerId === zoll.playerId
+        ? FAMILIE_PARTY_ZOLL_KEEPER
+        : -FAMILIE_PARTY_ZOLL_OTHER;
+    next.lastField = {
+      ...next.lastField,
+      reward: text,
+      coinDelta: next.lastField.coinDelta + eigen,
+    };
+  }
+  next.lastEvent = text;
+  log(next, now, text);
+  refreshFamiliePartyLeaders(next);
+  return weiterNachFeld(next, now);
 }
 
 function finaleOrder(room: FamiliePartyRoom): string[] {
@@ -1928,8 +2017,18 @@ export function advanceFamilieParty(
   room: FamiliePartyRoom,
   now: number = Date.now(),
 ): FamiliePartyRoom {
-  if (!room.duel && !room.minigame && !(room.phase === "finale" && room.finale?.status === "lauf")) {
+  const zollOffen = room.zoll !== null && room.zoll.offen === null && room.phase === "feld";
+  if (
+    !room.duel &&
+    !room.minigame &&
+    !zollOffen &&
+    !(room.phase === "finale" && room.finale?.status === "lauf")
+  ) {
     return room;
+  }
+  if (zollOffen && room.zoll && now - room.zoll.at >= FAMILIE_PARTY_ZOLL_WINDOW_MS) {
+    // Niemand entscheidet: der Kern öffnet die Brücke, kein Hänger.
+    return decideFamiliePartyZoll(room, room.zoll.playerId, true, now);
   }
   let next = structuredClone(room);
   if (next.phase === "finale" && next.finale?.status === "lauf" && now >= next.finale.turnEndsAt) {

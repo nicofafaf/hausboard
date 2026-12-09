@@ -43,10 +43,10 @@ describe("FamilieParty – Bühne", () => {
     expect(junctions).toEqual(["local-stadtpark", "local-bukowski"]);
     const shortcuts = stageEdges().filter((edge) => edge.shortcut);
     expect(shortcuts.map((edge) => `${edge.from}->${edge.to}`)).toEqual([
-      "local-stadtpark->local-laube",
+      "local-stadtpark->local-scheuerberg",
       "local-bukowski->schluesselfund-rostig",
     ]);
-    expect(BOARD_SHORTCUT_COST).toBe(2);
+    expect(BOARD_SHORTCUT_COST).toBe(0);
   });
 
   it("verteilt fünf Viertel ohne Überlappung auf die Bühne", () => {

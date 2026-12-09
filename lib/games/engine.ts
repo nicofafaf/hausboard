@@ -265,6 +265,7 @@ export function createRoom(
       sluicePaid: [],
       skipTurns: {},
       lastSkip: null,
+      zoll: null,
       lastEvent: "Die Stadtkarte wartet auf den Start.",
       leaderIds: players.map((player) => player.id),
       freeRollUsed: [],
@@ -1056,6 +1057,8 @@ export interface PublicFamiliePartyState {
   skipTurns: number;
   /** Nur am TV: alle offenen Aussetzer, damit die Bühne sie zeigen kann. */
   skipAll: Record<string, number>;
+  /** Offener oder entschiedener Zoll; gilt für alle. */
+  zoll: FamiliePartyRoom["zoll"];
   /** Letzter ausgesetzter Zug, für TV und Handy sichtbar. */
   lastSkip: FamiliePartyRoom["lastSkip"];
   lastEvent: string;
@@ -1576,6 +1579,7 @@ export function publicRoom(
       lastCard: isTv ? room.lastCard : null,
       skipTurns: scoped ? (room.skipTurns[scoped] ?? 0) : 0,
       skipAll: isTv ? { ...(room.skipTurns ?? {}) } : {},
+      zoll: room.zoll ? structuredClone(room.zoll) : null,
       lastSkip: room.lastSkip ? structuredClone(room.lastSkip) : null,
       lastEvent: room.lastEvent,
       junction:

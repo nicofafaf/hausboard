@@ -20,7 +20,15 @@ import {
  * Knoten des Graphen abgeleitet. Die numerischen Indizes bleiben als stabile
  * Brücke für alte Spielstände erhalten (`index → Knoten`, `Knoten → index`).
  */
-export type CityFieldKind = "normal" | "event" | "key" | "encounter" | "shop" | "sluice" | "night";
+export type CityFieldKind =
+  | "normal"
+  | "event"
+  | "key"
+  | "encounter"
+  | "shop"
+  | "sluice"
+  | "night"
+  | "zoll";
 
 export type CityQuarterId = BoardQuarterId;
 
@@ -70,6 +78,8 @@ function kindOf(effect: (typeof BOARD_NODES)[number]["effect"]): CityFieldKind {
       return "sluice";
     case "ereignis":
       return "event";
+    case "zoll":
+      return "zoll";
     default:
       return "normal";
   }
@@ -149,6 +159,29 @@ export function quarterOf(id: string): CityQuarter | null {
   return field ? (CITY_QUARTERS.find((quarter) => quarter.id === field.quarter) ?? null) : null;
 }
 
+/**
+ * Feldarten im Bild: ein Zeichen, ein Wort, eine Farbe. Das Brett liest nur,
+ * was der Kern hier sagt; die Bühne erfindet keine eigene Legende.
+ */
+export interface CityFieldMark {
+  symbol: string;
+  word: string;
+  color: string;
+}
+
+export const CITY_EFFECT_MARKS: Readonly<Record<BoardEffectKind, CityFieldMark>> = {
+  start: { symbol: "▶", word: "Start", color: "#c9a227" },
+  taler: { symbol: "●", word: "Taler", color: "#f6c453" },
+  schluessel: { symbol: "◆", word: "Schlüssel", color: "#f2d98a" },
+  ereignis: { symbol: "▲", word: "Ereignis", color: "#7fa8d8" },
+  shop: { symbol: "■", word: "Shop", color: "#7fc47f" },
+  duell: { symbol: "✕", word: "Duell", color: "#ef8f7a" },
+  zoll: { symbol: "⇄", word: "Zoll", color: "#c9a227" },
+  nacht: { symbol: "☾", word: "Nacht", color: "#9aa3ad" },
+  gabelung: { symbol: "⑂", word: "Gabelung", color: "#f2efe9" },
+  finale: { symbol: "⚑", word: "Schleuse", color: "#f2d98a" },
+};
+
 export function fieldKindLabel(kind: CityFieldKind): string {
   if (kind === "key") return "Schlüssel";
   if (kind === "event") return "Ereignis";
@@ -156,6 +189,7 @@ export function fieldKindLabel(kind: CityFieldKind): string {
   if (kind === "shop") return "Shop";
   if (kind === "sluice") return "Schleuse";
   if (kind === "night") return "Nachtfeld";
+  if (kind === "zoll") return "Zoll";
   return "Ort";
 }
 

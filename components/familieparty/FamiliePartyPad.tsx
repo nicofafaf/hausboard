@@ -11,6 +11,7 @@ import {
   familiepartyFieldAction,
   familiepartyFinaleRetryAction,
   familiepartyFinaleTapAction,
+  familiepartyZollAction,
   familiepartyFreeRollAction,
   familiepartyJunctionAction,
   familiepartyMinigameAction,
@@ -1102,6 +1103,35 @@ export default function FamiliePartyPad({ room, meId, isHost, code }: Props) {
         <span>{myCoins} Taler</span>
       </div>
       <p className="fp-pad__keys">{keyText(myKeys)}</p>
+
+      {fp.zoll && fp.zoll.offen === null ? (
+        <section className="fp-pad__zoll" aria-label="Zoll am Neckarsteg">
+          <p className="fp-pad__zoll-kicker">Wendepunkt · Neckarsteg-Zoll</p>
+          {fp.zoll.playerId === meId ? (
+            <>
+              <p className="fp-pad__zoll-text">Du entscheidest für alle.</p>
+              <form action={familiepartyZollAction}>
+                <input type="hidden" name="code" value={code} />
+                <input type="hidden" name="offen" value="1" />
+                <button type="submit" className="btn gamepad__primary fp-pad__zoll-btn">
+                  Brücke öffnen · alle +1 Taler
+                </button>
+              </form>
+              <form action={familiepartyZollAction}>
+                <input type="hidden" name="code" value={code} />
+                <input type="hidden" name="offen" value="0" />
+                <button type="submit" className="btn btn--quiet fp-pad__zoll-btn">
+                  Zoll kassieren · du +4, andere −1
+                </button>
+              </form>
+            </>
+          ) : (
+            <p className="fp-pad__zoll-text">
+              {fp.zoll.name} entscheidet am TV. Du siehst das Ergebnis dort.
+            </p>
+          )}
+        </section>
+      ) : null}
 
       {setztAus ? (
         <p className="fp-pad__skip" role="status" aria-live="assertive">

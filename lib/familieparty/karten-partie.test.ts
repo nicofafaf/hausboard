@@ -7,6 +7,7 @@ import {
   chooseFamiliePartyJunction,
   chooseFamiliePartyMinigame,
   inputFamiliePartyMinigame,
+  decideFamiliePartyZoll,
   resolveFamiliePartyField,
   rollFamilieParty,
   tapFamiliePartyFinale,
@@ -277,7 +278,10 @@ describe("FamilieParty – Partie mit den neuen Karten", () => {
       }
       if (room.phase === "feld") {
         const current = room.players[room.turnIndex];
-        room = resolveFamiliePartyField(room, current.id, tick());
+        room =
+          room.zoll && room.zoll.offen === null
+            ? decideFamiliePartyZoll(room, room.zoll.playerId, true, tick())
+            : resolveFamiliePartyField(room, current.id, tick());
         continue;
       }
       if (room.phase === "finale") {

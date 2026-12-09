@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
-import { fieldKindLabel } from "@/lib/familieparty/board";
+import { CITY_EFFECT_MARKS, fieldKindLabel } from "@/lib/familieparty/board";
 import { familyMinigameMeta } from "@/lib/familieparty/minigames/catalog";
 import { useRoom } from "../spiele/useRoom";
 import {
@@ -11,6 +11,7 @@ import {
   familiepartyPracticeAction,
   familiepartyTvJunctionAction,
   familiepartyTvSeatAction,
+  familiepartyTvZollAction,
 } from "@/lib/gameActions";
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
 import { FamiliePartyHand } from "@/components/familieparty/FamiliePartyHand";
@@ -1017,6 +1018,32 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
           {room.phase === "gabelung" ? (
             <TvJunction fp={fp} code={code} hostId={room.hostId} />
           ) : null}
+          {fp.zoll && fp.zoll.offen === null ? (
+            <section className="fp-zoll" aria-label="Zoll am Neckarsteg">
+              <p className="fp-zoll__kicker">Wendepunkt · Neckarsteg-Zoll</p>
+              <p className="fp-zoll__text">
+                <strong>{fp.zoll.name}</strong> entscheidet: Brücke für alle offen oder Zoll
+                kassieren.
+              </p>
+              <div className="fp-zoll__choices">
+                <form action={familiepartyTvZollAction}>
+                  <input type="hidden" name="code" value={room.code} />
+                  <input type="hidden" name="offen" value="1" />
+                  <button type="submit" className="btn gamepad__primary fp-zoll__btn">
+                    Brücke öffnen · alle +1 Taler
+                  </button>
+                </form>
+                <form action={familiepartyTvZollAction}>
+                  <input type="hidden" name="code" value={room.code} />
+                  <input type="hidden" name="offen" value="0" />
+                  <button type="submit" className="btn btn--quiet fp-zoll__btn">
+                    Zoll kassieren · {fp.zoll.name} +4, andere −1
+                  </button>
+                </form>
+              </div>
+            </section>
+          ) : null}
+
           {skipHinweis ? (
             <p className="fp-skip" role="status">
               <strong>{skipHinweis.name} setzt aus</strong>
@@ -1027,6 +1054,18 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
             <BrettLive fp={fp} players={room.players} code={room.code} now={room.now} />
             <div className="fp-tv__side">
               <Rail room={room} fp={fp} />
+              <ul className="fp-legend" aria-label="Feldarten am Brett">
+                {(Object.keys(CITY_EFFECT_MARKS) as Array<keyof typeof CITY_EFFECT_MARKS>).map(
+                  (kind) => (
+                    <li key={kind}>
+                      <span aria-hidden style={{ color: CITY_EFFECT_MARKS[kind].color }}>
+                        {CITY_EFFECT_MARKS[kind].symbol}
+                      </span>
+                      {CITY_EFFECT_MARKS[kind].word}
+                    </li>
+                  ),
+                )}
+              </ul>
               <section className="fp-economy" aria-label="Wirtschaft">
                 <ShopOffer fp={fp} />
                 <InventoryBoard room={room} fp={fp} />

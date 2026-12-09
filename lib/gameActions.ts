@@ -50,6 +50,7 @@ import {
 } from "./games/runtime";
 import {
   betFamiliePartyMinigame,
+  decideFamiliePartyZoll,
   joinFamiliePartySpectator,
   retryFamiliePartyFinale,
   tapFamiliePartyFinale,
@@ -437,6 +438,35 @@ export async function familiepartyTvRaceInputAction(formData: FormData): Promise
   mutateRoom(code, (room) => {
     try {
       return inputFamiliePartyTvMinigameTurn(room, { kind, value }, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyZollAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  const offen = readField(formData, "offen") === "1";
+  mutateRoom(code, (room) => {
+    try {
+      return decideFamiliePartyZoll(room as FamiliePartyRoom, me.id, offen, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+/** Der TV entscheidet ohne Anmeldung, wie beim Tastatur-Übernehmen. */
+export async function familiepartyTvZollAction(formData: FormData): Promise<void> {
+  const code = readField(formData, "code");
+  const offen = readField(formData, "offen") === "1";
+  mutateRoom(code, (room) => {
+    const fp = room as FamiliePartyRoom;
+    const wer = fp.zoll?.playerId;
+    if (!wer) return room;
+    try {
+      return decideFamiliePartyZoll(fp, wer, offen, Date.now());
     } catch {
       return room;
     }

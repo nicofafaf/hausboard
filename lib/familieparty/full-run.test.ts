@@ -8,6 +8,7 @@ import {
   buyFamiliePartyItem,
   chooseFamiliePartyJunction,
   chooseFamiliePartyMinigame,
+  decideFamiliePartyZoll,
   resolveFamiliePartyField,
   rollFamilieParty,
   tapFamiliePartyFinale,
@@ -140,7 +141,10 @@ describe("FamilieParty – komplette Partie", () => {
         if (field?.doubled && field.reward?.includes("Taler") && doubledGain === null) {
           events.push(`  !! ${field.name} ${field.reward}`);
         }
-        room = resolveFamiliePartyField(room, current.id, tick());
+        room =
+          room.zoll && room.zoll.offen === null
+            ? decideFamiliePartyZoll(room, room.zoll.playerId, true, tick())
+            : resolveFamiliePartyField(room, current.id, tick());
         continue;
       }
       if (room.phase === "finale") {

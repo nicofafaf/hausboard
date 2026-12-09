@@ -1151,6 +1151,27 @@ try {
   linien.push(
     "Dateinamen: Startseite `start__<breite>.png`, sonst der Pfad ohne führenden Schrägstrich und mit `_` statt `/`, zum Beispiel `familieparty_brett__1280.png`.",
   );
+  // 7. Bühne und Handy
+  linien.push("## 7. Bühne und Handy");
+  linien.push("");
+  linien.push("Bühnenanteil am TV (Ziel ≥ 70 %), Pad bei 390×844 und Klickziele (Ziel ≥ 44 px).");
+  linien.push("");
+  linien.push("| Messung | Wert | Befund |");
+  linien.push("| --- | --- | --- |");
+  for (const b of buehneDaten) {
+    if (b.fehler) linien.push(`| Bühne @${b.breite} | – | ${mdCell(b.fehler)} |`);
+    else
+      linien.push(
+        `| Bühne @${b.breite} | ${String((b.anteil * 100).toFixed(1)).replace(".", ",")} % (${b.breitePx}×${b.hoehePx}) | ${b.anteil >= 0.7 ? "ok" : "unter 70 %"} |`,
+      );
+  }
+  if (handy?.fehler) linien.push(`| Handy 390×844 | – | ${mdCell(handy.fehler)} |`);
+  else if (handy)
+    linien.push(
+      `| Handy 390×844 | Pad ${handy.padSichtbar ? "sichtbar" : "fehlt"}, ${handy.ziele} Ziele, ${handy.zuKlein.length} unter 44 px | ${handy.padSichtbar && handy.zuKlein.length === 0 ? "ok" : "nachbessern"} |`,
+    );
+  linien.push("");
+
   linien.push(`Screenshots und dieser Bericht: \`${ordner}\``);
   linien.push(`Gesamt: ${verstoesseGesamt} Verstöße.`);
 
@@ -1161,6 +1182,110 @@ try {
   for (const f of ergebnis.fehler) console.log(`Hinweis: ${f}`);
   await kontext.close();
   process.exitCode = verstoesseGesamt === 0 ? 0 : 1;
+
+  // 7. Bühne und Handy (Paket 3): Am TV muss die Bühne mindestens 70 % der
+  // Fläche haben; am Handy (390×844) muss das Pad sichtbar sein und jedes
+  // Klickziel mindestens 44 px. Die zwei 3D-Tabs werden danach geschlossen.
+  const buehneDaten = [];
+  for (const groesse of [
+    { width: 1280, height: 720 },
+    { width: 1920, height: 1080 },
+  ]) {
+    const page = await kontext.newPage();
+    try {
+      await page.setViewportSize(groesse);
+      const antwort = await page.goto(`${args.base}/dev/familieparty?only=tv&neu=1`, {
+        waitUntil: "domcontentloaded",
+        timeout: 45_000,
+      });
+      if (!antwort || antwort.status() !== 200) {
+        buehneDaten.push({ breite: groesse.width, fehler: `HTTP ${antwort ? antwort.status() : "?"}` });
+      } else {
+        await page.waitForSelector(".fp-stage--live", { timeout: 20_000 });
+        await page.waitForTimeout(600);
+        const masse = await page.evaluate(() => {
+          // Bühne = Brett + Seitenleiste (`.fp-stage--live`), nicht nur das Brett.
+          const buehne = document.querySelector(".fp-stage--live") ?? document.querySelector(".fp-live");
+          if (!buehne) return null;
+          const r = buehne.getBoundingClientRect();
+          return {
+            breitePx: Math.round(r.width),
+            hoehePx: Math.round(r.height),
+            anteil: (r.width * r.height) / (window.innerWidth * window.innerHeight),
+          };
+        });
+        if (!masse) {
+          buehneDaten.push({ breite: groesse.width, fehler: "Bühne nicht gefunden" });
+        } else {
+          buehneDaten.push({ breite: groesse.width, ...masse });
+          if (masse.anteil < 0.7) {
+            ergebnis.fehler.push(
+              `Bühne @${groesse.width}: ${(masse.anteil * 100).toFixed(1)} % < 70 %`,
+            );
+            verstoesseGesamt += 1;
+          }
+        }
+      }
+      await page.screenshot({
+        path: join(ordner, `buehne__${groesse.width}.png`),
+        fullPage: false,
+      });
+    } catch (error) {
+      buehneDaten.push({ breite: groesse.width, fehler: kurz(error.message, 160) });
+    } finally {
+      await page.close();
+    }
+  }
+
+  let handy = null;
+  {
+    const page = await kontext.newPage();
+    try {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`${args.base}/dev/familieparty?only=pad&neu=1`, {
+        waitUntil: "domcontentloaded",
+        timeout: 45_000,
+      });
+      await page.waitForSelector(".fp-pad", { timeout: 20_000 });
+      await page.waitForTimeout(400);
+      handy = await page.evaluate(() => {
+        const pad = document.querySelector(".fp-pad");
+        const r = pad ? pad.getBoundingClientRect() : null;
+        const ziele = [...document.querySelectorAll(".fp-pad button, .fp-pad a, .fp-pad [role='button']")]
+          .map((el) => {
+            const b = el.getBoundingClientRect();
+            return {
+              text: (el.textContent ?? "").trim().slice(0, 40),
+              breite: Math.round(b.width),
+              hoehe: Math.round(b.height),
+              sichtbar: b.width > 0 && b.height > 0 && getComputedStyle(el).visibility !== "hidden",
+            };
+          })
+          .filter((z) => z.sichtbar);
+        return {
+          padSichtbar: Boolean(r && r.width > 0 && r.height > 0),
+          padBreite: r ? Math.round(r.width) : 0,
+          ziele: ziele.length,
+          zuKlein: ziele.filter((z) => z.breite < 44 || z.hoehe < 44),
+          scrollBreite: document.documentElement.scrollWidth,
+        };
+      });
+      await page.screenshot({ path: join(ordner, "handy__390.png"), fullPage: false });
+      if (!handy.padSichtbar) {
+        ergebnis.fehler.push("Handy 390×844: Pad nicht sichtbar");
+        verstoesseGesamt += 1;
+      }
+      if (handy.zuKlein.length) {
+        ergebnis.fehler.push(`Handy 390×844: ${handy.zuKlein.length} Klickziele unter 44 px`);
+        verstoesseGesamt += 1;
+      }
+    } catch (error) {
+      handy = { fehler: kurz(error.message, 160) };
+    } finally {
+      await page.close();
+    }
+  }
+
 } catch (error) {
   console.error(`Prüfung abgebrochen: ${error.stack ?? error.message}`);
   process.exitCode = 1;

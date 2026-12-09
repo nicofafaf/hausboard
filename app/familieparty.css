@@ -4283,3 +4283,111 @@
 .fp-tv__status p {
   font-size: max(28px, 1em);
 }
+
+/* Zoll: der Wendepunkt, große Klickziele am TV und am Handy. */
+.fp-zoll {
+  display: grid;
+  gap: 8px;
+  padding: 14px 18px;
+  border: 1px solid #c9a227;
+  border-radius: 14px;
+  background: #14181d;
+  color: #f2efe9;
+}
+.fp-zoll__kicker {
+  margin: 0;
+  color: #c9a227;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.fp-zoll__text {
+  margin: 0;
+  font-size: 28px;
+}
+.fp-zoll__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.fp-zoll__btn {
+  min-height: 56px;
+  font-size: 28px;
+  padding: 10px 18px;
+}
+.fp-pad__zoll {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 12px 14px;
+  border: 1px solid #c9a227;
+  border-radius: 12px;
+  background: #14181d;
+  color: #f2efe9;
+}
+.fp-pad__zoll-kicker {
+  margin: 0;
+  color: #c9a227;
+  font-size: 16px;
+  font-weight: 700;
+}
+.fp-pad__zoll-text {
+  margin: 0;
+  font-size: 16px;
+}
+.fp-pad__zoll-btn {
+  min-height: 48px;
+  width: 100%;
+  margin-top: 6px;
+  font-size: 16px;
+}
+/* Feldarten: Zeichen, Wort, Farbe. Reine Lesehilfe, kein zweiter Zustand. */
+.fp-legend {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #14181d;
+  color: #f2efe9;
+}
+.fp-legend li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+/* Am Fernseher zählt die Bühne: Kopf und Fuß schrumpfen, damit Brett und
+   Seitenleiste mindestens 70 % der Fläche halten (Paket 2/3). */
+@media (min-width: 821px) and (max-height: 820px) {
+  .fp-tv.game-tv {
+    padding: 28px;
+    gap: 8px;
+  }
+  .fp-tv .fp-tv__foot {
+    display: none;
+  }
+  .fp-tv .fp-tv__kicker {
+    display: none;
+  }
+  .fp-tv .fp-tv__head {
+    align-items: center;
+  }
+  .fp-tv .fp-tv__title {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.1;
+  }
+  .fp-tv .fp-tv__status {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .fp-tv .fp-tv__status p {
+    margin: 0;
+  }
+}

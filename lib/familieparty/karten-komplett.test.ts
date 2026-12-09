@@ -24,6 +24,7 @@ import {
   chooseFamiliePartyMinigame,
   familiePartyInventory,
   inputFamiliePartyMinigame,
+  decideFamiliePartyZoll,
   resolveFamiliePartyField,
   rollFamilieParty,
   tapFamiliePartyFinale,
@@ -220,7 +221,10 @@ describe("FamilieParty – Komplettlauf mit allen 30 Karten", () => {
       }
       if (room.phase === "feld") {
         const current = room.players[room.turnIndex];
-        room = resolveFamiliePartyField(room, current.id, tick());
+        room =
+          room.zoll && room.zoll.offen === null
+            ? decideFamiliePartyZoll(room, room.zoll.playerId, true, tick())
+            : resolveFamiliePartyField(room, current.id, tick());
         continue;
       }
       if (room.phase === "finale") {

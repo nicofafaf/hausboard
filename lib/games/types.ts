@@ -476,7 +476,7 @@ export interface FamiliePartyMove {
 export interface FamiliePartyFieldResult {
   fieldId: string;
   name: string;
-  kind: "normal" | "event" | "key" | "encounter" | "shop" | "sluice" | "night";
+  kind: "normal" | "event" | "key" | "encounter" | "shop" | "sluice" | "night" | "zoll";
   quarter: string;
   text: string;
   key: FamiliePartyKey | null;
@@ -488,6 +488,17 @@ export interface FamiliePartyFieldResult {
   keyDelta: number;
   /** Gezogene Ereigniskarte, nur auf einem Ereignisfeld. */
   card: EreignisKarte | null;
+}
+
+/** Der Wendepunkt: eine Person entscheidet über den Zoll am Neckarsteg. */
+export interface FamiliePartyZoll {
+  playerId: string;
+  name: string;
+  /** null = offen; true = Brücke offen; false = geschlossen. */
+  offen: boolean | null;
+  at: number;
+  /** Ergebnis für alle, sobald entschieden. */
+  text: string | null;
 }
 
 /** Ein ausgesetzter Zug: wer, warum, und wie viele Züge noch offen sind. */
@@ -526,6 +537,8 @@ export interface FamiliePartyRoom extends BaseRoom {
   skipTurns: Record<string, number>;
   /** Letzter ausgesetzter Zug; der Regelkern setzt und räumt ihn. */
   lastSkip: FamiliePartySkip | null;
+  /** Offener oder entschiedener Zoll am Neckarsteg; gilt für alle. */
+  zoll: FamiliePartyZoll | null;
   lastEvent: string;
   /** Alle Führenden – bei Gleichstand mehrere. */
   leaderIds: string[];

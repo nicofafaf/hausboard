@@ -70,9 +70,9 @@ describe("FamilieParty – Weg-Graph", () => {
     }
 
     const placeNodes = BOARD_NODES.filter((node) => node.placeId);
-    expect(placeNodes).toHaveLength(11);
-    expect(new Set(placeNodes.map((node) => node.placeId)).size).toBe(11);
-    expect(BOARD_NODES.filter((node) => node.event)).toHaveLength(9);
+    expect(placeNodes).toHaveLength(10);
+    expect(new Set(placeNodes.map((node) => node.placeId)).size).toBe(10);
+    expect(BOARD_NODES.filter((node) => node.event)).toHaveLength(10);
   });
 
   it("übernimmt Koordinaten unverändert aus places.json und erfindet keine", () => {
@@ -93,7 +93,7 @@ describe("FamilieParty – Weg-Graph", () => {
         expect(position).toBeNull();
       }
     }
-    expect(withCoordinates).toBe(10);
+    expect(withCoordinates).toBe(9);
     expect(boardNodePosition("local-weindorf")).toBeNull();
   });
 
@@ -166,7 +166,7 @@ describe("FamilieParty – Weg-Graph", () => {
     expect(() => boardAdvance("local-museum", "local-ballei")).toThrow();
   });
 
-  it("kostet jeder Shortcut zwei Taler und führt bis zur Wiedervereinigung kürzer", () => {
+  it("ist jeder Shortcut kostenlos und führt bis zur Wiedervereinigung kürzer", () => {
     for (const junction of boardJunctions()) {
       const options = boardJunctionOptions(junction.id) ?? [];
       const short = options.find((edge) => edge.shortcut);
@@ -180,8 +180,8 @@ describe("FamilieParty – Weg-Graph", () => {
       expect(steps(short!.to, merge!)).toBeLessThan(steps(long!.to, merge!));
     }
 
-    expect(BOARD_SHORTCUT_COST).toBe(2);
-    expect(boardMergeOfJunction("local-stadtpark")).toBe("local-laube");
+    expect(BOARD_SHORTCUT_COST).toBe(0);
+    expect(boardMergeOfJunction("local-stadtpark")).toBe("local-scheuerberg");
     expect(boardMergeOfJunction("local-bukowski")).toBe("schluesselfund-rostig");
     expect(boardMergeOfJunction(BOARD_START_ID)).toBeNull();
   });
@@ -255,15 +255,16 @@ describe("FamilieParty – Weg-Graph", () => {
   it("verteilt die Feldrollen wie im freigegebenen Plan", () => {
     const count = (kind: string) => BOARD_NODES.filter((node) => node.effect.kind === kind).length;
     expect(count("start")).toBe(1);
-    expect(count("taler")).toBe(5);
+    expect(count("taler")).toBe(3);
     expect(count("schluessel")).toBe(3);
-    expect(count("shop")).toBe(2);
+    expect(count("shop")).toBe(3);
     expect(count("gabelung")).toBe(2);
     expect(count("duell")).toBe(2);
     expect(count("nacht")).toBe(2);
     expect(count("ereignis")).toBe(2);
     expect(count("finale")).toBe(1);
-    expect(count("start") + count("taler") + count("schluessel") + count("shop") + count("gabelung") + count("duell") + count("nacht") + count("ereignis") + count("finale")).toBe(20);
+    expect(count("zoll")).toBe(1);
+    expect(count("start") + count("taler") + count("schluessel") + count("shop") + count("gabelung") + count("duell") + count("nacht") + count("ereignis") + count("finale") + count("zoll")).toBe(20);
   });
 
   it("gibt jedem Feld genau einen benannten Effekt", () => {

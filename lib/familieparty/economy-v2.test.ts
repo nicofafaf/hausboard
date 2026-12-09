@@ -142,8 +142,8 @@ describe("FamilieParty – Items und Wirtschaft", () => {
     next = rollBoardTurn(next, "a", () => 0);
     expect(next.phase).toBe("junction");
     expect(next.pending?.remainingSteps).toBe(1);
-    next = chooseBoardJunction(next, "a", "local-laube");
-    expect(next.players[0].coins).toBe(BOARD_START_COINS - 3);
+    next = chooseBoardJunction(next, "a", "local-scheuerberg");
+    expect(next.players[0].coins).toBe(BOARD_START_COINS);
     expect(next.players[0].freeShortcut).toBe(false);
   });
 

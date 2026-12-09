@@ -45,9 +45,9 @@ describe("FamilieParty – Gabelung als Phase", () => {
     expect(room.junction?.remainingSteps).toBe(1);
     expect(room.junction?.options.map((option) => option.to)).toEqual([
       "local-ballei",
-      "local-laube",
+      "local-scheuerberg",
     ]);
-    expect(room.junction?.options.find((option) => option.to === "local-laube")?.cost).toBe(2);
+    expect(room.junction?.options.find((option) => option.to === "local-scheuerberg")?.cost).toBe(0);
   });
 
   it("nimmt an der Stadtpark-Gabelung den Hauptweg", () => {
@@ -55,16 +55,17 @@ describe("FamilieParty – Gabelung als Phase", () => {
     expect(room.positions[nico.id]).toBe("local-ballei");
     expect(room.phase).toBe("feld");
     expect(room.junction).toBeNull();
-    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS + 3);
+    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS + 1);
   });
 
-  it("nimmt an der Stadtpark-Gabelung die Abkürzung und zahlt 2 Taler", () => {
-    const room = chooseFamiliePartyJunction(atStadtpark(), nico.id, "local-laube", T + 20);
-    expect(room.positions[nico.id]).toBe("local-laube");
+  it("nimmt an der Stadtpark-Gabelung den kurzen Neckarsteg ohne Maut", () => {
+    const room = chooseFamiliePartyJunction(atStadtpark(), nico.id, "local-scheuerberg", T + 20);
+    expect(room.positions[nico.id]).toBe("local-scheuerberg");
     expect(room.phase).toBe("feld");
-    expect(room.lastMove?.shortcut).toContain("Laube");
-    // 10 − 2 Abkürzung − 3 Nachtfeld.
-    expect(room.coins[nico.id]).toBe(5);
+    expect(room.lastMove?.shortcut).toContain("Neckarsteg");
+    // Kurzer Weg, keine Maut, dafür der Zoll statt Shop und Duell.
+    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS);
+    expect(room.zoll?.playerId).toBe(nico.id);
   });
 
   it("bietet an der Bukowski-Gabelung beide Ziele an", () => {
@@ -79,19 +80,22 @@ describe("FamilieParty – Gabelung als Phase", () => {
     const room = chooseFamiliePartyJunction(atBukowski(), nico.id, "taler-runde-horkheim", T + 20);
     expect(room.positions[nico.id]).toBe("taler-runde-horkheim");
     expect(room.phase).toBe("feld");
-    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS + 3);
+    // Der lange Weg nimmt den Schlüssel am Steg mit.
+    expect(room.keys[nico.id].rostig).toBe(1);
+    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS);
   });
 
   it("nimmt an der Bukowski-Gabelung den Schlüsselfund", () => {
     const room = chooseFamiliePartyJunction(atBukowski(), nico.id, "schluesselfund-rostig", T + 20);
     expect(room.positions[nico.id]).toBe("schluesselfund-rostig");
-    expect(room.keys[nico.id].rostig).toBe(1);
-    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS - 2);
+    // Der kurze Steg kostet keine Maut, überspringt Schlüssel und Duell.
+    expect(room.keys[nico.id].rostig).toBe(0);
+    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS + 3);
   });
 
   it("lehnt eine doppelte Wahl ab", () => {
     const room = chooseFamiliePartyJunction(atStadtpark(), nico.id, "local-ballei", T + 20);
-    expect(() => chooseFamiliePartyJunction(room, nico.id, "local-laube", T + 21)).toThrow(
+    expect(() => chooseFamiliePartyJunction(room, nico.id, "local-scheuerberg", T + 21)).toThrow(
       /keine Wegwahl/,
     );
   });
@@ -120,10 +124,10 @@ describe("FamilieParty – Gabelung als Phase", () => {
     room.turnIndex = 0;
     const landed = rollFamilieParty(room, nico.id, T + 10, () => 0);
     expect(landed.junction?.remainingSteps).toBe(0);
-    const chosen = chooseFamiliePartyJunction(landed, nico.id, "local-laube", T + 20);
+    const chosen = chooseFamiliePartyJunction(landed, nico.id, "local-scheuerberg", T + 20);
     expect(chosen.phase).toBe("feld");
     expect(chosen.positions[nico.id]).toBe("local-stadtpark");
-    expect(chosen.routeChoices[nico.id]).toBe("local-laube");
+    expect(chosen.routeChoices[nico.id]).toBe("local-scheuerberg");
   });
 
   it("zeigt die offene Wahl der aktiven Person und dem TV, nicht den anderen", () => {

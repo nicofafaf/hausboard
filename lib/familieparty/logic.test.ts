@@ -79,20 +79,20 @@ describe("FamilieParty – Stadtkarte", () => {
       "Duell am Neckar",
       "Laube",
       "Ereignis am Neckar",
-      "Scheuerberg",
+      "Neckarsteg-Zoll",
       "Scala-Kino",
       "Nacht am Neckar",
       "Ereignis vor Böckingen",
       "Taler-Runde am Weg",
       "Goldener Schlüsselfund",
       "Bukowski",
-      "Taler-Runde vor Horkheim",
+      "Rostiger Schlüsselfund am Steg",
       "Duell vor Horkheim",
-      "Rostiger Schlüsselfund",
+      "Taler-Runde an der Schleuse",
       "Schleuse Horkheim",
     ]);
     expect(new Set(CITY_FIELDS.map((field) => field.kind))).toEqual(
-      new Set(["normal", "event", "key", "encounter", "shop", "sluice", "night"]),
+      new Set(["normal", "event", "key", "encounter", "shop", "sluice", "night", "zoll"]),
     );
   });
 
@@ -170,10 +170,10 @@ describe("FamilieParty – Rundenkern", () => {
     atSteg.turnIndex = 0;
     let moved = rollFamilieParty(atSteg, nico.id, T + 10, () => 1 / 6);
     expect(moved.phase).toBe("gabelung");
-    moved = chooseFamiliePartyJunction(moved, nico.id, "local-laube", T + 11);
-    expect(moved.positions[nico.id]).toBe("local-laube");
-    expect(moved.lastMove?.shortcut).toContain("Laube");
-    expect(moved.lastMove?.path).toEqual([4, 7]);
+    moved = chooseFamiliePartyJunction(moved, nico.id, "local-scheuerberg", T + 11);
+    expect(moved.positions[nico.id]).toBe("local-scheuerberg");
+    expect(moved.lastMove?.shortcut).toContain("Neckarsteg");
+    expect(moved.lastMove?.path).toEqual([4, 9]);
   });
 
   it("zeigt die Laterne bei Gleichstand allen Führenden", () => {
