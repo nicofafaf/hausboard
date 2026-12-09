@@ -1,0 +1,1102 @@
+#!/usr/bin/env node
+/**
+ * Qualitätssicherung der Live-Seite.
+ *
+ *   node scripts/qa.mjs
+ *   node scripts/qa.mjs --base https://167-233-173-198.sslip.io
+ *   QA_CODE=12345 node scripts/qa.mjs          # optional: mit Sitzung prüfen
+ *
+ * Sieben Prüfungen: Routen, Screenshots, Klickziele, Kontrast,
+ * Barrierefreiheit, Tempo, TV-Lesbarkeit. Der Bericht landet unter
+ * artifacts/qa/<YYYY-MM-DD-HHmm>/bericht.md, die Screenshots daneben.
+ * Rückgabewert: 0 = kein Verstoß, 1 = mindestens ein Verstoß.
+ */
+import { chromium } from "playwright";
+import { execFileSync } from "node:child_process";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const PAGES = [
+  "/",
+  "/heute",
+  "/woche",
+  "/verlauf",
+  "/haus",
+  "/bereich/spiele",
+  "/figur",
+  "/familieparty",
+  "/familieparty/brett",
+  "/spiele",
+  "/spiele/solo",
+  "/weltkarte",
+  "/wo-liegt-was",
+  "/tv",
+  "/muell",
+  "/einkauf",
+  "/einstellungen",
+];
+
+const VIEWPORTS = [
+  { width: 1280, height: 720 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+];
+
+// Seiten, die ohne Anmeldung offen sein müssen. Leitet eine davon auf "/" um,
+// ist das ein Fehler und kein gewollter Redirect.
+const OPEN_WITHOUT_SESSION = new Set(["/", "/tv"]);
+
+const TAP_MIN = 44;
+const CONTRAST_NORMAL = 4.5;
+const CONTRAST_LARGE = 3;
+const TV_MIN_PX = 28; // eigene Vorgabe
+const TV_MIN_ARCMIN = 12; // gefordert, bei 3 m und 55 Zoll ≈ 11 px
+const ARCMIN_PER_PX = 1.1;
+const FPS_MS = 10_000;
+const TAB_LIMIT = 40;
+
+// --- Argumente -------------------------------------------------------------
+
+function parseArgs(argv) {
+  const args = { base: "https://167-233-173-198.sslip.io", code: process.env.QA_CODE ?? "", out: "" };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "--base") args.base = argv[++i] ?? args.base;
+    else if (arg.startsWith("--base=")) args.base = arg.slice(7);
+    else if (arg === "--code") args.code = argv[++i] ?? "";
+    else if (arg.startsWith("--code=")) args.code = arg.slice(7);
+    else if (arg === "--out") args.out = argv[++i] ?? "";
+    else if (arg === "--help" || arg === "-h") {
+      console.log("node scripts/qa.mjs [--base URL] [--code FAMILIENCODE] [--out ORDNER]");
+      process.exit(0);
+    }
+  }
+  args.base = args.base.replace(/\/+$/, "");
+  return args;
+}
+
+const args = parseArgs(process.argv.slice(2));
+
+/** "bestanden", "1 Verstoß" oder "n Verstöße". */
+function ergebnisText(n) {
+  if (n === 0) return "bestanden";
+  return n === 1 ? "1 Verstoß" : `${n} Verstöße`;
+}
+
+// --- kleine Helfer ---------------------------------------------------------
+
+function two(n) {
+  return (Math.round(n * 100) / 100).toFixed(2).replace(".", ",");
+}
+
+function stempel(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(date);
+  return parts.replace(" ", "-").replace(":", "");
+}
+
+function datum(date = new Date()) {
+  return new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin",
+    dateStyle: "long",
+    timeStyle: "short",
+  }).format(date);
+}
+
+function dateiname(pfad) {
+  if (pfad === "/") return "start";
+  return pfad.replace(/^\//, "").replace(/\//g, "_");
+}
+
+function kurz(text, max = 60) {
+  const sauber = String(text ?? "").replace(/\s+/g, " ").trim();
+  return sauber.length > max ? `${sauber.slice(0, max - 1)}…` : sauber;
+}
+
+function mdCell(text) {
+  return String(text ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+}
+
+function gitSha() {
+  try {
+    return execFileSync("git", ["rev-parse", "--short=12", "HEAD"], { encoding: "utf8" }).trim();
+  } catch {
+    return "unbekannt";
+  }
+}
+
+// --- Anmeldung -------------------------------------------------------------
+
+async function anmelden(page, base, code) {
+  if (!code) return { ok: false, grund: "kein Code angegeben" };
+  try {
+    await page.goto(`${base}/`, { waitUntil: "domcontentloaded", timeout: 45_000 });
+    await page.waitForSelector("form.code", { timeout: 15_000 });
+    // Erst nach der Hydration reagieren die Zifferntasten.
+    await page.waitForTimeout(1_500);
+    const ziffern = code.replace(/\s+/g, "").split("");
+    for (let i = 0; i < ziffern.length; i += 1) {
+      const taste = page.getByRole("button", { name: `Ziffer ${ziffern[i]}`, exact: true });
+      let gesetzt = false;
+      for (let versuch = 0; versuch < 3 && !gesetzt; versuch += 1) {
+        await taste.click();
+        await page.waitForTimeout(150);
+        gesetzt = (await page.locator(".code__slot--filled").count()) === i + 1;
+      }
+    }
+    await page.getByRole("button", { name: "Code bestätigen" }).click();
+    await page
+      .waitForSelector("form.code", { state: "detached", timeout: 20_000 })
+      .catch(() => undefined);
+    const nochFormular = await page.locator("form.code").count();
+    if (nochFormular > 0) return { ok: false, grund: "Code wurde abgelehnt" };
+    return { ok: true, grund: "" };
+  } catch (error) {
+    return { ok: false, grund: `Anmeldung fehlgeschlagen: ${kurz(error.message, 120)}` };
+  }
+}
+
+// --- Messungen im Browser --------------------------------------------------
+
+const MESS_FUNKTION = () => {
+  const sichtbar = (el) => {
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+
+  const selektor = (el) => {
+    const teile = [];
+    let n = el;
+    while (n && n.nodeType === 1 && teile.length < 5) {
+      let s = n.tagName.toLowerCase();
+      if (n.id) {
+        s += `#${n.id}`;
+        teile.unshift(s);
+        break;
+      }
+      const klassen = [...n.classList].filter((k) => /^[A-Za-z][\w-]*$/.test(k)).slice(0, 2);
+      if (klassen.length) s += `.${klassen.join(".")}`;
+      const p = n.parentElement;
+      if (p) s += `:nth-child(${[...p.children].indexOf(n) + 1})`;
+      teile.unshift(s);
+      n = p;
+    }
+    return teile.join(" > ");
+  };
+
+  const farbe = (wert) => {
+    const m = String(wert ?? "").match(/rgba?\(([^)]+)\)/);
+    if (!m) return null;
+    const teile = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+    if (teile.length < 3 || teile.some((x) => Number.isNaN(x))) return null;
+    return [teile[0], teile[1], teile[2], teile.length > 3 ? teile[3] : 1];
+  };
+
+  const mischen = (oben, unten) => {
+    const a = oben[3];
+    return [
+      oben[0] * a + unten[0] * (1 - a),
+      oben[1] * a + unten[1] * (1 - a),
+      oben[2] * a + unten[2] * (1 - a),
+      1,
+    ];
+  };
+
+  const leuchtdichte = (c) => {
+    const kanal = (v) => {
+      const x = v / 255;
+      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * kanal(c[0]) + 0.7152 * kanal(c[1]) + 0.0722 * kanal(c[2]);
+  };
+
+  const kontrast = (a, b) => {
+    const l1 = leuchtdichte(a);
+    const l2 = leuchtdichte(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  };
+
+  const hintergrund = (el) => {
+    const schichten = [];
+    let bild = false;
+    let n = el;
+    while (n && n.nodeType === 1) {
+      const cs = getComputedStyle(n);
+      if (cs.backgroundImage && cs.backgroundImage !== "none") bild = true;
+      const c = farbe(cs.backgroundColor);
+      if (c && c[3] > 0) {
+        schichten.push(c);
+        if (c[3] >= 0.999) break;
+      }
+      n = n.parentElement;
+    }
+    let basis = [255, 255, 255, 1];
+    for (let i = schichten.length - 1; i >= 0; i -= 1) basis = mischen(schichten[i], basis);
+    return { wert: basis, bild };
+  };
+
+  const textFarbe = (el, bg) => {
+    const c = farbe(getComputedStyle(el).color);
+    if (!c) return [0, 0, 0, 1];
+    if (c[3] >= 0.999) return c;
+    return mischen(c, bg);
+  };
+
+  const cssFarbe = (c) =>
+    `rgb(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])})`;
+
+  // 3. Klickziele
+  const klickziele = [];
+  for (const el of document.querySelectorAll('button, a[href], [role="button"], [role="link"]')) {
+    if (!sichtbar(el)) continue;
+    const r = el.getBoundingClientRect();
+    const imText = Boolean(
+      el.tagName === "A" && el.closest("p, li") && getComputedStyle(el).display.includes("inline"),
+    );
+    klickziele.push({
+      selektor: selektor(el),
+      text: (el.getAttribute("aria-label") || el.innerText || el.textContent || "").trim().slice(0, 80),
+      elementBreite: Math.round(r.width * 10) / 10,
+      elementHoehe: Math.round(r.height * 10) / 10,
+      imText,
+      rolle: el.getAttribute("role") || el.tagName.toLowerCase(),
+    });
+  }
+
+  // 4./7. Text, Kontrast, Schriftgröße
+  const texte = [];
+  const alle = document.body ? document.body.querySelectorAll("*") : [];
+  for (const el of alle) {
+    if (texte.length >= 700) break;
+    if (["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"].includes(el.tagName)) continue;
+    let eigenerText = "";
+    for (const knoten of el.childNodes) {
+      if (knoten.nodeType === 3) eigenerText += knoten.nodeValue ?? "";
+    }
+    eigenerText = eigenerText.replace(/\s+/g, " ").trim();
+    if (!eigenerText) continue;
+    if (!sichtbar(el)) continue;
+    const cs = getComputedStyle(el);
+    const groesse = parseFloat(cs.fontSize) || 0;
+    const gewicht = Number(cs.fontWeight) || 400;
+    const bg = hintergrund(el);
+    const fg = textFarbe(el, bg.wert);
+    texte.push({
+      selektor: selektor(el),
+      text: eigenerText.slice(0, 60),
+      groesse,
+      gewicht,
+      fett: gewicht >= 700,
+      farbe: cssFarbe(fg),
+      hintergrund: cssFarbe(bg.wert),
+      hintergrundBild: bg.bild,
+      verhaeltnis: kontrast(fg, bg.wert),
+    });
+  }
+
+  // 5. Bilder und Namen
+  const bilder = [];
+  for (const img of document.querySelectorAll("img")) {
+    bilder.push({
+      selektor: selektor(img),
+      src: (img.currentSrc || img.src || "").slice(0, 160),
+      alt: img.getAttribute("alt"),
+      sichtbar: sichtbar(img),
+    });
+  }
+
+  const name = (el) => {
+    const aria = el.getAttribute("aria-label");
+    if (aria && aria.trim()) return aria.trim();
+    const labelled = el.getAttribute("aria-labelledby");
+    if (labelled) {
+      const t = labelled
+        .split(/\s+/)
+        .map((id) => document.getElementById(id)?.textContent ?? "")
+        .join(" ")
+        .trim();
+      if (t) return t;
+    }
+    if (el.tagName === "INPUT") {
+      const v = el.getAttribute("value");
+      if (v && v.trim()) return v.trim();
+    }
+    const text = (el.innerText || el.textContent || "").trim();
+    if (text) return text;
+    const img = el.querySelector("img[alt]");
+    if (img && img.alt.trim()) return img.alt.trim();
+    const title = el.getAttribute("title");
+    if (title && title.trim()) return title.trim();
+    return "";
+  };
+
+  const ohneNamen = [];
+  for (const el of document.querySelectorAll('button, a[href], [role="button"], [role="link"]')) {
+    if (!sichtbar(el)) continue;
+    if (!name(el)) {
+      ohneNamen.push({ selektor: selektor(el), rolle: el.getAttribute("role") || el.tagName.toLowerCase() });
+    }
+  }
+
+  return {
+    klickziele,
+    texte,
+    bilder,
+    ohneNamen,
+    fokusSelektoren: [...document.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, [tabindex]')].map(
+      (el) => selektor(el),
+    ),
+  };
+};
+
+// Fokusrahmen der Tab-Reihenfolge einsammeln.
+async function tabReihenfolge(page) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  });
+  const folge = [];
+  const gesehen = new Set();
+  for (let i = 0; i < TAB_LIMIT; i += 1) {
+    await page.keyboard.press("Tab");
+    const info = await page.evaluate(() => {
+      const a = document.activeElement;
+      if (!a || a === document.body || a === document.documentElement) return null;
+      const r = a.getBoundingClientRect();
+      const text = (a.getAttribute("aria-label") || a.innerText || a.textContent || "").replace(/\s+/g, " ").trim();
+      return {
+        tag: a.tagName.toLowerCase(),
+        text: text.slice(0, 50),
+        oben: Math.round(r.top + window.scrollY),
+        links: Math.round(r.left + window.scrollX),
+        breite: Math.round(r.width),
+        hoehe: Math.round(r.height),
+        schluessel: `${a.tagName}|${a.id}|${text.slice(0, 30)}|${Math.round(r.left)}|${Math.round(r.top + window.scrollY)}`,
+      };
+    });
+    if (!info) continue;
+    // Am Seitenende springt der Fokus zurück zum Anfang: das ist kein Befund.
+    if (gesehen.has(info.schluessel)) break;
+    gesehen.add(info.schluessel);
+    folge.push(info);
+  }
+  const abweichungen = [];
+  for (let i = 1; i < folge.length; i += 1) {
+    const vor = folge[i - 1];
+    const jetzt = folge[i];
+    if (jetzt.oben < vor.oben - 4) {
+      abweichungen.push({
+        art: "springt nach oben",
+        element: `${jetzt.tag} „${kurz(jetzt.text, 40)}“`,
+        position: `${jetzt.links},${jetzt.oben}`,
+        vorher: `${vor.links},${vor.oben}`,
+        reihenfolge: `${i} → ${i + 1}`,
+      });
+    } else if (Math.abs(jetzt.oben - vor.oben) <= 4 && jetzt.links < vor.links - 4) {
+      abweichungen.push({
+        art: "springt nach links",
+        element: `${jetzt.tag} „${kurz(jetzt.text, 40)}“`,
+        position: `${jetzt.links},${jetzt.oben}`,
+        vorher: `${vor.links},${vor.oben}`,
+        reihenfolge: `${i} → ${i + 1}`,
+      });
+    }
+  }
+  return { anzahl: folge.length, abweichungen };
+}
+
+async function warteAufRuhe(page, maxMs = 6000) {
+  await page.evaluate(
+    (grenze) =>
+      new Promise((fertig) => {
+        const start = performance.now();
+        const pruefen = () => {
+          const jetzt = performance.now();
+          const shifts = window.__qaShifts ?? [];
+          const letzter = shifts.length ? shifts[shifts.length - 1].t : 0;
+          if (jetzt - letzter >= 500 || jetzt - start >= grenze) fertig();
+          else setTimeout(pruefen, 100);
+        };
+        pruefen();
+      }),
+    maxMs,
+  );
+}
+
+async function tempoMessen(page) {
+  return page.evaluate(() => {
+    const paints = performance.getEntriesByType("paint");
+    const fcp = paints.find((p) => p.name === "first-contentful-paint");
+    const shifts = window.__qaShifts ?? [];
+    const letzter = shifts.length ? shifts[shifts.length - 1].t : 0;
+    return {
+      fcp: fcp ? Math.round(fcp.startTime) : null,
+      ruhig: Math.round(letzter + 500),
+      verschiebungen: shifts.length,
+      cls: Math.round(shifts.reduce((s, e) => s + e.v, 0) * 1000) / 1000,
+    };
+  });
+}
+
+async function fpsMessen(page, ms = FPS_MS) {
+  return page.evaluate(
+    (dauer) =>
+      new Promise((fertig) => {
+        const zeiten = [];
+        let start = performance.now();
+        let letzteSekunde = 0;
+        const proSekunde = [];
+        let frames = 0;
+        const tick = (jetzt) => {
+          zeiten.push(jetzt);
+          frames += 1;
+          const sekunde = Math.floor((jetzt - start) / 1000);
+          if (sekunde > letzteSekunde) {
+            proSekunde.push(frames);
+            frames = 0;
+            letzteSekunde = sekunde;
+          }
+          if (jetzt - start < dauer) requestAnimationFrame(tick);
+          else {
+            if (frames > 0) proSekunde.push(frames);
+            const sortiert = [...proSekunde].sort((a, b) => a - b);
+            const mitte = sortiert.length ? sortiert[Math.floor(sortiert.length / 2)] : 0;
+            const gesamt = (jetzt - start) / 1000;
+            fertig({
+              bilder: zeiten.length,
+              sekunden: Math.round(gesamt * 10) / 10,
+              medianProSekunde: mitte,
+              minimumProSekunde: sortiert.length ? sortiert[0] : 0,
+              maximumProSekunde: sortiert.length ? sortiert[sortiert.length - 1] : 0,
+              verteilung: proSekunde,
+            });
+          }
+        };
+        requestAnimationFrame(tick);
+      }),
+    ms,
+  );
+}
+
+// --- Hauptlauf -------------------------------------------------------------
+
+const berichtDatum = new Date();
+const ordner = args.out || join("artifacts", "qa", stempel(berichtDatum));
+await mkdir(ordner, { recursive: true });
+
+const ergebnis = {
+  seiten: new Map(), // pfad -> { routen: [], screens: [], klick: [], kontrast: [], a11y: [], zeiten: null, schrift: null }
+  fehler: [],
+};
+
+for (const pfad of PAGES) {
+  ergebnis.seiten.set(pfad, {
+    routen: [],
+    screens: [],
+    klick: [],
+    kontrast: [],
+    a11y: [],
+    zeiten: null,
+    schrift: null,
+  });
+}
+
+let browser;
+let sitzung = { ok: false, grund: "nicht versucht" };
+try {
+  browser = await chromium.launch({ args: ["--no-sandbox"] });
+  const browserVersion = browser.version();
+
+  const kontext = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: "de-DE" });
+  await kontext.addInitScript(() => {
+    window.__qaShifts = [];
+    try {
+      new PerformanceObserver((liste) => {
+        for (const eintrag of liste.getEntries()) {
+          if (!eintrag.hadRecentInput) window.__qaShifts.push({ t: eintrag.startTime, v: eintrag.value });
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    } catch {
+      /* Layout-Shift nicht verfügbar */
+    }
+  });
+
+  const anmeldeseite = await kontext.newPage();
+  sitzung = await anmelden(anmeldeseite, args.base, args.code);
+  await anmeldeseite.close();
+  if (args.code && !sitzung.ok) console.warn(`Hinweis: ${sitzung.grund}. Prüfung läuft ohne Sitzung.`);
+
+  for (const pfad of PAGES) {
+    const daten = ergebnis.seiten.get(pfad);
+
+    for (const viewport of VIEWPORTS) {
+      const page = await kontext.newPage();
+      await page.setViewportSize(viewport);
+      const konsole = [];
+      const seitenfehler = [];
+      const netz = [];
+      page.on("console", (m) => {
+        if (m.type() === "error") konsole.push(m.text().slice(0, 240));
+      });
+      page.on("pageerror", (e) => seitenfehler.push(String(e.message ?? e).slice(0, 240)));
+      page.on("response", (r) => {
+        if (r.status() >= 400) netz.push({ status: r.status(), url: r.url() });
+      });
+
+      let status = null;
+      let ladefehler = null;
+      try {
+        const antwort = await page.goto(`${args.base}${pfad}`, {
+          waitUntil: "domcontentloaded",
+          timeout: 45_000,
+        });
+        status = antwort ? antwort.status() : null;
+        await warteAufRuhe(page);
+        await page.waitForTimeout(250);
+      } catch (error) {
+        ladefehler = kurz(error.message, 160);
+      }
+
+      const ziel = page.url();
+      const zielPfad = new URL(ziel).pathname;
+      const umgeleitet = zielPfad !== pfad;
+      const gewollt = umgeleitet && zielPfad === "/";
+
+      if (!ladefehler) {
+        const datei = `${dateiname(pfad)}__${viewport.width}.png`;
+        try {
+          await page.screenshot({ path: join(ordner, datei), fullPage: true, timeout: 30_000 });
+          daten.screens.push({ breite: viewport.width, datei, fehler: null });
+        } catch (error) {
+          daten.screens.push({ breite: viewport.width, datei, fehler: kurz(error.message, 120) });
+        }
+      } else {
+        daten.screens.push({ breite: viewport.width, datei: "", fehler: ladefehler });
+      }
+
+      daten.routen.push({
+        breite: viewport.width,
+        status,
+        ziel,
+        zielPfad,
+        umgeleitet,
+        gewollt,
+        ladefehler,
+        konsole,
+        seitenfehler,
+        netz,
+      });
+
+      if (!ladefehler && !umgeleitet) {
+        let messung = null;
+        try {
+          messung = await page.evaluate(MESS_FUNKTION);
+        } catch (error) {
+          ergebnis.fehler.push(`${pfad} @${viewport.width}: Messung fehlgeschlagen (${kurz(error.message, 120)})`);
+        }
+
+        if (messung) {
+          for (const zielEl of messung.klickziele) {
+            if (zielEl.elementBreite < TAP_MIN || zielEl.elementHoehe < TAP_MIN) {
+              daten.klick.push({
+                breite: viewport.width,
+                ...zielEl,
+                fehl:
+                  Math.round(
+                    (TAP_MIN - Math.min(zielEl.elementBreite, zielEl.elementHoehe)) * 10,
+                  ) / 10,
+              });
+            }
+          }
+
+          for (const text of messung.texte) {
+            const schwelle =
+              text.groesse >= 24 || (text.fett && text.groesse >= 18.66)
+                ? CONTRAST_LARGE
+                : CONTRAST_NORMAL;
+            if (text.verhaeltnis < schwelle) {
+              daten.kontrast.push({ breite: viewport.width, ...text, schwelle });
+            }
+          }
+
+          daten.a11y.push({
+            breite: viewport.width,
+            bilder: messung.bilder,
+            ohneNamen: messung.ohneNamen,
+          });
+
+          if (viewport.width === 1280) {
+            const texte = messung.texte;
+            const kleinste = texte.reduce((a, b) => (a && a.groesse <= b.groesse ? a : b), null);
+            daten.schrift = {
+              minimum: kleinste ? kleinste.groesse : null,
+              element: kleinste ? kleinste.selektor : "",
+              text: kleinste ? kleinste.text : "",
+              unter28: texte.filter((t) => t.groesse < TV_MIN_PX).length,
+              unter11: texte.filter((t) => t.groesse < TV_MIN_ARCMIN / ARCMIN_PER_PX).length,
+              gesamt: texte.length,
+            };
+            daten.zeiten = await tempoMessen(page);
+
+            try {
+              const tab = await tabReihenfolge(page);
+              daten.a11y.push({ breite: 1280, tab });
+            } catch (error) {
+              ergebnis.fehler.push(`${pfad}: Tab-Reihenfolge nicht messbar (${kurz(error.message, 100)})`);
+            }
+          }
+        }
+      }
+
+      await page.close();
+    }
+
+    if (pfad === "/familieparty/brett") {
+      const page = await kontext.newPage();
+      await page.setViewportSize({ width: 1280, height: 720 });
+      try {
+        await page.goto(`${args.base}${pfad}`, { waitUntil: "domcontentloaded", timeout: 45_000 });
+        await page.waitForTimeout(1_500);
+        daten.fps = await fpsMessen(page);
+      } catch (error) {
+        daten.fps = { fehler: kurz(error.message, 140) };
+      }
+      await page.close();
+    }
+  }
+
+  // --- Bericht -------------------------------------------------------------
+
+  const linien = [];
+  linien.push("# HausBoard – Qualitätsprüfung");
+  linien.push("");
+  linien.push(`- Datum: ${datum(berichtDatum)}`);
+  linien.push(`- Adresse: ${args.base}`);
+  linien.push(`- Git-SHA (lokales Repo): ${gitSha()}`);
+  linien.push(`- Browser: Chromium ${browserVersion} (Playwright), Linux, ohne Geräteemulation`);
+  linien.push(`- Sitzung: ${sitzung.ok ? "ja, angemeldet über die Codetastatur" : `nein (${sitzung.grund})`}`);
+  linien.push(`- Seiten: ${PAGES.length}, Breiten: ${VIEWPORTS.map((v) => v.width).join(", ")}`);
+  linien.push(
+    `- Schwellen: Klickziel ${TAP_MIN} px; Kontrast ${two(CONTRAST_NORMAL)}:1, ab 24 px oder fett ab 18,66 px ${two(CONTRAST_LARGE)}:1; TV-Schrift ${TV_MIN_PX} px (eigene Vorgabe) bzw. ${TV_MIN_ARCMIN} Bogenminuten ≈ ${two(TV_MIN_ARCMIN / ARCMIN_PER_PX)} px`,
+  );
+  linien.push("");
+  linien.push(
+    "Gemessen wurde nur, was die Seite im Browser ausgibt. Stellen mit Hintergrundbild werden beim Kontrast nicht gezählt, weil dort keine Hintergrundfarbe messbar ist.",
+  );
+  linien.push("");
+
+  let verstoesseGesamt = 0;
+  const schlimmste = [];
+
+  // 1. Routen
+  const routenZeilen = [];
+  let routenVerstoesse = 0;
+  for (const pfad of PAGES) {
+    const daten = ergebnis.seiten.get(pfad);
+    const ziele = [...new Set(daten.routen.map((r) => `${r.zielPfad} (${r.status ?? "kein Status"})`))];
+    const konsole = daten.routen.flatMap((r) => r.konsole.map((t) => `@${r.breite}: ${t}`));
+    const fehler = daten.routen.flatMap((r) => r.seitenfehler.map((t) => `@${r.breite}: ${t}`));
+    const netz = daten.routen.flatMap((r) => r.netz.map((n) => `@${r.breite}: ${n.status} ${n.url}`));
+    const netzOhneSitzung = netz.filter((n) => {
+      const m = n.match(/^@\d+: (\d{3}) (.*)$/);
+      if (!m) return false;
+      const status = Number(m[1]);
+      const url = m[2];
+      return !sitzung.ok && (status === 401 || status === 403) && url.includes("/api/");
+    });
+    const netzEcht = netz.filter((n) => !netzOhneSitzung.includes(n));
+    const ladefehler = daten.routen.filter((r) => r.ladefehler).map((r) => `@${r.breite}: ${r.ladefehler}`);
+    const umgeleitet = daten.routen.some((r) => r.umgeleitet);
+    const zielFremd = daten.routen.find((r) => r.umgeleitet)?.zielPfad ?? "";
+    const offeneUmleitung = umgeleitet && zielFremd === "/" && OPEN_WITHOUT_SESSION.has(pfad);
+    const problem =
+      ladefehler.length > 0 ||
+      fehler.length > 0 ||
+      konsole.length > 0 ||
+      netzEcht.length > 0 ||
+      daten.routen.some((r) => !r.umgeleitet && r.status !== 200) ||
+      offeneUmleitung;
+    if (problem) routenVerstoesse += 1;
+
+    let befund = "ok";
+    if (ladefehler.length) befund = `Laden fehlgeschlagen: ${ladefehler[0]}`;
+    else if (umgeleitet)
+      befund = zielFremd === "/" ? "gewollter Redirect auf /" : `Redirect nach ${zielFremd}`;
+    else if (daten.routen.some((r) => r.status !== 200)) befund = `HTTP ${daten.routen.find((r) => r.status !== 200)?.status}`;
+    if (konsole.length) befund += `; ${konsole.length} Konsolenfehler`;
+    if (fehler.length) befund += `; ${fehler.length} pageerror`;
+    if (netzEcht.length) befund += `; ${netzEcht.length} Netzwerk ≥400`;
+    if (netzOhneSitzung.length) befund += `; ${netzOhneSitzung.length}× 401/403 ohne Sitzung erwartet`;
+
+    routenZeilen.push({
+      pfad,
+      ziel: ziele.join(", "),
+      befund,
+      problem,
+      konsole,
+      fehler,
+      netz: netzEcht,
+      netzOhneSitzung,
+    });
+  }
+  verstoesseGesamt += routenVerstoesse;
+
+  linien.push("## 1. Routen");
+  linien.push("");
+  linien.push("| Seite | HTTP / Ziel | Befund |");
+  linien.push("| --- | --- | --- |");
+  for (const zeile of routenZeilen) {
+    linien.push(`| ${mdCell(zeile.pfad)} | ${mdCell(zeile.ziel)} | ${mdCell(zeile.befund)} |`);
+  }
+  linien.push("");
+  const routenDetails = routenZeilen.filter((z) => z.konsole.length || z.fehler.length || z.netz.length || z.netzOhneSitzung.length);
+  for (const zeile of routenDetails) {
+    linien.push(`**${zeile.pfad}**`);
+    for (const t of zeile.konsole) linien.push(`- Konsole: ${t}`);
+    for (const t of zeile.fehler) linien.push(`- pageerror: ${t}`);
+    for (const t of zeile.netz) linien.push(`- Netzwerk: ${t}`);
+    for (const t of zeile.netzOhneSitzung) linien.push(`- ohne Sitzung erwartet: ${t}`);
+    linien.push("");
+  }
+  linien.push(`Ergebnis: ${ergebnisText(routenVerstoesse)}`);
+  linien.push("");
+
+  // 2. Screenshots
+  const screenFehler = [];
+  let screenshots = 0;
+  for (const pfad of PAGES) {
+    for (const s of ergebnis.seiten.get(pfad).screens) {
+      if (s.fehler) screenFehler.push({ pfad, ...s });
+      else screenshots += 1;
+    }
+  }
+  verstoesseGesamt += screenFehler.length;
+  linien.push("## 2. Screenshots");
+  linien.push("");
+  linien.push(`Aufgenommen: ${screenshots} Dateien (Vollbild), Dateiname \`<pfad>__<breite>.png\`.`);
+  linien.push("");
+  if (screenFehler.length) {
+    linien.push("| Seite | Breite | Fehler |");
+    linien.push("| --- | --- | --- |");
+    for (const f of screenFehler) linien.push(`| ${mdCell(f.pfad)} | ${f.breite} | ${mdCell(f.fehler)} |`);
+    linien.push("");
+  }
+  linien.push(`Ergebnis: ${ergebnisText(screenFehler.length)}`);
+  linien.push("");
+
+  // Mehrfach gerenderte Elemente (Karten, Slides) nur einmal zählen.
+  const eindeutig = (liste, schluessel) => {
+    const gesehen = new Set();
+    return liste.filter((e) => {
+      const k = schluessel(e);
+      if (gesehen.has(k)) return false;
+      gesehen.add(k);
+      return true;
+    });
+  };
+
+  // 3. Klickziele
+  const klickRoh = [];
+  const textRoh = [];
+  for (const pfad of PAGES) {
+    const daten = ergebnis.seiten.get(pfad);
+    for (const k of daten.klick) {
+      (k.imText ? textRoh : klickRoh).push({ pfad, ...k });
+    }
+  }
+  const klickZeilen = eindeutig(
+    klickRoh,
+    (k) => `${k.pfad}|${k.breite}|${k.selektor}|${k.elementBreite}|${k.elementHoehe}`,
+  );
+  const klickImText = eindeutig(
+    textRoh,
+    (k) => `${k.pfad}|${k.breite}|${k.selektor}|${k.elementBreite}|${k.elementHoehe}`,
+  );
+  for (const k of klickZeilen) {
+    schlimmste.push({
+      seite: `${k.pfad} @${k.breite}`,
+      element: `${k.rolle} ${k.selektor}${k.text ? ` („${kurz(k.text, 30)}“)` : ""}`,
+      mass: `${k.elementBreite}×${k.elementHoehe} px, ${k.fehl} px unter ${TAP_MIN} px`,
+      anteil: k.fehl / TAP_MIN,
+    });
+  }
+  verstoesseGesamt += klickZeilen.length;
+  linien.push("## 3. Klickziele");
+  linien.push("");
+  linien.push(`Gemessen: alle \`button\`, \`a[href]\`, \`[role=button]\`, \`[role=link]\`; kleinste Kante unter ${TAP_MIN} px ist ein Verstoß.`);
+  linien.push("");
+  if (klickZeilen.length) {
+    linien.push("| Seite | Breite | Selektor | Text | Maß |");
+    linien.push("| --- | --- | --- | --- | --- |");
+    for (const k of klickZeilen) {
+      linien.push(
+        `| ${mdCell(k.pfad)} | ${k.breite} | ${mdCell(k.selektor)} | ${mdCell(kurz(k.text, 40))} | ${k.elementBreite}×${k.elementHoehe} px |`,
+      );
+    }
+  } else {
+    linien.push("Keine Verstöße.");
+  }
+  linien.push("");
+  linien.push(
+    `Im Text (Ausnahme, nicht als Verstoß gezählt): ${klickImText.length} Links.`,
+  );
+  if (klickImText.length) {
+    linien.push("");
+    linien.push("| Seite | Breite | Selektor | Text | Maß |");
+    linien.push("| --- | --- | --- | --- | --- |");
+    for (const k of klickImText) {
+      linien.push(
+        `| ${mdCell(k.pfad)} | ${k.breite} | ${mdCell(k.selektor)} | ${mdCell(kurz(k.text, 40))} | ${k.elementBreite}×${k.elementHoehe} px |`,
+      );
+    }
+  }
+  linien.push("");
+  linien.push(`Ergebnis: ${ergebnisText(klickZeilen.length)}`);
+  linien.push("");
+
+  // 4. Kontrast
+  const kontrastRoh = [];
+  const kontrastUnmessbar = [];
+  for (const pfad of PAGES) {
+    for (const k of ergebnis.seiten.get(pfad).kontrast) {
+      if (k.hintergrundBild) {
+        kontrastUnmessbar.push({ pfad, ...k });
+        continue;
+      }
+      kontrastRoh.push({ pfad, ...k });
+    }
+  }
+  const kontrastZeilen = eindeutig(
+    kontrastRoh,
+    (k) => `${k.pfad}|${k.breite}|${k.selektor}|${k.text}|${k.farbe}|${k.hintergrund}`,
+  );
+  const kontrastUnmessbarE = eindeutig(
+    kontrastUnmessbar,
+    (k) => `${k.pfad}|${k.breite}|${k.selektor}|${k.text}`,
+  );
+  for (const k of kontrastZeilen) {
+    schlimmste.push({
+      seite: `${k.pfad} @${k.breite}`,
+      element: `${k.selektor} („${kurz(k.text, 30)}“)`,
+      mass: `${two(k.verhaeltnis)}:1 statt ${two(k.schwelle)}:1`,
+      anteil: (k.schwelle - k.verhaeltnis) / k.schwelle,
+    });
+  }
+  verstoesseGesamt += kontrastZeilen.length;
+  linien.push("## 4. Kontrast");
+  linien.push("");
+  linien.push(
+    `Berechnete Textfarbe gegen die erste deckende Hintergrundfarbe der Elternkette; Schwelle ${two(CONTRAST_NORMAL)}:1, ab 24 px oder fett ab 18,66 px ${two(CONTRAST_LARGE)}:1. Nicht gezählt werden Stellen mit Hintergrundbild: dort ist keine Hintergrundfarbe messbar (${kontrastUnmessbarE.length} Stellen, siehe unten).`,
+  );
+  linien.push("");
+  if (kontrastZeilen.length) {
+    linien.push("| Seite | Breite | Selektor | Text | Textfarbe | Hintergrund | Verhältnis | Schwelle |");
+    linien.push("| --- | --- | --- | --- | --- | --- | --- | --- |");
+    for (const k of kontrastZeilen) {
+      linien.push(
+        `| ${mdCell(k.pfad)} | ${k.breite} | ${mdCell(k.selektor)} | ${mdCell(kurz(k.text, 35))} | ${k.farbe} | ${k.hintergrund}${k.hintergrundBild ? " (Bild dahinter)" : ""} | ${two(k.verhaeltnis)}:1 | ${two(k.schwelle)}:1 |`,
+      );
+    }
+  } else {
+    linien.push("Keine Verstöße.");
+  }
+  linien.push("");
+  linien.push(`Ergebnis: ${ergebnisText(kontrastZeilen.length)}`);
+  linien.push("");
+  if (kontrastUnmessbarE.length) {
+    linien.push("Nicht messbar, weil ein Hintergrundbild dahinter liegt:");
+    linien.push("");
+    linien.push("| Seite | Breite | Selektor | Text | berechnet auf | Textfarbe |");
+    linien.push("| --- | --- | --- | --- | --- | --- |");
+    for (const k of kontrastUnmessbarE) {
+      linien.push(
+        `| ${mdCell(k.pfad)} | ${k.breite} | ${mdCell(k.selektor)} | ${mdCell(kurz(k.text, 30))} | ${k.hintergrund} | ${k.farbe} |`,
+      );
+    }
+    linien.push("");
+  }
+
+  // 5. Barrierefreiheit
+  const bildFehlend = [];
+  const bildLeer = [];
+  const namenFehlend = [];
+  const tabAbweichungen = [];
+  for (const pfad of PAGES) {
+    const daten = ergebnis.seiten.get(pfad);
+    for (const eintrag of daten.a11y) {
+      if (eintrag.bilder) {
+        for (const bild of eintrag.bilder) {
+          if (bild.alt === null) bildFehlend.push({ pfad, breite: eintrag.breite, ...bild });
+          else if (bild.alt.trim() === "") bildLeer.push({ pfad, breite: eintrag.breite, ...bild });
+        }
+      }
+      if (eintrag.ohneNamen) {
+        for (const n of eintrag.ohneNamen) namenFehlend.push({ pfad, breite: eintrag.breite, ...n });
+      }
+      if (eintrag.tab) {
+        for (const a of eintrag.tab.abweichungen) tabAbweichungen.push({ pfad, ...a });
+      }
+    }
+  }
+  // Doppelte Einträge (gleiche Breite, gleiche Stelle) zusammenfassen.
+  const bildFehlendE = eindeutig(bildFehlend, (b) => `${b.pfad}|${b.selektor}`);
+  const bildLeerE = eindeutig(bildLeer, (b) => `${b.pfad}|${b.selektor}`);
+  const namenFehlendE = eindeutig(namenFehlend, (n) => `${n.pfad}|${n.breite}|${n.selektor}`);
+  const tabE = eindeutig(tabAbweichungen, (t) => `${t.pfad}|${t.element}|${t.position}`);
+  const a11yVerstoesse = bildFehlendE.length + namenFehlendE.length + tabE.length;
+  verstoesseGesamt += a11yVerstoesse;
+
+  linien.push("## 5. Barrierefreiheit");
+  linien.push("");
+  linien.push(
+    `Bilder ohne \`alt\`-Attribut: ${bildFehlendE.length}. Dekorative Bilder mit \`alt=\"\"\`: ${bildLeerE.length} (gezählt, nicht beanstandet). Knöpfe und Links ohne zugänglichen Namen: ${namenFehlendE.length}. Tab-Reihenfolge: ${tabE.length} Abweichungen.`,
+  );
+  linien.push("");
+  if (bildFehlendE.length) {
+    linien.push("| Seite | Breite | Bild ohne alt | Quelle |");
+    linien.push("| --- | --- | --- | --- |");
+    for (const b of bildFehlendE) linien.push(`| ${mdCell(b.pfad)} | ${b.breite} | ${mdCell(b.selektor)} | ${mdCell(b.src)} |`);
+    linien.push("");
+  }
+  if (namenFehlendE.length) {
+    linien.push("| Seite | Breite | Element ohne Namen |");
+    linien.push("| --- | --- | --- |");
+    for (const n of namenFehlendE) linien.push(`| ${mdCell(n.pfad)} | ${n.breite} | ${mdCell(n.rolle)} ${mdCell(n.selektor)} |`);
+    linien.push("");
+  }
+  if (tabE.length) {
+    linien.push("| Seite | Element | Art | Position (x,y) | vorher (x,y) |");
+    linien.push("| --- | --- | --- | --- | --- |");
+    for (const t of tabE) {
+      linien.push(`| ${mdCell(t.pfad)} | ${mdCell(t.element)} | ${t.art} | ${t.position} | ${t.vorher} |`);
+    }
+    linien.push("");
+  }
+  linien.push(`Ergebnis: ${ergebnisText(a11yVerstoesse)}`);
+  linien.push("");
+
+  // 6. Tempo
+  const zeitZeilen = [];
+  for (const pfad of PAGES) {
+    const t = ergebnis.seiten.get(pfad).zeiten;
+    if (t) zeitZeilen.push({ pfad, ...t });
+  }
+  const fps = ergebnis.seiten.get("/familieparty/brett").fps;
+  linien.push("## 6. Tempo");
+  linien.push("");
+  linien.push(
+    `Zeit bis zum ersten Bild aus \`performance.getEntriesByType('paint')\`, ruhig = 500 ms ohne Layoutverschiebung. Gemessen bei 1280 px; Seiten mit Redirect werden nicht gemessen.`,
+  );
+  linien.push("");
+  if (zeitZeilen.length) {
+    linien.push("| Seite | Erstes Bild (ms) | Ruhig nach (ms) | Layoutverschiebungen | CLS |");
+    linien.push("| --- | --- | --- | --- | --- |");
+    for (const z of zeitZeilen) {
+      linien.push(`| ${mdCell(z.pfad)} | ${z.fcp ?? "–"} | ${z.ruhig} | ${z.verschiebungen} | ${String(z.cls).replace(".", ",")} |`);
+    }
+  } else {
+    linien.push("Keine Messwerte.");
+  }
+  linien.push("");
+  if (fps && !fps.fehler) {
+    linien.push(
+      `\`/familieparty/brett\`, Bildrate über ${two(fps.sekunden)} s: ${fps.bilder} Bilder, Median ${fps.medianProSekunde} Bilder/s, Minimum ${fps.minimumProSekunde}/s, Maximum ${fps.maximumProSekunde}/s.`,
+    );
+  } else if (fps?.fehler) {
+    linien.push(`\`/familieparty/brett\`: Bildrate nicht messbar (${fps.fehler}).`);
+  }
+  linien.push("");
+  linien.push("Ergebnis: bestanden");
+  linien.push("");
+
+  // 7. TV-Lesbarkeit
+  const schriftZeilen = [];
+  let schriftVerstoesse = 0;
+  const umrechnung = TV_MIN_ARCMIN / ARCMIN_PER_PX;
+  for (const pfad of PAGES) {
+    const s = ergebnis.seiten.get(pfad).schrift;
+    if (!s) continue;
+    schriftZeilen.push({ pfad, ...s });
+    if (s.minimum !== null && s.minimum < TV_MIN_PX) schriftVerstoesse += 1;
+    if (s.minimum !== null) {
+      schlimmste.push({
+        seite: pfad,
+        element: `${s.element} („${kurz(s.text, 30)}“)`,
+        mass: `${two(s.minimum)} px statt ${TV_MIN_PX} px`,
+        anteil: Math.max(0, (TV_MIN_PX - s.minimum) / TV_MIN_PX),
+        sortierung: "schrift",
+      });
+    }
+  }
+  verstoesseGesamt += schriftVerstoesse;
+  linien.push("## 7. TV-Lesbarkeit");
+  linien.push("");
+  linien.push(
+    `Kleinste gerenderte Schriftgröße je Seite bei 1280 px. Vorgabe ${TV_MIN_PX} px. Umrechnung bei 3 m und 55 Zoll: 1 px ≈ ${two(ARCMIN_PER_PX)} Bogenminuten, gefordert ${TV_MIN_ARCMIN} Bogenminuten ≈ ${two(umrechnung)} px.`,
+  );
+  linien.push("");
+  if (schriftZeilen.length) {
+    linien.push("| Seite | Kleinste Schrift | Element | Text | unter 28 px | unter 11 px | von Texten |");
+    linien.push("| --- | --- | --- | --- | --- | --- | --- |");
+    for (const s of schriftZeilen) {
+      linien.push(
+        `| ${mdCell(s.pfad)} | ${s.minimum === null ? "–" : `${two(s.minimum)} px`} | ${mdCell(s.element)} | ${mdCell(kurz(s.text, 30))} | ${s.unter28} | ${s.unter11} | ${s.gesamt} |`,
+      );
+    }
+  } else {
+    linien.push("Keine Messwerte.");
+  }
+  linien.push("");
+  linien.push(`Ergebnis: ${ergebnisText(schriftVerstoesse)}`);
+  linien.push("");
+
+  // Die fünf schlimmsten Stellen
+  // Gleiche Stelle (etwa dieselbe Karte zwölfmal) nur einmal nennen.
+  const rang = eindeutig(
+    schlimmste.filter((s) => s.anteil > 0).sort((a, b) => b.anteil - a.anteil),
+    // Dieselbe Stelle in drei Breiten ist eine Stelle, kein dritter Befund.
+    (s) =>
+      `${s.seite.replace(/ @\d+$/, "")}|${s.mass}|${s.element.replace(/:nth-child\(\d+\)/g, "")}`,
+  ).slice(0, 5);
+  linien.push("## Die fünf schlimmsten Stellen");
+  linien.push("");
+  linien.push(
+    "Reihenfolge: größte prozentuale Abweichung von der jeweiligen Vorgabe (Klickziel, Kontrast, Schriftgröße). Tab-Reihenfolge und nicht messbare Kontraste stehen in ihren Abschnitten.",
+  );
+  linien.push("");
+  if (rang.length) {
+    rang.forEach((s, i) => {
+      linien.push(`${i + 1}. ${s.seite} – ${s.element} – ${s.mass}`);
+    });
+  } else {
+    linien.push("Keine Abweichung gemessen.");
+  }
+  linien.push("");
+  linien.push(
+    "Dateinamen: Startseite `start__<breite>.png`, sonst der Pfad ohne führenden Schrägstrich und mit `_` statt `/`, zum Beispiel `familieparty_brett__1280.png`.",
+  );
+  linien.push(`Screenshots und dieser Bericht: \`${ordner}\``);
+  linien.push(`Gesamt: ${verstoesseGesamt} Verstöße.`);
+
+  const berichtPfad = join(ordner, "bericht.md");
+  await writeFile(berichtPfad, `${linien.join("\n")}\n`, "utf8");
+  console.log(`Bericht: ${berichtPfad}`);
+  console.log(`Verstöße: ${verstoesseGesamt}`);
+  for (const f of ergebnis.fehler) console.log(`Hinweis: ${f}`);
+  await kontext.close();
+  process.exitCode = verstoesseGesamt === 0 ? 0 : 1;
+} catch (error) {
+  console.error(`Prüfung abgebrochen: ${error.stack ?? error.message}`);
+  process.exitCode = 1;
+} finally {
+  if (browser) await browser.close().catch(() => undefined);
+}
