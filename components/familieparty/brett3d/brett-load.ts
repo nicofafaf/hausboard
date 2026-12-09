@@ -1,0 +1,279 @@
+"use client";
+
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import {
+  brettAsset,
+  brettAssetFallback,
+  brettAssetPath,
+  measureBrettAsset,
+  type BrettAsset,
+  type BrettAssetId,
+  type BrettMeasurement,
+} from "@/lib/familieparty/brett-assets";
+import type { BrettProfile } from "@/lib/familieparty/brett-budget";
+
+/**
+ * Laden der Brett-Modelle.
+ *
+ * Der Decoder liegt lokal unter /vendor/draco (kein CDN). Jedes Asset wird
+ * einmal pro Fassung geladen und im Modul-Cache gehalten; die Geometrie wird
+ * auf das Sollmaß gebracht, die Mitte auf x/z = 0 gesetzt und die Unterkante
+ * auf y = 0. Fehlt eine Datei oder weicht sie über 5 % ab, gibt es keine
+ * Ausnahme, sondern einen Datensatz mit `fallback` – die Szene zeichnet dann
+ * eine Silhouette und das Spiel läuft weiter.
+ */
+
+/** Decoder lokal, aus public/vendor/draco. */
+const DRACO_PATH = "/vendor/draco/";
+
+let gltfLoader: GLTFLoader | null = null;
+let dracoLoader: DRACOLoader | null = null;
+
+function getDraco(): DRACOLoader {
+  if (!dracoLoader) {
+    dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath(DRACO_PATH);
+    dracoLoader.setDecoderConfig({ type: "wasm" });
+    dracoLoader.preload();
+  }
+  return dracoLoader;
+}
+
+function getLoader(): GLTFLoader {
+  if (!gltfLoader) {
+    gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(getDraco());
+  }
+  return gltfLoader;
+}
+
+export interface BrettSubmesh {
+  geometry: THREE.BufferGeometry;
+  material: THREE.Material;
+  /** Position des Meshes im normalisierten Asset-Raum. */
+  matrix: THREE.Matrix4;
+}
+
+export type BrettFallbackKind = "none" | "ersatzmodell" | "silhouette";
+
+export interface LoadedBrettAsset {
+  /** Angefragte id. */
+  requestedId: BrettAssetId;
+  /** Tatsächlich geladene id (bei Ersatzmodell abweichend). */
+  id: BrettAssetId;
+  label: string;
+  asset: BrettAsset;
+  submeshes: BrettSubmesh[];
+  measurement: BrettMeasurement | null;
+  triangles: number;
+  fallback: BrettFallbackKind;
+  note: string | null;
+  loadMs: number;
+}
+
+const settled = new Map<string, LoadedBrettAsset>();
+const pending = new Map<string, Promise<LoadedBrettAsset>>();
+
+function triangleCount(geometry: THREE.BufferGeometry): number {
+  const index = geometry.getIndex();
+  if (index) return index.count / 3;
+  const position = geometry.getAttribute("position");
+  return position ? position.count / 3 : 0;
+}
+
+/**
+ * Alle Meshes mit demselben Material werden zu einer Geometrie zusammengelegt.
+ * Aus 43 Würfel-Meshes werden so drei Draw Calls statt 43 – wichtig fürs Handy.
+ */
+function collectSubmeshes(root: THREE.Object3D): BrettSubmesh[] {
+  root.updateMatrixWorld(true);
+  const groups = new Map<string, { material: THREE.Material; geometries: THREE.BufferGeometry[] }>();
+  root.traverse((node) => {
+    const mesh = node as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.geometry) return;
+    const source = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+    if (!source) return;
+    const key = (source as THREE.Material).uuid;
+    const group = groups.get(key) ?? {
+      material: source as THREE.Material,
+      geometries: [],
+    };
+    group.geometries.push(mesh.geometry.clone().applyMatrix4(mesh.matrixWorld));
+    groups.set(key, group);
+  });
+
+  const identity = new THREE.Matrix4();
+  const merged: BrettSubmesh[] = [];
+  for (const group of groups.values()) {
+    if (group.geometries.length === 1) {
+      merged.push({ geometry: group.geometries[0], material: group.material, matrix: identity });
+      continue;
+    }
+    try {
+      const geometry = mergeGeometries(group.geometries, false);
+      if (!geometry) throw new Error("merge fehlgeschlagen");
+      merged.push({ geometry, material: group.material, matrix: identity });
+      for (const part of group.geometries) part.dispose();
+    } catch {
+      // Kein Zusammenlegen möglich (verschiedene Attribute): einzeln zeichnen.
+      for (const part of group.geometries) {
+        merged.push({ geometry: part, material: group.material, matrix: identity });
+      }
+    }
+  }
+  return merged;
+}
+
+function emptyRecord(
+  requestedId: BrettAssetId,
+  fallback: BrettFallbackKind,
+  note: string,
+  loadMs: number,
+  measurement: BrettMeasurement | null = null,
+): LoadedBrettAsset {
+  const asset = brettAsset(requestedId);
+  return {
+    requestedId,
+    id: requestedId,
+    label: asset.label,
+    asset,
+    submeshes: [],
+    measurement,
+    triangles: 0,
+    fallback,
+    note,
+    loadMs,
+  };
+}
+
+/**
+ * Normalisieren: mit 0,01 skalieren, Box messen, auf Sollmaß bringen, Mitte
+ * auf x/z = 0, Unterkante auf y = 0.
+ */
+function normalize(root: THREE.Object3D, asset: BrettAsset): BrettMeasurement {
+  root.scale.setScalar(asset.scale);
+  root.position.set(0, 0, 0);
+  root.updateMatrixWorld(true);
+
+  const first = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
+  const measurement = measureBrettAsset(asset, {
+    width: first.x,
+    height: first.y,
+    depth: first.z,
+  });
+  if (!measurement.ok) return measurement;
+
+  root.scale.multiplyScalar(measurement.factor);
+  root.updateMatrixWorld(true);
+
+  const box = new THREE.Box3().setFromObject(root);
+  const center = box.getCenter(new THREE.Vector3());
+  root.position.x -= center.x;
+  root.position.z -= center.z;
+  root.position.y -= box.min.y;
+  root.updateMatrixWorld(true);
+  return measurement;
+}
+
+async function loadOnce(requestedId: BrettAssetId, profile: BrettProfile): Promise<LoadedBrettAsset> {
+  const started = performance.now();
+  const asset = brettAsset(requestedId);
+  const variant = profile === "tv" ? "tv" : "lod";
+  const url = brettAssetPath(requestedId, variant);
+
+  try {
+    const gltf = await getLoader().loadAsync(url);
+    const measurement = normalize(gltf.scene, asset);
+
+    if (!measurement.ok) {
+      if (measurement.warning) console.warn(measurement.warning);
+      return emptyRecord(
+        requestedId,
+        "silhouette",
+        "Modell weicht über 5 % ab",
+        performance.now() - started,
+        measurement,
+      );
+    }
+
+    const submeshes = collectSubmeshes(gltf.scene);
+    const triangles = submeshes.reduce((total, sub) => total + triangleCount(sub.geometry), 0);
+
+    return {
+      requestedId,
+      id: requestedId,
+      label: asset.label,
+      asset,
+      submeshes,
+      measurement,
+      triangles,
+      fallback: "none",
+      note: null,
+      loadMs: performance.now() - started,
+    };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    const alternative = brettAssetFallback(requestedId);
+    if (alternative) {
+      const replaced = await loadBrettAsset(alternative, profile);
+      console.warn(
+        `[familieparty3d] ${asset.label} fehlt (${url}): ${reason}. Ersatz: ${brettAsset(alternative).label}.`,
+      );
+      return {
+        ...replaced,
+        requestedId,
+        fallback: "ersatzmodell",
+        note: `Datei fehlt, ${brettAsset(alternative).label} steht ein`,
+        loadMs: performance.now() - started,
+      };
+    }
+    console.warn(
+      `[familieparty3d] ${asset.label} fehlt (${url}): ${reason}. 2D-Silhouette, das Spiel läuft weiter.`,
+    );
+    return emptyRecord(
+      requestedId,
+      "silhouette",
+      "Datei fehlt oder ist nicht lesbar",
+      performance.now() - started,
+    );
+  }
+}
+
+/** Einmal laden, im Modul-Cache halten. */
+export function loadBrettAsset(
+  requestedId: BrettAssetId,
+  profile: BrettProfile,
+): Promise<LoadedBrettAsset> {
+  const key = `${requestedId}:${profile}`;
+  const done = settled.get(key);
+  if (done) return Promise.resolve(done);
+  const running = pending.get(key);
+  if (running) return running;
+
+  const promise = loadOnce(requestedId, profile).then((record) => {
+    settled.set(key, record);
+    pending.delete(key);
+    return record;
+  });
+  pending.set(key, promise);
+  return promise;
+}
+
+/** Synchroner Blick auf den Cache – für Messwerte und die Textliste. */
+export function brettLoadReport(): LoadedBrettAsset[] {
+  return [...settled.values()];
+}
+
+/**
+ * Suspense-Haken: würfelt das Ladeversprechen, bis das Asset bereit ist.
+ * `loadBrettAsset` wirft nie, deshalb braucht die Szene keine Fehlergrenze.
+ */
+export function useBrettAsset(id: BrettAssetId, profile: BrettProfile): LoadedBrettAsset {
+  const key = `${id}:${profile}`;
+  const done = settled.get(key);
+  if (done) return done;
+  throw loadBrettAsset(id, profile);
+}
