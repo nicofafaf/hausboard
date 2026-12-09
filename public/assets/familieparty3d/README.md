@@ -69,6 +69,29 @@ Die LOD-Dateien brauchen zwei glTF-Erweiterungen:
 - `KHR_draco_mesh_compression` – drei.js braucht dafür den Draco-Decoder.
 - `EXT_texture_webp` – jeder aktuelle Browser kann WebP lesen.
 
+## Welle 1: Figuren-Sockel und zwei Wegweiser
+
+| Datei | Maße L × H × B in cm | Dreiecke | Meshes | y-Unterkante | Größe | LOD-Größe |
+| --- | --- | --- | --- | --- | --- | --- |
+| `figuren-sockel.glb` | 1,10 × 1,50 × 1,10 | 720 | 2 | 0,000 | 0,70 MB | 0,02 MB |
+| `schild-neckarsteg.glb` | 2,20 × 3,00 × 0,40 | 436 | 4 | 0,000 | 0,54 MB | 0,02 MB |
+| `schild-wartberg.glb` | 2,20 × 3,00 × 0,40 | 468 | 8 | 0,000 | 0,59 MB | 0,02 MB |
+
+Dreiecksbudget: Sockel höchstens 800 (erreicht 720), Schilder höchstens 900
+(erreicht 436 und 468). Die Zahlen kommen aus dem Selbsttest der
+Generator-Seiten.
+
+- `figuren-sockel`: unten 1,1 cm, oben 0,9 cm Durchmesser, 1,5 cm hoch.
+  Dunkles Teal-Schwarz, oben ein Messingring, die Auflage liegt 2 mm tief.
+- `schild-neckarsteg`: 3,0 cm hoch, Pfosten 0,4 cm, Tafel 2,2 × 0,9 cm,
+  Pfeilspitze nach +X, eine Neckarwelle als Relief auf beiden Seiten.
+- `schild-wartberg`: gleich aufgebaut, Pfeilspitze nach −X, drei Hügel als
+  Relief auf beiden Seiten.
+
+Beide Schilder tragen keine Schrift. Die Tafel ist dunkles Teal, Pfosten und
+Relief sind Messing. Die LOD-Fassungen entstehen mit demselben Aufruf wie bei
+den ersten sechs Assets (WebP, dann Draco) und liegen bei 0,02 MB.
+
 ## Inhalt der Assets
 
 Alle Modelle nutzen PBR-Metall/Rauheit mit selbst gezeichneten
@@ -82,6 +105,6 @@ Boden sind Hilfsmittel der Szene und werden nicht mit exportiert.
 - Dreiecke, Meshes und Byte-Zahl stammen aus dem Selbsttest der
   Generator-Seiten; die SHA-256 der exportierten Datei stimmt mit der
   SHA-256 überein, die die Seite beim Selbsttest berechnet hat.
-- Alle zwölf Dateien bestehen `gltf-transform validate`.
+- Alle achtzehn Dateien bestehen `gltf-transform validate`.
 - Jede LOD-Datei lässt sich wieder dekodieren (Draco + WebP) und hat
   danach dieselbe Box wie die volle Fassung.
