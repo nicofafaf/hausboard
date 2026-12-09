@@ -964,10 +964,16 @@
         const exporter = new GLTFExporter();
         exporter
           .parseAsync(model, { binary: true, onlyVisible: true })
-          .then((data) => {
+          .then(async (data) => {
             console.log(
               `[taler] glb=${data.byteLength} bytes meshes=${meshes} tris=${Math.round(triangles)}`,
             );
+            const digest = await crypto.subtle.digest("SHA-256", data);
+            const hex = Array.from(new Uint8Array(digest))
+              .map((b) => b.toString(16).padStart(2, "0"))
+              .join("");
+            console.log("[taler] sha256=" + hex);
+            window.__selftestGlb = new Uint8Array(data);
             setStatus(`Selbsttest: ${(data.byteLength / 1024).toFixed(0)} KB`, "ok");
           })
           .catch((error) => {

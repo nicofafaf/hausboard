@@ -1,0 +1,87 @@
+# FamilieParty · 3D-Assets
+
+Hier liegen die sechs fertigen 3D-Assets als `.glb` und je eine leichte
+Handy-Fassung mit dem Suffix `-lod`.
+
+**Alle Dateien sind maschinell aus den Generator-Seiten dieses Ordners
+erzeugt und nicht von Hand bearbeitet.** Wer etwas ändert, ändert die
+Generator-Seite und exportiert neu.
+
+## Erzeugen
+
+1. Ordner über HTTP ausliefern, zum Beispiel:
+   `python3 -m http.server 8099` in diesem Ordner.
+2. Generator-Seite im Browser öffnen, z. B.
+   `http://127.0.0.1:8099/taler-generator.html`.
+3. Auf **Export** klicken (lädt `<name>.glb` herunter).
+   Mit `?selftest=1` exportiert die Seite beim Laden zusätzlich selbst
+   und schreibt Bytes, Meshes, Dreiecke und die SHA-256 der Datei in die
+   Konsole.
+
+Einheiten: 1 Einheit = 1 cm. Der Ursprung liegt unten mittig, damit die
+Assets direkt auf Boden oder Kachel stehen.
+
+## Die sechs Dateien
+
+| Datei | Maße L × H × B in cm | Dreiecke | Meshes | y-Unterkante | Größe | LOD-Größe |
+| --- | --- | --- | --- | --- | --- | --- |
+| `taler.glb` | 3,37 × 0,28 × 3,37 | 69.442 | 9 | −0,001 | 4,71 MB | 0,20 MB |
+| `taler-stapel.glb` | 3,41 × 2,50 × 3,43 | 70.206 | 14 | 0,000 | 3,02 MB | 0,15 MB |
+| `wuerfel.glb` | 1,04 × 1,04 × 1,04 | 30.204 | 43 | −0,019 | 1,73 MB | 0,15 MB |
+| `schluessel.glb` | 4,19 × 0,47 × 1,70 | 16.896 | 6 | 0,000 | 1,45 MB | 0,08 MB |
+| `tile-normal.glb` | 4,20 × 0,76 × 4,20 | 9.796 | 6 | 0,000 | 1,42 MB | 0,05 MB |
+| `finale-schleuse-horkheim.glb` | 6,00 × 4,56 × 4,40 | 25.274 | 19 | 0,000 | 3,91 MB | 0,13 MB |
+
+Größen in MB = 1 000 000 Byte. Die Maße sind aus der Box der exportierten
+Datei gemessen, nicht aus den Generator-Konstanten.
+
+Beim Würfel reicht die Box 0,019 cm unter y = 0. Das kommt von den
+Augen-Inlays; der Körper steht auf y = 0.
+
+## Leichte Fassung fürs Handy (`-lod`)
+
+Erzeugt mit `gltf-transform` aus der jeweiligen `.glb`:
+
+1. Texturen als WebP (Qualität 80), Auflösung unverändert.
+2. Geometrie mit Draco komprimiert (`--encode-speed 5`).
+
+Die Texturen sind in allen Assets schon 384 × 384 Pixel, also unter dem
+Ziel von 1024. Eine Verkleinerung auf 1024 war deshalb nicht nötig und
+hätte die Dateien nur größer gemacht.
+
+| Datei | Größe | Dreiecke |
+| --- | --- | --- |
+| `taler-lod.glb` | 0,20 MB | 69.400 |
+| `taler-stapel-lod.glb` | 0,15 MB | 70.170 |
+| `wuerfel-lod.glb` | 0,15 MB | 30.204 |
+| `schluessel-lod.glb` | 0,08 MB | 16.896 |
+| `tile-normal-lod.glb` | 0,05 MB | 9.796 |
+| `finale-schleuse-horkheim-lod.glb` | 0,13 MB | 25.274 |
+
+Alle sechs liegen unter dem Ziel von 800 KB pro Datei.
+
+Die Geometrie ist dieselbe, nicht vereinfacht. Nur beim Taler (−42) und
+beim Taler-Stapel (−36) hat der Draco-Encoder entartete Dreiecke
+weggeworfen. Alle anderen Dateien haben exakt die gleiche Dreieckszahl.
+
+Die LOD-Dateien brauchen zwei glTF-Erweiterungen:
+
+- `KHR_draco_mesh_compression` – drei.js braucht dafür den Draco-Decoder.
+- `EXT_texture_webp` – jeder aktuelle Browser kann WebP lesen.
+
+## Inhalt der Assets
+
+Alle Modelle nutzen PBR-Metall/Rauheit mit selbst gezeichneten
+Canvas-Texturen (384²) und Vertexfarben für die Verschattung in den
+Vertiefungen. Es gibt keine externen Texturen, keine HDR-Dateien, keine
+Texte und keine Wasserzeichen. Der Kontaktschatten der Vorschau und der
+Boden sind Hilfsmittel der Szene und werden nicht mit exportiert.
+
+## Prüfung
+
+- Dreiecke, Meshes und Byte-Zahl stammen aus dem Selbsttest der
+  Generator-Seiten; die SHA-256 der exportierten Datei stimmt mit der
+  SHA-256 überein, die die Seite beim Selbsttest berechnet hat.
+- Alle zwölf Dateien bestehen `gltf-transform validate`.
+- Jede LOD-Datei lässt sich wieder dekodieren (Draco + WebP) und hat
+  danach dieselbe Box wie die volle Fassung.
