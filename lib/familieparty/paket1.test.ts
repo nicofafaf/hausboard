@@ -276,6 +276,9 @@ describe("Paket 1 – ein Kern, ein Zug", () => {
       });
     }
     expect(reihen).toHaveLength(19);
+    // Beleg je Feldart: Art, Feld und Taler vor → nach aus einem echten Zug.
+    // eslint-disable-next-line no-console
+    console.log(reihen.map((r) => `${r.art}: ${r.feld} (${r.zusatz})`).join(" | "));
     // Ein Feld ohne Wirkung wäre hier aufgefallen; die Tabelle bleibt als Beleg.
     expect(reihen.every((row) => row.zusatz.length > 0)).toBe(true);
   });
