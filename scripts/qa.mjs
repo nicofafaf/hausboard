@@ -54,6 +54,8 @@ const TV_MIN_ARCMIN = 12; // gefordert, bei 3 m und 55 Zoll ≈ 11 px
 const ARCMIN_PER_PX = 1.1;
 const FPS_MS = 10_000;
 const TAB_LIMIT = 40;
+// Mindestbildrate während eines Zugs bei 1280×720. Darunter ist es ein Fehler.
+const ZUG_FPS_MIN = 50;
 
 // --- Argumente -------------------------------------------------------------
 
@@ -1151,6 +1153,9 @@ try {
   linien.push(
     "Dateinamen: Startseite `start__<breite>.png`, sonst der Pfad ohne führenden Schrägstrich und mit `_` statt `/`, zum Beispiel `familieparty_brett__1280.png`.",
   );
+  // Der Bericht braucht die Messwerte der Abschnitte 7 bis 9. Er entsteht
+  // deshalb erst am Ende; die Abschnitte sammeln ihre Daten vorher.
+  async function berichtSchreiben() {
   // 7. Bühne und Handy
   linien.push("## 7. Bühne und Handy");
   linien.push("");
@@ -1195,6 +1200,22 @@ try {
   }
   linien.push("");
 
+  // 9. Zug-Tempo
+  linien.push("## 9. Zug-Tempo");
+  linien.push("");
+  linien.push("Bildrate während eines echten Zugs bei 1280×720 (Ziel ≥ 50 fps, harter Fehler).");
+  linien.push("");
+  if (zugTempo?.fehler) {
+    linien.push(`Messung fehlgeschlagen: ${mdCell(zugTempo.fehler)}`);
+  } else if (zugTempo) {
+    linien.push(
+      `fps während des Zugs: ${String(zugTempo.fps).replace(".", ",")} · Zugband ${Math.round(zugTempo.bandAnteil * 100)} % der Messung sichtbar · Befund: ${zugTempo.fps >= ZUG_FPS_MIN ? "ok" : `unter ${ZUG_FPS_MIN} fps`}`,
+    );
+  } else {
+    linien.push("Keine Messung.");
+  }
+  linien.push("");
+
   linien.push(`Screenshots und dieser Bericht: \`${ordner}\``);
   linien.push(`Gesamt: ${verstoesseGesamt} Verstöße.`);
 
@@ -1205,6 +1226,7 @@ try {
   for (const f of ergebnis.fehler) console.log(`Hinweis: ${f}`);
   await kontext.close();
   process.exitCode = verstoesseGesamt === 0 ? 0 : 1;
+  }
 
   // 7. Bühne und Handy (Paket 3): Am TV muss die Bühne mindestens 70 % der
   // Fläche haben; am Handy (390×844) muss das Pad sichtbar sein und jedes
@@ -1394,6 +1416,69 @@ try {
       await page.close();
     }
   }
+
+  // 9. Zug-Tempo: fps während eines echten Zugs bei 1280×720.
+  // Der Wert aus Abschnitt 8 entsteht nach dem Zug. Hier läuft die Sequenz
+  // mit, damit ein langsames Brett auffällt. Unter 50 fps ist ein Fehler.
+  let zugTempo = null;
+  {
+    const page = await kontext.newPage();
+    try {
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.goto(`${args.base}/dev/familieparty?neu=1`, {
+        waitUntil: "domcontentloaded",
+        timeout: 45_000,
+      });
+      await page.waitForTimeout(1500);
+      // Erste Geste startet den Klang; Ton ist am TV standardmäßig an.
+      await page.mouse.click(420, 24);
+      await page.evaluate(() => {
+        const link = [...document.querySelectorAll("a")].find(
+          (el) => el.textContent?.trim() === "würfeln",
+        );
+        if (link instanceof HTMLElement) link.click();
+      });
+      // Erst messen, wenn das Zugband da ist: dann läuft die Animation.
+      await page.waitForSelector(".fp-zug", { timeout: 20_000 });
+      zugTempo = await page.evaluate(async () => {
+        const start = performance.now();
+        let frames = 0;
+        let mitBand = 0;
+        await new Promise((fertig) => {
+          const tick = () => {
+            frames += 1;
+            if (document.querySelector(".fp-zug")) mitBand += 1;
+            if (performance.now() - start < 1500) requestAnimationFrame(tick);
+            else fertig(undefined);
+          };
+          requestAnimationFrame(tick);
+        });
+        const dauer = (performance.now() - start) / 1000;
+        return {
+          fps: Number((frames / dauer).toFixed(1)),
+          bandAnteil: frames > 0 ? Number((mitBand / frames).toFixed(2)) : 0,
+        };
+      });
+      if (zugTempo.bandAnteil < 0.5) {
+        ergebnis.fehler.push("Zug-Tempo: Zugband beim Messen nicht sichtbar");
+        verstoesseGesamt += 1;
+      }
+      if (zugTempo.fps < ZUG_FPS_MIN) {
+        ergebnis.fehler.push(
+          `fps während des Zugs bei 1280×720: ${zugTempo.fps} < ${ZUG_FPS_MIN}`,
+        );
+        verstoesseGesamt += 1;
+      }
+    } catch (error) {
+      zugTempo = { fehler: kurz(error.message, 160) };
+      ergebnis.fehler.push(`Zug-Tempo: ${zugTempo.fehler}`);
+      verstoesseGesamt += 1;
+    } finally {
+      await page.close();
+    }
+  }
+
+  await berichtSchreiben();
 
 } catch (error) {
   console.error(`Prüfung abgebrochen: ${error.stack ?? error.message}`);

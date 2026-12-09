@@ -27,7 +27,7 @@ export default function ZugSequenz({
   ton: boolean;
   bewegung: boolean;
 }) {
-  const { seq, frame, ms, laeuft, skip } = useZugLauf(fp, code);
+  const { seq, frame, ms, laeuft, skip, msLive } = useZugLauf(fp, code);
   const feld = fp.lastField;
   const feldKlang = useMemo(
     () =>
@@ -41,7 +41,7 @@ export default function ZugSequenz({
         : null,
     [feld],
   );
-  useKlangTakt({ an: ton, seq, ms, laeuft, feld: feldKlang });
+  useKlangTakt({ an: ton, seq, laeuft, feld: feldKlang, msLive });
 
   if (!seq || !laeuft || !frame) return null;
 

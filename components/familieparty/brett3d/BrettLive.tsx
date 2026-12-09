@@ -15,6 +15,9 @@ import BrettScene from "./BrettScene";
  * Eine Quelle: der Serverstand. Figuren stehen auf ihren Feldern, laufen
  * während der Zug-Sequenz Feld für Feld, der Talerstand ist der Serverstand.
  * Es gibt keine Demo-Daten und keine Knöpfe in der Szene.
+ *
+ * Die Szene bekommt ein neues Bild nur bei einem neuen Zug-Stand; die Zeit
+ * zwischen zwei Feldern ist reine Darstellung und läuft ohne React-Umlauf.
  */
 export default function BrettLive({
   fp,
@@ -35,7 +38,11 @@ export default function BrettLive({
 
   const bewegend = lauf.laeuft ? (lauf.seq?.playerId ?? null) : null;
   const jetzt = lauf.frame?.position ?? null;
+  const die = lauf.frame?.die ?? fp.lastRoll?.die ?? null;
+  const aktivId = fp.lastMove?.playerId ?? null;
 
+  // Nur Werte im Vergleich: ein neues Frame-Objekt mit gleichem Feld darf
+  // kein neues Brett und kein neues 3D-Bild auslösen.
   const view = useMemo(
     () =>
       brettBoardView({
@@ -43,10 +50,10 @@ export default function BrettLive({
         positions: fp.positions,
         bewegend,
         position: jetzt,
-        die: lauf.frame?.die ?? fp.lastRoll?.die ?? null,
-        aktivId: fp.lastMove?.playerId ?? null,
+        die,
+        aktivId,
       }),
-    [players, fp.positions, fp.lastRoll, fp.lastMove, bewegend, jetzt, lauf.frame],
+    [players, fp.positions, bewegend, jetzt, die, aktivId],
   );
 
   const layout = useMemo(() => brettLayout(view, plan), [view, plan]);
@@ -68,6 +75,8 @@ export default function BrettLive({
 
   const phase = lauf.laeuft ? (lauf.frame?.phase ?? "ruhe") : "ruhe";
   const landet = lauf.laeuft && phase === "zahlung";
+  // Die 3D-Szene zeichnet nur, solange die Figur über die Felder läuft.
+  const bewegt = bewegung && lauf.laeuft && phase === "lauf";
 
   return (
     <div
@@ -91,6 +100,7 @@ export default function BrettLive({
           shadowMapSize={quality.shadowMapSize}
           cameraMode="uebersicht"
           renderScale={0.75}
+          moving={bewegt}
         />
       </div>
       <ul className="fp-live__hud" aria-label="Spielstand am Brett">

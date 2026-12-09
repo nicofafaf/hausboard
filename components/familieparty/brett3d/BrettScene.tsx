@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, memo, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { BrettAssetId } from "@/lib/familieparty/brett-assets";
@@ -54,6 +54,8 @@ export interface BrettSceneProps {
   shadowMapSize: number;
   cameraMode: BrettCameraMode;
   renderScale: number;
+  /** Wahr, solange sich eine Figur wirklich bewegt; sonst steht das Bild. */
+  moving?: boolean;
   onStats?: (stats: BrettSceneStats) => void;
   onReady?: () => void;
 }
@@ -894,6 +896,15 @@ function FramePump({ active }: { active: boolean }) {
   return null;
 }
 
+/** Ein einzelnes Bild, wenn sich der sichtbare Stand ändert. */
+function Repaint({ a, b }: { a: unknown; b: unknown }) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    invalidate();
+  }, [a, b, invalidate]);
+  return null;
+}
+
 function StatsWatcher({
   onStats,
   onReady,
@@ -1014,6 +1025,7 @@ function SceneContent({
         ) : null}
 
         <StatsWatcher onStats={onStats} onReady={onReady} />
+        <Repaint a={layout} b={animating} />
       </Suspense>
     </>
   );
@@ -1025,18 +1037,23 @@ function FinaleModel({ profile, shadows }: { profile: BrettProfile; shadows: boo
   return <ModelMeshes loaded={loaded} shadows={shadows} />;
 }
 
-export default function BrettScene(props: BrettSceneProps) {
-  const [busy, setBusy] = useState(true);
+export default memo(function BrettScene(props: BrettSceneProps) {
+  // Kurz nach Kamera-, Rückmelde- oder Schattenwechsel laufen Bilder: die
+  // Kamera fährt, neue Modelle werden sichtbar. Danach zeichnet die Szene nur
+  // noch, wenn sich eine Figur bewegt oder der sichtbare Stand wechselt.
+  const [ruhePumpe, setRuhePumpe] = useState(true);
   const timer = useRef<number | null>(null);
 
   useEffect(() => {
-    setBusy(true);
+    setRuhePumpe(true);
     if (timer.current !== null) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setBusy(false), 1300);
+    timer.current = window.setTimeout(() => setRuhePumpe(false), 1300);
     return () => {
       if (timer.current !== null) window.clearTimeout(timer.current);
     };
-  }, [props.layout, props.focus, props.feedback, props.cameraMode, props.reducedMotion]);
+  }, [props.focus, props.feedback, props.cameraMode, props.shadows, props.reducedMotion]);
+
+  const moving = props.moving === true && !props.reducedMotion;
 
   return (
     <Canvas
@@ -1062,8 +1079,8 @@ export default function BrettScene(props: BrettSceneProps) {
       }}
       style={{ width: "100%", height: "100%", display: "block" }}
     >
-      <SceneContent {...props} animating={busy} />
-      <FramePump active={busy} />
+      <SceneContent {...props} animating={moving} />
+      <FramePump active={moving || ruhePumpe} />
     </Canvas>
   );
-}
+});

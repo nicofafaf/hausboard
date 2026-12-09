@@ -125,19 +125,22 @@ export function useFeedback(umfang: FeedbackUmfang): {
 /**
  * Spielt den Klangplan im Takt der Zug-Sequenz. Dieselbe Uhr wie Band und
  * Brett: die Zeit kommt aus `useZugLauf`, nicht aus einem eigenen Timer.
+ *
+ * Der Klang liest die Uhr je Frame (`msLive`). So bleibt jeder Einsatz genau,
+ * ohne dass React für jedes Bild neu rechnen muss.
  */
 export function useKlangTakt({
   an,
   seq,
-  ms,
   laeuft,
   feld,
+  msLive,
 }: {
   an: boolean;
   seq: ZugSequenz | null;
-  ms: number;
   laeuft: boolean;
   feld: FeldKlang | null;
+  msLive: { current: number };
 }): void {
   const plan = useMemo(() => (seq ? klangPlan({ seq, feld }) : []), [seq, feld]);
   const gespielt = useRef(0);
@@ -152,12 +155,19 @@ export function useKlangTakt({
 
   useEffect(() => {
     if (!an || !seq || !laeuft) return;
-    while (gespielt.current < plan.length && plan[gespielt.current].bei <= ms) {
-      const ereignis = plan[gespielt.current];
-      gespielt.current += 1;
-      spieleKlang(ereignis.art, ereignis.stufe);
-    }
-  }, [an, ms, laeuft, plan, seq]);
+    let raf = 0;
+    const tick = () => {
+      const ms = msLive.current;
+      while (gespielt.current < plan.length && plan[gespielt.current].bei <= ms) {
+        const ereignis = plan[gespielt.current];
+        gespielt.current += 1;
+        spieleKlang(ereignis.art, ereignis.stufe);
+      }
+      if (ms < seq.dauerMs) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [an, laeuft, plan, seq, msLive]);
 }
 
 /** Vibration, wo der Browser sie erlaubt; sonst still. */

@@ -4485,7 +4485,17 @@
   color: #c9a227;
   font-size: 18px;
   pointer-events: none;
+  /* Nur Deckkraft und Verschiebung: kein neues Layout während des Flugs. */
+  will-change: transform, opacity;
   animation: fp-taler-flug 620ms ease-out both;
+}
+
+/* Gleiche Ziffernbreite: der Talerstand springt nicht in der Breite und
+   löst damit kein neues Layout der Zeile aus. */
+.fp-zug__coinvalue,
+.fp-live__coins {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 @keyframes fp-taler-flug {
   0% {

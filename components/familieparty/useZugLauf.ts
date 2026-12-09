@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PublicFamiliePartyState } from "@/lib/games/engine";
 import { baueZugSequenz, zugFrame, type ZugFrame, type ZugSequenz } from "@/lib/familieparty/zug-sequenz";
+import { zugTaktNoetig, type ZugTaktStand } from "@/lib/familieparty/zug-takt";
 
 /**
  * Der eine Takt der Zug-Sequenz für TV-Band und 3D-Brett.
@@ -10,6 +11,10 @@ import { baueZugSequenz, zugFrame, type ZugFrame, type ZugSequenz } from "@/lib/
  * Startzeit und Abbruch liegen im Modul, nicht in der Komponente: Band und
  * Brett hängen gleichzeitig am selben Zug und dürfen nicht auseinanderlaufen.
  * Ein Zug läuft einmal je Tab; ein zweiter Montage-Lauf setzt fort.
+ *
+ * Die Uhr läuft je Frame, React bekommt aber nur dann ein neues Bild, wenn
+ * man den Unterschied sieht (Schritt, Phase, Würfel, Zählwerk). Den vollen
+ * Takt ohne React-Umlauf liest `msLive`; so bleiben die Klänge genau.
  */
 const gestartet = new Map<string, number>();
 const abgebrochen = new Set<string>();
@@ -19,6 +24,8 @@ export interface ZugLauf {
   frame: ZugFrame | null;
   ms: number;
   laeuft: boolean;
+  /** Uhr des Laufs je Frame, ohne React-Bild. Nur zum Lesen gedacht. */
+  msLive: { current: number };
   /** Klick bricht ab und springt zum Ergebnis. Gilt für Band und Brett. */
   skip: () => void;
 }
@@ -43,13 +50,16 @@ export function useZugLauf(fp: PublicFamiliePartyState, code: string): ZugLauf {
   const seqRef = useRef(seq);
   seqRef.current = seq;
 
-  const [ms, setMs] = useState(0);
+  const [stand, setStand] = useState<ZugTaktStand | null>(null);
   const [laeuft, setLaeuft] = useState(false);
+  const live = useRef(0);
 
   useEffect(() => {
     const aktiv = seqRef.current;
+    live.current = 0;
     if (!seqKey || !aktiv) {
       setLaeuft(false);
+      setStand(null);
       return;
     }
     const storeKey = `fp-zug:${code}:${seqKey}`;
@@ -65,6 +75,7 @@ export function useZugLauf(fp: PublicFamiliePartyState, code: string): ZugLauf {
       }
       if (schonGesehen) {
         setLaeuft(false);
+        setStand(null);
         return;
       }
       if (gestartet.size > 60) gestartet.clear();
@@ -73,8 +84,10 @@ export function useZugLauf(fp: PublicFamiliePartyState, code: string): ZugLauf {
     }
     if (abgebrochen.has(storeKey) || performance.now() - start >= aktiv.dauerMs) {
       setLaeuft(false);
+      setStand(null);
       return;
     }
+    const beginn = start;
     setLaeuft(true);
     let raf = 0;
     const tick = () => {
@@ -82,8 +95,10 @@ export function useZugLauf(fp: PublicFamiliePartyState, code: string): ZugLauf {
         setLaeuft(false);
         return;
       }
-      const time = performance.now() - start!;
-      setMs(time);
+      const time = performance.now() - beginn;
+      live.current = time;
+      const next: ZugTaktStand = { seqKey: aktiv.key, frame: zugFrame(aktiv, time), ms: time };
+      setStand((prev) => (zugTaktNoetig(prev, next) ? next : prev));
       if (time < aktiv.dauerMs) {
         raf = requestAnimationFrame(tick);
       } else {
@@ -99,16 +114,22 @@ export function useZugLauf(fp: PublicFamiliePartyState, code: string): ZugLauf {
     return () => cancelAnimationFrame(raf);
   }, [seqKey, code]);
 
-  const frame = seq && laeuft ? zugFrame(seq, ms) : null;
+  // Ein Stand von einem früheren Zug gilt nicht für diesen Zug.
+  const gueltig = laeuft && stand !== null && seq !== null && stand.seqKey === seq.key;
+  const frame = gueltig && stand ? stand.frame : null;
+  const ms = gueltig && stand ? stand.ms : 0;
 
   return {
     seq,
     frame,
     ms,
     laeuft,
+    msLive: live,
     skip: () => {
       if (seqKey) abgebrochen.add(`fp-zug:${code}:${seqKey}`);
+      live.current = seq?.dauerMs ?? 0;
       setLaeuft(false);
+      setStand(null);
     },
   };
 }
