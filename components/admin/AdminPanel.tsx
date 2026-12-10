@@ -164,7 +164,7 @@ export default function AdminPanel({ people, guest, guestSessions }: AdminPanelP
         </div>
       </section>
 
-      <section className="panel">
+      <section className="panel" id="familien-codes">
         <h2 className="panel__title">Personen &amp; Familien-Codes</h2>
         <p className="panel__meta">
           Ein Code pro Person. Beim Neu-Setzen wird der alte ungültig und alle Geräte dieser

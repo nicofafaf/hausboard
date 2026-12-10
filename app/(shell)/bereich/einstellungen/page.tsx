@@ -1,4 +1,5 @@
 import AreaPage from "@/components/shell/AreaPage";
+import FamilyCodesPanel from "@/components/settings/FamilyCodesPanel";
 import { requireFamily } from "@/lib/auth";
 import { AREA_COUNT } from "@/lib/shell/areas";
 import { settingsCards, settingsLines } from "@/lib/shell/settings";
@@ -15,7 +16,7 @@ export const metadata = { title: "Einstellungen · HausBoard" };
  * Haus, also bleibt sie weg.
  */
 export default async function SettingsAreaPage() {
-  await requireFamily();
+  const viewer = await requireFamily();
   const people = (await listPeople()).filter(
     (person) => person.active && person.role !== "GUEST",
   );
@@ -50,6 +51,7 @@ export default async function SettingsAreaPage() {
               </li>
             ))}
           </ul>
+          <FamilyCodesPanel role={viewer.role} />
         </div>
       }
     />

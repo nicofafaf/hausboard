@@ -6322,6 +6322,57 @@ h1, h2, h3, strong, b {
   width: 72px;
 }
 
+.join-qr {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.join-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  border-radius: 8px;
+  background: #f2efe9;
+  box-sizing: border-box;
+}
+
+.join-qr span {
+  max-width: 190px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.join-qr span strong {
+  color: #f2efe9;
+  font-variant-numeric: tabular-nums;
+}
+
+.join-qr--loading {
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: rgba(242, 239, 233, 0.06);
+}
+
+.join-qr__fallback {
+  max-width: 190px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.gamepad__qr {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 8px 0;
+}
+
 .game-tv__qr {
   display: grid;
   justify-items: center;

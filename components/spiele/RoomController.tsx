@@ -20,6 +20,7 @@ import { GAMES } from "@/lib/games/types";
 import { useRoom } from "./useRoom";
 import FamiliePartyPad from "../familieparty/FamiliePartyPad";
 import WoLiegtWasPad from "../welt/WoLiegtWasPad";
+import JoinQr from "@/components/ui/JoinQr";
 
 interface RoomControllerProps {
   code: string;
@@ -94,6 +95,12 @@ export default function RoomController({
           <p className="gamepad__hint">
             Am TV öffnen: <code>{tvPath}</code> · Mitspielen: <code>{joinPath}</code>
           </p>
+          {isGuest ? (
+            <div className="gamepad__qr">
+              <JoinQr code={room.code} size={132} />
+              <p className="gamepad__hint">Weitere Handys scannen diesen Code.</p>
+            </div>
+          ) : null}
           <ul className="gamepad__players">
             {room.players.map((player) => (
               <li key={player.id}>

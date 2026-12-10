@@ -17,7 +17,7 @@ const FAMILY_NAV: NavItem[] = [
   { href: "/bereich/spiele", label: "Spiele" },
   { href: "/einkauf", label: "Einkauf" },
   { href: "/muell", label: "Müll" },
-  { href: "/verwaltung", label: "Pflegen" },
+  { href: "/verwaltung", label: "Einrichten" },
 ];
 
 const GUEST_NAV: NavItem[] = [{ href: "/bereich/spiele", label: "Spiele" }];

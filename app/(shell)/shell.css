@@ -886,6 +886,50 @@ body:has(.areapage) .footer {
   }
 }
 
+.join-code {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 14px;
+  background: rgba(201, 162, 39, 0.06);
+}
+
+.join-code > label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.join-code__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.join-code input {
+  flex: 1 1 180px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+
+.join-code input:focus-visible {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+}
+
+.join-code button {
+  min-width: 120px;
+  min-height: 44px;
+}
+
 .games__list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));

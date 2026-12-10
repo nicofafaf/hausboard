@@ -7,7 +7,7 @@ import { loadCatalogAreas, loadTaskCatalog, listPeople } from "@/lib/repo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Pflegen · HausBoard" };
+export const metadata = { title: "Einrichten · HausBoard" };
 
 export default async function AdminPage() {
   const viewer = await requireFamily();
@@ -33,10 +33,11 @@ export default async function AdminPage() {
   return (
     <div className="page">
       <section className="hero">
-        <p className="eyebrow">Pflegen · {viewer.name}</p>
-        <h1 className="hero__title">Haushalt, wie er ist</h1>
+        <p className="eyebrow">Einrichten · {viewer.name}</p>
+        <h1 className="hero__title">Einrichten</h1>
         <p className="hero__meta">
-          Aufgaben, Bereiche, Rotation · Änderungen gelten sofort für Heute, Woche, Räume und TV
+          Aufgaben, Bereiche und Familien-Codes · Änderungen gelten sofort für Heute, Woche, Räume
+          und TV
         </p>
       </section>
 

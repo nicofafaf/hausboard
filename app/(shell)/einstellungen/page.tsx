@@ -3,6 +3,7 @@ import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import PushToggle from "@/components/ui/PushToggle";
 import LightToggle from "@/components/ui/LightToggle";
 import WasteFeedLink from "@/components/waste/WasteFeedLink";
+import FamilyCodesPanel from "@/components/settings/FamilyCodesPanel";
 import { requireFamily } from "@/lib/auth";
 import { getSetting, listPeople } from "@/lib/repo";
 import { WASTE_FEED_TOKEN_KEY } from "@/lib/haushalt/wasteFeed";
@@ -106,11 +107,13 @@ export default async function SettingsPage({
         ) : null}
       </section>
 
+      <FamilyCodesPanel role={viewer.role} />
+
       <section className="panel">
         <h2 className="panel__title">Konto</h2>
         <p className="panel__meta">
           Angemeldet als <strong>{viewer.name}</strong>. Die Familien-Codes und Rollen verwaltet
-          nur ein Admin unter „Pflegen“.
+          nur ein Admin unter „Einrichten“.
         </p>
         <p className="panel__hint">
           Dieses Konto gilt für 90 Tage. Abmelden beendet die Sitzung auf diesem Gerät.

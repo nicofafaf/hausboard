@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AreaPage from "@/components/shell/AreaPage";
+import JoinCodeForm from "@/components/spiele/JoinCodeForm";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { createFamiliePartyAction, createGameAction } from "@/lib/gameActions";
@@ -35,6 +36,7 @@ export default async function GamesAreaPage() {
       }}
       stage={
         <div className="games">
+          <JoinCodeForm />
           <ul className="games__list" aria-label="Spiele im Katalog">
             {games.map((game) => (
               <li key={game.id} className="games__item">

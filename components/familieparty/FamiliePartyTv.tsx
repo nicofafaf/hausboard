@@ -25,6 +25,7 @@ import RecordTone from "./RecordTone";
 import ZugSequenz from "./ZugSequenz";
 import BrettLive from "./brett3d/BrettLive";
 import FeedbackSchalter from "./FeedbackSchalter";
+import JoinQr from "@/components/ui/JoinQr";
 import { useFeedback } from "./useFeedback";
 import { spieleKlang, teppichHoehe } from "./klang-spiel";
 import { zahlungsAnteil, zaehlwert, ZUG_SCHRITT_MS, ZUG_WURF_MS } from "@/lib/familieparty/zug-sequenz";
@@ -1186,7 +1187,10 @@ export default function FamiliePartyTv({
           <div className="fp-lobby__intro">
             <p className="fp-lobby__kicker">Neckarsulm · Heilbronn · Schleuse Horkheim</p>
             <h1>Mitspielen</h1>
-            <p className="fp-lobby__code">{room.code}</p>
+            <div className="fp-lobby__codebox">
+              <p className="fp-lobby__code">{room.code}</p>
+              <JoinQr code={room.code} size={150} className="fp-lobby__qr" />
+            </div>
             <p className="fp-lobby__path">/spiele/familieparty/{room.code}</p>
             <p className="fp-lobby__meta">
               {fp.modeLabel} · {fp.durationMin} Minuten · {fp.totalRounds} Runden · bis{" "}

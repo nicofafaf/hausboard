@@ -1134,6 +1134,13 @@
   letter-spacing: -0.04em;
 }
 
+.fp-lobby__codebox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+}
+
 .fp-lobby__code {
   margin: 0;
   color: #f0a94a;
@@ -1141,6 +1148,10 @@
   font-size: clamp(72px, 10vw, 160px);
   line-height: 0.9;
   letter-spacing: 0.08em;
+}
+
+.fp-lobby__qr {
+  flex: 0 0 auto;
 }
 
 .fp-lobby__path,
