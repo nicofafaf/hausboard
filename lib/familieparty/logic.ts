@@ -45,6 +45,7 @@ import {
 } from "./board-graph";
 import { positionIndex, positionNodeId } from "./board-position";
 import { ereignisKarteGewichtet, type EreignisKarte } from "./ereignis-karten";
+import { berechneAuszeichnungen } from "./auszeichnungen";
 import {
   advanceLiveDuel,
   createLiveDuel,
@@ -125,8 +126,11 @@ export const FAMILIE_PARTY_DUEL_STAKE = 2;
 export const FAMILIE_PARTY_ZOLL_OPEN = 1;
 export const FAMILIE_PARTY_ZOLL_KEEPER = 4;
 export const FAMILIE_PARTY_ZOLL_OTHER = 1;
-/** Aufholen: wer hinten liegt, bekommt auf Talerfeldern 2 dazu. Kein Abzug vorn. */
-export const FAMILIE_PARTY_CATCHUP = 2;
+/** Aufholen: ab vier Talern Rückstand gibt es auf Fundfeldern einen Taler dazu. */
+export const FAMILIE_PARTY_CATCHUP = 1;
+export const FAMILIE_PARTY_CATCHUP_MIN_DEFICIT = 4;
+/** Kein Verlust durch eine Aktion über vier Taler. */
+export const FAMILIE_PARTY_MAX_LOSS = 4;
 /** Entscheidungsfenster am Zoll; danach öffnet der Kern selbst. */
 export const FAMILIE_PARTY_ZOLL_WINDOW_MS = 20_000;
 export const FAMILIE_PARTY_FINALE_GATES = 2;
@@ -198,6 +202,62 @@ function coinsOf(room: FamiliePartyRoom, playerId: string): number {
 
 function addCoins(room: FamiliePartyRoom, playerId: string, amount: number): void {
   room.coins[playerId] = Math.max(0, coinsOf(room, playerId) + amount);
+  merkeTalerRueckstand(room);
+}
+
+/** Hält den größten Rückstand je Person fest; daraus entsteht der Comeback-Preis. */
+function merkeTalerRueckstand(room: FamiliePartyRoom): void {
+  if (!room.players?.length) return;
+  room.comebackMax ??= {};
+  const fuehrend = Math.max(...room.players.map((player) => coinsOf(room, player.id)));
+  for (const player of room.players) {
+    const rueckstand = Math.max(0, fuehrend - coinsOf(room, player.id));
+    room.comebackMax[player.id] = Math.max(room.comebackMax[player.id] ?? 0, rueckstand);
+  }
+}
+
+function fuehrendeTaler(room: FamiliePartyRoom): number {
+  return room.players.reduce((best, player) => Math.max(best, coinsOf(room, player.id)), 0);
+}
+
+function talerRueckstand(room: FamiliePartyRoom, playerId: string): number {
+  return Math.max(0, fuehrendeTaler(room) - coinsOf(room, playerId));
+}
+
+/** 1 = meiste Taler; Gleichstand teilt sich denselben Rang. */
+export function familiePartyTalerRang(room: FamiliePartyRoom, playerId: string): number {
+  const meine = coinsOf(room, playerId);
+  return 1 + room.players.filter((player) => player.id !== playerId && coinsOf(room, player.id) > meine).length;
+}
+
+/** Die ranggewichtete Ziehung gilt für den letzten und den vorletzten Platz. */
+export function istFamiliePartyVorletzterOderLetzter(
+  room: FamiliePartyRoom,
+  playerId: string,
+): boolean {
+  if (room.players.length < 2) return false;
+  const rang = familiePartyTalerRang(room, playerId);
+  return rang > 1 && rang >= room.players.length - 1;
+}
+
+/**
+ * Verlustdeckel: Strafen, Zoll, Diebstahl und Duell nehmen höchstens vier
+ * Taler. Freiwillige Käufe und Wetten sind keine Verluste und laufen weiter
+ * über addCoins; sie bleiben unberührt.
+ */
+export function verliereTaler(room: FamiliePartyRoom, playerId: string, amount: number): number {
+  const betrag = Math.min(
+    Math.max(0, Math.floor(amount)),
+    FAMILIE_PARTY_MAX_LOSS,
+    coinsOf(room, playerId),
+  );
+  if (betrag > 0) addCoins(room, playerId, -betrag);
+  return betrag;
+}
+
+function comebackOf(room: FamiliePartyRoom, playerId: string): number {
+  const max = room.comebackMax?.[playerId] ?? 0;
+  return Math.max(0, max - talerRueckstand(room, playerId));
 }
 
 function inventoryOf(room: FamiliePartyRoom, playerId: string): FamiliePartyItemId[] {
@@ -401,6 +461,13 @@ export function ensureFamiliePartyPlayer(room: FamiliePartyRoom, playerId: strin
   if (!(playerId in room.inventory)) room.inventory[playerId] = [];
   if (!(playerId in room.lastShopRound)) room.lastShopRound[playerId] = 0;
   if (!(playerId in room.extraRolls)) room.extraRolls[playerId] = 0;
+  if (!room.handCardCount) room.handCardCount = {};
+  if (!(playerId in room.handCardCount)) room.handCardCount[playerId] = 0;
+  if (!room.distance) room.distance = {};
+  if (!(playerId in room.distance)) room.distance[playerId] = 0;
+  if (!room.comebackMax) room.comebackMax = {};
+  if (!(playerId in room.comebackMax)) room.comebackMax[playerId] = 0;
+  if (!room.awards) room.awards = [];
   if (!(playerId in room.routeChoices)) room.routeChoices[playerId] = null;
   if (!room.minigameHistory) room.minigameHistory = [];
   if (room.minigameRound === undefined) room.minigameRound = null;
@@ -550,15 +617,6 @@ export function startFamilieParty(
   return next;
 }
 
-/** Liegt diese Person deutlich hinten? Nur dann greift das Aufholen. */
-function liegtHinten(room: FamiliePartyRoom, playerId: string): boolean {
-  if (room.players.length < 2) return false;
-  const meins = scoreOf(room, playerId);
-  return room.players.some(
-    (player) => player.id !== playerId && compareScore(meins, scoreOf(room, player.id)) < 0,
-  );
-}
-
 function applyField(
   room: FamiliePartyRoom,
   playerId: string,
@@ -574,11 +632,14 @@ function applyField(
   room.lastCard = null;
 
   if (field.effect === "taler") {
-    const hinten = liegtHinten(room, playerId);
-    const roh = FAMILIE_PARTY_TALER_GAIN * (doubled ? 2 : 1) + (hinten ? FAMILIE_PARTY_CATCHUP : 0);
+    const aufholen =
+      talerRueckstand(room, playerId) >= FAMILIE_PARTY_CATCHUP_MIN_DEFICIT
+        ? FAMILIE_PARTY_CATCHUP
+        : 0;
+    const roh = FAMILIE_PARTY_TALER_GAIN * (doubled ? 2 : 1) + aufholen;
     const amount = Math.min(FAMILIE_PARTY_FIELD_COIN_CAP, roh);
     addCoins(room, playerId, amount);
-    reward = `Du bekommst ${amount} Taler${hinten ? " (Aufholen)" : ""}.`;
+    reward = `Du bekommst ${amount} Taler${aufholen > 0 ? " (Aufholen)" : ""}.`;
   } else if (field.effect === "start") {
     addCoins(room, playerId, FAMILIE_PARTY_START_GELD);
     reward = `Startgeld: Du bekommst ${FAMILIE_PARTY_START_GELD} Taler.`;
@@ -598,8 +659,8 @@ function applyField(
     room.phaseAt = now;
     reward = "Du entscheidest: Brücke öffnen oder schließen.";
   } else if (field.effect === "nacht") {
-    addCoins(room, playerId, -FAMILIE_PARTY_NIGHT_LOSS);
-    reward = `Die Nacht kostet dich ${FAMILIE_PARTY_NIGHT_LOSS} Taler.`;
+    const verloren = verliereTaler(room, playerId, FAMILIE_PARTY_NIGHT_LOSS);
+    reward = `Die Nacht kostet dich ${verloren} Taler.`;
   }
 
   if (field.kind === "key" && field.key) {
@@ -649,7 +710,7 @@ function applyField(
     // Kein totes Feld: Die Karte wirkt sofort. Wer hinten liegt, zieht stärker.
     const drawn = ereignisKarteGewichtet(
       room.eventDeckIndex ?? 0,
-      liegtHinten(room, playerId),
+      istFamiliePartyVorletzterOderLetzter(room, playerId),
     );
     room.eventDeckIndex = (room.eventDeckIndex ?? 0) + 1;
     room.lastCard = drawn;
@@ -657,7 +718,7 @@ function applyField(
     if (drawn.wirkung === "taler" || drawn.wirkung === "bonus") {
       addCoins(room, playerId, drawn.betrag);
     } else if (drawn.wirkung === "strafe") {
-      addCoins(room, playerId, -drawn.betrag);
+      verliereTaler(room, playerId, drawn.betrag);
     } else if (drawn.wirkung === "schluessel") {
       const current = room.keys[playerId] ?? emptyFamiliePartyKeys();
       room.keys[playerId] = { ...current, rostig: current.rostig + drawn.betrag };
@@ -670,7 +731,11 @@ function applyField(
       const cursor = positionNodeId(room.positions[playerId]);
       const outgoing = boardOutgoingEdges(cursor);
       const edge = outgoing.find((entry) => !entry.shortcut) ?? outgoing[0];
-      if (edge) room.positions[playerId] = edge.to;
+      if (edge) {
+        room.positions[playerId] = edge.to;
+        room.distance ??= {};
+        room.distance[playerId] = (room.distance[playerId] ?? 0) + 1;
+      }
     }
     reward = `Du ziehst die Karte „${drawn.title}“.`;
   } else if (field.kind === "shop") {
@@ -749,6 +814,8 @@ function takeGraphEdge(
   }
   if (edge.cost > 0) addCoins(room, playerId, -edge.cost);
   room.positions[playerId] = edge.to;
+  room.distance ??= {};
+  room.distance[playerId] = (room.distance[playerId] ?? 0) + 1;
   path.push(boardNode(edge.to)?.index ?? 0);
   return edge.shortcut ? edge.label ?? `Abkürzung nach ${boardNodeLabel(edge.to)}` : null;
 }
@@ -1006,8 +1073,7 @@ export function playHandCard(
           next.handSchutz[bewegt] -= 1;
           text = `${zielName} hält mit dem Schutzschild.`;
         } else {
-          const betrag = Math.min(karte.wert, coinsOf(next, bewegt));
-          addCoins(next, bewegt, -betrag);
+          const betrag = verliereTaler(next, bewegt, karte.wert);
           addCoins(next, playerId, betrag);
           text = `${betrag} Taler von ${zielName}.`;
         }
@@ -1019,8 +1085,7 @@ export function playHandCard(
             next.handSchutz[player.id] -= 1;
             continue;
           }
-          const betrag = Math.min(karte.wert, coinsOf(next, player.id));
-          addCoins(next, player.id, -betrag);
+          const betrag = verliereTaler(next, player.id, karte.wert);
           summe += betrag;
         }
         addCoins(next, playerId, summe);
@@ -1029,6 +1094,9 @@ export function playHandCard(
       break;
     }
     case "position": {
+      next.distance ??= {};
+      const altEigen = positionIndex(next.positions[playerId]);
+      const altZiel = positionIndex(next.positions[bewegt]);
       if (karte.ziel === "person" && karte.wert === 0) {
         const eigen = next.positions[playerId];
         next.positions[playerId] = next.positions[bewegt];
@@ -1043,10 +1111,18 @@ export function playHandCard(
             ? `${zielName} geht ${Math.abs(karte.wert)} Felder ${karte.wert > 0 ? "vor" : "zurück"}.`
             : `Du gehst ${karte.wert} Feld vor.`;
       }
+      next.distance[playerId] =
+        (next.distance[playerId] ?? 0) + Math.abs(positionIndex(next.positions[playerId]) - altEigen);
+      if (bewegt !== playerId) {
+        next.distance[bewegt] =
+          (next.distance[bewegt] ?? 0) + Math.abs(positionIndex(next.positions[bewegt]) - altZiel);
+      }
       break;
     }
   }
 
+  next.handCardCount ??= {};
+  next.handCardCount[playerId] = (next.handCardCount[playerId] ?? 0) + 1;
   next.handReveal = {
     playerId,
     name: aktuell.name,
@@ -1182,8 +1258,7 @@ function resolveFieldNow(
   next.turnEndsAt = 0;
   next.junctionEndsAt = 0;
   if (next.encounter?.playerId === playerId) {
-    const cost = Math.min(next.encounter.amount, coinsOf(next, playerId));
-    addCoins(next, playerId, -cost);
+    const cost = verliereTaler(next, playerId, next.encounter.amount);
     next.encounter = null;
     next.lastEvent = `${current.name} zahlt ${cost} Taler für die Begegnung.`;
     log(next, now, next.lastEvent);
@@ -1280,7 +1355,8 @@ export function decideFamiliePartyZoll(
         : zollfrei
           ? 0
           : -FAMILIE_PARTY_ZOLL_OTHER;
-    addCoins(next, player.id, delta);
+    if (delta < 0) verliereTaler(next, player.id, -delta);
+    else addCoins(next, player.id, delta);
   }
   next.zoll = { ...zoll, offen, text, at: now };
   if (next.lastField) {
@@ -1541,6 +1617,18 @@ function resolveFamiliePartyFinale(room: FamiliePartyRoom, now: number): void {
   const finale = room.finale;
   if (!finale) return;
   const ranking = familiePartyFinaleRanking(room);
+  room.awards = berechneAuszeichnungen(
+    ranking.map((row) => ({
+      playerId: row.playerId,
+      name: row.name,
+      keys: row.keys,
+      coins: row.coins,
+      duelWins: row.duelWins,
+      handCards: room.handCardCount?.[row.playerId] ?? 0,
+      distance: room.distance?.[row.playerId] ?? 0,
+      comeback: comebackOf(room, row.playerId),
+    })),
+  );
   const winnerIds = ranking.filter((row) => row.winner).map((row) => row.playerId);
   const winnerNames = winnerIds
     .map((id) => room.players.find((player) => player.id === id)?.name)
@@ -2277,8 +2365,7 @@ export function tickFamiliePartyDuel(
   if (duel.phase === "entschieden" && !duel.settled) {
     const winnerId = duel.winnerId!;
     const loserId = duel.loserId!;
-    const betrag = Math.min(duel.stake, coinsOf(next, loserId));
-    addCoins(next, loserId, -betrag);
+    const betrag = verliereTaler(next, loserId, duel.stake);
     addCoins(next, winnerId, betrag);
     next.duel!.settled = true;
     const winnerName = next.players.find((player) => player.id === winnerId)?.name ?? "Jemand";
@@ -2641,6 +2728,8 @@ export function useFamiliePartyItem(
     if (from >= 7) throw new Error("Der Neckarsteg liegt hinter dir.");
     removeItem(next, playerId, item.id);
     next.positions[playerId] = positionNodeId(7);
+    next.distance ??= {};
+    next.distance[playerId] = (next.distance[playerId] ?? 0) + (7 - from);
     next.lastRoll = { playerId, die: 0, steps: 7 - from, tailwind: false, free: false };
     next.lastMove = {
       playerId,

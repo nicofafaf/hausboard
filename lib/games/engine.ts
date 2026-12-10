@@ -289,6 +289,9 @@ export function createRoom(
       handSchutz: Object.fromEntries(players.map((player) => [player.id, 0])),
       handZollfrei: Object.fromEntries(players.map((player) => [player.id, false])),
       handSchritte: Object.fromEntries(players.map((player) => [player.id, 0])),
+      handCardCount: Object.fromEntries(players.map((player) => [player.id, 0])),
+      distance: Object.fromEntries(players.map((player) => [player.id, 0])),
+      comebackMax: Object.fromEntries(players.map((player) => [player.id, 0])),
       routeChoices: Object.fromEntries(players.map((player) => [player.id, null])),
       junction: null,
       encounter: null,
@@ -307,6 +310,7 @@ export function createRoom(
       spectators: [],
       spectatorCoins: {},
       finale: null,
+      awards: [],
       turnStartedAt: now,
       turnEndsAt: 0,
       junctionEndsAt: 0,
@@ -1143,6 +1147,10 @@ export interface PublicFamiliePartyState {
   album: PublicFamiliePartyAlbumEntry[];
   /** Nur die eigene Merkliste; nie die der anderen. */
   practiceSeen: import("../familieparty/minigames/catalog").AnyGameId[];
+  /** Auszeichnungen der Siegerehrung; am TV groß, je 2,5 Sekunden. */
+  awards: import("../familieparty/auszeichnungen").FamiliePartyAuszeichnung[];
+  /** Serverzeit, ab der die Auszeichnungen laufen. */
+  awardsAt: number | null;
   records: { gameId: import("../familieparty/minigames/types").FamilyMinigameId; line: string }[];
   result: PublicFamiliePartyFinale["result"];
   myRole: "player" | "spectator" | "tv";
@@ -1703,6 +1711,8 @@ export function publicRoom(
         : [],
       records: eveningRecords(room.code),
       result: publicFamiliePartyFinale(room, isTv || isSpectator, viewerId)?.result ?? null,
+      awards: room.awards ?? [],
+      awardsAt: room.phase === "ergebnis" ? room.phaseAt : null,
       myRole: isTv ? "tv" : isSpectator ? "spectator" : "player",
       spectators: (room.spectators ?? []).map((entry) => ({ id: entry.id, name: entry.name })),
       spectatorCode: room.spectatorCode ?? familiePartySpectatorCode(room.code),

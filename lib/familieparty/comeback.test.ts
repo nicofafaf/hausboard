@@ -1,0 +1,111 @@
+import { describe, expect, it } from "vitest";
+import { createRoom, joinRoom, startRoom } from "../games/engine";
+import type { FamiliePartyRoom } from "../games/types";
+import { CITY_FIELDS } from "./board";
+import {
+  FAMILIE_PARTY_CATCHUP,
+  FAMILIE_PARTY_CATCHUP_MIN_DEFICIT,
+  FAMILIE_PARTY_MAX_LOSS,
+  FAMILIE_PARTY_TALER_GAIN,
+  applyFamiliePartyField,
+  familiePartyTalerRang,
+  istFamiliePartyVorletzterOderLetzter,
+  rollFamilieParty,
+  verliereTaler,
+} from "./logic";
+
+const T = 1_800_000_000_000;
+const nico = { id: "p:nico", name: "Nico", guest: false };
+const selina = { id: "p:selina", name: "Selina", guest: false };
+const lukas = { id: "p:lukas", name: "Lukas", guest: false };
+
+function newRoom(players = 2): FamiliePartyRoom {
+  let room = createRoom("familieparty", nico, "8080", T, {
+    maxPlayers: 4,
+    familieparty: { durationMin: 30 },
+  });
+  room = joinRoom(room, selina, T + 1);
+  if (players >= 3) room = joinRoom(room, lukas, T + 2);
+  return startRoom(room, nico.id, T + 3) as FamiliePartyRoom;
+}
+
+function aufTalerfeld(room: FamiliePartyRoom, coins: number): FamiliePartyRoom {
+  const feld = CITY_FIELDS.find((entry) => entry.effect === "taler");
+  if (!feld) throw new Error("Kein Talerfeld im Stadtplan.");
+  const next = structuredClone(room);
+  next.turnIndex = 0;
+  next.round = 1;
+  next.totalRounds = 10;
+  next.phase = "feld";
+  next.turnEndsAt = 0;
+  next.nextAt = null;
+  next.junction = null;
+  next.zoll = null;
+  next.encounter = null;
+  next.duel = null;
+  next.minigame = null;
+  next.positions[nico.id] = feld.id;
+  next.coins[nico.id] = coins;
+  next.coins[selina.id] = 10;
+  return next;
+}
+
+describe("FamilieParty – Comeback", () => {
+  it("gibt den Aufhol-Taler genau ab vier Talern Rückstand", () => {
+    const vierHinten = applyFamiliePartyField(aufTalerfeld(newRoom(), 6), nico.id, T + 10);
+    expect(vierHinten.coinDelta).toBe(FAMILIE_PARTY_TALER_GAIN + FAMILIE_PARTY_CATCHUP);
+
+    const dreiHinten = applyFamiliePartyField(aufTalerfeld(newRoom(), 7), nico.id, T + 10);
+    expect(dreiHinten.coinDelta).toBe(FAMILIE_PARTY_TALER_GAIN);
+    expect(FAMILIE_PARTY_CATCHUP_MIN_DEFICIT).toBe(4);
+  });
+
+  it("deckelt jeden Verlust auf vier Taler", () => {
+    const room = newRoom();
+    room.coins[nico.id] = 10;
+    expect(verliereTaler(room, nico.id, 10)).toBe(FAMILIE_PARTY_MAX_LOSS);
+    expect(room.coins[nico.id]).toBe(6);
+
+    room.coins[nico.id] = 2;
+    expect(verliereTaler(room, nico.id, 10)).toBe(2);
+    expect(room.coins[nico.id]).toBe(0);
+  });
+
+  it("lässt auch mit null Talern weiterwürfeln", () => {
+    const room = newRoom();
+    room.coins[nico.id] = 0;
+    room.phase = "wurf";
+    room.turnIndex = 0;
+    room.turnEndsAt = 0;
+    room.nextAt = null;
+    room.junction = null;
+    room.minigame = null;
+    room.duel = null;
+    room.zoll = null;
+    room.encounter = null;
+
+    const moved = rollFamilieParty(room, nico.id, T + 10, () => 0);
+    expect(moved.lastRoll?.playerId).toBe(nico.id);
+    expect(moved.skipTurns[nico.id] ?? 0).toBe(0);
+  });
+
+  it("gibt die ranggewichtete Ziehung dem vorletzten und letzten Platz", () => {
+    const room = newRoom(3);
+    room.coins[nico.id] = 10;
+    room.coins[selina.id] = 8;
+    room.coins[lukas.id] = 6;
+
+    expect(familiePartyTalerRang(room, nico.id)).toBe(1);
+    expect(familiePartyTalerRang(room, selina.id)).toBe(2);
+    expect(familiePartyTalerRang(room, lukas.id)).toBe(3);
+    expect(istFamiliePartyVorletzterOderLetzter(room, nico.id)).toBe(false);
+    expect(istFamiliePartyVorletzterOderLetzter(room, selina.id)).toBe(true);
+    expect(istFamiliePartyVorletzterOderLetzter(room, lukas.id)).toBe(true);
+
+    const zwei = newRoom(2);
+    zwei.coins[nico.id] = 10;
+    zwei.coins[selina.id] = 8;
+    expect(istFamiliePartyVorletzterOderLetzter(zwei, nico.id)).toBe(false);
+    expect(istFamiliePartyVorletzterOderLetzter(zwei, selina.id)).toBe(true);
+  });
+});

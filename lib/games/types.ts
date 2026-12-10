@@ -1,6 +1,7 @@
 import type { CharacterStyles } from "@/lib/characters/assets";
 import type { AnyGameId } from "../familieparty/minigames/catalog";
 import type { EreignisKarte } from "../familieparty/ereignis-karten";
+import type { FamiliePartyAuszeichnung } from "../familieparty/auszeichnungen";
 
 /** Typen und Katalog-Metadaten für die Spiele. */
 import type {
@@ -549,6 +550,12 @@ export interface FamiliePartyRoom extends BaseRoom {
   handZollfrei: Record<string, boolean>;
   /** Zusatzfelder für den nächsten eigenen Wurf. */
   handSchritte: Record<string, number>;
+  /** Ausgespielte Handkarten je Person; zählt für die Auszeichnung. */
+  handCardCount: Record<string, number>;
+  /** Zurückgelegte Felder je Person; zählt für die Auszeichnung. */
+  distance: Record<string, number>;
+  /** Größter Taler-Rückstand zum Führenden; Grundlage für den Comeback-Preis. */
+  comebackMax: Record<string, number>;
   /** Legacy-Stadtplan ("main"/"shortcut") oder eine konkrete Knoten-ID. */
   routeChoices: Record<string, string | null>;
   /** Offene Wegwahl an einer Gabelung; blockiert Würfeln und Feldabschluss. */
@@ -574,6 +581,8 @@ export interface FamiliePartyRoom extends BaseRoom {
   spectatorCoins: Record<string, number>;
   /** Das Abschlussspiel an der Schleuse Horkheim. */
   finale: FamiliePartyFinale | null;
+  /** Auszeichnungen der Siegerehrung; der Server setzt sie einmal. */
+  awards: FamiliePartyAuszeichnung[];
   /** Optional: diese Person bedient das Rennen am TV mit Pfeiltasten/Leertaste. */
   tvPlayerId?: string | null;
   /** Beginn der laufenden Zugphase; der Server setzt sie. */

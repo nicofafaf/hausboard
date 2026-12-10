@@ -551,6 +551,38 @@ function ResultStage({ fp }: { fp: PublicFamiliePartyState }) {
   );
 }
 
+const AWARD_MS = 2_500;
+
+function AwardsStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
+  const awards = fp.awards ?? [];
+  const clock = useTvClock(awards.length > 0);
+  const [basis] = useState(() => ({ server: now, client: Date.now() }));
+  if (awards.length === 0) return null;
+  const start = fp.awardsAt ?? basis.server;
+  const elapsed = Math.max(0, basis.server + (clock - basis.client) - start);
+  const index = Math.floor(elapsed / AWARD_MS);
+  if (index >= awards.length) return null;
+  const award = awards[index];
+  return (
+    <section className="fp-awards" aria-live="polite" aria-label={`Auszeichnung: ${award.title}`}>
+      <p className="fp-awards__kicker">
+        Auszeichnung {index + 1} von {awards.length}
+      </p>
+      <h2>{award.title}</h2>
+      <p className="fp-awards__names">{award.winnerNames.join(" & ")}</p>
+      <p className="fp-awards__value">
+        {award.value} {award.unit}
+      </p>
+      <p className="fp-awards__sub">{award.subtitle}</p>
+      <div className="fp-awards__dots" aria-hidden>
+        {awards.map((entry, dot) => (
+          <span key={entry.id} className={dot === index ? "is-active" : ""} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function ChoiceStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: number; code: string }) {
   const game = fp.minigame;
   const [selected, setSelected] = useState(0);
@@ -1171,6 +1203,7 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
 
       {room.phase === "finale" && fp.finale ? <FinaleStage fp={fp} now={room.now} /> : null}
       {room.phase === "ergebnis" ? <ResultStage fp={fp} /> : null}
+      {room.phase === "ergebnis" ? <AwardsStage fp={fp} now={room.now} /> : null}
 
       {room.phase !== "finale" && room.phase !== "ergebnis"
         ? fp.minigame

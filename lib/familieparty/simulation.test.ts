@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BOARD_EDGES, BOARD_FINAL_ID, BOARD_SHORTCUT_COST, BOARD_START_ID, boardNode } from "./board-graph";
 import {
   FAMILIE_PARTY_CATCHUP,
+  FAMILIE_PARTY_CATCHUP_MIN_DEFICIT,
   FAMILIE_PARTY_ENCOUNTER_COST,
   FAMILIE_PARTY_START_COINS,
   FAMILIE_PARTY_TALER_GAIN,
@@ -163,7 +164,8 @@ describe("FamilieParty – Simulation Paket 3", () => {
   });
 
   it("Aufholen ist ein kleiner Ausgleich, kein Gummiband", () => {
-    expect(FAMILIE_PARTY_CATCHUP).toBe(2);
+    expect(FAMILIE_PARTY_CATCHUP).toBe(1);
+    expect(FAMILIE_PARTY_CATCHUP_MIN_DEFICIT).toBe(4);
     expect(BOARD_SHORTCUT_COST).toBe(2);
   });
 });

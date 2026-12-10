@@ -2486,6 +2486,74 @@
   color: var(--muted, #9fb1ad);
 }
 
+/* Siegerehrung: eine Auszeichnung groß, je 2,5 Sekunden. */
+.fp-awards {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-content: center;
+  gap: 18px;
+  padding: 48px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(245, 214, 123, 0.2), transparent 55%),
+    rgba(7, 15, 18, 0.96);
+}
+
+.fp-awards__kicker {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f5d67b;
+}
+
+.fp-awards h2 {
+  margin: 0;
+  font-size: clamp(48px, 7vw, 96px);
+  line-height: 1.02;
+  color: #fff4cc;
+}
+
+.fp-awards__names {
+  margin: 0;
+  font-size: clamp(36px, 5vw, 68px);
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.fp-awards__value {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 52px);
+  font-weight: 700;
+  color: #8fd3bd;
+}
+
+.fp-awards__sub {
+  margin: 0;
+  font-size: 28px;
+  color: #dce9e5;
+}
+
+.fp-awards__dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.fp-awards__dots span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.fp-awards__dots span.is-active {
+  background: #f5d67b;
+}
+
 .fp-pad__status {
   margin: 0;
   min-height: 44px;

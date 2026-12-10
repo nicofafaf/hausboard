@@ -16,6 +16,7 @@ import {
 } from "@/lib/familieparty/logic";
 import { CITY_FIELDS } from "@/lib/familieparty/board";
 import { advanceLiveDuel, createLiveDuel, duelDeadline } from "@/lib/familieparty/duell-live";
+import { berechneAuszeichnungen } from "@/lib/familieparty/auszeichnungen";
 
 export const dynamic = "force-dynamic";
 
@@ -243,6 +244,35 @@ export default async function DevFamiliePartyPage({
           if (aktion === "junction" && fp.phase === "gabelung") {
             const ziel = fp.junction?.options[0]?.to;
             return ziel ? chooseFamiliePartyJunction(fp, spieler, ziel, Date.now()) : current;
+          }
+          if (aktion === "auszeichnung") {
+            // Fertige Siegerehrung für den TV-Beleg: sechs Auszeichnungen,
+            // die erste steht 2,5 Sekunden groß im Bild.
+            const next = structuredClone(fp);
+            next.phase = "ergebnis";
+            next.finished = true;
+            next.phaseAt = Date.now();
+            next.nextAt = null;
+            next.turnEndsAt = 0;
+            next.junctionEndsAt = 0;
+            next.turnIdleEndsAt = 0;
+            next.minigame = null;
+            next.duel = null;
+            next.finale = null;
+            next.awards = berechneAuszeichnungen(
+              next.players.map((player, index) => ({
+                playerId: player.id,
+                name: player.name,
+                keys: [3, 2, 1][index] ?? 0,
+                coins: [14, 11, 9][index] ?? 0,
+                duelWins: [2, 1, 0][index] ?? 0,
+                handCards: [4, 2, 1][index] ?? 0,
+                distance: [18, 14, 11][index] ?? 0,
+                comeback: [5, 0, 2][index] ?? 0,
+              })),
+            );
+            next.lastEvent = "Siegerehrung: sechs Auszeichnungen.";
+            return next;
           }
           if (aktion === "aussetzen") {
             // Echte Karte: vor dem Ereignisfeld parken, Karte 6 ziehen, Wurf 1.
