@@ -5426,3 +5426,330 @@
     font-size: clamp(44px, 16vw, 80px);
   }
 }
+
+/* --- Paket 8: TV-Bühne, Spielerleiste, Debug --------------------------- */
+
+/* Alle Personen in einer Zeile. Die Leiste bricht nicht um; nur der Name
+   darf innerhalb seiner Zelle umbrechen, damit nichts abgeschnitten wird. */
+.fp-playerbar {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.fp-playerbar ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-playerbar li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  gap: 0 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(200, 169, 126, 0.28);
+  border-radius: 12px;
+  background: rgba(20, 24, 29, 0.9);
+}
+
+.fp-playerbar li.is-turn {
+  border-color: #f0a94a;
+  background: rgba(240, 169, 74, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(240, 169, 74, 0.35);
+}
+
+.fp-playerbar__place {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--muted);
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fp-playerbar__name {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.fp-playerbar__stats {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  color: #dce9e5;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.fp-playerbar__stats span:first-child {
+  color: #f0a94a;
+}
+
+.fp-playerbar__turn {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  min-height: 1.2em;
+  color: #f0a94a;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* Debug nur mit ?debug=1. Keine IDs, keine englischen Feldnamen. */
+.fp-debug {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 70;
+  display: grid;
+  gap: 6px;
+  width: min(420px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border: 2px solid #f0a94a;
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.96);
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.fp-debug__title {
+  margin: 0;
+  color: #f0a94a;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.fp-debug dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.fp-debug dl > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+}
+
+.fp-debug dt {
+  color: #9fb1ad;
+}
+
+.fp-debug dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.fp-debug a {
+  color: #f0a94a;
+  font-size: 28px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Endrangliste als lesbare Zeilen, keine 16-px-Tabelle. */
+.fp-result__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-result__list li {
+  display: grid;
+  grid-template-columns: auto minmax(120px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.fp-result__list li.is-winner {
+  border-color: rgba(245, 214, 123, 0.6);
+  background: rgba(245, 214, 123, 0.12);
+}
+
+.fp-result__place {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--muted);
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fp-result__name {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #fff4cc;
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+.fp-result__stats {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+  color: #dce9e5;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+/* Die Duellkarte ist groß; ihre Wirkung steht als Text daneben. */
+.fp-duel__card {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 28px);
+  align-items: center;
+  max-width: 1100px;
+}
+
+.fp-duel__cardtext {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  text-align: left;
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.fp-duel__cardtext p {
+  margin: 0;
+}
+
+.fp-duel__cardtitle {
+  color: #f0a94a;
+  font-weight: 800;
+}
+
+.fp-duel__icon {
+  width: clamp(220px, 32vh, 340px);
+}
+
+/* Finale: Rang, Name und Zahlen in 28 px, Beschriftungen in 16 px. */
+.fp-finale__kicker,
+.fp-finale__gate small,
+.fp-finale__marker {
+  font-size: 16px;
+}
+
+.fp-finale__clock,
+.fp-finale__lead,
+.fp-finale__retry,
+.fp-finale__last,
+.fp-finale__gate strong {
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.fp-finale__order li {
+  grid-template-columns: 40px minmax(0, 1.2fr) minmax(0, auto) minmax(0, auto) auto;
+  min-height: 56px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+/* Kopf, Rangliste und Ergebnis folgen derselben 28-px-Regel. */
+.fp-tv .fp-tv__title,
+.fp-tv .fp-tv__status,
+.fp-tv .fp-tv__status p,
+.fp-tv .fp-tv__foot,
+.fp-tv .fp-rail__turn h2,
+.fp-tv .fp-rail__turn p,
+.fp-tv .fp-rail__event,
+.fp-tv .fp-rail__field :is(span, strong, small),
+.fp-tv .fp-rail__card :is(span, strong, small),
+.fp-tv .fp-rail__hint,
+.fp-tv .fp-rail__place,
+.fp-tv .fp-rail__person,
+.fp-tv .fp-rail__keys,
+.fp-tv .fp-rail__small,
+.fp-tv .fp-rail__bag,
+.fp-tv .fp-rail__guest {
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.fp-tv .fp-rail__lantern,
+.fp-tv .fp-result__kicker,
+.fp-tv .fp-result__album li span:first-child {
+  font-size: 16px;
+}
+
+.fp-tv .fp-result__head p,
+.fp-tv .fp-result__hint,
+.fp-tv .fp-result__records li,
+.fp-tv .fp-result__album li {
+  font-size: 28px;
+  line-height: 1.3;
+}
+
+.fp-tv .fp-result__album ol {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+/* Bei 720p hat die Endrangliste Vorrang; Album und Rekorde stehen darunter. */
+@media (max-height: 780px) {
+  .fp-result__album,
+  .fp-result__records,
+  .fp-result__hint {
+    display: none;
+  }
+}
+
+/* Bei 720p darf die Seitenspalte senkrecht rollen, nie waagerecht. */
+@media (max-height: 780px) {
+  .fp-tv__side {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .fp-tv__side .fp-rail__turn h2,
+  .fp-tv__side .fp-rail__keys,
+  .fp-tv__side .fp-rail__place,
+  .fp-tv__side .fp-rail__person {
+    font-size: 28px;
+  }
+  .fp-tv__side .fp-rail__list li {
+    min-height: 52px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .fp-result__list li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .fp-result__stats {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 900px) {
+  .fp-duel__card {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .fp-duel__cardtext {
+    text-align: center;
+  }
+}

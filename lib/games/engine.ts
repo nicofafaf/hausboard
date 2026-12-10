@@ -1055,6 +1055,7 @@ export interface PublicFamiliePartyFinale {
       place: number;
       keys: number;
       coins: number;
+      position: number;
       hits: number;
       total: number;
       minigameWins: number;
@@ -1396,6 +1397,7 @@ function publicFamiliePartyFinale(
     place: row.place,
     keys: row.keys,
     coins: row.coins,
+    position: row.position,
     hits: row.hits,
     total: row.total,
     minigameWins: row.minigameWins,

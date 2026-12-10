@@ -25,8 +25,18 @@ function useSecondsLeft(nextAt: number | null): number | null {
   return left;
 }
 
-export default function RoomTv({ code, initial }: { code: string; initial: PublicRoom }) {
-  if (initial.game === "familieparty") return <FamiliePartyTv code={code} initial={initial} />;
+export default function RoomTv({
+  code,
+  initial,
+  debug = false,
+}: {
+  code: string;
+  initial: PublicRoom;
+  debug?: boolean;
+}) {
+  if (initial.game === "familieparty") {
+    return <FamiliePartyTv code={code} initial={initial} debug={debug} />;
+  }
 
   return <RoomTvContent code={code} initial={initial} />;
 }

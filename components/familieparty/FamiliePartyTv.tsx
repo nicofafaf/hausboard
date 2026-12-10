@@ -410,8 +410,14 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
 
       {duel.phase === "entschieden" ? (
         <div className="fp-duel__phase fp-duel__phase--winner">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/familieparty/cards/sonder-duell.svg" alt="" className="fp-duel__icon" />
+          <div className="fp-duel__card">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/familieparty/cards/sonder-duell.svg" alt="" className="fp-duel__icon" />
+            <div className="fp-duel__cardtext">
+              <p className="fp-duel__cardtitle">Duellkarte</p>
+              <p>Best of 3 · Einsatz {duel.stake} Taler. Der Sieger nimmt den Einsatz.</p>
+            </div>
+          </div>
           <p className="fp-duel__winner">{duel.winnerName ?? "Jemand"}</p>
           <p className="fp-duel__message">{duel.message}</p>
         </div>
@@ -493,32 +499,18 @@ function ResultStage({ fp }: { fp: PublicFamiliePartyState }) {
         <h2>{result.winnerNames.join(" & ") || "Kein Sieger"}</h2>
         <p>{result.solution}</p>
       </header>
-      <table className="fp-result__table">
-        <thead>
-          <tr>
-            <th>Platz</th>
-            <th>Person</th>
-            <th>Schlüssel</th>
-            <th>Finaltreffer</th>
-            <th>Taler</th>
-            <th>Minispiele</th>
-            <th>Duelle</th>
-          </tr>
-        </thead>
-        <tbody>
-          {result.rows.map((row) => (
-            <tr key={row.playerId} className={row.winner ? "is-winner" : ""}>
-              <td>{row.place}.</td>
-              <td>{row.name}</td>
-              <td>{row.keys}</td>
-              <td>{row.hits}</td>
-              <td>{row.coins}</td>
-              <td>{row.minigameWins}</td>
-              <td>{row.duelWins} S · {row.duelLosses} N · {row.duelDraws} U</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ol className="fp-result__list" aria-label="Endrangliste">
+        {result.rows.map((row) => (
+          <li key={row.playerId} className={row.winner ? "is-winner" : ""}>
+            <span className="fp-result__place">{row.place}.</span>
+            <strong className="fp-result__name">{row.name}</strong>
+            <span className="fp-result__stats">
+              {row.keys} Schlüssel · {row.coins} Taler · Feld {row.position} · {row.hits}{" "}
+              Finaltreffer
+            </span>
+          </li>
+        ))}
+      </ol>
       {fp.records.length > 0 ? (
         <div className="fp-result__records">
           <p className="fp-result__kicker">Rekord des Abends</p>
@@ -917,6 +909,91 @@ function ShopOffer({ fp }: { fp: PublicFamiliePartyState }) {
   );
 }
 
+function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
+  // Im Ergebnis gilt die Endrangliste; sonst die laufende Rangliste.
+  const rows = fp.result?.rows?.map((row) => ({
+    playerId: row.playerId,
+    name: row.name,
+    coins: row.coins,
+    keys: row.keys,
+  })) ?? room.ranking.map((row) => ({
+    playerId: row.playerId,
+    name: row.name,
+    coins: fp.coins[row.playerId] ?? 0,
+    keys: totalKeys(fp.keys[row.playerId]),
+  }));
+  return (
+    <section className="fp-playerbar" aria-label="Spielerleiste">
+      <ol
+        style={{
+          gridTemplateColumns: `repeat(${Math.max(1, rows.length)}, minmax(0, 1fr))`,
+        }}
+      >
+        {rows.map((row, index) => {
+          const turn = row.playerId === fp.turnId;
+          return (
+            <li
+              key={row.playerId}
+              className={turn ? "is-turn" : undefined}
+              aria-current={turn ? "true" : undefined}
+            >
+              <span className="fp-playerbar__place">{index + 1}.</span>
+              <span className="fp-playerbar__name">{row.name}</span>
+              <span className="fp-playerbar__stats">
+                <span>{row.coins} Taler</span>
+                <span>{row.keys} Schlüssel</span>
+              </span>
+              <span className="fp-playerbar__turn">
+                {turn ? "▶ am Zug" : "\u00a0"}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+const PHASE_LABEL: Record<string, string> = {
+  lobby: "Lobby",
+  wurf: "Wurf",
+  feld: "Feldaktion",
+  gabelung: "Gabelung",
+  finale: "Finale",
+  ergebnis: "Ergebnis",
+};
+
+function DebugPanel({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
+  return (
+    <aside className="fp-debug" aria-label="Debug-Anzeige">
+      <p className="fp-debug__title">Debug</p>
+      <dl>
+        <div>
+          <dt>Phase</dt>
+          <dd>{PHASE_LABEL[room.phase] ?? "Unbekannt"}</dd>
+        </div>
+        <div>
+          <dt>Runde</dt>
+          <dd>{Math.min(fp.round, fp.totalRounds)} von {fp.totalRounds}</dd>
+        </div>
+        <div>
+          <dt>Am Zug</dt>
+          <dd>{fp.turnName ?? "Niemand"}</dd>
+        </div>
+        <div>
+          <dt>Personen</dt>
+          <dd>{room.players.length}</dd>
+        </div>
+        <div>
+          <dt>Letztes Ereignis</dt>
+          <dd>{fp.lastEvent}</dd>
+        </div>
+      </dl>
+      <a href="?debug=0">Debug aus</a>
+    </aside>
+  );
+}
+
 function InventoryBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
   return (
     <section className="fp-bags" aria-label="Gepäck">
@@ -956,35 +1033,6 @@ function Rail({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
         </p>
       </div>
 
-      <ol className="fp-rail__list">
-        {room.ranking.map((row, index) => {
-          const leader = fp.leaderIds.includes(row.playerId);
-          const player = room.players.find((entry) => entry.id === row.playerId);
-          return (
-            <li key={row.playerId} className={leader ? "is-leader" : undefined}>
-              <span className="fp-rail__place">{index + 1}.</span>
-              <span className="fp-rail__person">
-                {row.name}
-                {leader ? <span className="fp-rail__lantern">Laterne</span> : null}
-              </span>
-              <span className="fp-rail__keys">
-                {totalKeys(fp.keys[row.playerId])} Schlüssel
-              </span>
-              <span className="fp-rail__small">
-                Feld {(fp.positions[row.playerId] ?? 0) + 1} · {fp.coins[row.playerId] ?? 0} Taler ·{" "}
-                {fp.handCounts[row.playerId] ?? 0} Karten
-              </span>
-              <span className="fp-rail__bag">
-                {(fp.inventory[row.playerId] ?? [])
-                  .map((id) => fp.shop.find((item) => item.id === id)?.name ?? id)
-                  .join(" · ") || "Gepäck leer"}
-              </span>
-              {player?.guest ? <span className="fp-rail__guest">Gast</span> : null}
-            </li>
-          );
-        })}
-      </ol>
-
       <p className="fp-rail__event" aria-live="polite">
         {fp.lastEvent}
       </p>
@@ -1012,7 +1060,15 @@ function Rail({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
 }
 
 /** Die Bühne: Stadtkarte, Figuren, Laterne, Rundenzähler und Finale. */
-export default function FamiliePartyTv({ code, initial }: { code: string; initial: PublicRoom }) {
+export default function FamiliePartyTv({
+  code,
+  initial,
+  debug = false,
+}: {
+  code: string;
+  initial: PublicRoom;
+  debug?: boolean;
+}) {
   const room = useRoom(code, "tv", initial);
   const fp = room.familieparty;
   const stageRef = useRef<HTMLElement | null>(null);
@@ -1177,6 +1233,9 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
         </div>
       </header>
 
+      {room.phase !== "ergebnis" ? <PlayerBar room={room} fp={fp} /> : null}
+      {debug ? <DebugPanel room={room} fp={fp} /> : null}
+
       {room.phase !== "finale" && room.phase !== "ergebnis" ? (
         <ZugSequenz
           fp={fp}
@@ -1189,7 +1248,7 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
         />
       ) : null}
 
-      {(room.phase === "finale" || room.phase === "ergebnis") && (
+      {room.phase === "finale" && (
         <FeedbackSchalter
           ton={prefs.ton}
           bewegung={prefs.bewegung}
@@ -1255,7 +1314,6 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
               fp={fp}
               players={room.players}
               code={room.code}
-              now={room.now}
               bewegung={prefs.bewegung}
             />
             {fp.lastField &&

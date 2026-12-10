@@ -350,7 +350,7 @@ export interface FamiliePartyFinaleResultRow {
 
 export interface FamiliePartyFinale {
   status: "lauf" | "ergebnis";
-  /** Reihenfolge nach Schlüsseln; bei Gleichstand Position, Taler, Name. */
+  /** Reihenfolge nach Schlüsseln, Taler, Position; kein Namens-Tiebreak. */
   order: string[];
   turnIndex: number;
   gate: number;

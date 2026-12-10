@@ -10,9 +10,11 @@ import { EREIGNIS_KARTEN } from "@/lib/familieparty/ereignis-karten";
 import {
   chooseFamiliePartyJunction,
   decideFamiliePartyZoll,
+  familiePartyFinaleRanking,
   playHandCard,
   resolveFamiliePartyField,
   rollFamilieParty,
+  startFamiliePartyFinale,
 } from "@/lib/familieparty/logic";
 import { CITY_FIELDS } from "@/lib/familieparty/board";
 import { advanceLiveDuel, createLiveDuel, duelDeadline } from "@/lib/familieparty/duell-live";
@@ -34,6 +36,9 @@ const SPIELER = [
   { id: "p:ada", name: "Ada", guest: false },
   { id: "p:bo", name: "Bo", guest: false },
   { id: "p:cy", name: "Cy", guest: false },
+  { id: "p:di", name: "Di", guest: false },
+  { id: "p:em", name: "Em", guest: false },
+  { id: "p:fo", name: "Fo", guest: false },
 ];
 
 async function devHandAction(input: {
@@ -76,7 +81,7 @@ function dieRandom(die: number): () => number {
 
 function neuenRaum(): string {
   const room = openRoom("familieparty", SPIELER[0], {
-    maxPlayers: 4,
+    maxPlayers: 6,
     familieparty: { durationMin: 20 },
   });
   for (const spieler of SPIELER.slice(1)) addPlayer(room.code, spieler);
@@ -245,6 +250,46 @@ export default async function DevFamiliePartyPage({
             const ziel = fp.junction?.options[0]?.to;
             return ziel ? chooseFamiliePartyJunction(fp, spieler, ziel, Date.now()) : current;
           }
+          if (aktion === "ergebnis") {
+            // Fertige Endrangliste für den TV-Beleg. Das Finale liefert die
+            // öffentlichen Ergebniszeilen; die Auszeichnungen bleiben aus.
+            const next = structuredClone(fp);
+            next.players.forEach((player, index) => {
+              next.keys[player.id] = { haus: Math.max(0, 5 - index), golden: 0, rostig: 0 };
+              next.coins[player.id] = 20 - index * 2;
+              next.positions[player.id] = CITY_FIELDS[Math.max(0, 12 - index * 2)]?.id ?? "local-museum";
+            });
+            const gestartet = startFamiliePartyFinale(next, Date.now(), () => 0.5);
+            if (!gestartet.finale) return current;
+            gestartet.finale.attempts = gestartet.players.map((player, index) => ({
+              playerId: player.id,
+              gate: gestartet.finale?.gate ?? 0,
+              at: Date.now(),
+              hit: true,
+              offsetMs: 100 + index * 30,
+              auto: false,
+              retry: false,
+            }));
+            gestartet.finale.status = "ergebnis";
+            const ranking = familiePartyFinaleRanking(gestartet);
+            const sieger = ranking[0];
+            if (!sieger) return current;
+            gestartet.finale.result = {
+              rows: [],
+              winnerIds: [sieger.playerId],
+              winnerNames: [sieger.name],
+              solution: `Schleuse Horkheim: ${sieger.name} gewinnt.`,
+            };
+            gestartet.phase = "ergebnis";
+            gestartet.finished = true;
+            gestartet.phaseAt = Date.now();
+            gestartet.nextAt = null;
+            gestartet.turnEndsAt = 0;
+            gestartet.awards = [];
+            gestartet.winnerIds = [sieger.playerId];
+            gestartet.lastEvent = gestartet.finale.result.solution;
+            return gestartet;
+          }
           if (aktion === "auszeichnung") {
             // Fertige Siegerehrung für den TV-Beleg: sechs Auszeichnungen,
             // die erste steht 2,5 Sekunden groß im Bild.
@@ -301,7 +346,13 @@ export default async function DevFamiliePartyPage({
   const frisch = getRoom(code) ?? room;
   const now = Date.now();
 
-  const tv = <FamiliePartyTv code={code} initial={publicRoom(frisch, "tv", now)} />;
+  const tv = (
+    <FamiliePartyTv
+      code={code}
+      initial={publicRoom(frisch, "tv", now)}
+      debug={params.debug === "1"}
+    />
+  );
   if (only === "tv") return tv;
   if (only === "pad") {
     return (
@@ -338,6 +389,7 @@ export default async function DevFamiliePartyPage({
           <Link href="?a=zoll">Zoll</Link>
           <Link href="?a=zoll-open">Zoll öffnen</Link>
           <Link href="?a=zoll-zu">Zoll kassieren</Link>
+          <Link href="?a=ergebnis">Ergebnis</Link>
           <Link href="?neu=1">neuer Raum</Link>
         </p>
         <FamiliePartyPad

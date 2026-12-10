@@ -96,7 +96,7 @@ import { familyPracticeSeen, rememberFamilyPracticeSeen } from "./practice-seen"
 import { writeFamilyPartyRecords } from "./records";
 
 export const FAMILIE_PARTY_MIN_PLAYERS = 2;
-export const FAMILIE_PARTY_MAX_PLAYERS = 4;
+export const FAMILIE_PARTY_MAX_PLAYERS = 6;
 export const FAMILIE_PARTY_START_COINS = 10;
 export const FAMILIE_PARTY_TALER_GAIN = 3;
 export const FAMILIE_PARTY_NIGHT_LOSS = 3;
@@ -407,12 +407,12 @@ export function familiePartyKeysLabel(keys: FamiliePartyKeys | undefined): strin
   return `${value.haus} Haus · ${value.golden} golden · ${value.rostig} rostig`;
 }
 
-/** Alle Spielwerte, die über die Laterne entscheiden: Schlüssel vor Position vor Taler. */
+/** Alle Spielwerte, die über die Laterne entscheiden: Schlüssel, Taler, Position. */
 function scoreOf(room: FamiliePartyRoom, playerId: string): ScoreTuple {
   return [
     totalKeys(room.keys[playerId]),
-    positionIndex(room.positions[playerId]),
     room.coins[playerId] ?? FAMILIE_PARTY_START_COINS,
+    positionIndex(room.positions[playerId]),
   ];
 }
 
@@ -1378,11 +1378,9 @@ export function decideFamiliePartyZoll(
 }
 
 function finaleOrder(room: FamiliePartyRoom): string[] {
+  // Kein Namens-Tiebreak: Gleiche Werte behalten die feste Spielerreihenfolge.
   return [...room.players]
-    .sort((a, b) => {
-      const byScore = -compareScore(scoreOf(room, a.id), scoreOf(room, b.id));
-      return byScore || a.name.localeCompare(b.name, "de");
-    })
+    .sort((a, b) => -compareScore(scoreOf(room, a.id), scoreOf(room, b.id)))
     .map((player) => player.id);
 }
 
@@ -1557,9 +1555,14 @@ function minigameWins(room: FamiliePartyRoom, playerId: string): number {
   return (room.minigameAlbum ?? []).filter((entry) => entry.winnerIds.includes(playerId)).length;
 }
 
-/** Endrangliste: Schlüssel plus Finaltreffer, dann Taler, Album-Siege und Duelle. */
+/**
+ * Endrangliste: Schlüssel, Taler, Position. Erst danach entscheidet das
+ * Finale (Treffer, bester Abstand). Bleibt alles gleich, teilen sich alle
+ * Platz 1; es gibt keinen Namens-Tiebreak.
+ */
 export function familiePartyFinaleRanking(room: FamiliePartyRoom): (FamiliePartyFinaleResultRow & {
   place: number;
+  position: number;
   coins: number;
   minigameWins: number;
   duelWins: number;
@@ -1583,6 +1586,7 @@ export function familiePartyFinaleRanking(room: FamiliePartyRoom): (FamilieParty
       bestOffsetMs: Number.isFinite(bestOffsetMs) ? bestOffsetMs : null,
       keys,
       total: keys + hits,
+      position: positionIndex(room.positions[player.id]) + 1,
       coins: room.coins[player.id] ?? FAMILIE_PARTY_START_COINS,
       minigameWins: minigameWins(room, player.id),
       duelWins: duel.wins,
@@ -1593,23 +1597,27 @@ export function familiePartyFinaleRanking(room: FamiliePartyRoom): (FamilieParty
     };
   });
   rows.sort((a, b) => {
-    if (a.total !== b.total) return b.total - a.total;
+    if (a.keys !== b.keys) return b.keys - a.keys;
+    if (a.coins !== b.coins) return b.coins - a.coins;
+    if (a.position !== b.position) return b.position - a.position;
+    if (a.hits !== b.hits) return b.hits - a.hits;
     if (a.bestOffsetMs !== b.bestOffsetMs) {
       if (a.bestOffsetMs === null) return 1;
       if (b.bestOffsetMs === null) return -1;
       return a.bestOffsetMs - b.bestOffsetMs;
     }
-    if (a.coins !== b.coins) return b.coins - a.coins;
-    if (a.minigameWins !== b.minigameWins) return b.minigameWins - a.minigameWins;
-    if (a.duelWins !== b.duelWins) return b.duelWins - a.duelWins;
-    return a.name.localeCompare(b.name, "de");
+    return 0;
   });
+  const gleich = (a: (typeof rows)[number], b: (typeof rows)[number]) =>
+    a.keys === b.keys &&
+    a.coins === b.coins &&
+    a.position === b.position &&
+    a.hits === b.hits &&
+    a.bestOffsetMs === b.bestOffsetMs;
   rows.forEach((row, index) => {
-    row.place = index + 1;
-    row.winner = false;
+    row.place = index > 0 && gleich(row, rows[index - 1]) ? rows[index - 1].place : index + 1;
+    row.winner = row.place === 1;
   });
-  // Die Tiebreak-Reihenfolge entscheidet; nur Platz 1 gewinnt.
-  if (rows[0]) rows[0].winner = true;
   return rows;
 }
 
@@ -2836,7 +2844,7 @@ export function familiePartyRanking(room: FamiliePartyRoom): FamiliePartyRanking
         name: player.name,
         guest: player.guest,
         value,
-        label: `${value} Schlüssel · Feld ${position} · ${coins} Taler`,
+        label: `${value} Schlüssel · ${coins} Taler · Feld ${position}`,
       };
     })
     .sort((a, b) => {

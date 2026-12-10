@@ -10,10 +10,13 @@ export const dynamic = "force-dynamic";
 /** Öffentliche Anzeige: lesbar ohne Anmeldung, nur der Spielstand. */
 export default async function RoomTvPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ game: string; code: string }>;
+  searchParams: Promise<{ debug?: string }>;
 }) {
   const { game, code } = await params;
+  const debug = (await searchParams).debug === "1";
   if (!isGameId(game)) notFound();
 
   const room = getRoom(code);
@@ -29,5 +32,5 @@ export default async function RoomTvPage({
   }
   if (room.game !== game) redirect(`/spiele/${room.game}/${code}/tv`);
 
-  return <RoomTv code={code} initial={publicRoom(room, "tv")} />;
+  return <RoomTv code={code} initial={publicRoom(room, "tv")} debug={debug} />;
 }
