@@ -5343,6 +5343,28 @@ body:has(.tvw) .tabbar {
   font-size: var(--type-text);
 }
 
+.shop__priority {
+  display: flex;
+  margin: 0;
+}
+
+.shop__urgent {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.shop__urgent.is-on {
+  border-color: rgba(201, 162, 39, 0.8);
+  background: rgba(201, 162, 39, 0.16);
+  color: #f4e4af;
+}
+
 .shop__remove {
   width: 36px;
   height: 36px;

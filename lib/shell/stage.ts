@@ -28,6 +28,8 @@ export interface StageCard {
   shortStatus?: string;
   /** Farbe der Tonne als ruhige Dringlichkeit, z. B. „rest". */
   tone?: string;
+  /** Wer dran ist: Porträt und Name, ruhig auf der Karte. */
+  person?: { name: string; seed: string | null };
 }
 
 /** Reihenfolge auf der Bühne: FamilieParty steht vorn, der Rest folgt. */

@@ -17,7 +17,8 @@ export default function JoinQr({
   label = true,
   className = "",
 }: {
-  code: string;
+  /** Ohne Code zeigt der QR nur die Beitrittsseite. */
+  code?: string;
   size?: number;
   label?: boolean;
   className?: string;
@@ -29,7 +30,9 @@ export default function JoinQr({
     let active = true;
     setMatrix(null);
     setFailed(false);
-    const joinUrl = `${window.location.origin}/spiele/beitreten?code=${encodeURIComponent(code)}`;
+    const joinUrl = code
+      ? `${window.location.origin}/spiele/beitreten?code=${encodeURIComponent(code)}`
+      : `${window.location.origin}/spiele/beitreten`;
     fetch(`/api/qr?format=json&text=${encodeURIComponent(joinUrl)}`)
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error("QR"))))
       .then((data: Matrix) => {
@@ -46,7 +49,7 @@ export default function JoinQr({
   if (failed) {
     return (
       <p className={`join-qr__fallback ${className}`.trim()}>
-        QR nicht verfügbar. Code <strong>{code}</strong> eingeben.
+        QR nicht verfügbar. {code ? <>Code <strong>{code}</strong> eingeben.</> : "Beitrittsseite öffnen."}
       </p>
     );
   }
@@ -77,7 +80,7 @@ export default function JoinQr({
       <svg
         viewBox={`0 0 ${view} ${view}`}
         role="img"
-        aria-label={`QR-Code zum Beitritt in Raum ${code}`}
+        aria-label={code ? `QR-Code zum Beitritt in Raum ${code}` : "QR-Code zur Beitrittsseite"}
         shapeRendering="crispEdges"
       >
         <rect width={view} height={view} fill="#f2efe9" />
@@ -85,7 +88,7 @@ export default function JoinQr({
       </svg>
       {label ? (
         <span>
-          Scannen oder Code <strong>{code}</strong> eingeben
+          {code ? <>Scannen oder Code <strong>{code}</strong> eingeben</> : "Scannen und Code eingeben"}
         </span>
       ) : null}
     </div>

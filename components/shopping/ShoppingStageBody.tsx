@@ -20,7 +20,10 @@ export default function ShoppingStageBody({ items }: { items: ShoppingItemView[]
                 aria-label={`${item.name} abhaken`}
               />
               <span className="stage-shop__name">{item.name}</span>
-              {item.quantity ? <span className="stage-shop__qty">{item.quantity}</span> : null}
+              <span className="stage-shop__sub">
+                {item.quantity ? <span className="stage-shop__qty">{item.quantity}</span> : null}
+                {item.priority ? <span className="stage-shop__urgent">Dringend</span> : null}
+              </span>
             </form>
           ))}
         </div>

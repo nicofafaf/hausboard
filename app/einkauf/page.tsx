@@ -5,6 +5,7 @@ import {
   addShoppingItemAction,
   clearDoneShoppingItemsAction,
   deleteShoppingItemAction,
+  setShoppingItemPriorityAction,
   toggleShoppingItemAction,
 } from "@/lib/haushalt/shoppingActions";
 
@@ -30,6 +31,18 @@ function ItemRow({ item }: { item: ShoppingItemView }) {
         <span className="shop__name">{item.name}</span>
         {item.quantity ? <span className="shop__qty">{item.quantity}</span> : null}
       </div>
+      <form action={setShoppingItemPriorityAction} className="shop__priority">
+        <input type="hidden" name="id" value={item.id} />
+        <input type="hidden" name="priority" value={item.priority ? "0" : "1"} />
+        <button
+          type="submit"
+          className={item.priority ? "shop__urgent is-on" : "shop__urgent"}
+          aria-pressed={Boolean(item.priority)}
+          aria-label={item.priority ? `${item.name} nicht mehr dringend` : `${item.name} dringend`}
+        >
+          Dringend
+        </button>
+      </form>
       <form action={deleteShoppingItemAction} className="shop__delete">
         <input type="hidden" name="id" value={item.id} />
         <button type="submit" className="shop__remove" aria-label={`${item.name} entfernen`}>

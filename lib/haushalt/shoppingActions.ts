@@ -9,6 +9,7 @@ import {
   createShoppingItem,
   deleteShoppingItem,
   setShoppingItemDone,
+  setShoppingItemPriority,
 } from "../repo";
 import { parseShoppingInput } from "./shopping";
 
@@ -63,6 +64,16 @@ export async function toggleShoppingItemAction(formData: FormData): Promise<void
   if (!id) return;
   const done = formData.get("done") === "1";
   await setShoppingItemDone(id, done);
+  refresh();
+}
+
+/** Dringend setzen oder wieder nehmen – von der vollen Liste aus. */
+export async function setShoppingItemPriorityAction(formData: FormData): Promise<void> {
+  await requireFamily();
+  const id = readId(formData);
+  if (!id) return;
+  const priority = formData.get("priority") === "1";
+  await setShoppingItemPriority(id, priority);
   refresh();
 }
 

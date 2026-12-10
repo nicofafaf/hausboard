@@ -252,6 +252,8 @@ model ShoppingItem {
   quantity          String?
   category          String    @default("Sonstiges")
   done              Boolean   @default(false)
+  /// Dringend: steht auf der Bühne oben in der Mitte.
+  priority          Boolean   @default(false)
   createdByPersonId String?
   createdBy         Person?   @relation(fields: [createdByPersonId], references: [id], onDelete: SetNull)
   createdAt         DateTime  @default(now())

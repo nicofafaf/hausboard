@@ -21,7 +21,10 @@ export default async function ShoppingStagePage() {
   const items = await listShoppingItems();
   const groups = groupShoppingItems(items);
   const cards = shoppingStageCards(items);
-  const open = items.filter((item) => !item.done).slice(0, 3);
+  const open = items
+    .filter((item) => !item.done)
+    .sort((left, right) => Number(Boolean(right.priority)) - Number(Boolean(left.priority)))
+    .slice(0, 3);
 
   return (
     <Stage

@@ -1536,6 +1536,7 @@ body:has(.stage) .tabbar {
   letter-spacing: -0.02em;
   color: #f2efe9;
   overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .stage__tagline {
@@ -1614,6 +1615,39 @@ body:has(.stage) .tabbar {
   display: none;
 }
 
+/* Am TV trägt die linke Nachbarkarte den Beitritt: QR und Code ohne Tipp. */
+@media (min-width: 900px) {
+  .stage__slot.is-d-1 .stage__custom {
+    display: flex;
+  }
+
+  .stage__slot.is-d-1 .stage__copy {
+    width: 100%;
+  }
+
+  .stage__slot.is-d-1 .stage-join {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stage__slot.is-d-1 .stage-join .join-code {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage__slot.is-d-1 .join-code input {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 8px;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* Der Beitritt hat seinen eigenen Knopf im Formular. */
+.stage__slot[data-card="admin-games"] .stage__cta {
+  display: none;
+}
+
 /* Die Mitte nutzt die volle Kartenbreite: Feld und Knopf bleiben drin. */
 .stage__slot.is-d0 .stage__copy {
   width: 100%;
@@ -1635,11 +1669,32 @@ body:has(.stage) .tabbar {
 }
 
 .stage-shop__row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: auto auto;
   align-items: center;
-  gap: 10px;
+  column-gap: 10px;
+  row-gap: 2px;
   min-height: 44px;
   margin: 0;
+}
+
+.stage-shop__check {
+  grid-row: 1 / span 2;
+}
+
+.stage-shop__name {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.stage-shop__sub {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .stage-shop__check {
@@ -1716,6 +1771,127 @@ body:has(.stage) .tabbar {
 .stage-waste__done {
   font-size: clamp(13px, 1vw, 18px);
   color: #f4e4af;
+}
+
+/* Wer dran ist: Porträt und Name, ruhig über dem Titel. */
+.stage__person {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.stage__person-face {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  background: #14181d;
+}
+
+.stage__person-name {
+  font-size: 16px;
+  color: rgba(242, 239, 233, 0.86);
+}
+
+/* Code zeigen: erst der Knopf, dann die Zahl – nie vorher. */
+.stage-code {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.stage-code__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.stage-code__quiet {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 239, 233, 0.25);
+  background: transparent;
+  color: rgba(242, 239, 233, 0.8);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.stage-code__notice {
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  background: rgba(11, 13, 16, 0.72);
+}
+
+.stage-code__notice.is-bad {
+  border-color: rgba(208, 138, 88, 0.6);
+}
+
+.stage-code__text {
+  margin: 0;
+  font-size: 15px;
+  color: #f2efe9;
+}
+
+.stage-code__digits {
+  margin: 4px 0 0;
+  font-family: var(--font-head);
+  font-size: 34px;
+  letter-spacing: 0.18em;
+  color: #f4e4af;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-code__hint {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: rgba(242, 239, 233, 0.65);
+}
+
+/* Beitreten: QR und Code in einem Schritt. */
+.stage-join {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.stage-join .join-code {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.stage-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.stage-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  color: #f4e4af;
+  font-size: 15px;
+}
+
+.stage-shop__urgent {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  color: #f4e4af;
+  font-size: 12px;
+  letter-spacing: 0.04em;
 }
 
 /* Die Farbe der Tonne trägt die Dringlichkeit, ohne Blinken. */
@@ -1953,6 +2129,51 @@ body:has(.stage) .tabbar {
     min-height: 56px;
     font-size: 28px;
   }
+
+  .stage__person-face {
+    width: 48px;
+    height: 48px;
+  }
+
+  .stage__person-name {
+    font-size: 28px;
+  }
+
+  .stage-code__quiet {
+    min-height: 56px;
+    font-size: 28px;
+  }
+
+  .stage-code__text {
+    font-size: 28px;
+  }
+
+  .stage-code__digits {
+    font-size: 44px;
+  }
+
+  .stage-code__hint {
+    font-size: 20px;
+  }
+
+  .stage-join .join-qr span {
+    font-size: 16px;
+  }
+
+  .stage-links a {
+    min-height: 56px;
+    font-size: 28px;
+  }
+
+  .stage-shop__urgent {
+    font-size: 20px;
+  }
+
+  /* Auf der schmalen Außenkarte bleibt das Gesicht, der Name darf weg. */
+  .stage__slot.is-d2 .stage__person-name,
+  .stage__slot.is-d-2 .stage__person-name {
+    display: none;
+  }
 }
 
 /* Handy: gestapelt, die große Karte oben, der Rest als zwei Reihen Kacheln. */
@@ -2056,6 +2277,11 @@ body:has(.stage) .tabbar {
 
   .stage__slot.is-d0 .stage__card {
     aspect-ratio: 1.24;
+  }
+
+  /* Die Einkaufsliste braucht die dritte Zeile: die Karte wird etwas höher. */
+  .stage__slot.is-d0[data-card="shopping-main"] .stage__card {
+    aspect-ratio: 1.1;
   }
 
   .stage__slot:not(.is-d0) .stage__card {
@@ -2165,10 +2391,6 @@ body:has(.stage) .tabbar {
     align-content: center;
   }
 
-  /* Auf dem Handy zwei Dinge in der Mitte; das dritte wartet in der Liste. */
-  .stage-shop__list > .stage-shop__row:nth-child(3) {
-    display: none;
-  }
 
   .stage-shop__name {
     font-size: 14px;
@@ -2176,6 +2398,41 @@ body:has(.stage) .tabbar {
 
   .stage-shop__qty {
     font-size: 13px;
+  }
+
+  .stage__person-face {
+    width: 32px;
+    height: 32px;
+  }
+
+  .stage__person-name {
+    font-size: 13px;
+  }
+
+  .stage-code__digits {
+    font-size: 30px;
+  }
+
+  .stage-code__text {
+    font-size: 14px;
+  }
+
+  .stage-code__hint {
+    font-size: 12px;
+  }
+
+  .stage-join .join-qr span {
+    font-size: 12px;
+  }
+
+  /* Am Handy ist das eigene Display kein Scan-Ziel: Code tippen reicht. */
+  .stage-join .join-qr {
+    display: none;
+  }
+
+  /* Die Spiele-Karte sagt auch als Seitenkarte, was sie öffnet. */
+  .stage__slot[data-card="admin-games"] .stage__tagline {
+    display: -webkit-box;
   }
 }
 
@@ -2210,4 +2467,9 @@ body:has(.stage) .tabbar {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* Der Beitritt hat seinen eigenen Knopf im Formular – auch in der Mitte. */
+.stage__slot[data-card="admin-games"].is-d0 .stage__cta {
+  display: none;
 }

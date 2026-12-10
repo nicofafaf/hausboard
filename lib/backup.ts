@@ -122,6 +122,7 @@ export interface BackupShoppingItem {
   quantity: string | null;
   category: string;
   done: boolean;
+  priority: boolean;
   createdByPersonId: string | null;
   createdAt: string;
   completedAt: string | null;

@@ -12,6 +12,17 @@ const mocks = vi.hoisted(() => ({
   clearDoneShoppingItems: vi.fn(),
   deleteShoppingItem: vi.fn(),
   markWastePutOut: vi.fn(),
+  setShoppingItemPriority: vi.fn(),
+  loadSnapshot: vi.fn(),
+  recordCompletion: vi.fn(),
+  closeOnUseRequest: vi.fn(),
+  deleteCompletion: vi.fn(),
+  deleteCompletionById: vi.fn(),
+  getCompletionById: vi.fn(),
+  createOnUseRequest: vi.fn(),
+  pausePerson: vi.fn(),
+  resumePerson: vi.fn(),
+  reopenOnUseRequest: vi.fn(),
   listWasteSchedules: vi.fn(),
   listWasteExceptions: vi.fn(),
   listWasteConfirmations: vi.fn(),
@@ -19,7 +30,6 @@ const mocks = vi.hoisted(() => ({
   deleteWasteException: vi.fn(),
   deleteWasteSchedule: vi.fn(),
   findFamilyPerson: vi.fn(),
-  loadSnapshot: vi.fn(),
   markWasteBroughtIn: vi.fn(),
   saveWasteException: vi.fn(),
   saveWasteSchedule: vi.fn(),
@@ -42,6 +52,17 @@ vi.mock("../repo", () => ({
   clearDoneShoppingItems: mocks.clearDoneShoppingItems,
   deleteShoppingItem: mocks.deleteShoppingItem,
   markWastePutOut: mocks.markWastePutOut,
+  setShoppingItemPriority: mocks.setShoppingItemPriority,
+  loadSnapshot: mocks.loadSnapshot,
+  recordCompletion: mocks.recordCompletion,
+  closeOnUseRequest: mocks.closeOnUseRequest,
+  deleteCompletion: mocks.deleteCompletion,
+  deleteCompletionById: mocks.deleteCompletionById,
+  getCompletionById: mocks.getCompletionById,
+  createOnUseRequest: mocks.createOnUseRequest,
+  pausePerson: mocks.pausePerson,
+  resumePerson: mocks.resumePerson,
+  reopenOnUseRequest: mocks.reopenOnUseRequest,
   listWasteSchedules: mocks.listWasteSchedules,
   listWasteExceptions: mocks.listWasteExceptions,
   listWasteConfirmations: mocks.listWasteConfirmations,
@@ -49,7 +70,6 @@ vi.mock("../repo", () => ({
   deleteWasteException: mocks.deleteWasteException,
   deleteWasteSchedule: mocks.deleteWasteSchedule,
   findFamilyPerson: mocks.findFamilyPerson,
-  loadSnapshot: mocks.loadSnapshot,
   markWasteBroughtIn: mocks.markWasteBroughtIn,
   saveWasteException: mocks.saveWasteException,
   saveWasteSchedule: mocks.saveWasteSchedule,
@@ -57,7 +77,13 @@ vi.mock("../repo", () => ({
   undoWasteConfirmation: mocks.undoWasteConfirmation,
 }));
 
-import { addShoppingStageAction, toggleShoppingItemAction } from "./shoppingActions";
+import type { Snapshot } from "../types";
+import { completeTaskAction } from "./actions";
+import {
+  addShoppingStageAction,
+  setShoppingItemPriorityAction,
+  toggleShoppingItemAction,
+} from "./shoppingActions";
 import { confirmWasteStageAction } from "./wasteActions";
 
 beforeEach(() => {
@@ -83,6 +109,17 @@ describe("Einkauf auf der Bühne", () => {
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
+  it("setzt ein Ding auf dringend", async () => {
+    const form = new FormData();
+    form.set("id", "item-1");
+    form.set("priority", "1");
+
+    await setShoppingItemPriorityAction(form);
+
+    expect(mocks.setShoppingItemPriority).toHaveBeenCalledWith("item-1", true);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/bereich/einkauf");
+  });
+
   it("hakt ein Ding ab und schreibt den neuen Stand", async () => {
     const form = new FormData();
     form.set("id", "item-1");
@@ -92,6 +129,35 @@ describe("Einkauf auf der Bühne", () => {
 
     expect(mocks.setShoppingItemDone).toHaveBeenCalledWith("item-1", true);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/bereich/einkauf");
+  });
+});
+
+describe("Woche auf der Bühne", () => {
+  it("erledigt eine Aufgabe für die angemeldete Person", async () => {
+    const today = todayKey();
+    mocks.loadSnapshot.mockResolvedValue({
+      dayKey: today,
+      tasks: [{ id: "t1", scope: "SHARED", ownerIds: [], rhythm: { type: "weekly" }, points: 2 }],
+      people: [{ id: "p1", name: "Nico", active: true, rotationOrder: 0 }],
+      pauses: [],
+      onUseRequests: [],
+    } as unknown as Snapshot);
+
+    const form = new FormData();
+    form.set("taskId", "t1");
+
+    await completeTaskAction(form);
+
+    expect(mocks.recordCompletion).toHaveBeenCalledWith(
+      expect.objectContaining({
+        taskId: "t1",
+        personId: "p1",
+        completedOn: today,
+        points: 2,
+        source: "NORMAL",
+      }),
+    );
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 });
 

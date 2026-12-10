@@ -12,6 +12,7 @@
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NavItem } from "@/lib/shell/nav";
 import type { StageCard } from "@/lib/shell/stage";
@@ -100,6 +101,8 @@ const ICONS: Record<string, ReactNode> = {
 const ICON_ALIAS: Record<string, string> = {
   "/bereich/muell": "/muell",
   "/bereich/einkauf": "/einkauf",
+  "/bereich/haushalt": "/woche",
+  "/bereich/verwaltung": "/verwaltung",
 };
 
 export default function Stage({
@@ -261,6 +264,15 @@ export default function Stage({
                   </span>
                 ) : null}
                 <div className="stage__copy">
+                  {card.person ? (
+                    <span className="stage__person">
+                      <AvatarPortrait
+                        seed={card.person.seed}
+                        className="stage__person-face"
+                      />
+                      <span className="stage__person-name">{card.person.name}</span>
+                    </span>
+                  ) : null}
                   <strong className="stage__title">
                     <span className="stage__title--full">{card.title}</span>
                     <span className="stage__title--short" aria-hidden>
@@ -283,7 +295,7 @@ export default function Stage({
             </>
           );
           return (
-            <li key={card.id} className={`stage__slot is-d${d}`} data-active={isActive}>
+            <li key={card.id} className={`stage__slot is-d${d}`} data-card={card.id} data-active={isActive}>
               {interactive ? (
                 <div
                   ref={(element) => {

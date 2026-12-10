@@ -511,6 +511,7 @@ export interface ShoppingItemRow {
   quantity: string | null;
   category: string;
   done: boolean;
+  priority: boolean;
   createdByName: string | null;
   createdAt: string;
   completedAt: string | null;
@@ -527,6 +528,7 @@ export async function listShoppingItems(): Promise<ShoppingItemRow[]> {
     quantity: row.quantity,
     category: row.category,
     done: row.done,
+    priority: row.priority,
     createdByName: row.createdBy?.name ?? null,
     createdAt: row.createdAt.toISOString(),
     completedAt: row.completedAt ? row.completedAt.toISOString() : null,
@@ -546,6 +548,13 @@ export async function createShoppingItem(input: {
       category: input.category,
       createdByPersonId: input.personId,
     },
+  });
+}
+
+export async function setShoppingItemPriority(id: string, priority: boolean) {
+  return prisma.shoppingItem.update({
+    where: { id },
+    data: { priority },
   });
 }
 
@@ -933,6 +942,7 @@ export async function loadBackupData(): Promise<BackupData> {
       quantity: item.quantity,
       category: item.category,
       done: item.done,
+      priority: item.priority,
       createdByPersonId: item.createdByPersonId,
       createdAt: item.createdAt.toISOString(),
       completedAt: item.completedAt ? item.completedAt.toISOString() : null,

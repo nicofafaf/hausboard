@@ -24,7 +24,10 @@ function countLabel(count: number): string {
 }
 
 export function shoppingStageCards(items: ShoppingItemView[]): StageCard[] {
-  const open = items.filter((item) => !item.done);
+  const open = items
+    .filter((item) => !item.done)
+    .sort((left, right) => Number(Boolean(right.priority)) - Number(Boolean(left.priority)));
+  const urgent = open.filter((item) => item.priority).length;
   const done = items
     .filter((item) => item.done)
     .sort((left, right) => (right.completedAt ?? "").localeCompare(left.completedAt ?? ""));
@@ -35,7 +38,7 @@ export function shoppingStageCards(items: ShoppingItemView[]): StageCard[] {
       id: "shopping-main",
       title: "Einkaufsliste",
       shortTitle: "Einkauf",
-      tagline: countLabel(open.length),
+      tagline: `${countLabel(open.length)}${urgent > 0 ? ` ${urgent} dringend.` : ""}`.trim(),
       meta:
         creators.length === 0
           ? "Kurz eintragen, fertig."

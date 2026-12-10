@@ -20,6 +20,8 @@ export interface ShoppingItemView {
   quantity: string | null;
   category: string;
   done: boolean;
+  /** Dringend: steht oben in der Mitte der Bühne. */
+  priority?: boolean;
   /** Wer das Ding eingetragen hat, für die Bühne. */
   createdByName?: string | null;
   /** ISO-Zeitpunkt; die Bühne zeigt daraus den Tag. */
@@ -80,7 +82,8 @@ export function groupShoppingItems(items: readonly ShoppingItemView[]): Shopping
     (SHOPPING_CATEGORIES as readonly string[]).includes(category) ? category : "Sonstiges";
   const open = items
     .filter((item) => !item.done)
-    .map((item) => ({ ...item, category: normalize(item.category) }));
+    .map((item) => ({ ...item, category: normalize(item.category) }))
+    .sort((left, right) => Number(Boolean(right.priority)) - Number(Boolean(left.priority)));
   const done = items.filter((item) => item.done);
   const groups: ShoppingGroup[] = SHOPPING_CATEGORIES.map((category) => ({
     category,

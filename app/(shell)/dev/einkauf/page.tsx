@@ -33,6 +33,7 @@ export default async function DevShoppingPage({
           quantity: "2 l",
           category: "Kühlregal",
           done: false,
+          priority: false,
           createdByName: "Nico",
           createdAt: ago(2),
           completedAt: null,
@@ -43,6 +44,7 @@ export default async function DevShoppingPage({
           quantity: null,
           category: "Sonstiges",
           done: false,
+          priority: false,
           createdByName: "Selina",
           createdAt: ago(1),
           completedAt: null,
@@ -53,6 +55,7 @@ export default async function DevShoppingPage({
           quantity: "500 g",
           category: "Vorrat",
           done: false,
+          priority: true,
           createdByName: "Lukas",
           createdAt: ago(0),
           completedAt: null,
@@ -63,6 +66,7 @@ export default async function DevShoppingPage({
           quantity: null,
           category: "Vorrat",
           done: true,
+          priority: false,
           createdByName: "Nico",
           createdAt: ago(4),
           completedAt: ago(1),
@@ -70,7 +74,10 @@ export default async function DevShoppingPage({
       ];
 
   const cards = shoppingStageCards(items);
-  const open = items.filter((item) => !item.done).slice(0, 3);
+  const open = items
+    .filter((item) => !item.done)
+    .sort((left, right) => Number(Boolean(right.priority)) - Number(Boolean(left.priority)))
+    .slice(0, 3);
 
   return (
     <Stage
