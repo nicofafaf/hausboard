@@ -1,4 +1,6 @@
+import DetailPage from "@/components/shell/DetailPage";
 import { requireFamily } from "@/lib/auth";
+import { AREA_NAV } from "@/lib/shell/nav";
 import { listShoppingItems } from "@/lib/repo";
 import { SHOPPING_CATEGORIES, groupShoppingItems, type ShoppingItemView } from "@/lib/haushalt/shopping";
 import {
@@ -63,7 +65,17 @@ export default async function ShoppingPage({
   const groups = groupShoppingItems(await listShoppingItems());
 
   return (
-    <div className="page">
+    <DetailPage
+      title="Einkauf"
+      context={
+        <p className="stage__day">
+          {groups.openCount === 1 ? "1 offen" : `${groups.openCount} offen`}
+        </p>
+      }
+      nav={AREA_NAV}
+      activeHref="/bereich/einkauf"
+      back={{ href: "/bereich/einkauf", label: "Einkauf" }}
+    >
       <section className="hero">
         <p className="eyebrow">Einkauf</p>
         <h1 className="hero__title">Was fehlt?</h1>
@@ -169,6 +181,6 @@ export default async function ShoppingPage({
           </form>
         </details>
       ) : null}
-    </div>
+    </DetailPage>
   );
 }

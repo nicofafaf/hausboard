@@ -2473,3 +2473,716 @@ body:has(.stage) .tabbar {
 .stage__slot[data-card="admin-games"].is-d0 .stage__cta {
   display: none;
 }
+
+/* --------------------------------------------------------------------------
+ * Detailseiten: dieselbe Bühne, nur scrollbar. Kopf und Leiste kommen aus
+ * StageChrome; hier bekommt der Inhalt ruhige Zeilen statt Rahmen.
+ * ------------------------------------------------------------------------ */
+
+.stage--detail {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.detail__main {
+  position: relative;
+  z-index: 2;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 162, 39, 0.35) transparent;
+}
+
+.detail__main::-webkit-scrollbar {
+  width: 8px;
+}
+
+.detail__main::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(201, 162, 39, 0.35);
+}
+
+.detail__main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.2vh, 28px);
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.detail__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 2px;
+  color: rgba(242, 239, 233, 0.72);
+  font-size: 16px;
+}
+
+.detail__back:hover {
+  color: #f4e4af;
+}
+
+/* Alte Hüllen in der neuen Sprache: kein Kasten, nur eine feine Linie. */
+.stage--detail .hero {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.stage--detail .hero__title {
+  margin: 4px 0 6px;
+  font-family: var(--font-head);
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: #f2efe9;
+}
+
+.stage--detail .eyebrow {
+  margin: 0;
+  color: #c9a227;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.stage--detail .hero__meta {
+  margin: 0;
+  color: rgba(242, 239, 233, 0.72);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.stage--detail .panel,
+.stage--detail .board {
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.stage--detail .panel__title,
+.stage--detail .board__head h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-head);
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  color: #f2efe9;
+}
+
+.stage--detail .panel__meta,
+.stage--detail .panel__hint,
+.stage--detail .board__head p,
+.stage--detail .review__message,
+.stage--detail .empty {
+  color: rgba(242, 239, 233, 0.66);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.stage--detail .cards {
+  gap: 0;
+}
+
+.stage--detail .task {
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.stage--detail .task__title {
+  font-family: var(--font-head);
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+.stage--detail .task__details,
+.stage--detail .task__area {
+  color: rgba(242, 239, 233, 0.68);
+}
+
+.stage--detail .task__actions {
+  margin-top: 10px;
+}
+
+.stage--detail .tag {
+  border-color: rgba(242, 239, 233, 0.18);
+  background: none;
+  color: rgba(242, 239, 233, 0.72);
+}
+
+.stage--detail .tag--points,
+.stage--detail .tag--assignee {
+  border-color: rgba(201, 162, 39, 0.45);
+  color: #f4e4af;
+}
+
+.stage--detail .notice {
+  margin: 0;
+  padding: 10px 0 10px 14px;
+  border: 0;
+  border-left: 2px solid rgba(201, 162, 39, 0.7);
+  border-radius: 0;
+  background: none;
+  color: rgba(242, 239, 233, 0.8);
+}
+
+.stage--detail .review__head {
+  padding-right: 4px;
+  border: 0;
+}
+
+.stage--detail .review__label {
+  color: rgba(242, 239, 233, 0.5);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stage--detail .review__stats {
+  gap: 18px;
+}
+
+.stage--detail .review__value {
+  font-family: var(--font-head);
+  font-size: 28px;
+}
+
+.stage--detail .btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 16px;
+}
+
+.stage--detail .btn--quiet {
+  border: 1px solid rgba(242, 239, 233, 0.22);
+  background: none;
+  color: rgba(242, 239, 233, 0.82);
+}
+
+.stage--detail .shop__item {
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+}
+
+.stage--detail .shop__urgent {
+  border-color: rgba(201, 162, 39, 0.45);
+  color: rgba(242, 239, 233, 0.62);
+}
+
+.stage--detail .shop__urgent.is-on {
+  border-color: rgba(201, 162, 39, 0.85);
+  background: rgba(201, 162, 39, 0.14);
+  color: #f4e4af;
+}
+
+.stage--detail .toolbar,
+.stage--detail .columns {
+  border: 0;
+}
+
+/* Am Fernseher: Inhalt mindestens 28 px, Ziele größer. */
+@media (min-width: 1000px) {
+  .stage--detail .hero__meta,
+  .stage--detail .panel__meta,
+  .stage--detail .panel__hint,
+  .stage--detail .board__head p,
+  .stage--detail .task__title,
+  .stage--detail .task__details,
+  .stage--detail .task__area,
+  .stage--detail .shop__name,
+  .stage--detail .shop__qty,
+  .stage--detail .empty,
+  .stage--detail .review__message,
+  .stage--detail .review__person,
+  .stage--detail .review__highlights li,
+  .stage--detail .waste-card__next,
+  .stage--detail .waste-card__rhythm,
+  .stage--detail .waste-three__kinds,
+  .stage--detail .waste-three__claim,
+  .stage--detail .waste-history__who,
+  .stage--detail .waste-mine__line,
+  .stage--detail .waste-timeline__label,
+  .stage--detail .waste-exception__dates,
+  .stage--detail .subhead,
+  .stage--detail .shop__category {
+    font-size: 28px;
+    line-height: 1.35;
+  }
+
+  .stage--detail .panel__title,
+  .stage--detail .board__head h2 {
+    font-size: 36px;
+  }
+
+  .stage--detail .eyebrow,
+  .stage--detail .tag,
+  .stage--detail .review__label,
+  .stage--detail .shop__urgent,
+  .stage--detail .waste-badge,
+  .stage--detail .waste-three__when,
+  .stage--detail .waste-three__date,
+  .stage--detail .waste-timeline time,
+  .stage--detail .waste-timeline__when,
+  .stage--detail .waste-history__date,
+  .stage--detail .shop__qty {
+    font-size: 20px;
+  }
+
+  .stage--detail .btn,
+  .stage--detail .shop__submit {
+    min-height: 56px;
+    padding: 0 24px;
+    font-size: 24px;
+  }
+
+  .stage--detail .shop__input,
+  .stage--detail .shop__field select {
+    min-height: 56px;
+    font-size: 24px;
+  }
+}
+
+/* Alte Bausteine auf Detailseiten: ruhige Zeilen, große Ziele. */
+.stage--detail .scores {
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+  border-radius: 0;
+  background: none;
+}
+
+.stage--detail .scores__title {
+  font-family: var(--font-head);
+  font-size: 22px;
+}
+
+.stage--detail .scores__meta {
+  color: rgba(242, 239, 233, 0.6);
+  font-size: 13px;
+}
+
+.stage--detail .score {
+  padding: 10px 0;
+  border: 0;
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+  border-radius: 0;
+  background: none;
+}
+
+.stage--detail .score__name {
+  font-size: 18px;
+}
+
+.stage--detail .shop__check {
+  width: 44px;
+  height: 44px;
+}
+
+.stage--detail .shop__remove {
+  width: 44px;
+  height: 44px;
+}
+
+.stage--detail .join-code > label {
+  font-size: 16px;
+}
+
+.stage--detail .light-toggle {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.stage--detail .light-toggle input {
+  width: 24px;
+  height: 24px;
+}
+
+.stage--detail .admin__input {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.stage--detail .admin__person,
+.stage--detail .manage__area,
+.stage--detail .manage__task {
+  border: 0;
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+  border-radius: 0;
+  background: none;
+}
+
+.stage--detail .manage__group > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.stage--detail .manage__subhead {
+  font-size: 18px;
+}
+
+.stage--detail .manage__muted {
+  color: rgba(242, 239, 233, 0.6);
+}
+
+.stage--detail .panel__hint a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.stage--detail .waste-month__weekday,
+.stage--detail .waste-month__num {
+  font-size: 16px;
+}
+
+.stage--detail .waste-month__pickup {
+  font-size: 12px;
+}
+
+.stage--detail .waste-remove {
+  min-height: 44px;
+}
+
+@media (min-width: 1000px) {
+  .stage--detail .detail__back {
+    font-size: 20px;
+  }
+
+  .stage--detail .scores__meta,
+  .stage--detail .score__name,
+  .stage--detail .score__week,
+  .stage--detail .score__total,
+  .stage--detail .shop-teaser__list li,
+  .stage--detail .toolbar__hint,
+  .stage--detail .light-toggle,
+  .stage--detail .join-code > label,
+  .stage--detail .admin__input,
+  .stage--detail .admin__label,
+  .stage--detail .admin__name,
+  .stage--detail .admin__role,
+  .stage--detail .admin__status,
+  .stage--detail .manage__area,
+  .stage--detail .manage__task,
+  .stage--detail .manage__subhead,
+  .stage--detail .manage__muted,
+  .stage--detail .manage__group > summary,
+  .stage--detail .waste-month__weekday,
+  .stage--detail .waste-month__num,
+  .stage--detail .waste-month__pickup {
+    font-size: 20px;
+  }
+
+  .stage--detail .scores__title {
+    font-size: 36px;
+  }
+
+  .stage--detail .shop__check,
+  .stage--detail .shop__remove {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+.stage--detail .shop__field > span,
+.stage--detail .filter__field > span {
+  font-size: 16px;
+}
+
+@media (min-width: 1000px) {
+  .stage--detail .filter__field > span {
+    font-size: 20px;
+  }
+
+  .stage--detail .filter__input,
+  .stage--detail .filter__field select {
+    min-height: 56px;
+    font-size: 24px;
+  }
+}
+
+.stage--detail .gamecard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+
+.stage--detail .gameflow,
+.stage--detail .gamecard__rules {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding-left: 22px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.stage--detail .figur-reset {
+  margin-top: 16px;
+}
+
+/* Figur-Editor in der Sprache der Bühne: Vorschau ohne Kasten, ruhige Texte. */
+.stage--detail .figur-preview {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.stage--detail .figur-preview__stage {
+  border-radius: 12px;
+}
+
+.stage--detail .figur-preview__label,
+.stage--detail .figur-preview__mode,
+.stage--detail .figur-step__hint,
+.stage--detail .figur-group__title,
+.stage--detail .figur-actions__back,
+.stage--detail .figur-name__hint {
+  font-size: 16px;
+}
+
+.stage--detail .figur-step__count {
+  font-size: 14px;
+}
+
+.stage--detail .figur-step__question {
+  font-size: 24px;
+}
+
+.stage--detail .figur-actions__back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 1000px) {
+  .stage--detail .figur-preview__label,
+  .stage--detail .figur-preview__mode,
+  .stage--detail .figur-step__hint,
+  .stage--detail .figur-group__title,
+  .stage--detail .figur-actions__back,
+  .stage--detail .figur-name__hint {
+    font-size: 28px;
+    line-height: 1.35;
+  }
+
+  .stage--detail .figur-step__count {
+    font-size: 20px;
+  }
+
+  .stage--detail .figur-step__question {
+    font-size: 36px;
+  }
+
+  .stage--detail .figur-option {
+    font-size: 20px;
+  }
+
+  .stage--detail .figur-option__check {
+    font-size: 20px;
+  }
+}
+
+/* Beitreten: das Formular ist keine Karte, nur Feld und Knopf. */
+.stage--detail .join-code {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.stage--detail .editor__note,
+.stage--detail .editor__step-label {
+  font-size: 16px;
+}
+
+@media (min-width: 1000px) {
+  .stage--detail .gameflow,
+  .stage--detail .gamecard__rules,
+  .stage--detail .editor__note,
+  .stage--detail .editor__step-label {
+    font-size: 28px;
+    line-height: 1.35;
+  }
+}
+
+.stage--detail .scores__title,
+.stage--detail .manage__subhead {
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+.stage--detail .waste-three__item {
+  border: 0;
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+  border-radius: 0;
+  background: none;
+}
+
+.stage--detail .waste-exception-form__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.stage--detail .board__more > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 1000px) {
+  .stage--detail .waste-next__date,
+  .stage--detail .waste-next__hint,
+  .stage--detail .waste-card__rhythm,
+  .stage--detail .waste-card__next,
+  .stage--detail .waste-card__link,
+  .stage--detail .waste-three__date,
+  .stage--detail .waste-three__claim,
+  .stage--detail .waste-weekbar__day,
+  .stage--detail .waste-history__date,
+  .stage--detail .waste-recent__date,
+  .stage--detail .waste-exception__dates,
+  .stage--detail .shop-teaser__list li,
+  .stage--detail .waste-teaser__list li,
+  .stage--detail .toolbar__hint,
+  .stage--detail .score__name {
+    font-size: 28px;
+    line-height: 1.35;
+  }
+
+  .stage--detail .shop__field > span,
+  .stage--detail .scores__meta,
+  .stage--detail .score__week,
+  .stage--detail .score__total,
+  .stage--detail .score__unit,
+  .stage--detail .waste-badge,
+  .stage--detail .waste-three__when,
+  .stage--detail .waste-confirm__kind,
+  .stage--detail .waste-exception-form__check,
+  .stage--detail .waste-remove {
+    font-size: 20px;
+  }
+
+  .stage--detail .waste-teaser__when,
+  .stage--detail .waste-teaser__name,
+  .stage--detail .waste-teaser__date,
+  .stage--detail .waste-teaser__later-day,
+  .stage--detail .board__more > summary,
+  .stage--detail .light-toggle,
+  .stage--detail .manage__area,
+  .stage--detail .manage__task,
+  .stage--detail .admin__name {
+    font-size: 28px;
+  }
+
+  .stage--detail .manage__muted,
+  .stage--detail .admin__role,
+  .stage--detail .admin__status {
+    font-size: 20px;
+  }
+
+  .stage--detail .shop__remove {
+    font-size: 24px;
+  }
+}
+
+/* Weiterreichen: erst die Person fragen, dann buchen. */
+.handover {
+  display: block;
+}
+
+/* Offen nimmt die Frage die ganze Zeile – der Knopf bleibt daneben oben. */
+.handover[open] {
+  flex: 1 1 100%;
+}
+
+.handover > summary {
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;
+}
+
+.handover > summary::-webkit-details-marker {
+  display: none;
+}
+
+.handover__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 4px 0 4px 14px;
+  border: 0;
+  border-left: 2px solid rgba(201, 162, 39, 0.7);
+  border-radius: 0;
+  background: none;
+}
+
+.handover__label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.handover__form select {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #0b0d10;
+  color: var(--text);
+  font-size: 16px;
+}
+
+@media (min-width: 1000px) {
+  .handover__label {
+    font-size: 20px;
+  }
+
+  .handover__form select {
+    min-height: 56px;
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 899px) {
+  .stage--detail .hero__title {
+    font-size: 30px;
+  }
+
+  .detail__main {
+    padding-right: 0;
+  }
+
+  .detail {
+    gap: 16px;
+  }
+
+  .stage--detail .btn {
+    min-height: 44px;
+  }
+}

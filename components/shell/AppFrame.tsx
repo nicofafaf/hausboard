@@ -24,11 +24,14 @@ export default function AppFrame({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() ?? "/";
+  // Die Bühne bringt Kopf und Leiste selbst mit – auch auf ihren Unterseiten.
   const isStage =
     pathname === "/familieparty/spiel" ||
     pathname.startsWith("/familieparty/spiel/") ||
     pathname === "/bereich/spiele" ||
-    pathname === "/dev/spiele";
+    pathname === "/dev/spiele" ||
+    pathname.startsWith("/spiele/") ||
+    pathname === "/figur";
 
   if (isStage) {
     return <>{children}</>;

@@ -1,3 +1,4 @@
+import HandOverForm from "@/components/haushalt/HandOverForm";
 import { completeTaskAction, triggerOnUseAction, undoTaskAction } from "@/lib/haushalt/actions";
 import type { TaskView } from "@/lib/haushalt/board";
 import { formatDate } from "@/lib/date";
@@ -15,6 +16,7 @@ interface TaskCardProps {
 
 export default function TaskCard({
   task,
+  people,
   viewerId,
   showArea = false,
   showDetails = true,
@@ -98,6 +100,16 @@ export default function TaskCard({
               Nach Bedarf auslösen
             </button>
           </form>
+        ) : null}
+
+        {!done && canComplete && people && people.length > 0 ? (
+          <HandOverForm
+            taskId={task.id}
+            assigneeId={task.assigneeId}
+            people={people
+              .filter((person) => person.active)
+              .map((person) => ({ id: person.id, name: person.name }))}
+          />
         ) : null}
       </div>
     </article>

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
+import DetailPage from "@/components/shell/DetailPage";
+import { AREA_NAV } from "@/lib/shell/nav";
 import PushToggle from "@/components/ui/PushToggle";
 import LightToggle from "@/components/ui/LightToggle";
 import WasteFeedLink from "@/components/waste/WasteFeedLink";
@@ -27,7 +29,13 @@ export default async function SettingsPage({
   const token = await getSetting(WASTE_FEED_TOKEN_KEY);
 
   return (
-    <div className="page">
+    <DetailPage
+      title="Einstellungen"
+      context={<p className="stage__day">{viewer.name}</p>}
+      nav={AREA_NAV}
+      activeHref="/bereich/verwaltung"
+      back={{ href: "/bereich/verwaltung", label: "Einrichten" }}
+    >
       <section className="hero">
         <p className="eyebrow">Einstellungen · {viewer.name}</p>
         <h1 className="hero__title">Was dieses Gerät tun soll</h1>
@@ -119,6 +127,6 @@ export default async function SettingsPage({
           Dieses Konto gilt für 90 Tage. Abmelden beendet die Sitzung auf diesem Gerät.
         </p>
       </section>
-    </div>
+    </DetailPage>
   );
 }

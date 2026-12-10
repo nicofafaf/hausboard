@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import "../shell.css";
+import DetailPage from "@/components/shell/DetailPage";
+import { AREA_NAV } from "@/lib/shell/nav";
 import ReminderCards from "@/components/reminders/ReminderCards";
 import ScoreStrip from "@/components/ui/ScoreStrip";
 import ShoppingTeaser from "@/components/shopping/ShoppingTeaser";
@@ -87,10 +88,13 @@ export default async function HeutePage({
     reminder?.kind === "tagesabschluss" ? buildDailyClose(snapshot, viewerId) : null;
 
   return (
-    <div className="page">
-      <Link className="console-back" href="/">
-        <span aria-hidden>‹</span> Heute
-      </Link>
+    <DetailPage
+      title="Heute"
+      context={<p className="stage__day">{formatLongDate(dayKey)}</p>}
+      nav={AREA_NAV}
+      activeHref="/"
+      back={{ href: "/", label: "Bühne" }}
+    >
       <section className="hero">
         <p className="eyebrow">
           {view.weekKey} · {view.rangeLabel}
@@ -267,6 +271,6 @@ export default async function HeutePage({
       {filter.active && visibleTaskCount === 0 ? (
         <p className="empty">Keine Aufgabe passt zu diesem Filter.</p>
       ) : null}
-    </div>
+    </DetailPage>
   );
 }

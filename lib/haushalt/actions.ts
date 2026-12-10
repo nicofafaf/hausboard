@@ -75,6 +75,47 @@ export async function completeTaskAction(formData: FormData): Promise<void> {
   refreshAll();
 }
 
+/**
+ * Weiterreichen: eine andere aktive Person übernimmt die Aufgabe. Die
+ * Erledigung wird auf diese Person gebucht – nicht stillschweigend auf die
+ * angemeldete Person.
+ */
+export async function handOverTaskAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const dayKey = todayKey();
+  const taskId = readField(formData, "taskId");
+  const personId = readField(formData, "personId");
+
+  const snapshot = await loadSnapshot(dayKey);
+  const task = snapshot.tasks.find((item) => item.id === taskId);
+  if (!task) throw new Error(`Aufgabe ${taskId} nicht gefunden.`);
+  if (!canCompleteTask(task, viewer)) {
+    throw new Error("Diese Aufgabe gehört zu einem privaten Bereich.");
+  }
+
+  const person = snapshot.people.find((item) => item.id === personId && item.active);
+  if (!person) throw new Error("Diese Person ist nicht aktiv.");
+  if (!canSeeTask(task, person.id)) {
+    throw new Error("Diese Aufgabe gehört zu einem privaten Bereich.");
+  }
+
+  const request = snapshot.onUseRequests.find((item) => item.taskId === taskId) ?? null;
+  const occurrenceKey = occurrenceKeyFor(task.rhythm, dayKey, request?.id ?? null);
+
+  await recordCompletion({
+    taskId,
+    personId: person.id,
+    completedOn: dayKey,
+    occurrenceKey,
+    points: awardedPoints(task, task.rhythm),
+    source: "TAKEOVER",
+  });
+
+  if (request) await closeOnUseRequest(request.id);
+
+  refreshAll();
+}
+
 /** Erledigung des aktuellen Vorkommens zurücknehmen. */
 export async function undoTaskAction(formData: FormData): Promise<void> {
   const viewer = await requireFamily();

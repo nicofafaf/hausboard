@@ -1,4 +1,6 @@
 import TaskCard from "@/components/TaskCard";
+import DetailPage from "@/components/shell/DetailPage";
+import { AREA_NAV } from "@/lib/shell/nav";
 import { buildWeekView } from "@/lib/haushalt/board";
 import { addDays, endOfIsoWeek, startOfIsoWeek, todayKey, weekdayShort } from "@/lib/date";
 import { buildLoadBalance } from "@/lib/load";
@@ -42,7 +44,13 @@ export default async function WeekPage() {
   );
 
   return (
-    <div className="page">
+    <DetailPage
+      title="Woche"
+      context={<p className="stage__day">{view.rangeLabel}</p>}
+      nav={AREA_NAV}
+      activeHref="/bereich/haushalt"
+      back={{ href: "/bereich/haushalt", label: "Woche" }}
+    >
       <section className="hero">
         <p className="eyebrow">Woche {view.weekKey}</p>
         <h1 className="hero__title">{view.rangeLabel}</h1>
@@ -176,6 +184,6 @@ export default async function WeekPage() {
           </section>
         ))}
       </div>
-    </div>
+    </DetailPage>
   );
 }

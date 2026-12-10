@@ -1,5 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import "@/app/(shell)/shell.css";
+import DetailPage from "@/components/shell/DetailPage";
+import { AREA_NAV, GUEST_NAV } from "@/lib/shell/nav";
 import JoinCodeForm from "@/components/spiele/JoinCodeForm";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
@@ -33,7 +35,13 @@ export default async function JoinByCodePage({
   const running = resolution.kind === "running";
 
   return (
-    <div className="page">
+    <DetailPage
+      title="Beitreten"
+      context={<p className="stage__day">Spiele</p>}
+      nav={viewer.kind === "guest" ? GUEST_NAV : AREA_NAV}
+      activeHref="/bereich/spiele"
+      back={{ href: "/bereich/spiele", label: "Spiele" }}
+    >
       <section className="hero">
         <p className="eyebrow">Spiele</p>
         <h1 className="hero__title">Mit Code beitreten</h1>
@@ -71,11 +79,6 @@ export default async function JoinByCodePage({
         </p>
       ) : null}
 
-      <p>
-        <Link className="btn btn--quiet" href="/bereich/spiele">
-          Zurück zum Spiele-Hub
-        </Link>
-      </p>
-    </div>
+    </DetailPage>
   );
 }

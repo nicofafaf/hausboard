@@ -1,4 +1,6 @@
 import Link from "next/link";
+import DetailPage from "@/components/shell/DetailPage";
+import { AREA_NAV } from "@/lib/shell/nav";
 import WasteConfirm from "@/components/waste/WasteConfirm";
 import WasteExceptionForm from "@/components/waste/WasteExceptionForm";
 import WasteForm from "@/components/waste/WasteForm";
@@ -176,7 +178,17 @@ export default async function WastePage({
     : null;
 
   return (
-    <div className="page">
+    <DetailPage
+      title="Müll"
+      context={
+        <p className="stage__day">
+          {view.nextDate ? `Nächster Termin: ${formatDate(view.nextDate)}` : "Kein Termin"}
+        </p>
+      }
+      nav={AREA_NAV}
+      activeHref="/bereich/muell"
+      back={{ href: "/bereich/muell", label: "Müll" }}
+    >
       <section className="hero">
         <p className="eyebrow">Müllplan</p>
         <h1 className="hero__title">Was muss wann raus?</h1>
@@ -476,6 +488,6 @@ export default async function WastePage({
           keine Benachrichtigung nach 21 Uhr.
         </p>
       </section>
-    </div>
+    </DetailPage>
   );
 }

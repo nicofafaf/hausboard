@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import AvatarEditor from "@/components/avatar/AvatarEditor";
+import DetailPage from "@/components/shell/DetailPage";
 import { clearAvatarAction, saveAvatarAction, saveGuestAvatarAction } from "@/lib/avatarActions";
 import { getViewer } from "@/lib/auth";
 import { canEditAvatar, DEFAULT_AVATAR, parseAvatarSeed } from "@/lib/avatar";
@@ -8,6 +9,7 @@ import { EDITOR_STEPS, GUEST_EDITOR_STEPS } from "@/lib/avatarEditor";
 import { resolveStyles } from "@/lib/characters/assets";
 import { getRoom } from "@/lib/games/runtime";
 import { loadPerson } from "@/lib/repo";
+import { AREA_NAV } from "@/lib/shell/nav";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +31,12 @@ export default async function FigurPage({
 
     if (!room || !me) {
       return (
-        <div className="page">
+        <DetailPage
+          title="Figur"
+          nav={AREA_NAV}
+          activeHref="/bereich/charaktere"
+          back={{ href: "/bereich/spiele", label: "Spiele" }}
+        >
           <section className="hero">
             <p className="eyebrow">Figur</p>
             <h1 className="hero__title">Erst mitspielen, dann Figur</h1>
@@ -42,12 +49,18 @@ export default async function FigurPage({
               Zum Spiele-Hub
             </Link>
           </p>
-        </div>
+        </DetailPage>
       );
     }
 
     return (
-      <div className="page">
+      <DetailPage
+        title="Figur"
+        context={<p className="stage__day">{me.name}</p>}
+        nav={AREA_NAV}
+        activeHref="/bereich/charaktere"
+        back={{ href: `/spiele/${room.game}/${code}`, label: "Spiele" }}
+      >
         <AvatarEditor
           initialAvatar={parseAvatarSeed(me.avatarSeed) ?? DEFAULT_AVATAR}
           initialStyles={resolveStyles(me.avatarStyles ?? null, me.avatarSeed)}
@@ -58,7 +71,7 @@ export default async function FigurPage({
           note={`${GUEST_EDITOR_STEPS.length} Schritte, gilt für den Abend. Der Gastgeber sieht sie am TV.`}
           backHref={`/spiele/${room.game}/${code}`}
         />
-      </div>
+      </DetailPage>
     );
   }
 
@@ -74,7 +87,13 @@ export default async function FigurPage({
   const own = person.id === viewer.personId;
 
   return (
-    <div className="page">
+    <DetailPage
+      title="Figur"
+      context={<p className="stage__day">{person.name}</p>}
+      nav={AREA_NAV}
+      activeHref="/bereich/charaktere"
+      back={{ href: "/einstellungen", label: "Einrichten" }}
+    >
       {params.gespeichert ? (
         <p className="notice" role="status" aria-live="polite">
           Figur gespeichert. Am TV und in der Hausansicht ist sie sofort zu sehen.
@@ -126,6 +145,6 @@ export default async function FigurPage({
           </button>
         </form>
       ) : null}
-    </div>
+    </DetailPage>
   );
 }

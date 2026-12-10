@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import "@/app/(shell)/shell.css";
+import DetailPage from "@/components/shell/DetailPage";
+import { AREA_NAV } from "@/lib/shell/nav";
 import AvatarFigure from "@/components/avatar/AvatarFigure";
 import { avatarWithStyles, resolveStyles } from "@/lib/characters/assets";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
@@ -30,7 +33,12 @@ export default async function RoomPage({
   const room = getRoom(code);
   if (!room) {
     return (
-      <div className="page">
+      <DetailPage
+        title="Spiele"
+        nav={AREA_NAV}
+        activeHref="/bereich/spiele"
+        back={{ href: "/bereich/spiele", label: "Spiele" }}
+      >
         <section className="hero">
           <p className="eyebrow">Spiele</p>
           <h1 className="hero__title">Raum beendet</h1>
@@ -41,7 +49,7 @@ export default async function RoomPage({
         <Link className="btn" href="/bereich/spiele">
           Zurück zum Spiele-Hub
         </Link>
-      </div>
+      </DetailPage>
     );
   }
   if (room.game !== game) redirect(`/spiele/${room.game}/${code}`);
@@ -53,7 +61,13 @@ export default async function RoomPage({
 
   if (!existing && guest && !paramsName) {
     return (
-      <div className="page">
+      <DetailPage
+        title="Spiele"
+        context={<p className="stage__day">{GAMES[game].title}</p>}
+        nav={AREA_NAV}
+        activeHref="/bereich/spiele"
+        back={{ href: "/bereich/spiele", label: "Spiele" }}
+      >
         <section className="hero">
           <p className="eyebrow">{GAMES[game].title}</p>
           <h1 className="hero__title">Wie heißt du?</h1>
@@ -73,7 +87,7 @@ export default async function RoomPage({
             Mitspielen
           </button>
         </form>
-      </div>
+      </DetailPage>
     );
   }
 
@@ -107,7 +121,13 @@ export default async function RoomPage({
 
   if (!me) {
     return (
-      <div className="page">
+      <DetailPage
+        title="Spiele"
+        context={<p className="stage__day">{GAMES[current.game].title}</p>}
+        nav={AREA_NAV}
+        activeHref="/bereich/spiele"
+        back={{ href: "/bereich/spiele", label: "Spiele" }}
+      >
         <section className="hero">
           <p className="eyebrow">{GAMES[current.game].title}</p>
           <h1 className="hero__title">Runde läuft bereits</h1>
@@ -119,7 +139,7 @@ export default async function RoomPage({
         <Link className="btn" href="/bereich/spiele">
           Zurück zum Spiele-Hub
         </Link>
-      </div>
+      </DetailPage>
     );
   }
 
@@ -127,7 +147,13 @@ export default async function RoomPage({
   const guests = current.players.filter((player) => player.guest);
 
   return (
-    <div className="page page--game">
+    <DetailPage
+      title="Spiele"
+      context={<p className="stage__day">{GAMES[current.game].title}</p>}
+      nav={AREA_NAV}
+      activeHref="/bereich/spiele"
+      back={{ href: "/bereich/spiele", label: "Spiele" }}
+    >
       {current.phase === "lobby" ? (
         <section className="panel avatar-room" aria-label="Figuren">
           <div className="review__head">
@@ -193,6 +219,6 @@ export default async function RoomPage({
         tvPath={`/spiele/${current.game}/${code}/tv`}
         joinPath={`/spiele/${current.game}/${code}`}
       />
-    </div>
+    </DetailPage>
   );
 }

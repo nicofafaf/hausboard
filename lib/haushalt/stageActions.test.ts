@@ -78,7 +78,7 @@ vi.mock("../repo", () => ({
 }));
 
 import type { Snapshot } from "../types";
-import { completeTaskAction } from "./actions";
+import { completeTaskAction, handOverTaskAction } from "./actions";
 import {
   addShoppingStageAction,
   setShoppingItemPriorityAction,
@@ -158,6 +158,54 @@ describe("Woche auf der Bühne", () => {
       }),
     );
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("reicht weiter: die gewählte Person bekommt die Erledigung", async () => {
+    const today = todayKey();
+    mocks.loadSnapshot.mockResolvedValue({
+      dayKey: today,
+      tasks: [{ id: "t1", scope: "SHARED", ownerIds: [], rhythm: { type: "weekly" }, points: 2 }],
+      people: [
+        { id: "p1", name: "Nico", active: true, rotationOrder: 0 },
+        { id: "p2", name: "Selina", active: true, rotationOrder: 1 },
+      ],
+      pauses: [],
+      onUseRequests: [],
+    } as unknown as Snapshot);
+
+    const form = new FormData();
+    form.set("taskId", "t1");
+    form.set("personId", "p2");
+
+    await handOverTaskAction(form);
+
+    expect(mocks.recordCompletion).toHaveBeenCalledWith(
+      expect.objectContaining({ taskId: "t1", personId: "p2", source: "TAKEOVER" }),
+    );
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("reicht keine private Aufgabe an eine fremde Person weiter", async () => {
+    const today = todayKey();
+    mocks.loadSnapshot.mockResolvedValue({
+      dayKey: today,
+      tasks: [
+        { id: "t2", scope: "PRIVATE", ownerIds: ["p1"], rhythm: { type: "weekly" }, points: 2 },
+      ],
+      people: [
+        { id: "p1", name: "Nico", active: true, rotationOrder: 0 },
+        { id: "p3", name: "Lukas", active: true, rotationOrder: 2 },
+      ],
+      pauses: [],
+      onUseRequests: [],
+    } as unknown as Snapshot);
+
+    const form = new FormData();
+    form.set("taskId", "t2");
+    form.set("personId", "p3");
+
+    await expect(handOverTaskAction(form)).rejects.toThrow("privaten");
+    expect(mocks.recordCompletion).not.toHaveBeenCalled();
   });
 });
 

@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import "@/app/(shell)/shell.css";
+import DetailPage from "@/components/shell/DetailPage";
 import Welcome from "@/components/ui/Welcome";
 import { createGameAction } from "@/lib/gameActions";
 import { getViewer } from "@/lib/auth";
 import { GAMES, isGameId } from "@/lib/games/types";
+import { AREA_NAV } from "@/lib/shell/nav";
 
 export const dynamic = "force-dynamic";
 
+/** Ein Spiel als Detailseite: oben das Spiel, darunter die Aktionen, dann der Ablauf. */
 export default async function GameInfoPage({
   params,
 }: {
@@ -22,28 +26,19 @@ export default async function GameInfoPage({
   const guest = viewer.kind === "guest";
 
   return (
-    <div className="page">
+    <DetailPage
+      title="Spiele"
+      context={<p className="stage__day">{meta.title}</p>}
+      nav={AREA_NAV}
+      activeHref="/bereich/spiele"
+      back={{ href: "/bereich/spiele", label: "Spiele" }}
+    >
       <section className="hero">
         <p className="eyebrow">
           Spiel · {meta.players} · {meta.duration}
         </p>
         <h1 className="hero__title">{meta.title}</h1>
         <p className="hero__meta">{meta.description}</p>
-      </section>
-
-      <section className="panel">
-        <h2 className="panel__title">Ablauf</h2>
-        <ol className="gameflow">
-          <li>Eine Person eröffnet die Runde am Handy.</li>
-          <li>Der Raumcode steht am TV, alle anderen öffnen ihn am Handy.</li>
-          <li>Lobby – dann startet die Gastgeber-Person die Runde.</li>
-          <li>Auswertung am TV, „Nochmal“ am Handy.</li>
-        </ol>
-        <ul className="gamecard__rules">
-          {meta.rules.map((rule) => (
-            <li key={rule}>{rule}</li>
-          ))}
-        </ul>
       </section>
 
       <div className="gamecard__actions">
@@ -63,10 +58,22 @@ export default async function GameInfoPage({
             </button>
           </form>
         )}
-        <Link className="btn btn--quiet" href="/bereich/spiele">
-          Zurück zum Hub
-        </Link>
       </div>
-    </div>
+
+      <section className="panel">
+        <h2 className="panel__title">Ablauf</h2>
+        <ol className="gameflow">
+          <li>Eine Person eröffnet die Runde am Handy.</li>
+          <li>Der Raumcode steht am TV, alle anderen öffnen ihn am Handy.</li>
+          <li>Lobby – dann startet die Gastgeber-Person die Runde.</li>
+          <li>Auswertung am TV, „Nochmal“ am Handy.</li>
+        </ol>
+        <ul className="gamecard__rules">
+          {meta.rules.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+      </section>
+    </DetailPage>
   );
 }

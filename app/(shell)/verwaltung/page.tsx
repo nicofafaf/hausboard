@@ -1,5 +1,7 @@
 import AdminPanel from "@/components/admin/AdminPanel";
 import TaskManager from "@/components/admin/TaskManager";
+import DetailPage from "@/components/shell/DetailPage";
+import { AREA_NAV } from "@/lib/shell/nav";
 import { isAdmin } from "@/lib/access";
 import { requireFamily } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -31,7 +33,17 @@ export default async function AdminPage() {
   const activePeople = people.filter((person) => person.active);
 
   return (
-    <div className="page">
+    <DetailPage
+      title="Einrichten"
+      context={
+        <p className="stage__day">
+          {viewer.name} · {admin ? "Admin" : "Familie"}
+        </p>
+      }
+      nav={AREA_NAV}
+      activeHref="/bereich/verwaltung"
+      back={{ href: "/bereich/verwaltung", label: "Einrichten" }}
+    >
       <section className="hero">
         <p className="eyebrow">Einrichten · {viewer.name}</p>
         <h1 className="hero__title">Einrichten</h1>
@@ -84,6 +96,6 @@ export default async function AdminPage() {
         Familien-Codes lassen sich nicht anzeigen, nur ersetzen – gespeichert ist ausschließlich
         ein gesalzener Hash. Diese Seite ist für alle Familienmitglieder da; Codes nur für Admins.
       </p>
-    </div>
+    </DetailPage>
   );
 }
