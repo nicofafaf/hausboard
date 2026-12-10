@@ -4,8 +4,8 @@ Stand: 10. Dezember 2026 · Basis: `main` @ `674b194` („Brett-Runde 2: Spline-
 
 ## 0. Grundlage und fehlende Vorgaben
 
-- `AGENTS.md` liegt im Repo nicht. `git log --all -- AGENTS.md` liefert keinen Treffer. Die Runde arbeitet deshalb nur mit den Dateien, die im Repo liegen.
-- `plans/` gibt es nicht. Die vorhandene Planung liegt unter `docs/familieparty/FAMILIEPARTY-PLAN.md`, `docs/FAMILIEPARTY_STAND.md` und `docs/masterplan.md`.
+- `AGENTS.md` liegt seit Commit `caf4742` („AGENTS.md: ECC-Arbeitsregeln und Abnahmekriterien fuer alle Runden“) auf `main`; der Merge `8dc5f7c` hat ihn in den Stand gebracht. Diese Analyse startete auf `674b194`, also vor der Datei. Die Regeln sind nachgelesen und gelten für die Roadmap: Test zuerst, Messung statt Behauptung, `tsc`/Tests/Build vor dem Push, Screenshots bei 1280, 1920 und 390, TV-Text ≥ 28 px, Ziele ≥ 44 px, Server autoritativ.
+- `plans/` gibt es weiterhin nicht. `AGENTS.md` nennt `plans/` als Ablage für Gelerntes; die vorhandene Planung liegt unter `docs/familieparty/FAMILIEPARTY-PLAN.md`, `docs/FAMILIEPARTY_STAND.md` und `docs/masterplan.md`.
 - Der Bauplan (sechs Säulen, sieben Prinzipien, Leitplanken) kommt aus dem Auftrag, nicht aus dem Repo. Wo Repo-Doku und Auftrag sich widersprechen, steht das hier ausdrücklich.
 
 ## 1. Was heute wirklich läuft

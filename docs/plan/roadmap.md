@@ -11,6 +11,8 @@ Grundlage ist der Ist-Stand in `docs/plan/pummel-partie-architektur.md`. Die Rei
 3. **Eine Datei, ein Besitzer pro Zeitfenster.** Drei Dateien werden von mehreren Paketen gebraucht: `lib/familieparty/logic.ts`, `components/familieparty/FamiliePartyTv.tsx`, `app/familieparty.css`. Sie dürfen nie gleichzeitig von zwei Paketen bearbeitet werden. Die Reihenfolge unten löst das. Alle anderen Pakete sind dateidisjunkt und könnten parallel laufen.
 4. **Keine erfundenen Zahlen.** Wo eine Simulation einen Wert liefert, wird der gemessene Wert im Bericht genannt. Vorgaben wie „≥ 3 Prozentpunkte“ sind Schwellen, keine Behauptungen.
 5. **Spiel bleibt spielbar.** Nach jedem Paket läuft eine Partie von Lobby bis Siegerehrung durch. Bricht sie, ist das Paket nicht fertig.
+6. **AGENTS.md gilt.** Jedes Paket endet mit `npx tsc --noEmit` (0), `npx vitest run` (grün) und `npm run build` (0). Dazu drei Screenshots (1280×720, 1920×1080, 390×844), die der Ersteller ansieht, und eine eigene fps-Messung im laufenden Zug (Median ≥ 50 bei 1280 und 1920). Kein Push ohne diese Belege.
+7. **Farbe ist nie die einzige Information.** Jede Feldart und jede Figur trägt zusätzlich Form oder Symbol (AGENTS.md, Abschnitt „Harte Abnahmekriterien“).
 
 ### Datei-Eigentum (Konfliktmatrix)
 
