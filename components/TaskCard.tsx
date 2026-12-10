@@ -26,6 +26,7 @@ export default function TaskCard({
 
   return (
     <article
+      id={`aufgabe-${task.id}`}
       className={[
         "task",
         done ? "task--done" : "",

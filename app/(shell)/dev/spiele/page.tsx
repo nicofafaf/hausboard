@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import GamesStage from "@/components/spiele/GamesStage";
+import Stage from "@/components/shell/Stage";
+import JoinCodeForm from "@/components/spiele/JoinCodeForm";
 import { AREA_NAV, GUEST_NAV } from "@/lib/shell/nav";
 import { stageCards, withRunning } from "@/lib/shell/stage";
 
@@ -23,11 +24,17 @@ export default async function DevStagePage({
     ? []
     : [{ code: "2048", game: "familieparty" as const, round: 3, totalRounds: 10 }];
 
+  const cards = withRunning(stageCards(), running, { guest });
+  const start = cards.findIndex((card) => card.status !== null);
+
   return (
-    <GamesStage
-      cards={withRunning(stageCards(), running, { guest })}
+    <Stage
+      title="Spiele"
+      context={<JoinCodeForm />}
+      cards={cards}
       nav={guest ? GUEST_NAV : AREA_NAV}
       activeHref="/bereich/spiele"
+      initialIndex={start >= 0 ? start : 0}
     />
   );
 }

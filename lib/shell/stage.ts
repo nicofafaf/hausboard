@@ -11,8 +11,10 @@ export interface StageImage {
 }
 
 export interface StageCard {
-  id: GameId;
+  id: string;
   title: string;
+  /** Kurzer Name für die schmale Außenkarte am TV. */
+  shortTitle?: string;
   tagline: string;
   /** Spielerzahl und Dauer in einem Satz. */
   meta: string;
@@ -22,10 +24,20 @@ export interface StageCard {
   cta: string;
   /** „Läuft · Runde 3", sonst null. */
   status: string | null;
+  /** Kurzer Zustand für die schmale Außenkarte, z. B. „Läuft". */
+  shortStatus?: string;
 }
 
 /** Reihenfolge auf der Bühne: FamilieParty steht vorn, der Rest folgt. */
 const ORDER: GameId[] = ["familieparty", "quiz", "reaktion", "werbinich", "woliegtwas"];
+
+const SHORT: Record<GameId, string> = {
+  familieparty: "Familie Party",
+  quiz: "Quiz",
+  reaktion: "Duell",
+  werbinich: "Wer bin ich?",
+  woliegtwas: "Wo liegt was?",
+};
 
 const HREF: Record<GameId, string> = {
   familieparty: "/familieparty",
@@ -62,6 +74,7 @@ export function stageCards(): StageCard[] {
     return {
       id,
       title: meta.title,
+      shortTitle: SHORT[id],
       tagline: meta.tagline,
       meta: `${meta.players} · ${meta.duration}`,
       image,
@@ -88,7 +101,7 @@ export function withRunning(
   running: RunningGame[],
   options: { guest: boolean },
 ): StageCard[] {
-  const byGame = new Map<GameId, RunningGame>();
+  const byGame = new Map<string, RunningGame>();
   for (const room of running) {
     if (!byGame.has(room.game)) byGame.set(room.game, room);
   }
@@ -99,6 +112,7 @@ export function withRunning(
     return {
       ...card,
       status: `Läuft · Runde ${round}`,
+      shortStatus: "Läuft",
       cta: options.guest ? "Beitreten" : "Weiter spielen",
       href: options.guest ? "/spiele/beitreten" : `/spiele/${card.id}/${room.code}`,
     };

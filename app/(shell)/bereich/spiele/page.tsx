@@ -1,5 +1,6 @@
 import Link from "next/link";
-import GamesStage from "@/components/spiele/GamesStage";
+import Stage from "@/components/shell/Stage";
+import JoinCodeForm from "@/components/spiele/JoinCodeForm";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { createFamiliePartyAction } from "@/lib/gameActions";
@@ -25,10 +26,18 @@ export default async function GamesAreaPage() {
   // Gäste sehen keinen fremden Raumcode; nur die Familie bekommt "Weiter spielen".
   const cards = withRunning(stageCards(), guest ? [] : runningRooms(), { guest });
   const practiceCatalog = familyMinigameCatalog();
+  const start = cards.findIndex((card) => card.status !== null);
 
   return (
     <div className="stagepage">
-      <GamesStage cards={cards} nav={guest ? GUEST_NAV : AREA_NAV} activeHref="/bereich/spiele" />
+      <Stage
+        title="Spiele"
+        context={<JoinCodeForm />}
+        cards={cards}
+        nav={guest ? GUEST_NAV : AREA_NAV}
+        activeHref="/bereich/spiele"
+        initialIndex={start >= 0 ? start : 0}
+      />
 
       <section className="stagepage__more" aria-labelledby="spiele-mehr">
         <h2 className="stagepage__more-title" id="spiele-mehr">

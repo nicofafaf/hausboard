@@ -1157,6 +1157,18 @@ body:has(.stage) {
   background: #0b0d10;
 }
 
+/* Die Bühne bringt ihre eigene Navigation mit: keine fremde Hülle darüber. */
+body:has(.stage) .shell {
+  max-width: none;
+  padding: 0;
+}
+
+body:has(.stage) .topbar,
+body:has(.stage) .footer,
+body:has(.stage) .tabbar {
+  display: none;
+}
+
 .stage {
   position: relative;
   display: grid;
@@ -1190,7 +1202,7 @@ body:has(.stage) {
   z-index: 6;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  grid-template-areas: "brand join clock";
+  grid-template-areas: "brand context clock";
   align-items: center;
   gap: 10px 20px;
 }
@@ -1199,8 +1211,18 @@ body:has(.stage) {
   grid-area: brand;
 }
 
-.stage__join {
-  grid-area: join;
+.stage__context {
+  grid-area: context;
+  justify-self: center;
+}
+
+.stage__day {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(15px, 1.2vw, 22px);
+  letter-spacing: 0.01em;
+  color: rgba(242, 239, 233, 0.9);
+  white-space: nowrap;
 }
 
 .stage__clock {
@@ -1230,7 +1252,7 @@ body:has(.stage) {
   box-shadow: 0 0 16px rgba(201, 162, 39, 0.55);
 }
 
-.stage__join .join-code {
+.stage__context .join-code {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1240,7 +1262,7 @@ body:has(.stage) {
   background: none;
 }
 
-.stage__join .join-code > label {
+.stage__context .join-code > label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1252,12 +1274,12 @@ body:has(.stage) {
   border: 0;
 }
 
-.stage__join .join-code__row {
+.stage__context .join-code__row {
   flex-wrap: nowrap;
   gap: 6px;
 }
 
-.stage__join .join-code input {
+.stage__context .join-code input {
   flex: 0 0 120px;
   width: 120px;
   min-width: 0;
@@ -1265,7 +1287,7 @@ body:has(.stage) {
   font-size: 18px;
 }
 
-.stage__join .join-code button {
+.stage__context .join-code button {
   min-width: 0;
   min-height: 44px;
   padding: 0 16px;
@@ -1293,56 +1315,60 @@ body:has(.stage) {
   list-style: none;
 }
 
+/*
+ * Die Karte wird über Breite und Höhe kleiner, nicht über scale:
+ * so bleibt der Text auf jeder Karte in echter Größe lesbar.
+ */
 .stage__slot {
   position: absolute;
   top: 50%;
-  width: 38%;
-  max-width: 620px;
+  transform: translate(-50%, -50%);
+  width: 31%;
+  max-width: 600px;
   height: 100%;
   transition:
     left 280ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    transform 280ms cubic-bezier(0.22, 0.61, 0.36, 1),
-    opacity 280ms ease,
-    filter 280ms ease;
+    width 280ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    height 280ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    opacity 280ms ease;
 }
 
 .stage__slot.is-d0 {
   left: 50%;
-  transform: translate(-50%, -50%) scale(1);
   z-index: 5;
   opacity: 1;
 }
 
 .stage__slot.is-d-1 {
-  left: 21%;
-  transform: translate(-50%, -50%) scale(0.74);
+  left: 21.5%;
+  width: 23%;
+  height: 88%;
   z-index: 4;
-  opacity: 0.82;
-  filter: brightness(0.62) saturate(0.94);
+  opacity: 0.92;
 }
 
 .stage__slot.is-d1 {
-  left: 79%;
-  transform: translate(-50%, -50%) scale(0.74);
+  left: 78.5%;
+  width: 23%;
+  height: 88%;
   z-index: 4;
-  opacity: 0.82;
-  filter: brightness(0.62) saturate(0.94);
+  opacity: 0.92;
 }
 
 .stage__slot.is-d-2 {
-  left: 4.5%;
-  transform: translate(-50%, -50%) scale(0.58);
+  left: 2%;
+  width: 16%;
+  height: 76%;
   z-index: 3;
-  opacity: 0.58;
-  filter: brightness(0.45) saturate(0.86) blur(0.7px);
+  opacity: 0.88;
 }
 
 .stage__slot.is-d2 {
-  left: 95.5%;
-  transform: translate(-50%, -50%) scale(0.58);
+  left: 98%;
+  width: 16%;
+  height: 76%;
   z-index: 3;
-  opacity: 0.58;
-  filter: brightness(0.45) saturate(0.86) blur(0.7px);
+  opacity: 0.88;
 }
 
 .stage__card {
@@ -1389,6 +1415,17 @@ body:has(.stage) {
   object-fit: cover;
   opacity: 0.92;
   transform: scale(1.02);
+  transition: filter 280ms ease;
+}
+
+/* Halbschatten liegt auf dem Bild, nicht auf dem Namen. */
+.stage__slot:not(.is-d0) .stage__image {
+  filter: brightness(0.58) saturate(0.92);
+}
+
+.stage__slot.is-d2 .stage__image,
+.stage__slot.is-d-2 .stage__image {
+  filter: brightness(0.46) saturate(0.86);
 }
 
 .stage__slot.is-d0 .stage__image {
@@ -1466,6 +1503,10 @@ body:has(.stage) {
   white-space: nowrap;
 }
 
+.stage__status--short {
+  display: none;
+}
+
 .stage__dot {
   width: 7px;
   height: 7px;
@@ -1481,6 +1522,10 @@ body:has(.stage) {
   min-width: 0;
 }
 
+.stage__title--short {
+  display: none;
+}
+
 .stage__title {
   font-family: var(--font-head);
   font-size: clamp(24px, 2.8vw, 46px);
@@ -1488,6 +1533,7 @@ body:has(.stage) {
   line-height: 1.02;
   letter-spacing: -0.02em;
   color: #f2efe9;
+  overflow-wrap: break-word;
 }
 
 .stage__tagline {
@@ -1547,12 +1593,20 @@ body:has(.stage) {
   text-align: left;
 }
 
-/* Die äußeren Karten sind Tiefe: nur Bild und Zustand, kein angeschnittener Text. */
-.stage__slot.is-d2 .stage__copy,
+/* Die äußeren Karten tragen Namen und Zustand, aber keinen Knopf. */
 .stage__slot.is-d2 .stage__cta,
-.stage__slot.is-d-2 .stage__copy,
 .stage__slot.is-d-2 .stage__cta {
   display: none;
+}
+
+.stage__slot.is-d2 .stage__body {
+  padding-left: clamp(12px, 1.2vw, 20px);
+  padding-right: clamp(6px, 0.5vw, 10px);
+}
+
+.stage__slot.is-d-2 .stage__body {
+  padding-right: clamp(12px, 1.2vw, 20px);
+  padding-left: clamp(6px, 0.5vw, 10px);
 }
 
 /* Die Bereichsleiste: unten, große Ziele, ohne seitliches Scrollen. */
@@ -1566,6 +1620,10 @@ body:has(.stage) {
   gap: 4px;
   padding-top: clamp(6px, 1vh, 12px);
   border-top: 1px solid rgba(38, 44, 52, 0.9);
+}
+
+.stage__navicon {
+  display: none;
 }
 
 .stage__navitem {
@@ -1617,7 +1675,60 @@ body:has(.stage) {
   }
 
   .stage__brand {
-    font-size: 22px;
+    font-size: 24px;
+  }
+
+  .stage__clock {
+    font-size: 28px;
+  }
+
+  .stage__day {
+    font-size: 28px;
+  }
+
+  /* Außenkarten: kurzer Name, Zustand darf umbrechen, alles bleibt lesbar. */
+  .stage__slot.is-d2 .stage__title,
+  .stage__slot.is-d-2 .stage__title {
+    font-size: 28px;
+    line-height: 1.16;
+  }
+
+  .stage__slot.is-d2 .stage__title--full,
+  .stage__slot.is-d-2 .stage__title--full {
+    display: none;
+  }
+
+  .stage__slot.is-d2 .stage__title--short,
+  .stage__slot.is-d-2 .stage__title--short {
+    display: inline;
+  }
+
+  .stage__slot.is-d2 .stage__status,
+  .stage__slot.is-d-2 .stage__status {
+    white-space: normal;
+    max-width: 100%;
+    padding: 6px 10px;
+  }
+
+  .stage__slot.is-d2 .stage__status--full,
+  .stage__slot.is-d-2 .stage__status--full {
+    display: none;
+  }
+
+  .stage__slot.is-d2 .stage__status--short,
+  .stage__slot.is-d-2 .stage__status--short {
+    display: inline;
+  }
+
+  /* Der Name bleibt ganz im sichtbaren Teil der schmalen Karte. */
+  .stage__slot.is-d2 .stage__copy,
+  .stage__slot.is-d-2 .stage__copy {
+    width: 74%;
+  }
+
+  .stage__slot.is-d2 .stage__title,
+  .stage__slot.is-d-2 .stage__title {
+    max-width: 100%;
   }
 
   .stage__navitem {
@@ -1637,7 +1748,7 @@ body:has(.stage) {
     grid-template-columns: 1fr auto;
     grid-template-areas:
       "brand clock"
-      "join join";
+      "context context";
     gap: 6px 10px;
   }
 
@@ -1655,21 +1766,21 @@ body:has(.stage) {
     font-size: 18px;
   }
 
-  .stage__join .join-code {
+  .stage__context .join-code {
     width: 100%;
   }
 
-  .stage__join .join-code__row {
+  .stage__context .join-code__row {
     width: 100%;
   }
 
-  .stage__join .join-code input {
+  .stage__context .join-code input {
     flex: 1 1 auto;
     width: auto;
     min-height: 44px;
   }
 
-  .stage__join .join-code button {
+  .stage__context .join-code button {
     flex: 0 0 auto;
     min-height: 44px;
   }
@@ -1726,19 +1837,11 @@ body:has(.stage) {
   }
 
   .stage__slot.is-d0 .stage__card {
-    aspect-ratio: 1.32;
+    aspect-ratio: 1.24;
   }
 
   .stage__slot:not(.is-d0) .stage__card {
-    aspect-ratio: 1.5;
-  }
-
-  /* Am Handy tragen alle Kacheln ihren Namen. */
-  .stage__slot.is-d2 .stage__copy,
-  .stage__slot.is-d2 .stage__cta,
-  .stage__slot.is-d-2 .stage__copy,
-  .stage__slot.is-d-2 .stage__cta {
-    display: flex;
+    aspect-ratio: 1.38;
   }
 
   .stage__slot.is-d2 .stage__cta,
@@ -1766,7 +1869,7 @@ body:has(.stage) {
     left: 10px;
     gap: 6px;
     padding: 3px 8px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .stage__dot {
@@ -1808,17 +1911,36 @@ body:has(.stage) {
     font-size: 16px;
   }
 
+  /* Eine Reihe, acht gleiche Ziele, nichts zum seitlichen Scrollen. */
   .stage__bar {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 2px;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0;
     padding-top: 6px;
   }
 
   .stage__navitem {
     min-height: 44px;
-    padding: 0 4px;
+    padding: 0;
     font-size: 13px;
+    border-radius: 12px;
+  }
+
+  .stage__navlabel {
+    display: none;
+  }
+
+  .stage__navicon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+  }
+
+  .stage__navicon svg {
+    width: 21px;
+    height: 21px;
   }
 
   .stage__track {

@@ -89,7 +89,7 @@ export default async function HeutePage({
   return (
     <div className="page">
       <Link className="console-back" href="/">
-        <span aria-hidden>‹</span> Konsole
+        <span aria-hidden>‹</span> Heute
       </Link>
       <section className="hero">
         <p className="eyebrow">

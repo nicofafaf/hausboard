@@ -1,36 +1,39 @@
-import AreaCarousel from "@/components/shell/AreaCarousel";
+import { redirect } from "next/navigation";
+import Stage from "@/components/shell/Stage";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
-import { buildTodayView } from "@/lib/haushalt/board";
+import { now } from "@/lib/clock";
 import { addDays, todayKey } from "@/lib/date";
+import { runningRooms } from "@/lib/games/runtime";
 import { GAME_IDS } from "@/lib/games/types";
-import { buildHouseView } from "@/lib/haushalt/house";
+import { buildTodayView, type TaskView } from "@/lib/haushalt/board";
+import { buildWasteView } from "@/lib/haushalt/waste";
 import {
+  listShoppingItems,
   listWasteConfirmations,
   listWasteExceptions,
   listWasteSchedules,
   loadSnapshot,
 } from "@/lib/repo";
-import { assigneeForWeek } from "@/lib/haushalt/rotation";
-import { buildWasteView } from "@/lib/haushalt/waste";
-import { buildAreaFacts, type ShellFacts } from "@/lib/shell/facts";
-import "./(shell)/shell.css";
+import { AREA_NAV } from "@/lib/shell/nav";
+import { formatDayContext, runningGameForToday, todayStage } from "@/lib/shell/today";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Startbildschirm der Konsole: sechs Bereiche, einer pro Bildschirm.
- * Die Zustandszeile je Bereich kommt aus dem echten Bestand (Aufgaben,
- * Rotation, Mülltermine) – was nicht belegt ist, bleibt leer.
+ * Startseite: die Bühne für Heute. Was jetzt dran ist, steht in der Mitte;
+ * Müll, Einkauf, Haushalt und Spiele liegen daneben. Alles aus echten Daten.
  */
-export default async function ConsolePage() {
+export default async function TodayStagePage() {
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
+  if (viewer.kind === "guest") redirect("/bereich/spiele");
 
   const dayKey = todayKey();
   const snapshot = await loadSnapshot(dayKey);
-  const viewerId = viewer.kind === "family" ? viewer.personId : null;
-  const rotation = assigneeForWeek(dayKey, snapshot.people, snapshot.pauses);
+  const view = buildTodayView(snapshot, viewer.personId);
+  const people = snapshot.people.filter((person) => person.active);
+  const shopping = (await listShoppingItems()).filter((item) => !item.done);
   const waste = buildWasteView(
     await listWasteSchedules(),
     dayKey,
@@ -38,19 +41,47 @@ export default async function ConsolePage() {
     await listWasteExceptions(),
   );
 
-  const facts: ShellFacts = {
-    openToday: viewerId ? buildTodayView(snapshot, viewerId).totalOpen : null,
-    openHouse: viewerId ? buildHouseView(snapshot, viewerId).openCount : null,
-    rotationName: rotation?.name ?? null,
-    nextWaste: waste.next
-      ? {
-          label: waste.nextPickups.map((pickup) => pickup.label).join(" & "),
-          daysUntil: waste.next.daysUntil,
-        }
-      : null,
-    peopleCount: snapshot.people.filter((person) => person.active).length,
-    gameCount: GAME_IDS.length,
-  };
+  // Jede Aufgabe genau einmal: Pool plus die Listen der Personen.
+  const tasks: TaskView[] = [];
+  const seen = new Set<string>();
+  for (const task of [...view.pool, ...view.groups.flatMap((group) => group.tasks)]) {
+    if (seen.has(task.id)) continue;
+    seen.add(task.id);
+    tasks.push(task);
+  }
 
-  return <AreaCarousel facts={buildAreaFacts(facts)} />;
+  const cards = todayStage({
+    dayKey,
+    at: now(),
+    tasks,
+    people: people.map((person) => ({
+      name: person.name,
+      paused: view.groups.find((group) => group.personId === person.id)?.paused ?? false,
+    })),
+    rotationName: view.rotationAssigneeName,
+    waste: {
+      configured: waste.configuredCount > 0,
+      next: waste.next
+        ? {
+            labels: waste.nextPickups.map((pickup) => pickup.label),
+            date: waste.next.date,
+            daysUntil: waste.next.daysUntil,
+          }
+        : null,
+    },
+    shopping: shopping.map((item) => ({ name: item.name, quantity: item.quantity ?? null })),
+    running: runningGameForToday(runningRooms()),
+    gameCount: GAME_IDS.length,
+    week: { rangeLabel: view.rangeLabel, openCount: view.totalOpen },
+  });
+
+  return (
+    <Stage
+      title="Heute"
+      context={<p className="stage__day">{formatDayContext(dayKey, now())}</p>}
+      cards={cards}
+      nav={AREA_NAV}
+      activeHref="/"
+    />
+  );
 }

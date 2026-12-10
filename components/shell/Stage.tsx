@@ -1,19 +1,18 @@
 "use client";
 
 /**
- * Die Spiele-Bühne: fünf Karten in einer Reihe, die mittlere im warmen Licht.
+ * Die Bühne: fünf Karten in einer Reihe, die mittlere im warmen Licht.
  *
- * Bedienung: Wischen (Touch) oder Pfeiltasten rücken die nächste Karte in die
- * Mitte. Antippen holt eine Seitenkarte nach vorn; die mittlere Karte öffnet
- * ihren Weg. Tastatur: eine Karte ist per Tab erreichbar, Pfeiltasten blättern,
- * Enter öffnet. Alles bewegt sich in 280 ms ohne Überschwingen.
+ * Dieselbe Bühne für Spiele und Heute. Wischen oder Pfeiltasten rücken die
+ * nächste Karte in die Mitte. Antippen holt eine Seitenkarte nach vorn; die
+ * mittlere öffnet ihren Weg. Tastatur: eine Karte ist per Tab erreichbar,
+ * Pfeiltasten blättern, Enter öffnet. Bewegung: 280 ms, kein Überschwingen.
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NavItem } from "@/lib/shell/nav";
 import type { StageCard } from "@/lib/shell/stage";
-import JoinCodeForm from "./JoinCodeForm";
 
 const OPEN_DELAY_MS = 140;
 
@@ -32,18 +31,82 @@ function clockText(): string {
   return new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 }
 
-export default function GamesStage({
+const ICONS: Record<string, ReactNode> = {
+  "/": (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path
+        d="M12 3.6 4.6 9.4V20h4.6v-5.6h5.6V20h4.6V9.4L12 3.6Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  "/haus": (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M12 3 3.5 7.6 12 12.2l8.5-4.6L12 3Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M3.5 12.4 12 17l8.5-4.6M3.5 16.9 12 21.5l8.5-4.6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" opacity="0.75" />
+    </svg>
+  ),
+  "/woche": (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <rect x="3.8" y="5.2" width="16.4" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M8 3.4v3.4M16 3.4v3.4M4 10h16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  ),
+  "/verlauf": (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M12 7.6V12l3.1 2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  ),
+  "/bereich/spiele": (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="16.5" cy="16.5" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  ),
+  "/einkauf": (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M4.5 8h15l-1.2 11.2a2 2 0 0 1-2 1.8H7.7a2 2 0 0 1-2-1.8L4.5 8Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M9 8V6.4a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  ),
+  "/muell": (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M5 7h14l-1 12.2a2 2 0 0 1-2 1.8H8a2 2 0 0 1-2-1.8L5 7Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M4 7h16M9.5 4h5M10 11v6M14 11v6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  ),
+  "/verwaltung": (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  ),
+};
+
+export default function Stage({
+  title,
+  context,
   cards,
   nav,
-  activeHref = "/bereich/spiele",
+  activeHref = "/",
+  initialIndex = 0,
 }: {
+  title: string;
+  /** Kopfmitte: Code-Eingang bei den Spielen, Datum bei Heute. */
+  context?: ReactNode;
   cards: StageCard[];
   nav: NavItem[];
   activeHref?: string;
+  initialIndex?: number;
 }) {
   const router = useRouter();
-  const firstRunning = cards.findIndex((card) => card.status !== null);
-  const [active, setActive] = useState(firstRunning >= 0 ? firstRunning : 0);
+  const [active, setActive] = useState(() => wrap(initialIndex, cards.length));
   const [pressed, setPressed] = useState<string | null>(null);
   const [clock, setClock] = useState<string | null>(null);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -92,11 +155,9 @@ export default function GamesStage({
       <header className="stage__head">
         <p className="stage__brand" id="stage-title">
           <span className="stage__mark" aria-hidden />
-          HausBoard <span aria-hidden>·</span> Spiele
+          HausBoard <span aria-hidden>·</span> {title}
         </p>
-        <div className="stage__join">
-          <JoinCodeForm />
-        </div>
+        <div className="stage__context">{context}</div>
         <p className="stage__clock" aria-label="Uhrzeit">
           {clock ?? "--:--"}
         </p>
@@ -104,7 +165,7 @@ export default function GamesStage({
 
       <ul
         className="stage__track"
-        aria-label="Spiele auf der Bühne"
+        aria-label={`${title} auf der Bühne`}
         onKeyDown={(event) => {
           if (event.key === "ArrowRight" || event.key === "ArrowDown") {
             event.preventDefault();
@@ -173,11 +234,19 @@ export default function GamesStage({
                   {card.status ? (
                     <span className="stage__status">
                       <span className="stage__dot" aria-hidden />
-                      {card.status}
+                      <span className="stage__status--full">{card.status}</span>
+                      <span className="stage__status--short" aria-hidden>
+                        {card.shortStatus ?? card.status}
+                      </span>
                     </span>
                   ) : null}
                   <span className="stage__copy">
-                    <strong className="stage__title">{card.title}</strong>
+                    <strong className="stage__title">
+                      <span className="stage__title--full">{card.title}</span>
+                      <span className="stage__title--short" aria-hidden>
+                        {card.shortTitle ?? card.title}
+                      </span>
+                    </strong>
                     <span className="stage__tagline">{card.tagline}</span>
                     <span className="stage__meta">{card.meta}</span>
                   </span>
@@ -198,8 +267,13 @@ export default function GamesStage({
               href={item.href}
               className={isCurrent ? "stage__navitem is-active" : "stage__navitem"}
               aria-current={isCurrent ? "page" : undefined}
+              aria-label={item.label}
+              title={item.label}
             >
-              {item.label}
+              <span className="stage__navicon" aria-hidden>
+                {ICONS[item.href]}
+              </span>
+              <span className="stage__navlabel">{item.label}</span>
             </Link>
           );
         })}

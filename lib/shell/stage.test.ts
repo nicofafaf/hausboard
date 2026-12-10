@@ -21,6 +21,14 @@ describe("Spiele-Bühne", () => {
     }
   });
 
+  it("gibt jeder Karte einen kurzen Namen für die schmale Außenkarte", () => {
+    for (const card of stageCards()) {
+      expect(card.shortTitle, card.id).toBeTruthy();
+      // Kurz genug für die schmale Karte am Rand.
+      expect(card.shortTitle!.length, card.id).toBeLessThanOrEqual(14);
+    }
+  });
+
   it("öffnet jede Karte über einen eigenen Weg", () => {
     const cards = stageCards();
     expect(cards.map((card) => card.href)).toEqual([
@@ -42,6 +50,7 @@ describe("Spiele-Bühne", () => {
     );
     const party = cards.find((card) => card.id === "familieparty");
     expect(party?.status).toBe("Läuft · Runde 3");
+    expect(party?.shortStatus).toBe("Läuft");
     expect(party?.cta).toBe("Weiter spielen");
     expect(party?.href).toBe("/spiele/familieparty/4711");
     expect(cards.filter((card) => card.status !== null)).toHaveLength(1);
