@@ -70,6 +70,11 @@ export function feldKlangArt(kind: string): KlangArt | null {
   if (kind === "encounter" || kind === "duell") return "duell";
   if (kind === "sluice" || kind === "finale") return "schleuse";
   if (kind === "zoll") return "zoll";
+  if (kind === "taler") return "taler";
+  // Eigene Klänge für Shop und Gabelung folgen in Paket 10; bis dahin
+  // klingen sie wie Münze und Schritt, aber nie still.
+  if (kind === "shop") return "taler";
+  if (kind === "gabelung") return "schritt";
   return null;
 }
 
@@ -94,7 +99,8 @@ export function klangPlan({
   }
   if (feld) {
     const art = feldKlangArt(feld.kind);
-    if (art) plan.push({ art, bei: seq.laufEnde + 120, stufe: 0 });
+    // Taler klingen unten einzeln und steigend; kein zweiter Sammelton.
+    if (art && art !== "taler") plan.push({ art, bei: seq.laufEnde + 120, stufe: 0 });
     if (feld.coinDelta > 0) {
       const anzahl = Math.min(KLANG_TALER_MAX, Math.round(feld.coinDelta));
       for (let index = 0; index < anzahl; index += 1) {

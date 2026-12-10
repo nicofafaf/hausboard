@@ -852,10 +852,6 @@ function Rail({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
         <div className="fp-rail__field">
           <span>{fp.lastField.name}</span>
           <strong>{fp.lastField.reward ?? "Feld ausgelöst"}</strong>
-          <small className="fp-rail__delta">
-            {fp.lastField.coinDelta > 0 ? `+${fp.lastField.coinDelta}` : fp.lastField.coinDelta} Taler
-            {fp.lastField.keyDelta !== 0 ? ` · ${fp.lastField.keyDelta > 0 ? "+" : ""}${fp.lastField.keyDelta} Schlüssel` : ""}
-          </small>
           {fp.lastField.shortcut ? <small>{fp.lastField.shortcut}</small> : null}
         </div>
       ) : null}
@@ -1119,6 +1115,17 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
               now={room.now}
               bewegung={prefs.bewegung}
             />
+            {fp.lastField &&
+            room.phase === "feld" &&
+            !fp.junction &&
+            !fp.minigame &&
+            !fp.duel &&
+            !(fp.zoll && fp.zoll.offen === null) ? (
+              <p className="fp-feld-banner" aria-live="polite">
+                <span>{fp.lastField.name}</span>
+                <strong>{fp.lastField.reward}</strong>
+              </p>
+            ) : null}
             <div className="fp-tv__side">
               <FeedbackSchalter
                 ton={prefs.ton}

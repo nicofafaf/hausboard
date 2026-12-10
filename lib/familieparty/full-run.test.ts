@@ -49,6 +49,7 @@ describe("FamilieParty – komplette Partie", () => {
     let sawNight = false;
     let doubledGain: number | null = null;
     let bought = false;
+    let buyerId: string | null = null;
     let manualFinaleHit = false;
     const events: string[] = [];
 
@@ -113,11 +114,15 @@ describe("FamilieParty – komplette Partie", () => {
         continue;
       }
       if (room.phase === "wurf") {
-        if (room.turnIndex === 1 && room.round === 3 && !bought) {
-          room = buyFamiliePartyItem(room, selina.id, "fahrkarte", tick());
-          bought = true;
-        }
         const current = room.players[room.turnIndex];
+        const currentField = CITY_FIELDS.find(
+          (field) => field.id === String(room.positions[current!.id]),
+        );
+        if (!bought && currentField?.effect === "shop") {
+          room = buyFamiliePartyItem(room, current!.id, "fahrkarte", tick());
+          bought = true;
+          buyerId = current!.id;
+        }
         const die = dice.shift();
         events.push(
           `R${room.round} ${current?.name} D${die} @${room.positions[current!.id]} P${room.phase}`,
@@ -134,7 +139,12 @@ describe("FamilieParty – komplette Partie", () => {
         if (room.phase !== "gabelung" && field?.kind === "night") {
           sawNight = true;
         }
-        if (room.phase !== "gabelung" && field?.doubled && field.reward?.includes("Taler")) {
+        if (
+          room.phase !== "gabelung" &&
+          field?.doubled &&
+          field.kind === "normal" &&
+          field.coinDelta > 0
+        ) {
           doubledGain = (room.coins[current!.id] ?? 0) - coinsBefore;
         }
         continue;
@@ -143,7 +153,12 @@ describe("FamilieParty – komplette Partie", () => {
         const current = room.players[room.turnIndex];
         const field = room.lastField;
         if (field?.kind === "night") sawNight = true;
-        if (field?.doubled && field.reward?.includes("Taler") && doubledGain === null) {
+        if (
+          field?.doubled &&
+          field.kind === "normal" &&
+          field.coinDelta > 0 &&
+          doubledGain === null
+        ) {
           events.push(`  !! ${field.name} ${field.reward}`);
         }
         room =
@@ -193,7 +208,8 @@ describe("FamilieParty – komplette Partie", () => {
     expect(sawNight, events.join("\n")).toBe(true);
     expect(doubledGain, events.join("\n")).toBe(6);
     expect(bought).toBe(true);
-    expect(room.inventory[selina.id]).toContain("fahrkarte");
+    expect(buyerId).not.toBeNull();
+    expect(room.inventory[buyerId!]).toContain("fahrkarte");
     expect(room.minigameHistory?.length ?? 0).toBeGreaterThanOrEqual(3);
     expect(room.positions[nico.id]).toBe("local-schleuse-horkheim");
     expect(room.positions[selina.id]).toBe("local-schleuse-horkheim");

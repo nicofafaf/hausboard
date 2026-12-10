@@ -4171,10 +4171,43 @@
 
 /* --- Paket 2: 3D-Brett aus dem Serverstand, Aussetzen, Lesbarkeit --------- */
 .fp-stage--live {
+  position: relative;
   grid-template-columns: minmax(0, 1fr) 320px;
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
+}
+/* Eine Zeile über dem Brett: Feldname und Wirkung, ohne Zahlensuche. */
+.fp-feld-banner {
+  position: absolute;
+  right: calc(320px + clamp(10px, 1.4vw, 22px) + 12px);
+  bottom: 12px;
+  left: 12px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid rgba(240, 169, 74, 0.55);
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.94);
+  color: var(--text);
+  font-size: 28px;
+  line-height: 1.15;
+}
+.fp-feld-banner span {
+  color: #f0a94a;
+  font-weight: 800;
+}
+.fp-feld-banner strong {
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .fp-feld-banner {
+    right: 12px;
+  }
 }
 /* Der TV bleibt eine Fläche: Brett groß, alles andere in der Seitenspalte. */
 .fp-tv:has(.fp-stage--live) {

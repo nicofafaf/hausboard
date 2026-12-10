@@ -113,6 +113,26 @@ export default async function DevFamiliePartyPage({
               dieRandom(1),
             );
           }
+          if (aktion.startsWith("feld-")) {
+            // Drei Felder mit unterschiedlicher Wirkung für den Screenshot.
+            const vor =
+              aktion === "feld-schluessel"
+                ? "local-marktplatz"
+                : aktion === "feld-taler"
+                  ? "local-museum"
+                  : "local-audi-forum";
+            const next = structuredClone(fp);
+            for (const player of next.players) next.coins[player.id] = 10;
+            next.positions[spieler] = vor;
+            next.routeChoices[spieler] = "main";
+            next.phase = "wurf";
+            next.junction = null;
+            next.minigame = null;
+            next.zoll = null;
+            next.encounter = null;
+            next.duel = null;
+            return rollFamilieParty(next, spieler, Date.now(), dieRandom(1));
+          }
           if (aktion === "junction" && fp.phase === "gabelung") {
             const ziel = fp.junction?.options[0]?.to;
             return ziel ? chooseFamiliePartyJunction(fp, spieler, ziel, Date.now()) : current;
@@ -167,6 +187,9 @@ export default async function DevFamiliePartyPage({
           <Link href="?a=field">Feld</Link>
           <Link href="?a=junction">Weg</Link>
           <Link href="?a=aussetzen">Aussetzen</Link>
+          <Link href="?a=feld-taler">Feld Taler</Link>
+          <Link href="?a=feld-schluessel">Feld Schlüssel</Link>
+          <Link href="?a=feld-shop">Feld Shop</Link>
           <Link href="?a=gabelung-neckarsteg">Gabelung Neckarsteg</Link>
           <Link href="?a=gabelung-wartberg">Gabelung Wartberg</Link>
           <Link href="?a=zoll">Zoll</Link>

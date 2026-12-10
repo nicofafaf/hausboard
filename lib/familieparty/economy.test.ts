@@ -41,6 +41,12 @@ function newRoom(players = 2) {
   return startRoom(room, nico.id, T + 3) as FamiliePartyRoom;
 }
 
+function amShop(room: FamiliePartyRoom, playerId = nico.id) {
+  const next = structuredClone(room);
+  next.positions[playerId] = "local-weindorf";
+  return next;
+}
+
 function withItem(room: FamiliePartyRoom, playerId: string, item: FamiliePartyItemId) {
   const next = structuredClone(room);
   next.inventory[playerId] = [...(next.inventory[playerId] ?? []), item];
@@ -54,7 +60,7 @@ describe("FamilieParty – Wirtschaft", () => {
     const moved = rollFamilieParty(room, nico.id, T + 10, () => 0);
     expect(moved.keys[nico.id].haus).toBe(1);
     expect(moved.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS);
-    const bought = buyFamiliePartyItem(moved, nico.id, "fahrkarte", T + 20);
+    const bought = buyFamiliePartyItem(amShop(moved), nico.id, "fahrkarte", T + 20);
     expect(bought.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS - 5);
     expect(totalKeys(bought.keys[nico.id])).toBe(1);
   });
@@ -73,7 +79,7 @@ describe("FamilieParty – Wirtschaft", () => {
     ]);
     expect(familiePartyItemPrice("schleusenmarke")).toBe(15);
 
-    let room = newRoom();
+    let room = amShop(newRoom());
     room.coins[nico.id] = 100;
     room = buyFamiliePartyItem(room, nico.id, "fahrkarte", T + 10);
     room.round += 1;
@@ -86,7 +92,7 @@ describe("FamilieParty – Wirtschaft", () => {
   });
 
   it("lässt nur am eigenen Zug und nur einmal pro Runde kaufen", () => {
-    let room = newRoom();
+    let room = amShop(newRoom());
     expect(() => buyFamiliePartyItem(room, selina.id, "fahrkarte", T + 10)).toThrow(/am Zug/);
     room = buyFamiliePartyItem(room, nico.id, "fahrkarte", T + 10);
     expect(() => buyFamiliePartyItem(room, nico.id, "taschenlampe", T + 11)).toThrow(
@@ -141,7 +147,7 @@ describe("FamilieParty – Wirtschaft", () => {
   });
 
   it("hält die Schleusen-Marke bei höchstens einem Exemplar", () => {
-    let room = newRoom();
+    let room = amShop(newRoom());
     room.coins[nico.id] = 100;
     room = buyFamiliePartyItem(room, nico.id, "schleusenmarke", T + 10);
     room.round += 1;
@@ -196,8 +202,11 @@ describe("FamilieParty – Wirtschaft", () => {
   it("weicht mit dem Bukowski-Armband einer Begegnung aus", () => {
     let room = withItem(newRoom(), nico.id, "bukowski");
     room.positions[nico.id] = "local-ballei";
+    // Kein zahlungsfähiger Gegner: Die Begegnung bleibt der Ersatzweg.
+    room.coins[selina.id] = 0;
     room = rollFamilieParty(room, nico.id, T + 10, () => 0);
     expect(room.positions[nico.id]).toBe("duell-neckar");
+    expect(room.duel).toBeNull();
     expect(room.encounter?.playerId).toBe(nico.id);
     room = useFamiliePartyItem(room, nico.id, "bukowski", T + 20);
     expect(room.encounter).toBeNull();
@@ -208,7 +217,9 @@ describe("FamilieParty – Wirtschaft", () => {
   it("zahlt ohne Armband die Begegnung und gewährt die Schleusen-Marke", () => {
     let room = newRoom();
     room.positions[nico.id] = "local-ballei";
+    room.coins[selina.id] = 0;
     room = rollFamilieParty(room, nico.id, T + 10, () => 0);
+    expect(room.encounter?.playerId).toBe(nico.id);
     room = resolveFamiliePartyField(room, nico.id, room.turnEndsAt + 1);
     expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS - 2);
 

@@ -30,7 +30,6 @@ import {
   cityFieldByIndex,
   cityFieldIndex,
   fieldKindLabel,
-  keyName,
   CITY_START_NODE,
 } from "./board";
 import {
@@ -38,6 +37,7 @@ import {
   boardAdvance,
   boardJunctionOptions,
   boardNode,
+  boardNodeAt,
   boardNodeLabel,
   boardChoiceLabel,
   boardOutgoingEdges,
@@ -100,6 +100,12 @@ export const FAMILIE_PARTY_ENCOUNTER_COST = 2;
 export const FAMILIE_PARTY_CONSOLATION_COINS = 5;
 /** Wechselgeld am Shopfeld: ein echter Wert, damit das Feld nicht leer ist. */
 export const FAMILIE_PARTY_SHOP_CHANGE = 1;
+/** Startgeld, wenn jemand erneut auf dem Startfeld landet. */
+export const FAMILIE_PARTY_START_GELD = 2;
+/** Kein einzelnes Feld darf mehr als sechs Taler auf einmal geben. */
+export const FAMILIE_PARTY_FIELD_COIN_CAP = 6;
+/** Einsatz am Duellfeld; die Begegnungsstrafe bleibt der Ersatzweg. */
+export const FAMILIE_PARTY_DUEL_STAKE = 2;
 /** Zoll am Neckarsteg: offen zahlt allen 1 Taler, geschlossen kassiert eine Person 4. */
 export const FAMILIE_PARTY_ZOLL_OPEN = 1;
 export const FAMILIE_PARTY_ZOLL_KEEPER = 4;
@@ -543,9 +549,16 @@ function applyField(
 
   if (field.effect === "taler") {
     const hinten = liegtHinten(room, playerId);
-    const amount = FAMILIE_PARTY_TALER_GAIN * (doubled ? 2 : 1) + (hinten ? FAMILIE_PARTY_CATCHUP : 0);
+    const roh = FAMILIE_PARTY_TALER_GAIN * (doubled ? 2 : 1) + (hinten ? FAMILIE_PARTY_CATCHUP : 0);
+    const amount = Math.min(FAMILIE_PARTY_FIELD_COIN_CAP, roh);
     addCoins(room, playerId, amount);
-    reward = `${amount} Taler${hinten ? " · Aufholen" : ""}`;
+    reward = `Du bekommst ${amount} Taler${hinten ? " (Aufholen)" : ""}.`;
+  } else if (field.effect === "start") {
+    addCoins(room, playerId, FAMILIE_PARTY_START_GELD);
+    reward = `Startgeld: Du bekommst ${FAMILIE_PARTY_START_GELD} Taler.`;
+  } else if (field.effect === "gabelung") {
+    // Der Zustand ist die Wahl selbst; sie öffnet direkt nach der Landung.
+    reward = "Du wählst den Weg.";
   } else if (field.effect === "zoll") {
     // Der Wendepunkt: die Entscheidung gilt für alle und wird erst danach bezahlt.
     room.zoll = {
@@ -557,33 +570,63 @@ function applyField(
     };
     room.nextAt = now + FAMILIE_PARTY_ZOLL_WINDOW_MS;
     room.phaseAt = now;
-    reward = "Zoll am Neckarsteg: Brücke öffnen oder schließen.";
+    reward = "Du entscheidest: Brücke öffnen oder schließen.";
   } else if (field.effect === "nacht") {
     addCoins(room, playerId, -FAMILIE_PARTY_NIGHT_LOSS);
-    reward = `Nachtfeld: −${FAMILIE_PARTY_NIGHT_LOSS} Taler`;
+    reward = `Die Nacht kostet dich ${FAMILIE_PARTY_NIGHT_LOSS} Taler.`;
   }
 
   if (field.kind === "key" && field.key) {
     const current = room.keys[playerId] ?? emptyFamiliePartyKeys();
     room.keys[playerId] = { ...current, [field.key]: current[field.key] + 1 };
-    reward = `1 ${keyName(field.key)}`;
+    const schluesselText =
+      field.key === "haus"
+        ? "Hausschlüssel"
+        : field.key === "golden"
+          ? "goldenen Schlüssel"
+          : "rostigen Schlüssel";
+    reward = `Du bekommst 1 ${schluesselText}.`;
   } else if (field.kind === "sluice") {
     // Einmal pro Partie und Person; sonst wäre das letzte Feld eine Talerquelle.
     const paid = (room.sluicePaid ??= []);
     if (!paid.includes(playerId)) {
       paid.push(playerId);
       addCoins(room, playerId, FAMILIE_PARTY_SLUICE_BONUS);
-      reward = "Das Tor zur Schleuse ist erreicht.";
+      reward = `Die Schleuse gibt dir ${FAMILIE_PARTY_SLUICE_BONUS} Taler.`;
     } else {
-      reward = "Das Tor zur Schleuse ist erreicht.";
+      reward = "Den Schleusenbonus hast du schon bezahlt.";
     }
   } else if (field.kind === "encounter") {
-    room.encounter = {
-      playerId,
-      fieldId: field.id,
-      amount: FAMILIE_PARTY_ENCOUNTER_COST,
-    };
-    reward = `Begegnung: ${FAMILIE_PARTY_ENCOUNTER_COST} Taler oder Armband.`;
+    // Das Duell ist die Wirkung; die Begegnung bleibt der Ersatzweg, wenn
+    // niemand zahlungsfähig ist oder nur eine Person mitspielt.
+    const target = room.players[(room.turnIndex + 1) % room.players.length];
+    const bezahlt = (id: string) => coinsOf(room, id) >= FAMILIE_PARTY_DUEL_STAKE;
+    if (target && target.id !== playerId && bezahlt(playerId) && bezahlt(target.id)) {
+      room.duel = {
+        id: `duel:${now}:${playerId}:${target.id}`,
+        challengerId: playerId,
+        targetId: target.id,
+        stake: FAMILIE_PARTY_DUEL_STAKE,
+        fieldIndex: positionIndex(room.positions[playerId]),
+        status: "reiz",
+        startsAt: now,
+        endsAt: now + FAMILIE_PARTY_DUEL_MS,
+        taps: [],
+        winnerId: null,
+        loserId: null,
+        outcome: null,
+        message: "",
+      };
+      room.nextAt = room.duel.endsAt;
+      reward = `Du forderst ${target.name} zum Duell um ${FAMILIE_PARTY_DUEL_STAKE} Taler.`;
+    } else {
+      room.encounter = {
+        playerId,
+        fieldId: field.id,
+        amount: FAMILIE_PARTY_ENCOUNTER_COST,
+      };
+      reward = `Die Begegnung kostet dich ${FAMILIE_PARTY_ENCOUNTER_COST} Taler oder ein Armband.`;
+    }
   } else if (field.kind === "event") {
     // Kein totes Feld: Die Karte wirkt sofort, der Stapel läuft der Reihe nach.
     const drawn = ereignisKarte(room.eventDeckIndex ?? 0);
@@ -608,10 +651,10 @@ function applyField(
       const edge = outgoing.find((entry) => !entry.shortcut) ?? outgoing[0];
       if (edge) room.positions[playerId] = edge.to;
     }
-    reward = "Eine Glücksrunde startet – jetzt wetten.";
+    reward = `Du ziehst die Karte „${drawn.title}“.`;
   } else if (field.kind === "shop") {
     addCoins(room, playerId, FAMILIE_PARTY_SHOP_CHANGE);
-    reward = `Shop geöffnet · ${FAMILIE_PARTY_SHOP_CHANGE} Wechselgeld`;
+    reward = `Der Shop ist offen: +${FAMILIE_PARTY_SHOP_CHANGE} Taler Wechselgeld.`;
   }
 
   const result: FamiliePartyFieldResult = {
@@ -631,6 +674,16 @@ function applyField(
   room.lastField = result;
   refreshFamiliePartyLeaders(room);
   return result;
+}
+
+/** Löst das Feld am aktuellen Ort aus. Ein Einstieg für Dev, Simulation und Test. */
+export function applyFamiliePartyField(
+  room: FamiliePartyRoom,
+  playerId: string,
+  now: number = Date.now(),
+  shortcut: string | null = null,
+): FamiliePartyFieldResult {
+  return applyField(room, playerId, now, shortcut);
 }
 
 function setJunction(
@@ -691,7 +744,7 @@ function finishMove(
   const to = positionIndex(room.positions[playerId]);
   room.lastMove = { playerId, from, to, steps: path.length, path, shortcut };
   setMoveBeat(room, now, from, path);
-  const result = applyField(room, playerId, now, shortcut);
+  const result = applyFamiliePartyField(room, playerId, now, shortcut);
   room.phase = "feld";
   room.junction = null;
   if (
@@ -1320,6 +1373,8 @@ export function familiePartyShopLockReason(
 ): string | null {
   if (room.phase === "lobby" || room.phase === "finale" || room.finished) return "Jetzt ist der Shop zu.";
   if (currentPlayerId(room) !== playerId) return "Kauf nur, wenn du dran bist.";
+  const field = cityFieldByIndex(positionIndex(room.positions[playerId]));
+  if (field?.effect !== "shop") return "Kauf nur am Shopfeld.";
   if (room.duel) return "Erst das Duell beenden.";
   if (room.minigame) return "Erst die Glücksrunde beenden.";
   if ((room.lastShopRound[playerId] ?? 0) === room.round) return "Diese Runde schon gekauft.";
@@ -2035,12 +2090,15 @@ function resolveFamiliePartyDuel(room: FamiliePartyRoom, now: number, timeout: b
   duel.message = winnerName && loserName
     ? `${winnerName} gewinnt das Duell gegen ${loserName} und erhält ${duel.stake} Taler.`
     : "Gleichstand – niemand zahlt.";
+  const vomDuellfeld = boardNodeAt(duel.fieldIndex)?.effect.kind === "duell";
   room.lastDuel = duel;
   room.duel = null;
   room.nextAt = nextOverlayAt(room);
   room.lastEvent = duel.message;
   refreshFamiliePartyLeaders(room);
   log(room, now, duel.message);
+  // Ein Duell auf dem Feld beendet den Feldzug; ein Reiz vor dem Wurf nicht.
+  if (vomDuellfeld && room.phase === "feld") weiterNachFeld(room, now);
 }
 
 /** Zwei Personen am selben Feld oder die aktuelle Person auf einem Duellfeld. */

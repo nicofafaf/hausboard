@@ -47,12 +47,15 @@ describe("FamilieParty – Klangplan", () => {
       ["zoll", "zoll"],
       ["encounter", "duell"],
       ["sluice", "schleuse"],
+      ["taler", "taler"],
+      ["shop", "taler"],
+      ["gabelung", "schritt"],
     ];
     for (const [kind, art] of paare) {
       expect(feldKlangArt(kind), kind).toBe(art);
     }
-    expect(feldKlangArt("taler")).toBeNull();
-    expect(feldKlangArt("shop")).toBeNull();
+    // Nur der Start bleibt bewusst still.
+    expect(feldKlangArt("start")).toBeNull();
   });
 
   it("spielt Taler steigend, höchstens fünf je Zahlung", () => {
@@ -95,8 +98,7 @@ describe("FamilieParty – Klangplan", () => {
       const art = feldKlangArt(node.effect.kind);
       if (art) arten.add(art);
     }
-    // Taler und Schritte kommen aus dem Zug selbst, nicht aus der Feldart.
-    arten.add("taler");
+    // Jedes Feld außer Start liefert einen Klang.
     arten.add("schritt");
     arten.add("wurf");
     for (const art of KLANG_ARTEN) {
