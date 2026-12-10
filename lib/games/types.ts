@@ -345,6 +345,8 @@ export interface FamiliePartyFinaleResultRow {
   hits: number;
   bestOffsetMs: number | null;
   keys: number;
+  stars: number;
+  finalPoints: number;
   total: number;
 }
 
@@ -510,6 +512,17 @@ export interface FamiliePartyRoom extends BaseRoom {
   positions: Record<string, string | number>;
   keys: Record<string, FamiliePartyKeys>;
   coins: Record<string, number>;
+  /** Sterne: kosten 20 Taler, zählen am Ende doppelt. */
+  sterne: Record<string, number>;
+  /** Runde, in der zuletzt ein Stern gekauft wurde. */
+  lastStarRound: Record<string, number>;
+  /** Runde, in der zuletzt ein Schlüssel gekauft wurde. */
+  lastKeyRound: Record<string, number>;
+  /** Auszahlung am letzten Rundenende, für das TV. */
+  lastPayout: {
+    round: number;
+    rows: { playerId: string; name: string; place: number; coins: number }[];
+  } | null;
   turnIndex: number;
   lastRoll: FamiliePartyRoll | null;
   lastMove: FamiliePartyMove | null;

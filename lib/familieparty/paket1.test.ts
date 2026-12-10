@@ -18,6 +18,7 @@ import {
 import {
   ZUG_FELD_MAX_MS,
   ZUG_FELD_MIN_MS,
+  ZUG_SCHRITT_MS,
   baueZugSequenz,
   zugFeldMs,
   zaehlwert,
@@ -382,10 +383,10 @@ describe("Zug-Sequenz", () => {
     const seq = baueZugSequenz({ playerId: "p:1", die: 3, from: 0, path: [1, 2, 3] })!;
     const erster = zugFrame(seq, seq.wurfEnde);
     expect(erster.schritt).toBe(0);
-    const zweiter = zugFrame(seq, seq.wurfEnde + 220);
+    const zweiter = zugFrame(seq, seq.wurfEnde + ZUG_SCHRITT_MS);
     expect(zweiter.schritt).toBe(1);
     expect(zweiter.position).toBe(1);
-    const dritter = zugFrame(seq, seq.wurfEnde + 440);
+    const dritter = zugFrame(seq, seq.wurfEnde + 2 * ZUG_SCHRITT_MS);
     expect(dritter.schritt).toBe(2);
     expect(dritter.position).toBe(2);
   });

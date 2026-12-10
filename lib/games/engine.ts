@@ -263,6 +263,10 @@ export function createRoom(
       positions,
       keys,
       coins,
+      sterne: Object.fromEntries(players.map((player) => [player.id, 0])),
+      lastStarRound: Object.fromEntries(players.map((player) => [player.id, 0])),
+      lastKeyRound: Object.fromEntries(players.map((player) => [player.id, 0])),
+      lastPayout: null,
       turnIndex: 0,
       lastRoll: null,
       lastMove: null,
@@ -1055,6 +1059,8 @@ export interface PublicFamiliePartyFinale {
       place: number;
       keys: number;
       coins: number;
+      stars: number;
+      finalPoints: number;
       position: number;
       hits: number;
       total: number;
@@ -1096,6 +1102,8 @@ export interface PublicFamiliePartyState {
   positions: Record<string, number>;
   keys: Record<string, FamiliePartyKeys>;
   coins: Record<string, number>;
+  sterne: Record<string, number>;
+  lastPayout: FamiliePartyRoom["lastPayout"];
   leaderIds: string[];
   leaderNames: string[];
   freeRollAvailable: boolean;
@@ -1397,6 +1405,8 @@ function publicFamiliePartyFinale(
     place: row.place,
     keys: row.keys,
     coins: row.coins,
+    stars: row.stars,
+    finalPoints: row.finalPoints,
     position: row.position,
     hits: row.hits,
     total: row.total,
@@ -1647,6 +1657,8 @@ export function publicRoom(
       ),
       keys: scopeMap(room.keys),
       coins: scopeMap(room.coins),
+      sterne: scopeMap(room.sterne),
+      lastPayout: isTv ? (room.lastPayout ? structuredClone(room.lastPayout) : null) : null,
       leaderIds: leaders,
       leaderNames: leaders
         .map((id) => room.players.find((player) => player.id === id)?.name)

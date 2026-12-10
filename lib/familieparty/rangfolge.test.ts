@@ -66,10 +66,11 @@ describe("FamilieParty – Rangfolge", () => {
     expect(final.finale?.order).toEqual([A.id, B.id]);
   });
 
-  it("wertet das Finale nach Schlüssel, Taler, Position und teilt bei Gleichstand", () => {
+  it("wertet das Finale nach Schlusspunkten: Sterne doppelt, je 10 Taler ein Punkt", () => {
     const room = roomWith();
-    room.keys[A.id] = { haus: 2, golden: 0, rostig: 0 };
+    room.sterne[A.id] = 1;
     room.coins[A.id] = 0;
+    room.keys[A.id] = { haus: 2, golden: 0, rostig: 0 };
     room.positions[A.id] = "local-marktplatz";
     room.keys[B.id] = { haus: 1, golden: 0, rostig: 0 };
     room.coins[B.id] = 100;
@@ -79,8 +80,11 @@ describe("FamilieParty – Rangfolge", () => {
     room.positions[C.id] = "local-audi-forum";
 
     const rows = familiePartyFinaleRanking(room);
-    expect(rows.map((row) => row.playerId)).toEqual([A.id, B.id, C.id]);
+    expect(rows.map((row) => row.finalPoints)).toEqual([10, 10, 2]);
+    expect(rows[2].playerId).toBe(A.id);
+    expect(new Set(rows.slice(0, 2).map((row) => row.playerId))).toEqual(new Set([B.id, C.id]));
 
+    room.sterne[A.id] = 0;
     room.coins[A.id] = 100;
     room.keys[A.id] = { haus: 1, golden: 0, rostig: 0 };
     room.positions[A.id] = "local-audi-forum";

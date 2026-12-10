@@ -1354,6 +1354,7 @@ export default function FamiliePartyPad({
         <span>{total(myKeys)} Schlüssel</span>
         <span>Feld {myFieldNumber} von 20</span>
         <span>{myCoins} Taler</span>
+        <span>{fp.sterne[meId] ?? 0} Sterne</span>
       </div>
       <p className="fp-pad__keys">{keyText(myKeys)}</p>
 

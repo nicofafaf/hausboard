@@ -47,10 +47,10 @@ function seq(schritte: number, tempo: ZugTempo = "normal") {
 describe("Zugschleife – Messwerte aus Kriterium 1", () => {
   it("hält Würfel, Schritt und Feldbeat auf den vereinbarten Zeiten", () => {
     const normal = seq(3);
-    expect(normal.wurfEnde).toBe(800);
-    expect(normal.laufEnde).toBe(800 + 3 * 220);
-    expect(normal.zahlungEnde).toBe(800 + 3 * 220 + 500);
-    expect(normal.feldMs).toBe(2000 + 2 * 150);
+    expect(normal.wurfEnde).toBe(500);
+    expect(normal.laufEnde).toBe(500 + 3 * 100);
+    expect(normal.zahlungEnde).toBe(500 + 3 * 100 + 300);
+    expect(normal.feldMs).toBe(1200 + 2 * 100);
 
     const flott = seq(3, "flott");
     expect(flott.wurfEnde).toBe(300);
@@ -76,12 +76,12 @@ describe("Zugschleife – Messwerte aus Kriterium 1", () => {
     }
     // Die Zahlen stehen im Testbericht; sie sind kein „passt“.
     expect(gemessen).toEqual({
-      "normal-1": 3520,
-      "normal-2": 3890,
-      "normal-3": 4260,
-      "normal-4": 4630,
-      "normal-5": 5000,
-      "normal-6": 5370,
+      "normal-1": 2100,
+      "normal-2": 2300,
+      "normal-3": 2500,
+      "normal-4": 2700,
+      "normal-5": 2900,
+      "normal-6": 3000,
       "flott-1": 1030,
       "flott-2": 1110,
       "flott-3": 1190,

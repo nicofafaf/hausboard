@@ -2460,13 +2460,93 @@ body:has(.stage) .tabbar {
   border-top: 1px solid rgba(38, 44, 52, 0.9);
 }
 
-.stagepage__more-title {
-  margin: 0;
+.stagepage__quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stagepage__tile-form {
+  display: contents;
+}
+
+.stagepage__tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 132px;
+  padding: 18px;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(201, 162, 39, 0.1), rgba(11, 13, 16, 0.92));
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.stagepage__tile:hover,
+.stagepage__tile:focus-visible {
+  border-color: rgba(201, 162, 39, 0.6);
+  outline: none;
+}
+
+.stagepage__tile-kicker {
   font-family: var(--font-head);
-  font-size: clamp(18px, 1.5vw, 24px);
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.stagepage__tile-title {
+  font-family: var(--font-head);
+  font-size: clamp(20px, 2vw, 28px);
+  color: var(--ink);
+}
+
+.stagepage__records {
+  padding-top: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.stagepage__records summary {
+  cursor: pointer;
+  font-family: var(--font-head);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stagepage__record-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding-top: 10px;
+}
+
+.stagepage__record {
+  display: inline-flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.stagepage__record strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .stagepage__quick {
+    grid-template-columns: 1fr;
+  }
+
+  .stagepage__tile {
+    min-height: 96px;
+  }
 }
 
 /* Der Beitritt hat seinen eigenen Knopf im Formular – auch in der Mitte. */

@@ -512,7 +512,7 @@ function ResultStage({ fp }: { fp: PublicFamiliePartyState }) {
             <span className="fp-result__place">{row.place}.</span>
             <strong className="fp-result__name">{row.name}</strong>
             <span className="fp-result__stats">
-              {row.keys} Schlüssel · {row.coins} Taler · Feld {row.position} · {row.hits}{" "}
+              {row.finalPoints} Punkte · {row.stars} Sterne · {row.keys} Schlüssel · {row.coins} Taler · Feld {row.position} · {row.hits}{" "}
               Finaltreffer
             </span>
           </li>
@@ -952,11 +952,13 @@ function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
     name: row.name,
     coins: row.coins,
     keys: row.keys,
+    stars: fp.sterne[row.playerId] ?? 0,
   })) ?? room.ranking.map((row) => ({
     playerId: row.playerId,
     name: row.name,
     coins: sichtbar(fp.coins[row.playerId] ?? 0, coinDelta, row.playerId),
     keys: sichtbar(totalKeys(fp.keys[row.playerId]), keyDelta, row.playerId),
+    stars: fp.sterne[row.playerId] ?? 0,
   }));
   return (
     <section className="fp-hud" aria-label="Spielerleiste">
@@ -985,6 +987,10 @@ function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
                 <span className="fp-hud__stat">
                   <RollingNumber value={row.keys} />
                   <small>Schlüssel</small>
+                </span>
+                <span className="fp-hud__stat">
+                  <RollingNumber value={row.stars} />
+                  <small>Sterne</small>
                 </span>
               </span>
             </li>

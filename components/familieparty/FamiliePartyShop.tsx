@@ -9,7 +9,11 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { familiepartyBuyAction } from "@/lib/gameActions";
+import {
+  familiepartyBuyAction,
+  familiepartyKeyAction,
+  familiepartyStarAction,
+} from "@/lib/gameActions";
 import type { FamiliePartyKeys } from "@/lib/games/types";
 import { FP_PALETTE } from "@/lib/familieparty/design";
 import { fpCurrencyAsset } from "@/lib/familieparty/design";
@@ -130,6 +134,30 @@ export function FamiliePartyShop({ items, coins, keys, buy = null, label = "Shop
           );
         })}
       </ul>
+      {buy ? (
+        <div className={styles.shopExtras}>
+          <form action={familiepartyStarAction}>
+            <input type="hidden" name="code" value={buy.code} />
+            <button
+              type="submit"
+              className="btn btn--quiet"
+              disabled={buy.disabled || Boolean(buy.lockReason) || coins < 20}
+            >
+              Stern · 20 Taler
+            </button>
+          </form>
+          <form action={familiepartyKeyAction}>
+            <input type="hidden" name="code" value={buy.code} />
+            <button
+              type="submit"
+              className="btn btn--quiet"
+              disabled={buy.disabled || Boolean(buy.lockReason) || coins < 5}
+            >
+              Schlüssel · 5 Taler
+            </button>
+          </form>
+        </div>
+      ) : null}
     </section>
   );
 }

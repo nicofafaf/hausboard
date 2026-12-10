@@ -44,7 +44,11 @@ import {
 } from "./games/engine";
 import { publicRoom } from "./games/engine";
 import type { GameId, NewPlayer } from "./games/engine";
-import { markFamiliePartyPracticeSeen } from "./familieparty/logic";
+import {
+  buyFamiliePartyKey,
+  buyFamiliePartyStar,
+  markFamiliePartyPracticeSeen,
+} from "./familieparty/logic";
 import { isAnyGameId } from "./familieparty/minigames/catalog";
 import {
   addPlayer,
@@ -344,6 +348,32 @@ export async function familiepartyBuyAction(formData: FormData): Promise<void> {
   mutateRoom(code, (room) => {
     try {
       return buyFamiliePartyItemTurn(room, me.id, item, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyStarAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      if (room.game !== "familieparty") return room;
+      return buyFamiliePartyStar(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyKeyAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      if (room.game !== "familieparty") return room;
+      return buyFamiliePartyKey(room, me.id, Date.now());
     } catch {
       return room;
     }

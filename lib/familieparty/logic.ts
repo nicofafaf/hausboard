@@ -57,6 +57,7 @@ import {
 } from "./duell-live";
 import {
   HANDKARTEN_MAX_HAND,
+  HANDKARTEN_START_HAND,
   handkarte,
   handkartenDeck,
   handkartenMischen,
@@ -128,6 +129,14 @@ export const FAMILIE_PARTY_ZOLL_KEEPER = 4;
 export const FAMILIE_PARTY_ZOLL_OTHER = 1;
 /** Aufholen: ab vier Talern Rückstand gibt es auf Fundfeldern einen Taler dazu. */
 export const FAMILIE_PARTY_CATCHUP = 1;
+/** Taler je Platz am Rundenende: 1., 2., 3., 4. */
+export const FAMILIE_PARTY_ROUND_PAYOUT = [10, 7, 4, 2] as const;
+/** Ein Stern kostet 20 Taler und zählt am Ende doppelt. */
+export const FAMILIE_PARTY_STAR_COST = 20;
+/** Ein Schlüssel kostet 5 Taler und öffnet eine Abkürzung. */
+export const FAMILIE_PARTY_KEY_COST = 5;
+/** Bonus für die meisten Minispiel-Siege. */
+export const FAMILIE_PARTY_MILESTONE_BONUS = 5;
 export const FAMILIE_PARTY_CATCHUP_MIN_DEFICIT = 4;
 /** Kein Verlust durch eine Aktion über vier Taler. */
 export const FAMILIE_PARTY_MAX_LOSS = 4;
@@ -526,6 +535,10 @@ function zeroPlayerState(room: FamiliePartyRoom): void {
   room.lastShopRound = Object.fromEntries(room.players.map((player) => [player.id, 0]));
   room.extraRolls = Object.fromEntries(room.players.map((player) => [player.id, 0]));
   room.hand = Object.fromEntries(room.players.map((player) => [player.id, []]));
+  room.sterne = Object.fromEntries(room.players.map((player) => [player.id, 0]));
+  room.lastStarRound = Object.fromEntries(room.players.map((player) => [player.id, 0]));
+  room.lastKeyRound = Object.fromEntries(room.players.map((player) => [player.id, 0]));
+  room.lastPayout = null;
   room.handDeck = [];
   room.handAbgelegt = [];
   room.handReveal = null;
@@ -606,7 +619,7 @@ export function startFamilieParty(
   zeroPlayerState(next);
   next.handDeck = handkartenMischen(handkartenDeck(), handkartenSeed(next));
   for (const player of next.players) {
-    for (let index = 0; index < HANDKARTEN_MAX_HAND; index += 1) zieheHandkarte(next, player.id);
+    for (let index = 0; index < HANDKARTEN_START_HAND; index += 1) zieheHandkarte(next, player.id);
   }
   beginTurn(next, now);
   log(
@@ -808,11 +821,21 @@ function takeGraphEdge(
   playerId: string,
   edge: BoardEdge,
   path: number[],
+  mitSchluessel = false,
 ): string | null {
-  if (edge.cost > 0 && coinsOf(room, playerId) < edge.cost) {
+  const schluessel =
+    mitSchluessel && edge.cost > 0 && (room.keys[playerId]?.haus ?? 0) > 0;
+  if (edge.cost > 0 && !schluessel && coinsOf(room, playerId) < edge.cost) {
     throw new Error(`Diese Abkürzung kostet ${edge.cost} Taler.`);
   }
-  if (edge.cost > 0) addCoins(room, playerId, -edge.cost);
+  if (edge.cost > 0 && !schluessel) addCoins(room, playerId, -edge.cost);
+  if (schluessel) {
+    room.keys[playerId] = {
+      ...emptyFamiliePartyKeys(),
+      ...room.keys[playerId],
+      haus: (room.keys[playerId]?.haus ?? 0) - 1,
+    };
+  }
   room.positions[playerId] = edge.to;
   room.distance ??= {};
   room.distance[playerId] = (room.distance[playerId] ?? 0) + 1;
@@ -1219,6 +1242,7 @@ function skipAusgesetzte(next: FamiliePartyRoom, now: number): void {
     next.turnIndex += 1;
     if (next.turnIndex >= next.players.length) {
       next.turnIndex = 0;
+      payRoundPlacement(next, now);
       next.round += 1;
       for (const player of next.players) {
         if ((next.hand[player.id] ?? []).length < HANDKARTEN_MAX_HAND) {
@@ -1293,6 +1317,7 @@ function weiterNachFeld(next: FamiliePartyRoom, now: number): FamiliePartyRoom {
       return next;
     }
     next.turnIndex = 0;
+    payRoundPlacement(next, now);
     next.round += 1;
     next.phase = "wurf";
     next.phaseAt = now;
@@ -1556,14 +1581,17 @@ function minigameWins(room: FamiliePartyRoom, playerId: string): number {
 }
 
 /**
- * Endrangliste: Schlüssel, Taler, Position. Erst danach entscheidet das
- * Finale (Treffer, bester Abstand). Bleibt alles gleich, teilen sich alle
+ * Endrangliste: Schlusspunkte (Sterne doppelt, je 10 Taler ein Punkt,
+ * Meilenstein-Bonus). Danach entscheidet das Finale (Treffer, Schlüssel,
+ * Taler, Position, bester Abstand). Bleibt alles gleich, teilen sich alle
  * Platz 1; es gibt keinen Namens-Tiebreak.
  */
 export function familiePartyFinaleRanking(room: FamiliePartyRoom): (FamiliePartyFinaleResultRow & {
   place: number;
   position: number;
   coins: number;
+  stars: number;
+  finalPoints: number;
   minigameWins: number;
   duelWins: number;
   duelLosses: number;
@@ -1572,6 +1600,8 @@ export function familiePartyFinaleRanking(room: FamiliePartyRoom): (FamilieParty
 })[] {
   const finale = room.finale;
   const rows = room.players.map((player) => {
+    const stars = room.sterne?.[player.id] ?? 0;
+    const finalPoints = familiePartyFinalPoints(room, player.id);
     const hits = finale?.attempts.filter((attempt) => attempt.playerId === player.id && attempt.hit).length ?? 0;
     const attempts = finale?.attempts.filter((attempt) => attempt.playerId === player.id) ?? [];
     const bestOffsetMs = attempts.length > 0
@@ -1585,7 +1615,9 @@ export function familiePartyFinaleRanking(room: FamiliePartyRoom): (FamilieParty
       hits,
       bestOffsetMs: Number.isFinite(bestOffsetMs) ? bestOffsetMs : null,
       keys,
-      total: keys + hits,
+      stars,
+      finalPoints,
+      total: finalPoints,
       position: positionIndex(room.positions[player.id]) + 1,
       coins: room.coins[player.id] ?? FAMILIE_PARTY_START_COINS,
       minigameWins: minigameWins(room, player.id),
@@ -1597,10 +1629,11 @@ export function familiePartyFinaleRanking(room: FamiliePartyRoom): (FamilieParty
     };
   });
   rows.sort((a, b) => {
+    if (a.finalPoints !== b.finalPoints) return b.finalPoints - a.finalPoints;
+    if (a.hits !== b.hits) return b.hits - a.hits;
     if (a.keys !== b.keys) return b.keys - a.keys;
     if (a.coins !== b.coins) return b.coins - a.coins;
     if (a.position !== b.position) return b.position - a.position;
-    if (a.hits !== b.hits) return b.hits - a.hits;
     if (a.bestOffsetMs !== b.bestOffsetMs) {
       if (a.bestOffsetMs === null) return 1;
       if (b.bestOffsetMs === null) return -1;
@@ -1609,10 +1642,11 @@ export function familiePartyFinaleRanking(room: FamiliePartyRoom): (FamilieParty
     return 0;
   });
   const gleich = (a: (typeof rows)[number], b: (typeof rows)[number]) =>
+    a.finalPoints === b.finalPoints &&
+    a.hits === b.hits &&
     a.keys === b.keys &&
     a.coins === b.coins &&
     a.position === b.position &&
-    a.hits === b.hits &&
     a.bestOffsetMs === b.bestOffsetMs;
   rows.forEach((row, index) => {
     row.place = index > 0 && gleich(row, rows[index - 1]) ? rows[index - 1].place : index + 1;
@@ -1643,12 +1677,14 @@ function resolveFamiliePartyFinale(room: FamiliePartyRoom, now: number): void {
     .filter((name): name is string => Boolean(name));
   finale.status = "ergebnis";
   finale.result = {
-    rows: ranking.map(({ playerId, name, hits, bestOffsetMs, keys, total }) => ({
+    rows: ranking.map(({ playerId, name, hits, bestOffsetMs, keys, stars, finalPoints, total }) => ({
       playerId,
       name,
       hits,
       bestOffsetMs,
       keys,
+      stars,
+      finalPoints,
       total,
     })),
     winnerIds,
@@ -1719,6 +1755,94 @@ export function buyFamiliePartyItem(
   refreshFamiliePartyLeaders(next);
   log(next, now, next.lastEvent);
   return next;
+}
+
+/**
+ * Rundenende: Taler nach Platzierung auf der Karte (10/7/4/2).
+ * Gleichstand teilt den besseren Platz; niemand bekommt weniger als 2.
+ */
+export function payRoundPlacement(room: FamiliePartyRoom, now: number): void {
+  const sorted = [...room.players].sort(
+    (a, b) => positionIndex(room.positions[b.id]) - positionIndex(room.positions[a.id]),
+  );
+  const rows: { playerId: string; name: string; place: number; coins: number }[] = [];
+  sorted.forEach((player, index) => {
+    const sameAsBefore =
+      index > 0 &&
+      positionIndex(room.positions[sorted[index - 1].id]) === positionIndex(room.positions[player.id]);
+    const place = sameAsBefore ? rows[index - 1].place : index + 1;
+    const payout =
+      FAMILIE_PARTY_ROUND_PAYOUT[
+        Math.min(place - 1, FAMILIE_PARTY_ROUND_PAYOUT.length - 1)
+      ] ?? 0;
+    addCoins(room, player.id, payout);
+    rows.push({ playerId: player.id, name: player.name, place, coins: payout });
+  });
+  room.lastPayout = { round: room.round, rows };
+  room.lastEvent = `Runde ${room.round}: ${rows
+    .map((row) => `${row.name} +${row.coins}`)
+    .join(" · ")} Taler.`;
+  log(room, now, room.lastEvent);
+}
+
+/** Ein Stern am Shop: 20 Taler, zählt am Ende doppelt. */
+export function buyFamiliePartyStar(
+  room: FamiliePartyRoom,
+  playerId: string,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  assertTurn(room, playerId);
+  assertNoOpenOverlay(room);
+  const lock = familiePartyShopLockReason(room, playerId);
+  if (lock) throw new Error(lock);
+  if (coinsOf(room, playerId) < FAMILIE_PARTY_STAR_COST) throw new Error("Zu wenig Taler.");
+  const next = structuredClone(room);
+  addCoins(next, playerId, -FAMILIE_PARTY_STAR_COST);
+  next.sterne[playerId] = (next.sterne[playerId] ?? 0) + 1;
+  next.lastStarRound[playerId] = next.round;
+  next.lastShopRound[playerId] = next.round;
+  next.lastEvent = `${next.players.find((player) => player.id === playerId)?.name ?? "Jemand"} kauft einen Stern für ${FAMILIE_PARTY_STAR_COST} Taler.`;
+  refreshFamiliePartyLeaders(next);
+  log(next, now, next.lastEvent);
+  return next;
+}
+
+/** Ein Schlüssel am Shop: 5 Taler, öffnet an der Gabelung eine Abkürzung. */
+export function buyFamiliePartyKey(
+  room: FamiliePartyRoom,
+  playerId: string,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  assertTurn(room, playerId);
+  assertNoOpenOverlay(room);
+  const lock = familiePartyShopLockReason(room, playerId);
+  if (lock) throw new Error(lock);
+  if (coinsOf(room, playerId) < FAMILIE_PARTY_KEY_COST) throw new Error("Zu wenig Taler.");
+  const next = structuredClone(room);
+  addCoins(next, playerId, -FAMILIE_PARTY_KEY_COST);
+  next.keys[playerId] = {
+    ...emptyFamiliePartyKeys(),
+    ...next.keys[playerId],
+    haus: (next.keys[playerId]?.haus ?? 0) + 1,
+  };
+  next.lastKeyRound[playerId] = next.round;
+  next.lastShopRound[playerId] = next.round;
+  next.lastEvent = `${next.players.find((player) => player.id === playerId)?.name ?? "Jemand"} kauft einen Schlüssel für ${FAMILIE_PARTY_KEY_COST} Taler.`;
+  refreshFamiliePartyLeaders(next);
+  log(next, now, next.lastEvent);
+  return next;
+}
+
+/** Schlusspunkte: Sterne doppelt, je 10 Taler ein Punkt, Bonus für die meisten Minispiel-Siege. */
+export function familiePartyFinalPoints(room: FamiliePartyRoom, playerId: string): number {
+  const stars = room.sterne?.[playerId] ?? 0;
+  const coins = room.coins[playerId] ?? 0;
+  const wins = minigameWins(room, playerId);
+  const best = Math.max(0, ...room.players.map((player) => minigameWins(room, player.id)));
+  const milestone = wins > 0 && wins === best ? FAMILIE_PARTY_MILESTONE_BONUS : 0;
+  return stars * 2 + Math.floor(coins / 10) + milestone;
 }
 
 /** Quote nach der laufenden Rangfolge; die eigene Person bleibt bei 2,0. */
@@ -2893,8 +3017,9 @@ export function chooseFamiliePartyJunction(
   }
   const option = pending.options.find((entry) => entry.to === to);
   if (!option) throw new Error("Dieses Ziel liegt nicht an dieser Gabelung.");
-  if (option.cost > 0 && coinsOf(room, playerId) < option.cost) {
-    throw new Error(`Diese Abkürzung kostet ${option.cost} Taler.`);
+  const hatSchluessel = (room.keys[playerId]?.haus ?? 0) > 0;
+  if (option.cost > 0 && !hatSchluessel && coinsOf(room, playerId) < option.cost) {
+    throw new Error(`Diese Abkürzung kostet ${option.cost} Taler oder einen Schlüssel.`);
   }
 
   const next = structuredClone(room);
@@ -2915,7 +3040,7 @@ export function chooseFamiliePartyJunction(
   if (!edge) throw new Error("Diese Kante gibt es nicht.");
   const approach = room.lastMove?.playerId === playerId ? room.lastMove.path : [];
   const path: number[] = [];
-  takeGraphEdge(next, playerId, edge, path);
+  takeGraphEdge(next, playerId, edge, path, hatSchluessel);
   next.phase = "wurf";
   next.lastEvent = `${player?.name ?? "Jemand"} wählt ${option.label}.`;
   log(next, now, next.lastEvent);

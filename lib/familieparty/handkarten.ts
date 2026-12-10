@@ -34,6 +34,8 @@ export interface Handkarte {
 }
 
 export const HANDKARTEN_MAX_HAND = 3;
+/** Start: zwei Karten. Nach dem Zug wird auf die volle Hand aufgefüllt. */
+export const HANDKARTEN_START_HAND = 2;
 
 export const HANDKARTEN: readonly Handkarte[] = [
   {

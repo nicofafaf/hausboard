@@ -10,20 +10,20 @@
  */
 
 /** Normal: Würfel rollt, dann steht die Zahl. */
-export const ZUG_WURF_MS = 800;
+export const ZUG_WURF_MS = 500;
 /** Flott: der Würfel steht fast sofort. */
 export const ZUG_WURF_FLOTT_MS = 300;
 /** Normal: ein Feld Schritt. */
-export const ZUG_SCHRITT_MS = 220;
+export const ZUG_SCHRITT_MS = 100;
 /** Flott: ein Feld Schritt. */
 export const ZUG_SCHRITT_FLOTT_MS = 80;
 /** Zählwerk nach dem letzten Schritt. */
-export const ZUG_ZAHLUNG_MS = 500;
+export const ZUG_ZAHLUNG_MS = 300;
 export const ZUG_ZAHLUNG_FLOTT_MS = 150;
 /** Feldwirkung: mindestens 2 s, höchstens 3 s, mit der Feldzahl langsamer. */
-export const ZUG_FELD_MIN_MS = 2_000;
-export const ZUG_FELD_MAX_MS = 3_000;
-export const ZUG_FELD_PRO_SCHRITT_MS = 150;
+export const ZUG_FELD_MIN_MS = 1_200;
+export const ZUG_FELD_MAX_MS = 1_600;
+export const ZUG_FELD_PRO_SCHRITT_MS = 100;
 /** Flott: kurzer Feldreiz, damit eine Partie nicht aus Warten besteht. */
 export const ZUG_FELD_FLOTT_MS = 500;
 /** Ankunft an einer Gabelung: kein Feldreiz, nur das Anhalten. */

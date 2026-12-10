@@ -10,6 +10,7 @@ import {
 import {
   HANDKARTEN,
   HANDKARTEN_MAX_HAND,
+  HANDKARTEN_START_HAND,
   handkarte,
   handkartenDeck,
   handkartenSperrgrund,
@@ -96,10 +97,10 @@ describe("FamilieParty – Kartenhand", () => {
     }
   });
 
-  it("teilt drei Karten aus und hält die Höchstzahl im Stapel ein", () => {
+  it("teilt zwei Karten aus und hält die Höchstzahl im Stapel ein", () => {
     const room = newRoom();
     for (const player of room.players) {
-      expect(room.hand[player.id]).toHaveLength(HANDKARTEN_MAX_HAND);
+      expect(room.hand[player.id]).toHaveLength(HANDKARTEN_START_HAND);
       for (const id of room.hand[player.id]) {
         expect(HANDKARTEN.some((karte) => karte.id === id)).toBe(true);
       }
@@ -339,8 +340,8 @@ describe("FamilieParty – Kartenhand", () => {
     expect(fremd.hand).toEqual(room.hand[selina.id]);
     expect(fremd.hand).not.toEqual(room.hand[nico.id]);
     expect(tv.hand).toEqual([]);
-    expect(tv.handCounts[nico.id]).toBe(HANDKARTEN_MAX_HAND);
-    expect(tv.handCounts[selina.id]).toBe(HANDKARTEN_MAX_HAND);
+    expect(tv.handCounts[nico.id]).toBe(HANDKARTEN_START_HAND);
+    expect(tv.handCounts[selina.id]).toBe(HANDKARTEN_START_HAND);
     for (const karte of HANDKARTEN) {
       expect(JSON.stringify(tv)).not.toContain(karte.id);
     }
