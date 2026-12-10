@@ -170,6 +170,36 @@ export const HANDKARTEN: readonly Handkarte[] = [
   },
 ] as const;
 
+export interface HandkartenLage {
+  myTurn: boolean;
+  /** Aktuelle Phase des Raums. */
+  phase: string;
+  /** Duell oder Minispiel läuft. */
+  busy: boolean;
+  /** Zoll, Begegnung oder Gabelung blockiert den Zug. */
+  blockedReason: string | null;
+  coins: number;
+  /** Zahl der anderen Personen im Spiel. */
+  anderePersonen: number;
+}
+
+/** Warum eine Karte gerade nicht geht; `null` heißt spielbar. */
+export function handkartenSperrgrund(karte: Handkarte, lage: HandkartenLage): string | null {
+  if (!lage.myTurn) return "Du bist nicht am Zug.";
+  if (lage.busy) return "Erst die laufende Aktion beenden.";
+  if (lage.blockedReason) return lage.blockedReason;
+  if (lage.phase !== "wurf" && lage.phase !== "feld") return "Karten gehen nur im Zug.";
+  if (karte.zeit === "vorwurf" && lage.phase !== "wurf") return "Nur vor dem Wurf.";
+  if (karte.zeit === "nachwurf" && lage.phase !== "feld") return "Nur nach dem Wurf.";
+  if (karte.kosten > lage.coins) {
+    return `Dir fehlen ${karte.kosten - lage.coins} Taler.`;
+  }
+  if (karte.ziel === "person" && lage.anderePersonen === 0) {
+    return "Keine andere Person im Spiel.";
+  }
+  return null;
+}
+
 const byId = new Map(HANDKARTEN.map((card) => [card.id, card]));
 
 export function handkarte(id: string): Handkarte | null {

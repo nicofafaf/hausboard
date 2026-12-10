@@ -21,6 +21,7 @@ import {
   resolveFamiliePartyTurn,
   skipFamiliePartyTurn,
   buyFamiliePartyItemTurn,
+  playHandCardTurn,
   useFamiliePartyItemTurn,
   startFamiliePartyMinigameTurn,
   inputFamiliePartyMinigameTurn,
@@ -303,6 +304,28 @@ export async function familiepartyBuyAction(formData: FormData): Promise<void> {
       return room;
     }
   });
+}
+
+export async function familiepartyHandCardAction(input: {
+  code: string;
+  cardId: string;
+  targetId: string | null;
+}): Promise<{ ok: boolean; error?: string }> {
+  const me = await viewerPlayer();
+  const code = String(input.code ?? "");
+  const cardId = String(input.cardId ?? "");
+  const targetId = typeof input.targetId === "string" ? input.targetId : null;
+  let fehler: string | null = null;
+  const next = mutateRoom(code, (room) => {
+    try {
+      return playHandCardTurn(room, me.id, cardId, { targetId }, Date.now());
+    } catch (error) {
+      fehler = error instanceof Error ? error.message : "Die Karte geht gerade nicht.";
+      return room;
+    }
+  });
+  if (!next) return { ok: false, error: "Der Raum ist nicht mehr da." };
+  return fehler ? { ok: false, error: fehler } : { ok: true };
 }
 
 export async function familiepartyUseItemAction(formData: FormData): Promise<void> {

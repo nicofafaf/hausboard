@@ -7,7 +7,13 @@ import {
   ereignisKarteGewichtet,
   ereignisStaerke,
 } from "./ereignis-karten";
-import { HANDKARTEN, HANDKARTEN_MAX_HAND, handkartenDeck } from "./handkarten";
+import {
+  HANDKARTEN,
+  HANDKARTEN_MAX_HAND,
+  handkarte,
+  handkartenDeck,
+  handkartenSperrgrund,
+} from "./handkarten";
 import {
   FAMILIE_PARTY_START_COINS,
   applyFamiliePartyField,
@@ -240,6 +246,32 @@ describe("FamilieParty – Kartenhand", () => {
     const zollVorher = structuredClone(offen);
     expect(() => playHandCard(offen, nico.id, "notgroschen", {}, T + 30)).toThrow();
     expect(offen).toEqual(zollVorher);
+  });
+
+  it("nennt an der Handy-Leiste für jede Sperre einen Grund", () => {
+    const karte = handkarte("diebstahl")!;
+    const basis = {
+      myTurn: true,
+      phase: "wurf",
+      busy: false,
+      blockedReason: null,
+      coins: 10,
+      anderePersonen: 2,
+    };
+    expect(handkartenSperrgrund(karte, basis)).toBeNull();
+    expect(handkartenSperrgrund(karte, { ...basis, myTurn: false })).toBe("Du bist nicht am Zug.");
+    expect(handkartenSperrgrund(karte, { ...basis, busy: true })).toBe(
+      "Erst die laufende Aktion beenden.",
+    );
+    expect(handkartenSperrgrund(karte, { ...basis, phase: "feld" })).toBe("Nur vor dem Wurf.");
+    expect(handkartenSperrgrund(handkarte("notgroschen")!, basis)).toBe("Nur nach dem Wurf.");
+    expect(handkartenSperrgrund(karte, { ...basis, coins: 0 })).toBe("Dir fehlen 1 Taler.");
+    expect(handkartenSperrgrund(karte, { ...basis, anderePersonen: 0 })).toBe(
+      "Keine andere Person im Spiel.",
+    );
+    expect(
+      handkartenSperrgrund(karte, { ...basis, blockedReason: "Erst den Zoll entscheiden." }),
+    ).toBe("Erst den Zoll entscheiden.");
   });
 
   it("sperrt Gabelung, Finale und Ergebnis für jede Karte", () => {

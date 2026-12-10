@@ -10,6 +10,7 @@ import { EREIGNIS_KARTEN } from "@/lib/familieparty/ereignis-karten";
 import {
   chooseFamiliePartyJunction,
   decideFamiliePartyZoll,
+  playHandCard,
   resolveFamiliePartyField,
   rollFamilieParty,
 } from "@/lib/familieparty/logic";
@@ -32,6 +33,40 @@ const SPIELER = [
   { id: "p:bo", name: "Bo", guest: false },
   { id: "p:cy", name: "Cy", guest: false },
 ];
+
+async function devHandAction(input: {
+  code: string;
+  cardId: string;
+  targetId: string | null;
+}): Promise<{ ok: boolean; error?: string }> {
+  "use server";
+  let fehler: string | null = null;
+  const next = mutateRoom(String(input.code ?? ""), (room) => {
+    if (room.game !== "familieparty") {
+      fehler = "Kein FamilieParty-Raum.";
+      return room;
+    }
+    const spieler = room.players[room.turnIndex]?.id;
+    if (!spieler) {
+      fehler = "Keine Person am Zug.";
+      return room;
+    }
+    try {
+      return playHandCard(
+        room,
+        spieler,
+        String(input.cardId ?? ""),
+        { targetId: input.targetId ?? null },
+        Date.now(),
+      );
+    } catch (error) {
+      fehler = error instanceof Error ? error.message : "Die Karte geht gerade nicht.";
+      return room;
+    }
+  });
+  if (!next) return { ok: false, error: "Der Raum ist nicht mehr da." };
+  return fehler ? { ok: false, error: fehler } : { ok: true };
+}
 
 function dieRandom(die: number): () => number {
   return () => (die - 0.5) / 6;
@@ -133,6 +168,36 @@ export default async function DevFamiliePartyPage({
             next.duel = null;
             return rollFamilieParty(next, spieler, Date.now(), dieRandom(1));
           }
+          if (aktion === "hand" || aktion === "hand-arm" || aktion === "hand-reveal") {
+            // Drei Karten auf die Hand und einen ruhigen Wurfzug für den Beleg.
+            const next = structuredClone(fp);
+            const ziel = next.players.find((player) => player.id !== spieler)?.id ?? spieler;
+            next.turnIndex = Math.max(0, next.players.findIndex((player) => player.id === spieler));
+            next.phase = "wurf";
+            next.phaseAt = 0;
+            next.turnEndsAt = 0;
+            next.nextAt = null;
+            next.junction = null;
+            next.minigame = null;
+            next.zoll = null;
+            next.encounter = null;
+            next.duel = null;
+            next.handReveal = null;
+            next.coins[spieler] = 10;
+            next.hand[spieler] = ["rueckenwind", "diebstahl", "schild"];
+            if (aktion === "hand-arm") {
+              next.coins[spieler] = 0;
+              return next;
+            }
+            if (aktion === "hand") return next;
+            return playHandCard(
+              next,
+              spieler,
+              "diebstahl",
+              { targetId: ziel },
+              Date.now(),
+            );
+          }
           if (aktion === "junction" && fp.phase === "gabelung") {
             const ziel = fp.junction?.options[0]?.to;
             return ziel ? chooseFamiliePartyJunction(fp, spieler, ziel, Date.now()) : current;
@@ -174,6 +239,7 @@ export default async function DevFamiliePartyPage({
         isHost
         code={code}
         zollAction={familiepartyTvZollAction}
+        handAction={devHandAction}
       />
     );
   }
@@ -187,6 +253,8 @@ export default async function DevFamiliePartyPage({
           <Link href="?a=field">Feld</Link>
           <Link href="?a=junction">Weg</Link>
           <Link href="?a=aussetzen">Aussetzen</Link>
+          <Link href="?a=hand">Kartenhand</Link>
+          <Link href="?a=hand-reveal">Karte ausspielen</Link>
           <Link href="?a=feld-taler">Feld Taler</Link>
           <Link href="?a=feld-schluessel">Feld Schlüssel</Link>
           <Link href="?a=feld-shop">Feld Shop</Link>
@@ -203,6 +271,7 @@ export default async function DevFamiliePartyPage({
           isHost
           code={code}
           zollAction={familiepartyTvZollAction}
+          handAction={devHandAction}
         />
       </div>
     </main>

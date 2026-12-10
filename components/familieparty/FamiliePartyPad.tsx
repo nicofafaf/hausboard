@@ -28,6 +28,7 @@ import type { FamilyMinigamePhoneTask } from "@/lib/familieparty/minigames/types
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
 import FamiliePartyCard from "@/components/familieparty/FamiliePartyCard";
 import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
+import HandkartenLeiste from "@/components/familieparty/HandkartenLeiste";
 import RacePad from "./RacePad";
 import SchleusePad from "./schleuse/SchleusePad";
 import RecordTone from "./RecordTone";
@@ -42,6 +43,12 @@ interface Props {
   code: string;
   /** Nur für die Dev-Route: Zoll ohne Anmeldung entscheiden. */
   zollAction?: (formData: FormData) => Promise<void>;
+  /** Nur für die Dev-Route: Handkarte ohne Anmeldung spielen. */
+  handAction?: (input: {
+    code: string;
+    cardId: string;
+    targetId: string | null;
+  }) => Promise<{ ok: boolean; error?: string }>;
 }
 
 function keyText(keys: FamiliePartyKeys | undefined): string {
@@ -934,6 +941,7 @@ export default function FamiliePartyPad({
   isHost,
   code,
   zollAction = familiepartyZollAction,
+  handAction,
 }: Props) {
   const fp = room.familieparty;
   const finalClock = useClock(
@@ -1129,6 +1137,15 @@ export default function FamiliePartyPad({
     </div>
   ) : null;
 
+  const handBlocked =
+    fp.zoll && fp.zoll.offen === null
+      ? "Erst den Zoll entscheiden."
+      : fp.encounter
+        ? "Erst die Begegnung abschließen."
+        : room.phase === "gabelung"
+          ? "Erst die Gabelung wählen."
+          : null;
+
   return (
     <div
       className={`gamepad__body fp-pad${prefs.bewegung ? "" : " fp-pad--still"}`}
@@ -1141,6 +1158,19 @@ export default function FamiliePartyPad({
         </p>
         <p className="fp-pad__coins">{myCoins} Taler</p>
       </div>
+
+      <HandkartenLeiste
+        code={code}
+        meId={meId}
+        handAction={handAction}
+        cards={fp.hand ?? []}
+        players={room.players}
+        coins={myCoins}
+        phase={room.phase}
+        myTurn={myTurn}
+        busy={busy}
+        blockedReason={handBlocked}
+      />
 
       <FeedbackSchalter
         ton={prefs.ton}

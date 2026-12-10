@@ -41,6 +41,7 @@ import {
   familiePartySpectatorCode,
   familiePartyShopLockReason,
   openFamiliePartyMinigame,
+  playHandCard,
   inputFamiliePartyMinigame,
   chooseFamiliePartyMinigame,
   decideFamiliePartyPractice,
@@ -1801,6 +1802,17 @@ export function buyFamiliePartyItemTurn(
 ): Room {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   return buyFamiliePartyItem(room, playerId, itemId, now);
+}
+
+export function playHandCardTurn(
+  room: Room,
+  playerId: string,
+  cardId: string,
+  options: { targetId?: string | null } = {},
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return playHandCard(room, playerId, cardId, options, now);
 }
 
 export function useFamiliePartyItemTurn(

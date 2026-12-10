@@ -17,6 +17,7 @@ import {
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
 import { FamiliePartyHand } from "@/components/familieparty/FamiliePartyHand";
 import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
+import HandkartenReveal from "@/components/familieparty/HandkartenReveal";
 import { minigameCardByTitle } from "@/lib/familieparty/cards";
 import RaceStage from "./RaceStage";
 import SchleuseStage from "./schleuse/SchleuseStage";
@@ -832,7 +833,8 @@ function Rail({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
                 {totalKeys(fp.keys[row.playerId])} Schlüssel
               </span>
               <span className="fp-rail__small">
-                Feld {(fp.positions[row.playerId] ?? 0) + 1} · {fp.coins[row.playerId] ?? 0} Taler
+                Feld {(fp.positions[row.playerId] ?? 0) + 1} · {fp.coins[row.playerId] ?? 0} Taler ·{" "}
+                {fp.handCounts[row.playerId] ?? 0} Karten
               </span>
               <span className="fp-rail__bag">
                 {(fp.inventory[row.playerId] ?? [])
@@ -1008,6 +1010,8 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
       tabIndex={0}
       aria-label="FamilieParty TV-Bühne, mit Pfeiltasten bedienen"
     >
+      <HandkartenReveal reveal={fp.handReveal} />
+
       <header className="fp-tv__head">
         <div>
           <p className="fp-tv__kicker">{fp.modeLabel}</p>

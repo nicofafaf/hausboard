@@ -4704,3 +4704,254 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* --- Kartenhand am Handy (Paket 5) --------------------------------------- */
+.fp-hand {
+  margin: 12px 0 10px;
+  padding: 12px;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 16px;
+  background: rgba(18, 24, 33, 0.94);
+}
+.fp-hand__kopf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fp-hand__kopf .fp-pad__kicker {
+  margin: 0;
+}
+.fp-hand__zaehler {
+  color: #c9a227;
+  font-size: 14px;
+  font-weight: 800;
+}
+.fp-hand__hint {
+  margin: 2px 0 10px;
+  color: #a9b6c4;
+  font-size: 13px;
+}
+.fp-hand__fehler {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid #f0a94a;
+  border-radius: 10px;
+  background: rgba(240, 169, 74, 0.14);
+  color: #ffd7a1;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.fp-hand__liste {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.fp-hand__eintrag {
+  display: flex;
+  flex: 1 1 108px;
+  min-width: 108px;
+  max-width: 140px;
+  scroll-snap-align: start;
+}
+.fp-hand__karte {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 12px;
+  background: #0d131b;
+  color: #f2efe9;
+  text-align: left;
+  cursor: pointer;
+}
+.fp-hand__karte.is-locked {
+  opacity: 0.62;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.fp-hand__karte.is-selected {
+  border-color: #f0a94a;
+  box-shadow: inset 0 0 0 2px rgba(240, 169, 74, 0.35);
+}
+.fp-hand__bild {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+}
+.fp-hand__name {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.fp-hand__kosten {
+  color: #f0c36a;
+  font-size: 11px;
+  font-weight: 700;
+}
+.fp-hand__wirkung {
+  color: #c7d2de;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.fp-hand__zeit {
+  color: #8fa0b2;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.fp-hand__grund {
+  margin-top: 2px;
+  color: #f0a94a;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.fp-hand__ziele {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(201, 162, 39, 0.25);
+}
+.fp-hand__ziel-kicker {
+  margin: 0 0 8px;
+  color: #f2efe9;
+  font-size: 14px;
+  font-weight: 800;
+}
+.fp-hand__ziel-liste {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.fp-hand__ziel {
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #c9a227;
+  border-radius: 10px;
+  background: #1b2634;
+  color: #f2efe9;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fp-hand__ziel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.fp-hand__abbrechen {
+  min-height: 48px;
+}
+.fp-hand__ziel-hint {
+  margin: 8px 0 0;
+  color: #a9b6c4;
+  font-size: 12px;
+}
+.fp-hand__leer {
+  margin: 0;
+  color: #a9b6c4;
+  font-size: 14px;
+}
+
+/* --- Karten-Reveal am TV (Paket 5) --------------------------------------- */
+.fp-hand-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(6, 8, 11, 0.78);
+  pointer-events: none;
+  animation: fp-hand-reveal-in 180ms ease-out both;
+}
+.fp-hand-reveal__karte {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  width: min(780px, 92vw);
+  padding: 28px 32px;
+  border: 2px solid #c9a227;
+  border-radius: 18px;
+  background: #111821;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.62);
+}
+.fp-hand-reveal__bild {
+  display: block;
+  width: 180px;
+  height: 180px;
+  border-radius: 14px;
+}
+.fp-hand-reveal__kicker {
+  margin: 0 0 6px;
+  color: #c9a227;
+  font-size: 28px;
+  font-weight: 800;
+}
+.fp-hand-reveal h2 {
+  margin: 0 0 10px;
+  color: #f2efe9;
+  font-size: 44px;
+  line-height: 1.05;
+}
+.fp-hand-reveal__wirkung {
+  margin: 0 0 10px;
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1.25;
+}
+.fp-hand-reveal__folge {
+  margin: 0;
+  color: #f0a94a;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+@keyframes fp-hand-reveal-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.fp-rail__hand {
+  color: #c9a227;
+  font-size: 13px;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .fp-hand-reveal__karte {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 20px;
+  }
+  .fp-hand-reveal__bild {
+    width: 120px;
+    height: 120px;
+  }
+}
+@media (max-width: 420px) {
+  .fp-hand__eintrag {
+    min-width: 104px;
+  }
+  .fp-hand-reveal h2 {
+    font-size: 34px;
+  }
+  .fp-hand-reveal__kicker,
+  .fp-hand-reveal__wirkung,
+  .fp-hand-reveal__folge {
+    font-size: 22px;
+  }
+}
