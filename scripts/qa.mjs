@@ -1201,20 +1201,36 @@ try {
   linien.push("");
 
   // 9. Zug-Tempo
-  linien.push("## 9. Zug-Tempo");
+  linien.push("## 9. Zug-Tempo und Brettbilder");
   linien.push("");
-  linien.push("Bildrate während eines echten Zugs bei 1280×720 (Ziel ≥ 50 fps, harter Fehler).");
+  linien.push(
+    `Bildrate während eines echten Zugs bei 1280×720 und 1920×1080 (Ziel ≥ ${ZUG_FPS_MIN} fps, harter Fehler). Die Bilder zeigen dasselbe Brett als Gesamtansicht und als Ausschnitt mit doppelter Pixeldichte.`,
+  );
   linien.push("");
-  if (zugTempo?.fehler) {
-    linien.push(`Messung fehlgeschlagen: ${mdCell(zugTempo.fehler)}`);
-  } else if (zugTempo) {
-    linien.push(
-      `fps während des Zugs: ${String(zugTempo.fps).replace(".", ",")} · Zugband ${Math.round(zugTempo.bandAnteil * 100)} % der Messung sichtbar · Befund: ${zugTempo.fps >= ZUG_FPS_MIN ? "ok" : `unter ${ZUG_FPS_MIN} fps`}`,
-    );
-  } else {
+  if (!Array.isArray(zugTempo) || zugTempo.length === 0) {
     linien.push("Keine Messung.");
+    linien.push("");
+  } else {
+    linien.push("| Auflösung | fps im Zug | Median | Minimum | Zugband sichtbar | Befund |");
+    linien.push("| --- | --- | --- | --- | --- | --- |");
+    for (const z of zugTempo) {
+      if (z.fehler) {
+        linien.push(`| ${z.breite}×${z.hoehe} | – | – | – | – | ${mdCell(z.fehler)} |`);
+        continue;
+      }
+      linien.push(
+        `| ${z.breite}×${z.hoehe} | ${String(z.fps).replace(".", ",")} | ${z.median ?? "–"} | ${z.minimum ?? "–"} | ${Math.round((z.bandAnteil ?? 0) * 100)} % | ${z.fps >= ZUG_FPS_MIN ? "ok" : `unter ${ZUG_FPS_MIN} fps`} |`,
+      );
+    }
+    linien.push("");
+    for (const z of zugTempo) {
+      if (z.fehler) continue;
+      linien.push(
+        `- Bilder ${z.breite}: \`brett__${z.breite}.png\` (Gesamtansicht), \`brett-nah__${z.breite}.png\` (Ausschnitt, 2-fache Pixeldichte)`,
+      );
+    }
+    linien.push("");
   }
-  linien.push("");
 
   linien.push(`Screenshots und dieser Bericht: \`${ordner}\``);
   linien.push(`Gesamt: ${verstoesseGesamt} Verstöße.`);
@@ -1420,18 +1436,22 @@ try {
   // 9. Zug-Tempo: fps während eines echten Zugs bei 1280×720.
   // Der Wert aus Abschnitt 8 entsteht nach dem Zug. Hier läuft die Sequenz
   // mit, damit ein langsames Brett auffällt. Unter 50 fps ist ein Fehler.
-  let zugTempo = null;
-  {
+  const zugTempo = [];
+  for (const groesse of [
+    { width: 1280, height: 720 },
+    { width: 1920, height: 1080 },
+  ]) {
     const page = await kontext.newPage();
+    const eintrag = { breite: groesse.width, hoehe: groesse.height };
     try {
-      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.setViewportSize(groesse);
       await page.goto(`${args.base}/dev/familieparty?neu=1`, {
         waitUntil: "domcontentloaded",
         timeout: 45_000,
       });
       await page.waitForTimeout(1500);
       // Erste Geste startet den Klang; Ton ist am TV standardmäßig an.
-      await page.mouse.click(420, 24);
+      await page.mouse.click(Math.round(groesse.width * 0.3), 24);
       await page.evaluate(() => {
         const link = [...document.querySelectorAll("a")].find(
           (el) => el.textContent?.trim() === "würfeln",
@@ -1440,41 +1460,96 @@ try {
       });
       // Erst messen, wenn das Zugband da ist: dann läuft die Animation.
       await page.waitForSelector(".fp-zug", { timeout: 20_000 });
-      zugTempo = await page.evaluate(async () => {
+      const messung = await page.evaluate(async () => {
         const start = performance.now();
+        const sekunden = [];
         let frames = 0;
         let mitBand = 0;
+        let letzteSekunde = 0;
+        let sekundenFrames = 0;
         await new Promise((fertig) => {
           const tick = () => {
             frames += 1;
+            sekundenFrames += 1;
             if (document.querySelector(".fp-zug")) mitBand += 1;
-            if (performance.now() - start < 1500) requestAnimationFrame(tick);
+            const jetzt = performance.now();
+            const sekunde = Math.floor((jetzt - start) / 1000);
+            if (sekunde > letzteSekunde) {
+              sekunden.push(sekundenFrames);
+              sekundenFrames = 0;
+              letzteSekunde = sekunde;
+            }
+            if (jetzt - start < 1500) requestAnimationFrame(tick);
             else fertig(undefined);
           };
           requestAnimationFrame(tick);
         });
+        if (sekundenFrames > 0) sekunden.push(sekundenFrames);
+        const sortiert = [...sekunden].sort((a, b) => a - b);
         const dauer = (performance.now() - start) / 1000;
         return {
           fps: Number((frames / dauer).toFixed(1)),
+          median: sortiert.length ? sortiert[Math.floor(sortiert.length / 2)] : 0,
+          minimum: sortiert.length ? sortiert[0] : 0,
           bandAnteil: frames > 0 ? Number((mitBand / frames).toFixed(2)) : 0,
         };
       });
-      if (zugTempo.bandAnteil < 0.5) {
-        ergebnis.fehler.push("Zug-Tempo: Zugband beim Messen nicht sichtbar");
+      Object.assign(eintrag, messung);
+
+      // Gesamtansicht des Brettes, danach ein Ausschnitt mit doppelter Dichte.
+      await page.screenshot({ path: join(ordner, `brett__${groesse.width}.png`), fullPage: false });
+      const buehne = await page.evaluate(() => {
+        const el = document.querySelector(".fp-live__stage");
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { x: r.x, y: r.y, breite: r.width, hoehe: r.height };
+      });
+
+      if (eintrag.bandAnteil < 0.5) {
+        ergebnis.fehler.push(`Zug-Tempo @${groesse.width}: Zugband beim Messen nicht sichtbar`);
         verstoesseGesamt += 1;
       }
-      if (zugTempo.fps < ZUG_FPS_MIN) {
+      if (eintrag.fps < ZUG_FPS_MIN) {
         ergebnis.fehler.push(
-          `fps während des Zugs bei 1280×720: ${zugTempo.fps} < ${ZUG_FPS_MIN}`,
+          `fps während des Zugs bei ${groesse.width}×${groesse.height}: ${eintrag.fps} < ${ZUG_FPS_MIN}`,
         );
         verstoesseGesamt += 1;
       }
+
+      if (buehne) {
+        const nah = await browser.newContext({
+          viewport: groesse,
+          deviceScaleFactor: 2,
+          locale: "de-DE",
+        });
+        const nahSeite = await nah.newPage();
+        try {
+          await nahSeite.goto(`${args.base}/dev/familieparty?neu=1`, {
+            waitUntil: "domcontentloaded",
+            timeout: 45_000,
+          });
+          await nahSeite.waitForSelector(".fp-live__stage", { timeout: 20_000 });
+          await nahSeite.waitForTimeout(2200);
+          await nahSeite.screenshot({
+            path: join(ordner, `brett-nah__${groesse.width}.png`),
+            clip: {
+              x: Math.max(0, buehne.x + buehne.breite * 0.06),
+              y: Math.max(0, buehne.y + buehne.hoehe * 0.26),
+              width: buehne.breite * 0.44,
+              height: buehne.hoehe * 0.5,
+            },
+          });
+        } finally {
+          await nah.close();
+        }
+      }
     } catch (error) {
-      zugTempo = { fehler: kurz(error.message, 160) };
-      ergebnis.fehler.push(`Zug-Tempo: ${zugTempo.fehler}`);
+      eintrag.fehler = kurz(error.message, 160);
+      ergebnis.fehler.push(`Zug-Tempo @${groesse.width}: ${eintrag.fehler}`);
       verstoesseGesamt += 1;
     } finally {
       await page.close();
+      zugTempo.push(eintrag);
     }
   }
 
