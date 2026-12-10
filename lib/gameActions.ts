@@ -28,7 +28,9 @@ import {
   inputFamiliePartyTvMinigameTurn,
   claimFamiliePartyTvControllerTurn,
   challengeFamiliePartyDuelTurn,
-  tapFamiliePartyDuelTurn,
+  readyFamiliePartyDuelTurn,
+  inputFamiliePartyDuelTurn,
+  pingFamiliePartyDuelTurn,
   betFamiliePartyMinigameTurn,
   chooseFamiliePartyMinigameTurn,
   setPinRoomTurn,
@@ -525,12 +527,44 @@ export async function familiepartyDuelAction(formData: FormData): Promise<void> 
   });
 }
 
-export async function familiepartyDuelTapAction(formData: FormData): Promise<void> {
+export async function familiepartyDuelReadyAction(formData: FormData): Promise<void> {
   const me = await viewerPlayer();
   const code = readField(formData, "code");
   mutateRoom(code, (room) => {
     try {
-      return tapFamiliePartyDuelTurn(room, me.id, Date.now());
+      return readyFamiliePartyDuelTurn(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyDuelInputAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  const kind = readField(formData, "kind");
+  const value = readField(formData, "value");
+  mutateRoom(code, (room) => {
+    try {
+      if (kind === "tap" || kind === "hold" || kind === "release") {
+        return inputFamiliePartyDuelTurn(room, me.id, { kind }, Date.now());
+      }
+      if (kind === "choice" && value) {
+        return inputFamiliePartyDuelTurn(room, me.id, { kind: "choice", value }, Date.now());
+      }
+      return room;
+    } catch {
+      return room;
+    }
+  });
+}
+
+/** Der Ping kommt ohne Formular vom Handy und hält die Aufgabe-Frist aktuell. */
+export async function familiepartyDuelPingAction(input: { code: string }): Promise<void> {
+  const me = await viewerPlayer();
+  mutateRoom(input.code, (room) => {
+    try {
+      return pingFamiliePartyDuelTurn(room, me.id, Date.now());
     } catch {
       return room;
     }

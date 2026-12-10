@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { duelDeadline } from "./duell-live";
 import { createRoom, joinRoom, startRoom } from "../games/engine";
 import type { FamiliePartyRoom } from "../games/types";
 import { CITY_FIELDS } from "./board";
@@ -91,7 +92,11 @@ describe("FamilieParty – komplette Partie", () => {
         continue;
       }
       if (room.duel) {
-        now = room.duel.endsAt + 1;
+        // Das Live-Duell läuft über mehrere Fristen; ohne Ping gewinnt die
+        // andere Person nach 20 s, dann läuft die Endanzeige ab.
+        now = (duelDeadline(room.duel) ?? now) + 21_000;
+        room = advanceFamilieParty(room, now);
+        now += 4_000;
         room = advanceFamilieParty(room, now);
         continue;
       }

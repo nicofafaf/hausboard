@@ -297,26 +297,8 @@ export interface FamiliePartyMessage {
   round: number;
 }
 
-export interface FamiliePartyDuelTap {
-  playerId: string;
-  at: number;
-}
-
-export interface FamiliePartyDuel {
-  id: string;
-  challengerId: string;
-  targetId: string;
-  stake: number;
-  fieldIndex: number;
-  status: "reiz" | "entschieden";
-  startsAt: number;
-  endsAt: number;
-  taps: FamiliePartyDuelTap[];
-  winnerId: string | null;
-  loserId: string | null;
-  outcome: "tap" | "draw" | "timeout" | null;
-  message: string;
-}
+/** Das Live-Duell am Feld; Regeln in `lib/familieparty/duell-live.ts`. */
+export type FamiliePartyDuel = import("../familieparty/duell-live").LiveDuel;
 
 export interface FamiliePartyMinigameBet {
   playerId: string;

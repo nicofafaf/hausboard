@@ -4955,3 +4955,306 @@
     font-size: 22px;
   }
 }
+
+/* Paket 6: Best-of-3-Duell am Feld. */
+.fp-pad__duel-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.fp-pad__duel-title strong {
+  color: #f0a94a;
+  font-family: var(--font-head);
+  font-size: 30px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.fp-pad__duel-title span {
+  overflow-wrap: anywhere;
+}
+
+.fp-pad__duel-time,
+.fp-pad__duel-game,
+.fp-pad__duel-score {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.fp-pad__duel-game {
+  color: #f0a94a;
+  font-weight: 800;
+}
+
+.fp-pad__duel-score {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.fp-pad__duel-main {
+  width: 100%;
+  min-height: 64px;
+  font-family: var(--font-head);
+  font-size: 22px;
+}
+
+.fp-pad__duel-main.is-waiting {
+  opacity: 0.65;
+}
+
+.fp-pad__duel-main.is-signal {
+  background: #f0a94a;
+  color: #1a1206;
+  border-color: #f0a94a;
+}
+
+.fp-pad__duel-count {
+  margin: 0;
+  color: #f0a94a;
+  font-family: var(--font-head);
+  font-size: 72px;
+  line-height: 1;
+  text-align: center;
+}
+
+.fp-pad__duel-sequence {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  font-size: 38px;
+  line-height: 1;
+}
+
+.fp-pad__duel-sequence span {
+  color: var(--muted);
+}
+
+.fp-pad__duel-sequence span.is-done {
+  color: #f0a94a;
+}
+
+.fp-pad__duel-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fp-pad__duel-choice button {
+  display: grid;
+  min-height: 68px;
+  place-items: center;
+  gap: 2px;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.fp-pad__duel-symbol-name {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.fp-duel--live {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.4vh, 18px);
+  padding: clamp(16px, 3vw, 48px);
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(240, 169, 74, 0.2), transparent 55%),
+    #0b0f13;
+  color: var(--text);
+  text-align: center;
+}
+
+.fp-duel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px 22px;
+}
+
+.fp-duel--live .fp-duel__kicker {
+  font-size: clamp(13px, 1.2vw, 18px);
+}
+
+.fp-duel__round {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(16px, 1.4vw, 22px);
+  font-weight: 700;
+}
+
+.fp-duel--live .fp-duel__names {
+  justify-content: center;
+  gap: clamp(14px, 2vw, 32px);
+  font-size: clamp(30px, 3.8vw, 60px);
+}
+
+.fp-duel__score {
+  color: #f0a94a !important;
+  font-family: var(--font-head);
+  font-size: clamp(34px, 4.4vw, 72px) !important;
+  white-space: nowrap;
+}
+
+.fp-duel__phase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.2vh, 14px);
+  max-width: 1100px;
+}
+
+.fp-duel__phase-title,
+.fp-duel__game,
+.fp-duel__winner {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(34px, 4.4vw, 64px);
+  line-height: 1.05;
+}
+
+.fp-duel__game {
+  color: #f0a94a;
+}
+
+.fp-duel__instruction,
+.fp-duel__clock {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1.25;
+}
+
+.fp-duel__clock {
+  color: #f0a94a;
+  font-weight: 800;
+}
+
+.fp-duel__count {
+  margin: 0;
+  color: #f0a94a;
+  font-family: var(--font-head);
+  font-size: clamp(110px, 18vw, 230px);
+  line-height: 0.9;
+}
+
+.fp-duel__ready {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(14px, 3vw, 46px);
+  font-size: clamp(28px, 2.8vw, 42px);
+}
+
+.fp-duel__ready span {
+  color: var(--muted);
+}
+
+.fp-duel__ready span.is-ready {
+  color: #7fd6b0;
+}
+
+.fp-duel__signal {
+  display: grid;
+  width: min(34vh, 300px);
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 18px;
+  border: 4px solid rgba(240, 169, 74, 0.35);
+  border-radius: 50%;
+  color: var(--muted);
+  font-family: var(--font-head);
+  font-size: clamp(24px, 2.4vw, 38px);
+  line-height: 1.1;
+}
+
+.fp-duel__signal.is-on {
+  background: #f0a94a;
+  border-color: #f0a94a;
+  color: #1a1206;
+}
+
+.fp-duel__sequence {
+  display: flex;
+  justify-content: center;
+  gap: clamp(14px, 3vw, 40px);
+  color: #f0a94a;
+  font-size: clamp(60px, 9vw, 130px);
+  line-height: 1;
+}
+
+.fp-duel__takt span {
+  display: block;
+  color: #f0a94a;
+  font-family: var(--font-head);
+  font-size: clamp(64px, 10vw, 150px);
+  line-height: 1;
+}
+
+.fp-duel__takt p {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(28px, 2.6vw, 38px);
+}
+
+.fp-duel__phase--winner {
+  gap: clamp(4px, 1vh, 12px);
+}
+
+.fp-duel__icon {
+  width: clamp(130px, 22vh, 230px);
+  height: auto;
+  filter: drop-shadow(0 0 26px rgba(240, 169, 74, 0.35));
+}
+
+.fp-duel__winner {
+  color: #f0a94a;
+  font-size: clamp(54px, 7vw, 110px);
+}
+
+.fp-duel--live .fp-duel__message {
+  grid-column: auto;
+  max-width: 1000px;
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1.25;
+}
+
+.fp-duel--tv-done {
+  border-color: rgba(94, 156, 139, 0.55);
+}
+
+@media (max-width: 560px) {
+  .fp-duel--live .fp-duel__names {
+    font-size: clamp(22px, 6vw, 34px);
+  }
+  .fp-duel__phase-title,
+  .fp-duel__game {
+    font-size: clamp(28px, 8vw, 46px);
+  }
+  .fp-duel__instruction,
+  .fp-duel__clock,
+  .fp-duel--live .fp-duel__message {
+    font-size: clamp(20px, 5vw, 28px);
+  }
+  .fp-duel__signal {
+    width: min(32vh, 220px);
+  }
+  .fp-duel__sequence {
+    font-size: clamp(44px, 16vw, 80px);
+  }
+}

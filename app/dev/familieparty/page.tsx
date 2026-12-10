@@ -15,6 +15,7 @@ import {
   rollFamilieParty,
 } from "@/lib/familieparty/logic";
 import { CITY_FIELDS } from "@/lib/familieparty/board";
+import { advanceLiveDuel, createLiveDuel, duelDeadline } from "@/lib/familieparty/duell-live";
 
 export const dynamic = "force-dynamic";
 
@@ -168,6 +169,47 @@ export default async function DevFamiliePartyPage({
             next.duel = null;
             return rollFamilieParty(next, spieler, Date.now(), dieRandom(1));
           }
+          if (aktion === "duell" || aktion === "duell-sieg") {
+            // Live-Duell für die Screenshots: Runde 1, Signal schon sichtbar.
+            const next = structuredClone(fp);
+            const ziel = next.players.find((player) => player.id !== spieler)?.id;
+            if (!ziel) return current;
+            next.turnIndex = Math.max(0, next.players.findIndex((player) => player.id === spieler));
+            next.phase = "feld";
+            next.phaseAt = 0;
+            next.turnEndsAt = 0;
+            next.junction = null;
+            next.minigame = null;
+            next.zoll = null;
+            next.encounter = null;
+            next.handReveal = null;
+            for (const player of next.players) next.coins[player.id] = 10;
+            next.positions[spieler] = "duell-neckar";
+            const basis = createLiveDuel(spieler, ziel, 2, 6, jetzt, () => 0.5);
+            basis.games = ["reaktion", "folge", "takt"];
+            basis.ready = { [spieler]: true, [ziel]: true };
+            basis.phase = "countdown";
+            basis.countdownEndsAt = jetzt + 1;
+            const gestartet = advanceLiveDuel(basis, jetzt + 1, () => 0.5).duel;
+            gestartet.games = ["reaktion", "folge", "takt"];
+            if (gestartet.current) {
+              gestartet.current.signalAt = jetzt - 100;
+              gestartet.current.endsAt = jetzt + 6_000;
+            }
+            gestartet.lastSeen = { [spieler]: jetzt, [ziel]: jetzt };
+            if (aktion === "duell-sieg") {
+              gestartet.phase = "entschieden";
+              gestartet.wins = { [spieler]: 2, [ziel]: 1 };
+              gestartet.winnerId = spieler;
+              gestartet.loserId = ziel;
+              gestartet.outcome = "sieger";
+              gestartet.endEndsAt = jetzt + 60_000;
+              gestartet.message = `${next.players.find((player) => player.id === spieler)?.name ?? "Jemand"} gewinnt das Duell und erhält 2 Taler.`;
+            }
+            next.duel = gestartet;
+            next.nextAt = duelDeadline(gestartet);
+            return next;
+          }
           if (aktion === "hand" || aktion === "hand-arm" || aktion === "hand-reveal") {
             // Drei Karten auf die Hand und einen ruhigen Wurfzug für den Beleg.
             const next = structuredClone(fp);
@@ -240,6 +282,7 @@ export default async function DevFamiliePartyPage({
         code={code}
         zollAction={familiepartyTvZollAction}
         handAction={devHandAction}
+        duellPing={false}
       />
     );
   }
@@ -253,6 +296,8 @@ export default async function DevFamiliePartyPage({
           <Link href="?a=field">Feld</Link>
           <Link href="?a=junction">Weg</Link>
           <Link href="?a=aussetzen">Aussetzen</Link>
+          <Link href="?a=duell">Duell</Link>
+          <Link href="?a=duell-sieg">Duell-Sieg</Link>
           <Link href="?a=hand">Kartenhand</Link>
           <Link href="?a=hand-reveal">Karte ausspielen</Link>
           <Link href="?a=feld-taler">Feld Taler</Link>

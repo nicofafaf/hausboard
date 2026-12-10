@@ -293,23 +293,129 @@ function TvJunction({
   );
 }
 
-function DuelBanner({ fp }: { fp: PublicFamiliePartyState }) {
-  const duel = fp.duel ?? fp.lastDuel;
-  if (!duel) return null;
+const DUEL_TV_SYMBOL: Record<string, string> = { kreis: "●", dreieck: "▲", stern: "★" };
+
+function useTvClock(active: boolean): number {
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const timer = window.setInterval(() => setClock(Date.now()), 200);
+    return () => window.clearInterval(timer);
+  }, [active]);
+  return clock;
+}
+
+function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
+  const duel = fp.duel;
+  const result = fp.lastDuel;
+  const clock = useTvClock(Boolean(duel));
+  const [basis] = useState(() => ({ server: now, client: Date.now() }));
+  if (!duel) {
+    if (!result) return null;
+    return (
+      <section className="fp-duel fp-duel--tv-done" aria-live="polite">
+        <p className="fp-duel__kicker">Duell beendet</p>
+        <div className="fp-duel__names">
+          <strong>{result.challengerName}</strong>
+          <span aria-hidden>⚔</span>
+          <strong>{result.targetName}</strong>
+        </div>
+        <p className="fp-duel__message">{result.message}</p>
+      </section>
+    );
+  }
+  const jetzt = basis.server + (clock - basis.client);
+  const winsChallenger = duel.wins[duel.challengerId] ?? 0;
+  const winsTarget = duel.wins[duel.targetId] ?? 0;
+  const signal = duel.signalAt !== null && jetzt >= duel.signalAt;
   return (
-    <section className={`fp-duel ${duel.status === "entschieden" ? "is-done" : ""}`} aria-live="assertive">
-      <p className="fp-duel__kicker">
-        {duel.status === "reiz" ? "Duell-Ansage" : "Duell entschieden"}
-      </p>
+    <section className="fp-duel fp-duel--live" aria-live="assertive" aria-label="Duell am Feld">
+      <header className="fp-duel__head">
+        <p className="fp-duel__kicker">
+          Duell · Best of 3 · Einsatz {duel.stake} Taler
+        </p>
+        <p className="fp-duel__round">
+          Runde {duel.round}
+          {duel.round > duel.roundsTotal ? " · Entscheidungsrunde" : ` von ${duel.roundsTotal}`}
+        </p>
+      </header>
       <div className="fp-duel__names">
         <strong>{duel.challengerName}</strong>
-        <span aria-hidden>⚔</span>
+        <span className="fp-duel__score" aria-label={`Stand ${winsChallenger} zu ${winsTarget}`}>
+          {winsChallenger} : {winsTarget}
+        </span>
         <strong>{duel.targetName}</strong>
       </div>
-      <p className="fp-duel__stake">Einsatz {duel.stake} Taler</p>
-      <p className="fp-duel__message">
-        {duel.status === "reiz" ? "Jetzt tippen – die Serverzeit entscheidet." : duel.message}
-      </p>
+
+      {duel.phase === "bereit" ? (
+        <div className="fp-duel__phase">
+          <p className="fp-duel__phase-title">Bereit?</p>
+          <div className="fp-duel__ready">
+            <span className={duel.ready[duel.challengerId] ? "is-ready" : ""}>
+              {duel.ready[duel.challengerId] ? "✓" : "○"} {duel.challengerName}
+            </span>
+            <span className={duel.ready[duel.targetId] ? "is-ready" : ""}>
+              {duel.ready[duel.targetId] ? "✓" : "○"} {duel.targetName}
+            </span>
+          </div>
+          <p className="fp-duel__clock">Noch {secondsLeft(duel.readyEndsAt, jetzt)} s</p>
+        </div>
+      ) : null}
+
+      {duel.phase === "countdown" ? (
+        <div className="fp-duel__phase">
+          <p className="fp-duel__phase-title">Gleich geht es los</p>
+          <p className="fp-duel__count" aria-label="Countdown">
+            {Math.max(1, Math.ceil((duel.countdownEndsAt - jetzt) / 1000))}
+          </p>
+        </div>
+      ) : null}
+
+      {duel.phase === "spiel" ? (
+        <div className="fp-duel__phase">
+          <p className="fp-duel__game">{duel.currentGameName}</p>
+          <p className="fp-duel__instruction">{duel.instruction}</p>
+          {duel.currentGameId === "reaktion" ? (
+            <div className={`fp-duel__signal${signal ? " is-on" : ""}`}>
+              {signal ? "JETZT" : "Warte auf das Signal"}
+            </div>
+          ) : null}
+          {duel.currentGameId === "folge" ? (
+            <div className="fp-duel__sequence" aria-label="Tippfolge">
+              {duel.sequence.map((symbol, index) => (
+                <span key={index}>{DUEL_TV_SYMBOL[symbol] ?? "?"}</span>
+              ))}
+            </div>
+          ) : null}
+          {duel.currentGameId === "takt" ? (
+            <div className="fp-duel__takt">
+              <span>2,0 s</span>
+              <p>Am Handy halten und im richtigen Moment loslassen.</p>
+            </div>
+          ) : null}
+          <p className="fp-duel__clock">Noch {secondsLeft(duel.endsAt ?? jetzt, jetzt)} s</p>
+        </div>
+      ) : null}
+
+      {duel.phase === "ergebnis" ? (
+        <div className="fp-duel__phase">
+          <p className="fp-duel__phase-title">
+            {duel.roundDraw
+              ? "Gleichstand"
+              : `${duel.roundWinnerName ?? "Jemand"} gewinnt Runde ${duel.round}`}
+          </p>
+          <p className="fp-duel__clock">Weiter …</p>
+        </div>
+      ) : null}
+
+      {duel.phase === "entschieden" ? (
+        <div className="fp-duel__phase fp-duel__phase--winner">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/familieparty/cards/sonder-duell.svg" alt="" className="fp-duel__icon" />
+          <p className="fp-duel__winner">{duel.winnerName ?? "Jemand"}</p>
+          <p className="fp-duel__message">{duel.message}</p>
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -1071,7 +1177,7 @@ export default function FamiliePartyTv({ code, initial }: { code: string; initia
           ? fp.minigame?.status === "auswahl"
             ? <ChoiceStage fp={fp} now={room.now} code={code} />
             : <MinigameStage fp={fp} now={room.now} code={code} />
-          : <DuelBanner fp={fp} />
+          : <DuelStage fp={fp} now={room.now} />
         : null}
 
       {!fp.minigame && room.phase !== "finale" && room.phase !== "ergebnis" ? (

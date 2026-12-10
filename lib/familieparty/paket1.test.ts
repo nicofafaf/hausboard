@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { duelDeadline } from "./duell-live";
 import { createRoom, joinRoom, publicRoom, startRoom } from "../games/engine";
 import type { FamiliePartyRoom } from "../games/types";
 import { BOARD_EDGES, BOARD_NODES } from "./board-graph";
@@ -158,7 +159,9 @@ function spielePartie(room: FamiliePartyRoom, dice: number[], limit = 900): {
       continue;
     }
     if (room.duel) {
-      now = room.duel.endsAt + 1;
+      now = (duelDeadline(room.duel) ?? now) + 21_000;
+      room = advanceFamilieParty(room, now);
+      now += 4_000;
       room = advanceFamilieParty(room, now);
       continue;
     }

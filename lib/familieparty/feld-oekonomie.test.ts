@@ -132,9 +132,12 @@ describe("FamilieParty – Feld-Ökonomie", () => {
     expect(room.phase).toBe("feld");
     expect(room.encounter).toBeNull();
 
-    const after = advanceFamilieParty(room, room.duel!.endsAt + 1);
+    const frist = room.duel!.readyEndsAt;
+    let after = advanceFamilieParty(room, frist + 21_000);
+    after = advanceFamilieParty(after, frist + 25_000);
     expect(after.duel).toBeNull();
     expect(after.lastDuel).not.toBeNull();
+    expect(after.lastDuel?.outcome).toBe("aufgabe");
     expect(after.turnIndex).toBe(1);
     expect(after.phase).toBe("wurf");
   });

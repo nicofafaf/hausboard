@@ -14,6 +14,7 @@
  * wirklich durch ihre Aufgabe, Wertung und Talerbuchung.
  */
 import { describe, expect, it } from "vitest";
+import { duelDeadline } from "./duell-live";
 import { createRoom, joinRoom, startRoom } from "../games/engine";
 import type { FamiliePartyRoom } from "../games/types";
 import {
@@ -189,7 +190,9 @@ describe("FamilieParty – Komplettlauf mit allen 30 Karten", () => {
         continue;
       }
       if (room.duel) {
-        now = room.duel.endsAt + 1;
+        now = (duelDeadline(room.duel) ?? now) + 21_000;
+        room = advanceFamilieParty(room, now);
+        now += 4_000;
         room = advanceFamilieParty(room, now);
         continue;
       }

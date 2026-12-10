@@ -46,6 +46,15 @@ import {
 import { positionIndex, positionNodeId } from "./board-position";
 import { ereignisKarteGewichtet, type EreignisKarte } from "./ereignis-karten";
 import {
+  advanceLiveDuel,
+  createLiveDuel,
+  duelDeadline,
+  markDuelReady,
+  markDuelSeen,
+  playDuelInput,
+  type LiveDuelInputCommand,
+} from "./duell-live";
+import {
   HANDKARTEN_MAX_HAND,
   handkarte,
   handkartenDeck,
@@ -619,23 +628,15 @@ function applyField(
     const target = room.players[(room.turnIndex + 1) % room.players.length];
     const bezahlt = (id: string) => coinsOf(room, id) >= FAMILIE_PARTY_DUEL_STAKE;
     if (target && target.id !== playerId && bezahlt(playerId) && bezahlt(target.id)) {
-      room.duel = {
-        id: `duel:${now}:${playerId}:${target.id}`,
-        challengerId: playerId,
-        targetId: target.id,
-        stake: FAMILIE_PARTY_DUEL_STAKE,
-        fieldIndex: positionIndex(room.positions[playerId]),
-        status: "reiz",
-        startsAt: now,
-        endsAt: now + FAMILIE_PARTY_DUEL_MS,
-        taps: [],
-        winnerId: null,
-        loserId: null,
-        outcome: null,
-        message: "",
-      };
-      room.nextAt = room.duel.endsAt;
-      reward = `Du forderst ${target.name} zum Duell um ${FAMILIE_PARTY_DUEL_STAKE} Taler.`;
+      room.duel = createLiveDuel(
+        playerId,
+        target.id,
+        FAMILIE_PARTY_DUEL_STAKE,
+        positionIndex(room.positions[playerId]),
+        now,
+      );
+      room.nextAt = room.duel.readyEndsAt;
+      reward = `Du forderst ${target.name}: Best of 3, Einsatz ${FAMILIE_PARTY_DUEL_STAKE} Taler.`;
     } else {
       room.encounter = {
         playerId,
@@ -2244,7 +2245,7 @@ function resolveFamiliePartyMinigame(room: FamiliePartyRoom, now: number): void 
 }
 
 function nextOverlayAt(room: FamiliePartyRoom): number | null {
-  if (room.duel) return room.duel.endsAt;
+  if (room.duel) return duelDeadline(room.duel);
   const game = room.minigame;
   if (!game) return null;
   if (game.status === "auswahl") return game.choiceEndsAt;
@@ -2256,63 +2257,59 @@ function nextOverlayAt(room: FamiliePartyRoom): number | null {
   return null;
 }
 
-function resolveFamiliePartyDuel(room: FamiliePartyRoom, now: number, timeout: boolean): void {
-  const duel = room.duel;
-  if (!duel || duel.status !== "reiz") return;
-  let winnerId: string | null = null;
-  let outcome: "tap" | "draw" | "timeout" = timeout ? "timeout" : "draw";
-  if (duel.taps.length >= 2) {
-    const [first, second] = duel.taps;
-    if (Math.abs(first.at - second.at) > FAMILIE_PARTY_DUEL_TIE_MS) {
-      outcome = "tap";
-      winnerId = first.at < second.at ? first.playerId : second.playerId;
-    } else {
-      outcome = "draw";
-    }
-  } else if (duel.taps.length === 1 && timeout) {
-    winnerId = duel.taps[0].playerId;
-    outcome = "timeout";
-  }
-  const loserId = winnerId
-    ? winnerId === duel.challengerId
-      ? duel.targetId
-      : duel.challengerId
-    : null;
-  room.duelRecord ??= {};
-  const record = (id: string) =>
-    (room.duelRecord[id] ??= { wins: 0, losses: 0, draws: 0 });
-  if (winnerId && loserId) {
+/**
+ * Die Serveruhr des Duells: Bereitschaft, Countdown, Spiel, Ergebnis, Ende.
+ * Die Taler werden genau einmal gebucht, wenn das Duell entschieden ist.
+ */
+export function tickFamiliePartyDuel(
+  room: FamiliePartyRoom,
+  now: number = Date.now(),
+  random: () => number = Math.random,
+): FamiliePartyRoom {
+  if (!room.duel) return room;
+  const deadline = duelDeadline(room.duel);
+  if (deadline === null || now < deadline) return room;
+  const { duel, finished } = advanceLiveDuel(room.duel, now, random);
+  const next = structuredClone(room);
+  next.duel = duel;
+  next.nextAt = duelDeadline(duel);
+
+  if (duel.phase === "entschieden" && !duel.settled) {
+    const winnerId = duel.winnerId!;
+    const loserId = duel.loserId!;
+    const betrag = Math.min(duel.stake, coinsOf(next, loserId));
+    addCoins(next, loserId, -betrag);
+    addCoins(next, winnerId, betrag);
+    next.duel!.settled = true;
+    const winnerName = next.players.find((player) => player.id === winnerId)?.name ?? "Jemand";
+    const loserName = next.players.find((player) => player.id === loserId)?.name ?? "Jemand";
+    next.duel!.message =
+      duel.outcome === "aufgabe"
+        ? `${winnerName} gewinnt, weil ${loserName} weg ist. Einsatz: ${betrag} Taler.`
+        : `${winnerName} gewinnt das Duell gegen ${loserName} und erhält ${betrag} Taler.`;
+    next.duelRecord ??= {};
+    const record = (id: string) =>
+      (next.duelRecord[id] ??= { wins: 0, losses: 0, draws: 0 });
     record(winnerId).wins += 1;
     record(loserId).losses += 1;
-  } else {
-    record(duel.challengerId).draws += 1;
-    record(duel.targetId).draws += 1;
+    next.lastEvent = next.duel!.message;
+    log(next, now, next.lastEvent);
+    refreshFamiliePartyLeaders(next);
   }
-  if (winnerId && loserId) {
-    addCoins(room, loserId, -duel.stake);
-    addCoins(room, winnerId, duel.stake);
+
+  if (finished) {
+    const vomDuellfeld = boardNodeAt(duel.fieldIndex)?.effect.kind === "duell";
+    next.lastDuel = next.duel;
+    next.duel = null;
+    next.nextAt = nextOverlayAt(next);
+    if (vomDuellfeld && next.phase === "feld") weiterNachFeld(next, now);
+    return next;
   }
-  duel.status = "entschieden";
-  duel.winnerId = winnerId;
-  duel.loserId = loserId;
-  duel.outcome = outcome;
-  const winnerName = room.players.find((player) => player.id === winnerId)?.name;
-  const loserName = room.players.find((player) => player.id === loserId)?.name;
-  duel.message = winnerName && loserName
-    ? `${winnerName} gewinnt das Duell gegen ${loserName} und erhält ${duel.stake} Taler.`
-    : "Gleichstand – niemand zahlt.";
-  const vomDuellfeld = boardNodeAt(duel.fieldIndex)?.effect.kind === "duell";
-  room.lastDuel = duel;
-  room.duel = null;
-  room.nextAt = nextOverlayAt(room);
-  room.lastEvent = duel.message;
-  refreshFamiliePartyLeaders(room);
-  log(room, now, duel.message);
-  // Ein Duell auf dem Feld beendet den Feldzug; ein Reiz vor dem Wurf nicht.
-  if (vomDuellfeld && room.phase === "feld") weiterNachFeld(room, now);
+  next.updatedAt = now;
+  return next;
 }
 
-/** Zwei Personen am selben Feld oder die aktuelle Person auf einem Duellfeld. */
+/** Eine freie Herausforderung am selben Feld oder auf einem Duellfeld. */
 export function challengeFamiliePartyDuel(
   room: FamiliePartyRoom,
   challengerId: string,
@@ -2340,55 +2337,54 @@ export function challengeFamiliePartyDuel(
   }
 
   const next = structuredClone(room);
-  const nowDuel: FamiliePartyDuel = {
-    id: `duel:${now}:${challengerId}:${targetId}`,
-    challengerId,
-    targetId,
-    stake,
-    fieldIndex: position,
-    status: "reiz",
-    startsAt: now,
-    endsAt: now + FAMILIE_PARTY_DUEL_MS,
-    taps: [],
-    winnerId: null,
-    loserId: null,
-    outcome: null,
-    message: "",
-  };
-  next.duel = nowDuel;
-  next.nextAt = nowDuel.endsAt;
+  next.duel = createLiveDuel(challengerId, targetId, stake, position, now);
+  next.nextAt = next.duel.readyEndsAt;
   const challenger = next.players.find((player) => player.id === challengerId)?.name ?? "Jemand";
   const target = next.players.find((player) => player.id === targetId)?.name ?? "Jemand";
-  next.lastEvent = `Duell: ${challenger} gegen ${target} um ${stake} Taler. Jetzt tippen!`;
+  next.lastEvent = `Duell: ${challenger} gegen ${target}. Best of 3 um ${stake} Taler.`;
   log(next, now, next.lastEvent);
   return next;
 }
 
-/** Ein Tipp pro Person; die Serverzeit entscheidet, nicht das Handy. */
-export function tapFamiliePartyDuel(
+export function readyFamiliePartyDuel(
   room: FamiliePartyRoom,
   playerId: string,
   now: number = Date.now(),
 ): FamiliePartyRoom {
-  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
-  const duel = room.duel;
-  if (!duel || duel.status !== "reiz") throw new Error("Gerade läuft kein Duell.");
-  if (playerId !== duel.challengerId && playerId !== duel.targetId) {
-    throw new Error("Du bist nicht Teil dieses Duells.");
-  }
-  if (duel.taps.some((tap) => tap.playerId === playerId)) throw new Error("Du hast schon getippt.");
-  if (now > duel.endsAt) throw new Error("Das Duell ist vorbei.");
-
+  if (!room.duel) throw new Error("Gerade läuft kein Duell.");
   const next = structuredClone(room);
-  next.duel!.taps.push({ playerId, at: now });
-  if (next.duel!.taps.length >= 2) {
-    resolveFamiliePartyDuel(next, now, false);
-    return next;
-  }
+  next.duel = markDuelReady(next.duel!, playerId, now);
+  next.nextAt = duelDeadline(next.duel);
   const name = next.players.find((player) => player.id === playerId)?.name ?? "Jemand";
-  next.lastEvent = `${name} hat getippt – warte auf die andere Person.`;
+  next.lastEvent = `${name} ist bereit.`;
   log(next, now, next.lastEvent);
   return next;
+}
+
+/** Eine Eingabe im Duellspiel; Zuschauer werden abgewiesen. */
+export function inputFamiliePartyDuel(
+  room: FamiliePartyRoom,
+  playerId: string,
+  command: LiveDuelInputCommand,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (!room.duel) throw new Error("Gerade läuft kein Duell.");
+  const next = structuredClone(room);
+  next.duel = playDuelInput(next.duel!, playerId, command, now);
+  next.nextAt = duelDeadline(next.duel);
+  return next;
+}
+
+/** Lebenszeichen vom Handy; hält die 20-Sekunden-Aufgabe aktuell. */
+export function pingFamiliePartyDuel(
+  room: FamiliePartyRoom,
+  playerId: string,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (!room.duel) return room;
+  const next = structuredClone(room);
+  next.duel = markDuelSeen(next.duel!, playerId, now);
+  return tickFamiliePartyDuel(next, now);
 }
 
 /** Zeitgeber für Wettrunde und Duell; wird vom Server-Timer und bei jedem Lesen gerufen. */
@@ -2439,6 +2435,7 @@ export function advanceFamilieParty(
   room: FamiliePartyRoom,
   now: number = Date.now(),
 ): FamiliePartyRoom {
+  if (room.duel) return tickFamiliePartyDuel(room, now, Math.random);
   const zollOffen = room.zoll !== null && room.zoll.offen === null && room.phase === "feld";
   const finaleLauf = room.phase === "finale" && room.finale?.status === "lauf";
   const beatAbgelaufen = room.turnEndsAt > 0 && now >= room.turnEndsAt;
@@ -2580,9 +2577,6 @@ export function advanceFamilieParty(
       next.lastEvent = `${game.title} ist vorbei – weiter.`;
       log(next, now, next.lastEvent);
     }
-  }
-  if (next.duel && now >= next.duel.endsAt) {
-    resolveFamiliePartyDuel(next, now, true);
   }
   next.updatedAt = now;
   return next;

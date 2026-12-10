@@ -4,7 +4,6 @@ import type { FamiliePartyItemId, FamiliePartyRoom } from "../games/types";
 import { FAMILIE_PARTY_ITEMS, familiePartyItemPrice } from "./items";
 import {
   FAMILIE_PARTY_BET_WINDOW_MS,
-  FAMILIE_PARTY_DUEL_MS,
   FAMILIE_PARTY_MAX_ITEMS,
   FAMILIE_PARTY_SHOP_CHANGE,
   FAMILIE_PARTY_START_COINS,
@@ -20,7 +19,6 @@ import {
   rollFamilieParty,
   startFamilieParty,
   startFamiliePartyMinigame,
-  tapFamiliePartyDuel,
   totalKeys,
   useFamiliePartyItem,
 } from "./logic";
@@ -233,35 +231,25 @@ describe("FamilieParty – Wirtschaft", () => {
 });
 
 describe("FamilieParty – Duelle", () => {
-  it("entscheidet per Serverzeit und zahlt dem Sieger", () => {
+  it("zahlt nach der Aufgabe den Einsatz genau einmal", () => {
     let room = newRoom();
     room = challengeFamiliePartyDuel(room, nico.id, selina.id, 4, T + 10);
-    room = tapFamiliePartyDuel(room, selina.id, T + 20);
-    room = tapFamiliePartyDuel(room, nico.id, T + 60);
-    expect(room.lastDuel?.winnerId).toBe(selina.id);
+    const frist = room.duel!.readyEndsAt;
+    room = advanceFamilieParty(room, frist + 20_001);
+    expect(room.duel?.phase).toBe("entschieden");
+    expect(room.duel?.outcome).toBe("aufgabe");
+    expect(room.duel?.winnerId).toBe(selina.id);
     expect(room.coins[nico.id]).toBe(6);
     expect(room.coins[selina.id]).toBe(14);
+
+    // Derselbe Zeitpunkt noch einmal: keine zweite Buchung.
+    room = advanceFamilieParty(room, frist + 20_001);
+    expect(room.coins[nico.id]).toBe(6);
+    expect(room.coins[selina.id]).toBe(14);
+
+    room = advanceFamilieParty(room, frist + 24_000);
+    expect(room.lastDuel?.outcome).toBe("aufgabe");
     expect(totalKeys(room.keys[nico.id])).toBe(0);
-  });
-
-  it("lässt bei Gleichstand niemanden zahlen", () => {
-    let room = newRoom();
-    room = challengeFamiliePartyDuel(room, nico.id, selina.id, 5, T + 10);
-    room = tapFamiliePartyDuel(room, nico.id, T + 20);
-    room = tapFamiliePartyDuel(room, selina.id, T + 20);
-    expect(room.lastDuel?.outcome).toBe("draw");
-    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS);
-    expect(room.coins[selina.id]).toBe(FAMILIE_PARTY_START_COINS);
-  });
-
-  it("wertet einen einzelnen Tipp nach Ablauf der Zeit", () => {
-    let room = newRoom();
-    room = challengeFamiliePartyDuel(room, nico.id, selina.id, 3, T + 10);
-    room = tapFamiliePartyDuel(room, nico.id, T + 20);
-    room = advanceFamilieParty(room, T + 10 + FAMILIE_PARTY_DUEL_MS + 1);
-    expect(room.lastDuel?.winnerId).toBe(nico.id);
-    expect(room.coins[nico.id]).toBe(13);
-    expect(room.coins[selina.id]).toBe(7);
   });
 
   it("prüft Einsatz und Feldnähe", () => {

@@ -8,7 +8,9 @@ import {
   familiepartyBuyAction,
   familiepartyChoiceAction,
   familiepartyDuelAction,
-  familiepartyDuelTapAction,
+  familiepartyDuelInputAction,
+  familiepartyDuelPingAction,
+  familiepartyDuelReadyAction,
   familiepartyFieldAction,
   familiepartyFinaleRetryAction,
   familiepartyFinaleTapAction,
@@ -49,6 +51,8 @@ interface Props {
     cardId: string;
     targetId: string | null;
   }) => Promise<{ ok: boolean; error?: string }>;
+  /** Nur für die Dev-Route ohne Anmeldung: kein Ping (der würde weiterleiten). */
+  duellPing?: boolean;
 }
 
 function keyText(keys: FamiliePartyKeys | undefined): string {
@@ -80,57 +84,217 @@ function secondsLeft(until: number | null, now: number): number {
   return until === null ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
 }
 
+const DUEL_SYMBOL: Record<string, string> = { kreis: "●", dreieck: "▲", stern: "★" };
+
 function DuelPanel({
   fp,
   code,
   now,
+  ping = true,
 }: {
   fp: PublicFamiliePartyState;
   code: string;
   now: number;
+  ping?: boolean;
 }) {
+  const router = useRouter();
   const duel = fp.duel;
   const result = fp.lastDuel;
   const shown = duel ?? result;
+  const clock = useClock(Boolean(duel));
+  // Handyzeit und Serverzeit können auseinanderliegen; die Differenz seit dem
+  // ersten Rendern ist auf beiden Uhren gleich.
+  const [basis] = useState(() => ({ server: now, client: Date.now() }));
+  const jetzt = duel ? basis.server + (clock - basis.client) : now;
+  const duelId = duel?.id ?? null;
+  const participant = Boolean(shown?.isDuelist);
+  const myRole = shown?.myRole ?? null;
+
+  useEffect(() => {
+    if (!ping || !duelId || !participant) return;
+    const senden = () => {
+      void familiepartyDuelPingAction({ code }).then(() => router.refresh());
+    };
+    senden();
+    const timer = window.setInterval(senden, 5_000);
+    // Countdown, Ergebnis und nächste Runde kommen vom Server; das Handy holt
+    // sie im Sekundentakt, ohne auf den nächsten Ping zu warten.
+    const ticker = window.setInterval(() => router.refresh(), 1_000);
+    return () => {
+      window.clearInterval(timer);
+      window.clearInterval(ticker);
+    };
+  }, [code, duelId, participant, ping, router]);
+
   if (!shown) return null;
-  const participant = shown.myRole === "challenger" || shown.myRole === "target";
-  const waiting = shown.status === "reiz" && participant && shown.myTapAt === null;
+  const winsChallenger = shown.wins[shown.challengerId] ?? 0;
+  const winsTarget = shown.wins[shown.targetId] ?? 0;
+  const myWins = myRole === "target" ? winsTarget : winsChallenger;
+  const otherWins = myRole === "target" ? winsChallenger : winsTarget;
+  const otherName = myRole === "target" ? shown.challengerName : shown.targetName;
+  const done = !duel;
+
   return (
-    <section className="fp-pad__duel" aria-live="assertive" aria-label="Duell">
-      <p className="fp-pad__kicker">Duell · {shown.stake} Taler</p>
-      <h3>
-        {shown.challengerName} <span aria-hidden>⚔</span> {shown.targetName}
+    <section className={`fp-pad__duel${done ? " is-done" : ""}`} aria-live="assertive" aria-label="Duell">
+      <p className="fp-pad__kicker">
+        Duell · Best of 3 · Einsatz {shown.stake} Taler
+      </p>
+      <h3 className="fp-pad__duel-title">
+        <span>{shown.challengerName}</span>
+        <strong aria-label={`Stand ${winsChallenger} zu ${winsTarget}`}>
+          {winsChallenger}:{winsTarget}
+        </strong>
+        <span>{shown.targetName}</span>
       </h3>
-      {shown.status === "reiz" ? (
+
+      {done ? (
+        <>
+          <p className="fp-pad__status" role="status">
+            {shown.winnerName
+              ? `${shown.winnerName} gewinnt das Duell.`
+              : "Das Duell ist vorbei."}
+          </p>
+          <p className="gamepad__hint">{shown.message || "Kein Einsatz fällig."}</p>
+        </>
+      ) : duel.phase === "bereit" ? (
         <>
           <p className="fp-pad__duel-time">
-            Noch {secondsLeft(shown.endsAt, now)} Sekunden · wer zuerst tippt, gewinnt.
+            Noch {secondsLeft(duel.readyEndsAt, jetzt)} s · ohne Bereit startet das Duell trotzdem.
           </p>
-          {waiting ? (
-            <form action={familiepartyDuelTapAction}>
-              <input type="hidden" name="code" value={code} />
-              <button type="submit" className="btn gamepad__primary fp-pad__tap">
-                Jetzt tippen
-              </button>
-            </form>
-          ) : participant ? (
-            <p className="fp-pad__status">Dein Tipp ist gespeichert. Warte auf die andere Person.</p>
+          {participant ? (
+            duel.ready[myRole === "target" ? duel.targetId : duel.challengerId] ? (
+              <p className="fp-pad__status">Du bist bereit. Warte auf {otherName} …</p>
+            ) : (
+              <form action={familiepartyDuelReadyAction}>
+                <input type="hidden" name="code" value={code} />
+                <button type="submit" className="btn gamepad__primary fp-pad__duel-main">
+                  Bereit
+                </button>
+              </form>
+            )
           ) : (
-            <p className="fp-pad__status">Du schaust zu. Die beiden tippen jetzt.</p>
+            <p className="fp-pad__status">Du siehst zu. Nur die beiden Duellpersonen drücken.</p>
           )}
         </>
+      ) : duel.phase === "countdown" ? (
+        <p className="fp-pad__duel-count" aria-label="Countdown">
+          {Math.max(1, Math.ceil((duel.countdownEndsAt - jetzt) / 1000))}
+        </p>
+      ) : duel.phase === "ergebnis" ? (
+        <>
+          <p className="fp-pad__status" role="status">
+            {duel.roundDraw
+              ? `Runde ${duel.round}: Gleichstand.`
+              : `${duel.roundWinnerId === duel.challengerId ? duel.challengerName : duel.targetName} gewinnt Runde ${duel.round}.`}
+          </p>
+          <p className="fp-pad__duel-score">
+            Du {myScoreOf(duel, myRole)} · {otherName} {myScoreOf(duel, myRole, true)}
+          </p>
+          <p className="gamepad__hint">Gleich geht es weiter …</p>
+        </>
+      ) : participant ? (
+        <>
+          <p className="fp-pad__duel-game">
+            Runde {duel.round} · {duel.currentGameName}
+          </p>
+          <p className="gamepad__hint">{duel.instruction}</p>
+          <p className="fp-pad__duel-score">
+            Du {myWins}:{otherWins} {otherName}
+          </p>
+          <DuelInput duel={duel} code={code} myRole={myRole} now={jetzt} />
+        </>
       ) : (
-        <p className="fp-pad__status" role="status">
-          {shown.message || "Das Duell ist entschieden."}
-        </p>
+        <>
+          <p className="fp-pad__duel-game">
+            Runde {duel.round} · {duel.currentGameName}
+          </p>
+          <p className="fp-pad__status">Du siehst zu. Der Stand läuft am TV.</p>
+          <p className="fp-pad__duel-score">
+            {duel.challengerName} {winsChallenger}:{winsTarget} {duel.targetName}
+          </p>
+        </>
       )}
-      {shown.myRole === "spectator" ? null : (
-        <p className="gamepad__hint">
-          {participant ? `Du bist ${shown.myRole === "challenger" ? "Herausforderer" : "Herausgefordert"}.` : ""}
-        </p>
-      )}
-      {result && !duel ? <p className="gamepad__hint">Letztes Duell · {result.message}</p> : null}
     </section>
+  );
+}
+
+function myScoreOf(
+  duel: NonNullable<PublicFamiliePartyState["duel"]>,
+  _role: "challenger" | "target" | "spectator" | null,
+  other = false,
+): number {
+  return other ? (duel.opponentScore ?? 0) : (duel.myScore ?? 0);
+}
+
+function DuelInput({
+  duel,
+  code,
+  myRole,
+  now,
+}: {
+  duel: NonNullable<PublicFamiliePartyState["duel"]>;
+  code: string;
+  myRole: "challenger" | "target" | "spectator" | null;
+  now: number;
+}) {
+  const input = duel.myInput;
+  const progress = duel.myProgress;
+  const game = duel.currentGameId;
+  if (!game) return null;
+
+  if (game === "reaktion") {
+    if (input) return <p className="fp-pad__status">Getippt. Warte auf die andere Person …</p>;
+    const wartet = duel.signalAt !== null && now < duel.signalAt;
+    return (
+      <form action={familiepartyDuelInputAction}>
+        <input type="hidden" name="code" value={code} />
+        <input type="hidden" name="kind" value="tap" />
+        <button
+          type="submit"
+          className={`btn gamepad__primary fp-pad__duel-main${wartet ? " is-waiting" : " is-signal"}`}
+          disabled={wartet}
+        >
+          {wartet ? "Warte auf das Signal …" : "JETZT"}
+        </button>
+      </form>
+    );
+  }
+  if (game === "folge") {
+    if (input?.completedAt) return <p className="fp-pad__status">Folge geschafft. Warte auf die andere Person …</p>;
+    return (
+      <>
+        <div className="fp-pad__duel-sequence" aria-label="Deine Folge">
+          {duel.sequence.map((symbol, index) => (
+            <span key={index} className={index < progress ? "is-done" : ""}>
+              {DUEL_SYMBOL[symbol] ?? "?"}
+            </span>
+          ))}
+        </div>
+        <form action={familiepartyDuelInputAction} className="fp-pad__duel-choice">
+          <input type="hidden" name="code" value={code} />
+          <input type="hidden" name="kind" value="choice" />
+          {(["kreis", "dreieck", "stern"] as const).map((symbol) => (
+            <button key={symbol} type="submit" name="value" value={symbol} className="btn">
+              <span aria-hidden>{DUEL_SYMBOL[symbol]}</span>
+              <span className="fp-pad__duel-symbol-name">
+                {symbol === "kreis" ? "Kreis" : symbol === "dreieck" ? "Dreieck" : "Stern"}
+              </span>
+            </button>
+          ))}
+        </form>
+      </>
+    );
+  }
+  const haelt = Boolean(input?.startedAt) && input?.endedAt === undefined;
+  return (
+    <form action={familiepartyDuelInputAction}>
+      <input type="hidden" name="code" value={code} />
+      <input type="hidden" name="kind" value={haelt ? "release" : "hold"} />
+      <button type="submit" className="btn gamepad__primary fp-pad__duel-main">
+        {haelt ? "Loslassen" : "Halten"}
+      </button>
+      <p className="gamepad__hint">Ziel: genau 2,0 Sekunden.</p>
+    </form>
   );
 }
 
@@ -942,6 +1106,7 @@ export default function FamiliePartyPad({
   code,
   zollAction = familiepartyZollAction,
   handAction,
+  duellPing = true,
 }: Props) {
   const fp = room.familieparty;
   const finalClock = useClock(
@@ -1159,7 +1324,11 @@ export default function FamiliePartyPad({
         <p className="fp-pad__coins">{myCoins} Taler</p>
       </div>
 
-      <HandkartenLeiste
+      {fp.duel || fp.lastDuel ? (
+        <DuelPanel fp={fp} code={code} now={room.now} ping={duellPing} />
+      ) : null}
+
+      {!fp.duel ? <HandkartenLeiste
         code={code}
         meId={meId}
         handAction={handAction}
@@ -1170,7 +1339,7 @@ export default function FamiliePartyPad({
         myTurn={myTurn}
         busy={busy}
         blockedReason={handBlocked}
-      />
+      /> : null}
 
       <FeedbackSchalter
         ton={prefs.ton}
@@ -1236,7 +1405,6 @@ export default function FamiliePartyPad({
         {fp.lastEvent}
       </p>
 
-      {fp.duel || fp.lastDuel ? <DuelPanel fp={fp} code={code} now={room.now} /> : null}
       {fp.minigame ? <MinigamePanel fp={fp} code={code} meId={meId} now={room.now} /> : null}
       {room.phase === "gabelung" && !busy ? <JunctionPanel fp={fp} code={code} meId={meId} /> : null}
 

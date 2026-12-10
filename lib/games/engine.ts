@@ -28,6 +28,7 @@ import type {
 } from "./types";
 import { GAMES } from "./types";
 import { familyPracticeSeen } from "../familieparty/practice-seen";
+import { DUEL_ROUNDS, currentDuelGame, duelGame } from "../familieparty/duell-live";
 import {
   FAMILIE_PARTY_START_COINS,
   advanceFamilieParty,
@@ -45,10 +46,12 @@ import {
   inputFamiliePartyMinigame,
   chooseFamiliePartyMinigame,
   decideFamiliePartyPractice,
+  inputFamiliePartyDuel,
+  pingFamiliePartyDuel,
   practiceFamiliePartyMinigame,
+  readyFamiliePartyDuel,
   retryFamiliePartyFinale,
   tapFamiliePartyFinale,
-  tapFamiliePartyDuel,
   useFamiliePartyItem,
   familiePartyLeaderIds,
   totalKeys,
@@ -910,20 +913,42 @@ export interface PublicFamiliePartyDuel {
   targetId: string;
   targetName: string;
   stake: number;
-  status: "reiz" | "entschieden";
-  startsAt: number;
-  endsAt: number;
+  fieldIndex: number;
+  phase: import("../familieparty/duell-live").LiveDuelPhase;
+  round: number;
+  roundsTotal: number;
+  games: { id: import("../familieparty/duell-live").LiveDuelGameId; name: string }[];
+  currentGameId: import("../familieparty/duell-live").LiveDuelGameId | null;
+  currentGameName: string | null;
+  instruction: string | null;
+  wins: Record<string, number>;
+  draws: number;
+  ready: Record<string, boolean>;
+  readyEndsAt: number;
+  countdownEndsAt: number;
+  endsAt: number | null;
+  resultEndsAt: number | null;
+  endEndsAt: number | null;
+  signalAt: number | null;
+  sequence: string[];
+  targetMs: number | null;
+  myRole: "challenger" | "target" | "spectator" | null;
+  isDuelist: boolean;
+  myInput: import("../familieparty/duell-live").LiveDuelInput | null;
+  myProgress: number;
+  /** Punktestand erst nach der Runde; während des Spiels bleibt er geheim. */
+  myScore: number | null;
+  opponentScore: number | null;
+  roundWinnerId: string | null;
+  roundWinnerName: string | null;
+  roundDraw: boolean;
   winnerId: string | null;
   winnerName: string | null;
   loserId: string | null;
   loserName: string | null;
-  outcome: "tap" | "draw" | "timeout" | null;
+  outcome: "sieger" | "aufgabe" | null;
   message: string;
-  myRole: "challenger" | "target" | "spectator" | null;
-  myTapAt: number | null;
-  opponentTapped: boolean;
-  /** Nur am TV: beide Tipps nach der Auflösung. */
-  taps: { playerId: string; name: string; at: number }[] | null;
+  settled: boolean;
 }
 
 export interface PublicFamiliePartyBet {
@@ -1167,6 +1192,11 @@ function publicFamiliePartyDuel(
         : viewerId
           ? "spectator"
           : null;
+  const isDuelist = viewerId === duel.challengerId || viewerId === duel.targetId;
+  const current = duel.current;
+  const sichtbar = duel.phase === "ergebnis" || duel.phase === "entschieden";
+  const gameId = current?.gameId ?? currentDuelGame(duel);
+  const game = duelGame(gameId);
   return {
     id: duel.id,
     challengerId: duel.challengerId,
@@ -1174,33 +1204,45 @@ function publicFamiliePartyDuel(
     targetId: duel.targetId,
     targetName: nameOf(duel.targetId) ?? "Jemand",
     stake: duel.stake,
-    status: duel.status,
-    startsAt: duel.startsAt,
-    endsAt: duel.endsAt,
+    fieldIndex: duel.fieldIndex,
+    phase: duel.phase,
+    round: duel.round,
+    roundsTotal: DUEL_ROUNDS,
+    games: duel.games.map((id) => ({ id, name: duelGame(id).name })),
+    currentGameId: gameId,
+    currentGameName: game.name,
+    instruction: game.instruction,
+    wins: { ...duel.wins },
+    draws: duel.draws,
+    ready: { ...duel.ready },
+    readyEndsAt: duel.readyEndsAt,
+    countdownEndsAt: duel.countdownEndsAt,
+    endsAt: current?.endsAt ?? null,
+    resultEndsAt: duel.resultEndsAt,
+    endEndsAt: duel.endEndsAt,
+    signalAt: current?.signalAt ?? null,
+    sequence: current?.sequence ?? [],
+    targetMs: current?.targetMs ?? null,
+    myRole,
+    isDuelist,
+    myInput:
+      isDuelist && viewerId && !isTv ? (current?.inputs[viewerId] ?? null) : null,
+    myProgress: isDuelist && viewerId ? (current?.progress[viewerId] ?? 0) : 0,
+    myScore: sichtbar && isDuelist && viewerId ? (current?.scores[viewerId] ?? 0) : null,
+    opponentScore:
+      sichtbar && isDuelist && viewerId
+        ? (current?.scores[viewerId === duel.challengerId ? duel.targetId : duel.challengerId] ?? 0)
+        : null,
+    roundWinnerId: sichtbar ? (current?.winnerId ?? null) : null,
+    roundWinnerName: sichtbar ? nameOf(current?.winnerId ?? null) : null,
+    roundDraw: sichtbar ? Boolean(current?.draw) : false,
     winnerId: duel.winnerId,
     winnerName: nameOf(duel.winnerId),
     loserId: duel.loserId,
     loserName: nameOf(duel.loserId),
     outcome: duel.outcome,
     message: duel.message,
-    myRole,
-    myTapAt: viewerId ? (duel.taps.find((tap) => tap.playerId === viewerId)?.at ?? null) : null,
-    opponentTapped: Boolean(
-      viewerId &&
-        duel.taps.some(
-          (tap) =>
-            tap.playerId !== viewerId &&
-            (tap.playerId === duel.challengerId || tap.playerId === duel.targetId),
-        ),
-    ),
-    taps:
-      isTv && duel.status === "entschieden"
-        ? duel.taps.map((tap) => ({
-            playerId: tap.playerId,
-            name: nameOf(tap.playerId) ?? "Jemand",
-            at: tap.at,
-          }))
-        : null,
+    settled: duel.settled,
   };
 }
 
@@ -1842,13 +1884,32 @@ export function challengeFamiliePartyDuelTurn(
   return challengeFamiliePartyDuel(room, challengerId, targetId, stake, now);
 }
 
-export function tapFamiliePartyDuelTurn(
+export function readyFamiliePartyDuelTurn(
   room: Room,
   playerId: string,
   now: number = Date.now(),
 ): Room {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
-  return tapFamiliePartyDuel(room, playerId, now);
+  return readyFamiliePartyDuel(room, playerId, now);
+}
+
+export function inputFamiliePartyDuelTurn(
+  room: Room,
+  playerId: string,
+  command: import("../familieparty/duell-live").LiveDuelInputCommand,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return inputFamiliePartyDuel(room, playerId, command, now);
+}
+
+export function pingFamiliePartyDuelTurn(
+  room: Room,
+  playerId: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return pingFamiliePartyDuel(room, playerId, now);
 }
 
 export function betFamiliePartyMinigameTurn(
