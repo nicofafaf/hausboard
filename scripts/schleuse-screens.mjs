@@ -1,6 +1,7 @@
 /**
- * Beleg am Bildschirm: ein echter Raum, vier echte Eingaben, TV in zwei
- * Größen und der Handy-Controller bei 390 × 844. Misst die fps am TV.
+ * Beleg am Bildschirm: echte Räume, echte Eingaben über die echten Routen.
+ * Raum A: Szene während des Spiels, Überlauf und fps bei 1280 und 1920.
+ * Raum B: Auswertung mit Messing-Krone bei beiden Größen.
  */
 import { chromium } from "playwright";
 
@@ -17,88 +18,122 @@ async function post(path, body) {
   return response.json();
 }
 
-const { code, players } = await post("/api/dev/schleuse", { op: "aufbau" });
-console.log("Raum", code, players.map((player) => player.name).join(", "));
+async function state(code) {
+  const response = await fetch(`${BASE}/api/spiele/${code}/state?view=tv`);
+  if (!response.ok) throw new Error(`state: ${response.status}`);
+  return response.json();
+}
 
-const browser = await chromium.launch();
-const tv1280 = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-const tv1920 = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-const pad = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+async function fpsFor(page, label) {
+  const value = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let frames = 0;
+        const start = performance.now();
+        const step = (now) => {
+          frames += 1;
+          if (now - start < 3_000) requestAnimationFrame(step);
+          else resolve(Math.round((frames / (now - start)) * 10_000) / 10);
+        };
+        requestAnimationFrame(step);
+      }),
+  );
+  console.log(`fps ${label}:`, value);
+  return value;
+}
 
-await tv1280.addStyleTag({ content: "nextjs-portal{display:none!important}" });
-await tv1920.addStyleTag({ content: "nextjs-portal{display:none!important}" });
-
-const tvUrl = `${BASE}/spiele/familieparty/${code}/tv`;
-await tv1280.goto(tvUrl, { waitUntil: "domcontentloaded" });
-await tv1920.goto(tvUrl, { waitUntil: "domcontentloaded" });
-await tv1280.getByText("Schleusen-Wärter").first().waitFor({ timeout: 20_000 });
-await tv1920.getByText("Schleusen-Wärter").first().waitFor({ timeout: 20_000 });
-
-// Kurz alle vier drücken: unterschiedliche Pegel, dann sofort loslassen.
-await Promise.all(
-  players.map(async (player, index) => {
-    await sleep(index * 250);
-    await post("/api/dev/schleuse", { op: "eingabe", code, playerId: player.id, action: "hold" });
-  }),
-);
-await sleep(1_500);
-await Promise.all(
-  players.map((player) => post("/api/dev/schleuse", { op: "eingabe", code, playerId: player.id, action: "release" })),
-);
-
-await tv1280.screenshot({ path: "docs/screenshots/schleuse-horkheim-tv-1280x720.png" });
-await tv1920.screenshot({ path: "docs/screenshots/schleuse-horkheim-tv-1920x1080.png" });
-
-await pad.goto(`${BASE}/dev/schleuse-horkheim/pad?code=${code}&player=p:sim-3`, { waitUntil: "domcontentloaded" });
-await pad.getByText("Schleusen-Wärter").first().waitFor({ timeout: 20_000 });
-await pad.waitForFunction(
-  () => {
-    const meter = document.querySelector('[role="meter"]');
-    return meter !== null && Number(meter.getAttribute("aria-valuenow")) > 0;
-  },
-  { timeout: 15_000 },
-);
-await sleep(400);
-await pad.addStyleTag({ content: "nextjs-portal{display:none!important}" });
-await pad.screenshot({ path: "docs/screenshots/schleuse-horkheim-pad-390x844.png" });
-
-// Zweite Dosierung: jede Person landet anders nah an der Marke.
-const current = await (await fetch(`${BASE}/api/spiele/${code}/state?view=tv`)).json();
-const chambers = current.familieparty.minigame.tv.sluice.chambers;
-const desired = { "p:sim-1": 63.6, "p:sim-2": 66.4, "p:sim-3": 58.2, "p:sim-4": 76.0 };
-await Promise.all(
-  players.map(async (player) => {
-    const chamber = chambers.find((entry) => entry.playerId === player.id);
-    if (!chamber || chamber.spilled) return;
-    // 0,16 s für den Weg des Loslassens wieder abziehen.
-    const seconds = Math.max(0.18, (desired[player.id] - chamber.fill) / 18.5 - 0.16);
+async function dose(code, players, desired) {
+  for (const player of players) {
+    const current = await state(code);
+    const chamber = current.familieparty.minigame.tv.sluice.chambers.find(
+      (entry) => entry.playerId === player.id,
+    );
+    if (!chamber || chamber.spilled) continue;
+    const seconds = Math.max(0.12, (desired[player.id] - chamber.fill) / 18.5 - 0.14);
     await post("/api/dev/schleuse", { op: "eingabe", code, playerId: player.id, action: "hold" });
     await sleep(seconds * 1000);
     await post("/api/dev/schleuse", { op: "eingabe", code, playerId: player.id, action: "release" });
-  }),
-);
+    await sleep(120);
+  }
+}
 
-// fps: vier Sekunden Bildtakt am 1920er TV, während die Szene läuft.
-const fps = await tv1920.evaluate(
-  () =>
-    new Promise((resolve) => {
-      let frames = 0;
-      const start = performance.now();
-      const step = (now) => {
-        frames += 1;
-        if (now - start < 4_000) requestAnimationFrame(step);
-        else resolve(Math.round((frames / (now - start)) * 10_000) / 10);
-      };
-      requestAnimationFrame(step);
+const browser = await chromium.launch();
+
+/* ---------- Raum A: Szene, Überlauf, fps ---------- */
+{
+  const { code, players } = await post("/api/dev/schleuse", { op: "aufbau" });
+  console.log("Raum A", code, players.map((player) => player.name).join(", "));
+
+  const tv1280 = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const tv1920 = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  for (const page of [tv1280, tv1920]) {
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    await page.goto(`${BASE}/spiele/familieparty/${code}/tv`, { waitUntil: "domcontentloaded" });
+    await page.getByText("Schleusen-Wärter").first().waitFor({ timeout: 30_000 });
+  }
+  await sleep(4_200); // Countdown vorbei
+
+  await Promise.all(
+    players.map(async (player, index) => {
+      await sleep(index * 450);
+      await post("/api/dev/schleuse", { op: "eingabe", code, playerId: player.id, action: "hold" });
     }),
-);
-console.log("fps 1920x1080:", fps);
+  );
+  await sleep(2_050);
+  await tv1280.screenshot({ path: "docs/screenshots/schleuse-horkheim-tv-1280x720.png" });
+  await tv1920.screenshot({ path: "docs/screenshots/schleuse-horkheim-tv-1920x1080.png" });
 
-// Warten, bis die 5-Sekunden-Auswertung steht.
-await tv1920.getByText("Trostpunkte +2").first().waitFor({ timeout: 60_000 });
-await tv1920.screenshot({ path: "docs/screenshots/schleuse-horkheim-result-1920x1080.png" });
-await tv1280.screenshot({ path: "docs/screenshots/schleuse-horkheim-result-1280x720.png" });
-const resultText = await tv1280.locator("section").filter({ hasText: "Schleusen-Wärter" }).last().innerText();
-console.log(resultText.replace(/\n+/g, " · ").slice(0, 700));
+  const fps1280 = await fpsFor(tv1280, "1280x720");
+  const fps1920 = await fpsFor(tv1920, "1920x1080");
+  console.log(`fps-Paar: ${fps1280} / ${fps1920}`);
+
+  // Alle vier laufen jetzt über: Wasser bis zur Kante und darüber.
+  await tv1280.locator('li[data-spilled="true"]').first().waitFor({ timeout: 20_000 });
+  await sleep(400);
+  await tv1280.screenshot({ path: "docs/screenshots/schleuse-horkheim-ueberlauf-1280x720.png" });
+  await tv1920.screenshot({ path: "docs/screenshots/schleuse-horkheim-ueberlauf-1920x1080.png" });
+
+  const spilled = await tv1280.locator('li[data-spilled="true"]').count();
+  console.log("Kammern über der Kante:", spilled);
+
+  await Promise.all(
+    players.map((player) => post("/api/dev/schleuse", { op: "eingabe", code, playerId: player.id, action: "release" })),
+  );
+  await tv1280.close();
+  await tv1920.close();
+}
+
+/* ---------- Raum B: Auswertung mit Krone ---------- */
+{
+  const { code, players } = await post("/api/dev/schleuse", { op: "aufbau" });
+  console.log("Raum B", code, players.map((player) => player.name).join(", "));
+
+  const tv1280 = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const tv1920 = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  for (const page of [tv1280, tv1920]) {
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    await page.goto(`${BASE}/spiele/familieparty/${code}/tv`, { waitUntil: "domcontentloaded" });
+    await page.getByText("Schleusen-Wärter").first().waitFor({ timeout: 30_000 });
+  }
+  await sleep(4_200);
+
+  await dose(code, players, { "p:sim-1": 63.3, "p:sim-2": 64.15, "p:sim-3": 61.0, "p:sim-4": 74.0 });
+  const near = await state(code);
+  console.log(
+    "Pegel:",
+    near.familieparty.minigame.tv.sluice.chambers
+      .map((chamber) => `${chamber.name} ${chamber.fill}`)
+      .join(" · "),
+  );
+
+  await tv1920.getByText(/Trostpunkte \+2/).first().waitFor({ timeout: 60_000 });
+  await tv1280.screenshot({ path: "docs/screenshots/schleuse-horkheim-result-1280x720.png" });
+  await tv1920.screenshot({ path: "docs/screenshots/schleuse-horkheim-result-1920x1080.png" });
+
+  const result = await tv1280.locator("section").filter({ hasText: "Schleusen-Wärter" }).last().innerText();
+  console.log(result.replace(/\n+/g, " · ").slice(0, 600));
+  await tv1280.close();
+  await tv1920.close();
+}
 
 await browser.close();

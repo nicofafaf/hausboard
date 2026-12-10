@@ -1,449 +1,626 @@
-/* Schleuse Horkheim: dunkles Teal-Schwarz, Messing, warmes Licht. */
+/* Schleuse Horkheim: ein Bauwerk über die ganze Breite, kein Kartenraster. */
 
 .scene {
   --ink: #0b0d10;
-  height: 100%;
   --brass: #c9a227;
   --warm: #f2efe9;
-  --teal: #12312f;
-  --water: #3f9c93;
   --water-hi: #8fe3d6;
+  --water: #3f9c93;
   position: relative;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  gap: clamp(10px, 1.4vw, 20px);
-  min-height: min(78vh, 760px);
-  padding: clamp(16px, 2.2vw, 34px) clamp(18px, 2.8vw, 44px) clamp(14px, 1.8vw, 26px);
-  border-radius: 20px;
-  border: 1px solid rgba(201, 162, 39, 0.28);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  min-height: min(68vh, 700px);
+  padding: 10px 18px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 162, 39, 0.22);
   background:
-    radial-gradient(ellipse at 50% -10%, rgba(242, 239, 233, 0.12), transparent 55%),
-    radial-gradient(ellipse at 12% 110%, rgba(47, 127, 122, 0.25), transparent 60%),
-    linear-gradient(180deg, #0e1417 0%, var(--ink) 55%, #080a0c 100%);
+    radial-gradient(ellipse at 50% -8%, rgba(255, 214, 150, 0.3), transparent 46%),
+    radial-gradient(ellipse at 50% 118%, rgba(47, 127, 122, 0.2), transparent 60%),
+    linear-gradient(180deg, #131b1e 0%, var(--ink) 58%, #070a0b 100%);
   color: var(--warm);
   overflow: hidden;
   isolation: isolate;
-}
-
-.scene::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    repeating-linear-gradient(90deg, rgba(201, 162, 39, 0.05) 0 1px, transparent 1px 90px),
-    repeating-linear-gradient(0deg, rgba(242, 239, 233, 0.03) 0 1px, transparent 1px 90px);
-  mask-image: radial-gradient(ellipse at center, black, transparent 78%);
-  pointer-events: none;
 }
 
 .head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 18px;
+  gap: 16px;
 }
 
 .kicker {
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   color: var(--brass);
-  font-size: clamp(15px, 1.05vw, 18px);
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
 }
 
 .title {
   margin: 0;
-  font-family: var(--font-head, "Georgia", serif);
-  font-size: clamp(38px, 4.2vw, 64px);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: clamp(26px, 2vw, 32px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.headRight {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.practiceChip {
+  margin: 0;
+  padding: 5px 14px;
+  border: 1px solid var(--brass);
+  border-radius: 999px;
+  background: rgba(201, 162, 39, 0.14);
+  color: var(--warm);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .clockBox {
   display: grid;
   justify-items: end;
-  gap: 2px;
 }
 
 .clockLabel {
-  color: rgba(242, 239, 233, 0.66);
-  font-size: 15px;
-  letter-spacing: 0.14em;
+  color: rgba(242, 239, 233, 0.6);
+  font-size: 16px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .clock {
-  font-variant-numeric: tabular-nums;
-  font-size: clamp(38px, 3.6vw, 56px);
+  font-size: clamp(34px, 3vw, 44px);
   font-weight: 700;
   line-height: 1;
   color: var(--brass);
-  text-shadow: 0 0 24px rgba(201, 162, 39, 0.35);
-}
-
-.clock.isUrgent {
-  color: #f0b46a;
-  animation: pulse 1s ease-in-out infinite;
-}
-
-.bar {
-  position: relative;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(242, 239, 233, 0.12);
-  overflow: hidden;
-}
-
-.barFill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #3f9c93, var(--brass));
-  transition: width 220ms linear;
-}
-
-.barMark {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  left: 52%;
-  width: 2px;
-  background: rgba(201, 162, 39, 0.7);
-}
-
-.intro {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-
-.instruction {
-  margin: 0;
-  font-size: clamp(20px, 1.55vw, 26px);
-  color: rgba(242, 239, 233, 0.86);
-}
-
-.detail {
-  margin: 0;
-  font-size: clamp(16px, 1.1vw, 19px);
-  color: rgba(242, 239, 233, 0.6);
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 22px rgba(201, 162, 39, 0.3);
 }
 
-.practiceChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--brass);
-  background: rgba(201, 162, 39, 0.16);
-  color: var(--warm);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+/* --- Das Bauwerk ------------------------------------------------------- */
+
+.werk {
+  position: relative;
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 62px;
+  min-height: 0;
+  padding-top: 26px;
+  padding-bottom: 20px;
 }
 
-.chambers {
+.gelaender {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  height: 22px;
+  background:
+    repeating-linear-gradient(90deg, rgba(8, 12, 13, 0.9) 0 3px, transparent 3px 46px),
+    linear-gradient(180deg, transparent 55%, rgba(8, 12, 13, 0.55) 100%);
+  pointer-events: none;
+}
+
+.kanal {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  height: 20px;
+  background:
+    linear-gradient(180deg, rgba(230, 255, 250, 0.9) 0 2px, rgba(143, 227, 214, 0.4) 2px 6px, transparent 12px),
+    linear-gradient(180deg, #3a9a92 0%, #1d615d 38%, #0a2c2a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 -1px 0 rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* Mauerwerk: zwei versetzte Steinreihen plus warmes Licht von oben. */
+.werk::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgba(242, 239, 233, 0.09), transparent 14%),
+    repeating-linear-gradient(0deg, rgba(6, 10, 11, 0.7) 0 3px, rgba(255, 255, 255, 0) 3px 32px),
+    repeating-linear-gradient(90deg, rgba(6, 10, 11, 0.55) 0 3px, rgba(255, 255, 255, 0) 3px 72px),
+    linear-gradient(180deg, #5b686d 0%, #414c50 22%, #2c363a 58%, #161f21 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(242, 239, 233, 0.14),
+    inset 0 -26px 50px rgba(0, 0, 0, 0.72);
+}
+
+.werk::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 14px;
+  z-index: 1;
+  background: linear-gradient(180deg, #0c1416, #060a0b);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.7);
+}
+
+.holm {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  height: 5px;
+  z-index: 3;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f0d77a, #a5841f 55%, #6c5513);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* Die beiden Endtore der Schleuse. */
+.torBlock {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(0deg, rgba(3, 6, 7, 0.5) 0 3px, transparent 3px 42px),
+    linear-gradient(90deg, #3d474b, #2a3437 55%, #1a2325);
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.8),
+    inset 0 2px 0 rgba(242, 239, 233, 0.12);
+}
+
+.torBlock:first-of-type {
+  border-radius: 4px 0 0 4px;
+}
+
+.torFluegel {
+  position: absolute;
+  inset: 36% 8px 10px;
+  border: 3px solid #a5841f;
+  background:
+    linear-gradient(180deg, transparent 13%, rgba(201, 162, 39, 0.9) 13% 16%, transparent 16% 45%, rgba(201, 162, 39, 0.9) 45% 48%, transparent 48% 83%, rgba(201, 162, 39, 0.9) 83% 86%, transparent 86%),
+    linear-gradient(90deg, transparent 47%, rgba(201, 162, 39, 0.55) 47% 53%, transparent 53%),
+    linear-gradient(180deg, rgba(255, 214, 150, 0.18), transparent 30%),
+    linear-gradient(90deg, #244044, #2d4f53 50%, #1a3236);
+  box-shadow:
+    inset 0 0 0 3px rgba(0, 0, 0, 0.45),
+    inset 0 0 22px rgba(0, 0, 0, 0.75),
+    0 0 0 5px rgba(5, 9, 10, 0.5);
+  transition: transform 1200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.torBlock[data-open="true"] .torFluegel {
+  transform: translateY(-97%);
+}
+
+.torFluegel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(45deg, transparent 47%, rgba(201, 162, 39, 0.4) 47% 53%, transparent 53%),
+    linear-gradient(-45deg, transparent 47%, rgba(201, 162, 39, 0.4) 47% 53%, transparent 53%),
+    linear-gradient(180deg, rgba(255, 214, 150, 0.1), transparent 40%);
+}
+
+.torFluegel::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  border: 4px solid #c9a227;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(5, 9, 10, 0.9) 40%, transparent 42%);
+  box-shadow: inset 0 0 0 2px rgba(5, 9, 10, 0.6), 0 0 10px rgba(201, 162, 39, 0.4);
+}
+
+.torLicht {
+  position: absolute;
+  inset: 36% 9px 10px;
+  background: linear-gradient(180deg, rgba(240, 190, 110, 0.85), rgba(120, 90, 30, 0.15));
+  opacity: 0;
+  transition: opacity 700ms ease 500ms;
+}
+
+.torBlock[data-open="true"] .torLicht {
+  opacity: 1;
+}
+
+.kammern {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(8px, 1vw, 18px);
+  min-height: 0;
   margin: 0;
   padding: 0;
   list-style: none;
+  z-index: 2;
+}
+
+.kammer {
+  position: relative;
+  display: grid;
+  grid-template-rows: 56px minmax(0, 1fr) 42px;
+  min-width: 0;
   min-height: 0;
 }
 
-.chamber {
-  display: grid;
-  grid-template-rows: auto auto minmax(150px, 1fr) auto auto;
-  gap: 8px;
-  min-width: 0;
-  padding: clamp(8px, 0.8vw, 14px);
-  border-radius: 14px;
-  border: 1px solid rgba(242, 239, 233, 0.1);
-  background: linear-gradient(180deg, rgba(18, 26, 28, 0.92), rgba(9, 12, 14, 0.94));
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
-  transition: border-color 200ms ease, box-shadow 220ms ease;
+.kammer + .kammer {
+  border-left: 16px solid #2d383c;
+  box-shadow:
+    inset 3px 0 6px -2px rgba(242, 239, 233, 0.16),
+    inset -3px 0 8px -2px rgba(0, 0, 0, 0.9);
 }
 
-.chamber:focus-visible {
+.kammer:focus-visible {
   outline: 3px solid var(--brass);
-  outline-offset: 3px;
+  outline-offset: -3px;
 }
 
-.chamber.isFlowing {
-  border-color: rgba(143, 227, 214, 0.6);
-  box-shadow: 0 0 0 1px rgba(143, 227, 214, 0.25), 0 18px 40px rgba(0, 0, 0, 0.4);
-}
-
-.chamber.isClose {
-  border-color: var(--brass);
-  box-shadow: 0 0 28px rgba(201, 162, 39, 0.32);
-}
-
-.chamber.isSpilled {
-  border-color: #c76a4a;
-}
-
-.chamber.isWinner {
-  border-color: var(--brass);
-  background: linear-gradient(180deg, rgba(58, 46, 14, 0.9), rgba(12, 12, 10, 0.95));
-  box-shadow: 0 0 46px rgba(201, 162, 39, 0.38);
-}
-
-.cardHead {
+/* Steg über der Kammer: Name, Zentimeter, Einlass. */
+.steg {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+  padding: 6px 10px 4px;
   min-width: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 224, 168, 0.13), transparent 62%),
+    repeating-linear-gradient(0deg, rgba(6, 10, 11, 0.55) 0 2px, transparent 2px 26px),
+    repeating-linear-gradient(90deg, rgba(6, 10, 11, 0.4) 0 2px, transparent 2px 58px),
+    linear-gradient(180deg, #4d595e 0%, #394448 62%, #2c363a 100%);
+  border-top: 1px solid rgba(242, 239, 233, 0.22);
+  border-bottom: 2px solid rgba(4, 7, 8, 0.85);
+  box-shadow: inset 0 -1px 0 rgba(242, 239, 233, 0.09), inset 0 2px 0 rgba(255, 240, 205, 0.12);
 }
 
 .name {
   margin: 0;
   overflow: hidden;
-  font-size: clamp(26px, 1.75vw, 30px);
+  font-size: 28px;
   font-weight: 650;
+  line-height: 1.05;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.crown {
-  color: var(--brass);
-  font-size: 15px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.value {
+.pegel {
+  margin: 0;
   display: flex;
   align-items: baseline;
   gap: 6px;
-  margin: 0;
+  color: var(--warm);
   font-variant-numeric: tabular-nums;
-}
-
-.value strong {
-  font-size: clamp(34px, 2.9vw, 46px);
-  font-weight: 700;
   line-height: 1;
 }
 
-.value span {
-  font-size: clamp(18px, 1.2vw, 22px);
-  color: rgba(242, 239, 233, 0.6);
+.pegel strong {
+  font-size: 40px;
+  font-weight: 700;
 }
 
-.markChip {
+.pegel small {
+  margin-left: 3px;
+  font-size: 26px;
+  color: rgba(242, 239, 233, 0.62);
+}
+
+.pegel[data-close="true"] strong {
+  color: #f4d97a;
+  text-shadow: 0 0 18px rgba(201, 162, 39, 0.5);
+}
+
+/* Der Einlass: zwei kleine Klappen, die beim Halten aufgehen. */
+.einlass {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  z-index: 6;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0;
-  padding: 3px 10px;
-  border-radius: 8px;
-  border: 1px dashed rgba(201, 162, 39, 0.7);
-  background: rgba(201, 162, 39, 0.1);
-  color: var(--warm);
-  font-size: 28px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
+  width: 34px;
+  height: 10px;
+  transform: translateX(-50%);
+  gap: 2px;
 }
 
-.markChip em {
-  font-style: normal;
-  color: var(--brass);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-size: 0.82em;
+.einlass i {
+  flex: 1;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #e0c45c, #7c6314);
+  transform-origin: top center;
+  transition: transform 160ms ease;
 }
 
-.tube {
+.kammer[data-flowing="true"] .einlass i:first-child {
+  transform: rotateX(78deg);
+}
+
+.kammer[data-flowing="true"] .einlass i:last-child {
+  transform: rotateX(-78deg);
+}
+
+/* Der Schacht: Wasser, Marke, Tor. */
+.schacht {
   position: relative;
-  min-height: 150px;
-  border-radius: 10px 10px 3px 3px;
-  border: 2px solid rgba(201, 162, 39, 0.5);
-  background:
-    linear-gradient(180deg, rgba(6, 14, 16, 0.9), rgba(12, 32, 33, 0.85)),
-    repeating-linear-gradient(0deg, rgba(242, 239, 233, 0.08) 0 1px, transparent 1px 32px);
-  box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.6);
+  min-height: 0;
   overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(255, 214, 150, 0.28), transparent 58%),
+    linear-gradient(180deg, rgba(5, 9, 10, 0.1), rgba(3, 6, 7, 0.55) 78%),
+    repeating-linear-gradient(0deg, rgba(2, 5, 6, 0.55) 0 2px, transparent 2px 27px),
+    repeating-linear-gradient(90deg, rgba(2, 5, 6, 0.45) 0 2px, transparent 2px 56px),
+    linear-gradient(180deg, #3b484b 0%, #243033 48%, #0d1719 100%);
+  border-top: 5px solid #404c51;
+  box-shadow:
+    inset 0 10px 16px rgba(0, 0, 0, 0.85),
+    inset 0 2px 0 rgba(255, 240, 205, 0.16),
+    inset 7px 0 14px -6px rgba(0, 0, 0, 0.9);
+  contain: layout paint;
 }
 
-.ticks {
+.schacht::after {
+  content: "";
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 8;
   pointer-events: none;
-  color: rgba(242, 239, 233, 0.42);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.8), inset 0 2px 0 rgba(242, 239, 233, 0.05);
 }
 
-.tick {
+.wasser {
   position: absolute;
-  right: 4px;
-  transform: translateY(50%);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.tick::before {
-  content: "";
-  display: block;
-  width: 10px;
-  height: 1px;
-  background: rgba(242, 239, 233, 0.4);
-}
-
-.water {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: var(--fill, 0%);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--pegel, 0%);
   background:
-    linear-gradient(180deg, rgba(143, 227, 214, 0.95) 0%, rgba(63, 156, 147, 0.95) 18%, #1f5f5c 70%, #123c3a 100%);
-  box-shadow: 0 -6px 18px rgba(143, 227, 214, 0.35);
+    radial-gradient(ellipse at 50% 0%, rgba(255, 240, 205, 0.55), transparent 42%),
+    radial-gradient(ellipse at 50% 0%, rgba(236, 255, 251, 0.95) 0 2px, rgba(190, 245, 236, 0.5) 3px 7px, transparent 16px),
+    linear-gradient(180deg, rgba(120, 220, 208, 0.45), transparent 38%),
+    linear-gradient(180deg, rgba(8, 20, 20, 0.35) 0%, transparent 26%),
+    linear-gradient(180deg, #63c6ba 0%, #35a096 12%, #1f6f69 44%, #104a46 78%, #082c2a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -18px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
   will-change: height;
 }
 
-.water::before,
-.water::after {
+/* Zwei ruhige Wellenbänder auf der Oberfläche. */
+.wasser::before {
   content: "";
   position: absolute;
-  left: -50%;
-  right: -50%;
-  top: -7px;
+  top: -9px;
+  left: -40px;
+  right: -40px;
   height: 14px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(214, 250, 244, 0.9), rgba(143, 227, 214, 0.15) 70%, transparent 72%);
-  animation: drift 7s linear infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='14' viewBox='0 0 80 14'%3E%3Cpath d='M0 8 Q 10 1 20 8 T 40 8 T 60 8 T 80 8' fill='none' stroke='%23eafffb' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 80px 14px;
+  opacity: 0.9;
+  animation: welle 5.6s linear infinite;
 }
 
-.water::after {
+.wasser::after {
+  content: "";
+  position: absolute;
   top: -4px;
-  opacity: 0.5;
-  animation-duration: 11s;
-  animation-direction: reverse;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(236, 255, 251, 0.5), rgba(143, 227, 214, 0.12) 62%, transparent 78%);
 }
 
-.markLine {
+.kammer[data-flowing="true"] .wasser::before {
+  animation-duration: 2.6s;
+}
+
+/* Marke: eingravierte Messinglinie mit Zahl. */
+.marke {
   position: absolute;
   left: 0;
   right: 0;
   bottom: var(--mark, 58%);
-  z-index: 3;
+  z-index: 7;
   height: 0;
   border-top: 3px solid var(--brass);
-  box-shadow: 0 0 14px rgba(201, 162, 39, 0.7);
+  box-shadow:
+    0 -1px 0 rgba(0, 0, 0, 0.7),
+    0 2px 0 rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(201, 162, 39, 0.35);
+  pointer-events: none;
 }
 
-.markLine::before,
-.markLine::after {
+.marke span {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  padding: 1px 8px 2px;
+  border: 1px solid #6c5513;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #edd47a 0%, #c9a227 52%, #8a6c17 100%);
+  color: #16120a;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.35),
+    0 2px 4px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 243, 200, 0.35);
+}
+
+/* Einlauf: Wasser schießt von oben in die Kammer. */
+.schwall {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 6;
+  width: 12%;
+  height: calc(100% - var(--pegel, 0%));
+  transform: translateX(-50%);
+  background:
+    linear-gradient(90deg, transparent, rgba(210, 250, 243, 0.35) 30%, rgba(240, 255, 252, 0.7) 50%, rgba(210, 250, 243, 0.35) 70%, transparent),
+    linear-gradient(180deg, rgba(236, 255, 251, 0.7), rgba(143, 227, 214, 0.22));
+  filter: blur(2.8px);
+  opacity: 0;
+  transition: opacity 160ms linear;
+  pointer-events: none;
+}
+
+.kammer[data-flowing="true"] .schwall {
+  opacity: 0.38;
+}
+
+.spritzer {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  z-index: 7;
+  width: 120%;
+  height: 34px;
+  transform: translateX(-50%) scaleY(0.2);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, rgba(240, 255, 252, 0.95), rgba(160, 235, 224, 0.5) 48%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kammer[data-splash="true"] .spritzer {
+  animation: splash 620ms ease-out;
+}
+
+.schwall::after {
   content: "";
   position: absolute;
-  top: -7px;
-  width: 10px;
-  height: 10px;
-  background: var(--brass);
-  transform: rotate(45deg);
-}
-
-.markLine::before { left: -5px; }
-.markLine::after { right: -5px; }
-
-.gate {
-  position: absolute;
-  inset: auto 0 0 0;
-  z-index: 4;
-  display: flex;
-  height: 13%;
-  gap: 2px;
-  filter: drop-shadow(0 -2px 6px rgba(0, 0, 0, 0.5));
-}
-
-.gateLeaf {
-  flex: 1;
-  background:
-    repeating-linear-gradient(90deg, #8d6f19 0 3px, #c9a227 3px 14px, #a5841f 14px 18px);
-  border-top: 2px solid #f0d77a;
-  transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.gateLeaf:first-child { transform-origin: left center; }
-.gateLeaf:last-child { transform-origin: right center; }
-
-.chamber.isWinner .gateLeaf:first-child,
-.isResult .gateLeaf:first-child { transform: translateX(-102%); }
-.chamber.isWinner .gateLeaf:last-child,
-.isResult .gateLeaf:last-child { transform: translateX(102%); }
-
-.gateLight {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 16%;
-  background: linear-gradient(180deg, transparent, rgba(240, 180, 106, 0.55));
-  opacity: 0;
-  transition: opacity 600ms ease 400ms;
-}
-
-.isResult .gateLight,
-.chamber.isWinner .gateLight { opacity: 1; }
-
-.status {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 2.4em;
-  font-size: clamp(16px, 1.05vw, 19px);
-  line-height: 1.25;
-  color: rgba(242, 239, 233, 0.78);
-}
-
-.dot {
-  flex: none;
-  width: 10px;
-  height: 10px;
+  left: -60%;
+  right: -60%;
+  bottom: -7px;
+  height: 16px;
   border-radius: 50%;
-  background: rgba(242, 239, 233, 0.4);
+  background: radial-gradient(ellipse at 50% 50%, rgba(236, 255, 251, 0.75), rgba(143, 227, 214, 0.2) 55%, transparent 72%);
 }
 
-.isFlowing .dot { background: var(--water-hi); box-shadow: 0 0 10px var(--water-hi); }
-.isClose .dot { background: var(--brass); box-shadow: 0 0 12px var(--brass); }
-.isSpilled .dot { background: #c76a4a; }
-.isWinner .dot { background: var(--brass); }
-
-.plaque {
-  display: flex;
-  min-height: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0;
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(201, 162, 39, 0.45);
-  background: rgba(201, 162, 39, 0.12);
-  font-size: clamp(17px, 1.15vw, 21px);
-  font-variant-numeric: tabular-nums;
+/* Überlauf: eine Wasserwand läuft über die obere Kante. */
+.ueberlauf {
+  position: absolute;
+  top: 0;
+  left: -4%;
+  right: -4%;
+  z-index: 9;
+  height: 54px;
+  opacity: 0;
+  background:
+    linear-gradient(180deg, rgba(236, 255, 251, 0.95), rgba(143, 227, 214, 0.45) 26%, rgba(63, 156, 147, 0.12) 72%, transparent);
+  mask-image: linear-gradient(180deg, black 0%, black 52%, transparent 100%);
+  filter: blur(1.2px);
+  transition: opacity 250ms linear;
+  pointer-events: none;
 }
 
-.plaque strong {
+.ueberlauf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 2px 8px at 14% 34%, rgba(236, 255, 251, 0.9), transparent 70%),
+    radial-gradient(ellipse 2px 10px at 33% 58%, rgba(236, 255, 251, 0.75), transparent 70%),
+    radial-gradient(ellipse 3px 7px at 52% 26%, rgba(236, 255, 251, 0.85), transparent 70%),
+    radial-gradient(ellipse 2px 9px at 72% 51%, rgba(236, 255, 251, 0.7), transparent 70%),
+    radial-gradient(ellipse 2px 8px at 89% 31%, rgba(236, 255, 251, 0.8), transparent 70%);
+  animation: tropfen 0.9s linear infinite;
+}
+
+@keyframes tropfen {
+  0% { transform: translateY(-6px); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(26px); opacity: 0; }
+}
+
+.ueberlauf::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 0;
+  right: 0;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, rgba(240, 255, 252, 1), rgba(143, 227, 214, 0.45) 58%, transparent 74%);
+}
+
+.kammer[data-spilled="true"] .ueberlauf {
+  opacity: 1;
+}
+
+.kammer[data-spilled="true"] .schacht {
+  box-shadow: inset 0 0 40px rgba(143, 227, 214, 0.35), inset 0 10px 20px rgba(0, 0, 0, 0.7);
+}
+
+.kammer[data-winner="true"] .schacht {
+  box-shadow:
+    inset 0 0 60px rgba(201, 162, 39, 0.4),
+    inset 0 8px 14px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 2px rgba(201, 162, 39, 0.55);
+}
+
+/* Krone auf der Siegerkammer. */
+.krone {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  z-index: 12;
+  width: 66px;
+  height: 44px;
+  transform: translateX(-50%);
   color: var(--brass);
-  font-size: 1.1em;
+  filter: drop-shadow(0 0 14px rgba(201, 162, 39, 0.75));
+  animation: kronenlicht 2.4s ease-in-out infinite;
 }
 
-.plaque.isConsolation strong {
-  color: #f0b46a;
+/* Status an der Kammer, auf dem Stein. */
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 6px;
+  border-top: 2px solid rgba(4, 7, 8, 0.8);
+  background:
+    repeating-linear-gradient(0deg, rgba(6, 10, 11, 0.5) 0 2px, transparent 2px 24px),
+    repeating-linear-gradient(90deg, rgba(6, 10, 11, 0.4) 0 2px, transparent 2px 62px),
+    linear-gradient(180deg, #3b464a, #263034 70%, #1a2326);
+  color: #f0e8d8;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
+  font-size: 28px;
+  line-height: 1.05;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kammer[data-spilled="true"] .status {
+  color: #f0a98a;
+}
+
+.kammer[data-winner="true"] .status {
+  color: #f4d97a;
+  font-weight: 700;
 }
 
 .foot {
@@ -452,33 +629,38 @@
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
+  min-height: 34px;
 }
 
 .hint {
   margin: 0;
-  font-size: clamp(16px, 1.05vw, 19px);
-  color: rgba(242, 239, 233, 0.62);
+  font-size: 22px;
+  color: rgba(242, 239, 233, 0.66);
 }
 
 .solution {
   margin: 0;
-  font-size: clamp(19px, 1.3vw, 23px);
+  font-size: 30px;
+  font-weight: 650;
   color: var(--warm);
+}
+
+.solution strong {
+  color: #f4d97a;
 }
 
 .tools {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
-  flex-wrap: wrap;
 }
 
 .toolButton {
-  min-height: 44px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  border: 1px solid rgba(201, 162, 39, 0.55);
-  background: rgba(201, 162, 39, 0.1);
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  background: rgba(201, 162, 39, 0.08);
   color: var(--warm);
   font: inherit;
   font-size: 16px;
@@ -491,94 +673,118 @@
 }
 
 .toolButton[aria-pressed="true"] {
-  background: rgba(201, 162, 39, 0.34);
+  background: rgba(201, 162, 39, 0.3);
 }
 
+/* Countdown über der Szene. */
 .countdown {
   position: absolute;
   inset: 0;
   z-index: 20;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at center, rgba(11, 13, 16, 0.72), rgba(8, 10, 12, 0.94));
-  backdrop-filter: blur(3px);
+  background: radial-gradient(circle at center, rgba(11, 13, 16, 0.55), rgba(8, 10, 12, 0.92));
+  backdrop-filter: blur(2px);
   text-align: center;
 }
 
 .countdownInner {
   display: grid;
   justify-items: center;
-  gap: 10px;
+  gap: 6px;
 }
 
 .countdownNumber {
-  font-size: clamp(120px, 20vw, 260px);
+  font-size: clamp(110px, 18vw, 230px);
   font-weight: 700;
   line-height: 0.86;
   color: var(--warm);
-  text-shadow: 0 0 60px rgba(201, 162, 39, 0.4);
+  text-shadow: 0 0 60px rgba(201, 162, 39, 0.45);
   font-variant-numeric: tabular-nums;
 }
 
 .countdownText {
   margin: 0;
   color: var(--brass);
-  font-size: clamp(22px, 2vw, 32px);
+  font-size: 28px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
 .countdownHint {
   margin: 0;
-  font-size: clamp(17px, 1.25vw, 22px);
+  font-size: 22px;
   color: rgba(242, 239, 233, 0.72);
 }
 
-.spillNote {
-  color: #e79a7a;
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes welle {
+  from { background-position-x: 0; }
+  to { background-position-x: 80px; }
+}
+
+@keyframes splash {
+  0% { opacity: 0.95; transform: translateX(-50%) scaleY(0.35) scaleX(1); }
+  45% { opacity: 0.8; transform: translateX(-50%) scaleY(1.15) scaleX(1.12); }
+  100% { opacity: 0; transform: translateX(-50%) scaleY(1.4) scaleX(1.3); }
 }
 
 @keyframes drift {
-  from { transform: translateX(-8%); }
-  to { transform: translateX(8%); }
+  from { transform: translateX(-6%); }
+  to { transform: translateX(6%); }
 }
 
-@keyframes pulse {
-  50% { opacity: 0.55; }
+@keyframes jet {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 32px, 0 0; }
+}
+
+@keyframes spill {
+  from { background-position: 0 0; }
+  to { background-position: 0 64px; }
+}
+
+@keyframes kronenlicht {
+  50% { filter: drop-shadow(0 0 26px rgba(255, 214, 130, 1)); transform: translateX(-50%) translateY(-3px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .water::before,
-  .water::after { animation: none; }
-  .gateLeaf { transition: none; }
-  .clock.isUrgent { animation: none; }
-  .barFill { transition: none; }
+  .wasser::before,
+  .schwall,
+  .ueberlauf::after,
+  .krone { animation: none; }
+  .torFluegel,
+  .tor i { transition: none; }
 }
 
 @media (max-height: 800px) {
-  .scene { padding: 14px 22px 12px; gap: 8px; }
-  .title { font-size: clamp(30px, 3vw, 44px); }
-  .clock { font-size: 34px; }
-  .kicker { font-size: 12px; }
-  .instruction { font-size: 17px; }
-  .detail { font-size: 14px; }
+  .scene { min-height: min(66vh, 560px); padding: 8px 14px 6px; }
+  .title { font-size: 26px; }
+  .clock { font-size: 36px; }
+  .kicker { font-size: 14px; }
+  .pegel strong { font-size: 36px; }
+  .pegel small { font-size: 24px; }
   .name { font-size: 26px; }
-  .value strong { font-size: 40px; }
-  .status { font-size: 17px; }
-  .tube { min-height: 130px; }
-  .chamber { grid-template-rows: auto auto minmax(130px, 1fr) auto auto; padding: 8px; gap: 5px; }
-  .hint, .solution { font-size: 14px; }
-  .toolButton { min-height: 34px; padding: 6px 10px; font-size: 13px; }
-  .practiceChip { font-size: 13px; padding: 4px 10px; }
+  .status { font-size: 26px; }
+  .marke span { font-size: 26px; }
+  .hint { font-size: 20px; }
+  .solution { font-size: 26px; }
+  .kammer { grid-template-rows: 50px minmax(0, 1fr) 38px; }
+  .marke span { font-size: 24px; }
 }
 
-@media (max-width: 1100px) {
-  .chambers { gap: 8px; }
-  .status { font-size: 15px; }
-  .markChip { font-size: 28px; }
-}
-
-@media (max-width: 860px) {
-  .chambers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .scene { min-height: 0; }
+@media (max-width: 900px) {
+  .kammern { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .werk { grid-template-columns: 34px minmax(0, 1fr) 34px; }
 }

@@ -842,6 +842,24 @@ Eintrag, danach zurück in die Lobby.
 Das erste Minispiel in voller Ausführung: eigene Bühne am TV, eigener
 Controller am Handy, Server bleibt die einzige Wahrheit.
 
+### Bühne
+
+- Ein durchgehendes Bauwerk über die ganze Breite: Mauerwerk mit Fugen,
+  Steinpfeiler zwischen den Kammern, zwei Endtore mit Messingrad, ein Kanal
+  am Fuß und eine Messingleiste auf der Krone. Keine Karten, keine Panels.
+- Jede Kammer ist ein Schacht im Gemäuer. Das Wasser steigt mit dem Pegel,
+  trägt eine bewegte Wellenlinie und wirft warmes Licht zurück.
+- Die Marke ist eine eingravierte Messinglinie mit Platte „64“ am Gemäuer.
+- Beim Halten öffnet sich der Einlass über der Kammer, ein Strahl fällt ins
+  Wasser. Beim Loslassen spritzt es kurz auf.
+- Bei 110 cm steht das Wasser an der Oberkante, läuft über die Kante und
+  tropft die Wand hinab. Die Kammer gilt als übergelaufen.
+- In der Auswertung heben sich beide Endtore, warmes Licht fällt ein, die
+  Siegerkammer bekommt eine Messing-Krone und einen Lichtkegel. Darunter
+  stehen Rang und Abweichung, darunter die kurze Rangliste.
+- Alle Texte an der Kammer bleiben mindestens 28 px; die Zentimeter stehen
+  groß am Steg, Name und Rest klein.
+
 ### Regel
 
 - Vier Kammern, eine Marke bei **64 cm** auf einer Skala bis 110 cm.
@@ -872,9 +890,11 @@ Controller am Handy, Server bleibt die einzige Wahrheit.
 - TV: Kammern sind fokussierbar, Pfeiltasten wechseln zwischen ihnen,
   Ton-Knopf und Skip-Knopf sind Tastaturziele mit 44 px.
 - Farbe ist nie die einzige Information: jede Kammer nennt ihren Stand als
-  Text („19 cm unter der Marke“, „übergelaufen“).
-- `prefers-reduced-motion` stoppt Wasserwellen und Tor-Animation.
-- Ton ist WebAudio (Wasserrauschen, Messing-Akkord am Ende) und abschaltbar.
+  Text („19 cm unter“, „an der Marke“, „übergelaufen“, im Ergebnis
+  „1. · 0,4 cm“).
+- `prefers-reduced-motion` stoppt Wasserwellen, Schwall und Krone.
+- Ton ist WebAudio und abschaltbar: Wasserrauschen, Tor-Rumpeln beim Öffnen,
+  Schwall beim Überlauf, Signal beim Erreichen der Marke, Akkord am Ende.
 
 ### Belege
 
@@ -884,11 +904,12 @@ Controller am Handy, Server bleibt die einzige Wahrheit.
   David 92,2 cm (28,2). Sieg Anna, Trostpunkte David.
 - Screenshot-Lauf: Bernd 64,0 cm (0,1 cm daneben), Anna 60 (4,4),
   David 72 (7,9), Clara 56 (8,1).
-- fps am TV bei 1920 × 1080: **59,3** (57,4–59,4 in drei Läufen, 4 Sekunden
-  rAF-Messung im laufenden Spiel).
+- fps am TV, 4 Sekunden rAF-Messung mit vier laufenden Kammern:
+  **58,0 bei 1280 × 720** und **60,1 bei 1920 × 1080** (Ziel ≥ 50).
 - Bilder in `docs/screenshots/`: `schleuse-horkheim-tv-1280x720.png`,
-  `-tv-1920x1080.png`, `-pad-390x844.png`, `-result-1280x720.png`,
-  `-result-1920x1080.png`, `-proberunde-1280x720.png`.
+  `-tv-1920x1080.png`, `-ueberlauf-1280x720.png`, `-ueberlauf-1920x1080.png`,
+  `-result-1280x720.png`, `-result-1920x1080.png`, `-pad-390x844.png`,
+  `-proberunde-1280x720.png`.
 
 ### Dateien
 
