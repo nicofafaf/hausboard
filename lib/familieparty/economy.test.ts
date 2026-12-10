@@ -126,7 +126,7 @@ describe("FamilieParty – Wirtschaft", () => {
     expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS + 3);
     expect(room.inventory[nico.id]).toEqual([]);
     expect(room.lastItemUse?.text).toContain("Abkürzung");
-    expect(room.lastItemUse?.text).toContain("Horkheim");
+    expect(room.lastItemUse?.text).toContain("Wartberg");
   });
 
   it("lässt das Bukowski-Armband am Nachtfeld mindestens 3 würfeln", () => {

@@ -47,7 +47,7 @@ describe("FamilieParty – Gabelung als Phase", () => {
       "local-ballei",
       "local-scheuerberg",
     ]);
-    expect(room.junction?.options.find((option) => option.to === "local-scheuerberg")?.cost).toBe(0);
+    expect(room.junction?.options.find((option) => option.to === "local-scheuerberg")?.cost).toBe(2);
   });
 
   it("nimmt an der Stadtpark-Gabelung den Hauptweg", () => {
@@ -58,13 +58,13 @@ describe("FamilieParty – Gabelung als Phase", () => {
     expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS + 1);
   });
 
-  it("nimmt an der Stadtpark-Gabelung den kurzen Neckarsteg ohne Maut", () => {
+  it("nimmt an der Stadtpark-Gabelung den kurzen Neckarsteg für zwei Taler", () => {
     const room = chooseFamiliePartyJunction(atStadtpark(), nico.id, "local-scheuerberg", T + 10_000);
     expect(room.positions[nico.id]).toBe("local-scheuerberg");
     expect(room.phase).toBe("feld");
     expect(room.lastMove?.shortcut).toContain("Neckarsteg");
-    // Kurzer Weg, keine Maut, dafür der Zoll statt Shop und Duell.
-    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS);
+    // Kurzer Weg für zwei Taler, dafür der Zoll statt Shop und Duell.
+    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS - 2);
     expect(room.zoll?.playerId).toBe(nico.id);
   });
 
@@ -88,9 +88,9 @@ describe("FamilieParty – Gabelung als Phase", () => {
   it("nimmt an der Bukowski-Gabelung den Schlüsselfund", () => {
     const room = chooseFamiliePartyJunction(atBukowski(), nico.id, "schluesselfund-rostig", T + 10_000);
     expect(room.positions[nico.id]).toBe("schluesselfund-rostig");
-    // Der kurze Steg kostet keine Maut, überspringt Schlüssel und Duell.
+    // Der Wartberg-Pfad kostet zwei Taler und überspringt Schlüssel und Duell.
     expect(room.keys[nico.id].rostig).toBe(0);
-    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS + 3);
+    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS + 3 - 2);
   });
 
   it("lehnt eine doppelte Wahl ab", () => {

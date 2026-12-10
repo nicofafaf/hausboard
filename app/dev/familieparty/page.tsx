@@ -96,6 +96,23 @@ export default async function DevFamiliePartyPage({
               Date.now(),
             );
           }
+          if (aktion === "gabelung-neckarsteg" || aktion === "gabelung-wartberg") {
+            // Für den Lesetest: exakt auf die Gabelung setzen, ohne Aufwind.
+            const next = structuredClone(fp);
+            next.leaderIds = [spieler];
+            next.positions[spieler] =
+              aktion === "gabelung-neckarsteg" ? "local-weindorf" : "schluesselfund-golden";
+            next.routeChoices[spieler] = "main";
+            next.phase = "wurf";
+            next.junction = null;
+            next.minigame = null;
+            return rollFamilieParty(
+              next,
+              spieler,
+              Date.now(),
+              dieRandom(1),
+            );
+          }
           if (aktion === "junction" && fp.phase === "gabelung") {
             const ziel = fp.junction?.options[0]?.to;
             return ziel ? chooseFamiliePartyJunction(fp, spieler, ziel, Date.now()) : current;
@@ -150,6 +167,8 @@ export default async function DevFamiliePartyPage({
           <Link href="?a=field">Feld</Link>
           <Link href="?a=junction">Weg</Link>
           <Link href="?a=aussetzen">Aussetzen</Link>
+          <Link href="?a=gabelung-neckarsteg">Gabelung Neckarsteg</Link>
+          <Link href="?a=gabelung-wartberg">Gabelung Wartberg</Link>
           <Link href="?a=zoll">Zoll</Link>
           <Link href="?a=zoll-open">Zoll öffnen</Link>
           <Link href="?a=zoll-zu">Zoll kassieren</Link>

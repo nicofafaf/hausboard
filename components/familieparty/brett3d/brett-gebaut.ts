@@ -283,6 +283,7 @@ export function uferkanten(): THREE.BufferGeometry {
 
 const MESSING_WEG = new THREE.Color("#c9a43a");
 const HOLZ_WEG = new THREE.Color("#8a6f45");
+const WARTBERG_WEG = new THREE.Color("#b09a72");
 
 /** Ein Wegband aus Abtastpunkten, mit fester Breite und Neigung nach oben. */
 function band(punkte: KursSample[], breite: number, farbe: THREE.Color, lift: number): THREE.BufferGeometry {
@@ -312,11 +313,11 @@ function band(punkte: KursSample[], breite: number, farbe: THREE.Color, lift: nu
   return geometry;
 }
 
-/** Der Weg: Messingrundkurs plus zwei Abkürzungen aus Holz. */
+/** Der Weg: Messingrundkurs, Holzsteg und heller Wartberg-Pfad. */
 export function weg(): THREE.BufferGeometry {
   const teile: THREE.BufferGeometry[] = [band(kursBahn(400), 0.072, MESSING_WEG, 0.0012)];
   teile.push(band(abkuerzungBahn(4, 9), 0.05, HOLZ_WEG, 0.0014));
-  teile.push(band(abkuerzungBahn(15, 18), 0.05, HOLZ_WEG, 0.0014));
+  teile.push(band(abkuerzungBahn(15, 18), 0.05, WARTBERG_WEG, 0.0014));
   return zusammen(teile);
 }
 
@@ -325,27 +326,30 @@ export function weg(): THREE.BufferGeometry {
  * Damit ist die Richtung auch ohne Bewegung eindeutig.
  */
 export function pfeile(): THREE.BufferGeometry {
-  const bahn = kursBahn(400);
   const positionen: number[] = [];
   const farben: number[] = [];
   const farbe = new THREE.Color("#f7f1df");
-  const schritt = 20;
-  for (let i = schritt; i < bahn.length - 1; i += schritt) {
-    const p = bahn[i];
-    const spitze = 0.016;
-    const rueck = 0.009;
-    const seite = 0.013;
-    const y = p.y + 0.0022;
-    const tx = p.dx;
-    const tz = p.dz;
-    const nx = -tz;
-    const nz = tx;
-    const a = [p.x + tx * spitze, y, p.z + tz * spitze];
-    const b = [p.x - tx * rueck + nx * seite, y, p.z - tz * rueck + nz * seite];
-    const c = [p.x - tx * rueck - nx * seite, y, p.z - tz * rueck - nz * seite];
-    positionen.push(...a, ...c, ...b);
-    farben.push(farbe.r, farbe.g, farbe.b, farbe.r, farbe.g, farbe.b, farbe.r, farbe.g, farbe.b);
-  }
+  const reihe = (bahn: ReturnType<typeof kursBahn>, schritt: number) => {
+    for (let i = schritt; i < bahn.length - 1; i += schritt) {
+      const p = bahn[i];
+      const spitze = 0.016;
+      const rueck = 0.009;
+      const seite = 0.013;
+      const y = p.y + 0.0022;
+      const tx = p.dx;
+      const tz = p.dz;
+      const nx = -tz;
+      const nz = tx;
+      const a = [p.x + tx * spitze, y, p.z + tz * spitze];
+      const b = [p.x - tx * rueck + nx * seite, y, p.z - tz * rueck + nz * seite];
+      const c = [p.x - tx * rueck - nx * seite, y, p.z - tz * rueck - nz * seite];
+      positionen.push(...a, ...c, ...b);
+      farben.push(farbe.r, farbe.g, farbe.b, farbe.r, farbe.g, farbe.b, farbe.r, farbe.g, farbe.b);
+    }
+  };
+  reihe(kursBahn(400), 20);
+  reihe(abkuerzungBahn(4, 9, 48), 12);
+  reihe(abkuerzungBahn(15, 18, 48), 12);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positionen, 3));
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(farben, 3));
@@ -566,6 +570,15 @@ export function kulisse(): THREE.BufferGeometry {
       teile.push(kasten(0.052 * s, 0.014 * s, 0.004 * s, x + arm * 0.022 * s, y + 0.062 * s, z, d, "#8a6f45"));
       teile.push(kasten(0.046 * s, 0.012 * s, 0.005 * s, x + arm * 0.02 * s, y + 0.044 * s, z, d, "#6a5334"));
       teile.push(kasten(0.05 * s, 0.002 * s, 0.005 * s, x + arm * 0.022 * s, y + 0.07 * s, z, d, "#c9a227"));
+    }
+
+    if (landmark.kind === "treffpunkt") {
+      // Treffpunkt: flacher Stein mit Messingring, dort wo beide Wege ankommen.
+      teile.push(zylinder(0.012 * s, 0.015 * s, 0.012 * s, x, y + 0.006 * s, z, 8, "#8a7f6a"));
+      const ring = new THREE.TorusGeometry(0.012 * s, 0.0025 * s, 6, 16);
+      ring.rotateX(Math.PI / 2);
+      ring.translate(x, y + 0.016 * s, z);
+      teile.push(faerbe(ring, "#c9a227"));
     }
 
     if (landmark.kind === "boot") {

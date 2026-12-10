@@ -84,11 +84,15 @@ export interface BoardEdge {
   /** Taler, die diese Kante beim Nehmen kostet. */
   cost: number;
   label?: string;
+  /** Name der Route an der Gabelung, z. B. „Neckarsteg“. */
+  route?: string;
+  /** Kurze Folge für die Wegwahl, höchstens fünf Wörter. */
+  consequence?: string;
 }
 
 export const BOARD_START_ID = "local-marktplatz";
 export const BOARD_FINAL_ID = "local-schleuse-horkheim";
-export const BOARD_SHORTCUT_COST = 0;
+export const BOARD_SHORTCUT_COST = 2;
 
 export const BOARD_NODES: readonly BoardNode[] = [
   {
@@ -261,13 +265,22 @@ export const BOARD_EDGES: readonly BoardEdge[] = [
   { from: "local-museum", to: "local-audi-forum", shortcut: false, cost: 0 },
   { from: "local-audi-forum", to: "local-weindorf", shortcut: false, cost: 0 },
   { from: "local-weindorf", to: "local-stadtpark", shortcut: false, cost: 0 },
-  { from: "local-stadtpark", to: "local-ballei", shortcut: false, cost: 0 },
+  {
+    from: "local-stadtpark",
+    to: "local-ballei",
+    shortcut: false,
+    cost: 0,
+    route: "Hauptweg",
+    consequence: "Shop, Duell, Nacht",
+  },
   {
     from: "local-stadtpark",
     to: "local-scheuerberg",
     shortcut: true,
-    cost: 0,
-    label: "Neckarsteg: kurz, ohne Shop und ohne Schlüssel",
+    cost: BOARD_SHORTCUT_COST,
+    route: "Neckarsteg",
+    consequence: "Zoll, kein Shop",
+    label: "Neckarsteg: kurz über den Fluss",
   },
   { from: "local-ballei", to: "duell-neckar", shortcut: false, cost: 0 },
   { from: "duell-neckar", to: "local-laube", shortcut: false, cost: 0 },
@@ -279,13 +292,22 @@ export const BOARD_EDGES: readonly BoardEdge[] = [
   { from: "ereignis-boeckingen", to: "taler-runde-weg", shortcut: false, cost: 0 },
   { from: "taler-runde-weg", to: "schluesselfund-golden", shortcut: false, cost: 0 },
   { from: "schluesselfund-golden", to: "local-bukowski", shortcut: false, cost: 0 },
-  { from: "local-bukowski", to: "taler-runde-horkheim", shortcut: false, cost: 0 },
+  {
+    from: "local-bukowski",
+    to: "taler-runde-horkheim",
+    shortcut: false,
+    cost: 0,
+    route: "Hauptweg",
+    consequence: "Taler, Duell",
+  },
   {
     from: "local-bukowski",
     to: "schluesselfund-rostig",
     shortcut: true,
-    cost: 0,
-    label: "Horkheimer Steg: kurz, ohne Taler und ohne Duell",
+    cost: BOARD_SHORTCUT_COST,
+    route: "Wartberg",
+    consequence: "kein Taler, kein Duell",
+    label: "Wartberg: steiler Pfad über den Hügel",
   },
   { from: "taler-runde-horkheim", to: "duell-horkheim", shortcut: false, cost: 0 },
   { from: "duell-horkheim", to: "schluesselfund-rostig", shortcut: false, cost: 0 },
@@ -365,6 +387,23 @@ export function boardJunctions(): readonly BoardNode[] {
 export function boardJunctionOptions(id: string): readonly BoardEdge[] | null {
   const edges = boardOutgoingEdges(id);
   return edges.length === 2 ? edges : null;
+}
+
+/** Der Name der Wegwahl, nicht des Feldes: „Neckarsteg“ oder „Wartberg“. */
+export function boardJunctionName(id: string): string {
+  const options = boardJunctionOptions(id);
+  if (!options) return boardNodeLabel(id);
+  return options.find((edge) => edge.shortcut)?.route ?? boardNodeLabel(id);
+}
+
+/** Kurzer Zielname für die Wegwahl: ein bis zwei Wörter statt eines Satzes. */
+export function boardChoiceLabel(id: string): string {
+  const node = boardNode(id);
+  if (!node) return boardNodeLabel(id);
+  if (node.effect.kind === "schluessel") return "Schlüsselfund";
+  if (node.effect.kind === "taler") return "Taler-Runde";
+  if (node.effect.kind === "zoll") return "Neckarsteg-Zoll";
+  return boardNodeLabel(id);
 }
 
 export function boardNightNodes(): readonly BoardNode[] {

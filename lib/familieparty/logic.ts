@@ -39,6 +39,7 @@ import {
   boardJunctionOptions,
   boardNode,
   boardNodeLabel,
+  boardChoiceLabel,
   boardOutgoingEdges,
   type BoardEdge,
 } from "./board-graph";
@@ -647,7 +648,7 @@ function setJunction(
     remainingSteps,
     options: options.map((edge) => ({
       to: edge.to,
-      label: boardNodeLabel(edge.to),
+      label: boardChoiceLabel(edge.to),
       shortcut: edge.shortcut,
       cost: edge.cost,
     })),

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import { CITY_EFFECT_MARKS, fieldKindLabel } from "@/lib/familieparty/board";
+import { boardJunctionName, boardOutgoingEdges } from "@/lib/familieparty/board-graph";
 import { familyMinigameMeta } from "@/lib/familieparty/minigames/catalog";
 import { useRoom } from "../spiele/useRoom";
 import {
@@ -254,34 +255,38 @@ function TvJunction({
     <section className="fp-junction fp-junction--tv" aria-live="assertive" aria-label="Wegwahl am TV">
       <div className="fp-junction__head">
         <p className="fp-tv__kicker">Gabelung</p>
-        <h2>{junction.nodeId === "local-stadtpark" ? "Stadtpark" : "Bukowski"}</h2>
+        <h2>{boardJunctionName(junction.nodeId)}</h2>
         <p>
-          {canChoose
-            ? "Pfeiltasten links/rechts wählen, Enter bestätigt."
-            : "Die aktive Person wählt am Handy."}
+          {canChoose ? "Weg wählen, Enter bestätigt." : "Die aktive Person wählt am Handy."}
         </p>
       </div>
       <div className="fp-junction__targets">
-        {options.map((option, index) => (
-          <form key={option.to} action={familiepartyTvJunctionAction}>
-            <input type="hidden" name="code" value={code} />
-            <input type="hidden" name="to" value={option.to} />
-            <button
-              type="submit"
-              ref={(node) => {
-                buttons.current[index] = node;
-              }}
-              className={`fp-junction__target${selected === index ? " is-selected" : ""}`}
-              onClick={() => setSelected(index)}
-              disabled={!canChoose}
-            >
-              <span className="fp-junction__label">{option.label}</span>
-              <span className="fp-junction__meta">
-                {option.shortcut ? `Abkürzung · ${option.cost} Taler` : "Hauptweg · kostenlos"}
-              </span>
-            </button>
-          </form>
-        ))}
+        {options.map((option, index) => {
+          const edge = boardOutgoingEdges(junction.nodeId).find((entry) => entry.to === option.to);
+          const route = edge?.route ?? (option.shortcut ? "Abkürzung" : "Hauptweg");
+          const folge = edge?.consequence ?? "";
+          return (
+            <form key={option.to} action={familiepartyTvJunctionAction}>
+              <input type="hidden" name="code" value={code} />
+              <input type="hidden" name="to" value={option.to} />
+              <button
+                type="submit"
+                ref={(node) => {
+                  buttons.current[index] = node;
+                }}
+                className={`fp-junction__target${selected === index ? " is-selected" : ""}`}
+                onClick={() => setSelected(index)}
+                disabled={!canChoose}
+              >
+                <span className="fp-junction__label">{option.label}</span>
+                <span className="fp-junction__meta">
+                  {route} · {option.cost > 0 ? `${option.cost} Taler` : "kostenlos"}
+                </span>
+                {folge ? <span className="fp-junction__meta">{folge}</span> : null}
+              </button>
+            </form>
+          );
+        })}
       </div>
     </section>
   );

@@ -14,6 +14,7 @@ import {
   boardGoalPositionsOnJunctions,
   boardIncomingEdges,
   boardIsConnected,
+  boardJunctionName,
   boardJunctionOptions,
   boardJunctions,
   boardMergeOfJunction,
@@ -166,7 +167,7 @@ describe("FamilieParty – Weg-Graph", () => {
     expect(() => boardAdvance("local-museum", "local-ballei")).toThrow();
   });
 
-  it("ist jeder Shortcut kostenlos und führt bis zur Wiedervereinigung kürzer", () => {
+  it("kostet jeder Shortcut zwei Taler und führt bis zur Wiedervereinigung kürzer", () => {
     for (const junction of boardJunctions()) {
       const options = boardJunctionOptions(junction.id) ?? [];
       const short = options.find((edge) => edge.shortcut);
@@ -177,10 +178,15 @@ describe("FamilieParty – Weg-Graph", () => {
       expect(merge).toBeTruthy();
       expect(short!.cost).toBe(BOARD_SHORTCUT_COST);
       expect(long!.cost).toBe(0);
+      expect(short!.route).toMatch(/Neckarsteg|Wartberg/);
+      expect(short!.consequence).toBeTruthy();
+      expect(short!.consequence!.split(/\s+/).length).toBeLessThanOrEqual(5);
       expect(steps(short!.to, merge!)).toBeLessThan(steps(long!.to, merge!));
     }
 
-    expect(BOARD_SHORTCUT_COST).toBe(0);
+    expect(BOARD_SHORTCUT_COST).toBe(2);
+    expect(boardJunctionName("local-stadtpark")).toBe("Neckarsteg");
+    expect(boardJunctionName("local-bukowski")).toBe("Wartberg");
     expect(boardMergeOfJunction("local-stadtpark")).toBe("local-scheuerberg");
     expect(boardMergeOfJunction("local-bukowski")).toBe("schluesselfund-rostig");
     expect(boardMergeOfJunction(BOARD_START_ID)).toBeNull();

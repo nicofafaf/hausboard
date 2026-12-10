@@ -466,31 +466,6 @@ export const FP_CURRENCIES: readonly FamiliePartyCurrency[] = [
   { id: "schluessel-rostig", name: "Rostiger Schlüssel", motif: "key-rostig", note: "Wert 1 Schlüssel." },
 ];
 
-export interface FamiliePartyQuarterTile {
-  id: string;
-  name: string;
-  short: string;
-  /** Feldnummern (1-basiert angezeigt) aus `board.ts` · CITY_FIELDS. */
-  fields: readonly number[];
-  /** Lesbare Spanne für die Kachel, z. B. „5–7 · 20“. */
-  rangeLabel: string;
-  motif: string;
-  tone: string;
-}
-
-/**
- * Fünf Viertel der gespielten Stadtkarte (`board.ts` · CITY_QUARTERS), damit
- * die Kacheln zu dem Brett passen, das `FamiliePartyTv` wirklich rendert.
- * Das Schleusenfeld 20 gehört laut CITY_FIELDS zum Viertel „Neckar & Schleuse".
- */
-export const FP_QUARTERS: readonly FamiliePartyQuarterTile[] = [
-  { id: "neckarsulm", name: "Neckarsulm", short: "NSU", fields: [1, 2, 3, 4], rangeLabel: "1–4", motif: "viertel-neckarsulm", tone: FP_PALETTE.teal },
-  { id: "neckar", name: "Neckar & Schleuse", short: "Neckar", fields: [5, 6, 7, 20], rangeLabel: "5–7 · 20", motif: "viertel-neckar", tone: FP_PALETTE.olive },
-  { id: "heilbronn", name: "Heilbronn Mitte", short: "Mitte", fields: [8, 9, 10, 11], rangeLabel: "8–11", motif: "viertel-heilbronn", tone: FP_PALETTE.wine },
-  { id: "bildung", name: "Bildung", short: "Bildung", fields: [12, 13, 14, 15], rangeLabel: "12–15", motif: "viertel-bildung", tone: FP_PALETTE.slate },
-  { id: "boeckingen", name: "Böckingen & draußen", short: "Böckingen", fields: [16, 17, 18, 19], rangeLabel: "16–19", motif: "viertel-boeckingen", tone: FP_PALETTE.brassDeep },
-];
-
 /** Dateien der drei gelieferten Fotos; sie bleiben Rasterbilder. */
 export const FP_PHOTOS = {
   hero: "/assets/familieparty/keyart-mainmenu.jpg",

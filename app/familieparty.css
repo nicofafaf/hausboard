@@ -755,7 +755,14 @@
 }
 
 .fp-junction--tv .fp-junction__label {
-  font-size: clamp(18px, 1.7vw, 28px);
+  font-size: clamp(28px, 2.2vw, 34px);
+}
+.fp-junction--tv .fp-junction__meta {
+  font-size: 20px;
+}
+.fp-junction--tv .fp-junction__head p,
+.fp-junction--tv .fp-junction__hint {
+  font-size: 18px;
 }
 
 .fp-pad__junction {
@@ -4190,6 +4197,78 @@
 /* Das Brett bleibt die Fläche. Kaufen passiert am Handy, nicht am TV. */
 .fp-tv__side .fp-economy > section:first-child {
   display: none;
+}
+/* Auf 720p passt die Seitenspalte ohne Rollbalken: Legende und Wirtschaft
+   liegen am Handy, am TV zählen Rangliste und Zugstand. */
+@media (max-height: 780px) {
+  .fp-tv__side {
+    gap: 6px;
+    overflow-y: hidden;
+  }
+  .fp-tv__side .fp-legend,
+  .fp-tv__side .fp-economy {
+    display: none;
+  }
+  .fp-tv__side .fp-rail {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .fp-tv__side .fp-rail__turn h2 {
+    font-size: 24px;
+  }
+  .fp-tv__side .fp-rail__turn p,
+  .fp-tv__side .fp-rail__event {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  /* Bei 720p zählen Zug und Rangliste; Ereignis, Feldkarte und Hinweis
+     stehen schon in der Fußzeile bzw. am Handy. */
+  .fp-tv__side .fp-rail__event,
+  .fp-tv__side .fp-rail__field,
+  .fp-tv__side .fp-rail__hint {
+    display: none;
+  }
+  .fp-tv__side .fp-rail__list {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  /* Eine Zeile je Person: Rang, Name, Schlüssel. Taler stehen oben am Brett. */
+  .fp-tv__side .fp-rail__bag,
+  .fp-tv__side .fp-rail__small {
+    display: none;
+  }
+  .fp-tv__side .fp-rail__list li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    gap: 6px;
+    padding: 4px 7px;
+  }
+  .fp-tv__side .fp-rail__place {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .fp-tv__side .fp-rail__person {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .fp-tv__side .fp-rail__keys {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: 12px;
+    text-align: right;
+  }
+  .fp-tv__side .fp-rail__lantern {
+    display: none;
+  }
+  .fp-junction--tv {
+    gap: 6px;
+  }
+  .fp-junction--tv .fp-junction__head p {
+    display: none;
+  }
+  .fp-junction--tv .fp-junction__target {
+    padding: 6px 12px;
+  }
 }
 .fp-live {
   position: relative;

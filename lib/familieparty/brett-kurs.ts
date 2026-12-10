@@ -107,9 +107,11 @@ export function bodenHoehe(x: number, z: number): number {
   const sued = z > flussMitte(x) ? 1 : 0;
   const plateau = 0.024 + 0.014 * sued;
   const wartberg = 0.04 * glocke(x, -0.34, 0.2) * glocke(z, -0.36, 0.09);
+  // Der Wartberg-Pfad steigt über einen eigenen Rücken und fällt wieder ab.
+  const wartbergHang = 0.028 * glocke(x, -0.46, 0.09) * glocke(z, 0.15, 0.055);
   const weinberg = 0.012 * glocke(x, 0.02, 0.3) * glocke(z, 0.3, 0.1);
   const kante = 0.008 * glocke(x, -0.3, 0.12) * glocke(z, 0.3, 0.08);
-  const land = plateau + wartberg + weinberg + kante;
+  const land = plateau + wartberg + wartbergHang + weinberg + kante;
   const bett = -0.011;
   return bett + (land - bett) * Math.pow(ufer, 1.5);
 }
@@ -185,16 +187,23 @@ function kursKreuzung(vonT: number, bisT: number): { x: number; z: number; winke
 }
 
 function stegKreuzung(): { x: number; z: number; winkel: number } {
-  const a = FELD_PUNKTE[4];
-  const b = FELD_PUNKTE[9];
-  const da = a[1] - flussMitte(a[0]);
-  const db = b[1] - flussMitte(b[0]);
-  const anteil = da === db ? 0.5 : Math.max(0, Math.min(1, -da / (db - da)));
-  return {
-    x: a[0] + (b[0] - a[0]) * anteil,
-    z: a[1] + (b[1] - a[1]) * anteil,
-    winkel: Math.atan2(b[1] - a[1], b[0] - a[0]),
-  };
+  const bahn = abkuerzungKurve(4, 9, 240);
+  for (let i = 1; i < bahn.length; i += 1) {
+    const vorher = bahn[i - 1];
+    const jetzt = bahn[i];
+    const dVorher = vorher.z - flussMitte(vorher.x);
+    const dJetzt = jetzt.z - flussMitte(jetzt.x);
+    if (dVorher <= 0 && dJetzt > 0) {
+      const anteil = dJetzt === dVorher ? 0 : -dVorher / (dJetzt - dVorher);
+      return {
+        x: vorher.x + (jetzt.x - vorher.x) * anteil,
+        z: vorher.z + (jetzt.z - vorher.z) * anteil,
+        winkel: Math.atan2(jetzt.z - vorher.z, jetzt.x - vorher.x),
+      };
+    }
+  }
+  const mitte = bahn[Math.floor(bahn.length / 2)];
+  return { x: mitte.x, z: mitte.z, winkel: 0 };
 }
 
 let brueckenCache: BrettBruecke[] | null = null;
@@ -316,19 +325,90 @@ export function kursBahn(schritte = 380): KursSample[] {
   return punkte;
 }
 
-/** Eine Abkürzung als eigene Linie von Feld zu Feld. */
-export function abkuerzungBahn(vonIndex: number, bisIndex: number, schritte = 48): KursSample[] {
+/**
+ * Die zwei Abkürzungen haben eigene Stützpunkte. Der Neckarsteg schwingt
+ * über den Fluss, der Wartberg-Pfad steigt in zwei Kehren über den Rücken.
+ * Erste und letzte Stelle sind exakt die Felder aus dem Graphen.
+ */
+const ABKUERZUNG_PUNKTE: Readonly<Record<string, ReadonlyArray<readonly [number, number]>>> = {
+  "4-9": [
+    [0.0, -0.29],
+    [0.1, -0.23],
+    [0.24, -0.12],
+    [0.37, 0.05],
+    [0.47, 0.19],
+  ],
+  "15-18": [
+    [-0.31, 0.22],
+    [-0.37, 0.17],
+    [-0.45, 0.13],
+    [-0.51, 0.19],
+    [-0.56, 0.13],
+    [-0.6, 0.15],
+  ],
+};
+
+/** Catmull-Rom durch die Stützpunkte; die Enden werden verdoppelt. */
+function kurveDurch(
+  punkte: ReadonlyArray<readonly [number, number]>,
+  schritte: number,
+): KursPunkt[] {
+  const p = (index: number): KursPunkt => {
+    const i = Math.max(0, Math.min(punkte.length - 1, index));
+    return { x: punkte[i][0], z: punkte[i][1] };
+  };
+  const ergebnis: KursPunkt[] = [];
+  const segmente = punkte.length - 1;
+  for (let i = 0; i <= schritte; i += 1) {
+    const u = (i / schritte) * segmente;
+    const s = Math.min(segmente - 1, Math.floor(u));
+    const f = u - s;
+    const p0 = p(s - 1);
+    const p1 = p(s);
+    const p2 = p(s + 1);
+    const p3 = p(s + 2);
+    const f2 = f * f;
+    const f3 = f2 * f;
+    ergebnis.push({
+      x:
+        0.5 *
+        (2 * p1.x + (-p0.x + p2.x) * f + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * f2 +
+          (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * f3),
+      z:
+        0.5 *
+        (2 * p1.z + (-p0.z + p2.z) * f + (2 * p0.z - 5 * p1.z + 4 * p2.z - p3.z) * f2 +
+          (-p0.z + 3 * p1.z - 3 * p2.z + p3.z) * f3),
+    });
+  }
+  return ergebnis;
+}
+
+/** Nur die 2D-Kurve einer Abkürzung; ohne Höhe, damit Brücken sie lesen können. */
+export function abkuerzungKurve(vonIndex: number, bisIndex: number, schritte = 48): KursPunkt[] {
   const a = FELD_PUNKTE[vonIndex];
   const b = FELD_PUNKTE[bisIndex];
-  const dx = b[0] - a[0];
-  const dz = b[1] - a[1];
-  const laenge = Math.hypot(dx, dz) || 1;
+  const stuetzen = ABKUERZUNG_PUNKTE[`${vonIndex}-${bisIndex}`];
+  return stuetzen ? kurveDurch(stuetzen, schritte) : kurveDurch([a, b], schritte);
+}
+
+/** Eine Abkürzung als eigene, gekrümmte Linie von Feld zu Feld. */
+export function abkuerzungBahn(vonIndex: number, bisIndex: number, schritte = 48): KursSample[] {
+  const kurve = abkuerzungKurve(vonIndex, bisIndex, schritte);
   const punkte: KursSample[] = [];
   for (let i = 0; i <= schritte; i += 1) {
-    const anteil = i / schritte;
-    const x = a[0] + dx * anteil;
-    const z = a[1] + dz * anteil;
-    punkte.push({ x, z, y: wegHoehe(x, z), dx: dx / laenge, dz: dz / laenge });
+    const jetzt = kurve[i];
+    const vorher = kurve[Math.max(0, i - 1)];
+    const nachher = kurve[Math.min(schritte, i + 1)];
+    const dx = nachher.x - vorher.x;
+    const dz = nachher.z - vorher.z;
+    const laenge = Math.hypot(dx, dz) || 1;
+    punkte.push({
+      x: jetzt.x,
+      z: jetzt.z,
+      y: wegHoehe(jetzt.x, jetzt.z),
+      dx: dx / laenge,
+      dz: dz / laenge,
+    });
   }
   return punkte;
 }

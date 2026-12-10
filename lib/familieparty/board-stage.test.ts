@@ -46,7 +46,7 @@ describe("FamilieParty – Bühne", () => {
       "local-stadtpark->local-scheuerberg",
       "local-bukowski->schluesselfund-rostig",
     ]);
-    expect(BOARD_SHORTCUT_COST).toBe(0);
+    expect(BOARD_SHORTCUT_COST).toBe(2);
   });
 
   it("verteilt fünf Viertel ohne Überlappung auf die Bühne", () => {

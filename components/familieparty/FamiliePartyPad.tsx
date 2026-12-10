@@ -33,6 +33,7 @@ import SchleusePad from "./schleuse/SchleusePad";
 import RecordTone from "./RecordTone";
 import FeedbackSchalter from "./FeedbackSchalter";
 import { useFeedback, useVibration } from "./useFeedback";
+import { boardJunctionName, boardOutgoingEdges } from "@/lib/familieparty/board-graph";
 
 interface Props {
   room: PublicRoom;
@@ -887,7 +888,7 @@ function JunctionPanel({
 
   return (
     <section ref={panel} className="fp-junction fp-pad__junction" aria-live="assertive" aria-label="Wegwahl">
-      <p className="fp-pad__kicker">Gabelung · {junction.nodeId === "local-stadtpark" ? "Stadtpark" : "Bukowski"}</p>
+      <p className="fp-pad__kicker">Gabelung · {boardJunctionName(junction.nodeId)}</p>
       <h3>{mine ? "Welchen Weg nimmst du?" : "Wegwahl läuft"}</h3>
       <p className="fp-junction__hint">
         {mine
@@ -895,26 +896,32 @@ function JunctionPanel({
           : `${fp.turnName ?? "Die aktive Person"} wählt am Handy oder am TV.`}
       </p>
       <div className="fp-junction__targets">
-        {options.map((option, index) => (
-          <form key={option.to} action={familiepartyJunctionAction}>
-            <input type="hidden" name="code" value={code} />
-            <input type="hidden" name="to" value={option.to} />
-            <button
-              type="submit"
-              ref={(node) => {
-                buttons.current[index] = node;
-              }}
-              className={`fp-junction__target${selected === index ? " is-selected" : ""}`}
-              onClick={() => setSelected(index)}
-              disabled={!mine}
-            >
-              <span className="fp-junction__label">{option.label}</span>
-              <span className="fp-junction__meta">
-                {option.shortcut ? `Abkürzung · ${option.cost} Taler` : "Hauptweg · kostenlos"}
-              </span>
-            </button>
-          </form>
-        ))}
+        {options.map((option, index) => {
+          const edge = boardOutgoingEdges(junction.nodeId).find((entry) => entry.to === option.to);
+          const route = edge?.route ?? (option.shortcut ? "Abkürzung" : "Hauptweg");
+          const folge = edge?.consequence ?? "";
+          return (
+            <form key={option.to} action={familiepartyJunctionAction}>
+              <input type="hidden" name="code" value={code} />
+              <input type="hidden" name="to" value={option.to} />
+              <button
+                type="submit"
+                ref={(node) => {
+                  buttons.current[index] = node;
+                }}
+                className={`fp-junction__target${selected === index ? " is-selected" : ""}`}
+                onClick={() => setSelected(index)}
+                disabled={!mine}
+              >
+                <span className="fp-junction__label">{option.label}</span>
+                <span className="fp-junction__meta">
+                  {route} · {option.cost > 0 ? `${option.cost} Taler` : "kostenlos"}
+                </span>
+                {folge ? <span className="fp-junction__meta">{folge}</span> : null}
+              </button>
+            </form>
+          );
+        })}
       </div>
     </section>
   );

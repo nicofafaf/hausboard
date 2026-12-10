@@ -1,4 +1,10 @@
-import { BOARD_EDGES, BOARD_NODES, BOARD_QUARTERS, type BoardQuarterId } from "./board-graph";
+import {
+  BOARD_EDGES,
+  BOARD_NODES,
+  BOARD_QUARTERS,
+  boardMergeOfJunction,
+  type BoardQuarterId,
+} from "./board-graph";
 import { BRETT_BUDGETS, BRETT_QUALITY_LADDER, type BrettBudget, type BrettProfile } from "./brett-budget";
 import { brettAsset, type BrettAssetId } from "./brett-assets";
 import {
@@ -8,6 +14,7 @@ import {
   BRETT_SCHLEUSE,
   BRETT_SCHLEUSE_Y,
   BRETT_WEG_BREITE,
+  abkuerzungBahn,
   bodenHoehe,
   bruecken,
   feldHoehe,
@@ -89,6 +96,8 @@ export interface BrettPathSegment {
   fromY: number;
   toY: number;
   shortcut: boolean;
+  /** Stützpunkte einer Abkürzung; beim Hauptweg leer. */
+  via?: BrettPoint[];
 }
 
 export type BrettLandmarkKind =
@@ -103,7 +112,8 @@ export type BrettLandmarkKind =
   | "boot"
   | "bogen"
   | "schild-neckarsteg"
-  | "schild-wartberg";
+  | "schild-wartberg"
+  | "treffpunkt";
 
 export interface BrettLandmark {
   kind: BrettLandmarkKind;
@@ -241,12 +251,17 @@ export function brettPathSegments(): BrettPathSegment[] {
     const from = kursById.get(edge.from);
     const to = kursById.get(edge.to);
     if (from && to) {
+      const via = abkuerzungBahn(from.index, to.index, 24).map((punkt) => ({
+        x: punkt.x,
+        z: punkt.z,
+      }));
       segments.push({
         from: { x: from.x, z: from.z },
         to: { x: to.x, z: to.z },
         fromY: from.y,
         toY: to.y,
         shortcut: true,
+        via,
       });
     }
   }
@@ -318,6 +333,22 @@ export function brettLandmarks(): BrettLandmark[] {
       rotationY: gabelung.seite > 0 ? 0.5 : -0.5,
       scale: 1,
       y: bodenHoehe(feld.x + gabelung.seite, feld.z),
+    });
+  }
+
+  // Treffpunkt: dort laufen Hauptweg und Abkürzung wieder zusammen.
+  for (const junction of ["local-stadtpark", "local-bukowski"]) {
+    const mergeId = boardMergeOfJunction(junction);
+    const feld = mergeId ? kursFelder().find((entry) => entry.id === mergeId) : null;
+    if (!feld) continue;
+    const seite = junction === "local-stadtpark" ? 0.07 : -0.07;
+    landmarks.push({
+      kind: "treffpunkt",
+      x: feld.x + seite,
+      z: feld.z - 0.06,
+      rotationY: 0,
+      scale: 1,
+      y: bodenHoehe(feld.x + seite, feld.z - 0.06),
     });
   }
 

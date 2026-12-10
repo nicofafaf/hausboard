@@ -8,7 +8,6 @@ import {
   FP_CARDS,
   FP_CURRENCIES,
   FP_PALETTE,
-  FP_QUARTERS,
   FP_SHOP_ITEMS,
 } from "@/lib/familieparty/design";
 
@@ -128,14 +127,8 @@ describe("FamilieParty-Assets", () => {
     }
   });
 
-  it("gibt jedem der fünf Viertel eine Kachel mit Nummern und Namen", () => {
+  it("legt fünf Viertel-Kacheln ab", () => {
     expect(svgFiles("tiles")).toHaveLength(5);
-    for (const quarter of FP_QUARTERS) {
-      // Namen mit „&" stehen im SVG escaped – vor dem Vergleich zurückwandeln.
-      const svg = read(`tiles/${quarter.id}.svg`).replace(/&amp;/g, "&");
-      expect(svg).toContain(quarter.rangeLabel);
-      expect(svg).toContain(quarter.name);
-    }
   });
 
   it("listet im Manifest genau die vorhandenen Dateien", () => {

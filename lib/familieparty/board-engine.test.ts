@@ -105,26 +105,26 @@ describe("FamilieParty – Bewegungs- und Regelkern", () => {
 
     game = chooseBoardJunction(game, "a", "local-scheuerberg");
     expect(game.players[0].position).toBe("local-stadtpark");
-    expect(game.players[0].coins).toBe(BOARD_START_COINS);
+    expect(game.players[0].coins).toBe(BOARD_START_COINS - 2);
     expect(game.routeChoices.a).toBe("local-scheuerberg");
+    expect(game.paidShortcuts.a).toBe("local-scheuerberg");
     expect(game.turnIndex).toBe(1);
 
     // Ben zieht; danach ist Anna wieder dran und nimmt die gespeicherte Wahl.
     game = rollBoardTurn(game, "b", () => 0);
     game = rollBoardTurn(game, "a", () => 0);
     expect(game.players[0].position).toBe("local-scheuerberg");
-    expect(game.players[0].coins).toBe(BOARD_START_COINS + BOARD_CONSOLATION_COINS);
+    expect(game.players[0].coins).toBe(BOARD_START_COINS - 2 + BOARD_CONSOLATION_COINS);
     expect(game.routeChoices.a).toBeNull();
     expect(game.paidShortcuts.a).toBeNull();
   });
 
-  it("lässt den kostenlosen Shortcut auch ohne Taler zu", () => {
+  it("verlangt für den Shortcut zwei Taler", () => {
     let game = rollBoardTurn(state(), "a", () => 0.7);
     expect(game.phase).toBe("junction");
     expect(game.pending?.remainingSteps).toBe(1);
     game.players[0].coins = 0;
-    game = chooseBoardJunction(game, "a", "local-scheuerberg");
-    expect(game.players[0].position).toBe("local-scheuerberg");
+    expect(() => chooseBoardJunction(game, "a", "local-scheuerberg")).toThrow(/Taler/);
   });
 
   it("lässt das Ziel wandern und mehrere Treffer pro Runde zu", () => {
