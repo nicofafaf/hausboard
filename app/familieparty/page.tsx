@@ -21,6 +21,19 @@ export default async function FamiliePartyPage() {
 
   return (
     <main className="fp-menu">
+      <section className="fp-stage-cta" aria-labelledby="fp-stage-cta-title">
+        <div>
+          <p className="fp-stage-cta__kicker">Vollbild-Bühne</p>
+          <h1 id="fp-stage-cta-title">FamilieParty spielt im Vollbild</h1>
+          <p>
+            Start, Modus, Charaktere und das Brett liegen auf einer Bühne. Keine Navigation,
+            kein Installationshinweis, ein Bildschirm.
+          </p>
+        </div>
+        <Link className="btn fp-stage-cta__button" href="/familieparty/spiel">
+          Bühne öffnen
+        </Link>
+      </section>
       <FamiliePartyMainMenu />
 
       <section

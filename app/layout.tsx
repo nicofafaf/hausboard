@@ -1,15 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import "./fundament.css";
 import "./familieparty.css";
-import { NavLinks, TabBar } from "@/components/ui/AppNav";
-import AccountMenu from "@/components/ui/AccountMenu";
-import InstallHint from "@/components/ui/InstallHint";
-import LiveRefresher from "@/components/ui/LiveRefresher";
-import HouseLight from "@/components/ui/HouseLight";
-import EscapeToConsole from "@/components/shell/EscapeToConsole";
+import AppFrame from "@/components/shell/AppFrame";
 import { getViewer } from "@/lib/auth";
 
 const inter = Inter({
@@ -56,27 +50,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="de">
       <body className={`${inter.variable} ${interTight.variable}`}>
-        <HouseLight />
-        <EscapeToConsole />
-        <div className="shell">
-          <header className="topbar">
-            <Link href="/" className="brand">
-              <span className="brand__mark" aria-hidden />
-              HausBoard
-            </Link>
-            <div className="topbar__end">
-              <NavLinks role={role} />
-              <AccountMenu viewer={viewer} />
-            </div>
-          </header>
-          <main>{children}</main>
-          <footer className="footer">
-            HausBoard · Nico, Selina &amp; Lukas · Aufgaben und Bereiche pflegst du selbst
-          </footer>
-          <TabBar role={role} />
-          <InstallHint />
-          <LiveRefresher />
-        </div>
+        <AppFrame viewer={viewer} role={role}>
+          {children}
+        </AppFrame>
       </body>
     </html>
   );

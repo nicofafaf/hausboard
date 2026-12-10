@@ -5753,3 +5753,83 @@
     text-align: center;
   }
 }
+
+/* --- Paket 9a: eigene Spiel-Shell, ohne HausBoard-Hülle ------------------ */
+
+html:has([data-spiel-shell]),
+body:has([data-spiel-shell]) {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body:has([data-spiel-shell]) {
+  background: #071012;
+}
+
+@media (max-width: 900px) {
+  body:has([data-spiel-shell]) {
+    overflow: hidden;
+  }
+}
+
+/* Alter Einstieg: ein großer Weg auf die Bühne, ohne die Erklärung zu ersetzen. */
+.fp-stage-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid rgba(200, 169, 126, 0.42);
+  border-left: 4px solid #c9a227;
+  background:
+    radial-gradient(circle at 92% 8%, rgba(201, 162, 39, 0.16), transparent 38%),
+    linear-gradient(145deg, rgba(18, 50, 56, 0.92), rgba(11, 13, 16, 0.96));
+}
+
+.fp-stage-cta__kicker {
+  margin: 0;
+  color: #d9bd73;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.fp-stage-cta h1 {
+  margin: 4px 0 0;
+  font-size: clamp(24px, 3.2vw, 44px);
+  line-height: 1;
+}
+
+.fp-stage-cta p:last-child {
+  max-width: 62ch;
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.fp-stage-cta__button {
+  flex: 0 0 auto;
+  min-height: 58px;
+  padding: 0 24px;
+  border-radius: 2px;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+@media (max-width: 700px) {
+  .fp-stage-cta {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .fp-stage-cta__button {
+    width: 100%;
+    min-height: 56px;
+  }
+}
+
+/* Der Entwicklungs-Hinweis von Next darf die Bühnenränder nicht überdecken. */
+nextjs-portal {
+  display: none !important;
+}

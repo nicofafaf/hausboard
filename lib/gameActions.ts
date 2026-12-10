@@ -42,6 +42,7 @@ import {
   offerFamiliePartyLobbyRaceTurn,
   chooseFamiliePartyJunction,
 } from "./games/engine";
+import { publicRoom } from "./games/engine";
 import type { GameId, NewPlayer } from "./games/engine";
 import { markFamiliePartyPracticeSeen } from "./familieparty/logic";
 import { isAnyGameId } from "./familieparty/minigames/catalog";
@@ -245,6 +246,47 @@ export async function createFamiliePartyAction(formData: FormData): Promise<void
     },
   });
   redirect(`/spiele/familieparty/${room.code}`);
+}
+
+export async function createFamiliePartyStageAction(input: {
+  mode?: string;
+  durationMin?: number;
+  maxPlayers?: number;
+}): Promise<
+  | { ok: true; code: string; initial: ReturnType<typeof publicRoom> }
+  | { ok: false; error: string }
+> {
+  const viewer = await getViewer();
+  if (!viewer) return { ok: false, error: "Bitte zuerst anmelden." };
+  const me = await viewerPlayer();
+  if (me.guest) return { ok: false, error: "Gäste eröffnen keine Runde." };
+
+  const mode =
+    input.mode === "duel" || input.mode === "city" || input.mode === "guests"
+      ? input.mode
+      : "family";
+  const durationMin = input.durationMin === 15 || input.durationMin === 30 ? input.durationMin : 20;
+  const maxPlayers = Math.max(2, Math.min(6, Math.round(input.maxPlayers ?? 4)));
+  const room = openRoom("familieparty", me, {
+    maxPlayers,
+    familieparty: { mode, durationMin },
+  });
+  return { ok: true, code: room.code, initial: publicRoom(room, "play", Date.now(), me.id) };
+}
+
+export async function startFamiliePartyStageAction(
+  code: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const me = await viewerPlayer();
+  try {
+    startGame(code, me.id, { mode: "family" });
+    return { ok: true };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Die Partie kann noch nicht starten.",
+    };
+  }
 }
 
 export async function familiepartyRollAction(formData: FormData): Promise<void> {
