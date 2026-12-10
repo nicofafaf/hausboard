@@ -4171,8 +4171,9 @@
 
 /* --- Paket 2: 3D-Brett aus dem Serverstand, Aussetzen, Lesbarkeit --------- */
 .fp-stage--live {
+  --fp-side: clamp(340px, 28vw, 420px);
   position: relative;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr) var(--fp-side);
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
@@ -4180,7 +4181,7 @@
 /* Eine Zeile über dem Brett: Feldname und Wirkung, ohne Zahlensuche. */
 .fp-feld-banner {
   position: absolute;
-  right: calc(320px + clamp(10px, 1.4vw, 22px) + 12px);
+  right: calc(var(--fp-side, 320px) + clamp(10px, 1.4vw, 22px) + 12px);
   bottom: 12px;
   left: 12px;
   z-index: 20;
@@ -4237,6 +4238,14 @@
   .fp-tv__side {
     gap: 6px;
     overflow-y: hidden;
+  }
+  @media (min-width: 821px) {
+    /* Auf 720p bekommt die Rangliste die restliche Höhe, damit die
+       zweizeiligen 28-px-Zeilen nicht unten abgeschnitten werden. */
+    .fp-tv__side {
+      grid-template-rows: auto minmax(0, 1fr);
+      align-content: stretch;
+    }
   }
   .fp-tv__side .fp-legend,
   .fp-tv__side .fp-economy {
@@ -5208,6 +5217,97 @@
   margin: 0;
   color: var(--muted);
   font-size: clamp(28px, 2.6vw, 38px);
+}
+
+/* TV-Breite: Kopf und Seitenspalte bleiben innerhalb der Bühne. Die
+   Ranglisten-Zeile bricht untereinander um, statt seitlich zu überlaufen;
+   die Schrift bleibt bei mindestens 28 px. */
+@media (min-width: 821px) {
+  .fp-tv__head {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  @media (min-height: 781px) {
+    /* Über 720p darf die Rangliste ihre volle Höhe behalten; sonst würde
+       die Liste im 300-px-Rahmen auf null zusammenfallen. */
+    .fp-tv__side .fp-rail__list {
+      flex: 0 0 auto;
+    }
+  }
+  .fp-tv__head > div {
+    min-width: 0;
+  }
+  .fp-tv__status {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .fp-tv__watch {
+    overflow-wrap: anywhere;
+  }
+  .fp-tv__side {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .fp-tv__side > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .fp-tv__side > .fp-rail {
+    height: max-content;
+  }
+  .fp-tv__side .fp-rail__list {
+    overflow-x: hidden;
+    align-content: start;
+  }
+  .fp-tv__side .fp-rail__list li > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .fp-tv__side .fp-rail__person {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+  .fp-tv__side .fp-rail__small,
+  .fp-tv__side .fp-rail__bag {
+    /* Am TV zählen Rang, Name und Schlüssel; Feld, Taler und Gepäck
+       stehen am Handy. So bleiben alle Zeilen in 28 px sichtbar. */
+    display: none;
+  }
+  .fp-tv__side .fp-rail__guest {
+    overflow-wrap: anywhere;
+  }
+  .fp-tv__side .fp-rail__turn h2,
+  .fp-tv__side .fp-rail__event,
+  .fp-tv__side .fp-rail__field,
+  .fp-tv__side .fp-rail__card {
+    overflow-wrap: anywhere;
+  }
+  @media (min-height: 781px) {
+    /* Über 720p stehen Name und Schlüssel untereinander. */
+    .fp-tv__side .fp-rail__list li {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .fp-tv__side .fp-rail__place {
+      grid-column: 1;
+      grid-row: 1;
+      align-self: start;
+    }
+    .fp-tv__side .fp-rail__person {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .fp-tv__side .fp-rail__keys {
+      grid-column: 2;
+      grid-row: 2;
+      white-space: normal;
+      text-align: left;
+    }
+    .fp-tv__side .fp-rail__guest {
+      grid-column: 2;
+      grid-row: 3;
+    }
+  }
 }
 
 .fp-duel__phase--winner {
