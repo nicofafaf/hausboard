@@ -51,7 +51,7 @@ describe("FamilieParty – Gabelung als Phase", () => {
   });
 
   it("nimmt an der Stadtpark-Gabelung den Hauptweg", () => {
-    const room = chooseFamiliePartyJunction(atStadtpark(), nico.id, "local-ballei", T + 20);
+    const room = chooseFamiliePartyJunction(atStadtpark(), nico.id, "local-ballei", T + 10_000);
     expect(room.positions[nico.id]).toBe("local-ballei");
     expect(room.phase).toBe("feld");
     expect(room.junction).toBeNull();
@@ -59,7 +59,7 @@ describe("FamilieParty – Gabelung als Phase", () => {
   });
 
   it("nimmt an der Stadtpark-Gabelung den kurzen Neckarsteg ohne Maut", () => {
-    const room = chooseFamiliePartyJunction(atStadtpark(), nico.id, "local-scheuerberg", T + 20);
+    const room = chooseFamiliePartyJunction(atStadtpark(), nico.id, "local-scheuerberg", T + 10_000);
     expect(room.positions[nico.id]).toBe("local-scheuerberg");
     expect(room.phase).toBe("feld");
     expect(room.lastMove?.shortcut).toContain("Neckarsteg");
@@ -77,7 +77,7 @@ describe("FamilieParty – Gabelung als Phase", () => {
   });
 
   it("nimmt an der Bukowski-Gabelung den Hauptweg", () => {
-    const room = chooseFamiliePartyJunction(atBukowski(), nico.id, "taler-runde-horkheim", T + 20);
+    const room = chooseFamiliePartyJunction(atBukowski(), nico.id, "taler-runde-horkheim", T + 10_000);
     expect(room.positions[nico.id]).toBe("taler-runde-horkheim");
     expect(room.phase).toBe("feld");
     // Der lange Weg nimmt den Schlüssel am Steg mit.
@@ -86,7 +86,7 @@ describe("FamilieParty – Gabelung als Phase", () => {
   });
 
   it("nimmt an der Bukowski-Gabelung den Schlüsselfund", () => {
-    const room = chooseFamiliePartyJunction(atBukowski(), nico.id, "schluesselfund-rostig", T + 20);
+    const room = chooseFamiliePartyJunction(atBukowski(), nico.id, "schluesselfund-rostig", T + 10_000);
     expect(room.positions[nico.id]).toBe("schluesselfund-rostig");
     // Der kurze Steg kostet keine Maut, überspringt Schlüssel und Duell.
     expect(room.keys[nico.id].rostig).toBe(0);
@@ -94,28 +94,28 @@ describe("FamilieParty – Gabelung als Phase", () => {
   });
 
   it("lehnt eine doppelte Wahl ab", () => {
-    const room = chooseFamiliePartyJunction(atStadtpark(), nico.id, "local-ballei", T + 20);
+    const room = chooseFamiliePartyJunction(atStadtpark(), nico.id, "local-ballei", T + 10_000);
     expect(() => chooseFamiliePartyJunction(room, nico.id, "local-scheuerberg", T + 21)).toThrow(
       /keine Wegwahl/,
     );
   });
 
   it("lässt nur die aktive Person wählen", () => {
-    expect(() => chooseFamiliePartyJunction(atStadtpark(), selina.id, "local-ballei", T + 20)).toThrow(
+    expect(() => chooseFamiliePartyJunction(atStadtpark(), selina.id, "local-ballei", T + 10_000)).toThrow(
       /aktive Person/,
     );
   });
 
   it("lehnt ein Ziel ab, das nicht an dieser Gabelung liegt", () => {
     expect(() =>
-      chooseFamiliePartyJunction(atStadtpark(), nico.id, "schluesselfund-rostig", T + 20),
+      chooseFamiliePartyJunction(atStadtpark(), nico.id, "schluesselfund-rostig", T + 10_000),
     ).toThrow(/nicht an dieser Gabelung/);
   });
 
   it("sperrt Feldabschluss und Würfeln, solange die Wahl offen ist", () => {
     const room = atStadtpark();
-    expect(() => resolveFamiliePartyField(room, nico.id, T + 20)).toThrow(/kein Feld/);
-    expect(() => chooseFamiliePartyJunction(room, nico.id, "local-ballei", T + 20)).not.toThrow();
+    expect(() => resolveFamiliePartyField(room, nico.id, T + 10_000)).toThrow(/kein Feld/);
+    expect(() => chooseFamiliePartyJunction(room, nico.id, "local-ballei", T + 10_000)).not.toThrow();
   });
 
   it("merkt sich die Wahl, wenn die Figur exakt auf der Gabelung landet", () => {
@@ -124,7 +124,7 @@ describe("FamilieParty – Gabelung als Phase", () => {
     room.turnIndex = 0;
     const landed = rollFamilieParty(room, nico.id, T + 10, () => 0);
     expect(landed.junction?.remainingSteps).toBe(0);
-    const chosen = chooseFamiliePartyJunction(landed, nico.id, "local-scheuerberg", T + 20);
+    const chosen = chooseFamiliePartyJunction(landed, nico.id, "local-scheuerberg", T + 10_000);
     expect(chosen.phase).toBe("feld");
     expect(chosen.positions[nico.id]).toBe("local-stadtpark");
     expect(chosen.routeChoices[nico.id]).toBe("local-scheuerberg");

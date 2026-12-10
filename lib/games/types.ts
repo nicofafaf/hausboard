@@ -512,9 +512,13 @@ export interface FamiliePartySkip {
   at: number;
 }
 
+export type FamiliePartyTempo = "normal" | "flott";
+
 export interface FamiliePartyRoom extends BaseRoom {
   game: "familieparty";
   mode: FamiliePartyMode;
+  /** Ein Tempo für die ganze Partie, nicht je Zug. */
+  tempo: FamiliePartyTempo;
   durationMin: number;
   maxPlayers: number;
   lastRoundDouble: boolean;
@@ -576,6 +580,14 @@ export interface FamiliePartyRoom extends BaseRoom {
   finale: FamiliePartyFinale | null;
   /** Optional: diese Person bedient das Rennen am TV mit Pfeiltasten/Leertaste. */
   tvPlayerId?: string | null;
+  /** Beginn der laufenden Zugphase; der Server setzt sie. */
+  turnStartedAt: number;
+  /** Ende der sichtbaren Zugphase; vorher gibt der Server keine Aktion frei. */
+  turnEndsAt: number;
+  /** Ende der offenen Gabelungswahl; danach nimmt der Server den Hauptweg. */
+  junctionEndsAt: number;
+  /** Ende der Wartezeit ohne Wurf; danach würfelt der Server selbst. */
+  turnIdleEndsAt: number;
 }
 
 export interface WoLiegtWasRoom extends BaseRoom {

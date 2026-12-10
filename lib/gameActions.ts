@@ -19,6 +19,7 @@ import {
   rollFamiliePartyTurn,
   freeRollFamiliePartyTurn,
   resolveFamiliePartyTurn,
+  skipFamiliePartyTurn,
   buyFamiliePartyItemTurn,
   useFamiliePartyItemTurn,
   startFamiliePartyMinigameTurn,
@@ -234,6 +235,7 @@ export async function createFamiliePartyAction(formData: FormData): Promise<void
           ? mode
           : "family",
       durationMin: Number.isFinite(durationMin) ? durationMin : undefined,
+      tempo: readField(formData, "tempo") === "flott" ? "flott" : "normal",
       lastRoundDouble: readField(formData, "lastRoundDouble") === "on",
       drinks: readField(formData, "drinks") === "on",
     },
@@ -271,6 +273,18 @@ export async function familiepartyFieldAction(formData: FormData): Promise<void>
   mutateRoom(code, (room) => {
     try {
       return resolveFamiliePartyTurn(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartySkipAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      return skipFamiliePartyTurn(room, me.id, Date.now());
     } catch {
       return room;
     }

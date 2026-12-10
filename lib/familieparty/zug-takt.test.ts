@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { klangPlan, klangZaehlung, type FeldKlang } from "./klang";
 import {
-  ZUG_FELD_MS,
-  ZUG_MAX_MS,
-  ZUG_MIN_MS,
+  ZUG_FELD_MAX_MS,
+  ZUG_FELD_MIN_MS,
   ZUG_SCHRITT_MS,
   ZUG_WURF_MS,
   ZUG_ZAHLUNG_MS,
   baueZugSequenz,
   zaehlwert,
   zahlungsAnteil,
+  zugFeldMs,
   zugFrame,
   type ZugSequenz,
 } from "./zug-sequenz";
@@ -49,9 +49,7 @@ describe("Zug-Takt ohne DOM", () => {
     expect(seq.wurfEnde).toBe(ZUG_WURF_MS);
     expect(seq.laufEnde).toBe(ZUG_WURF_MS + 4 * ZUG_SCHRITT_MS);
     expect(seq.zahlungEnde).toBe(seq.laufEnde + ZUG_ZAHLUNG_MS);
-    expect(seq.dauerMs).toBe(
-      Math.min(ZUG_MAX_MS, Math.max(ZUG_MIN_MS, seq.zahlungEnde + ZUG_FELD_MS)),
-    );
+    expect(seq.dauerMs).toBe(seq.zahlungEnde + zugFeldMs(seq.schritte));
 
     expect(zugFrame(seq, 0)).toMatchObject({ phase: "wurf", position: 2, schritt: 0 });
     expect(zugFrame(seq, ZUG_WURF_MS)).toMatchObject({ phase: "lauf", position: 2, schritt: 0 });
@@ -109,12 +107,12 @@ describe("Klang und Zug-Sequenz rechnen unverändert", () => {
 
   it("hält die festen Zeiten der Sequenz", () => {
     expect(ZUG_WURF_MS).toBe(800);
-    expect(ZUG_SCHRITT_MS).toBe(180);
+    expect(ZUG_SCHRITT_MS).toBe(220);
     expect(ZUG_ZAHLUNG_MS).toBe(500);
-    expect(ZUG_FELD_MS).toBe(900);
-    expect(ZUG_MIN_MS).toBe(2000);
-    expect(ZUG_MAX_MS).toBe(3000);
-    expect(seq.dauerMs).toBe(2920);
+    expect(ZUG_FELD_MIN_MS).toBe(2000);
+    expect(ZUG_FELD_MAX_MS).toBe(3000);
+    expect(seq.feldMs).toBe(2450);
+    expect(seq.dauerMs).toBe(4630);
     expect(seq.key).toBe("p:ada:4:2:3.4.5.6");
   });
 
@@ -125,13 +123,13 @@ describe("Klang und Zug-Sequenz rechnen unverändert", () => {
     expect(plan.map((eintrag) => [eintrag.art, eintrag.bei])).toEqual([
       ["wurf", 0],
       ["schritt", 800],
-      ["schritt", 980],
-      ["schritt", 1160],
-      ["schritt", 1340],
-      ["taler", 1520],
-      ["taler", 1610],
-      ["schluessel", 1640],
-      ["taler", 1700],
+      ["schritt", 1020],
+      ["schritt", 1240],
+      ["schritt", 1460],
+      ["taler", 1680],
+      ["taler", 1770],
+      ["schluessel", 1800],
+      ["taler", 1860],
     ]);
     expect(klangZaehlung(plan)).toMatchObject({ wurf: 1, schritt: 4, taler: 3, schluessel: 1 });
   });

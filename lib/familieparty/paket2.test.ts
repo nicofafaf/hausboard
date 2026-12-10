@@ -57,7 +57,7 @@ describe("Aussetzen", () => {
     // Das Ereignisfeld startet zusätzlich eine Glücksrunde; hier zählt die
     // Karte, also wird die Runde für den Zugabschluss beiseitegelegt.
     room.minigame = null;
-    room = resolveFamiliePartyField(room, erster, T + 11);
+    room = resolveFamiliePartyField(room, erster, room.turnEndsAt + 1);
     expect(room.skipTurns[erster]).toBe(1);
   });
 

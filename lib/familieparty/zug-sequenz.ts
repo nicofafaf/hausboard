@@ -1,22 +1,76 @@
 /**
  * Die Zug-Sequenz als reine Zeitrechnung.
  *
- * Der Server liefert Wurf, Weg und Feldwirkung in einem Schritt. Der TV spielt
- * daraus eine sichtbare Folge: Würfel, Feld für Feld, Zählwerk, Feldwirkung.
+ * Der Server liefert Wurf, Weg und Feldwirkung in einem Schritt. Er hält die
+ * sichtbare Folge aber selbst: `turnEndsAt` kommt aus derselben Rechnung wie
+ * diese Datei. TV und Handy spielen nur ab, was der Server freigegeben hat.
+ *
  * Diese Datei enthält nur Zahlen und Frames – kein DOM, damit die Folge
  * testbar bleibt.
  */
 
-/** Würfel rollt, dann steht die Zahl. */
+/** Normal: Würfel rollt, dann steht die Zahl. */
 export const ZUG_WURF_MS = 800;
-/** Ein Feld Schritt. */
-export const ZUG_SCHRITT_MS = 180;
+/** Flott: der Würfel steht fast sofort. */
+export const ZUG_WURF_FLOTT_MS = 300;
+/** Normal: ein Feld Schritt. */
+export const ZUG_SCHRITT_MS = 220;
+/** Flott: ein Feld Schritt. */
+export const ZUG_SCHRITT_FLOTT_MS = 80;
 /** Zählwerk nach dem letzten Schritt. */
 export const ZUG_ZAHLUNG_MS = 500;
-/** Feldwirkung (Karte, Schlüssel, Nacht). */
-export const ZUG_FELD_MS = 900;
-export const ZUG_MIN_MS = 2_000;
-export const ZUG_MAX_MS = 3_000;
+export const ZUG_ZAHLUNG_FLOTT_MS = 150;
+/** Feldwirkung: mindestens 2 s, höchstens 3 s, mit der Feldzahl langsamer. */
+export const ZUG_FELD_MIN_MS = 2_000;
+export const ZUG_FELD_MAX_MS = 3_000;
+export const ZUG_FELD_PRO_SCHRITT_MS = 150;
+/** Flott: kurzer Feldreiz, damit eine Partie nicht aus Warten besteht. */
+export const ZUG_FELD_FLOTT_MS = 500;
+/** Ankunft an einer Gabelung: kein Feldreiz, nur das Anhalten. */
+export const ZUG_ANKUNFT_MS = 300;
+/** Flott: Ankunft an einer Gabelung. */
+export const ZUG_ANKUNFT_FLOTT_MS = 150;
+
+export type ZugTempo = "normal" | "flott";
+
+export interface ZugTakt {
+  wurfMs: number;
+  schrittMs: number;
+  zahlungMs: number;
+  feldMs: number;
+}
+
+/** Alle Zeiten eines Tempos an einer Stelle; Server und Client lesen sie hier. */
+export function zugTakt(tempo: ZugTempo = "normal"): ZugTakt {
+  if (tempo === "flott") {
+    return {
+      wurfMs: ZUG_WURF_FLOTT_MS,
+      schrittMs: ZUG_SCHRITT_FLOTT_MS,
+      zahlungMs: ZUG_ZAHLUNG_FLOTT_MS,
+      feldMs: ZUG_FELD_FLOTT_MS,
+    };
+  }
+  return {
+    wurfMs: ZUG_WURF_MS,
+    schrittMs: ZUG_SCHRITT_MS,
+    zahlungMs: ZUG_ZAHLUNG_MS,
+    feldMs: ZUG_FELD_MIN_MS,
+  };
+}
+
+/** Feldreiz eines Zuges: 2–3 s, abhängig von der Feldzahl. */
+export function zugFeldMs(schritte: number, tempo: ZugTempo = "normal"): number {
+  if (tempo === "flott") return ZUG_FELD_FLOTT_MS;
+  const ms = ZUG_FELD_MIN_MS + Math.max(0, schritte - 1) * ZUG_FELD_PRO_SCHRITT_MS;
+  return Math.min(ZUG_FELD_MAX_MS, Math.max(ZUG_FELD_MIN_MS, ms));
+}
+
+/** Dauer bis zum Anhalten an einer Gabelung. */
+export function zugAnkunftMs(schritte: number, tempo: ZugTempo = "normal"): number {
+  const takt = zugTakt(tempo);
+  return takt.wurfMs + Math.max(0, schritte) * takt.schrittMs +
+    (tempo === "flott" ? ZUG_ANKUNFT_FLOTT_MS : ZUG_ANKUNFT_MS);
+}
 
 export interface ZugEingabe {
   playerId: string;
@@ -27,11 +81,14 @@ export interface ZugEingabe {
 
 export interface ZugSequenz extends ZugEingabe {
   key: string;
+  tempo: ZugTempo;
   path: number[];
   schritte: number;
   wurfEnde: number;
   laufEnde: number;
   zahlungEnde: number;
+  /** Sichtbarer Feldreiz nach dem Zählwerk. */
+  feldMs: number;
   dauerMs: number;
 }
 
@@ -55,26 +112,31 @@ export function zugKey(input: ZugEingabe): string | null {
   return `${input.playerId}:${input.die ?? 0}:${input.from}:${input.path.join(".")}`;
 }
 
-export function baueZugSequenz(input: ZugEingabe | null): ZugSequenz | null {
+export function baueZugSequenz(
+  input: ZugEingabe | null,
+  tempo: ZugTempo = "normal",
+): ZugSequenz | null {
   if (!input) return null;
   const key = zugKey(input);
   if (!key) return null;
+  const takt = zugTakt(tempo);
   const path = [...input.path];
   const schritte = path.length;
-  const wurfEnde = ZUG_WURF_MS;
-  const laufEnde = wurfEnde + schritte * ZUG_SCHRITT_MS;
-  const zahlungEnde = laufEnde + ZUG_ZAHLUNG_MS;
-  const roh = zahlungEnde + ZUG_FELD_MS;
-  const dauerMs = Math.min(ZUG_MAX_MS, Math.max(ZUG_MIN_MS, roh));
+  const wurfEnde = takt.wurfMs;
+  const laufEnde = wurfEnde + schritte * takt.schrittMs;
+  const zahlungEnde = laufEnde + takt.zahlungMs;
+  const feldMs = zugFeldMs(schritte, tempo);
   return {
     ...input,
-    path,
     key,
+    tempo,
+    path,
     schritte,
     wurfEnde,
     laufEnde,
     zahlungEnde,
-    dauerMs,
+    feldMs,
+    dauerMs: zahlungEnde + feldMs,
   };
 }
 
@@ -105,7 +167,7 @@ export function zugFrame(seq: ZugSequenz, ms: number): ZugFrame {
     };
   }
   if (time < seq.laufEnde) {
-    const schritt = Math.min(seq.schritte, Math.floor((time - seq.wurfEnde) / ZUG_SCHRITT_MS));
+    const schritt = Math.min(seq.schritte, Math.floor((time - seq.wurfEnde) / zugTakt(seq.tempo).schrittMs));
     return {
       phase: "lauf",
       position: schritt > 0 ? (seq.path[schritt - 1] ?? seq.from) : seq.from,

@@ -15,8 +15,14 @@ import type {
   FamiliePartyMode,
   FamiliePartyRoom,
   FamiliePartySpectator,
+  FamiliePartyTempo,
   LogLine,
 } from "../games/types";
+import {
+  baueZugSequenz,
+  zugAnkunftMs,
+  type ZugTempo,
+} from "./zug-sequenz";
 import {
   CITY_FIELDS,
   CITY_FINAL_INDEX,
@@ -107,6 +113,12 @@ export const FAMILIE_PARTY_FINALE_RETRY_MS = 3_000;
 export const FAMILIE_PARTY_FINALE_WINDOWS = [900, 550] as const;
 export const FAMILIE_PARTY_FINALE_RETRY_WINDOW = 700;
 export const FAMILIE_PARTY_SPECTATOR_START_COINS = 10;
+/** Ohne Wurf geht es nach dieser Zeit von selbst weiter. Kein Softlock. */
+export const FAMILIE_PARTY_TURN_IDLE_MS = 30_000;
+export const FAMILIE_PARTY_TURN_IDLE_FLOTT_MS = 15_000;
+/** Offene Gabelungswahl; danach nimmt der Server den Hauptweg. */
+export const FAMILIE_PARTY_JUNCTION_MS = 15_000;
+export const FAMILIE_PARTY_JUNCTION_FLOTT_MS = 5_000;
 
 export const FAMILIE_PARTY_ODDS = {
   leader: 1.5,
@@ -125,6 +137,7 @@ export const FAMILIE_PARTY_DURATIONS = [
 
 export interface FamiliePartyConfig {
   mode: FamiliePartyMode;
+  tempo: FamiliePartyTempo;
   durationMin: number;
   rounds: number;
   maxPlayers: number;
@@ -134,6 +147,7 @@ export interface FamiliePartyConfig {
 
 export interface FamiliePartyCreateOptions {
   mode?: FamiliePartyMode;
+  tempo?: FamiliePartyTempo;
   durationMin?: number;
   rounds?: number;
   maxPlayers?: number;
@@ -223,12 +237,65 @@ export function normalizeFamiliePartyConfig(
       : "family";
   return {
     mode,
+    tempo: options.tempo === "flott" ? "flott" : "normal",
     durationMin,
     rounds: roundsForDuration(durationMin),
     maxPlayers,
     lastRoundDouble: Boolean(options.lastRoundDouble),
     drinks: Boolean(options.drinks),
   };
+}
+
+type Tempo = ZugTempo;
+
+function tempoOf(room: FamiliePartyRoom): Tempo {
+  return room.tempo === "flott" ? "flott" : "normal";
+}
+
+function idleMs(tempo: Tempo): number {
+  return tempo === "flott" ? FAMILIE_PARTY_TURN_IDLE_FLOTT_MS : FAMILIE_PARTY_TURN_IDLE_MS;
+}
+
+function junctionMs(tempo: Tempo): number {
+  return tempo === "flott" ? FAMILIE_PARTY_JUNCTION_FLOTT_MS : FAMILIE_PARTY_JUNCTION_MS;
+}
+
+/** Ein neuer Zug beginnt: Uhr und Wartezeit gehören dem Server. */
+function beginTurn(room: FamiliePartyRoom, now: number): void {
+  room.turnStartedAt = now;
+  room.turnEndsAt = 0;
+  room.junctionEndsAt = 0;
+  room.turnIdleEndsAt = now + idleMs(tempoOf(room));
+}
+
+/** Läuft die sichtbare Zugphase noch? Vorher gibt es keine Aktion. */
+function beatLaeuft(room: FamiliePartyRoom, now: number): boolean {
+  return room.turnEndsAt > 0 && now < room.turnEndsAt;
+}
+
+/** Die sichtbare Dauer eines Zuges kommt aus derselben Rechnung wie der TV. */
+function setMoveBeat(
+  room: FamiliePartyRoom,
+  now: number,
+  from: number,
+  path: readonly number[],
+): void {
+  const seq = baueZugSequenz(
+    { playerId: currentPlayerId(room) ?? "", die: room.lastRoll?.die ?? null, from, path },
+    tempoOf(room),
+  );
+  room.turnStartedAt = now;
+  room.turnEndsAt = seq ? now + seq.dauerMs : 0;
+}
+
+function mainEdgeTarget(room: FamiliePartyRoom): string | null {
+  const pending = room.junction;
+  if (!pending) return null;
+  return (
+    boardOutgoingEdges(pending.nodeId).find((edge) => !edge.shortcut)?.to ??
+    pending.options[0]?.to ??
+    null
+  );
 }
 
 export function emptyFamiliePartyKeys(): FamiliePartyKeys {
@@ -420,12 +487,14 @@ export function startFamilieParty(
   }
   const config = normalizeFamiliePartyConfig({
     mode: next.mode,
+    tempo: next.tempo,
     durationMin: next.durationMin,
     maxPlayers: next.maxPlayers,
     lastRoundDouble: next.lastRoundDouble,
     drinks: next.drinks,
   });
   next.mode = config.mode;
+  next.tempo = config.tempo;
   next.durationMin = config.durationMin;
   next.totalRounds = config.rounds;
   next.round = 1;
@@ -439,6 +508,7 @@ export function startFamilieParty(
   next.lastField = null;
   next.lastEvent = "Die Stadtkarte liegt bereit – die erste Person würfelt.";
   zeroPlayerState(next);
+  beginTurn(next, now);
   log(
     next,
     now,
@@ -583,6 +653,11 @@ function setJunction(
     })),
   };
   room.phase = "gabelung";
+  const tempo = tempoOf(room);
+  const schritte = room.lastMove?.path.length ?? 0;
+  room.turnStartedAt = now;
+  room.turnEndsAt = now + zugAnkunftMs(schritte, tempo);
+  room.junctionEndsAt = room.turnEndsAt + junctionMs(tempo);
   const name = room.players.find((player) => player.id === playerId)?.name ?? "Jemand";
   room.lastEvent = `${name} steht an der Gabelung ${boardNodeLabel(nodeId)}: Ziel wählen.`;
   log(room, now, room.lastEvent);
@@ -614,6 +689,7 @@ function finishMove(
 ): FamiliePartyRoom {
   const to = positionIndex(room.positions[playerId]);
   room.lastMove = { playerId, from, to, steps: path.length, path, shortcut };
+  setMoveBeat(room, now, from, path);
   const result = applyField(room, playerId, now, shortcut);
   room.phase = "feld";
   room.junction = null;
@@ -742,6 +818,7 @@ export function rollFamilieParty(
   if (room.phase !== "wurf") throw new Error("Jetzt wird nicht gewürfelt.");
   if (room.finished) throw new Error("Die Runde ist vorbei.");
   assertNoOpenOverlay(room);
+  if (beatLaeuft(room, now)) throw new Error("Die Zuganimation läuft noch.");
   const current = room.players[room.turnIndex];
   if (!current || current.id !== playerId) throw new Error("Du bist nicht am Zug.");
   return performMove(room, playerId, rollDie(random), false, now, random);
@@ -767,6 +844,7 @@ export function freeRollFamilieParty(
     throw new Error("Der Gratiswurf gehört nur dem eindeutig letzten Platz.");
   }
   if (room.freeRollUsed.includes(playerId)) throw new Error("Gratiswurf schon verbraucht.");
+  if (beatLaeuft(room, now)) throw new Error("Die Zuganimation läuft noch.");
 
   const next = performMove(room, playerId, rollDie(random), true, now, random);
   next.freeRollUsed = [...next.freeRollUsed, playerId];
@@ -787,6 +865,7 @@ export function freeRollFamilieParty(
  */
 function skipAusgesetzte(next: FamiliePartyRoom, now: number): void {
   let guard = 0;
+  let uebersprungen = false;
   while (guard < next.players.length * 2) {
     guard += 1;
     const player = next.players[next.turnIndex];
@@ -806,15 +885,18 @@ function skipAusgesetzte(next: FamiliePartyRoom, now: number): void {
     };
     next.lastEvent = `${player.name} setzt aus${rest - 1 > 0 ? ` (${rest - 1} Züge offen)` : ""}.`;
     log(next, now, next.lastEvent);
+    uebersprungen = true;
     next.turnIndex += 1;
     if (next.turnIndex >= next.players.length) {
       next.turnIndex = 0;
       next.round += 1;
     }
   }
+  if (uebersprungen) beginTurn(next, now);
 }
 
 /** Die eine Feldaktion: bestätigen und den Zug weitergeben. */
+/** Der Server gibt das Feld erst frei, wenn der sichtbare Beat vorbei ist. */
 export function resolveFamiliePartyField(
   room: FamiliePartyRoom,
   playerId: string,
@@ -826,8 +908,20 @@ export function resolveFamiliePartyField(
   if (room.junction) throw new Error("Erst die Gabelung wählen.");
   const current = room.players[room.turnIndex];
   if (!current || current.id !== playerId) throw new Error("Du bist nicht am Zug.");
+  if (beatLaeuft(room, now)) throw new Error("Die Feldauslösung läuft noch.");
+  return resolveFieldNow(room, playerId, now);
+}
 
+function resolveFieldNow(
+  room: FamiliePartyRoom,
+  playerId: string,
+  now: number,
+): FamiliePartyRoom {
+  const current = room.players[room.turnIndex];
+  if (!current || current.id !== playerId) throw new Error("Du bist nicht am Zug.");
   const next = structuredClone(room);
+  next.turnEndsAt = 0;
+  next.junctionEndsAt = 0;
   if (next.encounter?.playerId === playerId) {
     const cost = Math.min(next.encounter.amount, coinsOf(next, playerId));
     addCoins(next, playerId, -cost);
@@ -840,6 +934,7 @@ export function resolveFamiliePartyField(
     next.phase = "wurf";
     next.phaseAt = now;
     next.nextAt = null;
+    beginTurn(next, now);
     next.lastEvent = `Brezel: ${current.name} bekommt noch einen Wurf.`;
     log(next, now, next.lastEvent);
     refreshFamiliePartyLeaders(next);
@@ -875,6 +970,7 @@ function weiterNachFeld(next: FamiliePartyRoom, now: number): FamiliePartyRoom {
     }
     next.lastEvent = `Weiter mit ${next.players[0]?.name ?? "der ersten Person"}.`;
     log(next, now, next.lastEvent);
+    beginTurn(next, now);
     skipAusgesetzte(next, now);
     return next;
   }
@@ -885,6 +981,7 @@ function weiterNachFeld(next: FamiliePartyRoom, now: number): FamiliePartyRoom {
   next.nextAt = null;
   next.lastEvent = `Weiter mit ${next.players[next.turnIndex]?.name ?? "der nächsten Person"}.`;
   log(next, now, next.lastEvent);
+  beginTurn(next, now);
   skipAusgesetzte(next, now);
   return next;
 }
@@ -905,6 +1002,7 @@ export function decideFamiliePartyZoll(
   if (!zoll || zoll.offen !== null) throw new Error("Gerade steht kein Zoll an.");
   if (zoll.playerId !== playerId) throw new Error("Nur die entscheidende Person öffnet den Zoll.");
   if (room.phase !== "feld") throw new Error("Der Zoll kommt nach der Landung.");
+  if (beatLaeuft(room, now)) throw new Error("Die Feldauslösung läuft noch.");
 
   const next = structuredClone(room);
   const text = offen
@@ -1003,6 +1101,9 @@ export function startFamiliePartyFinale(
   const next = structuredClone(room);
   next.phase = "finale";
   next.finished = false;
+  next.turnEndsAt = 0;
+  next.junctionEndsAt = 0;
+  next.turnIdleEndsAt = 0;
   next.finale = {
     status: "lauf",
     order: finaleOrder(next),
@@ -1196,6 +1297,9 @@ function resolveFamiliePartyFinale(room: FamiliePartyRoom, now: number): void {
   room.finished = true;
   room.phaseAt = now;
   room.nextAt = null;
+  room.turnEndsAt = 0;
+  room.junctionEndsAt = 0;
+  room.turnIdleEndsAt = 0;
   room.winnerIds = winnerIds;
   room.lastEvent = finale.result.solution;
   refreshFamiliePartyLeaders(room);
@@ -1923,6 +2027,7 @@ export function challengeFamiliePartyDuel(
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   assertTurn(room, challengerId);
   assertNoOpenOverlay(room);
+  if (beatLaeuft(room, now)) throw new Error("Die Feldauslösung läuft noch.");
   if (challengerId === targetId) throw new Error("Du kannst nicht gegen dich selbst antreten.");
   if (!room.players.some((player) => player.id === targetId)) throw new Error("Diese Person ist nicht dabei.");
   if (!Number.isInteger(stake) || stake < 1 || stake > FAMILIE_PARTY_MAX_STAKE) {
@@ -2013,19 +2118,91 @@ export function openFamiliePartyMinigame(
   );
 }
 
+/**
+ * Verkürzt den sichtbaren Beat. Nur die aktive Person oder die Gastgeber-Person.
+ * Der Server schließt das Feld danach selbst ab; der Client bucht nichts.
+ */
+export function skipFamiliePartyPhase(
+  room: FamiliePartyRoom,
+  playerId: string,
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  if (!beatLaeuft(room, now)) return room;
+  if (playerId !== currentPlayerId(room) && playerId !== room.hostId) {
+    throw new Error("Nur die aktive Person oder die Gastgeber-Person überspringt den Beat.");
+  }
+  const next = structuredClone(room);
+  next.turnEndsAt = now;
+  next.lastEvent = "Zugbeat übersprungen – der Server schließt das Feld ab.";
+  log(next, now, next.lastEvent);
+  return advanceFamilieParty(next, now);
+}
+
 export function advanceFamilieParty(
   room: FamiliePartyRoom,
   now: number = Date.now(),
 ): FamiliePartyRoom {
   const zollOffen = room.zoll !== null && room.zoll.offen === null && room.phase === "feld";
+  const finaleLauf = room.phase === "finale" && room.finale?.status === "lauf";
+  const beatAbgelaufen = room.turnEndsAt > 0 && now >= room.turnEndsAt;
+  const feldOffen = room.phase === "feld" && !room.duel && !room.minigame && !zollOffen;
+  // Nach einem Minispiel kehrt das Feld ohne Beat zurück; auch dann darf
+  // kein Gerät die Partie anhalten.
+  const feldIdleAbgelaufen =
+    feldOffen &&
+    room.turnEndsAt === 0 &&
+    room.turnIdleEndsAt > 0 &&
+    now >= room.turnIdleEndsAt;
+  const junctionAbgelaufen =
+    room.phase === "gabelung" && room.junctionEndsAt > 0 && now >= room.junctionEndsAt;
+  const idleAbgelaufen =
+    room.phase === "wurf" &&
+    !room.duel &&
+    !room.minigame &&
+    !zollOffen &&
+    room.turnIdleEndsAt > 0 &&
+    now >= room.turnIdleEndsAt;
   if (
     !room.duel &&
     !room.minigame &&
     !zollOffen &&
-    !(room.phase === "finale" && room.finale?.status === "lauf")
+    !finaleLauf &&
+    !(feldOffen && beatAbgelaufen) &&
+    !feldIdleAbgelaufen &&
+    !junctionAbgelaufen &&
+    !idleAbgelaufen
   ) {
     return room;
   }
+
+  // 1. Gabelung ohne Antwort: der Server nimmt den Hauptweg.
+  if (junctionAbgelaufen) {
+    const pending = room.junction;
+    const main = mainEdgeTarget(room);
+    if (pending && main) {
+      return chooseFamiliePartyJunction(room, pending.playerId, main, now);
+    }
+    return room;
+  }
+
+  // 2. Feld ohne Bestätigung: der Server schließt das Feld ab.
+  if (feldOffen && (beatAbgelaufen || feldIdleAbgelaufen)) {
+    const current = currentPlayerId(room);
+    if (current) return resolveFieldNow(room, current, now);
+  }
+
+  // 3. Kein Wurf: der Server würfelt, damit die Partie weiterläuft.
+  if (idleAbgelaufen) {
+    const current = currentPlayerId(room);
+    if (current) {
+      const geweckt = structuredClone(room);
+      geweckt.lastEvent = "Zeit abgelaufen – der Server würfelt.";
+      log(geweckt, now, geweckt.lastEvent);
+      return rollFamilieParty(geweckt, current, now, Math.random);
+    }
+  }
+
   if (zollOffen && room.zoll && now - room.zoll.at >= FAMILIE_PARTY_ZOLL_WINDOW_MS) {
     // Niemand entscheidet: der Kern öffnet die Brücke, kein Hänger.
     return decideFamiliePartyZoll(room, room.zoll.playerId, true, now);
@@ -2103,6 +2280,7 @@ export function advanceFamilieParty(
       }
       next.phase = game.resume;
       next.phaseAt = now;
+      beginTurn(next, now);
       next.lastEvent = `${game.title} ist vorbei – weiter.`;
       log(next, now, next.lastEvent);
     }
@@ -2320,6 +2498,12 @@ export function chooseFamiliePartyJunction(
   const pending = room.junction;
   if (room.phase !== "gabelung" || !pending) throw new Error("Gerade steht keine Wegwahl an.");
   if (pending.playerId !== playerId) throw new Error("Nur die aktive Person wählt den Weg.");
+  if (beatLaeuft(room, now)) throw new Error("Die Figur ist noch unterwegs.");
+  if (room.junctionEndsAt > 0 && now >= room.junctionEndsAt) {
+    // Zeit abgelaufen: Der Server nimmt den Hauptweg, kein Hänger.
+    const main = mainEdgeTarget(room);
+    if (main) to = main;
+  }
   const option = pending.options.find((entry) => entry.to === to);
   if (!option) throw new Error("Dieses Ziel liegt nicht an dieser Gabelung.");
   if (option.cost > 0 && coinsOf(room, playerId) < option.cost) {
@@ -2328,6 +2512,7 @@ export function chooseFamiliePartyJunction(
 
   const next = structuredClone(room);
   next.junction = null;
+  next.junctionEndsAt = 0;
   const player = next.players.find((entry) => entry.id === playerId);
 
   if (pending.remainingSteps === 0) {

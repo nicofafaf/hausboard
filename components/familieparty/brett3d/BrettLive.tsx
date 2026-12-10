@@ -75,8 +75,9 @@ export default function BrettLive({
 
   const phase = lauf.laeuft ? (lauf.frame?.phase ?? "ruhe") : "ruhe";
   const landet = lauf.laeuft && phase === "zahlung";
-  // Die 3D-Szene zeichnet nur, solange die Figur über die Felder läuft.
-  const bewegt = bewegung && lauf.laeuft && phase === "lauf";
+  // Die 3D-Szene zeichnet, solange die Figur läuft – und im Feldreiz nach
+  // der Landung, damit die Wirkung sichtbar bleibt.
+  const bewegt = bewegung && lauf.laeuft && (phase === "lauf" || phase === "feld");
 
   return (
     <div

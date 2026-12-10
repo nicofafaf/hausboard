@@ -19,6 +19,7 @@ import {
   familiepartyMinigameInputAction,
   familiepartyRollAction,
   familiepartyUseItemAction,
+  familiepartySkipAction,
   restartGameRoomAction,
 } from "@/lib/gameActions";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
@@ -31,7 +32,6 @@ import RacePad from "./RacePad";
 import RecordTone from "./RecordTone";
 import FeedbackSchalter from "./FeedbackSchalter";
 import { useFeedback, useVibration } from "./useFeedback";
-import { baueZugSequenz } from "@/lib/familieparty/zug-sequenz";
 
 interface Props {
   room: PublicRoom;
@@ -144,13 +144,12 @@ function useZugSperre(fp: PublicFamiliePartyState | null | undefined, meId: stri
       setSperre(false);
       return;
     }
-    const sequence = baueZugSequenz({
-      playerId: meId,
-      die: roll.die,
-      from: move.from,
-      path: move.path,
-    });
-    if (!sequence) return;
+    // Die Sperre endet mit der Serverfrist, nicht mit einer Client-Uhr.
+    const rest = fp?.turnEndsAt ? fp.turnEndsAt - Date.now() : 0;
+    if (rest <= 0) {
+      setSperre(false);
+      return;
+    }
     try {
       const storeKey = `fp-pad-zug:${key}`;
       if (window.sessionStorage.getItem(storeKey) === "1") return;
@@ -159,9 +158,9 @@ function useZugSperre(fp: PublicFamiliePartyState | null | undefined, meId: stri
       // Ohne Speicher läuft die Sperre trotzdem.
     }
     setSperre(true);
-    const timer = window.setTimeout(() => setSperre(false), sequence.dauerMs);
+    const timer = window.setTimeout(() => setSperre(false), rest);
     return () => window.clearTimeout(timer);
-  }, [key, meId, move, roll]);
+  }, [key, move, roll, fp?.turnEndsAt]);
 
   return sperre;
 }
@@ -1093,12 +1092,12 @@ export default function FamiliePartyPad({
         kompakt
       />
 
-        <div className="fp-pad__roll">
-          <button type="button" className="btn gamepad__primary fp-pad__roll-button" disabled>
-            <span aria-hidden>🎲</span>
-            Würfeln
+        <form action={familiepartySkipAction} className="fp-pad__roll">
+          <input type="hidden" name="code" value={code} />
+          <button type="submit" className="btn gamepad__primary fp-pad__roll-button">
+            Beat überspringen
           </button>
-        </div>
+        </form>
       </div>
     );
   }

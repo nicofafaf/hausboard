@@ -112,7 +112,7 @@ describe("FamilieParty – Wirtschaft", () => {
     let room = withItem(newRoom(), nico.id, "glueckswuerfel");
     room = useFamiliePartyItem(room, nico.id, "glueckswuerfel", T + 10, { value: 10 });
     expect(room.phase).toBe("gabelung");
-    room = chooseFamiliePartyJunction(room, nico.id, "local-ballei", T + 11);
+    room = chooseFamiliePartyJunction(room, nico.id, "local-ballei", room.turnEndsAt + 1);
     expect(room.positions[nico.id]).toBe("local-scala");
     expect(room.lastRoll?.die).toBe(10);
     expect(room.inventory[nico.id]).toEqual([]);
@@ -135,7 +135,7 @@ describe("FamilieParty – Wirtschaft", () => {
     room = rollFamilieParty(room, nico.id, T + 10, () => 0);
     expect(room.lastRoll?.die).toBe(3);
     expect(room.phase).toBe("gabelung");
-    room = chooseFamiliePartyJunction(room, nico.id, "schluesselfund-rostig", T + 11);
+    room = chooseFamiliePartyJunction(room, nico.id, "schluesselfund-rostig", room.turnEndsAt + 1);
     expect(room.positions[nico.id]).toBe("local-schleuse-horkheim");
     expect(room.inventory[nico.id]).toContain("bukowski");
   });
@@ -177,7 +177,7 @@ describe("FamilieParty – Wirtschaft", () => {
     room = useFamiliePartyItem(room, nico.id, "brezel", T + 10);
     expect(room.extraRolls[nico.id]).toBe(1);
     room = rollFamilieParty(room, nico.id, T + 20, () => 0);
-    room = resolveFamiliePartyField(room, nico.id, T + 30);
+    room = resolveFamiliePartyField(room, nico.id, room.turnEndsAt + 1);
     expect(room.phase).toBe("wurf");
     expect(room.turnIndex).toBe(0);
     expect(room.extraRolls[nico.id]).toBe(0);
@@ -201,7 +201,7 @@ describe("FamilieParty – Wirtschaft", () => {
     expect(room.encounter?.playerId).toBe(nico.id);
     room = useFamiliePartyItem(room, nico.id, "bukowski", T + 20);
     expect(room.encounter).toBeNull();
-    room = resolveFamiliePartyField(room, nico.id, T + 30);
+    room = resolveFamiliePartyField(room, nico.id, room.turnEndsAt + 1);
     expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS);
   });
 
@@ -209,7 +209,7 @@ describe("FamilieParty – Wirtschaft", () => {
     let room = newRoom();
     room.positions[nico.id] = "local-ballei";
     room = rollFamilieParty(room, nico.id, T + 10, () => 0);
-    room = resolveFamiliePartyField(room, nico.id, T + 20);
+    room = resolveFamiliePartyField(room, nico.id, room.turnEndsAt + 1);
     expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS - 2);
 
     let sluice = withItem(newRoom(), nico.id, "schleusenmarke");

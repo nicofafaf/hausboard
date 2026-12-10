@@ -190,6 +190,13 @@ export default async function FamiliePartyPage() {
             </fieldset>
             <div className="fp-switches">
               <label className="fp-switch">
+                <input type="checkbox" name="tempo" value="flott" />
+                <span>
+                  <strong>Tempo flott</strong>
+                  <small>Ganze Partie schneller · Server hält den kürzeren Takt</small>
+                </span>
+              </label>
+              <label className="fp-switch">
                 <input type="checkbox" name="lastRoundDouble" />
                 <span>
                   <strong>Letzte Runde zählt doppelt</strong>

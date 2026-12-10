@@ -10,9 +10,10 @@ import { useKlangTakt } from "./useFeedback";
  * Die sichtbare Zug-Sequenz am TV.
  *
  * Sie liest nur den Serverzustand (Wurf, Weg, Feldwirkung) und spielt daraus
- * Würfel, Feldschritt, Zählwerk und Feldwirkung. Ein Klick bricht ab und
- * springt zum Ergebnis. Den Takt teilt sie mit dem 3D-Brett – und mit dem
- * Klang: `useKlangTakt` liest dieselben Millisekunden.
+ * Würfel, Feldschritt, Zählwerk und Feldwirkung. Start und Ende kommen vom
+ * Server; hier gibt es keinen Klick zum Überspringen. Den Takt teilt sie mit
+ * dem 3D-Brett – und mit dem Klang: `useKlangTakt` liest dieselben
+ * Millisekunden.
  */
 export default function ZugSequenz({
   fp,
@@ -27,7 +28,7 @@ export default function ZugSequenz({
   ton: boolean;
   bewegung: boolean;
 }) {
-  const { seq, frame, ms, laeuft, skip, msLive } = useZugLauf(fp, code);
+  const { seq, frame, ms, laeuft, msLive } = useZugLauf(fp, code);
   const feld = fp.lastField;
   const feldKlang = useMemo(
     () =>
@@ -57,15 +58,7 @@ export default function ZugSequenz({
   return (
     <section
       className={`fp-zug fp-zug--${frame.phase}${bewegung ? "" : " is-still"}`}
-      role="button"
-      tabIndex={0}
-      aria-label={`Zug von ${name}: Würfel ${frame.die ?? "?"}, ${seq.schritte} Felder. Klick überspringt die Sequenz.`}
-      onClick={skip}
-      onKeyDown={(event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
-        skip();
-      }}
+      aria-label={`Zug von ${name}: Würfel ${frame.die ?? "?"}, ${seq.schritte} Felder.`}
     >
       <div className={`fp-zug__die${frame.phase === "wurf" ? " is-rolling" : ""}`}>
         <span className="fp-zug__dienumber">{frame.die ?? "?"}</span>

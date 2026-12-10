@@ -155,7 +155,7 @@ describe("FamilieParty – Rundenkern", () => {
   it("gibt den Zug erst nach der Feldaktion weiter und lässt keinen Doppelzug zu", () => {
     const room = started();
     const moved = rollFamilieParty(room, nico.id, T + 10, () => 0);
-    const waiting = resolveFamiliePartyField(moved, nico.id, T + 20);
+    const waiting = resolveFamiliePartyField(moved, nico.id, moved.turnEndsAt + 1);
     expect(waiting.phase).toBe("wurf");
     expect(waiting.turnIndex).toBe(1);
     expect(waiting.round).toBe(1);
@@ -170,7 +170,7 @@ describe("FamilieParty – Rundenkern", () => {
     atSteg.turnIndex = 0;
     let moved = rollFamilieParty(atSteg, nico.id, T + 10, () => 1 / 6);
     expect(moved.phase).toBe("gabelung");
-    moved = chooseFamiliePartyJunction(moved, nico.id, "local-scheuerberg", T + 11);
+    moved = chooseFamiliePartyJunction(moved, nico.id, "local-scheuerberg", moved.turnEndsAt + 1);
     expect(moved.positions[nico.id]).toBe("local-scheuerberg");
     expect(moved.lastMove?.shortcut).toContain("Neckarsteg");
     expect(moved.lastMove?.path).toEqual([4, 9]);
@@ -213,7 +213,7 @@ describe("FamilieParty – Rundenkern", () => {
     expect(free.lastRoll?.free).toBe(true);
     expect(() => freeRollFamilieParty(free, selina.id, T + 11, () => 0)).toThrow();
     free = clearMinigame(free);
-    const normal = rollFamilieParty(free, selina.id, T + 12, () => 0);
+    const normal = rollFamilieParty(free, selina.id, Math.max(T + 12, free.turnEndsAt + 1), () => 0);
     // Aufwind gilt weiter: von Feld 2 bis zur Gabelung Stadtpark.
     expect(normal.positions[selina.id]).toBe("local-stadtpark");
     expect(normal.phase).toBe("gabelung");
@@ -234,9 +234,9 @@ describe("FamilieParty – Rundenkern", () => {
     room.totalRounds = 1;
     room.round = 1;
     let next = clearMinigame(rollFamilieParty(room, nico.id, T + 10, () => 0));
-    next = clearMinigame(resolveFamiliePartyField(next, nico.id, T + 20));
+    next = clearMinigame(resolveFamiliePartyField(next, nico.id, next.turnEndsAt + 1));
     next = clearMinigame(rollFamilieParty(next, selina.id, T + 30, () => 0));
-    next = clearMinigame(resolveFamiliePartyField(next, selina.id, T + 40));
+    next = clearMinigame(resolveFamiliePartyField(next, selina.id, next.turnEndsAt + 1));
     expect(next.phase).toBe("finale");
     expect(next.finale?.status).toBe("lauf");
     expect(next.finale?.order[0]).toBe(nico.id);

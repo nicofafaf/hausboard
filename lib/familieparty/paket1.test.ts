@@ -15,9 +15,10 @@ import {
   tapFamiliePartyFinale,
 } from "./logic";
 import {
-  ZUG_MAX_MS,
-  ZUG_MIN_MS,
+  ZUG_FELD_MAX_MS,
+  ZUG_FELD_MIN_MS,
   baueZugSequenz,
+  zugFeldMs,
   zaehlwert,
   zugFrame,
 } from "./zug-sequenz";
@@ -166,7 +167,12 @@ function spielePartie(room: FamiliePartyRoom, dice: number[], limit = 900): {
       expect(junction).not.toBeNull();
       const target =
         junction?.nodeId === "local-stadtpark" ? "local-ballei" : "taler-runde-horkheim";
-      room = chooseFamiliePartyJunction(room, junction!.playerId, target, tick());
+      room = chooseFamiliePartyJunction(
+        room,
+        junction!.playerId,
+        target,
+        Math.max(tick(), room.turnEndsAt + 1),
+      );
       continue;
     }
     if (room.phase === "wurf") {
@@ -185,8 +191,13 @@ function spielePartie(room: FamiliePartyRoom, dice: number[], limit = 900): {
       const current = room.players[room.turnIndex];
       room =
         room.zoll && room.zoll.offen === null
-          ? decideFamiliePartyZoll(room, room.zoll.playerId, true, tick())
-          : resolveFamiliePartyField(room, current.id, tick());
+          ? decideFamiliePartyZoll(
+              room,
+              room.zoll.playerId,
+              true,
+              Math.max(tick(), room.turnEndsAt + 1),
+            )
+          : resolveFamiliePartyField(room, current.id, Math.max(tick(), room.turnEndsAt + 1));
       continue;
     }
     if (room.phase === "finale") {
@@ -322,7 +333,12 @@ describe("Paket 1 – ein Kern, ein Zug", () => {
     expect(erst.lastField?.coinDelta).toBe(5);
     expect(erst.sluicePaid).toContain(spieler);
     // Noch einmal auf das Feld: kein zweiter Bonus (Zug wird dafür neu geöffnet).
-    const zweit = rollFamilieParty({ ...erst, phase: "wurf", turnIndex: 0 }, spieler, T + 200, dieRandom(1));
+    const zweit = rollFamilieParty(
+      { ...erst, phase: "wurf", turnIndex: 0, turnEndsAt: 0 },
+      spieler,
+      T + 200,
+      dieRandom(1),
+    );
     expect(zweit.lastField?.coinDelta).toBe(0);
   });
 
@@ -336,7 +352,7 @@ describe("Paket 1 – ein Kern, ein Zug", () => {
 });
 
 describe("Zug-Sequenz", () => {
-  it("dauert zwei bis drei Sekunden und liefert klare Phasen", () => {
+  it("hält den Feldreiz zwei bis drei Sekunden und liefert klare Phasen", () => {
     for (let schritte = 1; schritte <= 6; schritte += 1) {
       const seq = baueZugSequenz({
         playerId: "p:1",
@@ -345,8 +361,9 @@ describe("Zug-Sequenz", () => {
         path: Array.from({ length: schritte }, (_, index) => 4 + index),
       });
       expect(seq).not.toBeNull();
-      expect(seq!.dauerMs).toBeGreaterThanOrEqual(ZUG_MIN_MS);
-      expect(seq!.dauerMs).toBeLessThanOrEqual(ZUG_MAX_MS);
+      expect(seq!.feldMs).toBe(zugFeldMs(schritte));
+      expect(seq!.feldMs).toBeGreaterThanOrEqual(ZUG_FELD_MIN_MS);
+      expect(seq!.feldMs).toBeLessThanOrEqual(ZUG_FELD_MAX_MS);
       expect(zugFrame(seq!, 0).phase).toBe("wurf");
       expect(zugFrame(seq!, seq!.wurfEnde + 1).phase).toBe("lauf");
       expect(zugFrame(seq!, seq!.laufEnde + 1).phase).toBe("zahlung");
@@ -362,10 +379,10 @@ describe("Zug-Sequenz", () => {
     const seq = baueZugSequenz({ playerId: "p:1", die: 3, from: 0, path: [1, 2, 3] })!;
     const erster = zugFrame(seq, seq.wurfEnde);
     expect(erster.schritt).toBe(0);
-    const zweiter = zugFrame(seq, seq.wurfEnde + 180);
+    const zweiter = zugFrame(seq, seq.wurfEnde + 220);
     expect(zweiter.schritt).toBe(1);
     expect(zweiter.position).toBe(1);
-    const dritter = zugFrame(seq, seq.wurfEnde + 400);
+    const dritter = zugFrame(seq, seq.wurfEnde + 440);
     expect(dritter.schritt).toBe(2);
     expect(dritter.position).toBe(2);
   });

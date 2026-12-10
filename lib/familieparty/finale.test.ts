@@ -63,7 +63,11 @@ function toFinale(room: FamiliePartyRoom): FamiliePartyRoom {
       next = rollFamilieParty(next, current.id, T + 100 + guard * 100, () => 0.2);
     } else if (next.phase === "feld") {
       const current = next.players[next.turnIndex];
-      next = resolveFamiliePartyField(next, current.id, T + 150 + guard * 100);
+      next = resolveFamiliePartyField(
+        next,
+        current.id,
+        Math.max(T + 150 + guard * 100, next.turnEndsAt + 1),
+      );
     } else {
       break;
     }
@@ -174,11 +178,11 @@ describe("FamilieParty – Finale an der Schleuse", () => {
     room.phase = "wurf";
     room = rollFamilieParty(room, A.id, T + 10, () => 0);
     room = clearMinigame(room);
-    room = resolveFamiliePartyField(room, A.id, T + 20);
+    room = resolveFamiliePartyField(room, A.id, room.turnEndsAt + 1);
     room = clearMinigame(room);
     room = rollFamilieParty(room, B.id, T + 30, () => 0);
     room = clearMinigame(room);
-    room = resolveFamiliePartyField(room, B.id, T + 40);
+    room = resolveFamiliePartyField(room, B.id, room.turnEndsAt + 1);
     room = clearMinigame(room);
     expect(totalKeys(room.keys[A.id])).toBe(1);
     expect(room.phase).toBe("finale");

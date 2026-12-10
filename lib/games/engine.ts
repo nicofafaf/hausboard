@@ -60,6 +60,7 @@ import {
   inputFamiliePartyTvMinigame,
   normalizeFamiliePartyConfig,
   resolveFamiliePartyField,
+  skipFamiliePartyPhase,
   restartFamilieParty,
   rollFamilieParty,
   startFamilieParty,
@@ -249,6 +250,7 @@ export function createRoom(
       ...base,
       game: "familieparty",
       mode: familyConfig.mode,
+      tempo: familyConfig.tempo,
       durationMin: familyConfig.durationMin,
       maxPlayers: familyConfig.maxPlayers,
       lastRoundDouble: familyConfig.lastRoundDouble,
@@ -293,6 +295,10 @@ export function createRoom(
       spectators: [],
       spectatorCoins: {},
       finale: null,
+      turnStartedAt: now,
+      turnEndsAt: 0,
+      junctionEndsAt: 0,
+      turnIdleEndsAt: 0,
     };
   }
   if (game === "woliegtwas") {
@@ -1035,6 +1041,11 @@ export interface PublicFamiliePartyAlbumEntry {
 export interface PublicFamiliePartyState {
   mode: FamiliePartyRoom["mode"];
   modeLabel: string;
+  /** Ein Tempo für die ganze Partie. */
+  tempo: FamiliePartyRoom["tempo"];
+  /** Beginn und Ende des sichtbaren Beats; der Server hält ihn. */
+  turnStartedAt: number;
+  turnEndsAt: number;
   drinks: boolean;
   durationMin: number;
   maxPlayers: number;
@@ -1553,6 +1564,9 @@ export function publicRoom(
     familieparty = {
       mode: room.mode,
       modeLabel: familiePartyModeLabel(room.mode, room.drinks),
+      tempo: room.tempo === "flott" ? "flott" : "normal",
+      turnStartedAt: room.turnStartedAt ?? 0,
+      turnEndsAt: room.turnEndsAt ?? 0,
       drinks: room.drinks,
       durationMin: room.durationMin,
       maxPlayers: room.maxPlayers,
@@ -1691,6 +1705,15 @@ export function resolveFamiliePartyTurn(
 ): Room {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   return resolveFamiliePartyField(room, playerId, now);
+}
+
+export function skipFamiliePartyTurn(
+  room: Room,
+  playerId: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  return skipFamiliePartyPhase(room, playerId, now);
 }
 
 export function startFamiliePartyMinigameTurn(

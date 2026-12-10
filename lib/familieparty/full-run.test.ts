@@ -103,7 +103,12 @@ describe("FamilieParty – komplette Partie", () => {
           junction?.nodeId === "local-stadtpark"
             ? "local-ballei"
             : "taler-runde-horkheim";
-        room = chooseFamiliePartyJunction(room, junction!.playerId, target, tick());
+        room = chooseFamiliePartyJunction(
+          room,
+          junction!.playerId,
+          target,
+          Math.max(tick(), room.turnEndsAt + 1),
+        );
         junctions += 1;
         continue;
       }
@@ -143,8 +148,13 @@ describe("FamilieParty – komplette Partie", () => {
         }
         room =
           room.zoll && room.zoll.offen === null
-            ? decideFamiliePartyZoll(room, room.zoll.playerId, true, tick())
-            : resolveFamiliePartyField(room, current.id, tick());
+            ? decideFamiliePartyZoll(
+                room,
+                room.zoll.playerId,
+                true,
+                Math.max(tick(), room.turnEndsAt + 1),
+              )
+            : resolveFamiliePartyField(room, current.id, Math.max(tick(), room.turnEndsAt + 1));
         continue;
       }
       if (room.phase === "finale") {
