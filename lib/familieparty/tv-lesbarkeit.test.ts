@@ -13,8 +13,8 @@ function block(selector: string): string {
 describe("FamilieParty – TV-Lesbarkeit", () => {
   it("hält Inhalt in Spielerleiste, Ergebnis, Finale und Duell bei mindestens 28 px", () => {
     for (const selector of [
-      ".fp-playerbar__name",
-      ".fp-playerbar__stats",
+      ".fp-hud__name",
+      ".fp-hud__stats",
       ".fp-result__stats",
       ".fp-finale__order li",
       ".fp-duel__cardtext",
@@ -25,11 +25,11 @@ describe("FamilieParty – TV-Lesbarkeit", () => {
 
   it("zeigt die Spielerleiste ohne Umbruch mit Name, Taler, Schlüssel und Zugzeichen", () => {
     expect(tv).toContain("function PlayerBar");
-    expect(tv).toContain("fp-playerbar__name");
+    expect(tv).toContain("fp-hud__name");
     expect(tv).toContain("Taler");
     expect(tv).toContain("Schlüssel");
-    expect(tv).toContain("am Zug");
-    expect(block(".fp-playerbar ol")).toMatch(/grid-auto-flow:\s*column/);
+    expect(tv).toContain("is-turn");
+    expect(block(".fp-hud ol")).toMatch(/grid-auto-flow:\s*column/);
   });
 
   it("zeigt Debug nur mit debug=1 und blendet es wieder aus", () => {

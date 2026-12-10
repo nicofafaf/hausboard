@@ -9,8 +9,8 @@ import { klangBereit, klangStarten, klangStoppen, spieleKlang } from "./klang-sp
 /**
  * Zwei Schalter, ein Ort: „Ton" und „Bewegung".
  *
- * Die Wahl liegt im Speicher des Geräts und gilt sofort. Ohne Wahl ist Ton am
- * TV an, am Handy aus; Bewegung folgt `prefers-reduced-motion`.
+ * Die Wahl liegt im Speicher des Geräts und gilt sofort. Ohne Wahl ist Ton
+ * aus; Bewegung folgt `prefers-reduced-motion`.
  */
 
 export type FeedbackUmfang = "tv" | "pad";
@@ -33,8 +33,8 @@ function ruhigGewuenscht(): boolean {
 
 export function lesePrefs(umfang: FeedbackUmfang): FeedbackPrefs {
   const standard: FeedbackPrefs = {
-    // Am TV ist der Ton an, am Handy aus – so steht es in der Abnahme.
-    ton: umfang === "tv",
+    // Paket 9b: Ton beginnt aus. Erst der vorhandene Ton-Knopf schaltet ihn ein.
+    ton: false,
     bewegung: !ruhigGewuenscht(),
   };
   if (typeof window === "undefined") return standard;
@@ -42,9 +42,11 @@ export function lesePrefs(umfang: FeedbackUmfang): FeedbackPrefs {
     const roh = window.localStorage.getItem(speicherKey(umfang));
     if (!roh) return standard;
     const gelesen = JSON.parse(roh) as Partial<FeedbackPrefs>;
+    const ruhig = ruhigGewuenscht();
     return {
       ton: typeof gelesen.ton === "boolean" ? gelesen.ton : standard.ton,
-      bewegung: typeof gelesen.bewegung === "boolean" ? gelesen.bewegung : standard.bewegung,
+      // Betriebssystem-Wunsch schlägt die alte Gerätewahl: keine Kamerafahrt.
+      bewegung: ruhig ? false : typeof gelesen.bewegung === "boolean" ? gelesen.bewegung : standard.bewegung,
     };
   } catch {
     return standard;
@@ -112,7 +114,8 @@ export function useFeedback(umfang: FeedbackUmfang): {
 
   const setBewegung = useCallback(
     (an: boolean) => {
-      const next = { ...lesePrefs(umfang), bewegung: an };
+      // Bei `prefers-reduced-motion` bleibt Bewegung aus, auch per Klick.
+      const next = { ...lesePrefs(umfang), bewegung: an && !ruhigGewuenscht() };
       schreibePrefs(umfang, next);
       setPrefs(next);
     },

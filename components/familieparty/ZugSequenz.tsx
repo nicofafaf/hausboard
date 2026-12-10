@@ -52,7 +52,8 @@ export default function ZugSequenz({
   const anteil = zahlungsAnteil(seq, ms);
   const gezeigt = zaehlwert(coins - delta, delta, anteil);
   const card = fp.lastField?.card ?? null;
-  const fliegend = bewegung && delta > 0 ? Math.min(5, delta) : 0;
+  const zahlt = frame.phase === "zahlung" || frame.phase === "feld";
+  const fliegend = bewegung && delta > 0 && zahlt ? Math.min(5, delta) : 0;
   const landet = delta !== 0 && frame.phase === "zahlung";
 
   return (
@@ -82,7 +83,12 @@ export default function ZugSequenz({
           </p>
         ) : null}
       </div>
-      <div className={`fp-zug__coins${delta !== 0 ? " is-changing" : ""}${landet ? " is-land" : ""}`}>
+      <div
+        className={`fp-zug__coins${delta !== 0 && zahlt ? " is-changing" : ""}${delta < 0 && zahlt ? " is-loss" : ""}${landet ? " is-land" : ""}`}
+      >
+        {zahlt && delta > 0 ? (
+          <span key={`ring-${seq.key}`} className="fp-zug__ring" aria-hidden />
+        ) : null}
         {fliegend > 0
           ? Array.from({ length: fliegend }, (_, index) => (
               <span

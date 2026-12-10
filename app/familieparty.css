@@ -2256,8 +2256,9 @@
 }
 
 .fp-tv__watch strong {
+  margin-left: 0.18em;
   color: #f5d67b;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
 }
 
 .fp-finale {
@@ -4335,6 +4336,7 @@
      stehen schon in der Fußzeile bzw. am Handy. */
   .fp-tv__side .fp-rail__event,
   .fp-tv__side .fp-rail__field,
+  .fp-tv__side .fp-rail__card,
   .fp-tv__side .fp-rail__hint {
     display: none;
   }
@@ -5832,4 +5834,262 @@ body:has([data-spiel-shell]) {
 /* Der Entwicklungs-Hinweis von Next darf die Bühnenränder nicht überdecken. */
 nextjs-portal {
   display: none !important;
+}
+
+/* --- Paket 9b: HUD, Kamera, Feedback -------------------------------- */
+
+/* Schmale Kopfzeile ohne Kasten: eine Zeile, auch bei sechs Personen. */
+.fp-hud {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.fp-hud ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-hud li {
+  display: grid;
+  grid-template-columns: 1.1em minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 4px;
+  min-width: 0;
+  padding: 0 10px 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  opacity: 0.72;
+  transform-origin: left center;
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+
+.fp-hud li.is-turn {
+  z-index: 1;
+  opacity: 1;
+  transform: scale(1.045);
+}
+
+.fp-hud__pointer {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  color: #c9a227;
+  font-size: 24px;
+  opacity: 0;
+  transform: translateX(-2px);
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+
+.fp-hud li.is-turn .fp-hud__pointer {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.fp-hud__name {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #f2efe9;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.fp-hud li.is-turn .fp-hud__name {
+  color: #fff8e5;
+  text-shadow: 0 0 18px rgba(201, 162, 39, 0.28);
+}
+
+.fp-hud__stats {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  min-width: 0;
+  font-size: 28px;
+}
+
+.fp-hud__stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: #dce9e5;
+  font-size: 28px;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.fp-hud__stat small {
+  color: #aeb9b5;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+}
+
+.fp-hud__number {
+  display: inline-block;
+  min-width: 1.05ch;
+  color: #f0c96a;
+  font-size: 31px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: right;
+}
+
+.fp-hud__number.is-up {
+  animation: fp-hud-up 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+.fp-hud__number.is-down {
+  animation: fp-hud-down 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes fp-hud-up {
+  from { opacity: 0.2; transform: translateY(52%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fp-hud-down {
+  from { opacity: 0.2; transform: translateY(-52%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Das Brett ist eine Fläche, kein Kartenkasten. */
+.fp-live {
+  border: 0;
+  border-radius: 0;
+}
+
+/* Tiefenstaffelung: der Rand weich, die Figur in der Mitte scharf. */
+.fp-live__stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 56%, transparent 35%, rgba(11, 13, 16, 0.24) 82%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 56%, transparent 0 42%, #000 84%);
+  mask-image: radial-gradient(ellipse at 50% 56%, transparent 0 42%, #000 84%);
+}
+
+.fp-live__stage::after {
+  z-index: 3;
+}
+
+/* Würfel: ruckelt, tickt, landet mit einem Stoß. */
+.fp-zug--wurf .fp-zug__die {
+  animation: fp-wuerfel-wackeln 110ms ease-in-out infinite alternate;
+}
+
+.fp-zug--lauf .fp-zug__die {
+  animation: fp-wuerfel-stoss 260ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes fp-wuerfel-wackeln {
+  from { transform: translateY(-2px) rotate(-3deg); }
+  to { transform: translateY(2px) rotate(3deg); }
+}
+
+@keyframes fp-wuerfel-stoss {
+  0% { transform: translateY(-7px) scale(1.08); }
+  45% { transform: translateY(2px) scale(0.97); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Taler kommen: Zahl steigt, Ring breitet sich aus. */
+.fp-zug__coins.is-changing:not(.is-loss) .fp-zug__coinvalue {
+  animation: fp-taler-hoch 420ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+.fp-zug__ring {
+  position: absolute;
+  right: 4px;
+  top: 8px;
+  width: 46px;
+  height: 46px;
+  border: 2px solid #c9a227;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: fp-taler-ring 560ms ease-out both;
+}
+
+@keyframes fp-taler-hoch {
+  0% { opacity: 0.45; transform: translateY(24%) scale(1.04); }
+  55% { opacity: 1; transform: translateY(-18%) scale(1.1); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes fp-taler-ring {
+  from { opacity: 0.7; transform: scale(0.45); }
+  to { opacity: 0; transform: scale(2.1); }
+}
+
+/* Taler gehen weg: Zahl fällt, die Anzeige zittert. */
+.fp-zug__coins.is-loss {
+  animation: fp-taler-zittern 180ms linear both;
+}
+
+.fp-zug__coins.is-loss .fp-zug__coinvalue {
+  animation: fp-taler-runter 380ms ease-in both;
+}
+
+@keyframes fp-taler-runter {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0.55; transform: translateY(30%); }
+}
+
+@keyframes fp-taler-zittern {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  50% { transform: translateX(3px); }
+  75% { transform: translateX(-2px); }
+}
+
+/* Karte: fliegt herein, dreht sich und bleibt im Feldreiz stehen. */
+.fp-zug__card.is-flip {
+  animation: fp-karte-flug 380ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  transform-origin: left center;
+}
+
+@keyframes fp-karte-flug {
+  from {
+    opacity: 0;
+    transform: perspective(700px) translate3d(38px, -12px, 0) rotateY(78deg) scale(0.96);
+  }
+  60% { opacity: 1; }
+  to {
+    opacity: 1;
+    transform: perspective(700px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+/* Duell: das Bild ruckelt 120 ms, die Zahlen fliegen zur Seite. */
+.fp-duel--live.is-treffer {
+  animation: fp-treffer-bild 120ms linear both;
+}
+
+.fp-duel--live.is-treffer .fp-duel__score {
+  animation: fp-treffer-zahl 420ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+@keyframes fp-treffer-bild {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-5px, 2px, 0); }
+  55% { transform: translate3d(5px, -2px, 0); }
+  80% { transform: translate3d(-2px, 0, 0); }
+}
+
+@keyframes fp-treffer-zahl {
+  0% { transform: translateX(0); opacity: 1; }
+  45% { transform: translateX(26px); opacity: 0.6; }
+  100% { transform: translateX(0); opacity: 1; }
 }

@@ -14,6 +14,7 @@ import {
   type BrettLayout,
   type BrettPlacement,
   type BrettPoint,
+  brettCameraMoveMs,
 } from "@/lib/familieparty/brett-layout";
 import { BRETT_SCHLEUSE, BRETT_SCHLEUSE_Y, kursTangente } from "@/lib/familieparty/brett-kurs";
 import {
@@ -72,8 +73,12 @@ export interface BrettSceneProps {
   shadowMapSize: number;
   cameraMode: BrettCameraMode;
   renderScale: number;
+  /** Nähe am Zielfeld: 1 = normal, 1,12 = leicht herangezoomt. */
+  zoom?: number;
   /** Wahr, solange sich eine Figur wirklich bewegt; sonst steht das Bild. */
   moving?: boolean;
+  /** Ruhige Atmung und minimales Kameraschweben, auch ohne Zug. */
+  ambient?: boolean;
   onStats?: (stats: BrettSceneStats) => void;
   onReady?: () => void;
 }
@@ -584,14 +589,28 @@ function Figure({
   animating: boolean;
 }) {
   const body = useRef<THREE.Group>(null);
+  const ring = useRef<THREE.Mesh>(null);
+  const dust = useRef<THREE.Group>(null);
   const geometrie = useMemo(() => figur(color), [color]);
   const basis = figure.y + PLATE_TOP;
 
   useFrame((state) => {
     const node = body.current;
     if (!node) return;
-    const hop = figure.active && animating ? Math.abs(Math.sin(state.clock.elapsedTime * 3.2)) * 0.012 : 0;
-    node.position.y = basis + hop;
+    const t = state.clock.elapsedTime;
+    const hop = figure.active && animating ? Math.abs(Math.sin(t * 3.2)) * 0.012 : 0;
+    // Auch in Ruhe atmet die Figur; das Bild steht nie ganz.
+    node.position.y = basis + hop + Math.sin(t * 1.8) * 0.0016;
+    if (ring.current) {
+      const puls = 1 + Math.sin(t * 2.2) * 0.06;
+      ring.current.scale.setScalar(figure.active ? puls : 0.8);
+      const material = ring.current.material as THREE.MeshBasicMaterial;
+      material.opacity = figure.active ? 0.5 + Math.sin(t * 2.2) * 0.12 : 0.16;
+    }
+    if (dust.current) {
+      dust.current.visible = figure.active && animating;
+      dust.current.position.y = basis + hop * 0.4;
+    }
   });
 
   return (
@@ -600,11 +619,38 @@ function Figure({
         <circleGeometry args={[0.031, 16]} />
         <meshBasicMaterial color="#05070a" transparent opacity={0.45} depthWrite={false} />
       </mesh>
+      {figure.active ? (
+        <mesh
+          ref={ring}
+          position={[0, basis + 0.0018, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          renderOrder={7}
+        >
+          <ringGeometry args={[0.032, 0.047, 32]} />
+          <meshBasicMaterial
+            color="#f2d38a"
+            transparent
+            opacity={0.55}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+      ) : null}
       <group ref={body} position={[0, basis, 0]}>
         <mesh geometry={geometrie}>
           <meshLambertMaterial vertexColors />
         </mesh>
       </group>
+      {figure.active ? (
+        <group ref={dust} position={[0, basis, 0]} visible={false}>
+          {[-0.018, 0.012, 0.026].map((x, index) => (
+            <mesh key={x} position={[x, 0.003 + index * 0.002, 0.008]}>
+              <circleGeometry args={[0.008 + index * 0.002, 10]} />
+              <meshBasicMaterial color="#d7c6a2" transparent opacity={0.26} depthWrite={false} />
+            </mesh>
+          ))}
+        </group>
+      ) : null}
     </group>
   );
 }
@@ -757,10 +803,14 @@ function CameraRig({
   focus,
   duration,
   mode,
+  zoom = 1,
+  ambient = false,
 }: {
   focus: BrettPoint | null;
   duration: number;
   mode: BrettCameraMode;
+  zoom?: number;
+  ambient?: boolean;
 }) {
   const { camera, size } = useThree();
   const aspect = size.height > 0 ? size.width / size.height : 16 / 9;
@@ -773,9 +823,10 @@ function CameraRig({
     duration: number;
   } | null>(null);
   const target = useRef(new THREE.Vector3(0, 0.03, 0));
+  const base = useRef(new THREE.Vector3());
 
   useEffect(() => {
-    const pose = brettCameraPose(focus, aspect, mode);
+    const pose = brettCameraPose(focus, aspect, mode, zoom);
     const toPosition = new THREE.Vector3(...pose.position);
     const toTarget = new THREE.Vector3(...pose.target);
     animation.current = {
@@ -786,21 +837,31 @@ function CameraRig({
       start: performance.now(),
       duration,
     };
+    base.current.copy(toPosition);
     if (duration <= 0) {
       camera.position.copy(toPosition);
       target.current.copy(toTarget);
       camera.lookAt(target.current);
     }
-  }, [camera, duration, focus?.x, focus?.z, aspect, mode]);
+  }, [camera, duration, focus?.x, focus?.z, aspect, mode, zoom]);
 
-  useFrame(() => {
+  useFrame((state) => {
     const current = animation.current;
-    if (!current) return;
-    const t = current.duration <= 0 ? 1 : Math.min(1, (performance.now() - current.start) / current.duration);
-    const eased = t * t * (3 - 2 * t);
-    camera.position.lerpVectors(current.fromPosition, current.toPosition, eased);
-    target.current.lerpVectors(current.fromTarget, current.toTarget, eased);
-    camera.lookAt(target.current);
+    if (current) {
+      const t = current.duration <= 0 ? 1 : Math.min(1, (performance.now() - current.start) / current.duration);
+      const eased = t * t * (3 - 2 * t);
+      camera.position.lerpVectors(current.fromPosition, current.toPosition, eased);
+      target.current.lerpVectors(current.fromTarget, current.toTarget, eased);
+      camera.lookAt(target.current);
+      if (t >= 1) animation.current = null;
+      return;
+    }
+    if (ambient) {
+      // Kamera schwebt minimal um ihre Ruhelage; kein Aufsummieren.
+      camera.position.x = base.current.x + Math.sin(state.clock.elapsedTime * 0.23) * 0.0007;
+      camera.position.y = base.current.y + Math.sin(state.clock.elapsedTime * 0.31) * 0.0005;
+      camera.lookAt(target.current);
+    }
   });
 
   return null;
@@ -901,15 +962,22 @@ function SceneContent({
   onStats,
   onReady,
   animating,
+  zoom = 1,
+  ambient = false,
 }: BrettSceneProps & { animating: boolean }) {
-  const cameraDuration = reducedMotion || profile === "phone" ? 0 : 500;
+  const cameraDuration = brettCameraMoveMs(profile, reducedMotion);
   const showCoin = feedback?.kind === "taler";
   const showKey = feedback?.kind === "schluessel";
-
   return (
     <>
       <Dunst />
-      <CameraRig focus={focus} duration={cameraDuration} mode={cameraMode} />
+      <CameraRig
+        focus={focus}
+        duration={cameraDuration}
+        mode={cameraMode}
+        zoom={reducedMotion ? 1 : zoom}
+        ambient={ambient && !reducedMotion}
+      />
       <Lights shadows={shadows} shadowMapSize={shadowMapSize} />
 
       <Suspense fallback={null}>
@@ -965,13 +1033,14 @@ export default memo(function BrettScene(props: BrettSceneProps) {
     return () => {
       if (timer.current !== null) window.clearTimeout(timer.current);
     };
-  }, [props.focus, props.feedback, props.cameraMode, props.shadows, props.reducedMotion]);
+  }, [props.focus, props.feedback, props.cameraMode, props.shadows, props.reducedMotion, props.zoom]);
 
   const moving = props.moving === true && !props.reducedMotion;
+  const ambient = props.ambient === true && !props.reducedMotion;
 
   return (
     <Canvas
-      frameloop="demand"
+      frameloop={ambient ? "always" : "demand"}
       dpr={props.renderScale}
       flat
       shadows={props.shadows ? { type: THREE.PCFShadowMap } : false}
@@ -996,7 +1065,7 @@ export default memo(function BrettScene(props: BrettSceneProps) {
       style={{ width: "100%", height: "100%", display: "block" }}
     >
       <SceneContent {...props} animating={moving} />
-      <FramePump active={moving || ruhePumpe} />
+      <FramePump active={moving || ruhePumpe || ambient} />
     </Canvas>
   );
 });

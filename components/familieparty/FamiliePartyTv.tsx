@@ -26,8 +26,10 @@ import ZugSequenz from "./ZugSequenz";
 import BrettLive from "./brett3d/BrettLive";
 import FeedbackSchalter from "./FeedbackSchalter";
 import { useFeedback } from "./useFeedback";
-import { teppichHoehe } from "./klang-spiel";
-import { ZUG_SCHRITT_MS, ZUG_WURF_MS } from "@/lib/familieparty/zug-sequenz";
+import { spieleKlang, teppichHoehe } from "./klang-spiel";
+import { zahlungsAnteil, zaehlwert, ZUG_SCHRITT_MS, ZUG_WURF_MS } from "@/lib/familieparty/zug-sequenz";
+import { zahlRichtung } from "@/lib/familieparty/stage-feedback";
+import { useZugLauf } from "./useZugLauf";
 import { useTvFocus } from "./useTvFocus";
 
 function totalKeys(keys: PublicFamiliePartyState["keys"][string] | undefined): number {
@@ -329,7 +331,11 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
   const winsTarget = duel.wins[duel.targetId] ?? 0;
   const signal = duel.signalAt !== null && jetzt >= duel.signalAt;
   return (
-    <section className="fp-duel fp-duel--live" aria-live="assertive" aria-label="Duell am Feld">
+    <section
+      className={`fp-duel fp-duel--live${duel.phase === "ergebnis" && !duel.roundDraw ? " is-treffer" : ""}`}
+      aria-live="assertive"
+      aria-label="Duell am Feld"
+    >
       <header className="fp-duel__head">
         <p className="fp-duel__kicker">
           Duell · Best of 3 · Einsatz {duel.stake} Taler
@@ -909,9 +915,38 @@ function ShopOffer({ fp }: { fp: PublicFamiliePartyState }) {
   );
 }
 
+function RollingNumber({ value }: { value: number }) {
+  const [stand, setStand] = useState({ shown: value, dir: zahlRichtung(value, value), token: 0 });
+  useEffect(() => {
+    setStand((alt) => {
+      if (alt.shown === value) return alt;
+      return { shown: value, dir: zahlRichtung(alt.shown, value), token: alt.token + 1 };
+    });
+  }, [value]);
+  return (
+    <span
+      key={stand.token}
+      className={`fp-hud__number is-${stand.dir}`}
+      aria-label={`${value}`}
+    >
+      {value}
+    </span>
+  );
+}
+
 function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
+  // Die HUD-Zahl folgt dem Zählwerk der Zug-Sequenz, nicht schon dem Endstand.
+  const lauf = useZugLauf(fp, room.code);
+  const anteil = lauf.seq ? zahlungsAnteil(lauf.seq, lauf.ms) : 1;
+  const coinDelta = fp.lastField?.coinDelta ?? 0;
+  const keyDelta = fp.lastField?.keyDelta ?? 0;
+  const sichtbar = (wert: number, delta: number, playerId: string) =>
+    lauf.seq?.playerId === playerId && lauf.laeuft
+      ? zaehlwert(wert - delta, delta, anteil)
+      : wert;
   // Im Ergebnis gilt die Endrangliste; sonst die laufende Rangliste.
-  const rows = fp.result?.rows?.map((row) => ({
+  const endRows = room.phase === "ergebnis" ? fp.result?.rows : null;
+  const rows = endRows?.map((row) => ({
     playerId: row.playerId,
     name: row.name,
     coins: row.coins,
@@ -919,17 +954,17 @@ function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
   })) ?? room.ranking.map((row) => ({
     playerId: row.playerId,
     name: row.name,
-    coins: fp.coins[row.playerId] ?? 0,
-    keys: totalKeys(fp.keys[row.playerId]),
+    coins: sichtbar(fp.coins[row.playerId] ?? 0, coinDelta, row.playerId),
+    keys: sichtbar(totalKeys(fp.keys[row.playerId]), keyDelta, row.playerId),
   }));
   return (
-    <section className="fp-playerbar" aria-label="Spielerleiste">
+    <section className="fp-hud" aria-label="Spielerleiste">
       <ol
         style={{
           gridTemplateColumns: `repeat(${Math.max(1, rows.length)}, minmax(0, 1fr))`,
         }}
       >
-        {rows.map((row, index) => {
+        {rows.map((row) => {
           const turn = row.playerId === fp.turnId;
           return (
             <li
@@ -937,14 +972,19 @@ function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
               className={turn ? "is-turn" : undefined}
               aria-current={turn ? "true" : undefined}
             >
-              <span className="fp-playerbar__place">{index + 1}.</span>
-              <span className="fp-playerbar__name">{row.name}</span>
-              <span className="fp-playerbar__stats">
-                <span>{row.coins} Taler</span>
-                <span>{row.keys} Schlüssel</span>
+              <span className="fp-hud__pointer" aria-hidden>
+                {turn ? "▶" : ""}
               </span>
-              <span className="fp-playerbar__turn">
-                {turn ? "▶ am Zug" : "\u00a0"}
+              <span className="fp-hud__name">{row.name}</span>
+              <span className="fp-hud__stats">
+                <span className="fp-hud__stat">
+                  <RollingNumber value={row.coins} />
+                  <small>Taler</small>
+                </span>
+                <span className="fp-hud__stat">
+                  <RollingNumber value={row.keys} />
+                  <small>Schlüssel</small>
+                </span>
               </span>
             </li>
           );
@@ -1074,6 +1114,12 @@ export default function FamiliePartyTv({
   const stageRef = useRef<HTMLElement | null>(null);
   useTvFocus(stageRef);
   const { prefs, bereit, setTon, setBewegung } = useFeedback("tv");
+  const fanfare = room.phase === "ergebnis" || fp?.finale?.status === "ergebnis";
+  useEffect(() => {
+    if (!prefs.ton || !fanfare) return;
+    // Drei aufsteigende Töne: die Siegesfanfare, leise und ohne Sample.
+    spieleKlang("schleuse", 3);
+  }, [prefs.ton, fanfare]);
 
   // Wendepunkt: Zoll offen, Duell, Finale oder Minispiel heben den Teppich.
   const wendepunkt = Boolean(

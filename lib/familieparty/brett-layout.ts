@@ -35,7 +35,7 @@ import {
  * Maße in Metern, Positionen relativ zur Brettmitte. Norden ist z < 0.
  */
 
-export type BrettCameraMode = "abschnitt" | "uebersicht";
+export type BrettCameraMode = "abschnitt" | "folge" | "uebersicht";
 
 /** Kantenlänge einer Feld-Plattform. */
 export const BRETT_FIELD_SIZE = BRETT_FELD_KANTE;
@@ -363,6 +363,7 @@ export function brettCameraPose(
   focus: BrettPoint | null,
   aspect = 16 / 9,
   mode: BrettCameraMode = "abschnitt",
+  zoom = 1,
 ): { position: [number, number, number]; target: [number, number, number] } {
   const safeAspect = Math.max(0.4, Math.min(4, aspect));
   const vertical = (BRETT_CAMERA_FOV * Math.PI) / 180;
@@ -370,17 +371,26 @@ export function brettCameraPose(
   const board = brettBoardSize();
 
   let target: BrettPoint = { x: 0, z: 0 };
-  if (mode === "abschnitt" && focus) {
-    // 35 % zur Brettmitte: das Feld bleibt Bildmitte, der Rand verschwindet nicht.
-    target = { x: focus.x * 0.65, z: focus.z * 0.65 };
+  if ((mode === "abschnitt" || mode === "folge") && focus) {
+    // Zur Brettmitte ziehen, aber nicht ganz: die Figur bleibt nahe der
+    // Bildmitte, der Rand verschwindet nicht. „folge“ zeigt mehr Umgebung.
+    const pull = mode === "folge" ? 0.8 : 0.65;
+    target = { x: focus.x * pull, z: focus.z * pull };
   }
 
   // Hochformat: die Übersicht dreht sich, damit das lange Brett in die Höhe passt.
   const portrait = safeAspect < 0.9 && mode === "uebersicht";
   const spanWidth = portrait ? board.depth / 0.74 : board.width / 0.95;
   const spanDepth = portrait ? board.width / 0.86 : board.depth / 0.82;
-  const width = mode === "abschnitt" ? BRETT_SECTION_WIDTH : spanWidth;
-  const depth = mode === "abschnitt" ? 0.46 : spanDepth;
+  const naehe = Math.max(1, Math.min(1.25, zoom));
+  const width =
+    (mode === "abschnitt"
+      ? BRETT_SECTION_WIDTH
+      : mode === "folge"
+        ? board.width / 1.15
+        : spanWidth) / naehe;
+  const depth =
+    (mode === "abschnitt" ? 0.46 : mode === "folge" ? board.depth / 1.02 : spanDepth) / naehe;
   const projectedDepth = depth * Math.cos(BRETT_CAMERA_ELEVATION);
   const distance = Math.max(
     width / 2 / Math.tan(horizontal / 2),
@@ -396,10 +406,12 @@ export function brettCameraPose(
   };
 }
 
-/** Wechsel 400 bis 600 ms; am Handy und bei reduzierter Bewegung harter Schnitt. */
+/** Ruhige Fahrt in 340 ms; am Handy und bei reduzierter Bewegung harter Schnitt. */
+export const BRETT_CAMERA_MS = 340;
+
 export function brettCameraMoveMs(profile: BrettProfile, reducedMotion: boolean): number {
   if (profile === "phone" || reducedMotion) return 0;
-  return 500;
+  return BRETT_CAMERA_MS;
 }
 
 export const BRETT_QUARTER_TILE: Readonly<Record<BoardQuarterId, BrettAssetId>> = {

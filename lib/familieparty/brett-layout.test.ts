@@ -112,7 +112,11 @@ describe("brett-layout", () => {
     expect((BRETT_FIELD_SIZE / visibleWidth) * canvasWidth).toBeLessThanOrEqual(95);
 
     const section = brettCameraPose({ x: 0.1, z: 0 }, aspect, "abschnitt");
+    const nah = brettCameraPose({ x: 0.1, z: 0 }, aspect, "abschnitt", 1.12);
     expect(Math.hypot(section.position[1], section.position[2])).toBeLessThan(distance);
+    expect(Math.hypot(nah.position[1], nah.position[2])).toBeLessThan(
+      Math.hypot(section.position[1], section.position[2]),
+    );
     // 32 bis 36 Grad: flacher als vorher, der Horizont ist sichtbar.
     const grad = (BRETT_CAMERA_ELEVATION * 180) / Math.PI;
     expect(grad).toBeGreaterThanOrEqual(32);
@@ -137,7 +141,7 @@ describe("brett-layout", () => {
     const count = (plan: typeof full) =>
       Object.values(plan.counts).reduce((total, value) => total + (value ?? 0), 0);
     expect(count(lean)).toBeLessThan(count(full));
-    expect(brettCameraMoveMs("tv", false)).toBe(500);
+    expect(brettCameraMoveMs("tv", false)).toBe(340);
     expect(brettCameraMoveMs("phone", false)).toBe(0);
   });
 
