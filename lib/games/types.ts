@@ -553,6 +553,20 @@ export interface FamiliePartyRoom extends BaseRoom {
   lastShop: FamiliePartyShopPurchase | null;
   lastItemUse: FamiliePartyItemUse | null;
   extraRolls: Record<string, number>;
+  /** Geheime Aktionskarten je Person; nur der Server und das eigene Handy sehen die IDs. */
+  hand: Record<string, string[]>;
+  /** Restlicher Aktionskartenstapel, gemischt aus `handkartenDeck()` plus Ablage. */
+  handDeck: string[];
+  /** Ausgespielte Karten; füllt den Stapel wieder auf. */
+  handAbgelegt: string[];
+  /** Letzte ausgespielte Karte für TV und Handys, erst nach dem Ausspielen sichtbar. */
+  handReveal: FamiliePartyHandReveal | null;
+  /** Schutzschilde gegen Diebstahl und Maut; wird beim Treffer verbraucht. */
+  handSchutz: Record<string, number>;
+  /** Offene Zollfreiheit; die nächste Zollzahlung entfällt. */
+  handZollfrei: Record<string, boolean>;
+  /** Zusatzfelder für den nächsten eigenen Wurf. */
+  handSchritte: Record<string, number>;
   /** Legacy-Stadtplan ("main"/"shortcut") oder eine konkrete Knoten-ID. */
   routeChoices: Record<string, string | null>;
   /** Offene Wegwahl an einer Gabelung; blockiert Würfeln und Feldabschluss. */
@@ -588,6 +602,15 @@ export interface FamiliePartyRoom extends BaseRoom {
   junctionEndsAt: number;
   /** Ende der Wartezeit ohne Wurf; danach würfelt der Server selbst. */
   turnIdleEndsAt: number;
+}
+
+export interface FamiliePartyHandReveal {
+  playerId: string;
+  name: string;
+  cardId: string;
+  cardName: string;
+  text: string;
+  at: number;
 }
 
 export interface WoLiegtWasRoom extends BaseRoom {

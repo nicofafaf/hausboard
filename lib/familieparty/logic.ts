@@ -44,7 +44,13 @@ import {
   type BoardEdge,
 } from "./board-graph";
 import { positionIndex, positionNodeId } from "./board-position";
-import { ereignisKarte, type EreignisKarte } from "./ereignis-karten";
+import { ereignisKarteGewichtet, type EreignisKarte } from "./ereignis-karten";
+import {
+  HANDKARTEN_MAX_HAND,
+  handkarte,
+  handkartenDeck,
+  handkartenMischen,
+} from "./handkarten";
 import {
   FAMILIE_PARTY_ITEMS,
   familiePartyItem,
@@ -443,6 +449,13 @@ function zeroPlayerState(room: FamiliePartyRoom): void {
   room.inventory = Object.fromEntries(room.players.map((player) => [player.id, []]));
   room.lastShopRound = Object.fromEntries(room.players.map((player) => [player.id, 0]));
   room.extraRolls = Object.fromEntries(room.players.map((player) => [player.id, 0]));
+  room.hand = Object.fromEntries(room.players.map((player) => [player.id, []]));
+  room.handDeck = [];
+  room.handAbgelegt = [];
+  room.handReveal = null;
+  room.handSchutz = Object.fromEntries(room.players.map((player) => [player.id, 0]));
+  room.handZollfrei = Object.fromEntries(room.players.map((player) => [player.id, false]));
+  room.handSchritte = Object.fromEntries(room.players.map((player) => [player.id, 0]));
   room.routeChoices = Object.fromEntries(room.players.map((player) => [player.id, null]));
   room.junction = null;
   room.freeRollUsed = [];
@@ -515,6 +528,10 @@ export function startFamilieParty(
   next.lastField = null;
   next.lastEvent = "Die Stadtkarte liegt bereit – die erste Person würfelt.";
   zeroPlayerState(next);
+  next.handDeck = handkartenMischen(handkartenDeck(), handkartenSeed(next));
+  for (const player of next.players) {
+    for (let index = 0; index < HANDKARTEN_MAX_HAND; index += 1) zieheHandkarte(next, player.id);
+  }
   beginTurn(next, now);
   log(
     next,
@@ -628,8 +645,11 @@ function applyField(
       reward = `Die Begegnung kostet dich ${FAMILIE_PARTY_ENCOUNTER_COST} Taler oder ein Armband.`;
     }
   } else if (field.kind === "event") {
-    // Kein totes Feld: Die Karte wirkt sofort, der Stapel läuft der Reihe nach.
-    const drawn = ereignisKarte(room.eventDeckIndex ?? 0);
+    // Kein totes Feld: Die Karte wirkt sofort. Wer hinten liegt, zieht stärker.
+    const drawn = ereignisKarteGewichtet(
+      room.eventDeckIndex ?? 0,
+      liegtHinten(room, playerId),
+    );
     room.eventDeckIndex = (room.eventDeckIndex ?? 0) + 1;
     room.lastCard = drawn;
     card = drawn;
@@ -840,25 +860,204 @@ function performMove(
   const rolled = nightArmband ? Math.max(3, die) : die;
   const leaders = familiePartyLeaderIds(next);
   const tailwind = !leaders.includes(playerId) && rolled <= 2;
-  const steps = rolled + (tailwind ? 1 : 0);
+  const kartenSchritte = next.handSchritte?.[playerId] ?? 0;
+  if (next.handSchritte) next.handSchritte[playerId] = 0;
+  const steps = rolled + (tailwind ? 1 : 0) + kartenSchritte;
   next.lastRoll = { playerId, die: rolled, steps, tailwind, free };
   next.lastMove = null;
   // Ein neuer Zug zeigt nie das Feld der vorigen Person (auch nicht an einer
   // Gabelung, an der noch kein Feld ausgelöst wurde).
   next.lastField = null;
   next.lastCard = null;
+  next.handReveal = null;
   const moved = advanceAlongGraph(next, playerId, steps, now, random);
   const tailwindText = tailwind ? " · Aufwind +1" : "";
+  const kartenText = kartenSchritte ? ` · Karte +${kartenSchritte}` : "";
   log(
     moved,
     now,
-    `${player.name} würfelt ${die}${tailwindText} und zieht ${steps} ${steps === 1 ? "Feld" : "Felder"}.`,
+    `${player.name} würfelt ${die}${tailwindText}${kartenText} und zieht ${steps} ${steps === 1 ? "Feld" : "Felder"}.`,
   );
   return moved;
 }
 
 function rollDie(random: () => number): number {
   return Math.min(6, Math.max(1, 1 + Math.floor(random() * 6)));
+}
+
+function handkartenSeed(room: FamiliePartyRoom): number {
+  let hash = 2_166_136_261;
+  for (const zeichen of `${room.code}:${room.round}:${room.turnIndex}`) {
+    hash = Math.imul(hash ^ zeichen.charCodeAt(0), 16_777_619);
+  }
+  return hash >>> 0;
+}
+
+/**
+ * Zieht eine Karte, bis die Hand voll ist. Ist der Stapel leer, kommen die
+ * ausgespielten Karten zurück. Ohne freie Karte bleibt die Hand kurz.
+ */
+export function zieheHandkarte(room: FamiliePartyRoom, playerId: string): void {
+  room.hand ??= {};
+  if (!room.hand[playerId]) room.hand[playerId] = [];
+  if (room.hand[playerId].length >= HANDKARTEN_MAX_HAND) return;
+  if (room.handDeck.length === 0) {
+    const quelle = room.handAbgelegt.length > 0 ? room.handAbgelegt : handkartenDeck();
+    room.handAbgelegt = [];
+    room.handDeck = handkartenMischen(quelle, handkartenSeed(room) + room.round * 97);
+  }
+  const id = room.handDeck.pop();
+  if (id) room.hand[playerId].push(id);
+}
+
+export interface HandkartenZug {
+  /** Nur bei Karten mit Ziel „person“ nötig. */
+  targetId?: string | null;
+}
+
+/**
+ * Spielt eine geheime Aktionskarte. Jede Prüfung läuft vor dem Klonen; eine
+ * ungültige Aktion wirft und lässt den Raum unverändert.
+ */
+export function playHandCard(
+  room: FamiliePartyRoom,
+  playerId: string,
+  cardId: string,
+  zug: HandkartenZug = {},
+  now: number = Date.now(),
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  if (room.finished) throw new Error("Die Runde ist vorbei.");
+  const karte = handkarte(cardId);
+  if (!karte) throw new Error("Diese Karte gibt es nicht.");
+  if (!(room.hand[playerId] ?? []).includes(cardId)) {
+    throw new Error("Die Karte ist nicht auf deiner Hand.");
+  }
+  const aktuell = room.players[room.turnIndex];
+  if (!aktuell || aktuell.id !== playerId) throw new Error("Du bist nicht am Zug.");
+  if (room.phase === "gabelung" || room.phase === "finale" || room.phase === "ergebnis") {
+    throw new Error("Jetzt ist keine Karte möglich.");
+  }
+  assertNoOpenOverlay(room);
+  if (room.encounter) throw new Error("Erst die Begegnung abschließen.");
+  if (beatLaeuft(room, now)) throw new Error("Die Zuganimation läuft noch.");
+  if (karte.zeit === "vorwurf") {
+    if (room.phase !== "wurf") throw new Error("Diese Karte spielst du vor dem Wurf.");
+  } else {
+    if (room.phase !== "feld") throw new Error("Diese Karte spielst du nach dem Wurf.");
+    if (room.lastMove?.playerId !== playerId) throw new Error("Nach dem Wurf gehört das Feld dir.");
+    if (room.junction) throw new Error("Erst die Gabelung wählen.");
+  }
+
+  const zielId = zug.targetId ?? null;
+  if (karte.ziel === "person") {
+    if (!zielId || zielId === playerId) throw new Error("Wähle eine andere Person.");
+    if (!room.players.some((player) => player.id === zielId)) {
+      throw new Error("Diese Person ist nicht im Spiel.");
+    }
+  } else if (karte.ziel === "selbst" && zielId && zielId !== playerId) {
+    throw new Error("Diese Karte zielt auf dich.");
+  } else if (karte.ziel === "alle" && zielId) {
+    throw new Error("Diese Karte zielt auf alle.");
+  }
+  if (coinsOf(room, playerId) < karte.kosten) {
+    throw new Error(`Die Karte kostet ${karte.kosten} Taler.`);
+  }
+
+  const bewegt = karte.ziel === "person" ? zielId! : playerId;
+  if (karte.wirkung === "position" && karte.wert !== 0) {
+    if (!boardNodeAt(positionIndex(room.positions[bewegt]) + karte.wert)) {
+      throw new Error("Das Ziel liegt außerhalb der Stadtkarte.");
+    }
+  }
+
+  const next = structuredClone(room);
+  next.hand[playerId] = next.hand[playerId].filter((id) => id !== cardId);
+  next.handAbgelegt.push(cardId);
+  addCoins(next, playerId, -karte.kosten);
+  const zielName = next.players.find((player) => player.id === bewegt)?.name ?? aktuell.name;
+  let text = karte.effect;
+
+  switch (karte.wirkung) {
+    case "schritt":
+      next.handSchritte[playerId] = (next.handSchritte[playerId] ?? 0) + karte.wert;
+      text = `+${karte.wert} Feld beim nächsten Wurf.`;
+      break;
+    case "taler-geben":
+      addCoins(next, playerId, karte.wert);
+      text = `+${karte.wert} Taler.`;
+      break;
+    case "schutz":
+      next.handSchutz[playerId] = (next.handSchutz[playerId] ?? 0) + 1;
+      text = "Der Schutzschild steht.";
+      break;
+    case "zoll":
+      next.handZollfrei[playerId] = true;
+      text = "Die nächste Zollzahlung entfällt.";
+      break;
+    case "extra-wurf":
+      next.extraRolls[playerId] = (next.extraRolls[playerId] ?? 0) + 1;
+      text = "Ein zusätzlicher Wurf wartet.";
+      break;
+    case "taler-nehmen": {
+      if (karte.ziel === "person") {
+        if ((next.handSchutz[bewegt] ?? 0) > 0) {
+          next.handSchutz[bewegt] -= 1;
+          text = `${zielName} hält mit dem Schutzschild.`;
+        } else {
+          const betrag = Math.min(karte.wert, coinsOf(next, bewegt));
+          addCoins(next, bewegt, -betrag);
+          addCoins(next, playerId, betrag);
+          text = `${betrag} Taler von ${zielName}.`;
+        }
+      } else {
+        let summe = 0;
+        for (const player of next.players) {
+          if (player.id === playerId) continue;
+          if ((next.handSchutz[player.id] ?? 0) > 0) {
+            next.handSchutz[player.id] -= 1;
+            continue;
+          }
+          const betrag = Math.min(karte.wert, coinsOf(next, player.id));
+          addCoins(next, player.id, -betrag);
+          summe += betrag;
+        }
+        addCoins(next, playerId, summe);
+        text = `${summe} Taler von allen.`;
+      }
+      break;
+    }
+    case "position": {
+      if (karte.ziel === "person" && karte.wert === 0) {
+        const eigen = next.positions[playerId];
+        next.positions[playerId] = next.positions[bewegt];
+        next.positions[bewegt] = eigen;
+        text = `Platz mit ${zielName} getauscht.`;
+      } else {
+        const ziel = boardNodeAt(positionIndex(next.positions[bewegt]) + karte.wert);
+        if (!ziel) throw new Error("Das Ziel liegt außerhalb der Stadtkarte.");
+        next.positions[bewegt] = ziel.id;
+        text =
+          karte.ziel === "person"
+            ? `${zielName} geht ${Math.abs(karte.wert)} Felder ${karte.wert > 0 ? "vor" : "zurück"}.`
+            : `Du gehst ${karte.wert} Feld vor.`;
+      }
+      break;
+    }
+  }
+
+  next.handReveal = {
+    playerId,
+    name: aktuell.name,
+    cardId,
+    cardName: karte.name,
+    text: `${aktuell.name} spielt ${karte.name}: ${text}`,
+    at: now,
+  };
+  next.lastEvent = next.handReveal.text;
+  log(next, now, next.lastEvent);
+  refreshFamiliePartyLeaders(next);
+  return next;
 }
 
 /** Normale Aktion am Handy: genau einmal würfeln, dann Feld auslösen. */
@@ -944,6 +1143,11 @@ function skipAusgesetzte(next: FamiliePartyRoom, now: number): void {
     if (next.turnIndex >= next.players.length) {
       next.turnIndex = 0;
       next.round += 1;
+      for (const player of next.players) {
+        if ((next.hand[player.id] ?? []).length < HANDKARTEN_MAX_HAND) {
+          zieheHandkarte(next, player.id);
+        }
+      }
     }
   }
   if (uebersprungen) beginTurn(next, now);
@@ -1017,6 +1221,9 @@ function weiterNachFeld(next: FamiliePartyRoom, now: number): FamiliePartyRoom {
     next.phase = "wurf";
     next.phaseAt = now;
     next.nextAt = null;
+    for (const player of next.players) {
+      if ((next.hand[player.id] ?? []).length < HANDKARTEN_MAX_HAND) zieheHandkarte(next, player.id);
+    }
     if (next.minigameRound !== previousRound) {
       startFamiliePartyMinigame(next, "rundenende", now, Math.random, "wurf", undefined, { practice: true, choice: true });
       next.minigameRound = previousRound;
@@ -1063,11 +1270,15 @@ export function decideFamiliePartyZoll(
     ? `Zoll offen: alle bekommen ${FAMILIE_PARTY_ZOLL_OPEN} Taler zurück.`
     : `Zoll zu: ${zoll.name} nimmt ${FAMILIE_PARTY_ZOLL_KEEPER} Taler, alle anderen zahlen ${FAMILIE_PARTY_ZOLL_OTHER}.`;
   for (const player of next.players) {
+    const zollfrei = !offen && player.id !== playerId && next.handZollfrei?.[player.id];
+    if (zollfrei && next.handZollfrei) next.handZollfrei[player.id] = false;
     const delta = offen
       ? FAMILIE_PARTY_ZOLL_OPEN
       : player.id === playerId
         ? FAMILIE_PARTY_ZOLL_KEEPER
-        : -FAMILIE_PARTY_ZOLL_OTHER;
+        : zollfrei
+          ? 0
+          : -FAMILIE_PARTY_ZOLL_OTHER;
     addCoins(next, player.id, delta);
   }
   next.zoll = { ...zoll, offen, text, at: now };

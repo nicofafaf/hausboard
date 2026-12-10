@@ -278,6 +278,13 @@ export function createRoom(
       lastShop: null,
       lastItemUse: null,
       extraRolls: Object.fromEntries(players.map((player) => [player.id, 0])),
+      hand: Object.fromEntries(players.map((player) => [player.id, []])),
+      handDeck: [],
+      handAbgelegt: [],
+      handReveal: null,
+      handSchutz: Object.fromEntries(players.map((player) => [player.id, 0])),
+      handZollfrei: Object.fromEntries(players.map((player) => [player.id, false])),
+      handSchritte: Object.fromEntries(players.map((player) => [player.id, 0])),
       routeChoices: Object.fromEntries(players.map((player) => [player.id, null])),
       junction: null,
       encounter: null,
@@ -1087,6 +1094,12 @@ export interface PublicFamiliePartyState {
   /** Nur am TV: die vollständige Karte. Das Handy bekommt seine Aktion. */
   board: PublicFamiliePartyBoard | null;
   inventory: Record<string, FamiliePartyRoom["inventory"][string]>;
+  /** Eigene Karten-IDs; am TV und bei fremden Handys immer leer. */
+  hand: string[];
+  /** Nur die Anzahl je Person, für TV und fremde Handys. */
+  handCounts: Record<string, number>;
+  /** Erst nach dem Ausspielen sichtbar. */
+  handReveal: import("../games/types").FamiliePartyHandReveal | null;
   shop: FamiliePartyItemDefinition[];
   shopLockReason: string | null;
   encounter: FamiliePartyRoom["encounter"];
@@ -1613,6 +1626,12 @@ export function publicRoom(
         : null,
       board,
       inventory: scopeMap(room.inventory),
+      /** Eigene Karten nur am eigenen Handy; der TV bekommt nie IDs. */
+      hand: !isTv && scoped ? [...(room.hand[scoped] ?? [])] : [],
+      handCounts: Object.fromEntries(
+        room.players.map((player) => [player.id, (room.hand[player.id] ?? []).length]),
+      ),
+      handReveal: room.handReveal ? structuredClone(room.handReveal) : null,
       shop: FAMILIE_PARTY_ITEMS.map((item) => ({ ...item })),
       shopLockReason: scoped ? familiePartyShopLockReason(room, scoped) : null,
       encounter:

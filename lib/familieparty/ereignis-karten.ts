@@ -80,3 +80,36 @@ export function ereignisKarte(index: number): EreignisKarte {
   const size = EREIGNIS_KARTEN.length;
   return EREIGNIS_KARTEN[((index % size) + size) % size];
 }
+
+/** Wie stark hilft eine Karte? Positive Werte helfen, negative kosten. */
+export function ereignisStaerke(karte: EreignisKarte): number {
+  switch (karte.wirkung) {
+    case "bonus":
+      return 6;
+    case "taler":
+      return 3;
+    case "schluessel":
+      return 2;
+    case "vor":
+      return 1;
+    case "strafe":
+      return -2;
+    case "aussetzen":
+      return -3;
+  }
+}
+
+/**
+ * Rang-Gewicht: Wer hinten liegt, zieht aus den nächsten sechs Karten die
+ * stärkste. Wer nicht hinten liegt, zieht der Reihe nach. So bleibt der
+ * Stapel nachvollziehbar und die Aufholhilfe gedeckelt.
+ */
+export function ereignisKarteGewichtet(index: number, hinten: boolean): EreignisKarte {
+  if (!hinten) return ereignisKarte(index);
+  let beste = ereignisKarte(index);
+  for (let offset = 1; offset < 6; offset += 1) {
+    const kandidat = ereignisKarte(index + offset);
+    if (ereignisStaerke(kandidat) > ereignisStaerke(beste)) beste = kandidat;
+  }
+  return beste;
+}
