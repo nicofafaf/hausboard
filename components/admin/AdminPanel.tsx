@@ -7,9 +7,9 @@ import {
   createPersonAction,
   revokeGuestCodeAction,
   setPersonAdultAction,
-  setPersonCodeAction,
   signOutPersonEverywhereAction,
 } from "@/lib/authActions";
+import CodeChangeForm from "@/components/settings/CodeChangeForm";
 
 interface PersonRow {
   id: string;
@@ -49,18 +49,6 @@ export default function AdminPanel({ people, guest, guestSessions }: AdminPanelP
   const [notice, setNotice] = useState<Notice | null>(null);
   const [name, setName] = useState("");
   const router = useRouter();
-
-  const rotateCode = (personId: string) => {
-    startTransition(async () => {
-      const result = await setPersonCodeAction(personId);
-      setNotice(
-        result.ok
-          ? { tone: "ok", text: `Neuer Code für ${result.name}`, code: result.code }
-          : { tone: "bad", text: result.error },
-      );
-      router.refresh();
-    });
-  };
 
   const addPerson = () => {
     startTransition(async () => {
@@ -149,14 +137,7 @@ export default function AdminPanel({ people, guest, guestSessions }: AdminPanelP
 
       <section className="panel">
         <h2 className="panel__title">Sicherung</h2>
-        <p className="panel__meta">
-          Aufgaben, Bereiche, Pausen und der komplette Verlauf als JSON – zum Aufbewahren,
-          solange die Datenbank noch klein ist.
-        </p>
-        <p className="panel__hint">
-          Enthält bewusst keine Familien-Codes, Sitzungen oder Gast-Codes. Nach einer
-          Wiederherstellung lassen sich Codes neu setzen.
-        </p>
+        <p className="panel__meta">Aufgaben, Bereiche und Verlauf als JSON.</p>
         <div className="admin__person-actions">
           <a className="btn" href="/api/sicherung" download>
             Sicherung herunterladen
@@ -167,12 +148,7 @@ export default function AdminPanel({ people, guest, guestSessions }: AdminPanelP
       <section className="panel" id="familien-codes">
         <h2 className="panel__title">Personen &amp; Familien-Codes</h2>
         <p className="panel__meta">
-          Ein Code pro Person. Beim Neu-Setzen wird der alte ungültig und alle Geräte dieser
-          Person werden abgemeldet.
-        </p>
-        <p className="panel__hint">
-          „Abendspiele freigegeben“ gilt nur für Erwachsene. Gäste haben nie Zugang, auch nicht
-          mit Gast-Code. Die Freigabe lässt sich jederzeit entziehen.
+          Jeder Code gehört einer Person. Ein neuer Code gilt sofort.
         </p>
 
         <ul className="admin__people">
@@ -195,14 +171,14 @@ export default function AdminPanel({ people, guest, guestSessions }: AdminPanelP
                 >
                   {person.adult ? "Abendzugang entziehen" : "18+ freigeben"}
                 </button>
-                <button
-                  type="button"
-                  className="btn"
-                  disabled={pending}
-                  onClick={() => rotateCode(person.id)}
-                >
-                  Neuen Code setzen
-                </button>
+                <details className="admin__code-change">
+                  <summary className="btn btn--quiet">Code ändern</summary>
+                  <CodeChangeForm
+                    personId={person.id}
+                    personName={person.name}
+                    requireOld={false}
+                  />
+                </details>
                 <button
                   type="button"
                   className="btn btn--quiet"
@@ -219,9 +195,7 @@ export default function AdminPanel({ people, guest, guestSessions }: AdminPanelP
 
       <section className="panel">
         <h2 className="panel__title">Person anlegen</h2>
-        <p className="panel__meta">
-          Für neue Familienmitglieder: Name eintragen, Code wird einmal angezeigt.
-        </p>
+        <p className="panel__meta">Name eintragen, der Startcode wird einmal angezeigt.</p>
         <div className="admin__form">
           <label className="admin__label" htmlFor="admin-name">
             Vorname
@@ -254,10 +228,7 @@ export default function AdminPanel({ people, guest, guestSessions }: AdminPanelP
               })} · ${guestSessions} laufende Gast-Sitzung${guestSessions === 1 ? "" : "en"}`
             : "Kein aktiver Gast-Code."}
         </p>
-        <p className="panel__hint">
-          Sechs Ziffern, sechs Stunden, ausschließlich Spiele. Widerrufen beendet laufende
-          Gast-Sitzungen sofort.
-        </p>
+        <p className="panel__hint">Sechs Ziffern, sechs Stunden, nur Spiele.</p>
         <div className="admin__person-actions">
           <button type="button" className="btn" disabled={pending} onClick={newGuestCode}>
             Gast-Code erzeugen

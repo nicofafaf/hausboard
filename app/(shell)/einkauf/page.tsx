@@ -73,8 +73,8 @@ export default async function ShoppingPage({
         </p>
       }
       nav={AREA_NAV}
-      activeHref="/bereich/einkauf"
-      back={{ href: "/bereich/einkauf", label: "Einkauf" }}
+      activeHref="/einkauf"
+      back={{ href: "/einkauf", label: "Einkauf" }}
     >
       <section className="hero">
         <p className="eyebrow">Einkauf</p>

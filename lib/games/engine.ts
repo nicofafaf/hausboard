@@ -825,7 +825,7 @@ export function ranking(room: Room): RankingRow[] {
       ...row,
       guest: room.players.find((player) => player.id === row.playerId)?.guest ?? false,
       value: row.points,
-      label: `${row.points} P.`,
+      label: `${row.points} Punkte`,
     }));
   }
   if (room.game === "quiz") {
@@ -835,7 +835,7 @@ export function ranking(room: Room): RankingRow[] {
         name: player.name,
         guest: player.guest,
         value: room.scores[player.id] ?? 0,
-        label: `${room.scores[player.id] ?? 0} P.`,
+        label: `${room.scores[player.id] ?? 0} Punkte`,
       }))
       .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, "de"));
   }

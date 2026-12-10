@@ -1,13 +1,29 @@
 import HistoryFilters from "@/components/HistoryFilters";
+import DetailPage from "@/components/shell/DetailPage";
 import { undoCompletionByIdAction } from "@/lib/haushalt/actions";
 import { requireFamily } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
-import { buildHistory, parseHistoryRange, rangeStart } from "@/lib/haushalt/history";
+import {
+  buildHistory,
+  completionsLabel,
+  parseHistoryRange,
+  pointsLabel,
+  rangeStart,
+} from "@/lib/haushalt/history";
 import { listPeople, loadHistoryEntries } from "@/lib/repo";
+import { AREA_NAV } from "@/lib/shell/nav";
 import type { PersonRecord } from "@/lib/types";
+import "./verlauf.css";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Verlauf · HausBoard" };
+
+/**
+ * Verlauf als ruhige Zeitachse: Heute oben, darunter die Tage. Jede Zeile
+ * nennt Aufgabe, Raum, Person und Punkte. Wer nichts beigetragen hat, bekommt
+ * kein leeres Kästchen.
+ */
 export default async function HistoryPage({
   searchParams,
 }: {
@@ -39,50 +55,48 @@ export default async function HistoryPage({
   const view = buildHistory(entries, people, dayKey, { personId, range });
 
   return (
-    <div className="page">
-      <section className="hero">
-        <p className="eyebrow">Verlauf</p>
-        <h1 className="hero__title">Wer hat was erledigt</h1>
-        <p className="hero__meta">
-          {view.totalCount} Erledigungen · {view.totalPoints} Punkte · {view.periodLabel}
+    <DetailPage
+      title="Verlauf"
+      context={<p className="stage__day">{view.periodLabel}</p>}
+      nav={AREA_NAV}
+      activeHref="/verlauf"
+      back={{ href: "/", label: "Heute" }}
+    >
+      <header className="verlauf__head">
+        <h1 className="verlauf__title">Wer hat was erledigt</h1>
+        <p className="verlauf__meta">
+          {completionsLabel(view.totalCount)} · {pointsLabel(view.totalPoints)} ·{" "}
+          {view.periodLabel}
         </p>
-      </section>
+      </header>
 
-      <HistoryFilters people={people} personId={personId} range={range} />
-
-      <section className="totals" aria-label="Punkte im Zeitraum">
-        {view.totals.map((total) => (
-          <div key={total.personId} className="total">
-            <span className="total__name">{total.name}</span>
-            <span className="total__points">{total.points} P.</span>
-            <span className="total__count">{total.count} Einträge</span>
-          </div>
-        ))}
-      </section>
+      <div className="verlauf__filters">
+        <HistoryFilters people={people} personId={personId} range={range} />
+      </div>
 
       {view.days.length === 0 ? (
-        <p className="empty">Keine Erledigungen in diesem Zeitraum.</p>
+        <p className="verlauf__empty">Keine Erledigungen in diesem Zeitraum.</p>
       ) : (
-        <div className="history">
+        <ol className="verlauf__days">
           {view.days.map((day) => (
-            <section key={day.dayKey} className="history__day">
-              <h2 className="history__date">{day.label}</h2>
-              <ul className="history__list">
+            <li key={day.dayKey} className="verlauf__day">
+              <h2 className="verlauf__date">{day.label}</h2>
+              <ul className="verlauf__entries">
                 {day.rows.map((row) => (
-                  <li key={row.id} className="entry">
-                    <div className="entry__main">
-                      <p className="entry__task">{row.taskTitle}</p>
-                      <p className="entry__meta">
-                        {row.areaName} · {row.personName} · {row.sourceLabel} ·{" "}
-                        {row.timeLabel ? `${row.timeLabel} Uhr` : ""}
+                  <li key={row.id} className="verlauf__entry">
+                    <div className="verlauf__main">
+                      <p className="verlauf__task">{row.taskTitle}</p>
+                      <p className="verlauf__detail">
+                        {row.areaName} · {row.personName} · {row.sourceLabel}
+                        {row.timeLabel ? ` · ${row.timeLabel} Uhr` : ""}
                       </p>
                     </div>
-                    <div className="entry__side">
-                      <span className="entry__points">{row.points} P.</span>
+                    <div className="verlauf__side">
+                      <span className="verlauf__points">{pointsLabel(row.points)}</span>
                       {row.canUndo ? (
-                        <form action={undoCompletionByIdAction} className="inline">
+                        <form action={undoCompletionByIdAction} className="verlauf__undo">
                           <input type="hidden" name="completionId" value={row.id} />
-                          <button type="submit" className="btn btn--quiet">
+                          <button type="submit" className="verlauf__undo-btn">
                             Rückgängig
                           </button>
                         </form>
@@ -91,15 +105,10 @@ export default async function HistoryPage({
                   </li>
                 ))}
               </ul>
-            </section>
+            </li>
           ))}
-        </div>
+        </ol>
       )}
-
-      <p className="panel__hint">
-        Rückgängig geht nur für Erledigungen von heute und gestern. Punkte werden bei
-        Korrekturen wieder abgezogen – sonst gibt es keine Abzüge.
-      </p>
-    </div>
+    </DetailPage>
   );
 }

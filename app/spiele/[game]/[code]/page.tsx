@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import "@/app/(shell)/shell.css";
 import DetailPage from "@/components/shell/DetailPage";
 import { AREA_NAV } from "@/lib/shell/nav";
 import AvatarFigure from "@/components/avatar/AvatarFigure";

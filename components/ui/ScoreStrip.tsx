@@ -13,8 +13,8 @@ export default function ScoreStrip({
       <header className="scores__head">
         <h2 className="scores__title">Punkte</h2>
         <p className="scores__meta">
-          KW {scores.weekKey.split("-W")[1]} · {scores.weekTotal} P. diese Woche ·{" "}
-          {scores.totalPoints} P. gesamt
+          KW {scores.weekKey.split("-W")[1]} · {scores.weekTotal} Punkte diese Woche ·{" "}
+          {scores.totalPoints} Punkte gesamt
         </p>
       </header>
       <div className="scores__grid">
@@ -26,9 +26,9 @@ export default function ScoreStrip({
             <span className="score__name">{row.name}</span>
             <span className="score__week">
               {row.week}
-              <span className="score__unit"> P. Woche</span>
+              <span className="score__unit"> Punkte Woche</span>
             </span>
-            <span className="score__total">{row.total} P. gesamt</span>
+            <span className="score__total">{row.total} Punkte gesamt</span>
           </div>
         ))}
       </div>

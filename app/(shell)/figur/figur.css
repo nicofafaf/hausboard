@@ -1,0 +1,399 @@
+/* Figuren-Editor: Figur groß, rechts nur Wahl und Schritt, eine Hauptaktion. */
+
+.stage--detail .figur-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(18px, 2.4vh, 30px);
+}
+
+.stage--detail .figur-editor__head .hero__title {
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 46px);
+}
+
+.stage--detail .figur-editor__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 52px);
+  align-items: center;
+}
+
+.stage--detail .figur-editor__figure {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: clamp(340px, 52vh, 560px);
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 28%, rgba(201, 162, 39, 0.2), transparent 68%),
+    radial-gradient(ellipse at 50% 92%, rgba(0, 0, 0, 0.55), transparent 60%),
+    rgba(255, 255, 255, 0.025);
+}
+
+.stage--detail .figur-editor__figure::after {
+  content: "";
+  position: absolute;
+  bottom: 7%;
+  left: 50%;
+  width: 46%;
+  height: 6%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.5), transparent 70%);
+  pointer-events: none;
+}
+
+/* Die 3D-Kamera rahmt die Figur über die Breite. Eine zu breite Fläche
+   schneidet Kopf und Füße ab – deshalb bleibt die Bühne hochkant. */
+.stage--detail .figur-editor__3d {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: min(100%, 400px) !important;
+  height: 100% !important;
+  margin-inline: auto;
+}
+
+.stage--detail .figur-editor__3d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.stage--detail .figur-editor__figure-img {
+  height: 88%;
+  width: auto;
+  max-height: 100%;
+}
+
+.stage--detail .figur-editor__figure-img--2d {
+  height: 80%;
+}
+
+.stage--detail .figur-editor__detail {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.85);
+}
+
+.stage--detail .figur-editor__detail-portrait {
+  width: 64px;
+  height: auto;
+}
+
+.stage--detail .figur-editor__detail-tag {
+  color: rgba(242, 239, 233, 0.55);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stage--detail .figur-editor__now {
+  display: grid;
+  gap: 14px;
+  align-content: center;
+  min-width: 0;
+}
+
+.stage--detail .figur-editor__step {
+  margin: 0;
+  color: #c9a227;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.stage--detail .figur-progress {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.14);
+}
+
+.stage--detail .figur-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #c9a227;
+  transition: width 180ms ease;
+}
+
+.stage--detail .figur-editor__choice {
+  margin: 0;
+  color: #f2efe9;
+  font-family: var(--font-head);
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.stage--detail .figur-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.stage--detail .figur-step__question {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.stage--detail .figur-step__hint {
+  margin: 0;
+  color: rgba(242, 239, 233, 0.62);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.stage--detail .figur-group + .figur-group {
+  margin-top: 16px;
+}
+
+.stage--detail .figur-group__title {
+  margin: 0 0 8px;
+  color: #c9a227;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.stage--detail .figur-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.stage--detail .figur-option {
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 1px solid rgba(242, 239, 233, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #f2efe9;
+  font-size: 16px;
+}
+
+.stage--detail .figur-option:hover {
+  border-color: rgba(201, 162, 39, 0.6);
+}
+
+.stage--detail .figur-option.is-selected {
+  border-color: #c9a227;
+  box-shadow: inset 0 0 0 1px #c9a227;
+  background: rgba(201, 162, 39, 0.1);
+}
+
+.stage--detail .figur-option__check {
+  color: #c9a227;
+}
+
+.stage--detail .figur-options--3d {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.stage--detail .figur-option--3d {
+  padding: 8px;
+  min-height: 44px;
+}
+
+.stage--detail .figur-name {
+  max-width: 420px;
+}
+
+.stage--detail .figur-name__label {
+  font-size: 16px;
+}
+
+.stage--detail .figur-name .input {
+  min-height: 44px;
+}
+
+.stage--detail .figur-name__hint {
+  font-size: 14px;
+  color: rgba(242, 239, 233, 0.55);
+}
+
+.stage--detail .figur-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.stage--detail .figur-actions__secondary {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+
+.stage--detail .figur-actions__next {
+  margin-left: auto;
+  min-width: 190px;
+  min-height: 48px;
+  font-size: 17px;
+}
+
+.stage--detail .figur-actions__back {
+  margin: 0;
+}
+
+.stage--detail .figur-actions__back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: rgba(242, 239, 233, 0.55);
+  font-size: 14px;
+}
+
+/* Figur entfernen: selten, klein, ganz unten – kein zweiter Hauptknopf. */
+.stage--detail .figur-reset {
+  margin: 24px 0 0;
+}
+
+.stage--detail .figur-reset__link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(242, 239, 233, 0.4);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.stage--detail .figur-reset__link:hover,
+.stage--detail .figur-reset__link:focus-visible {
+  color: #c9a227;
+}
+
+@media (min-width: 1000px) {
+  .stage--detail .figur-editor__step {
+    font-size: 20px;
+  }
+
+  .stage--detail .figur-editor__choice {
+    font-size: 28px;
+    line-height: 1.35;
+  }
+
+  .stage--detail .figur-step__question {
+    font-size: 36px;
+  }
+
+  .stage--detail .figur-step__hint {
+    font-size: 28px;
+    line-height: 1.35;
+  }
+
+  .stage--detail .figur-group__title {
+    font-size: 20px;
+  }
+
+  .stage--detail .figur-option {
+    min-height: 64px;
+    padding: 14px 20px;
+    font-size: 22px;
+  }
+
+  .stage--detail .figur-options--3d {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+
+  .stage--detail .figur-option--3d {
+    min-height: 56px;
+  }
+
+  .stage--detail .figur-preview3d {
+    height: 120px;
+  }
+
+  .stage--detail .figur-actions__secondary {
+    min-height: 56px;
+    padding: 0 22px;
+    font-size: 20px;
+  }
+
+  .stage--detail .figur-actions__next {
+    min-width: 240px;
+    min-height: 60px;
+    font-size: 24px;
+  }
+
+  .stage--detail .figur-actions__back a,
+  .stage--detail .figur-reset__link {
+    font-size: 20px;
+  }
+
+  .stage--detail .figur-editor__detail-portrait {
+    width: 96px;
+  }
+
+  .stage--detail .figur-name__label {
+    font-size: 28px;
+  }
+
+  .stage--detail .figur-name .input {
+    min-height: 56px;
+    font-size: 24px;
+  }
+
+  .stage--detail .figur-name__hint {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 899px) {
+  .stage--detail .figur-editor__top {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .stage--detail .figur-editor__figure {
+    height: clamp(300px, 46vh, 420px);
+  }
+
+  .stage--detail .figur-editor__now {
+    gap: 10px;
+  }
+
+  .stage--detail .figur-editor__choice {
+    font-size: 17px;
+  }
+
+  .stage--detail .figur-step__question {
+    font-size: 22px;
+  }
+
+  .stage--detail .figur-options {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+
+  .stage--detail .figur-option {
+    min-height: 48px;
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+
+  .stage--detail .figur-actions__next {
+    flex: 1 1 100%;
+    order: -1;
+    margin-left: 0;
+    min-height: 48px;
+  }
+
+  .stage--detail .figur-actions__secondary {
+    flex: 1 1 0;
+  }
+}

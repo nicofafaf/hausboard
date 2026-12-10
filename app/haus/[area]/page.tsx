@@ -1,20 +1,22 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import RoomHero from "@/components/room/RoomHero";
+import DetailPage from "@/components/shell/DetailPage";
 import TaskCard from "@/components/TaskCard";
-import { formatDate, todayKey } from "@/lib/date";
+import { requireFamily } from "@/lib/auth";
+import { todayKey } from "@/lib/date";
 import {
-  ARCHETYPE_LABEL,
   buildHouseView,
   findHouseRoom,
+  floorLabel,
   tasksForArea,
 } from "@/lib/haushalt/house";
-import { floorLabel } from "@/lib/haushalt/board";
+import { pointsLabel } from "@/lib/haushalt/floorPlan";
 import { loadSnapshot } from "@/lib/repo";
-import { requireFamily } from "@/lib/auth";
+import { AREA_NAV } from "@/lib/shell/nav";
+import "../haus.css";
 
 export const dynamic = "force-dynamic";
 
+/** Ein Raum: oben der Name, darunter die offenen Aufgaben als ruhige Zeilen. */
 export default async function RoomPage({
   params,
 }: {
@@ -36,64 +38,38 @@ export default async function RoomPage({
     .filter((task) => task.due && !task.completedInPeriod)
     .reduce((sum, task) => sum + task.points, 0);
 
+  const stats: string[] = [];
+  if (room.openCount > 0) stats.push(`${room.openCount} offen`);
+  if (room.doneCount > 0) stats.push(`${room.doneCount} erledigt`);
+  if (openPoints > 0) stats.push(pointsLabel(openPoints));
+
   return (
-    <div className="page">
-      <nav className="breadcrumb" aria-label="Pfad">
-        <Link href="/haus" className="breadcrumb__back">
-          ← Haus
-        </Link>
-        <span className="breadcrumb__sep" aria-hidden>
-          /
-        </span>
-        <span>{floorLabel(room.floor)}</span>
-        <span className="breadcrumb__sep" aria-hidden>
-          /
-        </span>
-        <span className="breadcrumb__current">{room.name}</span>
-      </nav>
-
-      <RoomHero
-        archetype={room.archetype}
-        name={room.name}
-        floor={floorLabel(room.floor)}
-        archetypeLabel={ARCHETYPE_LABEL[room.archetype]}
-      />
-
-      <div className="roomstats">
-        <div className="roomstat">
-          <span className="roomstat__value">{room.openCount}</span>
-          <span className="roomstat__label">offen</span>
-        </div>
-        <div className="roomstat">
-          <span className="roomstat__value">{room.doneCount}</span>
-          <span className="roomstat__label">erledigt</span>
-        </div>
-        <div className="roomstat">
-          <span className="roomstat__value">{room.tasksVisible ? openPoints : "–"}</span>
-          <span className="roomstat__label">Punkte offen</span>
-        </div>
-        <div className="roomstat">
-          <span className="roomstat__value roomstat__value--small">
-            {room.lastCompletedOn ? formatDate(room.lastCompletedOn) : "–"}
-          </span>
-          <span className="roomstat__label">zuletzt erledigt</span>
-        </div>
+    <DetailPage
+      title={room.name}
+      context={<p className="stage__day">{floorLabel(room.floor)}</p>}
+      nav={AREA_NAV}
+      activeHref="/haus"
+      back={{ href: "/haus", label: "Haus" }}
+    >
+      <div className="room-head">
+        <h1 className="hero__title">{room.name}</h1>
+        <p className="room-head__stats">
+          {stats.length > 0 ? stats.join(" · ") : "gerade nichts offen"}
+        </p>
       </div>
 
-      <section className="board">
-        <header className="board__head">
-          <h2>Aufgaben in diesem Raum</h2>
-          <p>
-            {data.tasks.length} Aufgaben
-            {room.tasksVisible && openPoints > 0 ? ` · ${openPoints} P. offen` : ""}
-          </p>
+      <section className="panel">
+        <header className="review__head">
+          <h2 className="panel__title">Aufgaben</h2>
+          <span className="review__label">
+            {data.tasks.length === 1 ? "1 Aufgabe" : `${data.tasks.length} Aufgaben`}
+          </span>
         </header>
 
         {!room.tasksVisible ? (
           <p className="notice">
-            Privater Bereich: {room.owners.length > 0 ? room.owners.join(" und ") : "zugeordnete Personen"}{" "}
-            sehen die Aufgaben hier. Für alle anderen bleibt der Raum im Grundriss sichtbar, die
-            Zahlen nicht.
+            Privater Bereich: Aufgaben sehen nur{" "}
+            {room.owners.length > 0 ? room.owners.join(" und ") : "die zugeordneten Personen"}.
           </p>
         ) : data.tasks.length === 0 ? (
           <p className="empty">In diesem Bereich ist gerade nichts hinterlegt.</p>
@@ -111,11 +87,6 @@ export default async function RoomPage({
           </div>
         )}
       </section>
-
-      <p className="panel__hint">
-        Die 3D-Szene ist eine stilisierte Darstellung des Raumtyps, kein Modell deines echten
-        Zimmers. Aufgaben und Punkte sind echt.
-      </p>
-    </div>
+    </DetailPage>
   );
 }

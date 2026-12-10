@@ -438,7 +438,7 @@ export default function TvScreen({
                 {hidden > 0 ? <p className="tvx-person__more">+{hidden} weitere</p> : null}
 
                 <p className="tvx-person__points">
-                  {weekPoints.get(column.personId) ?? 0} P. diese Woche
+                  {weekPoints.get(column.personId) ?? 0} Punkte diese Woche
                 </p>
               </article>
             );
@@ -484,7 +484,7 @@ export default function TvScreen({
           {points.map((row) => (
             <div key={row.personId} className="tv-point">
               <span className="tv-point__name">{row.name}</span>
-              <span className="tv-point__value">{row.week} P.</span>
+              <span className="tv-point__value">{row.week} Punkte</span>
             </div>
           ))}
         </div>

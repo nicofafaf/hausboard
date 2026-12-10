@@ -1,0 +1,107 @@
+/* Einstellungen: ruhige Karten, kopierbare Adresse, Code-Formular. */
+
+.settings {
+  display: grid;
+  gap: clamp(18px, 2.4vh, 30px);
+}
+
+.settings__lead {
+  margin: 0;
+  color: rgba(242, 239, 233, 0.7);
+  font-size: 16px;
+}
+
+.settings__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.settings__person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.settings__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #f4e4af;
+}
+
+.feedaddress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.feedaddress__input {
+  flex: 1 1 260px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(242, 239, 233, 0.18);
+  border-radius: 10px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-size: 14px;
+  font-family: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feedaddress__input:focus-visible {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+}
+
+/* Der eine Knopf dieser Karte trägt Messing – Gewicht statt Grau. */
+.feedaddress .btn {
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+  font-weight: 600;
+}
+
+.feedaddress .btn:hover {
+  background: #d8b23a;
+}
+
+@media (min-width: 1000px) {
+  .settings__lead {
+    font-size: 28px;
+  }
+
+  .settings__links a {
+    min-height: 56px;
+    font-size: 28px;
+  }
+
+  .feedaddress__input {
+    min-height: 56px;
+    font-size: 24px;
+  }
+
+}
+
+@media (max-width: 899px) {
+  .feedaddress__input {
+    flex-basis: 100%;
+    font-size: 13px;
+  }
+}

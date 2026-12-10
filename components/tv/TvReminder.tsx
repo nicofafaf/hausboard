@@ -92,7 +92,7 @@ function WeekStart({ view }: { view: WeekStartView }) {
               <span>{task.title}</span>
               <span className="tvw__task-meta">
                 {task.areaName}
-                {task.points > 0 ? ` · ${task.points} P.` : ""}
+                {task.points > 0 ? ` · ${task.points} Punkte` : ""}
               </span>
             </li>
           ))}

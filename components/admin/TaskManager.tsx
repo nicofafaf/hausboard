@@ -538,7 +538,7 @@ export default function TaskManager({ areas, tasks, people, viewer }: Props) {
                           ?.label ?? task.rhythmType}
                         {task.rhythmType === "once" && task.dueOn ? ` · ${task.dueOn}` : ""}
                         {task.scope === "PRIVATE" ? " · privat" : ""}
-                        {task.points > 0 ? ` · ${task.points} P.` : ""}
+                        {task.points > 0 ? ` · ${task.points} Punkte` : ""}
                       </span>
                     </div>
                     <div className="manage__task-actions">

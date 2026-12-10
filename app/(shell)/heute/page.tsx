@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import "../shell.css";
 import DetailPage from "@/components/shell/DetailPage";
 import { AREA_NAV } from "@/lib/shell/nav";
 import ReminderCards from "@/components/reminders/ReminderCards";
@@ -200,7 +199,7 @@ export default async function HeutePage({
                 {group.paused ? " · pausiert" : ""}
               </h2>
               <p>
-                {group.openCount} offen · {group.openPoints} P. offen · {group.earnedToday} P.
+                {group.openCount} offen · {group.openPoints} Punkte offen · {group.earnedToday} Punkte
                 heute
               </p>
             </header>

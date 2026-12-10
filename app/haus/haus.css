@@ -1,0 +1,473 @@
+/* Haus-Ansicht: ein Geschoss flach, Personen rechts, Fortschritt unten. */
+
+.stage--detail .haus {
+  display: grid;
+  gap: clamp(12px, 1.6vh, 18px);
+}
+
+.stage--detail .haus__lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin: 0;
+  color: rgba(242, 239, 233, 0.68);
+  font-size: 18px;
+}
+
+.stage--detail .haus__lead strong {
+  color: #f2efe9;
+  font-family: var(--font-head);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.stage--detail .haus__lead em {
+  color: #f4e4af;
+  font-style: normal;
+}
+
+.stage--detail .haus__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 232px;
+  gap: clamp(16px, 2.4vw, 28px);
+  align-items: start;
+}
+
+/* ---------- Geschoss und Grundriss ---------- */
+
+.stage--detail .haus-plan {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.stage--detail .haus-plan__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.stage--detail .haus-plan__chips {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stage--detail .haus-plan__arrow {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.06);
+  color: rgba(242, 239, 233, 0.82);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stage--detail .haus-plan__arrow:hover {
+  background: rgba(201, 162, 39, 0.18);
+  color: #f4e4af;
+}
+
+.stage--detail .haus-plan__chip {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(242, 239, 233, 0.05);
+  color: rgba(242, 239, 233, 0.72);
+  text-align: left;
+  cursor: pointer;
+}
+
+.stage--detail .haus-plan__chip.is-active {
+  background: rgba(201, 162, 39, 0.16);
+  color: #f4e4af;
+}
+
+.stage--detail .haus-plan__chip-short {
+  font-family: var(--font-head);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+.stage--detail .haus-plan__chip-meta {
+  overflow: hidden;
+  font-size: 13px;
+  color: rgba(242, 239, 233, 0.55);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage--detail .haus-plan__chip.is-active .haus-plan__chip-meta {
+  color: rgba(244, 228, 175, 0.8);
+}
+
+.stage--detail .haus-plan__grid {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.025);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  outline: none;
+}
+
+.stage--detail .haus-plan__grid:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(201, 162, 39, 0.6);
+}
+
+.stage--detail .haus-plan__room {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  min-height: 82px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #171c22, #0f1317);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 22px rgba(0, 0, 0, 0.32);
+  color: #f2efe9;
+  text-decoration: none;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.stage--detail .haus-plan__room:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 26px rgba(0, 0, 0, 0.42);
+}
+
+.stage--detail .haus-plan__room:focus-visible {
+  outline: 2px solid rgba(201, 162, 39, 0.75);
+  outline-offset: 2px;
+}
+
+.stage--detail .haus-plan__name {
+  overflow: hidden;
+  font-family: var(--font-head);
+  font-size: 15px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+}
+
+.stage--detail .haus-plan__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: rgba(242, 239, 233, 0.55);
+}
+
+.stage--detail .haus-plan__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #c9a227;
+  box-shadow: 0 0 8px rgba(201, 162, 39, 0.7);
+}
+
+/* Offene Arbeit liegt im Licht, Erledigtes tritt zurück. */
+.stage--detail .haus-plan__room.is-open {
+  background: linear-gradient(160deg, rgba(201, 162, 39, 0.2), #14181d 78%);
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 162, 39, 0.35),
+    0 12px 26px rgba(0, 0, 0, 0.35),
+    0 0 28px rgba(201, 162, 39, 0.1);
+}
+
+.stage--detail .haus-plan__room.is-open .haus-plan__meta {
+  color: #f4e4af;
+}
+
+.stage--detail .haus-plan__room.is-overdue {
+  background: linear-gradient(160deg, rgba(201, 162, 39, 0.32), #14181d 80%);
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 162, 39, 0.6),
+    0 12px 26px rgba(0, 0, 0, 0.38);
+}
+
+.stage--detail .haus-plan__room.is-done {
+  opacity: 0.68;
+}
+
+.stage--detail .haus-plan__room.is-private {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.022) 0 6px,
+      transparent 6px 12px
+    ),
+    #101418;
+}
+
+/* ---------- Personen mit offenen Punkten ---------- */
+
+.stage--detail .haus__people {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stage--detail .haus__people-title {
+  margin: 0 0 8px;
+  color: rgba(242, 239, 233, 0.48);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.stage--detail .haus__person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+}
+
+.stage--detail .haus__person:last-child {
+  border-bottom: 1px solid rgba(38, 44, 52, 0.9);
+}
+
+.stage--detail .haus__person-face {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.06);
+  overflow: hidden;
+}
+
+.stage--detail .haus__person-body {
+  display: grid;
+  min-width: 0;
+}
+
+.stage--detail .haus__person-name {
+  overflow: hidden;
+  font-size: 16px;
+  color: #f2efe9;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage--detail .haus__person-points {
+  font-size: 13px;
+  color: #f4e4af;
+}
+
+/* ---------- Fortschritt ---------- */
+
+.stage--detail .haus__progress {
+  display: grid;
+  gap: 8px;
+}
+
+.stage--detail .haus__progress-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: rgba(242, 239, 233, 0.66);
+}
+
+.stage--detail .haus__progress-line strong {
+  color: #f2efe9;
+  font-weight: 600;
+}
+
+.stage--detail .haus__bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.1);
+}
+
+.stage--detail .haus__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(201, 162, 39, 0.7), #f4e4af);
+}
+
+/* ---------- Raumseite ---------- */
+
+.stage--detail .room-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.stage--detail .room-head__stats {
+  color: rgba(242, 239, 233, 0.66);
+  font-size: 16px;
+}
+
+.stage--detail .room-head__stats strong {
+  color: #f4e4af;
+  font-weight: 600;
+}
+
+@media (max-width: 899px) {
+  /* Am Handy füllt der Grundriss die Höhe; der Fortschritt sitzt unten. */
+  .stage--detail .haus {
+    min-height: calc(100dvh - 190px);
+  }
+
+  .stage--detail .haus__progress {
+    margin-top: auto;
+  }
+
+  .stage--detail .haus__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage--detail .haus__people {
+    order: 2;
+  }
+
+  .stage--detail .haus-plan__grid {
+    gap: 4px;
+    padding: 6px;
+    border-radius: 12px;
+  }
+
+  .stage--detail .haus-plan__room {
+    min-height: 72px;
+    padding: 8px;
+  }
+
+  .stage--detail .haus-plan__name {
+    font-size: 13px;
+  }
+
+  .stage--detail .haus-plan__meta {
+    font-size: 13px;
+  }
+
+  /* Am Handy tragen die Räume die Zahlen; die Geschoss-Chips bleiben knapp. */
+  .stage--detail .haus-plan__chip-meta {
+    display: none;
+  }
+
+  .stage--detail .haus__lead strong {
+    font-size: 24px;
+  }
+}
+
+/* Fernseher: ein Geschoss groß, Zahlen aus drei Metern lesbar. */
+@media (min-width: 1000px) {
+  .stage--detail .haus__grid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .stage--detail .haus__lead {
+    font-size: 24px;
+  }
+
+  .stage--detail .haus__lead strong {
+    font-size: 36px;
+  }
+
+  .stage--detail .haus-plan {
+    gap: 16px;
+  }
+
+  .stage--detail .haus-plan__grid {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .stage--detail .haus-plan__room {
+    min-height: 84px;
+    padding: 8px 14px;
+    border-radius: 14px;
+  }
+
+  .stage--detail .haus-plan__name {
+    font-size: 28px;
+  }
+
+  .stage--detail .haus-plan__meta {
+    font-size: 20px;
+  }
+
+  .stage--detail .haus-plan__dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  .stage--detail .haus-plan__arrow {
+    width: 48px;
+    height: 48px;
+    font-size: 28px;
+  }
+
+  .stage--detail .haus-plan__chip {
+    min-height: 48px;
+    padding: 6px 14px;
+  }
+
+  .stage--detail .haus-plan__chip-short {
+    font-size: 20px;
+  }
+
+  .stage--detail .haus-plan__chip-meta {
+    font-size: 20px;
+  }
+
+  .stage--detail .haus__people-title {
+    font-size: 20px;
+  }
+
+  .stage--detail .haus__person {
+    min-height: 72px;
+  }
+
+  .stage--detail .haus__person-face {
+    width: 48px;
+    height: 48px;
+  }
+
+  .stage--detail .haus__person-name {
+    font-size: 28px;
+  }
+
+  .stage--detail .haus__person-points {
+    font-size: 20px;
+  }
+
+  .stage--detail .haus__progress-line {
+    font-size: 20px;
+  }
+
+  .stage--detail .haus__bar {
+    height: 6px;
+  }
+
+  .stage--detail .room-head__stats {
+    font-size: 28px;
+  }
+}

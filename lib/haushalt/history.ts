@@ -47,6 +47,16 @@ export function rangeStart(dayKey: DayKey, range: HistoryRange): DayKey | null {
   return addDays(dayKey, -(Number(range) - 1));
 }
 
+/** "1 Punkt" / "4 Punkte" – nie die Abkürzung "P.". */
+export function pointsLabel(points: number): string {
+  return points === 1 ? "1 Punkt" : `${points} Punkte`;
+}
+
+/** "1 Erledigung" / "2 Erledigungen". */
+export function completionsLabel(count: number): string {
+  return count === 1 ? "1 Erledigung" : `${count} Erledigungen`;
+}
+
 export function sourceLabel(source: string): string {
   if (source === "TAKEOVER") return "übernommen";
   if (source === "ON_USE") return "nach Bedarf";

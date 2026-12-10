@@ -186,8 +186,8 @@ export default async function WastePage({
         </p>
       }
       nav={AREA_NAV}
-      activeHref="/bereich/muell"
-      back={{ href: "/bereich/muell", label: "Müll" }}
+      activeHref="/muell"
+      back={{ href: "/muell", label: "Müll" }}
     >
       <section className="hero">
         <p className="eyebrow">Müllplan</p>

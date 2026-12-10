@@ -48,15 +48,15 @@ export default async function WeekPage() {
       title="Woche"
       context={<p className="stage__day">{view.rangeLabel}</p>}
       nav={AREA_NAV}
-      activeHref="/bereich/haushalt"
-      back={{ href: "/bereich/haushalt", label: "Woche" }}
+      activeHref="/woche"
+      back={{ href: "/", label: "Heute" }}
     >
       <section className="hero">
         <p className="eyebrow">Woche {view.weekKey}</p>
         <h1 className="hero__title">{view.rangeLabel}</h1>
         <p className="hero__meta">
-          ISO-KW {view.weekKey.split("-W")[1]} gilt · {view.totalOpen} offen (
-          {view.totalOpenPoints} P.) · {view.totalDone} erledigt ({view.totalDonePoints} P.)
+          {view.totalOpen} offen · {view.totalOpenPoints} Punkte · {view.totalDone} erledigt ·{" "}
+          {view.totalDonePoints} Punkte
         </p>
       </section>
 
@@ -87,7 +87,7 @@ export default async function WeekPage() {
                 {review.people.map((person) => (
                   <span key={person.personId} className="review__person">
                     {person.name} · {person.count}
-                    {person.points > 0 ? ` · ${person.points} P.` : ""}
+                    {person.points > 0 ? ` · ${person.points} Punkte` : ""}
                   </span>
                 ))}
               </div>
@@ -143,7 +143,7 @@ export default async function WeekPage() {
                 <div className="load__head">
                   <span>{person.name}</span>
                   <span className="load__meta">
-                    {person.count} erledigt{person.points > 0 ? ` · ${person.points} P.` : ""}
+                    {person.count} erledigt{person.points > 0 ? ` · ${person.points} Punkte` : ""}
                   </span>
                 </div>
                 <div className="load__bar" aria-hidden>
@@ -161,7 +161,7 @@ export default async function WeekPage() {
             <header className="board__head">
               <h2>{group.label}</h2>
               <p>
-                {group.openCount} offen · {group.openPoints} P. offen · {group.doneCount} erledigt
+                {group.openCount} offen · {group.openPoints} Punkte offen · {group.doneCount} erledigt
               </p>
             </header>
             {group.tasks.length === 0 ? (

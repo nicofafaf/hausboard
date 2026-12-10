@@ -1,0 +1,236 @@
+/* Verlauf: ruhige Zeitachse in der Sprache der Bühne. */
+
+.verlauf__head {
+  display: grid;
+  gap: 6px;
+}
+
+.verlauf__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: #f2efe9;
+}
+
+.verlauf__meta {
+  margin: 0;
+  color: rgba(242, 239, 233, 0.72);
+  font-size: 16px;
+}
+
+/* Filter: eine ruhige Reihe, keine Kästen. */
+.verlauf__filters .filters {
+  display: grid;
+  gap: 10px;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+  background: none;
+}
+
+.verlauf__filters .picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.verlauf__filters .picker__label {
+  min-width: 88px;
+  color: rgba(242, 239, 233, 0.5);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.verlauf__filters .picker__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.verlauf__filters .chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(242, 239, 233, 0.18);
+  border-radius: 999px;
+  background: none;
+  color: rgba(242, 239, 233, 0.78);
+  font-size: 16px;
+}
+
+.verlauf__filters .chip:hover {
+  border-color: rgba(201, 162, 39, 0.6);
+  color: #f4e4af;
+}
+
+.verlauf__filters .chip--active {
+  border-color: rgba(201, 162, 39, 0.85);
+  background: rgba(201, 162, 39, 0.14);
+  color: #f4e4af;
+}
+
+/* Zeitachse */
+.verlauf__days {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verlauf__day {
+  display: grid;
+  gap: 4px;
+}
+
+.verlauf__date {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+  color: #c9a227;
+  font-family: var(--font-head);
+  font-size: 20px;
+  letter-spacing: 0.02em;
+}
+
+.verlauf__entries {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verlauf__entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(38, 44, 52, 0.55);
+}
+
+.verlauf__entry:first-child {
+  border-top: 0;
+}
+
+.verlauf__main {
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.verlauf__task {
+  margin: 0;
+  color: #f2efe9;
+  font-family: var(--font-head);
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.verlauf__detail {
+  margin: 2px 0 0;
+  color: rgba(242, 239, 233, 0.62);
+  font-size: 15px;
+}
+
+.verlauf__side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.verlauf__points {
+  color: #f4e4af;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.verlauf__undo {
+  margin: 0;
+}
+
+.verlauf__undo-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(242, 239, 233, 0.22);
+  border-radius: 999px;
+  background: none;
+  color: rgba(242, 239, 233, 0.82);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.verlauf__undo-btn:hover {
+  border-color: rgba(201, 162, 39, 0.7);
+  color: #f4e4af;
+}
+
+.verlauf__empty {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+  color: rgba(242, 239, 233, 0.66);
+  font-size: 16px;
+}
+
+/* Am Fernseher: Inhalt mindestens 28 px, Ziele bleiben groß. */
+@media (min-width: 1000px) {
+  .verlauf__meta,
+  .verlauf__task,
+  .verlauf__detail,
+  .verlauf__points,
+  .verlauf__empty {
+    font-size: 28px;
+    line-height: 1.35;
+  }
+
+  .verlauf__date {
+    font-size: 28px;
+  }
+
+  .verlauf__filters .picker__label {
+    font-size: 20px;
+  }
+
+  .verlauf__filters .chip {
+    min-height: 56px;
+    padding: 0 22px;
+    font-size: 24px;
+  }
+
+  .verlauf__undo-btn {
+    min-height: 56px;
+    padding: 0 22px;
+    font-size: 24px;
+  }
+
+  .verlauf__entry {
+    padding: 16px 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .verlauf__title {
+    font-size: 30px;
+  }
+
+  .verlauf__filters .picker__label {
+    min-width: 100%;
+  }
+
+  .verlauf__entry {
+    align-items: flex-start;
+  }
+
+  .verlauf__side {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

@@ -24,14 +24,13 @@ export default function AppFrame({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() ?? "/";
-  // Die Bühne bringt Kopf und Leiste selbst mit – auch auf ihren Unterseiten.
+  // Jede angemeldete Seite ist eine Bühne und bringt Kopf und Leiste selbst
+  // mit. Nur der Anmelde-Bildschirm und die TV-Ansicht behalten die Hülle.
   const isStage =
+    viewer !== null ||
     pathname === "/familieparty/spiel" ||
     pathname.startsWith("/familieparty/spiel/") ||
-    pathname === "/bereich/spiele" ||
-    pathname === "/dev/spiele" ||
-    pathname.startsWith("/spiele/") ||
-    pathname === "/figur";
+    pathname.startsWith("/spiele/");
 
   if (isStage) {
     return <>{children}</>;
@@ -53,9 +52,6 @@ export default function AppFrame({
           </div>
         </header>
         <main>{children}</main>
-        <footer className="footer">
-          HausBoard · Nico, Selina &amp; Lukas · Aufgaben und Bereiche pflegst du selbst
-        </footer>
         <TabBar role={role} />
         <InstallHint />
         <LiveRefresher />

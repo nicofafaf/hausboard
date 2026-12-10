@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import "@/app/(shell)/shell.css";
 import DetailPage from "@/components/shell/DetailPage";
 import Welcome from "@/components/ui/Welcome";
 import { createGameAction } from "@/lib/gameActions";

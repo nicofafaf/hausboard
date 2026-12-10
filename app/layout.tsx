@@ -3,6 +3,10 @@ import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import "./fundament.css";
 import "./familieparty.css";
+// Die Bühnen-Styles gelten für jede angemeldete Route – auch für "/", das
+// außerhalb der (shell)-Gruppe liegt. Ein Import im Root-Layout verhindert,
+// dass eine Seite ohne ihre CSS-Datei ausgeliefert wird.
+import "./(shell)/shell.css";
 import AppFrame from "@/components/shell/AppFrame";
 import { getViewer } from "@/lib/auth";
 

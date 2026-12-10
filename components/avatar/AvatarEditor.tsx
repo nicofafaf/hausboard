@@ -41,14 +41,13 @@ export interface AvatarEditorProps {
   /** Raumcode für Gastfiguren – leer bei Familie. */
   code?: string;
   heading: string;
-  note: string;
   backHref: string;
 }
 
 /**
- * Schritt für Schritt: eine Einstellung je Menü, große Kacheln, Vorschau oben.
- * Die Hauptvorschau ist das echte 3D-Modell; nur Hose und Schuhe zeigen die
- * 2D-Figur, weil es dafür kein GLB gibt – und sagen das auch.
+ * Schritt für Schritt: links die Figur groß und beleuchtet, rechts nur die
+ * aktuelle Wahl und der Schritt. Darunter die Auswahl als Reihe großer Ziele,
+ * eine Hauptaktion, der Rest klein. Alle 12 Schritte bleiben erhalten.
  */
 export default function AvatarEditor({
   initialAvatar,
@@ -59,7 +58,6 @@ export default function AvatarEditor({
   personId = "",
   code = "",
   heading,
-  note,
   backHref,
 }: AvatarEditorProps) {
   const [avatar, setAvatar] = useState<Avatar>(initialAvatar);
@@ -82,6 +80,7 @@ export default function AvatarEditor({
   const seed = encodeAvatar(avatar);
   const description = describeAvatar(avatar);
   const shownAvatar = avatarWithStyles(avatar, styles);
+  const progress = Math.round(((step + 1) / steps.length) * 100);
 
   function choose(field: AvatarFieldId, value: number) {
     const next = { ...avatar, [field]: value };
@@ -146,40 +145,21 @@ export default function AvatarEditor({
       ))}
 
       <header className="figur-editor__head">
-        <div>
-          <p className="eyebrow">Figur</p>
-          <h1 className="hero__title">{heading}</h1>
-          <p className="hero__meta">{note}</p>
-        </div>
-        <ol className="figur-dots" aria-label={`Schritt ${step + 1} von ${steps.length}`}>
-          {steps.map((entry, index) => (
-            <li
-              key={entry.id}
-              className={
-                index === step
-                  ? "figur-dots__dot is-active"
-                  : index < step
-                    ? "figur-dots__dot is-done"
-                    : "figur-dots__dot"
-              }
-              aria-hidden="true"
-            />
-          ))}
-        </ol>
+        <h1 className="hero__title">{heading}</h1>
       </header>
 
-      <div className="figur-preview">
-        <div className="figur-preview__stage">
+      <div className="figur-editor__top">
+        <div className="figur-editor__figure">
           {current.preview === "3d" ? (
             <Avatar3dStage
-              className="figur-preview__3d"
+              className="figur-editor__3d"
               figures={[{ id: "editor", seed, styles }]}
               layout="row"
               label={`3D-Vorschau: ${description}`}
               fallback={
                 <AvatarFigure
                   avatar={shownAvatar}
-                  className="figur-preview__figure"
+                  className="figur-editor__figure-img"
                   label={description}
                 />
               }
@@ -187,39 +167,45 @@ export default function AvatarEditor({
           ) : (
             <AvatarFigure
               avatar={shownAvatar}
-              className="figur-preview__figure figur-preview__figure--2d"
+              className="figur-editor__figure-img figur-editor__figure-img--2d"
               label={`2D-Vorschau: ${description}`}
             />
           )}
           {current.detail === "portrait" ? (
-            <div className="figur-preview__detail">
+            <div className="figur-editor__detail">
               <AvatarPortrait
                 avatar={shownAvatar}
-                className="figur-preview__detail-portrait"
+                className="figur-editor__detail-portrait"
                 label={`2D-Detail: ${description}`}
               />
-              <span className="figur-preview__detail-tag" aria-hidden="true">
-                2D-Detail
+              <span className="figur-editor__detail-tag" aria-hidden="true">
+                2D
               </span>
             </div>
           ) : null}
         </div>
-        <div className="figur-preview__copy">
-          <p className="figur-preview__label" aria-live="polite">
-            {description}
+
+        <div className="figur-editor__now">
+          <p className="figur-editor__step">
+            Schritt {step + 1} von {steps.length} · {current.label}
           </p>
-          <p className="figur-preview__mode">
-            {current.preview === "3d"
-              ? "3D-Vorschau am TV-Modell"
-              : "2D-Vorschau – für dieses Kleidungsstück gibt es kein 3D-Modell"}
+          <div
+            className="figur-progress"
+            role="progressbar"
+            aria-label={`Schritt ${step + 1} von ${steps.length}`}
+            aria-valuenow={step + 1}
+            aria-valuemin={1}
+            aria-valuemax={steps.length}
+          >
+            <span style={{ width: `${progress}%` }} />
+          </div>
+          <p className="figur-editor__choice" aria-live="polite">
+            {description}
           </p>
         </div>
       </div>
 
       <section className="figur-step" aria-labelledby="figur-step-question">
-        <p className="figur-step__count">
-          Schritt {step + 1} von {steps.length} · {current.label}
-        </p>
         <h2 className="figur-step__question" id="figur-step-question">
           {current.question}
         </h2>
@@ -321,22 +307,24 @@ export default function AvatarEditor({
       <div className="figur-actions">
         <button
           type="button"
-          className="btn btn--quiet"
+          className="btn btn--quiet figur-actions__secondary"
           onClick={() => go(-1)}
           disabled={step === 0}
         >
           Zurück
         </button>
-        <button type="button" className="btn btn--quiet" onClick={random}>
-          Zufall
-        </button>
-        {/*
-          Ein einziger Knopf für Weiter und Fertig: beim Wechsel auf den letzten
-          Schritt entsteht so kein Absende-Knopf unter dem laufenden Klick.
-        */}
         <button
           type="button"
-          className={isLast ? "btn btn--primary figur-actions__done" : "btn btn--primary"}
+          className="btn btn--quiet figur-actions__secondary"
+          onClick={random}
+        >
+          Zufall
+        </button>
+        {/* Ein einziger Knopf für Weiter und Fertig: beim Wechsel auf den
+            letzten Schritt entsteht so kein Absende-Knopf unter dem Klick. */}
+        <button
+          type="button"
+          className="btn btn--primary figur-actions__next"
           onClick={() => {
             if (isLast) formRef.current?.requestSubmit();
             else go(1);

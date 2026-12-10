@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import "./figur.css";
 import AvatarEditor from "@/components/avatar/AvatarEditor";
 import DetailPage from "@/components/shell/DetailPage";
 import { clearAvatarAction, saveAvatarAction, saveGuestAvatarAction } from "@/lib/avatarActions";
@@ -34,7 +35,7 @@ export default async function FigurPage({
         <DetailPage
           title="Figur"
           nav={AREA_NAV}
-          activeHref="/bereich/charaktere"
+          activeHref="/figur"
           back={{ href: "/bereich/spiele", label: "Spiele" }}
         >
           <section className="hero">
@@ -58,7 +59,7 @@ export default async function FigurPage({
         title="Figur"
         context={<p className="stage__day">{me.name}</p>}
         nav={AREA_NAV}
-        activeHref="/bereich/charaktere"
+        activeHref="/figur"
         back={{ href: `/spiele/${room.game}/${code}`, label: "Spiele" }}
       >
         <AvatarEditor
@@ -68,7 +69,6 @@ export default async function FigurPage({
           action={saveGuestAvatarAction}
           code={code}
           heading={`Figur für ${me.name}`}
-          note={`${GUEST_EDITOR_STEPS.length} Schritte, gilt für den Abend. Der Gastgeber sieht sie am TV.`}
           backHref={`/spiele/${room.game}/${code}`}
         />
       </DetailPage>
@@ -91,17 +91,17 @@ export default async function FigurPage({
       title="Figur"
       context={<p className="stage__day">{person.name}</p>}
       nav={AREA_NAV}
-      activeHref="/bereich/charaktere"
-      back={{ href: "/einstellungen", label: "Einrichten" }}
+      activeHref="/figur"
+      back={own ? { href: "/haus", label: "Haus" } : { href: "/verwaltung", label: "Einrichten" }}
     >
       {params.gespeichert ? (
         <p className="notice" role="status" aria-live="polite">
-          Figur gespeichert. Am TV und in der Hausansicht ist sie sofort zu sehen.
+          Figur gespeichert.
         </p>
       ) : null}
       {params.geloescht ? (
         <p className="notice" role="status" aria-live="polite">
-          Figur entfernt – es gilt wieder die Initiale.
+          Figur entfernt.
         </p>
       ) : null}
       {params.fehler ? (
@@ -112,8 +112,7 @@ export default async function FigurPage({
 
       {!own ? (
         <p className="notice" role="note">
-          Du bearbeitest als Admin die Figur von {person.name}. Gespeichert wird nur diese
-          Person – deine eigene Figur bleibt unverändert.
+          Du bearbeitest die Figur von {person.name}.
         </p>
       ) : null}
 
@@ -133,14 +132,13 @@ export default async function FigurPage({
         action={saveAvatarAction}
         personId={person.id}
         heading={own ? "Deine Figur" : `Figur von ${person.name}`}
-        note={`${EDITOR_STEPS.length} Schritte, jederzeit unterbrechbar. Die Hauptvorschau ist das echte 3D-Modell; nur Hose und Schuhe zeigen bewusst 2D.`}
-        backHref={own ? "/haus" : "/bereich/charaktere"}
+        backHref={own ? "/haus" : "/verwaltung"}
       />
 
       {person.avatarSeed ? (
         <form action={clearAvatarAction} className="figur-reset">
           <input type="hidden" name="person" value={person.id} />
-          <button type="submit" className="btn btn--quiet">
+          <button type="submit" className="figur-reset__link">
             Figur entfernen
           </button>
         </form>

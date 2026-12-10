@@ -41,7 +41,7 @@ const ENTRIES: readonly MenuEntry[] = [
       "Übungsrunde – Schleusenwärter, Glockentakt, Basstakt, Blitzduell und Blindstopp ohne Einsatz probieren",
   },
   {
-    href: "/bereich/charaktere",
+    href: "/figur",
     label: "Figuren",
     hint: "Figur für den Abend ansehen und ändern",
     ariaLabel: "Figuren – deine Figur für den Abend ansehen und ändern",

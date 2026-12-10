@@ -17,8 +17,9 @@ describe("FamilieParty – Bühnenhülle", () => {
 
   it("trennt die Bühne von der HausBoard-Hülle", () => {
     expect(frame).toContain('pathname === "/familieparty/spiel"');
-    // Die Spiele-Bühne ist genauso eine eigene Fläche ohne Kopf und Tab-Leiste.
-    expect(frame).toContain('pathname === "/bereich/spiele"');
+    // Jede angemeldete Seite ist eine eigene Fläche ohne Kopf und Tab-Leiste.
+    expect(frame).toContain("viewer !== null");
+    expect(frame).toContain('pathname.startsWith("/spiele/")');
     expect(frame).toContain("if (isStage)");
     expect(frame).toContain("return <>{children}</>");
   });

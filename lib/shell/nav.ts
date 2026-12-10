@@ -8,12 +8,12 @@ export interface NavItem {
 export const AREA_NAV: NavItem[] = [
   { href: "/", label: "Heute" },
   { href: "/haus", label: "Haus" },
-  { href: "/bereich/haushalt", label: "Woche" },
+  { href: "/woche", label: "Woche" },
   { href: "/verlauf", label: "Verlauf" },
   { href: "/bereich/spiele", label: "Spiele" },
-  { href: "/bereich/einkauf", label: "Einkauf" },
-  { href: "/bereich/muell", label: "Müll" },
-  { href: "/bereich/verwaltung", label: "Einrichten" },
+  { href: "/einkauf", label: "Einkauf" },
+  { href: "/muell", label: "Müll" },
+  { href: "/verwaltung", label: "Einrichten" },
 ];
 
 export const GUEST_NAV: NavItem[] = [{ href: "/bereich/spiele", label: "Spiele" }];

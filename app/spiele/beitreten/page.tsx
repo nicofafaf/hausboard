@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import "@/app/(shell)/shell.css";
 import DetailPage from "@/components/shell/DetailPage";
 import { AREA_NAV, GUEST_NAV } from "@/lib/shell/nav";
 import JoinCodeForm from "@/components/spiele/JoinCodeForm";
