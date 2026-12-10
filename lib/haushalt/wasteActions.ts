@@ -39,6 +39,7 @@ function refresh() {
   publishChange();
   revalidatePath("/");
   revalidatePath("/muell");
+  revalidatePath("/bereich/muell");
   revalidatePath("/tv");
   revalidatePath("/tv/erinnerung");
 }
@@ -203,6 +204,41 @@ export async function confirmWasteDoneAction(formData: FormData): Promise<void> 
   await markWastePutOut(pickup.kind, pickup.date, personId);
   refresh();
   redirect(`${back}?ok=erledigt`);
+}
+
+/**
+ * „Erledigt“ auf der Bühne: setzt den Termin für die Familie als
+ * rausgebracht, ohne Seitenwechsel. Die Karte zeigt danach, wer und wann.
+ */
+export async function confirmWasteStageAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const date = formData.get("date");
+  const rawKinds = formData.get("kinds");
+  if (typeof date !== "string" || !isDayKey(date) || typeof rawKinds !== "string") {
+    redirect(`/muell?fehler=${encodeURIComponent("Dieser Termin ist unbekannt.")}`);
+  }
+
+  const kinds = rawKinds.split(",").filter(isWasteKind);
+  const today = todayKey();
+  if (kinds.length === 0 || date < addDays(today, -1) || date > addDays(today, 1)) {
+    redirect(
+      `/muell?fehler=${encodeURIComponent("Dieser Termin kann gerade nicht bestätigt werden.")}`,
+    );
+  }
+
+  const [schedules, exceptions] = await Promise.all([
+    listWasteSchedules(),
+    listWasteExceptions(),
+  ]);
+  const valid = wastePickupsOn(schedules, date, [], exceptions);
+  for (const kind of kinds) {
+    if (!valid.some((pickup) => pickup.kind === kind)) {
+      redirect(`/muell?fehler=${encodeURIComponent("Dieser Mülltermin ist nicht mehr aktuell.")}`);
+    }
+    await markWastePutOut(kind, date, viewer.personId);
+  }
+
+  refresh();
 }
 
 export async function saveWasteExceptionAction(formData: FormData): Promise<void> {

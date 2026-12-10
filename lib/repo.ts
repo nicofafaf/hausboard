@@ -511,11 +511,15 @@ export interface ShoppingItemRow {
   quantity: string | null;
   category: string;
   done: boolean;
+  createdByName: string | null;
+  createdAt: string;
+  completedAt: string | null;
 }
 
 export async function listShoppingItems(): Promise<ShoppingItemRow[]> {
   const rows = await prisma.shoppingItem.findMany({
     orderBy: [{ done: "asc" }, { createdAt: "asc" }],
+    include: { createdBy: { select: { name: true } } },
   });
   return rows.map((row) => ({
     id: row.id,
@@ -523,6 +527,9 @@ export async function listShoppingItems(): Promise<ShoppingItemRow[]> {
     quantity: row.quantity,
     category: row.category,
     done: row.done,
+    createdByName: row.createdBy?.name ?? null,
+    createdAt: row.createdAt.toISOString(),
+    completedAt: row.completedAt ? row.completedAt.toISOString() : null,
   }));
 }
 

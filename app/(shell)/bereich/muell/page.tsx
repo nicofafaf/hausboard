@@ -1,94 +1,81 @@
-import AreaPage from "@/components/shell/AreaPage";
+import Link from "next/link";
+import Stage from "@/components/shell/Stage";
+import WasteStageBody from "@/components/waste/WasteStageBody";
 import { requireFamily } from "@/lib/auth";
-import { addDays, formatDate, todayKey } from "@/lib/date";
+import { addDays, todayKey } from "@/lib/date";
+import { buildWasteView, pickupWhen } from "@/lib/haushalt/waste";
+import { confirmWasteStageAction } from "@/lib/haushalt/wasteActions";
 import {
+  listShoppingItems,
   listWasteConfirmations,
   listWasteExceptions,
   listWasteSchedules,
 } from "@/lib/repo";
-import { buildWasteView } from "@/lib/haushalt/waste";
-import { markWastePutOutAction } from "@/lib/haushalt/wasteActions";
-import { wasteCards, wasteFollowUps, wasteLead, wastePutOut } from "@/lib/shell/waste";
+import { AREA_NAV } from "@/lib/shell/nav";
+import { wasteStageCards } from "@/lib/shell/wasteStage";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Müll · HausBoard" };
 
 /**
- * Müll als Konsolen-Bereich: der nächste echte Termin groß, der Abend-vorher-
- * Hinweis nur wenn er zutrifft, danach die folgenden Termine und die Tonnen.
+ * Müll als Bühne: der nächste echte Termin groß in der Mitte, „Erledigt“
+ * bestätigt ihn für die Familie. Danach die folgenden Termine und der Weg in
+ * den Abfallkalender. Keine Termine werden geschätzt.
  */
-export default async function WasteAreaPage() {
+export default async function WasteStagePage() {
   await requireFamily();
   const dayKey = todayKey();
-  const view = buildWasteView(
-    await listWasteSchedules(),
-    dayKey,
-    await listWasteConfirmations(addDays(dayKey, -7), addDays(dayKey, 1)),
-    await listWasteExceptions(),
-  );
+  const [schedules, exceptions, confirmations, shopping] = await Promise.all([
+    listWasteSchedules(),
+    listWasteExceptions(),
+    listWasteConfirmations(addDays(dayKey, -7), addDays(dayKey, 1)),
+    listShoppingItems(),
+  ]);
+  const view = buildWasteView(schedules, dayKey, confirmations, exceptions);
+  const openShopping = shopping.filter((item) => !item.done).length;
+  const cards = wasteStageCards(view, dayKey, openShopping);
 
-  const lead = wasteLead(view);
-  const follow = wasteFollowUps(view);
-  const putOut = wastePutOut(view);
+  const next = view.nextPickups;
+  const date = next[0]?.date ?? null;
+  const days = next[0]?.daysUntil ?? null;
+  const allPutOut = next.length > 0 && next.every((pickup) => pickup.confirmation?.putOutAt);
+  const kinds = next.map((pickup) => pickup.kind).join(",");
+
+  const action =
+    next.length === 0 ? null : allPutOut ? (
+      <span className="stage__done">Rausgestellt ✓</span>
+    ) : days !== null && days <= 1 && date ? (
+      <form action={confirmWasteStageAction}>
+        <input type="hidden" name="date" value={date} />
+        <input type="hidden" name="kinds" value={kinds} />
+        <button type="submit" className="stage__cta">
+          Erledigt
+        </button>
+      </form>
+    ) : (
+      <Link className="stage__cta" href="/muell">
+        Müllplan
+      </Link>
+    );
 
   return (
-    <AreaPage
-      content={{
-        title: "Müll",
-        sentence:
-          "Welche Tonne als Nächstes an die Straße muss, was danach kommt und wer sie rausstellt.",
-        cards: wasteCards(view, dayKey),
-        action: {
-          label: putOut ? `Rausgestellt: ${putOut.label}` : "Alle Termine öffnen",
-          hint: putOut
-            ? `${formatDate(putOut.date)} · ein Klick`
-            : "Müllplan mit Kalender und Terminen",
-          href: "/muell",
-        },
-      }}
-      stage={
-        <div className="waste">
-          {lead ? (
-            <div className="waste__lead">
-              <p className="waste__lead-label">{lead.labels}</p>
-              <p className="waste__lead-when">
-                {lead.when} <span>{lead.day}</span>
-              </p>
-              {lead.tonight ? <p className="waste__tonight">{lead.tonight}</p> : null}
-            </div>
-          ) : (
-            <p className="waste__empty">
-              Noch keine Abfuhr gepflegt – im Müllplan kannst du Rhythmus oder echte Termine
-              eintragen.
-            </p>
-          )}
-
-          {follow.length > 0 ? (
-            <ul className="waste__list" aria-label="Folgende Termine">
-              {follow.map((line) => (
-                <li key={line.date} className="waste__line">
-                  <span className="waste__line-day">{line.day}</span>
-                  <span className="waste__line-labels">{line.labels}</span>
-                  <span className="waste__line-when">{line.when}</span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
+    <Stage
+      title="Müll"
+      context={
+        <p className="stage__day">
+          {next.length === 0 ? "Kein Termin geplant" : pickupWhen(next[0].date, dayKey)}
+        </p>
       }
-      action={
-        putOut ? (
-          <form action={markWastePutOutAction} className="areapage__form">
-            <input type="hidden" name="kind" value={putOut.kind} />
-            <input type="hidden" name="date" value={putOut.date} />
-            <button type="submit" className="areapage__action">
-              Rausgestellt: {putOut.label}
-              <small>{formatDate(putOut.date)} · ein Klick · freiwillig, ohne Punkte</small>
-            </button>
-          </form>
-        ) : undefined
+      cards={cards}
+      nav={AREA_NAV}
+      activeHref="/bereich/muell"
+      bodies={
+        next.length > 0
+          ? { "waste-next": <WasteStageBody pickups={next} days={next[0].daysUntil} /> }
+          : undefined
       }
+      actions={action ? { "waste-next": action } : undefined}
     />
   );
 }

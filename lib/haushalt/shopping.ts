@@ -20,6 +20,11 @@ export interface ShoppingItemView {
   quantity: string | null;
   category: string;
   done: boolean;
+  /** Wer das Ding eingetragen hat, für die Bühne. */
+  createdByName?: string | null;
+  /** ISO-Zeitpunkt; die Bühne zeigt daraus den Tag. */
+  createdAt?: string | null;
+  completedAt?: string | null;
 }
 
 export interface ShoppingInput {

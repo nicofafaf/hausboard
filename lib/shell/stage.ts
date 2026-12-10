@@ -26,6 +26,8 @@ export interface StageCard {
   status: string | null;
   /** Kurzer Zustand für die schmale Außenkarte, z. B. „Läuft". */
   shortStatus?: string;
+  /** Farbe der Tonne als ruhige Dringlichkeit, z. B. „rest". */
+  tone?: string;
 }
 
 /** Reihenfolge auf der Bühne: FamilieParty steht vorn, der Rest folgt. */

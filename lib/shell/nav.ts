@@ -11,8 +11,8 @@ export const AREA_NAV: NavItem[] = [
   { href: "/woche", label: "Woche" },
   { href: "/verlauf", label: "Verlauf" },
   { href: "/bereich/spiele", label: "Spiele" },
-  { href: "/einkauf", label: "Einkauf" },
-  { href: "/muell", label: "Müll" },
+  { href: "/bereich/einkauf", label: "Einkauf" },
+  { href: "/bereich/muell", label: "Müll" },
   { href: "/verwaltung", label: "Einrichten" },
 ];
 

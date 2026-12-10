@@ -16,6 +16,7 @@ function refresh() {
   publishChange();
   revalidatePath("/");
   revalidatePath("/einkauf");
+  revalidatePath("/bereich/einkauf");
 }
 
 function readId(formData: FormData): string | null {
@@ -36,6 +37,24 @@ export async function addShoppingItemAction(formData: FormData): Promise<void> {
   });
   refresh();
   redirect("/einkauf?ok=1");
+}
+
+/**
+ * Eintragen direkt auf der Bühne: kein Seitenwechsel, die Karte zählt sofort
+ * neu. Fehler landen auf der vollen Liste, wo Platz für den Hinweis ist.
+ */
+export async function addShoppingStageAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const parsed = parseShoppingInput(formData);
+  if (!parsed.ok) {
+    redirect(`/einkauf?fehler=${encodeURIComponent(parsed.error)}`);
+  }
+
+  await createShoppingItem({
+    ...parsed.value,
+    personId: viewer.personId,
+  });
+  refresh();
 }
 
 export async function toggleShoppingItemAction(formData: FormData): Promise<void> {
