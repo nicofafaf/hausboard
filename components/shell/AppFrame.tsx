@@ -24,7 +24,11 @@ export default function AppFrame({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() ?? "/";
-  const isStage = pathname === "/familieparty/spiel" || pathname.startsWith("/familieparty/spiel/");
+  const isStage =
+    pathname === "/familieparty/spiel" ||
+    pathname.startsWith("/familieparty/spiel/") ||
+    pathname === "/bereich/spiele" ||
+    pathname === "/dev/spiele";
 
   if (isStage) {
     return <>{children}</>;

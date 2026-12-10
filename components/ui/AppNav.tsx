@@ -3,29 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/access";
-
-interface NavItem {
-  href: string;
-  label: string;
-}
-
-const FAMILY_NAV: NavItem[] = [
-  { href: "/", label: "Heute" },
-  { href: "/haus", label: "Haus" },
-  { href: "/woche", label: "Woche" },
-  { href: "/verlauf", label: "Verlauf" },
-  { href: "/bereich/spiele", label: "Spiele" },
-  { href: "/einkauf", label: "Einkauf" },
-  { href: "/muell", label: "Müll" },
-  { href: "/verwaltung", label: "Einrichten" },
-];
-
-const GUEST_NAV: NavItem[] = [{ href: "/bereich/spiele", label: "Spiele" }];
+import { AREA_NAV, GUEST_NAV, navFor, type NavItem } from "@/lib/shell/nav";
 
 function itemsFor(role: Role | null): NavItem[] {
-  if (role === null) return [];
-  if (role === "GUEST") return GUEST_NAV;
-  return FAMILY_NAV;
+  return navFor(role);
 }
 
 function isActive(pathname: string, href: string): boolean {
@@ -139,7 +120,7 @@ export function TabBar({ role }: { role: Role | null }) {
       ? []
       : role === "GUEST"
         ? GUEST_NAV
-        : itemsFor(role).filter((item) => TAB_ORDER.includes(item.href));
+        : AREA_NAV.filter((item) => TAB_ORDER.includes(item.href));
 
   if (items.length === 0 || CONSOLE_PATHS.has(pathname)) return null;
 

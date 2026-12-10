@@ -157,6 +157,29 @@ export function roomExists(code: string): boolean {
   return getRoom(code) !== null;
 }
 
+export interface RunningRoom {
+  code: string;
+  game: GameId;
+  round: number;
+  totalRounds: number;
+}
+
+/** Alle laufenden Partien für die Spiele-Bühne; Lobby und Ergebnis zählen nicht. */
+export function runningRooms(now: number = Date.now()): RunningRoom[] {
+  const running: RunningRoom[] = [];
+  for (const room of rooms.values()) {
+    if (isRoomExpired(room, now)) continue;
+    if (room.phase === "lobby" || room.finished) continue;
+    running.push({
+      code: room.code,
+      game: room.game,
+      round: room.round,
+      totalRounds: room.totalRounds,
+    });
+  }
+  return running.sort((a, b) => a.code.localeCompare(b.code));
+}
+
 /** Läuft gerade eine Runde? Lobby und beendete Runden zählen nicht. */
 export function hasRunningGame(now: number = Date.now()): boolean {
   for (const room of rooms.values()) {
