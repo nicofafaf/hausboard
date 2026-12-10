@@ -56,6 +56,10 @@ const FPS_MS = 10_000;
 const TAB_LIMIT = 40;
 // Mindestbildrate während eines Zugs bei 1280×720. Darunter ist es ein Fehler.
 const ZUG_FPS_MIN = 50;
+const TV_TRI_MAX = 140_000;
+const TV_CALLS_MAX = 120;
+const PHONE_TRI_MAX = 80_000;
+const PHONE_CALLS_MAX = 60;
 
 // --- Argumente -------------------------------------------------------------
 
@@ -1232,6 +1236,43 @@ try {
     linien.push("");
   }
 
+  // 10. Dreiecke, Handy-Profil und 2D-Fallback
+  linien.push("## 10. Dreiecke, Handy-Profil und 2D-Fallback");
+  linien.push("");
+  linien.push(
+    `TV-Grenzen: ${TV_TRI_MAX} Dreiecke und ${TV_CALLS_MAX} Draw Calls. Handy bei 700 px: ${PHONE_TRI_MAX} Dreiecke und ${PHONE_CALLS_MAX} Draw Calls.`,
+  );
+  linien.push("");
+  linien.push("| Profil | Breite | Dreiecke | Draw Calls | Stufe | Fallback | Befund |");
+  linien.push("| --- | --- | --- | --- | --- | --- | --- |");
+  for (const z of zugTempo) {
+    if (z.fehler) {
+      linien.push(`| TV | ${z.breite} | – | – | – | – | ${mdCell(z.fehler)} |`);
+      continue;
+    }
+    const ok = z.triangles <= TV_TRI_MAX && z.drawCalls <= TV_CALLS_MAX && z.fallback === "3d";
+    linien.push(
+      `| ${mdCell(z.profile || "tv")} | ${z.breite}×${z.hoehe} | ${z.triangles} | ${z.drawCalls} | ${z.quality} | ${mdCell(z.fallback)} | ${ok ? "ok" : "über Budget"} |`,
+    );
+  }
+  if (handyProfil.fehler) {
+    linien.push(`| phone | 700×900 | – | – | – | – | ${mdCell(handyProfil.fehler)} |`);
+  } else {
+    const ok =
+      handyProfil.triangles <= PHONE_TRI_MAX &&
+      handyProfil.drawCalls <= PHONE_CALLS_MAX &&
+      handyProfil.profile === "phone" &&
+      handyProfil.fallback === "3d";
+    linien.push(
+      `| ${mdCell(handyProfil.profile)} | 700×900 | ${handyProfil.triangles} | ${handyProfil.drawCalls} | ${handyProfil.quality} | ${mdCell(handyProfil.fallback)} | ${ok ? "ok" : "über Budget"} |`,
+    );
+  }
+  linien.push("");
+  linien.push(
+    `WebGL aus: 2D-Silhouette ${fallbackDaten.sichtbar ? "sichtbar" : "fehlt"}, ${fallbackDaten.figuren ?? 0} Figuren, Zug ${fallbackDaten.zug ? "läuft" : "fehlt"}. Bild: \`brett-2d__1280.png\`.`,
+  );
+  linien.push("");
+
   linien.push(`Screenshots und dieser Bericht: \`${ordner}\``);
   linien.push(`Gesamt: ${verstoesseGesamt} Verstöße.`);
 
@@ -1495,6 +1536,36 @@ try {
         };
       });
       Object.assign(eintrag, messung);
+      await page
+        .waitForFunction(
+          () => Number(document.querySelector(".fp-live")?.dataset.triangles ?? 0) > 0,
+          null,
+          { timeout: 5_000 },
+        )
+        .catch(() => undefined);
+      Object.assign(
+        eintrag,
+        await page.evaluate(() => {
+          const el = document.querySelector(".fp-live");
+          return {
+            triangles: Number(el?.dataset.triangles ?? 0),
+            drawCalls: Number(el?.dataset.drawCalls ?? 0),
+            profile: el?.dataset.profile ?? "",
+            quality: Number(el?.dataset.quality ?? 0),
+            fallback: el?.dataset.fallback ?? "",
+          };
+        }),
+      );
+      if (
+        eintrag.triangles > TV_TRI_MAX ||
+        eintrag.drawCalls > TV_CALLS_MAX ||
+        eintrag.fallback !== "3d"
+      ) {
+        ergebnis.fehler.push(
+          `Brett-Budget @${groesse.width}: ${eintrag.triangles} Dreiecke, ${eintrag.drawCalls} Calls, ${eintrag.fallback}`,
+        );
+        verstoesseGesamt += 1;
+      }
 
       // Gesamtansicht des Brettes, danach ein Ausschnitt mit doppelter Dichte.
       await page.screenshot({ path: join(ordner, `brett__${groesse.width}.png`), fullPage: false });
@@ -1551,6 +1622,90 @@ try {
       await page.close();
       zugTempo.push(eintrag);
     }
+  }
+
+  // 10. Handy-Profil mit 3D und der Lauf ohne WebGL.
+  const handyProfil = { breite: 700, hoehe: 900 };
+  const handySeite = await kontext.newPage();
+  try {
+    await handySeite.setViewportSize({ width: handyProfil.breite, height: handyProfil.hoehe });
+    await handySeite.goto(`${args.base}/dev/familieparty?only=tv&neu=1`, {
+      waitUntil: "domcontentloaded",
+      timeout: 45_000,
+    });
+    await handySeite.waitForSelector(".fp-live", { timeout: 20_000 });
+    await handySeite.waitForTimeout(2_200);
+    Object.assign(
+      handyProfil,
+      await handySeite.evaluate(() => {
+        const el = document.querySelector(".fp-live");
+        return {
+          triangles: Number(el?.dataset.triangles ?? 0),
+          drawCalls: Number(el?.dataset.drawCalls ?? 0),
+          profile: el?.dataset.profile ?? "",
+          quality: Number(el?.dataset.quality ?? 0),
+          fallback: el?.dataset.fallback ?? "",
+        };
+      }),
+    );
+    await handySeite.screenshot({ path: join(ordner, "brett-handy-700.png"), fullPage: false });
+    if (
+      handyProfil.triangles > PHONE_TRI_MAX ||
+      handyProfil.drawCalls > PHONE_CALLS_MAX ||
+      handyProfil.profile !== "phone" ||
+      handyProfil.fallback !== "3d"
+    ) {
+      ergebnis.fehler.push(
+        `Handy-Budget @700: ${handyProfil.triangles} Dreiecke, ${handyProfil.drawCalls} Calls, ${handyProfil.profile}/${handyProfil.fallback}`,
+      );
+      verstoesseGesamt += 1;
+    }
+  } catch (error) {
+    handyProfil.fehler = kurz(error.message, 160);
+    ergebnis.fehler.push(`Handy-Budget @700: ${handyProfil.fehler}`);
+    verstoesseGesamt += 1;
+  } finally {
+    await handySeite.close();
+  }
+
+  const fallbackDaten = { breite: 1280, hoehe: 720 };
+  const fallbackSeite = await kontext.newPage();
+  try {
+    await fallbackSeite.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        if (String(type).startsWith("webgl")) return null;
+        return original.call(this, type, ...args);
+      };
+    });
+    await fallbackSeite.setViewportSize({ width: fallbackDaten.breite, height: fallbackDaten.hoehe });
+    await fallbackSeite.goto(`${args.base}/dev/familieparty?only=tv&neu=1&a=roll`, {
+      waitUntil: "domcontentloaded",
+      timeout: 45_000,
+    });
+    await fallbackSeite.waitForSelector(".fp-live__fallback", { timeout: 20_000 });
+    await fallbackSeite.waitForTimeout(800);
+    Object.assign(
+      fallbackDaten,
+      await fallbackSeite.evaluate(() => ({
+        sichtbar: Boolean(document.querySelector(".fp-live__fallback")),
+        figuren: document.querySelectorAll(".fp-live__fallback g").length,
+        zug: Boolean(document.querySelector(".fp-zug")),
+      })),
+    );
+    await fallbackSeite.screenshot({ path: join(ordner, "brett-2d__1280.png"), fullPage: false });
+    if (!fallbackDaten.sichtbar || fallbackDaten.figuren < 6 || !fallbackDaten.zug) {
+      ergebnis.fehler.push(
+        `2D-Fallback: sichtbar=${fallbackDaten.sichtbar}, Figuren=${fallbackDaten.figuren}, Zug=${fallbackDaten.zug}`,
+      );
+      verstoesseGesamt += 1;
+    }
+  } catch (error) {
+    fallbackDaten.fehler = kurz(error.message, 160);
+    ergebnis.fehler.push(`2D-Fallback: ${fallbackDaten.fehler}`);
+    verstoesseGesamt += 1;
+  } finally {
+    await fallbackSeite.close();
   }
 
   await berichtSchreiben();

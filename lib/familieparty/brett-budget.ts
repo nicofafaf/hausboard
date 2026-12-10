@@ -25,10 +25,10 @@ export interface BrettBudget {
 export const BRETT_BUDGETS: Readonly<Record<BrettProfile, BrettBudget>> = {
   tv: {
     profile: "tv",
-    maxDrawCalls: 150,
-    maxTriangles: 200000,
+    maxDrawCalls: 120,
+    maxTriangles: 140000,
     targetFps: 60,
-    minFps: 45,
+    minFps: 30,
     shadows: false,
     shadowMapSize: 0,
   },
@@ -43,7 +43,7 @@ export const BRETT_BUDGETS: Readonly<Record<BrettProfile, BrettBudget>> = {
   },
 };
 
-/** Unter 700 px Fensterbreite gilt die Handy-Fassung. */
+/** Bis 700 px Fensterbreite gilt die Handy-Fassung. */
 export const BRETT_PHONE_MAX_WIDTH = 700;
 
 /** Wenig Arbeitsspeicher: 2 GB oder weniger meldet der Browser. */
@@ -57,7 +57,7 @@ export interface BrettDeviceInput {
 
 /** Einmal pro Sitzung: Handy bei schmalem Fenster, Datensparmodus oder wenig RAM. */
 export function decideBrettProfile(input: BrettDeviceInput): BrettProfile {
-  if (input.width < BRETT_PHONE_MAX_WIDTH) return "phone";
+  if (input.width <= BRETT_PHONE_MAX_WIDTH) return "phone";
   if (input.saveData === true) return "phone";
   if (typeof input.deviceMemory === "number" && input.deviceMemory <= BRETT_PHONE_MAX_MEMORY) {
     return "phone";
@@ -102,8 +102,19 @@ export function nextBrettQualityStep(
     input.drawCalls > input.budget.maxDrawCalls || input.triangles > input.budget.maxTriangles;
   // Unter 30 fps wird zuerst gespart, damit die Bildrate wieder über die Grenze kommt.
   const tooSlow = input.fps > 0 && input.fps < input.budget.minFps;
-  if (!overBudget && !tooSlow && input.fps >= input.budget.targetFps * 0.9) return step;
+  // 0 fps heißt: noch kein Bild gemessen. Dann bleibt die Stufe stehen.
+  if (!overBudget && !tooSlow && (input.fps <= 0 || input.fps >= input.budget.minFps)) return step;
   return step + 1;
+}
+
+/**
+ * Darstellung des Bretts: 3D nur mit WebGL, sonst die 2D-Silhouette.
+ * `null` heißt: die Prüfung läuft noch, bis dahin bleibt das Bild 2D.
+ */
+export function brettDarstellung(webgl: boolean | null): "pruefen" | "3d" | "2d" {
+  if (webgl === true) return "3d";
+  if (webgl === false) return "2d";
+  return "pruefen";
 }
 
 /**

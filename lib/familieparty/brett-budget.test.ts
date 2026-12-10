@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   BRETT_BUDGETS,
   BRETT_PHONE_MAX_WIDTH,
+  brettDarstellung,
   brettQualityStep,
   brettViewFrom,
   decideBrettProfile,
@@ -10,9 +12,10 @@ import {
 
 describe("brett-budget", () => {
   it("hält die Budgets aus dem Auftrag", () => {
-    expect(BRETT_BUDGETS.tv.maxDrawCalls).toBe(150);
-    expect(BRETT_BUDGETS.tv.maxTriangles).toBe(200000);
+    expect(BRETT_BUDGETS.tv.maxDrawCalls).toBe(120);
+    expect(BRETT_BUDGETS.tv.maxTriangles).toBe(140000);
     expect(BRETT_BUDGETS.tv.targetFps).toBe(60);
+    expect(BRETT_BUDGETS.tv.minFps).toBe(30);
     expect(BRETT_BUDGETS.phone.maxDrawCalls).toBe(60);
     expect(BRETT_BUDGETS.phone.maxTriangles).toBe(80000);
     expect(BRETT_BUDGETS.phone.minFps).toBe(30);
@@ -23,7 +26,8 @@ describe("brett-budget", () => {
     expect(decideBrettProfile({ width: 1280 })).toBe("tv");
     expect(decideBrettProfile({ width: 390 })).toBe("phone");
     expect(decideBrettProfile({ width: 699 })).toBe("phone");
-    expect(decideBrettProfile({ width: 700 })).toBe("tv");
+    expect(decideBrettProfile({ width: 700 })).toBe("phone");
+    expect(decideBrettProfile({ width: 701 })).toBe("tv");
     expect(decideBrettProfile({ width: 1280, saveData: true })).toBe("phone");
     expect(decideBrettProfile({ width: 1280, deviceMemory: 2 })).toBe("phone");
     expect(decideBrettProfile({ width: 1280, deviceMemory: 8 })).toBe("tv");
@@ -50,9 +54,22 @@ describe("brett-budget", () => {
     expect(nextBrettQualityStep(0, over)).toBe(1);
     const slow = { fps: 24, drawCalls: 30, triangles: 50000, budget: BRETT_BUDGETS.tv };
     expect(nextBrettQualityStep(0, slow)).toBe(1);
-    const fine = { fps: 60, drawCalls: 40, triangles: 50000, budget: BRETT_BUDGETS.tv };
+    const fine = { fps: 50, drawCalls: 40, triangles: 50000, budget: BRETT_BUDGETS.tv };
     expect(nextBrettQualityStep(1, fine)).toBe(1);
+    const unknown = { fps: 0, drawCalls: 40, triangles: 50000, budget: BRETT_BUDGETS.tv };
+    expect(nextBrettQualityStep(1, unknown)).toBe(1);
     expect(nextBrettQualityStep(3, over)).toBe(3);
+  });
+
+  it("zeigt ohne WebGL die 2D-Silhouette und mit WebGL die Szene", () => {
+    expect(brettDarstellung(null)).toBe("pruefen");
+    expect(brettDarstellung(false)).toBe("2d");
+    expect(brettDarstellung(true)).toBe("3d");
+  });
+
+  it("kennt den alten 250.000-Wert nicht mehr", () => {
+    const quelle = readFileSync(new URL("./brett-budget.ts", import.meta.url), "utf8");
+    expect(quelle).not.toContain("250000");
   });
 
   it("lässt das 2D-Brett Standard und schaltet 3D per Anfrage oder Konfiguration", () => {

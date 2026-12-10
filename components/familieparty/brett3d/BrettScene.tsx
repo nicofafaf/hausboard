@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, memo, useEffect, useMemo, useRef, useState } from "react";
+import { Component, Suspense, memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useBrettAsset } from "./brett-load";
@@ -79,8 +79,34 @@ export interface BrettSceneProps {
   moving?: boolean;
   /** Ruhige Atmung und minimales Kameraschweben, auch ohne Zug. */
   ambient?: boolean;
+  /** Aktuelle Sparstufe; nur für die Anzeige und die QA. */
+  qualityStep?: number;
   onStats?: (stats: BrettSceneStats) => void;
+  onFrame?: () => void;
   onReady?: () => void;
+}
+
+/**
+ * Fehlergrenze um die 3D-Szene: Ein WebGL- oder Modellfehler darf die
+ * Spielseite nicht mitnehmen. `BrettLive` zeigt dann die 2D-Silhouette.
+ */
+export class BrettFehlergrenze extends Component<
+  { onFehler: () => void; children: ReactNode },
+  { fehler: boolean }
+> {
+  state = { fehler: false };
+
+  static getDerivedStateFromError(): { fehler: boolean } {
+    return { fehler: true };
+  }
+
+  componentDidCatch(): void {
+    this.props.onFehler();
+  }
+
+  render(): ReactNode {
+    return this.state.fehler ? null : this.props.children;
+  }
 }
 
 const BRASS = "#c9a227";
@@ -1006,9 +1032,11 @@ function Repaint({ a, b }: { a: unknown; b: unknown }) {
 
 function StatsWatcher({
   onStats,
+  onFrame,
   onReady,
 }: {
   onStats?: (stats: BrettSceneStats) => void;
+  onFrame?: () => void;
   onReady?: () => void;
 }) {
   const { gl } = useThree();
@@ -1017,12 +1045,20 @@ function StatsWatcher({
   const ready = useRef(false);
 
   useFrame(() => {
+    onFrame?.();
     if (!ready.current) {
       ready.current = true;
       onReady?.();
     }
-    frames.current += 1;
     const now = performance.now();
+    // Nach einer Pause (On-Demand-Rendering) ist die alte Bildrate nicht
+    // mehr gültig. Erst wieder messen, wenn Bilder wirklich laufen.
+    if (now - last.current > 500) {
+      frames.current = 0;
+      last.current = now;
+      return;
+    }
+    frames.current += 1;
     const span = now - last.current;
     if (span < 1000) return;
     const fps = (frames.current * 1000) / span;
@@ -1073,6 +1109,7 @@ function SceneContent({
   shadowMapSize,
   cameraMode,
   onStats,
+  onFrame,
   onReady,
   animating,
   zoom = 1,
@@ -1123,7 +1160,7 @@ function SceneContent({
           <KeyProp placement={layout.key} profile={profile} shadows={shadows} feedback={feedback} />
         ) : null}
 
-        <StatsWatcher onStats={onStats} onReady={onReady} />
+        <StatsWatcher onStats={onStats} onFrame={onFrame} onReady={onReady} />
         <Repaint a={layout} b={animating} />
       </Suspense>
     </>
@@ -1173,6 +1210,7 @@ export default memo(function BrettScene(props: BrettSceneProps) {
         // Warmer Dunst statt schwarzer Wand: der Rand läuft weich aus.
         scene.fog = new THREE.Fog("#1a150d", 2.3, 3.9);
       }}
+      data-quality={props.qualityStep ?? 0}
       style={{ width: "100%", height: "100%", display: "block" }}
     >
       <SceneContent {...props} animating={moving} />
