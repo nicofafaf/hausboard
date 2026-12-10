@@ -34,6 +34,7 @@ import {
   decideFamiliePartyPracticeTurn,
   practiceFamiliePartyMinigameTurn,
   offerFamiliePartyLobbyPracticeTurn,
+  offerFamiliePartyLobbySchleuseTurn,
   offerFamiliePartyLobbyRaceTurn,
   chooseFamiliePartyJunction,
 } from "./games/engine";
@@ -587,7 +588,7 @@ export async function familiepartyPracticeAction(formData: FormData): Promise<vo
   const decision = readField(formData, "decision");
   mutateRoom(code, (room) => {
     try {
-      if (action === "nochmal" || action === "weiter") {
+      if (action === "nochmal" || action === "weiter" || action === "ueberspringen") {
         return practiceFamiliePartyMinigameTurn(room, me.id, action, Date.now());
       }
       if (decision === "ueben" || decision === "kenne") {
@@ -614,6 +615,18 @@ export async function familiepartyLobbyPracticeAction(formData: FormData): Promi
   mutateRoom(code, (room) => {
     try {
       return offerFamiliePartyLobbyPracticeTurn(room, me.id, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+export async function familiepartyLobbySchleuseAction(formData: FormData): Promise<void> {
+  const me = await viewerPlayer();
+  const code = readField(formData, "code");
+  mutateRoom(code, (room) => {
+    try {
+      return offerFamiliePartyLobbySchleuseTurn(room, me.id, Date.now());
     } catch {
       return room;
     }

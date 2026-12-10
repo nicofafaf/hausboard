@@ -29,6 +29,11 @@ const metric = (
 ): FamilyMinigameMetric => ({ key, name, unit, better, record });
 
 export const FAMILY_MINIGAME_META: Record<FamilyMinigameId, FamilyMinigameMeta> = {
+  "schleuse-horkheim": {
+    form: "time",
+    metric: metric("abweichung", "Abweichung zur Marke", "cm", "lower"),
+    goal: "Im echten Spiel zählt der Abstand zur Marke nach 45 Sekunden: 64 cm, kein Zentimeter darüber.",
+  },
   schleusenwaerter: {
     form: "time",
     metric: metric("abweichung", "Summe Abweichung", "cm", "lower"),

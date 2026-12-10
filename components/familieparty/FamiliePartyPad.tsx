@@ -28,6 +28,7 @@ import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
 import FamiliePartyCard from "@/components/familieparty/FamiliePartyCard";
 import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
 import RacePad from "./RacePad";
+import SchleusePad from "./schleuse/SchleusePad";
 import RecordTone from "./RecordTone";
 import FeedbackSchalter from "./FeedbackSchalter";
 import { useFeedback, useVibration } from "./useFeedback";
@@ -189,6 +190,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
   }, [task.gameId, task.min, task.max, task.step]);
 
   if (task.mode === "race") return <RacePad task={task} code={code} />;
+  if (task.sluice) return <SchleusePad task={task} code={code} />;
 
   if (task.mode === "tap") {
     return (

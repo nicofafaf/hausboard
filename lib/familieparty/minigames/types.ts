@@ -72,7 +72,9 @@ export type FamilyMinigameId =
   // Etappe 6: Duell II, Karten 28 bis 30.
   | "karte-28-bukowski-nachtduell"
   | "karte-29-neckarsteg-pegelduell"
-  | "karte-30-wartberg-gipfelduell";
+  | "karte-30-wartberg-gipfelduell"
+  // Eigenes Flaggschiff: die Schleuse Horkheim mit vier Kammern.
+  | "schleuse-horkheim";
 
 export type FamilyMinigameMode = "ffa" | "team" | "duel";
 
@@ -242,6 +244,56 @@ export interface FamilyMinigameTvView {
   race?: FamilyMinigameRaceTv | null;
   /** Nur bei Bildkarten: lizenziertes Ortsfoto samt Nachweis. */
   image?: FamilyMinigameTvImage | null;
+  /** Nur die Schleuse: vier Kammern mit eigenem Pegel und Marke. */
+  sluice?: FamilyMinigameSluiceView | null;
+}
+
+/** Eine Kammer am TV: eigener Pegel, Marke, Status, Ergebnis. */
+export interface FamilyMinigameSluiceChamber {
+  playerId: string;
+  name: string;
+  fill: number;
+  fillPercent: number;
+  markPercent: number;
+  holding: boolean;
+  rate: number;
+  at: number;
+  deviation: number;
+  spilled: boolean;
+  status: string;
+  tone: "idle" | "flowing" | "close" | "spilled" | "win" | "calm";
+  rank: number | null;
+  award: number | null;
+  winner: boolean;
+}
+
+/** Die ganze Bühne der Schleuse. Nur am TV; fremde Eingaben bleiben hier. */
+export interface FamilyMinigameSluiceView {
+  mark: number;
+  scale: number;
+  secondsLeftMs: number;
+  phase: FamilyMinigamePhase;
+  at: number;
+  endsAt: number;
+  chambers: FamilyMinigameSluiceChamber[];
+  leaderId: string | null;
+  solution: string | null;
+}
+
+/** Nur die eigene Kammer; das Handy sieht keine fremden Pegel. */
+export interface FamilyMinigameSluicePhone {
+  fill: number;
+  fillPercent: number;
+  mark: number;
+  markPercent: number;
+  scale: number;
+  rate: number;
+  holding: boolean;
+  at: number;
+  endsAt: number;
+  deviation: number;
+  near: boolean;
+  spilled: boolean;
 }
 
 export interface FamilyMinigameTvImage {
@@ -301,6 +353,8 @@ export interface FamilyMinigamePhoneTask {
   availableAt?: number;
   /** Nur bei Bildkarten: das eigene Bild, nie das der anderen Person. */
   image?: FamilyMinigameImage;
+  /** Nur die Schleuse: eigener Pegel, eigene Strömung, keine Fremddaten. */
+  sluice?: FamilyMinigameSluicePhone | null;
   disabled: boolean;
   submitted: boolean;
   status: string;

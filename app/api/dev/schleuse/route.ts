@@ -1,0 +1,111 @@
+/**
+ * Nur für die lokale Belegrunde: legt einen echten FamilieParty-Raum mit vier
+ * simulierten Personen an und spielt über dieselben Serverfunktionen wie das
+ * Handy. In Produktion gibt es diese Route nicht.
+ */
+import {
+  decideFamiliePartyPractice,
+  inputFamiliePartyMinigame,
+  practiceFamiliePartyMinigame,
+  startFamiliePartyMinigame,
+} from "@/lib/familieparty/logic";
+import { addPlayer, mutateRoom, openRoom, viewRoom } from "@/lib/games/runtime";
+
+export const dynamic = "force-dynamic";
+
+const PLAYERS = [
+  { id: "p:sim-1", name: "Anna" },
+  { id: "p:sim-2", name: "Bernd" },
+  { id: "p:sim-3", name: "Clara" },
+  { id: "p:sim-4", name: "David" },
+];
+
+function blocked() {
+  return Response.json({ error: "Nur lokal" }, { status: 404 });
+}
+
+export async function POST(request: Request) {
+  if (process.env.NODE_ENV === "production") return blocked();
+  const body = (await request.json().catch(() => ({}))) as {
+    op?: string;
+    code?: string;
+    playerId?: string;
+    action?: "hold" | "release";
+    practice?: boolean;
+  };
+
+  if (body.op === "aufbau") {
+    const room = openRoom(
+      "familieparty",
+      { id: PLAYERS[0].id, name: PLAYERS[0].name, guest: false },
+      { familieparty: { mode: "family", durationMin: 15, maxPlayers: 4 } },
+    );
+    for (const player of PLAYERS.slice(1)) {
+      addPlayer(room.code, { id: player.id, name: player.name, guest: false });
+    }
+    const started = mutateRoom(room.code, (current) => {
+      if (current.game !== "familieparty") return current;
+      if (body.practice) {
+        // Angebot und Entscheidung liegen in der Vergangenheit, die Proberunde läuft.
+        const offered = startFamiliePartyMinigame(
+          current,
+          "event",
+          Date.now() - 14_000,
+          () => 0.37,
+          "feld",
+          "schleuse-horkheim",
+          { practice: true },
+        );
+        return decideFamiliePartyPractice(offered, current.hostId, "ueben", Date.now() - 8_500);
+      }
+      // 8,2 s zurück: Wetten und Countdown sind durch, die Aufgabe läuft.
+      return startFamiliePartyMinigame(
+        current,
+        "event",
+        Date.now() - 8_200,
+        () => 0.37,
+        "feld",
+        "schleuse-horkheim",
+      );
+    });
+    if (!started) return Response.json({ error: "Raum fehlt" }, { status: 500 });
+    return Response.json({ code: room.code, players: PLAYERS });
+  }
+
+  if (body.op === "eingabe" && body.code && body.playerId && body.action) {
+    const next = mutateRoom(body.code, (room) => {
+      if (room.game !== "familieparty") return room;
+      try {
+        return inputFamiliePartyMinigame(room, body.playerId!, { kind: body.action! }, Date.now());
+      } catch {
+        return room;
+      }
+    });
+    return Response.json({ ok: Boolean(next) });
+  }
+
+  if (body.op === "praxis-weiter" && body.code) {
+    const next = mutateRoom(body.code, (room) => {
+      if (room.game !== "familieparty") return room;
+      try {
+        return practiceFamiliePartyMinigame(room, room.hostId, "ueberspringen", Date.now());
+      } catch {
+        return room;
+      }
+    });
+    return Response.json({ ok: Boolean(next) });
+  }
+
+  return Response.json({ error: "Unbekannter Auftrag" }, { status: 400 });
+}
+
+export async function GET(request: Request) {
+  if (process.env.NODE_ENV === "production") return blocked();
+  const url = new URL(request.url);
+  const code = url.searchParams.get("code") ?? "";
+  const view = url.searchParams.get("view") === "tv" ? "tv" : "play";
+  const player = url.searchParams.get("player");
+  const room = viewRoom(code, view, player);
+  if (!room) return Response.json({ error: "Raum fehlt" }, { status: 404 });
+  return Response.json(room, { headers: { "Cache-Control": "no-store" } });
+}

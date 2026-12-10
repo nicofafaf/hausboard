@@ -1367,6 +1367,32 @@ export function offerFamiliePartyLobbyPractice(
   return next;
 }
 
+/**
+ * Lobby-Übung für das Flaggschiff: dieselbe echte Bühne, dieselben Regeln,
+ * aber ohne Wertung. Danach entscheidet die Gastgeber-Person: nochmal oder
+ * zurück in die Lobby.
+ */
+export function offerFamiliePartyLobbySchleuse(
+  room: FamiliePartyRoom,
+  now: number = Date.now(),
+  random: () => number = Math.random,
+): FamiliePartyRoom {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  if (room.phase !== "lobby") throw new Error("Üben geht in der Lobby.");
+  if (room.minigame) return room;
+  if (room.players.length < FAMILIE_PARTY_MIN_PLAYERS) {
+    throw new Error(`Üben braucht mindestens ${FAMILIE_PARTY_MIN_PLAYERS} Personen.`);
+  }
+  const next = startFamiliePartyMinigame(room, "lobby", now, random, "wurf", "schleuse-horkheim", {
+    practice: true,
+  });
+  if (!next.minigame) return room;
+  next.minigameHistory = (next.minigameHistory ?? []).filter((id) => id !== "schleuse-horkheim");
+  next.minigameRound = 0;
+  next.lastEvent = "Schleusen-Wärter: Übung angeboten – sechs Sekunden Entscheidung.";
+  return next;
+}
+
 function closeFamiliePartyLobbyPractice(
   room: FamiliePartyRoom,
   now: number,
@@ -1597,14 +1623,14 @@ export function decideFamiliePartyPractice(
 export function practiceFamiliePartyMinigame(
   room: FamiliePartyRoom,
   playerId: string,
-  action: "nochmal" | "weiter",
+  action: "nochmal" | "weiter" | "ueberspringen",
   now: number = Date.now(),
 ): FamiliePartyRoom {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
   if (room.duel) throw new Error("Erst das Duell beenden.");
   const game = room.minigame;
   if (!game || game.status !== "uebung") throw new Error("Gerade läuft keine Übung.");
-  if (action === "weiter" && room.hostId !== playerId) {
+  if ((action === "weiter" || action === "ueberspringen") && room.hostId !== playerId) {
     throw new Error("Weiter bestätigt die Gastgeber-Person am TV.");
   }
   if (action === "weiter" && !game.practiceResult) throw new Error("Die Übungsrunde läuft noch.");
@@ -1658,7 +1684,7 @@ export function practiceFamiliePartyMinigame(
   current.endsAt = real.endsAt;
   current.bets = [];
   next.nextAt = real.bettingEndsAt;
-  next.lastEvent = `${current.title}: Weiter – jetzt zählt es. 5 Sekunden Wetten.`;
+  next.lastEvent = `${current.title}: ${action === "ueberspringen" ? "Übung übersprungen" : "Weiter"} – jetzt zählt es. 5 Sekunden Wetten.`;
   log(next, now, next.lastEvent);
   return next;
 }

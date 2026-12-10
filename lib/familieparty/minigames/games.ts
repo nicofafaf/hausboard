@@ -19,6 +19,7 @@ import type {
 } from "./types";
 import { scoreRows } from "./scoring";
 import { FLAGSHIP_MODULES } from "./flagship";
+import schleuseHorkheim from "./schleuse-horkheim";
 import { RACE_MODULES } from "./race";
 import hafenBlitz from "./minigame-01-hafen-blitz";
 import zahlenjagdCampus from "./minigame-02-zahlenjagd-campus";
@@ -1048,6 +1049,7 @@ export const KARTEN_MODULES = {
 export const FAMILY_MINIGAME_MODULES = {
   ...BASE_MINIGAME_MODULES,
   ...KARTEN_MODULES,
+  "schleuse-horkheim": schleuseHorkheim,
   "blitzreaktion-hoch": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion hoch", "Reagiere oben am Bildschirm, bevor das Licht kippt."),
   "blitzreaktion-tief": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion tief", "Die Trefferzone liegt unten."),
   "blitzreaktion-nacht": card(BASE_MINIGAME_MODULES.blitzreaktion, "Blitzreaktion Nacht", "Dunkle Bühne, heller Blitz."),

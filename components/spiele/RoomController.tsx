@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   familiepartyLobbyPracticeAction,
   familiepartyLobbyRaceAction,
+  familiepartyLobbySchleuseAction,
   familiepartyPracticeAction,
   quizAnswerAction,
   reactionPressAction,
@@ -155,6 +156,18 @@ export default function RoomController({
               </button>
               <p className="gamepad__hint">
                 Eine Karte aus dem Katalog ohne Taler, Rekord oder Wertung.
+              </p>
+            </form>
+          ) : null}
+          {isHost && room.game === "familieparty" && room.players.length >= 2 ? (
+            <form action={familiepartyLobbySchleuseAction} className="gamepad__startform">
+              <input type="hidden" name="code" value={code} />
+              <button type="submit" className="btn btn--quiet">
+                Schleusen-Wärter üben
+              </button>
+              <p className="gamepad__hint">
+                Das Flaggschiff an der echten Bühne: Proberunde, zählt nicht. Danach „Nochmal
+                üben“ oder zurück in die Lobby.
               </p>
             </form>
           ) : null}

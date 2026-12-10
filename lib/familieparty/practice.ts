@@ -35,7 +35,18 @@ export const PRACTICE_GAMES: PracticeGame[] = FAMILY_MINIGAME_ACTIVE_IDS.map((id
 }));
 
 export function practiceGame(id: FamilyMinigameId): PracticeGame {
-  return PRACTICE_GAMES.find((game) => game.id === id) ?? PRACTICE_GAMES[0];
+  const known = PRACTICE_GAMES.find((game) => game.id === id);
+  if (known) return known;
+  // Auch Spiele außerhalb der fünf Flaggschiffe können geübt werden.
+  const meta = familyMinigameMeta(id);
+  return {
+    id,
+    title: familyMinigameTitle(id),
+    description: familyMinigameDescription(id),
+    goal: meta.goal,
+    form: meta.form,
+    metric: meta.metric,
+  };
 }
 
 export function practiceStorageKey(gameId: FamilyMinigameId, playerId?: string | null): string {

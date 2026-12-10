@@ -64,6 +64,7 @@ import {
   rollFamilieParty,
   startFamilieParty,
   offerFamiliePartyLobbyPractice,
+  offerFamiliePartyLobbySchleuse,
   type FamiliePartyCreateOptions,
 } from "../familieparty/logic";
 import { FAMILIE_PARTY_ITEMS } from "../familieparty/items";
@@ -1830,7 +1831,7 @@ export function decideFamiliePartyPracticeTurn(
 export function practiceFamiliePartyMinigameTurn(
   room: Room,
   playerId: string,
-  action: "nochmal" | "weiter",
+  action: "nochmal" | "weiter" | "ueberspringen",
   now: number = Date.now(),
 ): Room {
   if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
@@ -1849,6 +1850,16 @@ export function offerFamiliePartyLobbyPracticeTurn(
 }
 
 /** Lobby-Rennen: dieselbe Übungsregel, aber eine Legacy-Rennstrecke. */
+export function offerFamiliePartyLobbySchleuseTurn(
+  room: Room,
+  playerId: string,
+  now: number = Date.now(),
+): Room {
+  if (room.game !== "familieparty") throw new Error("Keine FamilieParty.");
+  if (room.hostId !== playerId) throw new Error("Nur die Gastgeber-Person startet die Übung.");
+  return offerFamiliePartyLobbySchleuse(room, now);
+}
+
 export function offerFamiliePartyLobbyRaceTurn(
   room: Room,
   playerId: string,
