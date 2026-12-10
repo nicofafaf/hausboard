@@ -16,7 +16,10 @@ export type KlangArt =
   | "aussetzen"
   | "zoll"
   | "duell"
-  | "schleuse";
+  | "schleuse"
+  | "shop"
+  | "gabelung"
+  | "handkarte";
 
 export const KLANG_ARTEN: readonly KlangArt[] = [
   "wurf",
@@ -28,6 +31,9 @@ export const KLANG_ARTEN: readonly KlangArt[] = [
   "zoll",
   "duell",
   "schleuse",
+  "shop",
+  "gabelung",
+  "handkarte",
 ];
 
 /** Kurzes Wort je Klang – für den Beweis im Bericht und für Vorlesehilfen. */
@@ -41,6 +47,9 @@ export const KLANG_LABEL: Readonly<Record<KlangArt, string>> = {
   zoll: "Zoll",
   duell: "Duell",
   schleuse: "Schleuse",
+  shop: "Shop",
+  gabelung: "Gabelung",
+  handkarte: "Handkarte",
 };
 
 export interface FeldKlang {
@@ -50,6 +59,8 @@ export interface FeldKlang {
   keyDelta: number;
   /** Titel der Ereigniskarte, falls eine gezogen wurde. */
   cardTitle?: string | null;
+  /** Eine Handkarte wurde gespielt; sie klingt getrennt von einer Ereigniskarte. */
+  handkarte?: boolean;
 }
 
 export interface KlangEreignis {
@@ -71,10 +82,9 @@ export function feldKlangArt(kind: string): KlangArt | null {
   if (kind === "sluice" || kind === "finale") return "schleuse";
   if (kind === "zoll") return "zoll";
   if (kind === "taler") return "taler";
-  // Eigene Klänge für Shop und Gabelung folgen in Paket 10; bis dahin
-  // klingen sie wie Münze und Schritt, aber nie still.
-  if (kind === "shop") return "taler";
-  if (kind === "gabelung") return "schritt";
+  if (kind === "shop") return "shop";
+  if (kind === "gabelung") return "gabelung";
+  if (kind === "handkarte") return "handkarte";
   return null;
 }
 
@@ -89,31 +99,33 @@ export function klangPlan({
   feld: FeldKlang | null;
 }): KlangEreignis[] {
   const plan: KlangEreignis[] = [];
-  plan.push({ art: "wurf", bei: 0, stufe: 0 });
+  const belegt = new Set<number>();
+  const add = (art: KlangArt, bei: number, stufe: number) => {
+    // Zwei Klänge auf derselben Millisekunde überlagern sich und klingen
+    // wie ein Fehler. Der Plan rückt den zweiten um eine Millisekunde.
+    let zeit = bei;
+    while (belegt.has(zeit)) zeit += 1;
+    belegt.add(zeit);
+    plan.push({ art, bei: zeit, stufe });
+  };
+  add("wurf", 0, 0);
   for (let index = 0; index < seq.schritte; index += 1) {
-    plan.push({
-      art: "schritt",
-      bei: ZUG_WURF_MS + index * ZUG_SCHRITT_MS,
-      stufe: index,
-    });
+    add("schritt", ZUG_WURF_MS + index * ZUG_SCHRITT_MS, index);
   }
   if (feld) {
     const art = feldKlangArt(feld.kind);
     // Taler klingen unten einzeln und steigend; kein zweiter Sammelton.
-    if (art && art !== "taler") plan.push({ art, bei: seq.laufEnde + 120, stufe: 0 });
+    if (art && art !== "taler") add(art, seq.laufEnde + 120, 0);
     if (feld.coinDelta > 0) {
       const anzahl = Math.min(KLANG_TALER_MAX, Math.round(feld.coinDelta));
       for (let index = 0; index < anzahl; index += 1) {
-        plan.push({
-          art: "taler",
-          bei: seq.laufEnde + index * 90,
-          stufe: index,
-        });
+        add("taler", seq.laufEnde + index * 90, index);
       }
     }
     if (feld.keyDelta > 0 && art !== "schluessel") {
-      plan.push({ art: "schluessel", bei: seq.laufEnde + 260, stufe: feld.keyDelta });
+      add("schluessel", seq.laufEnde + 260, feld.keyDelta);
     }
+    if (feld.handkarte && art !== "handkarte") add("handkarte", seq.laufEnde + 360, 0);
   }
   return plan.sort((a, b) => a.bei - b.bei || a.art.localeCompare(b.art));
 }

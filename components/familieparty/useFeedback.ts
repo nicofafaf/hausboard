@@ -4,13 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PublicFamiliePartyState } from "@/lib/games/engine";
 import { klangPlan, type FeldKlang } from "@/lib/familieparty/klang";
 import type { ZugSequenz } from "@/lib/familieparty/zug-sequenz";
-import { klangBereit, klangStarten, klangStoppen, spieleKlang } from "./klang-spiel";
+import { klangBereit, klangStarten, klangStoppen, klangTestStarten, spieleKlang } from "./klang-spiel";
 
 /**
  * Zwei Schalter, ein Ort: „Ton" und „Bewegung".
  *
  * Die Wahl liegt im Speicher des Geräts und gilt sofort. Ohne Wahl ist Ton
- * aus; Bewegung folgt `prefers-reduced-motion`.
+ * am Handy aus und am TV an; Bewegung folgt `prefers-reduced-motion`.
  */
 
 export type FeedbackUmfang = "tv" | "pad";
@@ -33,8 +33,8 @@ function ruhigGewuenscht(): boolean {
 
 export function lesePrefs(umfang: FeedbackUmfang): FeedbackPrefs {
   const standard: FeedbackPrefs = {
-    // Paket 9b: Ton beginnt aus. Erst der vorhandene Ton-Knopf schaltet ihn ein.
-    ton: false,
+    // Paket 10: Der TV trägt den Klang, das Handy bleibt standardmäßig still.
+    ton: umfang === "tv",
     bewegung: !ruhigGewuenscht(),
   };
   if (typeof window === "undefined") return standard;
@@ -71,6 +71,13 @@ export function useFeedback(umfang: FeedbackUmfang): {
 } {
   const [prefs, setPrefs] = useState<FeedbackPrefs>(() => lesePrefs(umfang));
   const [bereit, setBereit] = useState(false);
+
+  // Prüfmodus für die Familie: `?klangtest=1` zeigt alle zwölf Klänge.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (new URLSearchParams(window.location.search).get("klangtest") !== "1") return;
+    klangTestStarten();
+  }, []);
 
   useEffect(() => {
     setPrefs(lesePrefs(umfang));

@@ -1,6 +1,12 @@
 "use client";
 
-import type { KlangArt } from "@/lib/familieparty/klang";
+import {
+  KLANG_ARTEN,
+  KLANG_LABEL,
+  klangPlan,
+  type KlangArt,
+} from "@/lib/familieparty/klang";
+import { baueZugSequenz } from "@/lib/familieparty/zug-sequenz";
 
 /**
  * Alle Geräusche im Browser: Oszillator, Rauschen, Hüllkurven.
@@ -50,17 +56,29 @@ function audio(): AudioContext | null {
 }
 
 /** Nach einer Nutzergeste aufrufen; legt Kontext und Teppich an. */
-export function klangStarten(): void {
+export function klangStarten(mitTeppich = true): void {
   const context = audio();
   if (!context) return;
   if (context.state === "suspended") void context.resume();
-  teppichStarten(context);
+  if (mitTeppich) teppichStarten(context);
   merken();
 }
 
+/** „Ton aus“: Teppich und Kontext schließen, damit wirklich nichts nachklingt. */
 export function klangStoppen(): void {
   teppich?.stoppen();
   teppich = null;
+  const context = ctx;
+  ctx = null;
+  master = null;
+  rauschen = null;
+  if (context) {
+    try {
+      void context.close();
+    } catch {
+      // Schon geschlossen.
+    }
+  }
   merken();
 }
 
@@ -191,7 +209,15 @@ function rauschKlang(
 /** Ein Klang je Ereignis; jede Art hat eine eigene Farbe. */
 export function spieleKlang(art: KlangArt, stufe = 0): void {
   const context = audio();
-  if (!context || context.state !== "running") return;
+  if (!context) return;
+  if (context.state === "suspended") {
+    // Der erste Klick darf den Ton nicht verschlucken.
+    void context.resume().then(() => {
+      if (context.state === "running") spieleKlang(art, stufe);
+    });
+    return;
+  }
+  if (context.state !== "running") return;
   const now = context.currentTime + 0.01;
   spur(art);
   switch (art) {
@@ -245,9 +271,146 @@ export function spieleKlang(art: KlangArt, stufe = 0): void {
         ton(context, "sine", frequenz, now + index * 0.09, 0.34, 0.05);
       });
       break;
+    case "shop":
+      // Zwei helle Glocken: die Ware liegt bereit.
+      ton(context, "triangle", 660, now, 0.18, 0.05);
+      ton(context, "triangle", 880, now + 0.12, 0.22, 0.045);
+      ton(context, "sine", 1320, now + 0.12, 0.18, 0.02);
+      break;
+    case "gabelung":
+      // Zwei Wege: ein Ton teilt sich nach oben und unten.
+      ton(context, "triangle", 392, now, 0.16, 0.05);
+      ton(context, "triangle", 523, now + 0.1, 0.2, 0.04);
+      ton(context, "triangle", 330, now + 0.1, 0.2, 0.035);
+      break;
+    case "handkarte":
+      // Papier in der Hand: kurzer Wisch, dann ein weicher Ton.
+      rauschKlang(context, now, 0.12, 0.035, 1800, 900);
+      ton(context, "triangle", 740, now + 0.04, 0.12, 0.04, 620);
+      break;
     default:
       break;
   }
+}
+
+let testOverlay: HTMLElement | null = null;
+let testTimers: number[] = [];
+let testEsc: ((event: KeyboardEvent) => void) | null = null;
+
+function testSchliessen(): void {
+  for (const timer of testTimers) window.clearTimeout(timer);
+  testTimers = [];
+  if (testEsc) window.removeEventListener("keydown", testEsc);
+  testEsc = null;
+  testOverlay?.remove();
+  testOverlay = null;
+  klangStoppen();
+}
+
+/**
+ * Prüfmodus für die Familie: `?klangtest=1` an TV- oder Handy-Spielseite.
+ * Zwölf Knöpfe für die Einzelprobe, ein Knopf für eine echte Zugfolge.
+ */
+export function klangTestStarten(): void {
+  if (typeof document === "undefined" || testOverlay) return;
+
+  const overlay = document.createElement("div");
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-label", "Klangprüfung");
+  overlay.style.cssText = [
+    "position:fixed",
+    "inset:0",
+    "z-index:9999",
+    "overflow:auto",
+    "background:rgba(11,13,16,0.97)",
+    "color:#f2efe9",
+    "padding:24px",
+    "font-family:system-ui,-apple-system,Segoe UI,sans-serif",
+  ].join(";");
+
+  const panel = document.createElement("div");
+  panel.style.cssText = "max-width:720px;margin:0 auto;display:grid;gap:16px";
+
+  const titel = document.createElement("h2");
+  titel.textContent = "Klangprüfung";
+  titel.style.cssText = "margin:0;color:#c9a227;font-size:24px;letter-spacing:0.04em";
+
+  const hinweis = document.createElement("p");
+  hinweis.textContent = "Zwölf Klänge einzeln";
+  hinweis.style.cssText = "margin:0;color:#f2efe9;opacity:0.8";
+
+  const status = document.createElement("p");
+  status.setAttribute("aria-live", "polite");
+  status.textContent = "Bereit";
+  status.style.cssText = "margin:0;min-height:1.4em;color:#c9a227";
+
+  const raster = document.createElement("div");
+  raster.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px";
+
+  const knopf = (text: string, tun: () => void, rand = "#c9a227") => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.style.cssText = [
+      "min-height:48px",
+      "padding:10px 12px",
+      "border:1px solid " + rand,
+      "border-radius:8px",
+      "background:#151a1f",
+      "color:#f2efe9",
+      "font:inherit",
+      "font-size:16px",
+      "cursor:pointer",
+    ].join(";");
+    button.addEventListener("click", tun);
+    return button;
+  };
+
+  for (const art of KLANG_ARTEN) {
+    raster.appendChild(
+      knopf(KLANG_LABEL[art], () => {
+        klangStarten(false);
+        spieleKlang(art);
+        status.textContent = KLANG_LABEL[art];
+      }),
+    );
+  }
+
+  const zugfolge = knopf(
+    "Zugfolge",
+    () => {
+      for (const timer of testTimers) window.clearTimeout(timer);
+      testTimers = [];
+      const seq = baueZugSequenz({ playerId: "test", die: 3, from: 0, path: [1, 2, 3] });
+      if (!seq) return;
+      const plan = klangPlan({
+        seq,
+        feld: { kind: "shop", coinDelta: 3, keyDelta: 1, handkarte: true },
+      });
+      klangStarten(false);
+      status.textContent = "Zugfolge läuft";
+      for (const ereignis of plan) {
+        testTimers.push(
+          window.setTimeout(() => spieleKlang(ereignis.art, ereignis.stufe), 80 + ereignis.bei),
+        );
+      }
+    },
+    "#f2efe9",
+  );
+  zugfolge.style.gridColumn = "1 / -1";
+
+  const schliessen = knopf("Schließen", testSchliessen, "#f2efe9");
+  schliessen.style.gridColumn = "1 / -1";
+
+  panel.append(titel, hinweis, status, raster, zugfolge, schliessen);
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
+  testOverlay = overlay;
+
+  testEsc = (event: KeyboardEvent) => {
+    if (event.key === "Escape") testSchliessen();
+  };
+  window.addEventListener("keydown", testEsc);
 }
 
 /** Für die Beweisführung: Zählung je Art, ohne DOM. */

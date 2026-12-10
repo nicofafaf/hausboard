@@ -10,6 +10,8 @@ import {
   type KlangArt,
 } from "./klang";
 import { ZUG_SCHRITT_MS, ZUG_WURF_MS, baueZugSequenz } from "./zug-sequenz";
+import { lesePrefs } from "@/components/familieparty/useFeedback";
+import { klangStoppen } from "@/components/familieparty/klang-spiel";
 
 const T = 1_800_000_000_000;
 
@@ -19,7 +21,47 @@ function seq(path: number[], die = 3) {
   return gebaut;
 }
 
+const KERN_AKTIONEN: KlangArt[] = [
+  "wurf",
+  "schritt",
+  "taler",
+  "schluessel",
+  "karte",
+  "aussetzen",
+  "zoll",
+  "duell",
+  "schleuse",
+  "shop",
+  "gabelung",
+  "handkarte",
+];
+
 describe("FamilieParty – Klangplan", () => {
+  it("gibt den zwölf Kernaktionen zwölf verschiedene Klang-IDs", () => {
+    expect(new Set(KERN_AKTIONEN).size).toBe(12);
+    expect(KLANG_ARTEN).toEqual(expect.arrayContaining(KERN_AKTIONEN));
+    expect(KLANG_ARTEN).toHaveLength(12);
+    for (const art of KERN_AKTIONEN) expect(KLANG_LABEL[art].length).toBeGreaterThan(0);
+  });
+
+  it("legt keine zwei Klänge auf dieselbe Millisekunde", () => {
+    const plaene = [
+      klangPlan({ seq: seq([1, 2, 3]), feld: { kind: "shop", coinDelta: 3, keyDelta: 1 } }),
+      klangPlan({ seq: seq([1, 2]), feld: { kind: "taler", coinDelta: 5, keyDelta: 0 } }),
+      klangPlan({ seq: seq([2]), feld: { kind: "event", coinDelta: 2, keyDelta: 1 } }),
+      klangPlan({ seq: seq([1]), feld: { kind: "gabelung", coinDelta: 0, keyDelta: 0 } }),
+    ];
+    for (const plan of plaene) {
+      const zeiten = plan.map((eintrag) => eintrag.bei);
+      expect(new Set(zeiten).size).toBe(zeiten.length);
+    }
+  });
+
+  it("startet am Handy still und am TV mit Ton; Ton aus ist sicher", () => {
+    expect(lesePrefs("pad").ton).toBe(false);
+    expect(lesePrefs("tv").ton).toBe(true);
+    expect(() => klangStoppen()).not.toThrow();
+  });
   it("gibt dem Würfel und jedem Schritt genau einen Klang auf der Zug-Uhr", () => {
     const lauf = seq([1, 2, 3]);
     const plan = klangPlan({ seq: lauf, feld: null });
@@ -48,8 +90,9 @@ describe("FamilieParty – Klangplan", () => {
       ["encounter", "duell"],
       ["sluice", "schleuse"],
       ["taler", "taler"],
-      ["shop", "taler"],
-      ["gabelung", "schritt"],
+      ["shop", "shop"],
+      ["gabelung", "gabelung"],
+      ["handkarte", "handkarte"],
     ];
     for (const [kind, art] of paare) {
       expect(feldKlangArt(kind), kind).toBe(art);
@@ -92,15 +135,17 @@ describe("FamilieParty – Klangplan", () => {
     expect(klangZaehlung(schluessel).schluessel).toBe(1);
   });
 
-  it("deckt alle neun Klänge ab, wenn man die Feldarten des Bretts nimmt", () => {
+  it("deckt alle zwölf Klänge ab, wenn man Brett und Zug nimmt", () => {
     const arten = new Set<KlangArt>();
     for (const node of BOARD_NODES) {
       const art = feldKlangArt(node.effect.kind);
       if (art) arten.add(art);
     }
-    // Jedes Feld außer Start liefert einen Klang.
+    // Jedes Feld außer Start liefert einen Klang; Wurf, Schritt und
+    // Handkarte kommen aus dem Zug, nicht aus dem Brett.
     arten.add("schritt");
     arten.add("wurf");
+    arten.add("handkarte");
     for (const art of KLANG_ARTEN) {
       expect(arten.has(art), `${art} fehlt`).toBe(true);
       expect(KLANG_LABEL[art].length).toBeGreaterThan(3);
@@ -109,9 +154,20 @@ describe("FamilieParty – Klangplan", () => {
   });
 
   it("bleibt ohne Feldwirkung still außer bei Würfel und Schritten", () => {
-    const plan = klangPlan({ seq: seq([1]), feld: { kind: "shop", coinDelta: 0, keyDelta: 0 } });
+    const plan = klangPlan({ seq: seq([1]), feld: { kind: "start", coinDelta: 0, keyDelta: 0 } });
     expect(klangZaehlung(plan)).toMatchObject({ wurf: 1, schritt: 1, taler: 0, karte: 0 });
     expect(plan).toHaveLength(2);
+  });
+
+  it("spielt die Handkarte getrennt von der Ereigniskarte", () => {
+    const plan = klangPlan({
+      seq: seq([1]),
+      feld: { kind: "event", coinDelta: 0, keyDelta: 0, handkarte: true },
+    });
+    const zaehlung = klangZaehlung(plan);
+    expect(zaehlung.karte).toBe(1);
+    expect(zaehlung.handkarte).toBe(1);
+    expect(plan.filter((eintrag) => eintrag.art === "handkarte")).toHaveLength(1);
   });
 
   it("klingt für jeden echten Zug gleich, egal wann er startet", () => {
