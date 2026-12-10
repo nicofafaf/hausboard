@@ -6,9 +6,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * Es gibt genau ein Spiel: den Raum mit Code. Diese Adresse führt dorthin.
- * Das lokale Brett (`game-v2`) ist stillgelegt, die 3D-Ansicht ist nicht mehr
- * über den Spielpfad erreichbar.
+ * Weiterleitung: `/familieparty/brett` führt zurück auf `/familieparty`.
+ * Dort liegt die lebende Lobby; die Partie läuft im Raum mit Code unter
+ * `/spiele/familieparty/<code>`. Die frühere lokale Parallelwelt ist entfernt.
  */
 export default function FamiliePartyBrettPage(): never {
   redirect("/familieparty");

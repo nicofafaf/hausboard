@@ -1,6 +1,6 @@
 # HausBoard: Masterplan
 
-Stand: 9. Dezember 2026
+Stand: 10. Dezember 2026
 
 HausBoard ist eine Familien-App: Haushalt, ein Partyspiel am Fernseher, eine
 Spiele-Bibliothek, eine Welt und die Technik dahinter. Live:
@@ -11,7 +11,7 @@ Spiele-Bibliothek, eine Welt und die Technik dahinter. Live:
 | Teil | Routen | Code |
 | --- | --- | --- |
 | Haushalt | `/heute`, `/woche`, `/verlauf`, `/haus`, `/bereich/*`, `/figur`, `/einstellungen`, `/haushalt`, `/muell` | `app/(shell)/`, `lib/haushalt/` |
-| FamilieParty (Flaggschiff) | `/familieparty`, `/familieparty/brett`, `/familieparty/[code]`, TV, Zuschauer | `app/familieparty/`, `lib/familieparty/`, `components/familieparty/` |
+| FamilieParty (Flaggschiff) | `/familieparty`, `/familieparty/spiel`, `/familieparty/spiel/tv`, `/spiele/familieparty/[code]`, TV, Zuschauer | `app/familieparty/`, `lib/familieparty/`, `components/familieparty/` |
 | Spiele-Bibliothek | `/spiele`, `/spiele/solo`, `/spiele/beitreten`, `/spiele/[game]` | `app/spiele/`, `lib/games/`, `components/spiele/` |
 | Welt | `/weltkarte`, `/wo-liegt-was`, `/spiele/welt` | `app/(welt)/`, `lib/welt/`, `lib/spielewelt/`, `components/welt/` |
 | Technik | `/api/health`, `/api/events`, `/api/push`, `/tv` | `app/api/`, `lib/push/`, `lib/db/` |
@@ -43,7 +43,8 @@ docs/               masterplan.md, ECC_PLAN.md, familieparty/, pruefung/
 1. **Eine Spiel-Engine.** FamilieParty läuft über `lib/familieparty/logic.ts`;
    die Spielewelt hat mit `lib/spielewelt/` eine eigene, kleine Engine; alles
    andere teilt `lib/games/engine.ts`. Kein zweites Brett, keine zweite
-   Partylogik.
+   Partylogik. Der lokale v2-Kern wurde am 10. Dezember 2026 entfernt;
+   `/familieparty/brett` leitet auf `/familieparty`.
 2. **Eine Navigationsquelle.** `lib/shell/areas.ts` bestimmt die sechs
    Bereiche, `lib/shell/games.ts` die Spiele-Karten. Keine Route wird an zwei
    Stellen gepflegt.
@@ -72,3 +73,7 @@ Der Prüfplan steht in `docs/ECC_PLAN.md`. Er ist im Repository-Stand
 Kartentisch (Schwimmen, Poker), alter Partymodus, Räume, Spielabend,
 Hausrallye, Rallye und die Abendspiele sind am 9. Dezember 2026 entfernt.
 FamilieParty und die Spielewelt ersetzen sie.
+
+Der lokale v2-Brettabend (`lib/familieparty/board-engine`, `game-v2`,
+`economy-v2`, `items-v2` und `components/familieparty/v2/`) ist am
+10. Dezember 2026 entfernt. Live bleibt nur der Raum mit Code.

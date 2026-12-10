@@ -566,8 +566,8 @@
 
 .chromeButton {
   display: grid;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   place-items: center;
   gap: 0;
   border: 1px solid rgba(201, 162, 39, 0.35);
@@ -579,13 +579,13 @@
 }
 
 .chromeButton span {
-  font-size: 18px;
+  font-size: 28px;
   line-height: 1;
 }
 
 .chromeButton small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
   line-height: 1;
 }
 
@@ -799,8 +799,8 @@
   }
 
   .chromeButton {
-    width: 44px;
-    height: 44px;
+    width: 52px;
+    height: 52px;
   }
 }
 
@@ -924,7 +924,7 @@
   background: rgba(7, 16, 18, 0.86);
   color: var(--cream);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 

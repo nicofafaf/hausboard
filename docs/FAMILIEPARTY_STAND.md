@@ -1,6 +1,66 @@
 # FamilieParty – Stand und Prüfstand
 
-Stand: 8. Dezember 2026
+Stand: 10. Dezember 2026
+
+## Paket 12 – ein Kern, keine Parallelwelt (10. Dezember 2026)
+
+Der lokale v2-Brettabend ist entfernt. Live bleibt nur der Raum mit Code:
+`logic.ts` führt die Partie, `board-graph.ts` liefert den Weg, `lib/games/engine.ts`
+und `lib/games/runtime.ts` halten den Raum. `/familieparty/brett` leitet auf
+`/familieparty`; die Partie läuft unter `/spiele/familieparty/[code]` und
+`/spiele/familieparty/[code]/tv`.
+
+Gelöscht wurden `lib/familieparty/board-engine.ts`, `game-v2.ts`,
+`economy-v2.ts`, `items-v2.ts` und `duel.ts` (nur vom v2-Kern benutzt) sowie
+`components/familieparty/v2/` mit seinen fünf Komponenten und fünf CSS-Dateien.
+Die zugehörigen Tests `board-engine.test.ts`, `game-v2.test.ts`,
+`economy-v2.test.ts` und `duel.test.ts` sind mit ihrem Code entfallen.
+`full-run.test.ts` bleibt: Er prüft den lebenden Kern über `logic.ts`.
+
+Prüfung: `rg "game-v2|board-engine|economy-v2|items-v2|familieparty/v2"` findet
+außerhalb von `docs/` keinen Treffer. Die vier Routen liefern 200 oder eine
+gewollte Weiterleitung. Der Gesamtlauf und die Screenshots stehen unten im
+Abschnitt „Paket 12 – Gesamtabnahme“.
+
+## Paket 12 – Gesamtabnahme (10. Dezember 2026)
+
+Die volle Partie lief in Raum **4831** mit vier Personen (Ada, Bo, Cy, Di) über
+sieben Runden von der Lobby bis zur Siegerehrung. Bo gewann mit 1 Schlüssel und
+48 Talern; Cy, Ada und Di folgten. TV und Pad liefen über die echten Routen,
+ausgelöst über die Dev-Route.
+
+| Prüfung | Ergebnis | Beleg |
+| --- | --- | --- |
+| Testsuite | **Ja** – 132 Dateien, 964 Tests grün | `npx vitest run` |
+| Typen und Build | **Ja** – 0 / 0 | `npx tsc --noEmit`, `npm run build` |
+| TV-Lesbarkeit | **Ja** – 0 Verstöße gegen 28/16 px bei 1280×720 | Cloud-Browser, DOM-Messung wie `qa.mjs` |
+| Handy-Ziele | **Ja** – 0 Verstöße gegen 44 px bei 390×844 und 320×568 | Cloud-Browser, DOM-Messung |
+| fps im Zug | **Ja** – 58,8 / 60,2 fps bei 1280 / 1920; volle Seite 60,4 / 60,3 | `requestAnimationFrame`, 5 s |
+| Dreiecke | **Ja** – 60.814 TV, 0 Handy; 32 Draw Calls | `data-triangles`, Pad ohne Canvas |
+| 3-Sekunden-Lesetest | **Nein** – kein Protokoll mit fünf Personen in diesem Lauf | nicht durchgeführt |
+| Gleichstand | **Ja** – geteilter Platz 1 möglich | `lib/familieparty/rangfolge.test.ts` |
+| Handkarten geheim | **Ja** – 0 Kartennamen im TV-DOM vor dem Ausspielen | Cloud-Browser |
+| WebGL aus | **Ja** – 2D-Fallback mit 24 Figuren, Wurf löst `.fp-zug` aus | Cloud-Browser |
+| Kein toter Kern | **Ja** – 0 Treffer außerhalb `docs/` | `rg` |
+| `qa.mjs`-Gesamtlauf | **Nein** – lokaler Chromium startet nicht (`libglib-2.0.so.0`) | Cloud-Browser-Ersatz, Bericht unter `artifacts/qa/2026-12-10-paket12/bericht.md` |
+
+Screenshots (alle angesehen):
+
+- `docs/screenshots/familieparty-12-01-lobby.png` – Lobby, 4 Personen, Raum 4831.
+- `docs/screenshots/familieparty-12-02-zug.png` – Zugphase, Kontrollbild aus Raum 7035; die Zugphase der vollen Partie zeigt `12-03`.
+- `docs/screenshots/familieparty-12-03-feld.png` – Feldaktion in Raum 4831.
+- `docs/screenshots/familieparty-12-04-duell.png` – Duell-Overlay.
+- `docs/screenshots/familieparty-12-05-minispiel.png` – Minispiel-Kartenwahl.
+- `docs/screenshots/familieparty-12-06-finale.png` – Finale Schleuse Horkheim.
+- `docs/screenshots/familieparty-12-07-siegerehrung.png` – Siegerehrung.
+- `docs/screenshots/familieparty-12-08-fallback.png` – 2D-Fallback 1280×720.
+- `docs/screenshots/familieparty-12-09-tv-1920.png` – TV 1920×1080.
+- `docs/screenshots/familieparty-12-10-pad-390.png` – Pad 390×844.
+
+Grenzen: Der lokale `qa.mjs`-Lauf ist wegen der fehlenden Systembibliothek
+ausgefallen; die Cloud-Prüfungen ersetzen ihn nur teilweise. Kontrast,
+Tab-Reihenfolge und die vollständige Runner-Serie fehlen. Ein 3-Sekunden-Lesetest
+mit fünf Personen wurde nicht durchgeführt.
 
 ## Umstellung auf den Weg-Graphen (A–D)
 
@@ -128,8 +188,9 @@ echte gemeinsame Runde und zählt nicht.
   Feldzahl, `choice` als große Trefferflächen.
 - TV: lizenziertes Foto mit Bildnachweis über dem Raster, flachere Kacheln
   für fünf Spalten.
-- Lokaler Brettabend (`v2/MinigameHeat.tsx`): Raster und Regler ergänzt,
-  damit die neuen Karten auch dort bedienbar sind.
+- Der frühere lokale Brettabend (`v2/MinigameHeat.tsx`) bekam Raster und
+  Regler für die neuen Karten. Mit Paket 12 ist diese Parallelwelt entfernt;
+  die Karten laufen nur noch im Raum mit Code.
 
 ### Tests
 

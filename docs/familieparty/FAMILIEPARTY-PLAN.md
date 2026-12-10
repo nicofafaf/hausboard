@@ -1,6 +1,14 @@
 # FamilieParty: Gesamtplan Brett, Minispiele und Karte
 
 Stand: 8. Dezember 2026 · Planung abgeschlossen, Umsetzung beginnt mit Phase 1.
+Nachtrag 10. Dezember 2026: Der v2-Kern aus Phase 2–4 ist entfernt; live ist
+`logic.ts` mit dem Raum-Code. Die Phasen bleiben als Baugeschichte stehen.
+Paket 12 ist abgeschlossen: 132 Testdateien mit 964 Tests grün, `tsc` und Build
+0, keine Importe auf den v2-Kern. Die volle Partie lief in Raum 4831 mit vier
+Personen bis zur Siegerehrung; die Belege stehen in `docs/FAMILIEPARTY_STAND.md`
+und `artifacts/qa/2026-12-10-paket12/bericht.md`. Der lokale `qa.mjs`-Lauf war
+wegen `libglib-2.0.so.0` nicht möglich; die Cloud-Prüfungen ersetzen ihn nur
+teilweise.
 
 Dieses Dokument ist die verbindliche Grundlage für den Neuaufbau. Es ersetzt
 die Idee „20 Pins auf der echten Karte“ und trennt drei Ebenen:
@@ -200,20 +208,20 @@ Schild schützt nicht vor Duell-Einsätzen. Aussetzer gilt nicht im Duell.
 - 20 Knoten, 5 × 4, Kanten, Gabelungen, Zielroute.
 - Keine UI.
 
-### Phase 2 — Bewegungs- und Regelkern
+### Phase 2 — Bewegungs- und Regelkern (historisch, mit Paket 12 entfernt)
 
-- `board-engine.ts` und Tests.
-- Zug, Gabelung, Zielmarke, Feldreihenfolge, letzte fünf Runden,
-  Trosttaler, Finale, Wertung.
+- Der v2-Kern `board-engine.ts` und seine Tests sind am 10. Dezember 2026
+  entfallen. Live führt `logic.ts` den Zug, die Gabelung, die Zielmarke und
+  die Wertung.
 
-### Phase 3 — Wirtschaft, Items, Duell-Logik
+### Phase 3 — Wirtschaft, Items, Duell-Logik (historisch, mit Paket 12 entfernt)
 
-- `economy-v2.ts`, `duel.ts`, `items-v2.ts`, Tests.
-- Taler, Shops, Items, Einsatzduell.
+- `economy-v2.ts`, `duel.ts` und `items-v2.ts` sind am 10. Dezember 2026
+  entfallen. Live liegen Taler, Shop, Handkarten und Duell in `logic.ts`.
 
-### Phase 4 — Minispiel-Rotation
+### Phase 4 — Minispiel-Rotation (historisch)
 
-- `minigame-pool.ts` und Tests.
+- `minigame-pool.ts` und Tests bleiben als eigenständige Rotation erhalten.
 - Beutel, Kategorie-Mix, Filter, Karten-Modul, Aussetzer.
 
 ### Phase 5 — TV-Brett
@@ -243,10 +251,11 @@ Schild schützt nicht vor Duell-Einsätzen. Aussetzer gilt nicht im Duell.
 
 ### Umsetzungsstand ab Phase 5
 
-- Die neue Bühne läuft unter `/familieparty/brett` als lokaler Brettabend:
-  TV und Handy sind getrennte Oberflächen, das Gerät wandert weiter.
-- Die bestehende Raum-/Reconnect-Runde unter `/spiele/familieparty/[code]`
-  bleibt unverändert; die neue lokale Runde ersetzt sie noch nicht.
+- Die lebende Bühne läuft unter `/familieparty` und `/familieparty/spiel`;
+  die Partie selbst liegt unter `/spiele/familieparty/[code]` und
+  `/spiele/familieparty/[code]/tv`.
+- `/familieparty/brett` leitet auf `/familieparty`. Die frühere lokale
+  v2-Bühne ist mit Paket 12 entfernt; TV und Handy bleiben im Raum getrennt.
 - Minispiele laufen als Durchgänge pro Person mit derselben Karte und demselben
   Seed, damit alle dieselbe Aufgabe sehen. Die Wertung bleibt 10/5/3/1.
 - Das Karten-Minispiel nutzt die vorhandenen Foto-Orte aus „Wo liegt was?“.

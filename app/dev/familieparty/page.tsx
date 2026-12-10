@@ -79,13 +79,14 @@ function dieRandom(die: number): () => number {
   return () => (die - 0.5) / 6;
 }
 
-function neuenRaum(): string {
-  const room = openRoom("familieparty", SPIELER[0], {
-    maxPlayers: 6,
-    familieparty: { durationMin: 20 },
+function neuenRaum(anzahl = 6, sofort = true, dauer = 20): string {
+  const spieler = SPIELER.slice(0, Math.max(2, Math.min(6, anzahl)));
+  const room = openRoom("familieparty", spieler[0], {
+    maxPlayers: spieler.length,
+    familieparty: { durationMin: dauer },
   });
-  for (const spieler of SPIELER.slice(1)) addPlayer(room.code, spieler);
-  startGame(room.code, SPIELER[0].id);
+  for (const teilnehmer of spieler.slice(1)) addPlayer(room.code, teilnehmer);
+  if (sofort) startGame(room.code, spieler[0].id);
   store.__fpDevCode = room.code;
   return room.code;
 }
@@ -100,9 +101,16 @@ export default async function DevFamiliePartyPage({
   const params = await searchParams;
   const aktion = typeof params.a === "string" ? params.a : null;
   const only = typeof params.only === "string" ? params.only : null;
+  const anzahl = Number(typeof params.spieler === "string" ? params.spieler : 6);
+  const sofort = params.lobby !== "1";
+  const dauer = Number(typeof params.dauer === "string" ? params.dauer : 20);
 
   let code = store.__fpDevCode ?? null;
-  if (params.neu === "1" || !code || !getRoom(code)) code = neuenRaum();
+  if (params.neu === "1" || !code || !getRoom(code)) code = neuenRaum(anzahl, sofort, dauer);
+  if (aktion === "start") {
+    const room = getRoom(code);
+    if (room?.phase === "lobby") startGame(code, room.hostId);
+  }
 
   const jetzt = Date.now();
   if (aktion) {
@@ -249,6 +257,9 @@ export default async function DevFamiliePartyPage({
           if (aktion === "junction" && fp.phase === "gabelung") {
             const ziel = fp.junction?.options[0]?.to;
             return ziel ? chooseFamiliePartyJunction(fp, spieler, ziel, Date.now()) : current;
+          }
+          if (aktion === "finale") {
+            return startFamiliePartyFinale(fp, Date.now(), () => 0.5);
           }
           if (aktion === "ergebnis") {
             // Fertige Endrangliste für den TV-Beleg. Das Finale liefert die
