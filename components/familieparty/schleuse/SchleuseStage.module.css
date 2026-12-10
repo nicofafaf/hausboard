@@ -1,0 +1,790 @@
+/* Schleuse Horkheim: ein Bauwerk über die ganze Breite, kein Kartenraster. */
+
+.scene {
+  --ink: #0b0d10;
+  --brass: #c9a227;
+  --warm: #f2efe9;
+  --water-hi: #8fe3d6;
+  --water: #3f9c93;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  min-height: min(68vh, 700px);
+  padding: 10px 18px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(255, 214, 150, 0.3), transparent 46%),
+    radial-gradient(ellipse at 50% 118%, rgba(47, 127, 122, 0.2), transparent 60%),
+    linear-gradient(180deg, #131b1e 0%, var(--ink) 58%, #070a0b 100%);
+  color: var(--warm);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kicker {
+  margin: 0 0 2px;
+  color: var(--brass);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: clamp(26px, 2vw, 32px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.headRight {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.practiceChip {
+  margin: 0;
+  padding: 5px 14px;
+  border: 1px solid var(--brass);
+  border-radius: 999px;
+  background: rgba(201, 162, 39, 0.14);
+  color: var(--warm);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.clockBox {
+  display: grid;
+  justify-items: end;
+}
+
+.clockLabel {
+  color: rgba(242, 239, 233, 0.6);
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.clock {
+  font-size: clamp(34px, 3vw, 44px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--brass);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 22px rgba(201, 162, 39, 0.3);
+}
+
+/* --- Das Bauwerk ------------------------------------------------------- */
+
+.werk {
+  position: relative;
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) 62px;
+  min-height: 0;
+  padding-top: 26px;
+  padding-bottom: 20px;
+}
+
+.gelaender {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  height: 22px;
+  background:
+    repeating-linear-gradient(90deg, rgba(8, 12, 13, 0.9) 0 3px, transparent 3px 46px),
+    linear-gradient(180deg, transparent 55%, rgba(8, 12, 13, 0.55) 100%);
+  pointer-events: none;
+}
+
+.kanal {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  height: 20px;
+  background:
+    linear-gradient(180deg, rgba(230, 255, 250, 0.9) 0 2px, rgba(143, 227, 214, 0.4) 2px 6px, transparent 12px),
+    linear-gradient(180deg, #3a9a92 0%, #1d615d 38%, #0a2c2a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 -1px 0 rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* Mauerwerk: zwei versetzte Steinreihen plus warmes Licht von oben. */
+.werk::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgba(242, 239, 233, 0.09), transparent 14%),
+    repeating-linear-gradient(0deg, rgba(6, 10, 11, 0.7) 0 3px, rgba(255, 255, 255, 0) 3px 32px),
+    repeating-linear-gradient(90deg, rgba(6, 10, 11, 0.55) 0 3px, rgba(255, 255, 255, 0) 3px 72px),
+    linear-gradient(180deg, #5b686d 0%, #414c50 22%, #2c363a 58%, #161f21 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(242, 239, 233, 0.14),
+    inset 0 -26px 50px rgba(0, 0, 0, 0.72);
+}
+
+.werk::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 14px;
+  z-index: 1;
+  background: linear-gradient(180deg, #0c1416, #060a0b);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.7);
+}
+
+.holm {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  height: 5px;
+  z-index: 3;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f0d77a, #a5841f 55%, #6c5513);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* Die beiden Endtore der Schleuse. */
+.torBlock {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(0deg, rgba(3, 6, 7, 0.5) 0 3px, transparent 3px 42px),
+    linear-gradient(90deg, #3d474b, #2a3437 55%, #1a2325);
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.8),
+    inset 0 2px 0 rgba(242, 239, 233, 0.12);
+}
+
+.torBlock:first-of-type {
+  border-radius: 4px 0 0 4px;
+}
+
+.torFluegel {
+  position: absolute;
+  inset: 36% 8px 10px;
+  border: 3px solid #a5841f;
+  background:
+    linear-gradient(180deg, transparent 13%, rgba(201, 162, 39, 0.9) 13% 16%, transparent 16% 45%, rgba(201, 162, 39, 0.9) 45% 48%, transparent 48% 83%, rgba(201, 162, 39, 0.9) 83% 86%, transparent 86%),
+    linear-gradient(90deg, transparent 47%, rgba(201, 162, 39, 0.55) 47% 53%, transparent 53%),
+    linear-gradient(180deg, rgba(255, 214, 150, 0.18), transparent 30%),
+    linear-gradient(90deg, #244044, #2d4f53 50%, #1a3236);
+  box-shadow:
+    inset 0 0 0 3px rgba(0, 0, 0, 0.45),
+    inset 0 0 22px rgba(0, 0, 0, 0.75),
+    0 0 0 5px rgba(5, 9, 10, 0.5);
+  transition: transform 1200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.torBlock[data-open="true"] .torFluegel {
+  transform: translateY(-97%);
+}
+
+.torFluegel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(45deg, transparent 47%, rgba(201, 162, 39, 0.4) 47% 53%, transparent 53%),
+    linear-gradient(-45deg, transparent 47%, rgba(201, 162, 39, 0.4) 47% 53%, transparent 53%),
+    linear-gradient(180deg, rgba(255, 214, 150, 0.1), transparent 40%);
+}
+
+.torFluegel::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  border: 4px solid #c9a227;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(5, 9, 10, 0.9) 40%, transparent 42%);
+  box-shadow: inset 0 0 0 2px rgba(5, 9, 10, 0.6), 0 0 10px rgba(201, 162, 39, 0.4);
+}
+
+.torLicht {
+  position: absolute;
+  inset: 36% 9px 10px;
+  background: linear-gradient(180deg, rgba(240, 190, 110, 0.85), rgba(120, 90, 30, 0.15));
+  opacity: 0;
+  transition: opacity 700ms ease 500ms;
+}
+
+.torBlock[data-open="true"] .torLicht {
+  opacity: 1;
+}
+
+.kammern {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  z-index: 2;
+}
+
+.kammer {
+  position: relative;
+  display: grid;
+  grid-template-rows: 56px minmax(0, 1fr) 42px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.kammer + .kammer {
+  border-left: 16px solid #2d383c;
+  box-shadow:
+    inset 3px 0 6px -2px rgba(242, 239, 233, 0.16),
+    inset -3px 0 8px -2px rgba(0, 0, 0, 0.9);
+}
+
+.kammer:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: -3px;
+}
+
+/* Steg über der Kammer: Name, Zentimeter, Einlass. */
+.steg {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px 4px;
+  min-width: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 224, 168, 0.13), transparent 62%),
+    repeating-linear-gradient(0deg, rgba(6, 10, 11, 0.55) 0 2px, transparent 2px 26px),
+    repeating-linear-gradient(90deg, rgba(6, 10, 11, 0.4) 0 2px, transparent 2px 58px),
+    linear-gradient(180deg, #4d595e 0%, #394448 62%, #2c363a 100%);
+  border-top: 1px solid rgba(242, 239, 233, 0.22);
+  border-bottom: 2px solid rgba(4, 7, 8, 0.85);
+  box-shadow: inset 0 -1px 0 rgba(242, 239, 233, 0.09), inset 0 2px 0 rgba(255, 240, 205, 0.12);
+}
+
+.name {
+  margin: 0;
+  overflow: hidden;
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pegel {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--warm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.pegel strong {
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.pegel small {
+  margin-left: 3px;
+  font-size: 26px;
+  color: rgba(242, 239, 233, 0.62);
+}
+
+.pegel[data-close="true"] strong {
+  color: #f4d97a;
+  text-shadow: 0 0 18px rgba(201, 162, 39, 0.5);
+}
+
+/* Der Einlass: zwei kleine Klappen, die beim Halten aufgehen. */
+.einlass {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  z-index: 6;
+  display: flex;
+  width: 34px;
+  height: 10px;
+  transform: translateX(-50%);
+  gap: 2px;
+}
+
+.einlass i {
+  flex: 1;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #e0c45c, #7c6314);
+  transform-origin: top center;
+  transition: transform 160ms ease;
+}
+
+.kammer[data-flowing="true"] .einlass i:first-child {
+  transform: rotateX(78deg);
+}
+
+.kammer[data-flowing="true"] .einlass i:last-child {
+  transform: rotateX(-78deg);
+}
+
+/* Der Schacht: Wasser, Marke, Tor. */
+.schacht {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(255, 214, 150, 0.28), transparent 58%),
+    linear-gradient(180deg, rgba(5, 9, 10, 0.1), rgba(3, 6, 7, 0.55) 78%),
+    repeating-linear-gradient(0deg, rgba(2, 5, 6, 0.55) 0 2px, transparent 2px 27px),
+    repeating-linear-gradient(90deg, rgba(2, 5, 6, 0.45) 0 2px, transparent 2px 56px),
+    linear-gradient(180deg, #3b484b 0%, #243033 48%, #0d1719 100%);
+  border-top: 5px solid #404c51;
+  box-shadow:
+    inset 0 10px 16px rgba(0, 0, 0, 0.85),
+    inset 0 2px 0 rgba(255, 240, 205, 0.16),
+    inset 7px 0 14px -6px rgba(0, 0, 0, 0.9);
+  contain: layout paint;
+}
+
+.schacht::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.8), inset 0 2px 0 rgba(242, 239, 233, 0.05);
+}
+
+.wasser {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--pegel, 0%);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 240, 205, 0.55), transparent 42%),
+    radial-gradient(ellipse at 50% 0%, rgba(236, 255, 251, 0.95) 0 2px, rgba(190, 245, 236, 0.5) 3px 7px, transparent 16px),
+    linear-gradient(180deg, rgba(120, 220, 208, 0.45), transparent 38%),
+    linear-gradient(180deg, rgba(8, 20, 20, 0.35) 0%, transparent 26%),
+    linear-gradient(180deg, #63c6ba 0%, #35a096 12%, #1f6f69 44%, #104a46 78%, #082c2a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -18px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  will-change: height;
+}
+
+/* Zwei ruhige Wellenbänder auf der Oberfläche. */
+.wasser::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: -40px;
+  right: -40px;
+  height: 14px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='14' viewBox='0 0 80 14'%3E%3Cpath d='M0 8 Q 10 1 20 8 T 40 8 T 60 8 T 80 8' fill='none' stroke='%23eafffb' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 80px 14px;
+  opacity: 0.9;
+  animation: welle 5.6s linear infinite;
+}
+
+.wasser::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(236, 255, 251, 0.5), rgba(143, 227, 214, 0.12) 62%, transparent 78%);
+}
+
+.kammer[data-flowing="true"] .wasser::before {
+  animation-duration: 2.6s;
+}
+
+/* Marke: eingravierte Messinglinie mit Zahl. */
+.marke {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--mark, 58%);
+  z-index: 7;
+  height: 0;
+  border-top: 3px solid var(--brass);
+  box-shadow:
+    0 -1px 0 rgba(0, 0, 0, 0.7),
+    0 2px 0 rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(201, 162, 39, 0.35);
+  pointer-events: none;
+}
+
+.marke span {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  padding: 1px 8px 2px;
+  border: 1px solid #6c5513;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #edd47a 0%, #c9a227 52%, #8a6c17 100%);
+  color: #16120a;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.35),
+    0 2px 4px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 243, 200, 0.35);
+}
+
+/* Einlauf: Wasser schießt von oben in die Kammer. */
+.schwall {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 6;
+  width: 12%;
+  height: calc(100% - var(--pegel, 0%));
+  transform: translateX(-50%);
+  background:
+    linear-gradient(90deg, transparent, rgba(210, 250, 243, 0.35) 30%, rgba(240, 255, 252, 0.7) 50%, rgba(210, 250, 243, 0.35) 70%, transparent),
+    linear-gradient(180deg, rgba(236, 255, 251, 0.7), rgba(143, 227, 214, 0.22));
+  filter: blur(2.8px);
+  opacity: 0;
+  transition: opacity 160ms linear;
+  pointer-events: none;
+}
+
+.kammer[data-flowing="true"] .schwall {
+  opacity: 0.38;
+}
+
+.spritzer {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  z-index: 7;
+  width: 120%;
+  height: 34px;
+  transform: translateX(-50%) scaleY(0.2);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, rgba(240, 255, 252, 0.95), rgba(160, 235, 224, 0.5) 48%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kammer[data-splash="true"] .spritzer {
+  animation: splash 620ms ease-out;
+}
+
+.schwall::after {
+  content: "";
+  position: absolute;
+  left: -60%;
+  right: -60%;
+  bottom: -7px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(236, 255, 251, 0.75), rgba(143, 227, 214, 0.2) 55%, transparent 72%);
+}
+
+/* Überlauf: eine Wasserwand läuft über die obere Kante. */
+.ueberlauf {
+  position: absolute;
+  top: 0;
+  left: -4%;
+  right: -4%;
+  z-index: 9;
+  height: 54px;
+  opacity: 0;
+  background:
+    linear-gradient(180deg, rgba(236, 255, 251, 0.95), rgba(143, 227, 214, 0.45) 26%, rgba(63, 156, 147, 0.12) 72%, transparent);
+  mask-image: linear-gradient(180deg, black 0%, black 52%, transparent 100%);
+  filter: blur(1.2px);
+  transition: opacity 250ms linear;
+  pointer-events: none;
+}
+
+.ueberlauf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 2px 8px at 14% 34%, rgba(236, 255, 251, 0.9), transparent 70%),
+    radial-gradient(ellipse 2px 10px at 33% 58%, rgba(236, 255, 251, 0.75), transparent 70%),
+    radial-gradient(ellipse 3px 7px at 52% 26%, rgba(236, 255, 251, 0.85), transparent 70%),
+    radial-gradient(ellipse 2px 9px at 72% 51%, rgba(236, 255, 251, 0.7), transparent 70%),
+    radial-gradient(ellipse 2px 8px at 89% 31%, rgba(236, 255, 251, 0.8), transparent 70%);
+  animation: tropfen 0.9s linear infinite;
+}
+
+@keyframes tropfen {
+  0% { transform: translateY(-6px); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(26px); opacity: 0; }
+}
+
+.ueberlauf::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 0;
+  right: 0;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 60%, rgba(240, 255, 252, 1), rgba(143, 227, 214, 0.45) 58%, transparent 74%);
+}
+
+.kammer[data-spilled="true"] .ueberlauf {
+  opacity: 1;
+}
+
+.kammer[data-spilled="true"] .schacht {
+  box-shadow: inset 0 0 40px rgba(143, 227, 214, 0.35), inset 0 10px 20px rgba(0, 0, 0, 0.7);
+}
+
+.kammer[data-winner="true"] .schacht {
+  box-shadow:
+    inset 0 0 60px rgba(201, 162, 39, 0.4),
+    inset 0 8px 14px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 2px rgba(201, 162, 39, 0.55);
+}
+
+/* Krone auf der Siegerkammer. */
+.krone {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  z-index: 12;
+  width: 66px;
+  height: 44px;
+  transform: translateX(-50%);
+  color: var(--brass);
+  filter: drop-shadow(0 0 14px rgba(201, 162, 39, 0.75));
+  animation: kronenlicht 2.4s ease-in-out infinite;
+}
+
+/* Status an der Kammer, auf dem Stein. */
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 6px;
+  border-top: 2px solid rgba(4, 7, 8, 0.8);
+  background:
+    repeating-linear-gradient(0deg, rgba(6, 10, 11, 0.5) 0 2px, transparent 2px 24px),
+    repeating-linear-gradient(90deg, rgba(6, 10, 11, 0.4) 0 2px, transparent 2px 62px),
+    linear-gradient(180deg, #3b464a, #263034 70%, #1a2326);
+  color: #f0e8d8;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
+  font-size: 28px;
+  line-height: 1.05;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kammer[data-spilled="true"] .status {
+  color: #f0a98a;
+}
+
+.kammer[data-winner="true"] .status {
+  color: #f4d97a;
+  font-weight: 700;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  min-height: 34px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 22px;
+  color: rgba(242, 239, 233, 0.66);
+}
+
+.solution {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 650;
+  color: var(--warm);
+}
+
+.solution strong {
+  color: #f4d97a;
+}
+
+.tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.toolButton {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  background: rgba(201, 162, 39, 0.08);
+  color: var(--warm);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.toolButton:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 2px;
+}
+
+.toolButton[aria-pressed="true"] {
+  background: rgba(201, 162, 39, 0.3);
+}
+
+/* Countdown über der Szene. */
+.countdown {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at center, rgba(11, 13, 16, 0.55), rgba(8, 10, 12, 0.92));
+  backdrop-filter: blur(2px);
+  text-align: center;
+}
+
+.countdownInner {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.countdownNumber {
+  font-size: clamp(110px, 18vw, 230px);
+  font-weight: 700;
+  line-height: 0.86;
+  color: var(--warm);
+  text-shadow: 0 0 60px rgba(201, 162, 39, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.countdownText {
+  margin: 0;
+  color: var(--brass);
+  font-size: 28px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.countdownHint {
+  margin: 0;
+  font-size: 22px;
+  color: rgba(242, 239, 233, 0.72);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes welle {
+  from { background-position-x: 0; }
+  to { background-position-x: 80px; }
+}
+
+@keyframes splash {
+  0% { opacity: 0.95; transform: translateX(-50%) scaleY(0.35) scaleX(1); }
+  45% { opacity: 0.8; transform: translateX(-50%) scaleY(1.15) scaleX(1.12); }
+  100% { opacity: 0; transform: translateX(-50%) scaleY(1.4) scaleX(1.3); }
+}
+
+@keyframes drift {
+  from { transform: translateX(-6%); }
+  to { transform: translateX(6%); }
+}
+
+@keyframes jet {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 32px, 0 0; }
+}
+
+@keyframes spill {
+  from { background-position: 0 0; }
+  to { background-position: 0 64px; }
+}
+
+@keyframes kronenlicht {
+  50% { filter: drop-shadow(0 0 26px rgba(255, 214, 130, 1)); transform: translateX(-50%) translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wasser::before,
+  .schwall,
+  .ueberlauf::after,
+  .krone { animation: none; }
+  .torFluegel,
+  .tor i { transition: none; }
+}
+
+@media (max-height: 800px) {
+  .scene { min-height: min(66vh, 560px); padding: 8px 14px 6px; }
+  .title { font-size: 26px; }
+  .clock { font-size: 36px; }
+  .kicker { font-size: 14px; }
+  .pegel strong { font-size: 36px; }
+  .pegel small { font-size: 24px; }
+  .name { font-size: 26px; }
+  .status { font-size: 26px; }
+  .marke span { font-size: 26px; }
+  .hint { font-size: 20px; }
+  .solution { font-size: 26px; }
+  .kammer { grid-template-rows: 50px minmax(0, 1fr) 38px; }
+  .marke span { font-size: 24px; }
+}
+
+@media (max-width: 900px) {
+  .kammern { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .werk { grid-template-columns: 34px minmax(0, 1fr) 34px; }
+}

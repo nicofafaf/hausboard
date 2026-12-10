@@ -85,6 +85,7 @@ export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
   "karte-28-bukowski-nachtduell",
   "karte-29-neckarsteg-pegelduell",
   "karte-30-wartberg-gipfelduell",
+  "schleuse-horkheim",
 ];
 
 /** Die fünf Flaggschiffe ersetzen die alten Platzhalter im Partiemodus. */

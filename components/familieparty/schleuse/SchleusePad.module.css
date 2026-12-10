@@ -1,0 +1,207 @@
+/* Handy-Controller: ein Daumen, ein Knopf, kein Text am TV nötig. */
+
+.pad {
+  --ink: #0b0d10;
+  --brass: #c9a227;
+  --warm: #f2efe9;
+  --water-hi: #8fe3d6;
+  display: grid;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(201, 162, 39, 0.16), transparent 55%),
+    linear-gradient(180deg, #101619, var(--ink) 60%);
+  color: var(--warm);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--brass);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 2px 0 0;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 26px;
+  line-height: 1;
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--brass);
+}
+
+.gauge {
+  position: relative;
+  height: 76px;
+  border-radius: 12px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  background: linear-gradient(180deg, #0a1416, #102326);
+  overflow: hidden;
+}
+
+.gaugeWater {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: var(--fill, 0%);
+  background: linear-gradient(180deg, var(--water-hi), #2f8c85 60%, #174a47);
+  transition: height 90ms linear;
+}
+
+.gaugeMark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--mark, 58%);
+  border-top: 3px solid var(--brass);
+  box-shadow: 0 0 10px rgba(201, 162, 39, 0.6);
+}
+
+.gaugeMark span {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(11, 13, 16, 0.85);
+  color: var(--warm);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fill {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.fill strong {
+  font-size: 76px;
+  line-height: 0.9;
+  font-weight: 700;
+}
+
+.fill span {
+  margin-left: 6px;
+  font-size: 20px;
+  color: rgba(242, 239, 233, 0.6);
+}
+
+.mark {
+  margin: 0;
+  font-size: 16px;
+  color: rgba(242, 239, 233, 0.8);
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  margin: 0;
+  min-height: 2.6em;
+  font-size: 18px;
+  line-height: 1.3;
+  color: rgba(242, 239, 233, 0.86);
+}
+
+.status strong {
+  color: var(--brass);
+}
+
+.near {
+  color: var(--brass);
+}
+
+.spilled {
+  color: #e79a7a;
+}
+
+.buttonWrap {
+  display: grid;
+  gap: 8px;
+}
+
+.hold {
+  position: relative;
+  width: 100%;
+  min-height: 232px;
+  padding: 24px;
+  border-radius: 26px;
+  border: 2px solid rgba(201, 162, 39, 0.65);
+  background:
+    radial-gradient(circle at 50% 20%, rgba(242, 239, 233, 0.16), transparent 60%),
+    linear-gradient(180deg, #2b2a1d, #17170f);
+  color: var(--warm);
+  font: inherit;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(242, 239, 233, 0.2);
+  transition: transform 90ms ease, box-shadow 120ms ease, background 120ms ease;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hold:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.hold:focus-visible {
+  outline: 4px solid var(--brass);
+  outline-offset: 3px;
+}
+
+.hold.isHeld {
+  transform: translateY(2px) scale(0.995);
+  background:
+    radial-gradient(circle at 50% 20%, rgba(143, 227, 214, 0.35), transparent 60%),
+    linear-gradient(180deg, #17403d, #0d2423);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 0 36px rgba(143, 227, 214, 0.3);
+}
+
+.hold small {
+  display: block;
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: rgba(242, 239, 233, 0.66);
+}
+
+.holdHint {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(242, 239, 233, 0.55);
+}
+
+.error {
+  margin: 0;
+  font-size: 14px;
+  color: #e79a7a;
+}

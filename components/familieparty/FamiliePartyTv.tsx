@@ -18,6 +18,7 @@ import { FamiliePartyHand } from "@/components/familieparty/FamiliePartyHand";
 import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
 import { minigameCardByTitle } from "@/lib/familieparty/cards";
 import RaceStage from "./RaceStage";
+import SchleuseStage from "./schleuse/SchleuseStage";
 import RecordTone from "./RecordTone";
 import ZugSequenz from "./ZugSequenz";
 import BrettLive from "./brett3d/BrettLive";
@@ -532,11 +533,13 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
   const timePercent = Math.max(0, Math.min(100, (timeLeft / timeTotal) * 100));
   const showTimeBar =
     meta.form === "time" &&
+    !tv?.sluice &&
     !countdown &&
     (game.status === "lauf" || game.status === "uebung") &&
     !game.practice?.result;
   return (
     <section className="fp-game" aria-live="polite" aria-label={`Minispiel ${game.title}`}>
+      {game.tv?.sluice ? null : (
       <header className="fp-game__head">
         <div>
           <p className="fp-game__kicker">
@@ -571,8 +574,9 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
                   : "Ergebnis"}
         </p>
       </header>
+      )}
 
-      {inPractice ? (
+      {inPractice && !game.tv?.sluice ? (
         <p className="fp-practice-band" role="status">
           Übung · zählt nicht
         </p>
@@ -623,6 +627,15 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
           )}
         </>
       ) : tv && !(inPractice && game.practice?.result) ? (
+        tv.sluice ? (
+          <SchleuseStage
+            view={tv.sluice}
+            phase={game.status === "ergebnis" ? "result" : countdown ? "countdown" : "task"}
+            countdown={countdown ? secondsLeft(game.countdownEndsAt, now) : null}
+            inPractice={inPractice}
+            code={code}
+          />
+        ) : (
         <>
           {!tv.race ? <p className="fp-game__instruction">{tv.instruction}</p> : null}
           {!tv.race && tv.detail ? <p className="fp-game__detail">{tv.detail}</p> : null}
@@ -680,6 +693,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
           )}
           {!tv.race && tv.solution ? <p className="fp-game__solution">Auflösung: {tv.solution}</p> : null}
         </>
+        )
       ) : game.status === "uebung" && game.practice?.result ? null : (
         <p className="fp-game__instruction">Das Minispiel wird geladen …</p>
       )}
@@ -706,7 +720,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
             </button>
             {game.practice.canContinue ? (
               <button type="submit" name="action" value="weiter" className="btn">
-                Weiter
+                Jetzt echt spielen
               </button>
             ) : null}
           </form>
@@ -714,7 +728,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
         </div>
       ) : null}
 
-      {game.status === "ergebnis" && game.result && !game.tv?.race ? (
+      {game.status === "ergebnis" && game.result && !game.tv?.race && !game.tv?.sluice ? (
         <ol className="fp-game__result" aria-label="Ergebnis">
           {game.result.ranking.map((row) => (
             <li key={row.playerId}>
