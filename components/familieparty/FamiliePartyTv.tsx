@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import { CITY_EFFECT_MARKS, fieldKindLabel } from "@/lib/familieparty/board";
 import { boardJunctionName, boardOutgoingEdges } from "@/lib/familieparty/board-graph";
@@ -915,7 +915,7 @@ function ShopOffer({ fp }: { fp: PublicFamiliePartyState }) {
   );
 }
 
-function RollingNumber({ value }: { value: number }) {
+const RollingNumber = memo(function RollingNumber({ value }: { value: number }) {
   const [stand, setStand] = useState({ shown: value, dir: zahlRichtung(value, value), token: 0 });
   useEffect(() => {
     setStand((alt) => {
@@ -932,7 +932,7 @@ function RollingNumber({ value }: { value: number }) {
       {value}
     </span>
   );
-}
+});
 
 function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
   // Die HUD-Zahl folgt dem Zählwerk der Zug-Sequenz, nicht schon dem Endstand.

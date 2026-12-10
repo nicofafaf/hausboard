@@ -42,7 +42,20 @@ export default function BrettLive({
   const aktivId = fp.turnId ?? fp.lastMove?.playerId ?? null;
 
   // Nur Werte im Vergleich: ein neues Frame-Objekt mit gleichem Feld darf
-  // kein neues Brett und kein neues 3D-Bild auslösen.
+  // kein neues Brett und kein neues 3D-Bild auslösen. Der Schlüssel hält
+  // die Bühne ruhig, wenn nur das HUD neue Objekte vom Server bekommt.
+  const viewKey = useMemo(
+    () =>
+      JSON.stringify({
+        players: players.map((player) => [player.id, player.name]),
+        positions: fp.positions,
+        bewegend,
+        jetzt,
+        die,
+        aktivId,
+      }),
+    [players, fp.positions, bewegend, jetzt, die, aktivId],
+  );
   const view = useMemo(
     () =>
       brettBoardView({
@@ -53,12 +66,14 @@ export default function BrettLive({
         die,
         aktivId,
       }),
-    [players, fp.positions, bewegend, jetzt, die, aktivId],
+    // Der Schlüssel enthält genau die Werte, die brettBoardView liest.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [viewKey],
   );
 
   const layout = useMemo(() => brettLayout(view, plan), [view, plan]);
   const aktiv = layout.figures.find((figure) => figure.active) ?? null;
-  const focus = aktiv ? { x: aktiv.x, z: aktiv.z } : null;
+  const focus = useMemo(() => (aktiv ? { x: aktiv.x, z: aktiv.z } : null), [aktiv]);
 
   const phase = lauf.laeuft ? (lauf.frame?.phase ?? "ruhe") : "ruhe";
   const bewegt = bewegung && lauf.laeuft && (phase === "lauf" || phase === "feld");

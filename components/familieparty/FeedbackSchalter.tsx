@@ -1,12 +1,14 @@
 "use client";
 
+import { memo } from "react";
+
 /**
  * Zwei Schalter für alle: „Ton" und „Bewegung".
  *
  * Jeder Knopf zeigt Text und Symbol, nicht nur Farbe oder Ton. `aria-pressed`
  * sagt Vorlesehilfen den Zustand. Die Wahl bleibt im Gerät gespeichert.
  */
-export default function FeedbackSchalter({
+export default memo(function FeedbackSchalter({
   ton,
   bewegung,
   bereit,
@@ -56,4 +58,4 @@ export default function FeedbackSchalter({
       </button>
     </div>
   );
-}
+});

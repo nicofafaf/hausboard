@@ -4109,7 +4109,7 @@
   color: #f2efe9;
 }
 .fp-zug__die.is-rolling .fp-zug__dienumber {
-  animation: fp-zug-roll 140ms steps(2, end) infinite;
+  /* Kein Dauer-Layer: der 3D-Würfel auf dem Brett zeigt die Bewegung. */
 }
 @keyframes fp-zug-roll {
   from { transform: translateY(-3px) rotate(-8deg); }
@@ -5945,12 +5945,9 @@ nextjs-portal {
   text-align: right;
 }
 
-.fp-hud__number.is-up {
-  animation: fp-hud-up 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
-}
-
+.fp-hud__number.is-up,
 .fp-hud__number.is-down {
-  animation: fp-hud-down 320ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  /* Zahl wechselt ohne Dauer-Layer; der Wert selbst bleibt sichtbar. */
 }
 
 @keyframes fp-hud-up {
@@ -5967,6 +5964,9 @@ nextjs-portal {
 .fp-live {
   border: 0;
   border-radius: 0;
+  /* Die Bühne bleibt eine eigene Fläche: HUD-Änderungen lösen kein
+     Layout der ganzen Seite aus. */
+  contain: layout paint;
 }
 
 /* Tiefenstaffelung: der Rand weich, die Figur in der Mitte scharf. */
@@ -5987,7 +5987,7 @@ nextjs-portal {
 
 /* Würfel: ruckelt, tickt, landet mit einem Stoß. */
 .fp-zug--wurf .fp-zug__die {
-  animation: fp-wuerfel-wackeln 110ms ease-in-out infinite alternate;
+  /* Ruhig halten: der 3D-Würfel bewegt sich bereits. */
 }
 
 .fp-zug--lauf .fp-zug__die {
