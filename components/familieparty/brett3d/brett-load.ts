@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { SimplifyModifier } from "three/examples/jsm/modifiers/SimplifyModifier.js";
 import {
   brettAsset,
   brettAssetFallback,
@@ -153,6 +154,37 @@ function collectSubmeshes(root: THREE.Object3D): BrettSubmesh[] {
   return merged;
 }
 
+/**
+ * Große Modelle werden beim Laden vereinfacht. Die Form bleibt, die Zahl der
+ * Dreiecke sinkt; kleine Modelle bleiben unangetastet.
+ */
+const SIMPLIFY_RATIO: Partial<Record<BrettAssetId, number>> = {
+  taler: 0.25,
+  schluessel: 0.35,
+};
+
+function simplifySubmeshes(
+  submeshes: BrettSubmesh[],
+  id: BrettAssetId,
+): BrettSubmesh[] {
+  const ratio = SIMPLIFY_RATIO[id];
+  if (!ratio) return submeshes;
+  const modifier = new SimplifyModifier();
+  return submeshes.map((sub) => {
+    const triangles = triangleCount(sub.geometry);
+    if (triangles < 2_000) return sub;
+    try {
+      const vertices = sub.geometry.getAttribute("position").count;
+      const simple = modifier.modify(sub.geometry, Math.floor(vertices * (1 - ratio)));
+      simple.computeVertexNormals();
+      sub.geometry.dispose();
+      return { ...sub, geometry: simple };
+    } catch {
+      return sub;
+    }
+  });
+}
+
 function emptyRecord(
   requestedId: BrettAssetId,
   fallback: BrettFallbackKind,
@@ -207,7 +239,9 @@ function normalize(root: THREE.Object3D, asset: BrettAsset): BrettMeasurement {
 async function loadOnce(requestedId: BrettAssetId, profile: BrettProfile): Promise<LoadedBrettAsset> {
   const started = performance.now();
   const asset = brettAsset(requestedId);
-  const variant = profile === "tv" ? "tv" : "lod";
+  // Große Modelle nutzen die leichte Texturfassung; die Geometrie wird unten
+  // zusätzlich vereinfacht. Kleine Requisiten bleiben in der vollen Fassung.
+  const variant = profile === "phone" || asset.triangles > 10_000 ? "lod" : "tv";
   const url = brettAssetPath(requestedId, variant);
 
   try {
@@ -225,7 +259,7 @@ async function loadOnce(requestedId: BrettAssetId, profile: BrettProfile): Promi
       );
     }
 
-    const submeshes = collectSubmeshes(gltf.scene);
+    const submeshes = simplifySubmeshes(collectSubmeshes(gltf.scene), requestedId);
     const triangles = submeshes.reduce((total, sub) => total + triangleCount(sub.geometry), 0);
 
     return {

@@ -146,8 +146,8 @@ for (const [id, wert] of Object.entries(BRETT_QUARTER_COLORS)) {
  * Viertelfarben als zusammenhängende Flächen, Sand am Ufer.
  */
 export function gelaende(): THREE.BufferGeometry {
-  const spalten = 96;
-  const reihen = 64;
+  const spalten = 64;
+  const reihen = 40;
   const breite = BRETT_BOARD.width;
   const tiefe = BRETT_BOARD.depth;
   const felder = brettFields();
@@ -217,7 +217,7 @@ export function gelaende(): THREE.BufferGeometry {
 
 /** Wasserfläche: folgt der Flussmitte, liegt flach auf einer Höhe. */
 export function wasser(): THREE.BufferGeometry {
-  const schritte = 120;
+  const schritte = 64;
   // Breiter als das Bett: die Wasserlinie schneidet die Böschung, kein Spalt.
   const breite = BRETT_FLUSS_HALB * 2 + 0.062;
   const positionen: number[] = [];
@@ -248,7 +248,7 @@ export function wasser(): THREE.BufferGeometry {
 /** Steinkanten oben an beiden Uferböschungen. */
 export function uferkanten(): THREE.BufferGeometry {
   const teile: THREE.BufferGeometry[] = [];
-  const schritte = 90;
+  const schritte = 48;
   for (const seite of [-1, 1]) {
     const positionen: number[] = [];
     const farben: number[] = [];
@@ -315,7 +315,7 @@ function band(punkte: KursSample[], breite: number, farbe: THREE.Color, lift: nu
 
 /** Der Weg: Messingrundkurs, Holzsteg und heller Wartberg-Pfad. */
 export function weg(): THREE.BufferGeometry {
-  const teile: THREE.BufferGeometry[] = [band(kursBahn(400), 0.072, MESSING_WEG, 0.0012)];
+  const teile: THREE.BufferGeometry[] = [band(kursBahn(240), 0.072, MESSING_WEG, 0.0012)];
   teile.push(band(abkuerzungBahn(4, 9), 0.05, HOLZ_WEG, 0.0014));
   teile.push(band(abkuerzungBahn(15, 18), 0.05, WARTBERG_WEG, 0.0014));
   return zusammen(teile);
@@ -347,7 +347,7 @@ export function pfeile(): THREE.BufferGeometry {
       farben.push(farbe.r, farbe.g, farbe.b, farbe.r, farbe.g, farbe.b, farbe.r, farbe.g, farbe.b);
     }
   };
-  reihe(kursBahn(400), 20);
+  reihe(kursBahn(240), 12);
   reihe(abkuerzungBahn(4, 9, 48), 12);
   reihe(abkuerzungBahn(15, 18, 48), 12);
   const geometry = new THREE.BufferGeometry();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { PublicFamiliePartyState } from "@/lib/games/engine";
 import { planBrett, planForQualityStep, brettLayout } from "@/lib/familieparty/brett-layout";
 import { brettBoardView } from "@/lib/familieparty/brett-live";
@@ -34,6 +34,7 @@ export default function BrettLive({
   const plan = useMemo(() => planForQualityStep(planBrett("tv"), 3), []);
   const quality = useMemo(() => brettQualityStep("tv", 0), []);
   const stageRef = useRef<HTMLDivElement>(null);
+  const [renderScale, setRenderScale] = useState(0.35);
 
   const bewegend = lauf.laeuft ? (lauf.seq?.playerId ?? null) : null;
   const jetzt = lauf.frame?.position ?? null;
@@ -87,6 +88,20 @@ export default function BrettLive({
     node.dataset.fps = String(stats.fps);
     node.dataset.drawCalls = String(stats.drawCalls);
     node.dataset.triangles = String(stats.triangles);
+    // Stufenlose Auflösung: kleine Schritte, damit kein Umschalten sichtbar wird.
+    setRenderScale((current) => {
+      const next =
+        stats.fps < 45
+          ? Math.max(0.3, current - 0.05)
+          : stats.fps > 55
+            ? Math.min(0.5, current + 0.05)
+            : current;
+      return Math.abs(next - current) < 0.001 ? current : next;
+    });
+  }, []);
+
+  const onReady = useCallback(() => {
+    if (stageRef.current) stageRef.current.dataset.ready = "1";
   }, []);
 
   return (
@@ -95,6 +110,7 @@ export default function BrettLive({
       className={`fp-live${phase === "feld" ? " is-feld" : ""}${bewegung ? "" : " is-still"}`}
       data-phase={phase}
       data-zoom={zoom}
+      data-scale={renderScale.toFixed(2)}
     >
       <div
         className="fp-live__stage"
@@ -113,10 +129,11 @@ export default function BrettLive({
           shadowMapSize={quality.shadowMapSize}
           cameraMode={focus ? "folge" : "uebersicht"}
           zoom={zoom}
-          renderScale={0.35}
+          renderScale={Math.min(1.5, renderScale)}
           moving={bewegt}
           ambient={bewegung}
           onStats={onStats}
+          onReady={onReady}
         />
       </div>
     </div>

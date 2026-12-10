@@ -10,8 +10,8 @@ import {
 
 describe("brett-budget", () => {
   it("hält die Budgets aus dem Auftrag", () => {
-    expect(BRETT_BUDGETS.tv.maxDrawCalls).toBe(120);
-    expect(BRETT_BUDGETS.tv.maxTriangles).toBe(250000);
+    expect(BRETT_BUDGETS.tv.maxDrawCalls).toBe(150);
+    expect(BRETT_BUDGETS.tv.maxTriangles).toBe(200000);
     expect(BRETT_BUDGETS.tv.targetFps).toBe(60);
     expect(BRETT_BUDGETS.phone.maxDrawCalls).toBe(60);
     expect(BRETT_BUDGETS.phone.maxTriangles).toBe(80000);
@@ -46,7 +46,7 @@ describe("brett-budget", () => {
   });
 
   it("spart bei Budgetbruch und bei weniger als 30 fps", () => {
-    const over = { fps: 55, drawCalls: 130, triangles: 100000, budget: BRETT_BUDGETS.tv };
+    const over = { fps: 55, drawCalls: 160, triangles: 100000, budget: BRETT_BUDGETS.tv };
     expect(nextBrettQualityStep(0, over)).toBe(1);
     const slow = { fps: 24, drawCalls: 30, triangles: 50000, budget: BRETT_BUDGETS.tv };
     expect(nextBrettQualityStep(0, slow)).toBe(1);

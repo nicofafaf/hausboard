@@ -3,6 +3,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, memo, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useBrettAsset } from "./brett-load";
 import type { BrettProfile } from "@/lib/familieparty/brett-budget";
 import {
@@ -34,7 +35,6 @@ import {
   wasser,
   weg,
 } from "./brett-gebaut";
-import { holzTextur, messingTextur, steinTextur } from "./brett-texturen";
 
 /**
  * FamilieParty – die 3D-Bühne des Brettes.
@@ -85,6 +85,20 @@ export interface BrettSceneProps {
 
 const BRASS = "#c9a227";
 const PLATE_TOP = BRETT_FELD_HOEHE;
+
+/** Feste Farbe als Vertex-Farbe, damit mehrere Teile ein Material teilen. */
+function mitFarbe(geometry: THREE.BufferGeometry, farbe: string): THREE.BufferGeometry {
+  const c = new THREE.Color(farbe);
+  const count = geometry.getAttribute("position").count;
+  const colors = new Float32Array(count * 3);
+  for (let index = 0; index < count; index += 1) {
+    colors[index * 3] = c.r;
+    colors[index * 3 + 1] = c.g;
+    colors[index * 3 + 2] = c.b;
+  }
+  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  return geometry;
+}
 
 /** Dorthin springt der Taler. */
 export const BRETT_COUNTER_POSITION: BrettPoint = { x: -0.02, z: 0.235 };
@@ -247,6 +261,27 @@ function Landschaft({ shadows }: { shadows: boolean }) {
   const kanten = useMemo(() => uferkanten(), []);
   const marken = useMemo(() => pfeile(), []);
   const board = useMemo(() => brettBoardSize(), []);
+  const boden = useMemo(() => {
+    const unten = mitFarbe(
+      new THREE.BoxGeometry(board.width + 0.03, 0.05, board.depth + 0.03).translate(0, -0.028, 0),
+      "#0e1216",
+    );
+    const kante = mitFarbe(
+      new THREE.BoxGeometry(board.width + 0.012, 0.004, board.depth + 0.012).translate(0, -0.003, 0),
+      "#2a2313",
+    );
+    const merged = mergeGeometries([unten, kante], false);
+    unten.dispose();
+    kante.dispose();
+    return merged ?? new THREE.BoxGeometry(board.width, 0.05, board.depth);
+  }, [board]);
+  const land = useMemo(() => {
+    const merged = mergeGeometries([terrain, kanten], false);
+    if (!merged) return terrain;
+    terrain.dispose();
+    kanten.dispose();
+    return merged;
+  }, [terrain, kanten]);
 
   const wasserMaterial = useMemo(
     () =>
@@ -296,37 +331,28 @@ function Landschaft({ shadows }: { shadows: boolean }) {
 
   useEffect(
     () => () => {
-      terrain.dispose();
+      boden.dispose();
+      land.dispose();
       fluss.dispose();
-      kanten.dispose();
       marken.dispose();
       wasserMaterial.dispose();
     },
-    [terrain, fluss, kanten, marken, wasserMaterial],
+    [boden, land, fluss, marken, wasserMaterial],
   );
 
   return (
     <>
-      {/* Grundplatte: der Tisch unter der Landschaft. */}
-      <mesh position={[0, -0.028, 0]} receiveShadow={shadows}>
-        <boxGeometry args={[board.width + 0.03, 0.05, board.depth + 0.03]} />
-        <meshLambertMaterial color="#0e1216" />
-      </mesh>
-      <mesh position={[0, -0.003, 0]}>
-        <boxGeometry args={[board.width + 0.012, 0.004, board.depth + 0.012]} />
-        <meshLambertMaterial color="#2a2313" />
+      {/* Grundplatte und Landschaft: je ein Objekt statt vieler Teile. */}
+      <mesh geometry={boden} receiveShadow={shadows}>
+        <meshLambertMaterial vertexColors />
       </mesh>
 
-      <mesh geometry={terrain} receiveShadow={shadows}>
-        <meshLambertMaterial vertexColors />
+      <mesh geometry={land} receiveShadow={shadows}>
+        <meshLambertMaterial vertexColors side={THREE.DoubleSide} />
       </mesh>
 
       <mesh geometry={fluss} renderOrder={2}>
         <primitive object={wasserMaterial} attach="material" />
-      </mesh>
-
-      <mesh geometry={kanten}>
-        <meshLambertMaterial vertexColors side={THREE.DoubleSide} />
       </mesh>
 
       <mesh geometry={marken} renderOrder={5}>
@@ -350,31 +376,22 @@ function Wege() {
 /** Zwei Brücken: Stein am Ostende, Holz für den Steg. */
 function Bruecken() {
   const teile = useMemo(() => brueckenGeometrie(), []);
-  const stein = useMemo(() => steinTextur(), []);
-  const holz = useMemo(() => holzTextur(), []);
+  const bruecke = useMemo(() => {
+    const stein = mitFarbe(teile.stein, "#cfc6b6");
+    const holz = mitFarbe(teile.holz, "#d8c6a6");
+    const merged = mergeGeometries([stein, holz], false);
+    if (!merged) return stein;
+    stein.dispose();
+    holz.dispose();
+    return merged;
+  }, [teile]);
 
-  useEffect(() => {
-    stein.repeat.set(2, 1);
-    holz.repeat.set(2, 1);
-  }, [stein, holz]);
-
-  useEffect(
-    () => () => {
-      teile.stein.dispose();
-      teile.holz.dispose();
-    },
-    [teile],
-  );
+  useEffect(() => () => bruecke.dispose(), [bruecke]);
 
   return (
-    <>
-      <mesh geometry={teile.stein} castShadow={false}>
-        <meshLambertMaterial map={stein} color="#cfc6b6" />
-      </mesh>
-      <mesh geometry={teile.holz} castShadow={false}>
-        <meshLambertMaterial map={holz} color="#d8c6a6" />
-      </mesh>
-    </>
+    <mesh geometry={bruecke} castShadow={false}>
+      <meshLambertMaterial vertexColors />
+    </mesh>
   );
 }
 
@@ -468,6 +485,7 @@ function Felder() {
     for (const mesh of [grundMesh, ringMesh]) {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      mesh.computeBoundingSphere();
     }
   }, [felder]);
 
@@ -478,14 +496,14 @@ function Felder() {
         args={[undefined, undefined, felder.length]}
         geometry={grund}
         receiveShadow
-        frustumCulled={false}
+        frustumCulled
       >
         <meshLambertMaterial vertexColors={false} />
       </instancedMesh>
-      <instancedMesh ref={ringe} args={[undefined, undefined, felder.length]} geometry={ring} frustumCulled={false}>
+      <instancedMesh ref={ringe} args={[undefined, undefined, felder.length]} geometry={ring} frustumCulled>
         <meshLambertMaterial vertexColors={false} />
       </instancedMesh>
-      <mesh geometry={platten} renderOrder={4} frustumCulled={false}>
+      <mesh geometry={platten} renderOrder={4} frustumCulled>
         <meshBasicMaterial map={atlasDaten.textur} transparent depthWrite={false} toneMapped={false} />
       </mesh>
       <RepaintStand stand={stand} />
@@ -504,24 +522,20 @@ function RepaintStand({ stand }: { stand: number }) {
 /** Starttor an Feld 1. */
 function Starttor() {
   const teile = useMemo(() => startTor(), []);
-  const holz = useMemo(() => holzTextur(), []);
-  const messing = useMemo(() => messingTextur(), []);
-  useEffect(
-    () => () => {
-      teile.holz.dispose();
-      teile.messing.dispose();
-    },
-    [teile],
-  );
+  const tor = useMemo(() => {
+    const holz = mitFarbe(teile.holz, "#e0cfae");
+    const messing = mitFarbe(teile.messing, "#e8cf83");
+    const merged = mergeGeometries([holz, messing], false);
+    if (!merged) return holz;
+    holz.dispose();
+    messing.dispose();
+    return merged;
+  }, [teile]);
+  useEffect(() => () => tor.dispose(), [tor]);
   return (
-    <>
-      <mesh geometry={teile.holz}>
-        <meshLambertMaterial map={holz} color="#e0cfae" />
-      </mesh>
-      <mesh geometry={teile.messing}>
-        <meshLambertMaterial map={messing} color="#e8cf83" />
-      </mesh>
-    </>
+    <mesh geometry={tor}>
+      <meshLambertMaterial vertexColors />
+    </mesh>
   );
 }
 
@@ -529,42 +543,43 @@ function Starttor() {
 function Kulisse({ shadows }: { shadows: boolean }) {
   const steine = useMemo(() => kulisse(), []);
   const kammer = useMemo(() => schleusenKammer(), []);
-  const stein = useMemo(() => steinTextur(), []);
+  const kulisseGeometrie = useMemo(() => {
+    const kammerFarbe = mitFarbe(kammer, "#cfc6b6");
+    const merged = mergeGeometries([steine, kammerFarbe], false);
+    if (!merged) return steine;
+    steine.dispose();
+    kammerFarbe.dispose();
+    return merged;
+  }, [steine, kammer]);
 
-  useEffect(
-    () => () => {
-      steine.dispose();
-      kammer.dispose();
-    },
-    [steine, kammer],
-  );
+  useEffect(() => () => kulisseGeometrie.dispose(), [kulisseGeometrie]);
 
   return (
-    <>
-      <mesh geometry={steine} castShadow={shadows} receiveShadow>
-        <meshLambertMaterial vertexColors />
-      </mesh>
-      <mesh geometry={kammer}>
-        <meshLambertMaterial map={stein} color="#cfc6b6" />
-      </mesh>
-    </>
+    <mesh geometry={kulisseGeometrie} castShadow={shadows} receiveShadow>
+      <meshLambertMaterial vertexColors />
+    </mesh>
   );
 }
 
 /** Das Finale: Schleuse Horkheim mit Messingkranz im Wasser. */
 function Schleuse({ profile, shadows }: { profile: BrettProfile; shadows: boolean }) {
+  const ring = useMemo(() => {
+    const aussen = mitFarbe(new THREE.RingGeometry(0.075, 0.086, 40), BRASS);
+    const innen = mitFarbe(new THREE.RingGeometry(0.105, 0.112, 40), "#f2efe9");
+    const merged = mergeGeometries([aussen, innen], false);
+    if (!merged) return aussen;
+    aussen.dispose();
+    innen.dispose();
+    return merged;
+  }, []);
+  useEffect(() => () => ring.dispose(), [ring]);
   return (
     <group position={[BRETT_SCHLEUSE.x, BRETT_SCHLEUSE_Y - 0.004, BRETT_SCHLEUSE.z]} rotation={[0, 0.06, 0]}>
       <Suspense fallback={null}>
         <FinaleModel profile={profile} shadows={shadows} />
       </Suspense>
-      <mesh position={[0, 0.011, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
-        <ringGeometry args={[0.075, 0.086, 40]} />
-        <meshBasicMaterial color={BRASS} transparent opacity={0.75} depthWrite={false} />
-      </mesh>
-      <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
-        <ringGeometry args={[0.105, 0.112, 40]} />
-        <meshBasicMaterial color="#f2efe9" transparent opacity={0.3} depthWrite={false} />
+      <mesh geometry={ring} position={[0, 0.011, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={4}>
+        <meshBasicMaterial vertexColors transparent opacity={0.75} depthWrite={false} />
       </mesh>
     </group>
   );
@@ -578,51 +593,130 @@ function FinaleModel({ profile, shadows }: { profile: BrettProfile; shadows: boo
 
 const PLAYER_COLORS = ["#f6c453", "#7fd1c7", "#e09ac0"];
 
-/** Spielfigur: dunkler Fuß, farbiger Körper, heller Kopf – groß genug fürs Sofa. */
-function Figure({
-  figure,
-  color,
-  animating,
-}: {
-  figure: BrettLayout["figures"][number];
-  color: string;
-  animating: boolean;
-}) {
-  const body = useRef<THREE.Group>(null);
-  const ring = useRef<THREE.Mesh>(null);
-  const dust = useRef<THREE.Group>(null);
-  const geometrie = useMemo(() => figur(color), [color]);
-  const basis = figure.y + PLATE_TOP;
+function Schatten({ layout }: { layout: BrettLayout }) {
+  const mesh = useRef<THREE.InstancedMesh>(null);
+
+  useEffect(() => {
+    const node = mesh.current;
+    if (!node) return;
+    const dummy = new THREE.Object3D();
+    layout.figures.forEach((figure, index) => {
+      dummy.position.set(figure.x, figure.y + PLATE_TOP + 0.0014, figure.z);
+      dummy.rotation.set(-Math.PI / 2, 0, 0);
+      dummy.updateMatrix();
+      node.setMatrixAt(index, dummy.matrix);
+    });
+    node.instanceMatrix.needsUpdate = true;
+    node.computeBoundingSphere();
+  }, [layout.figures]);
+
+  return (
+    <instancedMesh
+      ref={mesh}
+      args={[undefined, undefined, layout.figures.length]}
+      frustumCulled
+      renderOrder={6}
+    >
+      <circleGeometry args={[0.031, 16]} />
+      <meshBasicMaterial color="#05070a" transparent opacity={0.45} depthWrite={false} />
+    </instancedMesh>
+  );
+}
+
+function Staub({ layout, animating }: { layout: BrettLayout; animating: boolean }) {
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  const active = layout.figures.find((figure) => figure.active) ?? null;
 
   useFrame((state) => {
-    const node = body.current;
+    const node = mesh.current;
     if (!node) return;
+    node.visible = Boolean(active && animating);
+    if (!active || !animating) return;
     const t = state.clock.elapsedTime;
-    const hop = figure.active && animating ? Math.abs(Math.sin(t * 3.2)) * 0.012 : 0;
-    // Auch in Ruhe atmet die Figur; das Bild steht nie ganz.
-    node.position.y = basis + hop + Math.sin(t * 1.8) * 0.0016;
-    if (ring.current) {
+    const hop = Math.abs(Math.sin(t * 3.2)) * 0.012;
+    const basis = active.y + PLATE_TOP;
+    const dummy = new THREE.Object3D();
+    [-0.018, 0.012, 0.026].forEach((x, index) => {
+      dummy.position.set(active.x + x, basis + 0.003 + index * 0.002 + hop * 0.4, active.z + 0.008);
+      dummy.updateMatrix();
+      node.setMatrixAt(index, dummy.matrix);
+    });
+    node.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <instancedMesh ref={mesh} args={[undefined, undefined, 3]} frustumCulled={false} visible={false}>
+      <circleGeometry args={[0.008, 10]} />
+      <meshBasicMaterial color="#d7c6a2" transparent opacity={0.26} depthWrite={false} />
+    </instancedMesh>
+  );
+}
+
+/** Drei Figurenfarben, je eine Instanzgruppe: drei Zeichenaufrufe statt sechs. */
+function Figuren({ layout, animating }: { layout: BrettLayout; animating: boolean }) {
+  const geometrien = useMemo(() => PLAYER_COLORS.map((color) => figur(color)), []);
+  const gruppen = useMemo(
+    () =>
+      PLAYER_COLORS.map((color, colorIndex) => ({
+        color,
+        geometry: geometrien[colorIndex],
+        figures: layout.figures.filter((_, index) => index % PLAYER_COLORS.length === colorIndex),
+      })),
+    [layout.figures, geometrien],
+  );
+  const meshes = useRef<Array<THREE.InstancedMesh | null>>([]);
+  const ring = useRef<THREE.Mesh>(null);
+  const active = layout.figures.find((figure) => figure.active) ?? null;
+
+  useEffect(() => () => geometrien.forEach((geometry) => geometry.dispose()), [geometrien]);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    const dummy = new THREE.Object3D();
+    gruppen.forEach((gruppe, groupIndex) => {
+      const mesh = meshes.current[groupIndex];
+      if (!mesh) return;
+      gruppe.figures.forEach((figure, index) => {
+        const hop = figure.active && animating ? Math.abs(Math.sin(t * 3.2)) * 0.012 : 0;
+        dummy.position.set(
+          figure.x,
+          figure.y + PLATE_TOP + hop + Math.sin(t * 1.8) * 0.0016,
+          figure.z,
+        );
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(index, dummy.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    });
+    if (ring.current && active) {
       const puls = 1 + Math.sin(t * 2.2) * 0.06;
-      ring.current.scale.setScalar(figure.active ? puls : 0.8);
+      ring.current.scale.setScalar(puls);
       const material = ring.current.material as THREE.MeshBasicMaterial;
-      material.opacity = figure.active ? 0.5 + Math.sin(t * 2.2) * 0.12 : 0.16;
-    }
-    if (dust.current) {
-      dust.current.visible = figure.active && animating;
-      dust.current.position.y = basis + hop * 0.4;
+      material.opacity = 0.5 + Math.sin(t * 2.2) * 0.12;
     }
   });
 
   return (
-    <group position={[figure.x, 0, figure.z]}>
-      <mesh position={[0, basis + 0.0014, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={6}>
-        <circleGeometry args={[0.031, 16]} />
-        <meshBasicMaterial color="#05070a" transparent opacity={0.45} depthWrite={false} />
-      </mesh>
-      {figure.active ? (
+    <>
+      <Schatten layout={layout} />
+      {gruppen.map((gruppe, groupIndex) => (
+        <instancedMesh
+          key={gruppe.color}
+          ref={(node) => {
+            meshes.current[groupIndex] = node;
+          }}
+          args={[undefined, undefined, Math.max(1, gruppe.figures.length)]}
+          geometry={gruppe.geometry}
+          frustumCulled={false}
+        >
+          <meshLambertMaterial vertexColors />
+        </instancedMesh>
+      ))}
+      {active ? (
         <mesh
           ref={ring}
-          position={[0, basis + 0.0018, 0]}
+          position={[active.x, active.y + PLATE_TOP + 0.0018, active.z]}
           rotation={[-Math.PI / 2, 0, 0]}
           renderOrder={7}
         >
@@ -636,36 +730,7 @@ function Figure({
           />
         </mesh>
       ) : null}
-      <group ref={body} position={[0, basis, 0]}>
-        <mesh geometry={geometrie}>
-          <meshLambertMaterial vertexColors />
-        </mesh>
-      </group>
-      {figure.active ? (
-        <group ref={dust} position={[0, basis, 0]} visible={false}>
-          {[-0.018, 0.012, 0.026].map((x, index) => (
-            <mesh key={x} position={[x, 0.003 + index * 0.002, 0.008]}>
-              <circleGeometry args={[0.008 + index * 0.002, 10]} />
-              <meshBasicMaterial color="#d7c6a2" transparent opacity={0.26} depthWrite={false} />
-            </mesh>
-          ))}
-        </group>
-      ) : null}
-    </group>
-  );
-}
-
-function Figuren({ layout, animating }: { layout: BrettLayout; animating: boolean }) {
-  return (
-    <>
-      {layout.figures.map((figure, index) => (
-        <Figure
-          key={figure.id}
-          figure={figure}
-          color={PLAYER_COLORS[index % PLAYER_COLORS.length]}
-          animating={animating}
-        />
-      ))}
+      <Staub layout={layout} animating={animating} />
     </>
   );
 }
@@ -679,39 +744,86 @@ function useEventClock(feedback: BrettFeedback | null, kind: BrettFeedbackKind) 
   return started;
 }
 
+const DIE_SIZE = 0.0104;
+const DIE_HALF = DIE_SIZE / 2;
+const PIP_RADIUS = 0.00072;
+const PIP_OFFSET = 0.0029;
+const PIP_FACES: Array<{
+  position: [number, number, number];
+  rotation: [number, number, number];
+  u: [number, number, number];
+  v: [number, number, number];
+  pips: Array<[number, number]>;
+}> = [
+  { position: [0, 0, DIE_HALF + 0.0002], rotation: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], pips: [[0, 0]] },
+  { position: [0, 0, -DIE_HALF - 0.0002], rotation: [0, Math.PI, 0], u: [-1, 0, 0], v: [0, 1, 0], pips: [[-1, -1], [1, 1]] },
+  { position: [DIE_HALF + 0.0002, 0, 0], rotation: [0, Math.PI / 2, 0], u: [0, 0, -1], v: [0, 1, 0], pips: [[-1, -1], [0, 0], [1, 1]] },
+  { position: [-DIE_HALF - 0.0002, 0, 0], rotation: [0, -Math.PI / 2, 0], u: [0, 0, 1], v: [0, 1, 0], pips: [[-1, -1], [-1, 1], [1, -1], [1, 1]] },
+  { position: [0, DIE_HALF + 0.0002, 0], rotation: [-Math.PI / 2, 0, 0], u: [1, 0, 0], v: [0, 0, -1], pips: [[-1, -1], [-1, 1], [0, 0], [1, -1], [1, 1]] },
+  { position: [0, -DIE_HALF - 0.0002, 0], rotation: [Math.PI / 2, 0, 0], u: [1, 0, 0], v: [0, 0, 1], pips: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]] },
+];
+
+/**
+ * Würfel ohne 30.000-Dreiecke-Modell: ein Kasten und 21 Punkte, zwei
+ * Zeichenaufrufe. Die Punkte sitzen fest am Kasten und drehen mit ihm.
+ */
 function DiceProp({
   placement,
-  profile,
-  shadows,
   feedback,
 }: {
   placement: BrettPlacement;
-  profile: BrettProfile;
-  shadows: boolean;
   feedback: BrettFeedback | null;
 }) {
-  const loaded = useBrettAsset("wuerfel", profile);
   const group = useRef<THREE.Group>(null);
+  const pips = useRef<THREE.InstancedMesh>(null);
   const started = useEventClock(feedback, "wurf");
+
+  useEffect(() => {
+    const mesh = pips.current;
+    if (!mesh) return;
+    const dummy = new THREE.Object3D();
+    let index = 0;
+    for (const face of PIP_FACES) {
+      for (const [x, y] of face.pips) {
+        dummy.position.set(
+          face.position[0] + face.u[0] * x * PIP_OFFSET + face.v[0] * y * PIP_OFFSET,
+          face.position[1] + face.u[1] * x * PIP_OFFSET + face.v[1] * y * PIP_OFFSET,
+          face.position[2] + face.u[2] * x * PIP_OFFSET + face.v[2] * y * PIP_OFFSET,
+        );
+        dummy.rotation.set(...face.rotation);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(index, dummy.matrix);
+        index += 1;
+      }
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  }, []);
 
   useFrame(() => {
     const node = group.current;
     if (!node) return;
     const elapsed = started.current > 0 ? performance.now() - started.current : Infinity;
     const t = Math.min(1, elapsed / 760);
-    node.position.set(placement.x, placement.y ?? 0, placement.z);
+    const basis = (placement.y ?? 0) + DIE_HALF;
+    node.position.set(placement.x, basis, placement.z);
     node.rotation.set(0, placement.rotationY, 0);
     if (elapsed < 760) {
-      node.position.y = (placement.y ?? 0) + Math.sin(Math.min(1, elapsed / 340) * Math.PI) * 0.06;
+      node.position.y = basis + Math.sin(Math.min(1, elapsed / 340) * Math.PI) * 0.06;
       node.rotation.y = placement.rotationY + t * Math.PI * 4;
       node.rotation.x = t * 0.5;
     }
   });
 
-  if (loaded.fallback === "silhouette") return null;
   return (
     <group ref={group}>
-      <ModelMeshes loaded={loaded} shadows={shadows} />
+      <mesh>
+        <boxGeometry args={[DIE_SIZE, DIE_SIZE, DIE_SIZE]} />
+        <meshLambertMaterial color="#f2efe9" />
+      </mesh>
+      <instancedMesh ref={pips} args={[undefined, undefined, 21]} frustumCulled={false}>
+        <circleGeometry args={[PIP_RADIUS, 6]} />
+        <meshBasicMaterial color="#15181c" />
+      </instancedMesh>
     </group>
   );
 }
@@ -902,12 +1014,13 @@ function StatsWatcher({
   const { gl } = useThree();
   const frames = useRef(0);
   const last = useRef(performance.now());
-
-  useEffect(() => {
-    onReady?.();
-  }, [onReady]);
+  const ready = useRef(false);
 
   useFrame(() => {
+    if (!ready.current) {
+      ready.current = true;
+      onReady?.();
+    }
     frames.current += 1;
     const now = performance.now();
     const span = now - last.current;
@@ -990,9 +1103,7 @@ function SceneContent({
         <Schleuse profile={profile} shadows={shadows} />
         <Figuren layout={layout} animating={animating} />
 
-        {layout.dice ? (
-          <DiceProp placement={layout.dice} profile={profile} shadows={shadows} feedback={feedback} />
-        ) : null}
+        {layout.dice ? <DiceProp placement={layout.dice} feedback={feedback} /> : null}
 
         {showCoin && layout.coins[0] ? (
           <CoinProp placement={layout.coins[0]} profile={profile} shadows={shadows} feedback={feedback} />
@@ -1041,7 +1152,7 @@ export default memo(function BrettScene(props: BrettSceneProps) {
   return (
     <Canvas
       frameloop={ambient ? "always" : "demand"}
-      dpr={props.renderScale}
+      dpr={Math.min(1.5, props.renderScale)}
       flat
       shadows={props.shadows ? { type: THREE.PCFShadowMap } : false}
       camera={{
@@ -1065,7 +1176,7 @@ export default memo(function BrettScene(props: BrettSceneProps) {
       style={{ width: "100%", height: "100%", display: "block" }}
     >
       <SceneContent {...props} animating={moving} />
-      <FramePump active={moving || ruhePumpe || ambient} />
+      <FramePump active={moving || ruhePumpe} />
     </Canvas>
   );
 });

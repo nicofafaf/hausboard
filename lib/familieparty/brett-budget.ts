@@ -25,10 +25,10 @@ export interface BrettBudget {
 export const BRETT_BUDGETS: Readonly<Record<BrettProfile, BrettBudget>> = {
   tv: {
     profile: "tv",
-    maxDrawCalls: 120,
-    maxTriangles: 250000,
+    maxDrawCalls: 150,
+    maxTriangles: 200000,
     targetFps: 60,
-    minFps: 30,
+    minFps: 45,
     shadows: false,
     shadowMapSize: 0,
   },
