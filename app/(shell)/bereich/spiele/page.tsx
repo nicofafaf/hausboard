@@ -54,9 +54,9 @@ export default async function GamesAreaPage() {
             <span className="stagepage__tile-kicker">Partie</span>
             <strong className="stagepage__tile-title">Wo liegt was?</strong>
           </Link>
-          <Link className="stagepage__tile" href="/wo-liegt-was?orte=5">
+          <Link className="stagepage__tile" href="/bereich/spiele/einzelspiel">
             <span className="stagepage__tile-kicker">Einzelspiel</span>
-            <strong className="stagepage__tile-title">Wo liegt was?</strong>
+            <strong className="stagepage__tile-title">Bibliothek</strong>
           </Link>
         </div>
 

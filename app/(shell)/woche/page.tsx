@@ -65,7 +65,6 @@ export default async function WeekPage() {
           <h2 className="panel__title">Diese Woche</h2>
           <span className="review__label">{review.weekKey}</span>
         </div>
-        <p className="review__message">{review.message}</p>
         {review.totalCount > 0 ? (
           <>
             <div className="review__stats">

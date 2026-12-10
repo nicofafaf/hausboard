@@ -54,7 +54,6 @@ export default async function SettingsPage({
 
         <section className="panel">
           <h2 className="panel__title">Licht</h2>
-          <p className="panel__meta">Einmal warmes Licht beim Öffnen, am TV ruhig.</p>
           <div className="settings__row">
             <LightToggle />
           </div>

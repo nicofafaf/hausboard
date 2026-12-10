@@ -49,6 +49,9 @@ import {
   buyFamiliePartyStar,
   markFamiliePartyPracticeSeen,
 } from "./familieparty/logic";
+import { isSoloGameId } from "./familieparty/solo";
+import { personalBest, writeFamilyPartyRecords } from "./familieparty/records";
+import type { FamilyMinigameEvaluation } from "./familieparty/minigames/types";
 import { isAnyGameId } from "./familieparty/minigames/catalog";
 import {
   addPlayer,
@@ -352,6 +355,54 @@ export async function familiepartyBuyAction(formData: FormData): Promise<void> {
       return room;
     }
   });
+}
+
+export async function saveSoloRecordAction(input: {
+  gameId: string;
+  value: number;
+  display: string;
+  unit: string;
+  better: "lower" | "higher";
+}): Promise<{ line: string | null; personal: string | null }> {
+  const me = await viewerPlayer();
+  if (!isSoloGameId(input.gameId)) return { line: null, personal: null };
+  const value = Number(input.value);
+  if (!Number.isFinite(value)) return { line: null, personal: null };
+  const evaluation: FamilyMinigameEvaluation = {
+    rows: [
+      {
+        playerId: me.id,
+        name: me.name,
+        score: value,
+        label: input.display,
+        valid: true,
+      },
+    ],
+    ranking: [me.id],
+    awards: {},
+    winnerIds: [me.id],
+    tiedTop: false,
+    solution: "",
+    coreValues: {
+      [me.id]: {
+        value,
+        display: input.display,
+        unit: input.unit,
+        better: input.better,
+      },
+    },
+  };
+  const written = writeFamilyPartyRecords({
+    gameId: input.gameId,
+    partyId: "solo",
+    at: Date.now(),
+    evaluation,
+  });
+  const own = personalBest(input.gameId, me.id);
+  return {
+    line: written.line,
+    personal: own ? `${own.value} ${own.unit}`.trim() : null,
+  };
 }
 
 export async function familiepartyStarAction(formData: FormData): Promise<void> {

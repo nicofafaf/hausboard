@@ -98,9 +98,6 @@ export default async function ShoppingPage({
 
       <section className="panel">
         <h2 className="panel__title">Etwas ergänzen</h2>
-        <p className="panel__meta">
-          Kurz eintragen, fertig. Wer es besorgt, hakt es ab – der Rest sieht es sofort.
-        </p>
         <form action={addShoppingItemAction} className="shop__add">
           <label className="shop__field" htmlFor="shop-name">
             <span>Was?</span>

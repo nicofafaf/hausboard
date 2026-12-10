@@ -3288,3 +3288,268 @@ body:has(.stage) .tabbar {
     min-height: 44px;
   }
 }
+
+/* Einzelspiel-Bibliothek: große Kacheln mit Bild, Name und Rekord. */
+.solo-library {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 1100px) {
+  .solo-library {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.solo-tile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 180px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  border-radius: 18px;
+  background: #0b0d10;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.solo-tile__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+}
+
+.solo-tile__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 13, 16, 0.1), rgba(11, 13, 16, 0.92));
+}
+
+.solo-tile__body {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 18px;
+}
+
+.solo-tile__title {
+  font-family: var(--font-head);
+  font-size: clamp(22px, 2vw, 30px);
+}
+
+.solo-tile__record {
+  font-size: 14px;
+  color: var(--brass);
+}
+
+.solo-library__tv {
+  margin: 18px 0 0;
+}
+
+/* Einzelspiel: Bühne oben, Steuerung unten, Ergebnis statt Steuerung. */
+.solo {
+  display: grid;
+  gap: 18px;
+}
+
+.solo__stage,
+.solo__pad,
+.solo__result {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid rgba(201, 162, 39, 0.24);
+  border-radius: 18px;
+  background: rgba(11, 13, 16, 0.72);
+}
+
+.solo__kicker {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.solo__headline {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(28px, 3vw, 40px);
+  color: var(--ink);
+}
+
+.solo__instruction {
+  margin: 0;
+  font-size: clamp(18px, 1.6vw, 24px);
+  color: var(--ink);
+}
+
+.solo__detail,
+.solo__hint {
+  margin: 0;
+  color: var(--muted);
+}
+
+.solo__count {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 64px;
+  line-height: 1;
+  color: var(--brass);
+}
+
+.solo__clock {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 28px;
+  color: var(--ink);
+}
+
+.solo__cells {
+  display: grid;
+  gap: 8px;
+}
+
+.solo__cell {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  padding: 8px;
+  border: 1px solid rgba(201, 162, 39, 0.2);
+  border-radius: 12px;
+  background: rgba(201, 162, 39, 0.06);
+  font-size: 18px;
+  text-align: center;
+}
+
+.solo__cell.is-good {
+  border-color: rgba(201, 162, 39, 0.7);
+  background: rgba(201, 162, 39, 0.18);
+}
+
+.solo__cell.is-bad {
+  border-color: rgba(180, 80, 60, 0.6);
+}
+
+.solo__sluice {
+  display: grid;
+  gap: 10px;
+}
+
+.solo__chamber {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.solo__bar {
+  display: block;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.12);
+}
+
+.solo__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--brass);
+}
+
+.solo__players,
+.solo__result-rows {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.solo__players li,
+.solo__result-rows li {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  font-size: 18px;
+}
+
+.solo__task {
+  display: grid;
+  gap: 12px;
+}
+
+.solo__status {
+  margin: 0;
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.solo__big {
+  min-height: 64px;
+  font-size: 20px;
+}
+
+.solo__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.solo__form {
+  display: flex;
+  gap: 10px;
+}
+
+.solo__form input {
+  flex: 1;
+  min-height: 48px;
+}
+
+.solo__output {
+  font-family: var(--font-head);
+  font-size: 28px;
+  color: var(--brass);
+}
+
+.solo__slider {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.solo__slider output {
+  font-family: var(--font-head);
+  font-size: 28px;
+}
+
+.solo__cellbtn {
+  min-height: 56px;
+}
+
+.solo__record {
+  margin: 0;
+  color: var(--brass);
+}
+
+.solo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .solo__chamber {
+    grid-template-columns: 80px 1fr;
+  }
+
+  .solo__chamber-value {
+    grid-column: 1 / -1;
+  }
+}

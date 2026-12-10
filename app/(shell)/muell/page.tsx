@@ -262,9 +262,6 @@ export default async function WastePage({
               ))}
             </div>
           </div>
-          <p className="waste-next__hint">
-            Abends an die Straße stellen, wenn die Tonne morgens geleert wird.
-          </p>
         </section>
       ) : (
         <p className="notice">
