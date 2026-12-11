@@ -105,8 +105,14 @@ export default async function DevFamiliePartyPage({
   const sofort = params.lobby !== "1";
   const dauer = Number(typeof params.dauer === "string" ? params.dauer : 20);
 
-  let code = store.__fpDevCode ?? null;
-  if (params.neu === "1" || !code || !getRoom(code)) code = neuenRaum(anzahl, sofort, dauer);
+  const codeParam = typeof params.code === "string" ? params.code.replace(/\D/g, "").slice(0, 6) : "";
+  let code: string;
+  if (codeParam && getRoom(codeParam)) {
+    code = codeParam;
+  } else {
+    code = store.__fpDevCode ?? neuenRaum(anzahl, sofort, dauer);
+    if (params.neu === "1" || !getRoom(code)) code = neuenRaum(anzahl, sofort, dauer);
+  }
   if (aktion === "start") {
     const room = getRoom(code);
     if (room?.phase === "lobby") startGame(code, room.hostId);
@@ -366,10 +372,13 @@ export default async function DevFamiliePartyPage({
   );
   if (only === "tv") return tv;
   if (only === "pad") {
+    const me = typeof params.me === "string" && frisch.players.some((player) => player.id === params.me)
+      ? params.me
+      : "p:ada";
     return (
       <FamiliePartyPad
-        room={publicRoom(frisch, "play", now, "p:ada")}
-        meId="p:ada"
+        room={publicRoom(frisch, "play", now, me)}
+        meId={me}
         isHost
         code={code}
         zollAction={familiepartyTvZollAction}

@@ -24,32 +24,37 @@ export interface SoloGame {
   alt: string;
 }
 
-/** Die fünf Flaggschiffe mit je einem echten Foto aus dem Repo. */
+/** Die sechs Heilbronn-Spiele mit je einem echten Foto aus dem Repo. */
 export const SOLO_GAMES: SoloGame[] = [
   {
-    id: "schleusenwaerter",
-    image: "/images/wo-liegt-was/places/dach-stuttgart.jpg",
-    alt: "Blick über Stuttgart am Abend",
+    id: "zweirad-gang",
+    image: "/images/wo-liegt-was/places/local-neckarsulm.jpg",
+    alt: "Blick über Neckarsulm",
   },
   {
-    id: "glockentakt",
-    image: "/images/wo-liegt-was/places/dach-heidelberg.jpg",
-    alt: "Blick über Heidelberg am Abend",
+    id: "schleuse-waerter",
+    image: "/images/wo-liegt-was/places/local-horkheim.jpg",
+    alt: "Blick über Horkheim an der Schleuse",
   },
   {
-    id: "basstakt",
-    image: "/images/wo-liegt-was/places/dach-freiburg.jpg",
-    alt: "Blick über Freiburg am Abend",
+    id: "glocken-takt",
+    image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
+    alt: "Blick über Heilbronn",
   },
   {
-    id: "blitzduell",
-    image: "/images/wo-liegt-was/places/dach-munich.jpg",
-    alt: "Blick über München am Abend",
+    id: "boot-parcours",
+    image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
+    alt: "Der Neckar bei Heilbronn",
   },
   {
-    id: "blindstopp",
-    image: "/images/wo-liegt-was/places/dach-nuremberg.jpg",
-    alt: "Blick über Nürnberg am Abend",
+    id: "turm-blick",
+    image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
+    alt: "Aussicht über Heilbronn",
+  },
+  {
+    id: "labor-mix",
+    image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
+    alt: "Heilbronn am Neckar",
   },
 ];
 

@@ -16,6 +16,8 @@ import {
   soloTv,
   startSoloRun,
 } from "@/lib/familieparty/solo";
+import HeilbronnStage from "./HeilbronnStage";
+import { MixPad, SteerPad } from "./HeilbronnPads";
 import type {
   FamilyMinigameEvaluation,
   FamilyMinigameId,
@@ -113,7 +115,9 @@ export function SoloMinigame({
           </p>
         )}
 
-        {tv.cells.length > 0 ? (
+        {tv.scene ? <HeilbronnStage view={tv} /> : null}
+
+        {!tv.scene && tv.cells.length > 0 ? (
           <div
             className="solo__cells"
             style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(6, tv.columns))}, minmax(0, 1fr))` }}
@@ -140,7 +144,7 @@ export function SoloMinigame({
           </div>
         ) : null}
 
-        {tv.players.length > 0 ? (
+        {!tv.scene && tv.players.length > 0 ? (
           <ul className="solo__players">
             {tv.players.map((player) => (
               <li key={player.playerId}>
@@ -209,6 +213,14 @@ function PhoneTask({
 
   const disabled = task.disabled;
 
+  if (task.mode === "steer") {
+    return <SteerPad task={task} onSend={onInput} />;
+  }
+
+  if (task.mode === "mix") {
+    return <MixPad task={task} onSend={onInput} />;
+  }
+
   if (task.mode === "tap") {
     return (
       <div className="solo__task">
@@ -236,7 +248,7 @@ function PhoneTask({
           </div>
         ) : (
           <button type="button" className="btn solo__big" disabled={disabled} onClick={() => onInput({ kind: "tap" })}>
-            {task.phase === "task" ? "JETZT TIPPEN" : "Bereit"}
+            {task.tapLabel ?? (task.phase === "task" ? "JETZT TIPPEN" : "Bereit")}
           </button>
         )}
       </div>
@@ -347,7 +359,8 @@ function PhoneTask({
               disabled={disabled}
               onClick={() => onInput({ kind: "cell", value: option.id, index: Number(option.id) })}
             >
-              {option.label}
+              {option.image ? <img src={option.image.src} alt={option.image.alt} loading="lazy" /> : null}
+              <span>{option.label}</span>
             </button>
           ))}
         </div>

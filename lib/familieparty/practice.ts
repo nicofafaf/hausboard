@@ -37,7 +37,7 @@ export const PRACTICE_GAMES: PracticeGame[] = FAMILY_MINIGAME_ACTIVE_IDS.map((id
 export function practiceGame(id: FamilyMinigameId): PracticeGame {
   const known = PRACTICE_GAMES.find((game) => game.id === id);
   if (known) return known;
-  // Auch Spiele außerhalb der fünf Flaggschiffe können geübt werden.
+  // Auch Spiele außerhalb der sechs aktiven Heilbronn-Spiele können geübt werden.
   const meta = familyMinigameMeta(id);
   return {
     id,

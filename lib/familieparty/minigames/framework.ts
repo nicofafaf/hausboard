@@ -86,15 +86,26 @@ export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
   "karte-29-neckarsteg-pegelduell",
   "karte-30-wartberg-gipfelduell",
   "schleuse-horkheim",
+  "zweirad-gang",
+  "schleuse-waerter",
+  "glocken-takt",
+  "boot-parcours",
+  "turm-blick",
+  "labor-mix",
 ];
 
-/** Die fünf Flaggschiffe ersetzen die alten Platzhalter im Partiemodus. */
+/**
+ * Die sechs Heilbronn-Spiele ersetzen die allgemeinen Platzhalter in der
+ * Auswahl. Die alten acht und die fünf Flaggschiffe bleiben im Code und
+ * sind weiterhin über ihre IDs erreichbar; sie werden nur nicht mehr gezogen.
+ */
 export const FAMILY_MINIGAME_ACTIVE_IDS: FamilyMinigameId[] = [
-  "schleusenwaerter",
-  "glockentakt",
-  "basstakt",
-  "blitzduell",
-  "blindstopp",
+  "zweirad-gang",
+  "schleuse-waerter",
+  "glocken-takt",
+  "boot-parcours",
+  "turm-blick",
+  "labor-mix",
 ];
 
 export const FAMILY_MINIGAME_CHOICE_MS = 8_000;
@@ -168,7 +179,19 @@ export function pickFamilyMinigameChoices(
     const id = candidates[Math.floor(random() * candidates.length)];
     if (id) picked.push(id);
   }
-  return picked.slice(0, 3);
+  // Die sechs Heilbronn-Spiele haben alle dieselbe Form. Dann füllt die Wahl
+  // mit weiteren noch nicht gezeigten Karten auf, statt nur eine anzubieten.
+  const limit = Math.min(3, poolIds.length);
+  if (picked.length < limit) {
+    const fresh = poolIds.filter((id) => !picked.includes(id) && !history.includes(id));
+    const fallback = fresh.length > 0 ? fresh : poolIds.filter((id) => !picked.includes(id));
+    while (picked.length < limit && fallback.length > 0) {
+      const index = Math.floor(random() * fallback.length);
+      const [id] = fallback.splice(Math.min(fallback.length - 1, Math.max(0, index)), 1);
+      if (id) picked.push(id);
+    }
+  }
+  return picked.slice(0, limit);
 }
 
 /** Wählt ein noch nicht gespieltes Flaggschiff; nach fünf Spielen beginnt ein Zyklus. */

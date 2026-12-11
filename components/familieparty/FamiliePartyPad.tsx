@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
   familiepartyBetAction,
   familiepartyBuyAction,
@@ -26,13 +26,14 @@ import {
 } from "@/lib/gameActions";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import type { FamiliePartyItemId, FamiliePartyKeys } from "@/lib/games/types";
-import type { FamilyMinigamePhoneTask } from "@/lib/familieparty/minigames/types";
+import type { FamilyMinigameInput, FamilyMinigamePhoneTask } from "@/lib/familieparty/minigames/types";
 import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
 import FamiliePartyCard from "@/components/familieparty/FamiliePartyCard";
 import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
 import HandkartenLeiste from "@/components/familieparty/HandkartenLeiste";
 import RacePad from "./RacePad";
 import SchleusePad from "./schleuse/SchleusePad";
+import { MixPad, SteerPad } from "./HeilbronnPads";
 import RecordTone from "./RecordTone";
 import FeedbackSchalter from "./FeedbackSchalter";
 import { useFeedback, useVibration } from "./useFeedback";
@@ -349,6 +350,17 @@ function useClock(active: boolean): number {
 }
 
 function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: string }) {
+  const [, startTransition] = useTransition();
+  const sendInput = (input: FamilyMinigameInput) => {
+    const data = new FormData();
+    data.set("code", code);
+    data.set("kind", input.kind);
+    if (input.value !== undefined) data.set("value", String(input.value));
+    if (input.index !== undefined) data.set("index", String(input.index));
+    startTransition(async () => {
+      await familiepartyMinigameInputAction(data);
+    });
+  };
   const [number, setNumber] = useState("");
   const [slider, setSlider] = useState(5);
   const [estimate, setEstimate] = useState("");
@@ -362,6 +374,8 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
 
   if (task.mode === "race") return <RacePad task={task} code={code} />;
   if (task.sluice) return <SchleusePad task={task} code={code} />;
+  if (task.mode === "steer") return <SteerPad task={task} onSend={sendInput} />;
+  if (task.mode === "mix") return <MixPad task={task} onSend={sendInput} />;
 
   if (task.mode === "tap") {
     return (
@@ -403,7 +417,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
             <input type="hidden" name="code" value={code} />
             <input type="hidden" name="kind" value="tap" />
             <button type="submit" className="btn gamepad__primary fp-pad__bigtap" disabled={task.disabled}>
-              {task.phase === "task" ? "JETZT TIPPEN" : "Bereit"}
+              {task.tapLabel ?? (task.phase === "task" ? "JETZT TIPPEN" : "Bereit")}
             </button>
           </form>
         )}
@@ -632,10 +646,13 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
               <input type="hidden" name="value" value={option.id} />
               <button
                 type="submit"
-                className={zones ? "btn gamepad__primary fp-pad__zone" : "btn btn--quiet"}
+                className={zones ? "btn gamepad__primary fp-pad__zone" : "btn btn--quiet fp-pad__choice-photo"}
                 disabled={task.disabled}
               >
-                {option.label}
+                {option.image ? (
+                  <img src={option.image.src} alt={option.image.alt} loading="lazy" />
+                ) : null}
+                <span>{option.label}</span>
               </button>
             </form>
           ))}

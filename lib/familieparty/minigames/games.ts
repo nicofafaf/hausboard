@@ -1,7 +1,7 @@
 /**
- * Die FamilieParty-Minispiele: acht Bestandsmodule plus fünf Flaggschiffe.
- * Jedes Modul kennt nur seinen eigenen Zustand und liefert getrennte
- * TV-/Handy-Sichten. Punkte vergibt der Rahmen.
+ * Die FamilieParty-Minispiele: Bestandsmodule, fünf Flaggschiffe und die
+ * sechs Heilbronn-Spiele. Jedes Modul kennt nur seinen eigenen Zustand und
+ * liefert getrennte TV-/Handy-Sichten. Punkte vergibt der Rahmen.
  */
 import type {
   FamilyMinigameContext,
@@ -19,6 +19,7 @@ import type {
 } from "./types";
 import { scoreRows } from "./scoring";
 import { FLAGSHIP_MODULES } from "./flagship";
+import { HEILBRONN_MODULES } from "./minigame-heilbronn";
 import schleuseHorkheim from "./schleuse-horkheim";
 import { RACE_MODULES } from "./race";
 import hafenBlitz from "./minigame-01-hafen-blitz";
@@ -1005,6 +1006,7 @@ const BASE_MINIGAME_MODULES = {
   gedaechtniswette,
   ...FLAGSHIP_MODULES,
   ...RACE_MODULES,
+  ...HEILBRONN_MODULES,
 } as const;
 
 /** Weitere Karten derselben Spielidee: keine neuen Module, nur neue Kartenflächen. */

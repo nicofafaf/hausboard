@@ -69,6 +69,7 @@ import {
   familiePartyItemPrice,
 } from "./items";
 import {
+  FAMILY_MINIGAME_ACTIVE_IDS,
   FAMILY_MINIGAME_BETTING_MS,
   FAMILY_MINIGAME_CHOICE_MS,
   FAMILY_MINIGAME_IDS,
@@ -2014,7 +2015,9 @@ export function startFamiliePartyMinigame(
   const history = [...(room.minigameHistory ?? [])];
   if (history.length >= FAMILY_MINIGAME_IDS.length) history.length = 0;
   const choiceEnabled = options.choice ?? false;
-  const choiceIds = choiceEnabled ? pickFamilyMinigameChoices(history, random) : [];
+  const choiceIds = choiceEnabled
+    ? pickFamilyMinigameChoices(history, random, FAMILY_MINIGAME_ACTIVE_IDS)
+    : [];
   const gameId = forcedGameId ?? choiceIds[0] ?? pickFamilyMinigame(history, random);
   const setup = minigameSetup(room, random);
   const offer = options.practice ?? false;

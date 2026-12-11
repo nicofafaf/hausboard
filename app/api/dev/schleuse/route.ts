@@ -10,6 +10,7 @@ import {
   startFamiliePartyMinigame,
 } from "@/lib/familieparty/logic";
 import { addPlayer, mutateRoom, openRoom, viewRoom } from "@/lib/games/runtime";
+import type { FamilyMinigameId } from "@/lib/familieparty/minigames/types";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
     playerId?: string;
     action?: "hold" | "release";
     practice?: boolean;
+    game?: FamilyMinigameId;
   };
 
   if (body.op === "aufbau") {
@@ -53,7 +55,7 @@ export async function POST(request: Request) {
           Date.now() - 14_000,
           () => 0.37,
           "feld",
-          "schleuse-horkheim",
+          body.game ?? "schleuse-horkheim",
           { practice: true },
         );
         return decideFamiliePartyPractice(offered, current.hostId, "ueben", Date.now() - 8_500);
@@ -65,7 +67,7 @@ export async function POST(request: Request) {
         Date.now() - 8_200,
         () => 0.37,
         "feld",
-        "schleuse-horkheim",
+        body.game ?? "schleuse-horkheim",
       );
     });
     if (!started) return Response.json({ error: "Raum fehlt" }, { status: 500 });

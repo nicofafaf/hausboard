@@ -6153,3 +6153,573 @@ nextjs-portal {
 .fp-live__fallback .is-active path {
   stroke-width: 0.01;
 }
+
+/* Sechs Heilbronn-Spiele: Bühne am TV und große Steuerung am Handy. */
+.hb-stage {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+}
+
+.hb-stage__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.hb-stage__head h3 {
+  margin: 0;
+  color: #f4e9d6;
+  font-family: var(--font-head);
+  font-size: clamp(28px, 2.4vw, 38px);
+  line-height: 1;
+}
+
+.hb-stage__head p {
+  margin: 4px 0 0;
+  color: #c9d8d2;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.hb-stage__round {
+  color: #f0a94a;
+  font-size: 28px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hb-stage__visual {
+  position: relative;
+  height: clamp(150px, 25vh, 210px);
+  overflow: hidden;
+  border: 1px solid rgba(143, 211, 189, 0.38);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #16222b, #0c1217);
+}
+
+.hb-stage__rows {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hb-row {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(200, 169, 126, 0.3);
+  border-radius: 12px;
+  background: rgba(24, 30, 37, 0.94);
+  font-size: 28px;
+  line-height: 1.12;
+}
+
+.hb-row.is-good { border-color: #5e9c8b; }
+.hb-row.is-bad { border-color: #d77b62; }
+.hb-row.is-done { border-color: rgba(240, 169, 74, 0.8); }
+
+.hb-row__top {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.hb-row__top strong,
+.hb-row__top b {
+  overflow: hidden;
+  font-size: 28px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hb-row__top b { color: #f0a94a; }
+
+.hb-row__track {
+  position: relative;
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hb-row__track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #8fd3bd;
+}
+
+.hb-row.is-bad .hb-row__track > span { background: #d77b62; }
+.hb-row.is-good .hb-row__track > span { background: #f0a94a; }
+
+.hb-row__track > i {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 4px;
+  border-radius: 2px;
+  background: #fff4e0;
+}
+
+.hb-row__status {
+  overflow: hidden;
+  color: #c9d8d2;
+  font-size: 28px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Zweirad: Straße und Drehzahlband */
+.hb-stage--zweirad .hb-stage__visual {
+  background:
+    linear-gradient(180deg, rgba(240, 169, 74, 0.2), transparent 38%),
+    linear-gradient(180deg, #1c2730 0 52%, #2a211b 52% 100%);
+}
+
+.hb-road { position: absolute; inset: 52% 0 0; overflow: hidden; }
+
+.hb-road__line {
+  position: absolute;
+  top: 34%;
+  left: -20%;
+  width: 140%;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, #f4e9d6 0 46px, transparent 46px 92px);
+  animation: hb-road-run 1.1s linear infinite;
+}
+
+.hb-road__part {
+  position: absolute;
+  bottom: 12px;
+  color: #b8a48e;
+  font-size: 28px;
+  font-weight: 800;
+  opacity: 0.8;
+}
+
+.hb-road__part--a { left: 6%; }
+.hb-road__part--b { left: 42%; }
+.hb-road__part--c { right: 8%; }
+
+.hb-gauge {
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  display: grid;
+  width: 130px;
+  height: 130px;
+  place-items: center;
+  border: 3px solid #f4e9d6;
+  border-radius: 50%;
+  background: #101820;
+}
+
+.hb-gauge__needle {
+  position: absolute;
+  bottom: 50%;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 48px;
+  border-radius: 3px;
+  background: #f0a94a;
+  transform-origin: 50% 100%;
+  transition: transform 120ms linear;
+}
+
+.hb-gauge__band {
+  position: absolute;
+  top: 8px;
+  width: 18px;
+  height: 34px;
+  border-radius: 4px;
+  background: #8fd3bd;
+  transform: translateX(-50%) rotate(28deg);
+}
+
+.hb-gauge b {
+  margin-top: 70px;
+  color: #f4e9d6;
+  font-size: 28px;
+}
+
+/* Schleuse: vier Kammern und eine Marke */
+.hb-water {
+  position: absolute;
+  inset: 16px 18px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  padding-top: 20px;
+  border-bottom: 4px solid #c8a97e;
+}
+
+.hb-water__tank {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid #8fa9b8;
+  border-radius: 8px 8px 2px 2px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.hb-water__fill {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(180deg, #62b8d8, #1f6a8c);
+  transition: height 100ms linear;
+}
+
+.hb-water__mark {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  border-top: 3px dashed #f0a94a;
+  color: #f0a94a;
+  font-size: 28px;
+  font-weight: 800;
+  text-align: right;
+  transform: translateY(50%);
+}
+
+/* Glocken: Turm, Glocke, Klöppel */
+.hb-bell {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #24323c, #10161b);
+}
+
+.hb-bell__tower {
+  position: absolute;
+  bottom: 0;
+  width: 210px;
+  height: 70%;
+  border: 4px solid #6f5b46;
+  border-bottom: 0;
+  border-radius: 100px 100px 0 0;
+  background: repeating-linear-gradient(90deg, #3a2e25 0 22px, #2a211b 22px 44px);
+}
+
+.hb-bell__body {
+  position: relative;
+  z-index: 1;
+  width: 110px;
+  height: 96px;
+  margin-top: -10px;
+  border-radius: 50% 50% 16% 16%;
+  background: linear-gradient(180deg, #f0c16a, #9b6a25);
+  box-shadow: inset 0 -10px 18px rgba(0, 0, 0, 0.35);
+}
+
+.hb-bell__clapper {
+  position: absolute;
+  z-index: 2;
+  top: 56%;
+  width: 8px;
+  height: 70px;
+  border-radius: 4px;
+  background: #f4e9d6;
+  transform-origin: 50% 0;
+  transition: transform 90ms linear;
+}
+
+.hb-bell__clapper::after {
+  position: absolute;
+  bottom: -10px;
+  left: -8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f4e9d6;
+  content: "";
+}
+
+.hb-bell__sound {
+  position: absolute;
+  right: 24px;
+  bottom: 18px;
+  color: #f0a94a;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+/* Boot: drei Bahnen */
+.hb-river {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(180deg, rgba(98, 184, 216, 0.15) 0 2px, transparent 2px 18px),
+    linear-gradient(180deg, #12364a, #081b26);
+}
+
+.hb-river__lane {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 33.3%;
+  border-bottom: 2px solid rgba(143, 211, 189, 0.35);
+}
+
+.hb-river__lane:nth-child(1) { top: 0; }
+.hb-river__lane:nth-child(2) { top: 33.3%; }
+.hb-river__lane:nth-child(3) { top: 66.6%; }
+
+.hb-river__lane b {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  color: rgba(244, 233, 214, 0.65);
+  font-size: 28px;
+}
+
+.hb-river__boat {
+  position: absolute;
+  z-index: 2;
+  color: #f0a94a;
+  font-size: 46px;
+  line-height: 1;
+  text-shadow: 0 0 8px #000;
+  transform: translate(-50%, -50%);
+  transition: left 120ms linear, top 120ms linear;
+}
+
+.hb-river__boat.is-bad { color: #d77b62; }
+
+/* Turm: die Aussicht groß */
+.hb-view {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.hb-view img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hb-view figcaption {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(9, 15, 20, 0.8);
+  color: #f4e9d6;
+  font-size: 28px;
+}
+
+.hb-view__frame {
+  position: absolute;
+  inset: 14px;
+  border: 4px solid rgba(244, 233, 214, 0.7);
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 8px rgba(9, 15, 20, 0.25);
+}
+
+/* Labor: Ziel, Glas, Mischung */
+.hb-lab {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(143, 211, 189, 0.16), transparent 45%),
+    #121c23;
+}
+
+.hb-lab__target,
+.hb-lab__glass {
+  display: grid;
+  width: 110px;
+  height: 130px;
+  place-items: center;
+  border: 3px solid #f4e9d6;
+  border-radius: 10px 10px 16px 16px;
+  color: #101820;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.hb-lab__plus {
+  color: #f4e9d6;
+  font-size: 46px;
+}
+
+.hb-lab__glass {
+  overflow: hidden;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hb-lab__glass > span {
+  align-self: end;
+  width: 100%;
+  height: 82%;
+}
+
+.hb-lab__caption {
+  position: absolute;
+  right: 18px;
+  bottom: 12px;
+  color: #c9d8d2;
+  font-size: 28px;
+}
+
+/* Handy: zwei Steuertasten, zwei Schieber, Bildkarten */
+.hb-pad__steer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.hb-pad__steerbtn {
+  min-height: 96px;
+  font-size: 30px;
+}
+
+.hb-pad__target {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: #f4e9d6;
+  font-size: 28px;
+}
+
+.hb-pad__swatch {
+  display: inline-block;
+  width: 52px;
+  height: 52px;
+  border: 3px solid #f4e9d6;
+  border-radius: 8px;
+}
+
+.hb-pad__slider {
+  display: grid;
+  gap: 6px;
+  color: #f4e9d6;
+  font-size: 28px;
+}
+
+.hb-pad__slider > span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.hb-pad__slider input {
+  width: 100%;
+  height: 44px;
+}
+
+.fp-pad__choice-photo {
+  display: grid;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px;
+}
+
+.fp-pad__choice-photo img,
+.solo__cellbtn img {
+  width: 100%;
+  height: 86px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+@keyframes hb-road-run {
+  from { transform: translateX(0); }
+  to { transform: translateX(92px); }
+}
+
+@media (max-width: 820px) {
+  .hb-stage__rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-road__line,
+  .hb-gauge__needle,
+  .hb-water__fill,
+  .hb-bell__clapper,
+  .hb-river__boat {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Lesbarkeit der neuen Bühne: im Minispiel keine Schrift unter 28 px. */
+.fp-game .fp-game__kicker,
+.fp-game .fp-game__clock,
+.fp-game .fp-game__instruction,
+.fp-game .fp-game__detail,
+.fp-game .fp-game__hint,
+.fp-game .fp-game__solution,
+.fp-game .fp-game__record,
+.fp-game .fp-game__players li,
+.fp-game .fp-game__result li,
+.fp-game .fp-practice-band,
+.fp-game .fp-practice-result,
+.fp-game .fp-practice-offer {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.fp-game h2 {
+  font-size: clamp(34px, 3.4vw, 52px);
+}
+
+/* Die TV-Bühne bleibt bei 1280×720 ohne Scrollen. */
+.game-tv {
+  box-sizing: border-box;
+  max-height: 100vh;
+}
+
+.hb-water__gate {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  width: 12%;
+  height: 100%;
+  border: 4px solid #c8a97e;
+  border-bottom: 0;
+  background: repeating-linear-gradient(0deg, rgba(200, 169, 126, 0.45) 0 12px, transparent 12px 24px);
+  transform-origin: bottom;
+}
+
+.hb-water__gate--left { left: 0; }
+.hb-water__gate--right { right: 0; }
+
+.hb-river__hazard {
+  position: absolute;
+  z-index: 1;
+  color: #d8c7a8;
+  font-size: 34px;
+  line-height: 1;
+  text-shadow: 0 0 10px #000;
+  transform: translate(-50%, -50%);
+}
+
+/* Turm-Blick: die Aussicht bekommt den meisten Platz. */
+.hb-stage--turm .hb-stage__head { display: none; }
+.hb-stage--turm .hb-stage__visual { height: clamp(240px, 36vh, 280px); }
+.hb-stage--turm .hb-view figcaption { font-size: 28px; }
+
+.hb-river__lane b { right: 12px; left: auto; }
+
+.hb-river__lane b { display: none; }

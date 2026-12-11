@@ -21,6 +21,7 @@ import HandkartenReveal from "@/components/familieparty/HandkartenReveal";
 import { minigameCardByTitle } from "@/lib/familieparty/cards";
 import RaceStage from "./RaceStage";
 import SchleuseStage from "./schleuse/SchleuseStage";
+import HeilbronnStage from "./HeilbronnStage";
 import RecordTone from "./RecordTone";
 import ZugSequenz from "./ZugSequenz";
 import BrettLive from "./brett3d/BrettLive";
@@ -677,6 +678,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
   const showTimeBar =
     meta.form === "time" &&
     !tv?.sluice &&
+    !tv?.scene &&
     !countdown &&
     (game.status === "lauf" || game.status === "uebung") &&
     !game.practice?.result;
@@ -770,7 +772,17 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
           )}
         </>
       ) : tv && !(inPractice && game.practice?.result) ? (
-        tv.sluice ? (
+        tv.scene ? (
+          <>
+            <HeilbronnStage view={tv} />
+            {countdown ? (
+              <p className="fp-game__countdown" aria-live="assertive">
+                {secondsLeft(game.countdownEndsAt, now)}
+              </p>
+            ) : null}
+            {!countdown && tv.solution ? <p className="fp-game__solution">Auflösung: {tv.solution}</p> : null}
+          </>
+        ) : tv.sluice ? (
           <SchleuseStage
             view={tv.sluice}
             phase={game.status === "ergebnis" ? "result" : countdown ? "countdown" : "task"}

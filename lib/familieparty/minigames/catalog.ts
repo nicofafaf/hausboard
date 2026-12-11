@@ -391,6 +391,43 @@ export const FAMILY_MINIGAME_META: Record<FamilyMinigameId, FamilyMinigameMeta> 
     practiceMs: 15_000,
     goal: "Im echten Spiel zählt die Höhe nach achtzehn schnellen Griffen.",
   },
+  /* Sechs Heilbronn-Spiele: dieselbe Wirtschaft, eigene Bühne. */
+  "zweirad-gang": {
+    form: "time",
+    duelCapable: true,
+    metric: metric("abweichung", "Abweichung beim Schalten", "ms", "lower"),
+    goal: "Im echten Spiel zählen drei Gänge; die Summe der Abweichung entscheidet.",
+  },
+  "schleuse-waerter": {
+    form: "time",
+    duelCapable: true,
+    metric: metric("abweichung", "Abweichung zur Marke", "%", "lower"),
+    goal: "Im echten Spiel zählt der Abstand zur Marke; Wasser darüber kostet doppelt.",
+  },
+  "glocken-takt": {
+    form: "time",
+    duelCapable: true,
+    metric: metric("treffer", "Treffer im Takt", "Treffer", "higher"),
+    goal: "Im echten Spiel zählen Treffer in drei Tempi; verpasste Schläge kosten Punkte.",
+  },
+  "boot-parcours": {
+    form: "time",
+    duelCapable: true,
+    metric: metric("strecke", "Strecke", "m", "higher"),
+    goal: "Im echten Spiel zählt die Strecke bis zum Steg; jede Berührung kostet Weg.",
+  },
+  "turm-blick": {
+    form: "time",
+    duelCapable: true,
+    metric: metric("orte", "Erkannte Orte", "Orte", "higher"),
+    goal: "Im echten Spiel zählen fünf erkannte Aussichten; schnelle richtige Tipps geben Bonus.",
+  },
+  "labor-mix": {
+    form: "time",
+    duelCapable: true,
+    metric: metric("abweichung", "Abstand zur Zielfarbe", "Stufen", "lower"),
+    goal: "Im echten Spiel zählen vier Mischungen; die Summe der Abweichung entscheidet.",
+  },
 };
 
 export function familyMinigameMeta(id: FamilyMinigameId): FamilyMinigameMeta {

@@ -74,7 +74,14 @@ export type FamilyMinigameId =
   | "karte-29-neckarsteg-pegelduell"
   | "karte-30-wartberg-gipfelduell"
   // Eigenes Flaggschiff: die Schleuse Horkheim mit vier Kammern.
-  | "schleuse-horkheim";
+  | "schleuse-horkheim"
+  // Sechs Heilbronn-Spiele: TV-Bühne und Handy-Steuerung.
+  | "zweirad-gang"
+  | "schleuse-waerter"
+  | "glocken-takt"
+  | "boot-parcours"
+  | "turm-blick"
+  | "labor-mix";
 
 export type FamilyMinigameMode = "ffa" | "team" | "duel";
 
@@ -180,7 +187,10 @@ export interface FamilyMinigameInput {
     | "submit"
     | "choice"
     | "bet"
-    | "pick";
+    | "pick"
+    | "left"
+    | "right"
+    | "mix";
   value?: number | string;
   index?: number;
   direction?: "up" | "down";
@@ -228,6 +238,48 @@ export interface FamilyMinigameTvPlayer {
   tone?: "idle" | "good" | "bad" | "done" | "waiting";
 }
 
+export type FamilyMinigameSceneKind =
+  | "zweirad"
+  | "schleuse"
+  | "glocken"
+  | "boot"
+  | "turm"
+  | "labor";
+
+export interface FamilyMinigameSceneRow {
+  playerId: string;
+  name: string;
+  /** Anzeigewert, z. B. „Gang 2“ oder „18 Treffer“. */
+  value: string;
+  status: string;
+  tone: "idle" | "good" | "bad" | "done" | "waiting";
+  /** Füllstand, Trefferquote oder Strecke in Prozent (0–100). */
+  percent: number;
+  /** Bahn bei Boot-Parcours (0–2). */
+  lane?: number;
+  /** Mischfarbe bei Labor-Mix. */
+  color?: string;
+}
+
+export interface FamilyMinigameScene {
+  kind: FamilyMinigameSceneKind;
+  headline: string;
+  caption: string;
+  /** Gesamtfortschritt der Aufgabe in Prozent (0–100). */
+  progress: number;
+  /** Marke oder grünes Band in Prozent (0–100). */
+  markPercent?: number;
+  /** Rundenanzeige, z. B. „Runde 2 von 5“. */
+  roundLabel?: string | null;
+  /** Nur Turm-Blick: das große Motiv am TV. */
+  image?: FamilyMinigameImage | null;
+  /** Nur Labor-Mix: die gesuchte Mischfarbe. */
+  targetColor?: string | null;
+  /** Nur Boot-Parcours: Treibgut auf dem Fluss, 0 = links, 100 = rechts. */
+  hazards?: { id: string; lane: number; percent: number }[];
+  rows: FamilyMinigameSceneRow[];
+}
+
 export interface FamilyMinigameTvView {
   gameId: FamilyMinigameId;
   phase: FamilyMinigamePhase;
@@ -244,8 +296,10 @@ export interface FamilyMinigameTvView {
   race?: FamilyMinigameRaceTv | null;
   /** Nur bei Bildkarten: lizenziertes Ortsfoto samt Nachweis. */
   image?: FamilyMinigameTvImage | null;
-  /** Nur die Schleuse: vier Kammern mit eigenem Pegel und Marke. */
+  /** Nur die Schleuse: vier Kammern mit eigener Marke und eigenem Pegel. */
   sluice?: FamilyMinigameSluiceView | null;
+  /** Die Heilbronn-Bühne für die sechs neuen Spiele. */
+  scene?: FamilyMinigameScene | null;
 }
 
 /** Eine Kammer am TV: eigener Pegel, Marke, Status, Ergebnis. */
@@ -306,6 +360,8 @@ export interface FamilyMinigameTvImage {
 export interface FamilyMinigameOption {
   id: string;
   label: string;
+  /** Nur Turm-Blick: ein eigenes Motiv am Handy. */
+  image?: FamilyMinigameImage;
 }
 
 export interface FamilyMinigamePhoneTask {
@@ -325,7 +381,9 @@ export interface FamilyMinigamePhoneTask {
     | "choice"
     | "grid"
     | "memory"
-    | "race";
+    | "race"
+    | "steer"
+    | "mix";
   /** Spalten der Trefferflächen; bei 320 px bricht das Raster auf vier um. */
   columns?: number;
   /** „zones“ macht aus den Optionen große Flächen, „keys“ ein schmales Tastenfeld. */
@@ -338,6 +396,8 @@ export interface FamilyMinigamePhoneTask {
   controls?: ("hold" | "release" | "open")[];
   /** Beschriftete Hand für die Übung, z. B. „Daumen halten“. */
   hand?: string;
+  /** Eigene Beschriftung des großen Tippknopfs, z. B. „SCHALTEN“. */
+  tapLabel?: string;
   options?: FamilyMinigameOption[];
   cards?: FamilyMinigameOption[];
   min?: number;
@@ -355,6 +415,8 @@ export interface FamilyMinigamePhoneTask {
   image?: FamilyMinigameImage;
   /** Nur die Schleuse: eigener Pegel, eigene Strömung, keine Fremddaten. */
   sluice?: FamilyMinigameSluicePhone | null;
+  /** Nur Labor-Mix: Zielwerte und Zielfarbe, nie die Lösung der anderen. */
+  mixTarget?: { a: number; b: number; color: string } | null;
   disabled: boolean;
   submitted: boolean;
   status: string;

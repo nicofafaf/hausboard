@@ -46,8 +46,8 @@ function send(
   return applyFamilyMinigameInput(run, playerId, { kind }, at);
 }
 
-describe("FamilieParty – fünf Flaggschiffe", () => {
-  it("bietet genau die fünf aktiven Spiele in der Bibliothek", () => {
+describe("FamilieParty – sechs aktive Heilbronn-Spiele", () => {
+  it("bietet genau die sechs aktiven Spiele in der Bibliothek", () => {
     expect(PRACTICE_GAMES.map((game) => game.id)).toEqual(FAMILY_MINIGAME_ACTIVE_IDS);
     expect(PRACTICE_GAMES.every((game) => game.goal.length > 20)).toBe(true);
   });
@@ -218,7 +218,7 @@ describe("FamilieParty – fünf Flaggschiffe", () => {
     expect(started.minigame!.startsAt).toBe(T + 10);
   });
 
-  it("startet alle fünf auch im Duell und im Team", () => {
+  it("startet alle sechs auch im Duell und im Team", () => {
     for (const id of FAMILY_MINIGAME_ACTIVE_IDS) {
       const duel = start(id, [A, B], "duel", { [A.id]: "rot", [B.id]: "blau" });
       expect(duel.run.mode).toBe("duel");
@@ -237,14 +237,14 @@ describe("FamilieParty – fünf Flaggschiffe", () => {
     }
   });
 
-  it("garantiert bei 5/7/10/15/20 Runden Duelle, Teams und alle fünf Spiele", () => {
+  it("garantiert bei 6/7/10/15/20 Runden Duelle, Teams und alle sechs Spiele", () => {
     const host = { id: "p:host", name: "Host", guest: false };
     const players = [
       { id: "p:two", name: "Zwei", guest: false },
       { id: "p:three", name: "Drei", guest: false },
       { id: "p:four", name: "Vier", guest: false },
     ];
-    for (const total of [5, 7, 10, 15, 20]) {
+    for (const total of [6, 7, 10, 15, 20]) {
       let room = createRoom("familieparty", host, `81${total}`, T, {
         maxPlayers: 4,
         familieparty: { durationMin: 30 },
@@ -265,8 +265,8 @@ describe("FamilieParty – fünf Flaggschiffe", () => {
       }
       expect(modes.has("duel")).toBe(true);
       expect(modes.has("team")).toBe(true);
-      if (total >= 5) expect(games.size).toBe(5);
-      expect(pickFamilyMinigame([...FAMILY_MINIGAME_ACTIVE_IDS], () => 0)).toBe("schleusenwaerter");
+      if (total >= 6) expect(games.size).toBe(6);
+      expect(pickFamilyMinigame([...FAMILY_MINIGAME_ACTIVE_IDS], () => 0)).toBe("zweirad-gang");
     }
   });
 });
