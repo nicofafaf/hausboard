@@ -6,6 +6,7 @@ import { requireFamily, requireTvPage } from "../auth";
 import { publishChange } from "../events";
 import { startOfIsoWeek, todayKey, weekKeyOf } from "../date";
 import { ensureWeekPack, lockWeekPack, openWeekPack } from "./store";
+import { sendShoppingReadyPush } from "@/lib/push/scheduler";
 
 function currentWeek() {
   const day = todayKey();
@@ -47,6 +48,7 @@ export async function lockWeekPackAction(formData: FormData): Promise<void> {
   const weekKey = requested === week.weekKey ? requested : week.weekKey;
   await ensureWeekPack({ ...week, weekKey, personId: viewer.personId });
   const result = await lockWeekPack({ weekKey, personId: viewer.personId });
+  if (!result.alreadyLocked) await sendShoppingReadyPush().catch(() => undefined);
   refresh();
   redirect(`/woche?zutaten=${result.added}`);
 }

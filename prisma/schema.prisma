@@ -250,7 +250,7 @@ model PushSubscription {
   @@index([personId])
 }
 
-/// Erinnerungs-Einstellungen je Person: Uhrzeit und vier Anlässe.
+/// Erinnerungs-Einstellungen je Person: Uhrzeit und Anlässe.
 model PushPref {
   personId  String   @id
   person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)

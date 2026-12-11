@@ -1,5 +1,5 @@
 /**
- * Erinnerungs-Einstellungen je Person. Reine Regeln: Uhrzeit, vier Anlässe,
+ * Erinnerungs-Einstellungen je Person. Reine Regeln: Uhrzeit und Anlässe,
  * Vorgabe 19:00. Die Anlässe sind bewusst als feste Liste gehalten, damit
  * Oberfläche, Versand und Tests dieselben Schlüssel nutzen.
  */

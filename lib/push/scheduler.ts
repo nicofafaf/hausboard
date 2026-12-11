@@ -257,6 +257,60 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
   return { sent, failed, reason: due === 0 ? "no-reminder" : undefined };
 }
 
+/**
+ * „Einkaufsliste fertig“ direkt nach dem Festlegen. Der Montagslauf sendet
+ * dieselbe Nachricht zusätzlich, wenn das Pack schon vor 07:00 feststand.
+ */
+export async function sendShoppingReadyPush(nowDate: Date = new Date()): Promise<PushTickResult> {
+  if (!prepareWebPush()) return { sent: 0, failed: 0, reason: "not-configured" };
+  const { dayKey } = berlinTime(nowDate);
+  const [prefRows, subscriptions] = await Promise.all([
+    prisma.pushPref.findMany(),
+    prisma.pushSubscription.findMany({
+      include: { person: { select: { active: true, role: true, getsReminders: true } } },
+    }),
+  ]);
+  const active = subscriptions.filter(
+    (subscription) =>
+      subscription.person.active &&
+      subscription.person.getsReminders &&
+      subscription.person.role !== "GUEST" &&
+      subscription.person.role !== "TV",
+  );
+  if (active.length === 0) return { sent: 0, failed: 0, reason: "no-subscribers" };
+  const prefsById = new Map(prefRows.map((row) => [row.personId, row]));
+  const draft: PushDraft = {
+    kind: "shopping",
+    title: "HausBoard",
+    body: "Einkaufsliste fertig",
+    tag: `hb-shopping-${dayKey}`,
+    url: "/einkauf",
+  };
+  let sent = 0;
+  let failed = 0;
+  const byPerson = new Map<string, typeof active>();
+  for (const subscription of active) {
+    const group = byPerson.get(subscription.personId) ?? [];
+    group.push(subscription);
+    byPerson.set(subscription.personId, group);
+  }
+  for (const [personId, devices] of byPerson) {
+    const pref = prefsById.get(personId);
+    if (pref && !pref.shoppingDone) continue;
+    const claimed = await prisma.pushRun
+      .create({ data: { dayKey, kind: "shopping", personId } })
+      .then(() => true)
+      .catch(() => false);
+    if (!claimed) continue;
+    for (const device of devices) {
+      const ok = await sendTo(device, draft);
+      if (ok) sent += 1;
+      else failed += 1;
+    }
+  }
+  return { sent, failed, reason: sent === 0 ? "no-reminder" : undefined };
+}
+
 const globalForPush = globalThis as unknown as { hausboardPushTimer?: ReturnType<typeof setInterval> };
 
 /** Wird von `instrumentation.ts` einmal pro Node-Prozess gestartet. */

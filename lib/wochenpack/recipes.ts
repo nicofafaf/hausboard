@@ -128,6 +128,36 @@ const KNOWN_UNITS = new Set([
   "kästen",
 ]);
 
+const UNIT_PLURALS: Record<string, string> = {
+  Dose: "Dosen",
+  Zehe: "Zehen",
+  Scheibe: "Scheiben",
+  Kopf: "Köpfe",
+  Stange: "Stangen",
+  Blatt: "Blätter",
+  Prise: "Prisen",
+  Packung: "Packungen",
+  Päckchen: "Päckchen",
+  Flasche: "Flaschen",
+  Glas: "Gläser",
+  Würfel: "Würfel",
+  Rolle: "Rollen",
+  Beutel: "Beutel",
+  Netz: "Netze",
+  Kasten: "Kästen",
+  Portion: "Portionen",
+  Tasse: "Tassen",
+  Kanne: "Kannen",
+  Zweig: "Zweige",
+  Stiel: "Stiele",
+  Bund: "Bund",
+};
+
+function unitText(unit: string, amount: number | null): string {
+  if (amount !== null && amount > 1 && UNIT_PLURALS[unit]) return UNIT_PLURALS[unit];
+  return unit;
+}
+
 const PLURAL_KEYS: Record<string, string> = {
   zwiebeln: "zwiebel",
   tomaten: "tomate",
@@ -215,7 +245,7 @@ export function parseIngredient(rawValue: string): RecipeIngredient {
     const amount = numberValue(trailing[2]);
     const unitRaw = trailing[3] ? trailing[3].toLowerCase() : "";
     const unit = KNOWN_UNITS.has(unitRaw) ? UNIT_ALIASES[unitRaw] ?? trailing[3] : null;
-    const quantityText = unit ? `${trailing[2]} ${unit}` : trailing[2];
+    const quantityText = unit ? `${trailing[2]} ${unitText(unit, amount)}` : trailing[2];
     return { name: name || raw, amount, unit, quantityText, raw };
   }
 
@@ -229,7 +259,7 @@ export function parseIngredient(rawValue: string): RecipeIngredient {
     if (KNOWN_UNITS.has(unitRaw)) {
       const unit = UNIT_ALIASES[unitRaw] ?? leading[2];
       const name = clean(leading[3]);
-      return { name: name || raw, amount, unit, quantityText: `${leading[1]} ${unit}`, raw };
+      return { name: name || raw, amount, unit, quantityText: `${leading[1]} ${unitText(unit, amount)}`, raw };
     }
     return {
       name: clean(`${leading[2] ?? ""} ${leading[3] ?? ""}`) || raw,
@@ -261,7 +291,8 @@ export function parseRecipeCsv(text: string): ParsedRecipeCsv {
     if (!line.trim()) continue;
     if (line.startsWith("id;box;gruppe;name;")) continue;
     const parts = line.split(";");
-    if (parts.length < 12) continue;
+    // Zwei Zeilen der Quelle lassen die letzte Spalte weg; der Hinweis ist dann leer.
+    if (parts.length < 11) continue;
     rows += 1;
     const [id, box, group, name, time, cost, tags, ingredients, normal, lowCarb, keto, ...hintParts] = parts;
     const recipeId = clean(id);
@@ -376,8 +407,10 @@ export function aggregateIngredients(recipes: readonly RecipeRecord[]): Aggregat
         };
       group.recipeIds.add(recipe.id);
       if (ingredient.amount !== null) {
-        const unit = ingredient.unit ?? "";
-        group.amounts.set(unit, (group.amounts.get(unit) ?? 0) + ingredient.amount);
+        // Kilogramm und Liter in die kleinere Einheit bringen, damit Summen stimmen.
+        const unit = ingredient.unit === "kg" ? "g" : ingredient.unit === "l" ? "ml" : (ingredient.unit ?? "");
+        const amount = ingredient.unit === "kg" || ingredient.unit === "l" ? ingredient.amount * 1000 : ingredient.amount;
+        group.amounts.set(unit, (group.amounts.get(unit) ?? 0) + amount);
       } else if (ingredient.quantityText) {
         group.texts.add(ingredient.quantityText);
       }
@@ -387,9 +420,11 @@ export function aggregateIngredients(recipes: readonly RecipeRecord[]): Aggregat
 
   return [...groups.values()]
     .map((group) => {
-      const amounts = [...group.amounts.entries()].map(([unit, amount]) =>
-        `${formatAmount(amount)}${unit ? ` ${unit}` : ""}`,
-      );
+      const amounts = [...group.amounts.entries()].map(([unit, amount]) => {
+        if (unit === "g" && amount >= 1000) return `${formatAmount(amount / 1000)} kg`;
+        if (unit === "ml" && amount >= 1000) return `${formatAmount(amount / 1000)} l`;
+        return `${formatAmount(amount)}${unit ? ` ${unit}` : ""}`;
+      });
       const quantity = [...amounts, ...group.texts].filter(Boolean).join(" + ") || null;
       return {
         name: group.name,

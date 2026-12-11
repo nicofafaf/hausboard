@@ -16,6 +16,7 @@ const CSV = [
   "1-2;1;Suppen;Linsen-Eintopf;ca. 30 Min. – schnell;0,50;;Linsen 250 g, Tomaten 4, Zwiebeln 2;;;;",
   "1-2;1;Suppen;Doppelt;;; ;;;;;",
   "1-3;1;Salat;Tomaten-Salat;keine Zeit;3,45;LC;Tomaten 4, Gurke 1;;;;",
+  "1-4;1;Salat;Ohne Hinweis;10 Min.;1,00;;Salat 1 Kopf;;;;",
 ].join("\r\n");
 
 function recipe(id: string, ingredients: RecipeRecord["ingredients"]): RecipeRecord {
@@ -38,9 +39,10 @@ function recipe(id: string, ingredients: RecipeRecord["ingredients"]): RecipeRec
 describe("Wochenpack-Rezepte", () => {
   it("liest Semikolon-CSV, trimmt und führt doppelte IDs zusammen", () => {
     const parsed = parseRecipeCsv(CSV);
-    expect(parsed.recipes).toHaveLength(3);
-    expect(parsed.rows).toBe(4);
+    expect(parsed.recipes).toHaveLength(4);
+    expect(parsed.rows).toBe(5);
     expect(parsed.duplicates).toBe(1);
+    expect(parsed.recipes[3].hint).toBe("");
     expect(parsed.recipes[0]).toMatchObject({
       id: "1-1",
       name: "Kichererbsen-Tomaten-Eintopf",
@@ -58,6 +60,7 @@ describe("Wochenpack-Rezepte", () => {
       unit: "Dose",
       quantityText: "1 Dose",
     });
+    expect(parseIngredient("Knoblauch 3 Zehen").quantityText).toBe("3 Zehen");
     expect(parseIngredient("Tomaten 500 g")).toMatchObject({ name: "Tomaten", amount: 500, unit: "g" });
     expect(parseIngredient("Zwiebel")).toMatchObject({ name: "Zwiebel", amount: null, unit: null });
     expect(parseIngredient("1 Ei")).toMatchObject({ name: "Ei", amount: 1, unit: null });

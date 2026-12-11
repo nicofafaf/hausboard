@@ -60,7 +60,7 @@ export default function WeekPackTv({ pack, locked }: { pack: WeekPackView; locke
         {
           "--wpack-base": pack.theme,
           "--wpack-accent": pack.accent,
-          "--wpack-ink": pack.theme === "#f2efe9" ? "#0b0d10" : "#f2efe9",
+          "--wpack-ink": pack.theme === "#0b0d10" ? "#f2efe9" : "#0b0d10",
         } as React.CSSProperties
       }
     >
@@ -107,7 +107,10 @@ export default function WeekPackTv({ pack, locked }: { pack: WeekPackView; locke
               <ul>
                 {recipe.ingredients.slice(0, 8).map((ingredient, index) => (
                   <li key={`${ingredient.name}-${index}`}>
-                    {ingredient.name} · {ingredient.quantityText ?? ingredient.raw}
+                    {ingredient.name}
+                    {ingredient.quantityText && ingredient.quantityText !== ingredient.name
+                      ? ` · ${ingredient.quantityText}`
+                      : null}
                   </li>
                 ))}
               </ul>

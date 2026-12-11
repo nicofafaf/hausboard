@@ -29,6 +29,16 @@ describe("Erinnerungs-Einstellungen", () => {
     ]);
   });
 
+  it("lässt Essenspack und Einkauf einzeln abschalten", () => {
+    const kinds = enabledKinds({
+      ...DEFAULT_PUSH_PREFS,
+      mealPack: false,
+      shoppingDone: false,
+    });
+    expect(kinds).not.toContain("mealpack");
+    expect(kinds).not.toContain("shopping");
+  });
+
   it("nimmt eine gültige Uhrzeit und fällt sonst ruhig auf 19:00 zurück", () => {
     expect(parseTime("07:05")).toBe(425);
     expect(parseTime("24:00")).toBeNull();

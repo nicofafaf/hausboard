@@ -5,6 +5,7 @@ const state = vi.hoisted(() => ({
   packs: new Map<string, any>(),
   recipes: [] as any[],
   shopping: [] as any[],
+  history: [] as string[],
   created: 0,
 }));
 
@@ -66,7 +67,7 @@ vi.mock("../db", () => {
     },
   },
   weekPackCard: {
-    findMany: async () => [],
+    findMany: async () => state.history.map((recipeId) => ({ recipeId })),
   },
   recipe: {
     findMany: async () => state.recipes,
@@ -88,6 +89,7 @@ import { ensureWeekPack, lockWeekPack } from "./store";
 beforeEach(() => {
   state.packs.clear();
   state.shopping = [];
+  state.history = [];
   state.created = 0;
   state.recipes = [
     recipe("r1", [
@@ -111,6 +113,19 @@ describe("Wochenpack-Speicher", () => {
     expect(second.cards.map((card) => card.recipe.id)).toEqual(first.cards.map((card) => card.recipe.id));
   });
 
+  it("meidet die letzten acht Wochen, wenn genug frische Gerichte da sind", async () => {
+    state.recipes = Array.from({ length: 20 }, (_, index) => recipe(`fresh-${index}`, []));
+    state.history = state.recipes.slice(0, 10).map((entry) => entry.id);
+    const pack = await ensureWeekPack({
+      weekKey: "2026-W51",
+      startsOn: "2026-12-14",
+      personId: "a",
+      random: () => 0.4,
+    });
+    expect(pack.cards).toHaveLength(7);
+    expect(pack.cards.every((card) => !state.history.includes(card.recipe.id))).toBe(true);
+  });
+
   it("fasst Zutaten zusammen und legt vorhandene Artikel nicht doppelt an", async () => {
     const pack = await ensureWeekPack({
       weekKey: "2026-W50",
@@ -124,5 +139,8 @@ describe("Wochenpack-Speicher", () => {
     expect(state.shopping.map((entry) => entry.name)).toEqual(["Tomaten", "Hackfleisch", "Milch"]);
     expect(state.shopping.find((entry) => entry.name === "Hackfleisch")?.quantity).toBe("500 g");
     expect(state.shopping.find((entry) => entry.name === "Milch")?.category).toBe("Milchprodukte");
+    const second = await lockWeekPack({ weekKey: pack.weekKey, personId: "b" });
+    expect(second.alreadyLocked).toBe(true);
+    expect(state.shopping).toHaveLength(3);
   });
 });

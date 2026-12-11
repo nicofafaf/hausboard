@@ -30,6 +30,7 @@ export default function WeekPackExperience({
   const [tearing, setTearing] = useState(false);
   const [pending, startTransition] = useTransition();
   const startY = useRef<number | null>(null);
+  const pullRef = useRef(0);
 
   useEffect(() => {
     if (pack.openedAt) setPhase((current) => (current === "sealed" ? "fan" : current));
@@ -41,30 +42,41 @@ export default function WeekPackExperience({
     const data = new FormData();
     data.set("weekKey", pack.weekKey);
     startTransition(async () => {
-      await openWeekPackAction(data);
-      window.setTimeout(() => {
+      try {
+        await openWeekPackAction(data);
+        window.setTimeout(() => {
+          setTearing(false);
+          setPhase("fan");
+        }, 420);
+      } catch {
         setTearing(false);
-        setPhase("fan");
-      }, 420);
+      }
     });
   };
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (phase !== "sealed") return;
+    // Der Knopf bleibt ein Knopf: kein Pointer-Capture auf Formularelementen.
+    if ((event.target as HTMLElement).closest("button, a, form")) return;
     startY.current = event.clientY;
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (startY.current === null) return;
-    setPull(Math.max(0, Math.min(150, startY.current - event.clientY)));
+    const next = Math.max(0, Math.min(150, startY.current - event.clientY));
+    pullRef.current = next;
+    setPull(next);
   };
 
   const onPointerUp = () => {
     if (startY.current === null) return;
     startY.current = null;
-    if (pull > 78) open();
-    else setPull(0);
+    if (pullRef.current > 78) open();
+    else {
+      pullRef.current = 0;
+      setPull(0);
+    }
   };
 
   const recipe = pack.cards[selected]?.recipe;
@@ -78,7 +90,8 @@ export default function WeekPackExperience({
         {
           "--wpack-base": pack.theme,
           "--wpack-accent": pack.accent,
-          "--wpack-ink": pack.theme === "#f2efe9" ? "#0b0d10" : "#f2efe9",
+          "--wpack-ink": "#f2efe9",
+          "--wpack-seal-ink": pack.theme === "#0b0d10" ? "#f2efe9" : "#0b0d10",
           "--wpack-pull": `${pull}px`,
         } as React.CSSProperties
       }
@@ -174,7 +187,9 @@ export default function WeekPackExperience({
                 {recipe.ingredients.map((ingredient, index) => (
                   <li key={`${ingredient.name}-${index}`}>
                     <span>{ingredient.name}</span>
-                    <span>{ingredient.quantityText ?? ingredient.raw}</span>
+                    {ingredient.quantityText && ingredient.quantityText !== ingredient.name ? (
+                      <span>{ingredient.quantityText}</span>
+                    ) : null}
                   </li>
                 ))}
               </ul>
