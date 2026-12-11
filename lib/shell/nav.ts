@@ -8,11 +8,12 @@ export interface NavItem {
 
 const HOUSEHOLD_NAV: NavItem[] = [
   { href: "/", label: "Heute" },
+  // Tage früh: auf dem Handy ohne Wischen erreichbar.
+  { href: "/tage", label: "Tage" },
   { href: "/meine", label: "Meine" },
   { href: "/bestaetigen", label: "Bestätigen" },
   { href: "/haus", label: "Haus" },
   { href: "/woche", label: "Woche" },
-  { href: "/tage", label: "Tage" },
   { href: "/verlauf", label: "Verlauf" },
   { href: "/bereich/spiele", label: "Spiele" },
   { href: "/einkauf", label: "Einkauf" },
@@ -25,6 +26,7 @@ export const AREA_NAV: NavItem[] = HOUSEHOLD_NAV;
 export const ADMIN_NAV: NavItem[] = [
   ...HOUSEHOLD_NAV,
   { href: "/personen", label: "Personen" },
+  { href: "/papierkorb", label: "Papierkorb" },
 ];
 
 /** Freunde und Gäste: gemeinsame Bereiche, Termine, Einkauf lesen, Spiele. */

@@ -1,22 +1,23 @@
-import { getViewer } from "@/lib/auth";
-import { buildBackup } from "@/lib/backup";
-import { todayKey } from "@/lib/date";
-import { loadBackupData } from "@/lib/repo";
+import { requireAdmin } from "@/lib/auth";
+import { latestBackup, readBackupFile } from "@/lib/backup/storage";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Admin-Sicherung: JSON-Download ohne Sitzungen, Codes oder Code-Hashes. */
-export async function GET() {
-  const viewer = await getViewer();
-  if (!viewer || viewer.kind !== "family" || viewer.role !== "ADMIN") {
-    return new Response("Nur für Admins.", { status: 403 });
-  }
+/** Letzte Sicherung als Datei. Nur Admins, nie ein Pfad von außen. */
+export async function GET(): Promise<Response> {
+  await requireAdmin();
+  const latest = await latestBackup();
+  if (!latest) return new Response("Noch keine Sicherung.", { status: 404 });
 
-  const file = buildBackup(await loadBackupData());
-  return new Response(JSON.stringify(file, null, 2), {
+  const file = await readBackupFile(latest.name);
+  if (!file) return new Response("Sicherung nicht lesbar.", { status: 404 });
+
+  return new Response(new Uint8Array(file), {
     headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="hausboard-sicherung-${todayKey()}.json"`,
+      "Content-Type": "application/octet-stream",
+      "Content-Disposition": `attachment; filename="${latest.name}"`,
+      "Content-Length": String(file.byteLength),
       "Cache-Control": "no-store",
     },
   });

@@ -6,7 +6,14 @@ import PushPrefsForm from "@/components/settings/PushPrefsForm";
 import LightToggle from "@/components/ui/LightToggle";
 import PushToggle from "@/components/ui/PushToggle";
 import { AREA_NAV } from "@/lib/shell/nav";
-import { logoutAction } from "@/lib/authActions";
+import { logoutAction, logoutAllAction } from "@/lib/authActions";
+import { runBackupAction } from "@/lib/backup/actions";
+import {
+  backupIsStale,
+  backupSizeLabel,
+  lastBackupLabel,
+} from "@/lib/backup/files";
+import { latestBackup } from "@/lib/backup/storage";
 import { saveGuestInfoAction } from "@/lib/guest/actions";
 import {
   GUEST_INFO_FIELDS,
@@ -49,6 +56,7 @@ export default async function SettingsPage({
   ]);
   const guestInfo = parseGuestInfo(guestInfoRaw);
   const tvAnnouncements = parseTvAnnouncementSettings(tvAnnouncementRaw);
+  const latest = viewer.role === "ADMIN" ? await latestBackup() : null;
 
   return (
     <DetailPage
@@ -81,6 +89,16 @@ export default async function SettingsPage({
         {params.fehler === "tv" ? (
           <p className="notice" role="status">
             Bitte „von“ vor „bis“ wählen.
+          </p>
+        ) : null}
+        {params.ok === "sicherung" ? (
+          <p className="notice" role="status">
+            Sicherung geschrieben.
+          </p>
+        ) : null}
+        {params.fehler === "sicherung" ? (
+          <p className="notice" role="status">
+            Die Sicherung hat nicht geklappt. Bitte später noch einmal.
           </p>
         ) : null}
 
@@ -233,12 +251,65 @@ export default async function SettingsPage({
           </section>
         ) : null}
 
+        {viewer.role === "ADMIN" ? (
+          <section className="panel">
+            <h2 className="panel__title">Sicherung</h2>
+            <p className="settings__lead">
+              {latest
+                ? `Letzte Sicherung: ${lastBackupLabel(latest.mtime)} · ${backupSizeLabel(latest.size)}`
+                : "Noch keine Sicherung."}
+            </p>
+            {backupIsStale(latest?.mtime ?? null) ? (
+              <p className="notice" role="status">
+                Die letzte Sicherung ist älter als zwei Tage. Bitte jetzt sichern.
+              </p>
+            ) : null}
+            <div className="settings__row">
+              {latest ? (
+                <a className="btn" href="/api/sicherung">
+                  Sicherung herunterladen
+                </a>
+              ) : null}
+              <form action={runBackupAction}>
+                <button type="submit" className="btn btn--quiet">
+                  Jetzt sichern
+                </button>
+              </form>
+            </div>
+            <p className="settings__lead">
+              Jeden Tag um 03:30. Die letzten 14 bleiben, ältere fallen weg.
+            </p>
+          </section>
+        ) : null}
+
+        {viewer.role === "ADMIN" ? (
+          <section className="panel">
+            <h2 className="panel__title">Papierkorb</h2>
+            <p className="settings__lead">
+              Gelöschtes bleibt 30 Tage, dann räumt das Haus auf.
+            </p>
+            <div className="settings__row">
+              <Link className="btn btn--quiet" href="/papierkorb">
+                Papierkorb öffnen
+              </Link>
+            </div>
+          </section>
+        ) : null}
+
         <section className="panel">
           <h2 className="panel__title">Konto</h2>
+          <p className="settings__lead">
+            Dieses Gerät bleibt 30 Tage angemeldet. Am Fernseher sind es sechs Monate.
+          </p>
           <div className="settings__row">
             <form action={logoutAction}>
               <button type="submit" className="btn btn--quiet">
                 Abmelden
+              </button>
+            </form>
+            <form action={logoutAllAction}>
+              <button type="submit" className="btn btn--quiet">
+                Alle Geräte abmelden
               </button>
             </form>
           </div>

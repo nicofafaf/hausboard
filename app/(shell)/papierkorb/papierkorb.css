@@ -1,0 +1,94 @@
+/* Papierkorb: ruhige Zeilen, Messing nur an der Restzeit. */
+
+.paper__lead {
+  margin: 0;
+  color: rgba(242, 239, 233, 0.72);
+  font-size: 16px;
+}
+
+.paper__empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.paper__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paper__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(38, 44, 52, 0.8);
+}
+
+.paper__row:last-child {
+  border-bottom: 0;
+}
+
+.paper__main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.paper__name {
+  color: #f2efe9;
+  font-size: 16px;
+}
+
+.paper__meta {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: break-word;
+}
+
+.paper__left {
+  color: #c9a227;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.paper__hint {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (min-width: 1000px) {
+  .paper__lead {
+    font-size: 24px;
+  }
+
+  .paper__name {
+    font-size: 28px;
+  }
+
+  .paper__meta,
+  .paper__left {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 899px) {
+  .paper__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .paper__left {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+  }
+
+  .paper__row form {
+    grid-column: 1 / -1;
+  }
+}

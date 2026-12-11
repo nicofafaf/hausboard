@@ -43,6 +43,9 @@ services:
       VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:hausboard@localhost}
     expose:
       - "3000"
+    volumes:
+      # Sicherungen liegen auf dem Host unter /opt/hausboard/backups.
+      - ./backups:/opt/hausboard/backups
     security_opt:
       - no-new-privileges:true
 

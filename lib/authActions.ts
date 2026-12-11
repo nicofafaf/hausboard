@@ -11,6 +11,7 @@ import {
   clearAttempts,
   clientIp,
   createFamilySession,
+  destroyAllOwnSessions,
   destroySession,
   destroySessionsForPerson,
   getViewer,
@@ -63,6 +64,18 @@ export async function logoutAction(): Promise<void> {
   await destroySession();
   revalidatePath("/", "layout");
   // Eigene URL, damit der Client die alte Kopfzeile nicht weiterverwendet.
+  redirect("/?abgemeldet=1");
+}
+
+/** Alle Geräte dieser Person abmelden, auch das hier. */
+export async function logoutAllAction(): Promise<void> {
+  const viewer = await getViewer();
+  if (viewer?.kind === "family") {
+    await destroyAllOwnSessions(viewer.personId);
+  } else {
+    await destroySession();
+  }
+  revalidatePath("/", "layout");
   redirect("/?abgemeldet=1");
 }
 

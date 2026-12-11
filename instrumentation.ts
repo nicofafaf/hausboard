@@ -13,6 +13,9 @@ export async function register() {
   const { startPushScheduler } = await import("./lib/push/scheduler");
   startPushScheduler();
 
+  const { startBackupScheduler } = await import("./lib/backup/scheduler");
+  startBackupScheduler();
+
   // Partie-Rekorde gehen denselben Weg wie die Einzelspiel-Rekorde.
   const { setFamilyPartyRecordSink } = await import("./lib/familieparty/records");
   const { persistPartyRecords } = await import("./lib/familieparty/recordStore");

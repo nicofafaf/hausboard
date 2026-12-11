@@ -20,3 +20,6 @@ artifacts/
 
 # vom Docker-Build erzeugt
 prisma/seed.cjs
+
+# Sicherungen liegen im Host-Ordner, nie im Repo.
+/backups/

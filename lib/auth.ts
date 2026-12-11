@@ -2,7 +2,8 @@
  * Sitzungen: Cookie + Datenbank. Der Cookie enthält nur ein Zufallstoken,
  * gespeichert wird dessen SHA-256-Hash mit Ablaufdatum.
  *
- * - Familie: 90 Tage, httpOnly, sameSite=lax
+ * - Familie: 30 Tage, httpOnly, sameSite=lax
+ * - TV: 6 Monate, damit der Fernseher nicht jede Woche neu angemeldet wird
  * - Gast: 6 Stunden, nie länger als der Gast-Code, endet beim Widerruf
  */
 import { cache } from "react";
@@ -12,6 +13,7 @@ import { forbidden, redirect } from "next/navigation";
 import {
   FAMILY_SESSION_MS,
   GUEST_CODE_MS,
+  TV_SESSION_MS,
   emptyAttemptState,
   guestSessionEnd,
   isAdmin,
@@ -59,19 +61,20 @@ export async function createFamilySession(
   personId: string,
   role: Role,
 ): Promise<void> {
+  const lifetime = role === "TV" ? TV_SESSION_MS : FAMILY_SESSION_MS;
   const token = randomBytes(32).toString("base64url");
   await prisma.session.create({
     data: {
       tokenHash: tokenHash(token),
       personId,
       role,
-      expiresAt: new Date(Date.now() + FAMILY_SESSION_MS),
+      expiresAt: new Date(Date.now() + lifetime),
     },
   });
   await prisma.person
     .update({ where: { id: personId }, data: { lastSeenAt: new Date() } })
     .catch(() => undefined);
-  await setSessionCookie(token, FAMILY_SESSION_MS);
+  await setSessionCookie(token, lifetime);
 }
 
 /**
@@ -195,6 +198,13 @@ export async function destroySession(): Promise<void> {
 
 export async function destroySessionsForPerson(personId: string): Promise<void> {
   await prisma.session.deleteMany({ where: { personId } });
+}
+
+/** „Alle Geräte abmelden“: alle Sitzungen löschen, auch diese hier. */
+export async function destroyAllOwnSessions(personId: string): Promise<void> {
+  const store = await cookies();
+  await destroySessionsForPerson(personId);
+  store.delete(SESSION_COOKIE);
 }
 
 export async function destroyGuestSessions(): Promise<void> {

@@ -29,6 +29,9 @@ model Person {
   photo         String?
   /// Letzte Anfrage dieser Person, für die Personenliste.
   lastSeenAt    DateTime?
+  /// Im Papierkorb seit; null = nicht gelöscht. Nach 30 Tagen fällt der
+  /// Eintrag aus dem Papierkorb, die Person bleibt inaktiv für den Verlauf.
+  deletedAt     DateTime?
   /// 18+-Freigabe für Abendspiele. Wird ausschließlich vom Admin gesetzt.
   adult         Boolean  @default(false)
   createdAt     DateTime @default(now())
@@ -181,6 +184,8 @@ model Task {
   cadence    String? // seasonal, z. B. "weekly"
   dueOn      String? // once: fester Kalendertag "YYYY-MM-DD"
   archivedAt DateTime? // archiviert: bleibt im Verlauf, verschwindet aus den Ansichten
+  /// Im Papierkorb seit; null = nicht gelöscht. Nach 30 Tagen endgültig weg.
+  deletedAt  DateTime?
   sortOrder  Int       @default(0)
   /// Feste Zuständigkeit nach Übernahme oder Tausch; null = Rotation/Pool.
   assigneeId String?

@@ -181,9 +181,11 @@ export async function deletePersonAction(formData: FormData): Promise<void> {
   const guard = lastAdminError({ targetRole: person.role, adminCount });
   if (guard) back(`fehler=${encodeURIComponent(guard)}`);
 
+  // Der Code bleibt für ein spätes Zurückholen erhalten. Inaktiv heißt:
+  // niemand kommt damit herein. Nach 30 Tagen verfällt er im Papierkorb.
   await prisma.person.update({
     where: { id: person.id },
-    data: { active: false, codeHash: null, codeSetAt: null },
+    data: { active: false, deletedAt: new Date() },
   });
   await prisma.session.deleteMany({ where: { personId: person.id } });
   refresh();

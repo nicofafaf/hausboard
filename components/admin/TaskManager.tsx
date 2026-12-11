@@ -6,6 +6,7 @@ import {
   archiveTaskAction,
   createAreaAction,
   createTaskAction,
+  deleteTaskAction,
   updateAreaAction,
   updateTaskAction,
 } from "@/lib/haushalt/taskActions";
@@ -144,6 +145,19 @@ export default function TaskManager({ areas, tasks, people, viewer }: Props) {
               tone: "ok",
               text: task.archived ? "Aufgabe wieder aktiv." : "Aufgabe archiviert – der Verlauf bleibt.",
             }
+          : { tone: "bad", text: result.error },
+      );
+      router.refresh();
+    });
+  };
+
+  const removeTask = (task: ManagerTask) => {
+    if (!window.confirm(`„${task.title}“ in den Papierkorb? 30 Tage zurückholbar.`)) return;
+    startTransition(async () => {
+      const result = await deleteTaskAction(task.id);
+      setNotice(
+        result.ok
+          ? { tone: "ok", text: "Aufgabe im Papierkorb. 30 Tage zurückholbar." }
           : { tone: "bad", text: result.error },
       );
       router.refresh();
@@ -552,6 +566,14 @@ export default function TaskManager({ areas, tasks, people, viewer }: Props) {
                         onClick={() => toggleArchive(task)}
                       >
                         Archivieren
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn--quiet"
+                        disabled={pending}
+                        onClick={() => removeTask(task)}
+                      >
+                        Löschen
                       </button>
                     </div>
                   </li>

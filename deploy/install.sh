@@ -75,6 +75,9 @@ prepare_code() {
     git clone --quiet --branch "$BRANCH" "$REPO_URL" "$APP_DIR"
   fi
   chmod 0755 "$APP_DIR/deploy/install.sh" "$APP_DIR/deploy/docker-entrypoint.sh" 2>/dev/null || true
+  # Sicherungen: der Container schreibt als uid 1001 in diesen Host-Ordner.
+  mkdir -p "$APP_DIR/backups"
+  chown 1001:1001 "$APP_DIR/backups" 2>/dev/null || chmod 0775 "$APP_DIR/backups"
 }
 
 # ---------- 3. Domain ----------

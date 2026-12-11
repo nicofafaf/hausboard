@@ -9,9 +9,11 @@ const nextConfig: NextConfig = {
   // Instrumentation heraus extern geladen, nicht in den Edge-Bundle gepackt.
   webpack: (config, { isServer }) => {
     if (isServer) {
+      // Node-Bausteine der Sicherung nicht in ein Edge-Bundle ziehen.
+      const externals = ["web-push", "node:child_process", "node:fs/promises", "node:path"];
       config.externals = Array.isArray(config.externals)
-        ? [...config.externals, "web-push"]
-        : [config.externals, "web-push"].filter(Boolean);
+        ? [...config.externals, ...externals]
+        : [config.externals, ...externals].filter(Boolean);
     }
     return config;
   },

@@ -4,7 +4,8 @@
 # Mehrstufig: Abhängigkeiten → Build → schlankes Laufzeit-Image ohne Quellcode.
 
 FROM node:22-alpine AS base
-RUN apk add --no-cache libc6-compat openssl
+# postgresql-client bringt pg_dump für die tägliche Sicherung mit.
+RUN apk add --no-cache libc6-compat openssl postgresql-client
 WORKDIR /app
 
 # ---------- Abhängigkeiten für den Build ----------

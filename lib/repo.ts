@@ -121,7 +121,7 @@ export async function loadSnapshot(dayKey: string): Promise<Snapshot> {
       orderBy: [{ floorOrder: "asc" }, { sortOrder: "asc" }],
     }),
     prisma.task.findMany({
-      where: { archivedAt: null },
+      where: { archivedAt: null, deletedAt: null },
       include: {
         owners: true,
         area: { include: { owners: true } },
@@ -637,6 +637,7 @@ export interface CatalogAreaRow {
 /** Alle Aufgaben inklusive archivierter – nur für die Pflege-Ansicht. */
 export async function loadTaskCatalog(): Promise<CatalogTaskRow[]> {
   const rows = await prisma.task.findMany({
+    where: { deletedAt: null },
     include: { owners: true, area: { select: { name: true } } },
     orderBy: [{ sortOrder: "asc" }, { title: "asc" }],
   });

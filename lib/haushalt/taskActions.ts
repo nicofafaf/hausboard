@@ -10,6 +10,7 @@ import {
   updateAreaRecord,
   updateTaskRecord,
 } from "../repo";
+import { softDeleteTask } from "../trashData";
 import { prisma } from "../db";
 import {
   mayManageArea,
@@ -28,6 +29,7 @@ function refresh() {
   publishChange();
   revalidatePath("/", "layout");
   revalidatePath("/verwaltung");
+  revalidatePath("/papierkorb");
 }
 
 async function uniqueId(kind: "task" | "area", base: string): Promise<string> {
@@ -143,6 +145,28 @@ export async function archiveTaskAction(taskId: string, archived: boolean): Prom
   }
 
   await setTaskArchived(taskId, archived);
+  refresh();
+  return { ok: true };
+}
+
+/** Aufgabe in den Papierkorb: 30 Tage zurückholbar, Punkte bleiben erhalten. */
+export async function deleteTaskAction(taskId: string): Promise<ManageResult> {
+  const viewer = await requireFamily();
+  const task = await prisma.task.findUnique({
+    where: { id: taskId },
+    include: { owners: { select: { personId: true } } },
+  });
+  if (!task) return { ok: false, error: "Aufgabe nicht gefunden." };
+  if (
+    !mayManageTask(viewer, {
+      scope: task.scope,
+      ownerIds: task.owners.map((owner) => owner.personId),
+    })
+  ) {
+    return { ok: false, error: "Diese private Aufgabe gehört jemand anderem." };
+  }
+
+  await softDeleteTask(taskId);
   refresh();
   return { ok: true };
 }

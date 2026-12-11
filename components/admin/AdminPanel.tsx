@@ -110,10 +110,13 @@ export default function AdminPanel({ people }: AdminPanelProps) {
 
       <section className="panel">
         <h2 className="panel__title">Sicherung</h2>
-        <p className="panel__meta">Aufgaben, Bereiche und Verlauf als JSON.</p>
+        <p className="panel__meta">
+          Aufgaben, Bereiche und Verlauf als JSON. Die tägliche Datei liegt in den
+          Einstellungen.
+        </p>
         <div className="admin__person-actions">
-          <a className="btn" href="/api/sicherung" download>
-            Sicherung herunterladen
+          <a className="btn" href="/api/sicherung/json" download>
+            Als JSON herunterladen
           </a>
         </div>
       </section>

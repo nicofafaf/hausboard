@@ -2007,6 +2007,26 @@ body:has(.stage) .footer {
   display: none;
 }
 
+/* Am Handy zeigt ein weicher Rand mit Pfeil: hier geht es weiter. */
+@media (max-width: 899px) {
+  .stage__bar::after {
+    content: "›";
+    position: absolute;
+    top: 8px;
+    right: 0;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    padding-left: 26px;
+    padding-right: 4px;
+    background: linear-gradient(90deg, rgba(11, 13, 16, 0), #0b0d10 55%);
+    color: #c9a227;
+    font-size: 28px;
+    line-height: 1;
+    pointer-events: none;
+  }
+}
+
 .area-rail__item {
   flex: 0 0 auto;
   display: inline-flex;
