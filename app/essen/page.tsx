@@ -31,7 +31,7 @@ export default async function EssenPage({
   const day = todayKey();
   const weekKey = weekKeyOf(day);
   const startsOn = startOfIsoWeek(day);
-  const [{ active, boxes, balance, freeSlots, activeFull, weekCards }, peopleCount, weather, streak] =
+  const [{ active, boxes, balance, freeSlots, multiPack, weekCards }, peopleCount, weather, streak] =
     await Promise.all([
       loadShelf(weekKey),
       prisma.person.count({ where: { active: true, role: { in: ["ADMIN", "FAMILY"] } } }),
@@ -39,10 +39,7 @@ export default async function EssenPage({
       loadCookStreak(day),
     ]);
   const dates = weekDates(startsOn);
-  const revealedCards = (active?.cards ?? []).filter(
-    (card) => card.drawIndex < (active?.revealedCount ?? 0),
-  );
-  const cardsByDay = new Map(revealedCards.map((card) => [card.dayIndex, card]));
+  const cardsByDay = new Map(weekCards.map((card) => [card.dayIndex, card]));
   const days: BandDay[] = dates.map((date, index) => {
     const card = cardsByDay.get(index);
     return {
@@ -60,7 +57,7 @@ export default async function EssenPage({
     weekCards.map((card) => card.recipe),
     peopleCount,
   );
-  const revealed = active?.revealedCount ?? 0;
+  const weekFull = freeSlots === 0;
 
   return (
     <EssenShell
@@ -80,13 +77,13 @@ export default async function EssenPage({
             <p className="ess__kicker">Diese Woche</p>
             <h2 className="ess__blocktitle" id="ess-week-title">
               {active
-                ? activeFull
+                ? weekFull
                   ? "Die Woche steht."
-                  : `${revealed} von ${active.cards.length} Gerichten.`
+                  : `${weekCards.length} von 7 Gerichten.`
                 : "Noch kein Gericht."}
             </h2>
           </div>
-          {!active || !activeFull ? (
+          {!active || !weekFull ? (
             <Link className="ess__action" href="/essen/kisten">
               {active ? "Weiterziehen" : "Alltagskiste öffnen"}
             </Link>
@@ -104,7 +101,11 @@ export default async function EssenPage({
             </form>
           )}
         </div>
-        <EssenWeekBand days={days} editable={Boolean(active && revealed > 0)} />
+        <EssenWeekBand
+          days={days}
+          editable={Boolean(weekCards.length > 0 && !multiPack)}
+          note={multiPack ? "Alle Kisten zusammen. Tauschen ist bei einer Kiste möglich." : undefined}
+        />
         <div className="ess__facts">
           {weather ? (
             <span>
@@ -121,6 +122,24 @@ export default async function EssenPage({
       </section>
 
       <KistenRegal boxes={boxes} balance={balance} freeSlots={freeSlots} />
+
+      <section className="ess__block ess__block--duel" aria-labelledby="ess-duel-title">
+        <div className="ess__blockhead">
+          <div>
+            <p className="ess__kicker">Koch-Duell</p>
+            <h2 className="ess__blocktitle" id="ess-duel-title">
+              Zwei ziehen, einer gewinnt.
+            </h2>
+          </div>
+          <Link className="ess__action" href="/essen/duell">
+            Zum Duell
+          </Link>
+        </div>
+        <p className="ess__dueltext">
+          Eine Kiste, zwei verdeckte Karten. Höhere Stufe gewinnt, bei gleicher
+          Stufe die kürzere Kochzeit. Kein Taler im Einsatz.
+        </p>
+      </section>
 
       <footer className="ess__sum">
         <span>

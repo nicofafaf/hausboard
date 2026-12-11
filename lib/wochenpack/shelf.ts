@@ -31,6 +31,7 @@ export async function loadShelf(weekKey: string) {
   const firstCard = active?.cards[0] ?? null;
   const preview = (firstHidden ?? firstCard)?.recipe.name ?? null;
   const activeFull = Boolean(active && active.revealedCount >= active.cards.length);
+  const multiPack = packs.filter((pack) => pack.revealedCount > 0).length > 1;
   return {
     boxes,
     active,
@@ -39,6 +40,7 @@ export async function loadShelf(weekKey: string) {
     weekCards,
     freeSlots,
     activeFull,
+    multiPack,
     weekFull: freeSlots === 0,
   };
 }

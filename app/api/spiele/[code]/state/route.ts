@@ -1,5 +1,6 @@
 import { getViewer } from "@/lib/auth";
-import { viewRoom } from "@/lib/games/runtime";
+import { getRoom, viewRoom } from "@/lib/games/runtime";
+import { creditPartyTaler } from "@/lib/familieparty/taler";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
       : viewer?.kind === "guest"
         ? `g:${viewer.sessionId}`
         : null;
+  const raw = getRoom(code);
+  if (raw?.game === "familieparty") await creditPartyTaler(raw);
   const room = viewRoom(code, audience, viewerId);
   if (!room) return Response.json({ error: "Raum nicht gefunden" }, { status: 404 });
   return Response.json(room, { headers: { "Cache-Control": "no-store" } });

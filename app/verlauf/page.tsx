@@ -11,6 +11,8 @@ import {
   rangeStart,
 } from "@/lib/haushalt/history";
 import { listPeople, loadHistoryEntries } from "@/lib/repo";
+import { duelResultText } from "@/lib/wochenpack/duel";
+import { duelsForPerson } from "@/lib/wochenpack/duelStore";
 import { AREA_NAV } from "@/lib/shell/nav";
 import type { PersonRecord } from "@/lib/types";
 import "./verlauf.css";
@@ -47,12 +49,17 @@ export default async function HistoryPage({
       ? params.person
       : null;
 
-  const entries = await loadHistoryEntries({
-    personId,
-    from: rangeStart(dayKey, range),
-    viewerId: viewer.personId,
-  });
+  const from = rangeStart(dayKey, range);
+  const [entries, duels] = await Promise.all([
+    loadHistoryEntries({
+      personId,
+      from,
+      viewerId: viewer.personId,
+    }),
+    duelsForPerson({ personId, from: from ?? "2000-01-01", to: dayKey }),
+  ]);
   const view = buildHistory(entries, people, dayKey, { personId, range });
+  const finishedDuels = duels.filter((duel) => duel.status === "done");
 
   return (
     <DetailPage
@@ -74,9 +81,45 @@ export default async function HistoryPage({
         <HistoryFilters people={people} personId={personId} range={range} />
       </div>
 
-      {view.days.length === 0 ? (
+      {finishedDuels.length > 0 ? (
+        <section className="verlauf__duels" aria-label="Koch-Duelle">
+          <div className="verlauf__duels-head">
+            <h2>Koch-Duelle</h2>
+            <a href="/essen/duell">Zum Duell</a>
+          </div>
+          <ul>
+            {finishedDuels.map((duel) => (
+              <li key={duel.id}>
+                <span className="verlauf__duel-date">
+                  {new Date(duel.createdAt).toLocaleDateString("de-DE", {
+                    day: "2-digit",
+                    month: "2-digit",
+                  })}
+                </span>
+                <div className="verlauf__duel-main">
+                  <p>
+                    {duel.playerAName} gegen {duel.playerBName}
+                  </p>
+                  <span>
+                    {duel.cardA?.name} · {duel.cardB?.name}
+                  </span>
+                </div>
+                <strong className="verlauf__duel-result">
+                  {duelResultText({
+                    outcome: duel.outcome,
+                    playerAName: duel.playerAName,
+                    playerBName: duel.playerBName,
+                  })}
+                </strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {view.days.length === 0 && finishedDuels.length === 0 ? (
         <p className="verlauf__empty">Keine Erledigungen in diesem Zeitraum.</p>
-      ) : (
+      ) : view.days.length === 0 ? null : (
         <ol className="verlauf__days">
           {view.days.map((day) => (
             <li key={day.dayKey} className="verlauf__day">

@@ -3,6 +3,7 @@ import FamiliePartyStage from "@/components/familieparty/stage/FamiliePartyStage
 import { getViewer } from "@/lib/auth";
 import { publicRoom } from "@/lib/games/engine";
 import { getRoom } from "@/lib/games/runtime";
+import { creditPartyTaler } from "@/lib/familieparty/taler";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export default async function FamiliePartyStageTvPage({
   if (!code) redirect("/familieparty/spiel");
   const room = getRoom(code);
   if (!room || room.game !== "familieparty") redirect("/familieparty/spiel");
+  await creditPartyTaler(room);
 
   return (
     <FamiliePartyStage

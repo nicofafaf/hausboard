@@ -8,6 +8,8 @@ import {
 } from "@/lib/wochenpack/collection";
 import { STAGE_BY_ID, STAGES } from "@/lib/wochenpack/stages";
 import { markRecipeCookedAction } from "@/lib/wochenpack/actions";
+import { duelResultText } from "@/lib/wochenpack/duel";
+import { recentDuels } from "@/lib/wochenpack/duelStore";
 import { todayKey, weekKeyOf } from "@/lib/date";
 import "./sammlung.css";
 
@@ -90,12 +92,16 @@ export default async function CollectionPage({
 }) {
   const params = await searchParams;
   const page = Number(params.seite ?? "1");
-  const view = await loadCollection({
-    stage: params.stufe,
-    query: params.q,
-    page: Number.isFinite(page) ? page : 1,
-    pageSize: COLLECTION_PAGE_SIZE,
-  });
+  const [view, duels] = await Promise.all([
+    loadCollection({
+      stage: params.stufe,
+      query: params.q,
+      page: Number.isFinite(page) ? page : 1,
+      pageSize: COLLECTION_PAGE_SIZE,
+    }),
+    recentDuels(6),
+  ]);
+  const finishedDuels = duels.filter((entry) => entry.status === "done").slice(0, 3);
 
   return (
     <EssenShell
@@ -114,6 +120,42 @@ export default async function CollectionPage({
             <Link href="/essen/einkauf">Einkauf</Link>
           </div>
         </div>
+
+        {finishedDuels.length > 0 ? (
+          <section className="samduel" aria-label="Koch-Duelle">
+            <div className="samduel__head">
+              <h2>Koch-Duelle</h2>
+              <Link href="/essen/duell">Neues Duell</Link>
+            </div>
+            <ul>
+              {finishedDuels.map((duel) => (
+                <li key={duel.id}>
+                  <span className="samduel__date">
+                    {new Date(duel.createdAt).toLocaleDateString("de-DE", {
+                      day: "2-digit",
+                      month: "2-digit",
+                    })}
+                  </span>
+                  <div className="samduel__text">
+                    <strong>
+                      {duel.playerAName} gegen {duel.playerBName}
+                    </strong>
+                    <span>
+                      {duel.cardA?.name} · {duel.cardB?.name}
+                    </span>
+                  </div>
+                  <span className="samduel__result">
+                    {duelResultText({
+                      outcome: duel.outcome,
+                      playerAName: duel.playerAName,
+                      playerBName: duel.playerBName,
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <div className="sam__filters" aria-label="Nach Stufe filtern">
           <Link

@@ -74,6 +74,91 @@
   color: #f4e4af;
 }
 
+.verlauf__duels {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  background: rgba(201, 162, 39, 0.05);
+}
+
+.verlauf__duels-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.verlauf__duels-head h2 {
+  margin: 0;
+  color: #e7ce7b;
+  font-family: var(--font-head);
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+
+.verlauf__duels-head a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  color: #f4e4af;
+  font-size: 14px;
+}
+
+.verlauf__duels ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verlauf__duels li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(242, 239, 233, 0.08);
+}
+
+.verlauf__duels li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.verlauf__duel-date {
+  color: rgba(242, 239, 233, 0.42);
+  font-size: 13px;
+  padding-top: 2px;
+}
+
+.verlauf__duel-main {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.verlauf__duel-main p {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 15px;
+}
+
+.verlauf__duel-main span {
+  overflow: hidden;
+  color: rgba(242, 239, 233, 0.52);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verlauf__duel-result {
+  color: #e7ce7b;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
 /* Zeitachse */
 .verlauf__days {
   display: grid;
@@ -186,9 +271,20 @@
   .verlauf__task,
   .verlauf__detail,
   .verlauf__points,
-  .verlauf__empty {
+  .verlauf__empty,
+  .verlauf__duels-head h2,
+  .verlauf__duels-head a,
+  .verlauf__duel-date,
+  .verlauf__duel-main p,
+  .verlauf__duel-main span,
+  .verlauf__duel-result {
     font-size: 28px;
     line-height: 1.35;
+  }
+
+  .verlauf__duels li {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    padding: 12px 0;
   }
 
   .verlauf__date {

@@ -536,6 +536,39 @@ model RecipeCollection {
   @@index([stage])
 }
 
+/// Ein Koch-Duell: zwei Familienmitglieder ziehen je ein Gericht verdeckt.
+/// Die Karten und ihr Vergleich bleiben fest, auch wenn Rezepte später anders
+/// bewertet würden.
+model CookDuel {
+  id          String    @id @default(cuid())
+  weekKey     String
+  boxId       String
+  playerAId   String
+  playerBId   String
+  playerAName String
+  playerBName String
+  recipeAId   String
+  recipeBId   String
+  stageA      String
+  stageB      String
+  timeA       Int?
+  timeB       Int?
+  /// ready | a | done
+  status      String    @default("ready")
+  /// a | b | tie
+  outcome     String?
+  winnerId    String?
+  createdAt   DateTime  @default(now())
+  drawnAAt    DateTime?
+  drawnBAt    DateTime?
+  finishedAt  DateTime?
+
+  @@index([createdAt])
+  @@index([weekKey])
+  @@index([playerAId, createdAt])
+  @@index([playerBId, createdAt])
+}
+
 /// Eine Woche mit mindestens einem gekochten Gericht. Die Kochserie zählt
 /// diese Zeilen rückwärts; eine leere Woche setzt sie zurück.
 model CookedWeek {
@@ -644,6 +677,25 @@ model TalerAccount {
   balance   Int           @default(0)
   updatedAt DateTime      @updatedAt
   entries   TalerEntry[]
+}
+
+/// Gutschrift einer beendeten Partie je Person. Die Kombination aus Partie
+/// und Person ist eindeutig; so zählt dieselbe Partie nie doppelt.
+model TalerGrant {
+  id         String   @id @default(cuid())
+  partyId    String
+  personId   String
+  personName String
+  weekKey    String
+  /// In der Partie verdiente Taler, vor dem Wochenlimit.
+  earned     Int
+  /// Tatsächlich gutgeschrieben; alles über 100 pro Woche verfällt.
+  amount     Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@unique([partyId, personId])
+  @@index([personId, weekKey])
+  @@index([createdAt])
 }
 
 model TalerEntry {

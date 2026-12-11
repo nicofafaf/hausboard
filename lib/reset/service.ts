@@ -183,6 +183,8 @@ export async function runResetScope(scope: ResetScopeId): Promise<void> {
         await tx.shoppingItem.deleteMany();
         await tx.mealCard.deleteMany();
         await tx.soloRecord.deleteMany();
+        await tx.cookDuel.deleteMany();
+        await tx.talerGrant.deleteMany();
       });
       clearGameRooms("familieparty");
       resetFamilyPartyRecords();

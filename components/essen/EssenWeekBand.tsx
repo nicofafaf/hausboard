@@ -18,9 +18,11 @@ export interface BandDay {
 export default function EssenWeekBand({
   days,
   editable,
+  note,
 }: {
   days: BandDay[];
   editable: boolean;
+  note?: string;
 }) {
   const router = useRouter();
   const [selected, setSelected] = useState<number | null>(null);
@@ -65,7 +67,7 @@ export default function EssenWeekBand({
       <div className="essband__head">
         <h2 className="essband__title">Tagesband</h2>
         <p className="essband__hint">
-          {editable ? "Tag antippen, zweiten Tag antippen oder Karte ziehen." : "Woche noch nicht geöffnet."}
+          {note ?? (editable ? "Tag antippen, zweiten Tag antippen oder Karte ziehen." : "Woche noch nicht geöffnet.")}
         </p>
       </div>
       <ol className="essband__row">

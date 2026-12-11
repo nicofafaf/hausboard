@@ -275,7 +275,10 @@ export async function ensureWeekPack(input: {
     prisma.weekPackSwap.count({ where: { pack: { weekKey: input.weekKey } } }),
     prisma.weekPack.findMany({
       where: { weekKey: input.weekKey },
-      select: { revealedCount: true },
+      select: {
+        revealedCount: true,
+        cards: { select: { drawIndex: true, dayIndex: true } },
+      },
     }),
   ]);
 
@@ -285,6 +288,16 @@ export async function ensureWeekPack(input: {
   const freeSlots = Math.max(0, 7 - usedSlots);
   const drawCount = boxId === "alltag" ? 7 : freeSlots;
   if (drawCount <= 0) throw new WeekPackFullError();
+  const usedDays = new Set(
+    weekPacks.flatMap((pack) =>
+      pack.cards
+        .filter((card) => card.drawIndex < pack.revealedCount)
+        .map((card) => card.dayIndex),
+    ),
+  );
+  const freeDays = Array.from({ length: 7 }, (_, index) => index).filter(
+    (index) => !usedDays.has(index),
+  );
   const chosen = drawPack(
     recipeRows,
     boxId,
@@ -333,7 +346,9 @@ export async function ensureWeekPack(input: {
               return {
                 recipeId: card.recipe.id,
                 drawIndex: index,
-                dayIndex: index,
+                // Bezahlte Kisten füllen die freien Tage der Woche. So bleiben
+                // Free- und bezahlte Kisten in einer Tagesansicht eindeutig.
+                dayIndex: boxId === "alltag" ? index : (freeDays[index] ?? index),
                 stage: card.stage,
                 sortOrder: index,
                 fitNote: card.fitNote ?? null,
@@ -368,10 +383,19 @@ export async function revealWeekPackCard(input: {
     where: { weekKey_boxId: { weekKey: input.weekKey, boxId } },
     select: {
       openedAt: true,
+      revealedCount: true,
       cards: { select: { id: true, isNewStage: true, drawIndex: true } },
     },
   });
   const cards = current?.cards ?? [];
+  const weekCounts = await prisma.weekPack.findMany({
+    where: { weekKey: input.weekKey },
+    select: { revealedCount: true },
+  });
+  const weekRevealed = weekCounts.reduce((sum, pack) => sum + Math.max(0, pack.revealedCount), 0);
+  if (weekRevealed >= 7 && current && current.revealedCount < cards.length) {
+    throw new WeekPackFullError();
+  }
   const index = Math.max(0, Math.min(Math.max(0, cards.length - 1), Math.trunc(input.expectedIndex)));
   const nextCard = cards.find((card) => card.drawIndex === index) ?? null;
   await prisma.$transaction([

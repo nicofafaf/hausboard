@@ -54,9 +54,14 @@ export default async function EssenTvPage() {
                 : "Kosten: noch offen"}
             </span>
           </div>
-          <Link className="etv__collection" href="/tv/essen/sammlung">
-            Sammlung ansehen
-          </Link>
+          <div className="etv__links">
+            <Link className="etv__collection" href="/tv/essen/duell">
+              Koch-Duell
+            </Link>
+            <Link className="etv__collection" href="/tv/essen/sammlung">
+              Sammlung ansehen
+            </Link>
+          </div>
         </div>
         <div className="etv__grid">
           {boxes.map(({ box, revealed, open, active, draws }) => (

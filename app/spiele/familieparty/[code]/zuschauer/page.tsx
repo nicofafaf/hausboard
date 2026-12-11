@@ -5,6 +5,7 @@ import { getViewer } from "@/lib/auth";
 import { joinFamiliePartySpectatorAction } from "@/lib/gameActions";
 import { publicRoom } from "@/lib/games/engine";
 import { getRoom } from "@/lib/games/runtime";
+import { creditPartyTaler } from "@/lib/familieparty/taler";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ export default async function FamiliePartySpectatorPage({
   const { code } = await params;
   const room = getRoom(code);
   if (!room || room.game !== "familieparty") notFound();
+  await creditPartyTaler(room);
 
   const viewer = await getViewer();
   const playerId = viewer

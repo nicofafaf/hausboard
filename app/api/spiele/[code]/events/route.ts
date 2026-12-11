@@ -1,5 +1,6 @@
 import { getViewer } from "@/lib/auth";
-import { subscribeRoom, viewRoom } from "@/lib/games/runtime";
+import { getRoom, subscribeRoom, viewRoom } from "@/lib/games/runtime";
+import { creditPartyTaler } from "@/lib/familieparty/taler";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,8 @@ export async function GET(
       : viewer?.kind === "guest"
         ? `g:${viewer.sessionId}`
         : null;
+  const raw = getRoom(code);
+  if (raw?.game === "familieparty") await creditPartyTaler(raw);
   const initial = viewRoom(code, audience, viewerId);
   if (!initial) return new Response("Raum nicht gefunden", { status: 404 });
 
@@ -36,6 +39,8 @@ export async function GET(
 
       send(initial);
       unsubscribe = subscribeRoom(code, () => {
+        const current = getRoom(code);
+        if (current?.game === "familieparty") void creditPartyTaler(current);
         const snapshot = viewRoom(code, audience, viewerId);
         if (snapshot) send(snapshot);
       });

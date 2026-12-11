@@ -87,6 +87,10 @@ vi.mock("../db", () => {
       state.created += 1;
       const recipes = data.cards.create.map((card: any) => state.recipes.find((entry) => entry.id === card.recipeId));
       const row = packRow(data.weekKey, recipes, data.boxId);
+      row.cards = row.cards.map((card: any, index: number) => ({
+        ...card,
+        dayIndex: data.cards.create[index]?.dayIndex ?? card.dayIndex,
+      }));
       row.active = data.active ?? true;
       row.pricePaid = data.pricePaid ?? 0;
       state.packs.set(packKey(data.weekKey, data.boxId), row);
@@ -293,6 +297,7 @@ describe("Wochenpack-Speicher", () => {
     });
     expect(paid.cards).toHaveLength(4);
     expect(paid.pricePaid).toBe(25);
+    expect(paid.cards.map((card) => card.dayIndex)).toEqual([3, 4, 5, 6]);
     expect(state.balance).toBe(75);
   });
 

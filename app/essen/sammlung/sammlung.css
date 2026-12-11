@@ -37,6 +37,91 @@
   text-decoration: none;
 }
 
+.samduel {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  background: rgba(201, 162, 39, 0.05);
+}
+
+.samduel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.samduel__head h2 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #e7ce7b;
+}
+
+.samduel__head a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  color: #f4e4af;
+  font-size: 13px;
+}
+
+.samduel ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.samduel li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(242, 239, 233, 0.08);
+}
+
+.samduel li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.samduel__date {
+  color: rgba(242, 239, 233, 0.42);
+  font-size: 12px;
+  padding-top: 2px;
+}
+
+.samduel__text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.samduel__text strong {
+  font-size: 13px;
+}
+
+.samduel__text span {
+  overflow: hidden;
+  color: rgba(242, 239, 233, 0.52);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.samduel__result {
+  align-self: start;
+  color: #e7ce7b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .sam__filters {
   display: flex;
   flex-wrap: wrap;

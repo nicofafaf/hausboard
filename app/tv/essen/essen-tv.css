@@ -1,12 +1,12 @@
 .etv {
-  padding: 24px 32px 32px;
+  padding: 10px 32px 10px;
 }
 
 .etv__stage {
   display: grid;
   flex: 1;
   min-height: 0;
-  gap: 12px;
+  gap: 6px;
   align-content: start;
   overflow: hidden;
 }
@@ -14,7 +14,7 @@
 .etv__title {
   margin: 0;
   font-family: var(--font-head);
-  font-size: 48px;
+  font-size: 44px;
   line-height: 1;
 }
 
@@ -25,11 +25,18 @@
 }
 
 .etv__lead {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 20px;
+  gap: 6px 16px;
+}
+
+.etv__lead > .etv__hint {
+  grid-column: 1 / -1;
+}
+
+.etv__facts {
+  min-width: 0;
 }
 
 .etv__facts {
@@ -38,6 +45,12 @@
   gap: 4px 20px;
   font-size: 28px;
   color: rgba(242, 239, 233, 0.7);
+}
+
+.etv__links {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
 }
 
 .etv__collection {
@@ -68,10 +81,10 @@
 
 .etv__box {
   display: grid;
-  gap: 10px;
+  gap: 6px;
   align-content: start;
   min-height: 0;
-  padding: 18px 20px;
+  padding: 12px 18px 10px;
   overflow: hidden;
   border-radius: 20px;
   border: 1px solid rgba(242, 239, 233, 0.12);
@@ -107,8 +120,8 @@
 }
 
 .etv .essbars {
-  gap: 6px;
-  margin-top: 4px;
+  gap: 4px;
+  margin-top: 2px;
 }
 
 .etv .essbars__row {
