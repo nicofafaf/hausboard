@@ -23,6 +23,7 @@ import {
 import { buildScoreBoard } from "@/lib/haushalt/scores";
 import { filterTodayView, parseTodayFilter } from "@/lib/haushalt/todayFilter";
 import { buildWasteView, staleWastePickups } from "@/lib/haushalt/waste";
+import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
 import { LOCKED_MESSAGE, WRONG_CODE_MESSAGE, getViewer } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +53,7 @@ export default async function HeutePage({
   if (viewer.kind === "guest") redirect("/bereich/spiele");
 
   const dayKey = todayKey();
+  await ensureWasteTerms({ today: dayKey });
   const snapshot = await loadSnapshot(dayKey);
   const viewerId = viewer.personId;
   const view = buildTodayView(snapshot, viewerId);
@@ -98,21 +100,17 @@ export default async function HeutePage({
         <p className="eyebrow">
           {view.weekKey} · {view.rangeLabel}
         </p>
-        <h1 className="hero__title">{formatLongDate(dayKey)}</h1>
+        <h1 className="hero__title">Heute</h1>
         <p className="hero__meta">
-          {filter.active
-            ? `${filtered.totalOpen} offen · ${filtered.totalDone} erledigt · gefiltert`
-            : `${view.totalOpen} offen · ${view.totalDone} erledigt · Rotation diese Woche: ${
-                view.rotationAssigneeName ?? "niemand"
-              }`}
+          {filter.active ? filtered.totalOpen : view.totalOpen} offen ·{" "}
+          {filter.active ? filtered.totalDone : view.totalDone} erledigt
+          {view.rotationAssigneeName ? ` · Rotation: ${view.rotationAssigneeName}` : ""}
         </p>
       </section>
 
       <ReminderCards weekly={weeklyReminder} daily={dailyReminder} />
 
       <ScoreStrip scores={scores} viewerId={viewerId} />
-
-      <ShoppingTeaser items={shopping} />
 
       <WasteTeaser view={waste} dayKey={dayKey} openPickups={staleWaste} />
 
@@ -136,9 +134,11 @@ export default async function HeutePage({
         <section className="board">
           <header className="board__head">
             <h2>Gemeinsam</h2>
-            <p>
-              {filtered.poolOpenCount} offen · {filtered.poolOpenPoints} Punkte offen
-            </p>
+            {filtered.poolOpenCount > 0 ? (
+              <p>
+                {filtered.poolOpenCount} offen · {filtered.poolOpenPoints} Punkte offen
+              </p>
+            ) : null}
           </header>
           {filtered.pool.length === 0 ? (
             <p className="empty">Heute nichts Offenes.</p>
@@ -152,6 +152,7 @@ export default async function HeutePage({
                     people={people}
                     viewerId={viewerId}
                     showArea
+                    compact
                   />
                 ))}
               </div>
@@ -173,6 +174,7 @@ export default async function HeutePage({
                         people={people}
                         viewerId={viewerId}
                         showArea
+                        compact
                       />
                     ))}
                   </div>
@@ -193,8 +195,10 @@ export default async function HeutePage({
                 {group.paused ? " · pausiert" : ""}
               </h2>
               <p>
-                {group.openCount} offen · {group.openPoints} Punkte offen · {group.earnedToday} Punkte
-                heute
+                {group.openCount > 0
+                  ? `${group.openCount} offen · ${group.openPoints} Punkte offen`
+                  : "nichts offen"}
+                {group.earnedToday > 0 ? ` · ${group.earnedToday} Punkte heute` : ""}
               </p>
             </header>
             {group.assignedTasks.length === 0 ? (
@@ -209,6 +213,7 @@ export default async function HeutePage({
                       people={people}
                       viewerId={viewerId}
                       showArea
+                      compact
                     />
                   ))}
                 </div>
@@ -230,6 +235,7 @@ export default async function HeutePage({
                           people={people}
                           viewerId={viewerId}
                           showArea
+                          compact
                         />
                       ))}
                     </div>
@@ -252,6 +258,7 @@ export default async function HeutePage({
                       viewerId={viewerId}
                       showArea
                       showDetails={false}
+                      compact
                     />
                   ))}
                 </div>
@@ -260,6 +267,8 @@ export default async function HeutePage({
           </section>
         ))}
       </div>
+
+      <ShoppingTeaser items={shopping} />
 
       {filter.active && visibleTaskCount === 0 ? (
         <p className="empty">Keine Aufgabe passt zu diesem Filter.</p>

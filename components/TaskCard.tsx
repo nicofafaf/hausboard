@@ -12,6 +12,8 @@ interface TaskCardProps {
   showArea?: boolean;
   showDetails?: boolean;
   showWeek?: boolean;
+  /** Handy-Ansicht: eine Titelzeile, eine Detailzeile, nur die wichtigsten Kennzeichen. */
+  compact?: boolean;
 }
 
 export default function TaskCard({
@@ -21,6 +23,7 @@ export default function TaskCard({
   showArea = false,
   showDetails = true,
   showWeek = false,
+  compact = false,
 }: TaskCardProps) {
   const done = task.completedInPeriod;
   // on_use gibt es nur nach Auslösen – vorher nur "Nach Bedarf auslösen".
@@ -31,6 +34,7 @@ export default function TaskCard({
       id={`aufgabe-${task.id}`}
       className={[
         "task",
+        compact ? "task--compact" : "",
         done ? "task--done" : "",
         task.overdue ? "task--overdue" : "",
       ]
@@ -48,28 +52,38 @@ export default function TaskCard({
         {showDetails && task.details ? <p className="task__details">{task.details}</p> : null}
       </header>
 
-      <ul className="tags">
-        <li className={done ? "tag tag--success" : "tag"}>
-          {done ? "erledigt" : task.statusLabel}
-        </li>
-        <li className="tag">{task.rhythmLabel}</li>
-        {showWeek ? <li className="tag">KW {task.weekNumber}</li> : null}
-        {task.voluntary ? <li className="tag tag--private">freiwillig</li> : null}
-        {task.points > 0 ? <li className="tag tag--points">{task.points} Punkte</li> : null}
-        <li className="tag tag--quiet">
-          {task.lastCompletedOn
-            ? `zuletzt ${formatDate(task.lastCompletedOn)}`
-            : "noch nie erledigt"}
-        </li>
-        {task.dueOn ? <li className="tag">fällig {formatDate(task.dueOn)}</li> : null}
-        {task.assigneeName ? <li className="tag tag--assignee">{task.assigneeName}</li> : null}
-        {task.overdue ? <li className="tag tag--warn">überfällig</li> : null}
-        {task.isOnUse && task.onUseRequestId && !done ? (
-          <li className="tag tag--warn">angefordert</li>
-        ) : null}
-      </ul>
+      {compact ? null : (
+        <ul className="tags">
+          <li className={done ? "tag tag--success" : "tag"}>
+            {done ? "erledigt" : task.statusLabel}
+          </li>
+          <li className="tag">{task.rhythmLabel}</li>
+          {showWeek ? <li className="tag">KW {task.weekNumber}</li> : null}
+          {task.voluntary ? <li className="tag tag--private">freiwillig</li> : null}
+          {task.points > 0 ? <li className="tag tag--points">{task.points} Punkte</li> : null}
+          <li className="tag tag--quiet">
+            {task.lastCompletedOn
+              ? `zuletzt ${formatDate(task.lastCompletedOn)}`
+              : "noch nie erledigt"}
+          </li>
+          {task.dueOn ? <li className="tag">fällig {formatDate(task.dueOn)}</li> : null}
+          {task.assigneeName ? <li className="tag tag--assignee">{task.assigneeName}</li> : null}
+          {task.overdue ? <li className="tag tag--warn">überfällig</li> : null}
+          {task.isOnUse && task.onUseRequestId && !done ? (
+            <li className="tag tag--warn">angefordert</li>
+          ) : null}
+        </ul>
+      )}
 
       <div className="task__actions">
+        {compact ? (
+          <span className="task__status">
+            {done ? "erledigt" : task.overdue ? "überfällig" : task.statusLabel}
+            {task.points > 0 ? ` · ${task.points} Punkte` : ""}
+            {task.assigneeName ? ` · ${task.assigneeName}` : ""}
+            {task.isOnUse && task.onUseRequestId && !done ? " · angefordert" : ""}
+          </span>
+        ) : null}
         {done ? (
           <form action={undoTaskAction} className="inline">
             <input type="hidden" name="taskId" value={task.id} />

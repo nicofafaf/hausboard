@@ -29,15 +29,13 @@ export default function TodayFilterBar({
   totalCount,
 }: Props) {
   return (
-    <section className="panel filter" aria-label="Aufgaben filtern">
-      <div className="filter__head">
-        <h2 className="panel__title">Aufgaben finden</h2>
-        {filter.active ? (
-          <span className="filter__meta">
-            {visibleCount} von {totalCount} sichtbar
-          </span>
-        ) : null}
-      </div>
+    <details className="panel filter" open={filter.active}>
+      <summary className="filter__summary">
+        <span>Aufgaben finden</span>
+        <span className="filter__meta">
+          {filter.active ? `${visibleCount} von ${totalCount} sichtbar` : "Suche und Filter"}
+        </span>
+      </summary>
       <form method="get" action="/" className="filter__form" role="search">
         <label className="filter__field filter__field--search">
           <span>Suche</span>
@@ -92,6 +90,6 @@ export default function TodayFilterBar({
           ) : null}
         </div>
       </form>
-    </section>
+    </details>
   );
 }

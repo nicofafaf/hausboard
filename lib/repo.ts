@@ -16,6 +16,7 @@ import {
   type WasteExceptionView,
   type WasteKind,
   type WasteScheduleView,
+  type WasteTerm,
 } from "./haushalt/waste";
 import type {
   AreaType,
@@ -639,6 +640,37 @@ export async function saveWasteSchedule(input: WasteScheduleView) {
 
 export async function deleteWasteSchedule(kind: WasteKind) {
   await prisma.wasteSchedule.deleteMany({ where: { kind } });
+}
+
+/**
+ * Übernimmt echte Termine einer Quelle. Die Zeile wird API-Daten: es gilt die
+ * Terminliste, kein gerechneter Rhythmus. Termine von Hand werden ersetzt,
+ * weil die Quelle für den Haushalt die bessere Auskunft ist.
+ */
+export async function saveWasteSourceTerms(
+  groups: { kind: WasteKind; terms: WasteTerm[] }[],
+  meta: { note: string },
+) {
+  const statements = groups.flatMap((group) => {
+    const terms = group.terms.filter((term) => isDayKey(term.date));
+    const startOn = terms.find((term) => term.active !== false)?.date ?? terms[0]?.date;
+    if (!startOn) return [];
+    const data = {
+      source: "API",
+      termsJson: JSON.stringify(terms),
+      startOn,
+      note: meta.note,
+    };
+    return [
+      prisma.wasteSchedule.upsert({
+        where: { kind: group.kind },
+        update: data,
+        create: { kind: group.kind, rhythm: "once", ...data },
+      }),
+    ];
+  });
+
+  if (statements.length > 0) await prisma.$transaction(statements);
 }
 
 export async function listWasteExceptions(): Promise<WasteExceptionView[]> {

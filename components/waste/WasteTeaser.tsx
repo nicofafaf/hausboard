@@ -41,9 +41,7 @@ export default function WasteTeaser({
     <section className="panel waste-teaser">
       <div className="review__head">
         <h2 className="panel__title">Müll</h2>
-        <span className="review__label">
-          {view.configuredCount === 0 ? "einrichten" : "nächster Termin"}
-        </span>
+        <span className="review__label">nächster Termin</span>
       </div>
       {nextPickups.length > 0 ? (
         <div className={`waste-teaser__body waste-tone--${nextPickups[0].tone}`}>
@@ -54,12 +52,17 @@ export default function WasteTeaser({
               </span>
             ))}
           </div>
-          <p className="waste-teaser__when">{when}</p>
-          <p className="waste-teaser__date">{formatDate(nextPickups[0].date)}</p>
+          <p className="waste-teaser__when">
+            {when}
+            <span className="waste-teaser__date"> · {formatDate(nextPickups[0].date)}</span>
+          </p>
           <div className="waste-teaser__confirms">
             {nextPickups.map((pickup) => (
               <WasteConfirm key={pickup.kind} pickup={pickup} showKind={nextPickups.length > 1} />
             ))}
+            <Link className="btn btn--quiet" href="/muell">
+              Müllplan öffnen
+            </Link>
           </div>
           {laterThisWeek.length > 0 ? (
             <ul className="waste-teaser__later">
@@ -77,8 +80,8 @@ export default function WasteTeaser({
       ) : (
         <p className="panel__meta empty">
           {view.configuredCount === 0
-            ? "Noch kein Rhythmus hinterlegt. Einmal eintragen, dann ist Ruhe."
-            : "Kein kommender Termin eingetragen."}
+            ? "Der Abfuhrplan ist gerade nicht erreichbar."
+            : "Kein kommender Termin."}
         </p>
       )}
       {openPickups.length > 0 ? (
@@ -94,11 +97,6 @@ export default function WasteTeaser({
             .join(", ")}
         </p>
       ) : null}
-      <div className="evening__actions">
-        <Link className="btn btn--quiet" href="/muell">
-          Müllplan öffnen
-        </Link>
-      </div>
     </section>
   );
 }

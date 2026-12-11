@@ -13,6 +13,7 @@ import {
   loadSnapshot,
 } from "@/lib/repo";
 import { wastePickupsBetween } from "@/lib/haushalt/waste";
+import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
 import { requireFamily } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +22,7 @@ export default async function WeekPage() {
   const viewer = await requireFamily();
   const viewerId = viewer.personId;
   const dayKey = todayKey();
+  await ensureWasteTerms({ today: dayKey });
   const snapshot = await loadSnapshot(dayKey);
   const view = buildWeekView(snapshot);
   const people = snapshot.people.filter((person) => person.active);
@@ -115,7 +117,12 @@ export default async function WeekPage() {
           </div>
           <ul className="waste-weekbar__list">
             {wasteWeek.map((pickup) => (
-              <li key={`${pickup.kind}-${pickup.date}`} className={`waste-tone--${pickup.tone}`}>
+              <li
+                key={`${pickup.kind}-${pickup.date}`}
+                className={`waste-tone--${pickup.tone}${
+                  pickup.date === dayKey || pickup.daysUntil === 1 ? " is-soon" : ""
+                }`}
+              >
                 <span className="waste-weekbar__day">
                   {weekdayShort(pickup.date)} {pickup.date.slice(8, 10)}.
                 </span>

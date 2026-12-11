@@ -24,11 +24,11 @@ export default function ScoreStrip({
             className={row.personId === viewerId ? "score score--viewer" : "score"}
           >
             <span className="score__name">{row.name}</span>
-            <span className="score__week">
-              {row.week}
-              <span className="score__unit"> Punkte Woche</span>
+            <span className="score__line">
+              <span className="score__week">{row.week}</span>
+              <span className="score__unit"> Punkte</span>
+              <span className="score__total"> · {row.total} gesamt</span>
             </span>
-            <span className="score__total">{row.total} Punkte gesamt</span>
           </div>
         ))}
       </div>
