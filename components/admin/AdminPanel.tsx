@@ -3,9 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
-  createGuestCodeAction,
   createPersonAction,
-  revokeGuestCodeAction,
   setPersonAdultAction,
   signOutPersonEverywhereAction,
 } from "@/lib/authActions";
@@ -21,8 +19,6 @@ interface PersonRow {
 
 interface AdminPanelProps {
   people: PersonRow[];
-  guest: { expiresAt: string } | null;
-  guestSessions: number;
 }
 
 type Notice =
@@ -46,7 +42,7 @@ function formatDate(iso: string | null): string {
   })}`;
 }
 
-export default function AdminPanel({ people, guest, guestSessions }: AdminPanelProps) {
+export default function AdminPanel({ people }: AdminPanelProps) {
   const [pending, startTransition] = useTransition();
   const [notice, setNotice] = useState<Notice | null>(null);
   const [name, setName] = useState("");
@@ -61,31 +57,6 @@ export default function AdminPanel({ people, guest, guestSessions }: AdminPanelP
       } else {
         setNotice({ tone: "bad", text: result.error });
       }
-      router.refresh();
-    });
-  };
-
-  const newGuestCode = () => {
-    startTransition(async () => {
-      const result = await createGuestCodeAction();
-      setNotice(
-        result.ok
-          ? {
-              tone: "ok",
-              text: "Neuer Gast-Code – gilt sechs Stunden",
-              code: result.code,
-              hint: result.hint,
-            }
-          : { tone: "bad", text: result.error },
-      );
-      router.refresh();
-    });
-  };
-
-  const revokeGuest = () => {
-    startTransition(async () => {
-      await revokeGuestCodeAction();
-      setNotice({ tone: "ok", text: "Gast-Code widerrufen. Laufende Gast-Sitzungen sind beendet." });
       router.refresh();
     });
   };
@@ -214,29 +185,6 @@ export default function AdminPanel({ people, guest, guestSessions }: AdminPanelP
         </div>
       </section>
 
-      <section className="panel">
-        <h2 className="panel__title">Gast-Code</h2>
-        <p className="panel__meta">
-          {guest
-            ? `Aktiv bis ${new Date(guest.expiresAt).toLocaleString("de-DE", {
-                day: "2-digit",
-                month: "2-digit",
-                hour: "2-digit",
-                minute: "2-digit",
-                timeZone: "Europe/Berlin",
-              })} · ${guestSessions} laufende Gast-Sitzung${guestSessions === 1 ? "" : "en"}`
-            : "Kein aktiver Gast-Code."}
-        </p>
-        <p className="panel__hint">Sechs Ziffern, sechs Stunden, nur Spiele.</p>
-        <div className="admin__person-actions">
-          <button type="button" className="btn" disabled={pending} onClick={newGuestCode}>
-            Gast-Code erzeugen
-          </button>
-          <button type="button" className="btn btn--quiet" disabled={pending || !guest} onClick={revokeGuest}>
-            Sofort widerrufen
-          </button>
-        </div>
-      </section>
     </div>
   );
 }

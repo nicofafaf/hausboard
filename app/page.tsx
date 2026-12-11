@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import GuestHome from "@/components/guest/GuestHome";
 import Stage from "@/components/shell/Stage";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
@@ -30,6 +31,7 @@ export default async function TodayStagePage() {
   if (!viewer) return <Welcome message={null} />;
   if (viewer.kind === "guest") redirect("/bereich/spiele");
   if (viewer.role === "TV") redirect("/tv");
+  if (viewer.role === "GUEST") return <GuestHome name={viewer.name} photo={viewer.photo} />;
 
   const dayKey = todayKey();
   const snapshot = await loadSnapshot(dayKey);

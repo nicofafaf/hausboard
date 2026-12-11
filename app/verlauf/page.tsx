@@ -87,7 +87,8 @@ export default async function HistoryPage({
                     <div className="verlauf__main">
                       <p className="verlauf__task">{row.taskTitle}</p>
                       <p className="verlauf__detail">
-                        {row.areaName} · {row.personName} · {row.sourceLabel}
+                        {row.areaName} · {row.guestName ? `Gast ${row.guestName}` : row.personName}
+                        {row.source === "GUEST" ? "" : ` · ${row.sourceLabel}`}
                         {row.timeLabel ? ` · ${row.timeLabel} Uhr` : ""}
                       </p>
                     </div>

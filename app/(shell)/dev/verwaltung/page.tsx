@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import QuickCode from "@/components/admin/QuickCode";
 import Stage from "@/components/shell/Stage";
 import JoinCodeForm from "@/components/spiele/JoinCodeForm";
 import JoinQr from "@/components/ui/JoinQr";
@@ -54,9 +53,7 @@ export default async function DevAdminPage({
   const guest = empty ? null : { expiresAt: new Date(now + 4 * 3_600_000).toISOString() };
   const cards = adminStageCards({ people, guest, guestSessions: 2, admin: true });
 
-  const mainAction = guest ? (
-    <QuickCode mode="guest" />
-  ) : (
+  const mainAction = (
     <Link className="stage__cta" href="/verwaltung">
       Familie öffnen
     </Link>

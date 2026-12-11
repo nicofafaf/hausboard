@@ -1,4 +1,5 @@
 import DetailPage from "@/components/shell/DetailPage";
+import CreateGuestForm from "@/components/people/CreateGuestForm";
 import CreatePersonForm from "@/components/people/CreatePersonForm";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
 import { requireAdmin } from "@/lib/auth";
@@ -8,6 +9,7 @@ import { prisma } from "@/lib/db";
 import { ADMIN_NAV } from "@/lib/shell/nav";
 import {
   deletePersonAction,
+  endGuestAction,
   extendGuestAction,
   updatePersonAccessAction,
 } from "@/lib/people/actions";
@@ -37,7 +39,7 @@ function lastSeen(value: Date | null): string {
 }
 
 function expiry(value: Date | null): string {
-  if (!value) return "abgelaufen";
+  if (!value || value.getTime() <= Date.now()) return "abgelaufen";
   return value.toLocaleString("de-DE", {
     day: "2-digit",
     month: "2-digit",
@@ -72,22 +74,40 @@ export default async function PeoplePage({
         <h1 className="hero__title">Personen</h1>
       </section>
 
-      {params.ok ? <p className="people__notice">Gespeichert.</p> : null}
+      {params.ok ? (
+        <p className="people__notice">
+          {params.ok === "gegangen" ? "Gast ist gegangen." : "Gespeichert."}
+        </p>
+      ) : null}
       {params.fehler ? <p className="people__error">{params.fehler}</p> : null}
 
       <CreatePersonForm />
+      <CreateGuestForm />
 
       <section className="panel">
         <ul className="people">
           {people.map((person) => {
             const role = person.role as Role;
             const household = role === "ADMIN" || role === "FAMILY";
+            const expired =
+              role === "GUEST" &&
+              (!person.expiresAt || person.expiresAt.getTime() <= Date.now());
             return (
               <li key={person.id}>
                 <details className="person">
                   <summary className="person__head">
+                    <span className="person__avatar" aria-hidden>
+                      {person.photo ? (
+                        <img src={person.photo} alt="" />
+                      ) : (
+                        person.name.slice(0, 1).toUpperCase()
+                      )}
+                    </span>
                     <span className="person__name">{person.name}</span>
-                    <span className="person__role">{ROLE_LABEL[role] ?? role}</span>
+                    <span className="person__role">
+                      {ROLE_LABEL[role] ?? role}
+                      {expired ? " · abgelaufen" : ""}
+                    </span>
                     <span className="person__seen">{lastSeen(person.lastSeenAt)}</span>
                   </summary>
 
@@ -153,13 +173,23 @@ export default async function PeoplePage({
 
                   {role === "GUEST" ? (
                     <div className="person__expiry">
-                      <span>Zugang bis {expiry(person.expiresAt)}</span>
+                      <span>
+                        {expired ? "Zugang abgelaufen" : `Zugang bis ${expiry(person.expiresAt)}`}
+                      </span>
                       <form action={extendGuestAction}>
                         <input type="hidden" name="personId" value={person.id} />
                         <button type="submit" className="btn btn--quiet">
                           Verlängern
                         </button>
                       </form>
+                      {!expired ? (
+                        <form action={endGuestAction}>
+                          <input type="hidden" name="personId" value={person.id} />
+                          <button type="submit" className="btn btn--quiet">
+                            Gast ist gegangen
+                          </button>
+                        </form>
+                      ) : null}
                     </div>
                   ) : null}
 

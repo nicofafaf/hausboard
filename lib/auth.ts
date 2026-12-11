@@ -19,6 +19,7 @@ import {
   isGuestExpired,
   isHousehold,
   isLocked,
+  canSeeTv,
   normalizeRole,
   registerFailure,
   type AttemptState,
@@ -179,6 +180,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     earnsPoints: person.earnsPoints,
     getsReminders: person.getsReminders,
     expiresAt: person.expiresAt?.getTime() ?? null,
+    photo: person.photo ?? null,
   };
 });
 
@@ -212,6 +214,7 @@ export async function requireHouseholdPage(): Promise<FamilyViewer> {
   const viewer = await getViewer();
   if (!viewer) redirect("/");
   if (viewer.kind !== "family") redirect("/bereich/spiele");
+  if (viewer.role === "GUEST") forbidden();
   if (!isHousehold(viewer)) redirect("/");
   return viewer;
 }
@@ -226,6 +229,15 @@ export async function requireAdminPage(): Promise<FamilyViewer> {
 export async function requireFamily(): Promise<FamilyViewer> {
   const viewer = await requirePerson();
   if (!isHousehold(viewer)) forbidden();
+  return viewer;
+}
+
+/** TV-Seiten: ohne Sitzung zum Anmeldebild, sonst nur die TV-Rolle. */
+export async function requireTvPage(): Promise<FamilyViewer> {
+  const viewer = await getViewer();
+  if (!viewer) redirect("/tv");
+  if (viewer.kind !== "family") redirect("/tv");
+  if (!canSeeTv(viewer)) forbidden();
   return viewer;
 }
 

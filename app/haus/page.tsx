@@ -1,7 +1,7 @@
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import { requirePerson } from "@/lib/auth";
-import { canSeeTasks } from "@/lib/access";
+import { canGuestSeeFloor, canSeeTasks } from "@/lib/access";
 import { todayKey } from "@/lib/date";
 import { buildHouseView } from "@/lib/haushalt/house";
 import { loadSnapshot, settlePendingCompletions } from "@/lib/repo";
@@ -37,12 +37,19 @@ export default async function HousePage() {
   );
   const nameById = new Map(people.map((person) => [person.id, person.name]));
   // Etagen ohne sichtbare Räume (fremde Privatbereiche) fallen ganz weg.
-  const floors = view.floors.filter((floor) => floor.rooms.length > 0);
+  // Gäste sehen ausschließlich Etage 0 und 1.
+  const floors = view.floors.filter(
+    (floor) =>
+      floor.rooms.length > 0 &&
+      (viewer.role !== "GUEST" || canGuestSeeFloor(floor.floor)),
+  );
+  const openCount = floors.reduce((sum, floor) => sum + floor.openCount, 0);
+  const roomCount = floors.reduce((sum, floor) => sum + floor.rooms.length, 0);
 
   return (
     <DetailPage
       title="Haus"
-      context={<p className="stage__day">{view.openCount} offen</p>}
+      context={<p className="stage__day">{openCount} offen</p>}
       nav={navFor(viewer.role)}
       activeHref="/haus"
       back={{ href: "/", label: "Heute" }}
@@ -53,7 +60,7 @@ export default async function HousePage() {
           {floors.length === 1 ? "Eine Etage" : `${floors.length} Etagen`}
         </h1>
         <p className="hero__meta">
-          {view.roomCount} Räume · {view.openCount} offen
+          {roomCount} Räume · {openCount} offen
           {showPoints && view.pointsOpen > 0 ? ` · ${view.pointsOpen} Punkte offen` : ""}
         </p>
       </section>

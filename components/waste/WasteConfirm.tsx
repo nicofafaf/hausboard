@@ -17,9 +17,12 @@ function timeLabel(iso: string): string {
 export default function WasteConfirm({
   pickup,
   showKind = false,
+  readOnly = false,
 }: {
   pickup: WastePickup;
   showKind?: boolean;
+  /** Gäste und Freunde lesen nur; keine Knöpfe. */
+  readOnly?: boolean;
 }) {
   const confirmation = pickup.confirmation;
   const putOutAt = confirmation?.putOutAt ?? null;
@@ -45,7 +48,7 @@ export default function WasteConfirm({
         </p>
       ) : null}
 
-      {confirmation && pickup.daysUntil >= -7 ? (
+      {!readOnly && confirmation && pickup.daysUntil >= -7 ? (
         <form action={undoWasteConfirmationAction} className="waste-confirm__undo">
           <input type="hidden" name="kind" value={pickup.kind} />
           <input type="hidden" name="date" value={pickup.date} />
@@ -59,7 +62,7 @@ export default function WasteConfirm({
         </form>
       ) : null}
 
-      {canPutOut || canBringIn ? (
+      {!readOnly && (canPutOut || canBringIn) ? (
         <div className="waste-confirm__actions">
           {canPutOut ? (
             <form action={markWastePutOutAction}>

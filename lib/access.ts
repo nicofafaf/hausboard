@@ -34,6 +34,8 @@ export type FamilyViewer = {
   getsReminders: boolean;
   /** Nur GUEST: Ende des Zugangs als Zeitstempel. */
   expiresAt: number | null;
+  /** Freiwilliges Foto als Daten-URL. */
+  photo?: string | null;
 };
 
 export type GuestViewer = {
@@ -52,6 +54,14 @@ export const FAMILY_SESSION_MS = 90 * 24 * 60 * 60 * 1000;
 export const GUEST_CODE_MS = 6 * 60 * 60 * 1000;
 export const GUEST_SESSION_MS = GUEST_CODE_MS;
 export const GUEST_ACCESS_MS = 24 * 60 * 60 * 1000;
+export const GUEST_DURATIONS = [1, 3, 7] as const;
+export type GuestDuration = (typeof GUEST_DURATIONS)[number];
+
+/** Ablauf für eine gewählte Dauer; 1 Tag ist die Vorgabe. */
+export function guestEndFor(days: number, now: number = Date.now()): number {
+  const safe = (GUEST_DURATIONS as readonly number[]).includes(days) ? days : 1;
+  return now + safe * GUEST_ACCESS_MS;
+}
 
 /** Abgelaufen ist alles, dessen Zeitpunkt nicht mehr in der Zukunft liegt. */
 export function isExpired(expiresAt: Date | number, now: number = Date.now()): boolean {
@@ -112,6 +122,31 @@ export function canWriteShopping(viewer: Viewer | null): boolean {
 /** Personen und Rollen verwaltet nur der Admin. */
 export function canManagePeople(viewer: Viewer | null): boolean {
   return isAdmin(viewer);
+}
+
+/** Nur die TV-Rolle darf die TV-Ansicht zeigen. */
+export function canSeeTv(viewer: Viewer | null): boolean {
+  return viewer?.kind === "family" && viewer.role === "TV";
+}
+
+/** Gäste sehen nur gemeinsame Bereiche auf Etage 0 und 1. */
+export const GUEST_FLOORS = ["0", "1"] as const;
+
+export function canGuestSeeFloor(floor: string): boolean {
+  return (GUEST_FLOORS as readonly string[]).includes(floor);
+}
+
+/**
+ * Ein Gast übernimmt eine gemeinsame Aufgabe. Private Aufgaben und höhere
+ * Etagen bleiben außen vor; die Punkte gehen an die begleitende Person.
+ */
+export function canGuestTakeTask(
+  task: { scope: string },
+  area: { type: string; floor: string },
+  viewer: Viewer | null,
+): boolean {
+  if (viewer?.kind !== "family" || viewer.role !== "GUEST") return false;
+  return task.scope === "SHARED" && area.type === "SHARED" && canGuestSeeFloor(area.floor);
 }
 
 /** Spiele sind für alle angemeldeten Personen gedacht. */

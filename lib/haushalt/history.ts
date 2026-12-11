@@ -32,6 +32,8 @@ export interface HistoryEntry {
   areaName: string;
   personId: string;
   personName: string;
+  /** Bei Hilfe durch einen Gast: sein Name, nicht die Punkteperson. */
+  guestName?: string | null;
   completedOn: DayKey;
   points: number;
   source: string;
@@ -58,6 +60,7 @@ export function completionsLabel(count: number): string {
 }
 
 export function sourceLabel(source: string): string {
+  if (source === "GUEST") return "mit Gast";
   if (source === "TAKEOVER") return "übernommen";
   if (source === "ON_USE") return "nach Bedarf";
   return "selbst";

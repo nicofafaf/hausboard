@@ -8,12 +8,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
-  GUEST_CODE_MS,
   clearAttempts,
   clientIp,
   createFamilySession,
-  createGuestSession,
-  destroyGuestSessions,
   destroySession,
   destroySessionsForPerson,
   getViewer,
@@ -57,17 +54,6 @@ export async function enterCodeAction(formData: FormData): Promise<void> {
     redirect("/?neu=1");
   }
 
-  const guestCode = await prisma.guestCode.findFirst({
-    where: { revokedAt: null, expiresAt: { gt: new Date() } },
-    orderBy: { createdAt: "desc" },
-  });
-  if (guestCode && verifyCode(code, guestCode.codeHash)) {
-    clearAttempts(ip);
-    await createGuestSession(guestCode.id, guestCode.expiresAt);
-    revalidatePath("/", "layout");
-    redirect("/bereich/spiele");
-  }
-
   const state = noteFailure(ip);
   redirect(state.lockedUntil > Date.now() ? "/?fehler=gesperrt" : "/?fehler=code");
 }
@@ -78,6 +64,13 @@ export async function logoutAction(): Promise<void> {
   revalidatePath("/", "layout");
   // Eigene URL, damit der Client die alte Kopfzeile nicht weiterverwendet.
   redirect("/?abgemeldet=1");
+}
+
+/** TV abmelden: zurück zum Anmeldebild am Fernseher. */
+export async function logoutTvAction(): Promise<void> {
+  await destroySession();
+  revalidatePath("/", "layout");
+  redirect("/tv");
 }
 
 /** Admin: neuen Familien-Code für eine Person setzen. Einmalige Anzeige. */
@@ -148,47 +141,6 @@ export async function setPersonAdultAction(
   await prisma.person.update({ where: { id: person.id }, data: { adult } });
   revalidatePath("/verwaltung");
   revalidatePath("/", "layout");
-  return { ok: true };
-}
-
-/** Admin: neuen Gast-Code erzeugen (6 Ziffern, 6 Stunden). */
-export async function createGuestCodeAction(): Promise<CodeIssueResult> {
-  await requireAdmin();
-  await prisma.guestCode.updateMany({
-    where: { revokedAt: null, expiresAt: { gt: new Date() } },
-    data: { revokedAt: new Date() },
-  });
-  await destroyGuestSessions();
-
-  const code = generateCode(6);
-  const expiresAt = new Date(Date.now() + GUEST_CODE_MS);
-  await prisma.guestCode.create({
-    data: { codeHash: hashCode(code), expiresAt },
-  });
-  revalidatePath("/verwaltung");
-  return {
-    ok: true,
-    name: "Gast",
-    code,
-    hint: `Gültig bis ${expiresAt.toLocaleString("de-DE", {
-      day: "2-digit",
-      month: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: "Europe/Berlin",
-    })}`,
-  };
-}
-
-/** Admin: Gast-Code sofort widerrufen – laufende Gast-Sitzungen fliegen raus. */
-export async function revokeGuestCodeAction(): Promise<{ ok: boolean }> {
-  await requireAdmin();
-  await prisma.guestCode.updateMany({
-    where: { revokedAt: null },
-    data: { revokedAt: new Date() },
-  });
-  await destroyGuestSessions();
-  revalidatePath("/verwaltung");
   return { ok: true };
 }
 

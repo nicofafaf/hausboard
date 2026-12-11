@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import TvReminder from "@/components/tv/TvReminder";
+import { requireTvPage } from "@/lib/auth";
 import WasteReminderCard from "@/components/waste/WasteReminderCard";
 import { now } from "@/lib/clock";
 import { addDays, formatClock, formatLongDate } from "@/lib/date";
@@ -19,6 +20,7 @@ export const dynamic = "force-dynamic";
 
 /** Ruhige TV-Erinnerung als eigene Route – kein Overlay über dem Haus. */
 export default async function TvReminderPage() {
+  await requireTvPage();
   const current = now();
   const window = reminderWindow(current);
   if (!window) redirect("/tv?ambient=1");

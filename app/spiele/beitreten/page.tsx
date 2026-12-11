@@ -37,7 +37,7 @@ export default async function JoinByCodePage({
     <DetailPage
       title="Beitreten"
       context={<p className="stage__day">Spiele</p>}
-      nav={viewer.kind === "guest" ? GUEST_NAV : AREA_NAV}
+      nav={viewer.kind === "guest" || (viewer.kind === "family" && viewer.role === "GUEST") ? GUEST_NAV : AREA_NAV}
       activeHref="/bereich/spiele"
       back={{ href: "/bereich/spiele", label: "Spiele" }}
     >

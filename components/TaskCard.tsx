@@ -7,6 +7,7 @@ import {
   triggerOnUseAction,
   undoTaskAction,
 } from "@/lib/haushalt/actions";
+import { completeGuestTaskAction } from "@/lib/guest/actions";
 import type { TaskView } from "@/lib/haushalt/board";
 import { formatDate } from "@/lib/date";
 import type { PersonRecord } from "@/lib/types";
@@ -27,6 +28,8 @@ interface TaskCardProps {
   tradePeople?: { id: string; name: string }[];
   /** Nur ansehen: keine Punkte, keine Aktionen. */
   readOnly?: boolean;
+  /** Gast: nur „Übernehmen“, keine Familienaktionen und keine Punkte. */
+  guestTake?: boolean;
 }
 
 export default function TaskCard({
@@ -40,6 +43,7 @@ export default function TaskCard({
   jokers = 0,
   tradePeople = [],
   readOnly = false,
+  guestTake = false,
 }: TaskCardProps) {
   const done = task.completedInPeriod;
   // on_use gibt es nur nach Auslösen – vorher nur "Nach Bedarf auslösen".
@@ -52,6 +56,7 @@ export default function TaskCard({
         "task",
         compact ? "task--compact" : "",
         readOnly ? "task--readonly" : "",
+        guestTake ? "task--guest" : "",
         done ? "task--done" : "",
         task.overdue ? "task--overdue" : "",
       ]
@@ -80,7 +85,7 @@ export default function TaskCard({
           <li className="tag">{task.rhythmLabel}</li>
           {showWeek ? <li className="tag">KW {task.weekNumber}</li> : null}
           {task.voluntary ? <li className="tag tag--private">freiwillig</li> : null}
-          {!readOnly && task.points > 0 ? (
+          {!readOnly && !guestTake && task.points > 0 ? (
             <li className="tag tag--points">{task.points} Punkte</li>
           ) : null}
           <li className="tag tag--quiet">
@@ -106,7 +111,7 @@ export default function TaskCard({
             {task.isOnUse && task.onUseRequestId && !done ? " · angefordert" : ""}
           </span>
         ) : null}
-        {done ? (
+        {done && !guestTake ? (
           <form action={undoTaskAction} className="inline">
             <input type="hidden" name="taskId" value={task.id} />
             <input
@@ -120,7 +125,7 @@ export default function TaskCard({
           </form>
         ) : task.status === "pending" ? (
           <span className="task__status">wartet auf Bestätigung</span>
-        ) : canComplete ? (
+        ) : canComplete && !guestTake ? (
           <form action={completeTaskAction} className="inline">
             <input type="hidden" name="taskId" value={task.id} />
             <input type="hidden" name="personId" value={viewerId} />
@@ -130,7 +135,7 @@ export default function TaskCard({
           </form>
         ) : null}
 
-        {!done && task.status !== "pending" && task.scope === "SHARED" && !task.assigneeId ? (
+        {!guestTake && !done && task.status !== "pending" && task.scope === "SHARED" && !task.assigneeId ? (
           <form action={takeTaskAction} className="inline">
             <input type="hidden" name="taskId" value={task.id} />
             <button type="submit" className="btn btn--quiet">
@@ -139,7 +144,7 @@ export default function TaskCard({
           </form>
         ) : null}
 
-        {!done && task.status !== "pending" && jokers > 0 ? (
+        {!guestTake && !done && task.status !== "pending" && jokers > 0 ? (
           <form action={redeemJokerAction} className="inline">
             <input type="hidden" name="taskId" value={task.id} />
             <button type="submit" className="btn btn--quiet">
@@ -148,14 +153,14 @@ export default function TaskCard({
           </form>
         ) : null}
 
-        {!compact && !done && task.status !== "pending" && tradePeople.length > 0 ? (
+        {!guestTake && !compact && !done && task.status !== "pending" && tradePeople.length > 0 ? (
           <details className="task__trade">
             <summary>Tauschen</summary>
             <TradeForm taskId={task.id} people={tradePeople} />
           </details>
         ) : null}
 
-        {task.isOnUse && !task.onUseRequestId ? (
+        {!guestTake && task.isOnUse && !task.onUseRequestId ? (
           <form action={triggerOnUseAction} className="inline">
             <input type="hidden" name="taskId" value={task.id} />
             <input type="hidden" name="personId" value={viewerId} />
@@ -165,7 +170,22 @@ export default function TaskCard({
           </form>
         ) : null}
 
-        {!compact && !done && canComplete && people && people.length > 0 ? (
+        {guestTake ? (
+          done ? (
+            <span className="task__status">erledigt</span>
+          ) : task.status === "pending" ? (
+            <span className="task__status">wartet auf Bestätigung</span>
+          ) : (
+            <form action={completeGuestTaskAction} className="inline">
+              <input type="hidden" name="taskId" value={task.id} />
+              <button type="submit" className="btn">
+                Übernehmen
+              </button>
+            </form>
+          )
+        ) : null}
+
+        {!guestTake && !compact && !done && canComplete && people && people.length > 0 ? (
           <HandOverForm
             taskId={task.id}
             assigneeId={task.assigneeId}

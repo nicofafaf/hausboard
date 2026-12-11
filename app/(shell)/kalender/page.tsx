@@ -1,6 +1,7 @@
 import DetailPage from "@/components/shell/DetailPage";
 import CalendarAddress from "@/components/settings/CalendarAddress";
 import { requirePerson } from "@/lib/auth";
+import { canSeeTasks } from "@/lib/access";
 import { getSetting } from "@/lib/repo";
 import { navFor } from "@/lib/shell/nav";
 import { CALENDAR_TOKEN_KEY } from "@/lib/kalender/config";
@@ -26,20 +27,26 @@ export default async function CalendarPage() {
   ]);
   const parties = parsePartyEvents(partyRaw);
   const isAdmin = viewer.role === "ADMIN";
+  const household = canSeeTasks(viewer);
 
   return (
     <DetailPage
       title="Kalender"
-      context={<p className="stage__day">Abo</p>}
+      context={<p className="stage__day">{household ? "Abo" : "Tage"}</p>}
       nav={navFor(viewer.role)}
       activeHref="/kalender"
-      back={{ href: "/einstellungen", label: "Einstellungen" }}
+      back={
+        household
+          ? { href: "/einstellungen", label: "Einstellungen" }
+          : { href: "/", label: "Start" }
+      }
     >
       <section className="hero">
         <p className="eyebrow">Kalender</p>
         <h1 className="hero__title">Im Kalender</h1>
       </section>
 
+      {household ? (
       <section className="panel">
         <h2 className="panel__title">Adresse</h2>
         {token ? (
@@ -68,6 +75,7 @@ export default async function CalendarPage() {
           </div>
         )}
       </section>
+      ) : null}
 
       {isAdmin ? (
         <section className="panel">
@@ -104,6 +112,8 @@ export default async function CalendarPage() {
           ) : null}
         </section>
       ) : null}
+
+      {!household && parties.length === 0 ? <p className="empty">Keine Einträge.</p> : null}
 
       {viewer.role !== "ADMIN" && parties.length > 0 ? (
         <section className="panel">

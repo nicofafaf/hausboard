@@ -1,4 +1,8 @@
+import { forbidden } from "next/navigation";
 import TvScreen from "@/components/tv/TvScreen";
+import Welcome from "@/components/ui/Welcome";
+import { canSeeTv } from "@/lib/access";
+import { getViewer } from "@/lib/auth";
 import { now } from "@/lib/clock";
 import { addDays, formatClock, formatLongDate, todayKey, weekKeyOf } from "@/lib/date";
 import { hasRunningGame } from "@/lib/games/runtime";
@@ -15,7 +19,7 @@ import {
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { isKnownFloor } from "@/lib/haushalt/house";
 import { buildScoreBoard } from "@/lib/haushalt/scores";
-import { buildTvView } from "@/lib/tv";
+import { buildTvGuests, buildTvView } from "@/lib/tv";
 import { buildTvHouse } from "@/lib/haushalt/tvHouse";
 import { buildWasteView, staleWastePickups, wasteLabelText } from "@/lib/haushalt/waste";
 
@@ -27,6 +31,10 @@ export default async function TvPage({
   searchParams: Promise<{ ambient?: string; stock?: string; erledigt?: string }>;
 }) {
   const params = await searchParams;
+  const viewer = await getViewer();
+  if (!viewer) return <Welcome message={null} tv />;
+  if (!canSeeTv(viewer)) forbidden();
+
   const dayKey = todayKey();
   await settlePendingCompletions();
   const snapshot = await loadSnapshot(dayKey);
@@ -36,7 +44,9 @@ export default async function TvPage({
     .slice(0, 2)
     .map((task) => task.title);
   const dueHint = dueShared.length > 0 ? `Heute gemeinsam: ${dueShared.join(" · ")}` : null;
-  const activePeople = snapshot.people.filter((person) => person.active);
+  const activePeople = snapshot.people.filter(
+    (person) => person.active && person.role !== "GUEST" && person.role !== "TV",
+  );
   const scores = buildScoreBoard(activePeople, await loadScoreEntries(), dayKey);
   const view = buildTvView(snapshot, scores);
   const house = buildTvHouse(snapshot);
@@ -84,6 +94,7 @@ export default async function TvPage({
       weekItems={view.weekItems}
       points={view.points}
       ambientTasks={view.ambientTasks}
+      guests={buildTvGuests(snapshot)}
       initialAmbient={params.ambient === "1"}
       reminderKind={params.erledigt === "1" ? null : (reminder?.kind ?? null)}
       house={house}

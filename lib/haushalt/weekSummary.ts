@@ -53,7 +53,9 @@ export function buildWeekSummary(input: {
   const { dayKey, people, tasks, completions, jokers } = input;
   const from = startOfIsoWeek(dayKey);
   const to = dayKey;
-  const active = people.filter((person) => person.active);
+  const active = people.filter(
+    (person) => person.active && person.role !== "GUEST" && person.role !== "TV",
+  );
   const activeIds = new Set(active.map((person) => person.id));
 
   const selected = completions.filter(

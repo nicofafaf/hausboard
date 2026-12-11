@@ -5,6 +5,7 @@ import WasteConfirm from "@/components/waste/WasteConfirm";
 import WasteExceptionForm from "@/components/waste/WasteExceptionForm";
 import WasteReminderCard from "@/components/waste/WasteReminderCard";
 import { requirePerson } from "@/lib/auth";
+import { canSeeTasks } from "@/lib/access";
 import {
   addDays,
   diffDays,
@@ -102,6 +103,7 @@ export default async function WastePage({
     listWasteConfirmations(addDays(dayKey, -120), addDays(dayKey, 8)),
   ]);
   const view = buildWasteView(schedules, dayKey, confirmations, exceptions);
+  const canWrite = canSeeTasks(viewer);
 
   const people = snapshot.people
     .filter((person) => person.active && person.rotationOrder !== null)
@@ -264,6 +266,7 @@ export default async function WastePage({
                   key={pickup.kind}
                   pickup={pickup}
                   showKind={view.nextPickups.length > 1}
+                  readOnly={!canWrite}
                 />
               ))}
             </div>
@@ -328,7 +331,7 @@ export default async function WastePage({
                     {formatDate(pickup.date)}
                     {daysOut > 1 ? ` · seit ${daysOut} Tagen draußen` : ""}
                   </span>
-                  <WasteConfirm pickup={pickup} />
+                  <WasteConfirm pickup={pickup} readOnly={!canWrite} />
                 </li>
               );
             })}
@@ -336,6 +339,7 @@ export default async function WastePage({
         </section>
       ) : null}
 
+      {canWrite ? (
       <details className="waste-more">
         <summary>Termin verschoben oder ausgefallen?</summary>
         {visibleExceptions.length > 0 ? (
@@ -362,6 +366,7 @@ export default async function WastePage({
         ) : null}
         <WasteExceptionForm schedules={schedules} />
       </details>
+      ) : null}
 
       <p className="waste-source">
         {fetchedOn ? `Geladen am ${formatDate(fetchedOn)} · ` : null}

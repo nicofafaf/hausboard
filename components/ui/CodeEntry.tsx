@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { enterCodeAction } from "@/lib/authActions";
 
 const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
-const SLOTS = 6;
+const SLOTS = 5;
 
 /**
  * Große Zifferntastatur: am Handy mit dem Daumen, am TV mit der Fernbedienung
@@ -43,7 +43,7 @@ export default function CodeEntry({ message }: { message: string | null }) {
   return (
     <form ref={formRef} action={enterCodeAction} className="code">
       <input type="hidden" name="code" value={code} />
-      <div className="code__display" aria-live="polite" aria-label={`${code.length} von 4 bis 6 Ziffern`}>
+      <div className="code__display" aria-live="polite" aria-label={`${code.length} von 5 Ziffern`}>
         {Array.from({ length: SLOTS }, (_, index) => (
           <span
             key={index}
@@ -84,7 +84,7 @@ export default function CodeEntry({ message }: { message: string | null }) {
         <button
           type="submit"
           className="code__key code__key--go"
-          disabled={code.length < 4}
+          disabled={code.length < 5}
           aria-label="Code bestätigen"
         >
           ✓

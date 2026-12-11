@@ -3112,6 +3112,46 @@ body {
   padding: 10px 0 40px;
 }
 
+body:has(.gate--tv) .topbar,
+body:has(.gate--tv) .footer {
+  display: none;
+}
+
+body:has(.gate--tv) {
+  overflow: hidden;
+}
+
+.gate--tv {
+  min-height: 100dvh;
+  padding: 20px;
+}
+
+@media (max-height: 760px) {
+  .gate--tv {
+    padding: 8px;
+  }
+
+  .gate--tv .gate__card {
+    padding: 14px 22px;
+  }
+
+  .gate--tv .gate__title {
+    font-size: 44px;
+  }
+
+  .gate--tv .code__slot {
+    height: 46px;
+  }
+
+  .gate--tv .code__key {
+    min-height: 48px;
+  }
+
+  .gate--tv .code__pad {
+    gap: 8px;
+  }
+}
+
 .gate__card {
   width: min(520px, 100%);
   background: var(--surface);
@@ -6350,6 +6390,37 @@ h1, h2, h3, strong, b {
 .game-tv__qr span {
   color: var(--muted);
   font-size: var(--type-small);
+}
+
+/* TV: Abmelden liegt leise in der Ecke, ohne die Ansicht zu drängen. */
+.tv-logout {
+  margin: 0;
+  opacity: 0.38;
+  transition: opacity 160ms ease;
+}
+
+.tv-logout--fixed {
+  position: fixed;
+  top: 10px;
+  right: 12px;
+  z-index: 60;
+}
+
+.tv-logout:hover,
+.tv-logout:focus-within {
+  opacity: 1;
+}
+
+.tv-logout__button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
 }
 
 /* TV: Bestätigung, Etagen-Pause, ruhiger Hinweis. */

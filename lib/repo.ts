@@ -144,6 +144,7 @@ export async function loadSnapshot(dayKey: string): Promise<Snapshot> {
       earnsPoints: person.earnsPoints,
       getsReminders: person.getsReminders,
       expiresAt: person.expiresAt?.getTime() ?? null,
+      photo: person.photo ?? null,
       avatarSeed: person.avatarSeed ?? null,
       bodyStyle: person.bodyStyle ?? null,
       hairStyle: person.hairStyle ?? null,
@@ -187,6 +188,7 @@ export async function loadSnapshot(dayKey: string): Promise<Snapshot> {
         occurrenceKey: completion.occurrenceKey,
         points: completion.points,
         source: completion.source,
+        guestName: completion.guestName ?? null,
         status: completion.status,
         reportedAt: completion.reportedAt?.toISOString() ?? null,
         confirmedAt: completion.confirmedAt?.toISOString() ?? null,
@@ -256,6 +258,7 @@ export async function loadHistoryEntries(params: {
     areaName: row.task.area.name,
     personId: row.personId,
     personName: row.person.name,
+    guestName: row.guestName ?? null,
     completedOn: row.completedOn,
     points: row.points,
     source: row.source,
@@ -292,6 +295,7 @@ export interface CompletionInput {
   occurrenceKey: string;
   points: number;
   source: string;
+  guestName?: string | null;
   status?: string;
   reportedAt?: Date | null;
 }
@@ -311,6 +315,7 @@ export async function recordCompletion(input: CompletionInput) {
       personId: input.personId,
       points: input.points,
       source: input.source,
+      guestName: input.guestName ?? null,
       status,
       reportedAt,
       confirmedAt: status === "CONFIRMED" ? new Date() : null,
@@ -358,6 +363,7 @@ export interface PendingConfirmationRow {
   areaType: string;
   personId: string;
   personName: string;
+  guestName: string | null;
   reportedAt: string | null;
   points: number;
 }
@@ -386,6 +392,7 @@ export async function listPendingConfirmations(
     areaType: row.task.area.type,
     personId: row.personId,
     personName: row.person.name,
+    guestName: row.guestName ?? null,
     reportedAt: row.reportedAt?.toISOString() ?? null,
     points: row.points,
   }));

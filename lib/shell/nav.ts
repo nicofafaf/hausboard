@@ -31,16 +31,27 @@ export const FRIEND_NAV: NavItem[] = [
   { href: "/", label: "Heute" },
   { href: "/haus", label: "Haus" },
   { href: "/einkauf", label: "Einkauf" },
+  { href: "/kalender", label: "Tage" },
   { href: "/muell", label: "Müll" },
   { href: "/bereich/spiele", label: "Spiele" },
+  { href: "/gast-info", label: "Haus-Info" },
 ];
 
-export const GUEST_NAV: NavItem[] = FRIEND_NAV;
+export const GUEST_NAV: NavItem[] = [
+  { href: "/", label: "Start" },
+  { href: "/haus", label: "Haus" },
+  { href: "/einkauf", label: "Einkauf" },
+  { href: "/kalender", label: "Tage" },
+  { href: "/muell", label: "Müll" },
+  { href: "/bereich/spiele", label: "Spiele" },
+  { href: "/gast-info", label: "Haus-Info" },
+];
 
 export function navFor(role: Role | string | null): NavItem[] {
   if (role === null) return [];
   if (role === "TV") return [];
   if (role === "ADMIN") return ADMIN_NAV;
   if (role === "FAMILY") return HOUSEHOLD_NAV;
+  if (role === "GUEST") return GUEST_NAV;
   return FRIEND_NAV;
 }

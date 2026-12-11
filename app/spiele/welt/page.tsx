@@ -54,7 +54,7 @@ export default async function WeltPage({
             <Link className="welt-link" href="/">
               Anmelden
             </Link>{" "}
-            – oder mit dem Gast-Code der Familie mitspielen.
+            – oder als Gast anmelden.
           </p>
         ) : guest ? (
           <p className="welt-hint">

@@ -38,7 +38,11 @@ export function buildWeekReview(
   dayKey: DayKey,
 ): WeekReview {
   const from = startOfIsoWeek(dayKey);
-  const activeIds = new Set(people.filter((person) => person.active).map((person) => person.id));
+  const activeIds = new Set(
+    people
+      .filter((person) => person.active && person.role !== "GUEST" && person.role !== "TV")
+      .map((person) => person.id),
+  );
   const selected = entries.filter(
     (entry) =>
       entry.completedOn >= from &&

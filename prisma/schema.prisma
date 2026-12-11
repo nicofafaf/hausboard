@@ -25,6 +25,8 @@ model Person {
   getsReminders Boolean  @default(true)
   /// Nur für GUEST: Zugang endet zu diesem Zeitpunkt.
   expiresAt     DateTime?
+  /// Freiwilliges Foto als Daten-URL (nur kleine Bilder, keine Dateiablage).
+  photo         String?
   /// Letzte Anfrage dieser Person, für die Personenliste.
   lastSeenAt    DateTime?
   /// 18+-Freigabe für Abendspiele. Wird ausschließlich vom Admin gesetzt.
@@ -181,7 +183,9 @@ model TaskCompletion {
   weekKey       String // z. B. 2026-W49
   occurrenceKey String // Tag, Kalenderwoche, Monat oder on_use:<id>
   points        Int      @default(0)
-  source        String   @default("NORMAL") // NORMAL | TAKEOVER | ON_USE | JOKER
+  source        String   @default("NORMAL") // NORMAL | TAKEOVER | ON_USE | JOKER | GUEST
+  /// Name des Gastes, wenn ein Gast mitgeholfen hat; Punkte gehen an die Person.
+  guestName     String?
   /// CONFIRMED = bestätigt, PENDING = fertig gemeldet, REJECTED = Nacharbeit,
   /// AUTO = nach 24 Stunden ohne Bestätigung übernommen.
   status        String   @default("CONFIRMED")

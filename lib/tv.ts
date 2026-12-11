@@ -31,6 +31,17 @@ export interface TvColumn {
   doneCount: number;
 }
 
+export interface TvGuest {
+  personId: string;
+  name: string;
+  avatarSeed?: string | null;
+  bodyStyle?: string | null;
+  hairStyle?: string | null;
+  beardStyle?: string | null;
+  browsStyle?: string | null;
+  photo?: string | null;
+}
+
 export interface TvWeekItem {
   id: string;
   title: string;
@@ -56,6 +67,27 @@ export interface TvView {
   weekItems: TvWeekItem[];
   points: { personId: string; name: string; week: number; total: number }[];
   ambientTasks: TvAmbientTask[];
+}
+
+/** Gäste als Figuren: aktiv, nicht abgelaufen, ohne Punkte und Rang. */
+export function buildTvGuests(snapshot: Snapshot, now: number = Date.now()): TvGuest[] {
+  return snapshot.people
+    .filter(
+      (person) =>
+        person.active &&
+        person.role === "GUEST" &&
+        (person.expiresAt == null || person.expiresAt > now),
+    )
+    .map((person) => ({
+      personId: person.id,
+      name: person.name,
+      avatarSeed: person.avatarSeed ?? null,
+      bodyStyle: person.bodyStyle ?? null,
+      hairStyle: person.hairStyle ?? null,
+      beardStyle: person.beardStyle ?? null,
+      browsStyle: person.browsStyle ?? null,
+      photo: person.photo ?? null,
+    }));
 }
 
 /** Obergrenzen für die ruhige TV-Anzeige. */
@@ -88,7 +120,11 @@ function byUrgency(a: TaskView, b: TaskView): number {
 
 export function buildTvView(snapshot: Snapshot, scores: ScoreBoard): TvView {
   const tasks = buildTaskViews(snapshot);
-  const people = snapshot.people.filter((person) => person.active);
+  // Gäste bekommen keine Spalte und keinen Ranglistenplatz. Sie stehen als
+  // Figur im Haus, nicht in der Punktezeile.
+  const people = snapshot.people.filter(
+    (person) => person.active && person.role !== "GUEST" && person.role !== "TV",
+  );
 
   // Heute relevant: Pflichtaufgaben (nicht privat), fällig oder heute erledigt.
   const today = tasks.filter(
@@ -166,7 +202,9 @@ export function buildTvView(snapshot: Snapshot, scores: ScoreBoard): TvView {
     poolTotal: pool.length,
     team: { done: teamDone, total: today.length, open: today.length - teamDone },
     weekItems,
-    points: scores.rows.map((row) => ({
+    points: scores.rows
+      .filter((row) => people.some((person) => person.id === row.personId))
+      .map((row) => ({
       personId: row.personId,
       name: row.name,
       week: row.week,

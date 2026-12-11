@@ -7,6 +7,10 @@ import {
   canConfirm,
   canEarnPoints,
   canEdit,
+  canGuestSeeFloor,
+  canGuestTakeTask,
+  canSeeTv,
+  guestEndFor,
   canManagePeople,
   canSeeArea,
   canSeeEveningGames,
@@ -253,6 +257,54 @@ describe("Bremse gegen Durchprobieren", () => {
     state = registerFailure(state, now + ATTEMPT_WINDOW_MS + 1000);
     expect(state.fails).toBe(1);
     expect(isLocked(state, now + ATTEMPT_WINDOW_MS + 1000)).toBe(false);
+  });
+});
+
+const gast: FamilyViewer = {
+  kind: "family",
+  personId: "gast-1",
+  name: "Anna",
+  role: "GUEST",
+  adult: false,
+  canConfirm: false,
+  earnsPoints: false,
+  getsReminders: false,
+  expiresAt: Date.now() + 1000,
+};
+
+describe("Gast-Modus", () => {
+  it("nur die TV-Rolle sieht die TV-Ansicht", () => {
+    expect(canSeeTv(tv)).toBe(true);
+    expect(canSeeTv(nico)).toBe(false);
+    expect(canSeeTv(gast)).toBe(false);
+    expect(canSeeTv(null)).toBe(false);
+  });
+
+  it("Gast sieht nur Etage 0 und 1", () => {
+    expect(canGuestSeeFloor("0")).toBe(true);
+    expect(canGuestSeeFloor("1")).toBe(true);
+    expect(canGuestSeeFloor("2")).toBe(false);
+    expect(canGuestSeeFloor("3")).toBe(false);
+  });
+
+  it("Gast übernimmt nur gemeinsame Aufgaben auf Etage 0 und 1", () => {
+    const shared = { type: "SHARED", floor: "1" };
+    const privateArea = { type: "PRIVATE", floor: "0" };
+    expect(canGuestTakeTask({ scope: "SHARED" }, shared, gast)).toBe(true);
+    expect(canGuestTakeTask({ scope: "PRIVATE" }, shared, gast)).toBe(false);
+    expect(canGuestTakeTask({ scope: "SHARED" }, privateArea, gast)).toBe(false);
+    expect(canGuestTakeTask({ scope: "SHARED" }, { type: "SHARED", floor: "2" }, gast)).toBe(
+      false,
+    );
+    expect(canGuestTakeTask({ scope: "SHARED" }, shared, nico)).toBe(false);
+  });
+
+  it("Dauer endet nach einem, drei oder sieben Tagen", () => {
+    const now = 1_000_000;
+    expect(guestEndFor(1, now)).toBe(now + 86_400_000);
+    expect(guestEndFor(3, now)).toBe(now + 3 * 86_400_000);
+    expect(guestEndFor(7, now)).toBe(now + 7 * 86_400_000);
+    expect(guestEndFor(99, now)).toBe(now + 86_400_000);
   });
 });
 

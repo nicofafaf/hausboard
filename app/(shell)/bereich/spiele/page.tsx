@@ -21,8 +21,9 @@ export const metadata = { title: "Spiele · HausBoard" };
 export default async function GamesAreaPage() {
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
-  const guest = viewer.kind === "guest";
-  const playerId = viewer.kind === "family" ? `p:${viewer.personId}` : null;
+  const guest = viewer.kind === "guest" || (viewer.kind === "family" && viewer.role === "GUEST");
+  const playerId =
+    viewer.kind === "family" && viewer.role !== "GUEST" ? `p:${viewer.personId}` : null;
   // Gäste sehen keinen fremden Raumcode; nur die Familie bekommt "Weiter spielen".
   const cards = withRunning(stageCards(), guest ? [] : runningRooms(), { guest });
   const practiceCatalog = familyMinigameCatalog();

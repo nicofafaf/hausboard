@@ -1,8 +1,8 @@
-import { notFound } from "next/navigation";
+import { forbidden, notFound } from "next/navigation";
 import DetailPage from "@/components/shell/DetailPage";
 import TaskCard from "@/components/TaskCard";
 import { requirePerson } from "@/lib/auth";
-import { canSeeTasks } from "@/lib/access";
+import { canGuestSeeFloor, canSeeTasks } from "@/lib/access";
 import { todayKey } from "@/lib/date";
 import {
   buildHouseView,
@@ -27,6 +27,14 @@ export default async function RoomPage({
   const viewer = await requirePerson();
   const snapshot = await loadSnapshot(todayKey());
   const viewerId = viewer.personId;
+  const areaRecord = snapshot.areas.find((item) => item.id === areaId);
+  if (
+    viewer.role === "GUEST" &&
+    (!areaRecord || areaRecord.type === "PRIVATE" || !canGuestSeeFloor(areaRecord.floor))
+  ) {
+    forbidden();
+  }
+
   const canWork = canSeeTasks(viewer);
 
   const data = tasksForArea(snapshot, areaId, canWork ? viewerId : "");
@@ -84,7 +92,8 @@ export default async function RoomPage({
                 people={people}
                 viewerId={viewerId}
                 showDetails
-                readOnly={!canWork}
+                readOnly={!canWork && viewer.role !== "GUEST"}
+                guestTake={viewer.role === "GUEST"}
               />
             ))}
           </div>

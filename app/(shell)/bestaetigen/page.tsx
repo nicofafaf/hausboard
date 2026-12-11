@@ -58,7 +58,8 @@ export default async function ConfirmPage() {
                   <span className="confirm-row__area">{row.areaName}</span>
                 </div>
                 <p className="confirm-row__meta">
-                  {row.personName} · {pendingSinceLabel(row.reportedAt, now)}
+                  {row.guestName ? `Gast ${row.guestName}` : row.personName} ·{" "}
+                  {pendingSinceLabel(row.reportedAt, now)}
                   {row.points > 0 ? ` · ${row.points} Punkte` : ""}
                 </p>
                 <div className="confirm-row__actions">

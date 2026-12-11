@@ -6,7 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import TvHouse from "@/components/tv/TvHouse";
-import type { TvAmbientTask, TvColumn, TvTask, TvWeekItem } from "@/lib/tv";
+import { logoutTvAction } from "@/lib/authActions";
+import type { TvAmbientTask, TvColumn, TvGuest, TvTask, TvWeekItem } from "@/lib/tv";
 import type { TvHouse as TvHouseView } from "@/lib/haushalt/tvHouse";
 import type { ReminderKind } from "@/lib/haushalt/reminders";
 
@@ -21,6 +22,8 @@ interface TvScreenProps {
   weekItems: TvWeekItem[];
   points: { personId: string; name: string; week: number }[];
   ambientTasks: TvAmbientTask[];
+  /** Gäste als Figur im Haus – ohne Spalte, Punkte oder Rang. */
+  guests?: TvGuest[];
   initialAmbient: boolean;
   reminderKind?: ReminderKind | null;
   house: TvHouseView;
@@ -56,6 +59,16 @@ const RAIL_STEPS = [
   { rows: 0, pool: "none" },
 ] as const;
 
+function TvLogout({ fixed = false }: { fixed?: boolean }) {
+  return (
+    <form action={logoutTvAction} className={fixed ? "tv-logout tv-logout--fixed" : "tv-logout"}>
+      <button type="submit" className="tv-logout__button">
+        Abmelden
+      </button>
+    </form>
+  );
+}
+
 function readClock(): string {
   return new Intl.DateTimeFormat("de-DE", {
     timeZone: "Europe/Berlin",
@@ -75,6 +88,7 @@ export default function TvScreen({
   weekItems,
   points,
   ambientTasks,
+  guests = [],
   initialAmbient,
   reminderKind = null,
   house,
@@ -234,6 +248,7 @@ export default function TvScreen({
   if (ambient) {
     return (
       <div className="tv-root tv-root--ambient">
+        <TvLogout fixed />
         <div className="tvx-ghost" aria-hidden>
           <div className="tvx-ghost__inner">
             <TvHouse floor={activeFloor} active />
@@ -290,6 +305,7 @@ export default function TvScreen({
         >
           {paused ? "Weiter" : "Pause"}
         </button>
+        <TvLogout />
       </header>
 
       <div className="tv-weekbar">
@@ -379,11 +395,11 @@ export default function TvScreen({
               );
               const seeded = columns.filter((column) => Boolean(column.avatarSeed));
               // Erst wer in diesem Stockwerk etwas zu tun hat, sonst die
-              // Figuren dieses Haushalts – aber nie mehr als vier.
+              // Figuren dieses Haushalts. Gäste stehen immer mit im Bild.
               const onFloor = seeded.filter((column) =>
                 column.tasks.some((task) => names.has(task.areaName)),
               );
-              const people = (onFloor.length > 0 ? onFloor : seeded).slice(0, 4);
+              const people = [...guests, ...(onFloor.length > 0 ? onFloor : seeded)].slice(0, 5);
               if (people.length === 0) return null;
               return (
                 <Avatar3dStage

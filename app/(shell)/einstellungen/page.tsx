@@ -7,6 +7,12 @@ import LightToggle from "@/components/ui/LightToggle";
 import PushToggle from "@/components/ui/PushToggle";
 import { AREA_NAV } from "@/lib/shell/nav";
 import { logoutAction } from "@/lib/authActions";
+import { saveGuestInfoAction } from "@/lib/guest/actions";
+import {
+  GUEST_INFO_FIELDS,
+  GUEST_INFO_KEY,
+  parseGuestInfo,
+} from "@/lib/guest/info";
 import { requireHouseholdPage } from "@/lib/auth";
 import { getPushPrefs, getSetting, listPeople } from "@/lib/repo";
 import { CALENDAR_TOKEN_KEY } from "@/lib/kalender/config";
@@ -29,10 +35,12 @@ export default async function SettingsPage({
   );
   const avatarSeed = familyPeople.find((person) => person.id === viewer.personId)?.avatarSeed ?? null;
   const publicKey = process.env.VAPID_PUBLIC_KEY?.trim() || null;
-  const [token, prefs] = await Promise.all([
+  const [token, prefs, guestInfoRaw] = await Promise.all([
     getSetting(CALENDAR_TOKEN_KEY),
     getPushPrefs(viewer.personId),
+    getSetting(GUEST_INFO_KEY),
   ]);
+  const guestInfo = parseGuestInfo(guestInfoRaw);
 
   return (
     <DetailPage
@@ -50,6 +58,11 @@ export default async function SettingsPage({
         {params.ok === "abo" ? (
           <p className="notice" role="status">
             Neuer Kalender-Link erzeugt. Der alte ist ab sofort ungültig.
+          </p>
+        ) : null}
+        {params.ok === "gast" ? (
+          <p className="notice" role="status">
+            Haus-Info gespeichert.
           </p>
         ) : null}
 
@@ -113,6 +126,28 @@ export default async function SettingsPage({
             requireOld={viewer.role !== "ADMIN"}
           />
         </section>
+
+        {viewer.role === "ADMIN" ? (
+          <section className="panel">
+            <h2 className="panel__title">Haus-Info für Gäste</h2>
+            <form action={saveGuestInfoAction} className="guest-info-form">
+              {GUEST_INFO_FIELDS.map((field) => (
+                <label key={field.key} className="shop__field">
+                  <span>{field.label}</span>
+                  <input
+                    className="shop__input"
+                    name={field.key}
+                    defaultValue={guestInfo[field.key]}
+                    maxLength={200}
+                  />
+                </label>
+              ))}
+              <button type="submit" className="btn">
+                Speichern
+              </button>
+            </form>
+          </section>
+        ) : null}
 
         {viewer.role === "ADMIN" ? (
           <section className="panel">

@@ -15,6 +15,8 @@ export interface PersonRecord {
   earnsPoints?: boolean;
   getsReminders?: boolean;
   expiresAt?: number | null;
+  /** Freiwilliges Foto als Daten-URL; nur bei Gästen üblich. */
+  photo?: string | null;
   /** Figur als Seed; null heißt: es gilt weiter die Initiale. */
   avatarSeed?: string | null;
   /** Gewählte echte 3D-Teile; null heißt: die Vorgabe aus dem Seed gilt. */
@@ -69,7 +71,9 @@ export interface CompletionRecord {
   weekKey: string;
   occurrenceKey: string;
   points: number;
-  source: string; // NORMAL | TAKEOVER | ON_USE | JOKER
+  source: string; // NORMAL | TAKEOVER | ON_USE | JOKER | GUEST
+  /** Name des Gastes, wenn ein Gast mitgeholfen hat. */
+  guestName?: string | null;
   /** CONFIRMED | PENDING | REJECTED | AUTO; fehlt = alte Zeile, gilt als bestätigt. */
   status?: string;
   reportedAt?: string | null;

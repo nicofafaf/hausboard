@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildScoreBoard } from "./haushalt/scores";
-import { buildTvView, TV_LIMITS } from "./tv";
+import { buildTvGuests, buildTvView, TV_LIMITS } from "./tv";
 import type { Snapshot, TaskRecord } from "./types";
 
 const DAY = "2026-05-13"; // Mittwoch, KW 20 → Rotation: Selina
@@ -170,6 +170,45 @@ describe("TV-Spalten", () => {
       .find((column) => column.personId === "selina")
       ?.tasks.find((item) => item.id === "w-flur");
     expect(flur?.overdue).toBe(true);
+  });
+});
+
+describe("Gäste am TV", () => {
+  it("bekommt keine Spalte und keinen Ranglistenplatz", () => {
+    const snap = snapshot({
+      people: [
+        ...snapshot().people,
+        {
+          id: "gast",
+          name: "Anna",
+          role: "GUEST",
+          rotationOrder: null,
+          active: true,
+          expiresAt: Date.now() + 86_400_000,
+        },
+      ],
+    });
+    const view = build(snap);
+    expect(view.columns.map((column) => column.personId)).not.toContain("gast");
+    expect(view.points.map((row) => row.personId)).not.toContain("gast");
+    expect(buildTvGuests(snap).map((guest) => guest.name)).toEqual(["Anna"]);
+  });
+
+  it("zeigt abgelaufene Gäste nicht mehr", () => {
+    const snap = snapshot({
+      people: [
+        ...snapshot().people,
+        {
+          id: "gast",
+          name: "Anna",
+          role: "GUEST",
+          rotationOrder: null,
+          active: true,
+          expiresAt: Date.now() - 1000,
+        },
+      ],
+    });
+    expect(buildTvGuests(snap)).toEqual([]);
   });
 });
 
