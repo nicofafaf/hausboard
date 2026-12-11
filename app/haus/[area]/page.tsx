@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import DetailPage from "@/components/shell/DetailPage";
 import TaskCard from "@/components/TaskCard";
-import { requireFamily } from "@/lib/auth";
+import { requirePerson } from "@/lib/auth";
+import { canSeeTasks } from "@/lib/access";
 import { todayKey } from "@/lib/date";
 import {
   buildHouseView,
@@ -11,7 +12,7 @@ import {
 } from "@/lib/haushalt/house";
 import { pointsLabel } from "@/lib/haushalt/floorPlan";
 import { loadSnapshot } from "@/lib/repo";
-import { AREA_NAV } from "@/lib/shell/nav";
+import { navFor } from "@/lib/shell/nav";
 import "../haus.css";
 
 export const dynamic = "force-dynamic";
@@ -23,14 +24,15 @@ export default async function RoomPage({
   params: Promise<{ area: string }>;
 }) {
   const { area: areaId } = await params;
-  const viewer = await requireFamily();
+  const viewer = await requirePerson();
   const snapshot = await loadSnapshot(todayKey());
   const viewerId = viewer.personId;
+  const canWork = canSeeTasks(viewer);
 
-  const data = tasksForArea(snapshot, areaId, viewerId);
+  const data = tasksForArea(snapshot, areaId, canWork ? viewerId : "");
   if (!data) notFound();
 
-  const room = findHouseRoom(buildHouseView(snapshot, viewerId), areaId);
+  const room = findHouseRoom(buildHouseView(snapshot, canWork ? viewerId : ""), areaId);
   if (!room) notFound();
 
   const people = snapshot.people.filter((person) => person.active);
@@ -41,13 +43,13 @@ export default async function RoomPage({
   const stats: string[] = [];
   if (room.openCount > 0) stats.push(`${room.openCount} offen`);
   if (room.doneCount > 0) stats.push(`${room.doneCount} erledigt`);
-  if (openPoints > 0) stats.push(pointsLabel(openPoints));
+  if (canWork && openPoints > 0) stats.push(pointsLabel(openPoints));
 
   return (
     <DetailPage
       title={room.name}
       context={<p className="stage__day">{floorLabel(room.floor)}</p>}
-      nav={AREA_NAV}
+      nav={navFor(viewer.role)}
       activeHref="/haus"
       back={{ href: "/haus", label: "Haus" }}
     >
@@ -82,6 +84,7 @@ export default async function RoomPage({
                 people={people}
                 viewerId={viewerId}
                 showDetails
+                readOnly={!canWork}
               />
             ))}
           </div>

@@ -8,7 +8,7 @@
 import { cache } from "react";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
 import {
   FAMILY_SESSION_MS,
   GUEST_CODE_MS,
@@ -16,10 +16,14 @@ import {
   guestSessionEnd,
   isAdmin,
   isExpired,
+  isGuestExpired,
+  isHousehold,
   isLocked,
+  normalizeRole,
   registerFailure,
   type AttemptState,
   type FamilyViewer,
+  type Role,
   type Viewer,
 } from "./access";
 import { prisma } from "./db";
@@ -52,7 +56,7 @@ async function setSessionCookie(token: string, maxAgeMs: number): Promise<void> 
 
 export async function createFamilySession(
   personId: string,
-  role: "ADMIN" | "FAMILY",
+  role: Role,
 ): Promise<void> {
   const token = randomBytes(32).toString("base64url");
   await prisma.session.create({
@@ -63,6 +67,9 @@ export async function createFamilySession(
       expiresAt: new Date(Date.now() + FAMILY_SESSION_MS),
     },
   });
+  await prisma.person
+    .update({ where: { id: personId }, data: { lastSeenAt: new Date() } })
+    .catch(() => undefined);
   await setSessionCookie(token, FAMILY_SESSION_MS);
 }
 
@@ -121,7 +128,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     return null;
   }
 
-  if (session.role === "GUEST" || !session.person) {
+  if (!session.person) {
     if (session.guestCodeId) {
       const code = await prisma.guestCode.findUnique({ where: { id: session.guestCodeId } });
       if (!code || code.revokedAt !== null || isExpired(code.expiresAt)) {
@@ -146,12 +153,32 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     };
   }
 
+  const person = session.person;
+  const role = normalizeRole(person.role);
+  if (!person.active) return null;
+  if (isGuestExpired(role, person.expiresAt)) {
+    await prisma.session.deleteMany({ where: { id: session.id } }).catch(() => undefined);
+    return null;
+  }
+
+  // Letzte Aktivität höchstens alle fünf Minuten schreiben.
+  const lastSeen = person.lastSeenAt?.getTime() ?? 0;
+  if (Date.now() - lastSeen > 5 * 60 * 1000) {
+    await prisma.person
+      .update({ where: { id: person.id }, data: { lastSeenAt: new Date() } })
+      .catch(() => undefined);
+  }
+
   return {
     kind: "family",
-    personId: session.person.id,
-    name: session.person.name,
-    role: session.person.role === "ADMIN" ? "ADMIN" : "FAMILY",
-    adult: session.person.adult,
+    personId: person.id,
+    name: person.name,
+    role,
+    adult: person.adult,
+    canConfirm: person.canConfirm,
+    earnsPoints: person.earnsPoints,
+    getsReminders: person.getsReminders,
+    expiresAt: person.expiresAt?.getTime() ?? null,
   };
 });
 
@@ -172,17 +199,40 @@ export async function destroyGuestSessions(): Promise<void> {
   await prisma.session.deleteMany({ where: { role: "GUEST" } });
 }
 
-/** Schreibende Aktionen: ohne Familien-Sitzung geht es zurück zur Code-Eingabe. */
-export async function requireFamily(): Promise<FamilyViewer> {
+/** Jede angemeldete Person – auch Freund, Gast und TV. */
+export async function requirePerson(): Promise<FamilyViewer> {
   const viewer = await getViewer();
   if (!viewer) redirect("/");
   if (viewer.kind !== "family") redirect("/bereich/spiele");
   return viewer;
 }
 
-export async function requireAdmin(): Promise<FamilyViewer> {
-  const viewer = await requireFamily();
+/** Seiten für den Haushalt: Freunde und Gäste gehen zurück zur Bühne. */
+export async function requireHouseholdPage(): Promise<FamilyViewer> {
+  const viewer = await getViewer();
+  if (!viewer) redirect("/");
+  if (viewer.kind !== "family") redirect("/bereich/spiele");
+  if (!isHousehold(viewer)) redirect("/");
+  return viewer;
+}
+
+export async function requireAdminPage(): Promise<FamilyViewer> {
+  const viewer = await requireHouseholdPage();
   if (!isAdmin(viewer)) redirect("/");
+  return viewer;
+}
+
+/** Schreibende Aktionen: nur Haushalt. Sonst 403, nicht nur versteckt. */
+export async function requireFamily(): Promise<FamilyViewer> {
+  const viewer = await requirePerson();
+  if (!isHousehold(viewer)) forbidden();
+  return viewer;
+}
+
+/** Admin-Aktionen: nur Admin. Sonst 403. */
+export async function requireAdmin(): Promise<FamilyViewer> {
+  const viewer = await requirePerson();
+  if (!isAdmin(viewer)) forbidden();
   return viewer;
 }
 

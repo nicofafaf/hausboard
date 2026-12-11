@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getViewer, requireFamily } from "../auth";
+import { isHousehold } from "../access";
 import { addDays, diffDays, isDayKey, todayKey } from "../date";
 import { publishChange } from "../events";
 import {
@@ -63,7 +64,7 @@ async function wasteWriter(
     return { tv: true, personId: null };
   }
   const viewer = await getViewer();
-  if (viewer && viewer.kind === "family") {
+  if (viewer && isHousehold(viewer)) {
     return { tv: false, personId: viewer.personId };
   }
   return null;

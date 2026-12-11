@@ -1,10 +1,10 @@
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
-import { AREA_NAV } from "@/lib/shell/nav";
+import { navFor } from "@/lib/shell/nav";
 import WasteConfirm from "@/components/waste/WasteConfirm";
 import WasteExceptionForm from "@/components/waste/WasteExceptionForm";
 import WasteReminderCard from "@/components/waste/WasteReminderCard";
-import { requireFamily } from "@/lib/auth";
+import { requirePerson } from "@/lib/auth";
 import {
   addDays,
   diffDays,
@@ -88,7 +88,7 @@ export default async function WastePage({
 }: {
   searchParams: Promise<{ ok?: string; fehler?: string; neu?: string }>;
 }) {
-  const viewer = await requireFamily();
+  const viewer = await requirePerson();
   const params = await searchParams;
   const dayKey = todayKey();
   const sync = await ensureWasteTerms({ force: params.neu === "1", today: dayKey });
@@ -175,7 +175,7 @@ export default async function WastePage({
           {view.nextDate ? `Nächster Termin: ${formatDate(view.nextDate)}` : "Müllplan"}
         </p>
       }
-      nav={AREA_NAV}
+      nav={navFor(viewer.role)}
       activeHref="/muell"
       back={{ href: "/muell", label: "Müll" }}
     >

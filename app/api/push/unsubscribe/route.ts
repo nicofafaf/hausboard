@@ -10,6 +10,9 @@ export async function POST(request: Request) {
   if (!viewer || viewer.kind !== "family") {
     return Response.json({ ok: false, error: "Bitte zuerst anmelden." }, { status: 401 });
   }
+  if (viewer.role === "TV") {
+    return Response.json({ ok: false, error: "Kein Zugang." }, { status: 403 });
+  }
 
   const body = await request.json().catch(() => null);
   const endpoint =

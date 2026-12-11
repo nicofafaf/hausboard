@@ -7,7 +7,7 @@
  */
 import { isWellFormedCode, verifyCode } from "@/lib/codes";
 
-export type CodeViewerRole = "ADMIN" | "FAMILY" | "GUEST";
+export type CodeViewerRole = "ADMIN" | "FAMILY" | "FRIEND" | "GUEST" | "TV";
 
 export interface CodeChangeInput {
   viewerRole: CodeViewerRole;

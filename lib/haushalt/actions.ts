@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireFamily } from "../auth";
-import { canCompleteTask, canSeeTask } from "../access";
+import { canCompleteTask, canConfirm, canEarnPoints, canSeeTask } from "../access";
+import { forbidden } from "next/navigation";
 import { todayKey } from "../date";
 import { canUndo } from "./history";
 import { publishChange } from "../events";
@@ -84,7 +85,7 @@ export async function completeTaskAction(formData: FormData): Promise<void> {
     personId: viewer.personId,
     completedOn: dayKey,
     occurrenceKey,
-    points: awardedPoints(task, task.rhythm),
+    points: canEarnPoints(viewer) ? awardedPoints(task, task.rhythm) : 0,
     source,
     status: needsConfirmation ? "PENDING" : "CONFIRMED",
     reportedAt: needsConfirmation ? new Date() : null,
@@ -107,6 +108,7 @@ export async function completeTaskAction(formData: FormData): Promise<void> {
 /** Bestätigen: nur ein anderes Haushaltsmitglied, nie die meldende Person. */
 export async function confirmTaskAction(formData: FormData): Promise<void> {
   const viewer = await requireFamily();
+  if (!canConfirm(viewer)) forbidden();
   const completionId = readField(formData, "completionId");
   const completion = await getCompletionById(completionId);
   if (!completion) throw new Error("Diese Meldung gibt es nicht mehr.");
@@ -150,6 +152,7 @@ export async function confirmTaskAction(formData: FormData): Promise<void> {
 /** Zurückweisen: Aufgabe wird wieder offen, der Grund bleibt als Nacharbeit. */
 export async function rejectTaskAction(formData: FormData): Promise<void> {
   const viewer = await requireFamily();
+  if (!canConfirm(viewer)) forbidden();
   const completionId = readField(formData, "completionId");
   const reason = readField(formData, "reason").trim();
   if (reason.length < 2) throw new Error("Bitte einen kurzen Grund angeben.");
@@ -275,7 +278,7 @@ export async function redeemJokerAction(formData: FormData): Promise<void> {
     personId: viewer.personId,
     completedOn: dayKey,
     occurrenceKey,
-    points: awardedPoints(task, task.rhythm),
+    points: canEarnPoints(viewer) ? awardedPoints(task, task.rhythm) : 0,
     source: "JOKER",
     status: "CONFIRMED",
   });
@@ -320,7 +323,7 @@ export async function handOverTaskAction(formData: FormData): Promise<void> {
     personId: person.id,
     completedOn: dayKey,
     occurrenceKey,
-    points: awardedPoints(task, task.rhythm),
+    points: person.earnsPoints ? awardedPoints(task, task.rhythm) : 0,
     source: "TAKEOVER",
   });
 

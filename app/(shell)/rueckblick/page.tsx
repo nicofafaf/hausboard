@@ -1,6 +1,6 @@
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
-import { requireFamily } from "@/lib/auth";
+import { requireHouseholdPage } from "@/lib/auth";
 import { AREA_NAV } from "@/lib/shell/nav";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
@@ -13,7 +13,7 @@ export const metadata = { title: "Wochenrückblick · HausBoard" };
 
 /** Zahlen der Woche, ein Satz Fazit, sonst nichts. */
 export default async function ReviewPage() {
-  await requireFamily();
+  await requireHouseholdPage();
   const dayKey = todayKey();
   const snapshot = await loadSnapshot(dayKey);
   const summary = buildWeekSummary({

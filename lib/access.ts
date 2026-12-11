@@ -4,21 +4,36 @@
  * nicht nur in der Oberfläche passiert.
  */
 
-export type Role = "ADMIN" | "FAMILY" | "GUEST";
+export type Role = "ADMIN" | "FAMILY" | "FRIEND" | "GUEST" | "TV";
+
+export const ROLES: Role[] = ["ADMIN", "FAMILY", "FRIEND", "GUEST", "TV"];
 
 export const ROLE_LABEL: Record<Role, string> = {
   ADMIN: "Admin",
   FAMILY: "Familie",
+  FRIEND: "Freund",
   GUEST: "Gast",
+  TV: "TV",
 };
+
+export function normalizeRole(value: string | null | undefined): Role {
+  const upper = String(value ?? "").toUpperCase();
+  return (ROLES as string[]).includes(upper) ? (upper as Role) : "FAMILY";
+}
 
 export type FamilyViewer = {
   kind: "family";
   personId: string;
   name: string;
-  role: "ADMIN" | "FAMILY";
+  role: Role;
   /** Vom Admin freigegeben, nicht aus dem Geburtsdatum abgeleitet. */
   adult: boolean;
+  /** Zusatzschalter je Person. */
+  canConfirm: boolean;
+  earnsPoints: boolean;
+  getsReminders: boolean;
+  /** Nur GUEST: Ende des Zugangs als Zeitstempel. */
+  expiresAt: number | null;
 };
 
 export type GuestViewer = {
@@ -36,6 +51,7 @@ export type FamilyActor = FamilyViewer | null;
 export const FAMILY_SESSION_MS = 90 * 24 * 60 * 60 * 1000;
 export const GUEST_CODE_MS = 6 * 60 * 60 * 1000;
 export const GUEST_SESSION_MS = GUEST_CODE_MS;
+export const GUEST_ACCESS_MS = 24 * 60 * 60 * 1000;
 
 /** Abgelaufen ist alles, dessen Zeitpunkt nicht mehr in der Zukunft liegt. */
 export function isExpired(expiresAt: Date | number, now: number = Date.now()): boolean {
@@ -43,26 +59,72 @@ export function isExpired(expiresAt: Date | number, now: number = Date.now()): b
   return !Number.isFinite(time) || time <= now;
 }
 
-/** Schreibrechte auf Familien-Daten: nur angemeldete Familienmitglieder. */
+/** Ein Gast-Zugang endet mit expiresAt; fehlt der Wert, ist er ungültig. */
+export function isGuestExpired(
+  role: string,
+  expiresAt: Date | number | null,
+  now: number = Date.now(),
+): boolean {
+  if (normalizeRole(role) !== "GUEST") return false;
+  if (expiresAt === null) return true;
+  return isExpired(expiresAt, now);
+}
+
+/** Haushalt: Admin und Familie. Freunde, Gäste und TV dürfen nicht schreiben. */
+export function isHousehold(viewer: Viewer | null): viewer is FamilyViewer {
+  return viewer?.kind === "family" && (viewer.role === "ADMIN" || viewer.role === "FAMILY");
+}
+
+/** Schreibrechte auf Familien-Daten: nur Haushalt. */
 export function canEdit(viewer: FamilyActor | Viewer | null): boolean {
-  return viewer?.kind === "family";
+  return isHousehold(viewer);
 }
 
 export function isAdmin(viewer: Viewer | null): boolean {
   return viewer?.kind === "family" && viewer.role === "ADMIN";
 }
 
-/** Spiele sind für Familie und Gäste gedacht – nie für Nicht-Angemeldete. */
+/** Aufgaben, Punkte, private Bereiche und Wochenansicht. */
+export function canSeeTasks(viewer: Viewer | null): boolean {
+  return isHousehold(viewer);
+}
+
+/** Bestätigen nur Haushalt und nur mit dem Schalter. */
+export function canConfirm(viewer: Viewer | null): boolean {
+  return isHousehold(viewer) && viewer.canConfirm;
+}
+
+/** Punkte nur Haushalt und nur mit dem Schalter. */
+export function canEarnPoints(viewer: Viewer | null): boolean {
+  return isHousehold(viewer) && viewer.earnsPoints;
+}
+
+/** Einstellungen, Figur und Kalender-Abo. */
+export function canSeeSettings(viewer: Viewer | null): boolean {
+  return isHousehold(viewer);
+}
+
+/** Einkauf schreiben: Haushalt. Freunde und Gäste lesen nur. */
+export function canWriteShopping(viewer: Viewer | null): boolean {
+  return isHousehold(viewer);
+}
+
+/** Personen und Rollen verwaltet nur der Admin. */
+export function canManagePeople(viewer: Viewer | null): boolean {
+  return isAdmin(viewer);
+}
+
+/** Spiele sind für alle angemeldeten Personen gedacht. */
 export function canSeeGames(viewer: Viewer | null): boolean {
   return viewer !== null;
 }
 
 /**
- * Abendspiele (18+) sind ein eigener Bereich: nur Familie, nie Gäste, und nur
+ * Abendspiele (18+) sind ein eigener Bereich: nur Haushalt, nie Gäste, und nur
  * mit ausdrücklicher Admin-Freigabe. Die Prüfung passiert serverseitig.
  */
 export function canSeeEveningGames(viewer: Viewer | null): viewer is FamilyViewer {
-  return viewer?.kind === "family" && viewer.adult === true;
+  return isHousehold(viewer) && viewer.adult === true;
 }
 
 /** Private Bereiche sieht ausschließlich, wer ihnen zugeordnet ist – auch kein Admin. */
@@ -83,13 +145,30 @@ export function canSeeTask(
   return personId !== null && task.ownerIds.includes(personId);
 }
 
-/** Erledigen darf nur, wer die Aufgabe sehen darf – Gäste nie. */
+/** Erledigen darf nur der Haushalt, der die Aufgabe sehen darf. */
 export function canCompleteTask(
   task: { scope: string; ownerIds: string[] },
   viewer: Viewer | null,
 ): boolean {
-  if (!viewer || viewer.kind !== "family") return false;
+  if (!isHousehold(viewer)) return false;
   return canSeeTask(task, viewer.personId);
+}
+
+/**
+ * Der letzte Admin bleibt Admin. Gilt für Herabstufen und Löschen.
+ * `adminCount` zählt aktive Admins vor der Änderung.
+ */
+export function lastAdminError(params: {
+  targetRole: string;
+  nextRole?: string;
+  adminCount: number;
+}): string | null {
+  const target = normalizeRole(params.targetRole);
+  const next = params.nextRole === undefined ? null : normalizeRole(params.nextRole);
+  if (target !== "ADMIN") return null;
+  if (next === "ADMIN") return null;
+  if (params.adminCount > 1) return null;
+  return "Der letzte Admin bleibt Admin.";
 }
 
 /**

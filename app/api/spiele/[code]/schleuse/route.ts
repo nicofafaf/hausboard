@@ -16,6 +16,9 @@ export async function POST(
   const { code } = await params;
   const viewer = await getViewer();
   if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
+  if (viewer.kind === "family" && viewer.role === "TV") {
+    return Response.json({ error: "Kein Zugang" }, { status: 403 });
+  }
   const viewerId = viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`;
 
   let action: unknown = null;

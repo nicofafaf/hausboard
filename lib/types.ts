@@ -8,9 +8,13 @@ export type AreaType = "SHARED" | "PRIVATE";
 export interface PersonRecord {
   id: string;
   name: string;
-  role: string; // ADMIN | FAMILY | GUEST
+  role: string; // ADMIN | FAMILY | FRIEND | GUEST | TV
   rotationOrder: number | null;
   active: boolean;
+  canConfirm?: boolean;
+  earnsPoints?: boolean;
+  getsReminders?: boolean;
+  expiresAt?: number | null;
   /** Figur als Seed; null heißt: es gilt weiter die Initiale. */
   avatarSeed?: string | null;
   /** Gewählte echte 3D-Teile; null heißt: die Vorgabe aus dem Seed gilt. */

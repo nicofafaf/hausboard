@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Stage from "@/components/shell/Stage";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
+import { canSeeTasks } from "@/lib/access";
 import { now } from "@/lib/clock";
 import { addDays, todayKey } from "@/lib/date";
 import { runningRooms } from "@/lib/games/runtime";
@@ -15,7 +16,7 @@ import {
   listWasteSchedules,
   loadSnapshot,
 } from "@/lib/repo";
-import { AREA_NAV } from "@/lib/shell/nav";
+import { navFor } from "@/lib/shell/nav";
 import { formatDayContext, runningGameForToday, todayStage } from "@/lib/shell/today";
 
 export const dynamic = "force-dynamic";
@@ -28,10 +29,11 @@ export default async function TodayStagePage() {
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
   if (viewer.kind === "guest") redirect("/bereich/spiele");
+  if (viewer.role === "TV") redirect("/tv");
 
   const dayKey = todayKey();
   const snapshot = await loadSnapshot(dayKey);
-  const view = buildTodayView(snapshot, viewer.personId);
+  const view = buildTodayView(snapshot, canSeeTasks(viewer) ? viewer.personId : "");
   const people = snapshot.people.filter((person) => person.active);
   const shopping = (await listShoppingItems()).filter((item) => !item.done);
   const waste = buildWasteView(
@@ -44,10 +46,12 @@ export default async function TodayStagePage() {
   // Jede Aufgabe genau einmal: Pool plus die Listen der Personen.
   const tasks: TaskView[] = [];
   const seen = new Set<string>();
-  for (const task of [...view.pool, ...view.groups.flatMap((group) => group.tasks)]) {
-    if (seen.has(task.id)) continue;
-    seen.add(task.id);
-    tasks.push(task);
+  if (canSeeTasks(viewer)) {
+    for (const task of [...view.pool, ...view.groups.flatMap((group) => group.tasks)]) {
+      if (seen.has(task.id)) continue;
+      seen.add(task.id);
+      tasks.push(task);
+    }
   }
 
   const cards = todayStage({
@@ -75,12 +79,18 @@ export default async function TodayStagePage() {
     week: { rangeLabel: view.rangeLabel, openCount: view.totalOpen },
   });
 
+  const visibleCards = canSeeTasks(viewer)
+    ? cards
+    : cards
+        .filter((card) => card.id !== "week" && !card.id.startsWith("task-"))
+        .map((card) => (card.id === "waste" ? { ...card, cta: "Müllplan" } : card));
+
   return (
     <Stage
       title="Heute"
       context={<p className="stage__day">{formatDayContext(dayKey, now())}</p>}
-      cards={cards}
-      nav={AREA_NAV}
+      cards={visibleCards}
+      nav={navFor(viewer.role)}
       activeHref="/"
     />
   );

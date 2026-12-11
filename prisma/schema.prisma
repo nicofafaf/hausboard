@@ -16,9 +16,17 @@ datasource db {
 model Person {
   id            String   @id
   name          String
-  role          String   @default("FAMILY") // ADMIN | FAMILY | GUEST
+  role          String   @default("FAMILY") // ADMIN | FAMILY | FRIEND | GUEST | TV
   rotationOrder Int? // Position in der Rotation, z. B. nico=0
   active        Boolean  @default(true)
+  /// Zusatzrechte je Person; nur der Admin setzt sie.
+  canConfirm    Boolean  @default(true)
+  earnsPoints   Boolean  @default(true)
+  getsReminders Boolean  @default(true)
+  /// Nur für GUEST: Zugang endet zu diesem Zeitpunkt.
+  expiresAt     DateTime?
+  /// Letzte Anfrage dieser Person, für die Personenliste.
+  lastSeenAt    DateTime?
   /// 18+-Freigabe für Abendspiele. Wird ausschließlich vom Admin gesetzt.
   adult         Boolean  @default(false)
   createdAt     DateTime @default(now())
@@ -50,6 +58,7 @@ model Person {
   wasteBroughtIns   WasteConfirmation[] @relation("WasteBroughtIn")
   wasteClaims       WasteConfirmation[] @relation("WasteClaimed")
   sessions          Session[]
+  roleChanges       RoleChange[]
 }
 
 /// Angemeldete Person oder Gast. Der Cookie enthält nur ein Zufallstoken,
@@ -59,13 +68,26 @@ model Session {
   tokenHash   String   @unique
   personId    String?
   person      Person?  @relation(fields: [personId], references: [id], onDelete: Cascade)
-  role        String // ADMIN | FAMILY | GUEST zum Zeitpunkt der Anmeldung
+  role        String // ADMIN | FAMILY | FRIEND | GUEST | TV zum Zeitpunkt der Anmeldung
   guestCodeId String?
   expiresAt   DateTime
   createdAt   DateTime @default(now())
 
   @@index([personId])
   @@index([expiresAt])
+}
+
+/// Jede Rollenänderung bleibt nachvollziehbar.
+model RoleChange {
+  id                String   @id @default(cuid())
+  personId          String
+  person            Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  fromRole          String
+  toRole            String
+  changedByPersonId String?
+  createdAt         DateTime @default(now())
+
+  @@index([personId, createdAt])
 }
 
 /// Gast-Code: 6 Ziffern, sechs Stunden gültig, nur einer aktiv.

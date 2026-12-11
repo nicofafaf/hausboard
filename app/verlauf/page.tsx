@@ -1,7 +1,7 @@
 import HistoryFilters from "@/components/HistoryFilters";
 import DetailPage from "@/components/shell/DetailPage";
 import { undoCompletionByIdAction } from "@/lib/haushalt/actions";
-import { requireFamily } from "@/lib/auth";
+import { requireHouseholdPage } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import {
   buildHistory,
@@ -30,7 +30,7 @@ export default async function HistoryPage({
   searchParams: Promise<{ person?: string; range?: string }>;
 }) {
   const params = await searchParams;
-  const viewer = await requireFamily();
+  const viewer = await requireHouseholdPage();
   const dayKey = todayKey();
 
   const people: PersonRecord[] = (await listPeople()).map((person) => ({

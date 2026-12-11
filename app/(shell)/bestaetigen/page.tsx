@@ -1,6 +1,6 @@
 import DetailPage from "@/components/shell/DetailPage";
 import { AREA_NAV } from "@/lib/shell/nav";
-import { requireFamily } from "@/lib/auth";
+import { requireHouseholdPage } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import { pendingSinceLabel } from "@/lib/haushalt/confirm";
 import { confirmTaskAction, rejectTaskAction } from "@/lib/haushalt/actions";
@@ -12,7 +12,7 @@ export const metadata = { title: "Bestätigen · HausBoard" };
 
 /** Was andere fertig gemeldet haben – eine ruhige Liste, keine Kontrolle. */
 export default async function ConfirmPage() {
-  const viewer = await requireFamily();
+  const viewer = await requireHouseholdPage();
   await settlePendingCompletions();
   const [rows, notices] = await Promise.all([
     listPendingConfirmations(viewer.personId),

@@ -27,11 +27,13 @@ function ShoppingRow({
   onToggle,
   onDelete,
   flash = false,
+  readOnly = false,
 }: {
   item: ShoppingItemView;
   onToggle: (item: ShoppingItemView) => void;
   onDelete: (item: ShoppingItemView) => void;
   flash?: boolean;
+  readOnly?: boolean;
 }) {
   const start = useRef<{ x: number; y: number } | null>(null);
   const delta = useRef(0);
@@ -61,6 +63,7 @@ function ShoppingRow({
       className={[
         "shopnow__row",
         item.done ? "is-done" : "",
+        readOnly ? "is-readonly" : "",
         flash ? "is-flash" : "",
         dx > 40 ? "is-right" : "",
         dx < -40 ? "is-left" : "",
@@ -68,30 +71,51 @@ function ShoppingRow({
         .filter(Boolean)
         .join(" ")}
       style={dx !== 0 ? { transform: `translateX(${dx}px)` } : undefined}
-      onTouchStart={(event) => {
-        const touch = event.touches[0];
-        if (touch) start.current = { x: touch.clientX, y: touch.clientY };
-      }}
-      onTouchMove={(event) => {
-        const touch = event.touches[0];
-        if (touch) move(touch.clientX, touch.clientY);
-      }}
-      onTouchEnd={end}
-      onPointerDown={(event) => {
-        if (event.pointerType === "mouse") start.current = { x: event.clientX, y: event.clientY };
-      }}
-      onPointerMove={(event) => {
-        if (event.pointerType === "mouse") move(event.clientX, event.clientY);
-      }}
-      onPointerUp={(event) => {
-        if (event.pointerType === "mouse") end();
-      }}
-      onPointerCancel={end}
+      onTouchStart={
+        readOnly
+          ? undefined
+          : (event) => {
+              const touch = event.touches[0];
+              if (touch) start.current = { x: touch.clientX, y: touch.clientY };
+            }
+      }
+      onTouchMove={
+        readOnly
+          ? undefined
+          : (event) => {
+              const touch = event.touches[0];
+              if (touch) move(touch.clientX, touch.clientY);
+            }
+      }
+      onTouchEnd={readOnly ? undefined : end}
+      onPointerDown={
+        readOnly
+          ? undefined
+          : (event) => {
+              if (event.pointerType === "mouse") start.current = { x: event.clientX, y: event.clientY };
+            }
+      }
+      onPointerMove={
+        readOnly
+          ? undefined
+          : (event) => {
+              if (event.pointerType === "mouse") move(event.clientX, event.clientY);
+            }
+      }
+      onPointerUp={
+        readOnly
+          ? undefined
+          : (event) => {
+              if (event.pointerType === "mouse") end();
+            }
+      }
+      onPointerCancel={readOnly ? undefined : end}
     >
       <button
         type="button"
         className="shopnow__main"
         aria-label={item.done ? `${item.name} wieder öffnen` : `${item.name} erledigt`}
+        disabled={readOnly}
         onClick={() => onToggle(item)}
       >
         <span className="shopnow__check" aria-hidden>
@@ -111,7 +135,13 @@ function ShoppingRow({
  * Liste mit optimistischem Abhaken. Änderungen anderer Geräte kommen über den
  * bestehenden SSE-Kanal, ohne Neuladen. Löschen bleibt kurz rückgängig.
  */
-export default function ShoppingBoard({ items }: { items: ShoppingItemView[] }) {
+export default function ShoppingBoard({
+  items,
+  readOnly = false,
+}: {
+  items: ShoppingItemView[];
+  readOnly?: boolean;
+}) {
   const router = useRouter();
   const [local, setLocal] = useState(items);
   const [undo, setUndo] = useState<ShoppingItemView | null>(null);
@@ -202,7 +232,7 @@ export default function ShoppingBoard({ items }: { items: ShoppingItemView[] }) 
     <section className="shopnow" aria-label="Einkaufsliste">
       <div className="shopnow__head">
         <p className="shopnow__count">{shoppingProgressLabel(groups.openCount, groups.totalCount)}</p>
-        <p className="shopnow__hint">Tippen hakt ab. Wischen löscht.</p>
+        {readOnly ? null : <p className="shopnow__hint">Tippen hakt ab. Wischen löscht.</p>}
       </div>
 
       {groups.open.length === 0 ? (
@@ -213,7 +243,13 @@ export default function ShoppingBoard({ items }: { items: ShoppingItemView[] }) 
             <h3 className="shopnow__category">{group.category}</h3>
             <ul className="shopnow__items">
               {group.items.map((item) => (
-                <ShoppingRow key={item.id} item={item} onToggle={toggle} onDelete={remove} />
+                <ShoppingRow
+                  key={item.id}
+                  item={item}
+                  onToggle={toggle}
+                  onDelete={remove}
+                  readOnly={readOnly}
+                />
               ))}
             </ul>
           </section>
@@ -245,19 +281,21 @@ export default function ShoppingBoard({ items }: { items: ShoppingItemView[] }) 
               <ShoppingRow key={item.id} item={item} onToggle={toggle} onDelete={remove} />
             ))}
           </ul>
-          <button
-            type="button"
-            className="shopnow__clear"
-            onClick={() => {
-              setLocal((current) => current.filter((entry) => !entry.done));
-              startTransition(async () => {
-                await clearDoneShoppingItemsAction();
-                router.refresh();
-              });
-            }}
-          >
-            Aufräumen
-          </button>
+          {readOnly ? null : (
+            <button
+              type="button"
+              className="shopnow__clear"
+              onClick={() => {
+                setLocal((current) => current.filter((entry) => !entry.done));
+                startTransition(async () => {
+                  await clearDoneShoppingItemsAction();
+                  router.refresh();
+                });
+              }}
+            >
+              Aufräumen
+            </button>
+          )}
         </details>
       ) : null}
 

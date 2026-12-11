@@ -1,7 +1,7 @@
 import DetailPage from "@/components/shell/DetailPage";
 import TaskCard from "@/components/TaskCard";
 import { AREA_NAV } from "@/lib/shell/nav";
-import { requireFamily } from "@/lib/auth";
+import { requireHouseholdPage } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import { buildMyTasks } from "@/lib/haushalt/meine";
 import { isPausedOn } from "@/lib/haushalt/rotation";
@@ -28,7 +28,7 @@ const ABSENCE_LABEL: Record<string, string> = {
 };
 
 export default async function MyTasksPage() {
-  const viewer = await requireFamily();
+  const viewer = await requireHouseholdPage();
   const dayKey = todayKey();
   await settlePendingCompletions();
   const snapshot = await loadSnapshot(dayKey);

@@ -6,7 +6,7 @@
  */
 "use server";
 
-import { redirect } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
 import { createEphemeralGuestSession, getViewer } from "./auth";
 import {
   ROOM_TTL_MS,
@@ -76,6 +76,7 @@ import { loadPerson } from "./repo";
 async function viewerPlayer(): Promise<NewPlayer> {
   const viewer = await getViewer();
   if (!viewer) redirect("/");
+  if (viewer.kind === "family" && viewer.role === "TV") forbidden();
   if (viewer.kind === "family") {
     // Die gespeicherte Figur zieht mit aufs Spielbrett.
     const person = await loadPerson(viewer.personId);

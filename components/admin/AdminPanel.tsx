@@ -32,7 +32,9 @@ type Notice =
 const ROLE_TEXT: Record<string, string> = {
   ADMIN: "Admin",
   FAMILY: "Familie",
+  FRIEND: "Freund",
   GUEST: "Gast",
+  TV: "TV",
 };
 
 function formatDate(iso: string | null): string {

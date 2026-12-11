@@ -25,6 +25,8 @@ interface TaskCardProps {
   jokers?: number;
   /** Tausch anfragen: Personen zur Auswahl. */
   tradePeople?: { id: string; name: string }[];
+  /** Nur ansehen: keine Punkte, keine Aktionen. */
+  readOnly?: boolean;
 }
 
 export default function TaskCard({
@@ -37,6 +39,7 @@ export default function TaskCard({
   compact = false,
   jokers = 0,
   tradePeople = [],
+  readOnly = false,
 }: TaskCardProps) {
   const done = task.completedInPeriod;
   // on_use gibt es nur nach Auslösen – vorher nur "Nach Bedarf auslösen".
@@ -48,6 +51,7 @@ export default function TaskCard({
       className={[
         "task",
         compact ? "task--compact" : "",
+        readOnly ? "task--readonly" : "",
         done ? "task--done" : "",
         task.overdue ? "task--overdue" : "",
       ]
@@ -76,7 +80,9 @@ export default function TaskCard({
           <li className="tag">{task.rhythmLabel}</li>
           {showWeek ? <li className="tag">KW {task.weekNumber}</li> : null}
           {task.voluntary ? <li className="tag tag--private">freiwillig</li> : null}
-          {task.points > 0 ? <li className="tag tag--points">{task.points} Punkte</li> : null}
+          {!readOnly && task.points > 0 ? (
+            <li className="tag tag--points">{task.points} Punkte</li>
+          ) : null}
           <li className="tag tag--quiet">
             {task.lastCompletedOn
               ? `zuletzt ${formatDate(task.lastCompletedOn)}`

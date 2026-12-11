@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getViewer } from "./auth";
+import { isHousehold } from "./access";
 import { canEditAvatar, isAvatarSeed, parseAvatarSeed, encodeAvatar } from "./avatar";
 import { setPlayerAvatar, setPlayerStyles } from "./games/engine";
 import { getRoom, mutateRoom } from "./games/runtime";
@@ -30,7 +31,9 @@ function fail(message: string, personId?: string): never {
  */
 export async function saveAvatarAction(formData: FormData): Promise<void> {
   const viewer = await getViewer();
-  if (!viewer || viewer.kind !== "family") redirect("/?weiter=/figur");
+  if (!viewer || viewer.kind !== "family" || !isHousehold(viewer)) {
+    redirect("/?weiter=/figur");
+  }
 
   const targetId = String(formData.get("person") ?? viewer.personId);
   if (!canEditAvatar({ personId: viewer.personId, role: viewer.role }, targetId)) {
@@ -62,7 +65,9 @@ export async function saveAvatarAction(formData: FormData): Promise<void> {
 /** Figur wieder auf die Initiale zurücknehmen. */
 export async function clearAvatarAction(formData: FormData): Promise<void> {
   const viewer = await getViewer();
-  if (!viewer || viewer.kind !== "family") redirect("/?weiter=/figur");
+  if (!viewer || viewer.kind !== "family" || !isHousehold(viewer)) {
+    redirect("/?weiter=/figur");
+  }
 
   const targetId = String(formData.get("person") ?? viewer.personId);
   if (!canEditAvatar({ personId: viewer.personId, role: viewer.role }, targetId)) {

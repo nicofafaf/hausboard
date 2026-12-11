@@ -120,7 +120,11 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
   const [prefRows, subscriptions, wasteRows, tomorrowConfirmations, exceptions] = await Promise.all([
     prisma.pushPref.findMany(),
     prisma.pushSubscription.findMany({
-      include: { person: { select: { id: true, name: true, role: true, active: true } } },
+      include: {
+        person: {
+          select: { id: true, name: true, role: true, active: true, getsReminders: true },
+        },
+      },
     }),
     listWasteSchedules(),
     listWasteConfirmations(tomorrow, tomorrow),
@@ -129,7 +133,11 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
 
   const prefsById = new Map<string, PushPrefs>(prefRows.map((row) => [row.personId, row]));
   const activeSubs = subscriptions.filter(
-    (subscription) => subscription.person.active && subscription.person.role !== "GUEST",
+    (subscription) =>
+      subscription.person.active &&
+      subscription.person.getsReminders &&
+      subscription.person.role !== "GUEST" &&
+      subscription.person.role !== "TV",
   );
   if (activeSubs.length === 0) return { sent: 0, failed: 0, reason: "no-subscribers" };
 

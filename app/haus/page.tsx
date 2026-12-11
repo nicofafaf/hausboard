@@ -1,10 +1,11 @@
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
-import { requireFamily } from "@/lib/auth";
+import { requirePerson } from "@/lib/auth";
+import { canSeeTasks } from "@/lib/access";
 import { todayKey } from "@/lib/date";
 import { buildHouseView } from "@/lib/haushalt/house";
 import { loadSnapshot, settlePendingCompletions } from "@/lib/repo";
-import { AREA_NAV } from "@/lib/shell/nav";
+import { navFor } from "@/lib/shell/nav";
 import "./haus.css";
 
 export const dynamic = "force-dynamic";
@@ -24,11 +25,12 @@ function progressLabel(done: number, total: number): string {
  * die dort etwas zu tun haben. Private Räume erscheinen nur bei ihren Besitzern.
  */
 export default async function HousePage() {
-  const viewer = await requireFamily();
+  const viewer = await requirePerson();
   const dayKey = todayKey();
   await settlePendingCompletions();
   const snapshot = await loadSnapshot(dayKey);
-  const view = buildHouseView(snapshot, viewer.personId);
+  const showPoints = canSeeTasks(viewer);
+  const view = buildHouseView(snapshot, showPoints ? viewer.personId : "");
   const people = snapshot.people.filter((person) => person.active);
   const colorById = new Map(
     people.map((person, index) => [person.id, PERSON_COLORS[index % PERSON_COLORS.length]]),
@@ -41,7 +43,7 @@ export default async function HousePage() {
     <DetailPage
       title="Haus"
       context={<p className="stage__day">{view.openCount} offen</p>}
-      nav={AREA_NAV}
+      nav={navFor(viewer.role)}
       activeHref="/haus"
       back={{ href: "/", label: "Heute" }}
     >
@@ -52,7 +54,7 @@ export default async function HousePage() {
         </h1>
         <p className="hero__meta">
           {view.roomCount} Räume · {view.openCount} offen
-          {view.pointsOpen > 0 ? ` · ${view.pointsOpen} Punkte offen` : ""}
+          {showPoints && view.pointsOpen > 0 ? ` · ${view.pointsOpen} Punkte offen` : ""}
         </p>
       </section>
 

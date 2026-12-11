@@ -112,7 +112,17 @@ import { confirmWasteStageAction } from "./wasteActions";
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.requireFamily.mockResolvedValue({ personId: "p1", name: "Nico", kind: "family" });
+  mocks.requireFamily.mockResolvedValue({
+    personId: "p1",
+    name: "Nico",
+    kind: "family",
+    role: "ADMIN",
+    adult: true,
+    canConfirm: true,
+    earnsPoints: true,
+    getsReminders: true,
+    expiresAt: null,
+  });
 });
 
 describe("Einkauf auf der Bühne", () => {

@@ -16,12 +16,12 @@ import {
 } from "@/lib/repo";
 import { wastePickupsBetween } from "@/lib/haushalt/waste";
 import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
-import { requireFamily } from "@/lib/auth";
+import { requireHouseholdPage } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function WeekPage() {
-  const viewer = await requireFamily();
+  const viewer = await requireHouseholdPage();
   const viewerId = viewer.personId;
   const dayKey = todayKey();
   await ensureWasteTerms({ today: dayKey });

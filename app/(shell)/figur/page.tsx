@@ -5,12 +5,13 @@ import AvatarEditor from "@/components/avatar/AvatarEditor";
 import DetailPage from "@/components/shell/DetailPage";
 import { clearAvatarAction, saveAvatarAction, saveGuestAvatarAction } from "@/lib/avatarActions";
 import { getViewer } from "@/lib/auth";
+import { isHousehold } from "@/lib/access";
 import { canEditAvatar, DEFAULT_AVATAR, parseAvatarSeed } from "@/lib/avatar";
 import { EDITOR_STEPS, GUEST_EDITOR_STEPS } from "@/lib/avatarEditor";
 import { resolveStyles } from "@/lib/characters/assets";
 import { getRoom } from "@/lib/games/runtime";
 import { loadPerson } from "@/lib/repo";
-import { AREA_NAV } from "@/lib/shell/nav";
+import { navFor } from "@/lib/shell/nav";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,7 @@ export default async function FigurPage({
 }) {
   const viewer = await getViewer();
   if (!viewer) redirect("/?weiter=/figur");
+  if (viewer.kind === "family" && !isHousehold(viewer)) redirect("/");
 
   const params = await searchParams;
 
@@ -34,7 +36,7 @@ export default async function FigurPage({
       return (
         <DetailPage
           title="Figur"
-          nav={AREA_NAV}
+          nav={navFor(viewer.role)}
           activeHref="/figur"
           back={{ href: "/bereich/spiele", label: "Spiele" }}
         >
@@ -58,7 +60,7 @@ export default async function FigurPage({
       <DetailPage
         title="Figur"
         context={<p className="stage__day">{me.name}</p>}
-        nav={AREA_NAV}
+        nav={navFor(viewer.role)}
         activeHref="/figur"
         back={{ href: `/spiele/${room.game}/${code}`, label: "Spiele" }}
       >
@@ -90,7 +92,7 @@ export default async function FigurPage({
     <DetailPage
       title="Figur"
       context={<p className="stage__day">{person.name}</p>}
-      nav={AREA_NAV}
+      nav={navFor(viewer.role)}
       activeHref="/figur"
       back={own ? { href: "/haus", label: "Haus" } : { href: "/verwaltung", label: "Einrichten" }}
     >

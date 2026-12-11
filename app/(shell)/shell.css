@@ -5029,3 +5029,181 @@ body:has(.tvrev) {
   min-height: 0;
   overflow: hidden;
 }
+
+/* Personen und Rollen */
+.people {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person {
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+}
+
+.person__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: center;
+  min-height: 56px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.person__name {
+  font-family: var(--font-head);
+  font-size: 20px;
+}
+
+.person__role {
+  justify-self: end;
+  font-size: 14px;
+  color: #f4e4af;
+}
+
+.person__seen {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: rgba(242, 239, 233, 0.55);
+}
+
+.person__form {
+  display: grid;
+  gap: 10px;
+  padding: 4px 0 12px;
+}
+
+.person__field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: rgba(242, 239, 233, 0.65);
+}
+
+.person__checks {
+  display: grid;
+  gap: 2px;
+}
+
+.person__check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.person__check input {
+  width: 22px;
+  height: 22px;
+  accent-color: #c9a227;
+}
+
+.person__check input:disabled + span {
+  color: rgba(242, 239, 233, 0.4);
+}
+
+.person__expiry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 0 10px;
+  font-size: 14px;
+  color: rgba(242, 239, 233, 0.65);
+}
+
+.person__delete > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  color: rgba(242, 239, 233, 0.55);
+  cursor: pointer;
+}
+
+.person__delete form {
+  padding: 0 0 10px;
+}
+
+.people__create {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.people__code {
+  margin: 10px 0 0;
+  font-family: var(--font-head);
+  font-size: 34px;
+  letter-spacing: 0.12em;
+  color: #f4e4af;
+}
+
+.people__notice,
+.people__error {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.people__notice {
+  color: #f4e4af;
+}
+
+.people__error {
+  color: #e08a7a;
+}
+
+@media (min-width: 1000px) {
+  .person__name {
+    font-size: 28px;
+  }
+
+  .person__role,
+  .person__seen,
+  .person__field,
+  .person__expiry,
+  .person__delete > summary {
+    font-size: 20px;
+  }
+
+  .person__check {
+    font-size: 22px;
+  }
+}
+
+.person__code > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  color: rgba(242, 239, 233, 0.55);
+  cursor: pointer;
+}
+
+.shopnow__row.is-readonly .shopnow__main {
+  cursor: default;
+}
+
+.shopnow__main:disabled {
+  opacity: 1;
+  color: inherit;
+}
+
+.task--readonly .task__actions {
+  display: none;
+}
+
+.person__head {
+  padding-right: 14px;
+}
+
+@media (max-width: 640px) {
+  .person__head {
+    padding-right: 26px;
+  }
+}

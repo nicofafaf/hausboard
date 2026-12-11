@@ -1,8 +1,8 @@
 import DetailPage from "@/components/shell/DetailPage";
 import CalendarAddress from "@/components/settings/CalendarAddress";
-import { requireFamily } from "@/lib/auth";
+import { requirePerson } from "@/lib/auth";
 import { getSetting } from "@/lib/repo";
-import { AREA_NAV } from "@/lib/shell/nav";
+import { navFor } from "@/lib/shell/nav";
 import { CALENDAR_TOKEN_KEY } from "@/lib/kalender/config";
 import { PARTY_EVENTS_KEY, parsePartyEvents } from "@/lib/kalender/partyEvents";
 import {
@@ -19,7 +19,7 @@ export const metadata = { title: "Kalender · HausBoard" };
 
 /** Ein Abo, ein geheimer Token. Mehr steht hier nicht. */
 export default async function CalendarPage() {
-  const viewer = await requireFamily();
+  const viewer = await requirePerson();
   const [token, partyRaw] = await Promise.all([
     getSetting(CALENDAR_TOKEN_KEY),
     getSetting(PARTY_EVENTS_KEY),
@@ -31,7 +31,7 @@ export default async function CalendarPage() {
     <DetailPage
       title="Kalender"
       context={<p className="stage__day">Abo</p>}
-      nav={AREA_NAV}
+      nav={navFor(viewer.role)}
       activeHref="/kalender"
       back={{ href: "/einstellungen", label: "Einstellungen" }}
     >

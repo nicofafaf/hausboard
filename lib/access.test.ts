@@ -4,16 +4,24 @@ import {
   LOCK_MS,
   MAX_CODE_ATTEMPTS,
   canCompleteTask,
+  canConfirm,
+  canEarnPoints,
   canEdit,
+  canManagePeople,
   canSeeArea,
   canSeeEveningGames,
   canSeeGames,
+  canSeeSettings,
   canSeeTask,
+  canSeeTasks,
+  canWriteShopping,
   emptyAttemptState,
   guestSessionEnd,
   isAdmin,
   isExpired,
+  isGuestExpired,
   isLocked,
+  lastAdminError,
   registerFailure,
   type FamilyViewer,
   type GuestViewer,
@@ -26,6 +34,10 @@ const nico: FamilyViewer = {
   name: "Nico",
   role: "ADMIN",
   adult: true,
+  canConfirm: true,
+  earnsPoints: true,
+  getsReminders: true,
+  expiresAt: null,
 };
 const lukas: FamilyViewer = {
   kind: "family",
@@ -33,6 +45,10 @@ const lukas: FamilyViewer = {
   name: "Lukas",
   role: "FAMILY",
   adult: false,
+  canConfirm: true,
+  earnsPoints: true,
+  getsReminders: true,
+  expiresAt: null,
 };
 const selina: FamilyViewer = {
   kind: "family",
@@ -40,6 +56,32 @@ const selina: FamilyViewer = {
   name: "Selina",
   role: "FAMILY",
   adult: true,
+  canConfirm: true,
+  earnsPoints: true,
+  getsReminders: true,
+  expiresAt: null,
+};
+const friend: FamilyViewer = {
+  kind: "family",
+  personId: "biggi",
+  name: "Biggi",
+  role: "FRIEND",
+  adult: false,
+  canConfirm: false,
+  earnsPoints: false,
+  getsReminders: false,
+  expiresAt: null,
+};
+const tv: FamilyViewer = {
+  kind: "family",
+  personId: "tv",
+  name: "TV",
+  role: "TV",
+  adult: false,
+  canConfirm: false,
+  earnsPoints: false,
+  getsReminders: false,
+  expiresAt: null,
 };
 const guest: GuestViewer = {
   kind: "guest",
@@ -61,11 +103,54 @@ describe("Rollen", () => {
     expect(canEdit(null)).toBe(false);
   });
 
-  it("Admin ist nur Nico", () => {
+  it("Admin ist nur die Admin-Rolle", () => {
     expect(isAdmin(nico)).toBe(true);
     expect(isAdmin(lukas)).toBe(false);
+    expect(isAdmin(friend)).toBe(false);
+    expect(isAdmin(tv)).toBe(false);
     expect(isAdmin(guest)).toBe(false);
     expect(isAdmin(null)).toBe(false);
+  });
+
+  it("Freund, Gast und TV schreiben nicht", () => {
+    expect(canEdit(nico)).toBe(true);
+    expect(canEdit(lukas)).toBe(true);
+    expect(canEdit(friend)).toBe(false);
+    expect(canEdit(tv)).toBe(false);
+    expect(canEdit(guest)).toBe(false);
+  });
+
+  it("Freund und TV sehen keine Aufgaben, keine Punkte, keine Einstellungen", () => {
+    for (const viewer of [friend, tv, guest]) {
+      expect(canSeeTasks(viewer)).toBe(false);
+      expect(canEarnPoints(viewer)).toBe(false);
+      expect(canSeeSettings(viewer)).toBe(false);
+      expect(canWriteShopping(viewer)).toBe(false);
+    }
+    expect(canSeeTasks(nico)).toBe(true);
+    expect(canSeeSettings(lukas)).toBe(true);
+    expect(canWriteShopping(lukas)).toBe(true);
+  });
+
+  it("Bestätigen nur Haushalt mit Schalter", () => {
+    expect(canConfirm(nico)).toBe(true);
+    expect(canConfirm(lukas)).toBe(true);
+    expect(canConfirm({ ...lukas, canConfirm: false })).toBe(false);
+    expect(canConfirm(friend)).toBe(false);
+    expect(canConfirm(guest)).toBe(false);
+  });
+
+  it("Punkte nur Haushalt mit Schalter", () => {
+    expect(canEarnPoints(nico)).toBe(true);
+    expect(canEarnPoints({ ...lukas, earnsPoints: false })).toBe(false);
+    expect(canEarnPoints(friend)).toBe(false);
+  });
+
+  it("Personen verwaltet nur der Admin", () => {
+    expect(canManagePeople(nico)).toBe(true);
+    expect(canManagePeople(lukas)).toBe(false);
+    expect(canManagePeople(friend)).toBe(false);
+    expect(canManagePeople(tv)).toBe(false);
   });
 
   it("Spiele sehen nur Angemeldete", () => {
@@ -119,6 +204,31 @@ describe("Ablauf", () => {
     const codeEndsSoon = now + 60_000;
     expect(guestSessionEnd(codeEndsSoon, now)).toBe(codeEndsSoon);
     expect(guestSessionEnd(now + 7 * 60 * 60 * 1000, now)).toBe(now + 6 * 60 * 60 * 1000);
+  });
+
+  it("Gast-Zugang endet mit expiresAt", () => {
+    const now = 1_000_000;
+    expect(isGuestExpired("GUEST", now - 1, now)).toBe(true);
+    expect(isGuestExpired("GUEST", now + 1, now)).toBe(false);
+    expect(isGuestExpired("GUEST", null, now)).toBe(true);
+    expect(isGuestExpired("FRIEND", null, now)).toBe(false);
+  });
+});
+
+describe("Letzter Admin", () => {
+  it("kann sich nicht herabstufen", () => {
+    expect(lastAdminError({ targetRole: "ADMIN", nextRole: "FAMILY", adminCount: 1 })).toBe(
+      "Der letzte Admin bleibt Admin.",
+    );
+    expect(lastAdminError({ targetRole: "ADMIN", nextRole: "FAMILY", adminCount: 2 })).toBeNull();
+  });
+
+  it("kann sich nicht löschen", () => {
+    expect(lastAdminError({ targetRole: "ADMIN", adminCount: 1 })).toBe(
+      "Der letzte Admin bleibt Admin.",
+    );
+    expect(lastAdminError({ targetRole: "ADMIN", adminCount: 2 })).toBeNull();
+    expect(lastAdminError({ targetRole: "FAMILY", adminCount: 1 })).toBeNull();
   });
 });
 

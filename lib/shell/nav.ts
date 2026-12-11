@@ -1,11 +1,12 @@
 /** Die Bereichsleiste als reine Daten – Server und Bühne nutzen dieselbe Liste. */
+import type { Role } from "@/lib/access";
 
 export interface NavItem {
   href: string;
   label: string;
 }
 
-export const AREA_NAV: NavItem[] = [
+const HOUSEHOLD_NAV: NavItem[] = [
   { href: "/", label: "Heute" },
   { href: "/meine", label: "Meine" },
   { href: "/bestaetigen", label: "Bestätigen" },
@@ -18,10 +19,28 @@ export const AREA_NAV: NavItem[] = [
   { href: "/verwaltung", label: "Einrichten" },
 ];
 
-export const GUEST_NAV: NavItem[] = [{ href: "/bereich/spiele", label: "Spiele" }];
+export const AREA_NAV: NavItem[] = HOUSEHOLD_NAV;
 
-export function navFor(role: string | null): NavItem[] {
+export const ADMIN_NAV: NavItem[] = [
+  ...HOUSEHOLD_NAV,
+  { href: "/personen", label: "Personen" },
+];
+
+/** Freunde und Gäste: gemeinsame Bereiche, Termine, Einkauf lesen, Spiele. */
+export const FRIEND_NAV: NavItem[] = [
+  { href: "/", label: "Heute" },
+  { href: "/haus", label: "Haus" },
+  { href: "/einkauf", label: "Einkauf" },
+  { href: "/muell", label: "Müll" },
+  { href: "/bereich/spiele", label: "Spiele" },
+];
+
+export const GUEST_NAV: NavItem[] = FRIEND_NAV;
+
+export function navFor(role: Role | string | null): NavItem[] {
   if (role === null) return [];
-  if (role === "GUEST") return GUEST_NAV;
-  return AREA_NAV;
+  if (role === "TV") return [];
+  if (role === "ADMIN") return ADMIN_NAV;
+  if (role === "FAMILY") return HOUSEHOLD_NAV;
+  return FRIEND_NAV;
 }

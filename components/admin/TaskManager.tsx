@@ -47,7 +47,7 @@ interface Props {
   areas: ManagerArea[];
   tasks: ManagerTask[];
   people: ManagerPerson[];
-  viewer: { personId: string; role: "ADMIN" | "FAMILY" };
+  viewer: { personId: string; role: "ADMIN" | "FAMILY" | "FRIEND" | "GUEST" | "TV" };
 }
 
 type Notice = { tone: "ok" | "bad"; text: string };

@@ -2,9 +2,9 @@ import AdminPanel from "@/components/admin/AdminPanel";
 import TaskManager from "@/components/admin/TaskManager";
 import DetailPage from "@/components/shell/DetailPage";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
-import { AREA_NAV } from "@/lib/shell/nav";
+import { ADMIN_NAV, AREA_NAV } from "@/lib/shell/nav";
 import { isAdmin } from "@/lib/access";
-import { requireFamily } from "@/lib/auth";
+import { requireHouseholdPage } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { loadCatalogAreas, loadTaskCatalog, listPeople } from "@/lib/repo";
 import "@/components/settings/codechange.css";
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Einrichten · HausBoard" };
 
 export default async function AdminPage() {
-  const viewer = await requireFamily();
+  const viewer = await requireHouseholdPage();
   const admin = isAdmin(viewer);
 
   const [people, tasks, areas, guest, guestSessions] = await Promise.all([
@@ -42,7 +42,7 @@ export default async function AdminPage() {
           {viewer.name} · {admin ? "Admin" : "Familie"}
         </p>
       }
-      nav={AREA_NAV}
+      nav={admin ? ADMIN_NAV : AREA_NAV}
       activeHref="/verwaltung"
       back={{ href: "/", label: "Heute" }}
     >
@@ -83,6 +83,17 @@ export default async function AdminPage() {
         people={activePeople.map((person) => ({ id: person.id, name: person.name }))}
         viewer={{ personId: viewer.personId, role: viewer.role }}
       />
+
+      {admin ? (
+        <section className="panel">
+          <h2 className="panel__title">Personen</h2>
+          <div className="settings__row">
+            <a className="btn" href="/personen">
+              Rollen und Rechte
+            </a>
+          </div>
+        </section>
+      ) : null}
 
       {admin ? (
         <AdminPanel

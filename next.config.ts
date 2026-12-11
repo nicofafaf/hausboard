@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
   // Dev-Server läuft in der Cloud hinter wechselnden Preview-Hostnamen.
   allowedDevOrigins: ["*.agent37.app", "*.style.dev", "*.freebuff.site"],
   experimental: {
+    // forbidden() liefert 403 aus Server Actions und Seiten.
+    authInterrupts: true,
     serverActions: {
       // Der Preview-Proxy reicht x-forwarded-host als interne Adresse durch;
       // ohne diese Liste lehnt Next Server Actions als fremden Origin ab.

@@ -31,6 +31,7 @@ import { buildWasteView, staleWastePickups, wastePickupsOn } from "@/lib/haushal
 import { weekdayIndex } from "@/lib/date";
 import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
 import { LOCKED_MESSAGE, WRONG_CODE_MESSAGE, getViewer } from "@/lib/auth";
+import { isHousehold } from "@/lib/access";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,7 @@ export default async function HeutePage({
     return <Welcome message={message} />;
   }
   if (viewer.kind === "guest") redirect("/bereich/spiele");
+  if (!isHousehold(viewer)) redirect("/");
 
   const dayKey = todayKey();
   await settlePendingCompletions();

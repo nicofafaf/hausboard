@@ -1,7 +1,8 @@
 import DetailPage from "@/components/shell/DetailPage";
 import ShoppingBoard from "@/components/shopping/ShoppingBoard";
-import { requireFamily } from "@/lib/auth";
-import { AREA_NAV } from "@/lib/shell/nav";
+import { requirePerson } from "@/lib/auth";
+import { canWriteShopping } from "@/lib/access";
+import { navFor } from "@/lib/shell/nav";
 import { listMealCards, listShoppingHistory, listShoppingItems } from "@/lib/repo";
 import {
   SHOPPING_CATEGORIES,
@@ -27,7 +28,8 @@ export default async function ShoppingPage({
 }: {
   searchParams: Promise<{ fehler?: string }>;
 }) {
-  await requireFamily();
+  const viewer = await requirePerson();
+  const canWrite = canWriteShopping(viewer);
   const params = await searchParams;
   const items = (await listShoppingItems()) as ShoppingItemView[];
   const groups = groupShoppingItems(items);
@@ -44,7 +46,7 @@ export default async function ShoppingPage({
   return (
     <DetailPage
       title="Einkauf"
-      nav={AREA_NAV}
+      nav={navFor(viewer.role)}
       activeHref="/einkauf"
       back={{ href: "/", label: "Heute" }}
     >
@@ -59,6 +61,7 @@ export default async function ShoppingPage({
         </p>
       ) : null}
 
+      {canWrite ? (
       <form action={addShoppingItemAction} className="shopnow__add">
         <input
           name="name"
@@ -88,8 +91,9 @@ export default async function ShoppingPage({
           Hinzufügen
         </button>
       </form>
+      ) : null}
 
-      {frequent.length > 0 ? (
+      {canWrite && frequent.length > 0 ? (
         <section className="shopnow__suggestions" aria-label="Oft gekauft">
           <span className="shopnow__suggestion-label">Oft gekauft</span>
           {frequent.map((suggestion) => (
@@ -103,7 +107,7 @@ export default async function ShoppingPage({
         </section>
       ) : null}
 
-      {missing.length > 0 ? (
+      {canWrite && missing.length > 0 ? (
         <section className="shopnow__suggestions" aria-label="Fehlt für den Wochenplan">
           <span className="shopnow__suggestion-label">Fehlt</span>
           {missing.map((suggestion) => (
@@ -152,6 +156,7 @@ export default async function ShoppingPage({
         </section>
       ) : null}
 
+      {canWrite ? (
       <details className="shopnow__newmeal">
         <summary>Essenskarte</summary>
         <form action={addMealCardAction} className="shopnow__mealform">
@@ -176,8 +181,9 @@ export default async function ShoppingPage({
           </button>
         </form>
       </details>
+      ) : null}
 
-      <ShoppingBoard items={items} />
+      <ShoppingBoard items={items} readOnly={!canWrite} />
     </DetailPage>
   );
 }

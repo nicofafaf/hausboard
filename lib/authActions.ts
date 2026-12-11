@@ -22,6 +22,7 @@ import {
   requireAdmin,
 } from "./auth";
 import { generateCode, hashCode, isWellFormedCode, normalizeCode, verifyCode } from "./codes";
+import { isGuestExpired, normalizeRole } from "./access";
 import { prisma } from "./db";
 
 export type CodeIssueResult =
@@ -47,8 +48,9 @@ export async function enterCodeAction(formData: FormData): Promise<void> {
   // Wenige Personen: jede Code-Prüfung ist ein scrypt-Vergleich, kein Index.
   const match = people.find((person) => verifyCode(code, person.codeHash));
   if (match) {
+    if (isGuestExpired(match.role, match.expiresAt)) redirect("/?fehler=code");
     clearAttempts(ip);
-    await createFamilySession(match.id, match.role === "ADMIN" ? "ADMIN" : "FAMILY");
+    await createFamilySession(match.id, normalizeRole(match.role));
     revalidatePath("/", "layout");
     // Eigene URL statt "/": sonst kann der Client-Router den bereits
     // gerenderten Begrüßungsbaum für dieselbe Adresse weiterverwenden.

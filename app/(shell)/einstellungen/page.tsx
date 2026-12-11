@@ -7,7 +7,7 @@ import LightToggle from "@/components/ui/LightToggle";
 import PushToggle from "@/components/ui/PushToggle";
 import { AREA_NAV } from "@/lib/shell/nav";
 import { logoutAction } from "@/lib/authActions";
-import { requireFamily } from "@/lib/auth";
+import { requireHouseholdPage } from "@/lib/auth";
 import { getPushPrefs, getSetting, listPeople } from "@/lib/repo";
 import { CALENDAR_TOKEN_KEY } from "@/lib/kalender/config";
 import "@/components/settings/codechange.css";
@@ -22,7 +22,7 @@ export default async function SettingsPage({
 }: {
   searchParams: Promise<{ ok?: string }>;
 }) {
-  const viewer = await requireFamily();
+  const viewer = await requireHouseholdPage();
   const params = await searchParams;
   const familyPeople = (await listPeople()).filter(
     (person) => person.active && person.role !== "GUEST",

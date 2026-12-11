@@ -7,7 +7,7 @@
  */
 "use server";
 
-import { redirect } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
 import {
   clearAttempts,
   clientIp,
@@ -34,6 +34,7 @@ import { loadPerson } from "./repo";
 async function me() {
   const viewer = await getViewer();
   if (!viewer) redirect("/");
+  if (viewer.kind === "family" && viewer.role === "TV") forbidden();
   return {
     viewer,
     id: viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`,
