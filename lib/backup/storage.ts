@@ -23,6 +23,10 @@ function dumpBinary(): string {
   return process.env.PG_DUMP_BIN?.trim() || "pg_dump";
 }
 
+function restoreBinary(): string {
+  return process.env.PG_RESTORE_BIN?.trim() || "pg_restore";
+}
+
 /** Prisma hängt ?schema=public an; pg_dump kennt diesen Parameter nicht. */
 export function databaseUrlForDump(url: string): string {
   try {
@@ -100,6 +104,28 @@ export async function listBackupEntries(): Promise<BackupEntry[]> {
 
 export async function latestBackup(): Promise<BackupEntry | null> {
   return (await listBackupEntries())[0] ?? null;
+}
+
+/**
+ * Eine vorhandene Sicherung zurückspielen. Der Name wird streng geprüft;
+ * die Datei liegt immer im Sicherungsordner. Vorher sichert die Action den
+ * aktuellen Stand, damit der Schritt umkehrbar bleibt.
+ */
+export async function runPgRestore(name: string): Promise<void> {
+  if (!/^hausboard-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}\.dump$/.test(name)) {
+    throw new Error("Unbekannter Sicherungsname.");
+  }
+  const url = process.env.DATABASE_URL?.trim();
+  if (!url) throw new Error("DATABASE_URL fehlt.");
+
+  await run(restoreBinary(), [
+    "--clean",
+    "--if-exists",
+    "--no-owner",
+    "--no-privileges",
+    `--dbname=${databaseUrlForDump(url)}`,
+    path.join(backupDirectory(), name),
+  ]);
 }
 
 /** Nur Dateien aus dem Sicherungsordner, nie ein Pfad von außen. */

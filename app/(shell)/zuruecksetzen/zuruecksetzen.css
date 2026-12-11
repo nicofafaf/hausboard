@@ -1,0 +1,126 @@
+/* Zurücksetzen: sechs getrennte Karten, jede mit eigenem Wort und Knopf. */
+
+.resetpage {
+  display: grid;
+  gap: 16px;
+}
+
+.resetpage__lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.resetpage__back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #f4e4af;
+}
+
+.resetcard {
+  display: grid;
+  gap: 10px;
+}
+
+.stage--detail .panel.resetcard {
+  padding: clamp(14px, 1.4vw, 22px);
+  border: 1px solid rgba(208, 138, 88, 0.38);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.resetcard__deletes {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.resetcard__counts {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.42);
+  color: #f4e4af;
+  font-size: 15px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.resetcard__form {
+  display: grid;
+  gap: 10px;
+  align-items: end;
+}
+
+.resetcard__field {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.resetcard__field strong {
+  color: #f4e4af;
+  letter-spacing: 0.04em;
+}
+
+.resetcard__field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+}
+
+.resetcard__button {
+  justify-self: start;
+  min-height: 44px;
+  border-color: #d08a58;
+  background: #d08a58;
+  color: #171207;
+  font-weight: 700;
+}
+
+.resetcard__button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+@media (min-width: 700px) {
+  .resetcard__form {
+    grid-template-columns: minmax(220px, 1fr) auto;
+  }
+
+  .resetcard__button {
+    min-width: 240px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .resetpage {
+    gap: 22px;
+  }
+
+  .resetcard__deletes,
+  .resetcard__counts,
+  .resetcard__field {
+    font-size: 18px;
+  }
+
+  .resetcard__field input,
+  .resetcard__button {
+    min-height: 56px;
+    font-size: 22px;
+  }
+}

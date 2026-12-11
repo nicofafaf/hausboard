@@ -26,7 +26,12 @@ export const dynamic = "force-dynamic";
  * Startseite: die Bühne für Heute. Was jetzt dran ist, steht in der Mitte;
  * Müll, Einkauf, Haushalt und Spiele liegen daneben. Alles aus echten Daten.
  */
-export default async function TodayStagePage() {
+export default async function TodayStagePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ zurueckgesetzt?: string }>;
+}) {
+  const params = await searchParams;
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
   if (viewer.kind === "guest") redirect("/bereich/spiele");
@@ -87,6 +92,12 @@ export default async function TodayStagePage() {
         .filter((card) => card.id !== "week" && !card.id.startsWith("task-"))
         .map((card) => (card.id === "waste" ? { ...card, cta: "Müllplan" } : card));
 
+  const resetName =
+    typeof params.zurueckgesetzt === "string" &&
+    /^hausboard-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}\.dump$/.test(params.zurueckgesetzt)
+      ? params.zurueckgesetzt
+      : null;
+
   return (
     <Stage
       title="Heute"
@@ -94,6 +105,13 @@ export default async function TodayStagePage() {
       cards={visibleCards}
       nav={navFor(viewer.role)}
       activeHref="/"
+      notice={
+        resetName ? (
+          <span>
+            Zurückgesetzt. Sicherung: <strong>{resetName}</strong>
+          </span>
+        ) : null
+      }
     />
   );
 }

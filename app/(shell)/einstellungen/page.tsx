@@ -1,40 +1,56 @@
 import Link from "next/link";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
-import DetailPage from "@/components/shell/DetailPage";
+import AutoSaveForm from "@/components/settings/AutoSaveForm";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
-import PushPrefsForm from "@/components/settings/PushPrefsForm";
-import LightToggle from "@/components/ui/LightToggle";
+import DisplaySync from "@/components/settings/DisplaySync";
+import DetailPage from "@/components/shell/DetailPage";
 import PushToggle from "@/components/ui/PushToggle";
-import { AREA_NAV } from "@/lib/shell/nav";
 import { logoutAction, logoutAllAction } from "@/lib/authActions";
-import { runBackupAction } from "@/lib/backup/actions";
-import {
-  backupIsStale,
-  backupSizeLabel,
-  lastBackupLabel,
-} from "@/lib/backup/files";
-import { latestBackup } from "@/lib/backup/storage";
-import { saveGuestInfoAction } from "@/lib/guest/actions";
-import {
-  GUEST_INFO_FIELDS,
-  GUEST_INFO_KEY,
-  parseGuestInfo,
-} from "@/lib/guest/info";
 import { requireHouseholdPage } from "@/lib/auth";
-import { getPushPrefs, getSetting, listPeople } from "@/lib/repo";
+import { backupDateLabel, backupSizeLabel } from "@/lib/backup/files";
+import { runBackupAction } from "@/lib/backup/actions";
+import { listBackupEntries } from "@/lib/backup/storage";
+import { GUEST_INFO_FIELDS, GUEST_INFO_KEY, parseGuestInfo } from "@/lib/guest/info";
+import { saveGuestInfoAction } from "@/lib/guest/actions";
 import { CALENDAR_TOKEN_KEY } from "@/lib/kalender/config";
+import { getPushPrefs, getSetting, listPeople, listSpecialDays } from "@/lib/repo";
+import {
+  BOX_SETTINGS_KEY,
+  DISPLAY_SETTINGS_KEY,
+  HOUSEHOLD_SETTINGS_KEY,
+  PERSON_COLORS,
+  PERSON_PROFILE_SETTINGS_KEY,
+  WEEK_PACK_SIZE,
+  parseBoxSettings,
+  parseDisplaySettings,
+  parseHouseholdSettings,
+  parsePersonProfiles,
+} from "@/lib/settings/model";
+import {
+  saveBoxSettingsAction,
+  saveDisplaySettingsAction,
+  saveHouseholdSettingsAction,
+  saveNotificationSettingsAction,
+  savePersonSettingsAction,
+  restoreBackupAction,
+} from "@/lib/settings/actions";
 import {
   minuteToTime,
   parseTvAnnouncementSettings,
   TV_ANNOUNCEMENTS_KEY,
 } from "@/lib/tv/announcements";
-import { saveTvAnnouncementsAction } from "@/lib/tv/settingsActions";
+import { AREA_NAV } from "@/lib/shell/nav";
 import "@/components/settings/codechange.css";
 import "./einstellungen.css";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Einstellungen · HausBoard" };
+
+function birthdayLabel(day: number, month: number, year: number | null): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(day)}.${pad(month)}.${year ?? ""}`;
+}
 
 export default async function SettingsPage({
   searchParams,
@@ -43,20 +59,51 @@ export default async function SettingsPage({
 }) {
   const viewer = await requireHouseholdPage();
   const params = await searchParams;
-  const familyPeople = (await listPeople()).filter(
+  const people = (await listPeople()).filter(
     (person) => person.active && person.role !== "GUEST",
   );
-  const avatarSeed = familyPeople.find((person) => person.id === viewer.personId)?.avatarSeed ?? null;
+  const avatarSeed =
+    people.find((person) => person.id === viewer.personId)?.avatarSeed ?? null;
   const publicKey = process.env.VAPID_PUBLIC_KEY?.trim() || null;
-  const [token, prefs, guestInfoRaw, tvAnnouncementRaw] = await Promise.all([
-    getSetting(CALENDAR_TOKEN_KEY),
-    getPushPrefs(viewer.personId),
+  const editable = viewer.role === "ADMIN";
+
+  const [
+    householdRaw,
+    profilesRaw,
+    boxesRaw,
+    displayRaw,
+    guestInfoRaw,
+    tvRaw,
+    token,
+    specialDays,
+    prefs,
+    backups,
+  ] = await Promise.all([
+    getSetting(HOUSEHOLD_SETTINGS_KEY),
+    getSetting(PERSON_PROFILE_SETTINGS_KEY),
+    getSetting(BOX_SETTINGS_KEY),
+    getSetting(DISPLAY_SETTINGS_KEY),
     getSetting(GUEST_INFO_KEY),
     getSetting(TV_ANNOUNCEMENTS_KEY),
+    getSetting(CALENDAR_TOKEN_KEY),
+    listSpecialDays(),
+    Promise.all(people.map((person) => getPushPrefs(person.id))),
+    viewer.role === "ADMIN" ? listBackupEntries() : Promise.resolve([]),
   ]);
+
+  const household = parseHouseholdSettings(householdRaw);
+  const profiles = parsePersonProfiles(profilesRaw);
+  const boxes = parseBoxSettings(boxesRaw);
+  const display = parseDisplaySettings(displayRaw);
   const guestInfo = parseGuestInfo(guestInfoRaw);
-  const tvAnnouncements = parseTvAnnouncementSettings(tvAnnouncementRaw);
-  const latest = viewer.role === "ADMIN" ? await latestBackup() : null;
+  const tv = parseTvAnnouncementSettings(tvRaw);
+  const birthdayByPerson = new Map(
+    specialDays
+      .filter((entry) => entry.kind === "BIRTHDAY" && entry.personId)
+      .map((entry) => [entry.personId as string, entry]),
+  );
+  const all = (field: "tasks" | "waste" | "mealPack" | "shoppingDone" | "confirm") =>
+    prefs.length === 0 || prefs.every((entry) => entry[field]);
 
   return (
     <DetailPage
@@ -64,16 +111,17 @@ export default async function SettingsPage({
       context={<p className="stage__day">{viewer.name}</p>}
       nav={AREA_NAV}
       activeHref="/einstellungen"
-      back={{ href: "/verwaltung", label: "Einrichten" }}
+      back={{ href: "/", label: "Heute" }}
     >
       <div className="settings">
-        <section className="hero">
-          <h1 className="hero__title">Dieses Gerät</h1>
-        </section>
-
-        {params.ok === "abo" ? (
+        {params.ok === "sicherung" ? (
           <p className="notice" role="status">
-            Neuer Kalender-Link erzeugt. Der alte ist ab sofort ungültig.
+            Sicherung geschrieben.
+          </p>
+        ) : null}
+        {params.ok === "wiederhergestellt" ? (
+          <p className="notice" role="status">
+            Sicherung wiederhergestellt.
           </p>
         ) : null}
         {params.ok === "gast" ? (
@@ -81,227 +129,352 @@ export default async function SettingsPage({
             Haus-Info gespeichert.
           </p>
         ) : null}
-        {params.ok === "tv" ? (
-          <p className="notice" role="status">
-            TV-Ansagen gespeichert.
-          </p>
-        ) : null}
-        {params.fehler === "tv" ? (
-          <p className="notice" role="status">
-            Bitte „von“ vor „bis“ wählen.
-          </p>
-        ) : null}
-        {params.ok === "sicherung" ? (
-          <p className="notice" role="status">
-            Sicherung geschrieben.
-          </p>
-        ) : null}
-        {params.fehler === "sicherung" ? (
-          <p className="notice" role="status">
-            Die Sicherung hat nicht geklappt. Bitte später noch einmal.
+        {params.fehler === "wiederherstellen" ? (
+          <p className="notice" role="alert">
+            Die Sicherung konnte nicht wiederhergestellt werden.
           </p>
         ) : null}
 
-        <section className="panel">
-          <h2 className="panel__title">Licht</h2>
-          <div className="settings__row">
-            <LightToggle />
+        <section className="panel settings-card" aria-labelledby="household-title">
+          <h2 className="panel__title" id="household-title">
+            Haushalt
+          </h2>
+          <AutoSaveForm
+            action={saveHouseholdSettingsAction}
+            className="settings-form settings-form--household"
+            label="Haushalt"
+          >
+            <fieldset className="settings-fieldset" disabled={!editable}>
+              <label className="settings-field">
+                <span>Name</span>
+                <input name="name" defaultValue={household.name} maxLength={80} />
+              </label>
+              <label className="settings-field settings-field--wide">
+                <span>Adresse</span>
+                <input name="address" defaultValue={household.address} maxLength={160} />
+              </label>
+              <label className="settings-field">
+                <span>Müllabfuhr</span>
+                <input name="waste" defaultValue={household.waste} maxLength={120} />
+              </label>
+              <label className="settings-field">
+                <span>Zeitzone</span>
+                <select name="timeZone" defaultValue={household.timeZone}>
+                  <option value="Europe/Berlin">Europe/Berlin</option>
+                  <option value="Europe/Vienna">Europe/Vienna</option>
+                  <option value="Europe/Zurich">Europe/Zurich</option>
+                </select>
+              </label>
+            </fieldset>
+          </AutoSaveForm>
+          <div className="settings-links">
+            <Link href="/muell">Müllplan</Link>
+            <Link href="/kalender">{token ? "Kalender-Adresse" : "Kalender-Adresse erzeugen"}</Link>
+            {editable ? (
+              <details className="settings-details">
+                <summary>Haus-Info für Gäste</summary>
+                <form action={saveGuestInfoAction} className="settings-guest">
+                  {GUEST_INFO_FIELDS.map((field) => (
+                    <label key={field.key} className="settings-field">
+                      <span>{field.label}</span>
+                      <input
+                        name={field.key}
+                        defaultValue={guestInfo[field.key]}
+                        maxLength={200}
+                      />
+                    </label>
+                  ))}
+                  <button type="submit" className="btn btn--quiet">
+                    Speichern
+                  </button>
+                </form>
+              </details>
+            ) : null}
           </div>
         </section>
 
-        <section className="panel">
-          <h2 className="panel__title">Kalender</h2>
-          <div className="settings__row">
-            <Link className="btn" href="/kalender">
-              {token ? "Adresse öffnen" : "Adresse erzeugen"}
-            </Link>
+        <section className="panel settings-card" aria-labelledby="people-title">
+          <h2 className="panel__title" id="people-title">
+            Personen
+          </h2>
+          <div className="settings-people">
+            {people.map((person, index) => {
+              const profile = profiles[person.id] ?? {
+                color: PERSON_COLORS[index % PERSON_COLORS.length],
+                dislikes: "",
+                allergies: "",
+              };
+              const birthday = birthdayByPerson.get(person.id);
+              return (
+                <AutoSaveForm
+                  key={person.id}
+                  action={savePersonSettingsAction}
+                  className="settings-person"
+                  label={`Person ${person.name}`}
+                >
+                  <input type="hidden" name="personId" value={person.id} />
+                  <div className="settings-person__head">
+                    <AvatarPortrait seed={person.avatarSeed} className="settings-person__face" />
+                    <strong>{person.name}</strong>
+                  </div>
+                  <fieldset className="settings-fieldset" disabled={!editable}>
+                    <label className="settings-field">
+                      <span>Rolle</span>
+                      <select name="role" defaultValue={person.role}>
+                        <option value="ADMIN">Admin</option>
+                        <option value="FAMILY">Familie</option>
+                        <option value="FRIEND">Freund</option>
+                        <option value="TV">TV</option>
+                      </select>
+                    </label>
+                    <label className="settings-field">
+                      <span>Farbe</span>
+                      <input type="color" name="color" defaultValue={profile.color} />
+                    </label>
+                    <label className="settings-field">
+                      <span>Geburtstag</span>
+                      <input
+                        name="birthday"
+                        defaultValue={
+                          birthday ? birthdayLabel(birthday.day, birthday.month, birthday.year) : ""
+                        }
+                        placeholder="TT.MM.JJJJ"
+                        inputMode="numeric"
+                        maxLength={10}
+                      />
+                    </label>
+                    <label className="settings-field">
+                      <span>Abneigungen</span>
+                      <input name="dislikes" defaultValue={profile.dislikes} maxLength={200} />
+                    </label>
+                    <label className="settings-field">
+                      <span>Allergien</span>
+                      <input name="allergies" defaultValue={profile.allergies} maxLength={200} />
+                    </label>
+                    <label className="settings-check">
+                      <input
+                        type="checkbox"
+                        name="notifications"
+                        defaultChecked={person.getsReminders}
+                      />
+                      <span>Benachrichtigungen</span>
+                    </label>
+                  </fieldset>
+                </AutoSaveForm>
+              );
+            })}
+          </div>
+          <div className="settings-links">
+            <Link href="/figur">Figur ändern</Link>
+            <details className="settings-details">
+              <summary>Dein Code</summary>
+              <CodeChangeForm
+                personId={viewer.personId}
+                personName={viewer.name}
+                requireOld={viewer.role !== "ADMIN"}
+              />
+            </details>
           </div>
         </section>
 
-        <section className="panel">
-          <h2 className="panel__title">Aufs Handy</h2>
-          <p className="panel__meta">Teilen → Zum Home-Bildschirm.</p>
-        </section>
-
-        {publicKey ? (
-          <>
-            <PushToggle publicKey={publicKey} />
-            <section className="panel">
-              <h2 className="panel__title">Was und wann</h2>
-              <PushPrefsForm prefs={prefs} />
-            </section>
-          </>
-        ) : null}
-
-        <section className="panel">
-          <h2 className="panel__title">Figur</h2>
-          <div className="settings__person">
-            <AvatarPortrait seed={avatarSeed} className="avatar-room__figure" />
-            <Link className="btn" href="/figur">
-              {avatarSeed ? "Figur ändern" : "Figur gestalten"}
-            </Link>
-          </div>
-          {viewer.role === "ADMIN" ? (
-            <ul className="settings__links">
-              {familyPeople
-                .filter((person) => person.id !== viewer.personId)
-                .map((person) => (
-                  <li key={person.id}>
-                    <Link href={`/figur?person=${person.id}`}>Figur von {person.name}</Link>
-                  </li>
-                ))}
-            </ul>
-          ) : null}
-        </section>
-
-        <section className="panel" id="dein-code">
-          <h2 className="panel__title">Dein Code</h2>
-          <CodeChangeForm
-            personId={viewer.personId}
-            personName={viewer.name}
-            requireOld={viewer.role !== "ADMIN"}
-          />
-        </section>
-
-        {viewer.role === "ADMIN" ? (
-          <section className="panel">
-            <h2 className="panel__title">Haus-Info für Gäste</h2>
-            <form action={saveGuestInfoAction} className="guest-info-form">
-              {GUEST_INFO_FIELDS.map((field) => (
-                <label key={field.key} className="shop__field">
-                  <span>{field.label}</span>
-                  <input
-                    className="shop__input"
-                    name={field.key}
-                    defaultValue={guestInfo[field.key]}
-                    maxLength={200}
-                  />
-                </label>
-              ))}
-              <button type="submit" className="btn">
-                Speichern
-              </button>
-            </form>
-          </section>
-        ) : null}
-
-        {viewer.role === "ADMIN" ? (
-          <section className="panel">
-            <h2 className="panel__title">TV meldet sich</h2>
-            <p className="panel__meta">
-              Ruhige Ansage am Fernseher, nur abends. Höchstens zwei pro Abend.
-            </p>
-            <form action={saveTvAnnouncementsAction} className="tv-announce-form">
-              <label className="tv-announce-form__check">
+        <section className="panel settings-card" aria-labelledby="notifications-title">
+          <h2 className="panel__title" id="notifications-title">
+            Benachrichtigungen
+          </h2>
+          <AutoSaveForm
+            action={saveNotificationSettingsAction}
+            className="settings-form settings-form--wide"
+            label="Benachrichtigungen"
+          >
+            <fieldset className="settings-fieldset" disabled={!editable}>
+              <label className="settings-check">
+                <input type="checkbox" name="mealPack" defaultChecked={all("mealPack")} />
+                <span>Essenspack Montag</span>
+              </label>
+              <label className="settings-check">
                 <input
                   type="checkbox"
-                  name="enabled"
-                  defaultChecked={tvAnnouncements.enabled}
+                  name="shoppingDone"
+                  defaultChecked={all("shoppingDone")}
                 />
-                <span>TV meldet sich</span>
+                <span>Einkaufsliste fertig</span>
               </label>
-              <div className="tv-announce-form__times">
-                <label className="shop__field">
-                  <span>Von</span>
-                  <input
-                    className="shop__input"
-                    type="time"
-                    name="from"
-                    defaultValue={minuteToTime(tvAnnouncements.fromMinute)}
-                    required
-                  />
-                </label>
-                <label className="shop__field">
-                  <span>Bis</span>
-                  <input
-                    className="shop__input"
-                    type="time"
-                    name="to"
-                    defaultValue={minuteToTime(tvAnnouncements.toMinute)}
-                    required
-                  />
-                </label>
-              </div>
-              <label className="shop__field">
-                <span>Lautstärke {Math.round(tvAnnouncements.volume * 100)} %</span>
+              <label className="settings-check">
+                <input type="checkbox" name="waste" defaultChecked={all("waste")} />
+                <span>Müll am Vorabend</span>
+              </label>
+              <label className="settings-check">
+                <input type="checkbox" name="tasks" defaultChecked={all("tasks")} />
+                <span>Offene Aufgaben am Abend</span>
+              </label>
+              <label className="settings-check">
+                <input type="checkbox" name="tv" defaultChecked={tv.enabled} />
+                <span>TV-Ansagen</span>
+              </label>
+              <label className="settings-field">
+                <span>TV von</span>
+                <input type="time" name="tvFrom" defaultValue={minuteToTime(tv.fromMinute)} />
+              </label>
+              <label className="settings-field">
+                <span>TV bis</span>
+                <input type="time" name="tvTo" defaultValue={minuteToTime(tv.toMinute)} />
+              </label>
+              <label className="settings-field">
+                <span>TV-Lautstärke {Math.round(tv.volume * 100)} %</span>
                 <input
                   type="range"
-                  name="volume"
+                  name="tvVolume"
                   min="0"
                   max="100"
                   step="5"
-                  defaultValue={Math.round(tvAnnouncements.volume * 100)}
+                  defaultValue={Math.round(tv.volume * 100)}
                 />
               </label>
-              <button type="submit" className="btn">
-                Speichern
-              </button>
-            </form>
-          </section>
-        ) : null}
+            </fieldset>
+          </AutoSaveForm>
+          {publicKey ? (
+            <details className="settings-details">
+              <summary>Dieses Gerät</summary>
+              <PushToggle publicKey={publicKey} />
+            </details>
+          ) : null}
+        </section>
 
-        {viewer.role === "ADMIN" ? (
-          <section className="panel">
-            <h2 className="panel__title">Familien-Codes</h2>
-            <div className="settings__row">
-              <Link className="btn btn--quiet" href="/verwaltung#familien-codes">
-                Zu den Personen
-              </Link>
-            </div>
-          </section>
-        ) : null}
+        <section className="panel settings-card" aria-labelledby="boxes-title">
+          <h2 className="panel__title" id="boxes-title">
+            Kisten und Essen
+          </h2>
+          <AutoSaveForm
+            action={saveBoxSettingsAction}
+            className="settings-form"
+            label="Kisten und Essen"
+          >
+            <fieldset className="settings-fieldset" disabled={!editable}>
+              <div className="settings-static">
+                <span>Züge pro Woche</span>
+                <strong>{WEEK_PACK_SIZE}</strong>
+              </div>
+              <div className="settings-static">
+                <span>Alltagskiste</span>
+                <strong>Gratis</strong>
+              </div>
+              <label className="settings-field">
+                <span>Feierabendkiste (€)</span>
+                <input
+                  type="number"
+                  name="eveningPrice"
+                  min="0"
+                  step="0.01"
+                  defaultValue={(boxes.eveningPriceCents / 100).toFixed(2)}
+                />
+              </label>
+              <label className="settings-field">
+                <span>Festtagskiste (€)</span>
+                <input
+                  type="number"
+                  name="feastPrice"
+                  min="0"
+                  step="0.01"
+                  defaultValue={(boxes.feastPriceCents / 100).toFixed(2)}
+                />
+              </label>
+              <label className="settings-check">
+                <input type="checkbox" name="sundayDuel" defaultChecked={boxes.sundayDuel} />
+                <span>Koch-Duell am Sonntag</span>
+              </label>
+            </fieldset>
+          </AutoSaveForm>
+        </section>
 
-        {viewer.role === "ADMIN" ? (
-          <section className="panel">
-            <h2 className="panel__title">Sicherung</h2>
-            <p className="settings__lead">
-              {latest
-                ? `Letzte Sicherung: ${lastBackupLabel(latest.mtime)} · ${backupSizeLabel(latest.size)}`
-                : "Noch keine Sicherung."}
-            </p>
-            {backupIsStale(latest?.mtime ?? null) ? (
-              <p className="notice" role="status">
-                Die letzte Sicherung ist älter als zwei Tage. Bitte jetzt sichern.
-              </p>
-            ) : null}
-            <div className="settings__row">
-              {latest ? (
-                <a className="btn" href="/api/sicherung">
-                  Sicherung herunterladen
-                </a>
-              ) : null}
-              <form action={runBackupAction}>
-                <button type="submit" className="btn btn--quiet">
-                  Jetzt sichern
+        <section className="panel settings-card" aria-labelledby="display-title">
+          <h2 className="panel__title" id="display-title">
+            Anzeige
+          </h2>
+          <DisplaySync sound={display.sound} reduceMotion={display.reduceMotion} />
+          <AutoSaveForm
+            action={saveDisplaySettingsAction}
+            className="settings-form"
+            label="Anzeige"
+          >
+            <fieldset className="settings-fieldset" disabled={!editable}>
+              <label className="settings-check">
+                <input type="checkbox" name="sound" defaultChecked={display.sound} />
+                <span>Ton</span>
+              </label>
+              <label className="settings-check">
+                <input
+                  type="checkbox"
+                  name="reduceMotion"
+                  defaultChecked={display.reduceMotion}
+                />
+                <span>Bewegung reduzieren</span>
+              </label>
+              <label className="settings-field">
+                <span>Schriftgröße TV</span>
+                <select name="tvFontSize" defaultValue={String(display.tvFontSize)}>
+                  <option value="100">100 %</option>
+                  <option value="125">125 %</option>
+                  <option value="150">150 %</option>
+                </select>
+              </label>
+              <label className="settings-field">
+                <span>Helligkeit der Karten ({display.cardBrightness} %)</span>
+                <input
+                  type="range"
+                  name="cardBrightness"
+                  min="40"
+                  max="140"
+                  step="5"
+                  defaultValue={display.cardBrightness}
+                />
+              </label>
+            </fieldset>
+          </AutoSaveForm>
+        </section>
+
+        <section className="panel settings-card" aria-labelledby="data-title">
+          <h2 className="panel__title" id="data-title">
+            Daten
+          </h2>
+          {editable ? (
+            <>
+              <form action={runBackupAction} className="settings-actions">
+                <button type="submit" className="btn">
+                  Sicherung jetzt erstellen
                 </button>
+                <Link className="btn btn--quiet" href="/zuruecksetzen">
+                  Zurücksetzen
+                </Link>
+                <Link className="btn btn--quiet" href="/papierkorb">
+                  Papierkorb
+                </Link>
               </form>
-            </div>
-            <p className="settings__lead">
-              Jeden Tag um 03:30. Die letzten 14 bleiben, ältere fallen weg.
-            </p>
-          </section>
-        ) : null}
 
-        {viewer.role === "ADMIN" ? (
-          <section className="panel">
-            <h2 className="panel__title">Papierkorb</h2>
-            <p className="settings__lead">
-              Gelöschtes bleibt 30 Tage, dann räumt das Haus auf.
-            </p>
-            <div className="settings__row">
-              <Link className="btn btn--quiet" href="/papierkorb">
-                Papierkorb öffnen
-              </Link>
-            </div>
-          </section>
-        ) : null}
+              {backups.length > 0 ? (
+                <ul className="settings-backups">
+                  {backups.map((entry) => (
+                    <li key={entry.name} className="settings-backup">
+                      <div>
+                        <strong>{backupDateLabel(entry.mtime)}</strong>
+                        <span>{backupSizeLabel(entry.size)}</span>
+                        <code>{entry.name}</code>
+                      </div>
+                      <form action={restoreBackupAction}>
+                        <input type="hidden" name="name" value={entry.name} />
+                        <button type="submit" className="btn btn--quiet">
+                          Wiederherstellen
+                        </button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="settings-empty">Noch keine Sicherung.</p>
+              )}
+            </>
+          ) : null}
 
-        <section className="panel">
-          <h2 className="panel__title">Konto</h2>
-          <p className="settings__lead">
-            Dieses Gerät bleibt 30 Tage angemeldet. Am Fernseher sind es sechs Monate.
-          </p>
-          <div className="settings__row">
+          <div className="settings-actions settings-actions--account">
             <form action={logoutAction}>
               <button type="submit" className="btn btn--quiet">
                 Abmelden

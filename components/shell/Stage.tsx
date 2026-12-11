@@ -45,6 +45,7 @@ export default function Stage({
   initialIndex = 0,
   bodies,
   actions,
+  notice,
 }: {
   title: string;
   /** Kopfmitte: Code-Eingang bei den Spielen, Datum bei Heute. */
@@ -57,6 +58,8 @@ export default function Stage({
   bodies?: Record<string, ReactNode>;
   /** Eigener Knopf der Mitte, z. B. „Erledigt“ oder „Liste öffnen“. */
   actions?: Record<string, ReactNode>;
+  /** Ein kurzer Hinweis über der Bühne, etwa nach dem Zurücksetzen. */
+  notice?: ReactNode;
 }) {
   const router = useRouter();
   const [active, setActive] = useState(() => wrap(initialIndex, cards.length));
@@ -102,8 +105,17 @@ export default function Stage({
   };
 
   return (
-    <section className="stage" aria-labelledby="stage-title">
+    <section
+      className={`stage${notice ? " stage--notice" : ""}`}
+      aria-labelledby="stage-title"
+    >
       <StageHead title={title} context={context} />
+
+      {notice ? (
+        <div className="stage__notice" role="status">
+          {notice}
+        </div>
+      ) : null}
 
       <ul
         className="stage__track"

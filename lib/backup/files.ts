@@ -87,6 +87,18 @@ export function lastBackupLabel(
   return `${short}, ${time}`;
 }
 
+/** „11.12.2026, 17:40“ – Datum und Uhrzeit einer Sicherung. */
+export function backupDateLabel(at: Date, timeZone = "Europe/Berlin"): string {
+  return new Intl.DateTimeFormat("de-DE", {
+    timeZone,
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(at);
+}
+
 export function backupSizeLabel(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;

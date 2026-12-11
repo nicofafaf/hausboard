@@ -165,9 +165,13 @@ export interface RunningRoom {
 }
 
 /** Alle laufenden Partien für die Spiele-Bühne; Lobby und Ergebnis zählen nicht. */
-export function runningRooms(now: number = Date.now()): RunningRoom[] {
+export function runningRooms(
+  now: number = Date.now(),
+  game: GameId | null = null,
+): RunningRoom[] {
   const running: RunningRoom[] = [];
   for (const room of rooms.values()) {
+    if (game && room.game !== game) continue;
     if (isRoomExpired(room, now)) continue;
     if (room.phase === "lobby" || room.finished) continue;
     running.push({
@@ -191,4 +195,20 @@ export function hasRunningGame(now: number = Date.now()): boolean {
 
 export function roomGame(code: string): GameId | null {
   return getRoom(code)?.game ?? null;
+}
+
+/**
+ * Nur die Räume eines Spiels entfernen – für den ADMIN-Reset. Andere Spiele
+ * laufen weiter; die betroffenen Geräte verlieren ihren Code.
+ */
+export function clearGameRooms(game: GameId): number {
+  let count = 0;
+  for (const [code, room] of [...rooms.entries()]) {
+    if (room.game !== game) continue;
+    clearTimer(code);
+    listeners.delete(code);
+    rooms.delete(code);
+    count += 1;
+  }
+  return count;
 }

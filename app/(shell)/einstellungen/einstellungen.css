@@ -1,97 +1,315 @@
-/* Einstellungen: ruhige Karten, kopierbare Adresse, Code-Formular. */
+/* Einstellungen: sechs Karten, je eine Überschrift, keine Erklärtexte. */
 
 .settings {
   display: grid;
-  gap: clamp(18px, 2.4vh, 30px);
+  gap: clamp(14px, 1.8vh, 24px);
 }
 
-.settings__lead {
+.settings-card {
+  display: grid;
+  gap: 14px;
+  padding: clamp(14px, 1.4vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.stage--detail .panel.settings-card {
+  padding: clamp(14px, 1.4vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.settings-card > .panel__title {
   margin: 0;
-  color: rgba(242, 239, 233, 0.7);
+}
+
+.settings-form {
+  display: grid;
+  gap: 12px;
+}
+
+.settings-form--wide .settings-fieldset {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.settings-fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.settings-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.settings-field input,
+.settings-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font: inherit;
   font-size: 16px;
 }
 
-.settings__row {
+.settings-field input[type="color"] {
+  padding: 4px;
+}
+
+.settings-field input[type="range"] {
+  padding: 0;
+  accent-color: #c9a227;
+}
+
+.settings-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.settings-check input {
+  width: 22px;
+  height: 22px;
+  accent-color: #c9a227;
+}
+
+.settings-static {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(11, 13, 16, 0.4);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.settings-static strong {
+  color: #f4e4af;
+  font-size: 18px;
+}
+
+.settings-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.settings__person {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 12px;
-}
-
-.settings__links {
-  display: flex;
-  flex-wrap: wrap;
   gap: 8px 16px;
+}
+
+.settings-links > a,
+.settings-details > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #f4e4af;
+  cursor: pointer;
+}
+
+.settings-details {
+  flex: 1 1 100%;
+}
+
+.settings-details > summary {
+  list-style: none;
+  width: fit-content;
+}
+
+.settings-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-details[open] {
+  flex-basis: 100%;
+}
+
+.settings-guest {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.settings-guest .btn {
+  justify-self: start;
+}
+
+.settings-people {
+  display: grid;
+  gap: 12px;
+}
+
+.settings-person {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(11, 13, 16, 0.28);
+}
+
+.settings-person__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-head);
+  font-size: 18px;
+}
+
+.settings-person__face {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.settings-actions--account {
+  margin-top: 4px;
+}
+
+.settings-backups {
+  display: grid;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.settings__links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: #f4e4af;
-}
-
-.feedaddress {
+.settings-backup {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.34);
 }
 
-.feedaddress__label {
-  display: flex;
-  flex: 1 1 260px;
-  align-items: center;
+.settings-backup > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-backup strong {
+  font-size: 15px;
+}
+
+.settings-backup span,
+.settings-backup code {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.settings-backup .btn {
   min-height: 44px;
+}
+
+.settings-empty {
   margin: 0;
-  color: rgba(242, 239, 233, 0.72);
-  font-size: 16px;
+  color: var(--muted);
+  font-size: 15px;
 }
 
-/* Der eine Knopf dieser Karte trägt Messing – Gewicht statt Grau. */
-.feedaddress .btn {
-  border-color: #c9a227;
-  background: #c9a227;
-  color: #0b0d10;
-  font-weight: 600;
+@media (min-width: 700px) {
+  .settings-field--wide {
+    grid-column: span 2;
+  }
+
+  .settings-form--household .settings-fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-form--household .settings-field--wide {
+    grid-column: auto;
+  }
 }
 
-.feedaddress .btn:hover {
-  background: #d8b23a;
+@media (min-width: 900px) {
+  .settings-person {
+    grid-template-columns: 180px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .settings-person__head {
+    padding-top: 6px;
+  }
 }
 
 @media (min-width: 1000px) {
-  .settings__lead {
-    font-size: 28px;
+  .settings-card {
+    gap: 18px;
   }
 
-  .settings__links a {
-    min-height: 56px;
-    font-size: 28px;
+  .settings-field,
+  .settings-static {
+    font-size: 18px;
   }
 
-  .feedaddress__label {
+  .settings-field input,
+  .settings-field select {
     min-height: 56px;
+    font-size: 20px;
+  }
+
+  .settings-check {
+    min-height: 56px;
+    font-size: 20px;
+  }
+
+  .settings-check input {
+    width: 28px;
+    height: 28px;
+  }
+
+  .settings-static strong {
     font-size: 24px;
   }
 
-}
+  .settings-links > a,
+  .settings-details > summary {
+    min-height: 56px;
+    font-size: 20px;
+  }
 
-@media (max-width: 899px) {
-  .feedaddress__label {
-    flex-basis: 100%;
-    font-size: 15px;
+  .settings-person__head {
+    font-size: 24px;
+  }
+
+  .settings-backup strong {
+    font-size: 20px;
+  }
+
+  .settings-backup span,
+  .settings-backup code,
+  .settings-empty {
+    font-size: 16px;
   }
 }

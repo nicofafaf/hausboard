@@ -1307,6 +1307,26 @@ body:has(.stage) .footer {
   color: #f2efe9;
 }
 
+/* Nach dem Zurücksetzen: eine ruhige Zeile zwischen Kopf und Bühne. */
+.stage--notice {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.stage__notice {
+  position: relative;
+  z-index: 6;
+  justify-self: center;
+  max-width: min(92vw, 760px);
+  padding: 10px 16px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.85);
+  color: #f4e4af;
+  font-size: clamp(14px, 1.1vw, 18px);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .stage__track {
   position: relative;
   z-index: 2;
