@@ -4,8 +4,10 @@ import { requireHouseholdPage } from "@/lib/auth";
 import { AREA_NAV } from "@/lib/shell/nav";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
-import { endOfIsoWeek, formatWeekRange, startOfIsoWeek, todayKey } from "@/lib/date";
+import { addDays, endOfIsoWeek, formatWeekRange, startOfIsoWeek, todayKey, weekKeyOf } from "@/lib/date";
 import { listJokersBetween, loadSnapshot } from "@/lib/repo";
+import { BOXES } from "@/lib/wochenpack/stages";
+import { listWeekPacks } from "@/lib/wochenpack/store";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +17,12 @@ export const metadata = { title: "Wochenrückblick · HausBoard" };
 export default async function ReviewPage() {
   await requireHouseholdPage();
   const dayKey = todayKey();
-  const snapshot = await loadSnapshot(dayKey);
+  const previousWeekKey = weekKeyOf(addDays(startOfIsoWeek(dayKey), -7));
+  const [snapshot, allMealPacks] = await Promise.all([
+    loadSnapshot(dayKey),
+    Promise.all([listWeekPacks(previousWeekKey), listWeekPacks(weekKeyOf(dayKey))]),
+  ]);
+  const mealPacks = allMealPacks.flat();
   const summary = buildWeekSummary({
     dayKey,
     people: snapshot.people,
@@ -61,6 +68,33 @@ export default async function ReviewPage() {
           <span className="revstat__label">aktive Tage</span>
         </div>
       </section>
+
+      {mealPacks.length > 0 ? (
+        <section className="panel">
+          <div className="review__head">
+            <h2 className="panel__title">Essen</h2>
+            <span className="review__label">Züge bis Sonntag 23:59</span>
+          </div>
+          <ul className="revleft">
+            {mealPacks.map((pack) => {
+              const label = BOXES.find((box) => box.id === pack.boxId)?.label ?? "Kiste";
+              const dishes = pack.cards
+                .filter((card) => card.drawIndex < pack.revealedCount)
+                .map((card) => card.recipe.name);
+              return (
+                <li key={pack.id} className="revleft__row">
+                  <span>
+                    <strong>{label}</strong> · {pack.weekKey.split("-W")[1]}
+                    {" · "}
+                    {dishes.length > 0 ? dishes.join(", ") : "noch keine Züge"}
+                  </span>
+                  <span className="revleft__count">{pack.revealedCount}/7</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="panel">
         <div className="review__head">
