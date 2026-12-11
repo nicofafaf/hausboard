@@ -25,6 +25,8 @@ export interface PauseRecord {
   personId: string;
   startsOn: DayKey;
   endsOn: DayKey | null;
+  /** SICK | VACATION | AWAY */
+  kind?: string;
 }
 
 export interface AreaRecord {
@@ -51,6 +53,8 @@ export interface TaskRecord {
   /** Nur bei rhythm.type === "once": fester Kalendertag. */
   dueOn?: string | null;
   sortOrder: number;
+  /** Feste Zuständigkeit nach Übernahme oder Tausch. */
+  assigneeId?: string | null;
 }
 
 export interface CompletionRecord {
@@ -61,7 +65,13 @@ export interface CompletionRecord {
   weekKey: string;
   occurrenceKey: string;
   points: number;
-  source: string; // NORMAL | TAKEOVER | ON_USE
+  source: string; // NORMAL | TAKEOVER | ON_USE | JOKER
+  /** CONFIRMED | PENDING | REJECTED | AUTO; fehlt = alte Zeile, gilt als bestätigt. */
+  status?: string;
+  reportedAt?: string | null;
+  confirmedAt?: string | null;
+  confirmedByPersonId?: string | null;
+  rejectReason?: string | null;
   createdAt: string;
 }
 

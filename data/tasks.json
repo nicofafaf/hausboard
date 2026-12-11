@@ -1,82 +1,615 @@
 {
   "people": [
-    { "id": "nico", "name": "Nico", "role": "admin" },
-    { "id": "selina", "name": "Selina", "role": "family" },
-    { "id": "lukas", "name": "Lukas", "role": "family" }
+    {
+      "id": "nico",
+      "name": "Nico",
+      "role": "admin"
+    },
+    {
+      "id": "selina",
+      "name": "Selina",
+      "role": "family"
+    },
+    {
+      "id": "lukas",
+      "name": "Lukas",
+      "role": "family"
+    }
   ],
   "areas": [
-    { "id": "kueche", "name": "Küche", "floor": "EG", "type": "shared" },
-    { "id": "wohnzimmer", "name": "Wohnzimmer", "floor": "EG", "type": "shared" },
-    { "id": "flur", "name": "Flur / Haustür", "floor": "EG", "type": "shared" },
-    { "id": "treppenhaus", "name": "Treppenhaus", "floor": "EG", "type": "shared" },
-    { "id": "gaeste_wc_eg", "name": "Gäste-WC EG", "floor": "EG", "type": "shared" },
-    { "id": "gaeste_wc_ug", "name": "Gäste-WC UG", "floor": "UG", "type": "shared" },
-    { "id": "waschkueche", "name": "Waschküche", "floor": "UG", "type": "shared" },
-    { "id": "hobbyraum", "name": "Hobbyraum", "floor": "UG", "type": "shared" },
-    { "id": "bad_ug", "name": "Bad UG", "floor": "UG", "type": "shared" },
-    { "id": "garten", "name": "Garten / Vorgarten / Stellplatz", "floor": "aussen", "type": "shared" },
-    { "id": "gaestezimmer", "name": "Gästezimmer", "floor": "EG", "type": "shared" },
-    { "id": "schlafzimmer_sn", "name": "Schlafzimmer Selina & Nico", "floor": "EG", "type": "private", "owner": ["selina", "nico"] },
-    { "id": "bad_sn", "name": "Bad Selina & Nico", "floor": "EG", "type": "private", "owner": ["selina", "nico"] },
-    { "id": "zimmer_lukas", "name": "Zimmer Lukas", "floor": "oben", "type": "private", "owner": ["lukas"] },
-    { "id": "bad_lukas", "name": "Bad Lukas", "floor": "oben", "type": "private", "owner": ["lukas"] },
-    { "id": "ankleideraum_lukas", "name": "Ankleideraum Lukas", "floor": "oben", "type": "private", "owner": ["lukas"] }
+    {
+      "id": "ankleideraum_lukas",
+      "name": "Ankleideraum Lukas",
+      "floor": "3",
+      "type": "private",
+      "owner": [
+        "lukas"
+      ]
+    },
+    {
+      "id": "bad_lukas",
+      "name": "Bad Lukas",
+      "floor": "3",
+      "type": "private",
+      "owner": [
+        "lukas"
+      ]
+    },
+    {
+      "id": "zimmer_lukas",
+      "name": "Zimmer Lukas",
+      "floor": "3",
+      "type": "private",
+      "owner": [
+        "lukas"
+      ]
+    },
+    {
+      "id": "bad_sn",
+      "name": "Bad Selina & Nico",
+      "floor": "2",
+      "type": "private",
+      "owner": [
+        "nico",
+        "selina"
+      ]
+    },
+    {
+      "id": "gaestezimmer",
+      "name": "Gästezimmer",
+      "floor": "2",
+      "type": "shared"
+    },
+    {
+      "id": "schlafzimmer_sn",
+      "name": "Schlafzimmer Selina & Nico",
+      "floor": "2",
+      "type": "private",
+      "owner": [
+        "nico",
+        "selina"
+      ]
+    },
+    {
+      "id": "flur",
+      "name": "Flur / Haustür",
+      "floor": "1",
+      "type": "shared"
+    },
+    {
+      "id": "gaeste_wc_eg",
+      "name": "Gäste-WC EG",
+      "floor": "1",
+      "type": "shared"
+    },
+    {
+      "id": "kueche",
+      "name": "Küche",
+      "floor": "1",
+      "type": "shared"
+    },
+    {
+      "id": "garten",
+      "name": "Terrasse / Garten",
+      "floor": "1",
+      "type": "shared"
+    },
+    {
+      "id": "treppenhaus",
+      "name": "Treppenhaus",
+      "floor": "1",
+      "type": "shared"
+    },
+    {
+      "id": "wohnzimmer",
+      "name": "Wohnzimmer",
+      "floor": "1",
+      "type": "shared"
+    },
+    {
+      "id": "bad_ug",
+      "name": "Bad UG",
+      "floor": "0",
+      "type": "shared"
+    },
+    {
+      "id": "gaeste_wc_ug",
+      "name": "Gäste-WC UG",
+      "floor": "0",
+      "type": "shared"
+    },
+    {
+      "id": "hobbyraum",
+      "name": "Hobbyraum",
+      "floor": "0",
+      "type": "shared"
+    },
+    {
+      "id": "waschkueche",
+      "name": "Waschküche",
+      "floor": "0",
+      "type": "shared"
+    }
   ],
   "tasks": [
-    { "id": "t-kueche-daily", "area": "kueche", "scope": "shared", "rhythm": { "type": "daily" }, "points": 0, "title": "Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringen", "details": "Waschbecken, Abflüsse und Siebe (Haare & Essensreste) reinigen" },
-    { "id": "t-wohnzimmer-daily", "area": "wohnzimmer", "scope": "shared", "rhythm": { "type": "daily" }, "points": 0, "title": "Kissen aufschütteln, Decken falten, Rumliegendes wegräumen" },
-    { "id": "t-gaestewc-daily", "area": "gaeste_wc_eg", "scope": "shared", "rhythm": { "type": "daily" }, "points": 0, "title": "Nach Benutzung kurz lüften, bei Bedarf Waschbecken auswischen", "details": "Abflüsse/Siebe (Haare & Seifenreste), Handtücher bei Bedarf wechseln" },
-    { "id": "t-flur-daily", "area": "flur", "scope": "shared", "rhythm": { "type": "daily" }, "points": 0, "title": "Schuhe & Jacken ordentlich, grober Schmutz weg, Rumliegendes wegräumen" },
-    { "id": "t-treppenhaus-daily", "area": "treppenhaus", "scope": "shared", "rhythm": { "type": "daily" }, "points": 0, "title": "Nichts auf den Treppen liegen lassen, sonst wegräumen" },
-
-    { "id": "w-kueche", "area": "kueche", "scope": "shared", "rhythm": { "type": "weekly_rotation" }, "points": 15, "title": "Große Küchenreinigung", "details": "Staubsaugen, Bodenwischen, Schrankfronten, Herd & Elektrogeräte abwischen, Abflüsse von Essensresten befreien, Mülleimer leeren, Kühlschrank kontrollieren, Lappen & Schwämme tauschen" },
-    { "id": "w-wohnzimmer", "area": "wohnzimmer", "scope": "shared", "rhythm": { "type": "weekly_rotation" }, "points": 10, "title": "Große Wohnzimmerreinigung", "details": "Staubsaugen, Bodenwischen, Staubwischen, Oberflächen nass (Tisch, TV, Lowboard)" },
-    { "id": "w-gaestewc", "area": "gaeste_wc_eg", "scope": "shared", "rhythm": { "type": "weekly_rotation" }, "points": 10, "title": "Gäste-WC EG & UG komplett", "details": "Toilette innen/außen, Waschbecken, Armaturen, Spiegel, Staubsaugen, Bodenwischen, Handtücher wechseln, Abflüsse/Siebe, Mülleimer" },
-    { "id": "w-flur", "area": "flur", "scope": "shared", "rhythm": { "type": "weekly_rotation" }, "points": 10, "title": "Flur & Treppenhaus", "details": "Staubsaugen, Bodenwischen, Spiegel-/Glastüren putzen, Fußmatten ausklopfen, Oberflächen nass abwischen" },
-    { "id": "w-waschkueche", "area": "waschkueche", "scope": "shared", "rhythm": { "type": "weekly_rotation" }, "points": 5, "title": "Waschküche", "details": "Staubsaugen, Bodenwischen, Oberflächen nass abwischen" },
-    { "id": "w-hobbyraum", "area": "hobbyraum", "scope": "shared", "rhythm": { "type": "weekly_rotation" }, "points": 10, "title": "Hobbyraum", "details": "Staubsaugen, Bodenwischen, Geräte-Außenflächen, Oberflächen nass, Müll & Pfand aufräumen" },
-    { "id": "w-garten", "area": "garten", "scope": "shared", "rhythm": { "type": "weekly_rotation" }, "points": 15, "title": "Garten / Stellplatz / Vorgarten", "details": "Kehren, Rasenmähen, Unkraut entfernen" },
-    { "id": "w-bad-ug", "area": "bad_ug", "scope": "shared", "rhythm": { "type": "weekly_rotation" }, "points": 5, "title": "Bad UG", "details": "Waschbecken, Abfluss/Sieb (Haare & Seifenreste)" },
-
-    { "id": "g-gaestezimmer", "area": "gaestezimmer", "scope": "shared", "rhythm": { "type": "weekly_rotation" }, "points": 10, "title": "Gästezimmer", "details": "Lüften, Staubsaugen, Staubwischen, Bodenwischen" },
-
-    { "id": "p-schlafzimmer-sn-daily", "area": "schlafzimmer_sn", "scope": "private", "rhythm": { "type": "daily" }, "points": 0, "mandatory": false, "title": "Bett machen, lüften, Ordnung halten, Müll wegräumen" },
-    { "id": "p-bad-sn-daily", "area": "bad_sn", "scope": "private", "rhythm": { "type": "daily" }, "points": 0, "mandatory": false, "title": "Lüften, aufräumen, Waschbecken kurz auswischen, Abflüsse/Siebe" },
-    { "id": "p-flur-sn-daily", "area": "flur", "scope": "private", "rhythm": { "type": "daily" }, "points": 0, "mandatory": false, "title": "Flur: aufräumen, was rumliegt" },
-    { "id": "p-schlafzimmer-sn-weekly", "area": "schlafzimmer_sn", "scope": "private", "rhythm": { "type": "weekly" }, "points": 0, "mandatory": false, "title": "Staubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll" },
-    { "id": "p-bad-sn-weekly", "area": "bad_sn", "scope": "private", "rhythm": { "type": "weekly" }, "points": 0, "mandatory": false, "title": "Bad komplett", "details": "Lüften, aufräumen, Staubwischen, Toilette innen/außen, Dusche/Badewanne, Waschbecken, Abflüsse, Bodenwischen, Spiegel, Mülleimer" },
-    { "id": "p-flur-sn-weekly", "area": "flur", "scope": "private", "rhythm": { "type": "weekly" }, "points": 0, "mandatory": false, "title": "Flur: aufräumen, Staubsaugen, Bodenwischen" },
-    { "id": "p-bett-sn", "area": "schlafzimmer_sn", "scope": "private", "rhythm": { "type": "every_2_3_weeks" }, "points": 0, "mandatory": false, "title": "Bett neu beziehen" },
-
-    { "id": "p-lukas-daily", "area": "zimmer_lukas", "scope": "private", "rhythm": { "type": "daily" }, "points": 0, "mandatory": false, "title": "Bett machen, lüften, Ordnung halten, Müll wegräumen" },
-    { "id": "p-lukas-bad-daily", "area": "bad_lukas", "scope": "private", "rhythm": { "type": "daily" }, "points": 0, "mandatory": false, "title": "Lüften, aufräumen, Waschbecken, Abflüsse/Siebe" },
-    { "id": "p-lukas-weekly", "area": "zimmer_lukas", "scope": "private", "rhythm": { "type": "weekly" }, "points": 0, "mandatory": false, "title": "Staubsaugen, Staubwischen, Bodenwischen, Bett machen, Ordnung, Müll, lüften" },
-    { "id": "p-lukas-bad-weekly", "area": "bad_lukas", "scope": "private", "rhythm": { "type": "weekly" }, "points": 0, "mandatory": false, "title": "Bad komplett", "details": "Lüften, aufräumen, Staubwischen, Toilette innen/außen, Dusche/Badewanne, Waschbecken, Abflüsse, Bodenwischen, Spiegel, Mülleimer" },
-    { "id": "p-lukas-bett", "area": "zimmer_lukas", "scope": "private", "rhythm": { "type": "every_2_3_weeks" }, "points": 0, "mandatory": false, "title": "Bettwäsche frisch beziehen" },
-    { "id": "p-lukas-ankleideraum", "area": "ankleideraum_lukas", "scope": "private", "rhythm": { "type": "weekly" }, "points": 0, "mandatory": false, "title": "Ankleideraum: Ordnung, Staubwischen, Boden" },
-
-    { "id": "b-spinnenweben", "area": "wohnzimmer", "scope": "shared", "rhythm": { "type": "every_2_weeks" }, "points": 5, "title": "Spinnenweben entfernen, Fußleisten feucht abwischen", "details": "Wohnzimmer & Flur" },
-    { "id": "b-muelleimer", "area": "kueche", "scope": "shared", "rhythm": { "type": "every_2_weeks" }, "points": 10, "title": "Mülleimer ausspülen", "details": "Küche, Gäste-WC und Bäder mit Spüli und heißem Wasser" },
-    { "id": "b-pfand", "area": "hobbyraum", "scope": "shared", "rhythm": { "type": "every_2_weeks" }, "points": 5, "title": "Altglas und Pfandflaschen wegbringen" },
-
-    { "id": "m-geraetepflege", "area": "waschkueche", "scope": "shared", "rhythm": { "type": "every_4_weeks" }, "points": 10, "title": "Gerätepflege", "details": "Waschmaschine im Kochwaschgang, Flusensieb prüfen, Spülmaschine entkalken" },
-    { "id": "m-kleinigkeiten", "area": "kueche", "scope": "shared", "rhythm": { "type": "every_4_weeks" }, "points": 10, "title": "Kaffeemaschine & Wasserkocher entkalken, Putzmittelbestand prüfen" },
-    { "id": "m-kueche-gross", "area": "kueche", "scope": "shared", "rhythm": { "type": "every_4_weeks" }, "points": 15, "title": "Kühlschrank innen, Backofen reinigen, Dunstabzugshaube prüfen" },
-    { "id": "m-waschkueche", "area": "waschkueche", "scope": "shared", "rhythm": { "type": "every_4_weeks" }, "points": 5, "title": "Waschküche: Geräte-Außenflächen putzen" },
-
-    { "id": "q-kueche-schraenke", "area": "kueche", "scope": "shared", "rhythm": { "type": "every_3_months" }, "points": 15, "title": "Schubladen & Schränke auswischen" },
-    { "id": "q-bettwaesche", "area": "schlafzimmer_sn", "scope": "shared", "rhythm": { "type": "every_3_months" }, "points": 10, "title": "Kopfkissen & Bettdecken waschen", "details": "Wetterbedingt, alle 1 bis 3 Monate" },
-
-    { "id": "h-fenster", "area": "flur", "scope": "shared", "rhythm": { "type": "semiannual" }, "points": 15, "title": "Alle Fenster samt Rahmen und Türen putzen" },
-    { "id": "h-sofa", "area": "wohnzimmer", "scope": "shared", "rhythm": { "type": "semiannual" }, "points": 15, "title": "Sofa & Polstermöbel tiefenreinigen", "details": "Wohnzimmer / Hobbyraum" },
-    { "id": "h-kissen", "area": "wohnzimmer", "scope": "shared", "rhythm": { "type": "semiannual" }, "points": 10, "title": "Kissen & Decken waschen" },
-    { "id": "h-garten", "area": "garten", "scope": "shared", "rhythm": { "type": "semiannual" }, "points": 15, "title": "Terrasse, Gartenmöbel, Winter-/Frühjahrsschnitt, Unkraut" },
-    { "id": "h-heizkoerper", "area": "wohnzimmer", "scope": "shared", "rhythm": { "type": "semiannual", "months": [3, 10] }, "points": 10, "title": "Heizkörper entstauben und abwischen" },
-
-    { "id": "y-rauchmelder", "area": "flur", "scope": "shared", "rhythm": { "type": "yearly" }, "points": 10, "title": "Rauchmelder testen" },
-
-    { "id": "s-winterdienst", "area": "garten", "scope": "shared", "rhythm": { "type": "seasonal", "from": "11-01", "to": "03-31", "cadence": "weekly" }, "points": 10, "title": "Winterdienst: Schneeschippen & Streuen", "details": "Vorgarten / Eingangsbereich, im Wochenwechsel" },
-
-    { "id": "o-gaestezimmer-bett", "area": "gaestezimmer", "scope": "shared", "rhythm": { "type": "on_use" }, "points": 10, "title": "Gästezimmer: Bettwäsche nach Benutzung wechseln" }
+    {
+      "id": "t-kueche-daily",
+      "area": "kueche",
+      "scope": "shared",
+      "rhythm": {
+        "type": "daily"
+      },
+      "points": 0,
+      "title": "Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringen",
+      "details": "Waschbecken, Abflüsse und Siebe (Haare & Essensreste) reinigen"
+    },
+    {
+      "id": "t-wohnzimmer-daily",
+      "area": "wohnzimmer",
+      "scope": "shared",
+      "rhythm": {
+        "type": "daily"
+      },
+      "points": 0,
+      "title": "Kissen aufschütteln, Decken falten, Rumliegendes wegräumen"
+    },
+    {
+      "id": "t-gaestewc-daily",
+      "area": "gaeste_wc_eg",
+      "scope": "shared",
+      "rhythm": {
+        "type": "daily"
+      },
+      "points": 0,
+      "title": "Nach Benutzung kurz lüften, bei Bedarf Waschbecken auswischen",
+      "details": "Abflüsse/Siebe (Haare & Seifenreste), Handtücher bei Bedarf wechseln"
+    },
+    {
+      "id": "t-flur-daily",
+      "area": "flur",
+      "scope": "shared",
+      "rhythm": {
+        "type": "daily"
+      },
+      "points": 0,
+      "title": "Schuhe & Jacken ordentlich, grober Schmutz weg, Rumliegendes wegräumen"
+    },
+    {
+      "id": "t-treppenhaus-daily",
+      "area": "treppenhaus",
+      "scope": "shared",
+      "rhythm": {
+        "type": "daily"
+      },
+      "points": 0,
+      "title": "Nichts auf den Treppen liegen lassen, sonst wegräumen"
+    },
+    {
+      "id": "w-kueche",
+      "area": "kueche",
+      "scope": "shared",
+      "rhythm": {
+        "type": "weekly_rotation"
+      },
+      "points": 15,
+      "title": "Große Küchenreinigung",
+      "details": "Staubsaugen, Bodenwischen, Schrankfronten, Herd & Elektrogeräte abwischen, Abflüsse von Essensresten befreien, Mülleimer leeren, Kühlschrank kontrollieren, Lappen & Schwämme tauschen"
+    },
+    {
+      "id": "w-wohnzimmer",
+      "area": "wohnzimmer",
+      "scope": "shared",
+      "rhythm": {
+        "type": "weekly_rotation"
+      },
+      "points": 10,
+      "title": "Große Wohnzimmerreinigung",
+      "details": "Staubsaugen, Bodenwischen, Staubwischen, Oberflächen nass (Tisch, TV, Lowboard)"
+    },
+    {
+      "id": "w-gaestewc",
+      "area": "gaeste_wc_eg",
+      "scope": "shared",
+      "rhythm": {
+        "type": "weekly_rotation"
+      },
+      "points": 10,
+      "title": "Gäste-WC EG & UG komplett",
+      "details": "Toilette innen/außen, Waschbecken, Armaturen, Spiegel, Staubsaugen, Bodenwischen, Handtücher wechseln, Abflüsse/Siebe, Mülleimer"
+    },
+    {
+      "id": "w-flur",
+      "area": "flur",
+      "scope": "shared",
+      "rhythm": {
+        "type": "weekly_rotation"
+      },
+      "points": 10,
+      "title": "Flur & Treppenhaus",
+      "details": "Staubsaugen, Bodenwischen, Spiegel-/Glastüren putzen, Fußmatten ausklopfen, Oberflächen nass abwischen"
+    },
+    {
+      "id": "w-waschkueche",
+      "area": "waschkueche",
+      "scope": "shared",
+      "rhythm": {
+        "type": "weekly_rotation"
+      },
+      "points": 5,
+      "title": "Waschküche",
+      "details": "Staubsaugen, Bodenwischen, Oberflächen nass abwischen"
+    },
+    {
+      "id": "w-hobbyraum",
+      "area": "hobbyraum",
+      "scope": "shared",
+      "rhythm": {
+        "type": "weekly_rotation"
+      },
+      "points": 10,
+      "title": "Hobbyraum",
+      "details": "Staubsaugen, Bodenwischen, Geräte-Außenflächen, Oberflächen nass, Müll & Pfand aufräumen"
+    },
+    {
+      "id": "w-garten",
+      "area": "garten",
+      "scope": "shared",
+      "rhythm": {
+        "type": "weekly_rotation"
+      },
+      "points": 15,
+      "title": "Garten / Stellplatz / Vorgarten",
+      "details": "Kehren, Rasenmähen, Unkraut entfernen"
+    },
+    {
+      "id": "w-bad-ug",
+      "area": "bad_ug",
+      "scope": "shared",
+      "rhythm": {
+        "type": "weekly_rotation"
+      },
+      "points": 5,
+      "title": "Bad UG",
+      "details": "Waschbecken, Abfluss/Sieb (Haare & Seifenreste)"
+    },
+    {
+      "id": "g-gaestezimmer",
+      "area": "gaestezimmer",
+      "scope": "shared",
+      "rhythm": {
+        "type": "weekly_rotation"
+      },
+      "points": 10,
+      "title": "Gästezimmer",
+      "details": "Lüften, Staubsaugen, Staubwischen, Bodenwischen"
+    },
+    {
+      "id": "p-schlafzimmer-sn-daily",
+      "area": "schlafzimmer_sn",
+      "scope": "private",
+      "rhythm": {
+        "type": "daily"
+      },
+      "points": 0,
+      "mandatory": false,
+      "title": "Bett machen, lüften, Ordnung halten, Müll wegräumen"
+    },
+    {
+      "id": "p-bad-sn-daily",
+      "area": "bad_sn",
+      "scope": "private",
+      "rhythm": {
+        "type": "daily"
+      },
+      "points": 0,
+      "mandatory": false,
+      "title": "Lüften, aufräumen, Waschbecken kurz auswischen, Abflüsse/Siebe"
+    },
+    {
+      "id": "p-flur-sn-daily",
+      "area": "flur",
+      "scope": "private",
+      "rhythm": {
+        "type": "daily"
+      },
+      "points": 0,
+      "mandatory": false,
+      "title": "Flur: aufräumen, was rumliegt"
+    },
+    {
+      "id": "p-schlafzimmer-sn-weekly",
+      "area": "schlafzimmer_sn",
+      "scope": "private",
+      "rhythm": {
+        "type": "weekly"
+      },
+      "points": 0,
+      "mandatory": false,
+      "title": "Staubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll"
+    },
+    {
+      "id": "p-bad-sn-weekly",
+      "area": "bad_sn",
+      "scope": "private",
+      "rhythm": {
+        "type": "weekly"
+      },
+      "points": 0,
+      "mandatory": false,
+      "title": "Bad komplett",
+      "details": "Lüften, aufräumen, Staubwischen, Toilette innen/außen, Dusche/Badewanne, Waschbecken, Abflüsse, Bodenwischen, Spiegel, Mülleimer"
+    },
+    {
+      "id": "p-flur-sn-weekly",
+      "area": "flur",
+      "scope": "private",
+      "rhythm": {
+        "type": "weekly"
+      },
+      "points": 0,
+      "mandatory": false,
+      "title": "Flur: aufräumen, Staubsaugen, Bodenwischen"
+    },
+    {
+      "id": "p-bett-sn",
+      "area": "schlafzimmer_sn",
+      "scope": "private",
+      "rhythm": {
+        "type": "every_2_3_weeks"
+      },
+      "points": 0,
+      "mandatory": false,
+      "title": "Bett neu beziehen"
+    },
+    {
+      "id": "p-lukas-daily",
+      "area": "zimmer_lukas",
+      "scope": "private",
+      "rhythm": {
+        "type": "daily"
+      },
+      "points": 0,
+      "mandatory": false,
+      "title": "Bett machen, lüften, Ordnung halten, Müll wegräumen"
+    },
+    {
+      "id": "p-lukas-bad-daily",
+      "area": "bad_lukas",
+      "scope": "private",
+      "rhythm": {
+        "type": "daily"
+      },
+      "points": 0,
+      "mandatory": false,
+      "title": "Lüften, aufräumen, Waschbecken, Abflüsse/Siebe"
+    },
+    {
+      "id": "p-lukas-weekly",
+      "area": "zimmer_lukas",
+      "scope": "private",
+      "rhythm": {
+        "type": "weekly"
+      },
+      "points": 0,
+      "mandatory": false,
+      "title": "Staubsaugen, Staubwischen, Bodenwischen, Bett machen, Ordnung, Müll, lüften"
+    },
+    {
+      "id": "p-lukas-bad-weekly",
+      "area": "bad_lukas",
+      "scope": "private",
+      "rhythm": {
+        "type": "weekly"
+      },
+      "points": 0,
+      "mandatory": false,
+      "title": "Bad komplett",
+      "details": "Lüften, aufräumen, Staubwischen, Toilette innen/außen, Dusche/Badewanne, Waschbecken, Abflüsse, Bodenwischen, Spiegel, Mülleimer"
+    },
+    {
+      "id": "p-lukas-bett",
+      "area": "zimmer_lukas",
+      "scope": "private",
+      "rhythm": {
+        "type": "every_2_3_weeks"
+      },
+      "points": 0,
+      "mandatory": false,
+      "title": "Bettwäsche frisch beziehen"
+    },
+    {
+      "id": "p-lukas-ankleideraum",
+      "area": "ankleideraum_lukas",
+      "scope": "private",
+      "rhythm": {
+        "type": "weekly"
+      },
+      "points": 0,
+      "mandatory": false,
+      "title": "Ankleideraum: Ordnung, Staubwischen, Boden"
+    },
+    {
+      "id": "b-spinnenweben",
+      "area": "wohnzimmer",
+      "scope": "shared",
+      "rhythm": {
+        "type": "every_2_weeks"
+      },
+      "points": 5,
+      "title": "Spinnenweben entfernen, Fußleisten feucht abwischen",
+      "details": "Wohnzimmer & Flur"
+    },
+    {
+      "id": "b-muelleimer",
+      "area": "kueche",
+      "scope": "shared",
+      "rhythm": {
+        "type": "every_2_weeks"
+      },
+      "points": 10,
+      "title": "Mülleimer ausspülen",
+      "details": "Küche, Gäste-WC und Bäder mit Spüli und heißem Wasser"
+    },
+    {
+      "id": "b-pfand",
+      "area": "hobbyraum",
+      "scope": "shared",
+      "rhythm": {
+        "type": "every_2_weeks"
+      },
+      "points": 5,
+      "title": "Altglas und Pfandflaschen wegbringen"
+    },
+    {
+      "id": "m-geraetepflege",
+      "area": "waschkueche",
+      "scope": "shared",
+      "rhythm": {
+        "type": "every_4_weeks"
+      },
+      "points": 10,
+      "title": "Gerätepflege",
+      "details": "Waschmaschine im Kochwaschgang, Flusensieb prüfen, Spülmaschine entkalken"
+    },
+    {
+      "id": "m-kleinigkeiten",
+      "area": "kueche",
+      "scope": "shared",
+      "rhythm": {
+        "type": "every_4_weeks"
+      },
+      "points": 10,
+      "title": "Kaffeemaschine & Wasserkocher entkalken, Putzmittelbestand prüfen"
+    },
+    {
+      "id": "m-kueche-gross",
+      "area": "kueche",
+      "scope": "shared",
+      "rhythm": {
+        "type": "every_4_weeks"
+      },
+      "points": 15,
+      "title": "Kühlschrank innen, Backofen reinigen, Dunstabzugshaube prüfen"
+    },
+    {
+      "id": "m-waschkueche",
+      "area": "waschkueche",
+      "scope": "shared",
+      "rhythm": {
+        "type": "every_4_weeks"
+      },
+      "points": 5,
+      "title": "Waschküche: Geräte-Außenflächen putzen"
+    },
+    {
+      "id": "q-kueche-schraenke",
+      "area": "kueche",
+      "scope": "shared",
+      "rhythm": {
+        "type": "every_3_months"
+      },
+      "points": 15,
+      "title": "Schubladen & Schränke auswischen"
+    },
+    {
+      "id": "q-bettwaesche",
+      "area": "schlafzimmer_sn",
+      "scope": "shared",
+      "rhythm": {
+        "type": "every_3_months"
+      },
+      "points": 10,
+      "title": "Kopfkissen & Bettdecken waschen",
+      "details": "Wetterbedingt, alle 1 bis 3 Monate"
+    },
+    {
+      "id": "h-fenster",
+      "area": "flur",
+      "scope": "shared",
+      "rhythm": {
+        "type": "semiannual"
+      },
+      "points": 15,
+      "title": "Alle Fenster samt Rahmen und Türen putzen"
+    },
+    {
+      "id": "h-sofa",
+      "area": "wohnzimmer",
+      "scope": "shared",
+      "rhythm": {
+        "type": "semiannual"
+      },
+      "points": 15,
+      "title": "Sofa & Polstermöbel tiefenreinigen",
+      "details": "Wohnzimmer / Hobbyraum"
+    },
+    {
+      "id": "h-kissen",
+      "area": "wohnzimmer",
+      "scope": "shared",
+      "rhythm": {
+        "type": "semiannual"
+      },
+      "points": 10,
+      "title": "Kissen & Decken waschen"
+    },
+    {
+      "id": "h-garten",
+      "area": "garten",
+      "scope": "shared",
+      "rhythm": {
+        "type": "semiannual"
+      },
+      "points": 15,
+      "title": "Terrasse, Gartenmöbel, Winter-/Frühjahrsschnitt, Unkraut"
+    },
+    {
+      "id": "h-heizkoerper",
+      "area": "wohnzimmer",
+      "scope": "shared",
+      "rhythm": {
+        "type": "semiannual",
+        "months": [
+          3,
+          10
+        ]
+      },
+      "points": 10,
+      "title": "Heizkörper entstauben und abwischen"
+    },
+    {
+      "id": "y-rauchmelder",
+      "area": "flur",
+      "scope": "shared",
+      "rhythm": {
+        "type": "yearly"
+      },
+      "points": 10,
+      "title": "Rauchmelder testen"
+    },
+    {
+      "id": "s-winterdienst",
+      "area": "garten",
+      "scope": "shared",
+      "rhythm": {
+        "type": "seasonal",
+        "from": "11-01",
+        "to": "03-31",
+        "cadence": "weekly"
+      },
+      "points": 10,
+      "title": "Winterdienst: Schneeschippen & Streuen",
+      "details": "Vorgarten / Eingangsbereich, im Wochenwechsel"
+    },
+    {
+      "id": "o-gaestezimmer-bett",
+      "area": "gaestezimmer",
+      "scope": "shared",
+      "rhythm": {
+        "type": "on_use"
+      },
+      "points": 10,
+      "title": "Gästezimmer: Bettwäsche nach Benutzung wechseln"
+    }
   ]
 }

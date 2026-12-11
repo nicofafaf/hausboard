@@ -9,17 +9,30 @@ import { publishChange } from "../events";
 import { awardedPoints, occurrenceKeyFor } from "../rhythm";
 import { assigneeForWeek } from "./rotation";
 import {
+  addNotice,
+  awardJoker,
   closeOnUseRequest,
+  confirmCompletion,
+  countJokers,
+  createHandover,
   createOnUseRequest,
   deleteCompletion,
   deleteCompletionById,
+  endAbsence,
   getCompletionById,
+  getHandover,
   loadSnapshot,
   pausePerson,
   recordCompletion,
+  rejectCompletion,
   reopenOnUseRequest,
+  resolveHandover,
   resumePerson,
+  setAbsence,
+  setTaskAssignee,
+  useJoker,
 } from "../repo";
+import { earnsJoker, mayConfirm } from "./confirm";
 
 function readField(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -61,6 +74,11 @@ export async function completeTaskAction(formData: FormData): Promise<void> {
         ? "ON_USE"
         : "NORMAL";
 
+  const area = snapshot.areas.find((item) => item.id === task.areaId);
+  // Gemeinsame Aufgabe: erst fertig melden, dann bestätigt jemand anderes.
+  // Private Aufgabe: der Besitzer hakt selbst ab.
+  const needsConfirmation = task.scope === "SHARED" && area?.type === "SHARED";
+
   await recordCompletion({
     taskId,
     personId: viewer.personId,
@@ -68,10 +86,205 @@ export async function completeTaskAction(formData: FormData): Promise<void> {
     occurrenceKey,
     points: awardedPoints(task, task.rhythm),
     source,
+    status: needsConfirmation ? "PENDING" : "CONFIRMED",
+    reportedAt: needsConfirmation ? new Date() : null,
   });
 
   if (request) await closeOnUseRequest(request.id);
 
+  if (needsConfirmation) {
+    await addNotice({
+      personId: viewer.personId,
+      personName: viewer.name,
+      text: `${viewer.name} hat „${task.title}“ fertig gemeldet.`,
+      kind: "DONE",
+    });
+  }
+
+  refreshAll();
+}
+
+/** Bestätigen: nur ein anderes Haushaltsmitglied, nie die meldende Person. */
+export async function confirmTaskAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const completionId = readField(formData, "completionId");
+  const completion = await getCompletionById(completionId);
+  if (!completion) throw new Error("Diese Meldung gibt es nicht mehr.");
+
+  if (
+    !mayConfirm({
+      reporterId: completion.personId,
+      viewerId: viewer.personId,
+      areaType: completion.task.area.type,
+      status: completion.status,
+    })
+  ) {
+    throw new Error("Bestätigen kann nur ein anderes Haushaltsmitglied.");
+  }
+
+  await confirmCompletion(completionId, viewer.personId);
+
+  // Wer für eine andere Person gearbeitet hat, bekommt einen Joker.
+  const snapshot = await loadSnapshot(completion.completedOn);
+  const task = snapshot.tasks.find((item) => item.id === completion.taskId);
+  const rotation = assigneeForWeek(completion.completedOn, snapshot.people, snapshot.pauses);
+  const expected = task?.assigneeId ?? rotation?.id ?? null;
+  if (earnsJoker(expected, completion.personId)) {
+    await awardJoker({
+      personId: completion.personId,
+      taskId: completion.taskId,
+      dayKey: completion.completedOn,
+    });
+  }
+
+  await addNotice({
+    personId: viewer.personId,
+    personName: viewer.name,
+    text: `${viewer.name} hat „${completion.task.title}“ bestätigt.`,
+    kind: "DONE",
+  });
+
+  refreshAll();
+}
+
+/** Zurückweisen: Aufgabe wird wieder offen, der Grund bleibt als Nacharbeit. */
+export async function rejectTaskAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const completionId = readField(formData, "completionId");
+  const reason = readField(formData, "reason").trim();
+  if (reason.length < 2) throw new Error("Bitte einen kurzen Grund angeben.");
+
+  const completion = await getCompletionById(completionId);
+  if (!completion) throw new Error("Diese Meldung gibt es nicht mehr.");
+  if (
+    !mayConfirm({
+      reporterId: completion.personId,
+      viewerId: viewer.personId,
+      areaType: completion.task.area.type,
+      status: completion.status,
+    })
+  ) {
+    throw new Error("Zurückweisen kann nur ein anderes Haushaltsmitglied.");
+  }
+
+  await rejectCompletion(completionId, reason);
+  await addNotice({
+    personId: viewer.personId,
+    personName: viewer.name,
+    text: `${viewer.name} hat „${completion.task.title}“ zurückgewiesen: ${reason}`,
+    kind: "REJECT",
+  });
+  refreshAll();
+}
+
+/** Freie Aufgabe direkt nehmen; die Punkte gehen an die Person, die sie macht. */
+export async function takeTaskAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const taskId = readField(formData, "taskId");
+  const snapshot = await loadSnapshot(todayKey());
+  const task = snapshot.tasks.find((item) => item.id === taskId);
+  if (!task || !canSeeTask(task, viewer.personId)) {
+    throw new Error("Diese Aufgabe gehört zu einem privaten Bereich.");
+  }
+  if (task.scope !== "SHARED") throw new Error("Private Aufgaben werden nicht geteilt.");
+
+  await setTaskAssignee(taskId, viewer.personId);
+  await addNotice({
+    personId: viewer.personId,
+    personName: viewer.name,
+    text: `${viewer.name} übernimmt „${task.title}“.`,
+    kind: "HANDOVER",
+  });
+  refreshAll();
+}
+
+/** Tausch anfragen: „Kannst du übernehmen?“ */
+export async function requestHandoverAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const taskId = readField(formData, "taskId");
+  const toPersonId = readField(formData, "personId");
+  if (toPersonId === viewer.personId) throw new Error("Das ist deine eigene Aufgabe.");
+
+  const snapshot = await loadSnapshot(todayKey());
+  const task = snapshot.tasks.find((item) => item.id === taskId);
+  if (!task || !canSeeTask(task, viewer.personId)) {
+    throw new Error("Diese Aufgabe gehört zu einem privaten Bereich.");
+  }
+  const person = snapshot.people.find((item) => item.id === toPersonId && item.active);
+  if (!person) throw new Error("Diese Person ist nicht aktiv.");
+
+  await createHandover({ taskId, fromPersonId: viewer.personId, toPersonId });
+  await addNotice({
+    personId: viewer.personId,
+    personName: viewer.name,
+    text: `${viewer.name} fragt ${person.name}: „${task.title}“ übernehmen?`,
+    kind: "HANDOVER",
+  });
+  refreshAll();
+}
+
+/** Antwort auf eine Tausch-Anfrage: annehmen wechselt die Zuständigkeit. */
+export async function answerHandoverAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const handoverId = readField(formData, "handoverId");
+  const answer = readField(formData, "answer");
+  const handover = await getHandover(handoverId);
+  if (!handover || handover.toPersonId !== viewer.personId) {
+    throw new Error("Diese Anfrage gehört nicht zu dir.");
+  }
+  if (handover.status !== "PENDING") return;
+
+  if (answer === "accept") {
+    await setTaskAssignee(handover.taskId, viewer.personId);
+    await resolveHandover(handoverId, "ACCEPTED");
+    const snapshot = await loadSnapshot(todayKey());
+    const task = snapshot.tasks.find((item) => item.id === handover.taskId);
+    await addNotice({
+      personId: viewer.personId,
+      personName: viewer.name,
+      text: `${viewer.name} übernimmt „${task?.title ?? "eine Aufgabe"}“.`,
+      kind: "HANDOVER",
+    });
+  } else {
+    await resolveHandover(handoverId, "DECLINED");
+  }
+  refreshAll();
+}
+
+/** Joker einlösen: eigene Aufgabe gilt als erledigt, Punkte bleiben. */
+export async function redeemJokerAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const taskId = readField(formData, "taskId");
+  const dayKey = todayKey();
+  const snapshot = await loadSnapshot(dayKey);
+  const task = snapshot.tasks.find((item) => item.id === taskId);
+  if (!task || !canSeeTask(task, viewer.personId)) {
+    throw new Error("Diese Aufgabe gehört zu einem privaten Bereich.");
+  }
+  if ((await countJokers(viewer.personId)) === 0) {
+    throw new Error("Du hast gerade keinen Joker.");
+  }
+
+  const request = snapshot.onUseRequests.find((item) => item.taskId === taskId) ?? null;
+  const occurrenceKey = occurrenceKeyFor(task.rhythm, dayKey, request?.id ?? null);
+  const joker = await useJoker(viewer.personId, taskId);
+  if (!joker) throw new Error("Du hast gerade keinen Joker.");
+
+  await recordCompletion({
+    taskId,
+    personId: viewer.personId,
+    completedOn: dayKey,
+    occurrenceKey,
+    points: awardedPoints(task, task.rhythm),
+    source: "JOKER",
+    status: "CONFIRMED",
+  });
+  await addNotice({
+    personId: viewer.personId,
+    personName: viewer.name,
+    text: `${viewer.name} löst einen Joker für „${task.title}“ ein.`,
+    kind: "DONE",
+  });
   refreshAll();
 }
 
@@ -202,5 +415,37 @@ export async function resumePersonAction(formData: FormData): Promise<void> {
   await requireFamily();
   const personId = readField(formData, "personId");
   await resumePerson(personId, todayKey());
+  refreshAll();
+}
+
+/** Abwesenheit mit Zeitraum: gemeinsame Aufgaben werden freigegeben. */
+export async function setAbsenceAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const personId = readField(formData, "personId");
+  const kind = readField(formData, "kind");
+  const from = readField(formData, "from");
+  const to = formData.get("to");
+
+  if (viewer.role !== "ADMIN" && viewer.personId !== personId) {
+    throw new Error("Abwesenheit kann nur die eigene Person oder der Admin setzen.");
+  }
+  if (!["SICK", "VACATION", "AWAY"].includes(kind)) {
+    throw new Error("Bitte krank, Urlaub oder unterwegs wählen.");
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) throw new Error("Bitte einen Starttag wählen.");
+  const endsOn = typeof to === "string" && /^\d{4}-\d{2}-\d{2}$/.test(to) ? to : null;
+  if (endsOn && endsOn < from) throw new Error("Das Ende liegt vor dem Start.");
+
+  await setAbsence({ personId, kind, startsOn: from, endsOn });
+  refreshAll();
+}
+
+export async function endAbsenceAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const personId = readField(formData, "personId");
+  if (viewer.role !== "ADMIN" && viewer.personId !== personId) {
+    throw new Error("Abwesenheit kann nur die eigene Person oder der Admin beenden.");
+  }
+  await endAbsence(personId, todayKey());
   refreshAll();
 }

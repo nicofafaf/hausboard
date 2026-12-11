@@ -27,14 +27,18 @@ interface TvScreenProps {
   stock?: string | null;
   wasteLine?: string | null;
   openWasteLine?: string | null;
+  /** Wie viele Meldungen auf Bestätigung warten. */
+  pendingCount?: number;
+  /** Ruhiger Hinweis auf heute fällige gemeinsame Aufgaben. */
+  dueHint?: string | null;
 }
 
 /** Ambient nach 10 Minuten ohne Änderung, stiller Fallback-Refresh jede Minute. */
 const IDLE_MS = 10 * 60 * 1000;
 const FALLBACK_MS = 60 * 1000;
 const CLOCK_MS = 15 * 1000;
-/** Ruhiger Stockwerk-Wechsel: ein Stockwerk alle 18 Sekunden. */
-const FLOOR_MS = 18 * 1000;
+/** Ruhiger Etagen-Wechsel: eine Etage alle 15 Sekunden. */
+const FLOOR_MS = 15 * 1000;
 
 const RAIL_TASKS = 2;
 const POOL_ITEMS = 2;
@@ -77,10 +81,14 @@ export default function TvScreen({
   stock = null,
   wasteLine = null,
   openWasteLine = null,
+  pendingCount = 0,
+  dueHint = null,
 }: TvScreenProps) {
   const router = useRouter();
   const [time, setTime] = useState(initialTime);
   const [ambient, setAmbient] = useState(initialAmbient);
+  const [paused, setPaused] = useState(false);
+  const touchStart = useRef<number | null>(null);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const railRef = useRef<HTMLElement | null>(null);
   const railHeight = useRef(0);
@@ -162,9 +170,9 @@ export default function TvScreen({
     return () => clearInterval(interval);
   }, []);
 
-  // Stockwerke in fester Reihenfolge, ruhig überblendet. `?stock=` hält an.
+  // Etagen in fester Reihenfolge, ruhig überblendet. `?stock=` hält an.
   useEffect(() => {
-    if (pinnedIndex >= 0 || ambient) return;
+    if (pinnedIndex >= 0 || ambient || paused) return;
     const reduced =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -174,7 +182,24 @@ export default function TvScreen({
       setFloorIndex((current) => (current + 1) % house.floors.length);
     }, FLOOR_MS);
     return () => clearInterval(interval);
-  }, [pinnedIndex, ambient, house.floors.length]);
+  }, [pinnedIndex, ambient, paused, house.floors.length]);
+
+  // Fernbedienung und Wisch: weiter, zurück, Pause.
+  useEffect(() => {
+    const step = (delta: number) => {
+      setFloorIndex((current) => (current + delta + house.floors.length) % house.floors.length);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight" || event.key === "PageDown") step(1);
+      else if (event.key === "ArrowLeft" || event.key === "PageUp") step(-1);
+      else if (event.key === " " || event.key === "Enter") {
+        event.preventDefault();
+        setPaused((value) => !value);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [house.floors.length]);
 
   // Live über den bestehenden SSE-Kanal: Änderung aktualisiert und weckt.
   useEffect(() => {
@@ -257,6 +282,14 @@ export default function TvScreen({
           </p>
           <span className="tv-brand">HausBoard</span>
         </div>
+        <button
+          type="button"
+          className="tv-pause"
+          onClick={() => setPaused((value) => !value)}
+          aria-pressed={paused}
+        >
+          {paused ? "Weiter" : "Pause"}
+        </button>
       </header>
 
       <div className="tv-weekbar">
@@ -281,7 +314,24 @@ export default function TvScreen({
         )}
       </div>
 
-      <main className="tvx-main">
+      <div className="tvx-body">
+      <main
+        className="tvx-main"
+        onTouchStart={(event) => {
+          touchStart.current = event.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(event) => {
+          const start = touchStart.current;
+          touchStart.current = null;
+          if (start === null) return;
+          const end = event.changedTouches[0]?.clientX ?? start;
+          const delta = end - start;
+          if (Math.abs(delta) < 40) return;
+          setFloorIndex((current) =>
+            (current + (delta < 0 ? 1 : -1) + house.floors.length) % house.floors.length,
+          );
+        }}
+      >
         <section className="tvx-house" aria-label={`Haus, ${activeFloor.label}`}>
           <header className="tvx-house__head">
             <div>
@@ -289,8 +339,16 @@ export default function TvScreen({
               <h1 className="tvx-house__title">{activeFloor.label}</h1>
             </div>
             <div className="tvx-house__side">
+              {pendingCount > 0 ? (
+                <p className="tv-pending">
+                  {pendingCount === 1
+                    ? "1 wartet auf Bestätigung"
+                    : `${pendingCount} warten auf Bestätigung`}
+                </p>
+              ) : null}
               <p className="tvx-house__meta">
-                {activeFloor.openCount} offen · {activeFloor.rooms.length} Räume
+                {activeFloor.openCount} offen · {activeFloor.rooms.length}{" "}
+                {activeFloor.rooms.length === 1 ? "Raum" : "Räume"}
               </p>
               <ol className="tvx-floors" aria-hidden="true">
                 {house.floors.map((floor) => (
@@ -470,6 +528,9 @@ export default function TvScreen({
           ) : null}
         </aside>
       </main>
+
+      {dueHint ? <p className="tv-due">{dueHint}</p> : null}
+      </div>
 
       <footer className="tv-footer">
         <div className="tv-team">

@@ -1,4 +1,4 @@
-import { floorBounds, floorDef, roomShape } from "@/lib/haushalt/house";
+import { boundsForRooms, roomShape } from "@/lib/haushalt/house";
 import type { TvFloor } from "@/lib/haushalt/tvHouse";
 
 /**
@@ -7,13 +7,18 @@ import type { TvFloor } from "@/lib/haushalt/tvHouse";
  * Fläche, der Punkt daneben ist das dezente Signal.
  */
 export default function TvHouse({ floor, active }: { floor: TvFloor; active: boolean }) {
-  const def = floorDef(floor.floor);
-  // Am TV so wenig Rand wie möglich: das Haus soll die Fläche füllen.
-  const bounds = floorBounds(def, 12);
+  // Nur die sichtbaren Räume bestimmen den Ausschnitt: ein einzelnes
+  // Gästezimmer soll die Fläche füllen, nicht winzig in der Ecke stehen.
+  const bounds = boundsForRooms(floor.rooms, 12);
   const ordered = [...floor.rooms].sort((a, b) => a.col + a.row - (b.col + b.row));
 
   return (
-    <div className={active ? "tvx-floor tvx-floor--active" : "tvx-floor"} aria-hidden={!active}>
+    <div
+      className={`tvx-floor${active ? " tvx-floor--active" : ""}${
+        floor.rooms.length <= 3 ? " tvx-floor--few" : ""
+      }`}
+      aria-hidden={!active}
+    >
       <svg
         className="tvx-svg"
         viewBox={`${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`}

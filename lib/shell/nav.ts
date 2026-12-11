@@ -7,6 +7,8 @@ export interface NavItem {
 
 export const AREA_NAV: NavItem[] = [
   { href: "/", label: "Heute" },
+  { href: "/meine", label: "Meine" },
+  { href: "/bestaetigen", label: "Bestätigen" },
   { href: "/haus", label: "Haus" },
   { href: "/woche", label: "Woche" },
   { href: "/verlauf", label: "Verlauf" },

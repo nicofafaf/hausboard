@@ -4,12 +4,15 @@ import { addDays, formatClock, formatLongDate, todayKey, weekKeyOf } from "@/lib
 import { hasRunningGame } from "@/lib/games/runtime";
 import { reminderForTv } from "@/lib/haushalt/reminders";
 import {
+  countAllPendingConfirmations,
   listWasteConfirmations,
   listWasteExceptions,
   listWasteSchedules,
   loadScoreEntries,
   loadSnapshot,
+  settlePendingCompletions,
 } from "@/lib/repo";
+import { buildTaskViews } from "@/lib/haushalt/board";
 import { isKnownFloor } from "@/lib/haushalt/house";
 import { buildScoreBoard } from "@/lib/haushalt/scores";
 import { buildTvView } from "@/lib/tv";
@@ -25,7 +28,14 @@ export default async function TvPage({
 }) {
   const params = await searchParams;
   const dayKey = todayKey();
+  await settlePendingCompletions();
   const snapshot = await loadSnapshot(dayKey);
+  const pendingCount = await countAllPendingConfirmations();
+  const dueShared = buildTaskViews(snapshot)
+    .filter((task) => task.scope === "SHARED" && task.due && task.status === "open")
+    .slice(0, 2)
+    .map((task) => task.title);
+  const dueHint = dueShared.length > 0 ? `Heute gemeinsam: ${dueShared.join(" · ")}` : null;
   const activePeople = snapshot.people.filter((person) => person.active);
   const scores = buildScoreBoard(activePeople, await loadScoreEntries(), dayKey);
   const view = buildTvView(snapshot, scores);
@@ -80,6 +90,8 @@ export default async function TvPage({
       stock={stock}
       wasteLine={wasteLine}
       openWasteLine={openWasteLine}
+      pendingCount={pendingCount}
+      dueHint={dueHint}
     />
   );
 }

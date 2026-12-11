@@ -77,6 +77,7 @@ function toTaskRecord(row: {
   seasonTo: string | null;
   cadence: string | null;
   dueOn?: string | null;
+  assigneeId?: string | null;
   owners: { personId: string }[];
   area: { ownerIds: string[]; type: string };
 }): TaskRecord {
@@ -102,6 +103,7 @@ function toTaskRecord(row: {
     ownerIds: effectiveOwners,
     dueOn: row.dueOn ?? null,
     sortOrder: row.sortOrder,
+    assigneeId: row.assigneeId ?? null,
   };
 }
 
@@ -149,6 +151,7 @@ export async function loadSnapshot(dayKey: string): Promise<Snapshot> {
         personId: pause.personId,
         startsOn: pause.startsOn,
         endsOn: pause.endsOn,
+        kind: pause.kind,
       })),
     ),
     areas: areaRows.map((area) => ({
@@ -179,6 +182,11 @@ export async function loadSnapshot(dayKey: string): Promise<Snapshot> {
         occurrenceKey: completion.occurrenceKey,
         points: completion.points,
         source: completion.source,
+        status: completion.status,
+        reportedAt: completion.reportedAt?.toISOString() ?? null,
+        confirmedAt: completion.confirmedAt?.toISOString() ?? null,
+        confirmedByPersonId: completion.confirmedByPersonId,
+        rejectReason: completion.rejectReason,
         createdAt: completion.createdAt.toISOString(),
       }),
     ),
@@ -198,6 +206,7 @@ export async function listPeople() {
 /** Minimaldaten für den Punkte-Stand (Woche + Gesamt). */
 export async function loadScoreEntries(): Promise<ScoreEntry[]> {
   return prisma.taskCompletion.findMany({
+    where: { status: { in: ["CONFIRMED", "AUTO"] } },
     select: { personId: true, points: true, completedOn: true },
   });
 }
@@ -212,6 +221,7 @@ export async function loadHistoryEntries(params: {
 }): Promise<HistoryEntry[]> {
   const rows = await prisma.taskCompletion.findMany({
     where: {
+      status: { in: ["CONFIRMED", "AUTO"] },
       ...(params.personId ? { personId: params.personId } : {}),
       ...(params.from ? { completedOn: { gte: params.from } } : {}),
       ...(params.viewerId
@@ -259,6 +269,9 @@ export async function getCompletionById(id: string) {
       personId: true,
       completedOn: true,
       occurrenceKey: true,
+      status: true,
+      points: true,
+      task: { select: { title: true, scope: true, area: { select: { type: true } } } },
     },
   });
 }
@@ -274,10 +287,14 @@ export interface CompletionInput {
   occurrenceKey: string;
   points: number;
   source: string;
+  status?: string;
+  reportedAt?: Date | null;
 }
 
 /** Idempotent pro Vorkommen: mehrfaches Abhaken erzeugt keine Duplikate. */
 export async function recordCompletion(input: CompletionInput) {
+  const status = input.status ?? "CONFIRMED";
+  const reportedAt = input.reportedAt ?? (status === "PENDING" ? new Date() : null);
   return prisma.taskCompletion.upsert({
     where: {
       taskId_occurrenceKey: {
@@ -289,12 +306,223 @@ export async function recordCompletion(input: CompletionInput) {
       personId: input.personId,
       points: input.points,
       source: input.source,
+      status,
+      reportedAt,
+      confirmedAt: status === "CONFIRMED" ? new Date() : null,
+      rejectReason: null,
     },
     create: {
       ...input,
+      status,
+      reportedAt,
       weekKey: weekKeyOf(input.completedOn),
     },
   });
+}
+
+/** Eine fertig gemeldete Aufgabe bestätigen; Punkte zählen ab jetzt. */
+export async function confirmCompletion(id: string, byPersonId: string) {
+  return prisma.taskCompletion.update({
+    where: { id },
+    data: { status: "CONFIRMED", confirmedAt: new Date(), confirmedByPersonId: byPersonId },
+  });
+}
+
+/** Zurückweisen: Aufgabe wird wieder offen, der Grund bleibt sichtbar. */
+export async function rejectCompletion(id: string, reason: string) {
+  return prisma.taskCompletion.update({
+    where: { id },
+    data: { status: "REJECTED", rejectReason: reason.slice(0, 120), confirmedAt: null },
+  });
+}
+
+/** Nach 24 Stunden ohne Bestätigung: gilt als erledigt, markiert als AUTO. */
+export async function settlePendingCompletions(now: Date = new Date()) {
+  const cutoff = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  return prisma.taskCompletion.updateMany({
+    where: { status: "PENDING", reportedAt: { lt: cutoff } },
+    data: { status: "AUTO", confirmedAt: now },
+  });
+}
+
+export interface PendingConfirmationRow {
+  id: string;
+  taskId: string;
+  taskTitle: string;
+  areaName: string;
+  areaType: string;
+  personId: string;
+  personName: string;
+  reportedAt: string | null;
+  points: number;
+}
+
+/** Offene Bestätigungen, die dieser Betrachter bestätigen darf. */
+export async function listPendingConfirmations(
+  viewerId: string,
+): Promise<PendingConfirmationRow[]> {
+  const rows = await prisma.taskCompletion.findMany({
+    where: {
+      status: "PENDING",
+      personId: { not: viewerId },
+      task: { scope: "SHARED", area: { type: "SHARED" } },
+    },
+    include: {
+      task: { select: { title: true, area: { select: { name: true, type: true } } } },
+      person: { select: { name: true } },
+    },
+    orderBy: { reportedAt: "asc" },
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    taskId: row.taskId,
+    taskTitle: row.task.title,
+    areaName: row.task.area.name,
+    areaType: row.task.area.type,
+    personId: row.personId,
+    personName: row.person.name,
+    reportedAt: row.reportedAt?.toISOString() ?? null,
+    points: row.points,
+  }));
+}
+
+/** Anzahl offener Bestätigungen für die Anzeige (ohne eigene Meldungen). */
+export async function countPendingConfirmations(viewerId: string): Promise<number> {
+  return prisma.taskCompletion.count({
+    where: {
+      status: "PENDING",
+      personId: { not: viewerId },
+      task: { scope: "SHARED", area: { type: "SHARED" } },
+    },
+  });
+}
+
+/** Alle offenen Bestätigungen – für den Fernseher, ohne Personenbezug. */
+export async function countAllPendingConfirmations(): Promise<number> {
+  return prisma.taskCompletion.count({ where: { status: "PENDING" } });
+}
+
+// --- Tausch, Übernahme, Joker, Abwesenheit, Nachrichten ----------------------
+
+export async function setTaskAssignee(taskId: string, personId: string | null) {
+  return prisma.task.update({ where: { id: taskId }, data: { assigneeId: personId } });
+}
+
+export async function createHandover(input: {
+  taskId: string;
+  fromPersonId: string;
+  toPersonId: string;
+}) {
+  const open = await prisma.taskHandover.findFirst({
+    where: { taskId: input.taskId, status: "PENDING" },
+  });
+  if (open) return open;
+  return prisma.taskHandover.create({ data: input });
+}
+
+export async function getHandover(id: string) {
+  return prisma.taskHandover.findUnique({ where: { id } });
+}
+
+export async function resolveHandover(id: string, status: "ACCEPTED" | "DECLINED") {
+  return prisma.taskHandover.update({
+    where: { id },
+    data: { status, resolvedAt: new Date() },
+  });
+}
+
+export async function listOpenHandovers(personId: string) {
+  return prisma.taskHandover.findMany({
+    where: { toPersonId: personId, status: "PENDING" },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
+export async function listHandoversForTask(taskId: string) {
+  return prisma.taskHandover.findMany({
+    where: { taskId, status: "PENDING" },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
+/** Joker gutschreiben, wenn jemand für eine andere Person gearbeitet hat. */
+export async function awardJoker(input: {
+  personId: string;
+  taskId: string;
+  dayKey: string;
+}) {
+  const existing = await prisma.joker.findFirst({
+    where: { personId: input.personId, earnedOnTaskId: input.taskId, earnedOn: input.dayKey },
+  });
+  if (existing) return existing;
+  return prisma.joker.create({
+    data: {
+      personId: input.personId,
+      earnedOnTaskId: input.taskId,
+      earnedOn: input.dayKey,
+    },
+  });
+}
+
+export async function countJokers(personId: string): Promise<number> {
+  return prisma.joker.count({ where: { personId, usedAt: null } });
+}
+
+export async function listJokers(personId: string) {
+  return prisma.joker.findMany({
+    where: { personId },
+    orderBy: [{ usedAt: "asc" }, { createdAt: "desc" }],
+  });
+}
+
+/** Einen Joker einlösen: die Aufgabe gilt als erledigt, Punkte bleiben. */
+export async function useJoker(personId: string, taskId: string) {
+  const joker = await prisma.joker.findFirst({
+    where: { personId, usedAt: null },
+    orderBy: { createdAt: "asc" },
+  });
+  if (!joker) return null;
+  return prisma.joker.update({
+    where: { id: joker.id },
+    data: { usedOnTaskId: taskId, usedAt: new Date() },
+  });
+}
+
+export async function addNotice(input: {
+  personId: string | null;
+  personName: string;
+  text: string;
+  kind: string;
+}) {
+  return prisma.houseNotice.create({ data: input });
+}
+
+export async function listNotices(limit = 6) {
+  return prisma.houseNotice.findMany({ orderBy: { createdAt: "desc" }, take: limit });
+}
+
+export async function setAbsence(input: {
+  personId: string;
+  kind: string;
+  startsOn: string;
+  endsOn: string | null;
+}) {
+  await prisma.personPause.updateMany({
+    where: { personId: input.personId, endsOn: null },
+    data: { endsOn: input.startsOn },
+  });
+  return prisma.personPause.create({
+    data: {
+      personId: input.personId,
+      kind: input.kind,
+      startsOn: input.startsOn,
+      endsOn: input.endsOn,
+    },
+  });
+}
+
+export async function endAbsence(personId: string, dayKey: string) {
+  return resumePerson(personId, dayKey);
 }
 
 export async function deleteCompletion(taskId: string, occurrenceKey: string) {

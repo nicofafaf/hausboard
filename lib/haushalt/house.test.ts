@@ -18,8 +18,8 @@ const DAY = "2026-05-13"; // Mittwoch, KW 20
 
 const area = (overrides: Partial<AreaRecord> & Pick<AreaRecord, "id">): AreaRecord => ({
   name: overrides.id,
-  floor: "EG",
-  floorOrder: 0,
+  floor: "1",
+  floorOrder: 1,
   type: "SHARED",
   ownerIds: [],
   sortOrder: 0,
@@ -51,11 +51,13 @@ const snapshot = (overrides: Partial<Snapshot> = {}): Snapshot => ({
     area({
       id: "bad_sn",
       name: "Bad Selina & Nico",
+      floor: "2",
+      floorOrder: 2,
       type: "PRIVATE",
       ownerIds: ["selina", "nico"],
       sortOrder: 1,
     }),
-    area({ id: "garten", name: "Garten", floor: "aussen", floorOrder: 3, sortOrder: 2 }),
+    area({ id: "garten", name: "Terrasse", floor: "1", floorOrder: 1, sortOrder: 2 }),
   ],
   tasks: [
     task({ id: "k-daily", areaId: "kueche", points: 0 }),
@@ -140,10 +142,11 @@ describe("Haus-Grundriss", () => {
     }
   });
 
-  it("kennt die Stockwerke und fällt bei Unbekanntem auf das Erdgeschoss zurück", () => {
-    expect(isKnownFloor("oben")).toBe(true);
+  it("kennt die Etagen 0 bis 3 und fällt bei Unbekanntem auf die oberste zurück", () => {
+    expect(isKnownFloor("3")).toBe(true);
+    expect(isKnownFloor("0")).toBe(true);
     expect(isKnownFloor("dachboden")).toBe(false);
-    expect(floorDef("dachboden").floor).toBe("EG");
+    expect(floorDef("dachboden").floor).toBe("3");
   });
 });
 
@@ -185,15 +188,13 @@ describe("Haus-Ansicht", () => {
     });
   });
 
-  it("zeigt private Räume, aber ohne fremde Zahlen", () => {
+  it("verbirgt private Räume vor anderen, zeigt sie aber den Besitzern", () => {
     const view = buildHouseView(snapshot(), "lukas");
-    const bad = findHouseRoom(view, "bad_sn");
-
-    expect(bad).toMatchObject({ tasksVisible: false, tone: "private", taskCount: 0 });
-    expect(bad?.owners).toEqual(["Selina", "Nico"]);
+    expect(findHouseRoom(view, "bad_sn")).toBeNull();
 
     const own = findHouseRoom(buildHouseView(snapshot(), "selina"), "bad_sn");
     expect(own).toMatchObject({ tasksVisible: true, taskCount: 1 });
+    expect(own?.owners).toEqual(["Selina", "Nico"]);
   });
 
   it("summiert offene Punkte über alle Stockwerke", () => {
@@ -201,8 +202,8 @@ describe("Haus-Ansicht", () => {
     // Küche (2) + privates Bad (1) + Garten (1).
     expect(view.openCount).toBe(4);
     expect(view.pointsOpen).toBe(20);
-    expect(view.floors.find((floor) => floor.floor === "EG")?.openCount).toBe(3);
-    expect(view.floors.find((floor) => floor.floor === "aussen")?.openCount).toBe(1);
+    expect(view.floors.find((floor) => floor.floor === "1")?.openCount).toBe(3);
+    expect(view.floors.find((floor) => floor.floor === "2")?.openCount).toBe(1);
   });
 
   it("liefert nur sichtbare Aufgaben für die Raumseite", () => {

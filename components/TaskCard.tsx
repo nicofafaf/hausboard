@@ -1,5 +1,12 @@
 import HandOverForm from "@/components/haushalt/HandOverForm";
-import { completeTaskAction, triggerOnUseAction, undoTaskAction } from "@/lib/haushalt/actions";
+import TradeForm from "@/components/haushalt/TradeForm";
+import {
+  completeTaskAction,
+  redeemJokerAction,
+  takeTaskAction,
+  triggerOnUseAction,
+  undoTaskAction,
+} from "@/lib/haushalt/actions";
 import type { TaskView } from "@/lib/haushalt/board";
 import { formatDate } from "@/lib/date";
 import type { PersonRecord } from "@/lib/types";
@@ -14,6 +21,10 @@ interface TaskCardProps {
   showWeek?: boolean;
   /** Handy-Ansicht: eine Titelzeile, eine Detailzeile, nur die wichtigsten Kennzeichen. */
   compact?: boolean;
+  /** Verfügbare Joker der angemeldeten Person. */
+  jokers?: number;
+  /** Tausch anfragen: Personen zur Auswahl. */
+  tradePeople?: { id: string; name: string }[];
 }
 
 export default function TaskCard({
@@ -24,6 +35,8 @@ export default function TaskCard({
   showDetails = true,
   showWeek = false,
   compact = false,
+  jokers = 0,
+  tradePeople = [],
 }: TaskCardProps) {
   const done = task.completedInPeriod;
   // on_use gibt es nur nach Auslösen – vorher nur "Nach Bedarf auslösen".
@@ -50,6 +63,9 @@ export default function TaskCard({
         ) : null}
         <h3 className="task__title">{task.title}</h3>
         {showDetails && task.details ? <p className="task__details">{task.details}</p> : null}
+        {task.rejectReason ? (
+          <p className="task__rework">Nacharbeit: {task.rejectReason}</p>
+        ) : null}
       </header>
 
       {compact ? null : (
@@ -96,14 +112,41 @@ export default function TaskCard({
               Rückgängig
             </button>
           </form>
+        ) : task.status === "pending" ? (
+          <span className="task__status">wartet auf Bestätigung</span>
         ) : canComplete ? (
           <form action={completeTaskAction} className="inline">
             <input type="hidden" name="taskId" value={task.id} />
             <input type="hidden" name="personId" value={viewerId} />
             <button type="submit" className="btn">
-              Erledigt
+              {task.scope === "SHARED" ? "Fertig melden" : "Erledigt"}
             </button>
           </form>
+        ) : null}
+
+        {!done && task.status !== "pending" && task.scope === "SHARED" && !task.assigneeId ? (
+          <form action={takeTaskAction} className="inline">
+            <input type="hidden" name="taskId" value={task.id} />
+            <button type="submit" className="btn btn--quiet">
+              Nehmen
+            </button>
+          </form>
+        ) : null}
+
+        {!done && task.status !== "pending" && jokers > 0 ? (
+          <form action={redeemJokerAction} className="inline">
+            <input type="hidden" name="taskId" value={task.id} />
+            <button type="submit" className="btn btn--quiet">
+              Joker
+            </button>
+          </form>
+        ) : null}
+
+        {!compact && !done && task.status !== "pending" && tradePeople.length > 0 ? (
+          <details className="task__trade">
+            <summary>Tauschen</summary>
+            <TradeForm taskId={task.id} people={tradePeople} />
+          </details>
         ) : null}
 
         {task.isOnUse && !task.onUseRequestId ? (
@@ -116,7 +159,7 @@ export default function TaskCard({
           </form>
         ) : null}
 
-        {!done && canComplete && people && people.length > 0 ? (
+        {!compact && !done && canComplete && people && people.length > 0 ? (
           <HandOverForm
             taskId={task.id}
             assigneeId={task.assigneeId}

@@ -10,6 +10,7 @@ import {
   type RhythmSpec,
 } from "../rhythm";
 import { assigneeForWeek, isPausedOn } from "./rotation";
+import { isPending, isSettled } from "./confirm";
 import type {
   AreaRecord,
   CompletionRecord,
@@ -20,6 +21,11 @@ import type {
 } from "../types";
 
 export const FLOOR_LABELS: Record<string, string> = {
+  "3": "Oberste Etage",
+  "2": "Zweite Etage",
+  "1": "Erste Etage",
+  "0": "Unterste Etage",
+  // Alte Schlüssel bleiben lesbar, falls noch ein Bereich nicht migriert ist.
   EG: "Erdgeschoss",
   UG: "Untergeschoss",
   oben: "Obergeschoss",
@@ -67,11 +73,24 @@ export interface TaskView {
   dueOn: string | null;
   onUseRequestId: string | null;
   isOnUse: boolean;
+  /** open | pending | done | rejected */
+  status: "open" | "pending" | "done" | "rejected";
+  /** Offene Bestätigung, die zu dieser Aufgabe gehört. */
+  pendingConfirmationId: string | null;
+  pendingById: string | null;
+  pendingByName: string | null;
+  pendingSince: string | null;
+  /** Grund der letzten Zurückweisung („Nacharbeit: …“). */
+  rejectReason: string | null;
+  /** Durch Abwesenheit freigegeben: keine Rückstände. */
+  released: boolean;
 }
 
 function newestCompletionByTask(completions: CompletionRecord[]): Map<string, CompletionRecord> {
   const map = new Map<string, CompletionRecord>();
   for (const completion of completions) {
+    // Nur bestätigte Erledigungen zählen als „zuletzt erledigt“.
+    if (!isSettled(completion.status)) continue;
     const current = map.get(completion.taskId);
     if (
       !current ||
@@ -97,7 +116,7 @@ export function buildTaskViews(snapshot: Snapshot): TaskView[] {
     if (!openOnUse.has(request.taskId)) openOnUse.set(request.taskId, request);
   }
 
-  const assignee = assigneeForWeek(snapshot.dayKey, snapshot.people, snapshot.pauses);
+  const rotationAssignee = assigneeForWeek(snapshot.dayKey, snapshot.people, snapshot.pauses);
 
   return snapshot.tasks.map((task) => {
     const area = areaById.get(task.areaId);
@@ -123,9 +142,20 @@ export function buildTaskViews(snapshot: Snapshot): TaskView[] {
           ) ?? null);
 
     const voluntary = task.scope === "PRIVATE";
-    const done = completion !== null;
+    const done = completion !== null && isSettled(completion.status);
+    const pending = completion !== null && isPending(completion.status);
+    const rejected = completion !== null && completion.status === "REJECTED";
 
     const isRotation = task.scope === "SHARED" && task.rhythm.type === "weekly_rotation";
+    // Feste Zuständigkeit (Übernahme/Tausch) schlägt die Rotation.
+    const fixedAssignee = task.assigneeId
+      ? (snapshot.people.find((person) => person.id === task.assigneeId) ?? null)
+      : null;
+    const assignee = fixedAssignee ?? (isRotation ? rotationAssignee : null);
+    // Wer abwesend ist, gibt gemeinsame Aufgaben frei – ohne Rückstand.
+    const released =
+      task.scope === "SHARED" && assignee !== null && isPausedOn(assignee.id, snapshot.pauses, snapshot.dayKey);
+    const effectiveAssignee = released ? null : assignee;
 
     return {
       id: task.id,
@@ -139,26 +169,46 @@ export function buildTaskViews(snapshot: Snapshot): TaskView[] {
       floorLabel: area ? floorLabel(area.floor) : "",
       rhythm: task.rhythm,
       rhythmLabel: rhythmLabel(task.rhythm),
-      due: evaluation.due,
-      // Private Aufgaben werden nie als überfällig gezeigt.
-      overdue: voluntary ? false : evaluation.overdue,
+      // Wartet eine Meldung auf Bestätigung, verlässt sie die offene Liste.
+      due: evaluation.due && !pending,
+      // Private Aufgaben werden nie als überfällig gezeigt; Freigegebenes auch nicht.
+      overdue: voluntary || released ? false : evaluation.overdue,
       daysSince: evaluation.daysSince,
-      statusReason: evaluation.reason,
+      statusReason: rejected && completion?.rejectReason
+        ? `Nacharbeit: ${completion.rejectReason}`
+        : evaluation.reason,
       occurrenceKey: evaluation.occurrenceKey,
       weekKey: weekKeyOf(snapshot.dayKey),
       weekNumber: isoWeekNumber(snapshot.dayKey),
       voluntary,
-      statusLabel: done ? "erledigt" : evaluation.due ? "offen" : "nicht fällig",
+      statusLabel: done
+        ? completion?.status === "AUTO"
+          ? "ohne Bestätigung"
+          : "erledigt"
+        : pending
+          ? "wartet auf Bestätigung"
+          : evaluation.due
+            ? "offen"
+            : "nicht fällig",
       completedInPeriod: done,
-      completedOccurrenceKey: completion?.occurrenceKey ?? null,
+      completedOccurrenceKey: done ? (completion?.occurrenceKey ?? null) : null,
       lastCompletedOn: last?.completedOn ?? null,
       lastCompletedByName: last ? (personById.get(last.personId)?.name ?? null) : null,
-      assigneeId: isRotation ? (assignee?.id ?? null) : null,
-      assigneeName: isRotation ? (assignee?.name ?? null) : null,
+      assigneeId: effectiveAssignee?.id ?? null,
+      assigneeName: effectiveAssignee?.name ?? null,
       ownerIds: task.ownerIds,
       dueOn: task.dueOn ?? null,
       onUseRequestId: request?.id ?? null,
       isOnUse: task.rhythm.type === "on_use",
+      status: done ? "done" : pending ? "pending" : rejected ? "rejected" : "open",
+      pendingConfirmationId: pending ? (completion?.id ?? null) : null,
+      pendingById: pending ? (completion?.personId ?? null) : null,
+      pendingByName: pending
+        ? (personById.get(completion?.personId ?? "")?.name ?? null)
+        : null,
+      pendingSince: pending ? (completion?.reportedAt ?? null) : null,
+      rejectReason: rejected ? (completion?.rejectReason ?? null) : null,
+      released,
     };
   });
 }
@@ -368,6 +418,7 @@ export function buildWeekView(snapshot: Snapshot): WeekView {
   const tasks = buildTaskViews(snapshot).filter(
     (task) =>
       task.scope === "SHARED" &&
+      task.status !== "pending" &&
       (task.due || task.completedInPeriod || task.rhythm.type === "weekly_rotation"),
   );
 

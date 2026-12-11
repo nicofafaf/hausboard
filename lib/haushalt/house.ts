@@ -92,37 +92,15 @@ export interface FloorDef {
  * Schematischer Grundriss: pro Stockwerk ein Raster, Räume als Rechtecke.
  * Die Positionen sind gestalterisch gesetzt, nicht gemessen.
  */
+/**
+ * Vier Etagen, von oben (3) nach unten (0). Die Positionen sind gestalterisch
+ * gesetzt, nicht gemessen.
+ */
 export const HOUSE_FLOORS: FloorDef[] = [
   {
-    floor: "EG",
-    label: "Erdgeschoss",
-    short: "EG",
-    rooms: [
-      { areaId: "wohnzimmer", col: 0, row: 0, w: 2, h: 2 },
-      { areaId: "kueche", col: 2, row: 0, w: 2, h: 1 },
-      { areaId: "flur", col: 2, row: 1, w: 1, h: 1 },
-      { areaId: "treppenhaus", col: 3, row: 1, w: 1, h: 1 },
-      { areaId: "schlafzimmer_sn", col: 0, row: 2, w: 1, h: 1 },
-      { areaId: "bad_sn", col: 1, row: 2, w: 1, h: 1 },
-      { areaId: "gaestezimmer", col: 2, row: 2, w: 1, h: 1 },
-      { areaId: "gaeste_wc_eg", col: 3, row: 2, w: 1, h: 1 },
-    ],
-  },
-  {
-    floor: "UG",
-    label: "Untergeschoss",
-    short: "UG",
-    rooms: [
-      { areaId: "hobbyraum", col: 0, row: 0, w: 2, h: 2 },
-      { areaId: "waschkueche", col: 2, row: 0, w: 1, h: 1 },
-      { areaId: "gaeste_wc_ug", col: 3, row: 0, w: 1, h: 1 },
-      { areaId: "bad_ug", col: 2, row: 1, w: 1, h: 1 },
-    ],
-  },
-  {
-    floor: "oben",
-    label: "Obergeschoss",
-    short: "OG",
+    floor: "3",
+    label: "Oberste Etage",
+    short: "3",
     rooms: [
       { areaId: "zimmer_lukas", col: 0, row: 0, w: 2, h: 2 },
       { areaId: "ankleideraum_lukas", col: 2, row: 0, w: 1, h: 1 },
@@ -130,10 +108,38 @@ export const HOUSE_FLOORS: FloorDef[] = [
     ],
   },
   {
-    floor: "aussen",
-    label: "Außenbereich",
-    short: "Außen",
-    rooms: [{ areaId: "garten", col: 0, row: 0, w: 4, h: 2 }],
+    floor: "2",
+    label: "Zweite Etage",
+    short: "2",
+    rooms: [
+      { areaId: "schlafzimmer_sn", col: 0, row: 0, w: 2, h: 2 },
+      { areaId: "bad_sn", col: 2, row: 0, w: 1, h: 1 },
+      { areaId: "gaestezimmer", col: 2, row: 1, w: 1, h: 1 },
+    ],
+  },
+  {
+    floor: "1",
+    label: "Erste Etage",
+    short: "1",
+    rooms: [
+      { areaId: "wohnzimmer", col: 0, row: 0, w: 2, h: 2 },
+      { areaId: "kueche", col: 2, row: 0, w: 2, h: 1 },
+      { areaId: "flur", col: 2, row: 1, w: 1, h: 1 },
+      { areaId: "treppenhaus", col: 3, row: 1, w: 1, h: 1 },
+      { areaId: "gaeste_wc_eg", col: 0, row: 2, w: 1, h: 1 },
+      { areaId: "garten", col: 1, row: 2, w: 3, h: 1 },
+    ],
+  },
+  {
+    floor: "0",
+    label: "Unterste Etage",
+    short: "0",
+    rooms: [
+      { areaId: "hobbyraum", col: 0, row: 0, w: 2, h: 2 },
+      { areaId: "waschkueche", col: 2, row: 0, w: 1, h: 1 },
+      { areaId: "bad_ug", col: 3, row: 0, w: 1, h: 1 },
+      { areaId: "gaeste_wc_ug", col: 2, row: 1, w: 1, h: 1 },
+    ],
   },
 ];
 
@@ -205,14 +211,14 @@ export interface Bounds {
   height: number;
 }
 
-/** Zeichenfläche eines Stockwerks inklusive Sicherheitsrand. */
-export function floorBounds(def: FloorDef, pad: number = ISO.pad): Bounds {
+/** Zeichenfläche einer Auswahl von Räumen inklusive Sicherheitsrand. */
+export function boundsForRooms(slots: RoomSlot[], pad: number = ISO.pad): Bounds {
   let minX = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
   let maxY = Number.NEGATIVE_INFINITY;
 
-  for (const slot of def.rooms) {
+  for (const slot of slots) {
     const corners = [
       project(slot.col, slot.row),
       project(slot.col + slot.w, slot.row),
@@ -233,6 +239,11 @@ export function floorBounds(def: FloorDef, pad: number = ISO.pad): Bounds {
     width: maxX - minX + pad * 2,
     height: maxY - minY + pad * 2,
   };
+}
+
+/** Zeichenfläche eines ganzen Stockwerks. */
+export function floorBounds(def: FloorDef, pad: number = ISO.pad): Bounds {
+  return boundsForRooms(def.rooms, pad);
 }
 
 export type RoomTone = "open" | "done" | "overdue" | "private";
@@ -257,6 +268,8 @@ export interface HouseRoom {
   /** false bei privaten Bereichen, die dem Betrachter nicht gehören. */
   tasksVisible: boolean;
   owners: string[];
+  /** Personen mit einer Aufgabe in diesem Raum – für den Farbpunkt. */
+  personIds: string[];
   tone: RoomTone;
 }
 
@@ -330,6 +343,7 @@ function aggregateArea(
     lastCompletedOn,
     tasksVisible,
     owners: ownerNames,
+    personIds: [...new Set(scoped.map((task) => task.assigneeId).filter((id): id is string => Boolean(id)))],
     tone: toneFor(tasksVisible, open.length, done.length, overdue.length),
   };
 }
@@ -356,6 +370,8 @@ export function buildHouseView(snapshot: Snapshot, viewerId: string): HouseView 
     for (const slot of def.rooms) {
       const area = areaById.get(slot.areaId);
       if (!area) continue;
+      // Private Bereiche erscheinen nur bei ihren Besitzern.
+      if (area.type === "PRIVATE" && !area.ownerIds.includes(viewerId)) continue;
       const ownerNames = area.ownerIds.map((id) => personById.get(id)?.name ?? id);
       const room = aggregateArea(area, tasksByArea.get(area.id) ?? [], viewerId, ownerNames);
       rooms.push({ ...room, col: slot.col, row: slot.row, w: slot.w, h: slot.h });

@@ -83,6 +83,8 @@ model PersonPause {
   person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
   startsOn  String // YYYY-MM-DD
   endsOn    String? // null = offen, bis auf Weiteres
+  /// SICK | VACATION | AWAY – nur für die Anzeige.
+  kind      String   @default("AWAY")
   note      String?
   createdAt DateTime @default(now())
 
@@ -92,8 +94,10 @@ model PersonPause {
 model Area {
   id         String      @id
   name       String
-  floor      String // EG | UG | oben | aussen
+  /// Etage von unten nach oben: "0" (unten) bis "3" (oben).
+  floor      String
   floorOrder Int         @default(0)
+  /// Sichtbarkeit: SHARED = alle, PRIVATE = nur die Besitzer.
   type       String      @default("SHARED") // SHARED | PRIVATE
   sortOrder  Int         @default(0)
   owners     AreaOwner[]
@@ -126,6 +130,8 @@ model Task {
   dueOn      String? // once: fester Kalendertag "YYYY-MM-DD"
   archivedAt DateTime? // archiviert: bleibt im Verlauf, verschwindet aus den Ansichten
   sortOrder  Int       @default(0)
+  /// Feste Zuständigkeit nach Übernahme oder Tausch; null = Rotation/Pool.
+  assigneeId String?
 
   owners        TaskOwner[]
   completions   TaskCompletion[]
@@ -151,7 +157,14 @@ model TaskCompletion {
   weekKey       String // z. B. 2026-W49
   occurrenceKey String // Tag, Kalenderwoche, Monat oder on_use:<id>
   points        Int      @default(0)
-  source        String   @default("NORMAL") // NORMAL | TAKEOVER | ON_USE
+  source        String   @default("NORMAL") // NORMAL | TAKEOVER | ON_USE | JOKER
+  /// CONFIRMED = bestätigt, PENDING = fertig gemeldet, REJECTED = Nacharbeit,
+  /// AUTO = nach 24 Stunden ohne Bestätigung übernommen.
+  status        String   @default("CONFIRMED")
+  reportedAt    DateTime?
+  confirmedAt   DateTime?
+  confirmedByPersonId String?
+  rejectReason  String?
   createdAt     DateTime @default(now())
 
   @@unique([taskId, occurrenceKey])
@@ -238,6 +251,47 @@ model SoloRecord {
 
   @@unique([gameId, playerId])
   @@index([gameId])
+}
+
+/// Tausch-Anfrage: eine Person bittet eine andere, eine Aufgabe zu übernehmen.
+/// Erst mit ACCEPTED wechselt die Zuständigkeit.
+model TaskHandover {
+  id           String    @id @default(cuid())
+  taskId       String
+  fromPersonId String
+  toPersonId   String
+  status       String    @default("PENDING") // PENDING | ACCEPTED | DECLINED
+  createdAt    DateTime  @default(now())
+  resolvedAt   DateTime?
+
+  @@index([toPersonId, status])
+  @@index([taskId, status])
+}
+
+/// Joker: verdient, wenn jemand eine Aufgabe für eine andere Person macht.
+/// Ein Joker löst später eine eigene Aufgabe ein, ohne Punkteverlust.
+model Joker {
+  id            String    @id @default(cuid())
+  personId      String
+  earnedOnTaskId String
+  earnedOn      String // YYYY-MM-DD
+  usedOnTaskId  String?
+  usedAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([personId, usedAt])
+}
+
+/// Kurze Nachricht an die anderen: fertig gemeldet, abgegeben, zurückgewiesen.
+model HouseNotice {
+  id         String   @id @default(cuid())
+  personId   String?
+  personName String
+  text       String
+  kind       String // DONE | HANDOVER | REJECT
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 /// Kleine Schlüssel-Wert-Ablage für haushaltsweite Einstellungen, etwa den

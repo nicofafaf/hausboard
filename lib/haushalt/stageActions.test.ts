@@ -20,6 +20,18 @@ const mocks = vi.hoisted(() => ({
   deleteCompletionById: vi.fn(),
   getCompletionById: vi.fn(),
   createOnUseRequest: vi.fn(),
+  addNotice: vi.fn(),
+  awardJoker: vi.fn(),
+  confirmCompletion: vi.fn(),
+  rejectCompletion: vi.fn(),
+  countJokers: vi.fn(),
+  createHandover: vi.fn(),
+  getHandover: vi.fn(),
+  resolveHandover: vi.fn(),
+  setTaskAssignee: vi.fn(),
+  useJoker: vi.fn(),
+  setAbsence: vi.fn(),
+  endAbsence: vi.fn(),
   pausePerson: vi.fn(),
   resumePerson: vi.fn(),
   reopenOnUseRequest: vi.fn(),
@@ -60,6 +72,18 @@ vi.mock("../repo", () => ({
   deleteCompletionById: mocks.deleteCompletionById,
   getCompletionById: mocks.getCompletionById,
   createOnUseRequest: mocks.createOnUseRequest,
+  addNotice: mocks.addNotice,
+  awardJoker: mocks.awardJoker,
+  confirmCompletion: mocks.confirmCompletion,
+  rejectCompletion: mocks.rejectCompletion,
+  countJokers: mocks.countJokers,
+  createHandover: mocks.createHandover,
+  getHandover: mocks.getHandover,
+  resolveHandover: mocks.resolveHandover,
+  setTaskAssignee: mocks.setTaskAssignee,
+  useJoker: mocks.useJoker,
+  setAbsence: mocks.setAbsence,
+  endAbsence: mocks.endAbsence,
   pausePerson: mocks.pausePerson,
   resumePerson: mocks.resumePerson,
   reopenOnUseRequest: mocks.reopenOnUseRequest,
@@ -137,7 +161,10 @@ describe("Woche auf der Bühne", () => {
     const today = todayKey();
     mocks.loadSnapshot.mockResolvedValue({
       dayKey: today,
-      tasks: [{ id: "t1", scope: "SHARED", ownerIds: [], rhythm: { type: "weekly" }, points: 2 }],
+      tasks: [
+        { id: "t1", areaId: "a1", scope: "SHARED", ownerIds: [], rhythm: { type: "weekly" }, points: 2 },
+      ],
+      areas: [{ id: "a1", name: "Küche", floor: "1", floorOrder: 1, type: "SHARED", ownerIds: [], sortOrder: 0 }],
       people: [{ id: "p1", name: "Nico", active: true, rotationOrder: 0 }],
       pauses: [],
       onUseRequests: [],
@@ -155,8 +182,10 @@ describe("Woche auf der Bühne", () => {
         completedOn: today,
         points: 2,
         source: "NORMAL",
+        status: "PENDING",
       }),
     );
+    expect(mocks.addNotice).toHaveBeenCalled();
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 

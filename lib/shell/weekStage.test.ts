@@ -32,6 +32,13 @@ function task(over: Partial<TaskView> & { id: string; title: string }): TaskView
     dueOn: null,
     onUseRequestId: null,
     isOnUse: false,
+    status: "open",
+    pendingConfirmationId: null,
+    pendingById: null,
+    pendingByName: null,
+    pendingSince: null,
+    rejectReason: null,
+    released: false,
     ...over,
   };
 }

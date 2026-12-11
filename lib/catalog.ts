@@ -55,12 +55,12 @@ export interface Catalog {
   tasks: CatalogTask[];
 }
 
-/** Stockwerke in der Reihenfolge, in der sie angezeigt werden. */
+/** Etagen von unten (0) nach oben (3). */
 export const FLOOR_ORDER: Record<string, number> = {
-  EG: 0,
-  UG: 1,
-  oben: 2,
-  aussen: 3,
+  "0": 0,
+  "1": 1,
+  "2": 2,
+  "3": 3,
 };
 
 /**

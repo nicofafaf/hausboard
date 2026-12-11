@@ -8,8 +8,8 @@ import type { AreaRecord, Snapshot } from "../types";
 
 export type TvTone = "open" | "done" | "overdue" | "private";
 
-/** Feste Reihenfolge am Fernseher: unten nach oben, außen zuletzt. */
-export const TV_FLOOR_ORDER = ["EG", "UG", "oben", "aussen"] as const;
+/** Feste Reihenfolge am Fernseher: oberste Etage zuerst, unten zuletzt. */
+export const TV_FLOOR_ORDER = ["3", "2", "1", "0"] as const;
 
 export interface TvRoom {
   areaId: string;
@@ -76,8 +76,10 @@ export function buildTvHouse(snapshot: Snapshot): TvHouse {
     for (const slot of def.rooms) {
       const area = areaById.get(slot.areaId);
       if (!area) continue;
+      // Private Bereiche erscheinen am Fernseher gar nicht.
+      if (area.type === "PRIVATE") continue;
 
-      const isPrivate = area.type === "PRIVATE";
+      const isPrivate = false;
       const scoped = sharedTasksFor(tasks, area);
       const open = scoped.filter((task) => task.due && !task.completedInPeriod);
       const done = scoped.filter((task) => task.completedInPeriod);
@@ -111,12 +113,15 @@ export function buildTvHouse(snapshot: Snapshot): TvHouse {
     };
   });
 
+  // Etagen ohne sichtbare Räume (nur fremde Privatbereiche) fallen ganz weg.
+  const visibleFloors = floors.filter((floor) => floor.rooms.length > 0);
+
   return {
-    floors,
-    openCount: floors.reduce((sum, floor) => sum + floor.openCount, 0),
-    doneCount: floors.reduce((sum, floor) => sum + floor.doneCount, 0),
-    taskCount: floors.reduce((sum, floor) => sum + floor.taskCount, 0),
-    privateRooms: floors.reduce(
+    floors: visibleFloors,
+    openCount: visibleFloors.reduce((sum, floor) => sum + floor.openCount, 0),
+    doneCount: visibleFloors.reduce((sum, floor) => sum + floor.doneCount, 0),
+    taskCount: visibleFloors.reduce((sum, floor) => sum + floor.taskCount, 0),
+    privateRooms: visibleFloors.reduce(
       (sum, floor) => sum + floor.rooms.filter((room) => room.private).length,
       0,
     ),

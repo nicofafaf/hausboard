@@ -6351,3 +6351,126 @@ h1, h2, h3, strong, b {
   color: var(--muted);
   font-size: var(--type-small);
 }
+
+/* TV: Bestätigung, Etagen-Pause, ruhiger Hinweis. */
+.tv-pause {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(242, 239, 233, 0.28);
+  border-radius: 999px;
+  background: none;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.tv-pending {
+  margin: 0;
+  padding: 6px 24px;
+  color: #f4e4af;
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.tv-due {
+  margin: 0;
+  padding: 4px 24px;
+  color: rgba(242, 239, 233, 0.72);
+  font-size: 24px;
+}
+
+/* 720p-Fernseher: weniger Rahmen, mehr Haus. */
+@media (max-height: 820px) and (min-width: 901px) {
+  .tv-root {
+    padding: 18px 26px;
+    gap: 8px;
+  }
+
+  .tv-weekbar {
+    display: none;
+  }
+
+  .tv-header {
+    gap: 8px;
+  }
+
+  .tv-due {
+    padding: 0;
+    font-size: 28px;
+  }
+
+  .tvx-main {
+    min-height: 0;
+  }
+
+  .tvx-house {
+    height: 100%;
+  }
+}
+
+/* Haus und Hinweis bilden eine Zeile im TV-Raster, damit nichts überlappt. */
+.tvx-body {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.8vmin, 10px);
+  min-height: 0;
+}
+
+.tvx-body > .tvx-main {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tv-pending {
+  padding: 0 2px;
+}
+
+/* Enge TV-Höhen: keine rechte Personenspalte, das Haus bekommt die Fläche. */
+@media (max-height: 820px) and (min-width: 901px) {
+  .tvx-body,
+  .tvx-main {
+    overflow: hidden;
+  }
+
+  .tvx-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tvx-rail {
+    display: none;
+  }
+}
+
+/* Die Hauszeile füllt die Höhe, die der Fernseher übrig lässt. */
+.tvx-main {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* Feste Rasterplätze: auch wenn die Wochenleiste auf 720p wegfällt, bleiben
+   Haus und Fußzeile in ihrer Zeile. */
+.tv-root > .tv-header { grid-row: 1; }
+.tv-root > .tv-weekbar { grid-row: 2; }
+.tv-root > .tvx-body { grid-row: 3; }
+.tv-root > .tv-footer { grid-row: 4; }
+
+/* Wenige Räume = große Kacheln: dann passt der Name auch am 1280er-TV. */
+.tvx-floor--few .tvx-label--compact .tvx-name {
+  display: block;
+}
+
+@media (max-width: 1500px) {
+  .tvx-floor--few .tvx-name {
+    font-size: 20px;
+  }
+}
+
+/* Bestätigungszahl sitzt im Hauskopf, nicht als eigene Zeile. */
+.tvx-house__side .tv-pending {
+  margin: 0;
+  padding: 0;
+  text-align: right;
+  font-size: 28px;
+  line-height: 1.1;
+}
