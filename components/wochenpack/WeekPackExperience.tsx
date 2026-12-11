@@ -26,6 +26,13 @@ type DrawResponse = {
   pack: WeekPackView;
   revealedIndex: number;
   reel: ReelEntry[] | null;
+  newStage?: boolean;
+};
+
+type SwapResponse = {
+  pack: WeekPackView;
+  newStage: boolean;
+  cost: number;
 };
 
 function clamp(value: number, min: number, max: number): number {
@@ -211,6 +218,7 @@ export default function WeekPackExperience({
   autoRef.current = auto;
   const [fromFan, setFromFan] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [glow, setGlow] = useState(false);
   const [pending, startTransition] = useTransition();
   const busyRef = useRef(false);
   const openTimer = useRef<number | null>(null);
@@ -218,6 +226,18 @@ export default function WeekPackExperience({
   const openingRef = useRef(false);
   const week = pack.weekKey.split("-W")[1];
   const card = pack.cards[selected];
+  const swapLabel = pack.freeSwapUsed
+    ? pack.paidSwapUsed
+      ? "Kein Umtausch mehr"
+      : "Umtausch 10 Taler"
+    : "Umtausch frei";
+  const canSwap = !locked && !pack.paidSwapUsed;
+
+  useEffect(() => {
+    if (!glow) return;
+    const timer = window.setTimeout(() => setGlow(false), 1900);
+    return () => window.clearTimeout(timer);
+  }, [glow, card?.id]);
 
   useEffect(() => {
     return () => {
@@ -246,6 +266,7 @@ export default function WeekPackExperience({
       const data = (await response.json()) as DrawResponse;
       setPack(data.pack);
       setSelected(data.revealedIndex);
+      setGlow(Boolean(data.newStage));
       setFromFan(false);
       if (!data.reel) {
         setPhase("fan");
@@ -314,6 +335,31 @@ export default function WeekPackExperience({
     stopTimer.current = window.setTimeout(() => setPhase("card"), reduced ? 0 : STOP_HOLD);
   }, []);
 
+  const swapCard = async () => {
+    if (!card || busy || !canSwap) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/weekpack/swap", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cardId: card.id, boxId }),
+      });
+      const data = (await response.json()) as SwapResponse & { error?: string };
+      if (!response.ok) throw new Error(data.error ?? "swap failed");
+      setPack(data.pack);
+      setGlow(data.newStage);
+    } catch (swapError) {
+      setError(
+        swapError instanceof Error
+          ? swapError.message
+          : "Der Umtausch wurde nicht gespeichert.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const planDay = (dayIndex: number) => {
     if (!card || card.dayIndex === dayIndex) return;
     const oldDay = card.dayIndex;
@@ -353,6 +399,13 @@ export default function WeekPackExperience({
           {phase === "fan" || showCounter ? `${pack.revealedCount} / 7` : "0 / 7"}
         </span>
       </header>
+
+      {phase !== "shelf" && phase !== "opening" ? (
+        <p className="kpack__options">
+          Zeit: {pack.timeBudget === null ? "egal" : `${pack.timeBudget} Min.`}
+          {pack.leftovers.length > 0 ? ` · Reste: ${pack.leftovers.join(", ")}` : ""}
+        </p>
+      ) : null}
 
       {error ? (
         <p className="kpack__error" role="alert">
@@ -436,9 +489,17 @@ export default function WeekPackExperience({
           <p className="kpack__eyebrow">
             {fromFan ? "Deine Karte" : `Zug ${selected + 1} von 7`}
           </p>
-          <DishCard key={card.id} card={card} peopleCount={peopleCount} />
+          <DishCard key={card.id} card={card} peopleCount={peopleCount} glow={glow} />
           <DayBand pack={pack} card={card} pending={pending} onPlan={planDay} />
           <div className="kpack__actions">
+            <button
+              type="button"
+              className="kpack__swap"
+              onClick={() => void swapCard()}
+              disabled={busy || !canSwap}
+            >
+              {swapLabel}
+            </button>
             {fromFan ? (
               <button type="button" className="kpack__primary" onClick={() => setPhase("fan")}>
                 ‹ Fächer
@@ -494,6 +555,7 @@ export default function WeekPackExperience({
                   onClick={() => {
                     const position = pack.cards.findIndex((candidate) => candidate.id === entry.id);
                     setSelected(Math.max(0, position));
+                    setGlow(false);
                     setFromFan(true);
                     setPhase("card");
                   }}

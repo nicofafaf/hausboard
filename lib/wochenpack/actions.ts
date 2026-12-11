@@ -2,10 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { prisma } from "../db";
 import { requireFamily } from "../auth";
 import { publishChange } from "../events";
 import { startOfIsoWeek, todayKey, weekKeyOf } from "../date";
 import { ensureWeekPack, getWeekPack, lockWeekPack, setWeekPackDay } from "./store";
+import { normalizeLeftovers, normalizeTimeBudget } from "./preferences";
 import { BOXES, type BoxId } from "./stages";
 import { sendShoppingReadyPush } from "@/lib/push/scheduler";
 
@@ -36,17 +38,43 @@ export async function planWeekPackDayAction(formData: FormData): Promise<void> {
 }
 
 export async function buyWeekPackAction(formData: FormData): Promise<void> {
-  const viewer = await requireFamily();
-  const week = currentWeek();
+  await requireFamily();
   const boxId = String(formData.get("boxId") ?? "") as BoxId;
   const box = BOXES.find((entry) => entry.id === boxId);
   if (!box || box.price === 0) redirect("/essen/kisten");
-  const existing = await getWeekPack(week.weekKey, boxId);
-  if (!existing) {
-    await ensureWeekPack({ ...week, personId: viewer.personId, boxId });
+  // Erst auf der Detailseite wird gepackt und abgebucht: Zeit und Reste
+  // müssen vor dem Ziehen feststehen.
+  redirect(`/essen/kisten/${boxId}`);
+}
+
+export async function openWeekPackAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const week = currentWeek();
+  const boxId = String(formData.get("boxId") ?? "alltag") as BoxId;
+  const box = BOXES.find((entry) => entry.id === boxId);
+  if (!box) redirect("/essen/kisten");
+  const timeBudget = normalizeTimeBudget(formData.get("timeBudget"));
+  const leftovers = normalizeLeftovers(formData.getAll("leftover").map(String));
+  try {
+    await ensureWeekPack({ ...week, personId: viewer.personId, boxId, timeBudget, leftovers });
+  } catch (error) {
+    const reason =
+      error instanceof Error && error.message.includes("Taler") ? "taler" : "filter";
+    redirect(`/essen/kisten/${boxId}?fehler=${reason}`);
   }
   refresh();
   redirect(`/essen/kisten/${boxId}`);
+}
+
+export async function markRecipeCookedAction(formData: FormData): Promise<void> {
+  await requireFamily();
+  const recipeId = String(formData.get("recipeId") ?? "").slice(0, 80);
+  if (!recipeId) return;
+  await prisma.recipeCollection.updateMany({
+    where: { recipeId },
+    data: { cookedCount: { increment: 1 } },
+  });
+  revalidatePath("/essen/sammlung");
 }
 
 export async function lockWeekPackAction(formData: FormData): Promise<void> {

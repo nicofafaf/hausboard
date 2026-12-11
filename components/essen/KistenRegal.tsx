@@ -87,15 +87,17 @@ export default function KistenRegal({
           <div className="essmodal__panel">
             <p className="essmodal__kicker">{chosen.box.label}</p>
             <h2 className="essmodal__title" id="essmodal-title">
-              {replaces ? "Kiste öffnen und Gericht ersetzen?" : "Kiste öffnen?"}
+              Kiste vorbereiten?
             </h2>
             <p className="essmodal__text">
               {replaces
-                ? `Die Woche ist voll. Das erste Gericht fällt heraus${preview ? `: ${preview}.` : "."} Danach ziehst du sieben neue Gerichte.`
-                : `Sieben Züge für ${chosen.box.price} Taler. Die Taler werden sofort abgebucht.`}
+                ? `Die Woche ist voll${preview ? `, ${preview} steht schon.` : "."} Eine neue Kiste beginnt mit Zeit und Resten.`
+                : "Im nächsten Schritt wählst du Zeit und Reste. Danach zieht die Kiste sieben Gerichte."}
             </p>
             <p className="essmodal__price">
-              {chosen.box.price} Taler · danach {balance - chosen.box.price} Taler
+              {chosen.box.price === 0
+                ? "Gratis · sieben Züge"
+                : `${chosen.box.price} Taler · Abbuchung beim Packen`}
             </p>
             <div className="essmodal__actions">
               <button type="button" className="essmodal__quiet" onClick={() => setConfirm(null)}>
@@ -104,7 +106,7 @@ export default function KistenRegal({
               <form action={buyWeekPackAction}>
                 <input type="hidden" name="boxId" value={chosen.box.id} />
                 <button type="submit" className="essmodal__primary">
-                  {replaces ? "Öffnen und ersetzen" : "Kiste öffnen"}
+                  Weiter
                 </button>
               </form>
             </div>

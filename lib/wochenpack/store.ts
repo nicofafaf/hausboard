@@ -6,13 +6,24 @@ import {
   weekTheme,
   type RecipeRecord,
 } from "./recipes";
-import { BOXES, classifyStage, drawPack, type BoxId, type StageId } from "./stages";
+import {
+  BOXES,
+  STAGE_BY_ID,
+  classifyStage,
+  drawPack,
+  type BoxId,
+  type StageId,
+} from "./stages";
+import { normalizeLeftovers, normalizeTimeBudget } from "./preferences";
+import { recordDrawnRecipes } from "./collection";
 
 export interface WeekPackCardView {
   id: string;
   drawIndex: number;
   dayIndex: number;
   stage: StageId;
+  fitNote: string | null;
+  isNewStage: boolean;
   recipe: RecipeRecord;
 }
 
@@ -26,6 +37,10 @@ export interface WeekPackView {
   active: boolean;
   pricePaid: number;
   revealedCount: number;
+  timeBudget: number | null;
+  leftovers: string[];
+  freeSwapUsed: boolean;
+  paidSwapUsed: boolean;
   openedAt: string | null;
   lockedAt: string | null;
   cards: WeekPackCardView[];
@@ -96,9 +111,21 @@ function toView(row: {
   active: boolean;
   pricePaid: number;
   revealedCount: number;
+  timeBudget: number | null;
+  leftovers: string[];
+  freeSwapUsed: boolean;
+  paidSwapUsed: boolean;
   openedAt: Date | null;
   lockedAt: Date | null;
-  cards: { id: string; drawIndex: number; dayIndex: number; stage: string | null; recipe: RecipeRow }[];
+  cards: {
+    id: string;
+    drawIndex: number;
+    dayIndex: number;
+    stage: string | null;
+    fitNote: string | null;
+    isNewStage: boolean;
+    recipe: RecipeRow;
+  }[];
 }): WeekPackView {
   return {
     id: row.id,
@@ -110,6 +137,10 @@ function toView(row: {
     active: row.active,
     pricePaid: row.pricePaid,
     revealedCount: Math.max(0, Math.min(7, row.revealedCount)),
+    timeBudget: row.timeBudget,
+    leftovers: row.leftovers,
+    freeSwapUsed: row.freeSwapUsed,
+    paidSwapUsed: row.paidSwapUsed,
     openedAt: row.openedAt?.toISOString() ?? null,
     lockedAt: row.lockedAt?.toISOString() ?? null,
     cards: row.cards.map((card) => {
@@ -119,6 +150,8 @@ function toView(row: {
         drawIndex: card.drawIndex,
         dayIndex: card.dayIndex,
         stage: (card.stage as StageId | null) ?? classifyStage(recipe),
+        fitNote: card.fitNote,
+        isNewStage: card.isNewStage,
         recipe,
       };
     }),
@@ -197,20 +230,19 @@ export async function ensureWeekPack(input: {
   personId: string;
   random?: () => number;
   boxId?: BoxId;
+  timeBudget?: number | null;
+  leftovers?: readonly string[];
 }): Promise<WeekPackView> {
   const boxId = input.boxId ?? "alltag";
   const existing = await getWeekPack(input.weekKey, boxId);
   if (existing) return existing;
   const box = BOXES.find((entry) => entry.id === boxId);
   if (!box) throw new Error("Unbekannte Kiste.");
-  if (box.price > 0) {
-    await debitTaler(box.price, `${box.label} für ${input.weekKey}`, `box:${input.weekKey}:${boxId}`);
-  }
 
   const historyKeys = Array.from({ length: 8 }, (_, index) =>
     weekKeyOf(addDays(input.startsOn, -7 * (index + 1))),
   );
-  const [historyRows, recipeRows] = await Promise.all([
+  const [historyRows, recipeRows, people, weekSwaps] = await Promise.all([
     prisma.weekPackCard.findMany({
       where: { pack: { weekKey: { in: historyKeys } } },
       select: { recipeId: true },
@@ -224,44 +256,77 @@ export async function ensureWeekPack(input: {
         timeMinutes: true,
         costCents: true,
         tags: true,
+        ingredients: { select: { name: true }, orderBy: { sortOrder: "asc" } },
       },
     }),
+    prisma.person.findMany({
+      where: { active: true, role: { in: ["ADMIN", "FAMILY"] } },
+      select: { id: true, name: true, allergies: true, dislikes: true },
+    }),
+    prisma.weekPackSwap.count({ where: { pack: { weekKey: input.weekKey } } }),
   ]);
 
+  const timeBudget = normalizeTimeBudget(input.timeBudget);
+  const leftovers = normalizeLeftovers(input.leftovers ?? []);
   const chosen = drawPack(
     recipeRows,
     boxId,
     input.random,
     historyRows.map((row) => row.recipeId),
+    7,
+    { people, timeBudget, leftovers },
   );
   const theme = weekTheme(input.weekKey);
   const active =
     boxId === "alltag" &&
     (await prisma.weekPack.count({ where: { weekKey: input.weekKey, active: true } })) === 0;
 
+  // Erst zeichnen, dann abbuchen: ein leerer Filter kostet keine Taler.
+  if (box.price > 0) {
+    await debitTaler(box.price, `${box.label} für ${input.weekKey}`, `box:${input.weekKey}:${boxId}`);
+  }
+
   try {
-    const created = await prisma.weekPack.create({
-      data: {
-        weekKey: input.weekKey,
-        startsOn: input.startsOn,
-        theme: theme.base,
-        accent: theme.accent,
-        boxId,
-        active,
-        pricePaid: box.price,
-        revealedCount: 0,
-        drawnByPersonId: input.personId,
-        cards: {
-          create: chosen.map((card, index) => ({
-            recipeId: card.recipe.id,
-            drawIndex: index,
-            dayIndex: index,
-            stage: card.stage,
-            sortOrder: index,
-          })),
+    const created = await prisma.$transaction(async (tx) => {
+      const firstStages = await recordDrawnRecipes(
+        tx,
+        chosen.map((card) => ({ recipeId: card.recipe.id, stage: card.stage })),
+      );
+      const marked = new Set<StageId>();
+      return tx.weekPack.create({
+        data: {
+          weekKey: input.weekKey,
+          startsOn: input.startsOn,
+          theme: theme.base,
+          accent: theme.accent,
+          boxId,
+          active,
+          pricePaid: box.price,
+          revealedCount: 0,
+          timeBudget,
+          leftovers,
+          freeSwapUsed: weekSwaps >= 1,
+          paidSwapUsed: weekSwaps >= 2,
+          drawnByPersonId: input.personId,
+          cards: {
+            create: chosen.map((card, index) => {
+              const isNewStage =
+                firstStages.has(card.stage) && !marked.has(card.stage);
+              if (isNewStage) marked.add(card.stage);
+              return {
+                recipeId: card.recipe.id,
+                drawIndex: index,
+                dayIndex: index,
+                stage: card.stage,
+                sortOrder: index,
+                fitNote: card.fitNote ?? null,
+                isNewStage,
+              };
+            }),
+          },
         },
-      },
-      include: PACK_INCLUDE,
+        include: PACK_INCLUDE,
+      });
     });
     return toView(created);
   } catch {
@@ -280,13 +345,17 @@ export async function revealWeekPackCard(input: {
   weekKey: string;
   boxId?: BoxId;
   expectedIndex: number;
-}): Promise<{ pack: WeekPackView; revealedIndex: number }> {
+}): Promise<{ pack: WeekPackView; revealedIndex: number; newStage: boolean }> {
   const boxId = input.boxId ?? "alltag";
   const index = Math.max(0, Math.min(6, Math.trunc(input.expectedIndex)));
   const current = await prisma.weekPack.findUnique({
     where: { weekKey_boxId: { weekKey: input.weekKey, boxId } },
-    select: { openedAt: true },
+    select: {
+      openedAt: true,
+      cards: { where: { drawIndex: index }, select: { id: true, isNewStage: true } },
+    },
   });
+  const nextCard = current?.cards[0] ?? null;
   await prisma.$transaction([
     prisma.weekPack.updateMany({
       where: { weekKey: input.weekKey, boxId: { not: boxId } },
@@ -300,10 +369,17 @@ export async function revealWeekPackCard(input: {
         ...(current?.openedAt ? {} : { openedAt: new Date() }),
       },
     }),
+    ...(nextCard?.isNewStage
+      ? [prisma.weekPackCard.update({ where: { id: nextCard.id }, data: { isNewStage: false } })]
+      : []),
   ]);
   const pack = await getWeekPack(input.weekKey, boxId);
   if (!pack) throw new Error("Wochenpack fehlt.");
-  return { pack, revealedIndex: Math.min(index, pack.revealedCount - 1) };
+  return {
+    pack,
+    revealedIndex: Math.min(index, pack.revealedCount - 1),
+    newStage: Boolean(nextCard?.isNewStage),
+  };
 }
 
 /** Setzt ein Gericht auf einen Tag; das bisherige Gericht tauscht mit. */
@@ -398,4 +474,141 @@ export async function lockWeekPack(input: {
 export async function listWeekPackCards(weekKey: string): Promise<WeekPackCardView[]> {
   const pack = await getWeekPack(weekKey);
   return pack?.cards ?? [];
+}
+
+export type SwapErrorCode = "not_found" | "no_swap" | "no_match" | "taler";
+
+export class WeekPackSwapError extends Error {
+  constructor(
+    public readonly code: SwapErrorCode,
+    message: string,
+  ) {
+    super(message);
+    this.name = "WeekPackSwapError";
+  }
+}
+
+/**
+ * Tauscht genau eine gezogene Karte gegen ein Gericht derselben oder einer
+ * höheren Stufe. Erster Umtausch gratis, zweiter 10 Taler, danach keiner.
+ * Die Sammlung zählt das neue Gericht zusätzlich; das alte bleibt gezogen.
+ */
+export async function swapWeekPackCard(input: {
+  weekKey: string;
+  boxId: BoxId;
+  cardId: string;
+  random?: () => number;
+}): Promise<{ pack: WeekPackView; newStage: boolean; cost: number }> {
+  const pack = await prisma.weekPack.findUnique({
+    where: { weekKey_boxId: { weekKey: input.weekKey, boxId: input.boxId } },
+    include: PACK_INCLUDE,
+  });
+  if (!pack) throw new WeekPackSwapError("not_found", "Kiste nicht gefunden.");
+  const card = pack.cards.find((entry) => entry.id === input.cardId);
+  if (!card || card.drawIndex >= pack.revealedCount) {
+    throw new WeekPackSwapError("not_found", "Dieses Gericht ist noch verdeckt.");
+  }
+  const weekSwaps = await prisma.weekPackSwap.count({
+    where: { pack: { weekKey: input.weekKey } },
+  });
+  const cost = weekSwaps === 0 ? 0 : weekSwaps === 1 ? 10 : null;
+  if (cost === null) {
+    throw new WeekPackSwapError("no_swap", "Für diese Woche ist kein Umtausch mehr frei.");
+  }
+
+  const [people, recipeRows] = await Promise.all([
+    prisma.person.findMany({
+      where: { active: true, role: { in: ["ADMIN", "FAMILY"] } },
+      select: { id: true, name: true, allergies: true, dislikes: true },
+    }),
+    prisma.recipe.findMany({
+      select: {
+        id: true,
+        box: true,
+        group: true,
+        name: true,
+        timeMinutes: true,
+        costCents: true,
+        tags: true,
+        ingredients: { select: { name: true }, orderBy: { sortOrder: "asc" } },
+      },
+    }),
+  ]);
+
+  let drawn;
+  try {
+    drawn = drawPack(
+      recipeRows,
+      input.boxId,
+      input.random,
+      [],
+      1,
+      {
+        people,
+        timeBudget: pack.timeBudget,
+        leftovers: pack.leftovers,
+        skipIds: pack.cards.map((entry) => entry.recipeId),
+        minStage: (card.stage as StageId | null) ?? classifyStage(card.recipe),
+      },
+    )[0];
+  } catch {
+    throw new WeekPackSwapError(
+      "no_match",
+      "Kein passendes Gericht in dieser Stufe gefunden.",
+    );
+  }
+  if (!drawn) throw new WeekPackSwapError("no_match", "Kein passendes Gericht gefunden.");
+
+  const firstStages = await prisma.$transaction(async (tx) => {
+    // Ein Umtausch gilt für die ganze Woche, nicht je Kiste.
+    await tx.weekPack.updateMany({
+      where: { weekKey: input.weekKey },
+      data: cost === 0 ? { freeSwapUsed: true } : { paidSwapUsed: true },
+    });
+
+    if (cost > 0) {
+      const account = await tx.talerAccount.findUnique({ where: { id: "haushalt" } });
+      if (!account || account.balance < cost) {
+        throw new WeekPackSwapError("taler", "Zu wenige Taler für den Umtausch.");
+      }
+      await tx.talerAccount.update({
+        where: { id: "haushalt" },
+        data: { balance: { decrement: cost } },
+      });
+      await tx.talerEntry.create({
+        data: {
+          amount: -cost,
+          reason: `Umtausch ${input.weekKey}`,
+          ref: `swap:${pack.id}:${card.id}`,
+        },
+      });
+    }
+
+    const unlocked = await recordDrawnRecipes(tx, [
+      { recipeId: drawn.recipe.id, stage: drawn.stage },
+    ]);
+    await tx.weekPackCard.update({
+      where: { id: card.id },
+      data: {
+        recipeId: drawn.recipe.id,
+        stage: drawn.stage,
+        fitNote: drawn.fitNote ?? null,
+        isNewStage: unlocked.has(drawn.stage),
+      },
+    });
+    await tx.weekPackSwap.create({
+      data: {
+        packId: pack.id,
+        cardId: card.id,
+        oldRecipeId: card.recipeId,
+        newRecipeId: drawn.recipe.id,
+        cost,
+      },
+    });
+    return unlocked;
+  });
+
+  const next = await getWeekPack(input.weekKey, input.boxId);
+  if (!next) throw new WeekPackSwapError("not_found", "Kiste nicht gefunden.");
+  return { pack: next, newStage: firstStages.has(drawn.stage), cost };
 }

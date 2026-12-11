@@ -46,7 +46,8 @@ export default function AutoSaveForm({
         const target = event.target;
         if (
           target instanceof HTMLInputElement &&
-          ["text", "number"].includes(target.type)
+          ["text", "number"].includes(target.type) &&
+          target.dataset.autosave !== "off"
         ) {
           submit();
         }

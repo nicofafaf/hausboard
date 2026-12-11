@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import WeekPackExperience from "@/components/wochenpack/WeekPackExperience";
+import WeekPackStart from "@/components/wochenpack/WeekPackStart";
 import LiveRefresher from "@/components/ui/LiveRefresher";
 import { prisma } from "@/lib/db";
 import { requireFamily } from "@/lib/auth";
-import { startOfIsoWeek, todayKey, weekKeyOf } from "@/lib/date";
+import { todayKey, weekKeyOf } from "@/lib/date";
 import { BOXES, type BoxId } from "@/lib/wochenpack/stages";
-import { ensureWeekPack, getWeekPack } from "@/lib/wochenpack/store";
+import { getWeekPack } from "@/lib/wochenpack/store";
 import "../../../wochenpack.css";
 
 export const dynamic = "force-dynamic";
@@ -21,21 +22,39 @@ export async function generateMetadata({
   return { title: `${found?.label ?? "Kiste"} · Essen · HausBoard` };
 }
 
-export default async function KistenDetailPage({ params }: { params: Promise<{ box: string }> }) {
-  const viewer = await requireFamily();
+export default async function KistenDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ box: string }>;
+  searchParams: Promise<{ fehler?: string }>;
+}) {
+  await requireFamily();
   const { box } = await params;
+  const { fehler } = await searchParams;
   const found = BOXES.find((entry) => entry.id === box);
   if (!found) notFound();
   const boxId = found.id as BoxId;
   const day = todayKey();
   const weekKey = weekKeyOf(day);
-  const startsOn = startOfIsoWeek(day);
 
-  const pack =
-    boxId === "alltag"
-      ? await ensureWeekPack({ weekKey, startsOn, personId: viewer.personId, boxId })
-      : await getWeekPack(weekKey, boxId);
-  if (!pack) redirect("/essen/kisten");
+  const pack = await getWeekPack(weekKey, boxId);
+  if (!pack) {
+    return (
+      <WeekPackStart
+        boxId={boxId}
+        label={found.label}
+        price={found.price}
+        error={
+          fehler === "taler"
+            ? "Für diese Kiste sind zu wenige Taler im Haushalt."
+            : fehler
+              ? "Mit diesen Vorgaben bleiben zu wenige Gerichte übrig. Bitte Zeit oder Reste ändern."
+              : null
+        }
+      />
+    );
+  }
 
   const peopleCount = await prisma.person.count({
     where: { active: true, role: { in: ["ADMIN", "FAMILY"] } },

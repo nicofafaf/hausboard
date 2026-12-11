@@ -181,6 +181,118 @@
   border: 1px solid var(--line);
 }
 
+.foodchips {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+.foodchips__label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.foodchips__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 26px;
+}
+
+.foodchips__empty {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.foodchips__chip {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px 0 10px;
+  border: 1px solid rgba(201, 162, 39, 0.46);
+  border-radius: 999px;
+  background: rgba(201, 162, 39, 0.1);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.foodchips__chip--allergies {
+  border-color: rgba(179, 56, 47, 0.65);
+  background: rgba(179, 56, 47, 0.13);
+}
+
+.foodchips__chip button {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.foodchips__entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+.foodchips__entry input {
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(11, 13, 16, 0.5);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+.foodchips__entry .btn {
+  min-height: 42px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.foodchips__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.foodchips__suggestions button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.foodchips__suggestions button:hover,
+.foodchips__suggestions button:focus-visible {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.12);
+}
+
+.settings-person__save {
+  justify-self: start;
+  grid-column: 1 / -1;
+}
+
 .settings-actions {
   display: flex;
   flex-wrap: wrap;
@@ -260,6 +372,11 @@
 
   .settings-person__head {
     padding-top: 6px;
+  }
+
+  .settings-person > .foodchips,
+  .settings-person > .settings-person__save {
+    grid-column: 2;
   }
 }
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import AutoSaveForm from "@/components/settings/AutoSaveForm";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
+import FoodChipInput from "@/components/settings/FoodChipInput";
 import DisplaySync from "@/components/settings/DisplaySync";
 import PasskeySettings from "@/components/settings/PasskeySettings";
 import DetailPage from "@/components/shell/DetailPage";
@@ -255,14 +256,31 @@ export default async function SettingsPage({
                         maxLength={10}
                       />
                     </label>
-                    <label className="settings-field">
-                      <span>Abneigungen</span>
-                      <input name="dislikes" defaultValue={profile.dislikes} maxLength={200} />
-                    </label>
-                    <label className="settings-field">
-                      <span>Allergien</span>
-                      <input name="allergies" defaultValue={profile.allergies} maxLength={200} />
-                    </label>
+                    <FoodChipInput
+                      personId={person.id}
+                      kind="dislikes"
+                      label="Abneigungen"
+                      initial={
+                        person.dislikes.length > 0
+                          ? person.dislikes
+                          : profile.dislikes.split(/[,;]/).map((entry) => entry.trim()).filter(Boolean)
+                      }
+                      placeholder="Zutat, z. B. Pilze"
+                    />
+                    <FoodChipInput
+                      personId={person.id}
+                      kind="allergies"
+                      label="Allergien"
+                      initial={
+                        person.allergies.length > 0
+                          ? person.allergies
+                          : profile.allergies.split(/[,;]/).map((entry) => entry.trim()).filter(Boolean)
+                      }
+                      placeholder="Zutat, z. B. Nüsse"
+                    />
+                    <button type="submit" className="btn btn--quiet settings-person__save">
+                      Allergien und Abneigungen speichern
+                    </button>
                     <label className="settings-check">
                       <input
                         type="checkbox"

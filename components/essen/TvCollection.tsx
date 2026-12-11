@@ -1,0 +1,95 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { STAGE_BY_ID, STAGES } from "@/lib/wochenpack/stages";
+import type { CollectionView } from "@/lib/wochenpack/collection";
+import "./collection.css";
+
+const FILTERS = ["alle", ...STAGES.map((stage) => stage.id)] as const;
+
+export default function TvCollection({ view }: { view: CollectionView }) {
+  const router = useRouter();
+  const index = Math.max(0, FILTERS.indexOf(view.stage));
+  const next = FILTERS[(index + 1) % FILTERS.length];
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Enter" || event.key === " " || event.key === "ArrowRight") {
+        event.preventDefault();
+        const params = next === "alle" ? "" : `?stufe=${next}`;
+        router.push(`/tv/essen/sammlung${params}`);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        const previous = FILTERS[(index - 1 + FILTERS.length) % FILTERS.length];
+        const params = previous === "alle" ? "" : `?stufe=${previous}`;
+        router.push(`/tv/essen/sammlung${params}`);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [index, next, router]);
+
+  return (
+    <main className="samtv" aria-label="Sammlung am TV">
+      <header className="samtv__head">
+        <div className="samtv__brand">
+          <span>Sammlung</span>
+          <small>
+            {view.seenRecipes} von {view.totalRecipes} gezogen
+          </small>
+        </div>
+        <nav className="samtv__filters" aria-label="Stufe">
+          {FILTERS.map((filter) => {
+            const active = view.stage === filter;
+            const label = filter === "alle" ? "Alle" : STAGE_BY_ID[filter].word;
+            return (
+              <span
+                key={filter}
+                className={`samtv__filter${active ? " is-active" : ""}`}
+                style={
+                  filter === "alle"
+                    ? undefined
+                    : ({ "--stage": STAGE_BY_ID[filter].color } as React.CSSProperties)
+                }
+              >
+                <i aria-hidden />
+                {label}
+              </span>
+            );
+          })}
+        </nav>
+        <Link className="samtv__back" href="/tv/essen">
+          Kisten ›
+        </Link>
+      </header>
+
+      <div className="samtv__grid">
+        {view.cards.map((card) => {
+          const stage = STAGE_BY_ID[card.stage];
+          return (
+            <article
+              key={card.recipeId}
+              className={`samtv__card${card.seen ? " is-seen" : " is-unseen"}`}
+              style={{ "--stage": stage.color } as React.CSSProperties}
+            >
+              <span className="samtv__stage">{stage.word}</span>
+              <strong className="samtv__name">{card.name}</strong>
+              <span className="samtv__time">
+                {card.timeMinutes === null ? "Zeit offen" : `${card.timeMinutes} Min.`}
+              </span>
+            </article>
+          );
+        })}
+      </div>
+
+      <footer className="samtv__foot">
+        <span>OK: Filter · Pfeiltasten blättern</span>
+        <span>
+          Seite 1 · {view.cards.length} Gerichte
+        </span>
+      </footer>
+    </main>
+  );
+}

@@ -42,6 +42,20 @@ function text(formData: FormData, key: string, max = 200): string {
   return String(formData.get(key) ?? "").trim().slice(0, max);
 }
 
+function listValues(formData: FormData, key: string): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const value of formData.getAll(key)) {
+    const clean = String(value).trim().replace(/\s+/g, " ").slice(0, 40);
+    const folded = clean.toLocaleLowerCase("de-DE");
+    if (!clean || seen.has(folded)) continue;
+    seen.add(folded);
+    result.push(clean);
+    if (result.length >= 12) break;
+  }
+  return result;
+}
+
 export async function saveHouseholdSettingsAction(formData: FormData): Promise<void> {
   await requireAdmin();
   const current = parseHouseholdSettings(await getSetting(HOUSEHOLD_SETTINGS_KEY));
@@ -88,10 +102,12 @@ export async function savePersonSettingsAction(formData: FormData): Promise<void
 
   const profiles = parsePersonProfiles(await getSetting(PERSON_PROFILE_SETTINGS_KEY));
   const color = text(formData, "color", 20);
+  const dislikes = listValues(formData, "dislikes");
+  const allergies = listValues(formData, "allergies");
   profiles[person.id] = {
     color: /^#[0-9a-fA-F]{6}$/.test(color) ? color : profiles[person.id]?.color ?? "#c9a227",
-    dislikes: text(formData, "dislikes", 200),
-    allergies: text(formData, "allergies", 200),
+    dislikes: dislikes.join(", "),
+    allergies: allergies.join(", "),
   };
 
   const birthday = parseBirthday(text(formData, "birthday", 20));
@@ -99,7 +115,7 @@ export async function savePersonSettingsAction(formData: FormData): Promise<void
   await prisma.$transaction(async (tx) => {
     await tx.person.update({
       where: { id: person.id },
-      data: { role, getsReminders: notifications },
+      data: { role, getsReminders: notifications, dislikes, allergies },
     });
     if (person.role !== role) {
       await tx.roleChange.create({

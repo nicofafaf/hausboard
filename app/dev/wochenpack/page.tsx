@@ -47,6 +47,10 @@ const pack: WeekPackView = {
   active: true,
   pricePaid: 0,
   revealedCount: 0,
+  timeBudget: null,
+  leftovers: [],
+  freeSwapUsed: false,
+  paidSwapUsed: false,
   openedAt: null,
   lockedAt: null,
   cards: recipes.map((recipe, index) => ({
@@ -54,6 +58,8 @@ const pack: WeekPackView = {
     drawIndex: index,
     dayIndex: index,
     stage: classifyStage(recipe),
+    fitNote: null,
+    isNewStage: false,
     recipe,
   })),
 };

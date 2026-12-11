@@ -1,3 +1,5 @@
+import { fitRecipe, hasLeftoverMatch, type FoodPerson } from "./preferences";
+
 export const STAGE_ORDER = ["alltag", "beliebt", "besonders", "festessen", "gold"] as const;
 export type StageId = (typeof STAGE_ORDER)[number];
 export type BoxId = "alltag" | "feierabend" | "festtag";
@@ -73,12 +75,23 @@ export interface DrawRecipe {
   timeMinutes: number | null;
   costCents: number | null;
   tags: string;
+  /// Nur für Filter und Resteküche; fehlt in alten Tests absichtlich.
+  ingredients?: { name: string }[];
 }
 
 export interface DrawnCard {
   recipe: DrawRecipe;
   stage: StageId;
   drawIndex: number;
+  fitNote?: string | null;
+}
+
+export interface DrawOptions {
+  people?: readonly FoodPerson[];
+  timeBudget?: number | null;
+  leftovers?: readonly string[];
+  skipIds?: readonly string[];
+  minStage?: StageId | null;
 }
 
 export interface ReelEntry {
@@ -150,14 +163,61 @@ function stagesForBox(boxId: BoxId): StageId[] {
   return STAGE_ORDER.filter((_, index) => STAGE_WEIGHTS[boxId][index] > 0);
 }
 
-function pickStage(random: () => number, boxId: BoxId): StageId {
+function pickStage(
+  random: () => number,
+  boxId: BoxId,
+  available: readonly StageId[] = stagesForBox(boxId),
+): StageId {
   const weights = STAGE_WEIGHTS[boxId];
-  let roll = random() * 100;
-  for (let index = 0; index < STAGE_ORDER.length; index += 1) {
-    roll -= weights[index];
-    if (roll < 0) return STAGE_ORDER[index];
+  const total = available.reduce((sum, stage) => sum + weights[STAGE_ORDER.indexOf(stage)], 0);
+  if (total <= 0) return available[0] ?? STAGE_ORDER[0];
+  let roll = random() * total;
+  for (const stage of available) {
+    roll -= weights[STAGE_ORDER.indexOf(stage)];
+    if (roll < 0) return stage;
   }
-  return STAGE_ORDER[0];
+  return available[available.length - 1] ?? STAGE_ORDER[0];
+}
+
+type DrawPool = {
+  recipe: DrawRecipe;
+  fit: ReturnType<typeof fitRecipe>;
+};
+
+type StagePools = {
+  strictFresh: DrawPool[];
+  strictOld: DrawPool[];
+  looseFresh: DrawPool[];
+  looseOld: DrawPool[];
+};
+
+const EMPTY_FIT: ReturnType<typeof fitRecipe> = {
+  allergyHits: [],
+  dislikeHits: [],
+  dislikePersons: [],
+  note: null,
+};
+
+function takeFromPool(
+  pool: DrawPool[],
+  leftovers: readonly string[],
+  random: () => number,
+): DrawPool | null {
+  if (pool.length === 0) return null;
+  if (leftovers.length === 0) {
+    const [entry] = pool.splice(Math.min(pool.length - 1, Math.floor(random() * pool.length)), 1);
+    return entry ?? null;
+  }
+  const weights = pool.map((entry) => (hasLeftoverMatch(entry.recipe, leftovers) ? 4 : 1));
+  const total = weights.reduce((sum, value) => sum + value, 0);
+  let roll = random() * total;
+  let index = 0;
+  for (; index < pool.length - 1; index += 1) {
+    roll -= weights[index];
+    if (roll < 0) break;
+  }
+  const [entry] = pool.splice(index, 1);
+  return entry ?? null;
 }
 
 /**
@@ -171,39 +231,78 @@ export function drawPack(
   random: () => number = Math.random,
   historyIds: readonly string[] = [],
   count = 7,
+  options: DrawOptions = {},
 ): DrawnCard[] {
-  if (recipes.length < count) throw new Error(`Zu wenige Gerichte: ${recipes.length}`);
   const history = new Set(historyIds);
-  const fresh = new Map<StageId, DrawRecipe[]>();
-  const old = new Map<StageId, DrawRecipe[]>();
+  const skip = new Set(options.skipIds ?? []);
+  const people = options.people ?? [];
+  const leftovers = options.leftovers ?? [];
+  const minOrder = options.minStage ? STAGE_BY_ID[options.minStage].order : 0;
+  const pools = new Map<StageId, StagePools>();
   for (const stage of STAGE_ORDER) {
-    fresh.set(stage, []);
-    old.set(stage, []);
+    pools.set(stage, { strictFresh: [], strictOld: [], looseFresh: [], looseOld: [] });
   }
+
   for (const recipe of recipes) {
+    if (skip.has(recipe.id)) continue;
     const stage = classifyStage(recipe);
-    (history.has(recipe.id) ? old : fresh).get(stage)!.push(recipe);
+    if (STAGE_BY_ID[stage].order < minOrder) continue;
+    if (
+      options.timeBudget !== null &&
+      options.timeBudget !== undefined &&
+      (recipe.timeMinutes === null || recipe.timeMinutes > options.timeBudget)
+    ) {
+      continue;
+    }
+    const fit =
+      people.length === 0
+        ? EMPTY_FIT
+        : fitRecipe((recipe.ingredients ?? []).map((entry) => entry.name), people);
+    if (fit.allergyHits.length > 0) continue;
+    const pool = pools.get(stage)!;
+    const fresh = !history.has(recipe.id);
+    const entry: DrawPool = { recipe, fit };
+    if (fit.dislikePersons.length >= 2) {
+      (fresh ? pool.looseFresh : pool.looseOld).push(entry);
+    } else {
+      (fresh ? pool.strictFresh : pool.strictOld).push(entry);
+    }
   }
-  for (const stage of STAGE_ORDER) {
-    fresh.set(stage, shuffle(fresh.get(stage)!, random));
-    old.set(stage, shuffle(old.get(stage)!, random));
-  }
+
+  const available = () =>
+    stagesForBox(boxId).filter((stage) => {
+      const pool = pools.get(stage);
+      return Boolean(
+        pool &&
+          (pool.strictFresh.length > 0 ||
+            pool.strictOld.length > 0 ||
+            pool.looseFresh.length > 0 ||
+            pool.looseOld.length > 0),
+      );
+    });
 
   const result: DrawnCard[] = [];
   for (let drawIndex = 0; drawIndex < count; drawIndex += 1) {
-    let stage = pickStage(random, boxId);
-    for (let attempt = 0; attempt < 8; attempt += 1) {
-      if ((fresh.get(stage)?.length ?? 0) + (old.get(stage)?.length ?? 0) > 0) break;
-      stage = pickStage(random, boxId);
-    }
-    if ((fresh.get(stage)?.length ?? 0) + (old.get(stage)?.length ?? 0) === 0) {
-      stage = stagesForBox(boxId).find(
-        (candidate) => (fresh.get(candidate)?.length ?? 0) + (old.get(candidate)?.length ?? 0) > 0,
-      ) as StageId;
-    }
-    const recipe = fresh.get(stage)?.pop() ?? old.get(stage)?.pop();
-    if (!recipe) throw new Error("Zu wenige verschiedene Gerichte.");
-    result.push({ recipe, stage, drawIndex });
+    const stages = available();
+    if (stages.length === 0) throw new Error("Zu wenige passende Gerichte.");
+    const stage = pickStage(random, boxId, stages);
+    const pool = pools.get(stage)!;
+    const chosenPool =
+      pool.strictFresh.length > 0
+        ? pool.strictFresh
+        : pool.strictOld.length > 0
+          ? pool.strictOld
+          : pool.looseFresh.length > 0
+            ? pool.looseFresh
+            : pool.looseOld;
+    const picked = takeFromPool(chosenPool, leftovers, random);
+    if (!picked) throw new Error("Zu wenige verschiedene Gerichte.");
+    result.push({
+      recipe: picked.recipe,
+      stage,
+      drawIndex,
+      fitNote: picked.fit.note,
+    });
   }
   return result;
 }

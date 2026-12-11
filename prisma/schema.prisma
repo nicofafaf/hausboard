@@ -34,6 +34,10 @@ model Person {
   deletedAt     DateTime?
   /// 18+-Freigabe für Abendspiele. Wird ausschließlich vom Admin gesetzt.
   adult         Boolean  @default(false)
+  /// Zutaten, gegen die beim Ziehen hart gefiltert wird.
+  allergies     String[] @default([])
+  /// Zutaten, die eine Person nicht mag; ab zwei Personen hart gefiltert.
+  dislikes      String[] @default([])
   createdAt     DateTime @default(now())
 
   // Familien-Code: nur als Hash gespeichert (scrypt), niemals im Klartext.
@@ -513,9 +517,23 @@ model Recipe {
 
   ingredients Ingredient[]
   cards       WeekPackCard[]
+  collection  RecipeCollection?
 
   @@index([box])
   @@index([name])
+}
+
+/// Dauerhafte Sammlung: bleibt auch, wenn eine Woche gelöscht wird.
+model RecipeCollection {
+  recipeId    String   @id
+  recipe      Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  stage       String
+  firstDrawnAt DateTime @default(now())
+  lastDrawnAt  DateTime @default(now())
+  drawCount   Int      @default(0)
+  cookedCount Int      @default(0)
+
+  @@index([stage])
 }
 
 /// Eine Zutat eines Gerichts. `quantityText` bleibt die lesbare Form aus der
@@ -550,6 +568,12 @@ model WeekPack {
   pricePaid       Int      @default(0)
   /// Wie viele der sieben Züge bereits gezeigt wurden. Server-autoritativ.
   revealedCount   Int      @default(0)
+  /// Zeitbudget der Ziehung in Minuten; null = egal.
+  timeBudget      Int?
+  /// Bis zu fünf vorhandene Zutaten, die die Ziehung bevorzugt.
+  leftovers       String[] @default([])
+  freeSwapUsed    Boolean  @default(false)
+  paidSwapUsed    Boolean  @default(false)
   drawnByPersonId String?
   openedAt        DateTime?
   lockedAt        DateTime?
@@ -557,6 +581,7 @@ model WeekPack {
   updatedAt       DateTime @updatedAt
 
   cards WeekPackCard[]
+  swaps WeekPackSwap[]
 
   @@unique([weekKey, boxId])
   @@index([startsOn])
@@ -578,11 +603,30 @@ model WeekPackCard {
   /// alltag | beliebt | besonders | festessen | gold
   stage     String?
   sortOrder Int      @default(0)
+  /// Warum das Gericht nicht für alle passt; null = passt für alle.
+  fitNote   String?
+  /// Erste Ziehung einer Stufe 4 oder 5: kurzer Glanz, danach nie wieder.
+  isNewStage Boolean @default(false)
 
   @@unique([packId, dayIndex])
   @@unique([packId, recipeId])
   @@unique([packId, drawIndex])
   @@index([recipeId])
+}
+
+/// Ein Umtausch je Karte: altes Gericht, neues Gericht und Preis bleiben
+/// nachvollziehbar. Die Sammlung zählt beide Gerichte.
+model WeekPackSwap {
+  id          String   @id @default(cuid())
+  packId      String
+  pack        WeekPack @relation(fields: [packId], references: [id], onDelete: Cascade)
+  cardId      String
+  oldRecipeId String
+  newRecipeId String
+  cost        Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([packId])
 }
 
 /// Gemeinsame Taler-Kasse des Haushalts. Taler werden verdient und ausgegeben,

@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   created: 0,
   balance: 100,
   talerRefs: [] as string[],
+  swaps: [] as any[],
 }));
 
 function recipe(id: string, ingredients: { name: string; amount: number | null; unit: string | null }[]): any {
@@ -54,12 +55,18 @@ function packRow(weekKey: string, recipes: any[], boxId = "alltag") {
     revealedCount: 0,
     openedAt: null,
     lockedAt: null,
+    timeBudget: null,
+    leftovers: [],
+    freeSwapUsed: false,
+    paidSwapUsed: false,
     cards: recipes.map((entry, index) => ({
       id: `card-${weekKey}-${index}`,
       packId: id,
       drawIndex: index,
       dayIndex: index,
       stage: null,
+      fitNote: null,
+      isNewStage: false,
       recipe: entry,
     })),
   };
@@ -86,13 +93,21 @@ vi.mock("../db", () => {
       return row;
     },
     updateMany: async ({ where, data }: any) => {
-      const row = state.packs.get(whereKey(where));
+      const row = where?.id
+        ? [...state.packs.values()].find((entry: any) => entry.id === where.id)
+        : state.packs.get(whereKey(where));
       if (!row) return { count: 0 };
       if (where.revealedCount?.lte !== undefined && row.revealedCount > where.revealedCount.lte) {
         return { count: 0 };
       }
+      if (where.freeSwapUsed === false && row.freeSwapUsed) return { count: 0 };
+      if (where.freeSwapUsed === true && !row.freeSwapUsed) return { count: 0 };
+      if (where.paidSwapUsed === false && row.paidSwapUsed) return { count: 0 };
       if (data.revealedCount !== undefined) row.revealedCount = data.revealedCount;
       if (data.openedAt !== undefined) row.openedAt = row.openedAt ?? data.openedAt;
+      if (data.active !== undefined) row.active = data.active;
+      if (data.freeSwapUsed !== undefined) row.freeSwapUsed = data.freeSwapUsed;
+      if (data.paidSwapUsed !== undefined) row.paidSwapUsed = data.paidSwapUsed;
       return { count: 1 };
     },
     update: async ({ where, data }: any) => {
@@ -122,8 +137,23 @@ vi.mock("../db", () => {
       return card ?? null;
     },
   },
+  person: {
+    findMany: async () => [],
+  },
   recipe: {
     findMany: async () => state.recipes,
+  },
+  recipeCollection: {
+    findMany: async () => [],
+    upsert: async () => null,
+    count: async () => 0,
+  },
+  weekPackSwap: {
+    count: async () => state.swaps.length,
+    create: async ({ data }: any) => {
+      state.swaps.push(data);
+      return data;
+    },
   },
   shoppingItem: {
     findMany: async () => state.shopping.map((entry) => ({ name: entry.name })),
@@ -159,7 +189,13 @@ vi.mock("../db", () => {
   return { prisma: fake };
 });
 
-import { ensureWeekPack, lockWeekPack, revealWeekPackCard, setWeekPackDay } from "./store";
+import {
+  ensureWeekPack,
+  lockWeekPack,
+  revealWeekPackCard,
+  setWeekPackDay,
+  swapWeekPackCard,
+} from "./store";
 import { aggregateIngredients } from "./recipes";
 
 beforeEach(() => {
@@ -169,6 +205,7 @@ beforeEach(() => {
   state.created = 0;
   state.balance = 100;
   state.talerRefs = [];
+  state.swaps = [];
   state.recipes = [
     recipe("r1", [
       { name: "Tomaten", amount: 4, unit: null },
@@ -259,6 +296,36 @@ describe("Wochenpack-Speicher", () => {
     expect(state.balance).toBe(75);
     expect(state.talerRefs).toHaveLength(1);
     expect(state.created).toBe(1);
+  });
+
+  it("tauscht erst gratis, dann für zehn Taler und sperrt danach", async () => {
+    state.recipes = Array.from({ length: 30 }, (_, index) => recipe(`swap-${index}`, []));
+    const pack = await ensureWeekPack({ weekKey: "2026-W50", startsOn: "2026-12-07", personId: "a" });
+    state.packs.get(packKey(pack.weekKey, pack.boxId))!.revealedCount = 7;
+    const cardId = pack.cards[0].id;
+    const first = await swapWeekPackCard({
+      weekKey: pack.weekKey,
+      boxId: "alltag",
+      cardId,
+      random: () => 0.4,
+    });
+    expect(first.cost).toBe(0);
+    expect(first.pack.freeSwapUsed).toBe(true);
+    expect(first.pack.paidSwapUsed).toBe(false);
+
+    const second = await swapWeekPackCard({
+      weekKey: pack.weekKey,
+      boxId: "alltag",
+      cardId,
+      random: () => 0.4,
+    });
+    expect(second.cost).toBe(10);
+    expect(second.pack.paidSwapUsed).toBe(true);
+    expect(state.balance).toBe(90);
+
+    await expect(
+      swapWeekPackCard({ weekKey: pack.weekKey, boxId: "alltag", cardId }),
+    ).rejects.toMatchObject({ code: "no_swap" });
   });
 
   it("tauscht zwei Tage ohne doppelten Tag", async () => {

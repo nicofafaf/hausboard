@@ -1,0 +1,25 @@
+import { forbidden, redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { canSeeTv } from "@/lib/access";
+import { getViewer } from "@/lib/auth";
+import TvCollection from "@/components/essen/TvCollection";
+import { TV_COLLECTION_PAGE_SIZE, loadCollection } from "@/lib/wochenpack/collection";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Sammlung am TV · HausBoard" };
+
+export default async function CollectionTvPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ stufe?: string }>;
+}) {
+  const viewer = await getViewer();
+  if (!viewer) redirect("/tv");
+  if (!canSeeTv(viewer)) forbidden();
+  const params = await searchParams;
+  const view = await loadCollection({
+    stage: params.stufe,
+    pageSize: TV_COLLECTION_PAGE_SIZE,
+  });
+  return <TvCollection view={view} />;
+}

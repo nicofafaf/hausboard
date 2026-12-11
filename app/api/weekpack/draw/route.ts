@@ -102,7 +102,12 @@ export async function POST(request: NextRequest) {
     publishChange();
     const reel = await reelForCard(revealed.pack.cards[revealed.revealedIndex], boxId);
     return NextResponse.json(
-      { pack: revealed.pack, revealedIndex: revealed.revealedIndex, reel },
+      {
+        pack: revealed.pack,
+        revealedIndex: revealed.revealedIndex,
+        reel,
+        newStage: revealed.newStage,
+      },
       { headers: noStore },
     );
   } catch {

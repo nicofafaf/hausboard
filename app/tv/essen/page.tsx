@@ -28,7 +28,12 @@ export default async function EssenTvPage() {
       </header>
       <section className="etv__stage">
         <h1 className="etv__title">Kiste wählen</h1>
-        <p className="etv__hint">Mit den Pfeiltasten wählen, mit OK ziehen.</p>
+        <div className="etv__lead">
+          <p className="etv__hint">Mit den Pfeiltasten wählen, mit OK ziehen.</p>
+          <Link className="etv__collection" href="/tv/essen/sammlung">
+            Sammlung ansehen
+          </Link>
+        </div>
         <div className="etv__grid">
           {boxes.map(({ box, revealed, open, active }) => (
             <Link

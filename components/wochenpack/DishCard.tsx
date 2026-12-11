@@ -19,10 +19,12 @@ export default function DishCard({
   card,
   peopleCount,
   variant = "phone",
+  glow = false,
 }: {
   card: WeekPackCardView;
   peopleCount: number;
   variant?: "phone" | "tv";
+  glow?: boolean;
 }) {
   const [front, setFront] = useState(false);
   const stage = STAGE_BY_ID[card.stage];
@@ -40,7 +42,7 @@ export default function DishCard({
 
   return (
     <article
-      className={`dishcard dishcard--${variant}${front ? " is-front" : ""}`}
+      className={`dishcard dishcard--${variant}${front ? " is-front" : ""}${glow ? " is-new" : ""}`}
       style={{ "--stage": stage.color } as React.CSSProperties}
       aria-live="polite"
     >
@@ -69,7 +71,15 @@ export default function DishCard({
               <span key={tag}>{tag}</span>
             ))}
           </div>
+          <p className={`dishcard__fit${card.fitNote ? " is-limited" : ""}`}>
+            {card.fitNote ?? "passt für alle"}
+          </p>
           <span className="dishcard__shine" aria-hidden />
+          {glow ? (
+            <span className="dishcard__new" aria-hidden>
+              Neu
+            </span>
+          ) : null}
         </div>
       </div>
     </article>
