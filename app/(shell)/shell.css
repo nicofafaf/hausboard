@@ -5521,3 +5521,79 @@ body:has(.tvrev) {
     font-size: 16px;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Paket 34: Wochenstart am Handy, kompakt über der Wochenansicht.     */
+/* ------------------------------------------------------------------ */
+
+.wsblock {
+  display: grid;
+  gap: 5px;
+  padding: 11px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  border-left: 3px solid #c9a227;
+  border-radius: 6px;
+  background: linear-gradient(100deg, rgba(201, 162, 39, 0.07), rgba(20, 24, 29, 0.5) 45%);
+}
+
+.wsblock__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wsblock__eyebrow {
+  margin: 0;
+  color: #c9a227;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.wsblock__range {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.wsblock__row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+}
+
+.wsblock__label {
+  color: rgba(242, 239, 233, 0.55);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wsblock__text {
+  min-width: 0;
+  overflow: hidden;
+  color: #f2efe9;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 1000px) {
+  .wsblock__eyebrow,
+  .wsblock__range,
+  .wsblock__label {
+    font-size: 20px;
+  }
+
+  .wsblock__row {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+
+  .wsblock__text {
+    font-size: 28px;
+  }
+}

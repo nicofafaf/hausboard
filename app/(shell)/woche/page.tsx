@@ -1,6 +1,7 @@
 import Link from "next/link";
 import TaskCard from "@/components/TaskCard";
 import DetailPage from "@/components/shell/DetailPage";
+import WeekStartBlock from "@/components/week/WeekStartBlock";
 import { AREA_NAV } from "@/lib/shell/nav";
 import { buildWeekView } from "@/lib/haushalt/board";
 import { addDays, endOfIsoWeek, startOfIsoWeek, todayKey, weekdayShort } from "@/lib/date";
@@ -17,6 +18,8 @@ import {
 import { wastePickupsBetween } from "@/lib/haushalt/waste";
 import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
 import { requireHouseholdPage } from "@/lib/auth";
+import { now } from "@/lib/clock";
+import { loadWeekStartScreen } from "@/lib/weekStartData";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +27,7 @@ export default async function WeekPage() {
   const viewer = await requireHouseholdPage();
   const viewerId = viewer.personId;
   const dayKey = todayKey();
+  const weekStartScreen = await loadWeekStartScreen(now());
   await ensureWasteTerms({ today: dayKey });
   const snapshot = await loadSnapshot(dayKey);
   const view = buildWeekView(snapshot);
@@ -60,6 +64,8 @@ export default async function WeekPage() {
       activeHref="/woche"
       back={{ href: "/", label: "Heute" }}
     >
+      {weekStartScreen ? <WeekStartBlock view={weekStartScreen} /> : null}
+
       <section className="weekwin">
         <p className="eyebrow">Woche {ranking.weekKey}</p>
         <h1 className="weekwin__name">{winnerNames(ranking.winners)}</h1>

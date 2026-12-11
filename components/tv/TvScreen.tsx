@@ -8,11 +8,13 @@ import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import TvHouse from "@/components/tv/TvHouse";
 import TvAnnouncement from "@/components/tv/TvAnnouncement";
 import TvDayGreeting from "@/components/tv/TvDayGreeting";
+import TvWeekStart from "@/components/tv/TvWeekStart";
 import { logoutTvAction } from "@/lib/authActions";
 import type { TvAmbientTask, TvColumn, TvGuest, TvTask, TvWeekItem } from "@/lib/tv";
 import type { TvAnnouncement as TvAnnouncementView } from "@/lib/tv/announcements";
 import type { TvHouse as TvHouseView } from "@/lib/haushalt/tvHouse";
 import type { ReminderKind } from "@/lib/haushalt/reminders";
+import type { WeekStartScreen } from "@/lib/haushalt/weekStartScreen";
 
 interface TvScreenProps {
   initialTime: string;
@@ -47,6 +49,9 @@ interface TvScreenProps {
   /** Am Tag selbst, einmal pro Tag. */
   dayGreeting?: string | null;
   dayGreetingAllowed?: boolean;
+  /** Sonntag 18:00 bis Montag 06:00: eigener Wochenstart-Bildschirm. */
+  weekStart?: WeekStartScreen | null;
+  weekStartSound?: { enabled: boolean; allowed: boolean; volume: number };
 }
 
 /** Ambient nach 10 Minuten ohne Änderung, stiller Fallback-Refresh jede Minute. */
@@ -116,6 +121,8 @@ export default function TvScreen({
   daysHint = [],
   dayGreeting = null,
   dayGreetingAllowed = false,
+  weekStart = null,
+  weekStartSound = { enabled: false, allowed: false, volume: 0.6 },
 }: TvScreenProps) {
   const router = useRouter();
   const [time, setTime] = useState(initialTime);
@@ -263,6 +270,17 @@ export default function TvScreen({
     const interval = setInterval(() => router.refresh(), FALLBACK_MS);
     return () => clearInterval(interval);
   }, [router]);
+
+  if (weekStart) {
+    return (
+      <TvWeekStart
+        view={weekStart}
+        soundEnabled={weekStartSound.enabled}
+        soundAllowed={weekStartSound.allowed}
+        volume={weekStartSound.volume}
+      />
+    );
+  }
 
   if (ambient) {
     return (

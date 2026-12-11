@@ -6707,3 +6707,277 @@ h1, h2, h3, strong, b {
 .tv-announce--day .tv-announce__text {
   color: #f4e4af;
 }
+
+/* ------------------------------------------------------------------ */
+/* Paket 34: Sonntagscheck am TV – vier Seiten, kein Scrollen.         */
+/* ------------------------------------------------------------------ */
+
+.tvws {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 18px 26px;
+  overflow: hidden;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-size: 28px;
+}
+
+.tvws__head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.4);
+}
+
+.tvws__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font-size: 28px;
+}
+
+.tvws__brand span {
+  color: #c9a227;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tvws__brand strong {
+  color: #f2efe9;
+  font-weight: 600;
+}
+
+.tvws__when {
+  margin: 0 0 0 auto;
+  color: rgba(242, 239, 233, 0.7);
+  font-size: 28px;
+  white-space: nowrap;
+}
+
+.tvws__count {
+  margin: 0;
+  color: #c9a227;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tvws__logout {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid rgba(242, 239, 233, 0.24);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(242, 239, 233, 0.72);
+  font-size: 28px;
+}
+
+.tvws__stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 6px;
+  overflow: hidden;
+}
+
+.tvws__title {
+  margin: 0 0 10px;
+  color: #f2efe9;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.tvws-people {
+  flex: 1;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 4px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvws-person {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) auto;
+  grid-template-areas: "name tasks points";
+  align-items: center;
+  gap: 18px;
+  min-height: 0;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(38, 44, 52, 0.9);
+}
+
+.tvws-person:last-child {
+  border-bottom: 0;
+}
+
+.tvws-person__name {
+  grid-area: name;
+  color: #f2efe9;
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.tvws-person__tasks {
+  grid-area: tasks;
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(242, 239, 233, 0.86);
+  font-size: 28px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tvws-person__points {
+  grid-area: points;
+  text-align: right;
+  color: #c9a227;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tvws-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvws-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(38, 44, 52, 0.9);
+}
+
+.tvws-list__row:last-child {
+  border-bottom: 0;
+}
+
+.tvws-list__name {
+  font-size: 34px;
+}
+
+.tvws-list__meta {
+  margin-left: auto;
+  color: rgba(242, 239, 233, 0.7);
+  font-size: 28px;
+}
+
+.tvws-waste {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 20px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(38, 44, 52, 0.9);
+}
+
+.tvws-waste:last-child {
+  border-bottom: 0;
+}
+
+.tvws-waste__day {
+  color: #c9a227;
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tvws-waste__label {
+  font-size: 34px;
+}
+
+.tvws-days {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 18px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(38, 44, 52, 0.9);
+}
+
+.tvws-days:last-child {
+  border-bottom: 0;
+}
+
+.tvws-days__day {
+  color: #c9a227;
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tvws-days__text {
+  font-size: 32px;
+}
+
+.tvws__quiet {
+  margin: 0;
+  color: rgba(242, 239, 233, 0.72);
+  font-size: 34px;
+}
+
+.tvws__good {
+  margin: auto 0 0;
+  padding-top: 10px;
+  color: #c9a227;
+  font-size: 44px;
+  font-weight: 600;
+}
+
+.tvws__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+}
+
+.tvws__step {
+  min-height: 52px;
+  padding: 0 22px;
+  border: 1px solid rgba(242, 239, 233, 0.24);
+  border-radius: 999px;
+  background: transparent;
+  color: #f2efe9;
+  font-size: 28px;
+}
+
+.tvws__step:disabled {
+  opacity: 0.35;
+}
+
+.tvws__dots {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tvws__dot {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  border-radius: 999px;
+  background: transparent;
+}
+
+.tvws__dot.is-active {
+  background: #c9a227;
+  border-color: #c9a227;
+}

@@ -30,6 +30,7 @@ import {
   TV_ANNOUNCEMENTS_KEY,
 } from "@/lib/tv/announcements";
 import { todayGreeting, weekAheadLines } from "@/lib/tage/days";
+import { loadWeekStartScreen } from "@/lib/weekStartData";
 
 export const dynamic = "force-dynamic";
 
@@ -108,6 +109,15 @@ export default async function TvPage({
   const daysHint = weekAheadLines(specialDays, dayKey);
   const dayGreeting = todayGreeting(specialDays, dayKey);
   const greetingAllowed = minuteOfDay >= 7 * 60 && minuteOfDay < 22 * 60;
+  // Sonntag 18:00 bis Montag 06:00: der Wochenstart übernimmt den Bildschirm.
+  const weekStart = await loadWeekStartScreen(current);
+  const weekStartSound = {
+    enabled: announcementSettings.enabled,
+    allowed:
+      minuteOfDay >= announcementSettings.fromMinute &&
+      minuteOfDay <= announcementSettings.toMinute,
+    volume: announcementSettings.volume,
+  };
 
   return (
     <TvScreen
@@ -136,6 +146,8 @@ export default async function TvPage({
       daysHint={daysHint}
       dayGreeting={dayGreeting}
       dayGreetingAllowed={greetingAllowed}
+      weekStart={weekStart}
+      weekStartSound={weekStartSound}
     />
   );
 }
