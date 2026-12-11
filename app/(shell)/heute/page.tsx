@@ -6,16 +6,19 @@ import ReminderCards from "@/components/reminders/ReminderCards";
 import ScoreStrip from "@/components/ui/ScoreStrip";
 import WasteTeaser from "@/components/waste/WasteTeaser";
 import TaskCard from "@/components/TaskCard";
+import ReminderStrip from "@/components/ui/ReminderStrip";
 import Welcome from "@/components/ui/Welcome";
 import { buildTodayView } from "@/lib/haushalt/board";
+import { weekPackFor } from "@/lib/haushalt/weekPack";
+import { buildReminderStrip } from "@/lib/push/strip";
 import { buildMyTasks } from "@/lib/haushalt/meine";
 import { now } from "@/lib/clock";
 import { buildDailyClose, buildWeekStart, reminderWindow } from "@/lib/haushalt/reminders";
 import { addDays, formatLongDate, todayKey } from "@/lib/date";
 import {
   countJokers,
-  countPendingConfirmations,
   listNotices,
+  listPendingConfirmations,
   listWasteConfirmations,
   listWasteExceptions,
   listWasteSchedules,
@@ -24,7 +27,8 @@ import {
   settlePendingCompletions,
 } from "@/lib/repo";
 import { buildScoreBoard } from "@/lib/haushalt/scores";
-import { buildWasteView, staleWastePickups } from "@/lib/haushalt/waste";
+import { buildWasteView, staleWastePickups, wastePickupsOn } from "@/lib/haushalt/waste";
+import { weekdayIndex } from "@/lib/date";
 import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
 import { LOCKED_MESSAGE, WRONG_CODE_MESSAGE, getViewer } from "@/lib/auth";
 
@@ -61,18 +65,31 @@ export default async function HeutePage({
   const mine = buildMyTasks(snapshot, viewerId, dayKey);
   const people = snapshot.people.filter((person) => person.active);
   const scores = buildScoreBoard(people, await loadScoreEntries(), dayKey);
-  const [pendingCount, jokers, notices] = await Promise.all([
-    countPendingConfirmations(viewerId),
-    countJokers(viewerId),
-    listNotices(3),
-  ]);
+  const [jokers, notices] = await Promise.all([countJokers(viewerId), listNotices(3)]);
   const wasteConfirmations = await listWasteConfirmations(addDays(dayKey, -7), addDays(dayKey, 1));
-  const waste = buildWasteView(
-    await listWasteSchedules(),
-    dayKey,
+  const [wasteSchedules, wasteExceptions, pendingRows] = await Promise.all([
+    listWasteSchedules(),
+    listWasteExceptions(),
+    listPendingConfirmations(viewerId),
+  ]);
+  const waste = buildWasteView(wasteSchedules, dayKey, wasteConfirmations, wasteExceptions);
+  const tomorrow = addDays(dayKey, 1);
+  const wasteTomorrow = wastePickupsOn(
+    wasteSchedules,
+    tomorrow,
     wasteConfirmations,
-    await listWasteExceptions(),
-  );
+    wasteExceptions,
+  )
+    .filter((pickup) => !pickup.confirmation?.putOutAt)
+    .map((pickup) => pickup.label);
+  const nextPack = weekdayIndex(dayKey) === 6 ? weekPackFor(tomorrow, snapshot.people, snapshot.pauses) : null;
+  const strip = buildReminderStrip({
+    dayKey,
+    pendingFrom: pendingRows[0]?.personName ?? null,
+    wasteTomorrow,
+    openTaskCount: mine.today.length,
+    weekPackMine: nextPack?.personId === viewerId,
+  });
   const staleWaste = staleWastePickups(wasteConfirmations, dayKey);
   const reminder = reminderWindow(now());
   const weeklyReminder =
@@ -91,6 +108,8 @@ export default async function HeutePage({
       activeHref="/"
       back={{ href: "/", label: "Bühne" }}
     >
+      {strip ? <ReminderStrip text={strip.text} href={strip.href} /> : null}
+
       <section className="hero">
         <p className="eyebrow">
           {view.weekKey} · {view.rangeLabel}
@@ -106,15 +125,6 @@ export default async function HeutePage({
       <ReminderCards weekly={weeklyReminder} daily={dailyReminder} />
 
       <ScoreStrip scores={scores} viewerId={viewerId} />
-
-      {pendingCount > 0 ? (
-        <Link className="confirm-banner" href="/bestaetigen">
-          <strong>
-            {pendingCount === 1 ? "1 wartet auf Bestätigung" : `${pendingCount} warten auf Bestätigung`}
-          </strong>
-          <span>Ansehen</span>
-        </Link>
-      ) : null}
 
       <WasteTeaser view={waste} dayKey={dayKey} openPickups={staleWaste} />
 

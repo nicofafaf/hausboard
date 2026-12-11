@@ -2,15 +2,14 @@ import Link from "next/link";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import DetailPage from "@/components/shell/DetailPage";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
-import FeedAddress from "@/components/settings/FeedAddress";
+import PushPrefsForm from "@/components/settings/PushPrefsForm";
 import LightToggle from "@/components/ui/LightToggle";
 import PushToggle from "@/components/ui/PushToggle";
 import { AREA_NAV } from "@/lib/shell/nav";
 import { logoutAction } from "@/lib/authActions";
 import { requireFamily } from "@/lib/auth";
-import { getSetting, listPeople } from "@/lib/repo";
-import { WASTE_FEED_TOKEN_KEY } from "@/lib/haushalt/wasteFeed";
-import { rotateWasteFeedTokenAction } from "@/lib/haushalt/wasteActions";
+import { getPushPrefs, getSetting, listPeople } from "@/lib/repo";
+import { CALENDAR_TOKEN_KEY } from "@/lib/kalender/config";
 import "@/components/settings/codechange.css";
 import "./einstellungen.css";
 
@@ -30,7 +29,10 @@ export default async function SettingsPage({
   );
   const avatarSeed = familyPeople.find((person) => person.id === viewer.personId)?.avatarSeed ?? null;
   const publicKey = process.env.VAPID_PUBLIC_KEY?.trim() || null;
-  const token = await getSetting(WASTE_FEED_TOKEN_KEY);
+  const [token, prefs] = await Promise.all([
+    getSetting(CALENDAR_TOKEN_KEY),
+    getPushPrefs(viewer.personId),
+  ]);
 
   return (
     <DetailPage
@@ -59,30 +61,28 @@ export default async function SettingsPage({
         </section>
 
         <section className="panel">
-          <h2 className="panel__title">Müll im Kalender</h2>
-          {token ? (
-            <>
-              <FeedAddress token={token} />
-              <div className="settings__row">
-                <form action={rotateWasteFeedTokenAction}>
-                  <button type="submit" className="btn btn--quiet">
-                    Neuen Link erzeugen
-                  </button>
-                </form>
-              </div>
-            </>
-          ) : (
-            <div className="settings__row">
-              <form action={rotateWasteFeedTokenAction}>
-                <button type="submit" className="btn">
-                  Kalender-Link erzeugen
-                </button>
-              </form>
-            </div>
-          )}
+          <h2 className="panel__title">Kalender</h2>
+          <div className="settings__row">
+            <Link className="btn" href="/kalender">
+              {token ? "Adresse öffnen" : "Adresse erzeugen"}
+            </Link>
+          </div>
         </section>
 
-        {publicKey ? <PushToggle publicKey={publicKey} /> : null}
+        <section className="panel">
+          <h2 className="panel__title">Aufs Handy</h2>
+          <p className="panel__meta">Teilen → Zum Home-Bildschirm.</p>
+        </section>
+
+        {publicKey ? (
+          <>
+            <PushToggle publicKey={publicKey} />
+            <section className="panel">
+              <h2 className="panel__title">Was und wann</h2>
+              <PushPrefsForm prefs={prefs} />
+            </section>
+          </>
+        ) : null}
 
         <section className="panel">
           <h2 className="panel__title">Figur</h2>

@@ -101,7 +101,20 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
         throw new Error("Das Gerät konnte nicht angemeldet werden.");
       }
       setState("on");
-      setMessage("Erinnerungen sind auf diesem Gerät aktiv.");
+
+      const saved = (await response.json().catch(() => null)) as { id?: string } | null;
+      const test = await fetch("/api/push/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: saved?.id }),
+      })
+        .then((result) => result.json().catch(() => null))
+        .catch(() => null);
+      setMessage(
+        test?.ok
+          ? "Testmeldung gesendet."
+          : `Testmeldung nicht zugestellt${test?.error ? `: ${test.error}` : "."}`,
+      );
     } catch (error) {
       setState("error");
       setMessage(error instanceof Error ? error.message : "Das hat nicht geklappt.");
@@ -138,10 +151,7 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
     <section className="panel push">
       <p className="eyebrow">Benachrichtigungen</p>
       <h2 className="panel__title">Erinnerungen auf diesem Gerät</h2>
-      <p className="panel__meta">
-        Wochenstart und Tagesabschluss, höchstens einmal pro Tag. Nur zwischen 18:00 und 21:00,
-        niemals nachts – und ohne Aufgaben-Titel auf dem Sperrbildschirm.
-      </p>
+      <p className="panel__meta">Höchstens einmal pro Tag und Anlass. Ohne Aufgabentitel.</p>
 
       <div className="push__status" aria-live="polite">
         {state === "loading" ? <p className="push__line">Prüfe dieses Gerät …</p> : null}
@@ -155,10 +165,7 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
           </p>
         ) : null}
         {state === "ios" ? (
-          <p className="push__line">
-            Auf dem iPhone zuerst über „Teilen“ → „Zum Home-Bildschirm“ installieren. Danach
-            lässt sich Push hier aktivieren.
-          </p>
+          <p className="push__line">Teilen → Zum Home-Bildschirm. Dann hier einschalten.</p>
         ) : null}
         {state === "denied" ? (
           <p className="push__line">
@@ -189,14 +196,11 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
             ? "Einen Moment …"
             : state === "on"
               ? "Dieses Gerät abmelden"
-              : "Erinnerungen aktivieren"}
+              : "Benachrichtigungen einschalten"}
         </button>
       ) : null}
 
-      <p className="panel__hint">
-        Push gilt pro Gerät und Person. Beim Abmelden von HausBoard wird das Abo nicht
-        automatisch entfernt – hier lässt es sich jederzeit ausschalten.
-      </p>
+      <p className="panel__hint">Gilt pro Gerät und Person.</p>
     </section>
   );
 }

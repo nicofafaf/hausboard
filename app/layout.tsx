@@ -31,6 +31,23 @@ export const metadata: Metadata = {
     capable: true,
     title: "HausBoard",
     statusBarStyle: "black-translucent",
+    startupImage: [
+      {
+        url: "/icons/splash-1170x2532.png",
+        media:
+          "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)",
+      },
+      {
+        url: "/icons/splash-1284x2778.png",
+        media:
+          "(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)",
+      },
+      {
+        url: "/icons/splash-1290x2796.png",
+        media:
+          "(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)",
+      },
+    ],
   },
   other: { "apple-mobile-web-app-capable": "yes" },
   icons: {

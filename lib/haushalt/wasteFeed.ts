@@ -3,24 +3,17 @@
  * die Termine auch ohne HausBoard im Handy-Kalender stehen – inklusive
  * Erinnerung am Vorabend. Keine Aufgaben, keine privaten Bereiche.
  */
-import { randomBytes, timingSafeEqual } from "node:crypto";
 import { addDays, type DayKey } from "../date";
+import { newUrlToken, tokensMatch } from "../tokens";
 import type { WastePickup } from "./waste";
 
 export const WASTE_FEED_TOKEN_KEY = "waste_feed_token";
 
-/** 32 zufällige Bytes, url-safe – als Pfadbestandteil gut lesbar. */
 export function newFeedToken(): string {
-  return randomBytes(24).toString("base64url");
+  return newUrlToken();
 }
 
-/** Vergleicht zwei Token ohne frühen Abbruch (kein Zeitkanal). */
-export function tokensMatch(expected: string, given: string): boolean {
-  const a = Buffer.from(expected, "utf8");
-  const b = Buffer.from(given, "utf8");
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
-}
+export { tokensMatch };
 
 function icsDate(key: DayKey): string {
   return key.replaceAll("-", "");

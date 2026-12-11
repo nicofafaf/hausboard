@@ -44,6 +44,7 @@ model Person {
   onUseRequests     OnUseRequest[]
   shoppingItems     ShoppingItem[]
   pushSubscriptions PushSubscription[]
+  pushPref          PushPref?
   wastePutOuts      WasteConfirmation[] @relation("WastePutOut")
   wasteBroughtIns   WasteConfirmation[] @relation("WasteBroughtIn")
   wasteClaims       WasteConfirmation[] @relation("WasteClaimed")
@@ -181,21 +182,39 @@ model PushSubscription {
   auth       String
   personId   String
   person     Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
-  userAgent  String?
-  createdAt  DateTime @default(now())
-  lastSeenAt DateTime @default(now())
+  userAgent     String?
+  createdAt     DateTime  @default(now())
+  lastSeenAt    DateTime  @default(now())
+  /// Letzter Zustellversuch: Erfolg oder Fehler, damit der Test ehrlich bleibt.
+  lastSuccessAt DateTime?
+  lastError     String?
 
   @@index([personId])
 }
 
-/// Einmal pro Tag und Erinnerungsart versenden, auch nach einem Neustart.
-model PushRun {
-  id     String   @id @default(cuid())
-  dayKey String
-  kind   String
-  sentAt DateTime @default(now())
+/// Erinnerungs-Einstellungen je Person: Uhrzeit und vier Anlässe.
+model PushPref {
+  personId  String   @id
+  person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  /// Minuten seit Mitternacht in Europe/Berlin; Vorgabe 19:00 = 1140.
+  minute    Int      @default(1140)
+  tasks     Boolean  @default(true)
+  waste     Boolean  @default(true)
+  weekPack  Boolean  @default(true)
+  confirm   Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}
 
-  @@unique([dayKey, kind])
+/// Einmal pro Tag, Anlass und Person versenden, auch nach einem Neustart.
+/// "system" ist die alte, haushaltsweite Marke aus früheren Läufen.
+model PushRun {
+  id       String   @id @default(cuid())
+  dayKey   String
+  kind     String
+  personId String   @default("system")
+  sentAt   DateTime @default(now())
+
+  @@unique([dayKey, kind, personId])
 }
 
 /// Müllplan: ein Rhythmus pro Müllart, verankert an einem bekannten Termin –

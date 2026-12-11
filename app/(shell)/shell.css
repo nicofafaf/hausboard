@@ -4137,3 +4137,75 @@ body:has(.stage) .footer {
   font-size: 15px;
   cursor: pointer;
 }
+
+/* Ruhiger Erinnerungsstreifen: eine Zeile, ein Ziel. */
+.reminderstrip {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 12px;
+  background: rgba(201, 162, 39, 0.07);
+  color: #f2efe9;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+/* Einstellungen: vier Schalter und eine Uhrzeit. */
+.pushprefs {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.pushprefs__time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.pushprefs__time input {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid rgba(242, 239, 233, 0.2);
+  border-radius: 10px;
+  background: none;
+  color: #f2efe9;
+  font: inherit;
+}
+
+.pushprefs__kinds {
+  display: grid;
+  gap: 2px;
+}
+
+.pushprefs__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.pushprefs__row input {
+  width: 22px;
+  height: 22px;
+  accent-color: #c9a227;
+}
+
+.pushprefs .btn {
+  justify-self: start;
+  min-height: 44px;
+}
+
+@media (min-width: 1000px) {
+  .reminderstrip,
+  .pushprefs__time,
+  .pushprefs__row {
+    font-size: 28px;
+  }
+}

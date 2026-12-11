@@ -1,19 +1,28 @@
 import * as webpush from "web-push";
 import { prisma } from "../db";
-import { addDays } from "../date";
-import { buildDailyClose, buildWeekStart, berlinTime, reminderWindow } from "../haushalt/reminders";
+import { addDays, weekdayIndex } from "../date";
+import { berlinTime } from "../haushalt/reminders";
+import { buildMyTasks } from "../haushalt/meine";
+import { weekPackFor } from "../haushalt/weekPack";
 import { listWasteConfirmations, listWasteExceptions, listWasteSchedules, loadSnapshot } from "../repo";
-import { isHazardousWaste, wasteLabelText, wastePickupsOn } from "../haushalt/waste";
+import { isHazardousWaste, wastePickupsOn } from "../haushalt/waste";
 import { getVapidConfig } from "./config";
-import { buildPushMessage, isPushWindow } from "./messages";
+import { buildPushDrafts, type PushDraft } from "./notifications";
+import { enabledKinds, isDueAt, normalizeMinute, type PushPrefs } from "./prefs";
 
 /**
- * Ein Versandlauf: höchstens eine Nachricht pro Erinnerungsart und Tag.
- * Push ist bewusst leise – nur zwischen 18:00 und 21:00, nie in der Nacht.
+ * Ein Versandlauf. Jede Person bekommt ihre Anlässe zu ihrer Uhrzeit, je Tag
+ * und Anlass höchstens einmal. Der Lauf ist pro Person markiert, damit drei
+ * Geräte im Haushalt nicht nur eine Nachricht auslösen.
  */
 export interface PushTickResult {
   sent: number;
-  reason?: "not-configured" | "outside-window" | "no-reminder" | "already-sent" | "no-subscribers";
+  failed: number;
+  reason?:
+    | "not-configured"
+    | "no-reminder"
+    | "already-sent"
+    | "no-subscribers";
 }
 
 let vapidReady = false;
@@ -28,119 +37,182 @@ function prepareWebPush(): boolean {
   return true;
 }
 
+function errorStatus(error: unknown): number {
+  if (typeof error === "object" && error !== null && "statusCode" in error) {
+    return Number((error as { statusCode?: unknown }).statusCode);
+  }
+  return 0;
+}
+
+async function sendTo(
+  subscription: { id: string; endpoint: string; p256dh: string; auth: string },
+  payload: PushDraft,
+): Promise<boolean> {
+  try {
+    await webpush.sendNotification(
+      {
+        endpoint: subscription.endpoint,
+        keys: { p256dh: subscription.p256dh, auth: subscription.auth },
+      },
+      JSON.stringify(payload),
+      { TTL: 60 * 60 * 4 },
+    );
+    await prisma.pushSubscription
+      .update({
+        where: { id: subscription.id },
+        data: { lastSeenAt: new Date(), lastSuccessAt: new Date(), lastError: null },
+      })
+      .catch(() => undefined);
+    return true;
+  } catch (error) {
+    const status = errorStatus(error);
+    console.warn(
+      `Push nicht zugestellt (${status || "Netzwerk"}):`,
+      subscription.endpoint.slice(0, 60),
+      error instanceof Error ? error.message : error,
+    );
+    if (status === 404 || status === 410) {
+      await prisma.pushSubscription.deleteMany({ where: { id: subscription.id } }).catch(() => undefined);
+    } else {
+      await prisma.pushSubscription
+        .update({
+          where: { id: subscription.id },
+          data: { lastError: `${status || "Netzwerk"}: ${error instanceof Error ? error.message : "Fehler"}`.slice(0, 300) },
+        })
+        .catch(() => undefined);
+    }
+    return false;
+  }
+}
+
+/** Testmeldung an genau dieses Gerät. Ergebnis wird ehrlich zurückgegeben. */
+export async function sendTestPush(subscriptionId: string): Promise<{
+  ok: boolean;
+  status?: number;
+  error?: string;
+}> {
+  if (!prepareWebPush()) return { ok: false, error: "VAPID-Schlüssel fehlen." };
+  const subscription = await prisma.pushSubscription.findUnique({ where: { id: subscriptionId } });
+  if (!subscription) return { ok: false, error: "Abo nicht gefunden." };
+
+  const dayKey = berlinTime().dayKey;
+  const ok = await sendTo(subscription, {
+    kind: "tasks",
+    title: "HausBoard",
+    body: "Testmeldung",
+    tag: `hb-test-${dayKey}`,
+    url: "/",
+  });
+  if (ok) return { ok: true };
+  const fresh = await prisma.pushSubscription
+    .findUnique({ where: { id: subscriptionId }, select: { lastError: true } })
+    .catch(() => null);
+  return { ok: false, error: fresh?.lastError ?? "Zustellung fehlgeschlagen." };
+}
+
 export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickResult> {
-  if (!prepareWebPush()) return { sent: 0, reason: "not-configured" };
+  if (!prepareWebPush()) return { sent: 0, failed: 0, reason: "not-configured" };
 
   const { dayKey, minuteOfDay } = berlinTime(nowDate);
-  if (!isPushWindow(minuteOfDay)) return { sent: 0, reason: "outside-window" };
-
-  const reminder = reminderWindow(nowDate);
-  if (!reminder) return { sent: 0, reason: "no-reminder" };
-
+  const snapshot = await loadSnapshot(dayKey);
   const tomorrow = addDays(dayKey, 1);
-  const [wasteRows, tomorrowConfirmations, wasteExceptions] = await Promise.all([
+
+  const [prefRows, subscriptions, wasteRows, tomorrowConfirmations, exceptions] = await Promise.all([
+    prisma.pushPref.findMany(),
+    prisma.pushSubscription.findMany({
+      include: { person: { select: { id: true, name: true, role: true, active: true } } },
+    }),
     listWasteSchedules(),
     listWasteConfirmations(tomorrow, tomorrow),
     listWasteExceptions(),
   ]);
-  // Schon bestätigte Tonnen nicht noch einmal anmahnen. Schadstoffe laufen
-  // bewusst nicht am Abend davor mit – dafür gibt es eine Woche vorher den
-  // Sammelstellen-Hinweis auf der Müllseite und am TV.
-  const wasteTomorrow = wastePickupsOn(
-    wasteRows,
-    tomorrow,
-    tomorrowConfirmations,
-    wasteExceptions,
-  ).filter((pickup) => !pickup.confirmation?.putOutAt && !isHazardousWaste(pickup.kind));
-  const wasteLabels = wasteTomorrow.map((pickup) => pickup.label);
 
-  const alreadySent = await prisma.pushRun.findUnique({
-    where: { dayKey_kind: { dayKey, kind: reminder.kind } },
+  const prefsById = new Map<string, PushPrefs>(prefRows.map((row) => [row.personId, row]));
+  const activeSubs = subscriptions.filter(
+    (subscription) => subscription.person.active && subscription.person.role !== "GUEST",
+  );
+  if (activeSubs.length === 0) return { sent: 0, failed: 0, reason: "no-subscribers" };
+
+  const wasteLabels = wastePickupsOn(wasteRows, tomorrow, tomorrowConfirmations, exceptions)
+    .filter((pickup) => !pickup.confirmation?.putOutAt && !isHazardousWaste(pickup.kind))
+    .map((pickup) => pickup.label);
+  const uniqueWaste = [...new Set(wasteLabels)];
+
+  const pendingRows = await prisma.taskCompletion.findMany({
+    where: { status: "PENDING", task: { scope: "SHARED", area: { type: "SHARED" } } },
+    select: { personId: true, person: { select: { name: true } } },
+    orderBy: { reportedAt: "asc" },
   });
-  if (alreadySent) return { sent: 0, reason: "already-sent" };
 
-  const subscriptions = await prisma.pushSubscription.findMany({
-    include: { person: { select: { id: true, name: true, active: true } } },
-  });
-  const active = subscriptions.filter((subscription) => subscription.person.active);
-  if (active.length === 0) return { sent: 0, reason: "no-subscribers" };
-
-  // Erst den Lauf beanspruchen, dann senden: parallele Instanzen erzeugen
-  // keine doppelten Nachrichten. Ein Absturz nach dem Anspruch ist bewusst
-  // lieber ein ausgefallener als ein doppelter Abend.
-  try {
-    await prisma.pushRun.create({ data: { dayKey, kind: reminder.kind } });
-  } catch {
-    return { sent: 0, reason: "already-sent" };
-  }
-
-  const snapshot = await loadSnapshot(dayKey);
-  const weekStart = reminder.kind === "wochenstart" ? buildWeekStart(snapshot, dayKey) : null;
+  const weekPack = weekdayIndex(dayKey) === 6 ? weekPackFor(tomorrow, snapshot.people, snapshot.pauses) : null;
 
   let sent = 0;
-  for (const subscription of active) {
-    let message;
-    if (reminder.kind === "tagesabschluss") {
-      const daily = buildDailyClose(snapshot, subscription.personId);
-      // Auch ohne offene Aufgabe erinnern, wenn morgen Müll raus muss.
-      if (daily.total === 0 && wasteLabels.length === 0) continue;
-      message = buildPushMessage({
-        kind: "tagesabschluss",
-        dayKey,
-        openCount: daily.total,
-        wasteTomorrow: wasteLabels,
-      });
-    } else {
-      message = buildPushMessage({
-        kind: "wochenstart",
-        dayKey,
-        assigneeName: weekStart?.assigneeName ?? null,
-        wasteTomorrow: wasteLabels,
-      });
-    }
+  let failed = 0;
+  let due = 0;
 
-    try {
-      await webpush.sendNotification(
-        {
-          endpoint: subscription.endpoint,
-          keys: { p256dh: subscription.p256dh, auth: subscription.auth },
-        },
-        JSON.stringify(message),
-        { TTL: 60 * 60 * 4 },
-      );
-      sent += 1;
-      await prisma.pushSubscription.update({
-        where: { id: subscription.id },
-        data: { lastSeenAt: new Date() },
+  // Alle Geräte einer Person bekommen dieselbe Nachricht – aber nur einmal.
+  const byPerson = new Map<string, typeof activeSubs>();
+  for (const subscription of activeSubs) {
+    const group = byPerson.get(subscription.personId) ?? [];
+    group.push(subscription);
+    byPerson.set(subscription.personId, group);
+  }
+
+  for (const [personId, devices] of byPerson) {
+    const prefs = prefsById.get(personId) ?? {
+      minute: normalizeMinute(null),
+      tasks: true,
+      waste: true,
+      weekPack: true,
+      confirm: true,
+    };
+    if (!isDueAt(prefs.minute, minuteOfDay)) continue;
+
+    // Nur eigene Aufgaben: der gemeinsame Pool wäre am Abend keine ruhige Zahl.
+    const openTasks = buildMyTasks(snapshot, personId, dayKey).today.length;
+    const pendingFrom = pendingRows.find((row) => row.personId !== personId)?.person.name ?? null;
+
+    const drafts = buildPushDrafts(
+      {
+        dayKey,
+        openTaskCount: openTasks,
+        wasteTomorrow: uniqueWaste,
+        pendingFrom,
+        weekPackMine: weekPack?.personId === personId,
+      },
+      enabledKinds(prefs),
+    );
+
+    for (const draft of drafts) {
+      const existing = await prisma.pushRun.findUnique({
+        where: { dayKey_kind_personId: { dayKey, kind: draft.kind, personId } },
+        select: { id: true },
       });
-    } catch (error) {
-      const statusCode =
-        typeof error === "object" && error !== null && "statusCode" in error
-          ? Number((error as { statusCode?: unknown }).statusCode)
-          : 0;
-      // Abgelaufene oder widerrufene Abos sofort entfernen.
-      if (statusCode === 404 || statusCode === 410) {
-        await prisma.pushSubscription
-          .deleteMany({ where: { id: subscription.id } })
-          .catch(() => undefined);
+      if (existing) continue;
+      const claimed = await prisma.pushRun
+        .create({ data: { dayKey, kind: draft.kind, personId } })
+        .then(() => true)
+        .catch(() => false);
+      if (!claimed) continue;
+      due += 1;
+      for (const device of devices) {
+        const ok = await sendTo(device, draft);
+        if (ok) sent += 1;
+        else failed += 1;
       }
     }
   }
 
-  // Alte Laufmarken wachsen nicht unbegrenzt mit.
   await prisma.pushRun
     .deleteMany({ where: { sentAt: { lt: new Date(nowDate.getTime() - 1000 * 60 * 60 * 24 * 45) } } })
     .catch(() => undefined);
 
-  return { sent };
+  return { sent, failed, reason: due === 0 ? "no-reminder" : undefined };
 }
 
 const globalForPush = globalThis as unknown as { hausboardPushTimer?: ReturnType<typeof setInterval> };
 
-/**
- * Wird von `instrumentation.ts` einmal pro Node-Prozess gestartet. Der Timer
- * ist unref'ed, damit er Tests und einen geordneten Shutdown nicht festhält.
- */
+/** Wird von `instrumentation.ts` einmal pro Node-Prozess gestartet. */
 export function startPushScheduler(): void {
   if (globalForPush.hausboardPushTimer) return;
 

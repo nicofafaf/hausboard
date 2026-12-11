@@ -8,6 +8,7 @@ import { addDays, isDayKey, weekKeyOf } from "./date";
 import type { HistoryEntry } from "./haushalt/history";
 import type { RhythmSpec, RhythmType } from "./rhythm";
 import type { ScoreEntry } from "./haushalt/scores";
+import type { PushPrefs } from "./push/prefs";
 import {
   isWasteKind,
   isWasteRhythm,
@@ -819,6 +820,42 @@ export async function setSetting(key: string, value: string) {
 
 export async function deleteSetting(key: string) {
   await prisma.setting.deleteMany({ where: { key } });
+}
+
+// --- Erinnerungen je Person -------------------------------------------------
+
+export async function getPushPrefs(personId: string): Promise<PushPrefs> {
+  const row = await prisma.pushPref.findUnique({ where: { personId } });
+  return {
+    minute: row?.minute ?? 19 * 60,
+    tasks: row?.tasks ?? true,
+    waste: row?.waste ?? true,
+    weekPack: row?.weekPack ?? true,
+    confirm: row?.confirm ?? true,
+  };
+}
+
+export async function savePushPrefs(personId: string, prefs: PushPrefs) {
+  return prisma.pushPref.upsert({
+    where: { personId },
+    update: prefs,
+    create: { personId, ...prefs },
+  });
+}
+
+export async function listPushSubscriptions(personId: string) {
+  return prisma.pushSubscription.findMany({
+    where: { personId },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
+export async function countPushSubscriptions(personId: string): Promise<number> {
+  return prisma.pushSubscription.count({ where: { personId } });
+}
+
+export async function findPushSubscriptionByEndpoint(endpoint: string) {
+  return prisma.pushSubscription.findUnique({ where: { endpoint } });
 }
 
 // --- Müllplan ---------------------------------------------------------------

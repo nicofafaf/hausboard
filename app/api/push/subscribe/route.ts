@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   }
 
   const userAgent = request.headers.get("user-agent")?.slice(0, 200) ?? null;
-  await prisma.pushSubscription.upsert({
+  const saved = await prisma.pushSubscription.upsert({
     where: { endpoint: subscription.endpoint },
     update: {
       p256dh: subscription.p256dh,
@@ -36,5 +36,12 @@ export async function POST(request: Request) {
     },
   });
 
-  return Response.json({ ok: true });
+  // Vorgabe-Einstellungen anlegen, falls die Person noch keine hat.
+  await prisma.pushPref.upsert({
+    where: { personId: viewer.personId },
+    update: {},
+    create: { personId: viewer.personId },
+  });
+
+  return Response.json({ ok: true, id: saved.id });
 }
