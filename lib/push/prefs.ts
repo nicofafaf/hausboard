@@ -3,7 +3,15 @@
  * Vorgabe 19:00. Die Anlässe sind bewusst als feste Liste gehalten, damit
  * Oberfläche, Versand und Tests dieselben Schlüssel nutzen.
  */
-export type PushKind = "tasks" | "waste" | "weekpack" | "confirm" | "review" | "days";
+export type PushKind =
+  | "tasks"
+  | "waste"
+  | "weekpack"
+  | "mealpack"
+  | "shopping"
+  | "confirm"
+  | "review"
+  | "days";
 
 export interface PushPrefs {
   /** Minuten seit Mitternacht in Europe/Berlin. */
@@ -11,18 +19,22 @@ export interface PushPrefs {
   tasks: boolean;
   waste: boolean;
   weekPack: boolean;
+  mealPack: boolean;
+  shoppingDone: boolean;
   confirm: boolean;
   review: boolean;
 }
 
 export const PUSH_KINDS: {
   key: PushKind;
-  field: "tasks" | "waste" | "weekPack" | "confirm" | "review";
+  field: "tasks" | "waste" | "weekPack" | "mealPack" | "shoppingDone" | "confirm" | "review";
   label: string;
 }[] = [
   { key: "tasks", field: "tasks", label: "Aufgaben abends" },
   { key: "waste", field: "waste", label: "Müll am Vorabend" },
-  { key: "weekpack", field: "weekPack", label: "Wochenpack da" },
+  { key: "weekpack", field: "weekPack", label: "Wochenaufgaben da" },
+  { key: "mealpack", field: "mealPack", label: "Essenspack Montag" },
+  { key: "shopping", field: "shoppingDone", label: "Einkaufsliste fertig" },
   { key: "confirm", field: "confirm", label: "Bestätigung wartet" },
   { key: "review", field: "review", label: "Wochenrückblick" },
 ];
@@ -34,6 +46,8 @@ export const DEFAULT_PUSH_PREFS: PushPrefs = {
   tasks: true,
   waste: true,
   weekPack: true,
+  mealPack: true,
+  shoppingDone: true,
   confirm: true,
   review: true,
 };

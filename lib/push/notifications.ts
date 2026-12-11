@@ -23,6 +23,10 @@ export interface PushInputs {
   openTaskCount?: number;
   /** Gehört dieser Person das Wochenpack der kommenden Woche? */
   weekPackMine?: boolean;
+  /** Montag: das Essens-Wochenpack ist da. */
+  mealPackReady?: boolean;
+  /** Montag: die Einkaufsliste aus dem Pack ist fertig. */
+  shoppingReady?: boolean;
   /** Sonntag und die Woche hat schon Einträge. */
   reviewReady?: boolean;
   /** Heute: Geburtstag, Jahrestag oder Haus-Tag (ein Satz, alle zusammen). */
@@ -90,6 +94,26 @@ export function buildPushDrafts(input: PushInputs, kinds: PushKind[]): PushDraft
       body: "Dein Wochenpack ist da",
       tag: `hb-weekpack-${day}`,
       url: "/woche",
+    });
+  }
+
+  if (kinds.includes("mealpack") && input.mealPackReady) {
+    drafts.push({
+      kind: "mealpack",
+      title: "HausBoard",
+      body: "Neues Wochenpack ist da",
+      tag: `hb-mealpack-${day}`,
+      url: "/woche/pack",
+    });
+  }
+
+  if (kinds.includes("shopping") && input.shoppingReady) {
+    drafts.push({
+      kind: "shopping",
+      title: "HausBoard",
+      body: "Einkaufsliste fertig",
+      tag: `hb-shopping-${day}`,
+      url: "/einkauf",
     });
   }
 

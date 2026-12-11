@@ -259,6 +259,10 @@ model PushPref {
   tasks     Boolean  @default(true)
   waste     Boolean  @default(true)
   weekPack  Boolean  @default(true)
+  /// Montag früh: das neue Essens-Wochenpack ist da.
+  mealPack  Boolean  @default(true)
+  /// Montag früh: die Einkaufsliste aus dem Pack ist fertig.
+  shoppingDone Boolean @default(true)
   confirm   Boolean  @default(true)
   /// Sonntags: „Wochenrückblick ist da“.
   review    Boolean  @default(true)
@@ -439,6 +443,81 @@ model MealIngredient {
   sortOrder      Int           @default(0)
   shoppingItemId String?       @unique
   shoppingItem   ShoppingItem? @relation(fields: [shoppingItemId], references: [id], onDelete: SetNull)
+}
+
+/// Ein Gericht aus dem Wochenpack. Zeit und Preis sind optional, weil einzelne
+/// Zeilen der Quelle sie nicht mitbringen.
+model Recipe {
+  id          String   @id
+  box         Int      @default(0)
+  group       String   @default("")
+  name        String
+  timeMinutes Int?
+  costCents   Int?
+  tags        String   @default("")
+  normal      String   @default("")
+  lowCarb     String   @default("")
+  keto        String   @default("")
+  hint        String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  ingredients Ingredient[]
+  cards       WeekPackCard[]
+
+  @@index([box])
+  @@index([name])
+}
+
+/// Eine Zutat eines Gerichts. `quantityText` bleibt die lesbare Form aus der
+/// Quelle, auch wenn Menge und Einheit erkannt wurden.
+model Ingredient {
+  id           String  @id @default(cuid())
+  recipeId     String
+  recipe       Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  name         String
+  amount       Float?
+  unit         String?
+  quantityText String?
+  raw          String
+  sortOrder    Int     @default(0)
+
+  @@index([recipeId])
+  @@index([name])
+}
+
+/// Eine gespeicherte Woche: Montag bis Sonntag, ISO-Kalenderwoche.
+model WeekPack {
+  id              String   @id @default(cuid())
+  weekKey         String   @unique
+  startsOn        String
+  theme           String   @default("#0b0d10")
+  accent          String   @default("#c9a227")
+  drawnByPersonId String?
+  openedAt        DateTime?
+  lockedAt        DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  cards WeekPackCard[]
+
+  @@index([startsOn])
+}
+
+/// Genau ein Gericht an genau einem Wochentag. Zwei Gerichte dürfen im Pack
+/// nicht doppelt vorkommen; die Datenbank sichert beides.
+model WeekPackCard {
+  id        String   @id @default(cuid())
+  packId    String
+  pack      WeekPack @relation(fields: [packId], references: [id], onDelete: Cascade)
+  recipeId  String
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  dayIndex  Int
+  sortOrder Int      @default(0)
+
+  @@unique([packId, dayIndex])
+  @@unique([packId, recipeId])
+  @@index([recipeId])
 }
 
 model OnUseRequest {

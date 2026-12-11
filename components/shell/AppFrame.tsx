@@ -31,6 +31,7 @@ export default function AppFrame({
     viewer !== null ||
     pathname === "/familieparty/spiel" ||
     pathname.startsWith("/familieparty/spiel/") ||
+    pathname.startsWith("/dev/wochenpack") ||
     pathname.startsWith("/spiele/");
 
   if (isStage) {

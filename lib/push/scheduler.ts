@@ -1,6 +1,6 @@
 import * as webpush from "web-push";
 import { prisma } from "../db";
-import { addDays, startOfIsoWeek, weekdayIndex } from "../date";
+import { addDays, startOfIsoWeek, weekKeyOf, weekdayIndex } from "../date";
 import { berlinTime } from "../haushalt/reminders";
 import { buildMyTasks } from "../haushalt/meine";
 import { weekPackFor } from "../haushalt/weekPack";
@@ -13,6 +13,7 @@ import {
 } from "../repo";
 import { todayGreeting } from "../tage/days";
 import { isHazardousWaste, wastePickupsOn } from "../haushalt/waste";
+import { ensureWeekPack } from "../wochenpack/store";
 import { getVapidConfig } from "./config";
 import { buildPushDrafts, type PushDraft } from "./notifications";
 import { enabledKinds, isDueAt, normalizeMinute, type PushPrefs } from "./prefs";
@@ -177,6 +178,17 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
   let failed = 0;
   let due = 0;
 
+  // Montag früh: das Essenspack und die fertige Einkaufsliste. Getrennt von
+  // der persönlichen Abendzeit, damit die Nachricht wirklich morgens kommt.
+  const mondayMorning = weekdayIndex(dayKey) === 0 && isDueAt(7 * 60, minuteOfDay);
+  const mondayPack = mondayMorning
+    ? await ensureWeekPack({
+        weekKey: weekKeyOf(dayKey),
+        startsOn: startOfIsoWeek(dayKey),
+        personId: "system",
+      }).catch(() => null)
+    : null;
+
   // Alle Geräte einer Person bekommen dieselbe Nachricht – aber nur einmal.
   const byPerson = new Map<string, typeof activeSubs>();
   for (const subscription of activeSubs) {
@@ -191,10 +203,13 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
       tasks: true,
       waste: true,
       weekPack: true,
+      mealPack: true,
+      shoppingDone: true,
       confirm: true,
       review: true,
     };
-    if (!isDueAt(prefs.minute, minuteOfDay)) continue;
+    const dueNow = isDueAt(prefs.minute, minuteOfDay);
+    if (!dueNow && !mondayPack) continue;
 
     // Nur eigene Aufgaben: der gemeinsame Pool wäre am Abend keine ruhige Zahl.
     const openTasks = buildMyTasks(snapshot, personId, dayKey).today.length;
@@ -207,11 +222,13 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
         wasteTomorrow: uniqueWaste,
         pendingFrom,
         weekPackMine: weekPack?.personId === personId,
+        mealPackReady: Boolean(mondayPack),
+        shoppingReady: Boolean(mondayPack?.lockedAt),
         reviewReady,
         daysToday: greeting,
       },
       enabledKinds(prefs),
-    );
+    ).filter((draft) => dueNow || draft.kind === "mealpack" || draft.kind === "shopping");
 
     for (const draft of drafts) {
       const existing = await prisma.pushRun.findUnique({

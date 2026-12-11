@@ -2,9 +2,10 @@ import Link from "next/link";
 import TaskCard from "@/components/TaskCard";
 import DetailPage from "@/components/shell/DetailPage";
 import WeekStartBlock from "@/components/week/WeekStartBlock";
+import WeekMeals from "@/components/wochenpack/WeekMeals";
 import { AREA_NAV } from "@/lib/shell/nav";
 import { buildWeekView } from "@/lib/haushalt/board";
-import { addDays, endOfIsoWeek, startOfIsoWeek, todayKey, weekdayShort } from "@/lib/date";
+import { addDays, endOfIsoWeek, startOfIsoWeek, todayKey, weekKeyOf, weekdayShort } from "@/lib/date";
 import { buildLoadBalance } from "@/lib/load";
 import { buildWeekRanking, winnerNames } from "@/lib/haushalt/weekRanking";
 import {
@@ -12,9 +13,12 @@ import {
   listWasteConfirmations,
   listWasteExceptions,
   listWasteSchedules,
+  countPushSubscriptions,
   loadHistoryEntries,
   loadSnapshot,
 } from "@/lib/repo";
+import { getWeekPack } from "@/lib/wochenpack/store";
+import "../../wochenpack.css";
 import { wastePickupsBetween } from "@/lib/haushalt/waste";
 import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
 import { requireHouseholdPage } from "@/lib/auth";
@@ -23,10 +27,17 @@ import { loadWeekStartScreen } from "@/lib/weekStartData";
 
 export const dynamic = "force-dynamic";
 
-export default async function WeekPage() {
+export default async function WeekPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ zutaten?: string }>;
+}) {
   const viewer = await requireHouseholdPage();
   const viewerId = viewer.personId;
+  const params = await searchParams;
   const dayKey = todayKey();
+  const mealPack = await getWeekPack(weekKeyOf(dayKey));
+  const pushCount = await countPushSubscriptions(viewerId);
   const weekStartScreen = await loadWeekStartScreen(now());
   await ensureWasteTerms({ today: dayKey });
   const snapshot = await loadSnapshot(dayKey);
@@ -65,6 +76,35 @@ export default async function WeekPage() {
       back={{ href: "/", label: "Heute" }}
     >
       {weekStartScreen ? <WeekStartBlock view={weekStartScreen} /> : null}
+
+      {params.zutaten ? (
+        <p className="notice wpack__notice" role="status">
+          {params.zutaten} Zutaten in die Einkaufsliste.{" "}
+          <Link href="/einkauf">Ansehen</Link>
+        </p>
+      ) : null}
+
+      {pushCount === 0 ? (
+        <p className="notice wpack__notice">
+          Kein Push eingerichtet. <Link href="/einstellungen">Einstellungen</Link>
+        </p>
+      ) : null}
+
+      {mealPack?.lockedAt ? (
+        <WeekMeals pack={mealPack} />
+      ) : (
+        <section className="panel wmeals">
+          <div className="review__head">
+            <h2 className="panel__title">Essen diese Woche</h2>
+            <Link className="review__label" href="/woche/pack">
+              {mealPack ? "Pack festlegen" : "Wochenpack öffnen"}
+            </Link>
+          </div>
+          <p className="empty">
+            {mealPack ? "Das Pack liegt bereit." : "Noch kein Pack gezogen."}
+          </p>
+        </section>
+      )}
 
       <section className="weekwin">
         <p className="eyebrow">Woche {ranking.weekKey}</p>

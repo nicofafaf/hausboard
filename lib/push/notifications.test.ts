@@ -13,7 +13,7 @@ import { buildReminderStrip } from "./strip";
 import { weekPackFor } from "../haushalt/weekPack";
 import type { PersonRecord } from "../types";
 
-const ALL = ["tasks", "waste", "weekpack", "confirm", "review"] as const;
+const ALL = ["tasks", "waste", "weekpack", "mealpack", "shopping", "confirm", "review"] as const;
 
 describe("Erinnerungs-Einstellungen", () => {
   it("steht ohne Eintrag auf 19:00 und alle Anlässe an", () => {
@@ -22,6 +22,8 @@ describe("Erinnerungs-Einstellungen", () => {
       "tasks",
       "waste",
       "weekpack",
+      "mealpack",
+      "shopping",
       "confirm",
       "review",
     ]);
@@ -94,6 +96,17 @@ describe("Push-Texte", () => {
       body: "Heute: Selina hat Geburtstag.",
       url: "/tage",
     });
+  });
+
+  it("schickt Montag früh Essenspack und Einkaufsliste", () => {
+    const drafts = buildPushDrafts(
+      { dayKey: "2026-12-07", mealPackReady: true, shoppingReady: true },
+      ["mealpack", "shopping"],
+    );
+    expect(drafts.map((draft) => [draft.body, draft.url])).toEqual([
+      ["Neues Wochenpack ist da", "/woche/pack"],
+      ["Einkaufsliste fertig", "/einkauf"],
+    ]);
   });
 
   it("schickt den Rückblick nur, wenn er bereit ist", () => {

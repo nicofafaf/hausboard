@@ -1001,6 +1001,8 @@ export async function getPushPrefs(personId: string): Promise<PushPrefs> {
     tasks: row?.tasks ?? true,
     waste: row?.waste ?? true,
     weekPack: row?.weekPack ?? true,
+    mealPack: row?.mealPack ?? true,
+    shoppingDone: row?.shoppingDone ?? true,
     confirm: row?.confirm ?? true,
     review: row?.review ?? true,
   };

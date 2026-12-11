@@ -14,6 +14,8 @@ export async function savePushPrefsAction(formData: FormData): Promise<void> {
     tasks: formData.get("tasks") === "on",
     waste: formData.get("waste") === "on",
     weekPack: formData.get("weekPack") === "on",
+    mealPack: formData.get("mealPack") === "on",
+    shoppingDone: formData.get("shoppingDone") === "on",
     confirm: formData.get("confirm") === "on",
     review: formData.get("review") === "on",
   };
