@@ -536,6 +536,14 @@ model RecipeCollection {
   @@index([stage])
 }
 
+/// Eine Woche mit mindestens einem gekochten Gericht. Die Kochserie zählt
+/// diese Zeilen rückwärts; eine leere Woche setzt sie zurück.
+model CookedWeek {
+  weekKey  String   @id
+  cookedAt DateTime @default(now())
+  count    Int      @default(1)
+}
+
 /// Eine Zutat eines Gerichts. `quantityText` bleibt die lesbare Form aus der
 /// Quelle, auch wenn Menge und Einheit erkannt wurden.
 model Ingredient {

@@ -9,6 +9,10 @@ import "../../essen/essen.css";
 import "./essen-tv.css";
 import { todayKey, weekKeyOf } from "@/lib/date";
 import { loadShelf } from "@/lib/wochenpack/shelf";
+import { estimateWeekCost } from "@/lib/wochenpack/prices";
+import { euroLabel } from "@/lib/settings/model";
+import { getTodayWeather } from "@/lib/weather/today";
+import { prisma } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Kisten am TV · HausBoard" };
@@ -18,7 +22,15 @@ export default async function EssenTvPage() {
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
   const weekKey = weekKeyOf(todayKey());
-  const { boxes, balance } = await loadShelf(weekKey);
+  const [{ boxes, balance, freeSlots, weekCards }, peopleCount, weather] = await Promise.all([
+    loadShelf(weekKey),
+    prisma.person.count({ where: { active: true, role: { in: ["ADMIN", "FAMILY"] } } }),
+    getTodayWeather(),
+  ]);
+  const cost = estimateWeekCost(
+    weekCards.map((card) => card.recipe),
+    Math.max(1, peopleCount),
+  );
   return (
     <main className="ktv ktv--shelf etv">
       <header className="ktv__top">
@@ -30,12 +42,24 @@ export default async function EssenTvPage() {
         <h1 className="etv__title">Kiste wählen</h1>
         <div className="etv__lead">
           <p className="etv__hint">Mit den Pfeiltasten wählen, mit OK ziehen.</p>
+          <div className="etv__facts">
+            {weather ? (
+              <span>
+                Heute: {weather.label}, {weather.temperatureC} °C.
+              </span>
+            ) : null}
+            <span>
+              {weekCards.length > 0
+                ? `Geschätzt ${euroLabel(cost.cents)} · ${euroLabel(cost.perPersonCents)} pro Person`
+                : "Kosten: noch offen"}
+            </span>
+          </div>
           <Link className="etv__collection" href="/tv/essen/sammlung">
             Sammlung ansehen
           </Link>
         </div>
         <div className="etv__grid">
-          {boxes.map(({ box, revealed, open, active }) => (
+          {boxes.map(({ box, revealed, open, active, draws }) => (
             <Link
               className={`etv__box${active ? " is-active" : ""}`}
               href={`/tv/essen/${box.id}`}
@@ -46,7 +70,11 @@ export default async function EssenTvPage() {
               <span className="etv__target">{box.target}</span>
               <BoxBars boxId={box.id} />
               <span className="etv__state">
-                {open ? `${revealed} von 7 Zügen` : "Noch nicht geöffnet"}
+                {open
+                  ? `${revealed} von ${draws} Zügen`
+                  : freeSlots === 0
+                    ? "Woche voll"
+                    : "Noch nicht geöffnet"}
               </span>
             </Link>
           ))}

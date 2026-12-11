@@ -63,6 +63,8 @@ export const WEEK_PACK_SIZE = 7;
 
 export interface DisplaySettings {
   sound: boolean;
+  /** Kurzer Ton beim Ziehen einer Kiste; Standard aus. */
+  mealSound: boolean;
   reduceMotion: boolean;
   tvFontSize: 100 | 125 | 150;
   cardBrightness: number;
@@ -70,6 +72,7 @@ export interface DisplaySettings {
 
 export const DISPLAY_DEFAULTS: DisplaySettings = {
   sound: true,
+  mealSound: false,
   reduceMotion: false,
   tvFontSize: 100,
   cardBrightness: 100,
@@ -162,6 +165,7 @@ export function parseDisplaySettings(raw: string | null | undefined): DisplaySet
   const size = Number(data.tvFontSize);
   return {
     sound: data.sound !== false,
+    mealSound: data.mealSound === true,
     reduceMotion: data.reduceMotion === true,
     tvFontSize: size === 125 || size === 150 ? size : 100,
     cardBrightness: percent(data.cardBrightness, DISPLAY_DEFAULTS.cardBrightness),
@@ -171,6 +175,7 @@ export function parseDisplaySettings(raw: string | null | undefined): DisplaySet
 export function serializeDisplaySettings(value: DisplaySettings): string {
   return JSON.stringify({
     sound: value.sound !== false,
+    mealSound: value.mealSound === true,
     reduceMotion: value.reduceMotion === true,
     tvFontSize: value.tvFontSize === 125 || value.tvFontSize === 150 ? value.tvFontSize : 100,
     cardBrightness: percent(value.cardBrightness, DISPLAY_DEFAULTS.cardBrightness),

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { STAGE_BY_ID, STAGES } from "@/lib/wochenpack/stages";
+import { shortenDishName } from "@/lib/wochenpack/format";
 import type { CollectionView } from "@/lib/wochenpack/collection";
 import "./collection.css";
 
@@ -75,7 +76,7 @@ export default function TvCollection({ view }: { view: CollectionView }) {
               style={{ "--stage": stage.color } as React.CSSProperties}
             >
               <span className="samtv__stage">{stage.word}</span>
-              <strong className="samtv__name">{card.name}</strong>
+              <strong className="samtv__name">{shortenDishName(card.name, 30, 9)}</strong>
               <span className="samtv__time">
                 {card.timeMinutes === null ? "Zeit offen" : `${card.timeMinutes} Min.`}
               </span>

@@ -452,6 +452,10 @@ export default async function SettingsPage({
                 <span>Ton</span>
               </label>
               <label className="settings-check">
+                <input type="checkbox" name="mealSound" defaultChecked={display.mealSound} />
+                <span>Ton beim Ziehen (je Stufe)</span>
+              </label>
+              <label className="settings-check">
                 <input
                   type="checkbox"
                   name="reduceMotion"

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { STAGE_BY_ID, type ReelEntry } from "@/lib/wochenpack/stages";
+import { shortenDishName } from "@/lib/wochenpack/format";
 
 export default function PackReel({
   entries,
@@ -64,7 +65,9 @@ export default function PackReel({
               style={{ "--stage": stage.color } as React.CSSProperties}
             >
               <span className="reel__stage">{stage.word}</span>
-              <strong className="reel__name">{entry.name}</strong>
+              <strong className="reel__name">
+                {variant === "tv" ? shortenDishName(entry.name, 24, 9) : entry.name}
+              </strong>
               <span className="reel__time">
                 {entry.timeMinutes === null ? "Zeit offen" : `${entry.timeMinutes} Min.`}
               </span>

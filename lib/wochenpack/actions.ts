@@ -6,7 +6,13 @@ import { prisma } from "../db";
 import { requireFamily } from "../auth";
 import { publishChange } from "../events";
 import { startOfIsoWeek, todayKey, weekKeyOf } from "../date";
-import { ensureWeekPack, getWeekPack, lockWeekPack, setWeekPackDay } from "./store";
+import {
+  WeekPackFullError,
+  ensureWeekPack,
+  getWeekPack,
+  lockWeekPack,
+  setWeekPackDay,
+} from "./store";
 import { normalizeLeftovers, normalizeTimeBudget } from "./preferences";
 import { BOXES, type BoxId } from "./stages";
 import { sendShoppingReadyPush } from "@/lib/push/scheduler";
@@ -59,7 +65,11 @@ export async function openWeekPackAction(formData: FormData): Promise<void> {
     await ensureWeekPack({ ...week, personId: viewer.personId, boxId, timeBudget, leftovers });
   } catch (error) {
     const reason =
-      error instanceof Error && error.message.includes("Taler") ? "taler" : "filter";
+      error instanceof WeekPackFullError
+        ? "voll"
+        : error instanceof Error && error.message.includes("Taler")
+          ? "taler"
+          : "filter";
     redirect(`/essen/kisten/${boxId}?fehler=${reason}`);
   }
   refresh();
@@ -70,11 +80,20 @@ export async function markRecipeCookedAction(formData: FormData): Promise<void> 
   await requireFamily();
   const recipeId = String(formData.get("recipeId") ?? "").slice(0, 80);
   if (!recipeId) return;
-  await prisma.recipeCollection.updateMany({
-    where: { recipeId },
-    data: { cookedCount: { increment: 1 } },
-  });
+  const weekKey = weekKeyOf(todayKey());
+  await prisma.$transaction([
+    prisma.recipeCollection.updateMany({
+      where: { recipeId },
+      data: { cookedCount: { increment: 1 } },
+    }),
+    prisma.cookedWeek.upsert({
+      where: { weekKey },
+      create: { weekKey },
+      update: { cookedAt: new Date(), count: { increment: 1 } },
+    }),
+  ]);
   revalidatePath("/essen/sammlung");
+  revalidatePath("/essen");
 }
 
 export async function lockWeekPackAction(formData: FormData): Promise<void> {

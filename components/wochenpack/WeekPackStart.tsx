@@ -25,11 +25,13 @@ export default function WeekPackStart({
   boxId,
   label,
   price,
+  draws = 7,
   error,
 }: {
   boxId: BoxId;
   label: string;
   price: number;
+  draws?: number;
   error?: string | null;
 }) {
   return (
@@ -37,7 +39,10 @@ export default function WeekPackStart({
       <header className="kstart__head">
         <p className="kstart__eyebrow">Woche vorbereiten</p>
         <h1>{label}</h1>
-        <p>Sieben Gerichte. Sag kurz, wie viel Zeit heute ist und was noch weg muss.</p>
+        <p>
+          {draws} {draws === 1 ? "Gericht" : "Gerichte"}. Sag kurz, wie viel Zeit heute ist
+          und was noch weg muss.
+        </p>
       </header>
 
       {error ? (

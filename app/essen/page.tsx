@@ -9,13 +9,13 @@ import { weekDates } from "@/lib/wochenpack/recipes";
 import { STAGE_BY_ID } from "@/lib/wochenpack/stages";
 import { loadShelf } from "@/lib/wochenpack/shelf";
 import { lockWeekPackAction } from "@/lib/wochenpack/actions";
+import { estimateWeekCost } from "@/lib/wochenpack/prices";
+import { loadCookStreak } from "@/lib/wochenpack/streak";
+import { euroLabel } from "@/lib/settings/model";
+import { getTodayWeather } from "@/lib/weather/today";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Essen · HausBoard" };
-
-function euro(cents: number): string {
-  return `${Math.round(cents / 100)} €`;
-}
 
 function shortDish(name: string): string {
   const first = name.split(/[\s–—-]+/)[0] ?? name;
@@ -31,16 +31,18 @@ export default async function EssenPage({
   const day = todayKey();
   const weekKey = weekKeyOf(day);
   const startsOn = startOfIsoWeek(day);
-  const [{ active, boxes, balance, preview, weekFull }, peopleCount] = await Promise.all([
-    loadShelf(weekKey),
-    prisma.person.count({ where: { active: true, role: { in: ["ADMIN", "FAMILY"] } } }),
-  ]);
+  const [{ active, boxes, balance, freeSlots, activeFull, weekCards }, peopleCount, weather, streak] =
+    await Promise.all([
+      loadShelf(weekKey),
+      prisma.person.count({ where: { active: true, role: { in: ["ADMIN", "FAMILY"] } } }),
+      getTodayWeather(),
+      loadCookStreak(day),
+    ]);
   const dates = weekDates(startsOn);
-  const cardsByDay = new Map(
-    (active?.cards ?? [])
-      .filter((card) => card.drawIndex < (active?.revealedCount ?? 0))
-      .map((card) => [card.dayIndex, card]),
+  const revealedCards = (active?.cards ?? []).filter(
+    (card) => card.drawIndex < (active?.revealedCount ?? 0),
   );
+  const cardsByDay = new Map(revealedCards.map((card) => [card.dayIndex, card]));
   const days: BandDay[] = dates.map((date, index) => {
     const card = cardsByDay.get(index);
     return {
@@ -54,9 +56,10 @@ export default async function EssenPage({
       color: card ? STAGE_BY_ID[card.stage].color : null,
     };
   });
-  const cost = (active?.cards ?? [])
-    .filter((card) => card.drawIndex < (active?.revealedCount ?? 0))
-    .reduce((sum, card) => sum + (card.recipe.costCents ?? 0), 0);
+  const cost = estimateWeekCost(
+    weekCards.map((card) => card.recipe),
+    peopleCount,
+  );
   const revealed = active?.revealedCount ?? 0;
 
   return (
@@ -76,10 +79,14 @@ export default async function EssenPage({
           <div>
             <p className="ess__kicker">Diese Woche</p>
             <h2 className="ess__blocktitle" id="ess-week-title">
-              {active ? (revealed === 7 ? "Die Woche steht." : `${revealed} von 7 Gerichten.`) : "Noch kein Gericht."}
+              {active
+                ? activeFull
+                  ? "Die Woche steht."
+                  : `${revealed} von ${active.cards.length} Gerichten.`
+                : "Noch kein Gericht."}
             </h2>
           </div>
-          {!active || revealed < 7 ? (
+          {!active || !activeFull ? (
             <Link className="ess__action" href="/essen/kisten">
               {active ? "Weiterziehen" : "Alltagskiste öffnen"}
             </Link>
@@ -87,7 +94,7 @@ export default async function EssenPage({
             <Link className="ess__action" href="/essen/einkauf">
               Zum Einkauf
             </Link>
-          ) : weekFull ? (
+          ) : (
             <form action={lockWeekPackAction}>
               <input type="hidden" name="weekKey" value={active.weekKey} />
               <input type="hidden" name="boxId" value={active.boxId} />
@@ -95,19 +102,32 @@ export default async function EssenPage({
                 Woche festlegen
               </button>
             </form>
-          ) : (
-            <Link className="ess__action" href={`/essen/kisten/${active.boxId}`}>
-              Weiterziehen
-            </Link>
           )}
         </div>
         <EssenWeekBand days={days} editable={Boolean(active && revealed > 0)} />
+        <div className="ess__facts">
+          {weather ? (
+            <span>
+              Heute: {weather.label}, {weather.temperatureC} °C.
+            </span>
+          ) : null}
+          <span>
+            Serie:{" "}
+            {streak > 0
+              ? `${streak} ${streak === 1 ? "Woche" : "Wochen"} in Folge gekocht`
+              : "noch keine"}
+          </span>
+        </div>
       </section>
 
-      <KistenRegal boxes={boxes} balance={balance} preview={preview} weekFull={weekFull} />
+      <KistenRegal boxes={boxes} balance={balance} freeSlots={freeSlots} />
 
       <footer className="ess__sum">
-        <span>diese Woche {euro(cost)}</span>
+        <span>
+          diese Woche geschätzt {euroLabel(cost.cents)}
+        </span>
+        <span aria-hidden>·</span>
+        <span>{euroLabel(cost.perPersonCents)} pro Person</span>
         <span aria-hidden>·</span>
         <span>{peopleCount} Personen</span>
         <Link href="/essen/sammlung">Sammlung</Link>

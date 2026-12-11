@@ -622,8 +622,9 @@
 .reel__name {
   display: -webkit-box;
   overflow: hidden;
-  overflow-wrap: break-word;
-  hyphens: auto;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   font-size: 15px;
   font-weight: 600;
@@ -947,6 +948,9 @@
 .dishcard--tv .dishcard__name {
   margin-top: 18px;
   font-size: 42px;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
   -webkit-line-clamp: 4;
 }
 
@@ -1441,6 +1445,9 @@
   font-weight: 600;
   line-height: 0.98;
   letter-spacing: -0.03em;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
@@ -1565,7 +1572,9 @@
   font-size: 28px;
   font-weight: 600;
   line-height: 1.02;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }

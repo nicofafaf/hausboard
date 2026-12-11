@@ -14,6 +14,7 @@ import {
   type ReelEntry,
 } from "@/lib/wochenpack/stages";
 import type { WeekPackCardView, WeekPackView } from "@/lib/wochenpack/store";
+import { playStageTone } from "@/lib/wochenpack/tone";
 import DishCard from "./DishCard";
 import PackReel from "./PackReel";
 
@@ -50,6 +51,7 @@ export function BoxArt({
   onOpen,
   onLift,
   label = "Alltagskiste",
+  draws = 7,
 }: {
   lift: number;
   open: boolean;
@@ -57,6 +59,7 @@ export function BoxArt({
   onOpen: () => void;
   onLift: (value: number) => void;
   label?: string;
+  draws?: number;
 }) {
   const drag = useRef<{ id: number; y: number; moved: boolean } | null>(null);
 
@@ -123,7 +126,7 @@ export function BoxArt({
       <div className="kbox__body" aria-hidden>
         <span className="kbox__inside" />
         <div className="kbox__stack">
-          {Array.from({ length: 7 }, (_, index) => (
+          {Array.from({ length: draws }, (_, index) => (
             <i
               key={index}
               style={{ "--s": index - 3, "--abs": Math.abs(index - 3) } as React.CSSProperties}
@@ -139,7 +142,7 @@ export function BoxArt({
           <strong className="kbox__label">{label}</strong>
           <span className="kbox__rule" />
           <span className="kbox__seal">
-            <b>7</b>
+            <b>{draws}</b>
             <small>Züge</small>
           </span>
           <span className="kbox__week">Woche {week}</span>
@@ -191,11 +194,13 @@ export default function WeekPackExperience({
   locked,
   peopleCount,
   boxId = "alltag",
+  soundEnabled = false,
 }: {
   pack: WeekPackView;
   locked: boolean;
   peopleCount: number;
   boxId?: BoxId;
+  soundEnabled?: boolean;
 }) {
   const box = BOXES.find((entry) => entry.id === boxId) ?? BOXES[0];
   const router = useRouter();
@@ -203,12 +208,14 @@ export default function WeekPackExperience({
   const packRef = useRef(initialPack);
   packRef.current = pack;
   const [phase, setPhase] = useState<Phase>(() => {
-    if (initialPack.revealedCount >= 7) return "fan";
+    if (initialPack.revealedCount >= initialPack.cards.length) return "fan";
     if (initialPack.revealedCount > 0) return "card";
     return initialPack.openedAt ? "ready" : "shelf";
   });
   const [selected, setSelected] = useState(() =>
-    initialPack.revealedCount > 0 ? Math.min(6, initialPack.revealedCount - 1) : 0,
+    initialPack.revealedCount > 0
+      ? Math.min(Math.max(0, initialPack.cards.length - 1), initialPack.revealedCount - 1)
+      : 0,
   );
   const [reel, setReel] = useState<ReelEntry[] | null>(null);
   const [lid, setLid] = useState(initialPack.openedAt ? 1 : 0);
@@ -249,7 +256,7 @@ export default function WeekPackExperience({
   const startDraw = useCallback(async () => {
     if (busyRef.current) return;
     const current = packRef.current;
-    if (current.revealedCount >= 7) {
+    if (current.revealedCount >= current.cards.length) {
       setPhase("fan");
       return;
     }
@@ -303,7 +310,7 @@ export default function WeekPackExperience({
   }, [phase, startDraw]);
 
   const runAll = () => {
-    if (pack.revealedCount >= 7) return;
+    if (pack.revealedCount >= pack.cards.length) return;
     setAuto(true);
     if (phase === "shelf" || phase === "ready") openBox();
   };
@@ -316,7 +323,7 @@ export default function WeekPackExperience({
   useEffect(() => {
     if (!auto || busy) return;
     if (phase !== "card") return;
-    if (pack.revealedCount >= 7) {
+    if (pack.revealedCount >= pack.cards.length) {
       const timer = window.setTimeout(() => {
         setAuto(false);
         setPhase("fan");
@@ -330,10 +337,11 @@ export default function WeekPackExperience({
   }, [auto, busy, pack.revealedCount, phase, startDraw]);
 
   const onReelDone = useCallback(() => {
+    if (card) playStageTone(card.stage, soundEnabled);
     setPhase("stop");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     stopTimer.current = window.setTimeout(() => setPhase("card"), reduced ? 0 : STOP_HOLD);
-  }, []);
+  }, [card, soundEnabled]);
 
   const swapCard = async () => {
     if (!card || busy || !canSwap) return;
@@ -396,7 +404,9 @@ export default function WeekPackExperience({
         </Link>
         <span className="kpack__name">{box.label}</span>
         <span className="kpack__counter">
-          {phase === "fan" || showCounter ? `${pack.revealedCount} / 7` : "0 / 7"}
+          {phase === "fan" || showCounter
+            ? `${pack.revealedCount} / ${pack.cards.length}`
+            : `0 / ${pack.cards.length}`}
         </span>
       </header>
 
@@ -422,10 +432,13 @@ export default function WeekPackExperience({
             onOpen={openBox}
             onLift={setLid}
             label={box.label}
+            draws={pack.cards.length}
           />
           <div className="kpack__boxmeta">
             <strong>{box.label}</strong>
-            <span>{box.price === 0 ? "Gratis" : `${box.price} Taler`} · sieben Züge</span>
+            <span>
+              {box.price === 0 ? "Gratis" : `${box.price} Taler`} · {pack.cards.length} Züge
+            </span>
           </div>
           {phase === "shelf" ? (
             <button type="button" className="kpack__primary" onClick={openBox}>
@@ -437,9 +450,9 @@ export default function WeekPackExperience({
               Ersten Zug ziehen
             </button>
           ) : null}
-          {pack.revealedCount < 7 && !auto ? (
+          {pack.revealedCount < pack.cards.length && !auto ? (
             <button type="button" className="kpack__all" onClick={runAll}>
-              Alle 7 auf einmal
+              Alle {pack.cards.length} auf einmal
             </button>
           ) : null}
         </div>
@@ -474,7 +487,9 @@ export default function WeekPackExperience({
             ) : null}
           </div>
           <div className="kpack__reelfoot">
-            <span className="kpack__reelcount">{pack.revealedCount} von 7 gezeigt</span>
+            <span className="kpack__reelcount">
+              {pack.revealedCount} von {pack.cards.length} gezeigt
+            </span>
             {auto ? (
               <button type="button" className="kpack__all" onClick={stopAuto}>
                 Stopp, den Rest später
@@ -487,7 +502,7 @@ export default function WeekPackExperience({
       {phase === "card" && card ? (
         <div className="kpack__cardblock">
           <p className="kpack__eyebrow">
-            {fromFan ? "Deine Karte" : `Zug ${selected + 1} von 7`}
+            {fromFan ? "Deine Karte" : `Zug ${selected + 1} von ${pack.cards.length}`}
           </p>
           <DishCard key={card.id} card={card} peopleCount={peopleCount} glow={glow} />
           <DayBand pack={pack} card={card} pending={pending} onPlan={planDay} />
@@ -504,7 +519,7 @@ export default function WeekPackExperience({
               <button type="button" className="kpack__primary" onClick={() => setPhase("fan")}>
                 ‹ Fächer
               </button>
-            ) : pack.revealedCount >= 7 ? (
+            ) : pack.revealedCount >= pack.cards.length ? (
               <button type="button" className="kpack__primary" onClick={() => setPhase("fan")}>
                 Fächer ansehen
               </button>
@@ -522,9 +537,9 @@ export default function WeekPackExperience({
               <button type="button" className="kpack__all" onClick={stopAuto}>
                 Stopp, den Rest später
               </button>
-            ) : !fromFan && pack.revealedCount < 7 ? (
+            ) : !fromFan && pack.revealedCount < pack.cards.length ? (
               <button type="button" className="kpack__all" onClick={runAll}>
-                Alle 7 auf einmal
+                Alle {pack.cards.length} auf einmal
               </button>
             ) : null}
           </div>
@@ -534,8 +549,8 @@ export default function WeekPackExperience({
       {phase === "fan" ? (
         <div className="kpack__fanblock">
           <p className="kpack__eyebrow">Woche {week}</p>
-          <h1 className="kpack__fantitle">Deine sieben</h1>
-          <div className="fan" role="group" aria-label="Sieben Gerichte">
+          <h1 className="kpack__fantitle">Deine {pack.cards.length}</h1>
+          <div className="fan" role="group" aria-label={`${pack.cards.length} Gerichte`}>
             {fanCards.map((entry, index) => {
               const stage = STAGE_BY_ID[entry.stage];
               return (

@@ -137,6 +137,20 @@ body:has(.ess) .footer {
   line-height: 1.1;
 }
 
+.ess__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 13px;
+  color: rgba(242, 239, 233, 0.56);
+}
+
+.ess__facts span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
 .ess__action,
 button.ess__action {
   display: inline-flex;

@@ -11,7 +11,7 @@ export default async function KistenPage() {
   const day = todayKey();
   const weekKey = weekKeyOf(day);
   const startsOn = startOfIsoWeek(day);
-  const { boxes, balance, preview, weekFull } = await loadShelf(weekKey);
+  const { boxes, balance, freeSlots } = await loadShelf(weekKey);
 
   return (
     <EssenShell
@@ -20,7 +20,7 @@ export default async function KistenPage() {
       week={weekKey.split("-W")[1]}
       back={{ href: "/essen", label: "Essen" }}
     >
-      <KistenRegal boxes={boxes} balance={balance} preview={preview} weekFull={weekFull} />
+      <KistenRegal boxes={boxes} balance={balance} freeSlots={freeSlots} />
       <section className="ess__note">
         <h2 className="ess__blocktitle">So ziehen die Kisten</h2>
         <p>

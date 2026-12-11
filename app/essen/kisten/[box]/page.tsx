@@ -8,6 +8,9 @@ import { requireFamily } from "@/lib/auth";
 import { todayKey, weekKeyOf } from "@/lib/date";
 import { BOXES, type BoxId } from "@/lib/wochenpack/stages";
 import { getWeekPack } from "@/lib/wochenpack/store";
+import { loadShelf } from "@/lib/wochenpack/shelf";
+import { getSetting } from "@/lib/repo";
+import { DISPLAY_SETTINGS_KEY, parseDisplaySettings } from "@/lib/settings/model";
 import "../../../wochenpack.css";
 
 export const dynamic = "force-dynamic";
@@ -40,25 +43,34 @@ export default async function KistenDetailPage({
 
   const pack = await getWeekPack(weekKey, boxId);
   if (!pack) {
+    const { freeSlots } = await loadShelf(weekKey);
+    const draws = boxId === "alltag" ? 7 : freeSlots;
     return (
       <WeekPackStart
         boxId={boxId}
         label={found.label}
         price={found.price}
+        draws={draws}
         error={
-          fehler === "taler"
-            ? "Für diese Kiste sind zu wenige Taler im Haushalt."
-            : fehler
-              ? "Mit diesen Vorgaben bleiben zu wenige Gerichte übrig. Bitte Zeit oder Reste ändern."
-              : null
+          fehler === "voll" || draws === 0
+            ? "Die Woche ist voll. Öffne zuerst eine andere Kiste oder tausche ein Gericht."
+            : fehler === "taler"
+              ? "Für diese Kiste sind zu wenige Taler im Haushalt."
+              : fehler
+                ? "Mit diesen Vorgaben bleiben zu wenige Gerichte übrig. Bitte Zeit oder Reste ändern."
+                : null
         }
       />
     );
   }
 
-  const peopleCount = await prisma.person.count({
-    where: { active: true, role: { in: ["ADMIN", "FAMILY"] } },
-  });
+  const [peopleCount, displayRaw] = await Promise.all([
+    prisma.person.count({
+      where: { active: true, role: { in: ["ADMIN", "FAMILY"] } },
+    }),
+    getSetting(DISPLAY_SETTINGS_KEY),
+  ]);
+  const soundEnabled = parseDisplaySettings(displayRaw).mealSound;
 
   return (
     <>
@@ -67,6 +79,7 @@ export default async function KistenDetailPage({
         locked={Boolean(pack.lockedAt)}
         peopleCount={Math.max(1, peopleCount)}
         boxId={boxId}
+        soundEnabled={soundEnabled}
       />
       <LiveRefresher />
     </>

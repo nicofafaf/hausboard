@@ -39,17 +39,9 @@
 
 .sam__filters {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
-  padding: 2px 20px 2px 0;
-  scrollbar-width: thin;
-  scroll-snap-type: x proximity;
-  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent);
-}
-
-.sam__chip {
-  scroll-snap-align: start;
+  padding: 2px 0;
 }
 
 .sam__chip {

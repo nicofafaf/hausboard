@@ -202,6 +202,7 @@ export async function saveDisplaySettingsAction(formData: FormData): Promise<voi
   const rawBrightness = Number(formData.get("cardBrightness"));
   const next: DisplaySettings = {
     sound: formData.get("sound") === "on",
+    mealSound: formData.get("mealSound") === "on",
     reduceMotion: formData.get("reduceMotion") === "on",
     tvFontSize: rawSize === 125 || rawSize === 150 ? rawSize : current.tvFontSize,
     cardBrightness: Number.isFinite(rawBrightness)

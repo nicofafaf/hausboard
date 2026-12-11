@@ -88,9 +88,9 @@ export async function POST(request: NextRequest) {
 
   try {
     const pack = await packFor(viewer, boxId);
-    if (pack.revealedCount >= 7) {
+    if (pack.revealedCount >= pack.cards.length) {
       return NextResponse.json(
-        { pack, revealedIndex: 6, reel: null },
+        { pack, revealedIndex: Math.max(0, pack.cards.length - 1), reel: null },
         { headers: noStore },
       );
     }

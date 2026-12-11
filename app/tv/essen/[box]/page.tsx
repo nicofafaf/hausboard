@@ -7,6 +7,9 @@ import { getViewer } from "@/lib/auth";
 import { startOfIsoWeek, todayKey, weekKeyOf } from "@/lib/date";
 import { BOXES, type BoxId } from "@/lib/wochenpack/stages";
 import { ensureWeekPack, getWeekPack } from "@/lib/wochenpack/store";
+import { loadShelf } from "@/lib/wochenpack/shelf";
+import { getSetting } from "@/lib/repo";
+import { DISPLAY_SETTINGS_KEY, parseDisplaySettings } from "@/lib/settings/model";
 import "../../../wochenpack.css";
 
 export const dynamic = "force-dynamic";
@@ -22,19 +25,29 @@ export default async function EssenTvBoxPage({ params }: { params: Promise<{ box
   const day = todayKey();
   const weekKey = weekKeyOf(day);
   const startsOn = startOfIsoWeek(day);
-  const pack =
-    boxId === "alltag"
+  const existing = await getWeekPack(weekKey, boxId);
+  if (!existing) {
+    const { freeSlots } = await loadShelf(weekKey);
+    if (freeSlots === 0) redirect("/tv/essen");
+  }
+  const pack = existing
+    ? existing
+    : boxId === "alltag"
       ? await ensureWeekPack({
           weekKey,
           startsOn,
           personId: "personId" in viewer ? viewer.personId : "tv",
           boxId,
         })
-      : await getWeekPack(weekKey, boxId);
+      : null;
   if (!pack) redirect("/tv/essen");
-  const peopleCount = await prisma.person.count({
-    where: { active: true, role: { in: ["ADMIN", "FAMILY"] } },
-  });
+  const [peopleCount, displayRaw] = await Promise.all([
+    prisma.person.count({
+      where: { active: true, role: { in: ["ADMIN", "FAMILY"] } },
+    }),
+    getSetting(DISPLAY_SETTINGS_KEY),
+  ]);
+  const soundEnabled = parseDisplaySettings(displayRaw).mealSound;
 
   return (
     <>
@@ -43,6 +56,7 @@ export default async function EssenTvBoxPage({ params }: { params: Promise<{ box
         locked={Boolean(pack.lockedAt)}
         peopleCount={Math.max(1, peopleCount)}
         boxId={boxId}
+        soundEnabled={soundEnabled}
       />
       <LiveRefresher />
     </>

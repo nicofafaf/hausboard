@@ -127,8 +127,9 @@ body:has(.samtv) {
 }
 
 .samtv__stage {
-  font-size: 18px;
-  letter-spacing: 0.04em;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: 0.02em;
   color: var(--stage, #c9a227);
   white-space: nowrap;
   overflow: hidden;
@@ -147,11 +148,11 @@ body:has(.samtv) {
   overflow: hidden;
   overflow-wrap: normal;
   word-break: normal;
-  hyphens: auto;
+  hyphens: manual;
   font-family: var(--font-head);
-  font-size: 24px;
+  font-size: 28px;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.06em;
 }
 
 .samtv__card.is-unseen .samtv__name {
@@ -160,7 +161,7 @@ body:has(.samtv) {
 
 .samtv__time {
   margin-top: auto;
-  font-size: 18px;
+  font-size: 28px;
   color: rgba(242, 239, 233, 0.45);
 }
 

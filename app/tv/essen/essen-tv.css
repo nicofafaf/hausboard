@@ -32,6 +32,14 @@
   gap: 8px 20px;
 }
 
+.etv__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-size: 28px;
+  color: rgba(242, 239, 233, 0.7);
+}
+
 .etv__collection {
   display: inline-flex;
   min-height: 48px;

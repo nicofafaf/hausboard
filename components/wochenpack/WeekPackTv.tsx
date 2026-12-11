@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { weekdayShort } from "@/lib/date";
 import { weekDates } from "@/lib/wochenpack/recipes";
+import { shortenDishName } from "@/lib/wochenpack/format";
 import { lockWeekPackAction } from "@/lib/wochenpack/actions";
 import {
   BOXES,
@@ -12,6 +13,7 @@ import {
   type ReelEntry,
 } from "@/lib/wochenpack/stages";
 import type { WeekPackView } from "@/lib/wochenpack/store";
+import { playStageTone } from "@/lib/wochenpack/tone";
 import DishCard from "./DishCard";
 import PackReel from "./PackReel";
 import { BoxArt } from "./WeekPackExperience";
@@ -31,23 +33,27 @@ export default function WeekPackTv({
   locked,
   peopleCount,
   boxId = "alltag",
+  soundEnabled = false,
 }: {
   pack: WeekPackView;
   locked: boolean;
   peopleCount: number;
   boxId?: BoxId;
+  soundEnabled?: boolean;
 }) {
   const box = BOXES.find((entry) => entry.id === boxId) ?? BOXES[0];
   const [pack, setPack] = useState(initialPack);
   const packRef = useRef(initialPack);
   packRef.current = pack;
   const [phase, setPhase] = useState<Phase>(() => {
-    if (initialPack.revealedCount >= 7) return "fan";
+    if (initialPack.revealedCount >= initialPack.cards.length) return "fan";
     if (initialPack.revealedCount > 0) return "card";
     return "shelf";
   });
   const [selected, setSelected] = useState(() =>
-    initialPack.revealedCount > 0 ? Math.min(6, initialPack.revealedCount - 1) : 0,
+    initialPack.revealedCount > 0
+      ? Math.min(Math.max(0, initialPack.cards.length - 1), initialPack.revealedCount - 1)
+      : 0,
   );
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
@@ -73,7 +79,7 @@ export default function WeekPackTv({
   const startDraw = useCallback(async () => {
     if (busyRef.current) return;
     const current = packRef.current;
-    if (current.revealedCount >= 7) {
+    if (current.revealedCount >= current.cards.length) {
       setPhase("fan");
       return;
     }
@@ -117,14 +123,15 @@ export default function WeekPackTv({
   }, [phase, startDraw]);
 
   const onReelDone = useCallback(() => {
+    if (card) playStageTone(card.stage, soundEnabled);
     setPhase("stop");
     stopTimer.current = window.setTimeout(() => setPhase("card"), 320);
-  }, []);
+  }, [card, soundEnabled]);
 
   useEffect(() => {
     if (!auto || busy) return;
     if (phase !== "card") return;
-    if (pack.revealedCount >= 7) {
+    if (pack.revealedCount >= pack.cards.length) {
       const timer = window.setTimeout(() => {
         setAuto(false);
         setPhase("fan");
@@ -145,10 +152,10 @@ export default function WeekPackTv({
     if (phaseRef.current === "opening" || phaseRef.current === "reel" || phaseRef.current === "stop") {
       return;
     }
-    if (next >= 7) {
+    if (next >= initialPack.cards.length) {
       setPhase("fan");
     } else if (next > 0) {
-      setSelected(Math.min(6, next - 1));
+      setSelected(Math.min(Math.max(0, initialPack.cards.length - 1), next - 1));
       setPhase("card");
     }
   }, [initialPack]);
@@ -161,7 +168,7 @@ export default function WeekPackTv({
         openBox();
       } else if (phase === "card") {
         event.preventDefault();
-        if (pack.revealedCount >= 7) setPhase("fan");
+        if (pack.revealedCount >= pack.cards.length) setPhase("fan");
         else void startDraw();
       } else if (phase === "fan") {
         setPhase("card");
@@ -172,6 +179,7 @@ export default function WeekPackTv({
   }, [openBox, pack.revealedCount, phase, startDraw]);
 
   const runAll = () => {
+    if (pack.revealedCount >= pack.cards.length) return;
     setAuto(true);
     if (phase === "shelf") openBox();
   };
@@ -184,7 +192,9 @@ export default function WeekPackTv({
         <span className="ktv__brand">{box.label}</span>
         <span className="ktv__week">Woche {week}</span>
         <span className="ktv__count">
-          {phase === "fan" ? "7 / 7" : `${pack.revealedCount} / 7`}
+          {phase === "fan"
+            ? `${pack.cards.length} / ${pack.cards.length}`
+            : `${pack.revealedCount} / ${pack.cards.length}`}
         </span>
       </header>
 
@@ -199,10 +209,13 @@ export default function WeekPackTv({
             onOpen={openBox}
             onLift={() => undefined}
             label={box.label}
+            draws={pack.cards.length}
           />
           <div className="ktv__shelfmeta">
             <strong>{box.label}</strong>
-            <span>{box.price === 0 ? "Gratis" : `${box.price} Taler`} · sieben Züge</span>
+            <span>
+              {box.price === 0 ? "Gratis" : `${box.price} Taler`} · {pack.cards.length} Züge
+            </span>
           </div>
           <p className="ktv__hint">{phase === "shelf" ? "OK zum Öffnen" : "Kiste offen"}</p>
           {phase === "shelf" ? (
@@ -216,7 +229,7 @@ export default function WeekPackTv({
       {phase === "reel" || phase === "stop" ? (
         <section className="ktv__reelblock">
           <div className="ktv__reelhead">
-            <p>Zug {selected + 1} von 7</p>
+            <p>Zug {selected + 1} von {pack.cards.length}</p>
             <h1>Was kommt auf den Tisch?</h1>
           </div>
           <div className={`ktv__reelscene${phase === "stop" ? " is-stopped" : ""}`}>
@@ -243,7 +256,7 @@ export default function WeekPackTv({
             ) : null}
           </div>
           <div className="ktv__reelfoot">
-            <span>{pack.revealedCount} von 7 gezeigt</span>
+            <span>{pack.revealedCount} von {pack.cards.length} gezeigt</span>
             {auto ? (
               <button type="button" className="ktv__quiet" onClick={() => setAuto(false)}>
                 Stopp, den Rest später
@@ -259,7 +272,7 @@ export default function WeekPackTv({
             <DishCard key={card.id} card={card} peopleCount={peopleCount} variant="tv" />
             <div className="ktv__cardinfo">
               <p className="ktv__eyebrow">{STAGE_BY_ID[card.stage].word}</p>
-              <h1>{card.recipe.name}</h1>
+              <h1>{shortenDishName(card.recipe.name, 60, 18)}</h1>
               <p className="ktv__meta">
                 {card.recipe.timeMinutes ? `${card.recipe.timeMinutes} Minuten` : "Zeit offen"}
                 {" · "}
@@ -279,7 +292,7 @@ export default function WeekPackTv({
                 ))}
               </div>
               <div className="ktv__actions">
-                {pack.revealedCount >= 7 ? (
+                {pack.revealedCount >= pack.cards.length ? (
                   <button type="button" className="ktv__primary" onClick={() => setPhase("fan")}>
                     Fächer
                   </button>
@@ -297,9 +310,9 @@ export default function WeekPackTv({
                   <button type="button" className="ktv__quiet" onClick={() => setAuto(false)}>
                     Stopp
                   </button>
-                ) : pack.revealedCount < 7 ? (
+                ) : pack.revealedCount < pack.cards.length ? (
                   <button type="button" className="ktv__quiet" onClick={runAll}>
-                    Alle 7
+                    Alle {pack.cards.length}
                   </button>
                 ) : null}
               </div>
@@ -311,7 +324,7 @@ export default function WeekPackTv({
       {phase === "fan" ? (
         <section className="ktv__fanblock">
           <div className="ktv__fanhead">
-            <h1>Deine sieben</h1>
+            <h1>Deine {pack.cards.length}</h1>
           </div>
           <div className="ktv__fan">
             {[...pack.cards]
@@ -332,7 +345,7 @@ export default function WeekPackTv({
                   >
                     <span>{weekdayShort(dates[entry.dayIndex])}</span>
                     <em>{stage.word}</em>
-                    <strong>{entry.recipe.name}</strong>
+                    <strong>{shortenDishName(entry.recipe.name, 36, 12)}</strong>
                     <small>{entry.recipe.timeMinutes ? `${entry.recipe.timeMinutes} Min.` : "—"}</small>
                   </button>
                 );

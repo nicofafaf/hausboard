@@ -105,6 +105,7 @@ vi.mock("../db", () => {
       if (where.paidSwapUsed === false && row.paidSwapUsed) return { count: 0 };
       if (data.revealedCount !== undefined) row.revealedCount = data.revealedCount;
       if (data.openedAt !== undefined) row.openedAt = row.openedAt ?? data.openedAt;
+      if (data.lockedAt !== undefined) row.lockedAt = data.lockedAt;
       if (data.active !== undefined) row.active = data.active;
       if (data.freeSwapUsed !== undefined) row.freeSwapUsed = data.freeSwapUsed;
       if (data.paidSwapUsed !== undefined) row.paidSwapUsed = data.paidSwapUsed;
@@ -274,6 +275,25 @@ describe("Wochenpack-Speicher", () => {
     expect(again.pack.revealedCount).toBe(1);
     const jumped = await revealWeekPackCard({ weekKey: pack.weekKey, expectedIndex: 4 });
     expect(jumped.pack.revealedCount).toBe(5);
+  });
+
+  it("zieht eine bezahlte Kiste nur in die freien Plätze der Woche", async () => {
+    const free = await ensureWeekPack({
+      weekKey: "2026-W52",
+      startsOn: "2026-12-21",
+      personId: "a",
+    });
+    state.packs.get(packKey(free.weekKey, free.boxId))!.revealedCount = 3;
+    const paid = await ensureWeekPack({
+      weekKey: "2026-W52",
+      startsOn: "2026-12-21",
+      personId: "a",
+      random: () => 0.4,
+      boxId: "feierabend",
+    });
+    expect(paid.cards).toHaveLength(4);
+    expect(paid.pricePaid).toBe(25);
+    expect(state.balance).toBe(75);
   });
 
   it("bucht eine bezahlte Kiste einmal pro Woche ab", async () => {

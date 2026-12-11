@@ -136,7 +136,7 @@ function toView(row: {
     boxId: row.boxId as BoxId,
     active: row.active,
     pricePaid: row.pricePaid,
-    revealedCount: Math.max(0, Math.min(7, row.revealedCount)),
+    revealedCount: Math.max(0, Math.min(row.cards.length, row.revealedCount)),
     timeBudget: row.timeBudget,
     leftovers: row.leftovers,
     freeSwapUsed: row.freeSwapUsed,
@@ -220,9 +220,18 @@ export async function debitTaler(amount: number, reason: string, ref: string): P
   });
 }
 
+export class WeekPackFullError extends Error {
+  constructor() {
+    super("Die Woche ist voll.");
+    this.name = "WeekPackFullError";
+  }
+}
+
 /**
  * Zieht das Pack genau einmal. Jede Person darf den ersten Aufruf auslösen;
  * die unique weekKey-Spalte entscheidet bei gleichzeitigen Aufrufen.
+ * Die Alltagskiste zieht immer sieben; bezahlte Kisten nur so viele Gerichte,
+ * wie in der Woche noch Plätze frei sind.
  */
 export async function ensureWeekPack(input: {
   weekKey: string;
@@ -242,7 +251,7 @@ export async function ensureWeekPack(input: {
   const historyKeys = Array.from({ length: 8 }, (_, index) =>
     weekKeyOf(addDays(input.startsOn, -7 * (index + 1))),
   );
-  const [historyRows, recipeRows, people, weekSwaps] = await Promise.all([
+  const [historyRows, recipeRows, people, weekSwaps, weekPacks] = await Promise.all([
     prisma.weekPackCard.findMany({
       where: { pack: { weekKey: { in: historyKeys } } },
       select: { recipeId: true },
@@ -264,16 +273,24 @@ export async function ensureWeekPack(input: {
       select: { id: true, name: true, allergies: true, dislikes: true },
     }),
     prisma.weekPackSwap.count({ where: { pack: { weekKey: input.weekKey } } }),
+    prisma.weekPack.findMany({
+      where: { weekKey: input.weekKey },
+      select: { revealedCount: true },
+    }),
   ]);
 
   const timeBudget = normalizeTimeBudget(input.timeBudget);
   const leftovers = normalizeLeftovers(input.leftovers ?? []);
+  const usedSlots = weekPacks.reduce((sum, pack) => sum + Math.max(0, pack.revealedCount), 0);
+  const freeSlots = Math.max(0, 7 - usedSlots);
+  const drawCount = boxId === "alltag" ? 7 : freeSlots;
+  if (drawCount <= 0) throw new WeekPackFullError();
   const chosen = drawPack(
     recipeRows,
     boxId,
     input.random,
     historyRows.map((row) => row.recipeId),
-    7,
+    drawCount,
     { people, timeBudget, leftovers },
   );
   const theme = weekTheme(input.weekKey);
@@ -347,15 +364,16 @@ export async function revealWeekPackCard(input: {
   expectedIndex: number;
 }): Promise<{ pack: WeekPackView; revealedIndex: number; newStage: boolean }> {
   const boxId = input.boxId ?? "alltag";
-  const index = Math.max(0, Math.min(6, Math.trunc(input.expectedIndex)));
   const current = await prisma.weekPack.findUnique({
     where: { weekKey_boxId: { weekKey: input.weekKey, boxId } },
     select: {
       openedAt: true,
-      cards: { where: { drawIndex: index }, select: { id: true, isNewStage: true } },
+      cards: { select: { id: true, isNewStage: true, drawIndex: true } },
     },
   });
-  const nextCard = current?.cards[0] ?? null;
+  const cards = current?.cards ?? [];
+  const index = Math.max(0, Math.min(Math.max(0, cards.length - 1), Math.trunc(input.expectedIndex)));
+  const nextCard = cards.find((card) => card.drawIndex === index) ?? null;
   await prisma.$transaction([
     prisma.weekPack.updateMany({
       where: { weekKey: input.weekKey, boxId: { not: boxId } },
@@ -429,17 +447,23 @@ export async function lockWeekPack(input: {
   personId: string;
   boxId?: BoxId;
 }): Promise<{ added: number; total: number; alreadyLocked: boolean }> {
-  const boxId = input.boxId ?? "alltag";
   return prisma.$transaction(async (tx) => {
-    const pack = await tx.weekPack.findFirst({
-      where: { weekKey: input.weekKey, boxId },
+    const packs = await tx.weekPack.findMany({
+      where: { weekKey: input.weekKey },
       include: PACK_INCLUDE,
     });
-    if (!pack) throw new Error("Wochenpack fehlt.");
-    if (pack.lockedAt) return { added: 0, total: 0, alreadyLocked: true };
-    if (pack.revealedCount < 7) throw new Error("Erst alle sieben Züge zeigen.");
+    if (packs.length === 0) throw new Error("Wochenpack fehlt.");
+    if (packs.every((pack) => pack.lockedAt)) {
+      return { added: 0, total: 0, alreadyLocked: true };
+    }
+    const totalRevealed = packs.reduce((sum, pack) => sum + pack.revealedCount, 0);
+    if (totalRevealed < 7) throw new Error("Erst alle Züge zeigen.");
 
-    const recipes = pack.cards.map((card) => toRecipe(card.recipe));
+    const recipes = packs.flatMap((pack) =>
+      pack.cards
+        .filter((card) => card.drawIndex < pack.revealedCount)
+        .map((card) => toRecipe(card.recipe)),
+    );
     const ingredients = aggregateIngredients(recipes);
     const existing = await tx.shoppingItem.findMany({
       where: { deletedAt: null, done: false },
@@ -463,8 +487,8 @@ export async function lockWeekPack(input: {
       added += 1;
     }
 
-    await tx.weekPack.update({
-      where: { id: pack.id },
+    await tx.weekPack.updateMany({
+      where: { weekKey: input.weekKey },
       data: { lockedAt: new Date() },
     });
     return { added, total: ingredients.length, alreadyLocked: false };
