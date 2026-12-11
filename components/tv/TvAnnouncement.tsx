@@ -7,6 +7,7 @@ import {
   nextEveningAnnouncement,
   type TvAnnouncement,
 } from "@/lib/tv/announcements";
+import { speak, stopSpeaking } from "@/lib/tv/speech";
 
 interface EveningMemory {
   shown: string[];
@@ -37,33 +38,6 @@ function writeMemory(dayKey: string, memory: EveningMemory): void {
   } catch {
     // Ohne Speicher gilt die Meldung nur für diese Seite – kein Fehler.
   }
-}
-
-/**
- * Deutsche Stimme, Lautstärke 0,6. Fehlt eine deutsche Stimme, bleibt es beim
- * Text – lieber leise als falsch.
- */
-function speak(text: string, volume: number): void {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  const synth = window.speechSynthesis;
-  const german = synth
-    .getVoices()
-    .find((voice) => voice.lang.toLowerCase().startsWith("de"));
-  if (!german) return;
-
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "de-DE";
-  utterance.voice = german;
-  utterance.volume = Math.min(1, Math.max(0, volume));
-  utterance.rate = 0.94;
-  utterance.pitch = 1;
-  synth.cancel();
-  synth.speak(utterance);
-}
-
-function stopSpeaking(): void {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
 }
 
 /** Eine Meldung bleibt höchstens fünf Sekunden stehen. */

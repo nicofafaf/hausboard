@@ -12,6 +12,7 @@ const HOUSEHOLD_NAV: NavItem[] = [
   { href: "/bestaetigen", label: "Bestätigen" },
   { href: "/haus", label: "Haus" },
   { href: "/woche", label: "Woche" },
+  { href: "/tage", label: "Tage" },
   { href: "/verlauf", label: "Verlauf" },
   { href: "/bereich/spiele", label: "Spiele" },
   { href: "/einkauf", label: "Einkauf" },

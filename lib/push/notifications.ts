@@ -25,6 +25,8 @@ export interface PushInputs {
   weekPackMine?: boolean;
   /** Sonntag und die Woche hat schon Einträge. */
   reviewReady?: boolean;
+  /** Heute: Geburtstag, Jahrestag oder Haus-Tag (ein Satz, alle zusammen). */
+  daysToday?: string | null;
 }
 
 function wasteLine(labels: string[] | undefined): string | null {
@@ -36,6 +38,18 @@ function wasteLine(labels: string[] | undefined): string | null {
 export function buildPushDrafts(input: PushInputs, kinds: PushKind[]): PushDraft[] {
   const drafts: PushDraft[] = [];
   const day = input.dayKey;
+
+  // Der Tag selbst kommt zuerst und hängt nur an „Erinnerungen an“,
+  // nicht an den vier Abend-Anlässen.
+  if (input.daysToday) {
+    drafts.push({
+      kind: "days",
+      title: "HausBoard",
+      body: input.daysToday,
+      tag: `hb-days-${day}`,
+      url: "/tage",
+    });
+  }
 
   if (kinds.includes("confirm") && input.pendingFrom) {
     drafts.push({

@@ -9,6 +9,7 @@ import type { HistoryEntry } from "./haushalt/history";
 import type { RhythmSpec, RhythmType } from "./rhythm";
 import type { ScoreEntry } from "./haushalt/scores";
 import type { PushPrefs } from "./push/prefs";
+import { isSpecialDayKind, type SpecialDayRecord } from "./tage/days";
 import {
   isWasteKind,
   isWasteRhythm,
@@ -208,6 +209,31 @@ export async function loadSnapshot(dayKey: string): Promise<Snapshot> {
 
 export async function listPeople() {
   return prisma.person.findMany({ orderBy: [{ rotationOrder: "asc" }, { name: "asc" }] });
+}
+
+/** Geburtstage, Jahrestage und Haus-Tage, mit Namen der Person. */
+export async function listSpecialDays(): Promise<SpecialDayRecord[]> {
+  const rows = await prisma.specialDay.findMany({
+    include: { person: { select: { name: true } } },
+    orderBy: [{ month: "asc" }, { day: "asc" }, { createdAt: "asc" }],
+  });
+  return rows.flatMap((row) => {
+    if (!isSpecialDayKind(row.kind)) return [];
+    return [
+      {
+        id: row.id,
+        personId: row.personId,
+        personName: row.person?.name ?? null,
+        kind: row.kind,
+        title: row.title,
+        day: row.day,
+        month: row.month,
+        year: row.year,
+        gift: row.gift,
+        createdByPersonId: row.createdByPersonId,
+      },
+    ];
+  });
 }
 
 /** Minimaldaten für den Punkte-Stand (Woche + Gesamt). */

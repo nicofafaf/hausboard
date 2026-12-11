@@ -6668,3 +6668,42 @@ h1, h2, h3, strong, b {
     transform: translate(-50%, 0);
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Paket 32: Geburtstage und Jahrestage am TV                         */
+/* ------------------------------------------------------------------ */
+
+/* Im Kopf unter der Uhr: eigene Zeile, ohne dem Grid eine Reihe zu nehmen.
+   Die Wochenleiste fällt bei 720 px Höhe weg – dieser Streifen bleibt. */
+.tv-header:has(.tv-days) {
+  flex-wrap: wrap;
+}
+
+.tv-days {
+  flex: 0 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 26px;
+  margin-top: 2px;
+  padding: 4px 0 4px 12px;
+  border-left: 3px solid #c9a227;
+  color: #f4e4af;
+  font-size: 28px;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.tv-days__item {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Am Tag selbst: gleicher ruhiger Streifen, aber ohne Knöpfe. */
+.tv-announce--day {
+  border-top-color: #e8d9a8;
+}
+
+.tv-announce--day .tv-announce__text {
+  color: #f4e4af;
+}

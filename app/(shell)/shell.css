@@ -1986,6 +1986,7 @@ body:has(.stage) .footer {
   border-top: 1px solid rgba(38, 44, 52, 0.9);
 }
 
+
 .area-rail {
   position: relative;
   z-index: 6;
@@ -5391,5 +5392,112 @@ body:has(.tvrev) {
 @media (max-width: 640px) {
   .person__head {
     padding-right: 26px;
+  }
+}
+
+/* Paket 32: Tage in der Personenliste. */
+.person__days {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 0 12px;
+  border-top: 1px solid rgba(38, 44, 52, 0.8);
+}
+
+.person__days-head {
+  margin: 4px 0 0;
+  color: #c9a227;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.person__days-empty {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(242, 239, 233, 0.5);
+}
+
+.person__day-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.person__day {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(38, 44, 52, 0.6);
+}
+
+.person__day-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.person__day-title {
+  font-size: 16px;
+  color: #f2efe9;
+}
+
+.person__day-meta {
+  font-size: 13px;
+  color: rgba(242, 239, 233, 0.6);
+}
+
+.person__day-gift {
+  font-size: 13px;
+  color: #f4e4af;
+}
+
+.person__day-remove {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(242, 239, 233, 0.45);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.person__day-remove:hover {
+  color: #e08a7a;
+}
+
+.person__day-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.person__day-date {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) 110px;
+  gap: 8px;
+}
+
+.person__day-form .btn {
+  align-self: flex-start;
+}
+
+@media (min-width: 1000px) {
+  .person__day-title {
+    font-size: 20px;
+  }
+
+  .person__day-meta,
+  .person__day-gift,
+  .person__day-remove,
+  .person__days-empty {
+    font-size: 16px;
   }
 }

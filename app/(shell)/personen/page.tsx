@@ -4,8 +4,20 @@ import CreatePersonForm from "@/components/people/CreatePersonForm";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
 import { requireAdmin } from "@/lib/auth";
 import { ROLE_LABEL, ROLES, type Role } from "@/lib/access";
-import { listPeople } from "@/lib/repo";
+import { listPeople, listSpecialDays } from "@/lib/repo";
 import { prisma } from "@/lib/db";
+import { todayKey } from "@/lib/date";
+import { deleteSpecialDayAction, saveSpecialDayAction } from "@/lib/tage/actions";
+import {
+  MONTHS,
+  SPECIAL_DAY_KINDS,
+  ageLabel,
+  dateLabel,
+  headline,
+  kindLabel,
+  nextOccurrence,
+  type SpecialDayRecord,
+} from "@/lib/tage/days";
 import { ADMIN_NAV } from "@/lib/shell/nav";
 import {
   deletePersonAction,
@@ -57,6 +69,14 @@ export default async function PeoplePage({
   await requireAdmin();
   const params = await searchParams;
   const people = (await listPeople()).filter((person) => person.active);
+  const dayKey = todayKey();
+  const daysByPerson = new Map<string, SpecialDayRecord[]>();
+  for (const entry of await listSpecialDays()) {
+    if (!entry.personId) continue;
+    const list = daysByPerson.get(entry.personId) ?? [];
+    list.push(entry);
+    daysByPerson.set(entry.personId, list);
+  }
   const changes = await prisma.roleChange.findMany({ orderBy: { createdAt: "desc" } });
   const lastChange = new Map<string, Date>();
   for (const change of changes) {
@@ -76,7 +96,11 @@ export default async function PeoplePage({
 
       {params.ok ? (
         <p className="people__notice">
-          {params.ok === "gegangen" ? "Gast ist gegangen." : "Gespeichert."}
+          {params.ok === "gegangen"
+            ? "Gast ist gegangen."
+            : params.ok === "tag"
+              ? "Tag gespeichert."
+              : "Gespeichert."}
         </p>
       ) : null}
       {params.fehler ? <p className="people__error">{params.fehler}</p> : null}
@@ -155,6 +179,121 @@ export default async function PeoplePage({
                       Speichern
                     </button>
                   </form>
+
+                  <div className="person__days">
+                    <p className="person__days-head">Tage</p>
+                    {(daysByPerson.get(person.id) ?? []).length === 0 ? (
+                      <p className="person__days-empty">Noch kein Tag.</p>
+                    ) : (
+                      <ul className="person__day-list">
+                        {(daysByPerson.get(person.id) ?? []).map((entry) => {
+                          const age = entry.year
+                            ? ageLabel(
+                                entry,
+                                Number(nextOccurrence(entry, dayKey).slice(0, 4)),
+                              )
+                            : null;
+                          return (
+                            <li key={entry.id} className="person__day">
+                              <span className="person__day-main">
+                                <span className="person__day-title">{headline(entry)}</span>
+                                <span className="person__day-meta">
+                                  {dateLabel(entry)} · {kindLabel(entry.kind)}
+                                  {age ? ` · ${age}` : ""}
+                                  {entry.year ? ` · ${entry.year}` : ""}
+                                </span>
+                                {entry.gift ? (
+                                  <span className="person__day-gift">
+                                    Geschenkidee: {entry.gift}
+                                  </span>
+                                ) : null}
+                              </span>
+                              <form action={deleteSpecialDayAction}>
+                                <input type="hidden" name="id" value={entry.id} />
+                                <button type="submit" className="person__day-remove">
+                                  Entfernen
+                                </button>
+                              </form>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                    <form action={saveSpecialDayAction} className="person__day-form">
+                      <input type="hidden" name="personId" value={person.id} />
+                      <label className="person__field">
+                        <span>Art</span>
+                        <select name="kind" className="shop__input" defaultValue="BIRTHDAY">
+                          {SPECIAL_DAY_KINDS.filter((kind) => kind.value !== "HOUSE").map(
+                            (kind) => (
+                              <option key={kind.value} value={kind.value}>
+                                {kind.label}
+                              </option>
+                            ),
+                          )}
+                        </select>
+                      </label>
+                      <div className="person__day-date">
+                        <label className="person__field">
+                          <span>Tag</span>
+                          <input
+                            className="shop__input"
+                            type="number"
+                            name="day"
+                            min={1}
+                            max={31}
+                            required
+                          />
+                        </label>
+                        <label className="person__field">
+                          <span>Monat</span>
+                          <select
+                            name="month"
+                            className="shop__input"
+                            defaultValue={Number(dayKey.slice(5, 7))}
+                          >
+                            {MONTHS.map((label, index) => (
+                              <option key={label} value={index + 1}>
+                                {label}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="person__field">
+                          <span>Jahr (optional)</span>
+                          <input
+                            className="shop__input"
+                            type="number"
+                            name="year"
+                            min={1900}
+                            max={2100}
+                            placeholder="—"
+                          />
+                        </label>
+                      </div>
+                      <label className="person__field">
+                        <span>Titel (nur bei Eigener Tag)</span>
+                        <input
+                          className="shop__input"
+                          type="text"
+                          name="title"
+                          maxLength={80}
+                        />
+                      </label>
+                      <label className="person__field">
+                        <span>Geschenkidee (nur du und Admins)</span>
+                        <input
+                          className="shop__input"
+                          type="text"
+                          name="gift"
+                          maxLength={200}
+                        />
+                      </label>
+                      <button type="submit" className="btn btn--quiet">
+                        Tag speichern
+                      </button>
+                    </form>
+                  </div>
 
                   <details className="person__code">
                     <summary>Code</summary>

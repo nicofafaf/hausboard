@@ -83,6 +83,19 @@ describe("Push-Texte", () => {
     expect(drafts.map((draft) => draft.kind)).toEqual(["confirm"]);
   });
 
+  it("schickt den Tag selbst an alle mit Erinnerungen, unabhängig von den Abend-Anlässen", () => {
+    const drafts = buildPushDrafts(
+      { dayKey: "2026-12-11", daysToday: "Heute: Selina hat Geburtstag." },
+      [],
+    );
+    expect(drafts).toHaveLength(1);
+    expect(drafts[0]).toMatchObject({
+      kind: "days",
+      body: "Heute: Selina hat Geburtstag.",
+      url: "/tage",
+    });
+  });
+
   it("schickt den Rückblick nur, wenn er bereit ist", () => {
     expect(
       buildPushDrafts({ dayKey: "2026-12-13", reviewReady: true }, ["review"]).map(

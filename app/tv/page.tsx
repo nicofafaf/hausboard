@@ -13,6 +13,7 @@ import {
   listWasteConfirmations,
   listWasteExceptions,
   listWasteSchedules,
+  listSpecialDays,
   loadScoreEntries,
   loadSnapshot,
 } from "@/lib/repo";
@@ -28,6 +29,7 @@ import {
   selectTvAnnouncements,
   TV_ANNOUNCEMENTS_KEY,
 } from "@/lib/tv/announcements";
+import { todayGreeting, weekAheadLines } from "@/lib/tage/days";
 
 export const dynamic = "force-dynamic";
 
@@ -93,12 +95,19 @@ export default async function TvPage({
   const announcementSettings = parseTvAnnouncementSettings(
     await getSetting(TV_ANNOUNCEMENTS_KEY),
   );
+  const minuteOfDay = berlinTime(current).minuteOfDay;
   const announcements = selectTvAnnouncements(
     buildAnnouncementCandidates(snapshot, waste, current.getTime()),
     announcementSettings,
-    berlinTime(current).minuteOfDay,
+    minuteOfDay,
     gameActive,
   );
+  // Geburtstage und Jahrestage: Streifen für die nächsten sieben Tage und
+  // eine Ansage am Tag selbst (morgens ab 7 bis zum Abendfenster, einmal).
+  const specialDays = await listSpecialDays();
+  const daysHint = weekAheadLines(specialDays, dayKey);
+  const dayGreeting = todayGreeting(specialDays, dayKey);
+  const greetingAllowed = minuteOfDay >= 7 * 60 && minuteOfDay < 22 * 60;
 
   return (
     <TvScreen
@@ -124,6 +133,9 @@ export default async function TvPage({
       announcements={announcements}
       announcementDayKey={dayKey}
       announcementVolume={announcementSettings.volume}
+      daysHint={daysHint}
+      dayGreeting={dayGreeting}
+      dayGreetingAllowed={greetingAllowed}
     />
   );
 }

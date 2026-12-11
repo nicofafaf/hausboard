@@ -61,6 +61,32 @@ model Person {
   wasteClaims       WasteConfirmation[] @relation("WasteClaimed")
   sessions          Session[]
   roleChanges       RoleChange[]
+  specialDays       SpecialDay[] @relation("SpecialDayPerson")
+  specialDaysCreated SpecialDay[] @relation("SpecialDayCreator")
+}
+
+/// Geburtstag, Jahrestag, Hochzeitstag, eigener Tag oder Haus-Tag.
+/// Datum ohne Jahr heißt: das Jahr ist unbekannt, es gibt kein „wird 24“.
+model SpecialDay {
+  id                String   @id @default(cuid())
+  /// null = Haus-Tag ohne Person (Einzug, erstes Jahr HausBoard …).
+  personId          String?
+  person            Person?  @relation("SpecialDayPerson", fields: [personId], references: [id], onDelete: Cascade)
+  /// BIRTHDAY | ANNIVERSARY | WEDDING | OWN | HOUSE
+  kind              String   @default("BIRTHDAY")
+  /// Nur bei OWN und HOUSE: eigener Titel. Sonst aus der Art abgeleitet.
+  title             String?
+  day               Int
+  month             Int
+  year              Int?
+  /// Geschenkidee: sichtbar nur für die eintragende Person und Admins.
+  gift              String?
+  createdByPersonId String?
+  createdBy         Person?  @relation("SpecialDayCreator", fields: [createdByPersonId], references: [id], onDelete: SetNull)
+  createdAt         DateTime @default(now())
+
+  @@index([personId])
+  @@index([month, day])
 }
 
 /// Angemeldete Person oder Gast. Der Cookie enthält nur ein Zufallstoken,

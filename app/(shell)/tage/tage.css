@@ -1,0 +1,237 @@
+/* Paket 32: /tage – nächste fünf Termine, ruhig und ohne Archiv. */
+
+.tage__notice,
+.tage__error {
+  margin: 0;
+  font-size: 15px;
+}
+
+.tage__notice {
+  color: #f4e4af;
+}
+
+.tage__error {
+  color: #e08a7a;
+}
+
+.tage-empty {
+  margin: 0;
+  padding: 18px 0;
+  color: rgba(242, 239, 233, 0.6);
+  font-size: 16px;
+}
+
+.tage-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(201, 162, 39, 0.28);
+}
+
+.tage-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+  min-height: 66px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(38, 44, 52, 0.9);
+}
+
+.tage-row__date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  color: #c9a227;
+  border-right: 1px solid rgba(201, 162, 39, 0.35);
+}
+
+.tage-row__day {
+  font-family: var(--font-head);
+  font-size: 30px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tage-row__month {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tage-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tage-row__title {
+  font-family: var(--font-head);
+  font-size: 20px;
+  line-height: 1.2;
+  color: #f2efe9;
+  overflow-wrap: break-word;
+}
+
+.tage-row__meta {
+  font-size: 13px;
+  color: rgba(242, 239, 233, 0.62);
+}
+
+.tage-row__gift {
+  font-size: 14px;
+  color: #f4e4af;
+}
+
+.tage-row__gift::before {
+  content: "◆ ";
+  color: #c9a227;
+  font-size: 11px;
+}
+
+.tage-row__when {
+  justify-self: end;
+  font-size: 15px;
+  color: rgba(242, 239, 233, 0.7);
+  white-space: nowrap;
+}
+
+.tage-row--today {
+  border-bottom-color: rgba(201, 162, 39, 0.6);
+  background: linear-gradient(90deg, rgba(201, 162, 39, 0.13), transparent 62%);
+}
+
+.tage-row--today .tage-row__when {
+  color: #f4e4af;
+  font-weight: 600;
+}
+
+/* Ein Tag darf beim Öffnen kurz golden aufleuchten – kein Konfetti. */
+@media (prefers-reduced-motion: no-preference) {
+  .tage-row--today {
+    animation: tage-glow 1400ms ease-out 1;
+  }
+}
+
+@keyframes tage-glow {
+  0% {
+    background: linear-gradient(90deg, rgba(201, 162, 39, 0.42), transparent 70%);
+  }
+  100% {
+    background: linear-gradient(90deg, rgba(201, 162, 39, 0.13), transparent 62%);
+  }
+}
+
+.tage-row__remove {
+  grid-column: 2 / -1;
+  margin-top: -4px;
+}
+
+.tage-row__remove-button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(242, 239, 233, 0.45);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tage-row__remove-button:hover {
+  color: #e08a7a;
+}
+
+.tage-add {
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+  padding-top: 4px;
+}
+
+.tage-add > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  color: rgba(242, 239, 233, 0.7);
+  cursor: pointer;
+}
+
+.tage-add > summary:hover {
+  color: #f4e4af;
+}
+
+.tage-add__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 6px 0 4px;
+}
+
+.tage-add__date {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) 130px;
+  gap: 10px;
+}
+
+.tage-add__form .btn {
+  align-self: flex-start;
+}
+
+/* 390×844: die fünf Zeilen bleiben in einer Bildschirmhöhe. */
+@media (max-width: 480px) {
+  .stage--detail .hero__meta {
+    display: none;
+  }
+
+  .tage-row {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    min-height: 58px;
+    padding: 7px 0;
+  }
+
+  .tage-row__day {
+    font-size: 24px;
+  }
+
+  .tage-row__title {
+    font-size: 17px;
+  }
+
+  .tage-row__when {
+    font-size: 13px;
+  }
+
+  .tage-add__date {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tage-add__date .shop__field:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Am TV (1280×720) keine Scroll-Leiste: Zeilen bleiben kompakt. */
+@media (min-width: 900px) and (max-height: 760px) {
+  .stage--detail .detail {
+    gap: 10px;
+  }
+
+  .tage-row {
+    min-height: 52px;
+    padding: 5px 0;
+  }
+
+  .tage-row__day {
+    font-size: 26px;
+  }
+
+  .tage-row__title {
+    font-size: 19px;
+  }
+}

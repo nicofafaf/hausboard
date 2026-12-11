@@ -4,7 +4,14 @@ import { addDays, startOfIsoWeek, weekdayIndex } from "../date";
 import { berlinTime } from "../haushalt/reminders";
 import { buildMyTasks } from "../haushalt/meine";
 import { weekPackFor } from "../haushalt/weekPack";
-import { listWasteConfirmations, listWasteExceptions, listWasteSchedules, loadSnapshot } from "../repo";
+import {
+  listSpecialDays,
+  listWasteConfirmations,
+  listWasteExceptions,
+  listWasteSchedules,
+  loadSnapshot,
+} from "../repo";
+import { todayGreeting } from "../tage/days";
 import { isHazardousWaste, wastePickupsOn } from "../haushalt/waste";
 import { getVapidConfig } from "./config";
 import { buildPushDrafts, type PushDraft } from "./notifications";
@@ -146,6 +153,8 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
     .map((pickup) => pickup.label);
   const uniqueWaste = [...new Set(wasteLabels)];
 
+  const greeting = todayGreeting(await listSpecialDays(), dayKey);
+
   const pendingRows = await prisma.taskCompletion.findMany({
     where: { status: "PENDING", task: { scope: "SHARED", area: { type: "SHARED" } } },
     select: { personId: true, person: { select: { name: true } } },
@@ -199,6 +208,7 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
         pendingFrom,
         weekPackMine: weekPack?.personId === personId,
         reviewReady,
+        daysToday: greeting,
       },
       enabledKinds(prefs),
     );

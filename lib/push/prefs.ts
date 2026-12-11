@@ -3,7 +3,7 @@
  * Vorgabe 19:00. Die Anlässe sind bewusst als feste Liste gehalten, damit
  * Oberfläche, Versand und Tests dieselben Schlüssel nutzen.
  */
-export type PushKind = "tasks" | "waste" | "weekpack" | "confirm" | "review";
+export type PushKind = "tasks" | "waste" | "weekpack" | "confirm" | "review" | "days";
 
 export interface PushPrefs {
   /** Minuten seit Mitternacht in Europe/Berlin. */

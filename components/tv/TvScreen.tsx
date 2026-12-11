@@ -7,6 +7,7 @@ import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import TvHouse from "@/components/tv/TvHouse";
 import TvAnnouncement from "@/components/tv/TvAnnouncement";
+import TvDayGreeting from "@/components/tv/TvDayGreeting";
 import { logoutTvAction } from "@/lib/authActions";
 import type { TvAmbientTask, TvColumn, TvGuest, TvTask, TvWeekItem } from "@/lib/tv";
 import type { TvAnnouncement as TvAnnouncementView } from "@/lib/tv/announcements";
@@ -41,6 +42,11 @@ interface TvScreenProps {
   /** Tag für das Abend-Gedächtnis (localStorage). */
   announcementDayKey: string;
   announcementVolume?: number;
+  /** Streifen im Kopf: „In 7 Tagen: Selina hat Geburtstag“. */
+  daysHint?: string[];
+  /** Am Tag selbst, einmal pro Tag. */
+  dayGreeting?: string | null;
+  dayGreetingAllowed?: boolean;
 }
 
 /** Ambient nach 10 Minuten ohne Änderung, stiller Fallback-Refresh jede Minute. */
@@ -107,6 +113,9 @@ export default function TvScreen({
   announcements = [],
   announcementDayKey,
   announcementVolume = 0.6,
+  daysHint = [],
+  dayGreeting = null,
+  dayGreetingAllowed = false,
 }: TvScreenProps) {
   const router = useRouter();
   const [time, setTime] = useState(initialTime);
@@ -316,6 +325,15 @@ export default function TvScreen({
           {paused ? "Weiter" : "Pause"}
         </button>
         <TvLogout />
+        {daysHint.length > 0 ? (
+          <div className="tv-days" aria-label="Bald">
+            {daysHint.map((line) => (
+              <span key={line} className="tv-days__item">
+                {line}
+              </span>
+            ))}
+          </div>
+        ) : null}
       </header>
 
       <div className="tv-weekbar">
@@ -581,6 +599,12 @@ export default function TvScreen({
       <TvAnnouncement
         announcements={announcements}
         dayKey={announcementDayKey}
+        volume={announcementVolume}
+      />
+      <TvDayGreeting
+        text={dayGreeting}
+        dayKey={announcementDayKey}
+        allowed={dayGreetingAllowed}
         volume={announcementVolume}
       />
     </div>
