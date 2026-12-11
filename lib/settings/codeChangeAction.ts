@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { forbidden } from "next/navigation";
 import { destroySessionsForPerson, requireFamily } from "@/lib/auth";
 import { hashCode } from "@/lib/codes";
 import { prisma } from "@/lib/db";
+import { isSecurityUnlocked } from "@/lib/security/phrase";
 import { planCodeChange, type CodeChangeState } from "./codeChange";
 
 /**
@@ -38,6 +40,9 @@ export async function changePersonCodeAction(
   });
 
   if (!plan.ok) return plan;
+  if (person.id !== viewer.personId && !(await isSecurityUnlocked(viewer.personId))) {
+    forbidden();
+  }
 
   await prisma.person.update({
     where: { id: person.id },
@@ -49,6 +54,7 @@ export async function changePersonCodeAction(
   }
 
   revalidatePath("/verwaltung");
+  revalidatePath("/personen");
   revalidatePath("/einstellungen");
   revalidatePath("/", "layout");
 

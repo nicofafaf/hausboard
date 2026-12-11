@@ -2,10 +2,13 @@ import AdminPanel from "@/components/admin/AdminPanel";
 import TaskManager from "@/components/admin/TaskManager";
 import DetailPage from "@/components/shell/DetailPage";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
+import SecurityGate from "@/components/settings/SecurityGate";
 import { ADMIN_NAV, AREA_NAV } from "@/lib/shell/nav";
 import { isAdmin } from "@/lib/access";
 import { requireHouseholdPage } from "@/lib/auth";
 import { loadCatalogAreas, loadTaskCatalog, listPeople } from "@/lib/repo";
+import { isSecurityUnlocked } from "@/lib/security/phrase";
+import { securityPhraseStatus } from "@/lib/security/store";
 import "@/components/settings/codechange.css";
 
 export const dynamic = "force-dynamic";
@@ -16,10 +19,12 @@ export default async function AdminPage() {
   const viewer = await requireHouseholdPage();
   const admin = isAdmin(viewer);
 
-  const [people, tasks, areas] = await Promise.all([
+  const [people, tasks, areas, phraseStatus, securityUnlocked] = await Promise.all([
     listPeople(),
     loadTaskCatalog(),
     loadCatalogAreas(),
+    securityPhraseStatus(viewer.personId),
+    isSecurityUnlocked(viewer.personId),
   ]);
 
   const activePeople = people.filter((person) => person.active);
@@ -36,6 +41,9 @@ export default async function AdminPage() {
       activeHref="/verwaltung"
       back={{ href: "/", label: "Heute" }}
     >
+      {admin && !securityUnlocked ? (
+        <SecurityGate compact hasPhrase={phraseStatus.hasPhrase} />
+      ) : null}
       <section className="hero">
         <h1 className="hero__title">Einrichten</h1>
       </section>

@@ -1,0 +1,150 @@
+/* Anmeldung: Face ID zuerst, PIN als ruhiger Rückweg. */
+.gate-login {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.gate-login__passkey {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  width: 100%;
+  border: 1px solid rgba(201, 162, 39, 0.62);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.19), rgba(201, 162, 39, 0.08));
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gate-login__passkey:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.gate-login__face {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(201, 162, 39, 0.7);
+  border-radius: 10px;
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.gate-login__face svg {
+  width: 20px;
+  height: 20px;
+}
+
+.gate-login__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.gate-login__or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gate-login__or::before,
+.gate-login__or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.gate-login__remember {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 0.94rem;
+  cursor: pointer;
+}
+
+.gate-login__remember input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  /* Auf 390×844 muss die letzte Tastenreihe über der Tab-Leiste bleiben. */
+  .gate {
+    padding-bottom: 96px;
+  }
+
+  .gate__card {
+    padding: 18px;
+  }
+
+  .gate__title {
+    margin: 2px 0 6px;
+    font-size: 34px;
+  }
+
+  .gate-login {
+    gap: 8px;
+  }
+
+  .gate-login__passkey {
+    min-height: 50px;
+  }
+
+  .gate-login__or {
+    margin: 0;
+    font-size: 0.72rem;
+  }
+
+  .gate-login__remember {
+    min-height: 32px;
+    font-size: 0.84rem;
+  }
+
+  .code__display {
+    margin: 2px 0 6px;
+  }
+
+  .code__slot {
+    width: 40px;
+    height: 46px;
+  }
+
+  .code__message {
+    margin-bottom: 8px;
+  }
+
+  .code__pad {
+    gap: 7px;
+  }
+
+  .code__key {
+    min-height: 50px;
+    border-radius: 13px;
+  }
+}
+
+@media (max-width: 420px) {
+  .gate-login__passkey {
+    font-size: 1rem;
+  }
+}

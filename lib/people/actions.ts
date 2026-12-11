@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
 import { requireAdmin } from "../auth";
 import {
   GUEST_ACCESS_MS,
@@ -13,6 +13,7 @@ import { encodeAvatar, randomAvatar } from "../avatar";
 import { generateCode, hashCode } from "../codes";
 import { prisma } from "../db";
 import { publishChange } from "../events";
+import { isSecurityUnlocked } from "../security/phrase";
 
 function refresh() {
   publishChange();
@@ -112,6 +113,7 @@ export async function updatePersonAccessAction(formData: FormData): Promise<void
   const role = normalizeRole(String(formData.get("role") ?? ""));
   const person = await prisma.person.findUnique({ where: { id: personId } });
   if (!person || !person.active) back("fehler=Person");
+  if (person.role !== role && !(await isSecurityUnlocked(viewer.personId))) forbidden();
 
   const adminCount = await prisma.person.count({
     where: { active: true, role: "ADMIN" },
@@ -170,7 +172,7 @@ export async function extendGuestAction(formData: FormData): Promise<void> {
  * Der letzte Admin bleibt.
  */
 export async function deletePersonAction(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const viewer = await requireAdmin();
   const personId = String(formData.get("personId") ?? "");
   const person = await prisma.person.findUnique({ where: { id: personId } });
   if (!person) back("fehler=Person");

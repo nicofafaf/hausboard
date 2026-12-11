@@ -6,6 +6,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   clearAttempts,
@@ -22,6 +23,8 @@ import {
 import { generateCode, hashCode, isWellFormedCode, normalizeCode, verifyCode } from "./codes";
 import { isGuestExpired, normalizeRole } from "./access";
 import { prisma } from "./db";
+import { deviceNameFromAgent } from "./security/device";
+import { isSecurityUnlocked } from "./security/phrase";
 
 export type CodeIssueResult =
   | { ok: true; name: string; code: string; hint?: string }
@@ -36,6 +39,8 @@ export async function enterCodeAction(formData: FormData): Promise<void> {
   const raw = formData.get("code");
   const code = normalizeCode(typeof raw === "string" ? raw : "");
   const ip = await clientIp();
+  const headerList = await headers();
+  const userAgent = headerList.get("user-agent") ?? undefined;
 
   if (isIpLocked(ip)) redirect("/?fehler=gesperrt");
   if (!isWellFormedCode(code)) redirect("/?fehler=code");
@@ -48,7 +53,11 @@ export async function enterCodeAction(formData: FormData): Promise<void> {
   if (match) {
     if (isGuestExpired(match.role, match.expiresAt)) redirect("/?fehler=code");
     clearAttempts(ip);
-    await createFamilySession(match.id, normalizeRole(match.role));
+    await createFamilySession(match.id, normalizeRole(match.role), {
+      remember: formData.get("remember") === "on",
+      deviceName: deviceNameFromAgent(userAgent),
+      userAgent,
+    });
     revalidatePath("/", "layout");
     // Eigene URL statt "/": sonst kann der Client-Router den bereits
     // gerenderten Begrüßungsbaum für dieselbe Adresse weiterverwenden.
@@ -88,7 +97,10 @@ export async function logoutTvAction(): Promise<void> {
 
 /** Admin: neuen Familien-Code für eine Person setzen. Einmalige Anzeige. */
 export async function setPersonCodeAction(personId: string): Promise<CodeIssueResult> {
-  await requireAdmin();
+  const viewer = await requireAdmin();
+  if (!(await isSecurityUnlocked(viewer.personId))) {
+    return { ok: false, error: "Bitte zuerst das Sicherheitswort eingeben." };
+  }
   const person = await prisma.person.findUnique({ where: { id: personId } });
   if (!person) return { ok: false, error: "Person nicht gefunden." };
 

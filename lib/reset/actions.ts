@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
 import { requireAdmin } from "../auth";
+import { isSecurityUnlocked } from "../security/phrase";
 import { runPgDump } from "../backup/storage";
 import type { BackupEntry } from "../backup/files";
 import { isResetScopeId, resetConfirmationMatches } from "./scopes";
@@ -13,7 +14,8 @@ import { runResetScope } from "./service";
  * Startseite mit dem Sicherungsnamen. Jede Prüfung läuft auf dem Server.
  */
 export async function runResetAction(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const viewer = await requireAdmin();
+  if (!(await isSecurityUnlocked(viewer.personId))) forbidden();
 
   const scopeValue = String(formData.get("scope") ?? "");
   if (!isResetScopeId(scopeValue)) redirect("/zuruecksetzen?fehler=bereich");

@@ -1,0 +1,107 @@
+.security-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #1b2027, #14181d);
+  box-shadow: var(--elev-3, 0 34px 70px -34px rgba(0, 0, 0, 0.95));
+}
+
+.security-gate--compact {
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(201, 162, 39, 0.045);
+  box-shadow: none;
+}
+
+.security-gate__eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.security-gate__title {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.security-gate__lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.security-gate__form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.security-gate__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.security-gate__field input {
+  min-height: 48px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.security-gate__error {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 10px;
+  color: var(--accent);
+  background: rgba(201, 162, 39, 0.07);
+  font-size: 0.88rem;
+}
+
+.security-gate__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  background: rgba(5, 7, 9, 0.82);
+  backdrop-filter: blur(14px);
+}
+
+.security-gate__backdrop .security-gate {
+  width: min(100%, 410px);
+}
+
+.security-gate__back {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .security-gate__backdrop {
+    justify-content: flex-start;
+    padding-top: 72px;
+  }
+}

@@ -1,12 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
 import { lastAdminError, normalizeRole } from "../access";
 import { requireAdmin } from "../auth";
 import { backupFileName, type BackupEntry } from "../backup/files";
 import { listBackupEntries, runPgDump, runPgRestore } from "../backup/storage";
 import { prisma } from "../db";
+import { isSecurityUnlocked } from "../security/phrase";
 import { getPushPrefs, savePushPrefs, getSetting, setSetting } from "../repo";
 import {
   parseTvAnnouncementSettings,
@@ -76,6 +77,9 @@ export async function savePersonSettingsAction(formData: FormData): Promise<void
   if (!person || !person.active || person.role === "GUEST") return;
 
   const role = normalizeRole(text(formData, "role", 20));
+  if (person.role !== role && !(await isSecurityUnlocked(viewer.personId))) {
+    forbidden();
+  }
   const adminCount = await prisma.person.count({ where: { active: true, role: "ADMIN" } });
   if (lastAdminError({ targetRole: person.role, nextRole: role, adminCount })) return;
 
@@ -193,7 +197,8 @@ export async function saveDisplaySettingsAction(formData: FormData): Promise<voi
 }
 
 export async function restoreBackupAction(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const viewer = await requireAdmin();
+  if (!(await isSecurityUnlocked(viewer.personId))) forbidden();
   const name = text(formData, "name", 120);
   const entries = await listBackupEntries();
   if (!entries.some((entry) => entry.name === name)) {

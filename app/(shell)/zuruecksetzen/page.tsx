@@ -1,11 +1,14 @@
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import ResetCard from "@/components/reset/ResetCard";
+import SecurityGate from "@/components/settings/SecurityGate";
 import { requireAdminPage } from "@/lib/auth";
 import { runResetAction } from "@/lib/reset/actions";
 import { RESET_SCOPES, formatResetCounts } from "@/lib/reset/scopes";
 import { countResetScope } from "@/lib/reset/service";
 import { AREA_NAV } from "@/lib/shell/nav";
+import { isSecurityUnlocked } from "@/lib/security/phrase";
+import { securityPhraseStatus } from "@/lib/security/store";
 import "./zuruecksetzen.css";
 
 export const dynamic = "force-dynamic";
@@ -17,8 +20,12 @@ export default async function ResetPage({
 }: {
   searchParams: Promise<{ fehler?: string }>;
 }) {
-  await requireAdminPage();
+  const viewer = await requireAdminPage();
   const params = await searchParams;
+  const [phraseStatus, unlocked] = await Promise.all([
+    securityPhraseStatus(viewer.personId),
+    isSecurityUnlocked(viewer.personId),
+  ]);
   const counts = await Promise.all(
     RESET_SCOPES.map(async (scope) => formatResetCounts(await countResetScope(scope.id))),
   );
@@ -31,6 +38,7 @@ export default async function ResetPage({
       back={{ href: "/einstellungen", label: "Einstellungen" }}
     >
       <div className="settings resetpage">
+        {!unlocked ? <SecurityGate hasPhrase={phraseStatus.hasPhrase} /> : null}
         {params.fehler === "bestaetigung" ? (
           <p className="notice" role="alert">
             Bitte genau ZURÜCKSETZEN eintippen.

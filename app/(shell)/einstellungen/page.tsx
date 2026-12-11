@@ -3,6 +3,7 @@ import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import AutoSaveForm from "@/components/settings/AutoSaveForm";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
 import DisplaySync from "@/components/settings/DisplaySync";
+import PasskeySettings from "@/components/settings/PasskeySettings";
 import DetailPage from "@/components/shell/DetailPage";
 import PushToggle from "@/components/ui/PushToggle";
 import { logoutAction, logoutAllAction } from "@/lib/authActions";
@@ -12,6 +13,9 @@ import { runBackupAction } from "@/lib/backup/actions";
 import { listBackupEntries } from "@/lib/backup/storage";
 import { GUEST_INFO_FIELDS, GUEST_INFO_KEY, parseGuestInfo } from "@/lib/guest/info";
 import { saveGuestInfoAction } from "@/lib/guest/actions";
+import { listOwnPasskeys, listOwnSessions, securityPhraseStatus } from "@/lib/security/store";
+import SecurityGate from "@/components/settings/SecurityGate";
+import { isSecurityUnlocked } from "@/lib/security/phrase";
 import { CALENDAR_TOKEN_KEY } from "@/lib/kalender/config";
 import { getPushPrefs, getSetting, listPeople, listSpecialDays } from "@/lib/repo";
 import {
@@ -78,6 +82,10 @@ export default async function SettingsPage({
     specialDays,
     prefs,
     backups,
+    passkeys,
+    devices,
+    phraseStatus,
+    securityUnlocked,
   ] = await Promise.all([
     getSetting(HOUSEHOLD_SETTINGS_KEY),
     getSetting(PERSON_PROFILE_SETTINGS_KEY),
@@ -89,6 +97,10 @@ export default async function SettingsPage({
     listSpecialDays(),
     Promise.all(people.map((person) => getPushPrefs(person.id))),
     viewer.role === "ADMIN" ? listBackupEntries() : Promise.resolve([]),
+    listOwnPasskeys(viewer.personId),
+    listOwnSessions(viewer.personId),
+    securityPhraseStatus(viewer.personId),
+    isSecurityUnlocked(viewer.personId),
   ]);
 
   const household = parseHouseholdSettings(householdRaw);
@@ -264,6 +276,26 @@ export default async function SettingsPage({
               );
             })}
           </div>
+          {editable && phraseStatus.hasPhrase && !securityUnlocked ? (
+            <SecurityGate compact />
+          ) : null}
+          <PasskeySettings
+            personName={viewer.name}
+            passkeys={passkeys.map((passkey) => ({
+              id: passkey.id,
+              label: passkey.label,
+              createdAt: passkey.createdAt.toISOString(),
+              lastUsedAt: passkey.lastUsedAt?.toISOString() ?? null,
+            }))}
+            devices={devices.map((device) => ({
+              id: device.id,
+              deviceName: device.deviceName,
+              lastUsedAt: device.lastUsedAt.toISOString(),
+              remembered: device.remembered,
+            }))}
+            hasPhrase={phraseStatus.hasPhrase}
+            phraseSetAt={phraseStatus.setAt?.toISOString() ?? null}
+          />
           <div className="settings-links">
             <Link href="/figur">Figur ändern</Link>
             <details className="settings-details">

@@ -2,7 +2,7 @@
  * Sitzungen: Cookie + Datenbank. Der Cookie enthält nur ein Zufallstoken,
  * gespeichert wird dessen SHA-256-Hash mit Ablaufdatum.
  *
- * - Familie: 30 Tage, httpOnly, sameSite=lax
+ * - Familie: 30 Tage, mit „Gerät merken“ 90 Tage, httpOnly, sameSite=lax
  * - TV: 6 Monate, damit der Fernseher nicht jede Woche neu angemeldet wird
  * - Gast: 6 Stunden, nie länger als der Gast-Code, endet beim Widerruf
  */
@@ -13,6 +13,7 @@ import { forbidden, redirect } from "next/navigation";
 import {
   FAMILY_SESSION_MS,
   GUEST_CODE_MS,
+  REMEMBERED_SESSION_MS,
   TV_SESSION_MS,
   emptyAttemptState,
   guestSessionEnd,
@@ -60,8 +61,11 @@ async function setSessionCookie(token: string, maxAgeMs: number): Promise<void> 
 export async function createFamilySession(
   personId: string,
   role: Role,
+  options: { remember?: boolean; deviceName?: string; userAgent?: string } = {},
 ): Promise<void> {
-  const lifetime = role === "TV" ? TV_SESSION_MS : FAMILY_SESSION_MS;
+  const remember = options.remember !== false;
+  const lifetime =
+    role === "TV" ? TV_SESSION_MS : remember ? REMEMBERED_SESSION_MS : FAMILY_SESSION_MS;
   const token = randomBytes(32).toString("base64url");
   await prisma.session.create({
     data: {
@@ -69,6 +73,10 @@ export async function createFamilySession(
       personId,
       role,
       expiresAt: new Date(Date.now() + lifetime),
+      deviceName: options.deviceName?.slice(0, 80) ?? null,
+      userAgent: options.userAgent?.slice(0, 300) ?? null,
+      lastUsedAt: new Date(),
+      remembered: remember,
     },
   });
   await prisma.person
@@ -166,10 +174,16 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   }
 
   // Letzte Aktivität höchstens alle fünf Minuten schreiben.
+  const now = Date.now();
   const lastSeen = person.lastSeenAt?.getTime() ?? 0;
-  if (Date.now() - lastSeen > 5 * 60 * 1000) {
+  if (now - lastSeen > 5 * 60 * 1000) {
     await prisma.person
       .update({ where: { id: person.id }, data: { lastSeenAt: new Date() } })
+      .catch(() => undefined);
+  }
+  if (now - session.lastUsedAt.getTime() > 5 * 60 * 1000) {
+    await prisma.session
+      .update({ where: { id: session.id }, data: { lastUsedAt: new Date() } })
       .catch(() => undefined);
   }
 

@@ -2,7 +2,8 @@ import DetailPage from "@/components/shell/DetailPage";
 import CreateGuestForm from "@/components/people/CreateGuestForm";
 import CreatePersonForm from "@/components/people/CreatePersonForm";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
-import { requireAdmin } from "@/lib/auth";
+import SecurityGate from "@/components/settings/SecurityGate";
+import { requireAdminPage } from "@/lib/auth";
 import { ROLE_LABEL, ROLES, type Role } from "@/lib/access";
 import { listPeople, listSpecialDays } from "@/lib/repo";
 import { prisma } from "@/lib/db";
@@ -19,6 +20,8 @@ import {
   type SpecialDayRecord,
 } from "@/lib/tage/days";
 import { ADMIN_NAV } from "@/lib/shell/nav";
+import { isSecurityUnlocked } from "@/lib/security/phrase";
+import { securityPhraseStatus } from "@/lib/security/store";
 import {
   deletePersonAction,
   endGuestAction,
@@ -66,8 +69,12 @@ export default async function PeoplePage({
 }: {
   searchParams: Promise<{ ok?: string; fehler?: string }>;
 }) {
-  await requireAdmin();
+  const viewer = await requireAdminPage();
   const params = await searchParams;
+  const [phraseStatus, unlocked] = await Promise.all([
+    securityPhraseStatus(viewer.personId),
+    isSecurityUnlocked(viewer.personId),
+  ]);
   const people = (await listPeople()).filter((person) => person.active);
   const dayKey = todayKey();
   const daysByPerson = new Map<string, SpecialDayRecord[]>();
@@ -90,6 +97,7 @@ export default async function PeoplePage({
       activeHref="/personen"
       back={{ href: "/verwaltung", label: "Einrichten" }}
     >
+      {!unlocked ? <SecurityGate hasPhrase={phraseStatus.hasPhrase} /> : null}
       <section className="hero">
         <h1 className="hero__title">Personen</h1>
       </section>

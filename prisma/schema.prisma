@@ -40,6 +40,16 @@ model Person {
   codeHash  String?
   codeSetAt DateTime?
 
+  /// Sicherheitswort für Admin-Aktionen: nur als scrypt-Hash.
+  securityPhraseHash   String?
+  securityPhraseSetAt  DateTime?
+  /// Einmaliger Notfall-Code; wird nach dem Setzen genau einmal angezeigt.
+  recoveryCodeHash     String?
+  recoveryCodeSetAt    DateTime?
+  /// Bremse gegen Durchprobieren des Sicherheitsworts.
+  securityFails        Int       @default(0)
+  securityLockedUntil  DateTime?
+
   /// Figur als kompakter Seed (lib/avatar.ts) – nie ein Bild.
   avatarSeed String?
 
@@ -63,6 +73,7 @@ model Person {
   wasteBroughtIns   WasteConfirmation[] @relation("WasteBroughtIn")
   wasteClaims       WasteConfirmation[] @relation("WasteClaimed")
   sessions          Session[]
+  passkeys          Passkey[]
   roleChanges       RoleChange[]
   specialDays       SpecialDay[] @relation("SpecialDayPerson")
   specialDaysCreated SpecialDay[] @relation("SpecialDayCreator")
@@ -103,9 +114,47 @@ model Session {
   guestCodeId String?
   expiresAt   DateTime
   createdAt   DateTime @default(now())
+  /// Anzeigename des Geräts, aus dem User-Agent abgeleitet.
+  deviceName  String?
+  userAgent   String?
+  /// Letzte Nutzung dieser Sitzung; wird beim Anmelden gesetzt.
+  lastUsedAt  DateTime @default(now())
+  /// true = 90 Tage, false = 30 Tage.
+  remembered  Boolean  @default(true)
 
   @@index([personId])
   @@index([expiresAt])
+}
+
+/// Ein WebAuthn-Passkey je Gerät. Der öffentliche Schlüssel reicht zum Prüfen;
+/// der private Schlüssel bleibt im Secure Enclave des Geräts.
+model Passkey {
+  id           String    @id @default(cuid())
+  personId     String
+  person       Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  credentialId String    @unique
+  publicKey    String
+  counter      Int       @default(0)
+  label        String
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+
+  @@index([personId])
+}
+
+/// Kurzlebige WebAuthn-Challenge. Ein Eintrag gilt zwei Minuten und genau
+/// einen Versuch; der Verbrauch wird in `usedAt` festgehalten.
+model WebAuthnChallenge {
+  id        String    @id @default(cuid())
+  challenge String    @unique
+  personId  String?
+  kind      String // register | login
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  @@index([expiresAt])
+  @@index([personId, kind])
 }
 
 /// Jede Rollenänderung bleibt nachvollziehbar.

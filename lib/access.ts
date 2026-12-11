@@ -50,8 +50,9 @@ export type Viewer = FamilyViewer | GuestViewer;
 
 export type FamilyActor = FamilyViewer | null;
 
-/// Zuhause bleibt man 30 Tage angemeldet, der Fernseher ein halbes Jahr.
+/// Zuhause bleibt man 30 Tage angemeldet, gemerkt 90 Tage, TV ein halbes Jahr.
 export const FAMILY_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+export const REMEMBERED_SESSION_MS = 90 * 24 * 60 * 60 * 1000;
 export const TV_SESSION_MS = 180 * 24 * 60 * 60 * 1000;
 export const GUEST_CODE_MS = 6 * 60 * 60 * 1000;
 export const GUEST_SESSION_MS = GUEST_CODE_MS;
