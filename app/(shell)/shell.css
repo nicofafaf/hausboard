@@ -1165,8 +1165,7 @@ body:has(.stage) .shell {
 }
 
 body:has(.stage) .topbar,
-body:has(.stage) .footer,
-body:has(.stage) .tabbar {
+body:has(.stage) .footer {
   display: none;
 }
 
@@ -1432,6 +1431,8 @@ body:has(.stage) .tabbar {
 
 .stage__slot.is-d0 .stage__image {
   opacity: 1;
+  will-change: transform;
+  backface-visibility: hidden;
   animation: stage-breath 9s ease-in-out infinite alternate;
 }
 
@@ -1441,6 +1442,13 @@ body:has(.stage) .tabbar {
   }
   to {
     transform: scale(1.06);
+  }
+}
+
+/* Auf großen Flächen kostet das Atmen mehr, als es zeigt. */
+@media (min-width: 1600px) {
+  .stage__slot.is-d0 .stage__image {
+    animation: none;
   }
 }
 
@@ -1968,45 +1976,73 @@ body:has(.stage) .tabbar {
   padding-left: clamp(6px, 0.5vw, 10px);
 }
 
-/* Die Bereichsleiste: unten, große Ziele, ohne seitliches Scrollen. */
+/* Bereiche als eine Reihe großer Ziele: am Handy wischen, am TV passt sie. */
 .stage__bar {
   position: relative;
   z-index: 6;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
+  display: block;
+  min-width: 0;
   padding-top: clamp(6px, 1vh, 12px);
   border-top: 1px solid rgba(38, 44, 52, 0.9);
 }
 
-.stage__navicon {
+.area-rail {
+  position: relative;
+  z-index: 6;
+  min-width: 0;
+}
+
+.area-rail__track {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 2px 2px 8px;
+}
+
+.area-rail__track::-webkit-scrollbar {
   display: none;
 }
 
-.stage__navitem {
+.area-rail__item {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0 clamp(10px, 1.1vw, 18px);
+  min-height: 52px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  color: rgba(242, 239, 233, 0.64);
-  font-size: clamp(14px, 1vw, 20px);
+  background: rgba(20, 24, 29, 0.72);
+  color: var(--muted);
+  font-size: 16px;
   letter-spacing: 0.01em;
-  transition: color 160ms ease, background 160ms ease;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
 }
 
-.stage__navitem:hover {
+.area-rail__item:hover {
   color: #f2efe9;
-  background: rgba(255, 255, 255, 0.05);
+  border-color: #3b4450;
 }
 
-.stage__navitem.is-active {
+.area-rail__item.is-active {
   color: #f4e4af;
+  border-color: rgba(201, 162, 39, 0.55);
   background: rgba(201, 162, 39, 0.1);
-  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.55);
+}
+
+.area-rail--shell {
+  margin: -12px 0 20px;
+}
+
+@media (min-width: 900px) {
+  .area-rail--shell {
+    display: none;
+  }
 }
 
 .stage :focus-visible {
@@ -2090,9 +2126,9 @@ body:has(.stage) .tabbar {
     max-width: 100%;
   }
 
-  .stage__navitem {
-    min-height: 52px;
-    font-size: 20px;
+  .stage__bar .area-rail__item {
+    min-height: 56px;
+    font-size: 28px;
   }
 
   .stage-shop__name {
@@ -2355,36 +2391,8 @@ body:has(.stage) .tabbar {
     font-size: 16px;
   }
 
-  /* Eine Reihe, acht gleiche Ziele, nichts zum seitlichen Scrollen. */
   .stage__bar {
-    display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 0;
     padding-top: 6px;
-  }
-
-  .stage__navitem {
-    min-height: 44px;
-    padding: 0;
-    font-size: 13px;
-    border-radius: 12px;
-  }
-
-  .stage__navlabel {
-    display: none;
-  }
-
-  .stage__navicon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 44px;
-  }
-
-  .stage__navicon svg {
-    width: 21px;
-    height: 21px;
   }
 
   .stage__track {

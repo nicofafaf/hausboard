@@ -5,7 +5,7 @@
  */
 import { prisma } from "@/lib/db";
 import { familyMinigameMeta } from "./minigames/catalog";
-import type { FamilyMinigameId } from "./minigames/types";
+import type { FamilyMinigameEvaluation, FamilyMinigameId } from "./minigames/types";
 
 export interface StoredRecord {
   gameId: FamilyMinigameId;
@@ -109,6 +109,32 @@ export async function writeRecord(input: {
     },
   });
   return { improved: true, row: toStored(row) };
+}
+
+/**
+ * Schreibt die Bestwerte einer Partie in dieselbe Ablage wie das Einzelspiel.
+ * Die Prüfung „nur besser“ steckt in `writeRecord`.
+ */
+export async function persistPartyRecords(input: {
+  gameId: FamilyMinigameId;
+  evaluation: FamilyMinigameEvaluation;
+  practice?: boolean;
+}): Promise<void> {
+  if (input.practice) return;
+  const meta = familyMinigameMeta(input.gameId);
+  if (!meta.metric.record || meta.form === "estimate" || !input.evaluation.coreValues) return;
+  for (const row of input.evaluation.rows) {
+    const core = input.evaluation.coreValues[row.playerId];
+    if (!core || !row.valid || core.recordEligible === false) continue;
+    await writeRecord({
+      gameId: input.gameId,
+      playerId: row.playerId,
+      playerName: row.name,
+      value: core.value,
+      unit: meta.metric.unit,
+      better: meta.metric.better,
+    });
+  }
 }
 
 export function formatStoredRecord(row: StoredRecord, personal = false): string {

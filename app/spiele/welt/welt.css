@@ -413,10 +413,8 @@
 
 body:has(.welt-tv) .topbar,
 body:has(.welt-tv) .footer,
-body:has(.welt-tv) .tabbar,
 body:has(.welt-page) .topbar,
-body:has(.welt-page) .footer,
-body:has(.welt-page) .tabbar {
+body:has(.welt-page) .footer {
   display: none;
 }
 

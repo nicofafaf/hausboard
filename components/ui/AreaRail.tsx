@@ -1,0 +1,50 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { Role } from "@/lib/access";
+import { navFor } from "@/lib/shell/nav";
+
+function isActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  if (href === "/bereich/spiele") {
+    return pathname === "/bereich/spiele" || pathname.startsWith("/spiele");
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * Bereiche als eine Reihe großer Ziele. Am Handy wischt man seitlich, am TV
+ * passt die Reihe ins Bild. Keine feste Reiterleiste.
+ */
+export default function AreaRail({
+  role,
+  className = "",
+}: {
+  role: Role | null;
+  className?: string;
+}) {
+  const pathname = usePathname() ?? "/";
+  const items = navFor(role);
+  if (items.length === 0) return null;
+
+  return (
+    <nav className={`area-rail ${className}`.trim()} aria-label="Bereiche">
+      <div className="area-rail__track">
+        {items.map((item) => {
+          const active = isActive(pathname, item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={active ? "area-rail__item is-active" : "area-rail__item"}
+              aria-current={active ? "page" : undefined}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}

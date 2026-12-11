@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/access";
-import { AREA_NAV, GUEST_NAV, navFor, type NavItem } from "@/lib/shell/nav";
+import { navFor, type NavItem } from "@/lib/shell/nav";
 
 function itemsFor(role: Role | null): NavItem[] {
   return navFor(role);
@@ -50,93 +50,6 @@ export function NavLinks({ role }: { role: Role | null }) {
             aria-current={active ? "page" : undefined}
           >
             {link.label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
-const ICONS: Record<string, React.ReactNode> = {
-  "/": (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path
-        d="M12 3.6 4.6 9.4V20h4.6v-5.6h5.6V20h4.6V9.4L12 3.6Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-    </svg>
-  ),
-  "/haus": (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path
-        d="M12 3 3.5 7.6 12 12.2l8.5-4.6L12 3Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M3.5 12.4 12 17l8.5-4.6M3.5 16.9 12 21.5l8.5-4.6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-        opacity="0.75"
-      />
-    </svg>
-  ),
-  "/woche": (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <rect x="3.8" y="5.2" width="16.4" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M8 3.4v3.4M16 3.4v3.4M4 10h16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  ),
-  "/verlauf": (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M12 7.6V12l3.1 2" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  ),
-  "/bereich/spiele": (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="16.5" cy="16.5" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-    </svg>
-  ),
-};
-
-const TAB_ORDER = ["/", "/haus", "/woche", "/bereich/spiele", "/verlauf"];
-
-/** Untere Tab-Bar fürs Handy; Gäste sehen nur Spiele. */
-export function TabBar({ role }: { role: Role | null }) {
-  const pathname = usePathname() ?? "/";
-  const items =
-    role === null
-      ? []
-      : role === "GUEST"
-        ? GUEST_NAV
-        : AREA_NAV.filter((item) => TAB_ORDER.includes(item.href));
-
-  if (items.length === 0 || CONSOLE_PATHS.has(pathname)) return null;
-
-  return (
-    <nav className="tabbar" aria-label="Hauptnavigation">
-      {items.map((link) => {
-        const active = isActive(pathname, link.href);
-        return (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={active ? "tabbar__item tabbar__item--active" : "tabbar__item"}
-            aria-current={active ? "page" : undefined}
-          >
-            <span className="tabbar__icon">{ICONS[link.href]}</span>
-            <span className="tabbar__label">{link.label}</span>
           </Link>
         );
       })}

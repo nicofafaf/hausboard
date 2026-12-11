@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   gameRecordSummary,
   personalBest,
   resetFamilyPartyRecords,
+  setFamilyPartyRecordSink,
   writeFamilyPartyRecords,
 } from "./records";
 import { SOLO_PRACTICE_HREF, soloEvaluate, soloPhone, soloTv, startSoloRun } from "./solo";
@@ -59,6 +60,7 @@ describe("Einzelspiel ohne Runde", () => {
 
 describe("Rekord im Einzelspiel", () => {
   beforeEach(() => resetFamilyPartyRecords());
+  afterEach(() => setFamilyPartyRecordSink(null));
 
   it("speichert den ersten Wert und überschreibt ihn nur mit einem besseren", () => {
     const first = writeFamilyPartyRecords({
@@ -97,6 +99,27 @@ describe("Rekord im Einzelspiel", () => {
     });
     expect(written.newRecordIds).toEqual([]);
     expect(personalBest("glockentakt", A.id)).toBeNull();
+  });
+
+  it("meldet echte Partie-Rekorde an die dauerhafte Ablage", () => {
+    const seen: string[] = [];
+    setFamilyPartyRecordSink((input) => seen.push(input.gameId));
+    writeFamilyPartyRecords({
+      gameId: "glockentakt",
+      partyId: "R1",
+      at: T,
+      evaluation: evaluation(100),
+    });
+    expect(seen).toEqual(["glockentakt"]);
+
+    writeFamilyPartyRecords({
+      gameId: "glockentakt",
+      partyId: "R1",
+      at: T + 1,
+      evaluation: evaluation(120),
+      practice: true,
+    });
+    expect(seen).toEqual(["glockentakt"]);
   });
 
   it("zeigt leere Rekorde gar nicht", () => {

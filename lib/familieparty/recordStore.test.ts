@@ -34,10 +34,31 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
-import { isBetterRecord, readFamilyRecords, readRecord, writeRecord } from "./recordStore";
+import {
+  isBetterRecord,
+  persistPartyRecords,
+  readFamilyRecords,
+  readRecord,
+  writeRecord,
+} from "./recordStore";
+import type { FamilyMinigameEvaluation } from "./minigames/types";
 
 const A = { id: "p:anna", name: "Anna" };
 const B = { id: "p:bert", name: "Bert" };
+
+function partyEvaluation(value: number): FamilyMinigameEvaluation {
+  return {
+    rows: [{ playerId: A.id, name: A.name, score: value, label: `${value} Treffer`, valid: true }],
+    ranking: [A.id],
+    awards: {},
+    winnerIds: [A.id],
+    tiedTop: false,
+    solution: "",
+    coreValues: {
+      [A.id]: { value, display: `${value} Treffer`, unit: "Treffer", better: "higher" },
+    },
+  };
+}
 
 describe("Rekord-Persistenz", () => {
   beforeEach(() => store.clear());
@@ -82,6 +103,26 @@ describe("Rekord-Persistenz", () => {
     });
     expect(better.improved).toBe(true);
     expect((await readRecord("glockentakt", A.id))?.value).toBe(130);
+  });
+
+  it("schreibt Partie-Rekorde dauerhaft und nur besser", async () => {
+    await persistPartyRecords({ gameId: "glockentakt", evaluation: partyEvaluation(100) });
+    expect((await readRecord("glockentakt", A.id))?.value).toBe(100);
+
+    await persistPartyRecords({ gameId: "glockentakt", evaluation: partyEvaluation(90) });
+    expect((await readRecord("glockentakt", A.id))?.value).toBe(100);
+
+    await persistPartyRecords({ gameId: "glockentakt", evaluation: partyEvaluation(130) });
+    expect((await readRecord("glockentakt", A.id))?.value).toBe(130);
+  });
+
+  it("lässt eine Übung aus der dauerhaften Ablage", async () => {
+    await persistPartyRecords({
+      gameId: "glockentakt",
+      evaluation: partyEvaluation(100),
+      practice: true,
+    });
+    expect(await readRecord("glockentakt", A.id)).toBeNull();
   });
 
   it("liest je Person und den Familienbestwert", async () => {

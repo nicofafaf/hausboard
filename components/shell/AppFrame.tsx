@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role, Viewer } from "@/lib/access";
-import { NavLinks, TabBar } from "@/components/ui/AppNav";
+import { NavLinks } from "@/components/ui/AppNav";
+import AreaRail from "@/components/ui/AreaRail";
 import AccountMenu from "@/components/ui/AccountMenu";
 import InstallHint from "@/components/ui/InstallHint";
 import LiveRefresher from "@/components/ui/LiveRefresher";
@@ -51,8 +52,8 @@ export default function AppFrame({
             <AccountMenu viewer={viewer} />
           </div>
         </header>
+        <AreaRail role={role} className="area-rail--shell" />
         <main>{children}</main>
-        <TabBar role={role} />
         <InstallHint />
         <LiveRefresher />
       </div>

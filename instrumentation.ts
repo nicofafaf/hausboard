@@ -12,4 +12,13 @@ export async function register() {
   }
   const { startPushScheduler } = await import("./lib/push/scheduler");
   startPushScheduler();
+
+  // Partie-Rekorde gehen denselben Weg wie die Einzelspiel-Rekorde.
+  const { setFamilyPartyRecordSink } = await import("./lib/familieparty/records");
+  const { persistPartyRecords } = await import("./lib/familieparty/recordStore");
+  setFamilyPartyRecordSink((input) => {
+    void persistPartyRecords(input).catch((error) => {
+      console.error("Partie-Rekord nicht gespeichert", error);
+    });
+  });
 }

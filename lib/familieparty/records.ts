@@ -97,17 +97,28 @@ export interface RecordWriteResult {
   rows: FamilyPartyRecordRow[];
 }
 
-/**
- * Schreibt nur echte Partien. Der Aufrufer darf diese Funktion niemals aus
- * einer Übung heraus aufrufen; zusätzlich schützt `form === "estimate"`.
- */
-export function writeFamilyPartyRecords(input: {
+export interface FamilyPartyRecordInput {
   gameId: FamilyMinigameId;
   partyId: string;
   at: number;
   evaluation: FamilyMinigameEvaluation;
   practice?: boolean;
-}): RecordWriteResult {
+}
+
+type FamilyPartyRecordSink = (input: FamilyPartyRecordInput) => void;
+
+let recordSink: FamilyPartyRecordSink | null = null;
+
+/** Der Server hängt hier die dauerhafte Ablage ein; Tests bleiben ohne DB. */
+export function setFamilyPartyRecordSink(sink: FamilyPartyRecordSink | null): void {
+  recordSink = sink;
+}
+
+/**
+ * Schreibt nur echte Partien. Der Aufrufer darf diese Funktion niemals aus
+ * einer Übung heraus aufrufen; zusätzlich schützt `form === "estimate"`.
+ */
+export function writeFamilyPartyRecords(input: FamilyPartyRecordInput): RecordWriteResult {
   const { gameId, partyId, at, evaluation, practice = false } = input;
   if (practice) {
     return { newRecordIds: [], line: formatFamilyRecord(gameId), rows: familyPartyRecordRows() };
@@ -135,6 +146,7 @@ export function writeFamilyPartyRecords(input: {
       newRecordIds.push(row.playerId);
     }
   }
+  recordSink?.(input);
   return {
     newRecordIds,
     line: formatFamilyRecord(gameId),
