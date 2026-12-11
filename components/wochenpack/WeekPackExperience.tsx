@@ -1,416 +1,520 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { weekdayShort } from "@/lib/date";
-import type { WeekPackView } from "@/lib/wochenpack/store";
 import { weekDates } from "@/lib/wochenpack/recipes";
-import { lockWeekPackAction, openWeekPackAction } from "@/lib/wochenpack/actions";
-import { tearProgress, tearRelease, tearShift, tearTravel } from "@/lib/wochenpack/gesture";
+import { planWeekPackDayAction, lockWeekPackAction } from "@/lib/wochenpack/actions";
+import {
+  REEL_STOP_INDEX,
+  STAGE_BY_ID,
+  type ReelEntry,
+} from "@/lib/wochenpack/stages";
+import type { WeekPackCardView, WeekPackView } from "@/lib/wochenpack/store";
+import DishCard from "./DishCard";
+import PackReel from "./PackReel";
 
-type Phase = "sealed" | "fan" | "detail";
+type Phase = "shelf" | "opening" | "ready" | "reel" | "stop" | "card" | "fan";
 
-const TEAR_EDGE: [number, number][] = [
-  [50, 0],
-  [48.2, 4],
-  [51.6, 8.5],
-  [49, 13],
-  [52.4, 17.5],
-  [48.8, 22],
-  [51.2, 26.5],
-  [49.4, 31],
-  [52, 35.5],
-  [48.5, 40],
-  [51.7, 44.5],
-  [49.1, 49],
-  [52.3, 53.5],
-  [48.9, 58],
-  [51.4, 62.5],
-  [49.6, 67],
-  [52.1, 71.5],
-  [48.7, 76],
-  [51.5, 80.5],
-  [49.2, 85],
-  [52.2, 89.5],
-  [48.6, 94],
-  [50, 100],
-];
+const REEL_DURATIONS = [3200, 3400, 3600, 3800, 4000, 4200, 4500];
+const STOP_HOLD = 420;
 
-const EDGE = TEAR_EDGE.map(([x, y]) => `${x}% ${y}%`).join(", ");
-const EDGE_RIGHT = TEAR_EDGE.map(([x, y]) => `${(x - 0.65).toFixed(2)}% ${y}%`).join(", ");
-const CLIP_LEFT = `polygon(0% 0%, ${EDGE}, 0% 100%)`;
-const CLIP_RIGHT = `polygon(100% 0%, ${EDGE_RIGHT}, 100% 100%)`;
-const SEAM_PATH = [
-  "M 150 420",
-  ...TEAR_EDGE.slice().reverse().map(([x, y]) => `L ${(150 + (x - 50) * 3).toFixed(1)} ${(y * 4.2).toFixed(1)}`),
-].join(" ");
+type DrawResponse = {
+  pack: WeekPackView;
+  revealedIndex: number;
+  reel: ReelEntry[] | null;
+};
 
-const DUST = Array.from({ length: 34 }, (_, index) => {
-  const angle = (index / 34) * Math.PI * 2;
-  const reach = 20 + (index % 8) * 8;
-  return {
-    dx: Math.round(Math.cos(angle) * reach),
-    dy: Math.round(-18 - (index % 6) * 17),
-    size: 2 + (index % 4),
-    delay: (index % 9) * 15,
-    duration: 430 + (index % 5) * 80,
-    color: index % 3 === 0 ? "var(--wpack-accent)" : "#f2efe9",
-  };
-});
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
 
 function timeLabel(minutes: number | null): string {
-  return minutes ? `${minutes} Min.` : "Zeit offen";
+  return minutes === null ? "Zeit offen" : `${minutes} Min.`;
 }
 
-function tagsOf(tags: string): string[] {
-  return tags.split(/\s+/).filter(Boolean).slice(0, 4);
-}
+export function BoxArt({
+  lift,
+  open,
+  week,
+  onOpen,
+  onLift,
+}: {
+  lift: number;
+  open: boolean;
+  week: string;
+  onOpen: () => void;
+  onLift: (value: number) => void;
+}) {
+  const drag = useRef<{ id: number; y: number; moved: boolean } | null>(null);
 
-function PackFace({ week }: { week: string }) {
+  const finish = (event: React.PointerEvent<HTMLDivElement>) => {
+    const current = drag.current;
+    if (!current || current.id !== event.pointerId) return;
+    drag.current = null;
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Der Browser darf die Geste trotzdem beenden.
+    }
+    if (open) return;
+    if (lift >= 0.26) onOpen();
+    else onLift(0);
+  };
+
   return (
-    <div className="wpack__face">
-      <span className="wpack__paperline" aria-hidden />
-      <span className="wpack__eyebrow">Woche {week}</span>
-      <strong className="wpack__title">Wochenpack</strong>
-      <span className="wpack__crest" aria-hidden>
-        <b>7</b>
-        <small>Gerichte</small>
-      </span>
+    <div
+      className={`kbox${open ? " is-open" : ""}`}
+      style={{ "--lift": lift } as React.CSSProperties}
+      role="button"
+      tabIndex={open ? -1 : 0}
+      aria-label={open ? "Kiste ist offen" : "Alltagskiste öffnen"}
+      onClick={() => {
+        if (!open && !drag.current) onOpen();
+      }}
+      onKeyDown={(event) => {
+        if (open) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpen();
+        }
+      }}
+      onPointerDown={(event) => {
+        if (open) return;
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        drag.current = { id: event.pointerId, y: event.clientY, moved: false };
+        try {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        } catch {
+          // Kein Capture nötig.
+        }
+      }}
+      onPointerMove={(event) => {
+        const current = drag.current;
+        if (!current || current.id !== event.pointerId || open) return;
+        const distance = current.y - event.clientY;
+        if (distance > 6) current.moved = true;
+        onLift(clamp(distance / 190, 0, 1));
+      }}
+      onPointerUp={finish}
+      onPointerCancel={(event) => {
+        drag.current = null;
+        onLift(0);
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+      }}
+    >
+      <span className="kbox__shadow" aria-hidden />
+      <div className="kbox__body" aria-hidden>
+        <span className="kbox__inside" />
+        <div className="kbox__stack">
+          {Array.from({ length: 7 }, (_, index) => (
+            <i
+              key={index}
+              style={{ "--s": index - 3, "--abs": Math.abs(index - 3) } as React.CSSProperties}
+            />
+          ))}
+        </div>
+        <span className="kbox__rim" />
+      </div>
+      <div className="kbox__lid" aria-hidden>
+        <div className="kbox__lid-paper">
+          <span className="kbox__paper-edge" />
+          <span className="kbox__brand">HausBoard</span>
+          <strong className="kbox__label">Alltagskiste</strong>
+          <span className="kbox__rule" />
+          <span className="kbox__seal">
+            <b>7</b>
+            <small>Züge</small>
+          </span>
+          <span className="kbox__week">Woche {week}</span>
+        </div>
+        <span className="kbox__lid-edge" />
+      </div>
+      <span className="kbox__shine" aria-hidden />
+    </div>
+  );
+}
+
+function DayBand({
+  pack,
+  card,
+  pending,
+  onPlan,
+}: {
+  pack: WeekPackView;
+  card: WeekPackCardView;
+  pending: boolean;
+  onPlan: (dayIndex: number) => void;
+}) {
+  const dates = weekDates(pack.startsOn);
+  return (
+    <div className="dayband" role="group" aria-label="Gericht einplanen">
+      {dates.map((date, index) => {
+        const active = card.dayIndex === index;
+        return (
+          <button
+            key={date}
+            type="button"
+            className={`dayband__day${active ? " is-active" : ""}`}
+            aria-pressed={active}
+            aria-label={`${weekdayShort(date)} einplanen`}
+            disabled={pending}
+            onClick={() => onPlan(index)}
+          >
+            <span>{weekdayShort(date)}</span>
+            <i aria-hidden />
+          </button>
+        );
+      })}
     </div>
   );
 }
 
 export default function WeekPackExperience({
-  pack,
+  pack: initialPack,
   locked,
+  peopleCount,
 }: {
   pack: WeekPackView;
   locked: boolean;
+  peopleCount: number;
 }) {
-  const [phase, setPhase] = useState<Phase>(pack.openedAt ? "fan" : "sealed");
-  const [selected, setSelected] = useState(0);
-  const [tearing, setTearing] = useState(false);
-  const [opening, setOpening] = useState(false);
+  const router = useRouter();
+  const [pack, setPack] = useState(initialPack);
+  const packRef = useRef(initialPack);
+  packRef.current = pack;
+  const [phase, setPhase] = useState<Phase>(() => {
+    if (initialPack.revealedCount >= 7) return "fan";
+    if (initialPack.revealedCount > 0) return "card";
+    return initialPack.openedAt ? "ready" : "shelf";
+  });
+  const [selected, setSelected] = useState(() =>
+    initialPack.revealedCount > 0 ? Math.min(6, initialPack.revealedCount - 1) : 0,
+  );
+  const [reel, setReel] = useState<ReelEntry[] | null>(null);
+  const [lid, setLid] = useState(initialPack.openedAt ? 1 : 0);
+  const [busy, setBusy] = useState(false);
+  const [auto, setAuto] = useState(false);
+  const autoRef = useRef(false);
+  autoRef.current = auto;
+  const [fromFan, setFromFan] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const sealRef = useRef<HTMLDivElement | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const dragRef = useRef<{
-    id: number;
-    startX: number;
-    startY: number;
-    progress: number;
-    shift: number;
-    step: number;
-  } | null>(null);
-  const closeTimer = useRef<number | null>(null);
+  const busyRef = useRef(false);
   const openTimer = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (pack.openedAt && !opening) {
-      setPhase((current) => (current === "sealed" ? "fan" : current));
-    }
-  }, [pack.openedAt, opening]);
+  const stopTimer = useRef<number | null>(null);
+  const openingRef = useRef(false);
+  const week = pack.weekKey.split("-W")[1];
+  const card = pack.cards[selected];
 
   useEffect(() => {
     return () => {
-      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
       if (openTimer.current !== null) window.clearTimeout(openTimer.current);
+      if (stopTimer.current !== null) window.clearTimeout(stopTimer.current);
     };
   }, []);
 
-  const paintTear = (progress: number, shift: number) => {
-    const seal = sealRef.current;
-    if (!seal) return;
-    seal.style.setProperty("--tear", progress.toFixed(3));
-    seal.style.setProperty("--tear-shift", `${shift}px`);
-    seal.style.setProperty("--tear-y", `${(progress * 100).toFixed(2)}%`);
+  const startDraw = useCallback(async () => {
+    if (busyRef.current) return;
+    const current = packRef.current;
+    if (current.revealedCount >= 7) {
+      setPhase("fan");
+      return;
+    }
+    busyRef.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/weekpack/draw", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expectedIndex: current.revealedCount }),
+      });
+      if (!response.ok) throw new Error("draw failed");
+      const data = (await response.json()) as DrawResponse;
+      setPack(data.pack);
+      setSelected(data.revealedIndex);
+      setFromFan(false);
+      if (!data.reel) {
+        setPhase("fan");
+        return;
+      }
+      setReel(data.reel);
+      setPhase("reel");
+    } catch {
+      openingRef.current = false;
+      setAuto(false);
+      setError("Der Zug wurde nicht gespeichert. Bitte noch einmal.");
+      setPhase(current.revealedCount > 0 ? "card" : "ready");
+      setLid(1);
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }, []);
+
+  const openBox = useCallback(() => {
+    if (openingRef.current) return;
+    if (phase !== "shelf" && phase !== "ready") return;
+    openingRef.current = true;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setLid(1);
+    setPhase("opening");
+    openTimer.current = window.setTimeout(
+      () => {
+        openingRef.current = false;
+        void startDraw();
+      },
+      phase === "ready" ? 60 : reduced ? 80 : 460,
+    );
+  }, [phase, startDraw]);
+
+  const runAll = () => {
+    if (pack.revealedCount >= 7) return;
+    setAuto(true);
+    if (phase === "shelf" || phase === "ready") openBox();
   };
 
-  const open = () => {
-    if (phase !== "sealed" || opening) return;
-    const seal = sealRef.current;
-    const distance = dragRef.current?.progress ?? 0;
-    const shift = dragRef.current?.shift ?? 0;
-    seal?.classList.remove("is-dragging", "is-snapping");
-    paintTear(1, shift);
-    setTearing(true);
-    setOpening(true);
-    dragRef.current = null;
+  const stopAuto = () => {
+    setAuto(false);
+    autoRef.current = false;
+  };
 
-    const data = new FormData();
-    data.set("weekKey", pack.weekKey);
+  useEffect(() => {
+    if (!auto || busy) return;
+    if (phase !== "card") return;
+    if (pack.revealedCount >= 7) {
+      const timer = window.setTimeout(() => {
+        setAuto(false);
+        setPhase("fan");
+      }, 900);
+      return () => window.clearTimeout(timer);
+    }
+    const timer = window.setTimeout(() => {
+      if (autoRef.current) void startDraw();
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [auto, busy, pack.revealedCount, phase, startDraw]);
+
+  const onReelDone = useCallback(() => {
+    setPhase("stop");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reduced ? 180 : 1150;
-    const started = performance.now();
+    stopTimer.current = window.setTimeout(() => setPhase("card"), reduced ? 0 : STOP_HOLD);
+  }, []);
 
+  const planDay = (dayIndex: number) => {
+    if (!card || card.dayIndex === dayIndex) return;
+    const oldDay = card.dayIndex;
+    setPack((current) => ({
+      ...current,
+      cards: current.cards.map((entry) => {
+        if (entry.id === card.id) return { ...entry, dayIndex };
+        if (entry.dayIndex === dayIndex) return { ...entry, dayIndex: oldDay };
+        return entry;
+      }),
+    }));
+    const data = new FormData();
+    data.set("cardId", card.id);
+    data.set("dayIndex", String(dayIndex));
     startTransition(async () => {
       try {
-        await openWeekPackAction(data);
-        const wait = Math.max(0, duration - (performance.now() - started));
-        openTimer.current = window.setTimeout(() => {
-          setTearing(false);
-          setOpening(false);
-          setPhase("fan");
-        }, wait);
+        await planWeekPackDayAction(data);
+        router.refresh();
       } catch {
-        paintTear(distance > 0 ? distance : 0, shift);
-        setTearing(false);
-        setOpening(false);
+        setError("Der Tag wurde nicht gespeichert.");
       }
     });
   };
 
-  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (phase !== "sealed" || opening) return;
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    if ((event.target as HTMLElement).closest("button, a, form")) return;
-    const seal = event.currentTarget;
-    dragRef.current = {
-      id: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      progress: 0,
-      shift: 0,
-      step: 0,
-    };
-    try {
-      seal.setPointerCapture(event.pointerId);
-    } catch {
-      // Der Browser darf die Geste trotzdem als normale Zeigerfolge liefern.
-    }
-    seal.classList.remove("is-snapping");
-    seal.classList.add("is-dragging");
-    paintTear(0, 0);
-  };
-
-  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.id !== event.pointerId) return;
-    const packHeight = stageRef.current?.getBoundingClientRect().height ?? 0;
-    const progress = tearProgress(drag.startY - event.clientY, tearTravel(packHeight));
-    const shift = tearShift(event.clientX - drag.startX);
-    drag.progress = progress;
-    drag.shift = shift;
-    paintTear(progress, shift);
-    const step = Math.floor(progress * 4);
-    if (step > drag.step) {
-      drag.step = step;
-      if (step > 0 && "vibrate" in navigator) {
-        try {
-          navigator.vibrate(6);
-        } catch {
-          // Haptik ist eine Zugabe, kein Pflichtteil.
-        }
-      }
-    }
-  };
-
-  const finishDrag = (event: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
-    const drag = dragRef.current;
-    if (!drag || drag.id !== event.pointerId) return;
-    const seal = event.currentTarget;
-    dragRef.current = null;
-    try {
-      if (seal.hasPointerCapture(event.pointerId)) seal.releasePointerCapture(event.pointerId);
-    } catch {
-      // Nichts zu lösen.
-    }
-    seal.classList.remove("is-dragging");
-    if (!cancelled && tearRelease(drag.progress) === "open") {
-      open();
-      return;
-    }
-    paintTear(0, 0);
-    seal.classList.add("is-snapping");
-    closeTimer.current = window.setTimeout(() => seal.classList.remove("is-snapping"), 260);
-  };
-
-  const recipe = pack.cards[selected]?.recipe;
+  const fanCards = [...pack.cards].sort((left, right) => left.dayIndex - right.dayIndex);
   const dates = weekDates(pack.startsOn);
-  const days = pack.cards.map((_, index) => weekdayShort(dates[index]));
-  const week = pack.weekKey.split("-W")[1];
+  const showCounter = phase !== "shelf";
 
   return (
-    <section
-      className={`wpack wpack--${phase}${tearing ? " is-tearing" : ""}`}
-      style={
-        {
-          "--wpack-base": pack.theme,
-          "--wpack-accent": pack.accent,
-          "--wpack-ink": "#f2efe9",
-          "--wpack-seal-ink": "#0b0d10",
-        } as React.CSSProperties
-      }
-      aria-label="Wochenpack"
-    >
-      {phase === "sealed" ? (
-        <div
-          ref={sealRef}
-          className={`wpack__seal${opening ? " is-opening" : ""}`}
-          style={{ "--tear": 0, "--tear-shift": "0px", "--tear-y": "0%" } as React.CSSProperties}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={(event) => finishDrag(event)}
-          onPointerCancel={(event) => finishDrag(event, true)}
-        >
-          <div className="wpack__glow" aria-hidden />
-          <div className="wpack__stage" ref={stageRef}>
-            <div className="wpack__pack">
-              <div className="wpack__inside" aria-hidden>
-                <div className="wpack__innerlight" />
-                <div className="wpack__stack">
-                  {Array.from({ length: 7 }, (_, index) => (
-                    <span
-                      key={index}
-                      style={{ "--s": index - 3, "--abs": Math.abs(index - 3) } as React.CSSProperties}
-                    />
-                  ))}
-                </div>
-              </div>
+    <section className={`kpack kpack--${phase}`} aria-label="Wochenpack">
+      <header className="kpack__top">
+        <Link className="kpack__back" href="/woche">
+          <span aria-hidden>‹</span> Woche
+        </Link>
+        <span className="kpack__name">Alltagskiste</span>
+        <span className="kpack__counter">
+          {phase === "fan" || showCounter ? `${pack.revealedCount} / 7` : "0 / 7"}
+        </span>
+      </header>
 
-              <div className="wpack__half wpack__half--left" aria-hidden>
-                <div className="wpack__sheet" style={{ clipPath: CLIP_LEFT }}>
-                  <PackFace week={week} />
-                </div>
-              </div>
-              <div className="wpack__half wpack__half--right" aria-hidden>
-                <div className="wpack__sheet" style={{ clipPath: CLIP_RIGHT }}>
-                  <PackFace week={week} />
-                </div>
-              </div>
+      {error ? (
+        <p className="kpack__error" role="alert">
+          {error}
+        </p>
+      ) : null}
 
-              <svg className="wpack__seam" viewBox="0 0 300 420" preserveAspectRatio="none" aria-hidden>
-                <path className="wpack__seam-glow" pathLength={1} d={SEAM_PATH} />
-                <path className="wpack__seam-line" pathLength={1} d={SEAM_PATH} />
-              </svg>
-              <span className="wpack__tip" aria-hidden />
-
-              <div className="wpack__dust" aria-hidden>
-                {DUST.map((particle, index) => (
-                  <i
-                    key={index}
-                    style={
-                      {
-                        "--dx": `${particle.dx}px`,
-                        "--dy": `${particle.dy}px`,
-                        "--size": `${particle.size}px`,
-                        "--delay": `${particle.delay}ms`,
-                        "--dur": `${particle.duration}ms`,
-                        "--color": particle.color,
-                      } as React.CSSProperties
-                    }
-                  />
-                ))}
-              </div>
-
-              <span className="wpack__pulltab" aria-hidden>
-                <span />
-              </span>
-            </div>
+      {phase === "shelf" || phase === "opening" || phase === "ready" ? (
+        <div className="kpack__shelf">
+          <BoxArt
+            lift={lid}
+            open={phase !== "shelf"}
+            week={week}
+            onOpen={openBox}
+            onLift={setLid}
+          />
+          <div className="kpack__boxmeta">
+            <strong>Alltagskiste</strong>
+            <span>Gratis · sieben Züge</span>
           </div>
-
-          <p className="wpack__hint">
-            <span className="wpack__hintline" aria-hidden>
-              <i />
-            </span>
-            Von unten nach oben reißen
-          </p>
-          <p className="wpack__sr">
-            Das Wochenpack ist versiegelt. Ziehe mit dem Finger von unten nach oben, um es aufzureißen.
-          </p>
-
-          <form
-            action={openWeekPackAction}
-            className="wpack__fallback"
-            onSubmit={(event) => {
-              event.preventDefault();
-              open();
-            }}
-          >
-            <input type="hidden" name="weekKey" value={pack.weekKey} />
-            <button type="submit" className="wpack__open" disabled={pending || opening}>
-              {opening ? "Öffnet …" : "Aufreißen"}
+          {phase === "shelf" ? (
+            <button type="button" className="kpack__primary" onClick={openBox}>
+              Deckel öffnen
             </button>
-          </form>
+          ) : null}
+          {phase === "ready" && !busy ? (
+            <button type="button" className="kpack__primary" onClick={openBox}>
+              Ersten Zug ziehen
+            </button>
+          ) : null}
+          {pack.revealedCount < 7 && !auto ? (
+            <button type="button" className="kpack__all" onClick={runAll}>
+              Alle 7 auf einmal
+            </button>
+          ) : null}
         </div>
       ) : null}
 
-      {phase !== "sealed" ? (
-        <>
-          <header className="wpack__head">
-            <p className="wpack__eyebrow">Woche {week}</p>
-            <h1 className="wpack__headline">Sieben Gerichte</h1>
-            <p className="wpack__sub">{locked ? "Die Woche steht." : "Tippe eine Karte an."}</p>
-          </header>
-
-          <div className="wpack__fan" role="group" aria-label="Sieben Gerichte">
-            {pack.cards.map((card, index) => (
-              <button
-                key={card.recipe.id}
-                type="button"
-                className={`wpack__card${phase === "detail" && selected === index ? " is-selected" : ""}`}
-                style={
-                  {
-                    "--i": index,
-                    "--angle": `${(index - 3) * 4.2}deg`,
-                    "--y": `${Math.abs(index - 3) * 10}px`,
-                    zIndex: 10 - Math.abs(index - 3),
-                  } as React.CSSProperties
-                }
-                onClick={() => {
-                  setSelected(index);
-                  setPhase("detail");
-                }}
-              >
-                <span className="wpack__day">{days[index]}</span>
-                <span className="wpack__cardname">{card.recipe.name}</span>
-                <span className="wpack__cardmeta">{timeLabel(card.recipe.timeMinutes)}</span>
-              </button>
-            ))}
+      {phase === "reel" || phase === "stop" ? (
+        <div className="kpack__reelblock">
+          <div className="kpack__reelhead">
+            <p className="kpack__eyebrow">Zug {selected + 1}</p>
+            <h1 className="kpack__reeltitle">Was kommt auf den Tisch?</h1>
           </div>
+          <div className={`reelscene${phase === "stop" ? " is-stopped" : ""}`}>
+            {reel ? (
+              <PackReel
+                key={`reel-${selected}`}
+                entries={reel}
+                stopIndex={REEL_STOP_INDEX}
+                duration={REEL_DURATIONS[selected] ?? 4500}
+                onDone={onReelDone}
+              />
+            ) : null}
+            {phase === "stop" && card ? (
+              <span
+                className="reelscene__flash"
+                style={{ "--stage": STAGE_BY_ID[card.stage].color } as React.CSSProperties}
+                aria-hidden
+              >
+                {Array.from({ length: STAGE_BY_ID[card.stage].order >= 4 ? 14 : 0 }, (_, index) => (
+                  <i key={index} style={{ "--p": index } as React.CSSProperties} />
+                ))}
+              </span>
+            ) : null}
+          </div>
+          <div className="kpack__reelfoot">
+            <span className="kpack__reelcount">{pack.revealedCount} von 7 gezeigt</span>
+            {auto ? (
+              <button type="button" className="kpack__all" onClick={stopAuto}>
+                Stopp, den Rest später
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
 
-          {recipe ? (
-            <article className="wpack__detail" aria-live="polite">
-              <button type="button" className="wpack__back" onClick={() => setPhase("fan")}>
+      {phase === "card" && card ? (
+        <div className="kpack__cardblock">
+          <p className="kpack__eyebrow">
+            {fromFan ? "Deine Karte" : `Zug ${selected + 1} von 7`}
+          </p>
+          <DishCard key={card.id} card={card} peopleCount={peopleCount} />
+          <DayBand pack={pack} card={card} pending={pending} onPlan={planDay} />
+          <div className="kpack__actions">
+            {fromFan ? (
+              <button type="button" className="kpack__primary" onClick={() => setPhase("fan")}>
                 ‹ Fächer
               </button>
-              <p className="wpack__eyebrow">
-                {days[selected]} · {timeLabel(recipe.timeMinutes)}
-              </p>
-              <h2 className="wpack__dish">{recipe.name}</h2>
-              <div className="wpack__tags">
-                {tagsOf(recipe.tags).map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
-                {recipe.costCents !== null ? (
-                  <span>{(recipe.costCents / 100).toFixed(2).replace(".", ",")} €</span>
-                ) : null}
-              </div>
-              <ul className="wpack__ingredients">
-                {recipe.ingredients.map((ingredient, index) => (
-                  <li key={`${ingredient.name}-${index}`}>
-                    <span>{ingredient.name}</span>
-                    {ingredient.quantityText && ingredient.quantityText !== ingredient.name ? (
-                      <span>{ingredient.quantityText}</span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-              {locked ? (
-                <Link className="wpack__lock wpack__lock--quiet" href="/woche">
-                  Zur Woche
-                </Link>
-              ) : (
-                <form action={lockWeekPackAction}>
-                  <input type="hidden" name="weekKey" value={pack.weekKey} />
-                  <button type="submit" className="wpack__lock">
-                    Woche festlegen
-                  </button>
-                </form>
-              )}
-            </article>
-          ) : null}
-        </>
+            ) : pack.revealedCount >= 7 ? (
+              <button type="button" className="kpack__primary" onClick={() => setPhase("fan")}>
+                Fächer ansehen
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="kpack__primary"
+                disabled={busy}
+                onClick={() => void startDraw()}
+              >
+                {busy ? "Zieht …" : "Nächster Zug"}
+              </button>
+            )}
+            {auto ? (
+              <button type="button" className="kpack__all" onClick={stopAuto}>
+                Stopp, den Rest später
+              </button>
+            ) : !fromFan && pack.revealedCount < 7 ? (
+              <button type="button" className="kpack__all" onClick={runAll}>
+                Alle 7 auf einmal
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {phase === "fan" ? (
+        <div className="kpack__fanblock">
+          <p className="kpack__eyebrow">Woche {week}</p>
+          <h1 className="kpack__fantitle">Deine sieben</h1>
+          <div className="fan" role="group" aria-label="Sieben Gerichte">
+            {fanCards.map((entry, index) => {
+              const stage = STAGE_BY_ID[entry.stage];
+              return (
+                <button
+                  key={entry.id}
+                  type="button"
+                  className="fan__card"
+                  style={
+                    {
+                      "--i": index,
+                      "--angle": `${(index - 3) * 6.5}deg`,
+                      "--y": `${Math.abs(index - 3) * 4}px`,
+                      "--stage": stage.color,
+                      zIndex: 20 - Math.abs(index - 3),
+                    } as React.CSSProperties
+                  }
+                  onClick={() => {
+                    const position = pack.cards.findIndex((candidate) => candidate.id === entry.id);
+                    setSelected(Math.max(0, position));
+                    setFromFan(true);
+                    setPhase("card");
+                  }}
+                >
+                  <span className="fan__day">
+                    {weekdayShort(dates[entry.dayIndex])}
+                  </span>
+                  <span className="fan__stage">{stage.word}</span>
+                  <strong className="fan__name">{entry.recipe.name}</strong>
+                  <span className="fan__time">{timeLabel(entry.recipe.timeMinutes)}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="kpack__fanactions">
+            {locked ? (
+              <Link className="kpack__primary" href="/woche">
+                Zur Woche
+              </Link>
+            ) : (
+              <form action={lockWeekPackAction}>
+                <input type="hidden" name="weekKey" value={pack.weekKey} />
+                <button type="submit" className="kpack__primary">
+                  Woche festlegen
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
       ) : null}
     </section>
   );

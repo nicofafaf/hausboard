@@ -42,7 +42,6 @@ export interface AggregatedIngredient {
   recipeIds: string[];
 }
 
-export const WEEK_PACK_SIZE = 7;
 
 const UNIT_ALIASES: Record<string, string> = {
   dosen: "Dose",
@@ -434,26 +433,6 @@ export function aggregateIngredients(recipes: readonly RecipeRecord[]): Aggregat
       };
     })
     .sort((left, right) => left.category.localeCompare(right.category, "de") || left.name.localeCompare(right.name, "de"));
-}
-
-/** Sieben verschiedene Gerichte; die letzten acht Wochen bleiben außen vor. */
-export function drawWeekPack(
-  recipes: readonly RecipeRecord[],
-  historyIds: readonly string[],
-  random: () => number = Math.random,
-  count = WEEK_PACK_SIZE,
-): RecipeRecord[] {
-  const unique = [...new Map(recipes.map((recipe) => [recipe.id, recipe])).values()];
-  if (unique.length < count) throw new Error(`Zu wenige Gerichte: ${unique.length}`);
-  const history = new Set(historyIds);
-  const fresh = unique.filter((recipe) => !history.has(recipe.id));
-  const pool = fresh.length >= count ? fresh : unique;
-  const shuffled = [...pool];
-  for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const swap = Math.floor(random() * (index + 1));
-    [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
-  }
-  return shuffled.slice(0, count);
 }
 
 export interface WeekTheme {

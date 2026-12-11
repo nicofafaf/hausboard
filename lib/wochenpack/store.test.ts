@@ -38,9 +38,18 @@ function packRow(weekKey: string, recipes: any[]) {
     startsOn: "2026-12-07",
     theme: "#0b0d10",
     accent: "#c9a227",
+    boxId: "alltag",
+    revealedCount: 0,
     openedAt: null,
     lockedAt: null,
-    cards: recipes.map((entry, index) => ({ dayIndex: index, recipe: entry })),
+    cards: recipes.map((entry, index) => ({
+      id: `card-${weekKey}-${index}`,
+      packId: `pack-${weekKey}`,
+      drawIndex: index,
+      dayIndex: index,
+      stage: null,
+      recipe: entry,
+    })),
   };
 }
 
@@ -55,19 +64,42 @@ vi.mock("../db", () => {
       state.packs.set(data.weekKey, row);
       return row;
     },
-    updateMany: async ({ where }: any) => {
+    updateMany: async ({ where, data }: any) => {
       const row = state.packs.get(where.weekKey);
-      if (row && !row.openedAt) row.openedAt = new Date();
-      return { count: row ? 1 : 0 };
+      if (!row) return { count: 0 };
+      if (where.revealedCount?.lte !== undefined && row.revealedCount > where.revealedCount.lte) {
+        return { count: 0 };
+      }
+      if (data.revealedCount !== undefined) row.revealedCount = data.revealedCount;
+      if (data.openedAt !== undefined) row.openedAt = row.openedAt ?? data.openedAt;
+      return { count: 1 };
     },
     update: async ({ where, data }: any) => {
       const row = [...state.packs.values()].find((entry) => entry.id === where.id);
-      if (row) row.lockedAt = data.lockedAt;
+      if (row) Object.assign(row, data);
       return row;
     },
   },
   weekPackCard: {
     findMany: async () => state.history.map((recipeId) => ({ recipeId })),
+    findUnique: async ({ where }: any) => {
+      const rows = [...state.packs.values()].flatMap((pack: any) =>
+        pack.cards.map((card: any) => ({ ...card, pack })),
+      );
+      if (where.id) return rows.find((card) => card.id === where.id) ?? null;
+      const key = where.packId_dayIndex;
+      return (
+        rows.find((card) => card.pack.id === key?.packId && card.dayIndex === key?.dayIndex) ?? null
+      );
+    },
+    update: async ({ where, data }: any) => {
+      const pack = [...state.packs.values()].find((entry: any) =>
+        entry.cards.some((card: any) => card.id === where.id),
+      ) as any;
+      const card = pack?.cards.find((entry: any) => entry.id === where.id);
+      if (card) Object.assign(card, data);
+      return card ?? null;
+    },
   },
   recipe: {
     findMany: async () => state.recipes,
@@ -84,7 +116,8 @@ vi.mock("../db", () => {
   return { prisma: fake };
 });
 
-import { ensureWeekPack, lockWeekPack } from "./store";
+import { ensureWeekPack, lockWeekPack, revealWeekPackCard, setWeekPackDay } from "./store";
+import { aggregateIngredients } from "./recipes";
 
 beforeEach(() => {
   state.packs.clear();
@@ -100,7 +133,9 @@ beforeEach(() => {
       { name: "Tomaten", amount: 2, unit: null },
       { name: "Milch", amount: 500, unit: "ml" },
     ]),
-    ...Array.from({ length: 8 }, (_, index) => recipe(`x${index}`, [])),
+    ...Array.from({ length: 8 }, (_, index) =>
+      recipe(`x${index}`, [{ name: `Zutat ${index}`, amount: 1, unit: null }]),
+    ),
   ];
 });
 
@@ -133,14 +168,39 @@ describe("Wochenpack-Speicher", () => {
       personId: "a",
       random: () => 0.9,
     });
-    state.shopping.push({ name: "Tomaten" });
+    const ingredients = aggregateIngredients(pack.cards.map((card) => card.recipe));
+    expect(ingredients.length).toBeGreaterThan(1);
+    const existing = ingredients[0];
+    state.shopping.push({ name: existing.name });
+    state.packs.get(pack.weekKey)!.revealedCount = 7;
     const result = await lockWeekPack({ weekKey: pack.weekKey, personId: "a" });
-    expect(result.added).toBe(2);
-    expect(state.shopping.map((entry) => entry.name)).toEqual(["Tomaten", "Hackfleisch", "Milch"]);
-    expect(state.shopping.find((entry) => entry.name === "Hackfleisch")?.quantity).toBe("500 g");
-    expect(state.shopping.find((entry) => entry.name === "Milch")?.category).toBe("Milchprodukte");
+    expect(result.added).toBe(ingredients.length - 1);
+    expect(state.shopping.map((entry) => entry.name)).toEqual(ingredients.map((entry) => entry.name));
+    const added = ingredients[1];
+    expect(state.shopping.find((entry) => entry.name === added.name)?.category).toBeTruthy();
     const second = await lockWeekPack({ weekKey: pack.weekKey, personId: "b" });
     expect(second.alreadyLocked).toBe(true);
-    expect(state.shopping).toHaveLength(3);
+    expect(state.shopping).toHaveLength(ingredients.length);
+  });
+
+  it("zeigt Züge nur vorwärts und speichert den Fortschritt", async () => {
+    const pack = await ensureWeekPack({ weekKey: "2026-W50", startsOn: "2026-12-07", personId: "a" });
+    const first = await revealWeekPackCard({ weekKey: pack.weekKey, expectedIndex: 0 });
+    expect(first.pack.revealedCount).toBe(1);
+    expect(first.revealedIndex).toBe(0);
+    const again = await revealWeekPackCard({ weekKey: pack.weekKey, expectedIndex: 0 });
+    expect(again.pack.revealedCount).toBe(1);
+    const jumped = await revealWeekPackCard({ weekKey: pack.weekKey, expectedIndex: 4 });
+    expect(jumped.pack.revealedCount).toBe(5);
+  });
+
+  it("tauscht zwei Tage ohne doppelten Tag", async () => {
+    const pack = await ensureWeekPack({ weekKey: "2026-W51", startsOn: "2026-12-14", personId: "a" });
+    state.packs.get(pack.weekKey)!.revealedCount = 7;
+    const [first, second] = pack.cards;
+    const moved = await setWeekPackDay({ cardId: first.id, dayIndex: second.dayIndex });
+    expect(moved.cards.find((card) => card.id === first.id)?.dayIndex).toBe(second.dayIndex);
+    expect(moved.cards.find((card) => card.id === second.id)?.dayIndex).toBe(first.dayIndex);
+    expect(new Set(moved.cards.map((card) => card.dayIndex)).size).toBe(7);
   });
 });

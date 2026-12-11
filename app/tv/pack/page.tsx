@@ -5,6 +5,7 @@ import { canSeeTv } from "@/lib/access";
 import { getViewer } from "@/lib/auth";
 import { startOfIsoWeek, todayKey, weekKeyOf } from "@/lib/date";
 import { ensureWeekPack } from "@/lib/wochenpack/store";
+import { prisma } from "@/lib/db";
 import "../../wochenpack.css";
 
 export const dynamic = "force-dynamic";
@@ -17,16 +18,23 @@ export default async function WeekPackTvPage() {
   if (!canSeeTv(viewer)) forbidden();
   const day = todayKey();
   const weekKey = weekKeyOf(day);
-  const pack = await ensureWeekPack({
-    weekKey,
-    startsOn: startOfIsoWeek(day),
-    personId: "tv",
-  });
+  const [pack, peopleCount] = await Promise.all([
+    ensureWeekPack({
+      weekKey,
+      startsOn: startOfIsoWeek(day),
+      personId: "tv",
+    }),
+    prisma.person.count({ where: { active: true } }),
+  ]);
 
   return (
     <>
       <LiveRefresher />
-      <WeekPackTv pack={pack} locked={Boolean(pack.lockedAt)} />
+      <WeekPackTv
+        pack={pack}
+        locked={Boolean(pack.lockedAt)}
+        peopleCount={Math.max(1, peopleCount)}
+      />
     </>
   );
 }

@@ -2,14 +2,17 @@ import { prisma } from "../db";
 import { addDays, weekKeyOf } from "../date";
 import {
   aggregateIngredients,
-  drawWeekPack,
   normalizeIngredientKey,
   weekTheme,
   type RecipeRecord,
 } from "./recipes";
+import { classifyStage, drawPack, type BoxId, type StageId } from "./stages";
 
 export interface WeekPackCardView {
+  id: string;
+  drawIndex: number;
   dayIndex: number;
+  stage: StageId;
   recipe: RecipeRecord;
 }
 
@@ -19,6 +22,8 @@ export interface WeekPackView {
   startsOn: string;
   theme: string;
   accent: string;
+  boxId: BoxId;
+  revealedCount: number;
   openedAt: string | null;
   lockedAt: string | null;
   cards: WeekPackCardView[];
@@ -70,7 +75,7 @@ function toRecipe(row: RecipeRow): RecipeRecord {
 
 const PACK_INCLUDE = {
   cards: {
-    orderBy: { dayIndex: "asc" as const },
+    orderBy: { drawIndex: "asc" as const },
     include: {
       recipe: {
         include: { ingredients: { orderBy: { sortOrder: "asc" as const } } },
@@ -85,9 +90,11 @@ function toView(row: {
   startsOn: string;
   theme: string;
   accent: string;
+  boxId: string;
+  revealedCount: number;
   openedAt: Date | null;
   lockedAt: Date | null;
-  cards: { dayIndex: number; recipe: RecipeRow }[];
+  cards: { id: string; drawIndex: number; dayIndex: number; stage: string | null; recipe: RecipeRow }[];
 }): WeekPackView {
   return {
     id: row.id,
@@ -95,9 +102,20 @@ function toView(row: {
     startsOn: row.startsOn,
     theme: row.theme,
     accent: row.accent,
+    boxId: row.boxId as BoxId,
+    revealedCount: Math.max(0, Math.min(7, row.revealedCount)),
     openedAt: row.openedAt?.toISOString() ?? null,
     lockedAt: row.lockedAt?.toISOString() ?? null,
-    cards: row.cards.map((card) => ({ dayIndex: card.dayIndex, recipe: toRecipe(card.recipe) })),
+    cards: row.cards.map((card) => {
+      const recipe = toRecipe(card.recipe);
+      return {
+        id: card.id,
+        drawIndex: card.drawIndex,
+        dayIndex: card.dayIndex,
+        stage: (card.stage as StageId | null) ?? classifyStage(recipe),
+        recipe,
+      };
+    }),
   };
 }
 
@@ -128,14 +146,23 @@ export async function ensureWeekPack(input: {
       select: { recipeId: true },
     }),
     prisma.recipe.findMany({
-      include: { ingredients: { orderBy: { sortOrder: "asc" } } },
+      select: {
+        id: true,
+        box: true,
+        group: true,
+        name: true,
+        timeMinutes: true,
+        costCents: true,
+        tags: true,
+      },
     }),
   ]);
 
-  const chosen = drawWeekPack(
-    recipeRows.map(toRecipe),
-    historyRows.map((row) => row.recipeId),
+  const chosen = drawPack(
+    recipeRows,
+    "alltag",
     input.random,
+    historyRows.map((row) => row.recipeId),
   );
   const theme = weekTheme(input.weekKey);
 
@@ -146,11 +173,15 @@ export async function ensureWeekPack(input: {
         startsOn: input.startsOn,
         theme: theme.base,
         accent: theme.accent,
+        boxId: "alltag",
+        revealedCount: 0,
         drawnByPersonId: input.personId,
         cards: {
-          create: chosen.map((recipe, index) => ({
-            recipeId: recipe.id,
+          create: chosen.map((card, index) => ({
+            recipeId: card.recipe.id,
+            drawIndex: index,
             dayIndex: index,
+            stage: card.stage,
             sortOrder: index,
           })),
         },
@@ -166,12 +197,59 @@ export async function ensureWeekPack(input: {
   }
 }
 
-export async function openWeekPack(weekKey: string): Promise<WeekPackView | null> {
-  await prisma.weekPack.updateMany({
-    where: { weekKey, openedAt: null },
-    data: { openedAt: new Date() },
+/**
+ * Zeigt den nächsten Zug. Der erwartete Index kommt vom Client, gespeichert
+ * wird aber nur vorwärts. Zwei Geräte können so nie einen Zug zurückdrehen.
+ */
+export async function revealWeekPackCard(input: {
+  weekKey: string;
+  expectedIndex: number;
+}): Promise<{ pack: WeekPackView; revealedIndex: number }> {
+  const index = Math.max(0, Math.min(6, Math.trunc(input.expectedIndex)));
+  const current = await prisma.weekPack.findUnique({
+    where: { weekKey: input.weekKey },
+    select: { openedAt: true },
   });
-  return getWeekPack(weekKey);
+  await prisma.weekPack.updateMany({
+    where: { weekKey: input.weekKey, revealedCount: { lte: index } },
+    data: {
+      revealedCount: index + 1,
+      ...(current?.openedAt ? {} : { openedAt: new Date() }),
+    },
+  });
+  const pack = await getWeekPack(input.weekKey);
+  if (!pack) throw new Error("Wochenpack fehlt.");
+  return { pack, revealedIndex: Math.min(index, pack.revealedCount - 1) };
+}
+
+/** Setzt ein Gericht auf einen Tag; das bisherige Gericht tauscht mit. */
+export async function setWeekPackDay(input: {
+  cardId: string;
+  dayIndex: number;
+}): Promise<WeekPackView> {
+  const dayIndex = Math.max(0, Math.min(6, Math.trunc(input.dayIndex)));
+  const card = await prisma.weekPackCard.findUnique({
+    where: { id: input.cardId },
+    include: { pack: true },
+  });
+  if (!card) throw new Error("Gericht fehlt.");
+  if (card.drawIndex >= card.pack.revealedCount) throw new Error("Dieser Zug ist noch verdeckt.");
+  if (card.dayIndex === dayIndex) return (await getWeekPack(card.pack.weekKey))!;
+
+  await prisma.$transaction(async (tx) => {
+    const other = await tx.weekPackCard.findUnique({
+      where: { packId_dayIndex: { packId: card.packId, dayIndex } },
+    });
+    await tx.weekPackCard.update({ where: { id: card.id }, data: { dayIndex: -1 } });
+    if (other) {
+      await tx.weekPackCard.update({ where: { id: other.id }, data: { dayIndex: card.dayIndex } });
+    }
+    await tx.weekPackCard.update({ where: { id: card.id }, data: { dayIndex } });
+  });
+
+  const pack = await getWeekPack(card.pack.weekKey);
+  if (!pack) throw new Error("Wochenpack fehlt.");
+  return pack;
 }
 
 const SHOPPING_CATEGORY: Record<string, string> = {
@@ -197,6 +275,7 @@ export async function lockWeekPack(input: {
     });
     if (!pack) throw new Error("Wochenpack fehlt.");
     if (pack.lockedAt) return { added: 0, total: 0, alreadyLocked: true };
+    if (pack.revealedCount < 7) throw new Error("Erst alle sieben Züge zeigen.");
 
     const recipes = pack.cards.map((card) => toRecipe(card.recipe));
     const ingredients = aggregateIngredients(recipes);

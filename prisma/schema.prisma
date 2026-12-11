@@ -493,6 +493,10 @@ model WeekPack {
   startsOn        String
   theme           String   @default("#0b0d10")
   accent          String   @default("#c9a227")
+  /// alltag | feierabend | festtag. Runde A nutzt nur die Alltagskiste.
+  boxId           String   @default("alltag")
+  /// Wie viele der sieben Züge bereits gezeigt wurden. Server-autoritativ.
+  revealedCount   Int      @default(0)
   drawnByPersonId String?
   openedAt        DateTime?
   lockedAt        DateTime?
@@ -512,7 +516,12 @@ model WeekPackCard {
   pack      WeekPack @relation(fields: [packId], references: [id], onDelete: Cascade)
   recipeId  String
   recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  /// Reihenfolge der Ziehung, 0 bis 6.
+  drawIndex Int      @default(0)
+  /// Montag bis Sonntag. Der Tag lässt sich nach dem Zug tauschen.
   dayIndex  Int
+  /// alltag | beliebt | besonders | festessen | gold
+  stage     String?
   sortOrder Int      @default(0)
 
   @@unique([packId, dayIndex])

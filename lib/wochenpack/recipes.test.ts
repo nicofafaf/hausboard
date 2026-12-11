@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   aggregateIngredients,
   categoryForIngredient,
-  drawWeekPack,
   parseIngredient,
   parseRecipeCsv,
   weekDates,
@@ -89,22 +88,6 @@ describe("Wochenpack-Rezepte", () => {
     expect(result.find((entry) => entry.name === "Hackfleisch")?.category).toBe("Fleisch");
     expect(result.find((entry) => entry.name === "Milch")?.category).toBe("Milch");
     expect(categoryForIngredient("Reis")).toBe("Vorrat");
-  });
-
-  it("zieht sieben verschiedene Gerichte und meidet die letzten acht Wochen", () => {
-    const all = Array.from({ length: 20 }, (_, index) => recipe(`r-${index}`, []));
-    const history = all.slice(0, 10).map((entry) => entry.id);
-    const drawn = drawWeekPack(all, history, () => 0.4);
-    expect(drawn).toHaveLength(7);
-    expect(new Set(drawn.map((entry) => entry.id)).size).toBe(7);
-    expect(drawn.every((entry) => !history.includes(entry.id))).toBe(true);
-  });
-
-  it("nimmt bei zu kleinem Vorrat alle Gerichte, aber nie doppelt", () => {
-    const all = Array.from({ length: 8 }, (_, index) => recipe(`r-${index}`, []));
-    const drawn = drawWeekPack(all, all.slice(0, 5).map((entry) => entry.id), () => 0.2);
-    expect(drawn).toHaveLength(7);
-    expect(new Set(drawn.map((entry) => entry.id)).size).toBe(7);
   });
 
   it("gibt jeder Woche eine feste Farbe und sieben Tage", () => {

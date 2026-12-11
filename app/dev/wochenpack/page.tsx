@@ -3,6 +3,7 @@ import WeekPackTv from "@/components/wochenpack/WeekPackTv";
 import WeekMeals from "@/components/wochenpack/WeekMeals";
 import type { WeekPackView } from "@/lib/wochenpack/store";
 import type { RecipeRecord } from "@/lib/wochenpack/recipes";
+import { classifyStage } from "@/lib/wochenpack/stages";
 import "../../wochenpack.css";
 
 export const dynamic = "force-dynamic";
@@ -42,9 +43,17 @@ const pack: WeekPackView = {
   startsOn: "2026-12-07",
   theme: "#0b0d10",
   accent: "#c9a227",
+  boxId: "alltag",
+  revealedCount: 0,
   openedAt: null,
   lockedAt: null,
-  cards: recipes.map((recipe, index) => ({ dayIndex: index, recipe })),
+  cards: recipes.map((recipe, index) => ({
+    id: `demo-card-${index}`,
+    drawIndex: index,
+    dayIndex: index,
+    stage: classifyStage(recipe),
+    recipe,
+  })),
 };
 
 export default async function DevWochenpackPage({
@@ -57,11 +66,14 @@ export default async function DevWochenpackPage({
   const opened = view === "fan" || view === "week";
   const shown: WeekPackView = {
     ...pack,
+    revealedCount: opened ? 7 : 0,
     openedAt: opened ? new Date().toISOString() : null,
     lockedAt: view === "week" ? new Date().toISOString() : null,
   };
 
-  if (params.tv === "1") return <WeekPackTv pack={shown} locked={Boolean(shown.lockedAt)} />;
+  if (params.tv === "1") {
+    return <WeekPackTv pack={shown} locked={Boolean(shown.lockedAt)} peopleCount={3} />;
+  }
 
   if (view === "week") {
     return (
@@ -75,7 +87,7 @@ export default async function DevWochenpackPage({
 
   return (
     <main className="devpack">
-      <WeekPackExperience pack={shown} locked={Boolean(shown.lockedAt)} />
+      <WeekPackExperience pack={shown} locked={Boolean(shown.lockedAt)} peopleCount={3} />
     </main>
   );
 }
