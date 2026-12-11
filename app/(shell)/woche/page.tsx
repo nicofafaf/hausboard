@@ -1,11 +1,13 @@
+import Link from "next/link";
 import TaskCard from "@/components/TaskCard";
 import DetailPage from "@/components/shell/DetailPage";
 import { AREA_NAV } from "@/lib/shell/nav";
 import { buildWeekView } from "@/lib/haushalt/board";
 import { addDays, endOfIsoWeek, startOfIsoWeek, todayKey, weekdayShort } from "@/lib/date";
 import { buildLoadBalance } from "@/lib/load";
-import { buildWeekReview } from "@/lib/haushalt/review";
+import { buildWeekRanking, winnerNames } from "@/lib/haushalt/weekRanking";
 import {
+  listJokersBetween,
   listWasteConfirmations,
   listWasteExceptions,
   listWasteSchedules,
@@ -32,10 +34,15 @@ export default async function WeekPage() {
     viewerId,
     limit: 2000,
   });
-  const review = buildWeekReview(entries, people, dayKey);
   const balance = buildLoadBalance(entries, people, dayKey);
   const weekStart = startOfIsoWeek(dayKey);
   const weekEnd = endOfIsoWeek(dayKey);
+  const ranking = buildWeekRanking(
+    people,
+    snapshot.completions,
+    await listJokersBetween(weekStart, weekEnd),
+    dayKey,
+  );
   const wasteWeek = wastePickupsBetween(
     await listWasteSchedules(),
     weekStart,
@@ -53,58 +60,40 @@ export default async function WeekPage() {
       activeHref="/woche"
       back={{ href: "/", label: "Heute" }}
     >
-      <section className="hero">
-        <p className="eyebrow">Woche {view.weekKey}</p>
-        <h1 className="hero__title">{view.rangeLabel}</h1>
-        <p className="hero__meta">
-          {view.totalOpen} offen · {view.totalOpenPoints} Punkte · {view.totalDone} erledigt ·{" "}
-          {view.totalDonePoints} Punkte
+      <section className="weekwin">
+        <p className="eyebrow">Woche {ranking.weekKey}</p>
+        <h1 className="weekwin__name">{winnerNames(ranking.winners)}</h1>
+        <p className="weekwin__meta">
+          {ranking.winners.length > 0
+            ? `${ranking.winners[0].points} Punkte · ${ranking.winners[0].done} erledigt${
+                ranking.tie ? " · Gleichstand" : ""
+              }`
+            : "Diese Woche noch keine Punkte."}
         </p>
-      </section>
-
-      <section className="panel review">
-        <div className="review__head">
-          <h2 className="panel__title">Diese Woche</h2>
-          <span className="review__label">{review.weekKey}</span>
+        <ol className="weekrank">
+          {ranking.rows.map((row, index) => (
+            <li
+              key={row.personId}
+              className={row.points === ranking.winners[0]?.points && row.points > 0 ? "weekrank__row is-leading" : "weekrank__row"}
+            >
+              <span className="weekrank__place">{index + 1}</span>
+              <span className="weekrank__name">{row.name}</span>
+              <span className="weekrank__points">{row.points}</span>
+              <span className="weekrank__meta">
+                {row.done} erledigt · {row.confirmed} bestätigt
+                {row.jokers > 0 ? ` · ${row.jokers === 1 ? "1 Joker" : `${row.jokers} Joker`}` : ""}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div className="weekwin__links">
+          <Link className="btn" href="/rueckblick">
+            Rückblick
+          </Link>
+          <Link className="btn btn--quiet" href="/tv/rueckblick">
+            Am TV
+          </Link>
         </div>
-        {review.totalCount > 0 ? (
-          <>
-            <div className="review__stats">
-              <div className="review__stat">
-                <span className="review__value">{review.totalCount}</span>
-                <span className="review__label">erledigt</span>
-              </div>
-              <div className="review__stat">
-                <span className="review__value">{review.totalPoints}</span>
-                <span className="review__label">Punkte</span>
-              </div>
-              <div className="review__stat">
-                <span className="review__value">{review.activeDays}</span>
-                <span className="review__label">aktive Tage</span>
-              </div>
-            </div>
-            {review.people.length > 0 ? (
-              <div className="review__people">
-                {review.people.map((person) => (
-                  <span key={person.personId} className="review__person">
-                    {person.name} · {person.count}
-                    {person.points > 0 ? ` · ${person.points} Punkte` : ""}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-            {review.highlights.length > 0 ? (
-              <ul className="review__highlights">
-                {review.highlights.map((highlight) => (
-                  <li key={highlight.title}>
-                    <strong>{highlight.title}</strong>
-                    {highlight.count > 1 ? ` · ${highlight.count}×` : ""} · {highlight.areaName}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </>
-        ) : null}
       </section>
 
       {wasteWeek.length > 0 ? (
@@ -161,8 +150,12 @@ export default async function WeekPage() {
         ) : null}
       </section>
 
-      <div className="columns">
-        {view.groups.map((group) => (
+      <details className="weektasks">
+        <summary>
+          Alle Aufgaben · {view.totalOpen} offen · {view.totalDone} erledigt
+        </summary>
+        <div className="columns">
+          {view.groups.map((group) => (
           <section key={group.key} className="board">
             <header className="board__head">
               <h2>{group.label}</h2>
@@ -188,8 +181,9 @@ export default async function WeekPage() {
               </div>
             )}
           </section>
-        ))}
-      </div>
+          ))}
+        </div>
+      </details>
     </DetailPage>
   );
 }

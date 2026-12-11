@@ -43,6 +43,7 @@ model Person {
   completions       TaskCompletion[]
   onUseRequests     OnUseRequest[]
   shoppingItems     ShoppingItem[]
+  mealCards         MealCard[]
   pushSubscriptions PushSubscription[]
   pushPref          PushPref?
   wastePutOuts      WasteConfirmation[] @relation("WastePutOut")
@@ -202,6 +203,8 @@ model PushPref {
   waste     Boolean  @default(true)
   weekPack  Boolean  @default(true)
   confirm   Boolean  @default(true)
+  /// Sonntags: „Wochenrückblick ist da“.
+  review    Boolean  @default(true)
   updatedAt DateTime @updatedAt
 }
 
@@ -348,8 +351,37 @@ model ShoppingItem {
   createdBy         Person?   @relation(fields: [createdByPersonId], references: [id], onDelete: SetNull)
   createdAt         DateTime  @default(now())
   completedAt       DateTime?
+  /// Weich gelöscht: kurze Rückgängig-Möglichkeit, ohne die Zeile zu verlieren.
+  deletedAt         DateTime?
+  mealIngredients   MealIngredient[]
 
   @@index([done, category])
+  @@index([deletedAt])
+}
+
+/// Eine Essenskarte der laufenden Woche. Zutaten werden erst mit einem Tipp
+/// auf die Einkaufsliste gesetzt – nichts passiert von allein.
+model MealCard {
+  id                String           @id @default(cuid())
+  weekKey           String
+  title             String
+  createdByPersonId String?
+  createdBy         Person?          @relation(fields: [createdByPersonId], references: [id], onDelete: SetNull)
+  createdAt         DateTime         @default(now())
+  ingredients       MealIngredient[]
+
+  @@index([weekKey])
+}
+
+/// Eine Zutat; optional mit genau einem Einkaufslisten-Eintrag verknüpft.
+model MealIngredient {
+  id             String        @id @default(cuid())
+  mealCardId     String
+  mealCard       MealCard      @relation(fields: [mealCardId], references: [id], onDelete: Cascade)
+  name           String
+  sortOrder      Int           @default(0)
+  shoppingItemId String?       @unique
+  shoppingItem   ShoppingItem? @relation(fields: [shoppingItemId], references: [id], onDelete: SetNull)
 }
 
 model OnUseRequest {

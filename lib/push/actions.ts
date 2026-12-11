@@ -15,6 +15,7 @@ export async function savePushPrefsAction(formData: FormData): Promise<void> {
     waste: formData.get("waste") === "on",
     weekPack: formData.get("weekPack") === "on",
     confirm: formData.get("confirm") === "on",
+    review: formData.get("review") === "on",
   };
   await savePushPrefs(viewer.personId, prefs);
   revalidatePath("/einstellungen");

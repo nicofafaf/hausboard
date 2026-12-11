@@ -1,87 +1,56 @@
 import DetailPage from "@/components/shell/DetailPage";
+import ShoppingBoard from "@/components/shopping/ShoppingBoard";
 import { requireFamily } from "@/lib/auth";
 import { AREA_NAV } from "@/lib/shell/nav";
-import { listShoppingItems } from "@/lib/repo";
-import { SHOPPING_CATEGORIES, groupShoppingItems, type ShoppingItemView } from "@/lib/haushalt/shopping";
+import { listMealCards, listShoppingHistory, listShoppingItems } from "@/lib/repo";
 import {
+  SHOPPING_CATEGORIES,
+  buildShoppingSuggestions,
+  groupShoppingItems,
+  mealProgress,
+  type ShoppingItemView,
+} from "@/lib/haushalt/shopping";
+import {
+  addMealCardAction,
+  addMealIngredientAction,
   addShoppingItemAction,
-  clearDoneShoppingItemsAction,
-  deleteShoppingItemAction,
-  setShoppingItemPriorityAction,
-  toggleShoppingItemAction,
+  addShoppingSuggestionAction,
 } from "@/lib/haushalt/shoppingActions";
+import { todayKey, weekKeyOf } from "@/lib/date";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Einkauf · HausBoard" };
 
-function ItemRow({ item }: { item: ShoppingItemView }) {
-  return (
-    <li className={item.done ? "shop__item shop__item--done" : "shop__item"}>
-      <form action={toggleShoppingItemAction} className="shop__toggle">
-        <input type="hidden" name="id" value={item.id} />
-        <input type="hidden" name="done" value={item.done ? "0" : "1"} />
-        <button
-          type="submit"
-          className={item.done ? "shop__check shop__check--done" : "shop__check"}
-          aria-label={item.done ? `${item.name} wieder auf die Liste` : `${item.name} erledigt`}
-        >
-          {item.done ? "✓" : ""}
-        </button>
-      </form>
-      <div className="shop__text">
-        <span className="shop__name">{item.name}</span>
-        {item.quantity ? <span className="shop__qty">{item.quantity}</span> : null}
-      </div>
-      <form action={setShoppingItemPriorityAction} className="shop__priority">
-        <input type="hidden" name="id" value={item.id} />
-        <input type="hidden" name="priority" value={item.priority ? "0" : "1"} />
-        <button
-          type="submit"
-          className={item.priority ? "shop__urgent is-on" : "shop__urgent"}
-          aria-pressed={Boolean(item.priority)}
-          aria-label={item.priority ? `${item.name} nicht mehr dringend` : `${item.name} dringend`}
-        >
-          Dringend
-        </button>
-      </form>
-      <form action={deleteShoppingItemAction} className="shop__delete">
-        <input type="hidden" name="id" value={item.id} />
-        <button type="submit" className="shop__remove" aria-label={`${item.name} entfernen`}>
-          ×
-        </button>
-      </form>
-    </li>
-  );
-}
-
 export default async function ShoppingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ fehler?: string; ok?: string }>;
+  searchParams: Promise<{ fehler?: string }>;
 }) {
   await requireFamily();
   const params = await searchParams;
-  const groups = groupShoppingItems(await listShoppingItems());
+  const items = (await listShoppingItems()) as ShoppingItemView[];
+  const groups = groupShoppingItems(items);
+  const cards = await listMealCards(weekKeyOf(todayKey()));
+  const history = await listShoppingHistory();
+  const suggestions = buildShoppingSuggestions(
+    [...items.filter((item) => !item.done), ...history],
+    cards,
+    6,
+  );
+  const frequent = suggestions.filter((suggestion) => suggestion.reason === "frequent");
+  const missing = suggestions.filter((suggestion) => suggestion.reason === "ingredient");
 
   return (
     <DetailPage
       title="Einkauf"
-      context={
-        <p className="stage__day">
-          {groups.openCount === 1 ? "1 offen" : `${groups.openCount} offen`}
-        </p>
-      }
       nav={AREA_NAV}
       activeHref="/einkauf"
-      back={{ href: "/einkauf", label: "Einkauf" }}
+      back={{ href: "/", label: "Heute" }}
     >
       <section className="hero">
         <p className="eyebrow">Einkauf</p>
         <h1 className="hero__title">Was fehlt?</h1>
-        <p className="hero__meta">
-          {groups.openCount === 1 ? "1 offenes Ding" : `${groups.openCount} offene Dinge`}
-        </p>
       </section>
 
       {params.fehler ? (
@@ -89,94 +58,126 @@ export default async function ShoppingPage({
           {params.fehler.slice(0, 160)}
         </p>
       ) : null}
-      {params.ok ? (
-        <p className="notice" role="status">
-          Steht auf der Liste.
-        </p>
+
+      <form action={addShoppingItemAction} className="shopnow__add">
+        <input
+          name="name"
+          className="shopnow__input"
+          placeholder="Was?"
+          maxLength={80}
+          required
+          autoComplete="off"
+          aria-label="Was?"
+        />
+        <input
+          name="quantity"
+          className="shopnow__input shopnow__input--qty"
+          placeholder="Menge"
+          maxLength={40}
+          autoComplete="off"
+          aria-label="Menge"
+        />
+        <select name="category" className="shopnow__select" defaultValue="Vorrat" aria-label="Kategorie">
+          {SHOPPING_CATEGORIES.map((category) => (
+            <option key={category} value={category}>
+              {category}
+            </option>
+          ))}
+        </select>
+        <button type="submit" className="shopnow__addbtn">
+          Hinzufügen
+        </button>
+      </form>
+
+      {frequent.length > 0 ? (
+        <section className="shopnow__suggestions" aria-label="Oft gekauft">
+          <span className="shopnow__suggestion-label">Oft gekauft</span>
+          {frequent.map((suggestion) => (
+            <form key={suggestion.name} action={addShoppingSuggestionAction}>
+              <input type="hidden" name="name" value={suggestion.name} />
+              <button type="submit" className="shopnow__chip">
+                + {suggestion.name}
+              </button>
+            </form>
+          ))}
+        </section>
       ) : null}
 
-      <section className="panel">
-        <h2 className="panel__title">Etwas ergänzen</h2>
-        <form action={addShoppingItemAction} className="shop__add">
-          <label className="shop__field" htmlFor="shop-name">
-            <span>Was?</span>
-            <input
-              id="shop-name"
-              name="name"
-              className="shop__input"
-              placeholder="z. B. Hafermilch"
-              maxLength={80}
-              required
-              autoComplete="off"
-            />
-          </label>
-          <label className="shop__field" htmlFor="shop-quantity">
-            <span>Menge</span>
-            <input
-              id="shop-quantity"
-              name="quantity"
-              className="shop__input"
-              placeholder="z. B. 2 l"
-              maxLength={40}
-              autoComplete="off"
-            />
-          </label>
-          <label className="shop__field" htmlFor="shop-category">
-            <span>Kategorie</span>
-            <select id="shop-category" name="category" defaultValue="Sonstiges">
-              {SHOPPING_CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="submit" className="btn shop__submit">
-            Hinzufügen
+      {missing.length > 0 ? (
+        <section className="shopnow__suggestions" aria-label="Fehlt für den Wochenplan">
+          <span className="shopnow__suggestion-label">Fehlt</span>
+          {missing.map((suggestion) => (
+            <form key={suggestion.name} action={addMealIngredientAction}>
+              <input type="hidden" name="ingredientId" value={suggestion.ingredientId ?? ""} />
+              <input type="hidden" name="name" value={suggestion.name} />
+              <input type="hidden" name="category" value="Vorrat" />
+              <button type="submit" className="shopnow__chip">
+                + {suggestion.name}
+              </button>
+            </form>
+          ))}
+        </section>
+      ) : null}
+
+      {cards.length > 0 ? (
+        <section className="panel">
+          <div className="review__head">
+            <h2 className="panel__title">Wochenplan</h2>
+            <span className="review__label">
+              KW {weekKeyOf(todayKey()).split("-W")[1]}
+            </span>
+          </div>
+          <ul className="mealcards">
+            {cards.map((card) => {
+              const progress = mealProgress(card, [...items, ...history]);
+              return (
+                <li key={card.id} className={progress.complete ? "mealcard is-done" : "mealcard"}>
+                  <div className="mealcard__head">
+                    <span className="mealcard__title">{card.title}</span>
+                    <span className="mealcard__state">
+                      {progress.complete
+                        ? "Zutaten gekauft"
+                        : `${progress.bought} von ${progress.total} Zutaten`}
+                    </span>
+                  </div>
+                  {!progress.complete && progress.missing.length > 0 ? (
+                    <p className="mealcard__missing">
+                      Fehlt: {progress.missing.map((ingredient) => ingredient.name).join(", ")}
+                    </p>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      <details className="shopnow__newmeal">
+        <summary>Essenskarte</summary>
+        <form action={addMealCardAction} className="shopnow__mealform">
+          <input
+            name="title"
+            className="shopnow__input"
+            placeholder="Gericht"
+            maxLength={80}
+            required
+            aria-label="Gericht"
+          />
+          <input
+            name="ingredients"
+            className="shopnow__input"
+            placeholder="Zutaten, durch Komma getrennt"
+            maxLength={400}
+            required
+            aria-label="Zutaten"
+          />
+          <button type="submit" className="btn btn--quiet">
+            Eintragen
           </button>
         </form>
-      </section>
+      </details>
 
-      <section className="panel">
-        <div className="review__head">
-          <h2 className="panel__title">Offen</h2>
-          <span className="review__label">
-            {groups.openCount === 1 ? "1 Ding" : `${groups.openCount} Dinge`}
-          </span>
-        </div>
-        {groups.open.length === 0 ? (
-          <p className="empty">Noch nichts auf der Liste. Der nächste Einkauf kann kommen.</p>
-        ) : (
-          groups.open.map((group) => (
-            <div key={group.category} className="shop__group">
-              <h3 className="shop__category">{group.category}</h3>
-              <ul className="shop__items">
-                {group.items.map((item) => (
-                  <ItemRow key={item.id} item={item} />
-                ))}
-              </ul>
-            </div>
-          ))
-        )}
-      </section>
-
-      {groups.done.length > 0 ? (
-        <details className="panel shop__done">
-          <summary>
-            Erledigt · {groups.done.length} {groups.done.length === 1 ? "Ding" : "Dinge"}
-          </summary>
-          <ul className="shop__items">
-            {groups.done.map((item) => (
-              <ItemRow key={item.id} item={item} />
-            ))}
-          </ul>
-          <form action={clearDoneShoppingItemsAction}>
-            <button type="submit" className="btn btn--quiet">
-              Erledigtes aufräumen
-            </button>
-          </form>
-        </details>
-      ) : null}
+      <ShoppingBoard items={items} />
     </DetailPage>
   );
 }

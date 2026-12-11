@@ -3,7 +3,7 @@
  * Vorgabe 19:00. Die Anlässe sind bewusst als feste Liste gehalten, damit
  * Oberfläche, Versand und Tests dieselben Schlüssel nutzen.
  */
-export type PushKind = "tasks" | "waste" | "weekpack" | "confirm";
+export type PushKind = "tasks" | "waste" | "weekpack" | "confirm" | "review";
 
 export interface PushPrefs {
   /** Minuten seit Mitternacht in Europe/Berlin. */
@@ -12,17 +12,19 @@ export interface PushPrefs {
   waste: boolean;
   weekPack: boolean;
   confirm: boolean;
+  review: boolean;
 }
 
 export const PUSH_KINDS: {
   key: PushKind;
-  field: "tasks" | "waste" | "weekPack" | "confirm";
+  field: "tasks" | "waste" | "weekPack" | "confirm" | "review";
   label: string;
 }[] = [
   { key: "tasks", field: "tasks", label: "Aufgaben abends" },
   { key: "waste", field: "waste", label: "Müll am Vorabend" },
   { key: "weekpack", field: "weekPack", label: "Wochenpack da" },
   { key: "confirm", field: "confirm", label: "Bestätigung wartet" },
+  { key: "review", field: "review", label: "Wochenrückblick" },
 ];
 
 export const DEFAULT_PUSH_MINUTE = 19 * 60;
@@ -33,6 +35,7 @@ export const DEFAULT_PUSH_PREFS: PushPrefs = {
   waste: true,
   weekPack: true,
   confirm: true,
+  review: true,
 };
 
 /** Ungültige oder fehlende Werte fallen ruhig auf 19:00 zurück. */

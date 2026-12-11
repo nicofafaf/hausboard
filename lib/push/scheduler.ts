@@ -1,6 +1,6 @@
 import * as webpush from "web-push";
 import { prisma } from "../db";
-import { addDays, weekdayIndex } from "../date";
+import { addDays, startOfIsoWeek, weekdayIndex } from "../date";
 import { berlinTime } from "../haushalt/reminders";
 import { buildMyTasks } from "../haushalt/meine";
 import { weekPackFor } from "../haushalt/weekPack";
@@ -144,7 +144,17 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
     orderBy: { reportedAt: "asc" },
   });
 
-  const weekPack = weekdayIndex(dayKey) === 6 ? weekPackFor(tomorrow, snapshot.people, snapshot.pauses) : null;
+  const isSunday = weekdayIndex(dayKey) === 6;
+  const weekPack = isSunday ? weekPackFor(tomorrow, snapshot.people, snapshot.pauses) : null;
+  const weekStart = startOfIsoWeek(dayKey);
+  const reviewReady =
+    isSunday &&
+    snapshot.completions.some(
+      (completion) =>
+        (completion.status === "CONFIRMED" || completion.status === "AUTO") &&
+        completion.completedOn >= weekStart &&
+        completion.completedOn <= dayKey,
+    );
 
   let sent = 0;
   let failed = 0;
@@ -165,6 +175,7 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
       waste: true,
       weekPack: true,
       confirm: true,
+      review: true,
     };
     if (!isDueAt(prefs.minute, minuteOfDay)) continue;
 
@@ -179,6 +190,7 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
         wasteTomorrow: uniqueWaste,
         pendingFrom,
         weekPackMine: weekPack?.personId === personId,
+        reviewReady,
       },
       enabledKinds(prefs),
     );

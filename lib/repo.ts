@@ -4,7 +4,7 @@ import type { CharacterStyles } from "@/lib/characters/assets";
  * damit ein späterer Wechsel auf Postgres/D1 nur diese Datei betrifft.
  */
 import { prisma } from "./db";
-import { addDays, isDayKey, weekKeyOf } from "./date";
+import { addDays, isDayKey, todayKey, weekKeyOf } from "./date";
 import type { HistoryEntry } from "./haushalt/history";
 import type { RhythmSpec, RhythmType } from "./rhythm";
 import type { ScoreEntry } from "./haushalt/scores";
@@ -745,10 +745,12 @@ export interface ShoppingItemRow {
   createdByName: string | null;
   createdAt: string;
   completedAt: string | null;
+  deletedAt?: string | null;
 }
 
 export async function listShoppingItems(): Promise<ShoppingItemRow[]> {
   const rows = await prisma.shoppingItem.findMany({
+    where: { deletedAt: null },
     orderBy: [{ done: "asc" }, { createdAt: "asc" }],
     include: { createdBy: { select: { name: true } } },
   });
@@ -762,6 +764,29 @@ export async function listShoppingItems(): Promise<ShoppingItemRow[]> {
     createdByName: row.createdBy?.name ?? null,
     createdAt: row.createdAt.toISOString(),
     completedAt: row.completedAt ? row.completedAt.toISOString() : null,
+    deletedAt: row.deletedAt ? row.deletedAt.toISOString() : null,
+  }));
+}
+
+/** Erledigte Einkäufe inklusive aufgeräumter – Grundlage für „oft gekauft“. */
+export async function listShoppingHistory(limit = 200): Promise<ShoppingItemRow[]> {
+  const rows = await prisma.shoppingItem.findMany({
+    where: { done: true },
+    orderBy: [{ completedAt: "desc" }, { createdAt: "desc" }],
+    take: limit,
+    include: { createdBy: { select: { name: true } } },
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    quantity: row.quantity,
+    category: row.category,
+    done: row.done,
+    priority: row.priority,
+    createdByName: row.createdBy?.name ?? null,
+    createdAt: row.createdAt.toISOString(),
+    completedAt: row.completedAt ? row.completedAt.toISOString() : null,
+    deletedAt: row.deletedAt ? row.deletedAt.toISOString() : null,
   }));
 }
 
@@ -796,11 +821,118 @@ export async function setShoppingItemDone(id: string, done: boolean) {
 }
 
 export async function deleteShoppingItem(id: string) {
-  await prisma.shoppingItem.deleteMany({ where: { id } });
+  await prisma.shoppingItem.updateMany({
+    where: { id, deletedAt: null },
+    data: { deletedAt: new Date() },
+  });
 }
 
+/** Rückgängig: der weich gelöschte Eintrag kommt unverändert zurück. */
+export async function restoreShoppingItem(id: string) {
+  await prisma.shoppingItem.updateMany({ where: { id }, data: { deletedAt: null } });
+}
+
+/** Aufräumen löscht weich: die Häufigkeit der Vorschläge bleibt erhalten. */
 export async function clearDoneShoppingItems() {
-  await prisma.shoppingItem.deleteMany({ where: { done: true } });
+  await prisma.shoppingItem.updateMany({
+    where: { done: true, deletedAt: null },
+    data: { deletedAt: new Date() },
+  });
+}
+
+// --- Essenskarten -----------------------------------------------------------
+
+export interface MealIngredientRow {
+  id: string;
+  name: string;
+  shoppingItemId: string | null;
+}
+
+export interface MealCardRow {
+  id: string;
+  weekKey: string;
+  title: string;
+  ingredients: MealIngredientRow[];
+}
+
+export async function listMealCards(weekKey: string): Promise<MealCardRow[]> {
+  const rows = await prisma.mealCard.findMany({
+    where: { weekKey },
+    include: { ingredients: { orderBy: { sortOrder: "asc" } } },
+    orderBy: { createdAt: "asc" },
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    weekKey: row.weekKey,
+    title: row.title,
+    ingredients: row.ingredients.map((ingredient) => ({
+      id: ingredient.id,
+      name: ingredient.name,
+      shoppingItemId: ingredient.shoppingItemId,
+    })),
+  }));
+}
+
+export async function createMealCard(input: {
+  weekKey: string;
+  title: string;
+  personId: string;
+  ingredients: string[];
+}) {
+  return prisma.mealCard.create({
+    data: {
+      weekKey: input.weekKey,
+      title: input.title.slice(0, 80),
+      createdByPersonId: input.personId,
+      ingredients: {
+        create: input.ingredients.slice(0, 20).map((name, index) => ({
+          name: name.slice(0, 80),
+          sortOrder: index,
+        })),
+      },
+    },
+    include: { ingredients: true },
+  });
+}
+
+/** Zutat auf die Liste: Einkaufseintrag und Verknüpfung in einem Schritt. */
+export async function addMealIngredientToShopping(input: {
+  ingredientId: string;
+  name: string;
+  quantity: string | null;
+  category: string;
+  personId: string;
+}) {
+  return prisma.$transaction(async (tx) => {
+    const item = await tx.shoppingItem.create({
+      data: {
+        name: input.name,
+        quantity: input.quantity,
+        category: input.category,
+        createdByPersonId: input.personId,
+      },
+    });
+    await tx.mealIngredient.update({
+      where: { id: input.ingredientId },
+      data: { shoppingItemId: item.id },
+    });
+    return item;
+  });
+}
+
+// --- Joker im Zeitraum ------------------------------------------------------
+
+export async function listJokersBetween(from: string, to: string) {
+  const rows = await prisma.joker.findMany({
+    where: { usedAt: { not: null } },
+    select: { personId: true, usedAt: true },
+  });
+  return rows.flatMap((row) => {
+    if (!row.usedAt) return [];
+    const usedOn = todayKey(row.usedAt);
+    if (usedOn < from || usedOn > to) return [];
+    return [{ personId: row.personId, usedOn }];
+  });
 }
 
 // --- Einstellungen ----------------------------------------------------------
@@ -832,6 +964,7 @@ export async function getPushPrefs(personId: string): Promise<PushPrefs> {
     waste: row?.waste ?? true,
     weekPack: row?.weekPack ?? true,
     confirm: row?.confirm ?? true,
+    review: row?.review ?? true,
   };
 }
 

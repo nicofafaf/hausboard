@@ -13,12 +13,18 @@ import { buildReminderStrip } from "./strip";
 import { weekPackFor } from "../haushalt/weekPack";
 import type { PersonRecord } from "../types";
 
-const ALL = ["tasks", "waste", "weekpack", "confirm"] as const;
+const ALL = ["tasks", "waste", "weekpack", "confirm", "review"] as const;
 
 describe("Erinnerungs-Einstellungen", () => {
   it("steht ohne Eintrag auf 19:00 und alle Anlässe an", () => {
     expect(formatMinute(DEFAULT_PUSH_PREFS.minute)).toBe("19:00");
-    expect(enabledKinds(DEFAULT_PUSH_PREFS)).toEqual(["tasks", "waste", "weekpack", "confirm"]);
+    expect(enabledKinds(DEFAULT_PUSH_PREFS)).toEqual([
+      "tasks",
+      "waste",
+      "weekpack",
+      "confirm",
+      "review",
+    ]);
   });
 
   it("nimmt eine gültige Uhrzeit und fällt sonst ruhig auf 19:00 zurück", () => {
@@ -46,6 +52,7 @@ describe("Push-Texte", () => {
         wasteTomorrow: ["Gelbe Tonne"],
         openTaskCount: 3,
         weekPackMine: true,
+        reviewReady: true,
       },
       [...ALL],
     );
@@ -54,6 +61,7 @@ describe("Push-Texte", () => {
       ["Morgen Gelbe Tonne", "/muell"],
       ["3 Aufgaben offen", "/meine"],
       ["Dein Wochenpack ist da", "/woche"],
+      ["Wochenrückblick ist da", "/rueckblick"],
     ]);
     expect(drafts.every((draft) => draft.title === "HausBoard")).toBe(true);
   });
@@ -73,6 +81,17 @@ describe("Push-Texte", () => {
       ["confirm"],
     );
     expect(drafts.map((draft) => draft.kind)).toEqual(["confirm"]);
+  });
+
+  it("schickt den Rückblick nur, wenn er bereit ist", () => {
+    expect(
+      buildPushDrafts({ dayKey: "2026-12-13", reviewReady: true }, ["review"]).map(
+        (draft) => draft.body,
+      ),
+    ).toEqual(["Wochenrückblick ist da"]);
+    expect(buildPushDrafts({ dayKey: "2026-12-12", reviewReady: false }, ["review"])).toEqual(
+      [],
+    );
   });
 
   it("baut den Streifen aus derselben Reihenfolge", () => {

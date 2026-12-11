@@ -23,6 +23,8 @@ export interface PushInputs {
   openTaskCount?: number;
   /** Gehört dieser Person das Wochenpack der kommenden Woche? */
   weekPackMine?: boolean;
+  /** Sonntag und die Woche hat schon Einträge. */
+  reviewReady?: boolean;
 }
 
 function wasteLine(labels: string[] | undefined): string | null {
@@ -74,6 +76,16 @@ export function buildPushDrafts(input: PushInputs, kinds: PushKind[]): PushDraft
       body: "Dein Wochenpack ist da",
       tag: `hb-weekpack-${day}`,
       url: "/woche",
+    });
+  }
+
+  if (kinds.includes("review") && input.reviewReady) {
+    drafts.push({
+      kind: "review",
+      title: "HausBoard",
+      body: "Wochenrückblick ist da",
+      tag: `hb-review-${day}`,
+      url: "/rueckblick",
     });
   }
 

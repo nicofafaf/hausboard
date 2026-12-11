@@ -119,14 +119,14 @@ describe("Einkauf auf der Bühne", () => {
   it("legt einen Eintrag an und zeichnet die Bühne neu", async () => {
     const form = new FormData();
     form.set("name", "Hafermilch");
-    form.set("category", "Sonstiges");
+    form.set("category", "Vorrat");
 
     await addShoppingStageAction(form);
 
     expect(mocks.createShoppingItem).toHaveBeenCalledWith({
       name: "Hafermilch",
       quantity: null,
-      category: "Sonstiges",
+      category: "Vorrat",
       personId: "p1",
     });
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/bereich/einkauf");
