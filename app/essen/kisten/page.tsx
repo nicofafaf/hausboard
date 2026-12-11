@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import EssenShell from "@/components/essen/EssenShell";
+import KistenRegal from "@/components/essen/KistenRegal";
+import { startOfIsoWeek, todayKey, weekKeyOf } from "@/lib/date";
+import { loadShelf } from "@/lib/wochenpack/shelf";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Kisten · Essen · HausBoard" };
+
+export default async function KistenPage() {
+  const day = todayKey();
+  const weekKey = weekKeyOf(day);
+  const startsOn = startOfIsoWeek(day);
+  const { boxes, balance, preview, weekFull } = await loadShelf(weekKey);
+
+  return (
+    <EssenShell
+      title="Kisten"
+      sentence="Drei Kisten, je sieben Züge. Die Alltagskiste ist gratis, die anderen kosten Taler aus Aufgaben und Partie."
+      week={weekKey.split("-W")[1]}
+      back={{ href: "/essen", label: "Essen" }}
+    >
+      <KistenRegal boxes={boxes} balance={balance} preview={preview} weekFull={weekFull} />
+      <section className="ess__note">
+        <h2 className="ess__blocktitle">So ziehen die Kisten</h2>
+        <p>
+          Jede Kiste zeigt ihre fünf Stufen mit Anteil. Züge verfallen Sonntag um 23:59 und bleiben danach im
+          Rückblick. Taler werden ausgegeben, nie gesetzt; Züge gibt es nicht nachzukaufen.
+        </p>
+        <p className="ess__quiet">Woche ab {startsOn.slice(8, 10)}.{startsOn.slice(5, 7)}.</p>
+      </section>
+    </EssenShell>
+  );
+}

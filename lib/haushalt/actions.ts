@@ -34,6 +34,11 @@ import {
   useJoker,
 } from "../repo";
 import { earnsJoker, mayConfirm } from "./confirm";
+import { creditTaler } from "@/lib/wochenpack/store";
+
+function talerForPoints(points: number): number {
+  return Math.max(1, Math.round(points / 5));
+}
 
 function readField(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -80,16 +85,22 @@ export async function completeTaskAction(formData: FormData): Promise<void> {
   // Private Aufgabe: der Besitzer hakt selbst ab.
   const needsConfirmation = task.scope === "SHARED" && area?.type === "SHARED";
 
-  await recordCompletion({
+  const points = canEarnPoints(viewer) ? awardedPoints(task, task.rhythm) : 0;
+  const completion = await recordCompletion({
     taskId,
     personId: viewer.personId,
     completedOn: dayKey,
     occurrenceKey,
-    points: canEarnPoints(viewer) ? awardedPoints(task, task.rhythm) : 0,
+    points,
     source,
     status: needsConfirmation ? "PENDING" : "CONFIRMED",
     reportedAt: needsConfirmation ? new Date() : null,
   });
+  if (!needsConfirmation) {
+    await creditTaler(talerForPoints(points), `Aufgabe: ${task.title}`, `completion:${completion.id}`).catch(
+      () => undefined,
+    );
+  }
 
   if (request) await closeOnUseRequest(request.id);
 
@@ -124,7 +135,12 @@ export async function confirmTaskAction(formData: FormData): Promise<void> {
     throw new Error("Bestätigen kann nur ein anderes Haushaltsmitglied.");
   }
 
-  await confirmCompletion(completionId, viewer.personId);
+  const confirmed = await confirmCompletion(completionId, viewer.personId);
+  await creditTaler(
+    talerForPoints(confirmed.points),
+    `Aufgabe: ${completion.task.title}`,
+    `completion:${confirmed.id}`,
+  ).catch(() => undefined);
 
   // Wer für eine andere Person gearbeitet hat, bekommt einen Joker.
   const snapshot = await loadSnapshot(completion.completedOn);

@@ -489,12 +489,16 @@ model Ingredient {
 /// Eine gespeicherte Woche: Montag bis Sonntag, ISO-Kalenderwoche.
 model WeekPack {
   id              String   @id @default(cuid())
-  weekKey         String   @unique
+  weekKey         String
   startsOn        String
   theme           String   @default("#0b0d10")
   accent          String   @default("#c9a227")
-  /// alltag | feierabend | festtag. Runde A nutzt nur die Alltagskiste.
+  /// alltag | feierabend | festtag.
   boxId           String   @default("alltag")
+  /// Die zuletzt geöffnete Kiste bestimmt die Woche.
+  active          Boolean  @default(false)
+  /// Gezahlte Taler beim Anlegen; 0 bei der Alltagskiste.
+  pricePaid       Int      @default(0)
   /// Wie viele der sieben Züge bereits gezeigt wurden. Server-autoritativ.
   revealedCount   Int      @default(0)
   drawnByPersonId String?
@@ -505,7 +509,9 @@ model WeekPack {
 
   cards WeekPackCard[]
 
+  @@unique([weekKey, boxId])
   @@index([startsOn])
+  @@index([weekKey, active])
 }
 
 /// Genau ein Gericht an genau einem Wochentag. Zwei Gerichte dürfen im Pack
@@ -526,7 +532,30 @@ model WeekPackCard {
 
   @@unique([packId, dayIndex])
   @@unique([packId, recipeId])
+  @@unique([packId, drawIndex])
   @@index([recipeId])
+}
+
+/// Gemeinsame Taler-Kasse des Haushalts. Taler werden verdient und ausgegeben,
+/// nie gesetzt. Jede Buchung bleibt nachvollziehbar.
+model TalerAccount {
+  id        String        @id @default("haushalt")
+  balance   Int           @default(0)
+  updatedAt DateTime      @updatedAt
+  entries   TalerEntry[]
+}
+
+model TalerEntry {
+  id        String       @id @default(cuid())
+  accountId String       @default("haushalt")
+  account   TalerAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  amount    Int
+  reason    String
+  /// Eindeutige Herkunft, damit dieselbe Aufgabe nicht doppelt zahlt.
+  ref       String?      @unique
+  createdAt DateTime     @default(now())
+
+  @@index([accountId, createdAt])
 }
 
 model OnUseRequest {

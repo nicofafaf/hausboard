@@ -5,8 +5,10 @@ import { weekdayShort } from "@/lib/date";
 import { weekDates } from "@/lib/wochenpack/recipes";
 import { lockWeekPackAction } from "@/lib/wochenpack/actions";
 import {
+  BOXES,
   REEL_STOP_INDEX,
   STAGE_BY_ID,
+  type BoxId,
   type ReelEntry,
 } from "@/lib/wochenpack/stages";
 import type { WeekPackView } from "@/lib/wochenpack/store";
@@ -28,11 +30,14 @@ export default function WeekPackTv({
   pack: initialPack,
   locked,
   peopleCount,
+  boxId = "alltag",
 }: {
   pack: WeekPackView;
   locked: boolean;
   peopleCount: number;
+  boxId?: BoxId;
 }) {
+  const box = BOXES.find((entry) => entry.id === boxId) ?? BOXES[0];
   const [pack, setPack] = useState(initialPack);
   const packRef = useRef(initialPack);
   packRef.current = pack;
@@ -79,7 +84,7 @@ export default function WeekPackTv({
       const response = await fetch("/api/weekpack/draw", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ expectedIndex: current.revealedCount }),
+        body: JSON.stringify({ expectedIndex: current.revealedCount, boxId }),
       });
       if (!response.ok) throw new Error("draw failed");
       const data = (await response.json()) as DrawResponse;
@@ -176,7 +181,7 @@ export default function WeekPackTv({
   return (
     <main className={`ktv ktv--${phase}`}>
       <header className="ktv__top">
-        <span className="ktv__brand">Alltagskiste</span>
+        <span className="ktv__brand">{box.label}</span>
         <span className="ktv__week">Woche {week}</span>
         <span className="ktv__count">
           {phase === "fan" ? "7 / 7" : `${pack.revealedCount} / 7`}
@@ -193,10 +198,11 @@ export default function WeekPackTv({
             week={week}
             onOpen={openBox}
             onLift={() => undefined}
+            label={box.label}
           />
           <div className="ktv__shelfmeta">
-            <strong>Alltagskiste</strong>
-            <span>Gratis · sieben Züge</span>
+            <strong>{box.label}</strong>
+            <span>{box.price === 0 ? "Gratis" : `${box.price} Taler`} · sieben Züge</span>
           </div>
           <p className="ktv__hint">{phase === "shelf" ? "OK zum Öffnen" : "Kiste offen"}</p>
           {phase === "shelf" ? (
@@ -339,6 +345,7 @@ export default function WeekPackTv({
             ) : (
               <form action={lockWeekPackAction}>
                 <input type="hidden" name="weekKey" value={pack.weekKey} />
+                <input type="hidden" name="boxId" value={boxId} />
                 <button type="submit" className="ktv__primary">
                   Woche festlegen
                 </button>

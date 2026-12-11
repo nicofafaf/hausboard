@@ -5,10 +5,13 @@
  */
 
 export const SHOPPING_CATEGORIES = [
-  "Obst und Gemüse",
+  "Obst",
+  "Gemüse",
   "Fleisch",
-  "Milchprodukte",
+  "Milch",
   "Vorrat",
+  "Obst und Gemüse",
+  "Milchprodukte",
   "Getränke",
   "Haushalt",
 ] as const;
@@ -18,7 +21,18 @@ export type ShoppingCategory = (typeof SHOPPING_CATEGORIES)[number];
 /** Sammelgruppe für alte und unbekannte Einträge, immer zuletzt. */
 export const SHOPPING_FALLBACK = "Sonstiges";
 
-const DISPLAY_ORDER = [...SHOPPING_CATEGORIES, SHOPPING_FALLBACK];
+const DISPLAY_ORDER = [
+  "Obst",
+  "Gemüse",
+  "Fleisch",
+  "Milch",
+  "Vorrat",
+  "Obst und Gemüse",
+  "Milchprodukte",
+  "Getränke",
+  "Haushalt",
+  SHOPPING_FALLBACK,
+];
 
 export interface ShoppingItemView {
   id: string;

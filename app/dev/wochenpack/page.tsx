@@ -44,6 +44,8 @@ const pack: WeekPackView = {
   theme: "#0b0d10",
   accent: "#c9a227",
   boxId: "alltag",
+  active: true,
+  pricePaid: 0,
   revealedCount: 0,
   openedAt: null,
   lockedAt: null,

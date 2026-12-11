@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { requireFamily } from "../auth";
 import { publishChange } from "../events";
 import { startOfIsoWeek, todayKey, weekKeyOf } from "../date";
-import { ensureWeekPack, lockWeekPack, setWeekPackDay } from "./store";
+import { ensureWeekPack, getWeekPack, lockWeekPack, setWeekPackDay } from "./store";
+import { BOXES, type BoxId } from "./stages";
 import { sendShoppingReadyPush } from "@/lib/push/scheduler";
 
 function currentWeek() {
@@ -18,7 +19,11 @@ function refresh() {
   revalidatePath("/woche");
   revalidatePath("/woche/pack");
   revalidatePath("/einkauf");
+  revalidatePath("/essen");
+  revalidatePath("/essen/kisten");
+  revalidatePath("/essen/einkauf");
   revalidatePath("/tv/pack");
+  revalidatePath("/tv/essen");
 }
 
 export async function planWeekPackDayAction(formData: FormData): Promise<void> {
@@ -30,14 +35,34 @@ export async function planWeekPackDayAction(formData: FormData): Promise<void> {
   refresh();
 }
 
+export async function buyWeekPackAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const week = currentWeek();
+  const boxId = String(formData.get("boxId") ?? "") as BoxId;
+  const box = BOXES.find((entry) => entry.id === boxId);
+  if (!box || box.price === 0) redirect("/essen/kisten");
+  const existing = await getWeekPack(week.weekKey, boxId);
+  if (!existing) {
+    await ensureWeekPack({ ...week, personId: viewer.personId, boxId });
+  }
+  refresh();
+  redirect(`/essen/kisten/${boxId}`);
+}
+
 export async function lockWeekPackAction(formData: FormData): Promise<void> {
   const viewer = await requireFamily();
   const week = currentWeek();
   const requested = String(formData.get("weekKey") ?? "");
+  const requestedBox = String(formData.get("boxId") ?? "alltag") as BoxId;
   const weekKey = requested === week.weekKey ? requested : week.weekKey;
-  await ensureWeekPack({ ...week, weekKey, personId: viewer.personId });
-  const result = await lockWeekPack({ weekKey, personId: viewer.personId });
+  const boxId = BOXES.some((box) => box.id === requestedBox) ? requestedBox : "alltag";
+  if (boxId === "alltag") {
+    await ensureWeekPack({ ...week, weekKey, personId: viewer.personId, boxId });
+  } else if (!(await getWeekPack(weekKey, boxId))) {
+    redirect("/essen/kisten");
+  }
+  const result = await lockWeekPack({ weekKey, personId: viewer.personId, boxId });
   if (!result.alreadyLocked) await sendShoppingReadyPush().catch(() => undefined);
   refresh();
-  redirect(`/woche?zutaten=${result.added}`);
+  redirect(`/essen?zutaten=${result.added}`);
 }

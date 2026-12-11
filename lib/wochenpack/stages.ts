@@ -37,7 +37,7 @@ export interface BoxDefinition {
   available: boolean;
 }
 
-/// Alle drei Kisten stehen schon im Modell. Runde A zeigt nur die Alltagskiste.
+/// Alle drei Kisten stehen im Modell und sind ab Runde B spielbar.
 export const BOXES: BoxDefinition[] = [
   {
     id: "alltag",
@@ -53,7 +53,7 @@ export const BOXES: BoxDefinition[] = [
     price: 25,
     draws: 7,
     target: "Schnell nach der Arbeit",
-    available: false,
+    available: true,
   },
   {
     id: "festtag",
@@ -61,7 +61,7 @@ export const BOXES: BoxDefinition[] = [
     price: 80,
     draws: 7,
     target: "Festessen und Goldstücke",
-    available: false,
+    available: true,
   },
 ];
 
@@ -146,6 +146,10 @@ function shuffle<T>(values: readonly T[], random: () => number): T[] {
   return copy;
 }
 
+function stagesForBox(boxId: BoxId): StageId[] {
+  return STAGE_ORDER.filter((_, index) => STAGE_WEIGHTS[boxId][index] > 0);
+}
+
 function pickStage(random: () => number, boxId: BoxId): StageId {
   const weights = STAGE_WEIGHTS[boxId];
   let roll = random() * 100;
@@ -193,7 +197,7 @@ export function drawPack(
       stage = pickStage(random, boxId);
     }
     if ((fresh.get(stage)?.length ?? 0) + (old.get(stage)?.length ?? 0) === 0) {
-      stage = STAGE_ORDER.find(
+      stage = stagesForBox(boxId).find(
         (candidate) => (fresh.get(candidate)?.length ?? 0) + (old.get(candidate)?.length ?? 0) > 0,
       ) as StageId;
     }
@@ -212,6 +216,7 @@ export function buildReel(
   recipes: readonly DrawRecipe[],
   target: DrawnCard,
   random: () => number = Math.random,
+  boxId: BoxId = "alltag",
 ): ReelEntry[] {
   const pools = new Map<StageId, DrawRecipe[]>();
   for (const stage of STAGE_ORDER) pools.set(stage, []);
@@ -235,14 +240,14 @@ export function buildReel(
       continue;
     }
 
-    let stage = pickStage(random, "alltag");
+    let stage = pickStage(random, boxId);
     for (let attempt = 0; attempt < 8; attempt += 1) {
       if (pools.get(stage)!.length > 0) break;
-      stage = pickStage(random, "alltag");
+      stage = pickStage(random, boxId);
     }
     let recipe = pools.get(stage)!.pop();
     if (!recipe) {
-      for (const candidate of STAGE_ORDER) {
+      for (const candidate of stagesForBox(boxId)) {
         recipe = pools.get(candidate)!.pop();
         if (recipe) {
           stage = candidate;

@@ -138,9 +138,15 @@ function ShoppingRow({
 export default function ShoppingBoard({
   items,
   readOnly = false,
+  counterLabel,
+  flashMs = 900,
+  hideHead = false,
 }: {
   items: ShoppingItemView[];
   readOnly?: boolean;
+  counterLabel?: string;
+  flashMs?: number;
+  hideHead?: boolean;
 }) {
   const router = useRouter();
   const [local, setLocal] = useState(items);
@@ -194,7 +200,7 @@ export default function ShoppingBoard({
             next.delete(item.id);
             return next;
           }),
-        900,
+        flashMs,
       );
     }
     startTransition(async () => {
@@ -230,10 +236,14 @@ export default function ShoppingBoard({
 
   return (
     <section className="shopnow" aria-label="Einkaufsliste">
-      <div className="shopnow__head">
-        <p className="shopnow__count">{shoppingProgressLabel(groups.openCount, groups.totalCount)}</p>
-        {readOnly ? null : <p className="shopnow__hint">Tippen hakt ab. Wischen löscht.</p>}
-      </div>
+      {hideHead ? null : (
+        <div className="shopnow__head">
+          <p className="shopnow__count">
+            {counterLabel ?? shoppingProgressLabel(groups.openCount, groups.totalCount)}
+          </p>
+          {readOnly ? null : <p className="shopnow__hint">Tippen hakt ab. Wischen löscht.</p>}
+        </div>
+      )}
 
       {groups.open.length === 0 ? (
         <p className="empty">Noch nichts auf der Liste.</p>

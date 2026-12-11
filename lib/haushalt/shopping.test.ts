@@ -30,10 +30,13 @@ function item(
 describe("Einkaufsliste", () => {
   it("hat die sechs Kategorien in der Reihenfolge des Ladens", () => {
     expect(SHOPPING_CATEGORIES).toEqual([
-      "Obst und Gemüse",
+      "Obst",
+      "Gemüse",
       "Fleisch",
-      "Milchprodukte",
+      "Milch",
       "Vorrat",
+      "Obst und Gemüse",
+      "Milchprodukte",
       "Getränke",
       "Haushalt",
     ]);

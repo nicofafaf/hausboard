@@ -19,6 +19,9 @@ import {
 } from "@/lib/repo";
 import { navFor } from "@/lib/shell/nav";
 import { formatDayContext, runningGameForToday, todayStage } from "@/lib/shell/today";
+import type { StageCard } from "@/lib/shell/stage";
+import { getActiveWeekPack } from "@/lib/wochenpack/store";
+import { weekKeyOf } from "@/lib/date";
 
 export const dynamic = "force-dynamic";
 
@@ -86,11 +89,33 @@ export default async function TodayStagePage({
     week: { rangeLabel: view.rangeLabel, openCount: view.totalOpen },
   });
 
-  const visibleCards = canSeeTasks(viewer)
+  const mealPack = await getActiveWeekPack(weekKeyOf(dayKey));
+  const essenCard: StageCard = {
+    id: "essen",
+    title: "Essen",
+    shortTitle: "Essen",
+    tagline: mealPack
+      ? `${mealPack.revealedCount} von 7 Gerichten gewählt. Drei Kisten, eine Woche.`
+      : "Sieben Tage planen, drei Kisten öffnen.",
+    meta: mealPack ? `${mealPack.revealedCount} / 7` : "Alltagskiste wartet",
+    image: {
+      src: "/kulissen/kueche-abend.jpg",
+      alt: "Küche am Abend, gedeckter Tisch unter einer warmen Lampe",
+    },
+    href: "/essen",
+    cta: "Essen öffnen",
+    status: mealPack?.revealedCount === 7 ? "Woche voll" : "Woche planen",
+    shortStatus: "Essen",
+  };
+
+  const visibleCards = (canSeeTasks(viewer)
     ? cards
     : cards
         .filter((card) => card.id !== "week" && !card.id.startsWith("task-"))
-        .map((card) => (card.id === "waste" ? { ...card, cta: "Müllplan" } : card));
+        .map((card) => (card.id === "waste" ? { ...card, cta: "Müllplan" } : card))
+  ).slice(0, 4);
+
+  const stageCards = [essenCard, ...visibleCards];
 
   const resetName =
     typeof params.zurueckgesetzt === "string" &&
@@ -102,7 +127,7 @@ export default async function TodayStagePage({
     <Stage
       title="Heute"
       context={<p className="stage__day">{formatDayContext(dayKey, now())}</p>}
-      cards={visibleCards}
+      cards={stageCards}
       nav={navFor(viewer.role)}
       activeHref="/"
       notice={

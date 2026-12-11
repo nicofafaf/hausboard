@@ -4,7 +4,8 @@ import { getViewer } from "@/lib/auth";
 import { startOfIsoWeek, todayKey, weekKeyOf } from "@/lib/date";
 import { publishChange } from "@/lib/events";
 import { reelForCard } from "@/lib/wochenpack/reel";
-import { ensureWeekPack, revealWeekPackCard } from "@/lib/wochenpack/store";
+import { ensureWeekPack, getWeekPack, revealWeekPackCard } from "@/lib/wochenpack/store";
+import { BOXES, type BoxId } from "@/lib/wochenpack/stages";
 
 export const dynamic = "force-dynamic";
 
@@ -21,23 +22,33 @@ function currentWeek() {
   return { weekKey: weekKeyOf(day), startsOn: startOfIsoWeek(day) };
 }
 
-async function packFor(viewer: FamilyViewer) {
+function boxFrom(value: unknown): BoxId | null {
+  return typeof value === "string" && BOXES.some((box) => box.id === value)
+    ? (value as BoxId)
+    : null;
+}
+
+async function packFor(viewer: FamilyViewer, boxId: BoxId) {
   const week = currentWeek();
-  return ensureWeekPack({ ...week, personId: viewer.personId });
+  if (boxId === "alltag") return ensureWeekPack({ ...week, personId: viewer.personId, boxId });
+  const pack = await getWeekPack(week.weekKey, boxId);
+  if (!pack) throw new Error("Kiste nicht geöffnet.");
+  return pack;
 }
 
 const noStore = { "Cache-Control": "no-store" };
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const viewer = await getViewer();
   if (!allowed(viewer)) {
     return NextResponse.json({ error: "Nicht erlaubt." }, { status: 403, headers: noStore });
   }
+  const boxId = boxFrom(request.nextUrl.searchParams.get("box")) ?? "alltag";
 
   try {
-    const pack = await packFor(viewer);
+    const pack = await packFor(viewer, boxId);
     const nextIndex = pack.revealedCount < pack.cards.length ? pack.revealedCount : null;
-    const reel = nextIndex === null ? null : await reelForCard(pack.cards[nextIndex]);
+    const reel = nextIndex === null ? null : await reelForCard(pack.cards[nextIndex], boxId);
     return NextResponse.json(
       { pack, nextIndex, reel },
       { headers: noStore },
@@ -66,21 +77,30 @@ export async function POST(request: NextRequest) {
     typeof body === "object" && body !== null && "expectedIndex" in body
       ? Number((body as { expectedIndex: unknown }).expectedIndex)
       : Number.NaN;
-  if (!Number.isInteger(raw) || raw < 0 || raw > 6) {
+  const boxId = boxFrom(
+    typeof body === "object" && body !== null && "boxId" in body
+      ? (body as { boxId: unknown }).boxId
+      : null,
+  );
+  if (!Number.isInteger(raw) || raw < 0 || raw > 6 || !boxId) {
     return NextResponse.json({ error: "Ungültiger Zug." }, { status: 400, headers: noStore });
   }
 
   try {
-    const pack = await packFor(viewer);
+    const pack = await packFor(viewer, boxId);
     if (pack.revealedCount >= 7) {
       return NextResponse.json(
         { pack, revealedIndex: 6, reel: null },
         { headers: noStore },
       );
     }
-    const revealed = await revealWeekPackCard({ weekKey: pack.weekKey, expectedIndex: raw });
+    const revealed = await revealWeekPackCard({
+      weekKey: pack.weekKey,
+      boxId,
+      expectedIndex: raw,
+    });
     publishChange();
-    const reel = await reelForCard(revealed.pack.cards[revealed.revealedIndex]);
+    const reel = await reelForCard(revealed.pack.cards[revealed.revealedIndex], boxId);
     return NextResponse.json(
       { pack: revealed.pack, revealedIndex: revealed.revealedIndex, reel },
       { headers: noStore },

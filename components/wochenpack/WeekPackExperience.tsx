@@ -7,8 +7,10 @@ import { weekdayShort } from "@/lib/date";
 import { weekDates } from "@/lib/wochenpack/recipes";
 import { planWeekPackDayAction, lockWeekPackAction } from "@/lib/wochenpack/actions";
 import {
+  BOXES,
   REEL_STOP_INDEX,
   STAGE_BY_ID,
+  type BoxId,
   type ReelEntry,
 } from "@/lib/wochenpack/stages";
 import type { WeekPackCardView, WeekPackView } from "@/lib/wochenpack/store";
@@ -40,12 +42,14 @@ export function BoxArt({
   week,
   onOpen,
   onLift,
+  label = "Alltagskiste",
 }: {
   lift: number;
   open: boolean;
   week: string;
   onOpen: () => void;
   onLift: (value: number) => void;
+  label?: string;
 }) {
   const drag = useRef<{ id: number; y: number; moved: boolean } | null>(null);
 
@@ -71,7 +75,7 @@ export function BoxArt({
       style={{ "--lift": lift } as React.CSSProperties}
       role="button"
       tabIndex={open ? -1 : 0}
-      aria-label={open ? "Kiste ist offen" : "Alltagskiste öffnen"}
+      aria-label={open ? "Kiste ist offen" : `${label} öffnen`}
       onClick={() => {
         if (!open && !drag.current) onOpen();
       }}
@@ -125,7 +129,7 @@ export function BoxArt({
         <div className="kbox__lid-paper">
           <span className="kbox__paper-edge" />
           <span className="kbox__brand">HausBoard</span>
-          <strong className="kbox__label">Alltagskiste</strong>
+          <strong className="kbox__label">{label}</strong>
           <span className="kbox__rule" />
           <span className="kbox__seal">
             <b>7</b>
@@ -179,11 +183,14 @@ export default function WeekPackExperience({
   pack: initialPack,
   locked,
   peopleCount,
+  boxId = "alltag",
 }: {
   pack: WeekPackView;
   locked: boolean;
   peopleCount: number;
+  boxId?: BoxId;
 }) {
+  const box = BOXES.find((entry) => entry.id === boxId) ?? BOXES[0];
   const router = useRouter();
   const [pack, setPack] = useState(initialPack);
   const packRef = useRef(initialPack);
@@ -233,7 +240,7 @@ export default function WeekPackExperience({
       const response = await fetch("/api/weekpack/draw", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ expectedIndex: current.revealedCount }),
+        body: JSON.stringify({ expectedIndex: current.revealedCount, boxId }),
       });
       if (!response.ok) throw new Error("draw failed");
       const data = (await response.json()) as DrawResponse;
@@ -338,10 +345,10 @@ export default function WeekPackExperience({
   return (
     <section className={`kpack kpack--${phase}`} aria-label="Wochenpack">
       <header className="kpack__top">
-        <Link className="kpack__back" href="/woche">
-          <span aria-hidden>‹</span> Woche
+        <Link className="kpack__back" href="/essen">
+          <span aria-hidden>‹</span> Essen
         </Link>
-        <span className="kpack__name">Alltagskiste</span>
+        <span className="kpack__name">{box.label}</span>
         <span className="kpack__counter">
           {phase === "fan" || showCounter ? `${pack.revealedCount} / 7` : "0 / 7"}
         </span>
@@ -361,10 +368,11 @@ export default function WeekPackExperience({
             week={week}
             onOpen={openBox}
             onLift={setLid}
+            label={box.label}
           />
           <div className="kpack__boxmeta">
-            <strong>Alltagskiste</strong>
-            <span>Gratis · sieben Züge</span>
+            <strong>{box.label}</strong>
+            <span>{box.price === 0 ? "Gratis" : `${box.price} Taler`} · sieben Züge</span>
           </div>
           {phase === "shelf" ? (
             <button type="button" className="kpack__primary" onClick={openBox}>
@@ -502,12 +510,13 @@ export default function WeekPackExperience({
           </div>
           <div className="kpack__fanactions">
             {locked ? (
-              <Link className="kpack__primary" href="/woche">
+              <Link className="kpack__primary" href="/essen">
                 Zur Woche
               </Link>
             ) : (
               <form action={lockWeekPackAction}>
                 <input type="hidden" name="weekKey" value={pack.weekKey} />
+                <input type="hidden" name="boxId" value={boxId} />
                 <button type="submit" className="kpack__primary">
                   Woche festlegen
                 </button>

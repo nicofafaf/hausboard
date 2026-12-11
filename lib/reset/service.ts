@@ -23,16 +23,16 @@ async function pointSum(): Promise<number> {
 export async function countResetScope(scope: ResetScopeId): Promise<ResetCount[]> {
   switch (scope) {
     case "week": {
-      const pack = await prisma.weekPack.findUnique({
+      const packs = await prisma.weekPack.findMany({
         where: { weekKey: currentWeekKey() },
         select: {
           cards: { select: { recipe: { select: { box: true } } } },
         },
       });
-      const cards = pack?.cards.length ?? 0;
-      const boxes = new Set(pack?.cards.map((card) => card.recipe.box) ?? []).size;
+      const cards = packs.reduce((sum, pack) => sum + pack.cards.length, 0);
+      const boxes = new Set(packs.flatMap((pack) => pack.cards.map((card) => card.recipe.box))).size;
       return [
-        { label: "Wochenpacks", one: "Wochenpack", count: pack ? 1 : 0 },
+        { label: "Wochenpacks", one: "Wochenpack", count: packs.length },
         { label: "Kisten", one: "Kiste", count: boxes },
         { label: "Karten", one: "Karte", count: cards },
       ];

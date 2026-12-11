@@ -6,7 +6,7 @@ import {
   weekTheme,
   type RecipeRecord,
 } from "./recipes";
-import { classifyStage, drawPack, type BoxId, type StageId } from "./stages";
+import { BOXES, classifyStage, drawPack, type BoxId, type StageId } from "./stages";
 
 export interface WeekPackCardView {
   id: string;
@@ -23,6 +23,8 @@ export interface WeekPackView {
   theme: string;
   accent: string;
   boxId: BoxId;
+  active: boolean;
+  pricePaid: number;
   revealedCount: number;
   openedAt: string | null;
   lockedAt: string | null;
@@ -91,6 +93,8 @@ function toView(row: {
   theme: string;
   accent: string;
   boxId: string;
+  active: boolean;
+  pricePaid: number;
   revealedCount: number;
   openedAt: Date | null;
   lockedAt: Date | null;
@@ -103,6 +107,8 @@ function toView(row: {
     theme: row.theme,
     accent: row.accent,
     boxId: row.boxId as BoxId,
+    active: row.active,
+    pricePaid: row.pricePaid,
     revealedCount: Math.max(0, Math.min(7, row.revealedCount)),
     openedAt: row.openedAt?.toISOString() ?? null,
     lockedAt: row.lockedAt?.toISOString() ?? null,
@@ -119,9 +125,66 @@ function toView(row: {
   };
 }
 
-export async function getWeekPack(weekKey: string): Promise<WeekPackView | null> {
-  const row = await prisma.weekPack.findUnique({ where: { weekKey }, include: PACK_INCLUDE });
+export async function getWeekPack(weekKey: string, boxId: BoxId = "alltag"): Promise<WeekPackView | null> {
+  const row = await prisma.weekPack.findUnique({
+    where: { weekKey_boxId: { weekKey, boxId } },
+    include: PACK_INCLUDE,
+  });
   return row ? toView(row) : null;
+}
+
+export async function getActiveWeekPack(weekKey: string): Promise<WeekPackView | null> {
+  const row = await prisma.weekPack.findFirst({
+    where: { weekKey, active: true },
+    include: PACK_INCLUDE,
+  });
+  if (row) return toView(row);
+  return getWeekPack(weekKey, "alltag");
+}
+
+export async function listWeekPacks(weekKey: string): Promise<WeekPackView[]> {
+  const rows = await prisma.weekPack.findMany({
+    where: { weekKey },
+    include: PACK_INCLUDE,
+  });
+  const order: BoxId[] = ["alltag", "feierabend", "festtag"];
+  return rows
+    .map(toView)
+    .sort((left, right) => order.indexOf(left.boxId) - order.indexOf(right.boxId));
+}
+
+export async function getTalerBalance(): Promise<number> {
+  const account = await prisma.talerAccount.findUnique({ where: { id: "haushalt" } });
+  return account?.balance ?? 0;
+}
+
+export async function creditTaler(amount: number, reason: string, ref: string): Promise<number> {
+  const value = Math.max(1, Math.trunc(amount));
+  return prisma.$transaction(async (tx) => {
+    const exists = await tx.talerEntry.findUnique({ where: { ref } });
+    if (exists) return (await tx.talerAccount.findUnique({ where: { id: "haushalt" } }))?.balance ?? 0;
+    const account = await tx.talerAccount.upsert({
+      where: { id: "haushalt" },
+      create: { id: "haushalt", balance: value },
+      update: { balance: { increment: value } },
+    });
+    await tx.talerEntry.create({ data: { amount: value, reason, ref } });
+    return account.balance;
+  });
+}
+
+export async function debitTaler(amount: number, reason: string, ref: string): Promise<number> {
+  const value = Math.max(1, Math.trunc(amount));
+  return prisma.$transaction(async (tx) => {
+    const account = await tx.talerAccount.findUnique({ where: { id: "haushalt" } });
+    if (!account || account.balance < value) throw new Error("Zu wenige Taler.");
+    const updated = await tx.talerAccount.update({
+      where: { id: "haushalt" },
+      data: { balance: { decrement: value } },
+    });
+    await tx.talerEntry.create({ data: { amount: -value, reason, ref } });
+    return updated.balance;
+  });
 }
 
 /**
@@ -133,9 +196,16 @@ export async function ensureWeekPack(input: {
   startsOn: string;
   personId: string;
   random?: () => number;
+  boxId?: BoxId;
 }): Promise<WeekPackView> {
-  const existing = await getWeekPack(input.weekKey);
+  const boxId = input.boxId ?? "alltag";
+  const existing = await getWeekPack(input.weekKey, boxId);
   if (existing) return existing;
+  const box = BOXES.find((entry) => entry.id === boxId);
+  if (!box) throw new Error("Unbekannte Kiste.");
+  if (box.price > 0) {
+    await debitTaler(box.price, `${box.label} für ${input.weekKey}`, `box:${input.weekKey}:${boxId}`);
+  }
 
   const historyKeys = Array.from({ length: 8 }, (_, index) =>
     weekKeyOf(addDays(input.startsOn, -7 * (index + 1))),
@@ -160,11 +230,14 @@ export async function ensureWeekPack(input: {
 
   const chosen = drawPack(
     recipeRows,
-    "alltag",
+    boxId,
     input.random,
     historyRows.map((row) => row.recipeId),
   );
   const theme = weekTheme(input.weekKey);
+  const active =
+    boxId === "alltag" &&
+    (await prisma.weekPack.count({ where: { weekKey: input.weekKey, active: true } })) === 0;
 
   try {
     const created = await prisma.weekPack.create({
@@ -173,7 +246,9 @@ export async function ensureWeekPack(input: {
         startsOn: input.startsOn,
         theme: theme.base,
         accent: theme.accent,
-        boxId: "alltag",
+        boxId,
+        active,
+        pricePaid: box.price,
         revealedCount: 0,
         drawnByPersonId: input.personId,
         cards: {
@@ -191,7 +266,7 @@ export async function ensureWeekPack(input: {
     return toView(created);
   } catch {
     // Zwei Geräte gleichzeitig: das zuerst gespeicherte Pack gilt für alle.
-    const raced = await getWeekPack(input.weekKey);
+    const raced = await getWeekPack(input.weekKey, boxId);
     if (raced) return raced;
     throw new Error("Wochenpack konnte nicht gespeichert werden.");
   }
@@ -203,21 +278,30 @@ export async function ensureWeekPack(input: {
  */
 export async function revealWeekPackCard(input: {
   weekKey: string;
+  boxId?: BoxId;
   expectedIndex: number;
 }): Promise<{ pack: WeekPackView; revealedIndex: number }> {
+  const boxId = input.boxId ?? "alltag";
   const index = Math.max(0, Math.min(6, Math.trunc(input.expectedIndex)));
   const current = await prisma.weekPack.findUnique({
-    where: { weekKey: input.weekKey },
+    where: { weekKey_boxId: { weekKey: input.weekKey, boxId } },
     select: { openedAt: true },
   });
-  await prisma.weekPack.updateMany({
-    where: { weekKey: input.weekKey, revealedCount: { lte: index } },
-    data: {
-      revealedCount: index + 1,
-      ...(current?.openedAt ? {} : { openedAt: new Date() }),
-    },
-  });
-  const pack = await getWeekPack(input.weekKey);
+  await prisma.$transaction([
+    prisma.weekPack.updateMany({
+      where: { weekKey: input.weekKey, boxId: { not: boxId } },
+      data: { active: false },
+    }),
+    prisma.weekPack.updateMany({
+      where: { weekKey: input.weekKey, boxId, revealedCount: { lte: index } },
+      data: {
+        active: true,
+        revealedCount: index + 1,
+        ...(current?.openedAt ? {} : { openedAt: new Date() }),
+      },
+    }),
+  ]);
+  const pack = await getWeekPack(input.weekKey, boxId);
   if (!pack) throw new Error("Wochenpack fehlt.");
   return { pack, revealedIndex: Math.min(index, pack.revealedCount - 1) };
 }
@@ -253,10 +337,10 @@ export async function setWeekPackDay(input: {
 }
 
 const SHOPPING_CATEGORY: Record<string, string> = {
-  Obst: "Obst und Gemüse",
-  Gemüse: "Obst und Gemüse",
+  Obst: "Obst",
+  Gemüse: "Gemüse",
   Fleisch: "Fleisch",
-  Milch: "Milchprodukte",
+  Milch: "Milch",
   Vorrat: "Vorrat",
 };
 
@@ -267,10 +351,12 @@ const SHOPPING_CATEGORY: Record<string, string> = {
 export async function lockWeekPack(input: {
   weekKey: string;
   personId: string;
+  boxId?: BoxId;
 }): Promise<{ added: number; total: number; alreadyLocked: boolean }> {
+  const boxId = input.boxId ?? "alltag";
   return prisma.$transaction(async (tx) => {
-    const pack = await tx.weekPack.findUnique({
-      where: { weekKey: input.weekKey },
+    const pack = await tx.weekPack.findFirst({
+      where: { weekKey: input.weekKey, boxId },
       include: PACK_INCLUDE,
     });
     if (!pack) throw new Error("Wochenpack fehlt.");

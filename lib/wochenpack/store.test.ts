@@ -7,6 +7,8 @@ const state = vi.hoisted(() => ({
   shopping: [] as any[],
   history: [] as string[],
   created: 0,
+  balance: 100,
+  talerRefs: [] as string[],
 }));
 
 function recipe(id: string, ingredients: { name: string; amount: number | null; unit: string | null }[]): any {
@@ -31,20 +33,30 @@ function recipe(id: string, ingredients: { name: string; amount: number | null; 
   };
 }
 
-function packRow(weekKey: string, recipes: any[]) {
+const packKey = (weekKey: string, boxId = "alltag") => `${weekKey}:${boxId}`;
+function whereKey(where: any): string {
+  const weekKey = where?.weekKey ?? where?.weekKey_boxId?.weekKey;
+  const boxId = where?.boxId ?? where?.weekKey_boxId?.boxId ?? "alltag";
+  return packKey(weekKey, boxId);
+}
+
+function packRow(weekKey: string, recipes: any[], boxId = "alltag") {
+  const id = `pack-${weekKey}-${boxId}`;
   return {
-    id: `pack-${weekKey}`,
+    id,
     weekKey,
     startsOn: "2026-12-07",
     theme: "#0b0d10",
     accent: "#c9a227",
-    boxId: "alltag",
+    boxId,
+    active: true,
+    pricePaid: 0,
     revealedCount: 0,
     openedAt: null,
     lockedAt: null,
     cards: recipes.map((entry, index) => ({
       id: `card-${weekKey}-${index}`,
-      packId: `pack-${weekKey}`,
+      packId: id,
       drawIndex: index,
       dayIndex: index,
       stage: null,
@@ -56,16 +68,25 @@ function packRow(weekKey: string, recipes: any[]) {
 vi.mock("../db", () => {
   const fake: any = {
   weekPack: {
-    findUnique: async ({ where }: any) => state.packs.get(where.weekKey) ?? null,
+    findUnique: async ({ where }: any) => state.packs.get(whereKey(where)) ?? null,
+    findFirst: async ({ where }: any) => state.packs.get(whereKey(where)) ?? null,
+    findMany: async ({ where }: any = {}) =>
+      [...state.packs.values()].filter((row: any) => !where?.weekKey || row.weekKey === where.weekKey),
+    count: async ({ where }: any = {}) =>
+      [...state.packs.values()].filter((row: any) =>
+        where?.active ? row.active : !where?.weekKey || row.weekKey === where.weekKey,
+      ).length,
     create: async ({ data }: any) => {
       state.created += 1;
       const recipes = data.cards.create.map((card: any) => state.recipes.find((entry) => entry.id === card.recipeId));
-      const row = packRow(data.weekKey, recipes);
-      state.packs.set(data.weekKey, row);
+      const row = packRow(data.weekKey, recipes, data.boxId);
+      row.active = data.active ?? true;
+      row.pricePaid = data.pricePaid ?? 0;
+      state.packs.set(packKey(data.weekKey, data.boxId), row);
       return row;
     },
     updateMany: async ({ where, data }: any) => {
-      const row = state.packs.get(where.weekKey);
+      const row = state.packs.get(whereKey(where));
       if (!row) return { count: 0 };
       if (where.revealedCount?.lte !== undefined && row.revealedCount > where.revealedCount.lte) {
         return { count: 0 };
@@ -111,7 +132,29 @@ vi.mock("../db", () => {
       return data;
     },
   },
-  $transaction: async (callback: (tx: any) => Promise<any>) => callback(fake),
+  talerAccount: {
+    findUnique: async () => ({ id: "haushalt", balance: state.balance }),
+    upsert: async ({ create, update }: any) => {
+      state.balance = update?.balance?.increment
+        ? state.balance + update.balance.increment
+        : (create?.balance ?? state.balance);
+      return { id: "haushalt", balance: state.balance };
+    },
+    update: async ({ data }: any) => {
+      state.balance -= data.balance?.decrement ?? 0;
+      return { id: "haushalt", balance: state.balance };
+    },
+  },
+  talerEntry: {
+    findUnique: async ({ where }: any) =>
+      state.talerRefs.includes(where.ref) ? { ref: where.ref } : null,
+    create: async ({ data }: any) => {
+      state.talerRefs.push(data.ref);
+      return data;
+    },
+  },
+  $transaction: async (input: ((tx: any) => Promise<any>) | Promise<any>[]) =>
+    typeof input === "function" ? input(fake) : Promise.all(input),
   };
   return { prisma: fake };
 });
@@ -124,6 +167,8 @@ beforeEach(() => {
   state.shopping = [];
   state.history = [];
   state.created = 0;
+  state.balance = 100;
+  state.talerRefs = [];
   state.recipes = [
     recipe("r1", [
       { name: "Tomaten", amount: 4, unit: null },
@@ -172,7 +217,7 @@ describe("Wochenpack-Speicher", () => {
     expect(ingredients.length).toBeGreaterThan(1);
     const existing = ingredients[0];
     state.shopping.push({ name: existing.name });
-    state.packs.get(pack.weekKey)!.revealedCount = 7;
+    state.packs.get(packKey(pack.weekKey, pack.boxId))!.revealedCount = 7;
     const result = await lockWeekPack({ weekKey: pack.weekKey, personId: "a" });
     expect(result.added).toBe(ingredients.length - 1);
     expect(state.shopping.map((entry) => entry.name)).toEqual(ingredients.map((entry) => entry.name));
@@ -194,9 +239,31 @@ describe("Wochenpack-Speicher", () => {
     expect(jumped.pack.revealedCount).toBe(5);
   });
 
+  it("bucht eine bezahlte Kiste einmal pro Woche ab", async () => {
+    const first = await ensureWeekPack({
+      weekKey: "2026-W52",
+      startsOn: "2026-12-21",
+      personId: "a",
+      random: () => 0.4,
+      boxId: "feierabend",
+    });
+    expect(first.pricePaid).toBe(25);
+    expect(state.balance).toBe(75);
+    const second = await ensureWeekPack({
+      weekKey: "2026-W52",
+      startsOn: "2026-12-21",
+      personId: "b",
+      boxId: "feierabend",
+    });
+    expect(second.id).toBe(first.id);
+    expect(state.balance).toBe(75);
+    expect(state.talerRefs).toHaveLength(1);
+    expect(state.created).toBe(1);
+  });
+
   it("tauscht zwei Tage ohne doppelten Tag", async () => {
     const pack = await ensureWeekPack({ weekKey: "2026-W51", startsOn: "2026-12-14", personId: "a" });
-    state.packs.get(pack.weekKey)!.revealedCount = 7;
+    state.packs.get(packKey(pack.weekKey, pack.boxId))!.revealedCount = 7;
     const [first, second] = pack.cards;
     const moved = await setWeekPackDay({ cardId: first.id, dayIndex: second.dayIndex });
     expect(moved.cards.find((card) => card.id === first.id)?.dayIndex).toBe(second.dayIndex);

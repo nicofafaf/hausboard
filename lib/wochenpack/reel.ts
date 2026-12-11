@@ -1,9 +1,9 @@
 import { prisma } from "../db";
-import { buildReel, type DrawRecipe, type ReelEntry } from "./stages";
+import { buildReel, type BoxId, type DrawRecipe, type ReelEntry } from "./stages";
 import type { WeekPackCardView } from "./store";
 
 /** Die 40 Reel-Felder kommen aus der Datenbank, nie aus dem Browser. */
-export async function reelForCard(card: WeekPackCardView): Promise<ReelEntry[]> {
+export async function reelForCard(card: WeekPackCardView, boxId: BoxId = "alltag"): Promise<ReelEntry[]> {
   const recipes = await prisma.recipe.findMany({
     select: {
       id: true,
@@ -28,5 +28,5 @@ export async function reelForCard(card: WeekPackCardView): Promise<ReelEntry[]> 
     },
     stage: card.stage,
     drawIndex: card.drawIndex,
-  });
+  }, Math.random, boxId);
 }
