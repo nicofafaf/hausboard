@@ -605,7 +605,7 @@ const bootParcours: FamilyMinigameModule<BootState> = {
     const lane = bootLaneAt(state, playerId, now);
     return phone("boot-parcours", phase, "Boot-Parcours", "Neige das Handy oder tippe links und rechts.", "steer", {
       hand: "Zwei große Tippfelder als Ersatz für den Lagesensor.",
-      detail: `Bahn ${lane + 1} von ${BOOT_LANES} · ${bootHitsUntil(state, playerId, now)} Berührungen`,
+      detail: `Bahn ${lane + 1} von ${BOOT_LANES} · ${bootHitsUntil(state, playerId, now)} ${bootHitsUntil(state, playerId, now) === 1 ? "Berührung" : "Berührungen"}`,
       disabled: phase !== "task",
       status: phase === "task" ? "Treibgut im Blick. Eine Bahn pro Tipp." : "",
     });
