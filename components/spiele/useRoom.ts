@@ -39,7 +39,7 @@ export function useRoom(
       } catch {
         // Netz weg – SSE versucht es weiter.
       }
-    }, 4000);
+    }, 1500);
 
     return () => {
       closed = true;

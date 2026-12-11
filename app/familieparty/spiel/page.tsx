@@ -12,7 +12,7 @@ export default async function FamiliePartyStagePage({
 }) {
   const viewer = await getViewer();
   const params = await searchParams;
-  const code = typeof params.code === "string" ? params.code.replace(/\D/g, "").slice(0, 4) : "";
+  const code = typeof params.code === "string" ? params.code.replace(/\D/g, "").slice(0, 6) : "";
   const room = code ? getRoom(code) : null;
   const viewerId = viewer && viewer.kind === "family" ? `p:${viewer.personId}` : null;
   const initialRoom =

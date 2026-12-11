@@ -21,7 +21,7 @@ export function resolveJoinCode(
   meId: string,
 ): JoinResolution {
   if (code.length === 0) return { kind: "form" };
-  if (code.length < 4) return { kind: "incomplete" };
+  if (code.length < 6) return { kind: "incomplete" };
   if (!room) return { kind: "unknown" };
   if (canJoin(room) || room.players.some((player) => player.id === meId)) {
     return { kind: "redirect", href: `/spiele/${room.game}/${code}` };

@@ -223,6 +223,23 @@ model WasteConfirmation {
   @@index([date])
 }
 
+/// Bestwert je Person und Minispiel. Ein Eintrag pro Paar; nur ein besserer
+/// Wert überschreibt. Gilt für Einzelspiel und Partie.
+model SoloRecord {
+  id         String   @id @default(cuid())
+  gameId     String
+  playerId   String
+  playerName String
+  value      Float
+  unit       String
+  better     String   @default("higher") // lower | higher
+  at         DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([gameId, playerId])
+  @@index([gameId])
+}
+
 /// Kleine Schlüssel-Wert-Ablage für haushaltsweite Einstellungen, etwa den
 /// Token des Kalender-Abos. Enthält keine Anmeldegeheimnisse.
 model Setting {

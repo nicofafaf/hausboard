@@ -18,10 +18,10 @@ export default function JoinCodeForm({
           name="code"
           type="text"
           inputMode="numeric"
-          pattern="[0-9]{4}"
-          maxLength={4}
+          pattern="[0-9]{6}"
+          maxLength={6}
           defaultValue={defaultCode}
-          placeholder="0000"
+          placeholder="000000"
           autoComplete="off"
           autoFocus={autoFocus}
           aria-label="Code eingeben"

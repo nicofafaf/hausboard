@@ -243,7 +243,7 @@ export default function BrettLive({
             feedback={feedback}
             shadows={quality.shadows}
             shadowMapSize={quality.shadowMapSize}
-            cameraMode={focus ? "folge" : "uebersicht"}
+            cameraMode="uebersicht"
             zoom={zoom}
             renderScale={Math.min(1.5, renderScale)}
             moving={bewegt}

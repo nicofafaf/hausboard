@@ -133,7 +133,7 @@ export function werCatalog(): WerTerm[] {
 
 export function roomCode(random: () => number = Math.random): string {
   let code = "";
-  for (let index = 0; index < 4; index += 1) code += String(Math.floor(random() * 10));
+  for (let index = 0; index < 6; index += 1) code += String(Math.floor(random() * 10));
   return code;
 }
 

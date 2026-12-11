@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { saveSoloRecordAction } from "@/lib/gameActions";
 import {
+  SOLO_PRACTICE_HREF,
   soloEvaluate,
   soloInput,
   soloPhone,
@@ -165,13 +166,16 @@ export function SoloMinigame({
           </ul>
           {result.solution ? <p className="solo__detail">{result.solution}</p> : null}
           {recordLine ? <p className="solo__record">{recordLine}</p> : null}
-          {personal ? <p className="solo__record">Dein Bestwert: {personal}</p> : null}
+          {personal ? <p className="solo__record">{personal}</p> : null}
           <div className="solo__actions">
             <button type="button" className="btn" onClick={start}>
               Nochmal
             </button>
             <Link className="btn btn--quiet" href={backHref}>
               Anderes Spiel
+            </Link>
+            <Link className="btn btn--quiet" href={SOLO_PRACTICE_HREF}>
+              Üben
             </Link>
           </div>
         </section>

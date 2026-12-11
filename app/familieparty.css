@@ -1079,7 +1079,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 2px;
+  padding: 2px 120px 0;
   color: var(--muted);
   font-size: clamp(10px, 0.8vw, 14px);
 }
@@ -4323,8 +4323,14 @@
 .fp-tv__side .fp-economy > section:first-child {
   display: none;
 }
-/* Auf 720p passt die Seitenspalte ohne Rollbalken: Legende und Wirtschaft
-   liegen am Handy, am TV zählen Rangliste und Zugstand. */
+/* Auf 1080p und 720p passt die Seitenspalte ohne Rollbalken: Legende und
+   Wirtschaft liegen am Handy, am TV zählen Rangliste und Zugstand. */
+@media (min-height: 781px) and (max-height: 1100px) {
+  .fp-tv__side .fp-legend,
+  .fp-tv__side .fp-economy {
+    display: none;
+  }
+}
 @media (max-height: 780px) {
   .fp-tv__side {
     gap: 6px;
@@ -4762,7 +4768,8 @@
 /* Das Feld leuchtet kurz in Messing, wenn die Wirkung kommt. Nur Deckkraft
    und Rahmen: das kostet keinen teuren Schatten-Neuaufbau im Bild. */
 .fp-live__stage {
-  position: relative;
+  position: absolute;
+  inset: 0;
 }
 .fp-live__stage::after {
   content: "";

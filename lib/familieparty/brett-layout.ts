@@ -380,8 +380,8 @@ export function brettCameraPose(
 
   // Hochformat: die Übersicht dreht sich, damit das lange Brett in die Höhe passt.
   const portrait = safeAspect < 0.9 && mode === "uebersicht";
-  const spanWidth = portrait ? board.depth / 0.74 : board.width / 0.95;
-  const spanDepth = portrait ? board.width / 0.86 : board.depth / 0.82;
+  const spanWidth = portrait ? board.depth / 0.74 : board.width / 0.88;
+  const spanDepth = portrait ? board.width / 0.86 : board.depth / 0.78;
   const naehe = Math.max(1, Math.min(1.25, zoom));
   const width =
     (mode === "abschnitt"

@@ -26,7 +26,7 @@ export default async function FigurPage({
   const params = await searchParams;
 
   if (viewer.kind === "guest") {
-    const code = (params.code ?? "").replace(/\D/g, "").slice(0, 4);
+    const code = (params.code ?? "").replace(/\D/g, "").slice(0, 6);
     const room = code ? getRoom(code) : null;
     const me = room?.players.find((player) => player.id === `g:${viewer.sessionId}`) ?? null;
 

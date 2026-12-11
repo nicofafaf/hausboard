@@ -4,6 +4,7 @@ import {
   BRETT_CAMERA_FOV,
   BRETT_FIELD_SIZE,
   BRETT_QUARTER_TILE,
+  brettBoardSize,
   brettBridges,
   brettCameraMoveMs,
   brettCameraPose,
@@ -121,6 +122,25 @@ describe("brett-layout", () => {
     const grad = (BRETT_CAMERA_ELEVATION * 180) / Math.PI;
     expect(grad).toBeGreaterThanOrEqual(32);
     expect(grad).toBeLessThanOrEqual(36);
+  });
+
+  it("zeigt das ganze Brett bei 1280×720 und 1920×1080", () => {
+    const board = brettBoardSize();
+    for (const [width, height] of [
+      [1280, 720],
+      [1920, 1080],
+    ]) {
+      const aspect = width / height;
+      const pose = brettCameraPose(null, aspect, "uebersicht");
+      const distance = Math.hypot(pose.position[1], pose.position[2]);
+      const vertical = (BRETT_CAMERA_FOV * Math.PI) / 180;
+      const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * aspect);
+      const visibleWidth = 2 * Math.tan(horizontal / 2) * distance;
+      const visibleDepth =
+        (2 * Math.tan(vertical / 2) * distance) / Math.cos(BRETT_CAMERA_ELEVATION);
+      expect(visibleWidth).toBeGreaterThanOrEqual(board.width);
+      expect(visibleDepth).toBeGreaterThanOrEqual(board.depth);
+    }
   });
 
   it("plant im TV-Budget", () => {

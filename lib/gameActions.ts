@@ -50,8 +50,8 @@ import {
   markFamiliePartyPracticeSeen,
 } from "./familieparty/logic";
 import { isSoloGameId } from "./familieparty/solo";
-import { personalBest, writeFamilyPartyRecords } from "./familieparty/records";
-import type { FamilyMinigameEvaluation } from "./familieparty/minigames/types";
+import { formatStoredRecord, writeRecord } from "./familieparty/recordStore";
+import { familyMinigameMeta } from "./familieparty/minigames/catalog";
 import { isAnyGameId } from "./familieparty/minigames/catalog";
 import {
   addPlayer,
@@ -129,7 +129,7 @@ export async function createGameAction(formData: FormData): Promise<void> {
 
 export async function joinGameAction(formData: FormData): Promise<void> {
   const me = await viewerPlayer();
-  const code = readField(formData, "code").replace(/\D/g, "").slice(0, 4);
+  const code = readField(formData, "code").replace(/\D/g, "").slice(0, 6);
   const room = getRoom(code);
   if (!room) redirect("/bereich/spiele?fehler=code");
   const name = me.guest ? readField(formData, "name").trim().slice(0, 20) || "Gast" : me.name;
@@ -368,40 +368,18 @@ export async function saveSoloRecordAction(input: {
   if (!isSoloGameId(input.gameId)) return { line: null, personal: null };
   const value = Number(input.value);
   if (!Number.isFinite(value)) return { line: null, personal: null };
-  const evaluation: FamilyMinigameEvaluation = {
-    rows: [
-      {
-        playerId: me.id,
-        name: me.name,
-        score: value,
-        label: input.display,
-        valid: true,
-      },
-    ],
-    ranking: [me.id],
-    awards: {},
-    winnerIds: [me.id],
-    tiedTop: false,
-    solution: "",
-    coreValues: {
-      [me.id]: {
-        value,
-        display: input.display,
-        unit: input.unit,
-        better: input.better,
-      },
-    },
-  };
-  const written = writeFamilyPartyRecords({
+  const meta = familyMinigameMeta(input.gameId);
+  const written = await writeRecord({
     gameId: input.gameId,
-    partyId: "solo",
-    at: Date.now(),
-    evaluation,
+    playerId: me.id,
+    playerName: me.name,
+    value,
+    unit: meta.metric.unit,
+    better: meta.metric.better,
   });
-  const own = personalBest(input.gameId, me.id);
   return {
-    line: written.line,
-    personal: own ? `${own.value} ${own.unit}`.trim() : null,
+    line: written.row ? formatStoredRecord(written.row) : null,
+    personal: written.row ? formatStoredRecord(written.row, true) : null,
   };
 }
 

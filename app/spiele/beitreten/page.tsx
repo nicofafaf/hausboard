@@ -20,8 +20,8 @@ export default async function JoinByCodePage({
   if (!viewer) return <Welcome message={null} />;
 
   const params = await searchParams;
-  const code = (params.code ?? "").replace(/\D/g, "").slice(0, 4);
-  const room = code.length === 4 ? getRoom(code) : null;
+  const code = (params.code ?? "").replace(/\D/g, "").slice(0, 6);
+  const room = code.length === 6 ? getRoom(code) : null;
   const meId = viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`;
   const resolution = resolveJoinCode(code, room, meId);
 
@@ -45,7 +45,7 @@ export default async function JoinByCodePage({
         <p className="eyebrow">Spiele</p>
         <h1 className="hero__title">Mit Code beitreten</h1>
         <p className="hero__meta">
-          Der Code steht am TV neben dem QR. Vier Ziffern, dann geht es direkt in den Raum.
+          Der Code steht am TV neben dem QR. Sechs Ziffern, dann geht es direkt in den Raum.
         </p>
       </section>
 
@@ -53,12 +53,12 @@ export default async function JoinByCodePage({
 
       {unknown ? (
         <p className="notice" role="alert">
-          <strong>Code unbekannt.</strong> Prüfe die vier Ziffern am TV.
+          <strong>Code unbekannt.</strong> Prüfe die sechs Ziffern am TV.
         </p>
       ) : null}
       {incomplete ? (
         <p className="notice" role="alert">
-          Der Code braucht vier Ziffern.
+          Der Code braucht sechs Ziffern.
         </p>
       ) : null}
       {finished ? (

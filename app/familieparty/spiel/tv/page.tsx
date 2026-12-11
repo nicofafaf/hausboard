@@ -13,7 +13,7 @@ export default async function FamiliePartyStageTvPage({
 }) {
   const viewer = await getViewer();
   const params = await searchParams;
-  const code = typeof params.code === "string" ? params.code.replace(/\D/g, "").slice(0, 4) : "";
+  const code = typeof params.code === "string" ? params.code.replace(/\D/g, "").slice(0, 6) : "";
   if (!code) redirect("/familieparty/spiel");
   const room = getRoom(code);
   if (!room || room.game !== "familieparty") redirect("/familieparty/spiel");

@@ -5,7 +5,7 @@ import {
   resetFamilyPartyRecords,
   writeFamilyPartyRecords,
 } from "./records";
-import { soloEvaluate, soloPhone, soloTv, startSoloRun } from "./solo";
+import { SOLO_PRACTICE_HREF, soloEvaluate, soloPhone, soloTv, startSoloRun } from "./solo";
 import type { FamilyMinigameEvaluation } from "./minigames/types";
 
 const T = 1_800_000_000_000;
@@ -26,6 +26,10 @@ function evaluation(value: number): FamilyMinigameEvaluation {
 }
 
 describe("Einzelspiel ohne Runde", () => {
+  it("führt vom Ergebnis mit Üben direkt in die Übungsrunde", () => {
+    expect(SOLO_PRACTICE_HREF).toBe("/familieparty/spiel?szene=modus&uebung=1");
+  });
+
   it("startet mit einer Person und drei Sekunden Countdown", () => {
     const run = startSoloRun("glockentakt", A, T);
     expect(run.players).toHaveLength(1);

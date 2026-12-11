@@ -127,6 +127,12 @@ export default function FamiliePartyStage({
   }, [scene]);
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("uebung") === "1") {
+      setSetup((current) => ({ ...current, practice: true }));
+    }
+  }, []);
+
+  useEffect(() => {
     // Ein Eintrag gehört der Bühne. Zurück landet auf der Bühne, nicht auf
     // einer neuen Seite; die Szenen bleiben im selben Dokument.
     const current = initialRoom ? "raum" : stageSceneFromParam(new URLSearchParams(window.location.search).get("szene"));
@@ -623,7 +629,7 @@ function StageRoom({
       </div>
       <p className={styles.roomCode}>{code}</p>
       <p className={styles.leadSmall}>
-        Am Handy <strong>/spiele/familieparty/{code}</strong> öffnen. Sobald mindestens zwei
+        Am Handy <strong>/spiele/beitreten</strong> öffnen und Code {code} eingeben. Sobald mindestens zwei
         Personen da sind, startet die Gastgeber-Person.
       </p>
       <ul className={styles.roomPlayers} aria-label="Personen im Raum">
