@@ -80,8 +80,7 @@ export default async function ShoppingPage({
         <p className="eyebrow">Einkauf</p>
         <h1 className="hero__title">Was fehlt?</h1>
         <p className="hero__meta">
-          {groups.openCount === 1 ? "1 offenes Ding" : `${groups.openCount} offene Dinge`} · ohne
-          Punkte, ohne Erinnerung, ohne Rangliste
+          {groups.openCount === 1 ? "1 offenes Ding" : `${groups.openCount} offene Dinge`}
         </p>
       </section>
 

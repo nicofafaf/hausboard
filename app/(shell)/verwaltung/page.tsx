@@ -48,16 +48,10 @@ export default async function AdminPage() {
     >
       <section className="hero">
         <h1 className="hero__title">Einrichten</h1>
-        <p className="hero__meta">Aufgaben, Bereiche und Codes.</p>
       </section>
 
       <section className="panel" id="dein-code">
         <h2 className="panel__title">Dein Code</h2>
-        <p className="panel__meta">
-          {admin
-            ? "Selbst wählen, 4 bis 6 Ziffern."
-            : "Selbst wählen, 4 bis 6 Ziffern. Der alte Code bleibt bis zur Änderung gültig."}
-        </p>
         <CodeChangeForm
           personId={viewer.personId}
           personName={viewer.name}

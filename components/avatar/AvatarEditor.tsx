@@ -199,9 +199,6 @@ export default function AvatarEditor({
           >
             <span style={{ width: `${progress}%` }} />
           </div>
-          <p className="figur-editor__choice" aria-live="polite">
-            {description}
-          </p>
         </div>
       </div>
 

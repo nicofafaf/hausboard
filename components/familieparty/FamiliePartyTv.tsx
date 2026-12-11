@@ -1211,9 +1211,6 @@ export default function FamiliePartyTv({
                 </li>
               ))}
             </ul>
-            <p className="fp-lobby__hint">
-              Am Handy den Raum öffnen. Gestartet wird von der Gastgeber-Person.
-            </p>
             <form action={familiepartyTvSeatAction} className="fp-lobby__tvseat">
               <input type="hidden" name="code" value={room.code} />
               <label>
@@ -1229,7 +1226,6 @@ export default function FamiliePartyTv({
               <button type="submit" className="btn btn--quiet">
                 Tastatur übernehmen
               </button>
-              <small>Pfeiltasten links/rechts, Leertaste zum Tippen oder Halten.</small>
             </form>
           </div>
           <CityBoard room={room} fp={fp} />

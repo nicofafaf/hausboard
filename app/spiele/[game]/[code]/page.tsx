@@ -70,9 +70,6 @@ export default async function RoomPage({
         <section className="hero">
           <p className="eyebrow">{GAMES[game].title}</p>
           <h1 className="hero__title">Wie heißt du?</h1>
-          <p className="hero__meta">
-            Nur ein Vorname für die Anzeige am TV. Keine Anmeldung, keine Familien-Daten.
-          </p>
         </section>
         <form method="get" className="joinform">
           <input
@@ -165,11 +162,6 @@ export default async function RoomPage({
               className="avatar-room__figure"
             />
             <div>
-              <p className="panel__meta">
-                {me.avatarSeed
-                  ? "Deine Figur steht am TV auf dem Spielbrett."
-                  : "Ohne Figur spielt die Initiale – beides ist in Ordnung."}
-              </p>
               <Link className="btn" href={`/figur?code=${code}`}>
                 {me.avatarSeed ? "Figur ändern" : "Figur erstellen"}
               </Link>
@@ -204,9 +196,6 @@ export default async function RoomPage({
             </ul>
           ) : null}
 
-          <p className="panel__meta">
-            Gastfiguren gelten nur für diesen Abend und werden nie gespeichert.
-          </p>
         </section>
       ) : null}
 

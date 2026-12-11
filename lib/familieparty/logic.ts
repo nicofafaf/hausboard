@@ -408,7 +408,7 @@ export function familiePartyModeLabel(mode: FamiliePartyMode, drinks = false): s
   if (mode === "duel") return "Duell";
   if (mode === "city") return "Stadtrunde";
   if (mode === "guests") return "Gästeabend";
-  return drinks ? "FamilieParty mit Trinkspiel" : "FamilieParty ohne Trinkspiel";
+  return "FamilieParty";
 }
 
 export function familiePartyKeysLabel(keys: FamiliePartyKeys | undefined): string {

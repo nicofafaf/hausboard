@@ -204,10 +204,6 @@ export default function TaskManager({ areas, tasks, people, viewer }: Props) {
   return (
     <section className="panel manage">
       <h2 className="panel__title">Aufgaben &amp; Bereiche</h2>
-      <p className="panel__meta">
-        Alles, was hier steht, gilt sofort für Heute, Woche, Räume und TV. Archivieren löscht
-        nichts – der Verlauf bleibt.
-      </p>
 
       {notice ? (
         <div className={notice.tone === "ok" ? "admin__notice" : "admin__notice admin__notice--bad"}>

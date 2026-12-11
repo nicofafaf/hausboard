@@ -43,7 +43,6 @@ export default memo(function FeedbackSchalter({
           {ton ? "♪" : "∅"}
         </span>
         <span className="fp-schalter__text">Ton {ton ? "an" : "aus"}</span>
-        {ton && !bereit ? <span className="fp-schalter__wartet">Klick startet den Ton</span> : null}
       </button>
       <button
         type="button"

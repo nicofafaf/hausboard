@@ -517,9 +517,6 @@ function CharaktereScene({
         </div>
         <span className={styles.panelStep}>02 / 02</span>
       </div>
-      <p className={styles.leadSmall}>
-        Die Figur der Gastgeber-Person steht. Weitere Personen treten am Handy mit dem Code bei.
-      </p>
       <ul className={styles.seats} aria-label="Plätze">
         {seats.map((seat) => {
           const mine = seat === 0;
@@ -628,10 +625,6 @@ function StageRoom({
         </span>
       </div>
       <p className={styles.roomCode}>{code}</p>
-      <p className={styles.leadSmall}>
-        Am Handy <strong>/spiele/beitreten</strong> öffnen und Code {code} eingeben. Sobald mindestens zwei
-        Personen da sind, startet die Gastgeber-Person.
-      </p>
       <ul className={styles.roomPlayers} aria-label="Personen im Raum">
         {room.players.map((player) => (
           <li key={player.id}>

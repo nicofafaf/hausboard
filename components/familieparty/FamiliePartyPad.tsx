@@ -1356,7 +1356,7 @@ export default function FamiliePartyPad({
         <span>{myCoins} Taler</span>
         <span>{fp.sterne[meId] ?? 0} Sterne</span>
       </div>
-      <p className="fp-pad__keys">{keyText(myKeys)}</p>
+      {total(myKeys) > 0 ? <p className="fp-pad__keys">{keyText(myKeys)}</p> : null}
 
       {fp.zoll && fp.zoll.offen === null ? (
         <section className="fp-pad__zoll" aria-label="Zoll am Neckarsteg">

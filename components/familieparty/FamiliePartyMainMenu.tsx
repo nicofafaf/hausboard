@@ -126,10 +126,7 @@ export default function FamiliePartyMainMenu() {
           <h1 className={styles.title} id="fp-mainmenu-title">
             FamilieParty
           </h1>
-          <p className={styles.lead}>
-            Eine Stadt, 20 Felder, ein Abend. Ihr zieht von der Neckarsulmer Altstadt bis zur
-            Schleuse Horkheim, sammelt Schlüssel und haltet die Laterne.
-          </p>
+          <p className={styles.lead}>Eine Stadt, 20 Felder, ein Abend.</p>
         </div>
       </div>
 
@@ -152,7 +149,6 @@ export default function FamiliePartyMainMenu() {
                 </span>
                 <span className={styles.body}>
                   <strong className={styles.label}>{entry.label}</strong>
-                  <small className={styles.hint}>{entry.hint}</small>
                 </span>
                 <span className={styles.arrow} aria-hidden="true">
                   →

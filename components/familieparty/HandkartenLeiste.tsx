@@ -87,7 +87,6 @@ export default function HandkartenLeiste({
           {karten.length} von 3
         </span>
       </div>
-      <p className="fp-hand__hint">Tippen, Ziel wählen, ausspielen.</p>
 
       {fehler ? (
         <p className="fp-hand__fehler" role="alert">

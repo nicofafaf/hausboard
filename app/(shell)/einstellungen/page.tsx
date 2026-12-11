@@ -43,7 +43,6 @@ export default async function SettingsPage({
       <div className="settings">
         <section className="hero">
           <h1 className="hero__title">Dieses Gerät</h1>
-          <p className="hero__meta">Licht, Kalender, Figur und dein Code.</p>
         </section>
 
         {params.ok === "abo" ? (
@@ -61,7 +60,6 @@ export default async function SettingsPage({
 
         <section className="panel">
           <h2 className="panel__title">Müll im Kalender</h2>
-          <p className="panel__meta">Abholtage als Abo, Erinnerung am Vorabend.</p>
           {token ? (
             <>
               <FeedAddress token={token} />
@@ -88,7 +86,6 @@ export default async function SettingsPage({
 
         <section className="panel">
           <h2 className="panel__title">Figur</h2>
-          <p className="panel__meta">Deine Figur am TV und auf dem Spielbrett.</p>
           <div className="settings__person">
             <AvatarPortrait seed={avatarSeed} className="avatar-room__figure" />
             <Link className="btn" href="/figur">
@@ -110,11 +107,6 @@ export default async function SettingsPage({
 
         <section className="panel" id="dein-code">
           <h2 className="panel__title">Dein Code</h2>
-          <p className="panel__meta">
-            {viewer.role === "ADMIN"
-              ? "Selbst wählen, 4 bis 6 Ziffern."
-              : "Selbst wählen, 4 bis 6 Ziffern. Der alte Code bleibt bis zur Änderung gültig."}
-          </p>
           <CodeChangeForm
             personId={viewer.personId}
             personName={viewer.name}
@@ -125,7 +117,6 @@ export default async function SettingsPage({
         {viewer.role === "ADMIN" ? (
           <section className="panel">
             <h2 className="panel__title">Familien-Codes</h2>
-            <p className="panel__meta">Codes aller Personen ändern, auch ohne alten Code.</p>
             <div className="settings__row">
               <Link className="btn btn--quiet" href="/verwaltung#familien-codes">
                 Zu den Personen
@@ -136,7 +127,6 @@ export default async function SettingsPage({
 
         <section className="panel">
           <h2 className="panel__title">Konto</h2>
-          <p className="panel__meta">Angemeldet als {viewer.name}.</p>
           <div className="settings__row">
             <form action={logoutAction}>
               <button type="submit" className="btn btn--quiet">

@@ -19,7 +19,20 @@
   gap: clamp(22px, 4vw, 48px);
   max-width: 1120px;
   margin: 0 auto;
-  padding: clamp(8px, 2vw, 24px) 0 48px;
+  padding: clamp(8px, 2vw, 24px) 0 96px;
+}
+
+.fp-menu__rail {
+  position: fixed;
+  z-index: 20;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  border-top: 1px solid rgba(38, 44, 52, 0.9);
+  background: rgba(11, 13, 16, 0.94);
+  backdrop-filter: blur(10px);
 }
 
 .fp-menu__head {
@@ -1268,7 +1281,7 @@
 @media (max-width: 560px) {
   .fp-menu {
     gap: 18px;
-    padding-bottom: 32px;
+    padding-bottom: 96px;
   }
 
   .fp-menu__head {

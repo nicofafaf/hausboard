@@ -44,9 +44,6 @@ export default async function JoinByCodePage({
       <section className="hero">
         <p className="eyebrow">Spiele</p>
         <h1 className="hero__title">Mit Code beitreten</h1>
-        <p className="hero__meta">
-          Der Code steht am TV neben dem QR. Sechs Ziffern, dann geht es direkt in den Raum.
-        </p>
       </section>
 
       <JoinCodeForm defaultCode={code} autoFocus={Boolean(code)} />

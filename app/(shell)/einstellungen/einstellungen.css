@@ -50,24 +50,14 @@
   margin-top: 12px;
 }
 
-.feedaddress__input {
+.feedaddress__label {
+  display: flex;
   flex: 1 1 260px;
-  min-width: 0;
+  align-items: center;
   min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid rgba(242, 239, 233, 0.18);
-  border-radius: 10px;
-  background: #0b0d10;
-  color: #f2efe9;
-  font-size: 14px;
-  font-family: inherit;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.feedaddress__input:focus-visible {
-  outline: 2px solid #c9a227;
-  outline-offset: 2px;
+  margin: 0;
+  color: rgba(242, 239, 233, 0.72);
+  font-size: 16px;
 }
 
 /* Der eine Knopf dieser Karte trägt Messing – Gewicht statt Grau. */
@@ -92,7 +82,7 @@
     font-size: 28px;
   }
 
-  .feedaddress__input {
+  .feedaddress__label {
     min-height: 56px;
     font-size: 24px;
   }
@@ -100,8 +90,8 @@
 }
 
 @media (max-width: 899px) {
-  .feedaddress__input {
+  .feedaddress__label {
     flex-basis: 100%;
-    font-size: 13px;
+    font-size: 15px;
   }
 }

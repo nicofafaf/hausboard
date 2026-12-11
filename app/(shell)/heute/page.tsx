@@ -110,12 +110,6 @@ export default async function HeutePage({
 
       <ReminderCards weekly={weeklyReminder} daily={dailyReminder} />
 
-      <div className="toolbar">
-        <p className="toolbar__hint">
-          Angemeldet als <strong>{viewer.name}</strong> – Punkte werden auf deinen Namen gebucht.
-        </p>
-      </div>
-
       <ScoreStrip scores={scores} viewerId={viewerId} />
 
       <ShoppingTeaser items={shopping} />

@@ -147,9 +147,6 @@ export default function AdminPanel({ people, guest, guestSessions }: AdminPanelP
 
       <section className="panel" id="familien-codes">
         <h2 className="panel__title">Personen &amp; Familien-Codes</h2>
-        <p className="panel__meta">
-          Jeder Code gehört einer Person. Ein neuer Code gilt sofort.
-        </p>
 
         <ul className="admin__people">
           {people.map((person) => (

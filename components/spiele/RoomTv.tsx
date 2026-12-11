@@ -70,7 +70,6 @@ function RoomTvContent({ code, initial }: { code: string; initial: PublicRoom })
               <li key={player.id}>{player.name}</li>
             ))}
           </ul>
-          <p className="game-tv__hint">Am Handy den Raum öffnen – gestartet wird am Handy.</p>
         </section>
       ) : null}
 

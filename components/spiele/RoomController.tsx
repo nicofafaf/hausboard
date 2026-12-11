@@ -92,13 +92,9 @@ export default function RoomController({
 
       {room.phase === "lobby" ? (
         <div className="gamepad__lobby">
-          <p className="gamepad__hint">
-            Am TV öffnen: <code>{tvPath}</code> · Mitspielen: <code>{joinPath}</code>
-          </p>
           {isGuest ? (
             <div className="gamepad__qr">
               <JoinQr code={room.code} size={132} />
-              <p className="gamepad__hint">Weitere Handys scannen diesen Code.</p>
             </div>
           ) : null}
           <ul className="gamepad__players">
@@ -218,7 +214,7 @@ export default function RoomController({
       ) : null}
 
       <footer className="gamepad__foot">
-        <span>{isGuest ? "Gastmodus · Spielpunkte bleiben in dieser Runde" : "Spielpunkte zählen nicht für den Haushalt"}</span>
+        <span>{isGuest ? "Gastmodus" : "Spielpunkte zählen nicht für den Haushalt"}</span>
         <Link href="/bereich/spiele">Spiele-Hub</Link>
       </footer>
     </section>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import FamiliePartyMainMenu from "@/components/familieparty/FamiliePartyMainMenu";
+import AreaRail from "@/components/ui/AreaRail";
 import Welcome from "@/components/ui/Welcome";
 import { createFamiliePartyAction, createWoLiegtWasRoomAction } from "@/lib/gameActions";
 import { getViewer } from "@/lib/auth";
@@ -21,19 +22,6 @@ export default async function FamiliePartyPage() {
 
   return (
     <main className="fp-menu">
-      <section className="fp-stage-cta" aria-labelledby="fp-stage-cta-title">
-        <div>
-          <p className="fp-stage-cta__kicker">Vollbild-Bühne</p>
-          <h1 id="fp-stage-cta-title">FamilieParty spielt im Vollbild</h1>
-          <p>
-            Start, Modus, Charaktere und das Brett liegen auf einer Bühne. Keine Navigation,
-            kein Installationshinweis, ein Bildschirm.
-          </p>
-        </div>
-        <Link className="btn fp-stage-cta__button" href="/familieparty/spiel">
-          Bühne öffnen
-        </Link>
-      </section>
       <FamiliePartyMainMenu />
 
       <section
@@ -45,11 +33,6 @@ export default async function FamiliePartyPage() {
         <div>
           <p className="fp-menu__kicker">Spiele-Bibliothek</p>
           <h2 id="fp-practice-title">Übungsmodus</h2>
-          <p>
-            Jede der 30 Karten vorher ausprobieren: eigener Raum, gleiche Bühne, kein Einsatz,
-            keine Taler, keine Wertung. Beim Minispiel „Üben“ wählen – im echten Spiel zählt
-            danach nur die Runde.
-          </p>
         </div>
         <form action={createFamiliePartyAction}>
           <input type="hidden" name="mode" value="family" />
@@ -65,10 +48,6 @@ export default async function FamiliePartyPage() {
         <div>
           <p className="fp-menu__kicker">Eigenes Spiel</p>
           <h2 id="fp-pin-title">Wo liegt was?</h2>
-          <p>
-            Karten-Pin mit vier Zoomstufen: Foto ansehen, Fahne setzen, Distanz messen.
-            Zwei Orte in der Partie, fünf im Einzelspiel – ohne Katalogeintrag.
-          </p>
         </div>
         <div className="fp-menu__pin-actions">
           <Link className="btn" href="/wo-liegt-was">
@@ -86,10 +65,6 @@ export default async function FamiliePartyPage() {
         <section className="fp-menu__guest" id="fp-start" style={{ scrollMarginTop: 84 }}>
           <p className="fp-menu__kicker">Gastmodus</p>
           <h2>Mitspielen mit Code</h2>
-          <p>
-            Eine Runde eröffnet die Familie. Frag am TV nach dem Raumcode und tritt am Handy bei –
-            ohne Konto und ohne Eintrag in den Haushalt.
-          </p>
           <Link className="btn" href="/spiele/beitreten">
             Mit Code beitreten
           </Link>
@@ -106,7 +81,6 @@ export default async function FamiliePartyPage() {
               <p className="fp-menu__step">1</p>
               <div>
                 <h2 id="fp-mode-title">Modus</h2>
-                <p>Was spielt ihr heute? Die Kacheln bleiben auch aus drei Metern lesbar.</p>
               </div>
             </div>
             <fieldset className="fp-modes">
@@ -154,7 +128,6 @@ export default async function FamiliePartyPage() {
               <p className="fp-menu__step">2</p>
               <div>
                 <h2 id="fp-duration-title">Dauer</h2>
-                <p>Die Dauer bestimmt die Rundenzahl – serverseitig, nicht am Handy.</p>
               </div>
             </div>
             <fieldset className="fp-durations">
@@ -181,7 +154,6 @@ export default async function FamiliePartyPage() {
               <p className="fp-menu__step">3</p>
               <div>
                 <h2 id="fp-players-title">Spieler</h2>
-                <p>Zwei bis vier Plätze. Gäste zählen mit, schreiben aber nichts in die Datenbank.</p>
               </div>
             </div>
             <fieldset className="fp-players">
@@ -230,11 +202,13 @@ export default async function FamiliePartyPage() {
             <button type="submit" className="btn fp-menu__startbutton">
               FamilieParty starten
             </button>
-            <p>Die Runde öffnet sich am Handy. Das TV zeigt den Code für alle anderen.</p>
             <Link href="/bereich/spiele">Zurück zur Konsole</Link>
           </div>
         </form>
       )}
+      <div className="fp-menu__rail">
+        <AreaRail role={viewer.role} />
+      </div>
     </main>
   );
 }

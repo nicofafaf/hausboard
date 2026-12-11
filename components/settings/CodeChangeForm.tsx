@@ -73,8 +73,6 @@ export default function CodeChangeForm({
         />
       </label>
 
-      <p className="codechange__hint">4 bis 6 Ziffern.</p>
-
       <button type="submit" className="btn" disabled={pending}>
         {pending ? "Speichern …" : "Code speichern"}
       </button>

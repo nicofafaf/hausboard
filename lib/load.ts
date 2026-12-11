@@ -68,14 +68,14 @@ export function buildLoadBalance(
 
   let message: string;
   if (totalCount === 0) {
-    message = "In den letzten vier Wochen ist noch nichts Gemeinsames eingetragen.";
+    message = "Noch nichts Gemeinsames in vier Wochen.";
   } else if (totalCount < 4) {
-    message = "Noch zu wenig für ein Urteil – die gemeinsame Last verteilt sich langsam.";
+    message = "Wenige gemeinsame Aufgaben in vier Wochen.";
   } else if (spread <= 2) {
-    message = "Die gemeinsame Last ist in den letzten Wochen gut verteilt.";
+    message = "Gut verteilt.";
   } else {
     const top = rows[0];
-    message = `Zuletzt lag mehr bei ${top.name}. Ein Tausch nach Absprache kann entlasten.`;
+    message = `Mehr lag zuletzt bei ${top.name}.`;
   }
 
   return {

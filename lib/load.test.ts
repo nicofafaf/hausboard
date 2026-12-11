@@ -57,7 +57,7 @@ describe("Gemeinsame Last", () => {
   it("formuliert den Leerzustand ohne Vorwurf", () => {
     const balance = buildLoadBalance([], people, "2026-12-06");
     expect(balance.totalCount).toBe(0);
-    expect(balance.message).toContain("noch nichts");
+    expect(balance.message).toContain("Noch nichts");
     expect(balance.message.toLowerCase()).not.toContain("faul");
   });
 
@@ -73,7 +73,7 @@ describe("Gemeinsame Last", () => {
       "2026-12-06",
     );
     expect(balance.spread).toBe(0);
-    expect(balance.message).toContain("gut verteilt");
+    expect(balance.message).toContain("Gut verteilt");
   });
 
   it("benennt eine Schieflage sachlich und ohne Abzug", () => {
@@ -85,7 +85,7 @@ describe("Gemeinsame Last", () => {
     ];
     const balance = buildLoadBalance(entries, people, "2026-12-06");
     expect(balance.spread).toBe(2);
-    expect(balance.message).toContain("gut verteilt");
+    expect(balance.message).toContain("Gut verteilt");
 
     const more = [...entries, entry("e", "nico", "2026-12-05")];
     const uneven = buildLoadBalance(more, people, "2026-12-06");

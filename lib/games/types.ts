@@ -112,7 +112,7 @@ export const GAMES: Record<GameId, GameMeta> = {
   familieparty: {
     id: "familieparty",
     title: "FamilieParty",
-    tagline: "Eine Stadt, 20 Felder, ein Abend mit Familie und Gästen.",
+    tagline: "Eine Stadt, 20 Felder, ein Abend.",
     description:
       "FamilieParty spielt in Neckarsulm und Heilbronn: Ihr zieht über die Stadtkarte, sammelt Hausschlüssel, goldene und rostige Schlüssel und trefft euch am Ende an der Schleuse Horkheim.",
     rules: [
