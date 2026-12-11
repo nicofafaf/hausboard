@@ -16,6 +16,12 @@ import {
 import { requireHouseholdPage } from "@/lib/auth";
 import { getPushPrefs, getSetting, listPeople } from "@/lib/repo";
 import { CALENDAR_TOKEN_KEY } from "@/lib/kalender/config";
+import {
+  minuteToTime,
+  parseTvAnnouncementSettings,
+  TV_ANNOUNCEMENTS_KEY,
+} from "@/lib/tv/announcements";
+import { saveTvAnnouncementsAction } from "@/lib/tv/settingsActions";
 import "@/components/settings/codechange.css";
 import "./einstellungen.css";
 
@@ -26,7 +32,7 @@ export const metadata = { title: "Einstellungen · HausBoard" };
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string }>;
+  searchParams: Promise<{ ok?: string; fehler?: string }>;
 }) {
   const viewer = await requireHouseholdPage();
   const params = await searchParams;
@@ -35,12 +41,14 @@ export default async function SettingsPage({
   );
   const avatarSeed = familyPeople.find((person) => person.id === viewer.personId)?.avatarSeed ?? null;
   const publicKey = process.env.VAPID_PUBLIC_KEY?.trim() || null;
-  const [token, prefs, guestInfoRaw] = await Promise.all([
+  const [token, prefs, guestInfoRaw, tvAnnouncementRaw] = await Promise.all([
     getSetting(CALENDAR_TOKEN_KEY),
     getPushPrefs(viewer.personId),
     getSetting(GUEST_INFO_KEY),
+    getSetting(TV_ANNOUNCEMENTS_KEY),
   ]);
   const guestInfo = parseGuestInfo(guestInfoRaw);
+  const tvAnnouncements = parseTvAnnouncementSettings(tvAnnouncementRaw);
 
   return (
     <DetailPage
@@ -63,6 +71,16 @@ export default async function SettingsPage({
         {params.ok === "gast" ? (
           <p className="notice" role="status">
             Haus-Info gespeichert.
+          </p>
+        ) : null}
+        {params.ok === "tv" ? (
+          <p className="notice" role="status">
+            TV-Ansagen gespeichert.
+          </p>
+        ) : null}
+        {params.fehler === "tv" ? (
+          <p className="notice" role="status">
+            Bitte „von“ vor „bis“ wählen.
           </p>
         ) : null}
 
@@ -142,6 +160,61 @@ export default async function SettingsPage({
                   />
                 </label>
               ))}
+              <button type="submit" className="btn">
+                Speichern
+              </button>
+            </form>
+          </section>
+        ) : null}
+
+        {viewer.role === "ADMIN" ? (
+          <section className="panel">
+            <h2 className="panel__title">TV meldet sich</h2>
+            <p className="panel__meta">
+              Ruhige Ansage am Fernseher, nur abends. Höchstens zwei pro Abend.
+            </p>
+            <form action={saveTvAnnouncementsAction} className="tv-announce-form">
+              <label className="tv-announce-form__check">
+                <input
+                  type="checkbox"
+                  name="enabled"
+                  defaultChecked={tvAnnouncements.enabled}
+                />
+                <span>TV meldet sich</span>
+              </label>
+              <div className="tv-announce-form__times">
+                <label className="shop__field">
+                  <span>Von</span>
+                  <input
+                    className="shop__input"
+                    type="time"
+                    name="from"
+                    defaultValue={minuteToTime(tvAnnouncements.fromMinute)}
+                    required
+                  />
+                </label>
+                <label className="shop__field">
+                  <span>Bis</span>
+                  <input
+                    className="shop__input"
+                    type="time"
+                    name="to"
+                    defaultValue={minuteToTime(tvAnnouncements.toMinute)}
+                    required
+                  />
+                </label>
+              </div>
+              <label className="shop__field">
+                <span>Lautstärke {Math.round(tvAnnouncements.volume * 100)} %</span>
+                <input
+                  type="range"
+                  name="volume"
+                  min="0"
+                  max="100"
+                  step="5"
+                  defaultValue={Math.round(tvAnnouncements.volume * 100)}
+                />
+              </label>
               <button type="submit" className="btn">
                 Speichern
               </button>

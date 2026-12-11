@@ -6,8 +6,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import TvHouse from "@/components/tv/TvHouse";
+import TvAnnouncement from "@/components/tv/TvAnnouncement";
 import { logoutTvAction } from "@/lib/authActions";
 import type { TvAmbientTask, TvColumn, TvGuest, TvTask, TvWeekItem } from "@/lib/tv";
+import type { TvAnnouncement as TvAnnouncementView } from "@/lib/tv/announcements";
 import type { TvHouse as TvHouseView } from "@/lib/haushalt/tvHouse";
 import type { ReminderKind } from "@/lib/haushalt/reminders";
 
@@ -34,6 +36,11 @@ interface TvScreenProps {
   pendingCount?: number;
   /** Ruhiger Hinweis auf heute fällige gemeinsame Aufgaben. */
   dueHint?: string | null;
+  /** Paket 31: höchstens zwei ruhige Ansagen pro Abend, nur im Abendfenster. */
+  announcements?: TvAnnouncementView[];
+  /** Tag für das Abend-Gedächtnis (localStorage). */
+  announcementDayKey: string;
+  announcementVolume?: number;
 }
 
 /** Ambient nach 10 Minuten ohne Änderung, stiller Fallback-Refresh jede Minute. */
@@ -97,6 +104,9 @@ export default function TvScreen({
   openWasteLine = null,
   pendingCount = 0,
   dueHint = null,
+  announcements = [],
+  announcementDayKey,
+  announcementVolume = 0.6,
 }: TvScreenProps) {
   const router = useRouter();
   const [time, setTime] = useState(initialTime);
@@ -566,6 +576,13 @@ export default function TvScreen({
           ))}
         </div>
       </footer>
+
+      {/* Nur in der normalen Ansicht: kein Overlay über Partie oder Brett. */}
+      <TvAnnouncement
+        announcements={announcements}
+        dayKey={announcementDayKey}
+        volume={announcementVolume}
+      />
     </div>
   );
 }

@@ -6,15 +6,15 @@ import { getViewer } from "@/lib/auth";
 import { now } from "@/lib/clock";
 import { addDays, formatClock, formatLongDate, todayKey, weekKeyOf } from "@/lib/date";
 import { hasRunningGame } from "@/lib/games/runtime";
-import { reminderForTv } from "@/lib/haushalt/reminders";
+import { berlinTime, reminderForTv } from "@/lib/haushalt/reminders";
 import {
   countAllPendingConfirmations,
+  getSetting,
   listWasteConfirmations,
   listWasteExceptions,
   listWasteSchedules,
   loadScoreEntries,
   loadSnapshot,
-  settlePendingCompletions,
 } from "@/lib/repo";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { isKnownFloor } from "@/lib/haushalt/house";
@@ -22,6 +22,12 @@ import { buildScoreBoard } from "@/lib/haushalt/scores";
 import { buildTvGuests, buildTvView } from "@/lib/tv";
 import { buildTvHouse } from "@/lib/haushalt/tvHouse";
 import { buildWasteView, staleWastePickups, wasteLabelText } from "@/lib/haushalt/waste";
+import {
+  buildAnnouncementCandidates,
+  parseTvAnnouncementSettings,
+  selectTvAnnouncements,
+  TV_ANNOUNCEMENTS_KEY,
+} from "@/lib/tv/announcements";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +42,8 @@ export default async function TvPage({
   if (!canSeeTv(viewer)) forbidden();
 
   const dayKey = todayKey();
-  await settlePendingCompletions();
+  // Bewusst kein stilles Auto-Bestätigen am TV: Paket 31 fragt stattdessen
+  // ruhig nach, wenn jemand länger als einen Tag auf eine Bestätigung wartet.
   const snapshot = await loadSnapshot(dayKey);
   const pendingCount = await countAllPendingConfirmations();
   const dueShared = buildTaskViews(snapshot)
@@ -80,7 +87,18 @@ export default async function TvPage({
       : null;
   const stock = params.stock && isKnownFloor(params.stock) ? params.stock : null;
   const week = weekKeyOf(dayKey).split("-W")[1];
-  const reminder = reminderForTv(now(), hasRunningGame());
+  const current = now();
+  const gameActive = hasRunningGame();
+  const reminder = reminderForTv(current, gameActive);
+  const announcementSettings = parseTvAnnouncementSettings(
+    await getSetting(TV_ANNOUNCEMENTS_KEY),
+  );
+  const announcements = selectTvAnnouncements(
+    buildAnnouncementCandidates(snapshot, waste, current.getTime()),
+    announcementSettings,
+    berlinTime(current).minuteOfDay,
+    gameActive,
+  );
 
   return (
     <TvScreen
@@ -103,6 +121,9 @@ export default async function TvPage({
       openWasteLine={openWasteLine}
       pendingCount={pendingCount}
       dueHint={dueHint}
+      announcements={announcements}
+      announcementDayKey={dayKey}
+      announcementVolume={announcementSettings.volume}
     />
   );
 }
