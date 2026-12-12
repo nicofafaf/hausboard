@@ -95,9 +95,10 @@ export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
 ];
 
 /**
- * Die sechs Heilbronn-Spiele ersetzen die allgemeinen Platzhalter in der
- * Auswahl. Die alten acht und die fünf Flaggschiffe bleiben im Code und
- * sind weiterhin über ihre IDs erreichbar; sie werden nur nicht mehr gezogen.
+ * Die sechs Heilbronn-Spiele und zwei Katalogkarten ersetzen die allgemeinen
+ * Platzhalter in der Auswahl. Die alten acht und die fünf Flaggschiffe bleiben
+ * im Code und sind weiterhin über ihre IDs erreichbar; sie werden nur nicht
+ * mehr gezogen.
  */
 export const FAMILY_MINIGAME_ACTIVE_IDS: FamilyMinigameId[] = [
   "zweirad-gang",
@@ -106,6 +107,8 @@ export const FAMILY_MINIGAME_ACTIVE_IDS: FamilyMinigameId[] = [
   "boot-parcours",
   "turm-blick",
   "labor-mix",
+  "karte-01-hafen-blitz",
+  "karte-04-neckarturm-wie-weit",
 ];
 
 export const FAMILY_MINIGAME_CHOICE_MS = 8_000;
@@ -194,15 +197,17 @@ export function pickFamilyMinigameChoices(
   return picked.slice(0, limit);
 }
 
-/** Wählt ein noch nicht gespieltes Flaggschiff; nach fünf Spielen beginnt ein Zyklus. */
+/** Wählt ein noch nicht gespieltes Spiel; der Pool kann nach Modus gefiltert sein. */
 export function pickFamilyMinigame(
   history: FamilyMinigameId[],
   random: () => number = Math.random,
+  poolIds: FamilyMinigameId[] = FAMILY_MINIGAME_ACTIVE_IDS,
 ): FamilyMinigameId {
+  const pool = poolIds.length > 0 ? poolIds : FAMILY_MINIGAME_ACTIVE_IDS;
   const used = new Set(history);
-  const available = FAMILY_MINIGAME_ACTIVE_IDS.filter((id) => !used.has(id));
-  const pool = available.length > 0 ? available : FAMILY_MINIGAME_ACTIVE_IDS;
-  return pool[Math.min(pool.length - 1, Math.max(0, Math.floor(random() * pool.length)))];
+  const available = pool.filter((id) => !used.has(id));
+  const candidates = available.length > 0 ? available : pool;
+  return candidates[Math.min(candidates.length - 1, Math.max(0, Math.floor(random() * candidates.length)))];
 }
 
 export function startFamilyMinigameRun(

@@ -81,7 +81,7 @@ describe("FamilieParty – 1-aus-3-Wahl", () => {
       counts[form] = (counts[form] ?? 0) + 1;
     }
     expect(counts).toEqual({ time: 41, race: 8, survival: 7, estimate: 12 });
-    expect(FAMILY_MINIGAME_ACTIVE_IDS).toHaveLength(6);
+    expect(FAMILY_MINIGAME_ACTIVE_IDS).toHaveLength(8);
     expect(FAMILY_MINIGAME_META.blitzduell.duelCapable).toBe(true);
     expect(FAMILY_MINIGAME_META.blindstopp.duelCapable).toBe(true);
   });

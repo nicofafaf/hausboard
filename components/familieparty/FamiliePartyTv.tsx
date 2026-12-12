@@ -781,7 +781,9 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
       ) : tv && !(inPractice && game.practice?.result) ? (
         tv.scene ? (
           <>
-            <HeilbronnStage view={tv} />
+            {/* Im Ergebnis tragen die Rangliste und die Auflösung den Sieger.
+                Die große Bühne würde die Zeilen sonst unter die Rangliste schieben. */}
+            {game.status === "ergebnis" ? null : <HeilbronnStage view={tv} />}
             {countdown ? (
               <p className="fp-game__countdown" aria-live="assertive">
                 {secondsLeft(game.countdownEndsAt, now)}
@@ -799,8 +801,12 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
           />
         ) : (
         <>
-          {!tv.race ? <p className="fp-game__instruction">{tv.instruction}</p> : null}
-          {!tv.race && tv.detail ? <p className="fp-game__detail">{tv.detail}</p> : null}
+          {!tv.race && game.status !== "ergebnis" ? (
+            <p className="fp-game__instruction">{tv.instruction}</p>
+          ) : null}
+          {!tv.race && game.status !== "ergebnis" && tv.detail ? (
+            <p className="fp-game__detail">{tv.detail}</p>
+          ) : null}
           {tv.race ? (
             <RaceStage
               race={tv.race}
@@ -823,34 +829,41 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
                   <figcaption>{tv.image.credit}</figcaption>
                 </figure>
               ) : null}
-              <ol
-                className={`fp-game__grid fp-game__grid--${tv.columns}${tv.cells.length > 12 ? " fp-game__grid--dense" : ""}`}
-                // Karten mit mehr als vier Feldern (Band, Takte, Griffe) brauchen
-                // ihre Spaltenzahl auch dann, wenn es keine eigene CSS-Klasse gibt.
-                style={{ gridTemplateColumns: `repeat(${Math.min(12, Math.max(1, tv.columns))}, minmax(0, 1fr))` }}
-                aria-label={`${game.title} Bühne`}
-              >
-                {tv.cells.map((cell, index) => (
-                  <li
-                    key={`${cell.label}-${index}`}
-                    className={`fp-game__cell is-${cell.tone ?? "idle"}${cell.image ? " has-photo" : ""}`}
-                  >
-                    {cell.image ? (
-                      <img className="fp-game__cell-photo" src={cell.image.src} alt={cell.image.alt} loading="lazy" />
-                    ) : null}
-                    <span>{cell.label}</span>
-                  </li>
-                ))}
-              </ol>
-              <ul className="fp-game__players" aria-label="Spielerstatus">
-                {tv.players.map((row) => (
-                  <li key={row.playerId} className={`is-${row.tone ?? "idle"}`}>
-                    <strong>{row.name}</strong>
-                    <span>{row.status}</span>
-                    {row.value ? <b>{row.value}</b> : null}
-                  </li>
-                ))}
-              </ul>
+              {/* Im Ergebnis tragen Rangliste und Auflösung den Sieger. Die
+                  Aufgabenfläche würde sonst die Rangliste aus dem 720er-Bild
+                  schieben; genau das passierte bei Karte 04. */}
+              {game.status !== "ergebnis" ? (
+                <ol
+                  className={`fp-game__grid fp-game__grid--${tv.columns}${tv.cells.length > 12 ? " fp-game__grid--dense" : ""}`}
+                  // Karten mit mehr als vier Feldern (Band, Takte, Griffe) brauchen
+                  // ihre Spaltenzahl auch dann, wenn es keine eigene CSS-Klasse gibt.
+                  style={{ gridTemplateColumns: `repeat(${Math.min(12, Math.max(1, tv.columns))}, minmax(0, 1fr))` }}
+                  aria-label={`${game.title} Bühne`}
+                >
+                  {tv.cells.map((cell, index) => (
+                    <li
+                      key={`${cell.label}-${index}`}
+                      className={`fp-game__cell is-${cell.tone ?? "idle"}${cell.image ? " has-photo" : ""}`}
+                    >
+                      {cell.image ? (
+                        <img className="fp-game__cell-photo" src={cell.image.src} alt={cell.image.alt} loading="lazy" />
+                      ) : null}
+                      <span>{cell.label}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+              {game.status !== "ergebnis" ? (
+                <ul className="fp-game__players" aria-label="Spielerstatus">
+                  {tv.players.map((row) => (
+                    <li key={row.playerId} className={`is-${row.tone ?? "idle"}`}>
+                      <strong>{row.name}</strong>
+                      <span>{row.status}</span>
+                      {row.value ? <b>{row.value}</b> : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </>
           )}
           {!tv.race && tv.solution ? <p className="fp-game__solution">Auflösung: {tv.solution}</p> : null}

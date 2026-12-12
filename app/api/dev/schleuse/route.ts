@@ -9,6 +9,7 @@ import {
   practiceFamiliePartyMinigame,
   startFamiliePartyMinigame,
 } from "@/lib/familieparty/logic";
+import { startRoom } from "@/lib/games/engine";
 import { addPlayer, mutateRoom, openRoom, viewRoom } from "@/lib/games/runtime";
 import type { FamilyMinigameId } from "@/lib/familieparty/minigames/types";
 
@@ -47,10 +48,12 @@ export async function POST(request: Request) {
     }
     const started = mutateRoom(room.code, (current) => {
       if (current.game !== "familieparty") return current;
+      // Die Testbühne ist ein echter, gestarteter Raum; sonst zeigt der TV die Lobby.
+      const running = startRoom(current, current.hostId, Date.now()) as typeof current;
       if (body.practice) {
         // Angebot und Entscheidung liegen in der Vergangenheit, die Proberunde läuft.
         const offered = startFamiliePartyMinigame(
-          current,
+          running,
           "event",
           Date.now() - 14_000,
           () => 0.37,
@@ -62,7 +65,7 @@ export async function POST(request: Request) {
       }
       // 8,2 s zurück: Wetten und Countdown sind durch, die Aufgabe läuft.
       return startFamiliePartyMinigame(
-        current,
+        running,
         "event",
         Date.now() - 8_200,
         () => 0.37,
@@ -72,6 +75,27 @@ export async function POST(request: Request) {
     });
     if (!started) return Response.json({ error: "Raum fehlt" }, { status: 500 });
     return Response.json({ code: room.code, players: PLAYERS });
+  }
+
+  if (body.op === "force" && body.code && body.game) {
+    const next = mutateRoom(body.code, (room) => {
+      if (room.game !== "familieparty" || room.minigame || room.duel) return room;
+      const running = room.phase === "lobby"
+        ? startRoom(room, room.hostId, Date.now()) as typeof room
+        : room;
+      return startFamiliePartyMinigame(
+        running,
+        "event",
+        Date.now(),
+        () => 0.37,
+        "feld",
+        body.game,
+      );
+    });
+    return Response.json({
+      ok: Boolean(next && "minigame" in next && next.minigame),
+      game: next && "minigame" in next ? next.minigame?.gameId : null,
+    });
   }
 
   if (body.op === "eingabe" && body.code && body.playerId && body.action) {

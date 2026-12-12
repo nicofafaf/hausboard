@@ -11,6 +11,7 @@ import {
   rangeStart,
 } from "@/lib/haushalt/history";
 import { listPeople, loadHistoryEntries } from "@/lib/repo";
+import { loadFamilyPartyHistory, partyHistoryDate } from "@/lib/familieparty/history";
 import { duelResultText } from "@/lib/wochenpack/duel";
 import { duelsForPerson } from "@/lib/wochenpack/duelStore";
 import { AREA_NAV } from "@/lib/shell/nav";
@@ -50,13 +51,14 @@ export default async function HistoryPage({
       : null;
 
   const from = rangeStart(dayKey, range);
-  const [entries, duels] = await Promise.all([
+  const [entries, duels, parties] = await Promise.all([
     loadHistoryEntries({
       personId,
       from,
       viewerId: viewer.personId,
     }),
     duelsForPerson({ personId, from: from ?? "2000-01-01", to: dayKey }),
+    loadFamilyPartyHistory({ personId, from, to: dayKey }),
   ]);
   const view = buildHistory(entries, people, dayKey, { personId, range });
   const finishedDuels = duels.filter((duel) => duel.status === "done");
@@ -80,6 +82,32 @@ export default async function HistoryPage({
       <div className="verlauf__filters">
         <HistoryFilters people={people} personId={personId} range={range} />
       </div>
+
+      {parties.length > 0 ? (
+        <section className="verlauf__parties" aria-label="FamilieParty">
+          <div className="verlauf__parties-head">
+            <h2>FamilieParty</h2>
+            <a href="/familieparty">Zur Partie</a>
+          </div>
+          <ul>
+            {parties.map((party) => (
+              <li key={party.id}>
+                <time className="verlauf__party-date" dateTime={party.playedAt.toISOString()}>
+                  {partyHistoryDate(party.playedAt)}
+                </time>
+                <div className="verlauf__party-main">
+                  <p>{party.winnerName} gewinnt</p>
+                  <span>
+                    {party.rounds} Runden ·{" "}
+                    {party.rows.map((player) => `${player.name} ${player.coins}`).join(" · ")}
+                  </span>
+                </div>
+                <strong className="verlauf__party-result">{party.winnerCoins} Taler</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {finishedDuels.length > 0 ? (
         <section className="verlauf__duels" aria-label="Koch-Duelle">
@@ -117,7 +145,7 @@ export default async function HistoryPage({
         </section>
       ) : null}
 
-      {view.days.length === 0 && finishedDuels.length === 0 ? (
+      {view.days.length === 0 && finishedDuels.length === 0 && parties.length === 0 ? (
         <p className="verlauf__empty">Keine Erledigungen in diesem Zeitraum.</p>
       ) : view.days.length === 0 ? null : (
         <ol className="verlauf__days">

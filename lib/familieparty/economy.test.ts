@@ -302,7 +302,7 @@ describe("FamilieParty – Wetten", () => {
   it("gibt unter fünf Talern einen Trost-Taler", () => {
     let room = newRoom(4);
     room.coins[selina.id] = 2;
-    room = startFamiliePartyMinigame(room, "audi", T + 10, () => 0.99);
+    room = startFamiliePartyMinigame(room, "audi", T + 10, () => 0.99, "feld", "labor-mix");
     room.minigame!.awards[selina.id] = 0;
     room = advanceFamilieParty(room, T + 10 + FAMILIE_PARTY_BET_WINDOW_MS);
     room = advanceFamilieParty(room, room.minigame!.endsAt);

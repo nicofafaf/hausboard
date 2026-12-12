@@ -2014,12 +2014,17 @@ export function startFamiliePartyMinigame(
   if (room.minigame || room.duel) return room;
   const history = [...(room.minigameHistory ?? [])];
   if (history.length >= FAMILY_MINIGAME_IDS.length) history.length = 0;
+  const setup = minigameSetup(room, random);
+  // Nur Spiele, die den Modus können: Team und Duell brauchen ein gemeinsames
+  // Ergebnis. Karte 01 und 04 sind freie Karten und bleiben im FFA-Pool.
+  const poolIds = setup.mode === "ffa"
+    ? FAMILY_MINIGAME_ACTIVE_IDS
+    : FAMILY_MINIGAME_ACTIVE_IDS.filter((id) => familyMinigameMetaFor(id).duelCapable);
   const choiceEnabled = options.choice ?? false;
   const choiceIds = choiceEnabled
-    ? pickFamilyMinigameChoices(history, random, FAMILY_MINIGAME_ACTIVE_IDS)
+    ? pickFamilyMinigameChoices(history, random, poolIds)
     : [];
-  const gameId = forcedGameId ?? choiceIds[0] ?? pickFamilyMinigame(history, random);
-  const setup = minigameSetup(room, random);
+  const gameId = forcedGameId ?? choiceIds[0] ?? pickFamilyMinigame(history, random, poolIds);
   const offer = options.practice ?? false;
   const runStart = now + (choiceEnabled ? FAMILY_MINIGAME_CHOICE_MS : 0) + (offer ? FAMILY_MINIGAME_OFFER_MS : 0);
   const started = startFamilyMinigameRun(

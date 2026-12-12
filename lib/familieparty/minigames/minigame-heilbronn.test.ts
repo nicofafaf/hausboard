@@ -29,6 +29,7 @@ const B: FamilyMinigamePlayer = { id: "p:bert", name: "Bert" };
 const C: FamilyMinigamePlayer = { id: "p:cleo", name: "Cleo" };
 const D: FamilyMinigamePlayer = { id: "p:dino", name: "Dino" };
 const ALL = [A, B, C, D];
+const SCENE_GAMES = FAMILY_MINIGAME_ACTIVE_IDS.filter((id) => !id.startsWith("karte-"));
 
 function start(id: FamilyMinigameId, practice = false) {
   return startFamilyMinigameRun(id, ALL, T, () => 0.37, 1, { practice });
@@ -38,7 +39,7 @@ function send(run: FamilyMinigameRun, playerId: string, input: FamilyMinigameInp
   return applyFamilyMinigameInput(run, playerId, input, at);
 }
 
-describe("FamilieParty – sechs Heilbronn-Spiele", () => {
+describe("FamilieParty – acht aktive Spiele", () => {
   beforeEach(() => resetFamilyPartyRecords());
 
   it("bleibt bei sechs aktiven Spielen und behält die alten Module als Rückfall", () => {
@@ -49,6 +50,8 @@ describe("FamilieParty – sechs Heilbronn-Spiele", () => {
       "boot-parcours",
       "turm-blick",
       "labor-mix",
+      "karte-01-hafen-blitz",
+      "karte-04-neckarturm-wie-weit",
     ]);
     for (const id of FAMILY_MINIGAME_ACTIVE_IDS) {
       expect(FAMILY_MINIGAME_MODULES[id], id).toBeDefined();
@@ -77,22 +80,30 @@ describe("FamilieParty – sechs Heilbronn-Spiele", () => {
       "boot-parcours": 45_000,
       "turm-blick": 30_000,
       "labor-mix": 40_000,
+      "karte-01-hafen-blitz": 8_000,
+      "karte-04-neckarturm-wie-weit": 10_000,
     };
     for (const id of FAMILY_MINIGAME_ACTIVE_IDS) {
       const w = start(id);
       expect(w.run.players, id).toHaveLength(4);
       expect(w.endsAt - w.countdownEndsAt, id).toBe(dauer[id]);
       const tv = familyMinigameTv(w.run, w.countdownEndsAt + 100);
-      expect(tv.scene, id).not.toBeNull();
-      expect(tv.scene!.rows, id).toHaveLength(4);
+      if (id.startsWith("karte-")) {
+        // Die beiden Neckar-Karten zeigen ihre Aufgabe als Kartenraster,
+        // nicht als Heilbronn-Bühne.
+        expect(tv.scene, id).toBeFalsy();
+      } else {
+        expect(tv.scene, id).not.toBeNull();
+        expect(tv.scene!.rows, id).toHaveLength(4);
+      }
       const phone = familyMinigamePhone(w.run, A.id, w.countdownEndsAt + 100);
       expect(phone, id).not.toBeNull();
       expect(phone!.gameId, id).toBe(id);
     }
   });
 
-  it("spielt jedes Spiel mit vier Personen bis zur Auswertung durch", () => {
-    for (const id of FAMILY_MINIGAME_ACTIVE_IDS) {
+  it("spielt die sechs Bühnen-Spiele mit vier Personen bis zur Auswertung durch", () => {
+    for (const id of SCENE_GAMES) {
       const w = start(id);
       const state = w.run.state as unknown as {
         windows: number[];
@@ -227,8 +238,15 @@ describe("FamilieParty – sechs Heilbronn-Spiele", () => {
   });
 
   it("läuft auch ohne Partie als Einzelspiel", () => {
-    expect(SOLO_GAMES.map((game) => game.id)).toEqual(FAMILY_MINIGAME_ACTIVE_IDS);
-    for (const id of FAMILY_MINIGAME_ACTIVE_IDS) {
+    expect(SOLO_GAMES.map((game) => game.id)).toEqual([
+      "zweirad-gang",
+      "schleuse-waerter",
+      "glocken-takt",
+      "boot-parcours",
+      "turm-blick",
+      "labor-mix",
+    ]);
+    for (const { id } of SOLO_GAMES) {
       const run = startSoloRun(id, A, T);
       expect(run.players, id).toHaveLength(1);
       expect(soloPhone(run, A.id, run.countdownEndsAt + 100), id).not.toBeNull();

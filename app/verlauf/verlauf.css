@@ -74,6 +74,7 @@
   color: #f4e4af;
 }
 
+.verlauf__parties,
 .verlauf__duels {
   display: grid;
   gap: 8px;
@@ -83,6 +84,7 @@
   background: rgba(201, 162, 39, 0.05);
 }
 
+.verlauf__parties-head,
 .verlauf__duels-head {
   display: flex;
   align-items: baseline;
@@ -90,6 +92,7 @@
   gap: 12px;
 }
 
+.verlauf__parties-head h2,
 .verlauf__duels-head h2 {
   margin: 0;
   color: #e7ce7b;
@@ -98,6 +101,7 @@
   letter-spacing: 0.04em;
 }
 
+.verlauf__parties-head a,
 .verlauf__duels-head a {
   min-height: 40px;
   display: inline-flex;
@@ -106,6 +110,7 @@
   font-size: 14px;
 }
 
+.verlauf__parties ul,
 .verlauf__duels ul {
   display: grid;
   gap: 4px;
@@ -114,18 +119,54 @@
   list-style: none;
 }
 
+.verlauf__parties li,
 .verlauf__duels li {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
   gap: 4px 10px;
   padding: 8px 0;
   border-top: 1px solid rgba(242, 239, 233, 0.08);
 }
 
+.verlauf__parties li:first-child,
 .verlauf__duels li:first-child {
   border-top: 0;
   padding-top: 0;
 }
+
+.verlauf__party-date {
+  color: rgba(242, 239, 233, 0.42);
+  font-size: 13px;
+  padding-top: 2px;
+  white-space: nowrap;
+}
+
+.verlauf__party-main {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.verlauf__party-main p {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 15px;
+}
+
+.verlauf__party-main span {
+  overflow: hidden;
+  color: rgba(242, 239, 233, 0.52);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verlauf__party-result {
+  color: #e7ce7b;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
 
 .verlauf__duel-date {
   color: rgba(242, 239, 233, 0.42);
@@ -272,6 +313,12 @@
   .verlauf__detail,
   .verlauf__points,
   .verlauf__empty,
+  .verlauf__parties-head h2,
+  .verlauf__parties-head a,
+  .verlauf__party-date,
+  .verlauf__party-main p,
+  .verlauf__party-main span,
+  .verlauf__party-result,
   .verlauf__duels-head h2,
   .verlauf__duels-head a,
   .verlauf__duel-date,
@@ -282,8 +329,9 @@
     line-height: 1.35;
   }
 
+  .verlauf__parties li,
   .verlauf__duels li {
-    grid-template-columns: 72px minmax(0, 1fr) auto;
+    grid-template-columns: 150px minmax(0, 1fr) auto;
     padding: 12px 0;
   }
 
@@ -328,5 +376,20 @@
   .verlauf__side {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .verlauf__parties li,
+  .verlauf__duels li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .verlauf__party-date,
+  .verlauf__duel-date {
+    grid-column: 1 / -1;
+  }
+
+  .verlauf__party-main span,
+  .verlauf__duel-main span {
+    white-space: normal;
   }
 }

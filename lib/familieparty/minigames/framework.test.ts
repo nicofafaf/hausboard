@@ -91,7 +91,7 @@ describe("FamilieParty – Minispiel-Gerüst", () => {
     expect(catalog).toHaveLength(FAMILY_MINIGAME_IDS.length);
     expect(catalog.map((entry) => entry.id)).toEqual(FAMILY_MINIGAME_IDS);
     expect(new Set(catalog.map((entry) => entry.id)).size).toBe(FAMILY_MINIGAME_IDS.length);
-    expect(FAMILY_MINIGAME_ACTIVE_IDS).toHaveLength(6);
+    expect(FAMILY_MINIGAME_ACTIVE_IDS).toHaveLength(8);
     for (const entry of catalog) {
       expect(entry.title.length).toBeGreaterThan(2);
       expect(entry.description.length).toBeGreaterThan(10);
@@ -146,7 +146,7 @@ describe("FamilieParty – Minispiel-Gerüst", () => {
     expect(Object.values(evaluation.awards).reduce((sum, value) => sum + value, 0)).toBe(17);
   });
 
-  it("wählt sechs Heilbronn-Spiele ohne Wiederholung und beginnt danach einen neuen Zyklus", () => {
+  it("wählt alle aktiven Spiele ohne Wiederholung und beginnt danach einen neuen Zyklus", () => {
     const used = FAMILY_MINIGAME_ACTIVE_IDS.slice(0, 5);
     expect(pickFamilyMinigame(used, () => 0)).toBe(FAMILY_MINIGAME_ACTIVE_IDS[5]);
     expect(pickFamilyMinigame([...FAMILY_MINIGAME_ACTIVE_IDS], () => 0)).toBe(FAMILY_MINIGAME_ACTIVE_IDS[0]);
@@ -154,7 +154,13 @@ describe("FamilieParty – Minispiel-Gerüst", () => {
     for (let index = 0; index < FAMILY_MINIGAME_ACTIVE_IDS.length; index += 1) {
       seen.add(pickFamilyMinigame([...seen], () => 0));
     }
-    expect(seen.size).toBe(6);
+    expect(seen.size).toBe(FAMILY_MINIGAME_ACTIVE_IDS.length);
+  });
+
+  it("enthält die zwei zusätzlichen Katalogkarten", () => {
+    expect(FAMILY_MINIGAME_ACTIVE_IDS).toContain("karte-01-hafen-blitz");
+    expect(FAMILY_MINIGAME_ACTIVE_IDS).toContain("karte-04-neckarturm-wie-weit");
+    expect(FAMILY_MINIGAME_ACTIVE_IDS).toHaveLength(8);
   });
 });
 

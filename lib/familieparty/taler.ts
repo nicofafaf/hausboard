@@ -3,9 +3,11 @@
  * angemeldeten Familienmitglied seine Taler einmalig gut. Gäste, Zuschauer und
  * TV bekommen nichts. Pro Person und Woche sind höchstens 100 Taler drin.
  */
+import type { Prisma } from "@prisma/client";
 import { prisma } from "../db";
 import { todayKey, weekKeyOf } from "../date";
 import type { FamiliePartyRoom } from "../games/types";
+import { familyPartyId, partyHistoryForRoom } from "./history";
 
 export const PARTY_TALER_CAP = 100;
 
@@ -40,8 +42,26 @@ export async function creditPartyTaler(room: FamiliePartyRoom): Promise<PartyTal
   if (room.game !== "familieparty" || !room.finished) return [];
   // Die Startzeit trennt auch eine später wiederverwendete Raumkennung von der
   // alten Partie.
-  const partyId = `${room.code}:${Math.trunc(room.createdAt ?? 0)}`;
+  const partyId = familyPartyId(room);
   if (settled.has(partyId)) return [];
+
+  // Der Verlauf ist sichtbar und unabhängig von der Kasse: Auch eine Partie
+  // ohne Familienkonto bleibt als Ergebnis erhalten. Die eindeutige Partie-ID
+  // macht den Aufruf idempotent.
+  const history = partyHistoryForRoom(room);
+  const historyRows = history.rows as unknown as Prisma.InputJsonValue;
+  await prisma.familiePartyHistory.upsert({
+    where: { partyId },
+    create: { ...history, rows: historyRows },
+    update: {
+      playedAt: history.playedAt,
+      rounds: history.rounds,
+      winnerId: history.winnerId,
+      winnerName: history.winnerName,
+      winnerCoins: history.winnerCoins,
+      rows: historyRows,
+    },
+  });
 
   const familyPlayers = room.players.filter(
     (player) => !player.guest && player.id.startsWith("p:"),

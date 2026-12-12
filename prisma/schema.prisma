@@ -726,6 +726,23 @@ model TalerEntry {
   @@index([accountId, createdAt])
 }
 
+/// Eine beendete FamilieParty für den sichtbaren Verlauf. Die Partie-ID ist
+/// eindeutig, damit ein zweiter Aufruf keinen zweiten Eintrag erzeugt.
+model FamiliePartyHistory {
+  id          String   @id @default(cuid())
+  partyId     String   @unique
+  playedAt    DateTime
+  rounds      Int
+  winnerId    String?
+  winnerName  String
+  winnerCoins Int      @default(0)
+  /// Alle Personen mit ihrem Talerstand: [{ personId, name, coins }].
+  rows        Json
+  createdAt   DateTime @default(now())
+
+  @@index([playedAt])
+}
+
 model OnUseRequest {
   id                  String    @id @default(cuid())
   taskId              String
