@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { klangStarten, rissStarten, spieleKlang, type RissKlang } from "@/components/familieparty/klang-spiel";
+import PackFoil from "./PackFoil";
 import { PACK_TIERS, type PackTier } from "@/lib/packs/tiers";
 import {
   TEAR_SNAP_AT,
@@ -52,18 +53,6 @@ const STAGE_WORD: Record<string, string> = {
   gold: "Goldstück",
 };
 
-/** Zackenlinie quer über das Pack: y ist der Riss-Stand von 0 bis 1. */
-function tearPath(progress: number): string {
-  const base = Math.max(1.5, Math.min(96, progress * 100));
-  const points: string[] = [`M 0 ${base.toFixed(2)}`];
-  for (let index = 1; index <= 20; index += 1) {
-    const x = index * 5;
-    const offset = index % 2 === 0 ? 1.6 : -1.6;
-    points.push(`L ${x} ${(base + offset).toFixed(2)}`);
-  }
-  return points.join(" ");
-}
-
 export default function PackLibrary({ library }: { library: PackLibraryView }) {
   const router = useRouter();
   const items = library.items;
@@ -73,7 +62,6 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
   const [result, setResult] = useState<OpenedPack | null>(null);
   const [revealed, setRevealed] = useState(0);
   const [sessionCode, setSessionCode] = useState<string | null>(null);
-  const [dustKey, setDustKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const drag = useRef<{ id: number; x: number; y: number; started: number; lastNotch: number } | null>(null);
   const packRef = useRef<HTMLDivElement | null>(null);
@@ -155,7 +143,6 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
   useEffect(() => {
     if (notches > notchRef.current) {
       notchRef.current = notches;
-      setDustKey((value) => value + 1);
       if (tonErlaubt()) spieleKlang("schritt", notches);
     } else if (notches < notchRef.current) {
       notchRef.current = notches;
@@ -320,8 +307,6 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
 
   const nextCard = result?.cards[revealed] ?? null;
   const done = result ? revealed >= result.cards.length : false;
-  // Die Lasche ist 30 % hoch; ihre Unterkante bleibt an der Risslinie.
-  const flapShift = Math.max(0, progress * 100 - 30) * (100 / 30);
 
   return (
     <div className={`packs${phase === "karten" ? " has-result" : ""}`} onKeyDown={onKeyDown}>
@@ -376,50 +361,14 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
         >
-          <div className="pack__foil" aria-hidden />
-          <div className="pack__body">
-            <span className="pack__brand">HausBoard Küche</span>
-            <strong className="pack__label">{item.name} Pack</strong>
-            <span className="pack__line">{item.line}</span>
-            <span className="pack__meta">
-              {item.serial} · {item.dateLabel}
-            </span>
-            <span className="pack__count">{item.progressText}</span>
-          </div>
-
-          <svg className="pack__tear" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-            <path d={`${tearPath(progress)} L 100 0 L 0 0 Z`} className="pack__tear-inside" />
-            <path d={tearPath(progress)} className="pack__tear-edge" />
-          </svg>
-
-          <div className="pack__flap" style={{ transform: `translateY(${flapShift}%) rotateX(${progress * 16}deg)` }}>
-            <span className="pack__emboss" aria-hidden>
-              {item.mark}
-            </span>
-            <span className="pack__grip" aria-hidden>
-              <i />
-            </span>
-          </div>
-
-          <div className="pack__notches" aria-hidden>
-            {Array.from({ length: 7 }, (_, notch) => (
-              <span key={notch} className={notch < notches ? "is-open" : ""} />
-            ))}
-          </div>
-
-          <div className="pack__dust" key={dustKey} aria-hidden>
-            {Array.from({ length: 10 }, (_, particle) => (
-              <i key={particle} style={{ "--i": particle } as React.CSSProperties} />
-            ))}
-          </div>
-
-          {phase === "offen" ? (
-            <div className="pack__opening" aria-hidden>
-              {Array.from({ length: 7 }, (_, slot) => (
-                <span key={slot} style={{ "--slot": slot } as React.CSSProperties} />
-              ))}
-            </div>
-          ) : null}
+          <PackFoil
+            tier={item.tier}
+            serial={item.serial}
+            dateLabel={item.dateLabel}
+            owned={item.owned}
+            phase={phase}
+            progress={progress}
+          />
         </div>
 
         <div className="packs__side">

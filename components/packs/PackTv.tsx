@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { PackSessionState } from "@/lib/packs/session";
+import PackFoil from "./PackFoil";
 
 const TIER_WORD: Record<string, string> = {
   bronze: "Bronze",
@@ -127,24 +128,20 @@ export default function PackTv({ code }: { code: string }) {
       </header>
 
       <section className="packtv__stage" aria-label="Pack am TV">
-        <div className={`packtv__pack packtv__pack--${state.tier}`} style={{ "--p": state.progress } as React.CSSProperties}>
-          <span className="packtv__brand">HausBoard Küche</span>
-          <span className="packtv__serial">{state.serial}</span>
-          <strong className="packtv__name">{state.tier} Pack</strong>
-          <span className="packtv__line">Sieben Karten · kein Einsatz</span>
-          <div className="packtv__flap" style={{ transform: `translateY(${flapShift}%)` }} aria-hidden />
-          <div className="packtv__rip" aria-hidden>
-            <span style={{ height: `${percent}%` }} />
-          </div>
-          <p className="packtv__percent" aria-live="polite">
-            {percent} Prozent
-          </p>
-          <div className="packtv__notches" aria-hidden>
-            {Array.from({ length: 7 }, (_, notch) => (
-              <i key={notch} className={notch < notches ? "is-open" : ""} />
-            ))}
-          </div>
+        <div className="packtv__foil">
+          <PackFoil
+            variant="tv"
+            tier={state.tier}
+            serial={state.serial}
+            dateLabel={new Date().toLocaleDateString("de-DE")}
+            owned={0}
+            phase={state.phase}
+            progress={progress}
+          />
         </div>
+        <p className="packtv__percent" aria-live="polite">
+          {percent} Prozent · {notches} von 7 Kerben
+        </p>
       </section>
     </main>
   );

@@ -39,3 +39,16 @@
 
 - Zweiter Aufruf von `/packs` nach einem fertigen Pack startet wieder bei
   `phase=zu`, Fortschritt 0, Knopf aktiv.
+
+## Folie (Runde T)
+
+- `components/packs/PackFoil.tsx` ist die einzige Folie für Handy und TV.
+  Alles SVG: Crimp mit Zacken und Kerbe, Emblem je Tier im Guilloche-Ring,
+  Doppelrand mit Zierwinkeln, Guilloche und Mikropunkte, Seriennummer, Datum,
+  sieben Marken, Metallkanten, Perforation.
+- Schrift steht in Nutzeinheiten des viewBox 300 × 400. Am TV (380 px breit)
+  sind 23 Einheiten 29,1 px, 34 Einheiten 43,1 px.
+- Glanz: 1400 ms beim Laden, danach bei Berührung (900 ms) und am Finger
+  über `--p`. Beim Ziehen wächst die Folie auf 1,02.
+- Der Riss läuft von y 40 bis 372; darunter liegt eine dunkle Innenfläche
+  mit Messingkante und feinem Raster.
