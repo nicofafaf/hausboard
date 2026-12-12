@@ -9,7 +9,6 @@ import { familyMinigameMeta } from "@/lib/familieparty/minigames/catalog";
 import { useRoom } from "../spiele/useRoom";
 import {
   familiepartyChoiceAction,
-  familiepartyPracticeAction,
   familiepartyTvJunctionAction,
   familiepartyTvSeatAction,
   familiepartyTvZollAction,
@@ -721,6 +720,14 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
       </header>
       )}
 
+      {fp.lastCard && fp.lastField?.card ? (
+        <div className="fp-event-banner" aria-live="polite">
+          <span>Ereigniskarte</span>
+          <strong>{fp.lastCard.title}</strong>
+          <small>{fp.lastCard.text}</small>
+        </div>
+      ) : null}
+
       {inPractice && !game.tv?.sluice ? (
         <p className="fp-practice-band" role="status">
           Übung · zählt nicht
@@ -868,18 +875,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
             <p className="fp-game__hint">Trefferquote: {game.practice.result.hitRate}</p>
           ) : null}
           <p className="fp-game__detail">{game.practice.result.goal}</p>
-          <form action={familiepartyPracticeAction} className="fp-practice-offer__buttons">
-            <input type="hidden" name="code" value={code} />
-            <button type="submit" name="action" value="nochmal" className="btn btn--quiet">
-              Nochmal üben
-            </button>
-            {game.practice.canContinue ? (
-              <button type="submit" name="action" value="weiter" className="btn">
-                Jetzt echt spielen
-              </button>
-            ) : null}
-          </form>
-          <p className="fp-game__hint">„Weiter“ bestätigt die Gastgeber-Person am TV.</p>
+          <p className="fp-game__hint">Weiter bestätigt die Gastgeber-Person am Handy.</p>
         </div>
       ) : null}
 

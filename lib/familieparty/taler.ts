@@ -114,17 +114,20 @@ export async function creditPartyTaler(room: FamiliePartyRoom): Promise<PartyTal
           },
         });
         if (credited > 0) {
+          // Das Konto zuerst: TalerEntry hat einen Fremdschlüssel darauf. Auf
+          // einer frischen Datenbank ohne Starthaben fehlt die Zeile sonst und
+          // die ganze Gutschrift scheitert mit P2003.
+          await tx.talerAccount.upsert({
+            where: { id: "haushalt" },
+            create: { id: "haushalt", balance: credited },
+            update: { balance: { increment: credited } },
+          });
           await tx.talerEntry.create({
             data: {
               amount: credited,
               reason: `FamilieParty ${partyId}`,
               ref: `party:${partyId}:${personId}`,
             },
-          });
-          await tx.talerAccount.upsert({
-            where: { id: "haushalt" },
-            create: { id: "haushalt", balance: credited },
-            update: { balance: { increment: credited } },
           });
         }
         already.set(personId, (already.get(personId) ?? 0) + credited);

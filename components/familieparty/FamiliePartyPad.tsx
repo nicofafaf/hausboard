@@ -19,6 +19,7 @@ import {
   familiepartyJunctionAction,
   familiepartyMinigameAction,
   familiepartyMinigameInputAction,
+  familiepartyPracticeAction,
   familiepartyRollAction,
   familiepartyUseItemAction,
   familiepartySkipAction,
@@ -698,11 +699,13 @@ function MinigamePanel({
   code,
   meId,
   now,
+  isHost,
 }: {
   fp: PublicFamiliePartyState;
   code: string;
   meId: string;
   now: number;
+  isHost: boolean;
 }) {
   const game = fp.minigame;
   const clock = useClock(game?.status === "lauf" || game?.status === "uebung");
@@ -769,9 +772,21 @@ function MinigamePanel({
             <p className="gamepad__hint">Trefferquote: {game.practice.result.hitRate}</p>
           ) : null}
           <p className="gamepad__hint">{game.practice.result.goal}</p>
-          <a className="btn btn--quiet" href="#tv">
-            Weiter am TV
-          </a>
+          {isHost ? (
+            <form action={familiepartyPracticeAction} className="fp-practice-offer__buttons">
+              <input type="hidden" name="code" value={code} />
+              <button type="submit" name="action" value="nochmal" className="btn btn--quiet">
+                Nochmal üben
+              </button>
+              {game.practice.canContinue ? (
+                <button type="submit" name="action" value="weiter" className="btn">
+                  Jetzt echt spielen
+                </button>
+              ) : null}
+            </form>
+          ) : (
+            <p className="gamepad__hint">Weiter bestätigt die Gastgeber-Person am Handy.</p>
+          )}
         </div>
       ) : game.status === "auswahl" ? (
         game.chooserId === meId ? (
@@ -1423,7 +1438,7 @@ export default function FamiliePartyPad({
         {fp.lastEvent}
       </p>
 
-      {fp.minigame ? <MinigamePanel fp={fp} code={code} meId={meId} now={room.now} /> : null}
+      {fp.minigame ? <MinigamePanel fp={fp} code={code} meId={meId} now={room.now} isHost={isHost} /> : null}
       {room.phase === "gabelung" && !busy ? <JunctionPanel fp={fp} code={code} meId={meId} /> : null}
 
       {!busy && room.phase === "wurf" ? (

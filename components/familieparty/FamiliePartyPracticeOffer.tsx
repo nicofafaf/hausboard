@@ -42,13 +42,27 @@ export default function FamiliePartyPracticeOffer({
   if (!visible) return null;
   const game = practiceGame(gameId);
 
+  // Der TV zeigt nur das Angebot. Die Entscheidung gehört ans Handy: Ein
+  // TV-Konto darf keine Familien-Aktion auslösen, sonst landet die Bühne auf
+  // „Kein Zugang“ und die Übung fällt aus.
+  if (view === "tv") {
+    return (
+      <div className="fp-practice-offer" aria-label="Angebot: erst üben">
+        <div>
+          <strong>{game.title} zuerst üben?</strong>
+          <p>Entscheidung am Handy: Üben oder Kenne ich. Ohne Wetten, Taler oder Rekord.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="fp-practice-offer" aria-label="Angebot: erst üben">
       <div>
         <strong>{game.title} zuerst üben?</strong>
         <p>
-          {view === "tv" ? "Gemeinsam auf der Bühne" : "Gleiche Bühne, gleiche Zeit"}: eine echte
-          Übungsrunde ohne Wetten, Taler oder Rekord. Sechs Sekunden Entscheidung.
+          Gleiche Bühne, gleiche Zeit: eine echte Übungsrunde ohne Wetten, Taler
+          oder Rekord. Sechs Sekunden Entscheidung.
         </p>
       </div>
       <form ref={formRef} action={familiepartyPracticeAction} className="fp-practice-offer__buttons">

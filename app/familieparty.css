@@ -4224,6 +4224,34 @@
   font-size: 16px;
   color: #c9a227;
 }
+/* Die Ereigniskarte bleibt sichtbar, auch wenn das Feld sofort ein Minispiel öffnet. */
+.fp-event-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  align-items: baseline;
+  margin: 8px 0 0;
+  padding: 10px 16px;
+  border: 1px solid #c9a227;
+  border-radius: 10px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1.2;
+}
+.fp-event-banner span {
+  color: #9aa3ad;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fp-event-banner strong {
+  color: #f2efe9;
+}
+.fp-event-banner small {
+  color: #c9a227;
+}
+
 .fp-rail__card {
   margin-top: 10px;
   padding: 10px 12px;
