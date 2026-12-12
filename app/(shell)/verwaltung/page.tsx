@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import AdminPanel from "@/components/admin/AdminPanel";
 import TaskManager from "@/components/admin/TaskManager";
 import DetailPage from "@/components/shell/DetailPage";
@@ -21,6 +22,8 @@ export const metadata = { title: "Einrichten · HausBoard" };
 export default async function AdminPage() {
   const viewer = await requireHouseholdPage();
   const admin = isAdmin(viewer);
+  // Der Admin richtet alles unter /verwalten ein; ein zweiter Weg bleibt nicht.
+  if (admin) redirect("/verwalten");
 
   const [people, tasks, areas, phraseStatus, securityUnlocked, snapshot] = await Promise.all([
     listPeople(),

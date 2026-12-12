@@ -1,0 +1,227 @@
+"use client";
+
+import { useRef, useState } from "react";
+import TaskManager, { type ManagerPerson, type ManagerTask } from "@/components/admin/TaskManager";
+import PersonSheet from "./PersonSheet";
+import RoomSheet from "./RoomSheet";
+import type { ManagePersonRow, ManageRoomRow } from "@/lib/verwalten/model";
+import { accessSentence } from "@/lib/verwalten/model";
+
+interface Props {
+  people: ManagePersonRow[];
+  rooms: ManageRoomRow[];
+  tasks: ManagerTask[];
+  taskPeople: ManagerPerson[];
+  viewer: { personId: string; role: "ADMIN" };
+  access: { name: string; hasCode: boolean }[];
+}
+
+const BLOCKS = ["Personen", "Räume", "Aufgaben", "Zugang"];
+
+/**
+ * Vier Blöcke als Karussell: Wischen zeigt den nächsten. Kopf und Hauptaktion
+ * jedes Blocks bleiben stehen, nur der Inhalt darunter rollt.
+ */
+export default function VerwaltenDeck({
+  people,
+  rooms,
+  tasks,
+  taskPeople,
+  viewer,
+  access,
+}: Props) {
+  const track = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const [personSheet, setPersonSheet] = useState<ManagePersonRow | "neu" | null>(null);
+  const [roomSheet, setRoomSheet] = useState<ManageRoomRow | "neu" | null>(null);
+  const [accessOpen, setAccessOpen] = useState(false);
+
+  const activeTasks = tasks.filter((task) => !task.archived).length;
+
+  const onScroll = () => {
+    const node = track.current;
+    if (!node) return;
+    const width = node.clientWidth || 1;
+    setIndex(Math.max(0, Math.min(BLOCKS.length - 1, Math.round(node.scrollLeft / width))));
+  };
+
+  return (
+    <div className="vw">
+      <div
+        className="vw__track"
+        ref={track}
+        onScroll={onScroll}
+        role="group"
+        aria-label="Verwalten"
+      >
+        <section className="vw__block" aria-label="Personen">
+          <header className="vw__head">
+            <div>
+              <h2 className="vw__title">Personen</h2>
+              <p className="vw__count">{people.length} im Haushalt</p>
+            </div>
+            <button
+              type="button"
+              className="vwbtn vwbtn--primary"
+              onClick={() => setPersonSheet("neu")}
+            >
+              Person
+            </button>
+          </header>
+          <div className="vw__body">
+            <ul className="vw__list">
+              {people.map((person) => (
+                <li key={person.id}>
+                  <button
+                    type="button"
+                    className="vwrow"
+                    onClick={() => setPersonSheet(person)}
+                  >
+                    <span className="vwrow__avatar" aria-hidden>
+                      {person.photo ? (
+                        <img src={person.photo} alt="" />
+                      ) : (
+                        person.name.slice(0, 1).toUpperCase()
+                      )}
+                    </span>
+                    <span className="vwrow__main">
+                      <span className="vwrow__name">{person.name}</span>
+                      <span className="vwrow__meta">
+                        {person.role === "ADMIN"
+                          ? "Admin"
+                          : person.role === "FAMILY"
+                            ? "Familie"
+                            : person.role === "FRIEND"
+                              ? "Freund"
+                              : person.role}
+                        {" · "}
+                        {Math.round(person.points)} / {Math.round(person.expectation)} Punkte
+                      </span>
+                    </span>
+                    <span className="vwrow__chev" aria-hidden>
+                      ›
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="vw__block" aria-label="Räume">
+          <header className="vw__head">
+            <div>
+              <h2 className="vw__title">Räume</h2>
+              <p className="vw__count">{rooms.length} Räume</p>
+            </div>
+            <button type="button" className="vwbtn vwbtn--primary" onClick={() => setRoomSheet("neu")}>
+              Raum
+            </button>
+          </header>
+          <div className="vw__body">
+            <ul className="vw__list">
+              {rooms.map((room) => (
+                <li key={room.id}>
+                  <button
+                    type="button"
+                    className="vwrow vwrow--plain"
+                    onClick={() => setRoomSheet(room)}
+                  >
+                    <span className="vwrow__main">
+                      <span className="vwrow__name">{room.name}</span>
+                      <span className="vwrow__meta">
+                        {room.taskCount === 1 ? "1 Aufgabe" : `${room.taskCount} Aufgaben`}
+                        {" · "}
+                        {room.type === "PRIVATE" ? "privat" : "gemeinsam"}
+                      </span>
+                    </span>
+                    <span className="vwrow__chev" aria-hidden>
+                      ›
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="vw__block" aria-label="Aufgaben">
+          <header className="vw__head">
+            <div>
+              <h2 className="vw__title">Aufgaben</h2>
+              <p className="vw__count">{activeTasks} Aufgaben</p>
+            </div>
+          </header>
+          <div className="vw__body vw__body--manage">
+            <TaskManager
+              compactAreas
+              areas={rooms.map((room) => ({
+                id: room.id,
+                name: room.name,
+                floor: room.floor,
+                type: room.type === "PRIVATE" ? "PRIVATE" : "SHARED",
+                ownerIds: room.ownerIds,
+              }))}
+              tasks={tasks}
+              people={taskPeople}
+              viewer={viewer}
+            />
+          </div>
+        </section>
+
+        <section className="vw__block" aria-label="Zugang">
+          <header className="vw__head">
+            <div>
+              <h2 className="vw__title">Zugang</h2>
+              <p className="vw__count">
+                {access.filter((person) => person.hasCode).length} mit Code
+              </p>
+            </div>
+            <button
+              type="button"
+              className="vwbtn vwbtn--primary"
+              aria-expanded={accessOpen}
+              onClick={() => setAccessOpen((open) => !open)}
+            >
+              Code ändern
+            </button>
+          </header>
+          <div className="vw__body">
+            <p className="vw__sentence">{accessSentence(access)}</p>
+            <p className="vw__note">Codes siehst du nirgends – auch du nicht.</p>
+            {accessOpen ? (
+              <div className="vw__access">
+                <p className="vw__note">
+                  Den eigenen Code ändert jede Person selbst: Einstellungen → Dein Code.
+                  Codes werden hier nie angezeigt und nie geändert.
+                </p>
+                <a className="vwbtn" href="/einstellungen">
+                  Einstellungen
+                </a>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      </div>
+
+      <div className="vw__dots" aria-hidden>
+        {BLOCKS.map((label, dot) => (
+          <span key={label} className={`vw__dot${dot === index ? " is-on" : ""}`} />
+        ))}
+      </div>
+
+      {personSheet ? (
+        <PersonSheet
+          person={personSheet === "neu" ? null : personSheet}
+          onClose={() => setPersonSheet(null)}
+        />
+      ) : null}
+      {roomSheet ? (
+        <RoomSheet
+          room={roomSheet === "neu" ? null : roomSheet}
+          onClose={() => setRoomSheet(null)}
+        />
+      ) : null}
+    </div>
+  );
+}

@@ -27,13 +27,14 @@ const HOUSEHOLD_MORE: NavItem[] = [
   { href: "/verwaltung", label: "Einrichten", group: "more" },
 ];
 
+// Der Admin richtet alles an einer Stelle ein: Personen, Räume, Aufgaben,
+// Zugang. „Personen“ und „Einrichten“ stehen deshalb nicht mehr daneben.
 const ADMIN_MORE: NavItem[] = [
   { href: "/woche", label: "Woche", group: "more" },
   { href: "/verlauf", label: "Verlauf", group: "more" },
   { href: "/einkauf", label: "Einkauf", group: "more" },
   { href: "/muell", label: "Müll", group: "more" },
-  { href: "/personen", label: "Personen", group: "more" },
-  { href: "/verwaltung", label: "Einrichten", group: "more" },
+  { href: "/verwalten", label: "Verwalten", group: "more" },
 ];
 
 /** Familie: dieselben fünf Ziele, ohne Personen (nur Admin). */

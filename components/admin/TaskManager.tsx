@@ -55,6 +55,8 @@ interface Props {
   tasks: ManagerTask[];
   people: ManagerPerson[];
   viewer: { personId: string; role: "ADMIN" | "FAMILY" | "FRIEND" | "GUEST" | "TV" };
+  /** In „Verwalten“: Räume haben einen eigenen Block, hier nur Aufgaben. */
+  compactAreas?: boolean;
 }
 
 type Notice = { tone: "ok" | "bad"; text: string };
@@ -121,7 +123,13 @@ function PointsField({
   );
 }
 
-export default function TaskManager({ areas, tasks, people, viewer }: Props) {
+export default function TaskManager({
+  areas,
+  tasks,
+  people,
+  viewer,
+  compactAreas = false,
+}: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -268,7 +276,7 @@ export default function TaskManager({ areas, tasks, people, viewer }: Props) {
 
   return (
     <section className="panel manage">
-      <h2 className="panel__title">Aufgaben &amp; Bereiche</h2>
+      {compactAreas ? null : <h2 className="panel__title">Aufgaben &amp; Bereiche</h2>}
 
       {notice ? (
         <div className={notice.tone === "ok" ? "admin__notice" : "admin__notice admin__notice--bad"}>
@@ -283,9 +291,11 @@ export default function TaskManager({ areas, tasks, people, viewer }: Props) {
         <button type="button" className="btn" onClick={openNewTask} disabled={pending || areas.length === 0}>
           + Aufgabe
         </button>
-        <button type="button" className="btn btn--quiet" onClick={openNewArea} disabled={pending}>
-          + Bereich
-        </button>
+        {compactAreas ? null : (
+          <button type="button" className="btn btn--quiet" onClick={openNewArea} disabled={pending}>
+            + Bereich
+          </button>
+        )}
       </div>
 
       {taskOpen ? (
@@ -544,6 +554,7 @@ export default function TaskManager({ areas, tasks, people, viewer }: Props) {
         </form>
       ) : null}
 
+      {compactAreas ? null : (
       <div className="manage__areas">
         <h3 className="manage__subhead">Bereiche ({areas.length})</h3>
         <ul className="manage__area-list">
@@ -563,6 +574,7 @@ export default function TaskManager({ areas, tasks, people, viewer }: Props) {
           ))}
         </ul>
       </div>
+      )}
 
       <div className="manage__tasks">
         <h3 className="manage__subhead">Aufgaben ({activeTasks.length})</h3>

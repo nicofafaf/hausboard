@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireFamily } from "../auth";
+import { requireAdmin, requireFamily } from "../auth";
 import { publishChange } from "../events";
+import { roomDeleteBlocked } from "../verwalten/model";
 import {
   createAreaRecord,
   createTaskRecord,
@@ -29,6 +30,7 @@ function refresh() {
   publishChange();
   revalidatePath("/", "layout");
   revalidatePath("/verwaltung");
+  revalidatePath("/verwalten");
   revalidatePath("/papierkorb");
 }
 
@@ -231,6 +233,23 @@ export async function updateAreaAction(
   }
 
   await updateAreaRecord(areaId, parsed.value);
+  refresh();
+  return { ok: true };
+}
+
+/** Raum löschen: nur leer. Hängt eine Aufgabe daran, bleibt er stehen. */
+export async function deleteAreaAction(areaId: string): Promise<ManageResult> {
+  await requireAdmin();
+  const area = await prisma.area.findUnique({
+    where: { id: areaId },
+    select: { id: true, _count: { select: { tasks: true } } },
+  });
+  if (!area) return { ok: false, error: "Diesen Raum gibt es nicht." };
+
+  const blocked = roomDeleteBlocked(area._count.tasks);
+  if (blocked) return { ok: false, error: blocked };
+
+  await prisma.area.delete({ where: { id: areaId } });
   refresh();
   return { ok: true };
 }
