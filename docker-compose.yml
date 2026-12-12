@@ -38,9 +38,6 @@ services:
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET fehlt in .env (install.sh erzeugt es)}
       DOMAIN: ${DOMAIN:?DOMAIN fehlt in .env (z. B. 167-233-173-198.sslip.io)}
       TZ: Europe/Berlin
-      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
-      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
-      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:hausboard@localhost}
     expose:
       - "3000"
     volumes:

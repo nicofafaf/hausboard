@@ -15,6 +15,8 @@ import { todayGreeting } from "../tage/days";
 import { isHazardousWaste, wastePickupsOn } from "../haushalt/waste";
 import { ensureWeekPack } from "../wochenpack/store";
 import { getVapidConfig } from "./config";
+import { sendToAbo, type AboRow } from "./abo";
+import { deliverEveningPush, EVENING_RUN_KIND, EVENING_RUN_PERSON } from "./eveningSend";
 import { buildPushDrafts, type PushDraft } from "./notifications";
 import { enabledKinds, isDueAt, normalizeMinute, type PushPrefs } from "./prefs";
 
@@ -35,8 +37,8 @@ export interface PushTickResult {
 
 let vapidReady = false;
 
-function prepareWebPush(): boolean {
-  const config = getVapidConfig();
+async function prepareWebPush(): Promise<boolean> {
+  const config = await getVapidConfig().catch(() => null);
   if (!config) return false;
   if (!vapidReady) {
     webpush.setVapidDetails(config.subject, config.publicKey, config.privateKey);
@@ -45,52 +47,10 @@ function prepareWebPush(): boolean {
   return true;
 }
 
-function errorStatus(error: unknown): number {
-  if (typeof error === "object" && error !== null && "statusCode" in error) {
-    return Number((error as { statusCode?: unknown }).statusCode);
-  }
-  return 0;
-}
-
-async function sendTo(
-  subscription: { id: string; endpoint: string; p256dh: string; auth: string },
-  payload: PushDraft,
-): Promise<boolean> {
-  try {
-    await webpush.sendNotification(
-      {
-        endpoint: subscription.endpoint,
-        keys: { p256dh: subscription.p256dh, auth: subscription.auth },
-      },
-      JSON.stringify(payload),
-      { TTL: 60 * 60 * 4 },
-    );
-    await prisma.pushSubscription
-      .update({
-        where: { id: subscription.id },
-        data: { lastSeenAt: new Date(), lastSuccessAt: new Date(), lastError: null },
-      })
-      .catch(() => undefined);
-    return true;
-  } catch (error) {
-    const status = errorStatus(error);
-    console.warn(
-      `Push nicht zugestellt (${status || "Netzwerk"}):`,
-      subscription.endpoint.slice(0, 60),
-      error instanceof Error ? error.message : error,
-    );
-    if (status === 404 || status === 410) {
-      await prisma.pushSubscription.deleteMany({ where: { id: subscription.id } }).catch(() => undefined);
-    } else {
-      await prisma.pushSubscription
-        .update({
-          where: { id: subscription.id },
-          data: { lastError: `${status || "Netzwerk"}: ${error instanceof Error ? error.message : "Fehler"}`.slice(0, 300) },
-        })
-        .catch(() => undefined);
-    }
-    return false;
-  }
+/** Zustellen und aufräumen liegt in `abo.ts`; hier bleibt nur das Ergebnis. */
+async function sendTo(subscription: AboRow, payload: PushDraft): Promise<boolean> {
+  const result = await sendToAbo(subscription, payload);
+  return result.ok;
 }
 
 /** Testmeldung an genau dieses Gerät. Ergebnis wird ehrlich zurückgegeben. */
@@ -99,7 +59,7 @@ export async function sendTestPush(subscriptionId: string): Promise<{
   status?: number;
   error?: string;
 }> {
-  if (!prepareWebPush()) return { ok: false, error: "VAPID-Schlüssel fehlen." };
+  if (!(await prepareWebPush())) return { ok: false, error: "VAPID-Schlüssel fehlen." };
   const subscription = await prisma.pushSubscription.findUnique({ where: { id: subscriptionId } });
   if (!subscription) return { ok: false, error: "Abo nicht gefunden." };
 
@@ -119,7 +79,7 @@ export async function sendTestPush(subscriptionId: string): Promise<{
 }
 
 export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickResult> {
-  if (!prepareWebPush()) return { sent: 0, failed: 0, reason: "not-configured" };
+  if (!(await prepareWebPush())) return { sent: 0, failed: 0, reason: "not-configured" };
 
   const { dayKey, minuteOfDay } = berlinTime(nowDate);
   const snapshot = await loadSnapshot(dayKey);
@@ -161,6 +121,20 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
     select: { personId: true, person: { select: { name: true } } },
     orderBy: { reportedAt: "asc" },
   });
+
+  // Die Abendnachricht um 19:00 ersetzt die alte Zeile „X Aufgaben offen“.
+  const eveningDone = Boolean(
+    await prisma.pushRun.findUnique({
+      where: {
+        dayKey_kind_personId: {
+          dayKey,
+          kind: EVENING_RUN_KIND,
+          personId: EVENING_RUN_PERSON,
+        },
+      },
+      select: { id: true },
+    }),
+  );
 
   const isSunday = weekdayIndex(dayKey) === 6;
   const weekPack = isSunday ? weekPackFor(tomorrow, snapshot.people, snapshot.pauses) : null;
@@ -228,7 +202,11 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
         daysToday: greeting,
       },
       enabledKinds(prefs),
-    ).filter((draft) => dueNow || draft.kind === "mealpack" || draft.kind === "shopping");
+    ).filter(
+      (draft) =>
+        (dueNow || draft.kind === "mealpack" || draft.kind === "shopping") &&
+        !(eveningDone && draft.kind === "tasks"),
+    );
 
     for (const draft of drafts) {
       const existing = await prisma.pushRun.findUnique({
@@ -262,7 +240,7 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
  * dieselbe Nachricht zusätzlich, wenn das Pack schon vor 07:00 feststand.
  */
 export async function sendShoppingReadyPush(nowDate: Date = new Date()): Promise<PushTickResult> {
-  if (!prepareWebPush()) return { sent: 0, failed: 0, reason: "not-configured" };
+  if (!(await prepareWebPush())) return { sent: 0, failed: 0, reason: "not-configured" };
   const { dayKey } = berlinTime(nowDate);
   const [prefRows, subscriptions] = await Promise.all([
     prisma.pushPref.findMany(),
@@ -319,6 +297,7 @@ export function startPushScheduler(): void {
 
   const tick = () => {
     void deliverPush().catch(() => undefined);
+    void deliverEveningPush().catch(() => undefined);
   };
   tick();
   const timer = setInterval(tick, 60_000);

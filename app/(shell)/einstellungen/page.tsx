@@ -18,6 +18,7 @@ import { listOwnPasskeys, listOwnSessions, securityPhraseStatus } from "@/lib/se
 import SecurityGate from "@/components/settings/SecurityGate";
 import { isSecurityUnlocked } from "@/lib/security/phrase";
 import { CALENDAR_TOKEN_KEY } from "@/lib/kalender/config";
+import { getVapidConfig } from "@/lib/push/config";
 import { getPushPrefs, getSetting, listPeople, listSpecialDays } from "@/lib/repo";
 import {
   BOX_SETTINGS_KEY,
@@ -69,7 +70,8 @@ export default async function SettingsPage({
   );
   const avatarSeed =
     people.find((person) => person.id === viewer.personId)?.avatarSeed ?? null;
-  const publicKey = process.env.VAPID_PUBLIC_KEY?.trim() || null;
+  // Schlüssel liegen in der Datenbank und entstehen beim ersten Start.
+  const publicKey = (await getVapidConfig()).publicKey;
   const editable = viewer.role === "ADMIN";
 
   const [

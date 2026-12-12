@@ -301,6 +301,17 @@ model TaskCompletion {
 
 /// Gerätebezogenes Web-Push-Abo. Der Endpunkt ist ein Geheimnis und wird nie
 /// an andere Personen ausgeliefert; pro Endpunkt existiert höchstens ein Abo.
+/// VAPID-Schlüssel für Web Push: einmal beim ersten Start erzeugt, danach nur
+/// hier gelesen. Keine Schlüssel in `.env`, kein Fremdanbieter.
+model PushKey {
+  id         String   @id @default("vapid")
+  publicKey  String
+  privateKey String
+  subject    String   @default("mailto:hausboard@local.invalid")
+  createdAt  DateTime @default(now())
+}
+
+/// Ein Abo je Gerät, mehrere Geräte je Person.
 model PushSubscription {
   id         String   @id @default(cuid())
   endpoint   String   @unique
@@ -313,6 +324,10 @@ model PushSubscription {
   lastSeenAt    DateTime  @default(now())
   /// Letzter Zustellversuch: Erfolg oder Fehler, damit der Test ehrlich bleibt.
   lastSuccessAt DateTime?
+  /// Letzte erfolgreiche Zustellung.
+  lastOkAt      DateTime?
+  /// Fehlversuche in Folge; ab 5 wird das Abo gelöscht.
+  failCount     Int       @default(0)
   lastError     String?
 
   @@index([personId])

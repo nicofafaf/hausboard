@@ -1,11 +1,13 @@
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
+import EveningReminderStrip from "@/components/abend/EveningReminderStrip";
 import EveningTvButton from "@/components/abend/EveningTvButton";
 import { requireHouseholdPage } from "@/lib/auth";
 import { now } from "@/lib/clock";
 import { formatDate, todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildEvening } from "@/lib/haushalt/evening";
+import { getVapidConfig } from "@/lib/push/config";
 import { loadSnapshot } from "@/lib/repo";
 import { navFor } from "@/lib/shell/nav";
 import "./abend.css";
@@ -30,6 +32,7 @@ export default async function EveningPage() {
       task.assigneeId === viewer.personId,
   );
   const evening = buildEvening(tasks, now());
+  const vapid = await getVapidConfig();
 
   return (
     <DetailPage
@@ -81,6 +84,8 @@ export default async function EveningPage() {
             ))}
           </ul>
         )}
+
+        <EveningReminderStrip publicKey={vapid.publicKey} />
       </section>
     </DetailPage>
   );

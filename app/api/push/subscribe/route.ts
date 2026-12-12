@@ -1,5 +1,6 @@
 import { getViewer } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { saveAbo } from "@/lib/push/abo";
 import { parsePushSubscription } from "@/lib/push/subscription";
 
 export const dynamic = "force-dynamic";
@@ -21,23 +22,8 @@ export async function POST(request: Request) {
   }
 
   const userAgent = request.headers.get("user-agent")?.slice(0, 200) ?? null;
-  const saved = await prisma.pushSubscription.upsert({
-    where: { endpoint: subscription.endpoint },
-    update: {
-      p256dh: subscription.p256dh,
-      auth: subscription.auth,
-      personId: viewer.personId,
-      userAgent,
-      lastSeenAt: new Date(),
-    },
-    create: {
-      endpoint: subscription.endpoint,
-      p256dh: subscription.p256dh,
-      auth: subscription.auth,
-      personId: viewer.personId,
-      userAgent,
-    },
-  });
+  // Derselbe Endpunkt bleibt ein Abo – doppelt anmelden legt kein zweites an.
+  const saved = await saveAbo(viewer.personId, subscription, userAgent);
 
   // Vorgabe-Einstellungen anlegen, falls die Person noch keine hat.
   await prisma.pushPref.upsert({

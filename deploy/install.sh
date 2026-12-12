@@ -130,10 +130,8 @@ POSTGRES_PASSWORD=$pg_pass
 # Pepper für Session-Token. Ändern meldet alle Geräte ab.
 SESSION_SECRET=$session_secret
 
-# Optional: Push-Benachrichtigungen (VAPID). Leer lassen, wenn nicht genutzt.
-# VAPID_PUBLIC_KEY=
-# VAPID_PRIVATE_KEY=
-# VAPID_SUBJECT=mailto:postfach@example.org
+# Web Push braucht keine Einträge: die VAPID-Schlüssel entstehen beim ersten
+# Start und liegen in der Tabelle PushKey.
 EOF
   chmod 600 "$APP_DIR/.env"
 }
