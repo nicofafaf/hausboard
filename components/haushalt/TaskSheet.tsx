@@ -82,7 +82,9 @@ export default function TaskSheet({
         <p className="tasksheet__meta">
           <Link href={`/haus/${task.areaId}`}>{task.areaName}</Link>
           <span>·</span>
-          <span>{task.points} Punkte</span>
+          <span>
+            {task.points} {task.points === 1 ? "Punkt" : "Punkte"}
+          </span>
           <span>·</span>
           <span>{openSinceLabel(task.daysSince)}</span>
         </p>

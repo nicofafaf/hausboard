@@ -4,7 +4,7 @@ import { requirePerson } from "@/lib/auth";
 import { canSeeTasks } from "@/lib/access";
 import { todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
-import { buildFairness, openTaskRows } from "@/lib/haushalt/fairness";
+import { buildFairness, openTaskRows, splitByPoints } from "@/lib/haushalt/fairness";
 import { loadSnapshot, settlePendingCompletions } from "@/lib/repo";
 import { navFor } from "@/lib/shell/nav";
 import "./haus.css";
@@ -31,9 +31,8 @@ export default async function HousePage() {
       task.ownerIds.includes(viewer.personId) ||
       task.assigneeId === viewer.personId,
   );
-  const rows = openTaskRows(tasks, dayKey);
-  const openPoints = rows.reduce((sum, row) => sum + row.task.points, 0);
-  const fairness = buildFairness(snapshot.people, snapshot.completions, openPoints, dayKey);
+  const { scored, zero } = splitByPoints(openTaskRows(tasks, dayKey));
+  const fairness = buildFairness(snapshot.people, snapshot.completions, tasks, dayKey);
   const people = snapshot.people
     .filter((person) => person.active)
     .map((person) => ({ id: person.id, name: person.name, photo: person.photo ?? null }));
@@ -43,7 +42,7 @@ export default async function HousePage() {
   return (
     <DetailPage
       title="Haus"
-      context={<p className="stage__day">{rows.length} offen</p>}
+      context={<p className="stage__day">{scored.length + zero.length} offen</p>}
       nav={navFor(viewer.role)}
       activeHref="/haus"
       back={{ href: "/" }}
@@ -88,7 +87,17 @@ export default async function HousePage() {
 
         <div className="haus__list">
           <HouseTaskList
-            rows={rows.map(({ task, rank }) => ({
+            rows={scored.map(({ task, rank }) => ({
+              id: task.id,
+              title: task.title,
+              areaId: task.areaId,
+              areaName: task.areaName,
+              points: task.points,
+              daysSince: task.daysSince,
+              overdue: task.overdue,
+              rank,
+            }))}
+            zeroRows={zero.map(({ task, rank }) => ({
               id: task.id,
               title: task.title,
               areaId: task.areaId,

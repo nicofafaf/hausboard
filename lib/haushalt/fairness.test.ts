@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildFairness, dueRank, openSinceLabel, openTaskRows } from "./fairness";
+import { buildFairness, dueRank, openSinceLabel, openTaskRows, splitByPoints } from "./fairness";
 import type { TaskView } from "./board";
 import type { CompletionRecord, PersonRecord } from "../types";
 
@@ -95,7 +95,7 @@ describe("Fairness", () => {
     const fairness = buildFairness(
       people,
       [completion("nico", 5), completion("nico", 3), completion("selina", 5), completion("lukas", 1)],
-      0,
+      [],
       DAY,
     );
     expect(fairness.people.map((row) => row.points)).toEqual([8, 5, 1]);
@@ -103,15 +103,37 @@ describe("Fairness", () => {
   });
 
   it("verteilt die Erwartung gleichmäßig auf drei", () => {
-    const fairness = buildFairness(people, [completion("nico", 5), completion("selina", 4)], 3, DAY);
+    const fairness = buildFairness(
+      people,
+      [completion("nico", 5), completion("selina", 4)],
+      [task({ points: 3 })],
+      DAY,
+    );
     expect(fairness.totalPoints).toBe(12);
     expect(fairness.expectation).toBe(4);
     expect(fairness.people.map((row) => row.percent)).toEqual([1.25, 1, 0]);
     expect(fairness.people.map((row) => row.above)).toEqual([true, true, false]);
   });
 
+  it("rechnet nur fällige Aufgaben dieser Woche mit ihren Punkten", () => {
+    const fairness = buildFairness(
+      people,
+      [],
+      [
+        task({ id: "due", points: 5 }),
+        task({ id: "spaeter", points: 5, due: false }),
+        task({ id: "fertig", points: 5, completedInPeriod: true }),
+        task({ id: "frei", points: 5, voluntary: true }),
+        task({ id: "null", points: 0 }),
+      ],
+      DAY,
+    );
+    expect(fairness.totalPoints).toBe(5);
+    expect(fairness.expectation).toBeCloseTo(5 / 3);
+  });
+
   it("nennt die Person, die noch nichts gemacht hat", () => {
-    const fairness = buildFairness(people, [completion("nico", 5), completion("selina", 5)], 0, DAY);
+    const fairness = buildFairness(people, [completion("nico", 5), completion("selina", 5)], [], DAY);
     expect(fairness.sentence).toBe("Lukas hat diese Woche noch nichts gemacht.");
   });
 
@@ -119,7 +141,7 @@ describe("Fairness", () => {
     const fairness = buildFairness(
       people,
       [completion("nico", 3), completion("selina", 3), completion("lukas", 3)],
-      0,
+      [],
       DAY,
     );
     expect(fairness.sentence).toBe("Alle haben ihren Anteil geschafft.");
@@ -128,7 +150,7 @@ describe("Fairness", () => {
   it("zählt nur bestätigte Erledigungen der Woche", () => {
     const pending = { ...completion("lukas", 5), status: "PENDING" };
     const lastWeek = completion("nico", 5, "2026-12-05");
-    const fairness = buildFairness(people, [completion("selina", 3), pending, lastWeek], 0, DAY);
+    const fairness = buildFairness(people, [completion("selina", 3), pending, lastWeek], [], DAY);
     expect(fairness.people.map((row) => row.points)).toEqual([0, 3, 0]);
   });
 });
@@ -157,6 +179,14 @@ describe("Offene Aufgaben", () => {
       DAY,
     );
     expect(rows.map((row) => row.task.id)).toEqual(["offen"]);
+  });
+
+  it("trennt Aufgaben ohne Punkte in eine eigene Zeile", () => {
+    const { scored, zero } = splitByPoints(
+      openTaskRows([task({ id: "leer", points: 0 }), task({ id: "voll", points: 3 })], DAY),
+    );
+    expect(scored.map((row) => row.task.id)).toEqual(["voll"]);
+    expect(zero.map((row) => row.task.id)).toEqual(["leer"]);
   });
 
   it("zählt die Stufen richtig", () => {

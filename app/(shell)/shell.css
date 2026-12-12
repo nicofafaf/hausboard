@@ -6432,6 +6432,16 @@ body:has(.tvrev) {
   animation-delay: calc(var(--i, 0) * 40ms);
 }
 
+/* Ab 19:00 kommt die fünfte Kachel: drei Spalten, weiter zwei Reihen. */
+.start__grid:has(.start__tile--abend) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Die Abend-Kachel füllt die zweite Reihe neben Einkauf. */
+.start__tile--abend {
+  grid-column: span 2;
+}
+
 .start__tile.is-active {
   border-color: #c9a227;
   background:

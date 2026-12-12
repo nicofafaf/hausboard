@@ -36,6 +36,8 @@ export interface StartInput {
   meals: StartMeal[];
   running: { title: string; round: number } | null;
   gameCount: number;
+  /** Ab 19:00 kommt die Abend-Kachel dazu, mit den offenen Punkten. */
+  evening: { started: boolean; points: number };
 }
 
 export interface StartHero {
@@ -44,7 +46,7 @@ export interface StartHero {
   href: string;
 }
 
-export type StartTileId = "haushalt" | "essen" | "spiele" | "einkauf";
+export type StartTileId = "haushalt" | "essen" | "spiele" | "einkauf" | "abend";
 
 export interface StartTile {
   id: StartTileId;
@@ -161,7 +163,7 @@ export function startTiles(input: StartInput): StartTile[] {
           ? "essen"
           : "spiele";
 
-  return [
+  const tiles: StartTile[] = [
     {
       id: "haushalt",
       label: "Haushalt",
@@ -195,6 +197,20 @@ export function startTiles(input: StartInput): StartTile[] {
       active: active === "einkauf",
     },
   ];
+
+  // Ab 19:00 eine Kachel mehr; vorher bleibt das Startbild bei vier.
+  if (input.evening.started) {
+    tiles.push({
+      id: "abend",
+      label: "Abend",
+      value: input.evening.points,
+      unit: "Punkte offen",
+      href: "/abend",
+      active: false,
+    });
+  }
+
+  return tiles;
 }
 
 /** Drei Streifen: Heute, Essen, Spiele. Jeder hat mindestens eine Karte. */

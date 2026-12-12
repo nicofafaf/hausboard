@@ -1,0 +1,85 @@
+import Link from "next/link";
+import DetailPage from "@/components/shell/DetailPage";
+import EveningTvButton from "@/components/abend/EveningTvButton";
+import { requireHouseholdPage } from "@/lib/auth";
+import { now } from "@/lib/clock";
+import { formatDate, todayKey } from "@/lib/date";
+import { buildTaskViews } from "@/lib/haushalt/board";
+import { buildEvening } from "@/lib/haushalt/evening";
+import { loadSnapshot } from "@/lib/repo";
+import { navFor } from "@/lib/shell/nav";
+import "./abend.css";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = { title: "Abend · HausBoard" };
+
+/**
+ * Abend: ab 19:00 die heutigen offenen Aufgaben. Wer nichts offen hat, sieht
+ * „Heute ist alles weg.“ und drei Wege weiter. Vor 19:00 derselbe Inhalt mit
+ * dem Startsatz. Kein Timer, keine Benachrichtigung.
+ */
+export default async function EveningPage() {
+  const viewer = await requireHouseholdPage();
+  const dayKey = todayKey();
+  const snapshot = await loadSnapshot(dayKey);
+  const tasks = buildTaskViews(snapshot).filter(
+    (task) =>
+      task.scope === "SHARED" ||
+      task.ownerIds.includes(viewer.personId) ||
+      task.assigneeId === viewer.personId,
+  );
+  const evening = buildEvening(tasks, now());
+
+  return (
+    <DetailPage
+      title="Abend"
+      context={<p className="stage__day">{evening.openCount} offen</p>}
+      nav={navFor(viewer.role)}
+      activeHref="/abend"
+      back={{ href: "/" }}
+    >
+      <section className="abend" aria-label="Heute Abend">
+        <p className="abend__sentence">{evening.sentence}</p>
+
+        {evening.openCount === 0 ? (
+          <div className="abend__empty">
+            <p className="abend__points">
+              {evening.points > 0 ? `${evening.points} Punkte sind geschafft.` : "Keine Punkte offen."}
+            </p>
+            <div className="abend__actions">
+              <EveningTvButton />
+              <Link className="btn btn--quiet" href="/woche">
+                Morgen planen
+              </Link>
+              <Link className="btn btn--quiet" href="/">
+                Zurück
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <ul className="abend__rows">
+            {evening.rows.map((row) => (
+              <li key={row.id} className={`abendrow${row.overdue ? " is-overdue" : ""}`}>
+                <span className="abendrow__title">{row.title}</span>
+                <span className="abendrow__meta">
+                  <span className="abendrow__points">
+                    {row.points} {row.points === 1 ? "Punkt" : "Punkte"}
+                  </span>
+                  <span>{row.areaName}</span>
+                  <span>
+                    {row.lastCompletedByName
+                      ? `zuletzt ${row.lastCompletedByName}${
+                          row.lastCompletedOn ? ` · ${formatDate(row.lastCompletedOn)}` : ""
+                        }`
+                      : "noch nie erledigt"}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </DetailPage>
+  );
+}

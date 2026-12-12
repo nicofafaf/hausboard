@@ -7,6 +7,9 @@ import { addDays, todayKey, weekKeyOf } from "../date";
 import { runningRooms } from "../games/runtime";
 import { GAMES, GAME_IDS } from "../games/types";
 import { buildMyTasks } from "../haushalt/meine";
+import { buildTaskViews } from "../haushalt/board";
+import { buildEvening } from "../haushalt/evening";
+import { now } from "../clock";
 import { buildWasteView } from "../haushalt/waste";
 import {
   listPendingConfirmations,
@@ -59,6 +62,8 @@ export async function loadStartData(viewer: FamilyViewer): Promise<StartData> {
         .map((card) => ({ name: card.recipe.name, dayIndex: card.dayIndex }))
     : [];
 
+  const evening = buildEvening(buildTaskViews(snapshot), now());
+
   const input: StartInput = {
     dayKey,
     tasks: tasks.map((task) => ({
@@ -78,6 +83,7 @@ export async function loadStartData(viewer: FamilyViewer): Promise<StartData> {
     meals,
     running: running ? { title: GAMES[running.game].title, round: running.round } : null,
     gameCount: GAME_IDS.length,
+    evening: { started: evening.started, points: evening.points },
   };
 
   return { input, snapshot, mealPack };

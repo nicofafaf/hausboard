@@ -1,0 +1,115 @@
+/* --- Abend (Runde AA): Satz oben, offene Liste darunter, Hülle ruhig ---- */
+.detail__main:has(.abend) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.detail__main:has(.abend) .detail {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.abend {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+}
+
+.abend__sentence {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 22px;
+  line-height: 1.25;
+  color: #f2efe9;
+}
+
+.abend__rows {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.abendrow {
+  display: grid;
+  gap: 3px;
+  min-height: 56px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(242, 239, 233, 0.08);
+}
+
+.abendrow:first-child {
+  border-top: 0;
+}
+
+.abendrow__title {
+  font-family: var(--font-head);
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.abendrow.is-overdue .abendrow__title {
+  color: #c9a227;
+}
+
+.abendrow__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 14px;
+  color: rgba(242, 239, 233, 0.6);
+}
+
+.abendrow__points {
+  color: #c9a227;
+}
+
+.abend__empty {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.abend__points {
+  margin: 0;
+  font-size: 15px;
+  color: rgba(242, 239, 233, 0.68);
+}
+
+.abend__actions {
+  display: grid;
+  gap: 8px;
+  max-width: 320px;
+}
+
+.abend__actions .btn {
+  min-height: 56px;
+  font-size: 17px;
+}
+
+/* Der eine Hauptknopf dieser Seite: Messing statt der ruhigen Stage-Fläche. */
+.abend__actions .abend__tv {
+  border: 1px solid #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .abend__sentence {
+    font-size: 20px;
+  }
+
+  .abendrow__title {
+    font-size: 18px;
+  }
+
+  .abendrow__meta {
+    font-size: 15px;
+  }
+}

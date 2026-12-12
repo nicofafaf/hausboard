@@ -20,6 +20,7 @@ function input(overrides: Partial<StartInput> = {}): StartInput {
     meals: [],
     running: null,
     gameCount: 5,
+    evening: { started: false, points: 0 },
     ...overrides,
   };
 }
@@ -77,6 +78,20 @@ describe("Startbild-Logik", () => {
     expect(tiles.filter((tile) => tile.active)).toHaveLength(1);
     expect(tiles.find((tile) => tile.active)?.id).toBe("haushalt");
     expect(tiles.map((tile) => tile.id)).toEqual(["haushalt", "essen", "spiele", "einkauf"]);
+  });
+
+  it("zeigt vor 19:00 keine Abend-Kachel", () => {
+    const tiles = startTiles(input({ evening: { started: false, points: 12 } }));
+    expect(tiles).toHaveLength(4);
+    expect(tiles.some((tile) => tile.id === "abend")).toBe(false);
+  });
+
+  it("hängt ab 19:00 die Abend-Kachel mit den offenen Punkten an", () => {
+    const tiles = startTiles(input({ evening: { started: true, points: 12 } }));
+    expect(tiles).toHaveLength(5);
+    const abend = tiles.find((tile) => tile.id === "abend");
+    expect(abend).toMatchObject({ href: "/abend", value: 12, active: false });
+    expect(tiles.filter((tile) => tile.active)).toHaveLength(1);
   });
 
   it("setzt das Licht auf Einkauf, wenn der Einkauf der Hauptpunkt ist", () => {

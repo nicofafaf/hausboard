@@ -3,7 +3,8 @@
  * die offenen Aufgaben in der Reihenfolge, in der sie dran sind.
  *
  * Reine Rechnung, keine Datenbank. Erwartung = (Punkte diese Woche + offene
- * Punkte diese Woche) / Anzahl der Personen.
+ * Punkte der Aufgaben, die diese Woche fällig sind) / Anzahl der Personen.
+ * Die Punkte kommen aus den Aufgaben, kein Festwert.
  */
 import { addDays, startOfIsoWeek, weekKeyOf, type DayKey } from "../date";
 import type { CompletionRecord, PersonRecord } from "../types";
@@ -51,7 +52,7 @@ export function fairnessSentence(rows: FairnessPerson[]): string {
 export function buildFairness(
   people: PersonRecord[],
   completions: CompletionRecord[],
-  openPoints: number,
+  weekTasks: TaskView[],
   dayKey: DayKey,
 ): Fairness {
   const from = startOfIsoWeek(dayKey);
@@ -74,8 +75,13 @@ export function buildFairness(
     row.done += 1;
   }
 
+  // Nur Aufgaben, die diese Woche fällig sind – mit genau ihren Punkten.
+  const openPoints = weekTasks
+    .filter((task) => task.due && !task.completedInPeriod && !task.voluntary)
+    .reduce((sum, task) => sum + Math.max(0, task.points), 0);
+
   const earned = rows.reduce((sum, row) => sum + row.points, 0);
-  const totalPoints = earned + Math.max(0, Math.round(openPoints));
+  const totalPoints = earned + openPoints;
   const expectation = rows.length > 0 ? totalPoints / rows.length : 0;
   const peopleRows: FairnessPerson[] = rows.map((row) => ({
     ...row,
@@ -126,6 +132,17 @@ export function openTaskRows(tasks: TaskView[], dayKey: DayKey): OpenTaskRow[] {
         (right.task.daysSince ?? -1) - (left.task.daysSince ?? -1) ||
         left.task.title.localeCompare(right.task.title, "de"),
     );
+}
+
+/**
+ * Zwei Listen: mit Punkten für die offene Liste, ohne Punkte für die eigene
+ * Zeile „Ohne Punkte“ darunter.
+ */
+export function splitByPoints(rows: OpenTaskRow[]): { scored: OpenTaskRow[]; zero: OpenTaskRow[] } {
+  return {
+    scored: rows.filter((row) => row.task.points > 0),
+    zero: rows.filter((row) => row.task.points <= 0),
+  };
 }
 
 /** „seit 3 Tagen“, „seit gestern“, „neu“. */

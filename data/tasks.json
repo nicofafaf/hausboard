@@ -191,7 +191,7 @@
       "rhythm": {
         "type": "weekly_rotation"
       },
-      "points": 15,
+      "points": 5,
       "title": "Große Küchenreinigung",
       "details": "Staubsaugen, Bodenwischen, Schrankfronten, Herd & Elektrogeräte abwischen, Abflüsse von Essensresten befreien, Mülleimer leeren, Kühlschrank kontrollieren, Lappen & Schwämme tauschen"
     },
@@ -202,7 +202,7 @@
       "rhythm": {
         "type": "weekly_rotation"
       },
-      "points": 10,
+      "points": 3,
       "title": "Große Wohnzimmerreinigung",
       "details": "Staubsaugen, Bodenwischen, Staubwischen, Oberflächen nass (Tisch, TV, Lowboard)"
     },
@@ -213,7 +213,7 @@
       "rhythm": {
         "type": "weekly_rotation"
       },
-      "points": 10,
+      "points": 3,
       "title": "Gäste-WC EG & UG komplett",
       "details": "Toilette innen/außen, Waschbecken, Armaturen, Spiegel, Staubsaugen, Bodenwischen, Handtücher wechseln, Abflüsse/Siebe, Mülleimer"
     },
@@ -224,7 +224,7 @@
       "rhythm": {
         "type": "weekly_rotation"
       },
-      "points": 10,
+      "points": 3,
       "title": "Flur & Treppenhaus",
       "details": "Staubsaugen, Bodenwischen, Spiegel-/Glastüren putzen, Fußmatten ausklopfen, Oberflächen nass abwischen"
     },
@@ -235,7 +235,7 @@
       "rhythm": {
         "type": "weekly_rotation"
       },
-      "points": 5,
+      "points": 1,
       "title": "Waschküche",
       "details": "Staubsaugen, Bodenwischen, Oberflächen nass abwischen"
     },
@@ -246,7 +246,7 @@
       "rhythm": {
         "type": "weekly_rotation"
       },
-      "points": 10,
+      "points": 3,
       "title": "Hobbyraum",
       "details": "Staubsaugen, Bodenwischen, Geräte-Außenflächen, Oberflächen nass, Müll & Pfand aufräumen"
     },
@@ -257,7 +257,7 @@
       "rhythm": {
         "type": "weekly_rotation"
       },
-      "points": 15,
+      "points": 5,
       "title": "Garten / Stellplatz / Vorgarten",
       "details": "Kehren, Rasenmähen, Unkraut entfernen"
     },
@@ -268,7 +268,7 @@
       "rhythm": {
         "type": "weekly_rotation"
       },
-      "points": 5,
+      "points": 1,
       "title": "Bad UG",
       "details": "Waschbecken, Abfluss/Sieb (Haare & Seifenreste)"
     },
@@ -279,7 +279,7 @@
       "rhythm": {
         "type": "weekly_rotation"
       },
-      "points": 10,
+      "points": 3,
       "title": "Gästezimmer",
       "details": "Lüften, Staubsaugen, Staubwischen, Bodenwischen"
     },
@@ -435,7 +435,7 @@
       "rhythm": {
         "type": "every_2_weeks"
       },
-      "points": 5,
+      "points": 1,
       "title": "Spinnenweben entfernen, Fußleisten feucht abwischen",
       "details": "Wohnzimmer & Flur"
     },
@@ -446,7 +446,7 @@
       "rhythm": {
         "type": "every_2_weeks"
       },
-      "points": 10,
+      "points": 3,
       "title": "Mülleimer ausspülen",
       "details": "Küche, Gäste-WC und Bäder mit Spüli und heißem Wasser"
     },
@@ -457,7 +457,7 @@
       "rhythm": {
         "type": "every_2_weeks"
       },
-      "points": 5,
+      "points": 1,
       "title": "Altglas und Pfandflaschen wegbringen"
     },
     {
@@ -467,7 +467,7 @@
       "rhythm": {
         "type": "every_4_weeks"
       },
-      "points": 10,
+      "points": 3,
       "title": "Gerätepflege",
       "details": "Waschmaschine im Kochwaschgang, Flusensieb prüfen, Spülmaschine entkalken"
     },
@@ -478,7 +478,7 @@
       "rhythm": {
         "type": "every_4_weeks"
       },
-      "points": 10,
+      "points": 3,
       "title": "Kaffeemaschine & Wasserkocher entkalken, Putzmittelbestand prüfen"
     },
     {
@@ -488,7 +488,7 @@
       "rhythm": {
         "type": "every_4_weeks"
       },
-      "points": 15,
+      "points": 5,
       "title": "Kühlschrank innen, Backofen reinigen, Dunstabzugshaube prüfen"
     },
     {
@@ -498,7 +498,7 @@
       "rhythm": {
         "type": "every_4_weeks"
       },
-      "points": 5,
+      "points": 1,
       "title": "Waschküche: Geräte-Außenflächen putzen"
     },
     {
@@ -508,7 +508,7 @@
       "rhythm": {
         "type": "every_3_months"
       },
-      "points": 15,
+      "points": 5,
       "title": "Schubladen & Schränke auswischen"
     },
     {
@@ -518,7 +518,7 @@
       "rhythm": {
         "type": "every_3_months"
       },
-      "points": 10,
+      "points": 3,
       "title": "Kopfkissen & Bettdecken waschen",
       "details": "Wetterbedingt, alle 1 bis 3 Monate"
     },
@@ -529,7 +529,7 @@
       "rhythm": {
         "type": "semiannual"
       },
-      "points": 15,
+      "points": 5,
       "title": "Alle Fenster samt Rahmen und Türen putzen"
     },
     {
@@ -539,7 +539,7 @@
       "rhythm": {
         "type": "semiannual"
       },
-      "points": 15,
+      "points": 5,
       "title": "Sofa & Polstermöbel tiefenreinigen",
       "details": "Wohnzimmer / Hobbyraum"
     },
@@ -550,7 +550,7 @@
       "rhythm": {
         "type": "semiannual"
       },
-      "points": 10,
+      "points": 3,
       "title": "Kissen & Decken waschen"
     },
     {
@@ -560,7 +560,7 @@
       "rhythm": {
         "type": "semiannual"
       },
-      "points": 15,
+      "points": 5,
       "title": "Terrasse, Gartenmöbel, Winter-/Frühjahrsschnitt, Unkraut"
     },
     {
@@ -574,7 +574,7 @@
           10
         ]
       },
-      "points": 10,
+      "points": 3,
       "title": "Heizkörper entstauben und abwischen"
     },
     {
@@ -584,7 +584,7 @@
       "rhythm": {
         "type": "yearly"
       },
-      "points": 10,
+      "points": 3,
       "title": "Rauchmelder testen"
     },
     {
@@ -597,7 +597,7 @@
         "to": "03-31",
         "cadence": "weekly"
       },
-      "points": 10,
+      "points": 3,
       "title": "Winterdienst: Schneeschippen & Streuen",
       "details": "Vorgarten / Eingangsbereich, im Wochenwechsel"
     },
@@ -608,7 +608,7 @@
       "rhythm": {
         "type": "on_use"
       },
-      "points": 10,
+      "points": 3,
       "title": "Gästezimmer: Bettwäsche nach Benutzung wechseln"
     }
   ]

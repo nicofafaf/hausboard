@@ -64,7 +64,7 @@ export default async function TodayStartPage() {
         {tiles.map((tile, index) => (
           <Link
             key={tile.id}
-            className={`start__tile${tile.active ? " is-active" : ""}`}
+            className={`start__tile start__tile--${tile.id}${tile.active ? " is-active" : ""}`}
             href={tile.href}
             data-anim="karte"
             style={{ "--i": index } as CSSProperties}
