@@ -25,9 +25,15 @@ const TIER_WORD = {
  */
 export default function DishSheet({
   card,
+  availability,
+  plain = false,
   onClose,
 }: {
   card: PackCardView;
+  /** Kochbuch: kann ich kochen, oder was fehlt. */
+  availability?: { canCook: boolean; missing: string[] };
+  /** Kochbuch: kein Seltenheitsband, keine Seriennummer. */
+  plain?: boolean;
   onClose: () => void;
 }) {
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -128,19 +134,33 @@ export default function DishSheet({
         </div>
 
         <div className="dishsheet__meta">
-          <span className={`dishsheet__tier dishsheet__tier--${card.tier}`}>
-            {tier.mark} · {TIER_WORD[card.tier]}
-          </span>
-          <span>{card.isNew ? "Neu" : "Duplikat"}</span>
+          {plain ? null : (
+            <>
+              <span className={`dishsheet__tier dishsheet__tier--${card.tier}`}>
+                {tier.mark} · {TIER_WORD[card.tier]}
+              </span>
+              <span>{card.isNew ? "Neu" : "Duplikat"}</span>
+            </>
+          )}
           {card.timeMinutes !== null ? <span>{card.timeMinutes} Min.</span> : null}
           <span>{card.portions} Portionen</span>
         </div>
-        <div className="dishsheet__rarity" aria-hidden>
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
+        {plain ? null : (
+          <div className="dishsheet__rarity" aria-hidden>
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+        )}
+
+        {availability ? (
+          <p className={`dishsheet__avail${availability.canCook ? " is-ok" : ""}`}>
+            {availability.canCook
+              ? "Kann ich kochen"
+              : `Es fehlt: ${availability.missing.join(", ")}`}
+          </p>
+        ) : null}
 
         <section className="dishsheet__section">
           <h3>Zutaten</h3>
@@ -180,7 +200,7 @@ export default function DishSheet({
           </p>
         ) : null}
 
-        <p className="dishsheet__serial">{card.serial}</p>
+        {plain ? null : <p className="dishsheet__serial">{card.serial}</p>}
       </div>
     </div>,
     document.body,
