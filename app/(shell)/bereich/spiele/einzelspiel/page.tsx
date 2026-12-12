@@ -3,12 +3,9 @@ import DetailPage from "@/components/shell/DetailPage";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { familyMinigameTitle } from "@/lib/familieparty/minigames/framework";
-import {
-  formatStoredRecord,
-  readFamilyRecords,
-  readRecordsForPlayer,
-} from "@/lib/familieparty/recordStore";
+import { readRecordsForPlayer } from "@/lib/familieparty/recordStore";
 import { SOLO_GAMES } from "@/lib/familieparty/solo";
+import { soloPoints } from "@/lib/familieparty/soloPoints";
 import { AREA_NAV } from "@/lib/shell/nav";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +18,6 @@ export default async function SoloLibraryPage() {
   if (!viewer) return <Welcome message={null} />;
   const playerId = viewer.kind === "family" ? `p:${viewer.personId}` : null;
   const own = playerId ? await readRecordsForPlayer(playerId) : {};
-  const family = await readFamilyRecords();
 
   return (
     <DetailPage
@@ -38,12 +34,7 @@ export default async function SoloLibraryPage() {
       <div className="solo-library">
         {SOLO_GAMES.map((game) => {
           const personal = own[game.id];
-          const familyRow = family[game.id];
-          const line = personal
-            ? formatStoredRecord(personal, true)
-            : familyRow
-              ? formatStoredRecord(familyRow)
-              : null;
+          const line = personal ? `Bestwert: ${soloPoints(game.id, personal.value)} Punkte` : null;
           return (
             <Link key={game.id} className="solo-tile" href={`/bereich/spiele/einzelspiel/${game.id}`}>
               <img className="solo-tile__image" src={game.image} alt={game.alt} width={640} height={400} loading="lazy" />

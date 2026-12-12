@@ -18,6 +18,8 @@ import { baueZugSequenz } from "@/lib/familieparty/zug-sequenz";
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+let analyser: AnalyserNode | null = null;
+let pegelDaten: Float32Array<ArrayBuffer> | null = null;
 let rauschen: AudioBuffer | null = null;
 let teppich: { gain: GainNode; stoppen: () => void } | null = null;
 
@@ -27,6 +29,18 @@ const MAX_SPUREN = 400;
 
 export function klangBereit(): boolean {
   return ctx !== null && ctx.state === "running";
+}
+
+/** RMS-Pegel am Ausgang; null bedeutet: kein Audio oder noch kein Ton. */
+export function klangPegel(): number {
+  if (!analyser || !ctx || ctx.state !== "running") return 0;
+  if (!pegelDaten || pegelDaten.length !== analyser.fftSize) {
+    pegelDaten = new Float32Array(analyser.fftSize);
+  }
+  analyser.getFloatTimeDomainData(pegelDaten);
+  let summe = 0;
+  for (const wert of pegelDaten) summe += wert * wert;
+  return Math.sqrt(summe / pegelDaten.length);
 }
 
 function audio(): AudioContext | null {
@@ -40,7 +54,11 @@ function audio(): AudioContext | null {
       ctx = new Ctor();
       master = ctx.createGain();
       master.gain.value = 0.35;
-      master.connect(ctx.destination);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.2;
+      master.connect(analyser);
+      analyser.connect(ctx.destination);
       const puffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.4), ctx.sampleRate);
       const daten = puffer.getChannelData(0);
       for (let index = 0; index < daten.length; index += 1) {
@@ -71,6 +89,8 @@ export function klangStoppen(): void {
   const context = ctx;
   ctx = null;
   master = null;
+  analyser = null;
+  pegelDaten = null;
   rauschen = null;
   if (context) {
     try {
@@ -131,8 +151,12 @@ function teppichStarten(context: AudioContext): void {
 
 function merken(): void {
   if (typeof window === "undefined") return;
-  const ziel = window as unknown as { __fpKlang?: { art: KlangArt; at: number }[] };
+  const ziel = window as unknown as {
+    __fpKlang?: { art: KlangArt; at: number }[];
+    __fpKlangState?: () => { state: string; rms: number };
+  };
   ziel.__fpKlang = klangSpuren;
+  ziel.__fpKlangState = () => ({ state: ctx?.state ?? "closed", rms: klangPegel() });
 }
 
 function spur(art: KlangArt): void {

@@ -56,7 +56,8 @@ import {
   markFamiliePartyPracticeSeen,
 } from "./familieparty/logic";
 import { isSoloGameId } from "./familieparty/solo";
-import { formatStoredRecord, writeRecord } from "./familieparty/recordStore";
+import { writeRecord } from "./familieparty/recordStore";
+import { soloPoints } from "./familieparty/soloPoints";
 import { familyMinigameMeta } from "./familieparty/minigames/catalog";
 import { isAnyGameId } from "./familieparty/minigames/catalog";
 import {
@@ -386,11 +387,11 @@ export async function saveSoloRecordAction(input: {
   display: string;
   unit: string;
   better: "lower" | "higher";
-}): Promise<{ line: string | null; personal: string | null }> {
+}): Promise<{ points: number; bestPoints: number | null }> {
   const me = await viewerPlayer();
-  if (!isSoloGameId(input.gameId)) return { line: null, personal: null };
+  if (!isSoloGameId(input.gameId)) return { points: 0, bestPoints: null };
   const value = Number(input.value);
-  if (!Number.isFinite(value)) return { line: null, personal: null };
+  if (!Number.isFinite(value)) return { points: 0, bestPoints: null };
   const meta = familyMinigameMeta(input.gameId);
   const written = await writeRecord({
     gameId: input.gameId,
@@ -401,8 +402,8 @@ export async function saveSoloRecordAction(input: {
     better: meta.metric.better,
   });
   return {
-    line: written.row ? formatStoredRecord(written.row) : null,
-    personal: written.row ? formatStoredRecord(written.row, true) : null,
+    points: soloPoints(input.gameId, value),
+    bestPoints: written.row ? soloPoints(input.gameId, written.row.value) : null,
   };
 }
 

@@ -42,15 +42,13 @@ export function SoloMinigame({
   const [run, setRun] = useState<FamilyMinigameRun | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [result, setResult] = useState<FamilyMinigameEvaluation | null>(null);
-  const [recordLine, setRecordLine] = useState<string | null>(null);
-  const [personal, setPersonal] = useState<string | null>(null);
+  const [score, setScore] = useState<{ points: number; bestPoints: number | null } | null>(null);
   const saved = useRef(false);
 
   const start = useCallback(() => {
     saved.current = false;
     setResult(null);
-    setRecordLine(null);
-    setPersonal(null);
+    setScore(null);
     setRun(startSoloRun(gameId, { id: playerId, name: playerName }, Date.now()));
     setNow(Date.now());
   }, [gameId, playerId, playerName]);
@@ -78,8 +76,7 @@ export function SoloMinigame({
       unit: core.unit,
       better: core.better,
     }).then((savedRecord) => {
-      setRecordLine(savedRecord.line);
-      setPersonal(savedRecord.personal);
+      setScore(savedRecord);
     });
   }, [run, result, now, gameId, playerId]);
 
@@ -169,8 +166,14 @@ export function SoloMinigame({
             ))}
           </ul>
           {result.solution ? <p className="solo__detail">{result.solution}</p> : null}
-          {recordLine ? <p className="solo__record">{recordLine}</p> : null}
-          {personal ? <p className="solo__record">{personal}</p> : null}
+          {score ? (
+            <>
+              <p className="solo__record">neu: {score.points} Punkte</p>
+              {score.bestPoints !== null ? (
+                <p className="solo__record">Bestwert: {score.bestPoints} Punkte</p>
+              ) : null}
+            </>
+          ) : null}
           <div className="solo__actions">
             <button type="button" className="btn" onClick={start}>
               Nochmal

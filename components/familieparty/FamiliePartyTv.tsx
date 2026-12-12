@@ -1148,11 +1148,20 @@ export default function FamiliePartyTv({
   useTvFocus(stageRef);
   const { prefs, bereit, setTon, setBewegung } = useFeedback("tv");
   const fanfare = room.phase === "ergebnis" || fp?.finale?.status === "ergebnis";
+  const minigameFanfare =
+    fp?.minigame?.status === "ergebnis"
+      ? `${fp.minigame.gameId}:${fp.minigame.id}`
+      : null;
   useEffect(() => {
     if (!prefs.ton || !fanfare) return;
     // Drei aufsteigende Töne: die Siegesfanfare, leise und ohne Sample.
     spieleKlang("schleuse", 3);
   }, [prefs.ton, fanfare]);
+  useEffect(() => {
+    if (!prefs.ton || !minigameFanfare) return;
+    // Auch ein Minispiel-Sieg bekommt die gemeinsame Fanfare über den Master.
+    spieleKlang("schleuse", 3);
+  }, [prefs.ton, minigameFanfare]);
 
   // Wendepunkt: Zoll offen, Duell, Finale oder Minispiel heben den Teppich.
   const wendepunkt = Boolean(
