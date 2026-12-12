@@ -140,6 +140,30 @@ export function buildTvHouseView(input: {
   };
 }
 
+/**
+ * Kurzer Stempel für die Live-Abfrage: gleiche Zahlen und Aufgaben ergeben
+ * denselben Stempel. Der TV fragt nur, was sich ändern kann, und baut nichts
+ * neu, wenn der Stempel gleich bleibt.
+ */
+export function tvHaushaltStamp(view: TvHouseView): string {
+  const parts = [
+    view.started ? "1" : "0",
+    view.openCount,
+    view.mustCount,
+    view.points,
+    view.people
+      .map((person) => `${person.personId}:${person.points}:${Math.round(person.expectation)}`)
+      .join(","),
+    view.tasks
+      .map((task) => `${task.id}:${task.points}:${Number(task.overdue)}:${task.personName ?? ""}`)
+      .join(","),
+    view.sentence,
+  ];
+  let hash = 5381;
+  for (const char of parts.join("|")) hash = ((hash * 33) ^ char.charCodeAt(0)) >>> 0;
+  return hash.toString(36);
+}
+
 /** Für Tests und den Kopf: „Samstag, 12. Dezember“. */
 export function stageDateLabel(dayKey: DayKey): string {
   return new Intl.DateTimeFormat("de-DE", {

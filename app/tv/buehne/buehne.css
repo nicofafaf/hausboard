@@ -466,82 +466,90 @@
   }
 }
 
-/* --- Runde AF: Schmaler TV (unter 1000 px) ------------------------------- */
-/* Die drei Personenspalten stehen untereinander, nicht gequetscht nebeneinander.
-   Ab 1000 px bleibt alles wie bei 1280x720 und 1920x1080. */
+/* --- Runde AG: Schmaler TV (unter 1000 px) ------------------------------- */
+/* Nichts scrollt. Die drei Personenspalten stehen untereinander, die Bühne
+   zeigt zwei Aufgaben, der Satz bleibt bei 28 px. Ab 1000 px (1280x720 und
+   1920x1080) bleibt alles wie in Runde AE und AF. */
 @media (max-width: 999px) {
   .tvb__scene {
-    overflow-y: auto;
-  }
-
-  .tvb__view {
-    grid-template-rows: auto auto auto;
-  }
-
-  .tvb__main {
-    display: block;
+    padding: clamp(14px, 3vh, 28px) clamp(14px, 3vw, 32px);
+    overflow: hidden;
   }
 
   .tvh {
-    grid-template-rows: auto auto auto;
-    align-content: start;
-    height: auto;
-    min-height: 100%;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: clamp(6px, 1.4vh, 12px);
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
   }
 
-  .tvh__body {
-    grid-template-rows: auto auto;
-    align-content: start;
+  .tvh__head {
+    padding-bottom: 6px;
   }
 
-  .tvh__task {
-    align-content: start;
-    overflow: visible;
+  .tvh__date {
+    font-size: clamp(28px, 4.4vw, 36px);
+  }
+
+  .tvh__clock {
+    font-size: clamp(36px, 5.6vw, 48px);
+  }
+
+  .tvh__sentence {
+    font-size: 28px;
+    line-height: 1.2;
   }
 
   .tvh__body {
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(12px, 2vh, 20px);
-    overflow: visible;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: clamp(6px, 1.2vh, 14px);
+    align-content: start;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .tvh__people {
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+    gap: 4px;
   }
 
   .tvh__person {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    column-gap: 16px;
-    padding-top: 6px;
+    column-gap: 12px;
+    padding-top: 4px;
   }
 
   .tvh__name {
     grid-area: 1 / 1;
+    font-size: 28px;
   }
 
   .tvh__points {
     grid-area: 1 / 2;
-    font-size: clamp(36px, 5vw, 52px);
+    font-size: 40px;
   }
 
   .tvh__bar {
     grid-area: 2 / 1;
+    height: 10px;
   }
 
   .tvh__expect {
     grid-area: 2 / 2;
+    font-size: 28px;
   }
 
   .tvh__tasks {
     display: block;
-    overflow: visible;
+    overflow: hidden;
   }
 
   .tvh__task {
     display: block;
-    padding: 10px 0;
+    padding: 6px 0;
   }
 
   .tvh__tasktitle {
@@ -549,9 +557,11 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+    font-size: 30px;
   }
 
   .tvh__taskmeta {
-    margin-top: 4px;
+    margin-top: 2px;
+    font-size: 28px;
   }
 }

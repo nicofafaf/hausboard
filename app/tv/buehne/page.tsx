@@ -11,7 +11,7 @@ import { todayKey } from "@/lib/date";
 import { getRoom, runningRooms } from "@/lib/games/runtime";
 import { GAMES } from "@/lib/games/types";
 import { buildTaskViews } from "@/lib/haushalt/board";
-import { buildTvHouseView, stageDateLabel } from "@/lib/haushalt/tvEvening";
+import { buildTvHouseView, stageDateLabel, tvHaushaltStamp } from "@/lib/haushalt/tvEvening";
 import { dishLook } from "@/lib/packs/teller";
 import { loadStartData } from "@/lib/shell/start-data";
 import { startHero, weekdayName } from "@/lib/shell/start";
@@ -105,7 +105,13 @@ export default async function TvBuehnePage() {
         )}
       </Stage>
     ),
-    haushalt: <TvHouseStage view={house} dateLabel={stageDateLabel(dayKey)} />,
+    haushalt: (
+      <TvHouseStage
+        view={house}
+        dateLabel={stageDateLabel(dayKey)}
+        stamp={tvHaushaltStamp(house)}
+      />
+    ),
     spiele: (
       <Stage
         kicker="Spiele"

@@ -14,6 +14,12 @@ import {
   type TvHouseView,
 } from "@/lib/haushalt/tvEvening";
 
+/** So oft fragt der TV die Zahlen und Aufgaben nach. */
+const POLL_MS = 1000;
+
+/** Unter 1000 px zeigt die Bühne zwei Aufgaben statt fünf. */
+const SMALL_TASKS = 2;
+
 function clock(de: Intl.DateTimeFormat): string {
   return de.format(new Date());
 }
@@ -41,35 +47,100 @@ function StageTaskLine({ task }: { task: StageTask }) {
  * rückt alle 8 Sekunden eine Aufgabe weiter; nach 30 Sekunden ohne Eingabe
  * übernimmt das Vollbild mit vier Aufgaben je Seite. Alles endet, sobald die
  * Bühne den Zustand wechselt (Komponente wird abgebaut).
+ *
+ * Solange die Seite sichtbar ist, fragt die Bühne einmal je Sekunde nur die
+ * Zahlen und Aufgaben nach. Ändert sich der Stempel, setzt sie Personen und
+ * Punkte neu, ohne die Seite aufzubauen.
  */
 export default function TvHouseStage({
   view,
   dateLabel,
+  stamp,
 }: {
   view: TvHouseView;
   dateLabel: string;
+  /** Stempel des ersten Bildes; gleiche Zahl heißt: nichts geändert. */
+  stamp: string;
 }) {
+  const [live, setLive] = useState(view);
   const [offset, setOffset] = useState(0);
   const [page, setPage] = useState(0);
   const [full, setFull] = useState(false);
   const [time, setTime] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [small, setSmall] = useState(false);
   const [bump, setBump] = useState<Record<string, boolean>>({});
   const idle = useRef<number | null>(null);
   const lastPoints = useRef<Record<string, number>>({});
+  const lastStamp = useRef(stamp);
 
   useEffect(() => setMounted(true), []);
+
+  // Schmale Bühne: gestapelte Spalten, zwei Aufgaben.
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 999px)");
+    const apply = () => setSmall(query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+
+  // Live: nur Zahlen und Aufgaben, nur wenn die Seite sichtbar ist.
+  useEffect(() => {
+    let alive = true;
+    let timer: number | null = null;
+
+    const schedule = () => {
+      if (!alive) return;
+      timer = window.setTimeout(tick, POLL_MS);
+    };
+
+    const tick = async () => {
+      if (!alive) return;
+      if (document.visibilityState !== "visible") {
+        schedule();
+        return;
+      }
+      try {
+        const res = await fetch("/api/tv/haushalt", { cache: "no-store" });
+        if (res.ok) {
+          const data = (await res.json()) as { stamp?: string; view?: TvHouseView };
+          if (alive && data.view && data.stamp && data.stamp !== lastStamp.current) {
+            lastStamp.current = data.stamp;
+            setLive(data.view);
+          }
+        }
+      } catch {
+        // Netz weg: nächster Versuch in einer Sekunde.
+      }
+      schedule();
+    };
+
+    const onVisible = () => {
+      if (document.visibilityState !== "visible" || !alive) return;
+      if (timer) window.clearTimeout(timer);
+      void tick();
+    };
+
+    schedule();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      alive = false;
+      if (timer) window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
 
   // Ändert sich der Punktestand einer Person, leuchtet ihre Spalte 200 ms
   // mit einem Messing-Rand auf – einmal, kein Blinken.
   useEffect(() => {
-    const changed = changedPeople(lastPoints.current, view.people);
-    for (const person of view.people) lastPoints.current[person.personId] = person.points;
+    const changed = changedPeople(lastPoints.current, live.people);
+    for (const person of live.people) lastPoints.current[person.personId] = person.points;
     if (changed.length === 0) return;
     setBump(Object.fromEntries(changed.map((id) => [id, true])));
     const id = window.setTimeout(() => setBump({}), BUMP_MS);
     return () => window.clearTimeout(id);
-  }, [view.people]);
+  }, [live.people]);
 
   // Uhr im Kopf: jede Sekunde, ohne die Seite neu zu laden.
   useEffect(() => {
@@ -83,19 +154,21 @@ export default function TvHouseStage({
     return () => window.clearInterval(id);
   }, []);
 
+  const tasks = small ? live.tasks.slice(0, SMALL_TASKS) : live.tasks;
+
   // Die Liste rückt nur in der normalen Bühne weiter.
   useEffect(() => {
-    if (!view.started || full || view.tasks.length < 2) return;
+    if (!live.started || full || tasks.length < 2) return;
     const id = window.setInterval(
-      () => setOffset((value) => (value + 1) % view.tasks.length),
+      () => setOffset((value) => (value + 1) % tasks.length),
       STAGE_ROTATE_MS,
     );
     return () => window.clearInterval(id);
-  }, [view.started, view.tasks.length, full]);
+  }, [live.started, tasks.length, full]);
 
   // 30 Sekunden ohne Eingabe: Vollbild. Jede Eingabe setzt die Uhr zurück.
   useEffect(() => {
-    if (!view.started) return;
+    if (!live.started) return;
     const arm = () => {
       if (idle.current) window.clearTimeout(idle.current);
       idle.current = window.setTimeout(() => setFull(true), STAGE_FULLSCREEN_AFTER_MS);
@@ -111,22 +184,22 @@ export default function TvHouseStage({
       if (idle.current) window.clearTimeout(idle.current);
       for (const event of events) window.removeEventListener(event, reset);
     };
-  }, [view.started]);
+  }, [live.started]);
 
   // Vollbild: Seite alle 10 Sekunden weiter.
   useEffect(() => {
     if (!full) return;
     setPage(0);
-    if (view.pages.length < 2) return;
+    if (live.pages.length < 2) return;
     const id = window.setInterval(
-      () => setPage((value) => (value + 1) % view.pages.length),
+      () => setPage((value) => (value + 1) % live.pages.length),
       STAGE_PAGE_MS,
     );
     return () => window.clearInterval(id);
-  }, [full, view.pages.length]);
+  }, [full, live.pages.length]);
 
-  const visible = rotateList(view.tasks, offset);
-  const pageTasks = view.pages[page] ?? [];
+  const visible = rotateList(tasks, offset);
+  const pageTasks = live.pages[page] ?? [];
 
   return (
     <section className={`tvh${full ? " is-full" : ""}`} aria-label="Haushalt am Abend">
@@ -137,11 +210,11 @@ export default function TvHouseStage({
         </p>
       </header>
 
-      <p className="tvh__sentence">{view.sentence}</p>
+      <p className="tvh__sentence">{live.sentence}</p>
 
       <div className="tvh__body">
         <section className="tvh__people" aria-label="Punkte diese Woche">
-          {view.people.map((person) => {
+          {live.people.map((person) => {
             const percent = Math.min(100, Math.round(person.percent * 100));
             return (
               <div
@@ -162,7 +235,7 @@ export default function TvHouseStage({
           })}
         </section>
 
-        {view.tasks.length === 0 ? (
+        {tasks.length === 0 ? (
           <p className="tvh__empty">Heute ist alles weg.</p>
         ) : (
           <ol className="tvh__tasks" key={offset}>
@@ -192,7 +265,7 @@ export default function TvHouseStage({
             ))}
           </ul>
           <p className="tvh__pageno">
-            {page + 1} / {view.pages.length}
+            {page + 1} / {live.pages.length}
           </p>
         </div>,
             document.body,
