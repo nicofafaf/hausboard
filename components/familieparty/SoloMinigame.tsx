@@ -98,7 +98,7 @@ export function SoloMinigame({
   const secondsLeft = Math.max(0, Math.ceil((run.endsAt - now) / 1000));
 
   return (
-    <div className="solo">
+    <div className={`solo${task?.mode === "sort" ? " solo--sort" : ""}`}>
       <section className="solo__stage" aria-label="Spielbühne">
         <p className="solo__kicker">{tv.kicker}</p>
         <h2 className="solo__headline">{tv.headline}</h2>
@@ -341,7 +341,56 @@ export function PhoneTask({
     );
   }
 
-  if (task.mode === "sequence" || task.mode === "grid" || task.mode === "choice" || task.mode === "sort" || task.mode === "memory") {
+  if (task.mode === "sort") {
+    const cards = task.cards ?? [];
+    const move = (index: number, direction: "up" | "down") => {
+      onInput({ kind: "move", index, direction });
+    };
+    return (
+      <div className="solo__task solo__sort">
+        <p className="solo__status">{task.instruction}</p>
+        {task.detail ? <p className="solo__hint">{task.detail}</p> : null}
+        <ol className="solo__sortlist">
+          {cards.map((card, index) => (
+            <li key={card.id}>
+              <span className="solo__sortlabel">{card.label}</span>
+              <span className="solo__sortbuttons">
+                <button
+                  type="button"
+                  className="btn btn--quiet"
+                  disabled={disabled || task.submitted || index === 0}
+                  onClick={() => move(index, "up")}
+                  aria-label={`${card.label} nach oben`}
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--quiet"
+                  disabled={disabled || task.submitted || index === cards.length - 1}
+                  onClick={() => move(index, "down")}
+                  aria-label={`${card.label} nach unten`}
+                >
+                  ↓
+                </button>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <button
+          type="button"
+          className="btn solo__big"
+          disabled={disabled || task.submitted}
+          onClick={() => onInput({ kind: "submit" })}
+        >
+          {task.submitted ? "Abgegeben" : "Abgeben"}
+        </button>
+        <p className="solo__hint">{task.status}</p>
+      </div>
+    );
+  }
+
+  if (task.mode === "sequence" || task.mode === "grid" || task.mode === "choice" || task.mode === "memory") {
     const options = task.options ?? task.cards ?? [];
     return (
       <div className="solo__task">

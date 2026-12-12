@@ -50,7 +50,7 @@
 .fp-menu__kicker {
   margin: 0;
   color: #f0a94a;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -176,7 +176,7 @@
 
 .fp-mode__body small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.35;
 }
 
@@ -264,7 +264,7 @@
 .fp-duration small,
 .fp-player small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .fp-players {
@@ -307,12 +307,12 @@
 }
 
 .fp-switch strong {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .fp-switch small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.35;
 }
 
@@ -348,6 +348,7 @@
 .fp-menu__start a {
   display: inline-flex;
   align-items: center;
+  font-size: 16px;
   min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -2242,7 +2243,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.03);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .fp-pad__sortbuttons {
@@ -2283,6 +2284,28 @@
 
   .fp-game__grid--4 .fp-game__cell:last-child:nth-child(3n + 1) {
     grid-column: span 3;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Während eines Minispiels zählt am Handy nur die Aufgabe. */
+  .fp-pad--minigame > .fp-pad__top,
+  .fp-pad--minigame > .fp-hand,
+  .fp-pad--minigame > .fp-schalter,
+  .fp-pad--minigame > .fp-pad__own,
+  .fp-pad--minigame > .fp-pad__keys,
+  .fp-pad--minigame > .fp-pad__announce,
+  .fp-pad--minigame > .fp-pad__drawer,
+  .fp-pad--minigame > .gamepad__hint {
+    display: none;
+  }
+
+  /* Die Aufgabe nutzt die volle Höhe; Kopf, Fuß und Navigation kommen danach zurück. */
+  section.gamepad:has(.fp-pad--minigame) > .gamepad__head,
+  section.gamepad:has(.fp-pad--minigame) > .gamepad__foot,
+  body:has(.fp-pad--minigame) .area-rail--shell,
+  body:has(.fp-pad--minigame) .stage__bar {
+    display: none;
   }
 }
 

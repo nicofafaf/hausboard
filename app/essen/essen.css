@@ -295,7 +295,7 @@ button.ess__action {
 
 .essband__dish {
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-size: clamp(10px, 0.85vw, 14px);

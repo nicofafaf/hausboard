@@ -3356,7 +3356,7 @@ body:has(.stage) .footer {
 
 @media (min-width: 1100px) {
   .solo-library {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
@@ -3589,6 +3589,122 @@ body:has(.stage) .footer {
 
 .solo__cellbtn {
   min-height: 56px;
+}
+
+.solo__sortlist {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.solo__sortlist li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  border-radius: 12px;
+  background: rgba(201, 162, 39, 0.06);
+}
+
+.solo__sortlabel {
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.solo__sortbuttons {
+  display: flex;
+  gap: 6px;
+}
+
+.solo__sortbuttons .btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 20px;
+}
+
+/* Auf dem Handy muss die Sortieraufgabe ohne Scrollen bedienbar bleiben. */
+@media (max-width: 720px) {
+  .stage--detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage--detail .detail,
+  .stage--detail .detail__main,
+  .solo,
+  .solo__pad {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .solo--sort {
+    gap: 8px;
+  }
+
+  .solo--sort .solo__stage,
+  .solo--sort .solo__pad {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .solo--sort .solo__stage,
+  .solo--sort .solo__kicker,
+  .solo--sort .solo__instruction,
+  .solo--sort .solo__detail {
+    display: none;
+  }
+
+  .solo--sort .solo__headline {
+    font-size: 24px;
+  }
+
+  .solo--sort .solo__clock {
+    font-size: 18px;
+  }
+
+  .solo--sort .solo__sort {
+    gap: 6px;
+  }
+
+  .solo--sort .solo__sort .solo__hint {
+    display: none;
+  }
+
+  .solo--sort .solo__sortlist {
+    gap: 4px;
+  }
+
+  .solo--sort .solo__sortlist li {
+    padding: 4px 6px;
+  }
+
+  .solo--sort .solo__big {
+    min-height: 48px;
+  }
+}
+
+@media (max-width: 720px) and (max-height: 700px) {
+  .solo--sort .solo__sort .solo__status {
+    display: none;
+  }
+
+  .solo--sort .solo__sort {
+    gap: 4px;
+  }
+
+  .solo--sort .solo__sortlist {
+    gap: 2px;
+  }
+
+  .solo--sort .solo__sortlist li {
+    padding: 2px 4px;
+  }
 }
 
 .solo__record {
@@ -4927,8 +5043,12 @@ body:has(.stage) .footer {
 }
 
 .mealcard__title {
+  display: -webkit-box;
+  overflow: hidden;
   font-family: var(--font-head);
   font-size: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .mealcard__state {

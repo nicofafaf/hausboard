@@ -888,7 +888,7 @@
   letter-spacing: -0.025em;
   overflow-wrap: break-word;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 2;
 }
 
 .dishcard__meta {
@@ -951,7 +951,7 @@
   overflow-wrap: normal;
   word-break: normal;
   hyphens: manual;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 2;
 }
 
 .dishcard--tv .dishcard__meta {
@@ -1111,7 +1111,7 @@
   line-height: 1.02;
   overflow-wrap: break-word;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
+  -webkit-line-clamp: 2;
 }
 
 .fan__time {
@@ -1212,10 +1212,13 @@
 }
 
 .wmeals__name {
+  display: -webkit-box;
   overflow: hidden;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .wmeals__time {
@@ -1449,7 +1452,7 @@
   word-break: normal;
   hyphens: manual;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
 }
 
 .ktv__meta,
@@ -1975,7 +1978,7 @@
 
   .fan__name {
     margin-top: 2px;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
   }
 
   .fan__time {

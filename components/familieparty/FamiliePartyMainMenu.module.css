@@ -114,7 +114,7 @@
   max-width: 46ch;
   overflow: hidden;
   color: var(--fp-cream-muted);
-  font-size: clamp(0.8rem, 1.1vw, 0.98rem);
+  font-size: clamp(16px, 1.1vw, 18px);
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -185,7 +185,7 @@
 
 .number {
   color: var(--fp-brass);
-  font-size: clamp(0.72rem, 1vw, 0.86rem);
+  font-size: clamp(16px, 1vw, 16px);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -207,7 +207,7 @@
 .hint {
   overflow: hidden;
   color: var(--fp-cream-muted);
-  font-size: clamp(0.72rem, 1vw, 0.84rem);
+  font-size: clamp(16px, 1vw, 16px);
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -239,7 +239,7 @@
   }
 
   .lead {
-    font-size: 0.82rem;
+    font-size: 16px;
     -webkit-line-clamp: 1;
   }
 
@@ -257,7 +257,7 @@
   }
 
   .hint {
-    font-size: 0.74rem;
+    font-size: 16px;
   }
 }
 
@@ -272,7 +272,7 @@
 
   .lead {
     -webkit-line-clamp: 2;
-    font-size: 0.78rem;
+    font-size: 16px;
   }
 
   .link {
@@ -281,7 +281,7 @@
   }
 
   .hint {
-    font-size: 0.7rem;
+    font-size: 16px;
   }
 }
 

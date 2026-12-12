@@ -27,39 +27,34 @@ export interface SoloGame {
 /** Fertige Heilbronn-Spiele mit je einem echten Foto aus dem Repo. */
 export const SOLO_GAMES: SoloGame[] = [
   {
-    id: "zweirad-gang",
-    image: "/images/wo-liegt-was/places/local-neckarsulm.jpg",
-    alt: "Blick über Neckarsulm",
-  },
-  {
-    id: "schleuse-waerter",
-    image: "/images/wo-liegt-was/places/local-horkheim.jpg",
-    alt: "Blick über Horkheim an der Schleuse",
-  },
-  {
-    id: "glocken-takt",
+    id: "karte-01-hafen-blitz",
     image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
-    alt: "Blick über Heilbronn",
+    alt: "Blick über den Hafen bei Heilbronn",
   },
   {
-    id: "boot-parcours",
+    id: "karte-02-zahlenjagd-campus",
     image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
-    alt: "Der Neckar bei Heilbronn",
-  },
-  {
-    id: "turm-blick",
-    image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
-    alt: "Aussicht über Heilbronn",
-  },
-  {
-    id: "labor-mix",
-    image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
-    alt: "Heilbronn am Neckar",
+    alt: "Blick über den Campus bei Heilbronn",
   },
   {
     id: "karte-03-merkfolge-kilianskirche",
     image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
     alt: "Kilianskirche über Heilbronn",
+  },
+  {
+    id: "karte-04-neckarturm-wie-weit",
+    image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
+    alt: "Neckarturm über Heilbronn",
+  },
+  {
+    id: "karte-05-altstadt-wo-war-das",
+    image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
+    alt: "Blick in die Heilbronner Altstadt",
+  },
+  {
+    id: "karte-06-rathaus-sortieren",
+    image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
+    alt: "Rathaus in Heilbronn",
   },
   {
     id: "karte-07-stadtgalerie-farbcode",
@@ -72,9 +67,24 @@ export const SOLO_GAMES: SoloGame[] = [
     alt: "Neckarsteg bei Horkheim",
   },
   {
+    id: "karte-09-deutschhof-was-passt-nicht",
+    image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
+    alt: "Deutschhof in Heilbronn",
+  },
+  {
     id: "karte-10-wartberg-hoehenblick",
     image: "/images/wo-liegt-was/places/local-neckarsulm.jpg",
     alt: "Blick zum Wartberg bei Neckarsulm",
+  },
+  {
+    id: "karte-11-theresienwiese-lueckenlauf",
+    image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
+    alt: "Blick über Heilbronn",
+  },
+  {
+    id: "karte-12-schleuse-torpuzzle",
+    image: "/images/wo-liegt-was/places/local-horkheim.jpg",
+    alt: "Schleuse bei Horkheim",
   },
 ];
 

@@ -31,7 +31,7 @@
 .kicker {
   margin: 0;
   color: #c9a227;
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -85,7 +85,7 @@
   margin-top: 7px;
   overflow: hidden;
   color: #a9a49a;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.35;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -94,7 +94,7 @@
 .footnote {
   margin: 18px 0 0;
   color: #8f8a80;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .primary,
@@ -144,7 +144,7 @@
 .codeBox p {
   margin: 0;
   color: #c9a227;
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -191,7 +191,7 @@
 .hint {
   margin: 14px 0 18px;
   color: #a9a49a;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .stage {

@@ -551,7 +551,10 @@ for (const pfad of PAGES) {
 let browser;
 let sitzung = { ok: false, grund: "nicht versucht" };
 try {
-  browser = await chromium.launch({ args: ["--no-sandbox"] });
+  browser = await chromium.launch({
+    executablePath: process.env.QA_CHROME || undefined,
+    args: ["--no-sandbox"],
+  });
   const browserVersion = browser.version();
 
   const kontext = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: "de-DE" });

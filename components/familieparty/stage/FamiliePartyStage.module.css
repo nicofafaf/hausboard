@@ -69,7 +69,7 @@
 
 .mark {
   color: var(--brass-soft);
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -83,7 +83,7 @@
   background: rgba(7, 16, 18, 0.62);
   color: var(--cream);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
   pointer-events: auto;
 }
@@ -678,7 +678,7 @@
   }
 
   .roomTag {
-    font-size: 14px;
+    font-size: 16px;
   }
 }
 

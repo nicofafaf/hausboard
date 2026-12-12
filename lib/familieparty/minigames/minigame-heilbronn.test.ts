@@ -255,16 +255,18 @@ describe("FamilieParty – sechzehn aktive Spiele", () => {
 
   it("läuft auch ohne Partie als Einzelspiel", () => {
     expect(SOLO_GAMES.map((game) => game.id)).toEqual([
-      "zweirad-gang",
-      "schleuse-waerter",
-      "glocken-takt",
-      "boot-parcours",
-      "turm-blick",
-      "labor-mix",
+      "karte-01-hafen-blitz",
+      "karte-02-zahlenjagd-campus",
       "karte-03-merkfolge-kilianskirche",
+      "karte-04-neckarturm-wie-weit",
+      "karte-05-altstadt-wo-war-das",
+      "karte-06-rathaus-sortieren",
       "karte-07-stadtgalerie-farbcode",
       "karte-08-neckarsteg-pegel",
+      "karte-09-deutschhof-was-passt-nicht",
       "karte-10-wartberg-hoehenblick",
+      "karte-11-theresienwiese-lueckenlauf",
+      "karte-12-schleuse-torpuzzle",
     ]);
     for (const { id } of SOLO_GAMES) {
       const run = startSoloRun(id, A, T);

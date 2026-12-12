@@ -1320,7 +1320,7 @@ export default function FamiliePartyPad({
 
   return (
     <div
-      className={`gamepad__body fp-pad${prefs.bewegung ? "" : " fp-pad--still"}`}
+      className={`gamepad__body fp-pad${prefs.bewegung ? "" : " fp-pad--still"}${fp.minigame ? " fp-pad--minigame" : ""}`}
       data-bewegung={prefs.bewegung ? "an" : "aus"}
       data-ton={prefs.ton ? "an" : "aus"}
     >
