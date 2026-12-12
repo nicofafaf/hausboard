@@ -7,7 +7,7 @@ import { keyToUtc, type DayKey } from "../date";
 import type { CompletionRecord, PersonRecord } from "../types";
 import type { TaskView } from "./board";
 import { buildEvening, type EveningRow } from "./evening";
-import { buildFairness, type FairnessPerson } from "./fairness";
+import { buildWahrheit, type WahrheitPerson } from "./wahrheit";
 
 /** Höchstens so viele Aufgaben stehen auf der Bühne. */
 export const STAGE_TASKS = 5;
@@ -39,7 +39,7 @@ export interface TvHouseView {
   points: number;
   sentence: string;
   started: boolean;
-  people: FairnessPerson[];
+  people: WahrheitPerson[];
   /** Überfällig zuerst, höchstens fünf. */
   tasks: StageTask[];
   /** Dieselben Aufgaben in Seiten zu vier (für das Vollbild). */
@@ -120,12 +120,12 @@ export function buildTvHouseView(input: {
   now: Date;
 }): TvHouseView {
   const evening = buildEvening(input.tasks, input.now);
-  const fairness = buildFairness(
-    input.people,
-    input.completions,
-    input.tasks,
-    input.dayKey,
-  );
+  const wahrheit = buildWahrheit({
+    people: input.people,
+    completions: input.completions,
+    tasks: input.tasks,
+    dayKey: input.dayKey,
+  });
   const tasks = stageTasks(evening.rows, input.tasks, input.dayKey);
 
   return {
@@ -134,7 +134,7 @@ export function buildTvHouseView(input: {
     points: evening.points,
     sentence: evening.sentence,
     started: evening.started,
-    people: fairness.people,
+    people: wahrheit.people,
     tasks,
     pages: pageList(tasks),
   };

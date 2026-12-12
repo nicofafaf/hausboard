@@ -6,7 +6,8 @@ import { requireHouseholdPage } from "@/lib/auth";
 import { now } from "@/lib/clock";
 import { formatDate, todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
-import { buildEvening } from "@/lib/haushalt/evening";
+import { eveningSentence, eveningStarted } from "@/lib/haushalt/evening";
+import { buildWahrheit } from "@/lib/haushalt/wahrheit";
 import { getVapidConfig } from "@/lib/push/config";
 import { loadSnapshot } from "@/lib/repo";
 import { navFor } from "@/lib/shell/nav";
@@ -31,7 +32,22 @@ export default async function EveningPage() {
       task.ownerIds.includes(viewer.personId) ||
       task.assigneeId === viewer.personId,
   );
-  const evening = buildEvening(tasks, now());
+  // Dieselben Zahlen wie /haus, /woche und der TV – aus einer Quelle.
+  const wahrheit = buildWahrheit({
+    people: snapshot.people,
+    completions: snapshot.completions,
+    tasks,
+    dayKey,
+  });
+  const started = eveningStarted(now());
+  const evening = {
+    started,
+    rows: wahrheit.open.rows,
+    openCount: wahrheit.open.count,
+    mustCount: wahrheit.open.mustToday,
+    points: wahrheit.open.points,
+    sentence: eveningSentence(wahrheit.open.count, wahrheit.open.mustToday, started),
+  };
   const vapid = await getVapidConfig();
 
   return (

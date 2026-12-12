@@ -12,6 +12,7 @@ import {
 import type { TaskView } from "./board";
 import type { CompletionRecord, PersonRecord } from "../types";
 import type { RankingJoker } from "./weekRanking";
+import { buildWahrheit } from "./wahrheit";
 
 export interface SummaryPerson {
   personId: string;
@@ -68,16 +69,15 @@ export function buildWeekSummary(input: {
       activeIds.has(completion.personId),
   );
 
-  const rows: SummaryPerson[] = active
-    .map((person) => {
-      const own = selected.filter((completion) => completion.personId === person.id);
-      return {
-        personId: person.id,
-        name: person.name,
-        points: own.reduce((sum, completion) => sum + completion.points, 0),
-        count: own.length,
-      };
-    })
+  // Punkte und Erledigungen je Person kommen aus der einen Wahrheit.
+  const wahrheit = buildWahrheit({ people: active, completions, tasks, dayKey });
+  const rows: SummaryPerson[] = wahrheit.people
+    .map((person) => ({
+      personId: person.personId,
+      name: person.name,
+      points: person.points,
+      count: person.done,
+    }))
     .sort((left, right) => right.points - left.points || left.name.localeCompare(right.name, "de"));
 
   const byDay = new Map<DayKey, number>();

@@ -10,6 +10,7 @@ import {
   type RhythmSpec,
 } from "../rhythm";
 import { assigneeForWeek, isPausedOn } from "./rotation";
+import { buildWahrheit } from "./wahrheit";
 import { isPending, isSettled } from "./confirm";
 import type {
   AreaRecord,
@@ -301,19 +302,18 @@ export interface TodayView {
   totalDone: number;
 }
 
-function pointsEarnedOn(snapshot: Snapshot, dayKey: DayKey): Map<string, number> {
-  const earned = new Map<string, number>();
-  for (const completion of snapshot.completions) {
-    if (completion.completedOn !== dayKey) continue;
-    earned.set(completion.personId, (earned.get(completion.personId) ?? 0) + completion.points);
-  }
-  return earned;
-}
-
 export function buildTodayView(snapshot: Snapshot, viewerId: string): TodayView {
   const tasks = buildTaskViews(snapshot);
   const relevant = tasks.filter(isRelevantToday);
-  const earned = pointsEarnedOn(snapshot, snapshot.dayKey);
+  // „Heute“ ist eine eigene Zahl, kommt aber aus derselben Wahrheit.
+  const earned = new Map(
+    buildWahrheit({
+      people: snapshot.people,
+      completions: snapshot.completions,
+      tasks,
+      dayKey: snapshot.dayKey,
+    }).people.map((person) => [person.personId, person.today]),
+  );
   const rotationAssignee = assigneeForWeek(snapshot.dayKey, snapshot.people, snapshot.pauses);
 
   const groups: PersonGroup[] = snapshot.people

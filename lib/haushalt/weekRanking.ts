@@ -5,6 +5,7 @@
  */
 import { endOfIsoWeek, startOfIsoWeek, weekKeyOf, type DayKey } from "../date";
 import type { CompletionRecord, PersonRecord } from "../types";
+import { buildWahrheit, settled } from "./wahrheit";
 
 export interface WeekRankPerson {
   personId: string;
@@ -31,10 +32,6 @@ export interface RankingJoker {
   usedOn: DayKey | null;
 }
 
-function settled(status: string | undefined): boolean {
-  return status === "CONFIRMED" || status === "AUTO" || status === undefined;
-}
-
 /** Rangliste der Woche, die `dayKey` enthält. Ab Montag 00:00 ist es eine neue. */
 export function buildWeekRanking(
   people: PersonRecord[],
@@ -47,11 +44,14 @@ export function buildWeekRanking(
   const active = people.filter((person) => person.active);
   const activeIds = new Set(active.map((person) => person.id));
 
-  const rows: WeekRankPerson[] = active.map((person) => ({
-    personId: person.id,
+  // Punkte und Erledigungen kommen aus der einen Wahrheit; hier kommen nur
+  // Bestätigungen und Joker dazu.
+  const wahrheit = buildWahrheit({ people: active, completions, tasks: [], dayKey });
+  const rows: WeekRankPerson[] = wahrheit.people.map((person) => ({
+    personId: person.personId,
     name: person.name,
-    points: 0,
-    done: 0,
+    points: person.points,
+    done: person.done,
     confirmed: 0,
     jokers: 0,
   }));
@@ -61,10 +61,6 @@ export function buildWeekRanking(
     if (!settled(completion.status)) continue;
     if (completion.completedOn < from || completion.completedOn > to) continue;
     if (!activeIds.has(completion.personId)) continue;
-    const row = byId.get(completion.personId);
-    if (!row) continue;
-    row.points += completion.points;
-    row.done += 1;
     const confirmedBy = completion.confirmedByPersonId;
     if (confirmedBy && confirmedBy !== completion.personId) {
       const helper = byId.get(confirmedBy);

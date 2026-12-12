@@ -4,6 +4,7 @@
  */
 import { endOfIsoWeek, startOfIsoWeek, weekKeyOf, type DayKey } from "../date";
 import type { PersonRecord } from "../types";
+import { buildWahrheit } from "./wahrheit";
 
 export interface ScoreEntry {
   personId: string;
@@ -36,21 +37,27 @@ export function buildScoreBoard(
   const weekStart = startOfIsoWeek(dayKey);
   const weekEnd = endOfIsoWeek(dayKey);
 
-  const rows: PersonScore[] = people.map((person) => ({
-    personId: person.id,
-    name: person.name,
-    week: 0,
-    total: 0,
-    today: 0,
-  }));
+  // Wochenpunkte und „heute“ kommen aus der einen Wahrheit; das laufende
+  // Gesamt zählt hier alle Einträge.
+  const wahrheit = buildWahrheit({ people, completions: entries, tasks: [], dayKey });
+  const weekById = new Map(wahrheit.people.map((person) => [person.personId, person]));
+
+  const rows: PersonScore[] = people.map((person) => {
+    const truth = weekById.get(person.id);
+    return {
+      personId: person.id,
+      name: person.name,
+      week: truth?.points ?? 0,
+      total: 0,
+      today: truth?.today ?? 0,
+    };
+  });
   const byId = new Map(rows.map((row) => [row.personId, row]));
 
   for (const entry of entries) {
     const row = byId.get(entry.personId);
     if (!row) continue;
     row.total += entry.points;
-    if (entry.completedOn >= weekStart && entry.completedOn <= weekEnd) row.week += entry.points;
-    if (entry.completedOn === dayKey) row.today += entry.points;
   }
 
   return {

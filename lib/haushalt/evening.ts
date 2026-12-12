@@ -1,9 +1,11 @@
 /**
- * Der Abend: ab 19:00 zeigen, was heute noch offen ist. Reine Rechnung aus
- * den Aufgaben; die Uhr kommt von außen, damit der Test sie stellen kann.
+ * Der Abend: ab 19:00 zeigen, was heute noch offen ist. Die offenen Aufgaben
+ * und ihre Punkte kommen aus `wahrheit.ts`; hier steht nur die Uhr und der
+ * Satz. Reine Rechnung, damit der Test sie stellen kann.
  */
 import type { DayKey } from "../date";
 import type { TaskView } from "./board";
+import { openTruth, type WahrheitOpenRow } from "./wahrheit";
 
 export const EVENING_HOUR = 19;
 
@@ -12,17 +14,7 @@ export function eveningStarted(now: Date): boolean {
   return now.getHours() >= EVENING_HOUR;
 }
 
-export interface EveningRow {
-  id: string;
-  title: string;
-  areaName: string;
-  points: number;
-  overdue: boolean;
-  /** Muss heute weg: überfällig, täglich oder einmalig fällig. */
-  mustToday: boolean;
-  lastCompletedByName: string | null;
-  lastCompletedOn: DayKey | null;
-}
+export type EveningRow = WahrheitOpenRow;
 
 export interface EveningView {
   started: boolean;
@@ -35,25 +27,7 @@ export interface EveningView {
 
 /** Heute offen: fällig, nicht erledigt, nicht freiwillig. */
 export function openEveningRows(tasks: TaskView[]): EveningRow[] {
-  return tasks
-    .filter((task) => task.due && !task.completedInPeriod && !task.voluntary)
-    .map((task) => ({
-      id: task.id,
-      title: task.title,
-      areaName: task.areaName,
-      points: task.points,
-      overdue: task.overdue,
-      mustToday: task.overdue || task.rhythm.type === "daily" || task.rhythm.type === "once",
-      lastCompletedByName: task.lastCompletedByName,
-      lastCompletedOn: task.lastCompletedOn,
-    }))
-    .sort(
-      (left, right) =>
-        Number(right.mustToday) - Number(left.mustToday) ||
-        Number(right.overdue) - Number(left.overdue) ||
-        right.points - left.points ||
-        left.title.localeCompare(right.title, "de"),
-    );
+  return openTruth(tasks).rows;
 }
 
 /** „Noch 4 offen. 2 davon müssen heute weg.“ / vor 19:00 der Startsatz. */
@@ -67,15 +41,17 @@ export function eveningSentence(openCount: number, mustCount: number, started: b
 }
 
 export function buildEvening(tasks: TaskView[], now: Date): EveningView {
-  const rows = openEveningRows(tasks);
+  const open = openTruth(tasks);
   const started = eveningStarted(now);
-  const mustCount = rows.filter((row) => row.mustToday).length;
   return {
     started,
-    rows,
-    openCount: rows.length,
-    mustCount,
-    points: rows.reduce((sum, row) => sum + row.points, 0),
-    sentence: eveningSentence(rows.length, mustCount, started),
+    rows: open.rows,
+    openCount: open.count,
+    mustCount: open.mustToday,
+    points: open.points,
+    sentence: eveningSentence(open.count, open.mustToday, started),
   };
 }
+
+/** Nur für Aufrufer, die den Tag brauchen: der Tag der offenen Liste. */
+export type EveningDay = DayKey;

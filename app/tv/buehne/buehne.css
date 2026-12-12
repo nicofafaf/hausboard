@@ -465,3 +465,93 @@
     animation: none;
   }
 }
+
+/* --- Runde AF: Schmaler TV (unter 1000 px) ------------------------------- */
+/* Die drei Personenspalten stehen untereinander, nicht gequetscht nebeneinander.
+   Ab 1000 px bleibt alles wie bei 1280x720 und 1920x1080. */
+@media (max-width: 999px) {
+  .tvb__scene {
+    overflow-y: auto;
+  }
+
+  .tvb__view {
+    grid-template-rows: auto auto auto;
+  }
+
+  .tvb__main {
+    display: block;
+  }
+
+  .tvh {
+    grid-template-rows: auto auto auto;
+    align-content: start;
+    height: auto;
+    min-height: 100%;
+  }
+
+  .tvh__body {
+    grid-template-rows: auto auto;
+    align-content: start;
+  }
+
+  .tvh__task {
+    align-content: start;
+    overflow: visible;
+  }
+
+  .tvh__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(12px, 2vh, 20px);
+    overflow: visible;
+  }
+
+  .tvh__people {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .tvh__person {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 16px;
+    padding-top: 6px;
+  }
+
+  .tvh__name {
+    grid-area: 1 / 1;
+  }
+
+  .tvh__points {
+    grid-area: 1 / 2;
+    font-size: clamp(36px, 5vw, 52px);
+  }
+
+  .tvh__bar {
+    grid-area: 2 / 1;
+  }
+
+  .tvh__expect {
+    grid-area: 2 / 2;
+  }
+
+  .tvh__tasks {
+    display: block;
+    overflow: visible;
+  }
+
+  .tvh__task {
+    display: block;
+    padding: 10px 0;
+  }
+
+  .tvh__tasktitle {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .tvh__taskmeta {
+    margin-top: 4px;
+  }
+}

@@ -4,7 +4,8 @@ import { requirePerson } from "@/lib/auth";
 import { canSeeTasks } from "@/lib/access";
 import { todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
-import { buildFairness, openTaskRows, splitByPoints } from "@/lib/haushalt/fairness";
+import { openTaskRows, splitByPoints } from "@/lib/haushalt/fairness";
+import { buildWahrheit } from "@/lib/haushalt/wahrheit";
 import { loadSnapshot, settlePendingCompletions } from "@/lib/repo";
 import { effectiveSound } from "@/lib/sound/tones";
 import { navFor } from "@/lib/shell/nav";
@@ -33,7 +34,12 @@ export default async function HousePage() {
       task.assigneeId === viewer.personId,
   );
   const { scored, zero } = splitByPoints(openTaskRows(tasks, dayKey));
-  const fairness = buildFairness(snapshot.people, snapshot.completions, tasks, dayKey);
+  const wahrheit = buildWahrheit({
+    people: snapshot.people,
+    completions: snapshot.completions,
+    tasks,
+    dayKey,
+  });
   const people = snapshot.people
     .filter((person) => person.active)
     .map((person) => ({ id: person.id, name: person.name, photo: person.photo ?? null }));
@@ -49,12 +55,12 @@ export default async function HousePage() {
     >
       <section className="haus" aria-label="Haushalt">
         <HouseBoard
-          people={fairness.people.map((person) => ({
+          people={wahrheit.people.map((person) => ({
             id: person.personId,
             name: person.name,
             points: person.points,
             expectation: person.expectation,
-            isTop: person.personId === fairness.topId,
+            isTop: person.personId === wahrheit.topId,
           }))}
           rows={scored.map(({ task, rank }) => ({
             id: task.id,
@@ -76,7 +82,7 @@ export default async function HousePage() {
             overdue: task.overdue,
             rank,
           }))}
-          sentence={fairness.sentence}
+          sentence={wahrheit.sentence}
           canWork={canWork}
           sound={sound}
         />
