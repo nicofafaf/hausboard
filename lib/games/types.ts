@@ -458,6 +458,15 @@ export interface FamiliePartyMove {
   shortcut: string | null;
 }
 
+export interface FamiliePartyGummiband {
+  /** true = die Person lag vor dem Feld mindestens vier Taler zurück. */
+  behind: boolean;
+  deficit: number;
+  rank: number;
+  /** Zusätzlicher Taler aus dem Aufholen; 0 bei Führung. */
+  bonus: number;
+}
+
 export interface FamiliePartyFieldResult {
   fieldId: string;
   name: string;
@@ -471,8 +480,21 @@ export interface FamiliePartyFieldResult {
   /** Tatsächliche Änderung dieses Feldes; Grundlage für das Zählwerk am TV. */
   coinDelta: number;
   keyDelta: number;
+  /** Nur auf Talerfeldern: Werte für den Gummiband-Beleg. */
+  gummiband: FamiliePartyGummiband | null;
   /** Gezogene Ereigniskarte, nur auf einem Ereignisfeld. */
   card: EreignisKarte | null;
+}
+
+export interface FamiliePartyEndBonus {
+  id: "minigame-siege" | "strecke" | "letzte-runde";
+  title: string;
+  subtitle: string;
+  winnerIds: string[];
+  winnerNames: string[];
+  value: number;
+  unit: string;
+  stars: number;
 }
 
 /** Der Wendepunkt: eine Person entscheidet über den Zoll am Neckarsteg. */
@@ -596,6 +618,10 @@ export interface FamiliePartyRoom extends BaseRoom {
   finale: FamiliePartyFinale | null;
   /** Auszeichnungen der Siegerehrung; der Server setzt sie einmal. */
   awards: FamiliePartyAuszeichnung[];
+  /** Drei Sterne-Boni vor dem Podium; der Server setzt sie einmal. */
+  endBonuses: FamiliePartyEndBonus[];
+  /** Serverzeit, ab der die Bonus-Overlays laufen. */
+  endBonusesAt: number | null;
   /** Optional: diese Person bedient das Rennen am TV mit Pfeiltasten/Leertaste. */
   tvPlayerId?: string | null;
   /** Beginn der laufenden Zugphase; der Server setzt sie. */

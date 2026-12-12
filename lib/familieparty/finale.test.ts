@@ -151,6 +151,31 @@ describe("FamilieParty – Finale an der Schleuse", () => {
     expect(play.familieparty?.finale?.currentPlayerId).toBe(B.id);
   });
 
+  it("setzt die drei Endboni vor die Rangliste", () => {
+    let room = toFinale(roomWith(2));
+    room.distance[A.id] = 9;
+    room.distance[B.id] = 4;
+    room.minigameAlbum = [
+      { round: 1, gameId: "zahlenjagd", title: "Zahlenjagd", winnerIds: [A.id], winnerNames: [A.name] },
+    ];
+    room.lastPayout = {
+      round: room.totalRounds,
+      rows: [
+        { playerId: B.id, name: B.name, place: 1, coins: 10 },
+        { playerId: A.id, name: A.name, place: 2, coins: 7 },
+      ],
+    };
+    room = playFinale(room);
+    expect(room.endBonuses.map((bonus) => bonus.id)).toEqual([
+      "minigame-siege",
+      "strecke",
+      "letzte-runde",
+    ]);
+    expect(room.sterne[A.id]).toBe(2);
+    expect(room.sterne[B.id]).toBe(1);
+    expect(room.finale?.result?.rows.find((row) => row.playerId === A.id)?.stars).toBe(2);
+  });
+
   it("spielt 2 Spieler bis zur Siegerehrung und füllt das Album", () => {
     let room = toFinale(roomWith(2));
     expect(room.phase).toBe("finale");

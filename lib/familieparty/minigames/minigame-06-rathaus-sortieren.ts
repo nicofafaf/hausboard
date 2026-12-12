@@ -178,7 +178,12 @@ const rathausSortieren: FamilyMinigameModule<RathausState> = {
     evaluation.coreValues = Object.fromEntries(
       rows.map((row) => [
         row.playerId,
-        { value: row.score, display: `${row.score} Paare`, unit: "Paare", better: "higher" as const },
+        {
+          value: row.score,
+          display: `${row.score} ${row.score === 1 ? "Paar" : "Paare"}`,
+          unit: row.score === 1 ? "Paar" : "Paare",
+          better: "higher" as const,
+        },
       ]),
     );
     evaluation.solution = targetOrder(state.satz)

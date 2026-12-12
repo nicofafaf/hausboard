@@ -48,6 +48,7 @@ import {
   recordHandCardAudit,
   type HandCardAuditSnapshot,
 } from "./familieparty/hand-audit";
+import { recordGummibandAudit } from "./familieparty/gummiband-audit";
 import type { GameId, NewPlayer } from "./games/engine";
 import {
   buyFamiliePartyKey,
@@ -329,13 +330,29 @@ export async function familiepartyFreeRollAction(formData: FormData): Promise<vo
 export async function familiepartyFieldAction(formData: FormData): Promise<void> {
   const me = await viewerPlayer();
   const code = readField(formData, "code");
+  let after: FamiliePartyRoom | null = null;
   mutateRoom(code, (room) => {
     try {
-      return resolveFamiliePartyTurn(room, me.id, Date.now());
+      const next = resolveFamiliePartyTurn(room, me.id, Date.now());
+      if (next.game === "familieparty") after = next as FamiliePartyRoom;
+      return next;
     } catch {
       return room;
     }
   });
+  const done = after as FamiliePartyRoom | null;
+  const gummiband = done?.lastField?.gummiband;
+  if (done && gummiband) {
+    // Der Beleg darf das Spiel nie blockieren.
+    await recordGummibandAudit({
+      room: done,
+      playerId: me.id,
+      source: "feld",
+      gummiband,
+      coinsBefore: (done.coins[me.id] ?? 0) - done.lastField!.coinDelta,
+      coinsAfter: done.coins[me.id] ?? 0,
+    }).catch(() => undefined);
+  }
 }
 
 export async function familiepartySkipAction(formData: FormData): Promise<void> {

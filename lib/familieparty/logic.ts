@@ -46,6 +46,7 @@ import {
 import { positionIndex, positionNodeId } from "./board-position";
 import { ereignisKarteGewichtet, type EreignisKarte } from "./ereignis-karten";
 import { berechneAuszeichnungen } from "./auszeichnungen";
+import { applyEndBonuses } from "./endbonus";
 import {
   advanceLiveDuel,
   createLiveDuel,
@@ -574,6 +575,8 @@ function zeroPlayerState(room: FamiliePartyRoom): void {
     (room.spectators ?? []).map((spectator) => [spectator.id, FAMILIE_PARTY_SPECTATOR_START_COINS]),
   );
   room.finale = null;
+  room.endBonuses = [];
+  room.endBonusesAt = null;
 }
 
 /** Startet eine Runde. Nur die Gastgeber-Person, zwei bis vier Spieler. */
@@ -641,15 +644,21 @@ function applyField(
   const doubled = room.round >= Math.max(1, room.totalRounds - 4);
   let reward: string | null = null;
   let card: EreignisKarte | null = null;
+  let gummiband: FamiliePartyFieldResult["gummiband"] = null;
   const coinsBefore = coinsOf(room, playerId);
   const keysBefore = totalKeys(room.keys[playerId]);
   room.lastCard = null;
 
   if (field.effect === "taler") {
-    const aufholen =
-      talerRueckstand(room, playerId) >= FAMILIE_PARTY_CATCHUP_MIN_DEFICIT
-        ? FAMILIE_PARTY_CATCHUP
-        : 0;
+    const deficit = talerRueckstand(room, playerId);
+    const behind = deficit >= FAMILIE_PARTY_CATCHUP_MIN_DEFICIT;
+    const aufholen = behind ? FAMILIE_PARTY_CATCHUP : 0;
+    gummiband = {
+      behind,
+      deficit,
+      rank: familiePartyTalerRang(room, playerId),
+      bonus: aufholen,
+    };
     const roh = FAMILIE_PARTY_TALER_GAIN * (doubled ? 2 : 1) + aufholen;
     const amount = Math.min(FAMILIE_PARTY_FIELD_COIN_CAP, roh);
     addCoins(room, playerId, amount);
@@ -769,6 +778,7 @@ function applyField(
     shortcut,
     coinDelta: coinsOf(room, playerId) - coinsBefore,
     keyDelta: totalKeys(room.keys[playerId]) - keysBefore,
+    gummiband,
     card,
   };
   room.lastField = result;
@@ -1318,6 +1328,9 @@ function weiterNachFeld(next: FamiliePartyRoom, now: number): FamiliePartyRoom {
     const previousRound = next.round;
     if (next.round >= next.totalRounds) {
       if (next.minigameRound === next.round) return startFamiliePartyFinale(next, now);
+      // Auch die letzte Runde zahlt ihre Platzierung; daraus entsteht der
+      // Endbonus „Platz 1 in der letzten Runde“.
+      if (next.lastPayout?.round !== next.round) payRoundPlacement(next, now);
       startFamiliePartyMinigame(next, "rundenende", now, Math.random, "finale", undefined, { practice: true, choice: true });
       return next;
     }
@@ -1663,6 +1676,9 @@ export function familiePartyFinaleRanking(room: FamiliePartyRoom): (FamilieParty
 function resolveFamiliePartyFinale(room: FamiliePartyRoom, now: number): void {
   const finale = room.finale;
   if (!finale) return;
+  // Erst die Sterne-Boni, dann die Endrangliste: Die Boni zählen mit.
+  room.endBonuses = applyEndBonuses(room);
+  room.endBonusesAt = now;
   const ranking = familiePartyFinaleRanking(room);
   room.awards = berechneAuszeichnungen(
     ranking.map((row) => ({
@@ -2436,7 +2452,24 @@ function resolveFamiliePartyMinigame(room: FamiliePartyRoom, now: number): void 
       bet.payout = 0;
     }
   }
-  for (const row of evaluation.rows) addCoins(room, row.playerId, game.awards[row.playerId] ?? 0);
+  // Auch im Minispiel gilt: Wer hinten liegt, bekommt eine kleine Talerchance
+  // dazu; wer führt, verliert nichts.
+  const minigameCatchup = new Map(
+    evaluation.rows.map((row) => [
+      row.playerId,
+      coinsOf(room, row.playerId) >= FAMILIE_PARTY_CONSOLATION_COINS &&
+      talerRueckstand(room, row.playerId) >= FAMILIE_PARTY_CATCHUP_MIN_DEFICIT
+        ? FAMILIE_PARTY_CATCHUP
+        : 0,
+    ]),
+  );
+  for (const row of evaluation.rows) {
+    addCoins(
+      room,
+      row.playerId,
+      (game.awards[row.playerId] ?? 0) + (minigameCatchup.get(row.playerId) ?? 0),
+    );
+  }
   game.consolationIds = [];
   for (const player of room.players) {
     if (coinsOf(room, player.id) < FAMILIE_PARTY_CONSOLATION_COINS) {

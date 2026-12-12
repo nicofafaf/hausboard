@@ -17,7 +17,6 @@ import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
 import { FamiliePartyHand } from "@/components/familieparty/FamiliePartyHand";
 import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
 import HandkartenReveal from "@/components/familieparty/HandkartenReveal";
-import { minigameCardByTitle } from "@/lib/familieparty/cards";
 import RaceStage from "./RaceStage";
 import SchleuseStage from "./schleuse/SchleuseStage";
 import HeilbronnStage from "./HeilbronnStage";
@@ -32,6 +31,8 @@ import { zahlungsAnteil, zaehlwert, ZUG_SCHRITT_MS, ZUG_WURF_MS } from "@/lib/fa
 import { zahlRichtung } from "@/lib/familieparty/stage-feedback";
 import { useZugLauf } from "./useZugLauf";
 import { useTvFocus } from "./useTvFocus";
+import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
+import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 
 function totalKeys(keys: PublicFamiliePartyState["keys"][string] | undefined): number {
   return (keys?.haus ?? 0) + (keys?.golden ?? 0) + (keys?.rostig ?? 0);
@@ -496,85 +497,89 @@ function FinaleStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) 
   );
 }
 
-function ResultStage({ fp }: { fp: PublicFamiliePartyState }) {
+function ResultStage({ fp, room }: { fp: PublicFamiliePartyState; room: PublicRoom }) {
   const result = fp.result;
   if (!result) return null;
+  const podium = [2, 1, 3]
+    .map((place) => result.rows.find((row) => row.place === place))
+    .filter((row): row is NonNullable<typeof row> => Boolean(row));
+  const seedOf = (playerId: string) =>
+    room.players.find((player) => player.id === playerId)?.avatarSeed ?? "";
   return (
-    <section className="fp-result" aria-live="polite" aria-label="Siegerehrung">
+    <section className="fp-result fp-result--podium" aria-live="polite" aria-label="Siegerehrung">
       <header className="fp-result__head">
         <p className="fp-result__kicker">Siegerehrung · Schleuse Horkheim</p>
         <h2>{result.winnerNames.join(" & ") || "Kein Sieger"}</h2>
         <p>{result.solution}</p>
       </header>
-      <ol className="fp-result__list" aria-label="Endrangliste">
-        {result.rows.map((row) => (
-          <li key={row.playerId} className={row.winner ? "is-winner" : ""}>
-            <span className="fp-result__place">{row.place}.</span>
-            <strong className="fp-result__name">{row.name}</strong>
-            <span className="fp-result__stats">
-              {row.finalPoints} Punkte · {row.stars} Sterne · {row.keys} Schlüssel · {row.coins} Taler · Feld {row.position} · {row.hits}{" "}
-              Finaltreffer
-            </span>
-          </li>
-        ))}
-      </ol>
-      {fp.records.length > 0 ? (
-        <div className="fp-result__records">
-          <p className="fp-result__kicker">Rekord des Abends</p>
-          <ul>
-            {fp.records.map((entry) => (
-              <li key={entry.gameId}>{entry.line}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      <div className="fp-result__album">
-        <p className="fp-result__kicker">Album der Partie</p>
-        {fp.album.length > 0 ? (
-          <ol>
-            {fp.album.map((entry, index) => (
-              <li key={`${entry.round}-${entry.gameId}-${index}`}>
-                <span>Runde {entry.round}</span>
-                <strong>{entry.title}</strong>
-                <span>{entry.winnerNames.join(" & ") || "kein Sieger"}</span>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="fp-result__hint">Noch kein Minispiel im Album.</p>
-        )}
-        <AlbumHand album={fp.album} />
+      <div className="fp-podium">
+        <Avatar3dStage
+          className="fp-podium__stage"
+          layout="podium"
+          label={`Podium mit ${podium.length} Figuren`}
+          figures={podium.map((row) => ({
+            id: row.playerId,
+            seed: seedOf(row.playerId),
+            clip: "cheer" as const,
+            place: row.place - 1,
+          }))}
+          fallback={
+            <ul className="fp-podium__fallback" aria-hidden>
+              {podium.map((row) => (
+                <li key={row.playerId}>
+                  <AvatarPortrait seed={seedOf(row.playerId)} className="fp-podium__portrait" />
+                </li>
+              ))}
+            </ul>
+          }
+        />
+        <ol className="fp-podium__places" aria-label="Podium">
+          {podium.map((row) => (
+            <li key={row.playerId} className={`fp-podium__place is-${row.place}`}>
+              <span className="fp-podium__rank">{row.place}.</span>
+              <strong className="fp-podium__name">{row.name}</strong>
+              <span className="fp-podium__points">
+                {row.finalPoints} {row.finalPoints === 1 ? "Punkt" : "Punkte"}
+              </span>
+              <span className="fp-podium__coins">{row.coins} Taler</span>
+              <span className="fp-podium__stars">
+                {row.stars} {row.stars === 1 ? "Stern" : "Sterne"}
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
-      <p className="fp-result__hint">Nochmal startet die Gastgeber-Person am Handy.</p>
+      <p className="fp-result__hint">Zurück zum Menü am Handy.</p>
     </section>
   );
 }
 
-const AWARD_MS = 2_500;
+const END_BONUS_MS = 2_500;
 
-function AwardsStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
-  const awards = fp.awards ?? [];
-  const clock = useTvClock(awards.length > 0);
+function EndBonusStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
+  const bonuses = fp.endBonuses ?? [];
+  const clock = useTvClock(bonuses.length > 0);
   const [basis] = useState(() => ({ server: now, client: Date.now() }));
-  if (awards.length === 0) return null;
-  const start = fp.awardsAt ?? basis.server;
+  if (bonuses.length === 0) return null;
+  const start = fp.endBonusesAt ?? basis.server;
   const elapsed = Math.max(0, basis.server + (clock - basis.client) - start);
-  const index = Math.floor(elapsed / AWARD_MS);
-  if (index >= awards.length) return null;
-  const award = awards[index];
+  const index = Math.floor(elapsed / END_BONUS_MS);
+  if (index >= bonuses.length) return null;
+  const bonus = bonuses[index];
   return (
-    <section className="fp-awards" aria-live="polite" aria-label={`Auszeichnung: ${award.title}`}>
+    <section className="fp-awards fp-endbonus" aria-live="polite" aria-label={`Endbonus: ${bonus.title}`}>
       <p className="fp-awards__kicker">
-        Auszeichnung {index + 1} von {awards.length}
+        Endbonus {index + 1} von {bonuses.length}
       </p>
-      <h2>{award.title}</h2>
-      <p className="fp-awards__names">{award.winnerNames.join(" & ")}</p>
+      <p className="fp-endbonus__stars">+{bonus.stars} Stern</p>
+      <h2>{bonus.title}</h2>
+      <p className="fp-awards__names">{bonus.winnerNames.join(" & ")}</p>
       <p className="fp-awards__value">
-        {award.value} {award.unit}
+        {bonus.value} {bonus.unit}
       </p>
-      <p className="fp-awards__sub">{award.subtitle}</p>
+      <p className="fp-awards__sub">{bonus.subtitle}</p>
       <div className="fp-awards__dots" aria-hidden>
-        {awards.map((entry, dot) => (
+        {bonuses.map((entry, dot) => (
           <span key={entry.id} className={dot === index ? "is-active" : ""} />
         ))}
       </div>
@@ -918,15 +923,6 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
       ) : null}
     </section>
   );
-}
-
-/** Die gespielten Minispiele als Kartenreihe – Zuordnung über den Titel. */
-function AlbumHand({ album }: { album: PublicFamiliePartyState["album"] }) {
-  const ids = album
-    .map((entry) => minigameCardByTitle(entry.title)?.id)
-    .filter((id): id is string => Boolean(id));
-  if (ids.length === 0) return null;
-  return <FamiliePartyHand cardIds={ids} label="Gespielte Karten" />;
 }
 
 function ShopOffer({ fp }: { fp: PublicFamiliePartyState }) {
@@ -1286,28 +1282,28 @@ export default function FamiliePartyTv({
       <header className="fp-tv__head">
         <div>
           <p className="fp-tv__kicker">{fp.modeLabel}</p>
-          <h1 className="fp-tv__title">
-            {room.phase === "finale"
-              ? "Schleuse Horkheim"
-              : room.phase === "ergebnis"
-                ? "Siegerehrung"
-                : "Die Stadtkarte"}
-          </h1>
-        </div>
-        <div className="fp-tv__status">
-          <p>
-            Runde <strong>{Math.min(fp.round, fp.totalRounds)}</strong> von {fp.totalRounds}
-          </p>
-          <p>Raum {room.code}</p>
-          <p className="fp-tv__watch">
-            <Link href={fp.spectatorPath}>
-              Zuschauer-Code <strong>{fp.spectatorCode}</strong>
-            </Link>
-          </p>
-          {fp.lastRoundDouble && fp.round >= fp.totalRounds ? (
-            <span className="fp-badge">Letzte Runde zählt doppelt</span>
+          {room.phase !== "ergebnis" ? (
+            <h1 className="fp-tv__title">
+              {room.phase === "finale" ? "Schleuse Horkheim" : "Die Stadtkarte"}
+            </h1>
           ) : null}
         </div>
+        {room.phase !== "ergebnis" ? (
+          <div className="fp-tv__status">
+            <p>
+              Runde <strong>{Math.min(fp.round, fp.totalRounds)}</strong> von {fp.totalRounds}
+            </p>
+            <p>Raum {room.code}</p>
+            <p className="fp-tv__watch">
+              <Link href={fp.spectatorPath}>
+                Zuschauer-Code <strong>{fp.spectatorCode}</strong>
+              </Link>
+            </p>
+            {fp.lastRoundDouble && fp.round >= fp.totalRounds ? (
+              <span className="fp-badge">Letzte Runde zählt doppelt</span>
+            ) : null}
+          </div>
+        ) : null}
       </header>
 
       {room.phase !== "ergebnis" ? <PlayerBar room={room} fp={fp} /> : null}
@@ -1338,8 +1334,8 @@ export default function FamiliePartyTv({
       )}
 
       {room.phase === "finale" && fp.finale ? <FinaleStage fp={fp} now={room.now} /> : null}
-      {room.phase === "ergebnis" ? <ResultStage fp={fp} /> : null}
-      {room.phase === "ergebnis" ? <AwardsStage fp={fp} now={room.now} /> : null}
+      {room.phase === "ergebnis" ? <ResultStage fp={fp} room={room} /> : null}
+      {room.phase === "ergebnis" ? <EndBonusStage fp={fp} now={room.now} /> : null}
 
       {room.phase !== "finale" && room.phase !== "ergebnis"
         ? fp.minigame

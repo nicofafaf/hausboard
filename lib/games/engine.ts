@@ -315,6 +315,8 @@ export function createRoom(
       spectatorCoins: {},
       finale: null,
       awards: [],
+      endBonuses: [],
+      endBonusesAt: null,
       turnStartedAt: now,
       turnEndsAt: 0,
       junctionEndsAt: 0,
@@ -1160,6 +1162,10 @@ export interface PublicFamiliePartyState {
   awards: import("../familieparty/auszeichnungen").FamiliePartyAuszeichnung[];
   /** Serverzeit, ab der die Auszeichnungen laufen. */
   awardsAt: number | null;
+  /** Drei Sterne-Boni vor dem Podium. */
+  endBonuses: import("../games/types").FamiliePartyEndBonus[];
+  /** Serverzeit, ab der die Bonus-Overlays laufen. */
+  endBonusesAt: number | null;
   records: { gameId: import("../familieparty/minigames/types").FamilyMinigameId; line: string }[];
   result: PublicFamiliePartyFinale["result"];
   myRole: "player" | "spectator" | "tv";
@@ -1727,6 +1733,8 @@ export function publicRoom(
       result: publicFamiliePartyFinale(room, isTv || isSpectator, viewerId)?.result ?? null,
       awards: room.awards ?? [],
       awardsAt: room.phase === "ergebnis" ? room.phaseAt : null,
+      endBonuses: room.endBonuses ?? [],
+      endBonusesAt: room.phase === "ergebnis" ? room.endBonusesAt ?? room.phaseAt : null,
       myRole: isTv ? "tv" : isSpectator ? "spectator" : "player",
       spectators: (room.spectators ?? []).map((entry) => ({ id: entry.id, name: entry.name })),
       spectatorCode: room.spectatorCode ?? familiePartySpectatorCode(room.code),

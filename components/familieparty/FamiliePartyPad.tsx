@@ -23,7 +23,6 @@ import {
   familiepartyRollAction,
   familiepartyUseItemAction,
   familiepartySkipAction,
-  restartGameRoomAction,
 } from "@/lib/gameActions";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import type { FamiliePartyItemId, FamiliePartyKeys } from "@/lib/games/types";
@@ -1170,37 +1169,40 @@ export default function FamiliePartyPad({
     const now = Math.max(room.now, finalClock);
     const myFinale = finale?.order.find((row) => row.playerId === meId);
     const myResult = fp.result?.rows.find((row) => row.playerId === meId);
+    const resultTotal = room.players.length;
     const isAtGate = finale?.status === "lauf" && finale.currentPlayerId === meId;
     return (
       <div className="gamepad__body fp-pad fp-pad--finale">
-        <p className="gamepad__meta">Finale · Schleuse Horkheim</p>
-      <FeedbackSchalter
-        ton={prefs.ton}
-        bewegung={prefs.bewegung}
-        bereit={bereit}
-        setTon={setTon}
-        setBewegung={setBewegung}
-        kompakt
-      />
+        {finale?.status === "lauf" ? (
+          <p className="gamepad__meta">Finale · Schleuse Horkheim</p>
+        ) : null}
+        {finale?.status === "lauf" ? (
+          <FeedbackSchalter
+            ton={prefs.ton}
+            bewegung={prefs.bewegung}
+            bereit={bereit}
+            setTon={setTon}
+            setBewegung={setBewegung}
+            kompakt
+          />
+        ) : null}
 
         <h2 className="fp-pad__title">
           {finale?.status === "ergebnis" || room.phase === "ergebnis"
-            ? fp.winnerNames.length > 0
-              ? `${fp.winnerNames.join(" & ")} ${fp.winnerNames.length === 1 ? "gewinnt" : "gewinnen"}`
-              : "Diesmal ohne Sieger"
+            ? `Du bist ${myResult?.place ?? "?"}. von ${resultTotal}`
             : isAtGate
               ? "Du bist am Schleusentor"
               : `${finale?.currentName ?? "Jemand"} ist am Tor`}
         </h2>
-        <p className="fp-pad__status" role="status" aria-live="assertive">
-          {finale?.status === "lauf"
-            ? isAtGate
+        {finale?.status === "lauf" ? (
+          <p className="fp-pad__status" role="status" aria-live="assertive">
+            {isAtGate
               ? finale.retryPending
                 ? "Verpasst. Nutze die Schleusen-Marke für einen zweiten Versuch."
                 : "Tippe, wenn das Tor am TV offen ist."
-              : "Du siehst die Bühne am TV. Warte auf deinen Versuch."
-            : "Die Partie ist entschieden."}
-        </p>
+              : "Du siehst die Bühne am TV. Warte auf deinen Versuch."}
+          </p>
+        ) : null}
 
         {finale?.status === "lauf" ? (
           <>
@@ -1249,39 +1251,12 @@ export default function FamiliePartyPad({
               ))}
             </ol>
           </>
-        ) : myResult ? (
-          <>
-            <div className="fp-pad__own" aria-label="Dein Ergebnis">
-              <span>Platz {myResult.place}</span>
-              <span>{myResult.keys} Schlüssel</span>
-              <span>{myResult.hits} Finaltreffer</span>
-              <span>{myResult.coins} Taler</span>
-            </div>
-            <p className="gamepad__hint">
-              {myResult.minigameWins === 1 ? "1 Minispiel gewonnen" : `${myResult.minigameWins} Minispiele gewonnen`}{" "}
-              · Duelle: {myResult.duelWins} {myResult.duelWins === 1 ? "Sieg" : "Siege"},{" "}
-              {myResult.duelLosses} {myResult.duelLosses === 1 ? "Niederlage" : "Niederlagen"},{" "}
-              {myResult.duelDraws} {myResult.duelDraws === 1 ? "Remis" : "Remis"}
-            </p>
-          </>
         ) : null}
 
         {room.phase === "ergebnis" || finale?.status === "ergebnis" ? (
-          <>
-            {isHost ? (
-              <form action={restartGameRoomAction}>
-                <input type="hidden" name="code" value={code} />
-                <button type="submit" className="btn gamepad__primary">
-                  Nochmal
-                </button>
-              </form>
-            ) : (
-              <p className="gamepad__hint">Warte auf „Nochmal“ von der Gastgeber-Person …</p>
-            )}
-            <Link className="btn btn--quiet" href="/bereich/spiele">
-              Zurück zur Konsole
-            </Link>
-          </>
+          <Link className="btn gamepad__primary" href="/bereich/spiele">
+            Zum Menü
+          </Link>
         ) : null}
       </div>
     );

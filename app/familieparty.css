@@ -2494,6 +2494,121 @@
   font-size: clamp(30px, 4vw, 54px);
 }
 
+.fp-result--podium {
+  gap: 10px;
+  margin-top: 48px;
+  padding: 14px 20px;
+}
+
+/* Das Podium trägt seine Überschrift selbst; der alte Ergebniskopf
+   würde mit dem TV-Kopf und dem Menü kollidieren. */
+.fp-result--podium .fp-result__head {
+  display: none;
+}
+
+.fp-result--podium .fp-result__head h2 {
+  font-size: clamp(28px, 3.4vw, 44px);
+}
+
+.fp-podium {
+  display: grid;
+  gap: 6px;
+}
+
+.fp-podium__stage {
+  width: 100%;
+  height: clamp(210px, 32vh, 290px);
+}
+
+.fp-podium__fallback {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(18px, 4vw, 56px);
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-podium__portrait {
+  width: clamp(84px, 11vw, 132px);
+  height: auto;
+}
+
+.fp-podium__places {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-podium__place {
+  display: grid;
+  gap: 1px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  text-align: center;
+}
+
+.fp-podium__place.is-1 {
+  border-color: rgba(245, 214, 123, 0.7);
+  background: rgba(245, 214, 123, 0.14);
+}
+
+.fp-podium__rank {
+  color: #f5d67b;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.fp-podium__name {
+  color: #fff4cc;
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.fp-podium__points {
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.fp-podium__coins,
+.fp-podium__stars {
+  color: #dce9e5;
+  font-size: 20px;
+}
+
+.fp-awards.fp-endbonus {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(245, 214, 123, 0.2), transparent 55%),
+    #07100f;
+}
+
+.fp-endbonus,
+.fp-endbonus * {
+  writing-mode: horizontal-tb !important;
+}
+
+/* Das Podium wartet hinter dem Overlay; keine Namen scheinen durch. */
+.fp-tv:has(.fp-endbonus) .fp-result {
+  visibility: hidden;
+}
+
+.fp-endbonus__stars {
+  margin: 0;
+  color: #f5d67b;
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
 .fp-result__head p {
   margin: 0;
   color: #dce9e5;

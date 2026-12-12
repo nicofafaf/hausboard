@@ -54,10 +54,18 @@ describe("FamilieParty – Comeback", () => {
   it("gibt den Aufhol-Taler genau ab vier Talern Rückstand", () => {
     const vierHinten = applyFamiliePartyField(aufTalerfeld(newRoom(), 6), nico.id, T + 10);
     expect(vierHinten.coinDelta).toBe(FAMILIE_PARTY_TALER_GAIN + FAMILIE_PARTY_CATCHUP);
+    expect(vierHinten.gummiband).toEqual({ behind: true, deficit: 4, rank: 2, bonus: 1 });
 
     const dreiHinten = applyFamiliePartyField(aufTalerfeld(newRoom(), 7), nico.id, T + 10);
     expect(dreiHinten.coinDelta).toBe(FAMILIE_PARTY_TALER_GAIN);
+    expect(dreiHinten.gummiband).toEqual({ behind: false, deficit: 3, rank: 2, bonus: 0 });
     expect(FAMILIE_PARTY_CATCHUP_MIN_DEFICIT).toBe(4);
+  });
+
+  it("lässt die Führung ohne Ausgleich und ohne Abzug", () => {
+    const fuehrend = applyFamiliePartyField(aufTalerfeld(newRoom(), 10), nico.id, T + 10);
+    expect(fuehrend.gummiband).toEqual({ behind: false, deficit: 0, rank: 1, bonus: 0 });
+    expect(fuehrend.coinDelta).toBe(FAMILIE_PARTY_TALER_GAIN);
   });
 
   it("deckelt jeden Verlust auf vier Taler", () => {

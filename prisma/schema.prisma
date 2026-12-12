@@ -757,6 +757,25 @@ model FamiliePartyHandAudit {
   @@index([partyId, createdAt])
 }
 
+/// Gummiband-Beleg je Talerfeld: Rang, Rückstand und der kleine Ausgleich.
+/// So sind Rückstand und Führung nach einer echten Aktion in der Datenbank
+/// vergleichbar, ohne dass die reine Spiellogik eine Datenbank braucht.
+model FamiliePartyGummibandAudit {
+  id          String   @id @default(cuid())
+  partyId     String
+  playerId    String
+  source      String
+  rank        Int
+  deficit     Int
+  behind      Boolean
+  bonus       Int
+  coinsBefore Int
+  coinsAfter  Int
+  createdAt   DateTime @default(now())
+
+  @@index([partyId, createdAt])
+}
+
 model OnUseRequest {
   id                  String    @id @default(cuid())
   taskId              String
