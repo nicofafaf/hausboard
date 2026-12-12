@@ -6,8 +6,10 @@
 import { keyToUtc, type DayKey } from "../date";
 import type { CompletionRecord, PersonRecord } from "../types";
 import type { TaskView } from "./board";
+import { settled } from "./wahrheit";
 import { buildEvening, type EveningRow } from "./evening";
 import { buildWahrheit, type WahrheitPerson } from "./wahrheit";
+import { buildWeekCard, type ClosePerson, type WeekCard } from "./abschluss";
 
 /** Höchstens so viele Aufgaben stehen auf der Bühne. */
 export const STAGE_TASKS = 5;
@@ -33,6 +35,10 @@ export interface StageTask {
   personName: string | null;
 }
 
+export interface TvLastDone extends ClosePerson {
+  points: number;
+}
+
 export interface TvHouseView {
   openCount: number;
   mustCount: number;
@@ -44,6 +50,32 @@ export interface TvHouseView {
   tasks: StageTask[];
   /** Dieselben Aufgaben in Seiten zu vier (für das Vollbild). */
   pages: StageTask[][];
+  /** Wer heute zuletzt erledigt hat – für den Abschluss. */
+  lastDone: TvLastDone | null;
+  /** Wochenkarte: nur Sonntag ab 18:00, sonst null. */
+  weekCard: WeekCard | null;
+}
+
+/** Die neueste bestätigte Erledigung von heute, mit Person und Aufgabe. */
+export function lastDoneToday(
+  completions: CompletionRecord[],
+  tasks: TaskView[],
+  people: PersonRecord[],
+  dayKey: DayKey,
+): TvLastDone | null {
+  const settledToday = completions
+    .filter((completion) => settled(completion.status) && completion.completedOn === dayKey)
+    .sort((left, right) => (left.createdAt < right.createdAt ? 1 : left.createdAt > right.createdAt ? -1 : 0))[0];
+  if (!settledToday) return null;
+  const person = people.find((entry) => entry.id === settledToday.personId);
+  const task = tasks.find((entry) => entry.id === settledToday.taskId);
+  if (!person) return null;
+  return {
+    personId: person.id,
+    personName: person.name,
+    title: task?.title ?? "Aufgabe",
+    points: settledToday.points,
+  };
 }
 
 /** Ganze Tage zwischen zwei Tagen; negativ wird zu 0. */
@@ -137,6 +169,8 @@ export function buildTvHouseView(input: {
     people: wahrheit.people,
     tasks,
     pages: pageList(tasks),
+    lastDone: lastDoneToday(input.completions, input.tasks, input.people, input.dayKey),
+    weekCard: buildWeekCard(wahrheit.people, input.now, input.dayKey),
   };
 }
 
@@ -158,6 +192,8 @@ export function tvHaushaltStamp(view: TvHouseView): string {
       .map((task) => `${task.id}:${task.points}:${Number(task.overdue)}:${task.personName ?? ""}`)
       .join(","),
     view.sentence,
+    view.lastDone ? `${view.lastDone.personId}:${view.lastDone.title}` : "",
+    view.weekCard ? view.weekCard.people.map((person) => person.points).join(",") : "none",
   ];
   let hash = 5381;
   for (const char of parts.join("|")) hash = ((hash * 33) ^ char.charCodeAt(0)) >>> 0;

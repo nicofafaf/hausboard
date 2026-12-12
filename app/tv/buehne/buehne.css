@@ -565,3 +565,147 @@
     font-size: 28px;
   }
 }
+
+/* --- Runde AH: Der Moment, in dem es geschafft ist ------------------------ */
+/* Zwei ruhige Zustände über der Bühne: Tagesabschluss und Wochenkarte.
+   Nur Licht, Schrift, Messing. Kein Konfetti, kein Blinken. */
+.tvh__moment {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(14px, 2.4vh, 28px);
+  padding: clamp(28px, 5vw, 72px);
+  background: #0b0d10;
+  text-align: center;
+  animation: tvh-moment-in 240ms ease-out both;
+}
+
+@keyframes tvh-moment-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.tvh__momentkicker {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #c9a227;
+}
+
+.tvh__momenttitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(64px, 8vw, 148px);
+  font-weight: 400;
+  line-height: 1.02;
+  color: #f2efe9;
+}
+
+.tvh__momentline {
+  margin: 0;
+  font-size: clamp(30px, 2.6vw, 44px);
+  line-height: 1.25;
+  color: rgba(242, 239, 233, 0.78);
+}
+
+.tvh__momentwho {
+  margin: 0;
+  padding: 8px 18px;
+  border: 1px solid #c9a227;
+  border-radius: 999px;
+  font-family: var(--font-head);
+  font-size: clamp(28px, 2.2vw, 38px);
+  line-height: 1.2;
+  color: #f2efe9;
+  animation: tvh-who-in 200ms ease-out both;
+}
+
+@keyframes tvh-who-in {
+  from {
+    border-color: rgba(201, 162, 39, 0);
+    opacity: 0.4;
+  }
+  to {
+    border-color: #c9a227;
+    opacity: 1;
+  }
+}
+
+.tvh__momentwhoLine {
+  margin: 0;
+  font-size: clamp(28px, 2vw, 36px);
+  line-height: 1.25;
+  color: rgba(242, 239, 233, 0.62);
+}
+
+.tvh__weeklist {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  min-width: min(720px, 80vw);
+  list-style: none;
+}
+
+.tvh__weekrow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(242, 239, 233, 0.12);
+  font-size: clamp(28px, 2.2vw, 38px);
+  color: rgba(242, 239, 233, 0.78);
+}
+
+.tvh__weekrow:first-child {
+  border-top: 0;
+}
+
+.tvh__weekname {
+  font-family: var(--font-head);
+  color: #f2efe9;
+}
+
+.tvh__weekpoints {
+  font-variant-numeric: tabular-nums;
+}
+
+.tvh__weekrow.is-most .tvh__weekpoints,
+.tvh__weekrow.is-most .tvh__weekname {
+  color: #c9a227;
+}
+
+.tvh__weekmeta {
+  margin: 0;
+  font-size: clamp(28px, 1.9vw, 32px);
+  line-height: 1.25;
+  color: rgba(242, 239, 233, 0.62);
+}
+
+@media (max-width: 999px) {
+  .tvh__momenttitle {
+    font-size: clamp(44px, 9vw, 72px);
+  }
+
+  .tvh__weeklist {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvh__moment,
+  .tvh__momentwho {
+    animation: none;
+  }
+}

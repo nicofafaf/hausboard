@@ -4,6 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BUMP_MS, changedPeople } from "@/lib/haushalt/feel";
 import {
+  CLOSE_MS,
+  WEEK_EVERY_MS,
+  WEEK_MS,
+  closeFor,
+  shouldShowClose,
+  type CloseInfo,
+  type WeekCard,
+} from "@/lib/haushalt/abschluss";
+import {
   STAGE_FULLSCREEN_AFTER_MS,
   STAGE_PAGE_MS,
   STAGE_ROTATE_MS,
@@ -13,6 +22,7 @@ import {
   type StageTask,
   type TvHouseView,
 } from "@/lib/haushalt/tvEvening";
+import { playTone } from "@/lib/sound/tones";
 
 /** So oft fragt der TV die Zahlen und Aufgaben nach. */
 const POLL_MS = 1000;
@@ -20,8 +30,27 @@ const POLL_MS = 1000;
 /** Unter 1000 px zeigt die Bühne zwei Aufgaben statt fünf. */
 const SMALL_TASKS = 2;
 
+/** Tag, an dem „Heute geschafft“ zuletzt lief. */
+const CLOSE_KEY = "hb-tv-close";
+
 function clock(de: Intl.DateTimeFormat): string {
   return de.format(new Date());
+}
+
+function readShown(): string | null {
+  try {
+    return window.localStorage.getItem(CLOSE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeShown(dayKey: string) {
+  try {
+    window.localStorage.setItem(CLOSE_KEY, dayKey);
+  } catch {
+    // Kein Speicher: dann kommt der Abschluss eben bei jedem Neuladen einmal.
+  }
 }
 
 function StageTaskLine({ task }: { task: StageTask }) {
@@ -49,18 +78,25 @@ function StageTaskLine({ task }: { task: StageTask }) {
  * Bühne den Zustand wechselt (Komponente wird abgebaut).
  *
  * Solange die Seite sichtbar ist, fragt die Bühne einmal je Sekunde nur die
- * Zahlen und Aufgaben nach. Ändert sich der Stempel, setzt sie Personen und
- * Punkte neu, ohne die Seite aufzubauen.
+ * Zahlen und Aufgaben nach. Fällt „muss heute weg“ auf 0, zeigt sie einmal je
+ * Tag acht Sekunden „Heute geschafft“. Sonntag ab 18:00 kommt alle fünf
+ * Minuten die Wochenkarte.
  */
 export default function TvHouseStage({
   view,
   dateLabel,
+  dayKey,
   stamp,
+  sound = false,
 }: {
   view: TvHouseView;
   dateLabel: string;
+  /** Berliner Kalendertag – entscheidet, ob der Abschluss schon lief. */
+  dayKey: string;
   /** Stempel des ersten Bildes; gleiche Zahl heißt: nichts geändert. */
   stamp: string;
+  /** Ton am TV: Vorgabe aus, je Person umstellbar. */
+  sound?: boolean;
 }) {
   const [live, setLive] = useState(view);
   const [offset, setOffset] = useState(0);
@@ -70,11 +106,25 @@ export default function TvHouseStage({
   const [mounted, setMounted] = useState(false);
   const [small, setSmall] = useState(false);
   const [bump, setBump] = useState<Record<string, boolean>>({});
+  const [close, setClose] = useState<CloseInfo | null>(null);
+  const [week, setWeek] = useState<WeekCard | null>(null);
   const idle = useRef<number | null>(null);
   const lastPoints = useRef<Record<string, number>>({});
   const lastStamp = useRef(stamp);
+  const mustBefore = useRef(view.mustCount);
+  const closeTimer = useRef<number | null>(null);
+  const weekTimer = useRef<number | null>(null);
+  const weekShownAt = useRef(0);
 
   useEffect(() => setMounted(true), []);
+
+  useEffect(
+    () => () => {
+      if (closeTimer.current) window.clearTimeout(closeTimer.current);
+      if (weekTimer.current) window.clearTimeout(weekTimer.current);
+    },
+    [],
+  );
 
   // Schmale Bühne: gestapelte Spalten, zwei Aufgaben.
   useEffect(() => {
@@ -142,6 +192,47 @@ export default function TvHouseStage({
     return () => window.clearTimeout(id);
   }, [live.people]);
 
+  // Tagesabschluss: nur beim Fall von „muss heute weg“ auf 0, einmal je Tag.
+  useEffect(() => {
+    const before = mustBefore.current;
+    mustBefore.current = live.mustCount;
+    if (
+      !shouldShowClose({
+        dayKey,
+        mustBefore: before,
+        mustNow: live.mustCount,
+        shownOn: readShown(),
+      })
+    ) {
+      return;
+    }
+    const info = closeFor({
+      mustCount: live.mustCount,
+      openCount: live.openCount,
+      lastDone: live.lastDone,
+    });
+    if (!info) return;
+    writeShown(dayKey);
+    setClose(info);
+    playTone("done", sound);
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setClose(null), CLOSE_MS);
+  }, [live.mustCount, live.openCount, live.lastDone, dayKey, sound]);
+
+  // Wochenkarte: Sonntag ab 18:00, acht Sekunden, alle fünf Minuten erneut.
+  const weekKey = live.weekCard
+    ? live.weekCard.people.map((person) => `${person.personId}:${person.points}`).join(",")
+    : "";
+  useEffect(() => {
+    if (!weekKey || close || !live.weekCard) return;
+    const now = Date.now();
+    if (weekShownAt.current !== 0 && now - weekShownAt.current < WEEK_EVERY_MS) return;
+    weekShownAt.current = now;
+    setWeek(live.weekCard);
+    if (weekTimer.current) window.clearTimeout(weekTimer.current);
+    weekTimer.current = window.setTimeout(() => setWeek(null), WEEK_MS);
+  }, [weekKey, close, live.weekCard]);
+
   // Uhr im Kopf: jede Sekunde, ohne die Seite neu zu laden.
   useEffect(() => {
     const format = new Intl.DateTimeFormat("de-DE", {
@@ -201,6 +292,9 @@ export default function TvHouseStage({
   const visible = rotateList(tasks, offset);
   const pageTasks = live.pages[page] ?? [];
 
+  const moment =
+    close ?? null;
+
   return (
     <section className={`tvh${full ? " is-full" : ""}`} aria-label="Haushalt am Abend">
       <header className="tvh__head">
@@ -247,6 +341,46 @@ export default function TvHouseStage({
           </ol>
         )}
       </div>
+
+      {moment && mounted
+        ? createPortal(
+            <div className={`tvh__moment tvh__moment--${moment.kind}`} role="presentation">
+              <p className="tvh__momentkicker">Haushalt</p>
+              <h1 className="tvh__momenttitle">{moment.title}</h1>
+              <p className="tvh__momentline">{moment.line}</p>
+              {moment.personName ? (
+                <p className="tvh__momentwho">{moment.personName}</p>
+              ) : null}
+              {moment.whoLine ? <p className="tvh__momentwhoLine">{moment.whoLine}</p> : null}
+            </div>,
+            document.body,
+          )
+        : null}
+
+      {!moment && week && mounted
+        ? createPortal(
+            <div className="tvh__moment tvh__moment--week" role="presentation">
+              <p className="tvh__momentkicker">Woche</p>
+              <ul className="tvh__weeklist">
+                {week.people.map((person) => (
+                  <li
+                    key={person.personId}
+                    className={`tvh__weekrow${week.mostNames.includes(person.name) ? " is-most" : ""}`}
+                  >
+                    <span className="tvh__weekname">{person.name}</span>
+                    <span className="tvh__weekpoints">{person.points}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="tvh__momentline">{week.sentence}</p>
+              <p className="tvh__weekmeta">
+                Am meisten: {week.mostNames.join(", ")}
+                {week.leastNames.length > 0 ? ` · Am wenigsten: ${week.leastNames.join(", ")}` : ""}
+              </p>
+            </div>,
+            document.body,
+          )
+        : null}
 
       {full && mounted
         ? createPortal(

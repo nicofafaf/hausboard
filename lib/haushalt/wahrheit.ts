@@ -30,6 +30,8 @@ export interface WahrheitPerson {
   done: number;
   /** Punkte heute – eigener Name, eigene Zahl. */
   today: number;
+  /** Erledigungen heute. */
+  doneToday: number;
   /** Gleichmäßiger Anteil an der Wochenarbeit. */
   expectation: number;
   /** points / expectation; 0 bei leerer Woche. */
@@ -144,6 +146,7 @@ export function buildWahrheit(input: {
     points: 0,
     done: 0,
     today: 0,
+    doneToday: 0,
   }));
   const byId = new Map(rows.map((row) => [row.personId, row]));
 
@@ -154,7 +157,10 @@ export function buildWahrheit(input: {
     if (!row) continue;
     row.points += completion.points;
     row.done += 1;
-    if (completion.completedOn === input.dayKey) row.today += completion.points;
+    if (completion.completedOn === input.dayKey) {
+      row.today += completion.points;
+      row.doneToday += 1;
+    }
   }
 
   const open = openTruth(input.tasks);

@@ -231,3 +231,27 @@
     font-size: 15px;
   }
 }
+
+/* --- Runde AH: Der Abschluss auf dem Handy ------------------------------- */
+.abend__close {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 18px 0 6px;
+  border-top: 1px solid rgba(201, 162, 39, 0.4);
+}
+
+.abend__closetitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 28px;
+  line-height: 1.15;
+  color: #f2efe9;
+}
+
+.abend__closeline {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: rgba(242, 239, 233, 0.72);
+}

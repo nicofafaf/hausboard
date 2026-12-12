@@ -109,7 +109,9 @@ export default async function TvBuehnePage() {
       <TvHouseStage
         view={house}
         dateLabel={stageDateLabel(dayKey)}
+        dayKey={dayKey}
         stamp={tvHaushaltStamp(house)}
+        sound={viewer.kind === "family" ? effectiveSound(viewer.soundOn, viewer.role) : false}
       />
     ),
     spiele: (

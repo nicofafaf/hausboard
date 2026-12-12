@@ -49,6 +49,18 @@ export default async function EveningPage() {
     sentence: eveningSentence(wahrheit.open.count, wahrheit.open.mustToday, started),
   };
   const vapid = await getVapidConfig();
+  // Der Abschluss: nichts Pflicht mehr offen. Die Zahlen des Tages kommen aus
+  // derselben Wahrheit wie überall.
+  const todayPoints = wahrheit.people.reduce((sum, person) => sum + person.today, 0);
+  const todayDone = wahrheit.people.reduce((sum, person) => sum + person.doneToday, 0);
+  const closed = wahrheit.open.mustToday === 0;
+  const closeLine = `${todayPoints} ${todayPoints === 1 ? "Punkt" : "Punkte"} und ${todayDone} ${
+    todayDone === 1 ? "Ding" : "Dinge"
+  } sind geschafft.${
+    wahrheit.open.count > 0
+      ? ` ${wahrheit.open.count} freiwillig offen.`
+      : " Nichts musste liegen bleiben."
+  }`;
 
   return (
     <DetailPage
@@ -59,9 +71,19 @@ export default async function EveningPage() {
       back={{ href: "/" }}
     >
       <section className="abend" aria-label="Heute Abend">
-        <p className="abend__sentence">{evening.sentence}</p>
+        {closed ? null : <p className="abend__sentence">{evening.sentence}</p>}
 
-        {evening.openCount === 0 ? (
+        {closed ? (
+          <div className="abend__close">
+            <p className="abend__closetitle">
+              {evening.openCount === 0 ? "Heute geschafft." : "Das Nötige ist weg."}
+            </p>
+            <p className="abend__closeline">{closeLine}</p>
+            <Link className="btn" href="/haus">
+              Noch etwas eintragen
+            </Link>
+          </div>
+        ) : evening.openCount === 0 ? (
           <div className="abend__empty">
             <p className="abend__points">
               {evening.points > 0 ? `${evening.points} Punkte sind geschafft.` : "Keine Punkte offen."}
