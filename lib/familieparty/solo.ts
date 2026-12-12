@@ -24,7 +24,7 @@ export interface SoloGame {
   alt: string;
 }
 
-/** Die sechs Heilbronn-Spiele mit je einem echten Foto aus dem Repo. */
+/** Fertige Heilbronn-Spiele mit je einem echten Foto aus dem Repo. */
 export const SOLO_GAMES: SoloGame[] = [
   {
     id: "zweirad-gang",
@@ -55,6 +55,26 @@ export const SOLO_GAMES: SoloGame[] = [
     id: "labor-mix",
     image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
     alt: "Heilbronn am Neckar",
+  },
+  {
+    id: "karte-03-merkfolge-kilianskirche",
+    image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
+    alt: "Kilianskirche über Heilbronn",
+  },
+  {
+    id: "karte-07-stadtgalerie-farbcode",
+    image: "/images/wo-liegt-was/places/local-heilbronn.jpg",
+    alt: "Blick über die Heilbronner Stadtgalerie",
+  },
+  {
+    id: "karte-08-neckarsteg-pegel",
+    image: "/images/wo-liegt-was/places/local-horkheim.jpg",
+    alt: "Neckarsteg bei Horkheim",
+  },
+  {
+    id: "karte-10-wartberg-hoehenblick",
+    image: "/images/wo-liegt-was/places/local-neckarsulm.jpg",
+    alt: "Blick zum Wartberg bei Neckarsulm",
   },
 ];
 

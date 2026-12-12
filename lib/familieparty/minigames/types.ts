@@ -477,3 +477,13 @@ export interface FamilyMinigameRun {
   metric: FamilyMinigameMetric;
   practice: boolean;
 }
+
+export interface FamilyMinigameGummibandAudit {
+  playerId: string;
+  behind: boolean;
+  deficit: number;
+  rank: number;
+  bonus: number;
+  coinsBefore: number;
+  coinsAfter: number;
+}

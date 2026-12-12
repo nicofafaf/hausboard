@@ -39,7 +39,7 @@ function send(run: FamilyMinigameRun, playerId: string, input: FamilyMinigameInp
   return applyFamilyMinigameInput(run, playerId, input, at);
 }
 
-describe("FamilieParty – zwölf aktive Spiele", () => {
+describe("FamilieParty – sechzehn aktive Spiele", () => {
   beforeEach(() => resetFamilyPartyRecords());
 
   it("behält alle aktiven Module und die alten Module als Rückfall", () => {
@@ -56,6 +56,10 @@ describe("FamilieParty – zwölf aktive Spiele", () => {
       "karte-05-altstadt-wo-war-das",
       "karte-06-rathaus-sortieren",
       "karte-09-deutschhof-was-passt-nicht",
+      "karte-03-merkfolge-kilianskirche",
+      "karte-07-stadtgalerie-farbcode",
+      "karte-08-neckarsteg-pegel",
+      "karte-10-wartberg-hoehenblick",
     ]);
     for (const id of FAMILY_MINIGAME_ACTIVE_IDS) {
       expect(FAMILY_MINIGAME_MODULES[id], id).toBeDefined();
@@ -90,6 +94,10 @@ describe("FamilieParty – zwölf aktive Spiele", () => {
       "karte-05-altstadt-wo-war-das": 12_000,
       "karte-06-rathaus-sortieren": 15_000,
       "karte-09-deutschhof-was-passt-nicht": 8_000,
+      "karte-03-merkfolge-kilianskirche": 13_000,
+      "karte-07-stadtgalerie-farbcode": 10_000,
+      "karte-08-neckarsteg-pegel": 10_000,
+      "karte-10-wartberg-hoehenblick": 10_000,
     };
     for (const id of FAMILY_MINIGAME_ACTIVE_IDS) {
       const w = start(id);
@@ -253,12 +261,17 @@ describe("FamilieParty – zwölf aktive Spiele", () => {
       "boot-parcours",
       "turm-blick",
       "labor-mix",
+      "karte-03-merkfolge-kilianskirche",
+      "karte-07-stadtgalerie-farbcode",
+      "karte-08-neckarsteg-pegel",
+      "karte-10-wartberg-hoehenblick",
     ]);
     for (const { id } of SOLO_GAMES) {
       const run = startSoloRun(id, A, T);
+      const tv = soloTv(run, run.countdownEndsAt + 100);
       expect(run.players, id).toHaveLength(1);
       expect(soloPhone(run, A.id, run.countdownEndsAt + 100), id).not.toBeNull();
-      expect(soloTv(run, run.countdownEndsAt + 100).scene, id).not.toBeNull();
+      expect(tv.scene ?? tv.cells, id).toBeTruthy();
     }
   });
 

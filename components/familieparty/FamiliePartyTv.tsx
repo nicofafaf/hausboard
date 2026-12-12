@@ -902,6 +902,11 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
       ) : null}
 
       {game.status === "ergebnis" && game.result && !game.tv?.race && !game.tv?.sluice ? (
+        <p className="fp-game__winner">
+          {game.result.winnerName ? `${game.result.winnerName} gewinnt` : "Kein Sieger"}
+        </p>
+      ) : null}
+      {game.status === "ergebnis" && game.result && !game.tv?.race && !game.tv?.sluice ? (
         <ol className="fp-game__result" aria-label="Ergebnis">
           {game.result.ranking.map((row) => (
             <li key={row.playerId}>

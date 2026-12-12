@@ -7,10 +7,12 @@ import {
   FAMILIE_PARTY_CATCHUP_MIN_DEFICIT,
   FAMILIE_PARTY_MAX_LOSS,
   FAMILIE_PARTY_TALER_GAIN,
+  advanceFamilieParty,
   applyFamiliePartyField,
   familiePartyTalerRang,
   istFamiliePartyVorletzterOderLetzter,
   rollFamilieParty,
+  startFamiliePartyMinigame,
   verliereTaler,
 } from "./logic";
 
@@ -60,6 +62,27 @@ describe("FamilieParty – Comeback", () => {
     expect(dreiHinten.coinDelta).toBe(FAMILIE_PARTY_TALER_GAIN);
     expect(dreiHinten.gummiband).toEqual({ behind: false, deficit: 3, rank: 2, bonus: 0 });
     expect(FAMILIE_PARTY_CATCHUP_MIN_DEFICIT).toBe(4);
+  });
+
+  it("schreibt den Minispiel-Ausgleich mit Rang und Talern in den Beleg", () => {
+    let room = newRoom(3);
+    room.coins[nico.id] = 6;
+    room.coins[selina.id] = 10;
+    room.coins[lukas.id] = 10;
+    room = startFamiliePartyMinigame(room, "audi", T + 10, () => 0.99, "feld", "labor-mix");
+    room = advanceFamilieParty(room, room.minigame!.endsAt);
+    expect(room.minigame?.gummibandAudit).toEqual([
+      {
+        playerId: nico.id,
+        behind: true,
+        deficit: 4,
+        rank: 3,
+        bonus: 1,
+        coinsBefore: 6,
+        coinsAfter: room.coins[nico.id],
+      },
+    ]);
+    expect(room.coins[nico.id]).toBeGreaterThan(6);
   });
 
   it("lässt die Führung ohne Ausgleich und ohne Abzug", () => {

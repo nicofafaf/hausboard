@@ -113,6 +113,10 @@ export const FAMILY_MINIGAME_ACTIVE_IDS: FamilyMinigameId[] = [
   "karte-05-altstadt-wo-war-das",
   "karte-06-rathaus-sortieren",
   "karte-09-deutschhof-was-passt-nicht",
+  "karte-03-merkfolge-kilianskirche",
+  "karte-07-stadtgalerie-farbcode",
+  "karte-08-neckarsteg-pegel",
+  "karte-10-wartberg-hoehenblick",
 ];
 
 export const FAMILY_MINIGAME_CHOICE_MS = 8_000;

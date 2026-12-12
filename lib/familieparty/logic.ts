@@ -88,6 +88,7 @@ import {
 } from "./minigames/framework";
 import type {
   FamilyMinigameChoice,
+  FamilyMinigameGummibandAudit,
   FamilyMinigameMode,
   FamilyMinigamePlayer,
   FamilyMinigameTeam,
@@ -2453,23 +2454,37 @@ function resolveFamiliePartyMinigame(room: FamiliePartyRoom, now: number): void 
     }
   }
   // Auch im Minispiel gilt: Wer hinten liegt, bekommt eine kleine Talerchance
-  // dazu; wer führt, verliert nichts.
-  const minigameCatchup = new Map(
-    evaluation.rows.map((row) => [
-      row.playerId,
-      coinsOf(room, row.playerId) >= FAMILIE_PARTY_CONSOLATION_COINS &&
-      talerRueckstand(room, row.playerId) >= FAMILIE_PARTY_CATCHUP_MIN_DEFICIT
+  // dazu; wer führt, verliert nichts. Die Werte werden vor der Auszahlung
+  // festgehalten, damit der Beleg den echten Rückstand zeigt.
+  const minigameCatchup = evaluation.rows.map((row) => {
+    const coinsBefore = coinsOf(room, row.playerId);
+    const deficit = talerRueckstand(room, row.playerId);
+    const bonus = !game.run.practice &&
+      coinsBefore >= FAMILIE_PARTY_CONSOLATION_COINS &&
+      deficit >= FAMILIE_PARTY_CATCHUP_MIN_DEFICIT
         ? FAMILIE_PARTY_CATCHUP
-        : 0,
-    ]),
-  );
-  for (const row of evaluation.rows) {
+        : 0;
+    return {
+      playerId: row.playerId,
+      behind: deficit >= FAMILIE_PARTY_CATCHUP_MIN_DEFICIT,
+      deficit,
+      rank: familiePartyTalerRang(room, row.playerId),
+      bonus,
+      coinsBefore,
+      coinsAfter: coinsBefore,
+    } satisfies FamilyMinigameGummibandAudit;
+  });
+  for (const entry of minigameCatchup) {
     addCoins(
       room,
-      row.playerId,
-      (game.awards[row.playerId] ?? 0) + (minigameCatchup.get(row.playerId) ?? 0),
+      entry.playerId,
+      (game.awards[entry.playerId] ?? 0) + entry.bonus,
     );
+    entry.coinsAfter = coinsOf(room, entry.playerId);
   }
+  game.gummibandAudit = game.run.practice
+    ? []
+    : minigameCatchup.filter((entry) => entry.bonus > 0);
   game.consolationIds = [];
   for (const player of room.players) {
     if (coinsOf(room, player.id) < FAMILIE_PARTY_CONSOLATION_COINS) {

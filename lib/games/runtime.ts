@@ -15,6 +15,7 @@ import {
 } from "./engine";
 import type { Audience, CreateRoomOptions, GameId, NewPlayer, Room } from "./engine";
 import type { PublicRoom } from "./engine";
+import type { FamiliePartyRoom } from "./types";
 
 const globalForGames = globalThis as unknown as {
   hbRooms?: Map<string, Room>;
@@ -44,6 +45,40 @@ function clearTimer(code: string): void {
   timers.delete(code);
 }
 
+/**
+ * Der Minispiel-Ausgleich entsteht in der reinen Logik. Der Beleg wird hier
+ * geschrieben, weil der Übergang oft vom Server-Timer kommt, nicht von einer
+ * Formular-Action. Fehler dürfen die Partie nie blockieren.
+ */
+function auditMinigameGummiband(before: Room, after: Room): void {
+  if (process.env.NODE_ENV === "test") return;
+  if (before.game !== "familieparty" || after.game !== "familieparty") return;
+  const entries = after.minigame?.gummibandAudit;
+  if (!entries?.length) return;
+  const room = after as FamiliePartyRoom;
+  void import("../familieparty/gummiband-audit")
+    .then(({ recordGummibandAudit }) =>
+      Promise.all(
+        entries.map((entry) =>
+          recordGummibandAudit({
+            room,
+            playerId: entry.playerId,
+            source: "minispiel",
+            gummiband: {
+              behind: entry.behind,
+              deficit: entry.deficit,
+              rank: entry.rank,
+              bonus: entry.bonus,
+            },
+            coinsBefore: entry.coinsBefore,
+            coinsAfter: entry.coinsAfter,
+          }),
+        ),
+      ),
+    )
+    .catch(() => undefined);
+}
+
 function schedule(room: Room): void {
   clearTimer(room.code);
   if (room.nextAt === null) return;
@@ -53,6 +88,7 @@ function schedule(room: Room): void {
     if (!current) return;
     const next = advance(current, Date.now());
     if (next !== current) {
+      auditMinigameGummiband(current, next);
       rooms.set(next.code, next);
       publish(next.code);
       schedule(next);
@@ -79,6 +115,7 @@ export function getRoom(code: string): Room | null {
   }
   const advanced = advance(room, Date.now());
   if (advanced !== room) {
+    auditMinigameGummiband(room, advanced);
     rooms.set(advanced.code, advanced);
     schedule(advanced);
   }

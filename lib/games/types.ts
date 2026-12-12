@@ -408,6 +408,8 @@ export interface FamiliePartyMinigame {
   awards: Record<string, number>;
   bets: FamiliePartyMinigameBet[];
   consolationIds: string[];
+  /** Nur echte Spiele: Beleg für den Taler-Ausgleich bei Rückstand. */
+  gummibandAudit?: import("../familieparty/minigames/types").FamilyMinigameGummibandAudit[];
   resultAt: number | null;
   resume: "wurf" | "feld" | "finale";
   evaluation: FamilyMinigameEvaluation | null;
