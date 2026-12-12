@@ -1,7 +1,10 @@
-import { getPackSession, subscribePackSession, updatePackSession } from "@/lib/packs/session";
+import { getPackSession, updatePackSession } from "@/lib/packs/session";
 import { isPackTier } from "@/lib/packs/tiers";
 
 export const dynamic = "force-dynamic";
+
+/** So oft liest der TV den Stand aus der Datenbank. */
+const STREAM_POLL_MS = 250;
 
 /** JSON-Fallback für den TV. `?stream=1` hält den Stand offen (SSE). */
 export async function GET(
@@ -9,34 +12,62 @@ export async function GET(
   { params }: { params: Promise<{ code: string }> },
 ) {
   const { code } = await params;
-  const state = getPackSession(code);
+  const state = await getPackSession(code);
   if (!state) return Response.json({ error: "Sitzung nicht gefunden" }, { status: 404 });
   const stream = new URL(request.url).searchParams.get("stream") === "1";
   if (!stream) return Response.json(state, { headers: { "Cache-Control": "no-store" } });
 
   const encoder = new TextEncoder();
-  let unsubscribe: (() => void) | null = null;
+  let poll: ReturnType<typeof setInterval> | null = null;
   let heartbeat: ReturnType<typeof setInterval> | null = null;
 
   const body = new ReadableStream<Uint8Array>({
     start(controller) {
+      let closed = false;
+      let last = "";
+      const stop = () => {
+        closed = true;
+        if (poll) clearInterval(poll);
+        if (heartbeat) clearInterval(heartbeat);
+        poll = null;
+        heartbeat = null;
+      };
       const send = (payload: unknown) => {
+        if (closed) return;
         try {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
         } catch {
           // Client weg: cancel räumt auf.
+          stop();
         }
       };
-      send(state);
-      unsubscribe = subscribePackSession(code, () => {
-        const current = getPackSession(code);
-        if (current) send(current);
-      });
+      const tick = async () => {
+        if (closed) return;
+        const current = await getPackSession(code).catch(() => null);
+        if (!current) {
+          // Sitzung abgelaufen: Strom schließen, der TV fragt dann neu.
+          stop();
+          try {
+            controller.close();
+          } catch {
+            // schon zu.
+          }
+          return;
+        }
+        const stamp = `${current.updatedAt}:${current.phase}`;
+        if (stamp === last) return;
+        last = stamp;
+        send(current);
+      };
+      void tick();
+      poll = setInterval(() => void tick(), STREAM_POLL_MS);
       heartbeat = setInterval(() => send({ type: "ping", at: Date.now() }), 20_000);
     },
     cancel() {
-      unsubscribe?.();
+      if (poll) clearInterval(poll);
       if (heartbeat) clearInterval(heartbeat);
+      poll = null;
+      heartbeat = null;
     },
   });
 
@@ -88,7 +119,7 @@ export async function POST(
         }))
     : undefined;
 
-  const next = updatePackSession(code, { phase, progress, notches, cards });
+  const next = await updatePackSession(code, { phase, progress, notches, cards });
   if (!next) return Response.json({ error: "Sitzung nicht gefunden" }, { status: 404 });
   return Response.json({ ok: true, progress: next.progress, phase: next.phase });
 }

@@ -698,20 +698,25 @@
 /* Schmale Handys: Karte und Sammlung bleiben eine Runde ohne Scrollen. */
 @media (max-width: 380px) {
   .packs {
-    gap: 8px;
-    padding-bottom: 4px;
+    gap: 6px;
+    padding-bottom: 2px;
   }
 
   .pack {
-    --pack-size: 164px;
+    --pack-size: 180px;
   }
 
   .packcard {
     min-height: 92px;
   }
 
+  /* Die Seriennummer steht auch auf dem Pack; in der Reihe spart sie Höhe. */
+  .packcard__serial {
+    display: none;
+  }
+
   .packs__side {
-    gap: 6px;
+    gap: 4px;
   }
 
   .pack__brand {

@@ -776,6 +776,26 @@ model FamiliePartyGummibandAudit {
   @@index([partyId, createdAt])
 }
 
+/// Kurze Sitzung für die TV-Spiegelung der Rezept-Kisten. Ein Datensatz je
+/// Code; nach 30 Minuten Ruhe fällt er raus. Der Stand liegt in der Datenbank,
+/// damit mehrere Prozesse denselben Riss sehen.
+model PackSession {
+  code      String   @id
+  tier      String
+  serial    String
+  progress  Float    @default(0)
+  notches   Int      @default(0)
+  /// zu | riss | offen
+  phase     String   @default("zu")
+  /// Aufgedeckte Karten als JSON: [{ recipeId, name, stage, tier, isNew, duplicate }].
+  cards     Json
+  createdAt DateTime @default(now())
+  /// Letzte Änderung; der TV erkennt daran einen neuen Riss-Stand.
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([updatedAt])
+}
+
 model OnUseRequest {
   id                  String    @id @default(cuid())
   taskId              String

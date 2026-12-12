@@ -109,6 +109,8 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
         setResult(pack);
         setPhase("offen");
         setRevealed(0);
+        // Der TV zeigt dieselben sieben Karten.
+        sendSession({ phase: "offen", progress: 1, cards: pack.cards });
         router.refresh();
       })
       .catch(() => {

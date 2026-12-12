@@ -1,10 +1,12 @@
 /**
- * Kurzlebiger Riss-Stand für Handy und TV. Liegt im Speicher, wie die
- * Spielräume: verschwindet mit dem Prozess oder nach 30 Minuten Ruhe.
+ * Kurzlebiger Riss-Stand für Handy und TV. Der Stand liegt in der Datenbank,
+ * damit mehrere Prozesse denselben Riss sehen: das Handy schreibt, der TV liest.
  *
- * Das Handy schreibt, der TV liest. Beide sehen dieselbe Zahl.
+ * Ein Datensatz je Code. Nach 30 Minuten Ruhe fällt er raus.
  */
-import type { PackTier } from "./tiers";
+import { Prisma } from "@prisma/client";
+import { prisma } from "../db";
+import { isPackTier, type PackTier } from "./tiers";
 
 export type PackPhase = "zu" | "riss" | "offen";
 
@@ -29,111 +31,150 @@ export interface PackSessionState {
   updatedAt: number;
 }
 
-const TTL_MS = 30 * 60 * 1000;
+/** Nach dieser Ruhezeit ist eine Sitzung abgelaufen. */
+export const PACK_SESSION_TTL_MS = 30 * 60 * 1000;
+export const PACK_SESSION_MAX_CARDS = 7;
+export const PACK_SESSION_NOTCHES = 7;
 
-type Store = {
-  sessions?: Map<string, PackSessionState>;
-  listeners?: Map<string, Set<() => void>>;
-};
-
-const globalForPacks = globalThis as unknown as Store;
-const sessions = (globalForPacks.sessions ??= new Map<string, PackSessionState>());
-const listeners = (globalForPacks.listeners ??= new Map<string, Set<() => void>>());
-
-function publish(code: string): void {
-  const set = listeners.get(code);
-  if (!set) return;
-  for (const listener of set) {
-    try {
-      listener();
-    } catch {
-      // Ein toter Strom darf die anderen nicht blockieren.
-    }
-  }
+/** Ein Datensatz aus der Tabelle, so wie Prisma ihn liefert. */
+export interface PackSessionRow {
+  code: string;
+  tier: string;
+  serial: string;
+  progress: number;
+  notches: number;
+  phase: string;
+  cards: unknown;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
-function fresh(state: PackSessionState): boolean {
-  return Date.now() - state.updatedAt < TTL_MS;
+export type PackSessionPatch = Partial<
+  Pick<PackSessionState, "phase" | "progress" | "notches" | "cards">
+>;
+
+function clampProgress(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(1, Math.max(0, value));
 }
 
-function randomCode(): string {
-  for (let attempt = 0; attempt < 40; attempt += 1) {
-    const code = String(1000 + Math.floor(Math.random() * 9000));
-    const current = sessions.get(code);
-    if (!current || !fresh(current)) return code;
-  }
-  return String(Date.now() % 9000 + 1000);
+function clampNotches(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(PACK_SESSION_NOTCHES, Math.max(0, Math.round(value)));
 }
 
-export function createPackSession(input: {
+export function packSessionFresh(updatedAt: Date | number, now = Date.now()): boolean {
+  const stamp = updatedAt instanceof Date ? updatedAt.getTime() : updatedAt;
+  return now - stamp < PACK_SESSION_TTL_MS;
+}
+
+export function packSessionPhase(value: unknown): PackPhase {
+  return value === "offen" || value === "riss" ? value : "zu";
+}
+
+/** Karten aus dem JSON-Feld prüfen: nur brauchbare Einträge, höchstens sieben. */
+export function packSessionCards(value: unknown): PackSessionCard[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((card): card is Record<string, unknown> => typeof card === "object" && card !== null)
+    .filter((card) => typeof card.name === "string" && typeof card.recipeId === "string")
+    .slice(0, PACK_SESSION_MAX_CARDS)
+    .map((card) => ({
+      recipeId: String(card.recipeId).slice(0, 80),
+      name: String(card.name).slice(0, 120),
+      stage: String(card.stage ?? "alltag").slice(0, 40),
+      tier: (typeof card.tier === "string" && isPackTier(card.tier) ? card.tier : "bronze") as PackTier,
+      isNew: card.isNew !== false,
+      duplicate: card.duplicate === true,
+    }));
+}
+
+export function packSessionToState(row: PackSessionRow): PackSessionState {
+  return {
+    code: row.code,
+    tier: (isPackTier(row.tier) ? row.tier : "bronze") as PackTier,
+    serial: row.serial,
+    phase: packSessionPhase(row.phase),
+    progress: clampProgress(row.progress),
+    notches: clampNotches(row.notches),
+    cards: packSessionCards(row.cards),
+    createdAt: row.createdAt.getTime(),
+    updatedAt: row.updatedAt.getTime(),
+  };
+}
+
+/** Ein Teil-Update lässt fehlende Felder beim alten Stand. */
+export function packSessionPatch(row: PackSessionRow, patch: PackSessionPatch) {
+  return {
+    phase: patch.phase === undefined ? packSessionPhase(row.phase) : packSessionPhase(patch.phase),
+    progress: patch.progress === undefined ? clampProgress(row.progress) : clampProgress(patch.progress),
+    notches: patch.notches === undefined ? clampNotches(row.notches) : clampNotches(patch.notches),
+    cards: patch.cards === undefined ? packSessionCards(row.cards) : packSessionCards(patch.cards),
+  };
+}
+
+/** Alte Sitzungen entfernen. Läuft beim Anlegen einer neuen Sitzung. */
+export async function prunePackSessions(now = Date.now()): Promise<number> {
+  const result = await prisma.packSession.deleteMany({
+    where: { updatedAt: { lt: new Date(now - PACK_SESSION_TTL_MS) } },
+  });
+  return result.count;
+}
+
+export async function createPackSession(input: {
   tier: PackTier;
   serial: string;
   cards?: PackSessionCard[];
-}): PackSessionState {
-  for (const [code, state] of sessions) {
-    if (!fresh(state)) {
-      sessions.delete(code);
-      listeners.delete(code);
+}): Promise<PackSessionState> {
+  await prunePackSessions();
+  const cards = packSessionCards(input.cards ?? []);
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    const code = String(1000 + Math.floor(Math.random() * 9000));
+    try {
+      const row = await prisma.packSession.create({
+        data: {
+          code,
+          tier: input.tier,
+          serial: String(input.serial).slice(0, 40),
+          progress: 0,
+          notches: 0,
+          phase: "zu",
+          cards: cards as unknown as Prisma.InputJsonValue,
+        },
+      });
+      return packSessionToState(row);
+    } catch (error) {
+      // Nur ein belegter Code wird neu gewürfelt; alles andere ist ein Fehler.
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") throw error;
     }
   }
-  const now = Date.now();
-  const state: PackSessionState = {
-    code: randomCode(),
-    tier: input.tier,
-    serial: input.serial,
-    phase: "zu",
-    progress: 0,
-    notches: 0,
-    cards: input.cards ?? [],
-    createdAt: now,
-    updatedAt: now,
-  };
-  sessions.set(state.code, state);
-  return state;
+  throw new Error("Kein freier TV-Code.");
 }
 
-export function getPackSession(code: string): PackSessionState | null {
-  const state = sessions.get(code);
-  if (!state) return null;
-  if (!fresh(state)) {
-    sessions.delete(code);
-    listeners.delete(code);
+export async function getPackSession(code: string): Promise<PackSessionState | null> {
+  const row = await prisma.packSession.findUnique({ where: { code } });
+  if (!row) return null;
+  if (!packSessionFresh(row.updatedAt)) {
+    await prisma.packSession.deleteMany({ where: { code } });
     return null;
   }
-  return state;
+  return packSessionToState(row);
 }
 
-export function updatePackSession(
+export async function updatePackSession(
   code: string,
-  patch: Partial<Pick<PackSessionState, "phase" | "progress" | "notches" | "cards" | "tier" | "serial">>,
-): PackSessionState | null {
-  const state = sessions.get(code);
-  if (!state) return null;
-  if (!fresh(state)) {
-    sessions.delete(code);
+  patch: PackSessionPatch,
+): Promise<PackSessionState | null> {
+  const row = await prisma.packSession.findUnique({ where: { code } });
+  if (!row) return null;
+  if (!packSessionFresh(row.updatedAt)) {
+    await prisma.packSession.deleteMany({ where: { code } });
     return null;
   }
-  const next: PackSessionState = {
-    ...state,
-    phase: patch.phase ?? state.phase,
-    progress: Math.max(0, Math.min(1, patch.progress ?? state.progress)),
-    notches: patch.notches ?? state.notches,
-    cards: patch.cards ?? state.cards,
-    tier: patch.tier ?? state.tier,
-    serial: patch.serial ?? state.serial,
-    updatedAt: Date.now(),
-  };
-  sessions.set(code, next);
-  publish(code);
-  return next;
-}
-
-export function subscribePackSession(code: string, listener: () => void): () => void {
-  const set = listeners.get(code) ?? new Set<() => void>();
-  set.add(listener);
-  listeners.set(code, set);
-  return () => {
-    set.delete(listener);
-    if (set.size === 0) listeners.delete(code);
-  };
+  const next = packSessionPatch(row, patch);
+  const updated = await prisma.packSession.update({
+    where: { code },
+    data: { ...next, cards: next.cards as unknown as Prisma.InputJsonValue },
+  });
+  return packSessionToState(updated);
 }
