@@ -54,27 +54,28 @@ function refreshAll() {
 }
 
 /**
- * Abhaken: Punkte gehen an die angemeldete Person – die Sitzung entscheidet,
- * nicht ein verstecktes Formularfeld. Private Aufgaben nur für ihre Besitzer.
+ * Der gemeinsame Kern: Erledigung schreiben, Taler gutschreiben, Meldung
+ * anlegen. Wer die Punkte bekommt, entscheidet der Aufrufer.
  */
-export async function completeTaskAction(formData: FormData): Promise<void> {
-  const viewer = await requireFamily();
+async function completeTaskCore(input: {
+  taskId: string;
+  personId: string;
+  personName: string;
+  earnsPoints: boolean;
+  /** Direkt buchen, ohne zweite Bestätigung (Aufgaben-Blatt). */
+  confirm?: boolean;
+}): Promise<{ status: "PENDING" | "CONFIRMED"; points: number }> {
   const dayKey = todayKey();
-  const taskId = readField(formData, "taskId");
-
   const snapshot = await loadSnapshot(dayKey);
-  const task = snapshot.tasks.find((item) => item.id === taskId);
-  if (!task) throw new Error(`Aufgabe ${taskId} nicht gefunden.`);
-  if (!canCompleteTask(task, viewer)) {
-    throw new Error("Diese Aufgabe gehört zu einem privaten Bereich.");
-  }
+  const task = snapshot.tasks.find((item) => item.id === input.taskId);
+  if (!task) throw new Error(`Aufgabe ${input.taskId} nicht gefunden.`);
 
-  const request = snapshot.onUseRequests.find((item) => item.taskId === taskId) ?? null;
+  const request = snapshot.onUseRequests.find((item) => item.taskId === input.taskId) ?? null;
   const occurrenceKey = occurrenceKeyFor(task.rhythm, dayKey, request?.id ?? null);
 
   const assignee = assigneeForWeek(dayKey, snapshot.people, snapshot.pauses);
   const source =
-    task.rhythm.type === "weekly_rotation" && assignee && assignee.id !== viewer.personId
+    task.rhythm.type === "weekly_rotation" && assignee && assignee.id !== input.personId
       ? "TAKEOVER"
       : task.rhythm.type === "on_use"
         ? "ON_USE"
@@ -83,12 +84,13 @@ export async function completeTaskAction(formData: FormData): Promise<void> {
   const area = snapshot.areas.find((item) => item.id === task.areaId);
   // Gemeinsame Aufgabe: erst fertig melden, dann bestätigt jemand anderes.
   // Private Aufgabe: der Besitzer hakt selbst ab.
-  const needsConfirmation = task.scope === "SHARED" && area?.type === "SHARED";
+  const needsConfirmation =
+    !input.confirm && task.scope === "SHARED" && area?.type === "SHARED";
 
-  const points = canEarnPoints(viewer) ? awardedPoints(task, task.rhythm) : 0;
+  const points = input.earnsPoints ? awardedPoints(task, task.rhythm) : 0;
   const completion = await recordCompletion({
-    taskId,
-    personId: viewer.personId,
+    taskId: input.taskId,
+    personId: input.personId,
     completedOn: dayKey,
     occurrenceKey,
     points,
@@ -106,14 +108,78 @@ export async function completeTaskAction(formData: FormData): Promise<void> {
 
   if (needsConfirmation) {
     await addNotice({
-      personId: viewer.personId,
-      personName: viewer.name,
-      text: `${viewer.name} hat „${task.title}“ fertig gemeldet.`,
+      personId: input.personId,
+      personName: input.personName,
+      text: `${input.personName} hat „${task.title}“ fertig gemeldet.`,
       kind: "DONE",
     });
   }
 
   refreshAll();
+  return { status: needsConfirmation ? "PENDING" : "CONFIRMED", points };
+}
+
+/**
+ * Abhaken: Punkte gehen an die angemeldete Person – die Sitzung entscheidet,
+ * nicht ein verstecktes Formularfeld. Private Aufgaben nur für ihre Besitzer.
+ */
+export async function completeTaskAction(formData: FormData): Promise<void> {
+  const viewer = await requireFamily();
+  const taskId = readField(formData, "taskId");
+  const snapshot = await loadSnapshot(todayKey());
+  const task = snapshot.tasks.find((item) => item.id === taskId);
+  if (!task) throw new Error(`Aufgabe ${taskId} nicht gefunden.`);
+  if (!canCompleteTask(task, viewer)) {
+    throw new Error("Diese Aufgabe gehört zu einem privaten Bereich.");
+  }
+  await completeTaskCore({
+    taskId,
+    personId: viewer.personId,
+    personName: viewer.name,
+    earnsPoints: canEarnPoints(viewer),
+  });
+}
+
+export interface CompleteResult {
+  ok: boolean;
+  message: string;
+}
+
+/**
+ * Aus dem Aufgaben-Blatt: das Blatt wählt, wer es gemacht hat. Die Punkte
+ * gehen an diese Person, nicht an die Sitzung.
+ */
+export async function completeTaskForPersonAction(
+  _prev: CompleteResult | null,
+  formData: FormData,
+): Promise<CompleteResult> {
+  const viewer = await requireFamily();
+  const taskId = String(formData.get("taskId") ?? "");
+  const personId = String(formData.get("personId") ?? "");
+  const snapshot = await loadSnapshot(todayKey());
+  const task = snapshot.tasks.find((item) => item.id === taskId);
+  if (!task) return { ok: false, message: "Diese Aufgabe gibt es nicht mehr." };
+  if (!canCompleteTask(task, viewer)) {
+    return { ok: false, message: "Diese Aufgabe gehört zu einem privaten Bereich." };
+  }
+  const person = snapshot.people.find((item) => item.id === personId && item.active);
+  if (!person) return { ok: false, message: "Diese Person gibt es nicht." };
+
+  const result = await completeTaskCore({
+    taskId,
+    personId: person.id,
+    personName: person.name,
+    earnsPoints: person.earnsPoints !== false,
+    // Das Blatt ist die Bestätigung: eine Person wählt, wer es gemacht hat.
+    confirm: true,
+  });
+  return {
+    ok: true,
+    message:
+      result.status === "PENDING"
+        ? `Fertig gemeldet. ${person.name} bekommt die Punkte nach der Bestätigung.`
+        : `Erledigt. ${person.name} bekommt ${result.points} ${result.points === 1 ? "Punkt" : "Punkte"}.`,
+  };
 }
 
 /** Bestätigen: nur ein anderes Haushaltsmitglied, nie die meldende Person. */

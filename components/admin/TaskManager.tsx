@@ -12,10 +12,13 @@ import {
 } from "@/lib/haushalt/taskActions";
 import {
   FLOOR_OPTIONS,
+  POINT_CHOICES,
   TASK_RHYTHM_OPTIONS,
+  suggestPoints,
   type AreaFormValues,
   type TaskFormValues,
 } from "@/lib/haushalt/taskInput";
+import { formatDate } from "@/lib/date";
 
 export interface ManagerTask {
   id: string;
@@ -29,6 +32,9 @@ export interface ManagerTask {
   dueOn: string | null;
   ownerIds: string[];
   archived: boolean;
+  /** Wer sie zuletzt gemacht hat und wann. */
+  lastCompletedOn: string | null;
+  lastCompletedByName: string | null;
 }
 
 export interface ManagerArea {
@@ -68,6 +74,51 @@ function emptyTask(areas: ManagerArea[]): TaskFormValues {
 
 function emptyArea(): AreaFormValues {
   return { name: "", floor: "EG", type: "SHARED", ownerIds: [] };
+}
+
+/** Drei feste Stufen statt einer freien Zahl; der Vorschlag folgt dem Titel. */
+function PointsField({
+  value,
+  title,
+  details,
+  onChange,
+}: {
+  value: string | number;
+  title: string;
+  details: string;
+  onChange: (value: string) => void;
+}) {
+  const current = Number(value);
+  const suggestion = suggestPoints(title, details);
+  const suggestionLabel = POINT_CHOICES.find((choice) => choice.value === suggestion)?.label ?? "normal";
+  return (
+    <div className="manage__points">
+      <span className="manage__label">Aufwand</span>
+      <div className="manage__pointrow" role="group" aria-label="Aufwand">
+        {POINT_CHOICES.map((choice) => (
+          <button
+            key={choice.value}
+            type="button"
+            className={`manage__point${current === choice.value ? " is-on" : ""}`}
+            aria-pressed={current === choice.value}
+            onClick={() => onChange(String(choice.value))}
+          >
+            <strong>{choice.value}</strong>
+            <span>{choice.label}</span>
+            <small>{choice.hint}</small>
+          </button>
+        ))}
+      </div>
+      <p className="manage__suggest">
+        Vorschlag: {suggestion} · {suggestionLabel}
+        {current !== suggestion ? (
+          <button type="button" className="manage__suggestbtn" onClick={() => onChange(String(suggestion))}>
+            Übernehmen
+          </button>
+        ) : null}
+      </p>
+    </div>
+  );
 }
 
 export default function TaskManager({ areas, tasks, people, viewer }: Props) {
@@ -249,6 +300,15 @@ export default function TaskManager({ areas, tasks, people, viewer }: Props) {
             {editingTask ? `Aufgabe bearbeiten: ${editingTask.title}` : "Neue Aufgabe"}
           </h3>
 
+          {editingTask ? (
+            <p className="manage__last">
+              Zuletzt:{" "}
+              {editingTask.lastCompletedOn
+                ? `${editingTask.lastCompletedByName ?? "jemand"} · ${formatDate(editingTask.lastCompletedOn)}`
+                : "noch nie erledigt"}
+            </p>
+          ) : null}
+
           <label className="manage__label" htmlFor="task-area">
             Bereich
           </label>
@@ -321,23 +381,15 @@ export default function TaskManager({ areas, tasks, people, viewer }: Props) {
                   onChange={(event) => setTaskForm({ ...taskForm, dueOn: event.target.value })}
                 />
               </div>
-            ) : (
-              <div>
-                <label className="manage__label" htmlFor="task-points">
-                  Punkte
-                </label>
-                <input
-                  id="task-points"
-                  type="number"
-                  min={0}
-                  max={100}
-                  className="admin__input"
-                  value={taskForm.points}
-                  onChange={(event) => setTaskForm({ ...taskForm, points: event.target.value })}
-                />
-              </div>
-            )}
+            ) : null}
           </div>
+
+          <PointsField
+            value={taskForm.points}
+            title={taskForm.title}
+            details={taskForm.details}
+            onChange={(value) => setTaskForm({ ...taskForm, points: value })}
+          />
 
           <div className="manage__row">
             <div>
@@ -354,22 +406,6 @@ export default function TaskManager({ areas, tasks, people, viewer }: Props) {
                 <option value="PRIVATE">Privat</option>
               </select>
             </div>
-            {taskForm.rhythm === "once" ? (
-              <div>
-                <label className="manage__label" htmlFor="task-points-once">
-                  Punkte
-                </label>
-                <input
-                  id="task-points-once"
-                  type="number"
-                  min={0}
-                  max={100}
-                  className="admin__input"
-                  value={taskForm.points}
-                  onChange={(event) => setTaskForm({ ...taskForm, points: event.target.value })}
-                />
-              </div>
-            ) : null}
           </div>
 
           {taskForm.scope === "PRIVATE" ? (
@@ -549,6 +585,9 @@ export default function TaskManager({ areas, tasks, people, viewer }: Props) {
                         {task.rhythmType === "once" && task.dueOn ? ` · ${task.dueOn}` : ""}
                         {task.scope === "PRIVATE" ? " · privat" : ""}
                         {task.points > 0 ? ` · ${task.points} Punkte` : ""}
+                        {task.lastCompletedOn
+                          ? ` · zuletzt ${task.lastCompletedByName ?? "jemand"} ${formatDate(task.lastCompletedOn)}`
+                          : " · noch nie erledigt"}
                       </span>
                     </div>
                     <div className="manage__task-actions">

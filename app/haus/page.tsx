@@ -1,11 +1,10 @@
-import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
-import QuickTaskPanel from "@/components/haushalt/QuickTaskPanel";
+import HouseTaskList from "@/components/haushalt/HouseTaskList";
 import { requirePerson } from "@/lib/auth";
-import { loadQuickTaskPanel } from "@/lib/quickTask";
-import { canGuestSeeFloor, canSeeTasks } from "@/lib/access";
+import { canSeeTasks } from "@/lib/access";
 import { todayKey } from "@/lib/date";
-import { buildHouseView } from "@/lib/haushalt/house";
+import { buildTaskViews } from "@/lib/haushalt/board";
+import { buildFairness, openTaskRows } from "@/lib/haushalt/fairness";
 import { loadSnapshot, settlePendingCompletions } from "@/lib/repo";
 import { navFor } from "@/lib/shell/nav";
 import "./haus.css";
@@ -14,101 +13,96 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Haus · HausBoard" };
 
-/** Farben für die Punkte; nie allein die Information, der Name steht dabei. */
-const PERSON_COLORS = ["#c9a227", "#7bbf9a", "#d08a6a", "#8fa8c8"];
-
-function progressLabel(done: number, total: number): string {
-  if (total === 0) return "noch nichts hinterlegt";
-  return `${done} von ${total} fertig`;
-}
-
 /**
- * Haus nach Etagen: vier kurze Blöcke, je Raum Fortschritt und die Personen,
- * die dort etwas zu tun haben. Private Räume erscheinen nur bei ihren Besitzern.
+ * Haus: oben die Wahrheit der Woche, darunter der eigene Anteil je Person und
+ * die offenen Aufgaben in der Reihenfolge, in der sie dran sind. Die Liste
+ * scrollt, die Seite nicht.
  */
 export default async function HousePage() {
   const viewer = await requirePerson();
   const dayKey = todayKey();
   await settlePendingCompletions();
   const snapshot = await loadSnapshot(dayKey);
-  const showPoints = canSeeTasks(viewer);
-  const view = buildHouseView(snapshot, showPoints ? viewer.personId : "");
-  const quick = showPoints ? await loadQuickTaskPanel(viewer.personId) : null;
-  const people = snapshot.people.filter((person) => person.active);
-  const colorById = new Map(
-    people.map((person, index) => [person.id, PERSON_COLORS[index % PERSON_COLORS.length]]),
+  const canWork = canSeeTasks(viewer);
+
+  const tasks = buildTaskViews(snapshot).filter(
+    (task) =>
+      task.scope === "SHARED" ||
+      task.ownerIds.includes(viewer.personId) ||
+      task.assigneeId === viewer.personId,
   );
-  const nameById = new Map(people.map((person) => [person.id, person.name]));
-  // Etagen ohne sichtbare Räume (fremde Privatbereiche) fallen ganz weg.
-  // Gäste sehen ausschließlich Etage 0 und 1.
-  const floors = view.floors.filter(
-    (floor) =>
-      floor.rooms.length > 0 &&
-      (viewer.role !== "GUEST" || canGuestSeeFloor(floor.floor)),
-  );
-  const openCount = floors.reduce((sum, floor) => sum + floor.openCount, 0);
-  const roomCount = floors.reduce((sum, floor) => sum + floor.rooms.length, 0);
+  const rows = openTaskRows(tasks, dayKey);
+  const openPoints = rows.reduce((sum, row) => sum + row.task.points, 0);
+  const fairness = buildFairness(snapshot.people, snapshot.completions, openPoints, dayKey);
+  const people = snapshot.people
+    .filter((person) => person.active)
+    .map((person) => ({ id: person.id, name: person.name, photo: person.photo ?? null }));
+  const maxPoints = Math.max(1, ...fairness.people.map((person) => person.points));
+  const truth = fairness.people.map((person) => `${person.name} ${person.points}`).join(", ");
 
   return (
     <DetailPage
       title="Haus"
-      context={<p className="stage__day">{openCount} offen</p>}
+      context={<p className="stage__day">{rows.length} offen</p>}
       nav={navFor(viewer.role)}
       activeHref="/haus"
       back={{ href: "/" }}
-      action={<Link href="/meine">Alle Aufgaben</Link>}
     >
-      <section className="hero">
-        <p className="eyebrow">Haus</p>
-        <h1 className="hero__title">
-          {floors.length === 1 ? "Eine Etage" : `${floors.length} Etagen`}
-        </h1>
-        <p className="hero__meta">
-          {roomCount} Räume · {openCount} offen
-          {showPoints && view.pointsOpen > 0 ? ` · ${view.pointsOpen} Punkte offen` : ""}
-        </p>
+      <section className="haus" aria-label="Haushalt">
+        <section className="haus__truth" aria-label="Diese Woche">
+          <p className="haus__truthline">Diese Woche: {truth} Punkte</p>
+          <div className="haus__bars">
+            {fairness.people.map((person) => (
+              <div key={person.personId} className="haus__barcol">
+                <span
+                  className={`haus__bar${person.personId === fairness.topId ? " is-top" : ""}`}
+                  style={{ height: `${Math.max(4, Math.round((person.points / maxPoints) * 44))}px` }}
+                />
+                <span className="haus__barname">{person.name}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="haus__fair" aria-label="Anteil diese Woche">
+          <ul className="haus__fairlist">
+            {fairness.people.map((person) => (
+              <li key={person.personId} className="haus__fairrow">
+                <div className="haus__fairhead">
+                  <span>{person.name}</span>
+                  <span>
+                    {person.points} von {Math.round(person.expectation)}
+                  </span>
+                </div>
+                <div className="haus__fairbar" aria-hidden>
+                  <span
+                    className={person.percent >= 1 ? "is-full" : ""}
+                    style={{ width: `${Math.min(100, Math.round(person.percent * 100))}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="haus__sentence">{fairness.sentence}</p>
+        </section>
+
+        <div className="haus__list">
+          <HouseTaskList
+            rows={rows.map(({ task, rank }) => ({
+              id: task.id,
+              title: task.title,
+              areaId: task.areaId,
+              areaName: task.areaName,
+              points: task.points,
+              daysSince: task.daysSince,
+              overdue: task.overdue,
+              rank,
+            }))}
+            people={people}
+            canWork={canWork}
+          />
+        </div>
       </section>
-
-      {quick ? <QuickTaskPanel {...quick} returnTo="/haus" /> : null}
-
-      {floors.map((floor) => {
-        const done = floor.rooms.reduce((sum, room) => sum + room.doneCount, 0);
-        const total = floor.rooms.reduce((sum, room) => sum + room.taskCount, 0);
-        return (
-          <section key={floor.floor} className="panel floor">
-            <div className="review__head">
-              <h2 className="panel__title">{floor.label}</h2>
-              <span className="review__label">{progressLabel(done, total)}</span>
-            </div>
-            <ul className="floor__rooms">
-              {floor.rooms.map((room) => (
-                <li key={room.areaId} className="floor__room">
-                  <Link className="floor__link" href={`/haus/${room.areaId}`}>
-                    <span className="floor__name">{room.name}</span>
-                    <span className="floor__progress">
-                      {progressLabel(room.doneCount, room.taskCount)}
-                    </span>
-                  </Link>
-                  {room.personIds.length > 0 ? (
-                    <span className="floor__people">
-                      {room.personIds.map((personId) => (
-                        <span
-                          key={personId}
-                          className="floor__dot"
-                          style={{ background: colorById.get(personId) ?? "#c9a227" }}
-                          title={nameById.get(personId) ?? personId}
-                        >
-                          {(nameById.get(personId) ?? "?").slice(0, 1)}
-                        </span>
-                      ))}
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
     </DetailPage>
   );
 }

@@ -6985,3 +6985,81 @@ h1, h2, h3, strong, b {
   background: #c9a227;
   border-color: #c9a227;
 }
+
+/* --- Aufwandspunkte im Aufgaben-Editor (Runde Z) ------------------------ */
+.manage__points {
+  display: grid;
+  gap: 8px;
+}
+
+.manage__pointrow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.manage__point {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 8px 4px;
+  border: 1px solid rgba(242, 239, 233, 0.16);
+  border-radius: 12px;
+  background: #0b0d10;
+  color: rgba(242, 239, 233, 0.75);
+  font: inherit;
+  cursor: pointer;
+}
+
+.manage__point strong {
+  font-family: var(--font-head);
+  font-size: 22px;
+  color: #f2efe9;
+}
+
+.manage__point span {
+  font-size: 13px;
+}
+
+.manage__point small {
+  font-size: 11px;
+  color: rgba(242, 239, 233, 0.5);
+}
+
+.manage__point.is-on {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.14);
+}
+
+.manage__point.is-on strong {
+  color: #c9a227;
+}
+
+.manage__suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  color: rgba(242, 239, 233, 0.6);
+}
+
+.manage__suggestbtn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 999px;
+  background: none;
+  color: #c9a227;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.manage__last {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(242, 239, 233, 0.62);
+}

@@ -22,6 +22,26 @@ export const TASK_RHYTHM_OPTIONS: { value: RhythmType; label: string }[] = [
   { value: "on_use", label: "Nach Bedarf" },
 ];
 
+/** Drei feste Aufwandsstufen: 1 Kleinigkeit, 3 normal, 5 groß. */
+export const POINT_CHOICES = [
+  { value: 1, label: "Kleinigkeit", hint: "2 Min." },
+  { value: 3, label: "normal", hint: "20 Min." },
+  { value: 5, label: "groß", hint: "45 Min." },
+] as const;
+
+/**
+ * Vorschlag aus dem Titel: Grundreinigung groß, Müll klein, sonst normal.
+ * Der Vorschlag ist nur ein Startwert; die drei Stufen bleiben wählbar.
+ */
+export function suggestPoints(title: string, details = ""): 1 | 3 | 5 {
+  const text = `${title} ${details}`.toLocaleLowerCase("de-DE");
+  if (/(grundreinig|frühjahrsputz|keller|dachboden|fensterputz|backofen|kühlschrank)/.test(text)) {
+    return 5;
+  }
+  if (/(müll|abfall|papier|briefkasten|schuhe|tasche|licht)/.test(text)) return 1;
+  return 3;
+}
+
 export const FLOOR_OPTIONS = [
   { value: "EG", label: "Erdgeschoss", order: 0 },
   { value: "UG", label: "Untergeschoss", order: 1 },

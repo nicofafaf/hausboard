@@ -2005,3 +2005,125 @@
     align-items: center;
   }
 }
+
+/* --- Wochenrückblick (Runde Z) ----------------------------------------- */
+.wreview {
+  display: grid;
+  gap: 10px;
+}
+
+.wreview__people {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wreview__person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 15px;
+  color: rgba(242, 239, 233, 0.8);
+}
+
+.wreview__points {
+  font-family: var(--font-head);
+  font-size: 20px;
+  color: #f2efe9;
+}
+
+.wreview__done {
+  font-size: 13px;
+  color: rgba(242, 239, 233, 0.55);
+}
+
+.wreview__meta {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: rgba(242, 239, 233, 0.7);
+}
+
+.wreview__oldest {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wreview__oldest li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 14px;
+  color: rgba(242, 239, 233, 0.72);
+}
+
+.wreview__oldest-since {
+  color: #c9a227;
+}
+
+.wreview__toggle {
+  justify-self: start;
+}
+
+.wreview__weeks {
+  display: grid;
+  gap: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(242, 239, 233, 0.1);
+}
+
+.wreview__week {
+  display: grid;
+  gap: 5px;
+}
+
+.wreview__weeklabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 233, 0.5);
+}
+
+.wreview__barrow {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) 28px;
+  gap: 8px;
+  align-items: center;
+}
+
+.wreview__barname {
+  overflow: hidden;
+  font-size: 13px;
+  color: rgba(242, 239, 233, 0.7);
+  text-overflow: ellipsis;
+}
+
+.wreview__bar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.1);
+}
+
+.wreview__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #c9a227;
+}
+
+.wreview__barpoints {
+  font-size: 13px;
+  text-align: right;
+  color: rgba(242, 239, 233, 0.8);
+}

@@ -7,7 +7,9 @@ import SecurityGate from "@/components/settings/SecurityGate";
 import { ADMIN_NAV, AREA_NAV } from "@/lib/shell/nav";
 import { isAdmin } from "@/lib/access";
 import { requireHouseholdPage } from "@/lib/auth";
-import { loadCatalogAreas, loadTaskCatalog, listPeople } from "@/lib/repo";
+import { loadCatalogAreas, loadSnapshot, loadTaskCatalog, listPeople } from "@/lib/repo";
+import { buildTaskViews } from "@/lib/haushalt/board";
+import { todayKey } from "@/lib/date";
 import { isSecurityUnlocked } from "@/lib/security/phrase";
 import { securityPhraseStatus } from "@/lib/security/store";
 import "@/components/settings/codechange.css";
@@ -20,13 +22,16 @@ export default async function AdminPage() {
   const viewer = await requireHouseholdPage();
   const admin = isAdmin(viewer);
 
-  const [people, tasks, areas, phraseStatus, securityUnlocked] = await Promise.all([
+  const [people, tasks, areas, phraseStatus, securityUnlocked, snapshot] = await Promise.all([
     listPeople(),
     loadTaskCatalog(),
     loadCatalogAreas(),
     securityPhraseStatus(viewer.personId),
     isSecurityUnlocked(viewer.personId),
+    loadSnapshot(todayKey()),
   ]);
+  // „Wer sie zuletzt gemacht hat und wann“ kommt aus dem Erledigungs-Verlauf.
+  const lastByTask = new Map(buildTaskViews(snapshot).map((task) => [task.id, task]));
 
   const activePeople = people.filter((person) => person.active);
 
@@ -79,6 +84,8 @@ export default async function AdminPage() {
           dueOn: task.dueOn,
           ownerIds: task.ownerIds,
           archived: task.archived,
+          lastCompletedOn: lastByTask.get(task.id)?.lastCompletedOn ?? null,
+          lastCompletedByName: lastByTask.get(task.id)?.lastCompletedByName ?? null,
         }))}
         people={activePeople.map((person) => ({ id: person.id, name: person.name }))}
         viewer={{ personId: viewer.personId, role: viewer.role }}

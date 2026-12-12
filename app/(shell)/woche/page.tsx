@@ -5,8 +5,10 @@ import WeekStartBlock from "@/components/week/WeekStartBlock";
 import WeekTv from "@/components/week/WeekTv";
 import WeekViewSwitch from "@/components/week/WeekViewSwitch";
 import WeekMeals from "@/components/wochenpack/WeekMeals";
+import WeekReviewPanel from "@/components/week/WeekReviewPanel";
 import { AREA_NAV } from "@/lib/shell/nav";
-import { buildWeekView } from "@/lib/haushalt/board";
+import { buildTaskViews, buildWeekView } from "@/lib/haushalt/board";
+import { buildFourWeeks, buildWeekReview } from "@/lib/haushalt/weekReview";
 import { addDays, endOfIsoWeek, startOfIsoWeek, todayKey, weekKeyOf, weekdayShort } from "@/lib/date";
 import { buildLoadBalance } from "@/lib/load";
 import { buildWeekRanking, winnerNames } from "@/lib/haushalt/weekRanking";
@@ -47,10 +49,12 @@ export default async function WeekPage({
   const people = snapshot.people.filter((person) => person.active);
   const entries = await loadHistoryEntries({
     personId: null,
-    from: addDays(startOfIsoWeek(dayKey), -21),
+    from: addDays(startOfIsoWeek(dayKey), -27),
     viewerId,
     limit: 2000,
   });
+  const review = buildWeekReview(entries, people, buildTaskViews(snapshot), dayKey);
+  const fourWeeks = buildFourWeeks(entries, people, dayKey);
   const balance = buildLoadBalance(entries, people, dayKey);
   const weekStart = startOfIsoWeek(dayKey);
   const weekEnd = endOfIsoWeek(dayKey);
@@ -79,6 +83,8 @@ export default async function WeekPage({
       back={{ href: "/" }}
       action={<Link href="/rueckblick">Rückblick</Link>}
     >
+      <WeekReviewPanel review={review} weeks={fourWeeks} />
+
       {weekStartScreen ? <WeekStartBlock view={weekStartScreen} /> : null}
 
       {params.zutaten ? (
