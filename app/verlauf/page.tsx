@@ -1,4 +1,5 @@
 import HistoryFilters from "@/components/HistoryFilters";
+import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import { undoCompletionByIdAction } from "@/lib/haushalt/actions";
 import { requireHouseholdPage } from "@/lib/auth";
@@ -69,7 +70,8 @@ export default async function HistoryPage({
       context={<p className="stage__day">{view.periodLabel}</p>}
       nav={AREA_NAV}
       activeHref="/verlauf"
-      back={{ href: "/", label: "Heute" }}
+      back={{ href: "/" }}
+      action={<Link href="/woche">Woche</Link>}
     >
       <header className="verlauf__head">
         <h1 className="verlauf__title">Wer hat was erledigt</h1>

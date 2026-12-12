@@ -1,3 +1,4 @@
+import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import CreateGuestForm from "@/components/people/CreateGuestForm";
 import CreatePersonForm from "@/components/people/CreatePersonForm";
@@ -95,7 +96,8 @@ export default async function PeoplePage({
       title="Personen"
       nav={ADMIN_NAV}
       activeHref="/personen"
-      back={{ href: "/verwaltung", label: "Einrichten" }}
+      back={{ href: "/verwaltung" }}
+      action={<Link href="#person-anlegen">Person anlegen</Link>}
     >
       {!unlocked ? <SecurityGate hasPhrase={phraseStatus.hasPhrase} /> : null}
       <section className="hero">
@@ -113,7 +115,9 @@ export default async function PeoplePage({
       ) : null}
       {params.fehler ? <p className="people__error">{params.fehler}</p> : null}
 
-      <CreatePersonForm />
+      <div id="person-anlegen">
+        <CreatePersonForm />
+      </div>
       <CreateGuestForm />
 
       <section className="panel">

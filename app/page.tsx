@@ -1,40 +1,36 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import BottomNav from "@/components/shell/BottomNav";
 import GuestHome from "@/components/guest/GuestHome";
-import Stage from "@/components/shell/Stage";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { canSeeTasks } from "@/lib/access";
 import { now } from "@/lib/clock";
-import { addDays, todayKey } from "@/lib/date";
-import { runningRooms } from "@/lib/games/runtime";
+import { addDays, todayKey, weekKeyOf } from "@/lib/date";
 import { GAME_IDS } from "@/lib/games/types";
-import { buildTodayView, type TaskView } from "@/lib/haushalt/board";
+import { runningRooms } from "@/lib/games/runtime";
+import { buildTodayView } from "@/lib/haushalt/board";
+import { buildMyTasks } from "@/lib/haushalt/meine";
 import { buildWasteView } from "@/lib/haushalt/waste";
 import {
-  listShoppingItems,
+  listPendingConfirmations,
   listWasteConfirmations,
   listWasteExceptions,
   listWasteSchedules,
   loadSnapshot,
 } from "@/lib/repo";
 import { navFor } from "@/lib/shell/nav";
-import { formatDayContext, runningGameForToday, todayStage } from "@/lib/shell/today";
-import type { StageCard } from "@/lib/shell/stage";
+import { formatDayContext } from "@/lib/shell/today";
 import { getActiveWeekPack } from "@/lib/wochenpack/store";
-import { weekKeyOf } from "@/lib/date";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Startseite: die Bühne für Heute. Was jetzt dran ist, steht in der Mitte;
- * Müll, Einkauf, Haushalt und Spiele liegen daneben. Alles aus echten Daten.
+ * Startbild „Heute": oben, was jetzt dran ist, darunter vier schwere Kacheln.
+ * Jede Kachel trägt eine Zahl und führt mit einem Tipp in ihren Bereich.
+ * Kein Erklärtext, kein Scrollen am Handy.
  */
-export default async function TodayStagePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ zurueckgesetzt?: string }>;
-}) {
-  const params = await searchParams;
+export default async function TodayStartPage() {
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
   if (viewer.kind === "guest") redirect("/bereich/spiele");
@@ -43,100 +39,111 @@ export default async function TodayStagePage({
 
   const dayKey = todayKey();
   const snapshot = await loadSnapshot(dayKey);
-  const view = buildTodayView(snapshot, canSeeTasks(viewer) ? viewer.personId : "");
-  const people = snapshot.people.filter((person) => person.active);
-  const shopping = (await listShoppingItems()).filter((item) => !item.done);
+  const showTasks = canSeeTasks(viewer);
+  const view = buildTodayView(snapshot, showTasks ? viewer.personId : "");
+  const mine = showTasks ? buildMyTasks(snapshot, viewer.personId, dayKey) : null;
   const waste = buildWasteView(
     await listWasteSchedules(),
     dayKey,
     await listWasteConfirmations(addDays(dayKey, -7), addDays(dayKey, 1)),
     await listWasteExceptions(),
   );
-
-  // Jede Aufgabe genau einmal: Pool plus die Listen der Personen.
-  const tasks: TaskView[] = [];
-  const seen = new Set<string>();
-  if (canSeeTasks(viewer)) {
-    for (const task of [...view.pool, ...view.groups.flatMap((group) => group.tasks)]) {
-      if (seen.has(task.id)) continue;
-      seen.add(task.id);
-      tasks.push(task);
-    }
-  }
-
-  const cards = todayStage({
-    dayKey,
-    at: now(),
-    tasks,
-    people: people.map((person) => ({
-      name: person.name,
-      paused: view.groups.find((group) => group.personId === person.id)?.paused ?? false,
-    })),
-    rotationName: view.rotationAssigneeName,
-    waste: {
-      configured: waste.configuredCount > 0,
-      next: waste.next
-        ? {
-            labels: waste.nextPickups.map((pickup) => pickup.label),
-            date: waste.next.date,
-            daysUntil: waste.next.daysUntil,
-          }
-        : null,
-    },
-    shopping: shopping.map((item) => ({ name: item.name, quantity: item.quantity ?? null })),
-    running: runningGameForToday(runningRooms()),
-    gameCount: GAME_IDS.length,
-    week: { rangeLabel: view.rangeLabel, openCount: view.totalOpen },
-  });
-
+  const pending = showTasks ? await listPendingConfirmations(viewer.personId) : [];
   const mealPack = await getActiveWeekPack(weekKeyOf(dayKey));
-  const essenCard: StageCard = {
-    id: "essen",
-    title: "Essen",
-    shortTitle: "Essen",
-    tagline: mealPack
-      ? `${mealPack.revealedCount} von 7 Gerichten gewählt. Drei Kisten, eine Woche.`
-      : "Sieben Tage planen, drei Kisten öffnen.",
-    meta: mealPack ? `${mealPack.revealedCount} / 7` : "Alltagskiste wartet",
-    image: {
-      src: "/kulissen/kueche-abend.jpg",
-      alt: "Küche am Abend, gedeckter Tisch unter einer warmen Lampe",
-    },
-    href: "/essen",
-    cta: "Essen öffnen",
-    status: mealPack?.revealedCount === 7 ? "Woche voll" : "Woche planen",
-    shortStatus: "Essen",
-  };
+  const running = runningRooms()[0] ?? null;
 
-  const visibleCards = (canSeeTasks(viewer)
-    ? cards
-    : cards
-        .filter((card) => card.id !== "week" && !card.id.startsWith("task-"))
-        .map((card) => (card.id === "waste" ? { ...card, cta: "Müllplan" } : card))
-  ).slice(0, 4);
+  // Drei Aufgaben, jede genau einmal: überfällig zuerst, dann heute, dann Woche.
+  const tasks = mine
+    ? [...mine.overdue, ...mine.today, ...mine.week]
+        .filter((task, index, all) => all.findIndex((entry) => entry.id === task.id) === index)
+        .slice(0, 3)
+    : [];
 
-  const stageCards = [essenCard, ...visibleCards];
+  const nextWaste = waste.nextPickups[0] ?? null;
+  const wasteLabels = waste.nextPickups.map((pickup) => pickup.label).join(" & ");
+  const wasteWhen = nextWaste
+    ? nextWaste.daysUntil <= 0
+      ? "heute"
+      : nextWaste.daysUntil === 1
+        ? "morgen"
+        : `in ${nextWaste.daysUntil} Tagen`
+    : null;
 
-  const resetName =
-    typeof params.zurueckgesetzt === "string" &&
-    /^hausboard-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}\.dump$/.test(params.zurueckgesetzt)
-      ? params.zurueckgesetzt
-      : null;
+  const essenOpen = mealPack ? Math.max(0, 7 - mealPack.revealedCount) : 7;
+  const gamesCount = running ? 1 : GAME_IDS.length;
+  const gamesUnit = running ? "läuft" : GAME_IDS.length === 1 ? "Spiel" : "Spiele";
 
   return (
-    <Stage
-      title="Heute"
-      context={<p className="stage__day">{formatDayContext(dayKey, now())}</p>}
-      cards={stageCards}
-      nav={navFor(viewer.role)}
-      activeHref="/"
-      notice={
-        resetName ? (
-          <span>
-            Zurückgesetzt. Sicherung: <strong>{resetName}</strong>
+    <main className="start">
+      <header className="start__head">
+        <p className="start__brand">
+          <span className="start__mark" aria-hidden />
+          HausBoard
+        </p>
+        <p className="start__date">{formatDayContext(dayKey, now())}</p>
+      </header>
+
+      <section className="start__now" aria-labelledby="start-now">
+        <h1 className="start__nowtitle" id="start-now">
+          Heute dran
+        </h1>
+
+        {tasks.length > 0 ? (
+          <ul className="start__tasks">
+            {tasks.map((task) => (
+              <li key={task.id}>
+                <Link className="start__task" href={`/meine#aufgabe-${task.id}`}>
+                  <span className="start__task-title">{task.title}</span>
+                  <span className="start__task-area">{task.areaName}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="start__empty">Nichts offen.</p>
+        )}
+
+        {pending.length > 0 ? (
+          <Link className="start__row" href="/bestaetigen">
+            <span>{pending.length === 1 ? "1 bestätigen" : `${pending.length} bestätigen`}</span>
+            <span className="start__row-value" aria-hidden>
+              ›
+            </span>
+          </Link>
+        ) : null}
+
+        <Link className="start__row" href="/muell">
+          <span>Müll</span>
+          <span className="start__row-value">
+            {nextWaste ? `${wasteLabels} · ${wasteWhen}` : "kein Termin"}
           </span>
-        ) : null
-      }
-    />
+        </Link>
+      </section>
+
+      <div className="start__grid">
+        <Link className="start__tile" href="/essen">
+          <span className="start__num">{essenOpen}</span>
+          <span className="start__label">Essen</span>
+          <span className="start__unit">Gerichte offen</span>
+        </Link>
+        <Link className="start__tile" href="/meine">
+          <span className="start__num">{mine?.openCount ?? 0}</span>
+          <span className="start__label">Aufgaben</span>
+          <span className="start__unit">offen</span>
+        </Link>
+        <Link className="start__tile" href="/bereich/spiele">
+          <span className="start__num">{gamesCount}</span>
+          <span className="start__label">Spiele</span>
+          <span className="start__unit">{gamesUnit}</span>
+        </Link>
+        <Link className="start__tile" href="/haus">
+          <span className="start__num">{view.totalOpen}</span>
+          <span className="start__label">Haus</span>
+          <span className="start__unit">offen</span>
+        </Link>
+      </div>
+
+      <BottomNav items={navFor(viewer.role)} activeHref="/" />
+    </main>
   );
 }

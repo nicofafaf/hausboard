@@ -111,7 +111,8 @@ export default async function HeutePage({
       context={<p className="stage__day">{formatLongDate(dayKey)}</p>}
       nav={AREA_NAV}
       activeHref="/"
-      back={{ href: "/", label: "Bühne" }}
+      back={{ href: "/" }}
+      action={<Link href="/meine">Alle Aufgaben</Link>}
     >
       {strip ? <ReminderStrip text={strip.text} href={strip.href} /> : null}
 
@@ -141,6 +142,11 @@ export default async function HeutePage({
           <Link className="review__label" href="/meine">
             alle meine Aufgaben
           </Link>
+          {pendingRows.length > 0 ? (
+            <Link className="review__label" href="/bestaetigen">
+              {pendingRows.length === 1 ? "1 bestätigen" : `${pendingRows.length} bestätigen`}
+            </Link>
+          ) : null}
         </div>
         {mine.today.length === 0 ? (
           <p className="empty">Für heute ist nichts offen.</p>
@@ -202,10 +208,6 @@ export default async function HeutePage({
           </ul>
         </section>
       ) : null}
-
-      <Link className="btn btn--quiet" href="/haus">
-        Haus nach Etagen
-      </Link>
     </DetailPage>
   );
 }

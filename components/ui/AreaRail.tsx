@@ -25,7 +25,7 @@ export default function AreaRail({
   className?: string;
 }) {
   const pathname = usePathname() ?? "/";
-  const items = navFor(role);
+  const items = navFor(role).filter((item) => item.group !== "more");
   if (items.length === 0) return null;
 
   return (

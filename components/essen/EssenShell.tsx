@@ -1,24 +1,29 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import BottomNav from "@/components/shell/BottomNav";
+import { AREA_NAV } from "@/lib/shell/nav";
 
 export default function EssenShell({
   title,
   sentence,
   week,
-  back = { href: "/", label: "Heute" },
+  back = { href: "/" },
+  action,
   children,
 }: {
   title: string;
   sentence?: string;
   week: string;
-  back?: { href: string; label: string };
+  back?: { href: string };
+  /** Der eine Hauptknopf der Seite. */
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <div className="ess__page">
       <header className="ess__head">
         <Link className="ess__back" href={back.href}>
-          <span aria-hidden>‹</span> {back.label}
+          <span aria-hidden>‹</span> Zurück
         </Link>
         <div className="ess__headtext">
           <p className="ess__kicker">Essen</p>
@@ -28,6 +33,8 @@ export default function EssenShell({
         <span className="ess__week">Woche {week}</span>
       </header>
       <main className="ess__main">{children}</main>
+      {action ? <div className="pageaction">{action}</div> : null}
+      <BottomNav items={AREA_NAV} activeHref="/essen" />
     </div>
   );
 }

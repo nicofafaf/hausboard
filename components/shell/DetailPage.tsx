@@ -6,7 +6,8 @@ import { StageBar, StageHead } from "./StageChrome";
 /**
  * Eine Detailseite in der Sprache der Bühne: gleicher Kopf, gleiche Leiste,
  * gleiche Farbe. Der Inhalt scrollt zwischen Kopf und Leiste; der Rückweg
- * steht oben links.
+ * steht oben links und heißt immer „Zurück". Genau ein Hauptknopf sitzt
+ * unten an derselben Stelle, über der Leiste.
  */
 export default function DetailPage({
   title,
@@ -14,26 +15,28 @@ export default function DetailPage({
   nav,
   activeHref,
   back,
+  action,
   children,
 }: {
   title: string;
   context?: ReactNode;
   nav: NavItem[];
   activeHref: string;
-  back?: { href: string; label: string };
+  back?: { href: string; label?: string };
+  /** Der eine Hauptknopf der Seite. */
+  action?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <section className="stage stage--detail" aria-labelledby="stage-title">
       <StageHead title={title} context={context} />
       <main className="detail__main">
-        {back ? (
-          <Link className="detail__back" href={back.href}>
-            <span aria-hidden>‹</span> {back.label}
-          </Link>
-        ) : null}
+        <Link className="detail__back" href={back?.href ?? "/"}>
+          <span aria-hidden>‹</span> Zurück
+        </Link>
         <div className="detail">{children}</div>
       </main>
+      {action ? <div className="pageaction">{action}</div> : null}
       <StageBar nav={nav} activeHref={activeHref} />
     </section>
   );

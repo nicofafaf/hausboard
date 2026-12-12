@@ -1,3 +1,4 @@
+import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import TaskCard from "@/components/TaskCard";
 import { AREA_NAV } from "@/lib/shell/nav";
@@ -13,6 +14,7 @@ import {
 import {
   countJokers,
   listOpenHandovers,
+  listPendingConfirmations,
   loadSnapshot,
   settlePendingCompletions,
 } from "@/lib/repo";
@@ -33,9 +35,10 @@ export default async function MyTasksPage() {
   await settlePendingCompletions();
   const snapshot = await loadSnapshot(dayKey);
   const view = buildMyTasks(snapshot, viewer.personId, dayKey);
-  const [jokers, handovers] = await Promise.all([
+  const [jokers, handovers, pending] = await Promise.all([
     countJokers(viewer.personId),
     listOpenHandovers(viewer.personId),
+    listPendingConfirmations(viewer.personId),
   ]);
   const activePeople = snapshot.people.filter((person) => person.active);
   const people = activePeople
@@ -62,7 +65,8 @@ export default async function MyTasksPage() {
       context={<p className="stage__day">{view.openCount} offen</p>}
       nav={AREA_NAV}
       activeHref="/meine"
-      back={{ href: "/", label: "Heute" }}
+      back={{ href: "/" }}
+      action={<Link href="/heute">Heute</Link>}
     >
       <section className="hero">
         <p className="eyebrow">Meine Aufgaben</p>
@@ -73,6 +77,11 @@ export default async function MyTasksPage() {
           {view.doneToday > 0 ? `${view.doneToday} heute erledigt` : "Heute noch nichts erledigt"}
           {jokers > 0 ? ` · ${jokers === 1 ? "1 Joker" : `${jokers} Joker`}` : ""}
         </p>
+        {pending.length > 0 ? (
+          <Link className="review__label" href="/bestaetigen">
+            {pending.length === 1 ? "1 bestätigen" : `${pending.length} bestätigen`}
+          </Link>
+        ) : null}
       </section>
 
       {handovers.length > 0 ? (

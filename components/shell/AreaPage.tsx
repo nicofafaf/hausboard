@@ -26,7 +26,7 @@ export default function AreaPage({
           return (
             <header className="areapage__head" key={section}>
               <Link className="areapage__back" href={page.backHref}>
-                <span aria-hidden>‹</span> {page.backLabel}
+                <span aria-hidden>‹</span> Zurück
               </Link>
               <h1 className="areapage__title">{page.title}</h1>
               <p className="areapage__sentence">{page.sentence}</p>

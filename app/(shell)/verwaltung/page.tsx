@@ -1,3 +1,4 @@
+import Link from "next/link";
 import AdminPanel from "@/components/admin/AdminPanel";
 import TaskManager from "@/components/admin/TaskManager";
 import DetailPage from "@/components/shell/DetailPage";
@@ -39,7 +40,8 @@ export default async function AdminPage() {
       }
       nav={admin ? ADMIN_NAV : AREA_NAV}
       activeHref="/verwaltung"
-      back={{ href: "/", label: "Heute" }}
+      back={{ href: "/" }}
+      action={<Link href="/personen">Personen</Link>}
     >
       {admin && !securityUnlocked ? (
         <SecurityGate compact hasPhrase={phraseStatus.hasPhrase} />
@@ -86,7 +88,7 @@ export default async function AdminPage() {
         <section className="panel">
           <h2 className="panel__title">Personen</h2>
           <div className="settings__row">
-            <a className="btn" href="/personen">
+            <a className="btn btn--quiet" href="/personen">
               Rollen und Rechte
             </a>
           </div>

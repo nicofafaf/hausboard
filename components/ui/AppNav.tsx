@@ -35,7 +35,7 @@ const CONSOLE_PATHS = new Set([
 /** Kopf-Navigation; zeigt Gästen ausschließlich Spiele. */
 export function NavLinks({ role }: { role: Role | null }) {
   const pathname = usePathname() ?? "/";
-  const items = itemsFor(role);
+  const items = itemsFor(role).filter((item) => item.group !== "more");
   if (items.length === 0 || CONSOLE_PATHS.has(pathname)) return null;
 
   return (

@@ -124,7 +124,8 @@ export default async function SettingsPage({
       context={<p className="stage__day">{viewer.name}</p>}
       nav={AREA_NAV}
       activeHref="/einstellungen"
-      back={{ href: "/", label: "Heute" }}
+      back={{ href: "/" }}
+      action={<Link href="/verwaltung">Einrichten</Link>}
     >
       <div className="settings">
         {params.ok === "sicherung" ? (

@@ -59,6 +59,20 @@ export default async function EssenPage({
     peopleCount,
   );
   const weekFull = freeSlots === 0;
+  const action =
+    !active || !weekFull ? (
+      <Link href="/essen/kisten">
+        {active ? "Weiterziehen" : "Alltagskiste öffnen"}
+      </Link>
+    ) : active.lockedAt ? (
+      <Link href="/essen/einkauf">Zum Einkauf</Link>
+    ) : (
+      <form action={lockWeekPackAction}>
+        <input type="hidden" name="weekKey" value={active.weekKey} />
+        <input type="hidden" name="boxId" value={active.boxId} />
+        <button type="submit">Woche festlegen</button>
+      </form>
+    );
 
   return (
     <EssenShell
@@ -69,6 +83,7 @@ export default async function EssenPage({
           : undefined
       }
       week={weekKey.split("-W")[1]}
+      action={action}
     >
       {params.zutaten ? (
         <p className="ess__notice" role="status">
@@ -88,23 +103,6 @@ export default async function EssenPage({
                 : "Noch kein Gericht."}
             </h2>
           </div>
-          {!active || !weekFull ? (
-            <Link className="ess__action" href="/essen/kisten">
-              {active ? "Weiterziehen" : "Alltagskiste öffnen"}
-            </Link>
-          ) : active.lockedAt ? (
-            <Link className="ess__action" href="/essen/einkauf">
-              Zum Einkauf
-            </Link>
-          ) : (
-            <form action={lockWeekPackAction}>
-              <input type="hidden" name="weekKey" value={active.weekKey} />
-              <input type="hidden" name="boxId" value={active.boxId} />
-              <button type="submit" className="ess__action">
-                Woche festlegen
-              </button>
-            </form>
-          )}
         </div>
         {weekCards.length > 0 ? (
           <>

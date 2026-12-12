@@ -5860,3 +5860,539 @@ body:has(.tvrev) {
     white-space: normal;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Runde U: fünf Ziele unten, Band „Mehr", Startbild mit vier Kacheln  */
+/* ------------------------------------------------------------------ */
+
+/* Die Leiste liegt fest unten. Höhe 72 px, jedes Ziel mindestens 44 px. */
+.bottomnav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  height: calc(72px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid rgba(201, 162, 39, 0.3);
+  background: #0b0d10;
+}
+
+.bottomnav__item {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: rgba(242, 239, 233, 0.62);
+  font-size: 12px;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bottomnav__item svg {
+  width: 24px;
+  height: 24px;
+}
+
+.bottomnav__item.is-active {
+  color: #f4e4af;
+}
+
+.bottomnav__item:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* Das Band schiebt sich von rechts ein. Kein Fenster, nur eine Fläche. */
+.moreband {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.moreband.is-open {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.moreband__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.58);
+  opacity: 0;
+  transition: opacity 220ms ease;
+  cursor: pointer;
+}
+
+.moreband.is-open .moreband__scrim {
+  opacity: 1;
+}
+
+.moreband__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(86vw, 380px);
+  padding: 14px 16px calc(24px + env(safe-area-inset-bottom));
+  border-left: 1px solid rgba(201, 162, 39, 0.4);
+  background: #0b0d10;
+  transform: translateX(100%);
+  transition: transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  touch-action: pan-y;
+}
+
+.moreband.is-open .moreband__panel {
+  transform: translateX(0);
+}
+
+.moreband__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(38, 44, 52, 0.9);
+}
+
+.moreband__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 22px;
+  letter-spacing: 0.02em;
+}
+
+.moreband__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(38, 44, 52, 0.9);
+  border-radius: 999px;
+  background: none;
+  color: rgba(242, 239, 233, 0.8);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.moreband__list {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.moreband__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(38, 44, 52, 0.9);
+  color: #f2efe9;
+  font-family: var(--font-head);
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.moreband__item.is-active {
+  color: #f4e4af;
+}
+
+.moreband__arrow {
+  color: #c9a227;
+  font-size: 22px;
+}
+
+.moreband__hint {
+  margin: auto 0 0;
+  padding-top: 12px;
+  color: rgba(242, 239, 233, 0.5);
+  font-size: 12px;
+}
+
+/* Der eine Hauptknopf: unten, über der Leiste, immer 56 px hoch. */
+.pageaction {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  z-index: 55;
+  padding: 8px 14px;
+  background: linear-gradient(180deg, rgba(11, 13, 16, 0), #0b0d10 42%);
+}
+
+.pageaction > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 1px solid rgba(201, 162, 39, 0.7);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #e2c04d, #b7911f);
+  color: #171207;
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pageaction form {
+  margin: 0;
+}
+
+/* Die Bühne endet über der festen Leiste. */
+.stage {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+.stage--detail:has(.pageaction) .detail__main {
+  padding-bottom: 84px;
+}
+
+/* Neben dem einen Hauptknopf bleibt „Aufgabe" ruhig: gleiche Funktion,
+   weniger Gewicht. */
+.stage--detail:has(.pageaction) .quick__open {
+  border-color: rgba(201, 162, 39, 0.55);
+  background: transparent;
+  color: #f4e4af;
+  font-weight: 600;
+}
+
+.stagepage__more {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.ess__page {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+.ess__page:has(.pageaction) .ess__main {
+  padding-bottom: 84px;
+}
+
+/* Der Rückweg bleibt beim Scrollen oben links stehen. */
+.detail__back {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  width: fit-content;
+  padding: 6px 0;
+  background: linear-gradient(180deg, #0b0d10 72%, rgba(11, 13, 16, 0));
+}
+
+/* Startbild: Kopf, „Heute dran", vier Kacheln. Kein Scrollen. */
+.start {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 10px;
+  height: 100dvh;
+  padding: 12px 14px calc(84px + env(safe-area-inset-bottom));
+  overflow: hidden;
+  background:
+    radial-gradient(70% 50% at 50% 0%, rgba(201, 162, 39, 0.12), transparent 70%),
+    #0b0d10;
+  color: #f2efe9;
+}
+
+.start__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.start__brand {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-head);
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.start__mark {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #e9cc63, #a8831a);
+}
+
+.start__date {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(242, 239, 233, 0.7);
+  text-align: right;
+}
+
+.start__now {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  min-height: 0;
+}
+
+.start__nowtitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.start__tasks {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start__tasks li {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.start__task {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid rgba(38, 44, 52, 0.9);
+  border-radius: 12px;
+  background: rgba(20, 24, 29, 0.7);
+  text-decoration: none;
+}
+
+.start__task-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.start__task-area {
+  flex: 0 0 auto;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #c9a227;
+}
+
+.start__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid rgba(38, 44, 52, 0.9);
+  border-radius: 12px;
+  background: rgba(20, 24, 29, 0.7);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.start__row > span:first-child {
+  flex: 0 0 auto;
+}
+
+.start__row-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: rgba(242, 239, 233, 0.7);
+  font-size: 13px;
+  text-align: right;
+}
+
+.start__empty {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  color: rgba(242, 239, 233, 0.6);
+  font-size: 14px;
+}
+
+.start__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.start__tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 44px;
+  padding: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(201, 162, 39, 0.12), rgba(11, 13, 16, 0.96));
+  color: #f2efe9;
+  text-decoration: none;
+}
+
+.start__tile:active {
+  border-color: #c9a227;
+}
+
+.start__num {
+  font-family: var(--font-head);
+  font-size: clamp(40px, 12vw, 64px);
+  line-height: 0.9;
+  color: #f4e4af;
+  font-variant-numeric: tabular-nums;
+}
+
+.start__label {
+  font-family: var(--font-head);
+  font-size: 18px;
+}
+
+.start__unit {
+  font-size: 12px;
+  color: rgba(242, 239, 233, 0.6);
+}
+
+/* Fernseher: zwei Spalten, alles mindestens 28 px. */
+@media (min-width: 1000px) {
+  .bottomnav {
+    height: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  .bottomnav__item {
+    font-size: 28px;
+  }
+
+  .bottomnav__item svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .moreband__panel {
+    width: min(60vw, 560px);
+    padding: 20px 24px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .moreband__title,
+  .moreband__item {
+    font-size: 28px;
+  }
+
+  .moreband__item {
+    min-height: 64px;
+  }
+
+  .moreband__hint {
+    font-size: 28px;
+  }
+
+  .pageaction {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  .pageaction > * {
+    min-height: 64px;
+    font-size: 28px;
+  }
+
+  .start {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "head head"
+      "now grid";
+    gap: 14px 24px;
+    padding: 20px 28px calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .start__head {
+    grid-area: head;
+  }
+
+  .start__now {
+    grid-area: now;
+  }
+
+  .start__grid {
+    grid-area: grid;
+    gap: 14px;
+  }
+
+  .start__brand,
+  .start__date,
+  .start__nowtitle,
+  .start__task-title,
+  .start__row,
+  .start__label {
+    font-size: 28px;
+  }
+
+  .start__task-area,
+  .start__row-value,
+  .start__unit,
+  .start__empty {
+    font-size: 28px;
+  }
+
+  .start__num {
+    font-size: 72px;
+  }
+
+  .start__tile {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moreband__panel,
+  .moreband__scrim {
+    transition: none !important;
+  }
+}

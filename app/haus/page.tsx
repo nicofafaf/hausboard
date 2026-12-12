@@ -55,7 +55,8 @@ export default async function HousePage() {
       context={<p className="stage__day">{openCount} offen</p>}
       nav={navFor(viewer.role)}
       activeHref="/haus"
-      back={{ href: "/", label: "Heute" }}
+      back={{ href: "/" }}
+      action={<Link href="/meine">Alle Aufgaben</Link>}
     >
       <section className="hero">
         <p className="eyebrow">Haus</p>

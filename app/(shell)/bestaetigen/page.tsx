@@ -1,3 +1,4 @@
+import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import { AREA_NAV } from "@/lib/shell/nav";
 import { requireHouseholdPage } from "@/lib/auth";
@@ -30,7 +31,8 @@ export default async function ConfirmPage() {
       }
       nav={AREA_NAV}
       activeHref="/bestaetigen"
-      back={{ href: "/", label: "Heute" }}
+      back={{ href: "/" }}
+      action={<Link href="/heute">Heute</Link>}
     >
       <section className="hero">
         <p className="eyebrow">Bestätigen</p>

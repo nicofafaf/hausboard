@@ -179,7 +179,8 @@ export default async function WastePage({
       }
       nav={navFor(viewer.role)}
       activeHref="/muell"
-      back={{ href: "/muell", label: "Müll" }}
+      back={{ href: "/" }}
+      action={<Link href="/muell#muell-einstellen">Termin eintragen</Link>}
     >
       <section className="hero">
         <p className="eyebrow">Müllplan</p>
@@ -340,7 +341,7 @@ export default async function WastePage({
       ) : null}
 
       {canWrite ? (
-      <details className="waste-more">
+      <details className="waste-more" id="muell-einstellen">
         <summary>Termin verschoben oder ausgefallen?</summary>
         {visibleExceptions.length > 0 ? (
           <ul className="waste-exception__list">

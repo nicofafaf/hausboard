@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { NavItem } from "@/lib/shell/nav";
+import BottomNav from "./BottomNav";
 import StageClock from "./StageClock";
 
 /**
@@ -20,24 +21,7 @@ export function StageHead({ title, context }: { title: string; context?: ReactNo
   );
 }
 
+/** Unten fünf Ziele: Heute, Essen, Haus, Spiele, Mehr. */
 export function StageBar({ nav, activeHref }: { nav: NavItem[]; activeHref: string }) {
-  return (
-    <nav className="stage__bar area-rail" aria-label="Bereiche">
-      <div className="area-rail__track">
-        {nav.map((item) => {
-          const isCurrent = item.href === activeHref;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={isCurrent ? "area-rail__item is-active" : "area-rail__item"}
-              aria-current={isCurrent ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
-  );
+  return <BottomNav items={nav} activeHref={activeHref} />;
 }

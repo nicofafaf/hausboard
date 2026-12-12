@@ -113,7 +113,8 @@ export default async function CollectionPage({
           : "Jedes gezogene Gericht bleibt. Gestrichelte Karten warten noch auf ihre erste Ziehung."
       }
       week={weekKeyOf(todayKey()).split("-W")[1]}
-      back={{ href: "/essen", label: "Essen" }}
+      back={{ href: "/essen" }}
+      action={<Link href="/essen">Essen</Link>}
     >
       <section className="sam" aria-label="Gerichtesammlung">
         <div className="sam__head">

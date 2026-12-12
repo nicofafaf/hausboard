@@ -76,7 +76,8 @@ export default async function WeekPage({
       context={<p className="stage__day">{view.rangeLabel}</p>}
       nav={AREA_NAV}
       activeHref="/woche"
-      back={{ href: "/", label: "Heute" }}
+      back={{ href: "/" }}
+      action={<Link href="/rueckblick">Rückblick</Link>}
     >
       {weekStartScreen ? <WeekStartBlock view={weekStartScreen} /> : null}
 
@@ -137,9 +138,6 @@ export default async function WeekPage({
           </ol>
         )}
         <div className="weekwin__links">
-          <Link className="btn" href="/rueckblick">
-            Rückblick
-          </Link>
           <Link className="btn btn--quiet" href="/tv/rueckblick">
             Am TV
           </Link>

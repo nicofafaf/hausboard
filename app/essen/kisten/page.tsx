@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import EssenShell from "@/components/essen/EssenShell";
 import KistenRegal from "@/components/essen/KistenRegal";
 import { startOfIsoWeek, todayKey, weekKeyOf } from "@/lib/date";
@@ -23,7 +24,8 @@ export default async function KistenPage() {
           : undefined
       }
       week={weekKey.split("-W")[1]}
-      back={{ href: "/essen", label: "Essen" }}
+      back={{ href: "/essen" }}
+      action={<Link href="/essen">Essen</Link>}
     >
       <KistenRegal boxes={boxes} balance={balance} freeSlots={freeSlots} />
       {hasPack ? (

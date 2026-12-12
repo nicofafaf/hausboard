@@ -31,7 +31,8 @@ export default async function PackCollectionPage({
       context={<p className="stage__day">Packs</p>}
       nav={AREA_NAV}
       activeHref="/packs"
-      back={{ href: "/packs", label: "Packs" }}
+      back={{ href: "/packs" }}
+      action={<Link href="/packs">Packs</Link>}
     >
       <section className="sammlung">
         <div className="sammlung__filters" role="group" aria-label="Nach Tier filtern">

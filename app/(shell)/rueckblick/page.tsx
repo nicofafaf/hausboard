@@ -37,7 +37,8 @@ export default async function ReviewPage() {
       context={<p className="stage__day">{summary.weekKey}</p>}
       nav={AREA_NAV}
       activeHref="/woche"
-      back={{ href: "/woche", label: "Woche" }}
+      back={{ href: "/woche" }}
+      action={<Link href="/woche">Woche</Link>}
     >
       <section className="rev">
         <p className="eyebrow">Woche {summary.weekKey}</p>

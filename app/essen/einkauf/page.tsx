@@ -29,7 +29,8 @@ export default async function EssenEinkaufPage() {
           : undefined
       }
       week={weekKey.split("-W")[1]}
-      back={{ href: "/essen", label: "Essen" }}
+      back={{ href: "/essen" }}
+      action={<Link href="/einkauf">Einkauf</Link>}
     >
       {groups.totalCount === 0 ? (
         <section className="ess__note">

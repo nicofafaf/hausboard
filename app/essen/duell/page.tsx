@@ -54,7 +54,8 @@ export default async function DuellPage({
       title="Koch-Duell"
       sentence="Zwei Personen, eine Kiste. Jeder zieht verdeckt, erst danach wird verglichen."
       week={weekKeyOf(todayKey()).split("-W")[1]}
-      back={{ href: "/essen", label: "Essen" }}
+      back={{ href: "/essen" }}
+      action={<Link href="/essen">Essen</Link>}
     >
       {params.fehler ? (
         <p className="ess__notice" role="status">
