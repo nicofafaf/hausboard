@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { FamiliePartyHandReveal } from "@/lib/games/types";
-import { handkarte } from "@/lib/familieparty/handkarten";
+import { handkarte, handkartenBild } from "@/lib/familieparty/handkarten";
 
 /**
  * TV-Reveal einer gespielten Karte: 2,6 Sekunden sichtbar, dann zurück ins
@@ -50,10 +50,10 @@ export default function HandkartenReveal({
       <div className="fp-hand-reveal__karte">
         <img
           className="fp-hand-reveal__bild"
-          src={`/assets/familieparty/hand/${reveal.cardId}.svg`}
+          src={handkartenBild(reveal.cardId)}
           alt=""
-          width={180}
-          height={180}
+          width={150}
+          height={200}
         />
         <div className="fp-hand-reveal__inhalt">
           <p className="fp-hand-reveal__kicker">{reveal.name} spielt</p>

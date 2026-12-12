@@ -2011,6 +2011,27 @@
   .fp-game--grid .fp-game__cell {
     min-height: 52px;
   }
+
+  /* Karte 05: Foto und 5×4-Raster müssen zusammen über die Bühne passen. */
+  .fp-game--grid .fp-game__photo {
+    max-height: 120px;
+    margin: 0;
+  }
+
+  .fp-game--grid .fp-game__photo img {
+    height: 120px;
+    object-fit: cover;
+  }
+
+  .fp-game--grid .fp-game__grid {
+    gap: 3px;
+  }
+
+  .fp-game--grid .fp-game__cell,
+  .fp-game--grid .fp-game__grid--5 .fp-game__cell {
+    min-height: 34px;
+    font-size: clamp(12px, 1.1vw, 16px);
+  }
 }
 
 .fp-game__players {
@@ -2062,6 +2083,10 @@
 }
 
 .fp-game__solution {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   margin: 0;
   padding: 8px 12px;
   border-radius: 10px;
@@ -4952,8 +4977,9 @@
 .fp-hand__bild {
   display: block;
   width: 64px;
-  height: 64px;
+  height: 85px;
   border-radius: 8px;
+  object-fit: cover;
 }
 .fp-hand__name {
   font-size: 14px;
@@ -5054,9 +5080,10 @@
 }
 .fp-hand-reveal__bild {
   display: block;
-  width: 180px;
-  height: 180px;
+  width: 150px;
+  height: 200px;
   border-radius: 14px;
+  object-fit: cover;
 }
 .fp-hand-reveal__kicker {
   margin: 0 0 6px;
@@ -5103,8 +5130,8 @@
     padding: 20px;
   }
   .fp-hand-reveal__bild {
-    width: 120px;
-    height: 120px;
+    width: 105px;
+    height: 140px;
   }
 }
 @media (max-width: 420px) {

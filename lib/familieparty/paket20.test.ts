@@ -61,11 +61,11 @@ describe("Paket 20 – Handkarten", () => {
     room.turnIndex = 0;
     room.turnEndsAt = 0;
     room.coins[nico.id] = 20;
-    room.hand[nico.id] = ["rueckenwind"];
+    room.hand[nico.id] = ["rennen-hafenlauf"];
 
-    const gespielt = playHandCard(room, nico.id, "rueckenwind", {}, T + 10);
-    expect(gespielt.hand[nico.id]).toHaveLength(0);
-    expect(gespielt.handReveal?.cardId).toBe("rueckenwind");
+    const gespielt = playHandCard(room, nico.id, "rennen-hafenlauf", {}, T + 10);
+    expect(gespielt.hand[nico.id]).toHaveLength(1);
+    expect(gespielt.handReveal?.cardId).toBe("rennen-hafenlauf");
 
     // Dieselbe Nachziehfunktion, die das Rundenende für alle aufruft.
     for (let index = 0; index < HANDKARTEN_MAX_HAND; index += 1) {
@@ -76,7 +76,7 @@ describe("Paket 20 – Handkarten", () => {
 
   it("hält die Hand bei drei Karten", () => {
     const room = newRoom();
-    room.hand[nico.id] = ["rueckenwind", "diebstahl", "notgroschen"];
+    room.hand[nico.id] = ["rennen-hafenlauf", "schluessel-museum", "sonder-duell"];
     zieheHandkarte(room, nico.id);
     expect(room.hand[nico.id]).toHaveLength(HANDKARTEN_MAX_HAND);
   });

@@ -7,7 +7,6 @@ import {
   FP_CARD_TYPES,
   FP_CARDS,
   FP_CURRENCIES,
-  FP_HANDKARTEN,
   FP_PALETTE,
   FP_SHOP_ITEMS,
 } from "@/lib/familieparty/design";
@@ -132,14 +131,12 @@ describe("FamilieParty-Assets", () => {
     expect(svgFiles("tiles")).toHaveLength(5);
   });
 
-  it("legt zwölf Handkarten mit 128×128 viewBox ab", () => {
-    expect(FP_HANDKARTEN).toHaveLength(12);
-    expect(svgFiles("hand")).toHaveLength(12);
-    for (const karte of FP_HANDKARTEN) {
-      const svg = read(`hand/${karte.id}.svg`);
-      expect(svg).toContain('viewBox="0 0 128 128"');
+  it("legt alle 30 Spielkarten als 3:4-Bilder für die Handkarten ab", () => {
+    expect(FP_CARDS).toHaveLength(30);
+    for (const karte of FP_CARDS) {
+      const svg = read(`cards/${karte.id}.svg`);
+      expect(svg).toContain('viewBox="0 0 750 1000"');
       expect(svg).toContain(karte.name);
-      expect(svg).toContain(String(karte.kosten));
     }
   });
 

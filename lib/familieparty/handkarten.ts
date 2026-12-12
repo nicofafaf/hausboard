@@ -1,10 +1,11 @@
 /**
- * Die 12 Aktionskarten der Kartenhand.
+ * Die Kartenhand: 30 Karten aus dem Spiel, je einmal im Stapel.
  *
- * Reine Daten: Name, Wirkung, Ziel, Zeitpunkt, Kosten und Höchstzahl. Die
- * Regeln prüft `logic.ts` serverseitig; hier steht nur, was eine Karte ist.
- * Die 30 Minispielkarten in `design.ts` bleiben unverändert.
+ * Jede Karte hat eine sofort sichtbare Wirkung: Punkte (Taler), ein Feld oder
+ * den nächsten Wurf. Alle Karten gehen nur vor dem Wurf und kosten nichts.
+ * Die Regeln prüft `logic.ts` serverseitig; Gäste bekommen keine Karten.
  */
+import { FP_CARDS, type FamiliePartyCard } from "./design";
 
 export type HandkarteZiel = "selbst" | "person" | "alle";
 export type HandkarteZeit = "vorwurf" | "nachwurf";
@@ -37,140 +38,81 @@ export const HANDKARTEN_MAX_HAND = 3;
 /** Start: zwei Karten. Nach dem Zug wird auf die volle Hand aufgefüllt. */
 export const HANDKARTEN_START_HAND = 2;
 
-export const HANDKARTEN: readonly Handkarte[] = [
-  {
-    id: "rueckenwind",
-    name: "Rückenwind",
-    effect: "Du ziehst beim nächsten Wurf 1 Feld weiter.",
-    ziel: "selbst",
-    zeit: "vorwurf",
-    kosten: 2,
-    maxImSpiel: 2,
-    wirkung: "schritt",
-    wert: 1,
-  },
-  {
-    id: "schnellweg",
-    name: "Schnellweg",
-    effect: "Du ziehst beim nächsten Wurf 2 Felder weiter.",
-    ziel: "selbst",
-    zeit: "vorwurf",
-    kosten: 4,
-    maxImSpiel: 1,
-    wirkung: "schritt",
-    wert: 2,
-  },
-  {
-    id: "umweg",
-    name: "Umweg",
-    effect: "Du gehst 1 Feld vor, ohne das Feld auszulösen.",
-    ziel: "selbst",
-    zeit: "nachwurf",
-    kosten: 1,
-    maxImSpiel: 2,
-    wirkung: "position",
-    wert: 1,
-  },
-  {
-    id: "diebstahl",
-    name: "Diebstahl",
-    effect: "Du nimmst einer Person 2 Taler.",
-    ziel: "person",
-    zeit: "vorwurf",
-    kosten: 1,
-    maxImSpiel: 2,
-    wirkung: "taler-nehmen",
-    wert: 2,
-  },
-  {
-    id: "maut",
-    name: "Maut",
-    effect: "Alle anderen zahlen dir 1 Taler.",
-    ziel: "alle",
-    zeit: "vorwurf",
-    kosten: 2,
-    maxImSpiel: 1,
-    wirkung: "taler-nehmen",
-    wert: 1,
-  },
-  {
-    id: "schild",
-    name: "Schutzschild",
-    effect: "Ein Diebstahl oder eine Maut kostet dich nichts.",
-    ziel: "selbst",
-    zeit: "vorwurf",
-    kosten: 1,
-    maxImSpiel: 2,
-    wirkung: "schutz",
-    wert: 1,
-  },
-  {
-    id: "tausch",
-    name: "Platztausch",
-    effect: "Du tauschst die Position mit einer Person.",
-    ziel: "person",
-    zeit: "vorwurf",
-    kosten: 3,
-    maxImSpiel: 1,
-    wirkung: "position",
-    wert: 0,
-  },
-  {
-    id: "schub",
-    name: "Schub",
-    effect: "Eine Person geht 2 Felder vor.",
-    ziel: "person",
-    zeit: "vorwurf",
-    kosten: 2,
-    maxImSpiel: 1,
-    wirkung: "position",
-    wert: 2,
-  },
-  {
-    id: "rueckstoss",
-    name: "Rückstoß",
-    effect: "Eine Person geht 2 Felder zurück.",
-    ziel: "person",
-    zeit: "nachwurf",
-    kosten: 2,
-    maxImSpiel: 1,
-    wirkung: "position",
-    wert: -2,
-  },
-  {
-    id: "zollfrei",
-    name: "Zollfrei",
-    effect: "Die nächste Zollzahlung entfällt für dich.",
-    ziel: "selbst",
-    zeit: "vorwurf",
-    kosten: 2,
-    maxImSpiel: 2,
-    wirkung: "zoll",
-    wert: 0,
-  },
-  {
-    id: "doppelzug",
-    name: "Doppelzug",
-    effect: "Du bekommst nach dem Feld einen zusätzlichen Wurf.",
-    ziel: "selbst",
-    zeit: "vorwurf",
-    kosten: 3,
-    maxImSpiel: 1,
-    wirkung: "extra-wurf",
-    wert: 1,
-  },
-  {
-    id: "notgroschen",
-    name: "Notgroschen",
-    effect: "Du bekommst sofort 2 Taler.",
-    ziel: "selbst",
-    zeit: "nachwurf",
-    kosten: 1,
-    maxImSpiel: 2,
-    wirkung: "taler-geben",
-    wert: 2,
-  },
-] as const;
+function wirkungFor(card: FamiliePartyCard, index: number): Pick<
+  Handkarte,
+  "effect" | "wirkung" | "wert"
+> {
+  if (card.type === "schluessel") {
+    return {
+      wirkung: "taler-geben",
+      wert: 2,
+      effect: "Der Fund bringt dir 2 Taler.",
+    };
+  }
+  if (card.type === "rennen") {
+    const wert = index % 2 === 0 ? 1 : 2;
+    return {
+      wirkung: "schritt",
+      wert,
+      effect: `Du ziehst beim nächsten Wurf ${wert} ${wert === 1 ? "Feld" : "Felder"} weiter.`,
+    };
+  }
+  if (card.type === "uebung") {
+    return {
+      wirkung: "taler-geben",
+      wert: 2,
+      effect: "Die Übung bringt dir 2 Taler.",
+    };
+  }
+  switch (card.id) {
+    case "sonder-duell":
+      return {
+        wirkung: "extra-wurf",
+        wert: 1,
+        effect: "Du bekommst einen zusätzlichen Wurf.",
+      };
+    case "sonder-shop":
+      return {
+        wirkung: "taler-geben",
+        wert: 1,
+        effect: "Der Shop gibt dir 1 Taler.",
+      };
+    case "sonder-gabelung":
+      return {
+        wirkung: "schritt",
+        wert: 1,
+        effect: "Du ziehst beim nächsten Wurf 1 Feld weiter.",
+      };
+    case "sonder-finale":
+      return {
+        wirkung: "schritt",
+        wert: 2,
+        effect: "Du ziehst beim nächsten Wurf 2 Felder weiter.",
+      };
+    case "sonder-nacht":
+      return {
+        wirkung: "position",
+        wert: 1,
+        effect: "Du gehst 1 Feld vor.",
+      };
+    default:
+      return {
+        wirkung: "position",
+        wert: 2,
+        effect: "Du gehst 2 Felder vor.",
+      };
+  }
+}
+
+export const HANDKARTEN: readonly Handkarte[] = FP_CARDS.map((card, index) => ({
+  id: card.id,
+  name: card.name,
+  ...wirkungFor(card, index),
+  ziel: "selbst",
+  zeit: "vorwurf",
+  kosten: 0,
+  maxImSpiel: 1,
+}));
 
 export interface HandkartenLage {
   myTurn: boolean;
@@ -190,9 +132,7 @@ export function handkartenSperrgrund(karte: Handkarte, lage: HandkartenLage): st
   if (!lage.myTurn) return "Du bist nicht am Zug.";
   if (lage.busy) return "Erst die laufende Aktion beenden.";
   if (lage.blockedReason) return lage.blockedReason;
-  if (lage.phase !== "wurf" && lage.phase !== "feld") return "Karten gehen nur im Zug.";
-  if (karte.zeit === "vorwurf" && lage.phase !== "wurf") return "Nur vor dem Wurf.";
-  if (karte.zeit === "nachwurf" && lage.phase !== "feld") return "Nur nach dem Wurf.";
+  if (lage.phase !== "wurf") return "Nur vor dem Wurf.";
   if (karte.kosten > lage.coins) {
     return `Dir fehlen ${karte.kosten - lage.coins} Taler.`;
   }
@@ -208,7 +148,7 @@ export function handkarte(id: string): Handkarte | null {
   return byId.get(id) ?? null;
 }
 
-/** Physischer Stapel: jede Karte so oft, wie `maxImSpiel` erlaubt. */
+/** Physischer Stapel: jede der 30 Karten genau einmal. */
 export function handkartenDeck(): string[] {
   return HANDKARTEN.flatMap((card) => Array.from({ length: card.maxImSpiel }, () => card.id));
 }
@@ -223,4 +163,9 @@ export function handkartenMischen(ids: readonly string[], seed: number): string[
     [next[index], next[ziel]] = [next[ziel], next[index]];
   }
   return next;
+}
+
+/** Bild zur Karte; die 30 Spielkarten liegen bereits als 3:4-SVG vor. */
+export function handkartenBild(id: string): string {
+  return `/assets/familieparty/cards/${id}.svg`;
 }

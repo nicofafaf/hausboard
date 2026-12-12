@@ -827,7 +827,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
             </p>
           ) : (
             <>
-              {tv.image ? (
+              {tv.image && game.status !== "ergebnis" ? (
                 <figure className="fp-game__photo">
                   <img src={tv.image.src} alt={tv.image.alt} />
                   <figcaption>{tv.image.credit}</figcaption>

@@ -112,9 +112,6 @@ export interface FamiliePartyCard {
   source: string;
 }
 
-/** Die 12 geheimen Aktionskarten; Daten und Regeln stehen in `handkarten.ts`. */
-export { HANDKARTEN as FP_HANDKARTEN } from "./handkarten";
-
 export const FP_CARDS: readonly FamiliePartyCard[] = [
   // --- 8 Schlüsselkarten ---------------------------------------------------
   {

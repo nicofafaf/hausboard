@@ -43,6 +43,11 @@ import {
   chooseFamiliePartyJunction,
 } from "./games/engine";
 import { publicRoom } from "./games/engine";
+import {
+  handCardAuditSnapshot,
+  recordHandCardAudit,
+  type HandCardAuditSnapshot,
+} from "./familieparty/hand-audit";
 import type { GameId, NewPlayer } from "./games/engine";
 import {
   buyFamiliePartyKey,
@@ -420,16 +425,36 @@ export async function familiepartyHandCardAction(input: {
   const cardId = String(input.cardId ?? "");
   const targetId = typeof input.targetId === "string" ? input.targetId : null;
   let fehler: string | null = null;
+  let before: HandCardAuditSnapshot | null = null;
+  let after: HandCardAuditSnapshot | null = null;
   const next = mutateRoom(code, (room) => {
     try {
-      return playHandCardTurn(room, me.id, cardId, { targetId }, Date.now());
+      if (room.game !== "familieparty") return room;
+      before = handCardAuditSnapshot(room, me.id);
+      const gespielt = playHandCardTurn(room, me.id, cardId, { targetId }, Date.now());
+      after = handCardAuditSnapshot(
+        gespielt as unknown as import("./games/types").FamiliePartyRoom,
+        me.id,
+      );
+      return gespielt;
     } catch (error) {
       fehler = error instanceof Error ? error.message : "Die Karte geht gerade nicht.";
       return room;
     }
   });
   if (!next) return { ok: false, error: "Der Raum ist nicht mehr da." };
-  return fehler ? { ok: false, error: fehler } : { ok: true };
+  if (fehler) return { ok: false, error: fehler };
+  if (next.game === "familieparty" && before && after) {
+    // Der Beleg ist wichtig für die Prüfung, darf das Spiel aber nie blockieren.
+    await recordHandCardAudit({
+      room: next as unknown as import("./games/types").FamiliePartyRoom,
+      playerId: me.id,
+      cardId,
+      before,
+      after,
+    }).catch(() => undefined);
+  }
+  return { ok: true };
 }
 
 export async function familiepartyUseItemAction(formData: FormData): Promise<void> {

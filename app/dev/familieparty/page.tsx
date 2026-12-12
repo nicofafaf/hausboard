@@ -233,7 +233,6 @@ export default async function DevFamiliePartyPage({
           if (aktion === "hand" || aktion === "hand-arm" || aktion === "hand-reveal") {
             // Drei Karten auf die Hand und einen ruhigen Wurfzug für den Beleg.
             const next = structuredClone(fp);
-            const ziel = next.players.find((player) => player.id !== spieler)?.id ?? spieler;
             next.turnIndex = Math.max(0, next.players.findIndex((player) => player.id === spieler));
             next.phase = "wurf";
             next.phaseAt = 0;
@@ -246,19 +245,13 @@ export default async function DevFamiliePartyPage({
             next.duel = null;
             next.handReveal = null;
             next.coins[spieler] = 10;
-            next.hand[spieler] = ["rueckenwind", "diebstahl", "schild"];
+            next.hand[spieler] = ["rennen-hafenlauf", "schluessel-museum", "sonder-duell"];
             if (aktion === "hand-arm") {
               next.coins[spieler] = 0;
               return next;
             }
             if (aktion === "hand") return next;
-            return playHandCard(
-              next,
-              spieler,
-              "diebstahl",
-              { targetId: ziel },
-              Date.now(),
-            );
+            return playHandCard(next, spieler, "schluessel-museum", {}, Date.now());
           }
           if (aktion === "junction" && fp.phase === "gabelung") {
             const ziel = fp.junction?.options[0]?.to;

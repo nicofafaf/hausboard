@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { familiepartyHandCardAction } from "@/lib/gameActions";
 import {
   handkarte,
+  handkartenBild,
   handkartenSperrgrund,
   type Handkarte,
 } from "@/lib/familieparty/handkarten";
@@ -124,19 +125,21 @@ export default function HandkartenLeiste({
                     setGewaehlt(karte.id);
                   }}
                   aria-disabled={Boolean(grund) || pending}
-                  aria-label={`${karte.name}: ${karte.effect} Kosten ${karte.kosten} Taler.${
+                  aria-label={`${karte.name}: ${karte.effect}${karte.kosten ? ` Kosten ${karte.kosten} Taler.` : ""}${
                     grund ? ` Gesperrt: ${grund}` : ""
                   }`}
                 >
                   <img
                     className="fp-hand__bild"
-                    src={`/assets/familieparty/hand/${karte.id}.svg`}
+                    src={handkartenBild(karte.id)}
                     alt=""
                     width={64}
-                    height={64}
+                    height={85}
                   />
                   <span className="fp-hand__name">{karte.name}</span>
-                  <span className="fp-hand__kosten">{karte.kosten} Taler</span>
+                  {karte.kosten > 0 ? (
+                    <span className="fp-hand__kosten">{karte.kosten} Taler</span>
+                  ) : null}
                   <span className="fp-hand__wirkung">{karte.effect}</span>
                   <span className="fp-hand__zeit">
                     {karte.zeit === "vorwurf" ? "vor dem Wurf" : "nach dem Wurf"}
@@ -185,7 +188,7 @@ export default function HandkartenLeiste({
             </button>
           </div>
           <p className="fp-hand__ziel-hint">
-            {pending ? "Wird geprüft …" : "Der Server prüft die Karte und die Taler."}
+            {pending ? "Wird geprüft …" : "Der Server prüft die Karte."}
           </p>
         </div>
       ) : null}

@@ -743,6 +743,20 @@ model FamiliePartyHistory {
   @@index([playedAt])
 }
 
+/// Vorher/Nachher je gespielter Handkarte. Der Raum lebt im Speicher; diese
+/// Zeile macht Würfel, Feld und Punkte nach dem Zug in der Datenbank prüfbar.
+model FamiliePartyHandAudit {
+  id        String   @id @default(cuid())
+  partyId   String
+  playerId  String
+  cardId    String
+  before    Json
+  after     Json
+  createdAt DateTime @default(now())
+
+  @@index([partyId, createdAt])
+}
+
 model OnUseRequest {
   id                  String    @id @default(cuid())
   taskId              String

@@ -138,7 +138,16 @@ const zahlenjagdCampus: FamilyMinigameModule<CampusState> = {
         { value: row.score, display: `${row.score} Treffer`, unit: "Treffer", better: "higher" as const },
       ]),
     );
-    evaluation.solution = state.tasks.map((task) => `${task.question} → ${task.answer}`).join(" · ");
+    // Gleiche Aufgaben (etwa bei festem Zufall) nicht sechsmal wiederholen.
+    const seen = new Set<string>();
+    evaluation.solution = state.tasks
+      .filter((task) => {
+        if (seen.has(task.question)) return false;
+        seen.add(task.question);
+        return true;
+      })
+      .map((task) => `${task.question} → ${task.answer}`)
+      .join(" · ");
     return evaluation;
   },
   tv(state, players, now, phase, evaluation) {

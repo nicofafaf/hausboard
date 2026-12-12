@@ -9,7 +9,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { FP_HANDKARTEN } from "../lib/familieparty/design.ts";
+import { HANDKARTEN } from "../lib/familieparty/handkarten.ts";
 
 const ROOT = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const OUT = path.join(ROOT, "public", "assets", "familieparty", "hand");
@@ -69,7 +69,7 @@ function build(card) {
 }
 
 await mkdir(OUT, { recursive: true });
-for (const card of FP_HANDKARTEN) {
+for (const card of HANDKARTEN) {
   await writeFile(path.join(OUT, `${card.id}.svg`), build(card), "utf8");
 }
-console.log(`Handkarten: ${FP_HANDKARTEN.length} SVGs in ${OUT}`);
+console.log(`Handkarten: ${HANDKARTEN.length} SVGs in ${OUT}`);

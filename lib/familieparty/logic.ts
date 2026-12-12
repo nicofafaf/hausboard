@@ -992,6 +992,8 @@ function handkartenSeed(room: FamiliePartyRoom): number {
 export function zieheHandkarte(room: FamiliePartyRoom, playerId: string): void {
   room.hand ??= {};
   if (!room.hand[playerId]) room.hand[playerId] = [];
+  // Gäste spielen ohne Kartenhand; ihre Taler und Felder bleiben unberührt.
+  if (room.players.find((player) => player.id === playerId)?.guest) return;
   if (room.hand[playerId].length >= HANDKARTEN_MAX_HAND) return;
   if (room.handDeck.length === 0) {
     const quelle = room.handAbgelegt.length > 0 ? room.handAbgelegt : handkartenDeck();
@@ -1065,6 +1067,8 @@ export function playHandCard(
 
   const next = structuredClone(room);
   next.hand[playerId] = next.hand[playerId].filter((id) => id !== cardId);
+  // Nach dem Ausspielen sofort eine Karte nachziehen, solange der Stapel reicht.
+  if (next.handDeck.length > 0) zieheHandkarte(next, playerId);
   next.handAbgelegt.push(cardId);
   addCoins(next, playerId, -karte.kosten);
   const zielName = next.players.find((player) => player.id === bewegt)?.name ?? aktuell.name;
