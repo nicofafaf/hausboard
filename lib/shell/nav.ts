@@ -16,6 +16,7 @@ const HOUSEHOLD_NAV: NavItem[] = [
   { href: "/woche", label: "Woche" },
   { href: "/verlauf", label: "Verlauf" },
   { href: "/bereich/spiele", label: "Spiele" },
+  { href: "/packs", label: "Packs" },
   { href: "/einkauf", label: "Einkauf" },
   { href: "/muell", label: "Müll" },
   { href: "/verwaltung", label: "Einrichten" },
@@ -37,6 +38,7 @@ export const FRIEND_NAV: NavItem[] = [
   { href: "/kalender", label: "Tage" },
   { href: "/muell", label: "Müll" },
   { href: "/bereich/spiele", label: "Spiele" },
+  { href: "/packs", label: "Packs" },
   { href: "/gast-info", label: "Haus-Info" },
 ];
 

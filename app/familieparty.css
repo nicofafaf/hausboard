@@ -4728,6 +4728,28 @@
   font-size: max(28px, 1em);
   line-height: 1.25;
 }
+
+/* Kopf entzerrt: Marke und Titel stehen untereinander, nie übereinander.
+   Die Marke trägt den Modus, der Titel den Schauplatz. */
+.fp-tv__head > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 0;
+}
+.fp-tv__head .fp-tv__kicker,
+.fp-tv__head .fp-tv__title {
+  margin: 0;
+  line-height: 1.1;
+}
+.fp-tv__head .fp-tv__kicker {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
 .fp-tv__status p {
   font-size: max(28px, 1em);
 }

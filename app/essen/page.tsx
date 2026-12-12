@@ -162,6 +162,7 @@ export default async function EssenPage({
         <span aria-hidden>·</span>
         <span>{peopleCount} Personen</span>
         <Link href="/essen/sammlung">Sammlung</Link>
+        <Link href="/packs/sammlung">Packs</Link>
         <Link href="/essen/einkauf">Einkauf ansehen</Link>
       </footer>
       ) : null}
