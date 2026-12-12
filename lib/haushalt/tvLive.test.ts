@@ -10,6 +10,8 @@ function view(overrides: Partial<TvHouseView> = {}): TvHouseView {
     started: true,
     lastDone: null,
     weekCard: null,
+    weekReview: null,
+    clearedAt: null,
     people: [
       {
         personId: "nico",
@@ -87,6 +89,11 @@ describe("Stempel für die Live-Abfrage", () => {
       }),
     );
     expect(after).not.toBe(before);
+  });
+
+  it("ändert sich, wenn der Abschluss nachgeholt werden kann", () => {
+    const before = tvHaushaltStamp(view());
+    expect(tvHaushaltStamp(view({ clearedAt: "2026-12-12T21:40:00.000Z" }))).not.toBe(before);
   });
 
   it("ändert sich, wenn der Satz oder eine Aufgabe anders ist", () => {

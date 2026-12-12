@@ -177,6 +177,7 @@ describe("Woche auf der Bühne", () => {
       areas: [{ id: "a1", name: "Küche", floor: "1", floorOrder: 1, type: "SHARED", ownerIds: [], sortOrder: 0 }],
       people: [{ id: "p1", name: "Nico", active: true, rotationOrder: 0 }],
       pauses: [],
+      completions: [],
       onUseRequests: [],
     } as unknown as Snapshot);
 
@@ -209,6 +210,7 @@ describe("Woche auf der Bühne", () => {
         { id: "p2", name: "Selina", active: true, rotationOrder: 1 },
       ],
       pauses: [],
+      completions: [],
       onUseRequests: [],
     } as unknown as Snapshot);
 
@@ -236,6 +238,7 @@ describe("Woche auf der Bühne", () => {
         { id: "p3", name: "Lukas", active: true, rotationOrder: 2 },
       ],
       pauses: [],
+      completions: [],
       onUseRequests: [],
     } as unknown as Snapshot);
 

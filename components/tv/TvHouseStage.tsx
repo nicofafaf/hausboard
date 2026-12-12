@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BUMP_MS, changedPeople } from "@/lib/haushalt/feel";
 import {
   CLOSE_MS,
+  REVIEW_MS,
   WEEK_EVERY_MS,
   WEEK_MS,
   closeFor,
+  shouldCatchUpClose,
   shouldShowClose,
   type CloseInfo,
   type WeekCard,
@@ -18,7 +20,6 @@ import {
   STAGE_ROTATE_MS,
   daysAgoLabel,
   rotateList,
-  shouldGoFullscreen,
   type StageTask,
   type TvHouseView,
 } from "@/lib/haushalt/tvEvening";
@@ -70,6 +71,23 @@ function StageTaskLine({ task }: { task: StageTask }) {
   );
 }
 
+/** Die Punkte der Woche als ruhige Liste – Wochenkarte und Rückblick. */
+function WeekRows({ card }: { card: WeekCard }) {
+  return (
+    <ul className="tvh__weeklist">
+      {card.people.map((person) => (
+        <li
+          key={person.personId}
+          className={`tvh__weekrow${card.mostNames.includes(person.name) ? " is-most" : ""}`}
+        >
+          <span className="tvh__weekname">{person.name}</span>
+          <span className="tvh__weekpoints">{person.points}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * Bühne „Haushalt“ am Abend: Kopf mit Datum und Uhr, dieselbe Zählung wie
  * /abend, drei Personen mit Balken und höchstens fünf Aufgaben. Die Liste
@@ -79,8 +97,9 @@ function StageTaskLine({ task }: { task: StageTask }) {
  *
  * Solange die Seite sichtbar ist, fragt die Bühne einmal je Sekunde nur die
  * Zahlen und Aufgaben nach. Fällt „muss heute weg“ auf 0, zeigt sie einmal je
- * Tag acht Sekunden „Heute geschafft“. Sonntag ab 18:00 kommt alle fünf
- * Minuten die Wochenkarte.
+ * Tag acht Sekunden „Heute geschafft“ – auch nachträglich, wenn der Fall
+ * höchstens drei Stunden her ist. Sonntag ab 18:00 kommt alle fünf Minuten die
+ * Wochenkarte. Unten rechts liegt der Knopf „Rückblick“.
  */
 export default function TvHouseStage({
   view,
@@ -108,6 +127,7 @@ export default function TvHouseStage({
   const [bump, setBump] = useState<Record<string, boolean>>({});
   const [close, setClose] = useState<CloseInfo | null>(null);
   const [week, setWeek] = useState<WeekCard | null>(null);
+  const [review, setReview] = useState<0 | 1 | null>(null);
   const idle = useRef<number | null>(null);
   const lastPoints = useRef<Record<string, number>>({});
   const lastStamp = useRef(stamp);
@@ -192,6 +212,21 @@ export default function TvHouseStage({
     return () => window.clearTimeout(id);
   }, [live.people]);
 
+  // Acht Sekunden Abschluss, einmal je Tag, danach zurück zur Bühne.
+  const showClose = useCallback(
+    (info: CloseInfo) => {
+      writeShown(dayKey);
+      // Der Abschluss hat Vorrang vor der Wochenkarte.
+      if (weekTimer.current) window.clearTimeout(weekTimer.current);
+      setWeek(null);
+      setClose(info);
+      playTone("done", sound);
+      if (closeTimer.current) window.clearTimeout(closeTimer.current);
+      closeTimer.current = window.setTimeout(() => setClose(null), CLOSE_MS);
+    },
+    [dayKey, sound],
+  );
+
   // Tagesabschluss: nur beim Fall von „muss heute weg“ auf 0, einmal je Tag.
   useEffect(() => {
     const before = mustBefore.current;
@@ -212,26 +247,57 @@ export default function TvHouseStage({
       lastDone: live.lastDone,
     });
     if (!info) return;
-    writeShown(dayKey);
-    setClose(info);
-    playTone("done", sound);
-    if (closeTimer.current) window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => setClose(null), CLOSE_MS);
-  }, [live.mustCount, live.openCount, live.lastDone, dayKey, sound]);
+    showClose(info);
+  }, [live.mustCount, live.openCount, live.lastDone, dayKey, showClose]);
+
+  // Nachholen: Fiel es in den letzten drei Stunden auf 0, zeigt die Bühne den
+  // Abschluss beim Start oder beim Zurückkommen einmal.
+  useEffect(() => {
+    if (close || review !== null) return;
+    if (
+      !shouldCatchUpClose({
+        dayKey,
+        mustNow: live.mustCount,
+        clearedAt: live.clearedAt,
+        now: Date.now(),
+        shownOn: readShown(),
+      })
+    ) {
+      return;
+    }
+    const info = closeFor({
+      mustCount: live.mustCount,
+      openCount: live.openCount,
+      lastDone: live.lastDone,
+    });
+    if (info) showClose(info);
+  }, [live.clearedAt, live.mustCount, live.openCount, live.lastDone, dayKey, close, review, showClose]);
 
   // Wochenkarte: Sonntag ab 18:00, acht Sekunden, alle fünf Minuten erneut.
   const weekKey = live.weekCard
     ? live.weekCard.people.map((person) => `${person.personId}:${person.points}`).join(",")
     : "";
   useEffect(() => {
-    if (!weekKey || close || !live.weekCard) return;
+    if (!weekKey || close || review !== null || !live.weekCard) return;
     const now = Date.now();
     if (weekShownAt.current !== 0 && now - weekShownAt.current < WEEK_EVERY_MS) return;
     weekShownAt.current = now;
     setWeek(live.weekCard);
     if (weekTimer.current) window.clearTimeout(weekTimer.current);
     weekTimer.current = window.setTimeout(() => setWeek(null), WEEK_MS);
-  }, [weekKey, close, live.weekCard]);
+  }, [weekKey, close, review, live.weekCard]);
+
+  // Rückblick: „Heute“, dann „Diese Woche“, dann zurück. Jede Karte acht
+  // Sekunden; eine Berührung geht sofort weiter.
+  const nextReview = useCallback(() => {
+    setReview((step) => (step === 0 ? 1 : null));
+  }, []);
+
+  useEffect(() => {
+    if (review === null) return;
+    const id = window.setTimeout(nextReview, REVIEW_MS);
+    return () => window.clearTimeout(id);
+  }, [review, nextReview]);
 
   // Uhr im Kopf: jede Sekunde, ohne die Seite neu zu laden.
   useEffect(() => {
@@ -292,8 +358,10 @@ export default function TvHouseStage({
   const visible = rotateList(tasks, offset);
   const pageTasks = live.pages[page] ?? [];
 
-  const moment =
-    close ?? null;
+  const todayRows = [...live.people].sort(
+    (left, right) => right.today - left.today || left.name.localeCompare(right.name, "de"),
+  );
+  const todayTop = todayRows[0]?.today ?? 0;
 
   return (
     <section className={`tvh${full ? " is-full" : ""}`} aria-label="Haushalt am Abend">
@@ -342,41 +410,89 @@ export default function TvHouseStage({
         )}
       </div>
 
-      {moment && mounted
+      {!full && !close && !week && review === null ? (
+        <button type="button" className="tvh__review" onClick={() => setReview(0)}>
+          Rückblick
+        </button>
+      ) : null}
+
+      {close && mounted
         ? createPortal(
-            <div className={`tvh__moment tvh__moment--${moment.kind}`} role="presentation">
+            <div className={`tvh__moment tvh__moment--${close.kind}`} role="presentation">
               <p className="tvh__momentkicker">Haushalt</p>
-              <h1 className="tvh__momenttitle">{moment.title}</h1>
-              <p className="tvh__momentline">{moment.line}</p>
-              {moment.personName ? (
-                <p className="tvh__momentwho">{moment.personName}</p>
-              ) : null}
-              {moment.whoLine ? <p className="tvh__momentwhoLine">{moment.whoLine}</p> : null}
+              <h1 className="tvh__momenttitle">{close.title}</h1>
+              <p className="tvh__momentline">{close.line}</p>
+              {close.personName ? <p className="tvh__momentwho">{close.personName}</p> : null}
+              {close.whoLine ? <p className="tvh__momentwhoLine">{close.whoLine}</p> : null}
             </div>,
             document.body,
           )
         : null}
 
-      {!moment && week && mounted
+      {!close && week && review === null && mounted
         ? createPortal(
             <div className="tvh__moment tvh__moment--week" role="presentation">
               <p className="tvh__momentkicker">Woche</p>
-              <ul className="tvh__weeklist">
-                {week.people.map((person) => (
-                  <li
-                    key={person.personId}
-                    className={`tvh__weekrow${week.mostNames.includes(person.name) ? " is-most" : ""}`}
-                  >
-                    <span className="tvh__weekname">{person.name}</span>
-                    <span className="tvh__weekpoints">{person.points}</span>
-                  </li>
-                ))}
-              </ul>
+              <WeekRows card={week} />
               <p className="tvh__momentline">{week.sentence}</p>
               <p className="tvh__weekmeta">
                 Am meisten: {week.mostNames.join(", ")}
                 {week.leastNames.length > 0 ? ` · Am wenigsten: ${week.leastNames.join(", ")}` : ""}
               </p>
+            </div>,
+            document.body,
+          )
+        : null}
+
+      {review !== null && mounted
+        ? createPortal(
+            <div
+              className="tvh__moment tvh__moment--review"
+              role="presentation"
+              onClick={nextReview}
+            >
+              {review === 0 ? (
+                <>
+                  <p className="tvh__momentkicker">Heute</p>
+                  <ul className="tvh__weeklist">
+                    {todayRows.map((person) => (
+                      <li
+                        key={person.personId}
+                        className={`tvh__weekrow${todayTop > 0 && person.today === todayTop ? " is-most" : ""}`}
+                      >
+                        <span className="tvh__weekname">{person.name}</span>
+                        <span className="tvh__weekpoints">
+                          {person.today} {person.today === 1 ? "Punkt" : "Punkte"} · {person.doneToday}{" "}
+                          {person.doneToday === 1 ? "Ding" : "Dinge"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="tvh__momentline">
+                    {live.lastDone
+                      ? `${live.lastDone.personName} hat das Letzte erledigt.`
+                      : "Heute hat noch niemand etwas erledigt."}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="tvh__momentkicker">Diese Woche</p>
+                  {live.weekReview ? (
+                    <>
+                      <WeekRows card={live.weekReview} />
+                      <p className="tvh__momentline">{live.weekReview.sentence}</p>
+                      <p className="tvh__weekmeta">
+                        Am meisten: {live.weekReview.mostNames.join(", ")}
+                        {live.weekReview.leastNames.length > 0
+                          ? ` · Am wenigsten: ${live.weekReview.leastNames.join(", ")}`
+                          : ""}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="tvh__momentline">Noch niemand im Haushalt.</p>
+                  )}
+                </>
+              )}
             </div>,
             document.body,
           )

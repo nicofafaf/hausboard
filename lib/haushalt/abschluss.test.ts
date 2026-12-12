@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildWeekCard, closeFor, shouldShowClose, berlinHour } from "./abschluss";
+import {
+  CATCHUP_MS,
+  berlinHour,
+  buildWeekCard,
+  closeFor,
+  shouldCatchUpClose,
+  shouldShowClose,
+  weekCardFor,
+} from "./abschluss";
 import type { WahrheitPerson } from "./wahrheit";
 
 const LAST = { personId: "nico", personName: "Nico", title: "Küche wischen" };
@@ -75,6 +83,46 @@ describe("Einmal je Tag", () => {
   });
 });
 
+describe("Nachholen", () => {
+  const now = Date.parse("2026-12-12T21:40:00.000Z");
+  const base = {
+    dayKey: "2026-12-12" as const,
+    mustNow: 0,
+    clearedAt: "2026-12-12T20:40:00.000Z",
+    now,
+    shownOn: null,
+  };
+
+  it("holt den Abschluss nach, wenn der Fall eine Stunde her ist", () => {
+    expect(shouldCatchUpClose(base)).toBe(true);
+  });
+
+  it("holt ihn nicht nach, wenn der Fall älter als drei Stunden ist", () => {
+    expect(shouldCatchUpClose({ ...base, clearedAt: new Date(now - CATCHUP_MS - 60_000).toISOString() })).toBe(
+      false,
+    );
+    expect(shouldCatchUpClose({ ...base, clearedAt: new Date(now - CATCHUP_MS).toISOString() })).toBe(true);
+  });
+
+  it("holt ihn nicht nach, solange Pflicht offen ist", () => {
+    expect(shouldCatchUpClose({ ...base, mustNow: 1 })).toBe(false);
+  });
+
+  it("holt ihn am selben Tag nicht noch einmal", () => {
+    expect(shouldCatchUpClose({ ...base, shownOn: "2026-12-12" })).toBe(false);
+    expect(shouldCatchUpClose({ ...base, shownOn: "2026-12-11" })).toBe(true);
+  });
+
+  it("holt nichts nach ohne Marke oder mit kaputter Marke", () => {
+    expect(shouldCatchUpClose({ ...base, clearedAt: null })).toBe(false);
+    expect(shouldCatchUpClose({ ...base, clearedAt: "gestern" })).toBe(false);
+  });
+
+  it("holt nichts nach, wenn die Marke in der Zukunft liegt", () => {
+    expect(shouldCatchUpClose({ ...base, clearedAt: new Date(now + 60_000).toISOString() })).toBe(false);
+  });
+});
+
 describe("Wochenkarte", () => {
   const people = [person("Nico", 20), person("Selina", 12), person("Lukas", 4)];
 
@@ -108,6 +156,12 @@ describe("Wochenkarte", () => {
       "2026-12-13",
     );
     expect(card?.sentence).toBe("Diese Woche hat noch niemand Punkte gesammelt.");
+  });
+
+  it("gibt es für den Rückblick an jedem Tag", () => {
+    const people = [person("Nico", 20), person("Selina", 12)];
+    expect(weekCardFor(people)?.mostNames).toEqual(["Nico"]);
+    expect(weekCardFor([])).toBeNull();
   });
 
   it("rechnet die Berliner Stunde", () => {

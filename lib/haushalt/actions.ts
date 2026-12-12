@@ -34,6 +34,9 @@ import {
   useJoker,
 } from "../repo";
 import { earnsJoker, mayConfirm } from "./confirm";
+import { buildTaskViews } from "./board";
+import { openTruth } from "./wahrheit";
+import { writeCloseMark } from "@/lib/tv/closeMark";
 import { creditTaler } from "@/lib/wochenpack/store";
 
 function talerForPoints(points: number): number {
@@ -73,6 +76,12 @@ async function completeTaskCore(input: {
   const request = snapshot.onUseRequests.find((item) => item.taskId === input.taskId) ?? null;
   const occurrenceKey = occurrenceKeyFor(task.rhythm, dayKey, request?.id ?? null);
 
+  // Vor der Erledigung: war das die letzte Pflicht-Aufgabe? Dann merkt sich
+  // der TV den Moment, auch wenn er gerade aus ist.
+  const before = openTruth(buildTaskViews(snapshot));
+  const wasMust = before.rows.some((row) => row.id === input.taskId && row.mustToday);
+  const mustAfter = before.mustToday - (wasMust ? 1 : 0);
+
   const assignee = assigneeForWeek(dayKey, snapshot.people, snapshot.pauses);
   const source =
     task.rhythm.type === "weekly_rotation" && assignee && assignee.id !== input.personId
@@ -102,6 +111,10 @@ async function completeTaskCore(input: {
     await creditTaler(talerForPoints(points), `Aufgabe: ${task.title}`, `completion:${completion.id}`).catch(
       () => undefined,
     );
+  }
+
+  if (before.mustToday > 0 && mustAfter < 1) {
+    await writeCloseMark(dayKey, new Date()).catch(() => undefined);
   }
 
   if (request) await closeOnUseRequest(request.id);

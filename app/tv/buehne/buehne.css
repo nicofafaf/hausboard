@@ -394,10 +394,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Erst auf großen Schirmen passen zwei Zeilen Titel in jede Zeile. */
+/* Erst auf großen Schirmen passen zwei Zeilen Titel in jede Zeile. Die
+   Zeile bleibt knapp, damit zwei Zeilen und die Angaben zusammen passen. */
 @media (min-height: 900px) {
+  .tvh__task {
+    padding: 4px 0;
+  }
+
   .tvh__tasktitle {
     -webkit-line-clamp: 2;
+    line-height: 1.06;
   }
 }
 
@@ -708,4 +714,36 @@
   .tvh__momentwho {
     animation: none;
   }
+}
+
+/* --- Runde AI: Rückblick und Nachholen ---------------------------------- */
+/* Ein ruhiger Knopf unten rechts: 44 px hoch, nur Messing-Rahmen. Er zeigt
+   „Heute“ und „Diese Woche“ als zwei Karten über der Bühne. */
+.tvh__review {
+  justify-self: end;
+  align-self: end;
+  height: 44px;
+  padding: 0 22px;
+  border: 1px solid #c9a227;
+  border-radius: 999px;
+  background: transparent;
+  color: #f2efe9;
+  font-family: inherit;
+  font-size: 28px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.tvh__review:hover {
+  background: rgba(201, 162, 39, 0.08);
+}
+
+.tvh__review:focus-visible {
+  outline: 2px solid #c9a227;
+  outline-offset: 4px;
+}
+
+.tvh__moment--review {
+  cursor: pointer;
 }

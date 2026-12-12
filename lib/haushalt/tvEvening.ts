@@ -9,7 +9,8 @@ import type { TaskView } from "./board";
 import { settled } from "./wahrheit";
 import { buildEvening, type EveningRow } from "./evening";
 import { buildWahrheit, type WahrheitPerson } from "./wahrheit";
-import { buildWeekCard, type ClosePerson, type WeekCard } from "./abschluss";
+import { buildWeekCard, weekCardFor, type ClosePerson, type WeekCard } from "./abschluss";
+import type { CloseMark } from "../tv/closeMark";
 
 /** Höchstens so viele Aufgaben stehen auf der Bühne. */
 export const STAGE_TASKS = 5;
@@ -54,6 +55,10 @@ export interface TvHouseView {
   lastDone: TvLastDone | null;
   /** Wochenkarte: nur Sonntag ab 18:00, sonst null. */
   weekCard: WeekCard | null;
+  /** Dieselbe Karte ohne Datumsgrenze – für den Rückblick. */
+  weekReview: WeekCard | null;
+  /** Wann „muss heute weg“ heute auf 0 fiel; null, wenn nicht heute. */
+  clearedAt: string | null;
 }
 
 /** Die neueste bestätigte Erledigung von heute, mit Person und Aufgabe. */
@@ -150,6 +155,8 @@ export function buildTvHouseView(input: {
   completions: CompletionRecord[];
   dayKey: DayKey;
   now: Date;
+  /** Marke des Tagesabschlusses aus der Datenbank; null ohne Marke. */
+  closeMark?: CloseMark | null;
 }): TvHouseView {
   const evening = buildEvening(input.tasks, input.now);
   const wahrheit = buildWahrheit({
@@ -171,6 +178,9 @@ export function buildTvHouseView(input: {
     pages: pageList(tasks),
     lastDone: lastDoneToday(input.completions, input.tasks, input.people, input.dayKey),
     weekCard: buildWeekCard(wahrheit.people, input.now, input.dayKey),
+    weekReview: weekCardFor(wahrheit.people),
+    clearedAt:
+      input.closeMark && input.closeMark.day === input.dayKey ? input.closeMark.at : null,
   };
 }
 
@@ -186,7 +196,10 @@ export function tvHaushaltStamp(view: TvHouseView): string {
     view.mustCount,
     view.points,
     view.people
-      .map((person) => `${person.personId}:${person.points}:${Math.round(person.expectation)}`)
+      .map(
+        (person) =>
+          `${person.personId}:${person.points}:${Math.round(person.expectation)}:${person.today}:${person.doneToday}`,
+      )
       .join(","),
     view.tasks
       .map((task) => `${task.id}:${task.points}:${Number(task.overdue)}:${task.personName ?? ""}`)
@@ -194,6 +207,7 @@ export function tvHaushaltStamp(view: TvHouseView): string {
     view.sentence,
     view.lastDone ? `${view.lastDone.personId}:${view.lastDone.title}` : "",
     view.weekCard ? view.weekCard.people.map((person) => person.points).join(",") : "none",
+    view.clearedAt ?? "",
   ];
   let hash = 5381;
   for (const char of parts.join("|")) hash = ((hash * 33) ^ char.charCodeAt(0)) >>> 0;

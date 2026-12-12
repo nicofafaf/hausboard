@@ -4,6 +4,7 @@ import { todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildTvHouseView, tvHaushaltStamp } from "@/lib/haushalt/tvEvening";
 import { loadSnapshot } from "@/lib/repo";
+import { readCloseMark } from "@/lib/tv/closeMark";
 
 export const dynamic = "force-dynamic";
 
@@ -18,12 +19,14 @@ export async function GET(request: Request) {
 
   const dayKey = todayKey();
   const snapshot = await loadSnapshot(dayKey);
+  const closeMark = await readCloseMark();
   const view = buildTvHouseView({
     tasks: buildTaskViews(snapshot),
     people: snapshot.people,
     completions: snapshot.completions,
     dayKey,
     now: now(),
+    closeMark,
   });
   const stamp = tvHaushaltStamp(view);
   const etag = `"${stamp}"`;

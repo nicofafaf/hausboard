@@ -7,7 +7,10 @@
  * - „Heute geschafft“ kommt nur, wenn „muss heute weg“ von mehr als 0 auf 0
  *   fällt. Ein Tag, an dem nie etwas Pflicht war, feiert nicht.
  * - Einmal je Tag: der TagKey entscheidet, nach 23:59 beginnt ein neuer Tag.
+ * - Fiel es in den letzten drei Stunden auf 0, holt die Bühne den Abschluss
+ *   beim Start oder beim Zurückkommen nach – ebenfalls nur einmal je Tag.
  * - Wochenkarte: Sonntag ab 18:00 (Europe/Berlin), am Montag wieder normal.
+ * - Rückblick: „Heute“ und „Diese Woche“ auf Knopfdruck, jederzeit.
  */
 import { todayKey, weekdayIndex, type DayKey } from "../date";
 import type { WahrheitPerson } from "./wahrheit";
@@ -20,6 +23,10 @@ export const WEEK_MS = 8000;
 export const WEEK_EVERY_MS = 5 * 60 * 1000;
 /** Ab dieser Stunde am Sonntag. */
 export const WEEK_HOUR = 18;
+/** So lange nach dem Fall auf 0 holt die Bühne den Abschluss nach. */
+export const CATCHUP_MS = 3 * 60 * 60 * 1000;
+/** So lange steht eine Karte im Rückblick. */
+export const REVIEW_MS = 8000;
 
 export interface CloseInfo {
   kind: "all" | "rest";
@@ -115,16 +122,29 @@ function joinNames(names: string[]): string {
 }
 
 /**
- * Die Wochenkarte: nur Sonntag ab 18:00, sonst null. Am Montag ist alles
- * wieder normal.
+ * Darf die Bühne den Abschluss nachholen? Das gilt, wenn „muss heute weg“
+ * jetzt 0 ist, der Fall höchstens drei Stunden her ist und der Abschluss auf
+ * diesem TV heute noch nicht lief.
  */
-export function buildWeekCard(
-  people: WahrheitPerson[],
-  at: Date,
-  dayKey: DayKey = todayKey(at),
-): WeekCard | null {
-  if (weekdayIndex(dayKey) !== 6) return null;
-  if (berlinHour(at) < WEEK_HOUR) return null;
+export function shouldCatchUpClose(input: {
+  dayKey: DayKey;
+  mustNow: number;
+  /** Zeitpunkt des Falls auf 0 als ISO-Text; null, wenn unbekannt. */
+  clearedAt: string | null;
+  now: number;
+  shownOn: DayKey | null;
+}): boolean {
+  if (input.mustNow > 0) return false;
+  if (input.shownOn === input.dayKey) return false;
+  if (!input.clearedAt) return false;
+  const at = Date.parse(input.clearedAt);
+  if (!Number.isFinite(at)) return false;
+  const age = input.now - at;
+  return age >= 0 && age <= CATCHUP_MS;
+}
+
+/** Die Wochenkarte ohne Datumsgrenze – für den Rückblick. */
+export function weekCardFor(people: WahrheitPerson[]): WeekCard | null {
   if (people.length === 0) return null;
 
   const rows = [...people].sort(
@@ -151,4 +171,18 @@ export function buildWeekCard(
     leastNames,
     sentence,
   };
+}
+
+/**
+ * Die Wochenkarte: nur Sonntag ab 18:00, sonst null. Am Montag ist alles
+ * wieder normal.
+ */
+export function buildWeekCard(
+  people: WahrheitPerson[],
+  at: Date,
+  dayKey: DayKey = todayKey(at),
+): WeekCard | null {
+  if (weekdayIndex(dayKey) !== 6) return null;
+  if (berlinHour(at) < WEEK_HOUR) return null;
+  return weekCardFor(people);
 }

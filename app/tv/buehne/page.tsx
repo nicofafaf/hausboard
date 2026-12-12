@@ -17,6 +17,7 @@ import { loadStartData } from "@/lib/shell/start-data";
 import { startHero, weekdayName } from "@/lib/shell/start";
 import { effectiveSound } from "@/lib/sound/tones";
 import { readTvStage, type TvStage } from "@/lib/tv/buehne";
+import { readCloseMark } from "@/lib/tv/closeMark";
 
 export const dynamic = "force-dynamic";
 
@@ -70,12 +71,14 @@ export default async function TvBuehnePage() {
 
   // Haushalt: dieselbe Zählung wie /abend, drei Personen und fünf Aufgaben.
   const tasks = buildTaskViews(snapshot);
+  const closeMark = await readCloseMark();
   const house = buildTvHouseView({
     tasks,
     people: snapshot.people,
     completions: snapshot.completions,
     dayKey,
     now: now(),
+    closeMark,
   });
 
   // Spiele: laufende Partie und wer dran ist.
