@@ -36,6 +36,8 @@ export type FamilyViewer = {
   expiresAt: number | null;
   /** Freiwilliges Foto als Daten-URL. */
   photo?: string | null;
+  /** Ton bei Aktionen; null = Vorgabe (Handy an, TV aus). */
+  soundOn?: boolean | null;
 };
 
 export type GuestViewer = {

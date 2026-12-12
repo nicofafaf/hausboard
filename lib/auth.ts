@@ -196,6 +196,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     getsReminders: person.getsReminders,
     expiresAt: person.expiresAt?.getTime() ?? null,
     photo: person.photo ?? null,
+    soundOn: person.soundOn ?? null,
   };
 });
 

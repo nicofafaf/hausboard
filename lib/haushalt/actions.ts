@@ -143,6 +143,10 @@ export async function completeTaskAction(formData: FormData): Promise<void> {
 export interface CompleteResult {
   ok: boolean;
   message: string;
+  /** Für die Bewegung danach: wer bekommt wie viele Punkte. */
+  personId?: string;
+  personName?: string;
+  points?: number;
 }
 
 /**
@@ -179,6 +183,9 @@ export async function completeTaskForPersonAction(
       result.status === "PENDING"
         ? `Fertig gemeldet. ${person.name} bekommt die Punkte nach der Bestätigung.`
         : `Erledigt. ${person.name} bekommt ${result.points} ${result.points === 1 ? "Punkt" : "Punkte"}.`,
+    personId: person.id,
+    personName: person.name,
+    points: result.status === "PENDING" ? 0 : result.points,
   };
 }
 

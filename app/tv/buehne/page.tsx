@@ -15,6 +15,7 @@ import { buildTvHouseView, stageDateLabel } from "@/lib/haushalt/tvEvening";
 import { dishLook } from "@/lib/packs/teller";
 import { loadStartData } from "@/lib/shell/start-data";
 import { startHero, weekdayName } from "@/lib/shell/start";
+import { effectiveSound } from "@/lib/sound/tones";
 import { readTvStage, type TvStage } from "@/lib/tv/buehne";
 
 export const dynamic = "force-dynamic";
@@ -124,5 +125,6 @@ export default async function TvBuehnePage() {
     ),
   };
 
-  return <TvBuehne initial={state.stage} views={views} />;
+  const sound = viewer.kind === "family" ? effectiveSound(viewer.soundOn, viewer.role) : false;
+  return <TvBuehne initial={state.stage} views={views} sound={sound} />;
 }

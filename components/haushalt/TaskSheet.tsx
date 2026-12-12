@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { completeTaskForPersonAction, type CompleteResult } from "@/lib/haushalt/actions";
 import { openSinceLabel } from "@/lib/haushalt/fairness";
+import { SHEET_MS } from "@/lib/haushalt/feel";
+import { playTone } from "@/lib/sound/tones";
 
 export interface SheetPerson {
   id: string;
@@ -23,18 +25,30 @@ export interface SheetTask {
   overdue: boolean;
 }
 
+function reduceMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 /**
  * Aufgaben-Blatt: wer macht es, Foto wenn vorhanden, ein großer Knopf
- * „erledigt“. Die Punkte gehen an die gewählte Person.
+ * „erledigt“. Es fährt von unten herein und wieder zurück (240 ms); der
+ * Hintergrund wird dunkler, ohne Blur.
  */
 export default function TaskSheet({
   task,
   people,
+  sound = false,
   onClose,
+  onDone,
 }: {
   task: SheetTask;
   people: SheetPerson[];
+  sound?: boolean;
   onClose: () => void;
+  onDone?: (result: CompleteResult) => void;
 }) {
   const [state, action, pending] = useActionState<CompleteResult | null, FormData>(
     completeTaskForPersonAction,
@@ -42,24 +56,57 @@ export default function TaskSheet({
   );
   const [personId, setPersonId] = useState(people[0]?.id ?? "");
   const [mounted, setMounted] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const handled = useRef(false);
   const router = useRouter();
 
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    playTone("sheetOpen", sound);
+  }, [sound]);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    // close ist stabil genug für diesen einen Zuhörer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
-    if (state?.ok) router.refresh();
-  }, [state, router]);
+    if (!state?.ok || handled.current) return;
+    handled.current = true;
+    playTone("done", sound);
+    router.refresh();
+    onDone?.(state);
+  }, [state, sound, router, onDone]);
+
+  useEffect(() => {
+    if (state && !state.ok) playTone("error", sound);
+  }, [state, sound]);
+
+  function close() {
+    if (closing) return;
+    playTone("sheetClose", sound);
+    if (reduceMotion()) {
+      onClose();
+      return;
+    }
+    setClosing(true);
+    window.setTimeout(onClose, SHEET_MS);
+  }
 
   if (!mounted) return null;
 
   return createPortal(
-    <div className="tasksheet" role="presentation" onClick={onClose}>
+    <div
+      className={`tasksheet${closing ? " is-closing" : ""}`}
+      role="presentation"
+      onClick={close}
+    >
       <div
         className="tasksheet__panel"
         role="dialog"
@@ -74,7 +121,7 @@ export default function TaskSheet({
               {task.title}
             </h2>
           </div>
-          <button type="button" className="tasksheet__close" onClick={onClose} aria-label="Schließen">
+          <button type="button" className="tasksheet__close" onClick={close} aria-label="Schließen">
             ×
           </button>
         </header>
@@ -127,8 +174,8 @@ export default function TaskSheet({
           </button>
         </form>
 
-        {state ? (
-          <p className={`tasksheet__msg${state.ok ? " is-ok" : " is-bad"}`} role="status">
+        {state && !state.ok ? (
+          <p className="tasksheet__msg is-bad" role="status">
             {state.message}
           </p>
         ) : null}

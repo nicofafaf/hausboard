@@ -854,3 +854,89 @@
     font-size: 18px;
   }
 }
+
+/* --- Runde AE: Gefühl bei jeder Aktion ------------------------------------ */
+/* Der Balken wächst einmal um genau die Punkte der Aufgabe, dann steht er. */
+.haus__bar {
+  transition: height 220ms ease-out;
+}
+
+.haus__fairbar span {
+  transition: width 220ms ease-out;
+}
+
+.haus__fairpoints {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Die erledigte Zeile fährt zusammen. */
+.hausrow.is-leaving {
+  overflow: hidden;
+  animation: haus-row-out 220ms ease-out forwards;
+}
+
+@keyframes haus-row-out {
+  from {
+    opacity: 1;
+    max-height: 160px;
+  }
+  to {
+    opacity: 0;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-color: transparent;
+  }
+}
+
+/* Die Punkte fliegen als kleine Zahl in den Balken. */
+.haus__fly {
+  position: fixed;
+  z-index: 80;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-head);
+  font-size: 20px;
+  line-height: 1;
+  color: #c9a227;
+  pointer-events: none;
+  animation: haus-fly 220ms ease-out forwards;
+}
+
+@keyframes haus-fly {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.8);
+  }
+}
+
+/* Kurz aufleuchten, wenn der Punktestand sich ändert. */
+.haus__fairrow.is-bump {
+  animation: haus-bump 200ms ease-out;
+}
+
+@keyframes haus-bump {
+  0%,
+  100% {
+    background: transparent;
+  }
+  40% {
+    background: rgba(201, 162, 39, 0.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .haus__bar,
+  .haus__fairbar span {
+    transition: none;
+  }
+
+  .hausrow.is-leaving,
+  .haus__fly,
+  .haus__fairrow.is-bump {
+    animation: none;
+  }
+}

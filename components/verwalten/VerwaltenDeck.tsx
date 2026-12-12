@@ -2,8 +2,10 @@
 
 import { useRef, useState } from "react";
 import TaskManager, { type ManagerPerson, type ManagerTask } from "@/components/admin/TaskManager";
+import CountUp from "@/components/shell/CountUp";
 import PersonSheet from "./PersonSheet";
 import RoomSheet from "./RoomSheet";
+import SoundSwitch from "./SoundSwitch";
 import type { ManagePersonRow, ManageRoomRow } from "@/lib/verwalten/model";
 import { accessSentence } from "@/lib/verwalten/model";
 
@@ -14,6 +16,7 @@ interface Props {
   taskPeople: ManagerPerson[];
   viewer: { personId: string; role: "ADMIN" };
   access: { name: string; hasCode: boolean }[];
+  sound: boolean;
 }
 
 const BLOCKS = ["Personen", "Räume", "Aufgaben", "Zugang"];
@@ -29,6 +32,7 @@ export default function VerwaltenDeck({
   taskPeople,
   viewer,
   access,
+  sound,
 }: Props) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -95,7 +99,8 @@ export default function VerwaltenDeck({
                               ? "Freund"
                               : person.role}
                         {" · "}
-                        {Math.round(person.points)} / {Math.round(person.expectation)} Punkte
+                        <CountUp value={Math.round(person.points)} className="vwrow__points" /> /{" "}
+                        {Math.round(person.expectation)} Punkte
                       </span>
                     </span>
                     <span className="vwrow__chev" aria-hidden>
@@ -189,6 +194,7 @@ export default function VerwaltenDeck({
           <div className="vw__body">
             <p className="vw__sentence">{accessSentence(access)}</p>
             <p className="vw__note">Codes siehst du nirgends – auch du nicht.</p>
+            <SoundSwitch initial={sound} />
             {accessOpen ? (
               <div className="vw__access">
                 <p className="vw__note">

@@ -407,3 +407,77 @@
     padding: 0 12px;
   }
 }
+
+/* --- Runde AE: Punkte im Karussell und der Schalter „Ton“ ---------------- */
+.vw__dot {
+  transition: width 180ms ease-out, height 180ms ease-out;
+}
+
+.vw__dot.is-on {
+  width: 8px;
+  height: 8px;
+}
+
+.vw__sound {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(242, 239, 233, 0.1);
+}
+
+.vw__soundtitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 17px;
+  line-height: 1.2;
+  color: #f2efe9;
+}
+
+.vwswitch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(242, 239, 233, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(242, 239, 233, 0.72);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.vwswitch__knob {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.35);
+  transition: transform 200ms ease-out, background 200ms ease-out;
+}
+
+.vwswitch.is-on {
+  border-color: #c9a227;
+  color: #f2efe9;
+}
+
+.vwswitch.is-on .vwswitch__knob {
+  background: #c9a227;
+  transform: translateX(6px);
+}
+
+.vwswitch:disabled {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vw__dot,
+  .vwswitch__knob {
+    transition: none;
+  }
+}

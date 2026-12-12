@@ -7,6 +7,7 @@ import { todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildFairness } from "@/lib/haushalt/fairness";
 import { loadCatalogAreas, loadSnapshot, loadTaskCatalog, listPeople } from "@/lib/repo";
+import { effectiveSound } from "@/lib/sound/tones";
 import { managePeople, manageRooms } from "@/lib/verwalten/model";
 import "./verwalten.css";
 
@@ -97,6 +98,7 @@ export default async function ManagePage() {
         taskPeople={activePeople.map((person) => ({ id: person.id, name: person.name }))}
         viewer={{ personId: viewer.personId, role: "ADMIN" }}
         access={access}
+        sound={effectiveSound(viewer.soundOn, viewer.role)}
       />
     </DetailPage>
   );

@@ -444,3 +444,24 @@
     animation: none;
   }
 }
+
+/* --- Runde AE: Die Personenspalte leuchtet kurz auf, wenn Punkte kommen --- */
+.tvh__person.is-bump {
+  animation: tvh-bump 200ms ease-out;
+}
+
+@keyframes tvh-bump {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 162, 39, 0);
+  }
+  40% {
+    box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvh__person.is-bump {
+    animation: none;
+  }
+}

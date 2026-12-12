@@ -34,6 +34,8 @@ model Person {
   deletedAt     DateTime?
   /// 18+-Freigabe für Abendspiele. Wird ausschließlich vom Admin gesetzt.
   adult         Boolean  @default(false)
+  /// Ton bei Aktionen; null = Vorgabe (Handy an, TV aus).
+  soundOn       Boolean?
   /// Zutaten, gegen die beim Ziehen hart gefiltert wird.
   allergies     String[] @default([])
   /// Zutaten, die eine Person nicht mag; ab zwei Personen hart gefiltert.

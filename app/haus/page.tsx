@@ -1,11 +1,12 @@
 import DetailPage from "@/components/shell/DetailPage";
-import HouseTaskList from "@/components/haushalt/HouseTaskList";
+import HouseBoard from "@/components/haushalt/HouseBoard";
 import { requirePerson } from "@/lib/auth";
 import { canSeeTasks } from "@/lib/access";
 import { todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildFairness, openTaskRows, splitByPoints } from "@/lib/haushalt/fairness";
 import { loadSnapshot, settlePendingCompletions } from "@/lib/repo";
+import { effectiveSound } from "@/lib/sound/tones";
 import { navFor } from "@/lib/shell/nav";
 import "./haus.css";
 
@@ -36,8 +37,7 @@ export default async function HousePage() {
   const people = snapshot.people
     .filter((person) => person.active)
     .map((person) => ({ id: person.id, name: person.name, photo: person.photo ?? null }));
-  const maxPoints = Math.max(1, ...fairness.people.map((person) => person.points));
-  const truth = fairness.people.map((person) => `${person.name} ${person.points}`).join(", ");
+  const sound = effectiveSound(viewer.soundOn, viewer.role);
 
   return (
     <DetailPage
@@ -48,69 +48,38 @@ export default async function HousePage() {
       back={{ href: "/" }}
     >
       <section className="haus" aria-label="Haushalt">
-        <section className="haus__truth" aria-label="Diese Woche">
-          <p className="haus__truthline">Diese Woche: {truth} Punkte</p>
-          <div className="haus__bars">
-            {fairness.people.map((person) => (
-              <div key={person.personId} className="haus__barcol">
-                <span
-                  className={`haus__bar${person.personId === fairness.topId ? " is-top" : ""}`}
-                  style={{ height: `${Math.max(4, Math.round((person.points / maxPoints) * 44))}px` }}
-                />
-                <span className="haus__barname">{person.name}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="haus__fair" aria-label="Anteil diese Woche">
-          <ul className="haus__fairlist">
-            {fairness.people.map((person) => (
-              <li key={person.personId} className="haus__fairrow">
-                <div className="haus__fairhead">
-                  <span>{person.name}</span>
-                  <span>
-                    {person.points} von {Math.round(person.expectation)}
-                  </span>
-                </div>
-                <div className="haus__fairbar" aria-hidden>
-                  <span
-                    className={person.percent >= 1 ? "is-full" : ""}
-                    style={{ width: `${Math.min(100, Math.round(person.percent * 100))}%` }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p className="haus__sentence">{fairness.sentence}</p>
-        </section>
-
-        <div className="haus__list">
-          <HouseTaskList
-            rows={scored.map(({ task, rank }) => ({
-              id: task.id,
-              title: task.title,
-              areaId: task.areaId,
-              areaName: task.areaName,
-              points: task.points,
-              daysSince: task.daysSince,
-              overdue: task.overdue,
-              rank,
-            }))}
-            zeroRows={zero.map(({ task, rank }) => ({
-              id: task.id,
-              title: task.title,
-              areaId: task.areaId,
-              areaName: task.areaName,
-              points: task.points,
-              daysSince: task.daysSince,
-              overdue: task.overdue,
-              rank,
-            }))}
-            people={people}
-            canWork={canWork}
-          />
-        </div>
+        <HouseBoard
+          people={fairness.people.map((person) => ({
+            id: person.personId,
+            name: person.name,
+            points: person.points,
+            expectation: person.expectation,
+            isTop: person.personId === fairness.topId,
+          }))}
+          rows={scored.map(({ task, rank }) => ({
+            id: task.id,
+            title: task.title,
+            areaId: task.areaId,
+            areaName: task.areaName,
+            points: task.points,
+            daysSince: task.daysSince,
+            overdue: task.overdue,
+            rank,
+          }))}
+          zeroRows={zero.map(({ task, rank }) => ({
+            id: task.id,
+            title: task.title,
+            areaId: task.areaId,
+            areaName: task.areaName,
+            points: task.points,
+            daysSince: task.daysSince,
+            overdue: task.overdue,
+            rank,
+          }))}
+          sentence={fairness.sentence}
+          canWork={canWork}
+          sound={sound}
+        />
       </section>
     </DetailPage>
   );

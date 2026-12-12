@@ -6612,3 +6612,79 @@ body:has(.tvrev) {
     scroll-behavior: auto;
   }
 }
+
+/* --- Runde AE: Das Aufgaben-Blatt fährt von unten herein und zurück ------- */
+.tasksheet {
+  animation: sheet-fade 200ms ease-out;
+}
+
+.tasksheet__panel {
+  animation: sheet-in 240ms ease-out;
+}
+
+.tasksheet.is-closing {
+  animation: sheet-fade-out 240ms ease-in forwards;
+}
+
+.tasksheet.is-closing .tasksheet__panel {
+  animation: sheet-out 240ms ease-in forwards;
+}
+
+@keyframes sheet-fade {
+  from {
+    background: rgba(11, 13, 16, 0);
+  }
+  to {
+    background: rgba(11, 13, 16, 0.72);
+  }
+}
+
+@keyframes sheet-fade-out {
+  from {
+    background: rgba(11, 13, 16, 0.72);
+  }
+  to {
+    background: rgba(11, 13, 16, 0);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes sheet-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* Der aktive Punkt wächst auf 8 px. */
+.strip__dot span {
+  transition: width 180ms ease-out, height 180ms ease-out;
+}
+
+.strip__dot.is-on span {
+  width: 8px;
+  height: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tasksheet,
+  .tasksheet__panel,
+  .tasksheet.is-closing,
+  .tasksheet.is-closing .tasksheet__panel {
+    animation: none;
+  }
+
+  .strip__dot span {
+    transition: none;
+  }
+}

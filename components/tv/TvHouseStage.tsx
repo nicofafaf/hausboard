@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { BUMP_MS, changedPeople } from "@/lib/haushalt/feel";
 import {
   STAGE_FULLSCREEN_AFTER_MS,
   STAGE_PAGE_MS,
@@ -53,9 +54,22 @@ export default function TvHouseStage({
   const [full, setFull] = useState(false);
   const [time, setTime] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [bump, setBump] = useState<Record<string, boolean>>({});
   const idle = useRef<number | null>(null);
+  const lastPoints = useRef<Record<string, number>>({});
 
   useEffect(() => setMounted(true), []);
+
+  // Ändert sich der Punktestand einer Person, leuchtet ihre Spalte 200 ms
+  // mit einem Messing-Rand auf – einmal, kein Blinken.
+  useEffect(() => {
+    const changed = changedPeople(lastPoints.current, view.people);
+    for (const person of view.people) lastPoints.current[person.personId] = person.points;
+    if (changed.length === 0) return;
+    setBump(Object.fromEntries(changed.map((id) => [id, true])));
+    const id = window.setTimeout(() => setBump({}), BUMP_MS);
+    return () => window.clearTimeout(id);
+  }, [view.people]);
 
   // Uhr im Kopf: jede Sekunde, ohne die Seite neu zu laden.
   useEffect(() => {
@@ -130,7 +144,10 @@ export default function TvHouseStage({
           {view.people.map((person) => {
             const percent = Math.min(100, Math.round(person.percent * 100));
             return (
-              <div key={person.personId} className="tvh__person">
+              <div
+                key={person.personId}
+                className={`tvh__person${bump[person.personId] ? " is-bump" : ""}`}
+              >
                 <p className="tvh__name">{person.name}</p>
                 <p className="tvh__points">{person.points}</p>
                 <div className="tvh__bar" aria-hidden>
