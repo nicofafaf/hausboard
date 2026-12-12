@@ -517,3 +517,50 @@ export function klangZaehler(): Record<string, number> {
 }
 
 merken();
+
+/**
+ * Aufdeck-Band: leises Tick, wenn eine Karte an der Mittellinie vorbeizieht.
+ * Sehr kurz und leise, damit sieben Karten nicht hämmern.
+ */
+export function bandTick(stufe = 0): void {
+  const context = audio();
+  if (!context || context.state !== "running") return;
+  const now = context.currentTime + 0.005;
+  const frequenz = 180 + (Math.abs(Math.round(stufe)) % 4) * 18;
+  ton(context, "triangle", frequenz, now, 0.05, 0.02, frequenz * 0.8);
+  spur("schritt");
+}
+
+/**
+ * Aufdeck-Band: tiefer Ton beim Einrasten. Höhere Tiere bekommen einen
+ * leisen hellen Oberton, damit ein Prisma-Treffer größer wirkt.
+ */
+export function bandSnap(tierIndex = 0): void {
+  const context = audio();
+  if (!context || context.state !== "running") return;
+  const now = context.currentTime + 0.005;
+  const stufe = Math.max(0, Math.min(3, Math.round(tierIndex)));
+  ton(context, "sine", 120 - stufe * 6, now, 0.16, 0.08, 62);
+  ton(context, "triangle", 84, now + 0.01, 0.18, 0.05, 48);
+  klicken(context, now, 900 + stufe * 120, 0.03, 0.03);
+  if (stufe >= 2) {
+    ton(context, "sine", 720 + stufe * 120, now + 0.02, 0.12, 0.025);
+  }
+  spur("schleuse");
+}
+
+/**
+ * Aufdeck-Band: heller Glanz je höher das Tier. Warme Sinus-Glocke, kein
+ * Neon und kein schrilles Pfeifen.
+ */
+export function bandGlanz(tierIndex = 0): void {
+  const context = audio();
+  if (!context || context.state !== "running") return;
+  const now = context.currentTime + 0.005;
+  const stufe = Math.max(0, Math.min(3, Math.round(tierIndex)));
+  const frequenz = 660 * Math.pow(2, stufe / 12);
+  ton(context, "sine", frequenz, now, 0.2, 0.04);
+  ton(context, "sine", frequenz * 1.5, now + 0.04, 0.16, 0.025);
+  ton(context, "triangle", frequenz * 2, now + 0.08, 0.12, 0.015);
+  spur("taler");
+}

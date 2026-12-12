@@ -3,8 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { klangStarten, rissStarten, spieleKlang, type RissKlang } from "@/components/familieparty/klang-spiel";
+import {
+  bandGlanz,
+  bandSnap,
+  bandTick,
+  klangStarten,
+  rissStarten,
+  spieleKlang,
+  type RissKlang,
+} from "@/components/familieparty/klang-spiel";
 import PackFoil from "./PackFoil";
+import DishCard from "./DishCard";
+import DishSheet from "./DishSheet";
+import RevealBand from "./RevealBand";
 import { PACK_TIERS, type PackTier } from "@/lib/packs/tiers";
 import {
   TEAR_SNAP_AT,
@@ -15,23 +26,26 @@ import {
   tearTravel,
 } from "@/lib/packs/tear";
 import type { PackLibraryView, OpenedPack } from "@/lib/packs/store";
+import type { PackCardView } from "@/lib/packs/cards";
 import { openPackAction, startPackSessionAction } from "@/lib/packs/actions";
+import {
+  BAND_FINAL_HOLD_MS,
+  BAND_HOLD_MS,
+  BAND_STEP_MS,
+} from "@/lib/packs/band";
 
 type Phase = "zu" | "riss" | "offen" | "karten";
 
-/** Feste Taktung der Aufdeck-Sequenz. */
-export const REVEAL_STEP_MS = 1200;
-/** Karte 7 bleibt länger stehen: der stärkere Moment. */
-export const REVEAL_LAST_HOLD_MS = 1800;
+/** Feste Taktung: 3,2 s Band + 0,4 s Halten, die letzte Karte 1,2 s. */
+export const REVEAL_STEP_MS = BAND_STEP_MS;
+export const REVEAL_LAST_HOLD_MS = BAND_FINAL_HOLD_MS;
 
-const TIER_WORD: Record<PackTier, string> = {
-  bronze: "Bronze",
-  silber: "Silber",
-  gold: "Gold",
-  prisma: "Prisma",
+const TIER_INDEX: Record<PackTier, number> = {
+  bronze: 0,
+  silber: 1,
+  gold: 2,
+  prisma: 3,
 };
-
-const TIER_INDEX: Record<PackTier, number> = { bronze: 0, silber: 1, gold: 2, prisma: 3 };
 
 /** Ton ist an, außer jemand hat ihn im Gerät ausgeschaltet. */
 function tonErlaubt(): boolean {
@@ -45,14 +59,6 @@ function tonErlaubt(): boolean {
   }
 }
 
-const STAGE_WORD: Record<string, string> = {
-  alltag: "Alltag",
-  beliebt: "Beliebt",
-  besonders: "Besonders",
-  festessen: "Festessen",
-  gold: "Goldstück",
-};
-
 export default function PackLibrary({ library }: { library: PackLibraryView }) {
   const router = useRouter();
   const items = library.items;
@@ -61,6 +67,8 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<OpenedPack | null>(null);
   const [revealed, setRevealed] = useState(0);
+  const [runKey, setRunKey] = useState(0);
+  const [sheetCard, setSheetCard] = useState<PackCardView | null>(null);
   const [sessionCode, setSessionCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const drag = useRef<{ id: number; x: number; y: number; started: number; lastNotch: number } | null>(null);
@@ -74,8 +82,33 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
   const travel = useMemo(() => tearTravel(360), []);
   const notches = tearNotchesOpen(progress);
 
+  // Füllkarten fürs Band: alle Serien, alle Seltenheiten gemischt.
+  const fillers = useMemo<PackCardView[]>(
+    () =>
+      library.items.flatMap((entry) =>
+        entry.cards.map((card) => ({
+          recipeId: card.recipeId,
+          name: card.name,
+          stage: card.stage,
+          tier: entry.tier,
+          isNew: false,
+          duplicate: true,
+          timeMinutes: card.timeMinutes,
+          category: card.category,
+          categoryId: card.categoryId,
+          accent: card.accent,
+          garnishIndex: card.garnishIndex,
+          hash: card.hash,
+          ingredients: [],
+          portions: 4,
+          serial: card.serial,
+        })),
+      ),
+    [library.items],
+  );
+
   const sendSession = useCallback(
-    (next: { phase: Phase; progress: number; cards?: OpenedPack["cards"] }) => {
+    (next: { phase: Phase; progress: number; cards?: PackCardView[] }) => {
       if (!sessionCode) return;
       void fetch(`/api/packs/session/${sessionCode}`, {
         method: "POST",
@@ -112,14 +145,14 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
     setBusy(true);
     spieleKlang("schleuse", 3);
     navigator.vibrate?.(60);
+    // Noch keine Karten: der TV sieht zuerst das offene Pack.
     sendSession({ phase: "offen", progress: 1 });
     openPackAction(item.tier)
       .then((pack) => {
         setResult(pack);
         setPhase("offen");
         setRevealed(0);
-        // Der TV zeigt dieselben sieben Karten.
-        sendSession({ phase: "offen", progress: 1, cards: pack.cards });
+        setRunKey(0);
         router.refresh();
       })
       .catch(() => {
@@ -159,25 +192,6 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
     if (progress <= 0.01) snappedRef.current = false;
   }, [progress]);
 
-  // Aufdeck-Sequenz: feste Taktung, Karte 7 mit eigenem Moment.
-  useEffect(() => {
-    if (phase !== "karten" || !result) return;
-    const card = result.cards[revealed];
-    if (!card) return;
-    const last = revealed === result.cards.length - 1;
-    if (tonErlaubt()) {
-      if (last) spieleKlang("schleuse", 3);
-      else spieleKlang("taler", TIER_INDEX[card.tier] + (card.isNew ? 1 : 0));
-    }
-    // Der TV sieht dieselben Karten, eine nach der anderen.
-    sendSession({ phase: "offen", progress: 1, cards: result.cards.slice(0, revealed + 1) });
-    const timer = window.setTimeout(
-      () => setRevealed((value) => value + 1),
-      last ? REVEAL_LAST_HOLD_MS : REVEAL_STEP_MS,
-    );
-    return () => window.clearTimeout(timer);
-  }, [phase, result, revealed, sendSession]);
-
   // Rissgeräusch läuft mit dem Finger, wenn Ton an ist.
   useEffect(
     () => () => {
@@ -195,6 +209,33 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
     lastSent.current = now;
     sendSession({ phase, progress });
   }, [phase, progress, sendSession]);
+
+  const handleTick = useCallback((card: PackCardView) => {
+    if (tonErlaubt()) bandTick(TIER_INDEX[card.tier]);
+  }, []);
+
+  const handleSnap = useCallback(
+    (card: PackCardView) => {
+      if (tonErlaubt()) bandSnap(TIER_INDEX[card.tier]);
+      navigator.vibrate?.(24);
+      if (result) {
+        sendSession({
+          phase: "offen",
+          progress: 1,
+          cards: result.cards.slice(0, revealed + 1),
+        });
+      }
+    },
+    [result, revealed, sendSession],
+  );
+
+  const handleDone = useCallback(() => {
+    if (!result) return;
+    const last = revealed >= result.cards.length - 1;
+    if (last && tonErlaubt()) bandGlanz(3);
+    setRevealed((value) => value + 1);
+    setRunKey((value) => value + 1);
+  }, [result, revealed]);
 
   const setGrab = (value: number) => {
     const next = Math.max(0, Math.min(1, value));
@@ -275,8 +316,9 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
     requestAnimationFrame(tick);
   };
 
-  // Pfeiltasten am TV und am Rechner.
+  // Pfeiltasten am TV und am Rechner; während des Aufdeckens nicht.
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (phase === "karten") return;
     if (event.key === "ArrowRight") {
       event.preventDefault();
       setIndex((value) => Math.min(items.length - 1, value + 1));
@@ -297,15 +339,17 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
     notchRef.current = 0;
     setResult(null);
     setRevealed(0);
+    setRunKey(0);
+    setSheetCard(null);
     setProgress(0);
     setPhase("zu");
+    sendSession({ phase: "zu", progress: 0, cards: [] });
   };
 
   if (!item) {
     return <p className="packs__empty">Noch keine Gerichte im Katalog.</p>;
   }
 
-  const nextCard = result?.cards[revealed] ?? null;
   const done = result ? revealed >= result.cards.length : false;
 
   return (
@@ -417,49 +461,48 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
             </span>
           </div>
 
-          {!done && nextCard ? (
-            <div className="reveal__one">
-              <button
-                type="button"
-                className={`drawcard drawcard--${nextCard.tier}${revealed === result.cards.length - 1 ? " is-final" : ""} is-current`}
-                data-pattern={item.pattern}
-                aria-label={`${nextCard.name}, ${TIER_WORD[nextCard.tier]}, ${STAGE_WORD[nextCard.stage] ?? nextCard.stage}, ${nextCard.isNew ? "neu" : "Duplikat"}, aufdecken`}
-                onClick={() => setRevealed((value) => value + 1)}
-              >
-                <span className="drawcard__tier">{TIER_WORD[nextCard.tier]}</span>
-                <strong className="drawcard__name">{nextCard.name}</strong>
-                <span className="drawcard__stage">{STAGE_WORD[nextCard.stage] ?? nextCard.stage}</span>
-                <span className={`drawcard__flag${nextCard.isNew ? " is-new" : ""}`}>
-                  {nextCard.isNew ? "Neu" : "Duplikat"}
-                </span>
-                {nextCard.timeMinutes !== null ? (
-                  <span className="drawcard__time">{nextCard.timeMinutes} Min.</span>
-                ) : null}
-              </button>
-              <button
-                type="button"
-                className="btn reveal__next"
-                onClick={() => setRevealed((value) => value + 1)}
-              >
-                Nächste Karte
-              </button>
+          {!done && result.cards[revealed] ? (
+            <>
+              <RevealBand
+                key={`${result.serial}-${revealed}`}
+                target={result.cards[revealed]}
+                fillers={fillers}
+                variant="phone"
+                runKey={`${result.serial}-${revealed}`}
+                holdMs={revealed === result.cards.length - 1 ? BAND_FINAL_HOLD_MS : BAND_HOLD_MS}
+                onTick={handleTick}
+                onSnap={handleSnap}
+                onDone={handleDone}
+              />
               <p className="reveal__marks" aria-hidden>
                 {result.cards.map((card, markIndex) => (
-                  <i key={`${card.recipeId}-${markIndex}`} className={markIndex < revealed ? "is-open" : ""} />
+                  <i
+                    key={`${card.recipeId}-${markIndex}`}
+                    className={markIndex <= revealed ? "is-open" : ""}
+                  />
                 ))}
               </p>
-            </div>
+            </>
           ) : (
             <>
-              <ul className="reveal__grid">
+              <ul className="reveal__fan">
                 {result.cards.map((card, cardIndex) => (
-                  <li key={`${card.recipeId}-${cardIndex}`} className={`minicard minicard--${card.tier}`}>
-                    <span>{TIER_WORD[card.tier]}</span>
-                    <strong>{card.name}</strong>
-                    <span>{card.isNew ? "Neu" : "Duplikat"}</span>
+                  <li
+                    key={`${card.recipeId}-${cardIndex}`}
+                    className={cardIndex === result.cards.length - 1 ? "is-final" : ""}
+                  >
+                    <button
+                      type="button"
+                      className="reveal__fanbtn"
+                      onClick={() => setSheetCard(card)}
+                      aria-label={`${card.name} ansehen`}
+                    >
+                      <DishCard card={card} variant="fan" />
+                    </button>
                   </li>
                 ))}
               </ul>
+              <p className="reveal__hint">Tippe eine Karte für Zutaten und Aktionen.</p>
               <div className="reveal__summary">
                 <p>
                   {result.newCount} neue Karten · {result.addedIngredients} Zutaten in der Einkaufsliste
@@ -491,6 +534,8 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
           </span>
         ))}
       </div>
+
+      {sheetCard ? <DishSheet card={sheetCard} onClose={() => setSheetCard(null)} /> : null}
     </div>
   );
 }

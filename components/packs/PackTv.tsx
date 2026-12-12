@@ -1,28 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { PackSessionState } from "@/lib/packs/session";
+import type { PackCardView } from "@/lib/packs/cards";
+import { bandGlanz, bandSnap, bandTick } from "@/components/familieparty/klang-spiel";
+import { BAND_FINAL_HOLD_MS, BAND_HOLD_MS } from "@/lib/packs/band";
 import PackFoil from "./PackFoil";
+import DishCard from "./DishCard";
+import RevealBand from "./RevealBand";
 
-const TIER_WORD: Record<string, string> = {
-  bronze: "Bronze",
-  silber: "Silber",
-  gold: "Gold",
-  prisma: "Prisma",
-};
+const TIER_INDEX = { bronze: 0, silber: 1, gold: 2, prisma: 3 } as const;
 
-const STAGE_WORD: Record<string, string> = {
-  alltag: "Alltag",
-  beliebt: "Beliebt",
-  besonders: "Besonders",
-  festessen: "Festessen",
-  gold: "Goldstück",
-};
+/** Ton ist an, außer jemand hat ihn im Gerät ausgeschaltet. */
+function tonErlaubt(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const roh = window.localStorage.getItem("fp:feedback:pad");
+    if (!roh) return true;
+    return (JSON.parse(roh) as { ton?: unknown }).ton !== false;
+  } catch {
+    return true;
+  }
+}
 
-/** Der TV zeigt dasselbe Pack; der Riss kommt live vom Handy. */
-export default function PackTv({ code }: { code: string }) {
+/**
+ * Der TV zeigt dasselbe Band, groß, mit derselben Taktung. Die Karten
+ * kommen live vom Handy; die Füllkarten stammen aus der Pack-Bibliothek,
+ * damit alle Seltenheiten im Band liegen.
+ */
+export default function PackTv({
+  code,
+  fillers,
+}: {
+  code: string;
+  fillers: PackCardView[];
+}) {
   const [state, setState] = useState<PackSessionState | null>(null);
   const [gone, setGone] = useState(false);
+  const [fan, setFan] = useState(false);
 
   useEffect(() => {
     let source: EventSource | null = null;
@@ -60,7 +75,7 @@ export default function PackTv({ code }: { code: string }) {
         .then((response) => (response.ok ? response.json() : null))
         .then((payload) => {
           if (!payload) {
-            if (alive && !state) setGone(true);
+            if (alive) setGone(true);
             return;
           }
           apply(payload as PackSessionState);
@@ -75,48 +90,90 @@ export default function PackTv({ code }: { code: string }) {
     };
   }, [code]);
 
+  const cards = state?.cards ?? [];
+  const current = cards[cards.length - 1] ?? null;
+  const last = cards.length >= 7;
+
+  useEffect(() => {
+    if (cards.length < 7) setFan(false);
+  }, [cards.length]);
+
+  const handleTick = useCallback((card: PackCardView) => {
+    if (tonErlaubt()) bandTick(TIER_INDEX[card.tier]);
+  }, []);
+
+  const handleSnap = useCallback((card: PackCardView) => {
+    if (tonErlaubt()) bandSnap(TIER_INDEX[card.tier]);
+  }, []);
+
+  const handleDone = useCallback(() => {
+    if (cards.length >= 7) {
+      if (tonErlaubt()) bandGlanz(3);
+      setFan(true);
+    }
+  }, [cards.length]);
+
   if (!state) {
     return (
       <main className="packtv">
-        <p className="packtv__wait">{gone ? "Dieser TV-Code ist nicht mehr offen." : "Warte auf das Handy …"}</p>
+        <p className="packtv__wait">
+          {gone ? "Dieser TV-Code ist nicht mehr offen." : "Warte auf das Handy …"}
+        </p>
       </main>
     );
   }
 
-  const progress = state.progress ?? 0;
-  const percent = Math.round(progress * 100);
-  const cards = state.cards ?? [];
-  const notches = state.notches ?? 0;
-  // Wie am Handy: die Lasche bleibt mit ihrer Unterkante an der Risslinie.
-  const flapShift = Math.max(0, progress * 100 - 34) * (100 / 30);
+  if (current) {
+    if (fan) {
+      return (
+        <main className="packtv" data-tier={current.tier} data-phase="karten">
+          <header className="packtv__head">
+            <p className="packtv__kicker">Rezept-Kisten</p>
+            <h1 className="packtv__title">Alle sieben Karten</h1>
+          </header>
+          <ul className="packtv__fan">
+            {cards.map((card, index) => (
+              <li
+                key={`${card.recipeId}-${index}`}
+                className={index === cards.length - 1 ? "is-final" : ""}
+              >
+                <DishCard card={card} variant="fan" />
+              </li>
+            ))}
+          </ul>
+        </main>
+      );
+    }
 
-  if (cards.length > 0) {
-    const current = cards[cards.length - 1];
     return (
       <main className="packtv" data-tier={current.tier} data-phase="karten">
         <header className="packtv__head">
           <p className="packtv__kicker">Rezept-Kisten</p>
           <h1 className="packtv__title">Karte {cards.length} von 7</h1>
         </header>
-
-        <section className="packtv__reveal" aria-live="polite" aria-label="Aufgedeckte Karte">
-          <article className={`packtv__drawcard packtv__drawcard--${current.tier}`}>
-            <span className="packtv__drawtier">{TIER_WORD[current.tier] ?? current.tier}</span>
-            <strong className="packtv__drawname">{current.name}</strong>
-            <span className="packtv__drawstage">{STAGE_WORD[current.stage] ?? current.stage}</span>
-            <span className={`packtv__drawflag${current.isNew ? " is-new" : ""}`}>
-              {current.isNew ? "Neu" : "Duplikat"}
-            </span>
-          </article>
-          <p className="packtv__marks" aria-hidden>
-            {Array.from({ length: 7 }, (_, mark) => (
-              <i key={mark} className={mark < cards.length ? "is-open" : ""} />
-            ))}
-          </p>
-        </section>
+        <RevealBand
+          key={`${state.code}-${cards.length}`}
+          target={current}
+          fillers={fillers.length > 0 ? fillers : cards}
+          variant="tv"
+          runKey={`${state.code}-${cards.length}`}
+          holdMs={last ? BAND_FINAL_HOLD_MS : BAND_HOLD_MS}
+          onTick={handleTick}
+          onSnap={handleSnap}
+          onDone={handleDone}
+        />
+        <p className="packtv__marks" aria-hidden>
+          {Array.from({ length: 7 }, (_, mark) => (
+            <i key={mark} className={mark < cards.length ? "is-open" : ""} />
+          ))}
+        </p>
       </main>
     );
   }
+
+  const progress = state.progress ?? 0;
+  const percent = Math.round(progress * 100);
+  const notches = state.notches ?? 0;
 
   return (
     <main className="packtv" data-tier={state.tier} data-phase={state.phase}>

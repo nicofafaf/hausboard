@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PackTv from "@/components/packs/PackTv";
+import { loadPackLibrary } from "@/lib/packs/store";
+import type { PackCardView } from "@/lib/packs/cards";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Packs · TV · HausBoard" };
@@ -44,5 +46,26 @@ export default async function PackTvPage({
     );
   }
 
-  return <PackTv code={code} />;
+  const library = await loadPackLibrary();
+  const fillers: PackCardView[] = library.items.flatMap((item) =>
+    item.cards.map((card) => ({
+      recipeId: card.recipeId,
+      name: card.name,
+      stage: card.stage,
+      tier: item.tier,
+      isNew: false,
+      duplicate: true,
+      timeMinutes: card.timeMinutes,
+      category: card.category,
+      categoryId: card.categoryId,
+      accent: card.accent,
+      garnishIndex: card.garnishIndex,
+      hash: card.hash,
+      ingredients: [],
+      portions: 4,
+      serial: card.serial,
+    })),
+  );
+
+  return <PackTv code={code} fillers={fillers} />;
 }

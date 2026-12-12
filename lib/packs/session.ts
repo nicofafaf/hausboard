@@ -7,17 +7,11 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db";
 import { isPackTier, type PackTier } from "./tiers";
+import { cardLookFromName, type PackCardView } from "./cards";
 
 export type PackPhase = "zu" | "riss" | "offen";
 
-export interface PackSessionCard {
-  recipeId: string;
-  name: string;
-  stage: string;
-  tier: PackTier;
-  isNew: boolean;
-  duplicate: boolean;
-}
+export interface PackSessionCard extends PackCardView {}
 
 export interface PackSessionState {
   code: string;
@@ -79,14 +73,56 @@ export function packSessionCards(value: unknown): PackSessionCard[] {
     .filter((card): card is Record<string, unknown> => typeof card === "object" && card !== null)
     .filter((card) => typeof card.name === "string" && typeof card.recipeId === "string")
     .slice(0, PACK_SESSION_MAX_CARDS)
-    .map((card) => ({
-      recipeId: String(card.recipeId).slice(0, 80),
-      name: String(card.name).slice(0, 120),
-      stage: String(card.stage ?? "alltag").slice(0, 40),
-      tier: (typeof card.tier === "string" && isPackTier(card.tier) ? card.tier : "bronze") as PackTier,
-      isNew: card.isNew !== false,
-      duplicate: card.duplicate === true,
-    }));
+    .map((card) => {
+      const recipeId = String(card.recipeId).slice(0, 80);
+      const name = String(card.name).slice(0, 120);
+      const look = cardLookFromName({ recipeId, name });
+      const ingredients = Array.isArray(card.ingredients)
+        ? card.ingredients
+            .filter(
+              (entry): entry is Record<string, unknown> =>
+                typeof entry === "object" && entry !== null,
+            )
+            .filter((entry) => typeof entry.name === "string")
+            .slice(0, 12)
+            .map((entry) => ({
+              name: String(entry.name).slice(0, 80),
+              quantity:
+                typeof entry.quantity === "string" ? entry.quantity.slice(0, 40) : null,
+            }))
+        : [];
+      const portions =
+        typeof card.portions === "number" && card.portions > 0 && card.portions <= 12
+          ? Math.round(card.portions)
+          : 4;
+      return {
+        recipeId,
+        name,
+        stage: String(card.stage ?? "alltag").slice(0, 40),
+        tier: (typeof card.tier === "string" && isPackTier(card.tier) ? card.tier : "bronze") as PackTier,
+        isNew: card.isNew !== false,
+        duplicate: card.duplicate === true,
+        timeMinutes: typeof card.timeMinutes === "number" ? card.timeMinutes : null,
+        category:
+          typeof card.category === "string" && card.category
+            ? card.category.slice(0, 60)
+            : look.category,
+        categoryId:
+          typeof card.categoryId === "string" && card.categoryId
+            ? card.categoryId.slice(0, 40)
+            : look.categoryId,
+        accent:
+          typeof card.accent === "string" && card.accent
+            ? card.accent.slice(0, 20)
+            : look.accent,
+        garnishIndex:
+          typeof card.garnishIndex === "number" ? card.garnishIndex : look.garnishIndex,
+        hash: typeof card.hash === "number" ? card.hash : look.hash,
+        ingredients,
+        portions,
+        serial: typeof card.serial === "string" ? card.serial.slice(0, 40) : "",
+      };
+    });
 }
 
 export function packSessionToState(row: PackSessionRow): PackSessionState {

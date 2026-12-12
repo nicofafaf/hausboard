@@ -1,0 +1,83 @@
+.dev {
+  min-height: 100vh;
+  padding: 24px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.dev h1 {
+  margin: 0 0 8px;
+  font-family: Georgia, serif;
+  font-size: 26px;
+}
+
+.dev h2 {
+  margin: 24px 0 8px;
+  color: #c9a227;
+  font-size: 18px;
+}
+
+.dev p {
+  margin: 0 0 16px;
+}
+
+.dev__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.dev__cell {
+  display: grid;
+  gap: 6px;
+}
+
+.dev__art {
+  height: 140px;
+  overflow: hidden;
+  border: 1px solid rgba(242, 239, 233, 0.12);
+  border-radius: 8px;
+  background: #12151a;
+}
+
+.dev__art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dev__label {
+  font-size: 12px;
+  color: rgba(242, 239, 233, 0.8);
+}
+
+.dev__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.dev__card {
+  height: 360px;
+}
+
+.dev__same {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  max-width: 560px;
+}
+
+.dev__same .dev__art {
+  height: 240px;
+}
+
+.dev__code {
+  margin-top: 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(242, 239, 233, 0.6);
+  white-space: pre-wrap;
+}

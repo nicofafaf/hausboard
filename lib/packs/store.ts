@@ -10,6 +10,12 @@ import { classifyStage, type DrawRecipe } from "../wochenpack/stages";
 import type { StageId } from "../wochenpack/stages";
 import { seriesForTier, tierForStage, type CatalogEntry } from "./series";
 import {
+  cardLookFromName,
+  ingredientQuantity,
+  portionsFromText,
+  type PackCardView,
+} from "./cards";
+import {
   PACK_SERIES_SIZE,
   PACK_TIERS,
   PACK_TIER_BY_ID,
@@ -34,6 +40,12 @@ export interface PackSeriesCard {
   stage: StageId;
   timeMinutes: number | null;
   owned: boolean;
+  category: string;
+  categoryId: string;
+  accent: string;
+  garnishIndex: number;
+  hash: number;
+  serial: string;
 }
 
 export interface PackLibraryItem {
@@ -60,15 +72,8 @@ export interface PackLibraryView {
   totalOwned: number;
 }
 
-export interface DrawnPackCard {
-  recipeId: string;
-  name: string;
-  stage: StageId;
-  tier: PackTier;
-  timeMinutes: number | null;
+export interface DrawnPackCard extends PackCardView {
   costCents: number | null;
-  isNew: boolean;
-  duplicate: boolean;
 }
 
 export interface OpenedPack {
@@ -87,7 +92,14 @@ export interface OpenedPack {
 interface RecipeRow extends DrawRecipe {
   id: string;
   name: string;
-  ingredients?: { name: string }[];
+  normal: string;
+  ingredients?: {
+    name: string;
+    amount: number | null;
+    unit: string | null;
+    quantityText: string | null;
+    sortOrder: number;
+  }[];
   collection: { firstDrawnAt: Date; lastDrawnAt: Date; drawCount: number } | null;
 }
 
@@ -101,7 +113,11 @@ async function loadRecipes(): Promise<RecipeRow[]> {
       timeMinutes: true,
       costCents: true,
       tags: true,
-      ingredients: { select: { name: true } },
+      normal: true,
+      ingredients: {
+        select: { name: true, amount: true, unit: true, quantityText: true, sortOrder: true },
+        orderBy: { sortOrder: "asc" },
+      },
       collection: { select: { firstDrawnAt: true, lastDrawnAt: true, drawCount: true } },
     },
     orderBy: { name: "asc" },
@@ -129,15 +145,27 @@ export async function loadPackLibrary(): Promise<PackLibraryView> {
   const catalog = toCatalog(rows);
   const ownedByRecipe = new Map(rows.map((row) => [row.id, Boolean(row.collection)]));
 
+  const rowById = new Map(rows.map((row) => [row.id, row]));
   const items = PACK_TIERS.map((tier) => {
     const series = seriesForTier(catalog, tier.id, weekKey);
-    const cards: PackSeriesCard[] = series.map((entry) => ({
-      recipeId: entry.id,
-      name: entry.name,
-      stage: entry.stage,
-      timeMinutes: entry.timeMinutes,
-      owned: ownedByRecipe.get(entry.id) ?? false,
-    }));
+    const cards: PackSeriesCard[] = series.map((entry, cardIndex) => {
+      const row = rowById.get(entry.id);
+      const look = cardLookFromName({
+        recipeId: entry.id,
+        name: entry.name,
+        group: row?.group,
+        tags: row?.tags,
+      });
+      return {
+        recipeId: entry.id,
+        name: entry.name,
+        stage: entry.stage,
+        timeMinutes: entry.timeMinutes,
+        owned: ownedByRecipe.get(entry.id) ?? false,
+        ...look,
+        serial: `${packSerial(tier.id, weekKey)}-${String(cardIndex + 1).padStart(2, "0")}`,
+      };
+    });
     const owned = cards.filter((card) => card.owned).length;
     const lastOpened = rows
       .filter((row) => cards.some((card) => card.recipeId === row.id) && row.collection)
@@ -215,15 +243,29 @@ export async function openPack(input: {
     });
     const entry = weightedPick(series, weights, random);
     const isFirstTime = !owned.has(entry.id) && !drawnInPack.has(entry.id);
+    const row = byId.get(entry.id);
+    const look = cardLookFromName({
+      recipeId: entry.id,
+      name: entry.name,
+      group: row?.group,
+      tags: row?.tags,
+    });
     drawn.push({
       recipeId: entry.id,
       name: entry.name,
       stage: entry.stage,
       tier,
       timeMinutes: entry.timeMinutes,
-      costCents: byId.get(entry.id)?.costCents ?? null,
+      costCents: row?.costCents ?? null,
       isNew: isFirstTime,
       duplicate: !isFirstTime,
+      ...look,
+      ingredients: (row?.ingredients ?? []).map((ingredient) => ({
+        name: ingredient.name,
+        quantity: ingredientQuantity(ingredient),
+      })),
+      portions: portionsFromText(row?.normal),
+      serial: `${packSerial(tier, weekKey)}-${String(index + 1).padStart(2, "0")}`,
     });
     drawnInPack.add(entry.id);
     if (isFirstTime) owned.add(entry.id);
@@ -241,16 +283,16 @@ export async function openPack(input: {
     timeMinutes: row.timeMinutes,
     costCents: row.costCents,
     tags: row.tags,
-    normal: "",
+    normal: row.normal,
     lowCarb: "",
     keto: "",
     hint: "",
     ingredients: (row.ingredients ?? []).map((ingredient) => ({
       name: ingredient.name,
-      amount: null,
-      unit: null,
-      quantityText: null,
-      raw: ingredient.name,
+      amount: ingredient.amount,
+      unit: ingredient.unit,
+      quantityText: ingredient.quantityText,
+      raw: ingredient.quantityText ?? ingredient.name,
     })),
   }));
   const ingredients = aggregateIngredients(recipeRecords);

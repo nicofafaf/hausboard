@@ -106,6 +106,15 @@ export async function POST(
         tier?: unknown;
         isNew?: unknown;
         duplicate?: unknown;
+        timeMinutes?: unknown;
+        category?: unknown;
+        categoryId?: unknown;
+        accent?: unknown;
+        garnishIndex?: unknown;
+        hash?: unknown;
+        ingredients?: unknown;
+        portions?: unknown;
+        serial?: unknown;
       }[])
         .filter((card) => typeof card?.name === "string" && typeof card?.recipeId === "string")
         .slice(0, 7)
@@ -116,6 +125,24 @@ export async function POST(
           tier: typeof card.tier === "string" && isPackTier(card.tier) ? card.tier : ("bronze" as const),
           isNew: card.isNew !== false,
           duplicate: card.duplicate === true,
+          timeMinutes: typeof card.timeMinutes === "number" ? card.timeMinutes : null,
+          category: typeof card.category === "string" ? card.category.slice(0, 60) : "",
+          categoryId: typeof card.categoryId === "string" ? card.categoryId.slice(0, 40) : "",
+          accent: typeof card.accent === "string" ? card.accent.slice(0, 20) : "",
+          garnishIndex: typeof card.garnishIndex === "number" ? card.garnishIndex : 0,
+          hash: typeof card.hash === "number" ? card.hash : 0,
+          ingredients: Array.isArray(card.ingredients)
+            ? (card.ingredients as { name?: unknown; quantity?: unknown }[])
+                .filter((entry) => typeof entry?.name === "string")
+                .slice(0, 12)
+                .map((entry) => ({
+                  name: String(entry.name).slice(0, 80),
+                  quantity:
+                    typeof entry.quantity === "string" ? entry.quantity.slice(0, 40) : null,
+                }))
+            : [],
+          portions: typeof card.portions === "number" ? card.portions : 4,
+          serial: typeof card.serial === "string" ? card.serial.slice(0, 40) : "",
         }))
     : undefined;
 
