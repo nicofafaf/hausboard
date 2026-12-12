@@ -2589,6 +2589,14 @@ body:has(.stage) .footer {
   font-weight: 600;
 }
 
+/* Auf 720er-TVs ist die Bühne selbst der ganze Pool; die Zusatzbereiche
+   darunter würden sonst eine zweite Bildschirmhöhe erzwingen. */
+@media (max-height: 760px) and (min-width: 901px) {
+  .stagepage__more {
+    display: none;
+  }
+}
+
 @media (max-width: 720px) {
   .stagepage__quick {
     grid-template-columns: 1fr;
