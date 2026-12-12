@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import {
+  TV_STAGES,
+  TV_STAGE_TTL_MS,
+  isTvStage,
+  tvStageFresh,
+  tvStageState,
+} from "./buehne";
+
+const NOW = Date.UTC(2026, 11, 12, 18, 0, 0);
+
+describe("TV-Bühne", () => {
+  it("kennt genau fünf Zustände", () => {
+    expect(TV_STAGES).toEqual(["heute", "essen", "haushalt", "spiele", "pause"]);
+    for (const stage of TV_STAGES) expect(isTvStage(stage)).toBe(true);
+    expect(isTvStage("film")).toBe(false);
+    expect(isTvStage(null)).toBe(false);
+  });
+
+  it("verfällt nach 30 Minuten", () => {
+    expect(tvStageFresh(new Date(NOW - TV_STAGE_TTL_MS + 1000), NOW)).toBe(true);
+    expect(tvStageFresh(new Date(NOW - TV_STAGE_TTL_MS), NOW)).toBe(false);
+    expect(tvStageFresh(NOW - 60_000, NOW)).toBe(true);
+  });
+
+  it("zeigt ohne Zeile Heute", () => {
+    expect(tvStageState(null, NOW)).toEqual({ stage: "heute", updatedAt: 0, fresh: false });
+  });
+
+  it("gibt einen frischen Zustand unverändert zurück", () => {
+    const state = tvStageState({ stage: "spiele", updatedAt: new Date(NOW - 5000) }, NOW);
+    expect(state.stage).toBe("spiele");
+    expect(state.fresh).toBe(true);
+    expect(state.updatedAt).toBe(NOW - 5000);
+  });
+
+  it("fällt nach 30 Minuten auf Heute zurück", () => {
+    const state = tvStageState({ stage: "pause", updatedAt: new Date(NOW - TV_STAGE_TTL_MS - 1) }, NOW);
+    expect(state.stage).toBe("heute");
+    expect(state.fresh).toBe(false);
+  });
+
+  it("ignoriert einen unbekannten Zustand", () => {
+    expect(tvStageState({ stage: "film", updatedAt: new Date(NOW) }, NOW).stage).toBe("heute");
+  });
+});

@@ -1,0 +1,151 @@
+/*
+ * TV-Bühne: ein Grund, ein Lichtkegel, eine Sache. Farben nur #0b0d10,
+ * #c9a227 und #f2efe9. Kein Glas, kein Neon, keine Bilder.
+ */
+
+.tvb {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  background:
+    radial-gradient(
+      58% 52% at 50% 46%,
+      rgba(242, 239, 233, 0.13),
+      rgba(242, 239, 233, 0.04) 52%,
+      transparent 74%
+    ),
+    #0b0d10;
+  color: #f2efe9;
+}
+
+/* Weicher Lichtkegel: ein zweiter, engerer Ring auf der Mitte. */
+.tvb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    34% 30% at 50% 46%,
+    rgba(242, 239, 233, 0.1),
+    transparent 70%
+  );
+}
+
+.tvb__scene {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  padding: clamp(28px, 5vh, 56px) clamp(28px, 5vw, 72px);
+  animation: tvb-einzug 700ms cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+
+.tvb__view {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(12px, 2.4vh, 28px);
+  min-height: 0;
+  text-align: center;
+}
+
+.tvb__kicker {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #c9a227;
+}
+
+.tvb__main {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.tvb__title {
+  margin: 0;
+  max-width: 20ch;
+  font-family: var(--font-head);
+  font-size: clamp(56px, 7.4vw, 128px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.tvb__title--dish {
+  font-size: clamp(44px, 5.4vw, 96px);
+}
+
+.tvb__hint {
+  margin: 0;
+  font-size: clamp(28px, 2.2vw, 36px);
+  line-height: 1.3;
+  color: rgba(242, 239, 233, 0.66);
+}
+
+.tvb__dish {
+  display: grid;
+  justify-items: center;
+  gap: clamp(16px, 3vh, 36px);
+  min-height: 0;
+}
+
+.tvb__art {
+  width: min(38vh, 380px);
+  height: auto;
+}
+
+.tvb__list {
+  display: grid;
+  gap: clamp(10px, 1.8vh, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(34px, 3.4vw, 56px);
+  line-height: 1.2;
+}
+
+.tvb__listitem {
+  display: block;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.tvb__bullet {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 16px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: #c9a227;
+}
+
+.tvb__clock {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(120px, 17vw, 260px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes tvb-einzug {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvb__scene {
+    animation: none;
+  }
+}

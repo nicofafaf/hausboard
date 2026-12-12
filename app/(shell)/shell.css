@@ -6108,8 +6108,8 @@ body:has(.tvrev) {
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto auto minmax(0, 1fr);
-  gap: 8px;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  gap: 6px;
   height: 100dvh;
   padding: 10px 12px calc(84px + env(safe-area-inset-bottom));
   overflow: hidden;
@@ -6120,7 +6120,7 @@ body:has(.tvrev) {
 /* Held: warmes Licht fällt über den geprägten Grundriss. */
 .start__hero {
   position: relative;
-  height: 160px;
+  height: 128px;
   min-height: 0;
   overflow: hidden;
   border: 1px solid rgba(201, 162, 39, 0.28);
@@ -6197,6 +6197,56 @@ body:has(.tvrev) {
 }
 
 /* Drei wischbare Streifen: eine Karte pro Bild, Punkte darunter. */
+/* „Am TV zeigen“: fünf Knöpfe, je mindestens 44 px hoch. */
+.start__tv {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 44px;
+}
+
+.start__tvlabel {
+  flex: 0 0 auto;
+  width: 62px;
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 233, 0.55);
+}
+
+.start__tvrow {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 0;
+}
+
+.start__tvbtn {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: 12px;
+  background: rgba(242, 239, 233, 0.04);
+  color: #f2efe9;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.start__tvbtn.is-on {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.16);
+}
+
+.start__tvbtn:disabled {
+  opacity: 0.6;
+}
+
 .start__strips {
   display: grid;
   grid-template-rows: repeat(3, minmax(0, 1fr));

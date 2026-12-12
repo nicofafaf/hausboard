@@ -95,19 +95,11 @@ function wasteWhen(daysUntil: number): string {
 }
 
 /**
- * Der wichtigste offene Punkt in Klartext: überfällig, dann Müll, dann heute,
- * dann Bestätigungen, dann Einkauf. Immer ein Satz, nie eine leere Zeile.
+ * Der wichtigste offene Punkt in Klartext: Termin heute oder morgen zuerst,
+ * dann überfällig, dann heute, dann Bestätigungen, dann Einkauf. So kommt
+ * „Müll raus“ durch, wenn er wirklich dran ist – nicht der längste Text.
  */
 export function startHero(input: StartInput): StartHero {
-  const overdue = input.tasks.find((task) => task.overdue);
-  if (overdue) {
-    return {
-      title: overdue.title,
-      hint: `${overdue.areaName} · überfällig`,
-      href: `/meine#aufgabe-${overdue.id}`,
-    };
-  }
-
   if (input.waste.daysUntil !== null && input.waste.daysUntil <= 1) {
     return {
       title: "Müll raus",
@@ -115,6 +107,15 @@ export function startHero(input: StartInput): StartHero {
         ? `${input.waste.label} · ${wasteWhen(input.waste.daysUntil)}`
         : wasteWhen(input.waste.daysUntil),
       href: "/muell",
+    };
+  }
+
+  const overdue = input.tasks.find((task) => task.overdue);
+  if (overdue) {
+    return {
+      title: overdue.title,
+      hint: `${overdue.areaName} · überfällig`,
+      href: `/meine#aufgabe-${overdue.id}`,
     };
   }
 

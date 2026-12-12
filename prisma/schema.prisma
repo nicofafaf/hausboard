@@ -796,6 +796,19 @@ model PackSession {
   @@index([updatedAt])
 }
 
+/// Was die TV-Bühne zeigt: genau ein Zustand je Haushalt, vom Handy gesetzt.
+/// Der Stand liegt in der Datenbank, damit er einen Neustart übersteht; nach
+/// 30 Minuten ohne Wechsel gilt er als alt und die Bühne zeigt wieder „Heute“.
+model TvStage {
+  id        String   @id @default("haushalt")
+  /// heute | essen | haushalt | spiele | pause
+  stage     String   @default("heute")
+  /// Wer den Zustand gesetzt hat; null bei der Voreinstellung.
+  setBy     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
 model OnUseRequest {
   id                  String    @id @default(cuid())
   taskId              String

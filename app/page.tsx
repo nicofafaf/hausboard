@@ -5,41 +5,23 @@ import BottomNav from "@/components/shell/BottomNav";
 import CountUp from "@/components/shell/CountUp";
 import HousePlan from "@/components/shell/HousePlan";
 import StartCarousel from "@/components/shell/StartCarousel";
+import TvStageButtons from "@/components/tv/TvStageButtons";
 import GuestHome from "@/components/guest/GuestHome";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
-import { canSeeTasks } from "@/lib/access";
 import { now } from "@/lib/clock";
-import { addDays, todayKey, weekKeyOf } from "@/lib/date";
-import { GAMES, GAME_IDS } from "@/lib/games/types";
-import { runningRooms } from "@/lib/games/runtime";
-import { buildTodayView } from "@/lib/haushalt/board";
-import { buildMyTasks } from "@/lib/haushalt/meine";
-import { buildWasteView } from "@/lib/haushalt/waste";
-import {
-  listPendingConfirmations,
-  listShoppingItems,
-  listWasteConfirmations,
-  listWasteExceptions,
-  listWasteSchedules,
-  loadSnapshot,
-} from "@/lib/repo";
+import { todayKey } from "@/lib/date";
 import { navFor } from "@/lib/shell/nav";
+import { loadStartData } from "@/lib/shell/start-data";
 import { formatDayContext } from "@/lib/shell/today";
-import {
-  startHero,
-  startStrips,
-  startTiles,
-  weekdayName,
-  type StartInput,
-} from "@/lib/shell/start";
-import { getActiveWeekPack } from "@/lib/wochenpack/store";
+import { startHero, startStrips, startTiles, weekdayName } from "@/lib/shell/start";
 
 export const dynamic = "force-dynamic";
 
 /**
  * Startbild „Heute“: warmes Licht über dem geprägten Grundriss, darunter vier
- * Kacheln und drei wischbare Streifen. Kein Scrollen der Seite.
+ * Kacheln, der Streifen „Am TV zeigen“ und drei wischbare Streifen. Kein
+ * Scrollen der Seite.
  */
 export default async function TodayStartPage() {
   const viewer = await getViewer();
@@ -49,58 +31,7 @@ export default async function TodayStartPage() {
   if (viewer.role === "GUEST") return <GuestHome name={viewer.name} photo={viewer.photo} />;
 
   const dayKey = todayKey();
-  const snapshot = await loadSnapshot(dayKey);
-  const showTasks = canSeeTasks(viewer);
-  const view = buildTodayView(snapshot, showTasks ? viewer.personId : "");
-  const mine = showTasks ? buildMyTasks(snapshot, viewer.personId, dayKey) : null;
-  const waste = buildWasteView(
-    await listWasteSchedules(),
-    dayKey,
-    await listWasteConfirmations(addDays(dayKey, -7), addDays(dayKey, 1)),
-    await listWasteExceptions(),
-  );
-  const pending = showTasks ? await listPendingConfirmations(viewer.personId) : [];
-  const mealPack = await getActiveWeekPack(weekKeyOf(dayKey));
-  const running = runningRooms()[0] ?? null;
-  const shopping = await listShoppingItems();
-  const shoppingOpen = shopping.filter((item) => !item.done).length;
-
-  // Drei Aufgaben, jede genau einmal: überfällig zuerst, dann heute, dann Woche.
-  const tasks = mine
-    ? [...mine.overdue, ...mine.today, ...mine.week]
-        .filter((task, index, all) => all.findIndex((entry) => entry.id === task.id) === index)
-        .slice(0, 5)
-    : [];
-
-  const nextWaste = waste.nextPickups[0] ?? null;
-  const mealOpen = mealPack ? Math.max(0, 7 - mealPack.revealedCount) : 7;
-  const meals = mealPack
-    ? mealPack.cards
-        .filter((card) => card.drawIndex < mealPack.revealedCount)
-        .map((card) => ({ name: card.recipe.name, dayIndex: card.dayIndex }))
-    : [];
-
-  const input: StartInput = {
-    dayKey,
-    tasks: tasks.map((task) => ({
-      id: task.id,
-      title: task.title,
-      areaName: task.areaName,
-      overdue: task.overdue,
-    })),
-    tasksOpen: mine?.openCount ?? 0,
-    waste: {
-      label: nextWaste ? nextWaste.label : null,
-      daysUntil: nextWaste ? nextWaste.daysUntil : null,
-    },
-    pendingCount: pending.length,
-    shoppingOpen,
-    mealOpen,
-    meals,
-    running: running ? { title: GAMES[running.game].title, round: running.round } : null,
-    gameCount: GAME_IDS.length,
-  };
-
+  const { input } = await loadStartData(viewer);
   const hero = startHero(input);
   const tiles = startTiles(input);
   const strips = startStrips(input);
@@ -144,6 +75,8 @@ export default async function TodayStartPage() {
           </Link>
         ))}
       </div>
+
+      <TvStageButtons />
 
       <div className="start__strips">
         {strips.map((strip) => (

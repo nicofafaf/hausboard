@@ -36,11 +36,22 @@ describe("Startbild-Logik", () => {
     expect(dayShort(7)).toBe("Mo");
   });
 
-  it("nimmt überfällige Aufgaben vor allem anderen", () => {
+  it("nimmt den Termin heute vor einer überfälligen Aufgabe", () => {
     const hero = startHero(
       input({
         tasks: [{ id: "a", title: "Bad putzen", areaName: "Bad", overdue: true }],
         waste: { label: "Gelber Sack", daysUntil: 0 },
+      }),
+    );
+    expect(hero.title).toBe("Müll raus");
+    expect(hero.href).toBe("/muell");
+  });
+
+  it("nimmt eine überfällige Aufgabe, wenn kein Termin ansteht", () => {
+    const hero = startHero(
+      input({
+        tasks: [{ id: "a", title: "Bad putzen", areaName: "Bad", overdue: true }],
+        waste: { label: "Gelber Sack", daysUntil: 4 },
       }),
     );
     expect(hero.title).toBe("Bad putzen");
