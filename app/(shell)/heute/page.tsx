@@ -8,6 +8,8 @@ import WasteTeaser from "@/components/waste/WasteTeaser";
 import TaskCard from "@/components/TaskCard";
 import ReminderStrip from "@/components/ui/ReminderStrip";
 import Welcome from "@/components/ui/Welcome";
+import QuickTaskPanel from "@/components/haushalt/QuickTaskPanel";
+import { loadQuickTaskPanel } from "@/lib/quickTask";
 import { buildTodayView } from "@/lib/haushalt/board";
 import { weekPackFor } from "@/lib/haushalt/weekPack";
 import { buildReminderStrip } from "@/lib/push/strip";
@@ -65,6 +67,7 @@ export default async function HeutePage({
   const viewerId = viewer.personId;
   const view = buildTodayView(snapshot, viewerId);
   const mine = buildMyTasks(snapshot, viewerId, dayKey);
+  const quick = await loadQuickTaskPanel(viewerId);
   const people = snapshot.people.filter((person) => person.active);
   const scores = buildScoreBoard(people, await loadScoreEntries(), dayKey);
   const [jokers, notices] = await Promise.all([countJokers(viewerId), listNotices(3)]);
@@ -123,6 +126,8 @@ export default async function HeutePage({
           {jokers > 0 ? ` · ${jokers === 1 ? "1 Joker" : `${jokers} Joker`}` : ""}
         </p>
       </section>
+
+      <QuickTaskPanel {...quick} returnTo="/heute" />
 
       <ReminderCards weekly={weeklyReminder} daily={dailyReminder} />
 

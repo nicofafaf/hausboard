@@ -1,0 +1,115 @@
+/* Eigener Verlauf: eine ruhige Liste, keine Erklärtexte. */
+.myverlauf__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 8px 0 18px;
+}
+
+.myverlauf__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(28px, 5vw, 42px);
+  line-height: 1;
+}
+
+.myverlauf__count {
+  margin: 0;
+  color: rgba(242, 239, 233, 0.52);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.myverlauf__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(242, 239, 233, 0.14);
+}
+
+.myverlauf__row {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(242, 239, 233, 0.1);
+}
+
+.myverlauf__kind {
+  min-width: 82px;
+  padding: 3px 7px;
+  border: 1px solid rgba(242, 239, 233, 0.18);
+  border-radius: 999px;
+  color: rgba(242, 239, 233, 0.62);
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.myverlauf__kind--task {
+  border-color: rgba(201, 162, 39, 0.55);
+  color: #f4e4af;
+}
+
+.myverlauf__kind--confirm {
+  border-color: rgba(123, 191, 154, 0.55);
+  color: #b8dfc8;
+}
+
+.myverlauf__kind--box {
+  border-color: rgba(208, 138, 106, 0.55);
+  color: #efc2ae;
+}
+
+.myverlauf__kind--duel {
+  border-color: rgba(143, 168, 200, 0.6);
+  color: #ccd8e8;
+}
+
+.myverlauf__main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.myverlauf__main strong {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.myverlauf__main small {
+  overflow: hidden;
+  color: rgba(242, 239, 233, 0.54);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.myverlauf__side {
+  display: flex;
+  grid-column: 2;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  color: rgba(242, 239, 233, 0.52);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .myverlauf__title {
+    font-size: 30px;
+  }
+
+  .myverlauf__main strong,
+  .myverlauf__main small {
+    white-space: normal;
+  }
+}

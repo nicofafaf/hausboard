@@ -2,7 +2,7 @@
  * Sitzungen: Cookie + Datenbank. Der Cookie enthält nur ein Zufallstoken,
  * gespeichert wird dessen SHA-256-Hash mit Ablaufdatum.
  *
- * - Familie: 30 Tage, mit „Gerät merken“ 90 Tage, httpOnly, sameSite=lax
+ * - Familie: 30 Tage auf demselben Gerät, httpOnly, sameSite=lax
  * - TV: 6 Monate, damit der Fernseher nicht jede Woche neu angemeldet wird
  * - Gast: 6 Stunden, nie länger als der Gast-Code, endet beim Widerruf
  */
@@ -11,7 +11,6 @@ import { createHash, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { forbidden, redirect } from "next/navigation";
 import {
-  FAMILY_SESSION_MS,
   GUEST_CODE_MS,
   REMEMBERED_SESSION_MS,
   TV_SESSION_MS,
@@ -64,8 +63,7 @@ export async function createFamilySession(
   options: { remember?: boolean; deviceName?: string; userAgent?: string } = {},
 ): Promise<void> {
   const remember = options.remember !== false;
-  const lifetime =
-    role === "TV" ? TV_SESSION_MS : remember ? REMEMBERED_SESSION_MS : FAMILY_SESSION_MS;
+  const lifetime = role === "TV" ? TV_SESSION_MS : REMEMBERED_SESSION_MS;
   const token = randomBytes(32).toString("base64url");
   await prisma.session.create({
     data: {

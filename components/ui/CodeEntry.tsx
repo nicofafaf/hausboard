@@ -134,7 +134,7 @@ export default function CodeEntry({ message }: { message: string | null }) {
             checked={remember}
             onChange={(event) => setRemember(event.target.checked)}
           />
-          <span>Dieses Gerät 90 Tage merken</span>
+          <span>Dieses Gerät 30 Tage merken</span>
         </label>
 
         <div className="code__pad">

@@ -90,7 +90,7 @@ export default function TaskCard({
           ) : null}
           <li className="tag tag--quiet">
             {task.lastCompletedOn
-              ? `zuletzt ${formatDate(task.lastCompletedOn)}`
+              ? `zuletzt ${task.lastCompletedByName ? `${task.lastCompletedByName} · ` : ""}${formatDate(task.lastCompletedOn)}`
               : "noch nie erledigt"}
           </li>
           {task.dueOn ? <li className="tag">fällig {formatDate(task.dueOn)}</li> : null}
@@ -108,6 +108,7 @@ export default function TaskCard({
             {done ? "erledigt" : task.overdue ? "überfällig" : task.statusLabel}
             {task.points > 0 ? ` · ${task.points} Punkte` : ""}
             {task.assigneeName ? ` · ${task.assigneeName}` : ""}
+            {task.lastCompletedByName ? ` · zuletzt ${task.lastCompletedByName}` : ""}
             {task.isOnUse && task.onUseRequestId && !done ? " · angefordert" : ""}
           </span>
         ) : null}

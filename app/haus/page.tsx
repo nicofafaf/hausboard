@@ -1,6 +1,8 @@
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
+import QuickTaskPanel from "@/components/haushalt/QuickTaskPanel";
 import { requirePerson } from "@/lib/auth";
+import { loadQuickTaskPanel } from "@/lib/quickTask";
 import { canGuestSeeFloor, canSeeTasks } from "@/lib/access";
 import { todayKey } from "@/lib/date";
 import { buildHouseView } from "@/lib/haushalt/house";
@@ -31,6 +33,7 @@ export default async function HousePage() {
   const snapshot = await loadSnapshot(dayKey);
   const showPoints = canSeeTasks(viewer);
   const view = buildHouseView(snapshot, showPoints ? viewer.personId : "");
+  const quick = showPoints ? await loadQuickTaskPanel(viewer.personId) : null;
   const people = snapshot.people.filter((person) => person.active);
   const colorById = new Map(
     people.map((person, index) => [person.id, PERSON_COLORS[index % PERSON_COLORS.length]]),
@@ -64,6 +67,8 @@ export default async function HousePage() {
           {showPoints && view.pointsOpen > 0 ? ` · ${view.pointsOpen} Punkte offen` : ""}
         </p>
       </section>
+
+      {quick ? <QuickTaskPanel {...quick} returnTo="/haus" /> : null}
 
       {floors.map((floor) => {
         const done = floor.rooms.reduce((sum, room) => sum + room.doneCount, 0);

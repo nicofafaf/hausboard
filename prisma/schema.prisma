@@ -81,6 +81,7 @@ model Person {
   roleChanges       RoleChange[]
   specialDays       SpecialDay[] @relation("SpecialDayPerson")
   specialDaysCreated SpecialDay[] @relation("SpecialDayCreator")
+  taskTemplates     TaskTemplate[]
 }
 
 /// Geburtstag, Jahrestag, Hochzeitstag, eigener Tag oder Haus-Tag.
@@ -123,7 +124,7 @@ model Session {
   userAgent   String?
   /// Letzte Nutzung dieser Sitzung; wird beim Anmelden gesetzt.
   lastUsedAt  DateTime @default(now())
-  /// true = 90 Tage, false = 30 Tage.
+  /// true = gemerktes Gerät. Die Laufzeit ist immer 30 Tage.
   remembered  Boolean  @default(true)
 
   @@index([personId])
@@ -246,6 +247,20 @@ model Task {
   owners        TaskOwner[]
   completions   TaskCompletion[]
   onUseRequests OnUseRequest[]
+}
+
+/// Eigene Vorlage für die schnelle Aufgabe. Gehört genau einer Person.
+model TaskTemplate {
+  id        String   @id @default(cuid())
+  personId  String
+  person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  title     String
+  areaId    String
+  points    Int      @default(0)
+  rhythm    String   @default("weekly")
+  createdAt DateTime @default(now())
+
+  @@index([personId, createdAt])
 }
 
 model TaskOwner {

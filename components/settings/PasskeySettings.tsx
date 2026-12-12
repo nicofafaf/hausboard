@@ -181,8 +181,7 @@ export default function PasskeySettings({
                 <span className="zugang__main">
                   <strong>{device.deviceName ?? "Gerät"}</strong>
                   <span className="zugang__small">
-                    zuletzt {dateTime(device.lastUsedAt)} ·{" "}
-                    {device.remembered ? "90 Tage gemerkt" : "30 Tage"}
+                    zuletzt {dateTime(device.lastUsedAt)} · 30 Tage
                   </span>
                 </span>
                 <form action={signOutDeviceAction}>
