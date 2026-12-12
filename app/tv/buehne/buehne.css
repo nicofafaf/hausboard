@@ -761,11 +761,13 @@
 }
 
 .tvh__nexttask {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   font-size: 28px;
-  line-height: 1.25;
+  line-height: 1.06;
+  overflow-wrap: break-word;
   color: rgba(242, 239, 233, 0.76);
 }
 
@@ -781,10 +783,32 @@
   min-width: 0;
 }
 
-/* 1280x720: die Spalten brauchen etwas mehr Platz für die Aufgabenzeilen. */
-@media (min-width: 1000px) and (max-width: 1439px) {
+/* --- Runde AK: Namen lesbar über Platz, nicht über Kürzen ---------------- */
+/* Die Personenspalten bekommen deutlich mehr Breite, die Aufgabenliste rechts
+   wird schmaler. Ein Name läuft über zwei Zeilen; erst was auch dann nicht
+   passt, bekommt ein „…“. */
+@media (min-width: 1000px) {
   .tvh__body {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  }
+
+  @media (max-width: 1439px) {
+    .tvh__body {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    }
+  }
+
+  /* Die Aufgabenliste ist schmaler: die Angaben bleiben in einer Zeile,
+     damit zwei Zeilen Titel weiter in die Zeile passen. */
+  .tvh__taskmeta {
+    flex-wrap: nowrap;
+  }
+
+  .tvh__taskmeta > span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 }
 

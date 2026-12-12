@@ -81,6 +81,7 @@ async function completeTaskCore(input: {
   const before = openTruth(buildTaskViews(snapshot));
   const wasMust = before.rows.some((row) => row.id === input.taskId && row.mustToday);
   const mustAfter = before.mustToday - (wasMust ? 1 : 0);
+  const openAfter = before.count - 1;
 
   const assignee = assigneeForWeek(dayKey, snapshot.people, snapshot.pauses);
   const source =
@@ -113,7 +114,7 @@ async function completeTaskCore(input: {
     );
   }
 
-  if (before.mustToday > 0 && mustAfter < 1) {
+  if ((before.mustToday > 0 && mustAfter < 1) || (before.count > 0 && openAfter < 1)) {
     await writeCloseMark(dayKey, new Date()).catch(() => undefined);
   }
 

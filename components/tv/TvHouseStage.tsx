@@ -132,6 +132,7 @@ export default function TvHouseStage({
   const lastPoints = useRef<Record<string, number>>({});
   const lastStamp = useRef(stamp);
   const mustBefore = useRef(view.mustCount);
+  const openBefore = useRef(view.openCount);
   const closeTimer = useRef<number | null>(null);
   const weekTimer = useRef<number | null>(null);
   const weekShownAt = useRef(0);
@@ -227,15 +228,20 @@ export default function TvHouseStage({
     [dayKey, sound],
   );
 
-  // Tagesabschluss: nur beim Fall von „muss heute weg“ auf 0, einmal je Tag.
+  // Tagesabschluss: beim Fall von Pflicht auf 0 oder von offen auf 0, einmal
+  // je Tag.
   useEffect(() => {
-    const before = mustBefore.current;
+    const beforeMust = mustBefore.current;
+    const beforeOpen = openBefore.current;
     mustBefore.current = live.mustCount;
+    openBefore.current = live.openCount;
     if (
       !shouldShowClose({
         dayKey,
-        mustBefore: before,
+        mustBefore: beforeMust,
         mustNow: live.mustCount,
+        openBefore: beforeOpen,
+        openNow: live.openCount,
         shownOn: readShown(),
       })
     ) {

@@ -4,8 +4,9 @@
  * `wahrheit.ts`, die Uhr von außen.
  *
  * Regeln:
- * - „Heute geschafft“ kommt nur, wenn „muss heute weg“ von mehr als 0 auf 0
- *   fällt. Ein Tag, an dem nie etwas Pflicht war, feiert nicht.
+ * - „Heute geschafft“ kommt, wenn „muss heute weg“ von mehr als 0 auf 0
+ *   fällt oder wenn gar nichts mehr offen ist (offen > 0 auf offen = 0).
+ *   Ein Tag, an dem nie etwas offen war, feiert nicht.
  * - Einmal je Tag: der TagKey entscheidet, nach 23:59 beginnt ein neuer Tag.
  * - Fiel es in den letzten drei Stunden auf 0, holt die Bühne den Abschluss
  *   beim Start oder beim Zurückkommen nach – ebenfalls nur einmal je Tag.
@@ -68,7 +69,7 @@ export function closeFor(input: {
   return {
     kind: "all",
     title: "Heute geschafft.",
-    line: "Nichts ist liegen geblieben.",
+    line: "Alles ist weg.",
     personName: who,
     personId: input.lastDone?.personId ?? null,
     whoLine,
@@ -76,16 +77,21 @@ export function closeFor(input: {
 }
 
 /**
- * Darf der Abschluss jetzt kommen? Nur beim Fall auf 0 und nur einmal je Tag.
- * `shownOn` ist der Tag, an dem er zuletzt lief (null = noch nie).
+ * Darf der Abschluss jetzt kommen? Nur beim Fall auf 0 – Pflicht oder alles –
+ * und nur einmal je Tag. `shownOn` ist der Tag, an dem er zuletzt lief.
  */
 export function shouldShowClose(input: {
   dayKey: DayKey;
   mustBefore: number;
   mustNow: number;
+  /** Offene Aufgaben vor und nach dem Wechsel. */
+  openBefore: number;
+  openNow: number;
   shownOn: DayKey | null;
 }): boolean {
-  if (input.mustBefore <= 0 || input.mustNow > 0) return false;
+  const fellMust = input.mustBefore > 0 && input.mustNow === 0;
+  const fellAll = input.openBefore > 0 && input.openNow === 0;
+  if (!fellMust && !fellAll) return false;
   return input.shownOn !== input.dayKey;
 }
 

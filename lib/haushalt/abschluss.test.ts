@@ -36,7 +36,7 @@ describe("Tagesabschluss", () => {
     expect(close).toMatchObject({
       kind: "all",
       title: "Heute geschafft.",
-      line: "Nichts ist liegen geblieben.",
+      line: "Alles ist weg.",
       personName: "Nico",
       whoLine: "Nico hat das Letzte erledigt.",
     });
@@ -53,29 +53,45 @@ describe("Tagesabschluss", () => {
 
   it("kommt ohne bekannte Person ohne Namen aus", () => {
     const close = closeFor({ mustCount: 0, openCount: 0, lastDone: null });
-    expect(close?.line).toBe("Nichts ist liegen geblieben.");
+    expect(close?.line).toBe("Alles ist weg.");
     expect(close?.personName).toBeNull();
     expect(close?.whoLine).toBeNull();
   });
 });
 
-describe("Einmal je Tag", () => {
-  const base = { dayKey: "2026-12-12" as const, mustBefore: 1, mustNow: 0 };
+describe("Auslöser", () => {
+  const base = {
+    dayKey: "2026-12-12" as const,
+    mustBefore: 1,
+    mustNow: 0,
+    openBefore: 4,
+    openNow: 3,
+  };
 
-  it("zeigt den Abschluss beim Fall auf 0", () => {
+  it("zeigt den Abschluss, wenn Pflicht auf 0 fällt", () => {
     expect(shouldShowClose({ ...base, shownOn: null })).toBe(true);
+  });
+
+  it("zeigt ihn, wenn alles auf 0 fällt, auch ohne Pflicht", () => {
+    expect(
+      shouldShowClose({ ...base, mustBefore: 0, mustNow: 0, openBefore: 1, openNow: 0, shownOn: null }),
+    ).toBe(true);
+  });
+
+  it("zeigt ihn nicht, wenn nichts auf 0 fällt", () => {
+    expect(shouldShowClose({ ...base, mustBefore: 2, mustNow: 1, openBefore: 5, openNow: 4, shownOn: null })).toBe(
+      false,
+    );
+  });
+
+  it("zeigt ihn nicht, wenn nie etwas offen war", () => {
+    expect(
+      shouldShowClose({ ...base, mustBefore: 0, mustNow: 0, openBefore: 0, openNow: 0, shownOn: null }),
+    ).toBe(false);
   });
 
   it("zeigt ihn am selben Tag nicht noch einmal", () => {
     expect(shouldShowClose({ ...base, shownOn: "2026-12-12" })).toBe(false);
-  });
-
-  it("zeigt ihn nicht, wenn nie Pflicht offen war", () => {
-    expect(shouldShowClose({ ...base, mustBefore: 0, shownOn: null })).toBe(false);
-  });
-
-  it("zeigt ihn nicht, solange Pflicht offen ist", () => {
-    expect(shouldShowClose({ ...base, mustNow: 2, shownOn: null })).toBe(false);
   });
 
   it("beginnt nach 23:59 einen neuen Tag", () => {
