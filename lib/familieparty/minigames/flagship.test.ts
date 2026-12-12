@@ -47,7 +47,7 @@ function send(
   return applyFamilyMinigameInput(run, playerId, { kind }, at);
 }
 
-describe("FamilieParty – acht aktive Spiele", () => {
+describe("FamilieParty – aktive Heilbronn-Spiele", () => {
   it("bietet genau die aktiven Spiele in der Bibliothek", () => {
     expect(PRACTICE_GAMES.map((game) => game.id)).toEqual(FAMILY_MINIGAME_ACTIVE_IDS);
     expect(PRACTICE_GAMES.every((game) => game.goal.length > 20)).toBe(true);

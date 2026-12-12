@@ -368,6 +368,10 @@ function StartScene({
           <strong>Einzelspiel</strong>
           <small>Wo liegt was?</small>
         </button>
+        <Link className={styles.bigButton} href="/familieparty/spiel/sofort">
+          <strong>Sofortspiel</strong>
+          <small>Ein Spiel, keine Partie</small>
+        </Link>
         <button type="button" className={styles.bigButton} onClick={onSettings}>
           <strong>Einstellungen</strong>
           <small>Ton, Bild, Bewegung</small>

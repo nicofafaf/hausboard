@@ -95,7 +95,7 @@ export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
 ];
 
 /**
- * Die sechs Heilbronn-Spiele und zwei Katalogkarten ersetzen die allgemeinen
+ * Die sechs Heilbronn-Spiele und sechs Katalogkarten ersetzen die allgemeinen
  * Platzhalter in der Auswahl. Die alten acht und die fünf Flaggschiffe bleiben
  * im Code und sind weiterhin über ihre IDs erreichbar; sie werden nur nicht
  * mehr gezogen.
@@ -108,7 +108,11 @@ export const FAMILY_MINIGAME_ACTIVE_IDS: FamilyMinigameId[] = [
   "turm-blick",
   "labor-mix",
   "karte-01-hafen-blitz",
+  "karte-02-zahlenjagd-campus",
   "karte-04-neckarturm-wie-weit",
+  "karte-05-altstadt-wo-war-das",
+  "karte-06-rathaus-sortieren",
+  "karte-09-deutschhof-was-passt-nicht",
 ];
 
 export const FAMILY_MINIGAME_CHOICE_MS = 8_000;

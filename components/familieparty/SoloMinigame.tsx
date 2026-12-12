@@ -192,7 +192,7 @@ export function SoloMinigame({
   );
 }
 
-function PhoneTask({
+export function PhoneTask({
   task,
   onInput,
 }: {

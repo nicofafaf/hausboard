@@ -39,10 +39,10 @@ function send(run: FamilyMinigameRun, playerId: string, input: FamilyMinigameInp
   return applyFamilyMinigameInput(run, playerId, input, at);
 }
 
-describe("FamilieParty – acht aktive Spiele", () => {
+describe("FamilieParty – zwölf aktive Spiele", () => {
   beforeEach(() => resetFamilyPartyRecords());
 
-  it("bleibt bei sechs aktiven Spielen und behält die alten Module als Rückfall", () => {
+  it("behält alle aktiven Module und die alten Module als Rückfall", () => {
     expect(FAMILY_MINIGAME_ACTIVE_IDS).toEqual([
       "zweirad-gang",
       "schleuse-waerter",
@@ -51,7 +51,11 @@ describe("FamilieParty – acht aktive Spiele", () => {
       "turm-blick",
       "labor-mix",
       "karte-01-hafen-blitz",
+      "karte-02-zahlenjagd-campus",
       "karte-04-neckarturm-wie-weit",
+      "karte-05-altstadt-wo-war-das",
+      "karte-06-rathaus-sortieren",
+      "karte-09-deutschhof-was-passt-nicht",
     ]);
     for (const id of FAMILY_MINIGAME_ACTIVE_IDS) {
       expect(FAMILY_MINIGAME_MODULES[id], id).toBeDefined();
@@ -81,7 +85,11 @@ describe("FamilieParty – acht aktive Spiele", () => {
       "turm-blick": 30_000,
       "labor-mix": 40_000,
       "karte-01-hafen-blitz": 8_000,
+      "karte-02-zahlenjagd-campus": 10_000,
       "karte-04-neckarturm-wie-weit": 10_000,
+      "karte-05-altstadt-wo-war-das": 12_000,
+      "karte-06-rathaus-sortieren": 15_000,
+      "karte-09-deutschhof-was-passt-nicht": 8_000,
     };
     for (const id of FAMILY_MINIGAME_ACTIVE_IDS) {
       const w = start(id);

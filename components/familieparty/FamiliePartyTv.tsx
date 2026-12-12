@@ -682,7 +682,11 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
     (game.status === "lauf" || game.status === "uebung") &&
     !game.practice?.result;
   return (
-    <section className="fp-game" aria-live="polite" aria-label={`Minispiel ${game.title}`}>
+    <section
+      className={`fp-game${tv && !tv.scene && !tv.race && !tv.sluice && tv.cells.length > 0 ? " fp-game--grid" : ""}`}
+      aria-live="polite"
+      aria-label={`Minispiel ${game.title}`}
+    >
       {game.tv?.sluice ? null : (
       <header className="fp-game__head">
         <div>

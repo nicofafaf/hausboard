@@ -92,13 +92,12 @@ export default async function FamiliePartyPage() {
                   <small>Stadtkarte, Schlüssel, Laterne</small>
                 </span>
               </label>
-              <div className="fp-mode fp-mode--soon" aria-disabled="true">
+              <Link className="fp-mode" href="/familieparty/spiel/sofort">
                 <span className="fp-mode__body">
-                  <strong>Nur Minigames</strong>
-                  <small>bald · die sechs Disziplinen kommen später</small>
+                  <strong>Sofortspiel</strong>
+                  <small>Ein Minispiel ohne Brett und ohne Taler</small>
                 </span>
-                <span className="fp-mode__badge">bald</span>
-              </div>
+              </Link>
               <label className="fp-mode">
                 <input type="radio" name="mode" value="duel" />
                 <span className="fp-mode__body">

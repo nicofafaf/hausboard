@@ -1997,6 +1997,22 @@
   opacity: 0.35;
 }
 
+@media (max-height: 760px) {
+  /* Bei Kartenrastern mit fünf Zeilen bleibt sonst keine Luft für die
+     Personenleiste; die Rangliste im Ergebnis trägt die Wertung. */
+  .fp-game--grid .fp-game__players {
+    display: none;
+  }
+
+  .fp-game--grid .fp-game__grid {
+    gap: 6px;
+  }
+
+  .fp-game--grid .fp-game__cell {
+    min-height: 52px;
+  }
+}
+
 .fp-game__players {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
