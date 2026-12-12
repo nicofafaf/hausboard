@@ -4,7 +4,7 @@ import { isPackTier } from "@/lib/packs/tiers";
 export const dynamic = "force-dynamic";
 
 /** So oft liest der TV den Stand aus der Datenbank. */
-const STREAM_POLL_MS = 250;
+const STREAM_POLL_MS = 120;
 
 /** JSON-Fallback für den TV. `?stream=1` hält den Stand offen (SSE). */
 export async function GET(

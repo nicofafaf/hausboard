@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { klangStarten, spieleKlang } from "@/components/familieparty/klang-spiel";
+import { klangStarten, rissStarten, spieleKlang, type RissKlang } from "@/components/familieparty/klang-spiel";
 import { PACK_TIERS, type PackTier } from "@/lib/packs/tiers";
 import {
   TEAR_SNAP_AT,
@@ -18,12 +18,31 @@ import { openPackAction, startPackSessionAction } from "@/lib/packs/actions";
 
 type Phase = "zu" | "riss" | "offen" | "karten";
 
+/** Feste Taktung der Aufdeck-Sequenz. */
+export const REVEAL_STEP_MS = 1200;
+/** Karte 7 bleibt länger stehen: der stärkere Moment. */
+export const REVEAL_LAST_HOLD_MS = 1800;
+
 const TIER_WORD: Record<PackTier, string> = {
   bronze: "Bronze",
   silber: "Silber",
   gold: "Gold",
   prisma: "Prisma",
 };
+
+const TIER_INDEX: Record<PackTier, number> = { bronze: 0, silber: 1, gold: 2, prisma: 3 };
+
+/** Ton ist an, außer jemand hat ihn im Gerät ausgeschaltet. */
+function tonErlaubt(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const roh = window.localStorage.getItem("fp:feedback:pad");
+    if (!roh) return true;
+    return (JSON.parse(roh) as { ton?: unknown }).ton !== false;
+  } catch {
+    return true;
+  }
+}
 
 const STAGE_WORD: Record<string, string> = {
   alltag: "Alltag",
@@ -58,6 +77,8 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
   const [busy, setBusy] = useState(false);
   const drag = useRef<{ id: number; x: number; y: number; started: number; lastNotch: number } | null>(null);
   const packRef = useRef<HTMLDivElement | null>(null);
+  const rissRef = useRef<RissKlang | null>(null);
+  const snappedRef = useRef(false);
   const opened = useRef(false);
   const lastSent = useRef(0);
   const item = items[index] ?? items[0];
@@ -129,24 +150,61 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
     }
   }, [beginOpen, phase, progress]);
 
-  // Kerben: Ton, Staub und ein kurzer Ruck.
+  // Kerben: Staub und ein leiser Tick je Bruchstelle.
   const notchRef = useRef(0);
   useEffect(() => {
     if (notches > notchRef.current) {
       notchRef.current = notches;
       setDustKey((value) => value + 1);
-      spieleKlang("schritt", notches);
-      if (notches === Math.ceil(TEAR_SNAP_AT * 7)) navigator.vibrate?.(35);
+      if (tonErlaubt()) spieleKlang("schritt", notches);
     } else if (notches < notchRef.current) {
       notchRef.current = notches;
     }
   }, [notches]);
 
+  // Schnapp ab 55 Prozent: eigener kurzer Ton und 10 ms Vibration.
+  useEffect(() => {
+    if (progress >= TEAR_SNAP_AT && !snappedRef.current) {
+      snappedRef.current = true;
+      rissRef.current?.schnapp();
+      navigator.vibrate?.(10);
+    }
+    if (progress <= 0.01) snappedRef.current = false;
+  }, [progress]);
+
+  // Aufdeck-Sequenz: feste Taktung, Karte 7 mit eigenem Moment.
+  useEffect(() => {
+    if (phase !== "karten" || !result) return;
+    const card = result.cards[revealed];
+    if (!card) return;
+    const last = revealed === result.cards.length - 1;
+    if (tonErlaubt()) {
+      if (last) spieleKlang("schleuse", 3);
+      else spieleKlang("taler", TIER_INDEX[card.tier] + (card.isNew ? 1 : 0));
+    }
+    // Der TV sieht dieselben Karten, eine nach der anderen.
+    sendSession({ phase: "offen", progress: 1, cards: result.cards.slice(0, revealed + 1) });
+    const timer = window.setTimeout(
+      () => setRevealed((value) => value + 1),
+      last ? REVEAL_LAST_HOLD_MS : REVEAL_STEP_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [phase, result, revealed, sendSession]);
+
+  // Rissgeräusch läuft mit dem Finger, wenn Ton an ist.
+  useEffect(
+    () => () => {
+      rissRef.current?.stoppen();
+      rissRef.current = null;
+    },
+    [],
+  );
+
   // Riss-Stand an den TV schicken, gedrosselt.
   useEffect(() => {
     if (phase !== "riss" && phase !== "offen") return;
     const now = Date.now();
-    if (now - lastSent.current < 70 && phase === "riss") return;
+    if (now - lastSent.current < 45 && phase === "riss") return;
     lastSent.current = now;
     sendSession({ phase, progress });
   }, [phase, progress, sendSession]);
@@ -160,7 +218,11 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (phase === "offen" || phase === "karten" || busy) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    klangStarten(false);
+    if (tonErlaubt()) {
+      klangStarten(false);
+      rissRef.current?.stoppen();
+      rissRef.current = rissStarten();
+    }
     drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, started: progress * travel, lastNotch: 0 };
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -174,13 +236,17 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
     if (!current || current.id !== event.pointerId) return;
     const down = event.clientY - current.y;
     const right = event.clientX - current.x;
-    setGrab(tearProgress(current.started + tearDistance(down, right), travel));
+    const next = tearProgress(current.started + tearDistance(down, right), travel);
+    rissRef.current?.setzen(next);
+    setGrab(next);
   };
 
   const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     const current = drag.current;
     if (!current || current.id !== event.pointerId) return;
     drag.current = null;
+    rissRef.current?.stoppen();
+    rissRef.current = null;
     try {
       if (event.currentTarget.hasPointerCapture(event.pointerId)) {
         event.currentTarget.releasePointerCapture(event.pointerId);
@@ -201,14 +267,23 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
   // Barrierefreier Knopf: dieselbe Animation in fester Zeit.
   const runOpenButton = () => {
     if (!item || opened.current || busy) return;
-    klangStarten(false);
+    if (tonErlaubt()) {
+      klangStarten(false);
+      rissRef.current?.stoppen();
+      rissRef.current = rissStarten();
+    }
     setPhase("riss");
     const duration = 1400;
     const start = performance.now();
     const tick = (now: number) => {
       const value = Math.min(1, (now - start) / duration);
+      rissRef.current?.setzen(value);
       setProgress(value);
       if (value < 1) requestAnimationFrame(tick);
+      else {
+        rissRef.current?.stoppen();
+        rissRef.current = null;
+      }
     };
     requestAnimationFrame(tick);
   };
@@ -397,13 +472,10 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
             <div className="reveal__one">
               <button
                 type="button"
-                className={`drawcard drawcard--${nextCard.tier} is-current`}
+                className={`drawcard drawcard--${nextCard.tier}${revealed === result.cards.length - 1 ? " is-final" : ""} is-current`}
                 data-pattern={item.pattern}
                 aria-label={`${nextCard.name}, ${TIER_WORD[nextCard.tier]}, ${STAGE_WORD[nextCard.stage] ?? nextCard.stage}, ${nextCard.isNew ? "neu" : "Duplikat"}, aufdecken`}
-                onClick={() => {
-                  setRevealed((value) => value + 1);
-                  spieleKlang("taler", nextCard.isNew ? 2 : 0);
-                }}
+                onClick={() => setRevealed((value) => value + 1)}
               >
                 <span className="drawcard__tier">{TIER_WORD[nextCard.tier]}</span>
                 <strong className="drawcard__name">{nextCard.name}</strong>
@@ -418,12 +490,9 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
               <button
                 type="button"
                 className="btn reveal__next"
-                onClick={() => {
-                  setRevealed((value) => value + 1);
-                  spieleKlang("taler", nextCard.isNew ? 2 : 0);
-                }}
+                onClick={() => setRevealed((value) => value + 1)}
               >
-                Karte aufdecken
+                Nächste Karte
               </button>
               <p className="reveal__marks" aria-hidden>
                 {result.cards.map((card, markIndex) => (

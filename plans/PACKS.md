@@ -24,6 +24,17 @@
   Gewonnen wurde die Breite durch Ausblenden der Seriennummer in der Reihe und
   kleinere Abstände.
 
+## Klang und Taktung
+
+- Rissgeräusch: Rauschen durch einen Bandpass, Lautstärke und Tonhöhe steigen
+  mit dem Finger. Loslassen blendet in 40 ms ab. Schnapp ab 55 %: eigener Ton
+  und 10 ms Vibration.
+- Ton ist an, außer `fp:feedback:pad` steht auf `ton: false`.
+- Aufdeck-Sequenz: 1200 ms je Karte (420 ms Drehung, 780 ms Pause), Karte 7
+  bleibt 1800 ms mit Licht und eigenem Ton.
+- TV liest den Riss alle 120 ms aus der Datenbank; das Handy schreibt höchstens
+  alle 45 ms. Gemessen lokal: Median 88 ms zwischen Finger und TV.
+
 ## Geprüft
 
 - Zweiter Aufruf von `/packs` nach einem fertigen Pack startet wieder bei

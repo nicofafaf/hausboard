@@ -3,6 +3,21 @@
 import { useEffect, useState } from "react";
 import type { PackSessionState } from "@/lib/packs/session";
 
+const TIER_WORD: Record<string, string> = {
+  bronze: "Bronze",
+  silber: "Silber",
+  gold: "Gold",
+  prisma: "Prisma",
+};
+
+const STAGE_WORD: Record<string, string> = {
+  alltag: "Alltag",
+  beliebt: "Beliebt",
+  besonders: "Besonders",
+  festessen: "Festessen",
+  gold: "Goldstück",
+};
+
 /** Der TV zeigt dasselbe Pack; der Riss kommt live vom Handy. */
 export default function PackTv({ code }: { code: string }) {
   const [state, setState] = useState<PackSessionState | null>(null);
@@ -74,6 +89,34 @@ export default function PackTv({ code }: { code: string }) {
   // Wie am Handy: die Lasche bleibt mit ihrer Unterkante an der Risslinie.
   const flapShift = Math.max(0, progress * 100 - 34) * (100 / 30);
 
+  if (cards.length > 0) {
+    const current = cards[cards.length - 1];
+    return (
+      <main className="packtv" data-tier={current.tier} data-phase="karten">
+        <header className="packtv__head">
+          <p className="packtv__kicker">Rezept-Kisten</p>
+          <h1 className="packtv__title">Karte {cards.length} von 7</h1>
+        </header>
+
+        <section className="packtv__reveal" aria-live="polite" aria-label="Aufgedeckte Karte">
+          <article className={`packtv__drawcard packtv__drawcard--${current.tier}`}>
+            <span className="packtv__drawtier">{TIER_WORD[current.tier] ?? current.tier}</span>
+            <strong className="packtv__drawname">{current.name}</strong>
+            <span className="packtv__drawstage">{STAGE_WORD[current.stage] ?? current.stage}</span>
+            <span className={`packtv__drawflag${current.isNew ? " is-new" : ""}`}>
+              {current.isNew ? "Neu" : "Duplikat"}
+            </span>
+          </article>
+          <p className="packtv__marks" aria-hidden>
+            {Array.from({ length: 7 }, (_, mark) => (
+              <i key={mark} className={mark < cards.length ? "is-open" : ""} />
+            ))}
+          </p>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="packtv" data-tier={state.tier} data-phase={state.phase}>
       <header className="packtv__head">
@@ -103,18 +146,6 @@ export default function PackTv({ code }: { code: string }) {
           </div>
         </div>
       </section>
-
-      {cards.length > 0 ? (
-        <section className="packtv__cards" aria-label="Gezogene Karten">
-          {cards.map((card, index) => (
-            <article key={`${card.recipeId}-${index}`} className="packtv__card">
-              <span className="packtv__tier">{card.tier}</span>
-              <strong>{card.name}</strong>
-              <span>{card.isNew ? "Neu" : "Duplikat"}</span>
-            </article>
-          ))}
-        </section>
-      ) : null}
     </main>
   );
 }

@@ -517,6 +517,7 @@
 }
 
 .drawcard {
+  --card-tone: #c9a227;
   position: relative;
   height: min(38vh, 300px);
   width: auto;
@@ -527,7 +528,7 @@
   gap: 8px;
   padding: 16px 14px;
   border-radius: 10px;
-  border: 1px solid rgba(201, 162, 39, 0.5);
+  border: 1px solid var(--card-tone);
   background:
     linear-gradient(160deg, rgba(242, 239, 233, 0.1), transparent 45%),
     linear-gradient(180deg, #1a1e23, #0d1013);
@@ -584,7 +585,42 @@
   font-size: 0.66rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--pack-brass);
+  color: var(--card-tone);
+}
+
+/* Seltenheit in Messing-Tönen: Bronze dunkel, Prisma hell. */
+.drawcard--bronze {
+  --card-tone: #9a6b3f;
+}
+
+.drawcard--silber {
+  --card-tone: #b8a878;
+}
+
+.drawcard--gold {
+  --card-tone: #c9a227;
+}
+
+.drawcard--prisma {
+  --card-tone: #e6d6a3;
+}
+
+/* Karte 7: kurzer Lichtmoment, dann Ruhe. */
+.drawcard.is-final {
+  box-shadow: 0 0 0 2px var(--card-tone), 0 0 42px rgba(201, 162, 39, 0.4), var(--pack-shadow);
+  animation: draw-flip 420ms ease both, final-glow 1800ms ease-out both;
+}
+
+@keyframes final-glow {
+  0% {
+    filter: brightness(1);
+  }
+  18% {
+    filter: brightness(1.4);
+  }
+  100% {
+    filter: brightness(1);
+  }
 }
 
 .drawcard__name {
@@ -659,6 +695,22 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgba(242, 239, 233, 0.6);
+}
+
+.minicard--bronze span:first-child {
+  color: #9a6b3f;
+}
+
+.minicard--silber span:first-child {
+  color: #b8a878;
+}
+
+.minicard--gold span:first-child {
+  color: #c9a227;
+}
+
+.minicard--prisma span:first-child {
+  color: #e6d6a3;
 }
 
 .minicard strong {
@@ -898,6 +950,9 @@
   top: 20px;
   left: 20px;
   margin: 0;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: rgba(11, 13, 16, 0.86);
   font-size: 28px;
   color: #f2efe9;
   letter-spacing: 0.08em;
@@ -922,37 +977,74 @@
   background: #c9a227;
 }
 
-.packtv__cards {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
-  max-width: 1180px;
-}
-
-.packtv__card {
-  min-width: 148px;
-  padding: 10px 12px;
-  border: 1px solid rgba(242, 239, 233, 0.18);
-  border-radius: 8px;
+.packtv__reveal {
   display: grid;
-  gap: 2px;
-  background: #12161a;
+  justify-items: center;
+  gap: 18px;
 }
 
-.packtv__card span {
+.packtv__drawcard {
+  width: min(560px, 60vw);
+  min-height: 380px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 32px 28px;
+  border: 2px solid var(--card-tone, #c9a227);
+  border-radius: 14px;
+  background:
+    linear-gradient(160deg, rgba(242, 239, 233, 0.08), transparent 45%),
+    linear-gradient(180deg, #1a1e23, #0d1013);
+  text-align: center;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(242, 239, 233, 0.08);
+  animation: draw-flip 420ms ease both;
+}
+
+.packtv__drawtier {
   font-size: 28px;
-  color: rgba(242, 239, 233, 0.72);
-}
-
-.packtv__card span:first-child {
-  color: #c9a227;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
+  color: var(--card-tone, #c9a227);
 }
 
-.packtv__card strong {
+.packtv__drawname {
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 44px;
+  line-height: 1.12;
+}
+
+.packtv__drawstage {
   font-size: 28px;
-  line-height: 1.15;
+  color: rgba(242, 239, 233, 0.8);
+}
+
+.packtv__drawflag {
+  padding: 4px 14px;
+  border: 1px solid rgba(242, 239, 233, 0.3);
+  border-radius: 999px;
+  font-size: 28px;
+}
+
+.packtv__drawflag.is-new {
+  border-color: #c9a227;
+  color: #c9a227;
+}
+
+.packtv__marks {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+.packtv__marks i {
+  width: 34px;
+  height: 6px;
+  background: rgba(242, 239, 233, 0.2);
+}
+
+.packtv__marks i.is-open {
+  background: #c9a227;
 }
 
 .packtv__wait,

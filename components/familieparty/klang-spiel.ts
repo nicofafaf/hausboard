@@ -437,6 +437,78 @@ export function klangTestStarten(): void {
   window.addEventListener("keydown", testEsc);
 }
 
+/**
+ * Rissgeräusch für die Rezept-Kisten: läuft mit dem Finger.
+ *
+ * Lautstärke und Tonhöhe steigen mit dem Fortschritt. Loslassen vor der
+ * Schwelle blendet ab; der Schnapp ist ein eigener kurzer Ton.
+ */
+export interface RissKlang {
+  setzen: (progress: number) => void;
+  schnapp: () => void;
+  stoppen: () => void;
+}
+
+export function rissStarten(): RissKlang | null {
+  const context = audio();
+  if (!context || !rauschen || !master) return null;
+  if (context.state === "suspended") void context.resume();
+
+  let quelle: AudioBufferSourceNode | null = context.createBufferSource();
+  quelle.buffer = rauschen;
+  quelle.loop = true;
+  const filter = context.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.Q.value = 0.8;
+  const gain = context.createGain();
+  const start = context.currentTime;
+  gain.gain.setValueAtTime(0.0001, start);
+  filter.frequency.setValueAtTime(320, start);
+  quelle.connect(filter).connect(gain).connect(master);
+  quelle.start(start);
+
+  let zu = false;
+  return {
+    setzen(progress: number) {
+      if (zu) return;
+      const p = Math.max(0, Math.min(1, progress));
+      const jetzt = context.currentTime;
+      // Lautstärke und Tonhöhe folgen dem Finger.
+      gain.gain.setTargetAtTime(0.0025 + p * 0.055, jetzt, 0.03);
+      filter.frequency.setTargetAtTime(320 + p * 2200, jetzt, 0.03);
+    },
+    schnapp() {
+      if (zu) return;
+      const jetzt = context.currentTime;
+      ton(context, "square", 1240, jetzt, 0.05, 0.05, 640);
+      rauschKlang(context, jetzt, 0.07, 0.05, 2600, 900);
+      gain.gain.setTargetAtTime(0.0001, jetzt + 0.05, 0.02);
+    },
+    stoppen() {
+      if (zu) return;
+      zu = true;
+      const jetzt = context.currentTime;
+      gain.gain.cancelScheduledValues(jetzt);
+      gain.gain.setTargetAtTime(0.0001, jetzt, 0.04);
+      try {
+        quelle?.stop(jetzt + 0.2);
+      } catch {
+        // Schon gestoppt.
+      }
+      window.setTimeout(() => {
+        try {
+          quelle?.disconnect();
+          filter.disconnect();
+          gain.disconnect();
+        } catch {
+          // Knoten schon weg.
+        }
+        quelle = null;
+      }, 400);
+    },
+  };
+}
+
 /** Für die Beweisführung: Zählung je Art, ohne DOM. */
 export function klangZaehler(): Record<string, number> {
   const zaehler: Record<string, number> = {};
