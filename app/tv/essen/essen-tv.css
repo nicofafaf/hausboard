@@ -15,7 +15,7 @@
   margin: 0;
   font-family: var(--font-head);
   font-size: 44px;
-  line-height: 1;
+  line-height: 1.1;
 }
 
 .etv__hint {
@@ -81,10 +81,10 @@
 
 .etv__box {
   display: grid;
-  gap: 6px;
+  gap: 4px;
   align-content: start;
   min-height: 0;
-  padding: 12px 18px 10px;
+  padding: 10px 18px 8px;
   overflow: hidden;
   border-radius: 20px;
   border: 1px solid rgba(242, 239, 233, 0.12);
@@ -110,7 +110,7 @@
 .etv__name {
   font-family: var(--font-head);
   font-size: clamp(36px, 3vw, 48px);
-  line-height: 1;
+  line-height: 1.1;
 }
 
 .etv__target {
@@ -120,14 +120,15 @@
 }
 
 .etv .essbars {
-  gap: 4px;
+  gap: 3px;
   margin-top: 2px;
 }
 
 .etv .essbars__row {
-  grid-template-columns: 132px minmax(0, 1fr) 108px;
+  grid-template-columns: 152px minmax(0, 1fr) 112px;
   gap: 8px;
   font-size: 28px;
+  line-height: 1.12;
 }
 
 .etv .essbars__value,

@@ -2,6 +2,8 @@ import Link from "next/link";
 import TaskCard from "@/components/TaskCard";
 import DetailPage from "@/components/shell/DetailPage";
 import WeekStartBlock from "@/components/week/WeekStartBlock";
+import WeekTv from "@/components/week/WeekTv";
+import WeekViewSwitch from "@/components/week/WeekViewSwitch";
 import WeekMeals from "@/components/wochenpack/WeekMeals";
 import { AREA_NAV } from "@/lib/shell/nav";
 import { buildWeekView } from "@/lib/haushalt/board";
@@ -68,7 +70,7 @@ export default async function WeekPage({
     await listWasteExceptions(),
   );
 
-  return (
+  const normal = (
     <DetailPage
       title="Woche"
       context={<p className="stage__day">{view.rangeLabel}</p>}
@@ -236,4 +238,56 @@ export default async function WeekPage({
       ) : null}
     </DetailPage>
   );
+
+  const tv = (
+    <WeekTv
+      view={{
+        rangeLabel: view.rangeLabel,
+        winner: winnerNames(ranking.winners),
+        headline: noWeekPoints
+          ? null
+          : `${ranking.winners[0]?.points ?? 0} Punkte · ${ranking.winners[0]?.done ?? 0} erledigt${
+              ranking.tie ? " · Gleichstand" : ""
+            }`,
+        meal: mealPack
+          ? mealPack.lockedAt
+            ? "Festgelegt."
+            : `${mealPack.revealedCount} von ${mealPack.cards.length} Gerichten.`
+          : "Noch kein Pack gezogen.",
+        ranking: ranking.rows.map((row) => ({
+          personId: row.personId,
+          name: row.name,
+          points: row.points,
+          done: row.done,
+          confirmed: row.confirmed,
+          jokers: row.jokers,
+        })),
+        groups: view.groups.map((group) => ({
+          label: group.label,
+          openCount: group.openCount,
+          doneCount: group.doneCount,
+          openPoints: group.openPoints,
+        })),
+        totalOpen: view.totalOpen,
+        totalDone: view.totalDone,
+        waste: wasteWeek.map((pickup) => ({
+          date: pickup.date,
+          day: weekdayShort(pickup.date),
+          label: pickup.label,
+        })),
+        balance: {
+          message: balance.message,
+          weeks: balance.weeks,
+          people: balance.people.map((person) => ({
+            personId: person.personId,
+            name: person.name,
+            count: person.count,
+            share: person.share,
+          })),
+        },
+      }}
+    />
+  );
+
+  return <WeekViewSwitch normal={normal} tv={tv} />;
 }

@@ -6166,7 +6166,7 @@ h1, h2, h3, strong, b {
 }
 
 .tvx-person__initial {
-  font-size: 0.7em;
+  font-size: max(28px, 0.7em);
   font-weight: 700;
   color: var(--text);
 }
@@ -6418,7 +6418,7 @@ h1, h2, h3, strong, b {
   background: none;
   color: #f2efe9;
   font: inherit;
-  font-size: 16px;
+  font-size: 28px;
   letter-spacing: 0.04em;
   cursor: pointer;
 }
@@ -6432,7 +6432,7 @@ h1, h2, h3, strong, b {
   background: none;
   color: #f2efe9;
   font: inherit;
-  font-size: 18px;
+  font-size: 28px;
   cursor: pointer;
 }
 
@@ -6449,7 +6449,7 @@ h1, h2, h3, strong, b {
   margin: 0;
   padding: 4px 24px;
   color: rgba(242, 239, 233, 0.72);
-  font-size: 24px;
+  font-size: 28px;
 }
 
 /* 720p-Fernseher: weniger Rahmen, mehr Haus. */
@@ -6533,8 +6533,12 @@ h1, h2, h3, strong, b {
 
 @media (max-width: 1500px) {
   .tvx-floor--few .tvx-name {
-    font-size: 20px;
+    font-size: 28px;
   }
+}
+
+.tvx-name {
+  font-size: 28px;
 }
 
 /* Bestätigungszahl sitzt im Hauskopf, nicht als eigene Zeile. */

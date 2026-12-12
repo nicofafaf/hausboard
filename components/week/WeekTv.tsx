@@ -1,0 +1,202 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import "./woche-tv.css";
+
+export interface WeekTvView {
+  rangeLabel: string;
+  winner: string;
+  headline: string | null;
+  meal: string;
+  ranking: {
+    personId: string;
+    name: string;
+    points: number;
+    done: number;
+    confirmed: number;
+    jokers: number;
+  }[];
+  groups: {
+    label: string;
+    openCount: number;
+    doneCount: number;
+    openPoints: number;
+  }[];
+  totalOpen: number;
+  totalDone: number;
+  waste: { date: string; day: string; label: string }[];
+  balance: {
+    message: string;
+    weeks: number;
+    people: { personId: string; name: string; count: number; share: number }[];
+  };
+}
+
+const PAGES = ["Woche", "Aufgaben", "Müll", "Last"] as const;
+
+export default function WeekTv({ view }: { view: WeekTvView }) {
+  const [page, setPage] = useState(0);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.key === "ArrowRight" ||
+        event.key === "PageDown" ||
+        event.key === "Enter" ||
+        event.key === " "
+      ) {
+        event.preventDefault();
+        setPage((current) => Math.min(PAGES.length - 1, current + 1));
+      } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+        event.preventDefault();
+        setPage((current) => Math.max(0, current - 1));
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        setPage(0);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        setPage(PAGES.length - 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  return (
+    <main className="wtv" aria-label="Woche am TV">
+      <header className="wtv__head">
+        <div>
+          <p className="wtv__brand">HausBoard · Woche</p>
+          <p className="wtv__range">{view.rangeLabel}</p>
+        </div>
+        <h1 className="wtv__page">{PAGES[page]}</h1>
+        <p className="wtv__count">
+          {page + 1} / {PAGES.length}
+        </p>
+      </header>
+
+      <section className="wtv__stage" aria-live="polite">
+        {page === 0 ? (
+          <>
+            <div className="wtv__lead">
+              <h2 className="wtv__title">{view.winner}</h2>
+              {view.headline ? <p className="wtv__meta">{view.headline}</p> : null}
+            </div>
+            <ol className="wtv__rank">
+              {view.ranking.map((row, index) => (
+                <li key={row.personId}>
+                  <span className="wtv__place">{index + 1}</span>
+                  <span className="wtv__name">{row.name}</span>
+                  <span className="wtv__points">{row.points} Punkte</span>
+                  <span className="wtv__detail">
+                    {row.done} erledigt · {row.confirmed} bestätigt
+                    {row.jokers > 0
+                      ? ` · ${row.jokers === 1 ? "1 Joker" : `${row.jokers} Joker`}`
+                      : ""}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="wtv__meal">Essen diese Woche: {view.meal}</p>
+          </>
+        ) : null}
+
+        {page === 1 ? (
+          <>
+            <div className="wtv__lead">
+              <h2 className="wtv__title">
+                {view.totalOpen} offen · {view.totalDone} erledigt
+              </h2>
+            </div>
+            <ul className="wtv__groups">
+              {view.groups.map((group) => (
+                <li key={group.label}>
+                  <span className="wtv__groupname">{group.label}</span>
+                  <span className="wtv__groupmeta">
+                    {group.openCount} offen · {group.openPoints} Punkte ·{" "}
+                    {group.doneCount} erledigt
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+
+        {page === 2 ? (
+          <>
+            <div className="wtv__lead">
+              <h2 className="wtv__title">Müll diese Woche</h2>
+            </div>
+            {view.waste.length === 0 ? (
+              <p className="wtv__quiet">Keine Abholung diese Woche.</p>
+            ) : (
+              <ul className="wtv__rows">
+                {view.waste.map((entry) => (
+                  <li key={`${entry.date}-${entry.label}`}>
+                    <span className="wtv__rowday">
+                      {entry.day} {entry.date.slice(8, 10)}.
+                    </span>
+                    <span className="wtv__rowlabel">{entry.label}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        ) : null}
+
+        {page === 3 ? (
+          <>
+            <div className="wtv__lead">
+              <h2 className="wtv__title">Gemeinsame Last</h2>
+              <p className="wtv__meta">
+                letzte {view.balance.weeks} Wochen · {view.balance.message}
+              </p>
+            </div>
+            <ul className="wtv__rows">
+              {view.balance.people.map((person) => (
+                <li key={person.personId}>
+                  <span className="wtv__rowlabel">{person.name}</span>
+                  <span className="wtv__detail">
+                    {person.count} erledigt · {Math.round(person.share * 100)} %
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+      </section>
+
+      <footer className="wtv__foot">
+        <button
+          type="button"
+          className="wtv__step"
+          onClick={() => setPage((current) => Math.max(0, current - 1))}
+          disabled={page === 0}
+        >
+          Zurück
+        </button>
+        <div className="wtv__dots" aria-label="Seiten">
+          {PAGES.map((label, index) => (
+            <button
+              key={label}
+              type="button"
+              className={index === page ? "wtv__dot is-active" : "wtv__dot"}
+              aria-label={`Seite ${index + 1}`}
+              aria-current={index === page}
+              onClick={() => setPage(index)}
+            />
+          ))}
+        </div>
+        <p className="wtv__hint">Pfeiltasten wechseln</p>
+        <button
+          type="button"
+          className="wtv__step"
+          onClick={() => setPage((current) => Math.min(PAGES.length - 1, current + 1))}
+          disabled={page === PAGES.length - 1}
+        >
+          Weiter
+        </button>
+      </footer>
+    </main>
+  );
+}
