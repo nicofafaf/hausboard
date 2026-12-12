@@ -60,7 +60,7 @@ function packRow(weekKey: string, recipes: any[], boxId = "alltag") {
     freeSwapUsed: false,
     paidSwapUsed: false,
     cards: recipes.map((entry, index) => ({
-      id: `card-${weekKey}-${index}`,
+      id: `card-${weekKey}-${boxId}-${index}`,
       packId: id,
       drawIndex: index,
       dayIndex: index,
@@ -123,6 +123,20 @@ vi.mock("../db", () => {
   },
   weekPackCard: {
     findMany: async () => state.history.map((recipeId) => ({ recipeId })),
+    findFirst: async ({ where }: any) => {
+      const rows = [...state.packs.values()].flatMap((pack: any) =>
+        pack.cards.map((card: any) => ({ ...card, pack })),
+      );
+      const excluded = typeof where.packId === "string" ? where.packId : where.packId?.not;
+      return (
+        rows.find(
+          (card) =>
+            card.dayIndex === where.dayIndex &&
+            card.pack.weekKey === where.pack.weekKey &&
+            card.packId !== excluded,
+        ) ?? null
+      );
+    },
     findUnique: async ({ where }: any) => {
       const rows = [...state.packs.values()].flatMap((pack: any) =>
         pack.cards.map((card: any) => ({ ...card, pack })),
@@ -361,5 +375,22 @@ describe("Wochenpack-Speicher", () => {
     expect(moved.cards.find((card) => card.id === first.id)?.dayIndex).toBe(second.dayIndex);
     expect(moved.cards.find((card) => card.id === second.id)?.dayIndex).toBe(first.dayIndex);
     expect(new Set(moved.cards.map((card) => card.dayIndex)).size).toBe(7);
+  });
+
+  it("tauscht nicht in eine andere Kiste", async () => {
+    const alltag = packRow("2026-W51", [recipe("a", []), recipe("b", [])], "alltag");
+    const feierabend = packRow("2026-W51", [recipe("c", []), recipe("d", [])], "feierabend");
+    alltag.revealedCount = 2;
+    feierabend.revealedCount = 2;
+    alltag.cards[0].dayIndex = 0;
+    feierabend.cards[0].dayIndex = 1;
+    state.packs.set(packKey("2026-W51", "alltag"), alltag);
+    state.packs.set(packKey("2026-W51", "feierabend"), feierabend);
+
+    await expect(
+      setWeekPackDay({ cardId: alltag.cards[0].id, dayIndex: 1 }),
+    ).rejects.toThrow("Tauschen gilt innerhalb der Kiste.");
+    expect(alltag.cards[0].dayIndex).toBe(0);
+    expect(feierabend.cards[0].dayIndex).toBe(1);
   });
 });

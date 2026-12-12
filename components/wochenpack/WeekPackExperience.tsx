@@ -14,7 +14,7 @@ import {
   type ReelEntry,
 } from "@/lib/wochenpack/stages";
 import type { WeekPackCardView, WeekPackView } from "@/lib/wochenpack/store";
-import { playStageTone } from "@/lib/wochenpack/tone";
+import { playStageTone, unlockStageTone } from "@/lib/wochenpack/tone";
 import DishCard from "./DishCard";
 import PackReel from "./PackReel";
 
@@ -296,6 +296,7 @@ export default function WeekPackExperience({
   const openBox = useCallback(() => {
     if (openingRef.current) return;
     if (phase !== "shelf" && phase !== "ready") return;
+    unlockStageTone();
     openingRef.current = true;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setLid(1);

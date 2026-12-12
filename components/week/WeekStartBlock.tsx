@@ -5,14 +5,12 @@ import { leftDaysLabel, type WeekStartScreen } from "@/lib/haushalt/weekStartScr
  * Die ausführliche Wochenansicht beginnt darunter.
  */
 export default function WeekStartBlock({ view }: { view: WeekStartScreen }) {
-  const taskLine = view.people
-    .filter((person) => person.taskCount > 0)
-    .map((person) =>
-      person.personId === "shared"
-        ? `${person.name} ${person.taskCount}`
-        : `${person.name} ${person.taskCount} · ${person.points} P`,
-    )
-    .join(" · ");
+  const tasks = view.people
+    .filter((person) => person.tasks.length > 0)
+    .map((person) => ({
+      title: person.tasks[0].title,
+      personName: person.name,
+    }));
   const leftLine = view.left
     .map((entry) => `${entry.title} (${leftDaysLabel(entry.days)})`)
     .join(" · ");
@@ -27,11 +25,22 @@ export default function WeekStartBlock({ view }: { view: WeekStartScreen }) {
       </div>
       <p className="wsblock__row">
         <span className="wsblock__label">Aufgaben</span>
-        <span className="wsblock__text">{taskLine || "nächste Woche nichts"}</span>
+        {tasks.length > 0 ? (
+          <span className="wsblock__list">
+            {tasks.map((task, index) => (
+              <span className="wsblock__item" key={`${task.personName}-${task.title}-${index}`}>
+                <span className="wsblock__task">{task.title}</span>
+                <span className="wsblock__person">{task.personName}</span>
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span className="wsblock__text">nichts</span>
+        )}
       </p>
       <p className="wsblock__row">
         <span className="wsblock__label">Offen</span>
-        <span className="wsblock__text">{leftLine || "nichts liegen geblieben"}</span>
+        <span className="wsblock__text">{leftLine || "nichts"}</span>
       </p>
       <p className="wsblock__row">
         <span className="wsblock__label">Müll</span>

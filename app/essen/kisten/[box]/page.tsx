@@ -44,7 +44,7 @@ export default async function KistenDetailPage({
   const pack = await getWeekPack(weekKey, boxId);
   if (!pack) {
     const { freeSlots } = await loadShelf(weekKey);
-    const draws = boxId === "alltag" ? 7 : freeSlots;
+    const draws = freeSlots;
     return (
       <WeekPackStart
         boxId={boxId}

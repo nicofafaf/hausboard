@@ -47,6 +47,7 @@ export default async function EssenPage({
       label: weekdayShort(date),
       date: date.slice(8, 10) + ".",
       cardId: card?.id ?? null,
+      boxId: card?.boxId ?? null,
       title: card?.recipe.name ?? null,
       short: card ? shortDish(card.recipe.name) : null,
       stage: card ? STAGE_BY_ID[card.stage].word : null,
@@ -62,7 +63,11 @@ export default async function EssenPage({
   return (
     <EssenShell
       title="Essen"
-      sentence="Sieben Tage, drei Kisten. Erst ziehen, dann tauschen, am Ende festlegen."
+      sentence={
+        active
+          ? "Sieben Tage, drei Kisten. Erst ziehen, dann tauschen, am Ende festlegen."
+          : undefined
+      }
       week={weekKey.split("-W")[1]}
     >
       {params.zutaten ? (
@@ -101,29 +106,34 @@ export default async function EssenPage({
             </form>
           )}
         </div>
-        <EssenWeekBand
-          days={days}
-          editable={Boolean(weekCards.length > 0 && !multiPack)}
-          note={multiPack ? "Alle Kisten zusammen. Tauschen ist bei einer Kiste möglich." : undefined}
-        />
-        <div className="ess__facts">
-          {weather ? (
-            <span>
-              Heute: {weather.label}, {weather.temperatureC} °C.
-            </span>
-          ) : null}
-          <span>
-            Serie:{" "}
-            {streak > 0
-              ? `${streak} ${streak === 1 ? "Woche" : "Wochen"} in Folge gekocht`
-              : "noch keine"}
-          </span>
-        </div>
+        {weekCards.length > 0 ? (
+          <>
+            <EssenWeekBand
+              days={days}
+              editable
+              note={multiPack ? "Tauschen gilt innerhalb der Kiste." : undefined}
+            />
+            <div className="ess__facts">
+              {weather ? (
+                <span>
+                  Heute: {weather.label}, {weather.temperatureC} °C.
+                </span>
+              ) : null}
+              <span>
+                Serie:{" "}
+                {streak > 0
+                  ? `${streak} ${streak === 1 ? "Woche" : "Wochen"} in Folge gekocht`
+                  : "noch keine"}
+              </span>
+            </div>
+          </>
+        ) : null}
       </section>
 
       <KistenRegal boxes={boxes} balance={balance} freeSlots={freeSlots} />
 
-      <section className="ess__block ess__block--duel" aria-labelledby="ess-duel-title">
+      {weekCards.length > 0 ? (
+        <section className="ess__block ess__block--duel" aria-labelledby="ess-duel-title">
         <div className="ess__blockhead">
           <div>
             <p className="ess__kicker">Koch-Duell</p>
@@ -139,8 +149,10 @@ export default async function EssenPage({
           Eine Kiste, zwei verdeckte Karten. Höhere Stufe gewinnt, bei gleicher
           Stufe die kürzere Kochzeit. Kein Taler im Einsatz.
         </p>
-      </section>
+        </section>
+      ) : null}
 
+      {weekCards.length > 0 ? (
       <footer className="ess__sum">
         <span>
           diese Woche geschätzt {euroLabel(cost.cents)}
@@ -152,6 +164,7 @@ export default async function EssenPage({
         <Link href="/essen/sammlung">Sammlung</Link>
         <Link href="/essen/einkauf">Einkauf ansehen</Link>
       </footer>
+      ) : null}
     </EssenShell>
   );
 }

@@ -58,6 +58,7 @@ export default async function WeekPage({
     await listJokersBetween(weekStart, weekEnd),
     dayKey,
   );
+  const noWeekPoints = ranking.rows.every((row) => row.points === 0 && row.done === 0);
   const wasteWeek = wastePickupsBetween(
     await listWasteSchedules(),
     weekStart,
@@ -109,29 +110,30 @@ export default async function WeekPage({
       <section className="weekwin">
         <p className="eyebrow">Woche {ranking.weekKey}</p>
         <h1 className="weekwin__name">{winnerNames(ranking.winners)}</h1>
-        <p className="weekwin__meta">
-          {ranking.winners.length > 0
-            ? `${ranking.winners[0].points} Punkte · ${ranking.winners[0].done} erledigt${
-                ranking.tie ? " · Gleichstand" : ""
-              }`
-            : "Diese Woche noch keine Punkte."}
-        </p>
-        <ol className="weekrank">
-          {ranking.rows.map((row, index) => (
-            <li
-              key={row.personId}
-              className={row.points === ranking.winners[0]?.points && row.points > 0 ? "weekrank__row is-leading" : "weekrank__row"}
-            >
-              <span className="weekrank__place">{index + 1}</span>
-              <span className="weekrank__name">{row.name}</span>
-              <span className="weekrank__points">{row.points}</span>
-              <span className="weekrank__meta">
-                {row.done} erledigt · {row.confirmed} bestätigt
-                {row.jokers > 0 ? ` · ${row.jokers === 1 ? "1 Joker" : `${row.jokers} Joker`}` : ""}
-              </span>
-            </li>
-          ))}
-        </ol>
+        {noWeekPoints ? null : (
+          <p className="weekwin__meta">
+            {ranking.winners[0]?.points ?? 0} Punkte · {ranking.winners[0]?.done ?? 0} erledigt
+            {ranking.tie ? " · Gleichstand" : ""}
+          </p>
+        )}
+        {noWeekPoints ? null : (
+          <ol className="weekrank">
+            {ranking.rows.map((row, index) => (
+              <li
+                key={row.personId}
+                className={row.points === ranking.winners[0]?.points && row.points > 0 ? "weekrank__row is-leading" : "weekrank__row"}
+              >
+                <span className="weekrank__place">{index + 1}</span>
+                <span className="weekrank__name">{row.name}</span>
+                <span className="weekrank__points">{row.points}</span>
+                <span className="weekrank__meta">
+                  {row.done} erledigt · {row.confirmed} bestätigt
+                  {row.jokers > 0 ? ` · ${row.jokers === 1 ? "1 Joker" : `${row.jokers} Joker`}` : ""}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
         <div className="weekwin__links">
           <Link className="btn" href="/rueckblick">
             Rückblick
@@ -171,13 +173,13 @@ export default async function WeekPage({
         </section>
       ) : null}
 
-      <section className="panel load">
-        <div className="review__head">
-          <h2 className="panel__title">Gemeinsame Last</h2>
-          <span className="review__label">letzte {balance.weeks} Wochen</span>
-        </div>
-        <p className="review__message">{balance.message}</p>
-        {balance.totalCount > 0 ? (
+      {balance.totalCount > 0 ? (
+        <section className="panel load">
+          <div className="review__head">
+            <h2 className="panel__title">Gemeinsame Last</h2>
+            <span className="review__label">letzte {balance.weeks} Wochen</span>
+          </div>
+          <p className="review__message">{balance.message}</p>
           <ul className="load__list">
             {balance.people.map((person) => (
               <li key={person.personId} className="load__row">
@@ -193,9 +195,10 @@ export default async function WeekPage({
               </li>
             ))}
           </ul>
-        ) : null}
-      </section>
+        </section>
+      ) : null}
 
+      {view.totalOpen + view.totalDone > 0 ? (
       <details className="weektasks">
         <summary>
           Alle Aufgaben · {view.totalOpen} offen · {view.totalDone} erledigt
@@ -230,6 +233,7 @@ export default async function WeekPage({
           ))}
         </div>
       </details>
+      ) : null}
     </DetailPage>
   );
 }

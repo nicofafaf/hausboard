@@ -23,14 +23,17 @@ export default async function EssenEinkaufPage() {
   return (
     <EssenShell
       title="Einkauf"
-      sentence="Der Weg durch den Laden: Obst, Gemüse, Fleisch, Milch, Vorrat."
+      sentence={
+        groups.totalCount > 0
+          ? "Der Weg durch den Laden: Obst, Gemüse, Fleisch, Milch, Vorrat."
+          : undefined
+      }
       week={weekKey.split("-W")[1]}
       back={{ href: "/essen", label: "Essen" }}
     >
       {groups.totalCount === 0 ? (
         <section className="ess__note">
           <h2 className="ess__blocktitle">Die Liste ist leer.</h2>
-          <p>Legt zuerst die Woche fest. Dann liegen die Zutaten hier in Regalreihenfolge.</p>
           <Link className="ess__action" href="/essen">
             Zur Woche
           </Link>

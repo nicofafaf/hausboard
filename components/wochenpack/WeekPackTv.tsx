@@ -13,7 +13,7 @@ import {
   type ReelEntry,
 } from "@/lib/wochenpack/stages";
 import type { WeekPackView } from "@/lib/wochenpack/store";
-import { playStageTone } from "@/lib/wochenpack/tone";
+import { playStageTone, unlockStageTone } from "@/lib/wochenpack/tone";
 import DishCard from "./DishCard";
 import PackReel from "./PackReel";
 import { BoxArt } from "./WeekPackExperience";
@@ -78,6 +78,7 @@ export default function WeekPackTv({
 
   const startDraw = useCallback(async () => {
     if (busyRef.current) return;
+    unlockStageTone();
     const current = packRef.current;
     if (current.revealedCount >= current.cards.length) {
       setPhase("fan");

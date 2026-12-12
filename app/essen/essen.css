@@ -883,3 +883,140 @@ button.ess__action {
     font-size: 17px;
   }
 }
+
+/* Handy 390: alle Texte ab 16 px, alle Ziele ab 44 px. */
+@media (max-width: 720px) {
+  .ess__back,
+  .ess__kicker,
+  .ess__week,
+  .ess__sentence,
+  .ess__notice,
+  .ess__facts,
+  .ess__facts span,
+  .ess__dueltext,
+  .ess__note p,
+  .ess__quiet,
+  .ess__action,
+  button.ess__action,
+  .ess__sum,
+  .ess__sum a,
+  .essshelf__kicker,
+  .essshelf__balance,
+  .essshelf__target,
+  .essshelf__state,
+  .essshelf__open,
+  .essmodal__text,
+  .essmodal__price,
+  .essmodal__quiet,
+  .essmodal__primary,
+  .essshop__count,
+  .essshop__next,
+  .essshop__addbtn,
+  .essshop .shopnow__category,
+  .essshop .shopnow__qty,
+  .essshop .shopnow__urgent,
+  .essshop .shopnow__done summary,
+  .essshop .shopnow__clear,
+  .essshop .shopnow__undo,
+  .essshop .shopnow__undo button {
+    font-size: 16px;
+  }
+
+  .ess__quiet {
+    font-size: 16px !important;
+  }
+
+  .essshelf__foot {
+    flex-wrap: wrap;
+  }
+
+  .essshelf__open {
+    white-space: nowrap;
+  }
+
+  .essband__head {
+    display: grid;
+    gap: 4px;
+  }
+
+  .essband__title,
+  .essband__hint,
+  .essband__weekday,
+  .essband__date,
+  .essband__stage,
+  .essband__empty {
+    display: block;
+    font-size: 16px;
+  }
+
+  .essband__row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .essband__day {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "weekday dish stage"
+      "date dish stage";
+    align-items: center;
+    align-content: center;
+    gap: 2px 10px;
+    min-height: 56px;
+    padding: 10px 12px;
+  }
+
+  .essband__weekday {
+    grid-area: weekday;
+    line-height: 1.2;
+  }
+
+  .essband__date {
+    grid-area: date;
+    line-height: 1.2;
+  }
+
+  .essband__dish.essband__dish--full {
+    display: -webkit-box;
+    grid-area: dish;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .essband__dish.essband__dish--short {
+    display: none;
+  }
+
+  .essband__stage {
+    grid-area: stage;
+    margin: 0;
+    padding: 0;
+    text-align: right;
+  }
+
+  .essband__empty {
+    grid-area: dish;
+    margin: 0;
+  }
+
+  .essbars__row {
+    grid-template-columns: 80px minmax(0, 1fr) 64px;
+    font-size: 16px;
+  }
+
+  .essbars__word,
+  .essbars__value {
+    font-size: 16px;
+  }
+
+  .essshop .shopnow__name {
+    font-size: 18px;
+  }
+
+  .essshop .shopnow__main {
+    min-height: 68px;
+  }
+}

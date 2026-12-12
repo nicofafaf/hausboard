@@ -34,14 +34,28 @@ export default function WeekPackStart({
   draws?: number;
   error?: string | null;
 }) {
+  if (draws <= 0) {
+    return (
+      <section className="kstart" aria-label={`${label} vorbereiten`}>
+        <header className="kstart__head">
+          <p className="kstart__eyebrow">Woche vorbereiten</p>
+          <h1>{label}</h1>
+          <p>Die Woche ist voll.</p>
+        </header>
+        <a className="kstart__back" href="/essen/kisten">
+          ‹ Zurück zu den Kisten
+        </a>
+      </section>
+    );
+  }
+
   return (
     <section className="kstart" aria-label={`${label} vorbereiten`}>
       <header className="kstart__head">
         <p className="kstart__eyebrow">Woche vorbereiten</p>
         <h1>{label}</h1>
         <p>
-          {draws} {draws === 1 ? "Gericht" : "Gerichte"}. Sag kurz, wie viel Zeit heute ist
-          und was noch weg muss.
+          {draws} {draws === 1 ? "Gericht" : "Gerichte"}.
         </p>
       </header>
 
@@ -73,9 +87,6 @@ export default function WeekPackStart({
 
         <fieldset className="kstart__field">
           <legend>Was ist noch da?</legend>
-          <p className="kstart__hint">
-            Bis zu fünf Zutaten. Gerichte damit kommen bevorzugt, nichts wird hart gefiltert.
-          </p>
           <div className="kstart__leftovers">
             {Array.from({ length: 5 }, (_, index) => (
               <input

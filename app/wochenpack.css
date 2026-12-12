@@ -1906,3 +1906,99 @@
     transition: none !important;
   }
 }
+
+/* Handy 390: Kartenliste statt winziger Fächer, alle Texte ab 16 px. */
+@media (max-width: 700px) {
+  .wpack-page {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .wpack-page__back,
+  .wpack-page__label,
+  .wpack__notice,
+  .kpack__back,
+  .kpack__name,
+  .kpack__counter,
+  .kpack__eyebrow,
+  .kpack__options,
+  .kpack__primary,
+  .kpack__swap,
+  .kpack__all,
+  .kpack__fantitle,
+  .kpack__fanactions .kpack__primary,
+  .fan__day,
+  .fan__stage,
+  .fan__name,
+  .fan__time,
+  .dayband__day,
+  .dayband__day span,
+  .dishcard__stage b,
+  .dishcard__tags span,
+  .dishcard__meta,
+  .dishcard__meta span,
+  .dishcard__fit,
+  .kstart__head p,
+  .kstart__eyebrow,
+  .kstart__error,
+  .kstart__field legend,
+  .kstart__hint,
+  .kstart__chip span,
+  .kstart__leftovers input,
+  .kstart__submit,
+  .kstart__back {
+    font-size: 16px;
+  }
+
+  .kpack__fanblock {
+    flex: 0 0 auto;
+    justify-content: start;
+  }
+
+  .fan {
+    display: grid;
+    height: auto;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .fan__card {
+    position: static;
+    width: 100%;
+    height: auto;
+    min-height: 96px;
+    padding: 12px;
+    transform: none;
+    animation: none;
+  }
+
+  .fan__name {
+    margin-top: 2px;
+    -webkit-line-clamp: 3;
+  }
+
+  .fan__time {
+    margin-top: 2px;
+  }
+
+  .kstart__chip span,
+  .kstart__leftovers input,
+  .kstart__submit,
+  .kpack__swap,
+  .kpack__all,
+  .dayband__day {
+    min-height: 44px;
+  }
+
+  .dayband {
+    width: 100%;
+    gap: 2px;
+  }
+
+  .kstart__back {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+}

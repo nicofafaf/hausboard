@@ -9,6 +9,7 @@ export interface BandDay {
   label: string;
   date: string;
   cardId: string | null;
+  boxId: string | null;
   title: string | null;
   short: string | null;
   stage: string | null;
@@ -27,6 +28,7 @@ export default function EssenWeekBand({
   const router = useRouter();
   const [selected, setSelected] = useState<number | null>(null);
   const [moving, setMoving] = useState<number | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const dragSource = useRef<BandDay | null>(null);
   const touchStart = useRef<{ day: BandDay; x: number; y: number } | null>(null);
@@ -34,11 +36,22 @@ export default function EssenWeekBand({
 
   function swap(from: BandDay, toIndex: number) {
     if (!from.cardId || from.index === toIndex) return;
+    const target = days.find((entry) => entry.index === toIndex) ?? null;
+    if (target?.cardId && (!from.boxId || target.boxId !== from.boxId)) {
+      setNotice("Tauschen gilt innerhalb der Kiste.");
+      setSelected(null);
+      return;
+    }
     const form = new FormData();
     form.set("cardId", from.cardId);
     form.set("dayIndex", String(toIndex));
     startTransition(async () => {
-      await planWeekPackDayAction(form);
+      try {
+        await planWeekPackDayAction(form);
+        setNotice(null);
+      } catch {
+        setNotice("Tauschen gilt innerhalb der Kiste.");
+      }
       setSelected(null);
       router.refresh();
     });
@@ -51,6 +64,7 @@ export default function EssenWeekBand({
       return;
     }
     if (selected === null) {
+      setNotice(null);
       setSelected(day.index);
       return;
     }
@@ -66,9 +80,11 @@ export default function EssenWeekBand({
     <section className="essband" aria-label="Woche Mo bis So">
       <div className="essband__head">
         <h2 className="essband__title">Tagesband</h2>
-        <p className="essband__hint">
-          {note ?? (editable ? "Tag antippen, zweiten Tag antippen oder Karte ziehen." : "Woche noch nicht geöffnet.")}
-        </p>
+        {notice ?? note ?? (editable ? "Tag antippen, zweiten Tag antippen oder Karte ziehen." : null) ? (
+          <p className="essband__hint">
+            {notice ?? note ?? "Tag antippen, zweiten Tag antippen oder Karte ziehen."}
+          </p>
+        ) : null}
       </div>
       <ol className="essband__row">
         {days.map((day) => {

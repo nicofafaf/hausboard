@@ -102,11 +102,16 @@ export default async function CollectionPage({
     recentDuels(6),
   ]);
   const finishedDuels = duels.filter((entry) => entry.status === "done").slice(0, 3);
+  const noCollection = view.seenRecipes === 0 && !view.query && view.stage === "alle";
 
   return (
     <EssenShell
       title="Sammlung"
-      sentence="Jedes gezogene Gericht bleibt. Gestrichelte Karten warten noch auf ihre erste Ziehung."
+      sentence={
+        noCollection
+          ? undefined
+          : "Jedes gezogene Gericht bleibt. Gestrichelte Karten warten noch auf ihre erste Ziehung."
+      }
       week={weekKeyOf(todayKey()).split("-W")[1]}
       back={{ href: "/essen", label: "Essen" }}
     >
@@ -157,6 +162,15 @@ export default async function CollectionPage({
           </section>
         ) : null}
 
+        {noCollection ? (
+          <div className="sam__empty">
+            <h2>Noch nichts gezogen.</h2>
+            <Link className="sam__primary" href="/essen/kisten">
+              Kisten öffnen
+            </Link>
+          </div>
+        ) : (
+          <>
         <div className="sam__filters" aria-label="Nach Stufe filtern">
           <Link
             className={`sam__chip${view.stage === "alle" ? " is-active" : ""}`}
@@ -211,11 +225,9 @@ export default async function CollectionPage({
           </div>
         ) : (
           <div className="sam__empty">
-            <p className="sam__empty-kicker">Nichts gefunden</p>
-            <h2>Kein Gericht passt zu diesem Filter.</h2>
-            <p>Setze die Stufe auf Alle oder lösche die Suche.</p>
+            <h2>Kein Treffer.</h2>
             <Link className="sam__primary" href="/essen/sammlung">
-              Alle Gerichte zeigen
+              Alle zeigen
             </Link>
           </div>
         )}
@@ -237,6 +249,8 @@ export default async function CollectionPage({
             )}
           </nav>
         ) : null}
+          </>
+        )}
       </section>
     </EssenShell>
   );

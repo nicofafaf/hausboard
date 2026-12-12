@@ -12,23 +12,30 @@ export default async function KistenPage() {
   const weekKey = weekKeyOf(day);
   const startsOn = startOfIsoWeek(day);
   const { boxes, balance, freeSlots } = await loadShelf(weekKey);
+  const hasPack = boxes.some((entry) => entry.open);
 
   return (
     <EssenShell
       title="Kisten"
-      sentence="Drei Kisten, je sieben Züge. Die Alltagskiste ist gratis, die anderen kosten Taler aus Aufgaben und Partie."
+      sentence={
+        hasPack
+          ? "Drei Kisten, je sieben Züge. Die Alltagskiste ist gratis, die anderen kosten Taler aus Aufgaben und Partie."
+          : undefined
+      }
       week={weekKey.split("-W")[1]}
       back={{ href: "/essen", label: "Essen" }}
     >
       <KistenRegal boxes={boxes} balance={balance} freeSlots={freeSlots} />
-      <section className="ess__note">
-        <h2 className="ess__blocktitle">So ziehen die Kisten</h2>
-        <p>
-          Jede Kiste zeigt ihre fünf Stufen mit Anteil. Züge verfallen Sonntag um 23:59 und bleiben danach im
-          Rückblick. Taler werden ausgegeben, nie gesetzt; Züge gibt es nicht nachzukaufen.
-        </p>
-        <p className="ess__quiet">Woche ab {startsOn.slice(8, 10)}.{startsOn.slice(5, 7)}.</p>
-      </section>
+      {hasPack ? (
+        <section className="ess__note">
+          <h2 className="ess__blocktitle">So ziehen die Kisten</h2>
+          <p>
+            Jede Kiste zeigt ihre fünf Stufen mit Anteil. Züge verfallen Sonntag um 23:59 und bleiben danach im
+            Rückblick. Taler werden ausgegeben, nie gesetzt; Züge gibt es nicht nachzukaufen.
+          </p>
+          <p className="ess__quiet">Woche ab {startsOn.slice(8, 10)}.{startsOn.slice(5, 7)}.</p>
+        </section>
+      ) : null}
     </EssenShell>
   );
 }

@@ -10,7 +10,9 @@ export async function loadShelf(weekKey: string) {
   const usedSlots = packs.reduce((sum, pack) => sum + Math.max(0, pack.revealedCount), 0);
   const freeSlots = Math.max(0, 7 - usedSlots);
   const weekCards = packs.flatMap((pack) =>
-    pack.cards.filter((card) => card.drawIndex < pack.revealedCount),
+    pack.cards
+      .filter((card) => card.drawIndex < pack.revealedCount)
+      .map((card) => ({ ...card, boxId: pack.boxId })),
   );
   const byBox = new Map(packs.map((pack) => [pack.boxId, pack]));
   const boxes = BOXES.map((box) => {

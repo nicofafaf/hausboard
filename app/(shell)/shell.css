@@ -2168,8 +2168,9 @@ body:has(.stage) .footer {
   }
 
   .stage__bar .area-rail__item {
-    min-height: 56px;
-    font-size: 28px;
+    min-height: clamp(44px, 4vw, 56px);
+    padding: 0 clamp(6px, 0.75vw, 22px);
+    font-size: clamp(16px, 1.45vw, 28px);
   }
 
   .stage-shop__name {
@@ -5602,6 +5603,31 @@ body:has(.tvrev) {
   white-space: nowrap;
 }
 
+.wsblock__list {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.wsblock__item {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.wsblock__task {
+  color: #f2efe9;
+  font-size: 14px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.wsblock__person {
+  color: rgba(242, 239, 233, 0.55);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
 @media (min-width: 1000px) {
   .wsblock__eyebrow,
   .wsblock__range,
@@ -5615,5 +5641,94 @@ body:has(.tvrev) {
 
   .wsblock__text {
     font-size: 28px;
+  }
+
+  .wsblock__task {
+    font-size: 28px;
+  }
+
+  .wsblock__person {
+    font-size: 20px;
+  }
+}
+
+/* Handy: keine abgeschnittene Leiste. Alle Bereiche stehen untereinander. */
+@media (max-width: 899px) {
+  .stage__bar::after {
+    content: none;
+    display: none;
+  }
+
+  .stage__bar .area-rail__track {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .stage__bar .area-rail__item {
+    min-height: 44px;
+    padding: 0 2px;
+    font-size: 16px;
+    line-height: 1.1;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .stage--detail .stage__brand,
+  .stage--detail .stage__day,
+  .stage--detail .eyebrow,
+  .stage--detail .review__label,
+  .stage--detail .weekrank__place,
+  .stage--detail .weekrank__meta,
+  .stage--detail .tag,
+  .stage--detail .task__area,
+  .stage--detail .board__head p,
+  .stage--detail .load__meta,
+  .stage--detail .review__message,
+  .stage--detail .empty,
+  .stage--detail .handover__label {
+    font-size: 16px;
+  }
+
+  .stage--detail .review__label {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .stage--detail .weektasks summary {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .wsblock__eyebrow,
+  .wsblock__range,
+  .wsblock__label,
+  .wsblock__text,
+  .wsblock__task,
+  .wsblock__person {
+    font-size: 16px;
+  }
+
+  .wsblock__head {
+    flex-wrap: wrap;
+  }
+
+  .wsblock__range {
+    flex-basis: 100%;
+  }
+
+  .wsblock__row {
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+  }
+
+  .wsblock__text {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
   }
 }

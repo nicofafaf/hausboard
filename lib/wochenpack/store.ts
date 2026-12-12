@@ -286,7 +286,7 @@ export async function ensureWeekPack(input: {
   const leftovers = normalizeLeftovers(input.leftovers ?? []);
   const usedSlots = weekPacks.reduce((sum, pack) => sum + Math.max(0, pack.revealedCount), 0);
   const freeSlots = Math.max(0, 7 - usedSlots);
-  const drawCount = boxId === "alltag" ? 7 : freeSlots;
+  const drawCount = freeSlots;
   if (drawCount <= 0) throw new WeekPackFullError();
   const usedDays = new Set(
     weekPacks.flatMap((pack) =>
@@ -439,6 +439,15 @@ export async function setWeekPackDay(input: {
   if (card.dayIndex === dayIndex) return (await getWeekPack(card.pack.weekKey))!;
 
   await prisma.$transaction(async (tx) => {
+    const foreign = await tx.weekPackCard.findFirst({
+      where: {
+        dayIndex,
+        pack: { weekKey: card.pack.weekKey },
+        packId: { not: card.packId },
+      },
+      select: { id: true },
+    });
+    if (foreign) throw new Error("Tauschen gilt innerhalb der Kiste.");
     const other = await tx.weekPackCard.findUnique({
       where: { packId_dayIndex: { packId: card.packId, dayIndex } },
     });

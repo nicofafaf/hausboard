@@ -490,3 +490,44 @@
     flex-basis: 100%;
   }
 }
+
+/* Handy 390: Lesbarkeit und Ziele. */
+@media (max-width: 720px) {
+  .samduel__head h2,
+  .samduel__head a,
+  .samduel__date,
+  .samduel__text strong,
+  .samduel__text span,
+  .samduel__result,
+  .sam__chip,
+  .sam__chip small,
+  .sam__search > label,
+  .sam__searchrow button,
+  .sam__searchrow a,
+  .sam__hint,
+  .samcard__stage,
+  .samcard__time,
+  .samcard__seen,
+  .samcard__unseenline,
+  .samcard__label,
+  .samcard__ingredients li,
+  .samcard__tags,
+  .samcard__quiet,
+  .samcard__cooked button,
+  .sam__empty-kicker,
+  .sam__empty p,
+  .sam__pages,
+  .sam__pages a,
+  .sam__pages span {
+    font-size: 16px;
+  }
+
+  .samduel__head a,
+  .samcard__cooked button {
+    min-height: 44px;
+  }
+
+  .samcard__summary {
+    min-height: 124px;
+  }
+}
