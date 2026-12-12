@@ -2,13 +2,16 @@ import { forbidden } from "next/navigation";
 import type { ReactNode } from "react";
 import DishArt from "@/components/packs/DishArt";
 import TvBuehne from "@/components/tv/TvBuehne";
+import TvHouseStage from "@/components/tv/TvHouseStage";
 import TvPauseClock from "@/components/tv/TvPauseClock";
+import { now } from "@/lib/clock";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import { getRoom, runningRooms } from "@/lib/games/runtime";
 import { GAMES } from "@/lib/games/types";
 import { buildTaskViews } from "@/lib/haushalt/board";
+import { buildTvHouseView, stageDateLabel } from "@/lib/haushalt/tvEvening";
 import { dishLook } from "@/lib/packs/teller";
 import { loadStartData } from "@/lib/shell/start-data";
 import { startHero, weekdayName } from "@/lib/shell/start";
@@ -64,10 +67,15 @@ export default async function TvBuehnePage() {
       })
     : null;
 
-  // Haushalt: was heute fällig ist.
-  const due = buildTaskViews(snapshot)
-    .filter((task) => task.due && !task.voluntary)
-    .slice(0, 3);
+  // Haushalt: dieselbe Zählung wie /abend, drei Personen und fünf Aufgaben.
+  const tasks = buildTaskViews(snapshot);
+  const house = buildTvHouseView({
+    tasks,
+    people: snapshot.people,
+    completions: snapshot.completions,
+    dayKey,
+    now: now(),
+  });
 
   // Spiele: laufende Partie und wer dran ist.
   const running = runningRooms()[0] ?? null;
@@ -96,25 +104,7 @@ export default async function TvBuehnePage() {
         )}
       </Stage>
     ),
-    haushalt: (
-      <Stage
-        kicker="Haushalt"
-        hint={due.length === 0 ? "Alles erledigt" : `${due.length} ${due.length === 1 ? "Punkt" : "Punkte"} heute`}
-      >
-        {due.length === 0 ? (
-          <h1 className="tvb__title">Nichts fällig</h1>
-        ) : (
-          <ul className="tvb__list">
-            {due.map((task) => (
-              <li key={task.id} className="tvb__listitem">
-                <span className="tvb__bullet" aria-hidden />
-                {task.title}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Stage>
-    ),
+    haushalt: <TvHouseStage view={house} dateLabel={stageDateLabel(dayKey)} />,
     spiele: (
       <Stage
         kicker="Spiele"

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   TV_STAGES,
   TV_STAGE_TTL_MS,
+  isTvCounts,
   isTvStage,
   tvStageFresh,
   tvStageState,
@@ -24,7 +25,7 @@ describe("TV-Bühne", () => {
   });
 
   it("zeigt ohne Zeile Heute", () => {
-    expect(tvStageState(null, NOW)).toEqual({ stage: "heute", updatedAt: 0, fresh: false });
+    expect(tvStageState(null, NOW)).toEqual({ stage: "heute", updatedAt: 0, fresh: false, counts: null });
   });
 
   it("gibt einen frischen Zustand unverändert zurück", () => {
@@ -32,6 +33,24 @@ describe("TV-Bühne", () => {
     expect(state.stage).toBe("spiele");
     expect(state.fresh).toBe(true);
     expect(state.updatedAt).toBe(NOW - 5000);
+    expect(state.counts).toBeNull();
+  });
+
+  it("nimmt die mitgesendete Zählung mit", () => {
+    const state = tvStageState(
+      { stage: "haushalt", updatedAt: new Date(NOW), openCount: 5, mustCount: 2 },
+      NOW,
+    );
+    expect(state.counts).toEqual({ open: 5, mustToday: 2 });
+  });
+
+  it("prüft die Zählung aus dem Handy", () => {
+    expect(isTvCounts({ open: 4, mustToday: 2 })).toBe(true);
+    expect(isTvCounts({ open: 0, mustToday: 0 })).toBe(true);
+    expect(isTvCounts({ open: -1, mustToday: 2 })).toBe(false);
+    expect(isTvCounts({ open: 4 })).toBe(false);
+    expect(isTvCounts({ open: "4", mustToday: 2 })).toBe(false);
+    expect(isTvCounts(null)).toBe(false);
   });
 
   it("fällt nach 30 Minuten auf Heute zurück", () => {

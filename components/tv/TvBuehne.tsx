@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { TvStage } from "@/lib/tv/buehne";
 
 /** So oft liest der TV den Stand aus der Datenbank. */
-const POLL_MS = 250;
+const POLL_MS = 100;
 
 /** So oft holt der TV neue Inhalte (Gericht, Aufgaben, Partie). */
 const REFRESH_MS = 5 * 60 * 1000;

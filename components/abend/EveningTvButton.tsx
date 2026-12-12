@@ -2,8 +2,12 @@
 
 import { useState } from "react";
 
-/** „Am TV zeigen“: setzt die Bühne aus Runde X auf Haushalt. */
-export default function EveningTvButton() {
+/** „Am TV zeigen“: setzt die Bühne aus Runde X auf Haushalt und schickt die Zählung mit. */
+export default function EveningTvButton({
+  counts,
+}: {
+  counts: { open: number; mustToday: number };
+}) {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -13,7 +17,7 @@ export default function EveningTvButton() {
       const res = await fetch("/api/tv/buehne", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ stage: "haushalt" }),
+        body: JSON.stringify({ stage: "haushalt", counts }),
       });
       if (res.ok) setSent(true);
     } catch {

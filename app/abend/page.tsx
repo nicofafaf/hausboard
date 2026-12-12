@@ -48,7 +48,9 @@ export default async function EveningPage() {
               {evening.points > 0 ? `${evening.points} Punkte sind geschafft.` : "Keine Punkte offen."}
             </p>
             <div className="abend__actions">
-              <EveningTvButton />
+              <EveningTvButton
+                counts={{ open: evening.openCount, mustToday: evening.mustCount }}
+              />
               <Link className="btn btn--quiet" href="/woche">
                 Morgen planen
               </Link>

@@ -1,0 +1,151 @@
+/**
+ * Die Bühne „Haushalt“ am Abend: dieselbe Zählung wie /abend, drei Personen
+ * mit Punkten und höchstens fünf offene Aufgaben. Reine Rechnung, damit die
+ * Zahlen und die Auswahl prüfbar bleiben.
+ */
+import { keyToUtc, type DayKey } from "../date";
+import type { CompletionRecord, PersonRecord } from "../types";
+import type { TaskView } from "./board";
+import { buildEvening, type EveningRow } from "./evening";
+import { buildFairness, type FairnessPerson } from "./fairness";
+
+/** Höchstens so viele Aufgaben stehen auf der Bühne. */
+export const STAGE_TASKS = 5;
+/** Im Vollbild: vier Aufgaben je Seite. */
+export const STAGE_PAGE_SIZE = 4;
+/** Alle 8 Sekunden rückt die Liste eine Aufgabe weiter. */
+export const STAGE_ROTATE_MS = 8000;
+/** Nach 30 Sekunden ohne Eingabe wird es Vollbild. */
+export const STAGE_FULLSCREEN_AFTER_MS = 30_000;
+/** Im Vollbild wechselt die Seite alle 10 Sekunden. */
+export const STAGE_PAGE_MS = 10_000;
+
+export interface StageTask {
+  id: string;
+  title: string;
+  points: number;
+  areaName: string;
+  overdue: boolean;
+  /** Wer zuletzt dran war. */
+  lastByName: string | null;
+  lastDays: number | null;
+  /** Zuständige Person, sonst null (gemeinsam). */
+  personName: string | null;
+}
+
+export interface TvHouseView {
+  openCount: number;
+  mustCount: number;
+  points: number;
+  sentence: string;
+  started: boolean;
+  people: FairnessPerson[];
+  /** Überfällig zuerst, höchstens fünf. */
+  tasks: StageTask[];
+  /** Dieselben Aufgaben in Seiten zu vier (für das Vollbild). */
+  pages: StageTask[][];
+}
+
+/** Ganze Tage zwischen zwei Tagen; negativ wird zu 0. */
+export function daysBetween(from: DayKey, to: DayKey): number {
+  const diff = Math.round((keyToUtc(to).getTime() - keyToUtc(from).getTime()) / 86_400_000);
+  return Math.max(0, diff);
+}
+
+/** „heute“, „gestern“, „vor 6 Tagen“. */
+export function daysAgoLabel(days: number | null): string {
+  if (days === null) return "noch nie erledigt";
+  if (days <= 0) return "heute";
+  if (days === 1) return "gestern";
+  return `vor ${days} Tagen`;
+}
+
+function toStageTask(row: EveningRow, personName: string | null, dayKey: DayKey): StageTask {
+  return {
+    id: row.id,
+    title: row.title,
+    points: row.points,
+    areaName: row.areaName,
+    overdue: row.overdue,
+    lastByName: row.lastCompletedByName,
+    lastDays: row.lastCompletedOn ? daysBetween(row.lastCompletedOn, dayKey) : null,
+    personName,
+  };
+}
+
+/** Überfällig zuerst, dann die dicken Aufgaben; höchstens fünf. */
+export function stageTasks(rows: EveningRow[], views: TaskView[], dayKey: DayKey): StageTask[] {
+  const byId = new Map(views.map((task) => [task.id, task]));
+  return [...rows]
+    .sort(
+      (left, right) =>
+        Number(right.overdue) - Number(left.overdue) ||
+        right.points - left.points ||
+        left.title.localeCompare(right.title, "de"),
+    )
+    .slice(0, STAGE_TASKS)
+    .map((row) => toStageTask(row, byId.get(row.id)?.assigneeName ?? null, dayKey));
+}
+
+/** Dreht die Liste: ab `offset`, mit Umlauf. */
+export function rotateList<T>(list: T[], offset: number): T[] {
+  if (list.length === 0) return [];
+  const start = ((offset % list.length) + list.length) % list.length;
+  return [...list.slice(start), ...list.slice(0, start)];
+}
+
+/** Seiten zu vier Aufgaben. */
+export function pageList<T>(list: T[], size = STAGE_PAGE_SIZE): T[][] {
+  const pages: T[][] = [];
+  for (let index = 0; index < list.length; index += size) {
+    pages.push(list.slice(index, index + size));
+  }
+  return pages;
+}
+
+/** Ab 19:00 und nach 30 Sekunden Ruhe im Zustand haushalt: Vollbild. */
+export function shouldGoFullscreen(input: {
+  stage: string;
+  started: boolean;
+  idleMs: number;
+}): boolean {
+  return input.stage === "haushalt" && input.started && input.idleMs >= STAGE_FULLSCREEN_AFTER_MS;
+}
+
+export function buildTvHouseView(input: {
+  tasks: TaskView[];
+  people: PersonRecord[];
+  completions: CompletionRecord[];
+  dayKey: DayKey;
+  now: Date;
+}): TvHouseView {
+  const evening = buildEvening(input.tasks, input.now);
+  const fairness = buildFairness(
+    input.people,
+    input.completions,
+    input.tasks,
+    input.dayKey,
+  );
+  const tasks = stageTasks(evening.rows, input.tasks, input.dayKey);
+
+  return {
+    openCount: evening.openCount,
+    mustCount: evening.mustCount,
+    points: evening.points,
+    sentence: evening.sentence,
+    started: evening.started,
+    people: fairness.people,
+    tasks,
+    pages: pageList(tasks),
+  };
+}
+
+/** Für Tests und den Kopf: „Samstag, 12. Dezember“. */
+export function stageDateLabel(dayKey: DayKey): string {
+  return new Intl.DateTimeFormat("de-DE", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(keyToUtc(dayKey));
+}
