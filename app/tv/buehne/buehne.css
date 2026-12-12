@@ -747,3 +747,62 @@
 .tvh__moment--review {
   cursor: pointer;
 }
+
+/* --- Runde AJ: Der TV sagt, wer was machen soll ------------------------- */
+/* Unter dem Balken stehen je Person bis zu zwei Aufgaben. Eine Zeile, am Ende
+   abgeschnitten statt umgebrochen. Kein neuer Ton, keine neue Farbe. */
+.tvh__next {
+  display: grid;
+  gap: 2px;
+  margin: clamp(6px, 1vh, 10px) 0 0;
+  padding: 0;
+  min-width: 0;
+  list-style: none;
+}
+
+.tvh__nexttask {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 28px;
+  line-height: 1.25;
+  color: rgba(242, 239, 233, 0.76);
+}
+
+.tvh__nexttask.is-overdue {
+  color: #c9a227;
+}
+
+.tvh__nextnone {
+  margin: clamp(6px, 1vh, 10px) 0 0;
+  font-size: 28px;
+  line-height: 1.25;
+  color: rgba(242, 239, 233, 0.45);
+  min-width: 0;
+}
+
+/* 1280x720: die Spalten brauchen etwas mehr Platz für die Aufgabenzeilen. */
+@media (min-width: 1000px) and (max-width: 1439px) {
+  .tvh__body {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+}
+
+/* 900x600: die drei Spalten stehen nebeneinander, so passen die Zeilen und
+   nichts scrollt. Die Aufgaben bleiben in ihrer Liste darunter. */
+@media (max-width: 999px) {
+  .tvh__people {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .tvh__next,
+  .tvh__nextnone {
+    grid-column: 1 / -1;
+  }
+
+  .tvh__nexttask,
+  .tvh__nextnone {
+    font-size: 28px;
+  }
+}

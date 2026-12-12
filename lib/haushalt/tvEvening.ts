@@ -10,6 +10,7 @@ import { settled } from "./wahrheit";
 import { buildEvening, type EveningRow } from "./evening";
 import { buildWahrheit, type WahrheitPerson } from "./wahrheit";
 import { buildWeekCard, weekCardFor, type ClosePerson, type WeekCard } from "./abschluss";
+import { nextForPeople, type PersonNext } from "./naechste";
 import type { CloseMark } from "../tv/closeMark";
 
 /** Höchstens so viele Aufgaben stehen auf der Bühne. */
@@ -59,6 +60,8 @@ export interface TvHouseView {
   weekReview: WeekCard | null;
   /** Wann „muss heute weg“ heute auf 0 fiel; null, wenn nicht heute. */
   clearedAt: string | null;
+  /** Wer was macht: je Person bis zu zwei Aufgaben, linke Spalte zuerst. */
+  stage: PersonNext[];
 }
 
 /** Die neueste bestätigte Erledigung von heute, mit Person und Aufgabe. */
@@ -181,6 +184,11 @@ export function buildTvHouseView(input: {
     weekReview: weekCardFor(wahrheit.people),
     clearedAt:
       input.closeMark && input.closeMark.day === input.dayKey ? input.closeMark.at : null,
+    stage: nextForPeople({
+      rows: evening.rows,
+      tasks: input.tasks,
+      people: input.people.filter((person) => person.active),
+    }),
   };
 }
 
@@ -208,6 +216,9 @@ export function tvHaushaltStamp(view: TvHouseView): string {
     view.lastDone ? `${view.lastDone.personId}:${view.lastDone.title}` : "",
     view.weekCard ? view.weekCard.people.map((person) => person.points).join(",") : "none",
     view.clearedAt ?? "",
+    view.stage
+      .map((column) => `${column.personId}:${column.must}:${column.tasks.map((task) => task.id).join(".")}`)
+      .join(","),
   ];
   let hash = 5381;
   for (const char of parts.join("|")) hash = ((hash * 33) ^ char.charCodeAt(0)) >>> 0;

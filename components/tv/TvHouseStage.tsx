@@ -376,12 +376,14 @@ export default function TvHouseStage({
 
       <div className="tvh__body">
         <section className="tvh__people" aria-label="Punkte diese Woche">
-          {live.people.map((person) => {
+          {live.stage.map((column) => {
+            const person = live.people.find((entry) => entry.personId === column.personId);
+            if (!person) return null;
             const percent = Math.min(100, Math.round(person.percent * 100));
             return (
               <div
-                key={person.personId}
-                className={`tvh__person${bump[person.personId] ? " is-bump" : ""}`}
+                key={column.personId}
+                className={`tvh__person${bump[column.personId] ? " is-bump" : ""}`}
               >
                 <p className="tvh__name">{person.name}</p>
                 <p className="tvh__points">{person.points}</p>
@@ -392,6 +394,21 @@ export default function TvHouseStage({
                   />
                 </div>
                 <p className="tvh__expect">von {Math.round(person.expectation)}</p>
+                {column.tasks.length === 0 ? (
+                  <p className="tvh__nextnone">Heute nichts für dich</p>
+                ) : (
+                  <ul className="tvh__next">
+                    {column.tasks.map((task) => (
+                      <li
+                        key={task.id}
+                        className={`tvh__nexttask${task.overdue ? " is-overdue" : ""}`}
+                        title={task.title}
+                      >
+                        {task.title}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             );
           })}

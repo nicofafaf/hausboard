@@ -12,6 +12,7 @@ function view(overrides: Partial<TvHouseView> = {}): TvHouseView {
     weekCard: null,
     weekReview: null,
     clearedAt: null,
+    stage: [],
     people: [
       {
         personId: "nico",
@@ -89,6 +90,15 @@ describe("Stempel für die Live-Abfrage", () => {
       }),
     );
     expect(after).not.toBe(before);
+  });
+
+  it("ändert sich, wenn eine Person andere Aufgaben bekommt", () => {
+    const before = tvHaushaltStamp(view());
+    expect(
+      tvHaushaltStamp(
+        view({ stage: [{ personId: "nico", name: "Nico", must: 1, tasks: [{ id: "w-garten", title: "Garten", overdue: false }] }] }),
+      ),
+    ).not.toBe(before);
   });
 
   it("ändert sich, wenn der Abschluss nachgeholt werden kann", () => {
