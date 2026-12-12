@@ -2018,6 +2018,11 @@ body:has(.packtv) .footer {
   overflow-wrap: break-word;
 }
 
+/* Sehr lange Namen brauchen die dritte Zeile statt eines „…“. */
+.packtv__fan .dishcard__name.is-long {
+  -webkit-line-clamp: 3;
+}
+
 .packtv__fan .dishcard__name {
   font-size: 28px;
 }

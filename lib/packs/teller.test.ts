@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CATEGORY_INGREDIENTS,
   DISH_ACCENTS,
   DISH_CATEGORIES,
   categoryForDish,
@@ -67,6 +68,12 @@ describe("Teller-Kategorien", () => {
     expect(categoryForDish({ id: "z2", name: "Pilzrahmschnitzel" }).id).toBe("schnitzel");
     expect(categoryForDish({ id: "z3", name: "Milchreis" }).id).toBe("pudding");
     expect(categoryForDish({ id: "z4", name: "Preiselbeeren" }).id).not.toBe("eis");
+  });
+
+  it("gibt jeder Kategorie drei Zutaten", () => {
+    for (const category of DISH_CATEGORIES) {
+      expect(CATEGORY_INGREDIENTS[category.id]).toHaveLength(3);
+    }
   });
 
   it("hält den Hash stabil", () => {

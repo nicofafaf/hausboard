@@ -1,42 +1,51 @@
 import DishArt from "./DishArt";
-import { lookForCard, type PackCardView } from "@/lib/packs/cards";
+import { cardIngredients, lookForCard, type PackCardView } from "@/lib/packs/cards";
 import { DISH_CATEGORIES } from "@/lib/packs/teller";
 import { PACK_TIER_BY_ID } from "@/lib/packs/tiers";
 
 /**
  * Weiche Trennstellen für lange Gerichtnamen: Der TV zeigt sie bei 28 px
  * in einer schmalen Spalte. Getrennt wird am längsten Kategorie-Wort
- * („Pilzrahm-schnitzel“), sonst in der Mitte; Stücke bleiben unter zehn
- * Zeichen, damit keine Silbe aus der Karte läuft.
+ * („Pilzrahm-schnitzel“), sonst in der Mitte. Jedes Stück bleibt unter zwölf
+ * Zeichen, damit der Name in zwei Zeilen passt und nicht mit „…“ endet.
  */
-function weicheTrennung(name: string): string {
-  return name
-    .split(" ")
-    .map((word) => {
-      if (word.length <= 9) return word;
-      const lower = word.toLowerCase();
-      let cut = 0;
-      for (const category of DISH_CATEGORIES) {
-        for (const keyword of category.keywords) {
-          const at = lower.indexOf(keyword);
-          if (keyword.length >= 4 && at >= 3 && at <= word.length - 3) {
-            cut = Math.max(cut, at);
-          }
+function weicheTrennung(name: string): { text: string; lines: number } {
+  const pieces: string[] = [];
+  for (const word of name.split(" ")) {
+    if (word.length <= 10) {
+      pieces.push(word);
+      continue;
+    }
+    const lower = word.toLowerCase();
+    let cut = 0;
+    for (const category of DISH_CATEGORIES) {
+      for (const keyword of category.keywords) {
+        const at = lower.indexOf(keyword);
+        if (keyword.length >= 4 && at >= 4 && at <= 11 && at <= word.length - 3) {
+          cut = Math.max(cut, at);
         }
       }
-      if (cut === 0) cut = Math.ceil(word.length / 2);
-      const parts: string[] = [];
-      let rest = word;
-      let take = cut;
-      while (rest.length > 9) {
-        parts.push(rest.slice(0, Math.min(take, 9)));
-        rest = rest.slice(Math.min(take, 9));
-        take = 9;
-      }
-      parts.push(rest);
-      return parts.join("\u00AD");
-    })
-    .join(" ");
+    }
+    if (cut === 0) cut = 11;
+    pieces.push(`${word.slice(0, cut)}\u00AD${word.slice(cut)}`);
+  }
+
+  // Grobe Zeilenschätzung: elf Zeichen je Zeile, Trennstelle zählt mit.
+  let lines = 1;
+  let used = 0;
+  for (const piece of pieces) {
+    const width = piece.replace(/\u00AD/g, "").length + (piece.includes("\u00AD") ? 1 : 0);
+    if (used === 0) {
+      used = width;
+    } else if (used + 1 + width <= 11) {
+      used += 1 + width;
+    } else {
+      lines += 1;
+      used = width;
+    }
+  }
+
+  return { text: pieces.join(" "), lines: Math.min(3, lines) };
 }
 
 const TIER_WORD = {
@@ -60,6 +69,8 @@ export default function DishCard({
   const look = lookForCard(card);
   const tier = PACK_TIER_BY_ID[card.tier];
   const maxIngredients = variant === "fan" ? 2 : 3;
+  const ingredients = cardIngredients(card);
+  const name = variant === "fan" ? weicheTrennung(card.name) : { text: card.name, lines: 1 };
 
   return (
     <article
@@ -78,8 +89,8 @@ export default function DishCard({
             {card.isNew ? "Neu" : "Duplikat"}
           </span>
         </div>
-        <strong className="dishcard__name">
-          {variant === "fan" ? weicheTrennung(card.name) : card.name}
+        <strong className={`dishcard__name${name.lines > 2 ? " is-long" : ""}`}>
+          {name.text}
         </strong>
         <span className="dishcard__category">{card.category}</span>
         <span className="dishcard__rarity" aria-hidden>
@@ -88,16 +99,14 @@ export default function DishCard({
           <i />
           <i />
         </span>
-        {card.ingredients.length > 0 ? (
-          <ul className="dishcard__ingredients">
-            {card.ingredients.slice(0, maxIngredients).map((ingredient, index) => (
-              <li key={`${ingredient.name}-${index}`}>
-                {ingredient.name}
-                {ingredient.quantity ? ` · ${ingredient.quantity}` : ""}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <ul className="dishcard__ingredients">
+          {ingredients.slice(0, maxIngredients).map((ingredient, index) => (
+            <li key={`${ingredient.name}-${index}`}>
+              {ingredient.name}
+              {ingredient.quantity ? ` · ${ingredient.quantity}` : ""}
+            </li>
+          ))}
+        </ul>
         <span className="dishcard__serial">{card.serial}</span>
       </div>
     </article>

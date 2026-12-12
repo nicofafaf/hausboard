@@ -685,6 +685,77 @@ export const DISH_CATEGORIES: DishCategory[] = [
   },
 ];
 
+/**
+ * Drei Zutaten je Kategorie. Sie stehen auf der Karte, wenn ein Gericht
+ * keine eigenen Zutaten mitbringt – nie eine leere Zeile.
+ */
+export const CATEGORY_INGREDIENTS: Record<string, string[]> = {
+  pasta: ["Nudeln", "Tomaten", "Parmesan"],
+  spaghetti: ["Spaghetti", "Hackfleisch", "Tomaten"],
+  lasagne: ["Lasagneplatten", "Béchamel", "Käse"],
+  gnocchi: ["Gnocchi", "Butter", "Salbei"],
+  spaetzle: ["Spätzle", "Butter", "Käse"],
+  knoedel: ["Semmelwürfel", "Milch", "Petersilie"],
+  schnitzel: ["Schnitzel", "Mehl", "Zitrone"],
+  steak: ["Rindersteak", "Butter", "Pfeffer"],
+  braten: ["Braten", "Zwiebeln", "Rotwein"],
+  roulade: ["Rouladen", "Speck", "Gurke"],
+  gulasch: ["Rindfleisch", "Paprika", "Zwiebeln"],
+  currywurst: ["Bratwurst", "Currypulver", "Ketchup"],
+  bratwurst: ["Bratwurst", "Senf", "Brötchen"],
+  suppe: ["Brühe", "Gemüse", "Petersilie"],
+  eintopf: ["Linsen", "Kartoffeln", "Möhren"],
+  chili: ["Hackfleisch", "Bohnen", "Chili"],
+  ramen: ["Nudeln", "Brühe", "Ei"],
+  pho: ["Reisnudeln", "Brühe", "Kräuter"],
+  salat: ["Salat", "Gurke", "Dressing"],
+  bowl: ["Reis", "Gemüse", "Sesam"],
+  poke: ["Reis", "Lachs", "Avocado"],
+  fisch: ["Fischfilet", "Zitrone", "Butter"],
+  lachs: ["Lachs", "Zitrone", "Dill"],
+  garnelen: ["Garnelen", "Knoblauch", "Chili"],
+  muscheln: ["Muscheln", "Weißwein", "Petersilie"],
+  sushi: ["Reis", "Nori", "Fisch"],
+  pizza: ["Teig", "Tomaten", "Mozzarella"],
+  calzone: ["Teig", "Schinken", "Käse"],
+  auflauf: ["Nudeln", "Käse", "Sahne"],
+  gratin: ["Kartoffeln", "Sahne", "Käse"],
+  quiche: ["Teig", "Eier", "Speck"],
+  curry: ["Currypaste", "Kokosmilch", "Reis"],
+  reis: ["Reis", "Brühe", "Frühlingszwiebeln"],
+  risotto: ["Reis", "Brühe", "Parmesan"],
+  paella: ["Reis", "Safran", "Meeresfrüchte"],
+  asiatisch: ["Nudeln", "Sojasoße", "Gemüse"],
+  burger: ["Brötchen", "Patty", "Käse"],
+  sandwich: ["Brot", "Belag", "Salat"],
+  wrap: ["Tortilla", "Füllung", "Salat"],
+  taco: ["Tortilla", "Hackfleisch", "Salsa"],
+  fruehstueck: ["Eier", "Brot", "Butter"],
+  brot: ["Mehl", "Wasser", "Hefe"],
+  kuchen: ["Mehl", "Zucker", "Butter"],
+  torte: ["Biskuit", "Sahne", "Beeren"],
+  dessert: ["Sahne", "Zucker", "Früchte"],
+  pudding: ["Milch", "Stärke", "Zucker"],
+  eis: ["Milch", "Zucker", "Vanille"],
+  obst: ["Obst", "Zitrone", "Minze"],
+  beeren: ["Beeren", "Zucker", "Sahne"],
+  gemuese: ["Gemüse", "Öl", "Kräuter"],
+  kartoffel: ["Kartoffeln", "Butter", "Salz"],
+  pilz: ["Pilze", "Zwiebeln", "Sahne"],
+  grill: ["Fleisch", "Paprika", "Öl"],
+  vegan: ["Gemüse", "Hülsenfrüchte", "Öl"],
+  vegetarisch: ["Gemüse", "Käse", "Kräuter"],
+  kind: ["Nudeln", "Tomatensoße", "Käse"],
+  pfannkuchen: ["Mehl", "Milch", "Eier"],
+  omelett: ["Eier", "Butter", "Schnittlauch"],
+  kaese: ["Käse", "Brot", "Trauben"],
+  brotzeit: ["Brot", "Käse", "Wurst"],
+};
+
+export function categoryIngredients(category: DishCategory): string[] {
+  return CATEGORY_INGREDIENTS[category.id] ?? [category.label];
+}
+
 /** FNV-1a, 32 Bit: stabil über Server, Browser und Tests. */
 export function hashDishId(id: string): number {
   let hash = 0x811c9dc5;

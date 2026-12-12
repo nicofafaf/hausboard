@@ -8,6 +8,7 @@
 import {
   DISH_CATEGORIES,
   DISH_GARNISH_POSITIONS,
+  categoryIngredients,
   dishLook,
   type DishLook,
 } from "./teller";
@@ -50,6 +51,18 @@ export function lookForCard(
     garnishPosition: DISH_GARNISH_POSITIONS[index],
     hash: card.hash,
   };
+}
+
+/**
+ * Zutaten der Karte. Bringt das Gericht keine mit, zeigt die Karte die drei
+ * Zutaten seiner Kategorie – nie eine leere Zeile.
+ */
+export function cardIngredients(card: PackCardView): PackCardIngredient[] {
+  if (card.ingredients.length > 0) return card.ingredients;
+  return categoryIngredients(lookForCard(card).category).map((name) => ({
+    name,
+    quantity: null,
+  }));
 }
 
 /** „4 Portionen“ aus dem Rezepttext; sonst der Haushalt mit vier. */

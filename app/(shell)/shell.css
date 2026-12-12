@@ -6108,15 +6108,216 @@ body:has(.tvrev) {
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr);
-  gap: 10px;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  gap: 8px;
   height: 100dvh;
-  padding: 12px 14px calc(84px + env(safe-area-inset-bottom));
+  padding: 10px 12px calc(84px + env(safe-area-inset-bottom));
   overflow: hidden;
-  background:
-    radial-gradient(70% 50% at 50% 0%, rgba(201, 162, 39, 0.12), transparent 70%),
-    #0b0d10;
+  background: #0b0d10;
   color: #f2efe9;
+}
+
+/* Held: warmes Licht fällt über den geprägten Grundriss. */
+.start__hero {
+  position: relative;
+  height: 160px;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  border-radius: 18px;
+  background: #0b0d10;
+}
+
+.start__licht {
+  position: absolute;
+  inset: -30% -10% auto -10%;
+  height: 130%;
+  background: radial-gradient(
+    62% 70% at 28% 0%,
+    rgba(242, 239, 233, 0.36),
+    rgba(242, 239, 233, 0.08) 46%,
+    transparent 74%
+  );
+  animation: licht-an 320ms ease-out both;
+  pointer-events: none;
+}
+
+.start__plan {
+  position: absolute;
+  right: -16px;
+  bottom: -20px;
+  width: 76%;
+  height: 116%;
+  transform: rotate(-7deg);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.start__herotext {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 100%;
+  padding: 12px 14px;
+}
+
+.start__day {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 38px;
+  line-height: 1;
+}
+
+.start__item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.start__itemtitle {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: var(--font-head);
+  font-size: 20px;
+  line-height: 1.15;
+  color: #f4e4af;
+}
+
+.start__itemhint {
+  font-size: 12px;
+  color: rgba(242, 239, 233, 0.65);
+}
+
+/* Drei wischbare Streifen: eine Karte pro Bild, Punkte darunter. */
+.start__strips {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 0;
+}
+
+.strip {
+  display: grid;
+  /* Ohne feste Spalte wächst die Karte am Inhalt vorbei aus dem Streifen. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 2px;
+  min-height: 0;
+}
+
+.strip__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 233, 0.55);
+}
+
+.strip__track {
+  display: flex;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 12px;
+}
+
+.strip__track::-webkit-scrollbar {
+  display: none;
+}
+
+.strip__card {
+  flex: 0 0 100%;
+  /* Ohne min-width: 0 wächst die Karte am langen Titel vorbei. */
+  min-width: 0;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(201, 162, 39, 0.1), #0f1216 72%);
+  color: #f2efe9;
+  text-decoration: none;
+  animation: papier-legen 240ms ease-out both;
+}
+
+.strip__cardtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-head);
+  font-size: 14px;
+}
+
+.strip__cardmeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  color: rgba(242, 239, 233, 0.6);
+}
+
+.strip__dots {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+}
+
+.strip__dot {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.strip__dot span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(242, 239, 233, 0.24);
+}
+
+.strip__dot.is-on span {
+  background: #c9a227;
+}
+
+/* Sechs Bewegungen mit festen Dauern. */
+@keyframes licht-an {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes karte-umdrehen {
+  from { opacity: 0; transform: rotateY(-72deg) translateY(6px); }
+  to { opacity: 1; transform: rotateY(0) translateY(0); }
+}
+
+@keyframes papier-legen {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes tv-einzug {
+  from { opacity: 0; transform: translateY(18px) scale(0.99); }
+  to { opacity: 1; transform: none; }
 }
 
 .start__head {
@@ -6153,129 +6354,40 @@ body:has(.tvrev) {
   text-align: right;
 }
 
-.start__now {
-  display: grid;
-  gap: 6px;
-  align-content: start;
-  min-width: 0;
-  min-height: 0;
-}
-
-.start__nowtitle {
-  margin: 0;
-  font-family: var(--font-head);
-  font-size: 22px;
-  line-height: 1.1;
-}
-
-.start__tasks {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.start__tasks li {
-  min-width: 0;
-  overflow: hidden;
-}
-
-.start__task {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 0;
-  overflow: hidden;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid rgba(38, 44, 52, 0.9);
-  border-radius: 12px;
-  background: rgba(20, 24, 29, 0.7);
-  text-decoration: none;
-}
-
-.start__task-title {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 15px;
-}
-
-.start__task-area {
-  flex: 0 0 auto;
-  max-width: 45%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  color: #c9a227;
-}
-
-.start__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 0;
-  overflow: hidden;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid rgba(38, 44, 52, 0.9);
-  border-radius: 12px;
-  background: rgba(20, 24, 29, 0.7);
-  font-size: 14px;
-  text-decoration: none;
-}
-
-.start__row > span:first-child {
-  flex: 0 0 auto;
-}
-
-.start__row-value {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: rgba(242, 239, 233, 0.7);
-  font-size: 13px;
-  text-align: right;
-}
-
-.start__empty {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  margin: 0;
-  color: rgba(242, 239, 233, 0.6);
-  font-size: 14px;
-}
-
 .start__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   min-height: 0;
+  perspective: 900px;
 }
 
 .start__tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 2px;
+  gap: 1px;
   min-height: 44px;
-  padding: 14px;
-  border: 1px solid rgba(201, 162, 39, 0.35);
-  border-radius: 18px;
-  background: linear-gradient(160deg, rgba(201, 162, 39, 0.12), rgba(11, 13, 16, 0.96));
+  padding: 8px 12px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  border-radius: 14px;
+  background: #0f1216;
   color: #f2efe9;
   text-decoration: none;
+  transform-origin: 50% 100%;
+  animation: karte-umdrehen 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+.start__tile.is-active {
+  border-color: #c9a227;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(242, 239, 233, 0.16), transparent 62%),
+    linear-gradient(160deg, rgba(201, 162, 39, 0.18), #0f1216 72%);
+  box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.35), 0 10px 24px rgba(0, 0, 0, 0.45);
 }
 
 .start__tile:active {
@@ -6284,20 +6396,24 @@ body:has(.tvrev) {
 
 .start__num {
   font-family: var(--font-head);
-  font-size: clamp(40px, 12vw, 64px);
-  line-height: 0.9;
-  color: #f4e4af;
+  font-size: 28px;
+  line-height: 1;
+  color: #f2efe9;
   font-variant-numeric: tabular-nums;
+}
+
+.start__tile.is-active .start__num {
+  color: #f4e4af;
 }
 
 .start__label {
   font-family: var(--font-head);
-  font-size: 18px;
+  font-size: 13px;
 }
 
 .start__unit {
-  font-size: 12px;
-  color: rgba(242, 239, 233, 0.6);
+  font-size: 10px;
+  color: rgba(242, 239, 233, 0.55);
 }
 
 /* Fernseher: zwei Spalten, alles mindestens 28 px. */
@@ -6343,50 +6459,79 @@ body:has(.tvrev) {
   }
 
   .start {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas:
       "head head"
-      "now grid";
-    gap: 14px 24px;
-    padding: 20px 28px calc(96px + env(safe-area-inset-bottom));
+      "hero grid"
+      "strips strips";
+    gap: 14px 20px;
+    padding: 18px 24px calc(96px + env(safe-area-inset-bottom));
+    animation: tv-einzug 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
   .start__head {
     grid-area: head;
   }
 
-  .start__now {
-    grid-area: now;
+  .start__hero {
+    grid-area: hero;
+    height: auto;
   }
 
   .start__grid {
     grid-area: grid;
-    gap: 14px;
+    gap: 12px;
+  }
+
+  .start__strips {
+    grid-area: strips;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 16px;
   }
 
   .start__brand,
   .start__date,
-  .start__nowtitle,
-  .start__task-title,
-  .start__row,
-  .start__label {
+  .start__label,
+  .start__unit,
+  .strip__title,
+  .strip__cardmeta {
     font-size: 28px;
   }
 
-  .start__task-area,
-  .start__row-value,
-  .start__unit,
-  .start__empty {
+  .start__day {
+    font-size: 72px;
+  }
+
+  .start__itemtitle {
+    font-size: 40px;
+  }
+
+  .start__itemhint {
     font-size: 28px;
   }
 
   .start__num {
-    font-size: 72px;
+    font-size: 56px;
+  }
+
+  .strip__cardtitle {
+    font-size: 30px;
+  }
+
+  .strip__card {
+    padding: 12px 16px;
+  }
+
+  .strip__dot span {
+    width: 10px;
+    height: 10px;
   }
 
   .start__tile {
-    padding: 20px;
+    justify-content: center;
+    padding: 16px 20px;
   }
 }
 
@@ -6394,5 +6539,16 @@ body:has(.tvrev) {
   .moreband__panel,
   .moreband__scrim {
     transition: none !important;
+  }
+
+  .start,
+  .start__licht,
+  .start__tile,
+  .strip__card {
+    animation: none !important;
+  }
+
+  .strip__track {
+    scroll-behavior: auto;
   }
 }

@@ -52,3 +52,15 @@
   über `--p`. Beim Ziehen wächst die Folie auf 1,02.
 - Der Riss läuft von y 40 bis 372; darunter liegt eine dunkle Innenfläche
   mit Messingkante und feinem Raster.
+
+## Streifen und Karten (Runde W)
+
+- Eine Karte im Wischstreifen braucht `min-width: 0`; sonst wächst sie an
+  einem langen `nowrap`-Titel über den Streifen hinaus. Der Streifen selbst
+  braucht `grid-template-columns: minmax(0, 1fr)`, sonst ist die Spur breiter
+  als ihre Spalte.
+- Zutaten: `cardIngredients()` in `lib/packs/cards.ts` nimmt die eigenen
+  Zutaten, sonst die drei Kategorie-Zutaten aus `CATEGORY_INGREDIENTS`. Die
+  Liste ist nie leer.
+- TV-Namen: weiche Trennstellen ab zehn Zeichen am Kategorie-Wort. Zwei Zeilen
+  reichen für alle Testnamen; `is-long` erlaubt drei Zeilen statt „…“.
