@@ -21,7 +21,8 @@
     "codes:status": "node scripts/codes.mjs --status",
     "abfall:import": "node scripts/abfall-import.mjs",
     "abfall:holen": "node scripts/abfall-holen.mjs",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "partiefahrt": "tsx scripts/partiefahrt.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.0.0",
