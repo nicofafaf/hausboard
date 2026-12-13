@@ -91,7 +91,7 @@ describe("FamilieParty – Minispiel-Gerüst", () => {
     expect(catalog).toHaveLength(FAMILY_MINIGAME_IDS.length);
     expect(catalog.map((entry) => entry.id)).toEqual(FAMILY_MINIGAME_IDS);
     expect(new Set(catalog.map((entry) => entry.id)).size).toBe(FAMILY_MINIGAME_IDS.length);
-    expect(FAMILY_MINIGAME_ACTIVE_IDS).toHaveLength(16);
+    expect(FAMILY_MINIGAME_ACTIVE_IDS.length).toBeGreaterThanOrEqual(26);
     for (const entry of catalog) {
       expect(entry.title.length).toBeGreaterThan(2);
       expect(entry.description.length).toBeGreaterThan(10);
@@ -168,7 +168,7 @@ describe("FamilieParty – Minispiel-Gerüst", () => {
     expect(FAMILY_MINIGAME_ACTIVE_IDS).toContain("karte-08-neckarsteg-pegel");
     expect(FAMILY_MINIGAME_ACTIVE_IDS).toContain("karte-09-deutschhof-was-passt-nicht");
     expect(FAMILY_MINIGAME_ACTIVE_IDS).toContain("karte-10-wartberg-hoehenblick");
-    expect(FAMILY_MINIGAME_ACTIVE_IDS).toHaveLength(16);
+    expect(FAMILY_MINIGAME_ACTIVE_IDS.length).toBeGreaterThanOrEqual(26);
   });
 });
 

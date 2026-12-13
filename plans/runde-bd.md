@@ -10,3 +10,13 @@
   (nur mit FP_DEV_ROUTE=1), TV 1920x1080, Handys 390x844.
 - Ergebnis BD: TV-Text min 28 px, Handy-Text min 16 px, Knöpfe min 44 px,
   Rahmen 560 px hoch, kein Rahmeninhalt unter y=780.
+
+## Runde BE
+- Die zehn Spiele mit eigener Bühne stehen in FAMILY_MINIGAME_ACTIVE_IDS.
+  Tests prüfen die Struktur (keine feste Zahl mehr): jedes Angebot hat Modul,
+  Metasatz, Ziel; die zehn sind enthalten; Dauer kommt aus dem Modul.
+- Beleg der Auswahl: ?only=wahl am Entwicklungszugang zeigt die drei Karten
+  mit gameId und Titel (nur Dev). Partie 090683: Gleichklang, Bass-Takt,
+  Blind-Stopp angeboten, Gleichklang gespielt.
+- Messung: TV 28 px, kein Inhalt unter dem Spielrahmen (cut 0), Rahmen 560 px,
+  Handy-Text 16 px, Knöpfe 48 bis 220 px, tiefster Knopf 686 px.

@@ -723,6 +723,11 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
                     : "Auswertung"}
           </p>
           <h2>{game.title}</h2>
+          {/* Runde BE: ruhiger Kopf wie auf den Bühnen: wer dran ist und der Stand. */}
+          <p className="fp-game__meta">
+            {fp.turnName ? `Am Zug: ${fp.turnName}` : "Alle spielen"} · Runde {fp.round} von {fp.totalRounds} ·{" "}
+            {(tv?.players ?? []).map((row) => `${row.name} ${fp.coins[row.playerId] ?? 0}`).join(" · ")}
+          </p>
         </div>
         <p className="fp-game__clock">
           {game.status === "angebot"

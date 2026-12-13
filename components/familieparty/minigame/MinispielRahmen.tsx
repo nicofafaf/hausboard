@@ -42,7 +42,7 @@ export function MinispielRahmen({
       ? "Gleich geht es los. Halte das Handy bereit."
       : task.instruction);
   return (
-    <div className={styles.rahmen} data-phase={task.phase} data-game={task.gameId}>
+    <div className={styles.rahmen} data-phase={task.phase} data-game={task.gameId} data-mode={task.mode}>
       <header className={styles.head}>
         <p className={styles.kicker}>Minispiel · {MODUS[task.mode] ?? "Aufgabe"}</p>
         <h2 className={styles.titel}>{task.title}</h2>

@@ -29,7 +29,21 @@ const B: FamilyMinigamePlayer = { id: "p:bert", name: "Bert" };
 const C: FamilyMinigamePlayer = { id: "p:cleo", name: "Cleo" };
 const D: FamilyMinigamePlayer = { id: "p:dino", name: "Dino" };
 const ALL = [A, B, C, D];
-const SCENE_GAMES = FAMILY_MINIGAME_ACTIVE_IDS.filter((id) => !id.startsWith("karte-"));
+const EIGENE_IDS = [
+  "schleusenwaerter",
+  "glockentakt",
+  "basstakt",
+  "blitzduell",
+  "blindstopp",
+  "spurfolge",
+  "gleichklang",
+  "halteband",
+  "signalwechsel",
+  "saatkorb",
+] as FamilyMinigameId[];
+
+const SCENE_GAMES = FAMILY_MINIGAME_ACTIVE_IDS.filter((id) => !id.startsWith("karte-") && !EIGENE_IDS.includes(id));
+
 
 function start(id: FamilyMinigameId, practice = false) {
   return startFamilyMinigameRun(id, ALL, T, () => 0.37, 1, { practice });
@@ -39,28 +53,29 @@ function send(run: FamilyMinigameRun, playerId: string, input: FamilyMinigameInp
   return applyFamilyMinigameInput(run, playerId, input, at);
 }
 
-describe("FamilieParty – sechzehn aktive Spiele", () => {
+describe("FamilieParty – aktive Spiele der Bibliothek", () => {
   beforeEach(() => resetFamilyPartyRecords());
 
   it("behält alle aktiven Module und die alten Module als Rückfall", () => {
-    expect(FAMILY_MINIGAME_ACTIVE_IDS).toEqual([
-      "zweirad-gang",
-      "schleuse-waerter",
-      "glocken-takt",
-      "boot-parcours",
-      "turm-blick",
-      "labor-mix",
-      "karte-01-hafen-blitz",
-      "karte-02-zahlenjagd-campus",
-      "karte-04-neckarturm-wie-weit",
-      "karte-05-altstadt-wo-war-das",
-      "karte-06-rathaus-sortieren",
-      "karte-09-deutschhof-was-passt-nicht",
-      "karte-03-merkfolge-kilianskirche",
-      "karte-07-stadtgalerie-farbcode",
-      "karte-08-neckarsteg-pegel",
-      "karte-10-wartberg-hoehenblick",
-    ]);
+    // Runde BE: keine feste Zahl mehr. Die Liste wächst mit der Bibliothek;
+    // geprüft wird, dass jedes Angebot ein Modul, einen Metasatz und ein Ziel hat
+    // und dass die zehn Spiele mit eigener TV-Bühne dabei sind.
+    expect(FAMILY_MINIGAME_ACTIVE_IDS.length).toBeGreaterThanOrEqual(26);
+    expect(new Set(FAMILY_MINIGAME_ACTIVE_IDS).size).toBe(FAMILY_MINIGAME_ACTIVE_IDS.length);
+    for (const eigen of [
+      "schleusenwaerter",
+      "glockentakt",
+      "basstakt",
+      "blitzduell",
+      "blindstopp",
+      "spurfolge",
+      "gleichklang",
+      "halteband",
+      "signalwechsel",
+      "saatkorb",
+    ] as const) {
+      expect(FAMILY_MINIGAME_ACTIVE_IDS, eigen).toContain(eigen);
+    }
     for (const id of FAMILY_MINIGAME_ACTIVE_IDS) {
       expect(FAMILY_MINIGAME_MODULES[id], id).toBeDefined();
       expect(FAMILY_MINIGAME_IDS, id).toContain(id);
@@ -81,33 +96,21 @@ describe("FamilieParty – sechzehn aktive Spiele", () => {
   });
 
   it("startet jedes Spiel mit vier Personen, fester Dauer und eigener Bühne", () => {
-    const dauer: Record<string, number> = {
-      "zweirad-gang": 30_000,
-      "schleuse-waerter": 45_000,
-      "glocken-takt": 30_000,
-      "boot-parcours": 45_000,
-      "turm-blick": 30_000,
-      "labor-mix": 40_000,
-      "karte-01-hafen-blitz": 8_000,
-      "karte-02-zahlenjagd-campus": 10_000,
-      "karte-04-neckarturm-wie-weit": 10_000,
-      "karte-05-altstadt-wo-war-das": 12_000,
-      "karte-06-rathaus-sortieren": 15_000,
-      "karte-09-deutschhof-was-passt-nicht": 8_000,
-      "karte-03-merkfolge-kilianskirche": 13_000,
-      "karte-07-stadtgalerie-farbcode": 10_000,
-      "karte-08-neckarsteg-pegel": 10_000,
-      "karte-10-wartberg-hoehenblick": 10_000,
-    };
+    // Die Dauer kommt aus dem Modul selbst; so bleibt der Test bei neuen Spielen gültig.
     for (const id of FAMILY_MINIGAME_ACTIVE_IDS) {
       const w = start(id);
       expect(w.run.players, id).toHaveLength(4);
-      expect(w.endsAt - w.countdownEndsAt, id).toBe(dauer[id]);
+      expect(w.endsAt - w.countdownEndsAt, id).toBe(FAMILY_MINIGAME_MODULES[id].durationMs);
       const tv = familyMinigameTv(w.run, w.countdownEndsAt + 100);
       if (id.startsWith("karte-")) {
         // Die beiden Neckar-Karten zeigen ihre Aufgabe als Kartenraster,
         // nicht als Heilbronn-Bühne.
         expect(tv.scene, id).toBeFalsy();
+      } else if (EIGENE_IDS.includes(id)) {
+        // Die zehn Spiele mit eigener Bühne liefern Zellen und Zeilen ohne Szene.
+        expect(tv.scene, id).toBeFalsy();
+        expect(tv.cells.length, id).toBeGreaterThan(0);
+        expect(tv.players, id).toHaveLength(4);
       } else {
         expect(tv.scene, id).not.toBeNull();
         expect(tv.scene!.rows, id).toHaveLength(4);

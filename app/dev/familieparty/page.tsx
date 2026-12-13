@@ -21,6 +21,7 @@ import { CITY_FIELDS } from "@/lib/familieparty/board";
 import { advanceLiveDuel, createLiveDuel, duelDeadline } from "@/lib/familieparty/duell-live";
 import { berechneAuszeichnungen } from "@/lib/familieparty/auszeichnungen";
 import type { FamilyMinigameId } from "@/lib/familieparty/minigames/types";
+import { FAMILY_MINIGAME_MODULES } from "@/lib/familieparty/minigames/games";
 
 export const dynamic = "force-dynamic";
 
@@ -108,6 +109,7 @@ export default async function DevFamiliePartyPage({
   const sofort = params.lobby !== "1";
   const dauer = Number(typeof params.dauer === "string" ? params.dauer : 20);
   const spielWunsch = typeof params.spiel === "string" ? params.spiel : "glockentakt";
+  const mitWahl = params.wahl === "1";
 
   const codeParam = typeof params.code === "string" ? params.code.replace(/\D/g, "").slice(0, 6) : "";
   let code: string;
@@ -146,7 +148,7 @@ export default async function DevFamiliePartyPage({
               Math.random,
               "feld",
               spielWunsch as FamilyMinigameId,
-              { practice: false },
+              { practice: mitWahl, choice: mitWahl },
             );
           }
           if (aktion === "roll" && fp.phase === "wurf") {
@@ -386,6 +388,25 @@ export default async function DevFamiliePartyPage({
       debug={params.debug === "1"}
     />
   );
+  if (only === "wahl") {
+    // Nur für den Beleg: welche drei Karten liegen, mit Namen. Der Betrieb sieht nur Formen.
+    const wahl = (frisch as FamiliePartyRoom).minigame;
+    return (
+      <pre id="wahl" style={{ fontSize: 18, padding: 16 }}>
+        {JSON.stringify({
+          code,
+          status: wahl?.status ?? null,
+          chooser: wahl?.chooserId ?? null,
+          game: wahl ? FAMILY_MINIGAME_MODULES[wahl.gameId].title : null,
+          choices: (wahl?.choices ?? []).map((choice) => ({
+            gameId: choice.gameId,
+            title: FAMILY_MINIGAME_MODULES[choice.gameId].title,
+            form: String(choice.form),
+          })),
+        })}
+      </pre>
+    );
+  }
   if (only === "tv") return <div data-view="tv">{tv}</div>;
   if (only === "pad") {
     const me = typeof params.me === "string" && frisch.players.some((player) => player.id === params.me)

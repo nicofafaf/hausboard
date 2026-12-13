@@ -14,6 +14,8 @@
   color: #f2efe9;
   font-size: 16px;
   min-height: min(560px, calc(100dvh - 160px));
+  max-height: calc(100dvh - 140px);
+  overflow: hidden;
   max-height: none;
   overflow: visible;
 }
@@ -108,4 +110,40 @@
   .titel {
     font-size: 24px;
   }
+}
+
+
+/* Runde BE: reine Tippspiele füllen den Rahmen. Der Knopf wächst mit dem Platz,
+ * Status und Ergebnis bleiben mindestens 16 px. */
+.rahmen[data-mode="tap"] .koerper {
+  align-content: center;
+}
+
+.rahmen[data-mode="tap"] .status {
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.rahmen[data-mode="tap"] .koerper :global(.fp-pad__bigtap) {
+  min-height: 220px;
+  font-size: 34px;
+  letter-spacing: 0.04em;
+  border-radius: 22px;
+}
+
+.rahmen[data-mode="tap"] .koerper :global(.fp-pad__dosier) {
+  display: grid;
+  gap: 12px;
+}
+
+.rahmen[data-mode="tap"] :global(.gamepad__hint) {
+  font-size: 17px;
+}
+
+
+/* Zwei Knöpfe (Halten und Loslassen) bleiben flacher, damit der Rahmen
+ * nicht unter die feste Leiste wächst. */
+.rahmen[data-mode="tap"] .koerper :global(.fp-pad__dosier) :global(.fp-pad__bigtap) {
+  min-height: 140px;
+  font-size: 30px;
 }

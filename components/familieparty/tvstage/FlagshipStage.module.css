@@ -5,9 +5,9 @@
 .stage {
   position: relative;
   display: grid;
-  gap: 10px;
-  margin-top: 12px;
-  padding: 14px 22px 10px;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px 20px 8px;
   border: 1px solid rgba(201, 162, 39, 0.34);
   border-radius: 18px;
   background:
@@ -17,7 +17,7 @@
   font-size: 28px;
   overflow: hidden;
   min-height: 0;
-  max-height: 500px;
+  max-height: 420px;
 }
 
 .stage p,
@@ -120,7 +120,7 @@
 .gate__stage svg {
   width: 100%;
   height: auto;
-  max-height: 330px;
+  max-height: 296px;
 }
 
 .gate__frame {
@@ -274,7 +274,7 @@
 .bell__tower svg {
   width: 100%;
   height: auto;
-  max-height: 156px;
+  max-height: 140px;
 }
 
 .bell__arch {
@@ -365,8 +365,8 @@
 
 .bass__drum {
   position: relative;
-  width: 190px;
-  height: 190px;
+  width: 172px;
+  height: 172px;
   border-radius: 50%;
   border: 6px solid rgba(201, 162, 39, 0.7);
   background: radial-gradient(circle at 50% 40%, rgba(201, 162, 39, 0.22), #0e1116 68%);
@@ -461,7 +461,7 @@
 
 .blitz {
   display: grid;
-  gap: 18px;
+  gap: 14px;
 }
 
 .blitz__signal {
@@ -475,7 +475,7 @@
 }
 
 .blitz__signal strong {
-  font-size: 92px;
+  font-size: 72px;
   line-height: 1;
   letter-spacing: 0.08em;
   color: rgba(242, 239, 233, 0.55);
@@ -514,7 +514,7 @@
 .blitz__cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -545,8 +545,8 @@
 
 .blind__ring {
   position: relative;
-  width: 330px;
-  height: 330px;
+  width: 300px;
+  height: 300px;
   border-radius: 50%;
   border: 2px solid rgba(242, 239, 233, 0.14);
   display: grid;
@@ -556,8 +556,8 @@
 .blind__breath,
 .blind__rest {
   position: absolute;
-  width: 240px;
-  height: 240px;
+  width: 220px;
+  height: 220px;
   border-radius: 50%;
   border: 6px solid rgba(201, 162, 39, 0.8);
   background: radial-gradient(circle, rgba(201, 162, 39, 0.22), transparent 68%);
@@ -586,8 +586,8 @@
 
 .blind__target {
   position: absolute;
-  width: 290px;
-  height: 290px;
+  width: 264px;
+  height: 264px;
   border-radius: 50%;
   border: 2px dashed rgba(201, 162, 39, 0.45);
 }
@@ -671,8 +671,8 @@
 }
 
 .gleich__ring {
-  width: 240px;
-  height: 240px;
+  width: 220px;
+  height: 220px;
   border-radius: 50%;
   border: 4px solid rgba(201, 162, 39, 0.55);
   display: grid;
@@ -735,7 +735,7 @@
 
 .band__track {
   position: relative;
-  height: 104px;
+  height: 78px;
   border-radius: 14px;
   border: 1px solid rgba(201, 162, 39, 0.3);
   background: rgba(242, 239, 233, 0.03);
@@ -843,8 +843,8 @@
 }
 
 .signal__face svg {
-  width: 180px;
-  height: 180px;
+  width: 148px;
+  height: 148px;
   fill: none;
   stroke: #c9a227;
   stroke-width: 14;
@@ -888,7 +888,7 @@
 
 .saat__scene {
   position: relative;
-  height: 300px;
+  height: 236px;
   border-radius: 16px;
   border: 1px solid rgba(201, 162, 39, 0.28);
   background: linear-gradient(180deg, rgba(201, 162, 39, 0.08), rgba(11, 13, 16, 0.9));
@@ -931,8 +931,8 @@
   left: 50%;
   bottom: 10px;
   transform: translateX(-50%);
-  width: 620px;
-  height: 92px;
+  width: 560px;
+  height: 74px;
   display: grid;
   place-items: center;
   color: #0b0d10;

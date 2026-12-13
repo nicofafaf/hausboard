@@ -7313,3 +7313,17 @@ nextjs-portal {
     background: transparent;
   }
 }
+
+
+/* Runde BE: Kopfzeile über der TV-Bühne, gleiche Ruhe wie die Bühne selbst. */
+.fp-game__meta {
+  margin: 6px 0 0;
+  font-size: 28px;
+  line-height: 1.25;
+  color: rgba(242, 239, 233, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-view="tv"] .fp-game__meta {
+  font-size: 28px;
+}

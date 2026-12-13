@@ -81,7 +81,8 @@ describe("FamilieParty – 1-aus-3-Wahl", () => {
       counts[form] = (counts[form] ?? 0) + 1;
     }
     expect(counts).toEqual({ time: 46, race: 8, survival: 7, estimate: 12 }); // Runde BD: fünf Zeit-Spiele dazu
-    expect(FAMILY_MINIGAME_ACTIVE_IDS).toHaveLength(16);
+    // Runde BE: die aktive Auswahl wächst mit der Bibliothek.
+    expect(FAMILY_MINIGAME_ACTIVE_IDS.length).toBeGreaterThanOrEqual(26);
     expect(FAMILY_MINIGAME_META.blitzduell.duelCapable).toBe(true);
     expect(FAMILY_MINIGAME_META.blindstopp.duelCapable).toBe(true);
   });
