@@ -152,15 +152,24 @@ export function partie(keim: number, anzahl = 2, maxSchritte = 4000): Lauf {
         const ziel = min + spanne * (0.3 + 0.4 * genau);
         const fehler = (zufall() - 0.5) * spanne * (gluck ? 0.6 : 0.8 * (1 - genau));
         const wert = Math.round(ziel + fehler);
+        const auswahl = task.options?.length ?? task.cards?.length ?? 4;
         const art =
           task.mode === "number"
             ? { kind: "number" as const, value: wert }
             : task.mode === "range" || task.mode === "slider" || task.mode === "estimate"
               ? { kind: "estimate" as const, value: wert }
               : task.mode === "sequence" || task.mode === "grid" || task.mode === "choice" || task.mode === "sort"
-                ? { kind: "cell" as const, value: "0", index: 0 }
+                ? {
+                    kind: "cell" as const,
+                    // Wissen: geraten, nicht gesetzt; kein Automatiksieg.
+                    value: String(Math.floor(zufall() * auswahl)),
+                    index: Math.floor(zufall() * auswahl),
+                  }
                 : { kind: "tap" as const };
-        const runden = gluck ? 1 : Math.max(1, Math.round(1 + s.fertigkeit * 3));
+        // Geschick: mehr Tipps je besser, aber der Abstand bleibt klein.
+        const runden = gluck ? 1 : 2 + Math.round(s.fertigkeit * 3);
+        // Wer besser ist, tippt schneller; das trennt die Gleichstände.
+        const takt = gluck ? 120 : Math.round(700 - s.fertigkeit * 600);
         for (let i = 0; i < runden; i += 1) {
           room = (mutateRoom(code, (r) => {
             try {
@@ -169,7 +178,7 @@ export function partie(keim: number, anzahl = 2, maxSchritte = 4000): Lauf {
               return r;
             }
           }) ?? room) as FamiliePartyRoom;
-          t += 120;
+          t += takt;
         }
       }
     }
