@@ -11,6 +11,7 @@ import {
   rotateList,
   shouldGoFullscreen,
   stageTasks,
+  visiblePeople,
 } from "./tvEvening";
 import type { CompletionRecord, PersonRecord } from "../types";
 
@@ -118,6 +119,50 @@ describe("TV-Bühne Haushalt", () => {
     expect(view.sentence).toBe(evening.sentence);
     expect(view.openCount).toBe(3);
     expect(view.mustCount).toBe(2);
+  });
+
+  it("zeigt nur, wer diese Woche eine offene Aufgabe hat", () => {
+    const tasks = [task({ id: "a", assigneeId: "nico", assigneeName: "Nico", points: 5 })];
+    const view = buildTvHouseView({ tasks, people, completions: [], dayKey: DAY, now: EVENING });
+    expect(view.stage.map((column) => column.name)).toEqual(["Nico"]);
+    expect(view.stage.every((column) => column.tasks.length > 0)).toBe(true);
+  });
+
+  it("zeigt nur, wer im Haus wohnt und mitdreht", () => {
+    // Kai ist Freund ohne Rotation: er bekommt keine Zeile, auch mit Aufgaben.
+    const kai = { ...person("kai", "Kai"), rotationOrder: null };
+    const tasks = [task({ id: "a" }), task({ id: "b" })];
+    const view = buildTvHouseView({
+      tasks,
+      people: [...people, kai],
+      completions: [],
+      dayKey: DAY,
+      now: EVENING,
+    });
+    expect(view.stage.length).toBeGreaterThan(0);
+    expect(view.stage.map((column) => column.name)).not.toContain("Kai");
+    for (const column of view.stage.filter((entry) => entry.tasks.length > 0)) {
+      expect(column.name).not.toBe("Kai");
+    }
+  });
+
+  it("zeigt niemanden, wenn nichts offen ist", () => {
+    const view = buildTvHouseView({ tasks: [], people, completions: [], dayKey: DAY, now: EVENING });
+    expect(view.stage).toEqual([]);
+  });
+
+  it("rückt das Fenster weiter, wenn mehr Personen da sind als Zeilen", () => {
+    const list = people; // drei Personen
+    expect(visiblePeople(list, 4, 0)).toHaveLength(3);
+    const seven = [...list, person("kai", "Kai"), person("kevin", "Kevin"), person("biggi", "Biggi"), person("gregor", "Gregor")];
+    const seen = new Set<string>();
+    for (let offset = 0; offset < 7; offset += 1) {
+      const window = visiblePeople(seven, 4, offset);
+      expect(window).toHaveLength(4);
+      for (const entry of window) seen.add(entry.id);
+    }
+    expect(seen.size).toBe(7);
+    expect(visiblePeople(seven, 4, 7)).toEqual(visiblePeople(seven, 4, 0));
   });
 
   it("nimmt überfällige zuerst und höchstens fünf", () => {

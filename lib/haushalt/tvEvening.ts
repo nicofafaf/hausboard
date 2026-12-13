@@ -184,12 +184,24 @@ export function buildTvHouseView(input: {
     weekReview: weekCardFor(wahrheit.people),
     clearedAt:
       input.closeMark && input.closeMark.day === input.dayKey ? input.closeMark.at : null,
+    // Runde AN: Am TV steht nur, wer im Haus wohnt und mitdreht
+    // (rotationOrder gesetzt) und diese Woche mindestens eine offene Aufgabe
+    // hat. Freunde, Gäste und Familie ohne Rotation bekommen keine leere Zeile.
     stage: nextForPeople({
       rows: evening.rows,
       tasks: input.tasks,
-      people: input.people.filter((person) => person.active),
-    }),
+      people: input.people.filter((person) => person.active && person.rotationOrder !== null),
+    }).filter((column) => column.tasks.length > 0),
   };
+}
+
+/**
+ * Runde AN: Der Ausschnitt, der gerade auf der Bühne steht. Passen alle,
+ * steht alles still; sonst rückt das Fenster um eine Zeile weiter.
+ */
+export function visiblePeople<T>(list: T[], limit: number, offset: number): T[] {
+  if (limit <= 0 || list.length <= limit) return list;
+  return rotateList(list, offset).slice(0, limit);
 }
 
 /**

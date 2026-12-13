@@ -20,6 +20,7 @@ import {
   STAGE_ROTATE_MS,
   daysAgoLabel,
   rotateList,
+  visiblePeople,
   type StageTask,
   type TvHouseView,
 } from "@/lib/haushalt/tvEvening";
@@ -125,6 +126,9 @@ export default function TvHouseStage({
   const [mounted, setMounted] = useState(false);
   const [small, setSmall] = useState(false);
   const [wide, setWide] = useState(false);
+  const [peopleOffset, setPeopleOffset] = useState(0);
+  /** So viele Personenzeilen passen auf den Schirm. */
+  const peopleLimit = wide ? 4 : 3;
   const [bump, setBump] = useState<Record<string, boolean>>({});
   const [close, setClose] = useState<CloseInfo | null>(null);
   const [week, setWeek] = useState<WeekCard | null>(null);
@@ -156,6 +160,13 @@ export default function TvHouseStage({
     query.addEventListener("change", apply);
     return () => query.removeEventListener("change", apply);
   }, []);
+
+  // Mehr Personen als Zeilen: das Fenster rückt alle 8 s eine Zeile weiter.
+  useEffect(() => {
+    if (live.stage.length <= peopleLimit) return;
+    const id = window.setInterval(() => setPeopleOffset((value) => value + 1), STAGE_ROTATE_MS);
+    return () => window.clearInterval(id);
+  }, [live.stage.length, peopleLimit]);
 
   // Breite Bühne: die Aufgabenliste zeigt drei Zeilen statt zwei.
   useEffect(() => {
@@ -374,12 +385,14 @@ export default function TvHouseStage({
   // Runde AL: Die Liste steht unter den Personen. Drei Zeilen auf breiten
   // Schirmen, sonst eine – die drei Personenzeilen mit je zwei Aufgaben
   // brauchen die Höhe. Sie rückt weiter wie bisher.
-  // Runde AM: Auf der echten Bühne stehen bis zu sieben Personen. So viele
-  // Zeilen passen nicht auf jeden Schirm, darum nur die ersten nach
-  // Pflicht-Anzahl – die mit den meisten Pflicht-Aufgaben zuerst.
-  const peopleLimit = wide ? 4 : 3;
-  const stage = live.stage.slice(0, peopleLimit);
-  const rows = wide ? (stage.length <= 3 ? 4 : 2) : 1;
+  // Runde AM: So viele Personenzeilen passen auf den Schirm.
+  // Runde AN: Der Server schickt nur Personen mit offenen Aufgaben. Sind es
+  // mehr als Zeilen, rückt das Fenster alle 8 s um eine Zeile weiter – nach
+  // 24 s war jeder einmal dran.
+  const stage = live.stage;
+  const shown = visiblePeople(stage, peopleLimit, peopleOffset);
+
+  const rows = wide ? (shown.length <= 3 ? 4 : 2) : 1;
   const visible = rotateList(tasks, offset).slice(0, rows);
   const pageTasks = live.pages[page] ?? [];
 
@@ -401,7 +414,7 @@ export default function TvHouseStage({
 
       <div className="tvh__body">
         <section className="tvh__people" aria-label="Punkte diese Woche">
-          {stage.map((column) => {
+          {shown.map((column) => {
             const person = live.people.find((entry) => entry.personId === column.personId);
             if (!person) return null;
             const percent = Math.min(100, Math.round(person.percent * 100));
@@ -421,17 +434,13 @@ export default function TvHouseStage({
                   </div>
                   <p className="tvh__expect">von {Math.round(person.expectation)}</p>
                 </div>
-                {column.tasks.length === 0 ? (
-                  <p className="tvh__nextnone">Heute nichts für dich</p>
-                ) : (
-                  <ul className="tvh__next">
-                    {column.tasks.map((task) => (
-                      <li key={task.id} className={`tvh__nexttask${task.overdue ? " is-overdue" : ""}`}>
-                        {task.title}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <ul className="tvh__next">
+                  {column.tasks.map((task) => (
+                    <li key={task.id} className={`tvh__nexttask${task.overdue ? " is-overdue" : ""}`}>
+                      {task.title}
+                    </li>
+                  ))}
+                </ul>
               </div>
             );
           })}

@@ -758,12 +758,28 @@
   color: #c9a227;
 }
 
-.tvh__nextnone {
-  margin: clamp(6px, 1vh, 10px) 0 0;
-  font-size: 28px;
-  line-height: 1.25;
-  color: rgba(242, 239, 233, 0.45);
-  min-width: 0;
+/* Runde AN: Sind mehr Personen da als Zeilen, tauscht alle 8 s eine Zeile
+   weich aus – 200 ms, kein Blinken. */
+@keyframes tvh-swap {
+  from {
+    opacity: 0.35;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Nur eine neu eingetauschte Zeile blendet ein, die anderen bleiben stehen. */
+.tvh__person {
+  animation: tvh-swap 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvh__person {
+    animation: none;
+  }
 }
 
 /* --- Runde AL: Personen über die ganze Breite, Liste darunter ----------- */
