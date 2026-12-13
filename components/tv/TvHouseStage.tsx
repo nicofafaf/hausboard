@@ -124,6 +124,7 @@ export default function TvHouseStage({
   const [time, setTime] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const [small, setSmall] = useState(false);
+  const [wide, setWide] = useState(false);
   const [bump, setBump] = useState<Record<string, boolean>>({});
   const [close, setClose] = useState<CloseInfo | null>(null);
   const [week, setWeek] = useState<WeekCard | null>(null);
@@ -151,6 +152,15 @@ export default function TvHouseStage({
   useEffect(() => {
     const query = window.matchMedia("(max-width: 999px)");
     const apply = () => setSmall(query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+
+  // Breite Bühne: die Aufgabenliste zeigt drei Zeilen statt zwei.
+  useEffect(() => {
+    const query = window.matchMedia("(min-width: 1440px)");
+    const apply = () => setWide(query.matches);
     apply();
     query.addEventListener("change", apply);
     return () => query.removeEventListener("change", apply);
@@ -361,7 +371,11 @@ export default function TvHouseStage({
     return () => window.clearInterval(id);
   }, [full, live.pages.length]);
 
-  const visible = rotateList(tasks, offset);
+  // Runde AL: Die Liste steht unter den Personen. Drei Zeilen auf breiten
+  // Schirmen, sonst eine – die drei Personenzeilen mit je zwei Aufgaben
+  // brauchen die Höhe. Sie rückt weiter wie bisher.
+  const rows = wide ? 4 : 1;
+  const visible = rotateList(tasks, offset).slice(0, rows);
   const pageTasks = live.pages[page] ?? [];
 
   const todayRows = [...live.people].sort(
@@ -391,25 +405,23 @@ export default function TvHouseStage({
                 key={column.personId}
                 className={`tvh__person${bump[column.personId] ? " is-bump" : ""}`}
               >
-                <p className="tvh__name">{person.name}</p>
-                <p className="tvh__points">{person.points}</p>
-                <div className="tvh__bar" aria-hidden>
-                  <span
-                    className={person.percent >= 1 ? "is-full" : ""}
-                    style={{ width: `${percent}%` }}
-                  />
+                <div className="tvh__who">
+                  <p className="tvh__name">{person.name}</p>
+                  <p className="tvh__points">{person.points}</p>
+                  <div className="tvh__bar" aria-hidden>
+                    <span
+                      className={person.percent >= 1 ? "is-full" : ""}
+                      style={{ width: `${percent}%` }}
+                    />
+                  </div>
+                  <p className="tvh__expect">von {Math.round(person.expectation)}</p>
                 </div>
-                <p className="tvh__expect">von {Math.round(person.expectation)}</p>
                 {column.tasks.length === 0 ? (
                   <p className="tvh__nextnone">Heute nichts für dich</p>
                 ) : (
                   <ul className="tvh__next">
                     {column.tasks.map((task) => (
-                      <li
-                        key={task.id}
-                        className={`tvh__nexttask${task.overdue ? " is-overdue" : ""}`}
-                        title={task.title}
-                      >
+                      <li key={task.id} className={`tvh__nexttask${task.overdue ? " is-overdue" : ""}`}>
                         {task.title}
                       </li>
                     ))}
