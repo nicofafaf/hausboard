@@ -7530,3 +7530,18 @@ nextjs-portal {
   color: #f2efe9;
   min-width: 3ch;
 }
+
+
+/* Runde BW: die TV-Bühne passt genau ins Bild, ohne Scrollen. */
+html:has(.fp-tv),
+body:has(.fp-tv) {
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+}
+.fp-tv {
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  padding: clamp(8px, 1.4vmin, 20px);
+}
