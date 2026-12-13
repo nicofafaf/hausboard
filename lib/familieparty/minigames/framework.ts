@@ -24,6 +24,12 @@ import type {
 } from "./types";
 
 export const FAMILY_MINIGAME_IDS: FamilyMinigameId[] = [
+  // Runde BD: die fünf Spiele der Bibliothek.
+  "spurfolge",
+  "gleichklang",
+  "halteband",
+  "signalwechsel",
+  "saatkorb",
   "blitzreaktion",
   "zahlenjagd",
   "merkfolge",

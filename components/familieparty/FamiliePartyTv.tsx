@@ -675,6 +675,12 @@ const FLAGSHIP_TV_IDS: ReadonlySet<string> = new Set([
   "basstakt",
   "blitzduell",
   "blindstopp",
+  // Runde BD: die fünf neuen Spiele der Bibliothek.
+  "spurfolge",
+  "gleichklang",
+  "halteband",
+  "signalwechsel",
+  "saatkorb",
 ]);
 
 function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: number; code: string }) {

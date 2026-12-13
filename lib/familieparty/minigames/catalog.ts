@@ -29,6 +29,37 @@ const metric = (
 ): FamilyMinigameMetric => ({ key, name, unit, better, record });
 
 export const FAMILY_MINIGAME_META: Record<FamilyMinigameId, FamilyMinigameMeta> = {
+  // Runde BD: die fünf Spiele der Bibliothek.
+  spurfolge: {
+    form: "time",
+    metric: metric("treffer", "Treffer", "Treffer", "higher"),
+    goal: "Im echten Spiel zählt die längste richtige Spur; ein falsches Feld beendet sie.",
+    practiceMs: 15_000,
+  },
+  gleichklang: {
+    form: "time",
+    metric: metric("treffer", "Treffer", "Treffer", "higher"),
+    goal: "Im echten Spiel zählen nur Runden, in denen mindestens zwei Personen zugleich tippen.",
+    practiceMs: 15_000,
+  },
+  halteband: {
+    form: "time",
+    metric: metric("band", "Zeit im Band", "ms", "higher"),
+    goal: "Im echten Spiel zählt die Zeit im wandernden Band; Halten und Loslassen müssen passen.",
+    practiceMs: 15_000,
+  },
+  signalwechsel: {
+    form: "time",
+    metric: metric("treffer", "Treffer", "Treffer", "higher"),
+    goal: "Im echten Spiel zählt jedes richtige Zeichen; ein falsches kostet einen Treffer.",
+    practiceMs: 15_000,
+  },
+  saatkorb: {
+    form: "time",
+    metric: metric("koerner", "Körner", "Körner", "higher"),
+    goal: "Im echten Spiel zählen gefangene Körner; eine Uhr gibt es nicht.",
+    practiceMs: 15_000,
+  },
   "schleuse-horkheim": {
     form: "time",
     metric: metric("abweichung", "Abweichung zur Marke", "cm", "lower"),

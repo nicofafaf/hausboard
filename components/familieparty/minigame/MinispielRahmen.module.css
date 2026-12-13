@@ -1,0 +1,111 @@
+/* Runde BD: gemeinsamer Handy-Rahmen für alle Minispiele.
+ * Fläche #0b0d10, Messing #c9a227, warmes Licht #f2efe9. */
+
+.rahmen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.34);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(201, 162, 39, 0.08), transparent 58%),
+    linear-gradient(180deg, #101318, #0b0d10 72%);
+  color: #f2efe9;
+  font-size: 16px;
+  min-height: min(560px, calc(100dvh - 160px));
+  max-height: none;
+  overflow: visible;
+}
+
+.head {
+  display: grid;
+  gap: 4px;
+}
+
+.kicker {
+  margin: 0;
+  color: #c9a227;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.titel {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 26px;
+  line-height: 1.05;
+}
+
+.status {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid #c9a227;
+  border-radius: 0 10px 10px 0;
+  background: rgba(201, 162, 39, 0.1);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.koerper {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  align-content: start;
+}
+
+.koerper :global(.fp-pad__task) {
+  display: grid;
+  gap: 10px;
+}
+
+/* Jedes Tippziel im Rahmen bleibt groß genug für den Daumen. */
+.koerper :global(button),
+.koerper :global(a) {
+  min-height: 48px;
+  font-size: 17px;
+}
+
+.koerper :global(.fp-pad__cell),
+.koerper :global(.fp-pad__gridcell) {
+  min-height: 56px;
+  font-size: 22px;
+}
+
+.koerper :global(.fp-pad__bigtap) {
+  min-height: 96px;
+  font-size: 24px;
+}
+
+.fuss {
+  display: grid;
+  gap: 6px;
+}
+
+.hinweis {
+  margin: 0;
+  color: rgba(242, 239, 233, 0.72);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.ergebnis {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(201, 162, 39, 0.3);
+  color: #c9a227;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+@media (max-width: 390px) {
+  .rahmen {
+    padding: 12px;
+  }
+
+  .titel {
+    font-size: 24px;
+  }
+}

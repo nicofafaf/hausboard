@@ -20,8 +20,10 @@ const percent = (value: string | undefined, fallback = 0) => {
   return Math.max(0, Math.min(100, number));
 };
 
+type CueKind = "tor" | "glocke" | "bass" | "blitz" | "atem" | "spur" | "gleich" | "band" | "signal" | "korn";
+
 /** Ein kurzer Klang je Bühne: nur Oszillatoren, keine Dateien. */
-function playCue(kind: "tor" | "glocke" | "bass" | "blitz" | "atem") {
+function playCue(kind: CueKind) {
   try {
     type Ctor = typeof AudioContext;
     const g = globalThis as unknown as { AudioContext?: Ctor; webkitAudioContext?: Ctor };
@@ -56,9 +58,27 @@ function playCue(kind: "tor" | "glocke" | "bass" | "blitz" | "atem") {
     } else if (kind === "blitz") {
       tone(1046, 0, 0.12, "square");
       tone(1568, 0.16, 0.2, "square");
-    } else {
+    } else if (kind === "atem") {
       tone(330, 0, 0.9, "sine");
       tone(440, 0.3, 0.9, "sine");
+    } else if (kind === "spur") {
+      tone(523, 0, 0.18, "triangle");
+      tone(659, 0.2, 0.18, "triangle");
+      tone(784, 0.4, 0.24, "triangle");
+    } else if (kind === "gleich") {
+      tone(392, 0, 0.22, "sine");
+      tone(392, 0.001, 0.22, "triangle");
+    } else if (kind === "band") {
+      tone(262, 0, 1.2, "sine");
+      tone(392, 0.6, 0.8, "sine");
+    } else if (kind === "signal") {
+      tone(880, 0, 0.1, "square");
+      tone(660, 0.14, 0.1, "square");
+      tone(988, 0.28, 0.12, "square");
+    } else {
+      tone(440, 0, 0.14, "triangle");
+      tone(587, 0.18, 0.14, "triangle");
+      tone(440, 0.36, 0.14, "triangle");
     }
     window.setTimeout(() => {
       void ctx.close();
@@ -68,12 +88,17 @@ function playCue(kind: "tor" | "glocke" | "bass" | "blitz" | "atem") {
   }
 }
 
-const CUE: Record<string, "tor" | "glocke" | "bass" | "blitz" | "atem"> = {
+const CUE: Record<string, CueKind> = {
   schleusenwaerter: "tor",
   glockentakt: "glocke",
   basstakt: "bass",
   blitzduell: "blitz",
   blindstopp: "atem",
+  spurfolge: "spur",
+  gleichklang: "gleich",
+  halteband: "band",
+  signalwechsel: "signal",
+  saatkorb: "korn",
 };
 
 export function FlagshipStage({
@@ -106,6 +131,11 @@ export function FlagshipStage({
       {view.gameId === "basstakt" ? <BassStage view={view} inPlay={inPlay} /> : null}
       {view.gameId === "blitzduell" ? <BlitzStage view={view} inPlay={inPlay} /> : null}
       {view.gameId === "blindstopp" ? <BlindStage view={view} inPlay={inPlay} /> : null}
+      {view.gameId === "spurfolge" ? <SpurStage view={view} inPlay={inPlay} /> : null}
+      {view.gameId === "gleichklang" ? <GleichStage view={view} inPlay={inPlay} /> : null}
+      {view.gameId === "halteband" ? <BandStage view={view} inPlay={inPlay} /> : null}
+      {view.gameId === "signalwechsel" ? <SignalStage view={view} inPlay={inPlay} /> : null}
+      {view.gameId === "saatkorb" ? <SaatStage view={view} inPlay={inPlay} /> : null}
 
       {phase === "result" && view.solution ? (
         <p className={styles.solution}>{view.solution}</p>
@@ -324,6 +354,175 @@ function BlindStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: bool
         ))}
       </ul>
       <p className={styles.blind__note}>{view.instruction}</p>
+    </div>
+  );
+}
+
+
+/* --- 6. Spurfolge: sechs Tritte auf einer Messingspur ---------------- */
+
+function SpurStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  const schritte = view.cells.map((cell) => Number(cell.label) || 1);
+  const aktiv = view.cells.findIndex((cell) => cell.tone === "active");
+  return (
+    <div className={styles.spur}>
+      <ol className={styles.spur__path} aria-label="Sechs Schritte der Spur">
+        {schritte.map((feld, index) => (
+          <li
+            key={index}
+            className={`${styles.spur__step}${index === aktiv ? ` ${styles["is-active"]}` : ""}`}
+            data-feld={feld}
+          >
+            <span className={styles.spur__dot} />
+            <b>{feld}</b>
+            <small>{index + 1}</small>
+          </li>
+        ))}
+      </ol>
+      <ul className={styles.chips} aria-label="Spielerstatus">
+        {view.players.map((row) => (
+          <li key={row.playerId} className={`${styles.chip} ${styles[`is-${row.tone}`] ?? ""}`}>
+            <strong>{row.name}</strong>
+            <span>{row.status}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* --- 7. Gleichklang: Stimmen treffen sich in der Mitte ---------------- */
+
+function GleichStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  return (
+    <div className={styles.gleich}>
+      <div className={`${styles.gleich__ring}${inPlay ? ` ${styles.gleich__ringLive}` : ""}`} aria-hidden="true">
+        <span>gemeinsam</span>
+      </div>
+      <ol className={styles.gleich__rounds} aria-label="Fünf Runden">
+        {view.cells.map((cell, index) => (
+          <li key={cell.label} className={`${styles.gleich__round}${cell.tone === "active" ? ` ${styles["is-active"]}` : ""}`}>
+            <span>{index + 1}</span>
+          </li>
+        ))}
+      </ol>
+      <ul className={styles.chips} aria-label="Spielerstatus">
+        {view.players.map((row) => (
+          <li key={row.playerId} className={`${styles.chip} ${styles[`is-${row.tone}`] ?? ""}`}>
+            <strong>{row.name}</strong>
+            <span>{row.status}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* --- 8. Halteband: ein wanderndes Band und ein Zeiger ------------------ */
+
+function BandStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  return (
+    <div className={styles.band}>
+      <div className={styles.band__track} aria-hidden="true">
+        <span className={`${styles.band__zone}${inPlay ? ` ${styles.band__zoneLive}` : ""}`} />
+        {view.players.map((row, index) => (
+          <span
+            key={row.playerId}
+            className={styles.band__needle}
+            style={{ left: `${Math.max(2, Math.min(98, percent(row.value)))}%`, top: `${28 + index * 34}px` }}
+          />
+        ))}
+        {[0, 25, 50, 75, 100].map((mark) => (
+          <span key={mark} className={styles.band__tick} style={{ left: `${mark}%` }}>
+            {mark}
+          </span>
+        ))}
+      </div>
+      <ol className={styles.band__marks} aria-label="Zeitmarken">
+        {view.cells.map((cell) => (
+          <li key={cell.label} className={`${styles.band__mark}${cell.tone === "active" ? ` ${styles["is-active"]}` : ""}`}>
+            {cell.label}
+          </li>
+        ))}
+      </ol>
+      <ul className={styles.chips} aria-label="Spielerstatus">
+        {view.players.map((row) => (
+          <li key={row.playerId} className={`${styles.chip} ${styles[`is-${row.tone}`] ?? ""}`}>
+            <strong>{row.name}</strong>
+            <span>{row.status}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* --- 9. Signalwechsel: ein großes Zeichen, das wechselt ---------------- */
+
+const SIGNAL_SHAPE: Record<string, string> = { Kreis: "Kreis", Kreuz: "Kreuz", Strich: "Strich" };
+
+function SignalStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  const aktuell = view.cells.find((cell) => cell.tone === "active")?.label ?? "Kreis";
+  const form = SIGNAL_SHAPE[String(aktuell)] ?? "Kreis";
+  return (
+    <div className={styles.signal}>
+      <div className={`${styles.signal__face}${inPlay ? ` ${styles.signal__faceLive}` : ""}`} aria-live="polite">
+        <svg viewBox="0 0 200 200" role="img" aria-label={`Aktuelles Zeichen: ${form}`}>
+          {form === "Kreis" ? <circle cx="100" cy="100" r="62" /> : null}
+          {form === "Kreuz" ? <path d="M52 52 L148 148 M148 52 L52 148" /> : null}
+          {form === "Strich" ? <path d="M52 100 H148" /> : null}
+        </svg>
+        <strong>{form}</strong>
+      </div>
+      <ol className={styles.signal__history} aria-label="Zeichenfolge">
+        {view.cells.slice(-14).map((cell, index) => (
+          <li key={index} className={`${styles.signal__slot}${cell.tone === "active" ? ` ${styles["is-active"]}` : ""}`}>
+            {String(cell.label).slice(0, 1)}
+          </li>
+        ))}
+      </ol>
+      <ul className={styles.chips} aria-label="Spielerstatus">
+        {view.players.map((row) => (
+          <li key={row.playerId} className={`${styles.chip} ${styles[`is-${row.tone}`] ?? ""}`}>
+            <strong>{row.name}</strong>
+            <span>{row.status}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* --- 10. Saatkorb: zwanzig Körner, keine Uhr -------------------------- */
+
+function SaatStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boolean }) {
+  const gefangen = view.players.length && view.players[0].status
+    ? Number(String(view.players[0].status).split("/")[0])
+    : 0;
+  return (
+    <div className={styles.saat}>
+      <div className={styles.saat__scene} aria-hidden="true">
+        <div className={styles.saat__sky}>
+          {view.cells.map((cell, index) => (
+            <span
+              key={index}
+              className={`${styles.saat__seed}${cell.tone === "good" ? ` ${styles["is-good"]}` : ""}${cell.tone === "active" ? ` ${styles["is-active"]}` : ""}`}
+              style={{ left: `${5 + (index % 20) * 4.6}%`, top: `${22 + (index % 2) * 30}px` }}
+            />
+          ))}
+        </div>
+        <div className={styles.saat__basket}>
+          <span>{Number.isFinite(gefangen) ? gefangen : 0} / {view.cells.length}</span>
+        </div>
+      </div>
+      <ul className={styles.chips} aria-label="Spielerstatus">
+        {view.players.map((row) => (
+          <li key={row.playerId} className={`${styles.chip} ${styles[`is-${row.tone}`] ?? ""}`}>
+            <strong>{row.name}</strong>
+            <span>{row.status}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

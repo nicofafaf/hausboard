@@ -7302,3 +7302,14 @@ nextjs-portal {
   font-size: 28px;
   line-height: 1.2;
 }
+
+
+/* Runde BD: der gemeinsame Minispiel-Rahmen bringt Fläche und Rand selbst mit. */
+@media (max-width: 700px) {
+  .fp-pad__minigame--rahmen {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+}

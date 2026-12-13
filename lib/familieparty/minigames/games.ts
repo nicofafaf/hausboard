@@ -19,6 +19,7 @@ import type {
 } from "./types";
 import { scoreRows } from "./scoring";
 import { FLAGSHIP_MODULES } from "./flagship";
+import { BIBLIOTHEK_MODULES } from "./bibliothek";
 import { HEILBRONN_MODULES } from "./minigame-heilbronn";
 import schleuseHorkheim from "./schleuse-horkheim";
 import { RACE_MODULES } from "./race";
@@ -1005,6 +1006,7 @@ const BASE_MINIGAME_MODULES = {
   duelltipp,
   gedaechtniswette,
   ...FLAGSHIP_MODULES,
+  ...BIBLIOTHEK_MODULES,
   ...RACE_MODULES,
   ...HEILBRONN_MODULES,
 } as const;

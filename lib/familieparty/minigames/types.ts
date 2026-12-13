@@ -6,6 +6,12 @@
  */
 
 export type FamilyMinigameId =
+  // Runde BD: die fünf Spiele der Bibliothek.
+  | "spurfolge"
+  | "gleichklang"
+  | "halteband"
+  | "signalwechsel"
+  | "saatkorb"
   | "blitzreaktion"
   | "zahlenjagd"
   | "merkfolge"

@@ -74,13 +74,13 @@ describe("FamilieParty – 1-aus-3-Wahl", () => {
   });
 
   it("hält die Verteilung 41 Zeit, 8 Rennen, 7 Überleben, 12 Schätzen", () => {
-    expect(FAMILY_MINIGAME_IDS).toHaveLength(68);
+    expect(FAMILY_MINIGAME_IDS).toHaveLength(73); // Runde BD: fünf neue Spiele
     const counts: Record<string, number> = {};
     for (const id of FAMILY_MINIGAME_IDS) {
       const form = FAMILY_MINIGAME_META[id].form;
       counts[form] = (counts[form] ?? 0) + 1;
     }
-    expect(counts).toEqual({ time: 41, race: 8, survival: 7, estimate: 12 });
+    expect(counts).toEqual({ time: 46, race: 8, survival: 7, estimate: 12 }); // Runde BD: fünf Zeit-Spiele dazu
     expect(FAMILY_MINIGAME_ACTIVE_IDS).toHaveLength(16);
     expect(FAMILY_MINIGAME_META.blitzduell.duelCapable).toBe(true);
     expect(FAMILY_MINIGAME_META.blindstopp.duelCapable).toBe(true);

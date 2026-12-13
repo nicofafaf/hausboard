@@ -33,6 +33,7 @@ import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
 import HandkartenLeiste from "@/components/familieparty/HandkartenLeiste";
 import RacePad from "./RacePad";
 import SchleusePad from "./schleuse/SchleusePad";
+import { MinispielRahmen } from "./minigame/MinispielRahmen";
 import { MixPad, SteerPad } from "./HeilbronnPads";
 import RecordTone from "./RecordTone";
 import FeedbackSchalter from "./FeedbackSchalter";
@@ -392,19 +393,25 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
 
   if (task.mode === "tap") {
     return (
-      <div className="fp-pad__task">
-        <p className="fp-pad__status" role="status" aria-live="assertive">{task.status}</p>
-        {task.hand ? <p className="gamepad__hint">{task.hand}</p> : null}
+      <MinispielRahmen task={task}>
         {task.controls?.length ? (
           <div className="fp-pad__dosier">
             {task.controls.includes("hold") ? (
-              <form action={familiepartyMinigameInputAction}>
-                <input type="hidden" name="code" value={code} />
-                <input type="hidden" name="kind" value="hold" />
-                <button type="submit" className="btn gamepad__primary fp-pad__bigtap" disabled={task.disabled}>
-                  HALTEN
-                </button>
-              </form>
+              // Runde BD: echtes Halten. Druck beginnt, Loslassen beendet die Eingabe.
+              <button
+                type="button"
+                className="btn gamepad__primary fp-pad__bigtap"
+                disabled={task.disabled}
+                onPointerDown={(event) => {
+                  event.currentTarget.setPointerCapture?.(event.pointerId);
+                  sendInput({ kind: "hold" });
+                }}
+                onPointerUp={() => sendInput({ kind: "release" })}
+                onPointerCancel={() => sendInput({ kind: "release" })}
+                onPointerLeave={() => sendInput({ kind: "release" })}
+              >
+                HALTEN
+              </button>
             ) : null}
             {task.controls.includes("release") ? (
               <form action={familiepartyMinigameInputAction}>
@@ -434,14 +441,13 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
             </button>
           </form>
         )}
-      </div>
+      </MinispielRahmen>
     );
   }
 
   if (task.mode === "number") {
     return (
-      <div className="fp-pad__task">
-        <p className="fp-pad__status">{task.instruction}</p>
+      <MinispielRahmen task={task}>
         {task.detail ? <p className="gamepad__hint">{task.detail}</p> : null}
         <form action={familiepartyMinigameInputAction} className="fp-pad__numberform">
           <input type="hidden" name="code" value={code} />
@@ -463,7 +469,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
           </button>
         </form>
         <p className="gamepad__hint">{task.status}</p>
-      </div>
+      </MinispielRahmen>
     );
   }
 
@@ -472,8 +478,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
       ? task.options
       : Array.from({ length: 9 }, (_, index) => ({ id: String(index), label: String(index + 1) }));
     return (
-      <div className="fp-pad__task">
-        <p className="fp-pad__status" role="status" aria-live="polite">{task.status}</p>
+      <MinispielRahmen task={task}>
         <p className="gamepad__hint">Fortschritt {task.progress ?? 0} von {task.sequenceLength ?? 0}</p>
         <div
           className="fp-pad__cellgrid"
@@ -491,14 +496,13 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
             </form>
           ))}
         </div>
-      </div>
+      </MinispielRahmen>
     );
   }
 
   if (task.mode === "grid") {
     return (
-      <div className="fp-pad__task">
-        <p className="fp-pad__status" role="status" aria-live="polite">{task.status}</p>
+      <MinispielRahmen task={task}>
         {task.detail ? <p className="gamepad__hint">{task.detail}</p> : null}
         <p className="fp-pad__gridtitle">{task.instruction}</p>
         <div
@@ -518,7 +522,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
             </form>
           ))}
         </div>
-      </div>
+      </MinispielRahmen>
     );
   }
 
@@ -528,8 +532,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
     const step = task.step ?? 1;
     const unit = task.unit ?? "m";
     return (
-      <div className="fp-pad__task">
-        <p className="fp-pad__status">{task.instruction}</p>
+      <MinispielRahmen task={task}>
         {task.detail ? <p className="gamepad__hint">{task.detail}</p> : null}
         <div className="fp-pad__range">
           <output aria-live="polite">{range} {unit}</output>
@@ -557,14 +560,13 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
           </button>
         </form>
         <p className="gamepad__hint">{task.status}</p>
-      </div>
+      </MinispielRahmen>
     );
   }
 
   if (task.mode === "slider") {
     return (
-      <div className="fp-pad__task">
-        <p className="fp-pad__status">{task.detail ?? task.instruction}</p>
+      <MinispielRahmen task={task}>
         <div className="fp-pad__slider">
           <button type="button" className="btn btn--quiet" disabled={task.disabled || slider <= (task.min ?? 0)} onClick={() => setSlider((value) => Math.max(task.min ?? 0, value - 1))} aria-label="Kleiner">−</button>
           <output aria-live="polite">{slider}</output>
@@ -577,14 +579,13 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
           <button type="submit" className="btn" disabled={task.disabled}>Hälfte setzen</button>
         </form>
         <p className="gamepad__hint">{task.status}</p>
-      </div>
+      </MinispielRahmen>
     );
   }
 
   if (task.mode === "estimate") {
     return (
-      <div className="fp-pad__task">
-        <p className="fp-pad__status">{task.detail ?? task.instruction}</p>
+      <MinispielRahmen task={task}>
         <form action={familiepartyMinigameInputAction} className="fp-pad__numberform">
           <input type="hidden" name="code" value={code} />
           <input type="hidden" name="kind" value="estimate" />
@@ -602,14 +603,13 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
           <button type="submit" className="btn" disabled={task.disabled}>Schätzen</button>
         </form>
         <p className="gamepad__hint">{task.status}</p>
-      </div>
+      </MinispielRahmen>
     );
   }
 
   if (task.mode === "sort") {
     return (
-      <div className="fp-pad__task">
-        <p className="fp-pad__status">{task.instruction}</p>
+      <MinispielRahmen task={task}>
         <ol className="fp-pad__sortlist">
           {(task.cards ?? []).map((card, index) => (
             <li key={card.id}>
@@ -636,7 +636,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
           <button type="submit" className="btn" disabled={task.disabled}>Abgeben</button>
         </form>
         <p className="gamepad__hint">{task.status}</p>
-      </div>
+      </MinispielRahmen>
     );
   }
 
@@ -645,8 +645,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
     // „keys“ hält zehn Ziffern auch bei 320 px in zwei Reihen statt einer langen Spalte.
     const keys = task.layout === "keys";
     return (
-      <div className="fp-pad__task">
-        <p className="fp-pad__status">{task.instruction}</p>
+      <MinispielRahmen task={task}>
         <div
           className={zones ? "fp-pad__zones" : keys ? "fp-pad__choices fp-pad__choices--small" : "fp-pad__choices"}
           // Bis zu drei Spalten: Die Brezel braucht ihr 3×3-Raster auch bei 320 px.
@@ -671,13 +670,12 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
           ))}
         </div>
         <p className="gamepad__hint">{task.status}</p>
-      </div>
+      </MinispielRahmen>
     );
   }
 
   return (
-    <div className="fp-pad__task">
-      <p className="fp-pad__status">{task.instruction}</p>
+    <MinispielRahmen task={task}>
       {task.memoryStep === "bet" ? (
         <div className="fp-pad__choices fp-pad__choices--small">
           {(task.options ?? []).map((option) => (
@@ -702,7 +700,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
         </div>
       )}
       <p className="gamepad__hint">{task.status}</p>
-    </div>
+    </MinispielRahmen>
   );
 }
 
@@ -740,18 +738,28 @@ function MinigamePanel({
       }
     : null;
   return (
-    <section className="fp-pad__minigame" aria-live="polite" aria-label="Minispiel">
-      <p className="fp-pad__kicker">
-        Minispiel ·{" "}
-        {game.status === "uebung"
-          ? "Übung"
-          : game.mode === "team"
-            ? "Team"
-            : game.mode === "duel"
-              ? "Duell"
-              : "Jeder gegen jeden"}
-      </p>
-      <h3>{game.title}</h3>
+    <section
+      className={`fp-pad__minigame${task ? " fp-pad__minigame--rahmen" : ""}`}
+      aria-live="polite"
+      aria-label="Minispiel"
+    >
+      {/* Runde BD: während der Aufgabe zeigt der gemeinsame Rahmen Kicker und
+          Titel. Die alte Kopfzeile bleibt für Wetten, Auswahl und Übungsangebot. */}
+      {task ? null : (
+        <>
+          <p className="fp-pad__kicker">
+            Minispiel ·{" "}
+            {game.status === "uebung"
+              ? "Übung"
+              : game.mode === "team"
+                ? "Team"
+                : game.mode === "duel"
+                  ? "Duell"
+                  : "Jeder gegen jeden"}
+          </p>
+          <h3>{game.title}</h3>
+        </>
+      )}
       {game.status === "uebung" ? (
         <p className="fp-practice-band" role="status">
           Übung · zählt nicht

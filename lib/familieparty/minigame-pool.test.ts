@@ -19,12 +19,12 @@ const all = defaultMinigamePoolIds();
 
 describe("FamilieParty – Minispiel-Rotation", () => {
   it("enthält alle 68 Spiele plus das Karten-Minispiel", () => {
-    expect(FAMILY_MINIGAME_IDS).toHaveLength(68);
-    expect(all).toHaveLength(69);
-    expect(new Set(all).size).toBe(69);
+    expect(FAMILY_MINIGAME_IDS).toHaveLength(73) // Runde BD: fünf neue Spiele;
+    expect(all).toHaveLength(74) // Runde BD: fünf neue Spiele;
+    expect(new Set(all).size).toBe(74) // Runde BD: fünf neue Spiele;
     expect(all).toContain(MAP_MINIGAME_ID);
     for (const id of FAMILY_MINIGAME_ACTIVE_IDS) expect(all).toContain(id);
-    expect(cardsForPool()).toHaveLength(69);
+    expect(cardsForPool()).toHaveLength(74) // Runde BD: fünf neue Spiele;
   });
 
   it("teilt Karten in Kategorien und markiert das Karten-Minispiel", () => {
@@ -47,7 +47,7 @@ describe("FamilieParty – Minispiel-Rotation", () => {
     expect(offer.cards).toHaveLength(3);
     expect(new Set(offer.cards.map((card) => card.id)).size).toBe(3);
     expect(new Set(offer.cards.map((card) => card.category)).size).toBe(3);
-    expect(minigameBagSize(offer.bag)).toBe(69);
+    expect(minigameBagSize(offer.bag)).toBe(74) // Runde BD: fünf neue Spiele;
   });
 
   it("vermeidet die zuletzt gespielte Kategorie, wenn es Alternativen gibt", () => {
