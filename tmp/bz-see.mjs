@@ -1,0 +1,12 @@
+import { chromium } from "playwright-core";
+const B = "http://127.0.0.1:3008";
+const env = { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" };
+const ctx = await chromium.launchPersistentContext("/tmp/bz-ada", { executablePath: "/tmp/chromium", args: ["--no-sandbox"], env, viewport: { width: 390, height: 844 } });
+const p = ctx.pages()[0] ?? (await ctx.newPage());
+await p.goto(B + "/", { waitUntil: "domcontentloaded" });
+await p.waitForTimeout(1500);
+console.log("URL", p.url());
+console.log("TEXT", (await p.locator("body").innerText()).slice(0, 300).replace(/\n+/g, " | "));
+console.log("BTN", JSON.stringify(await p.locator("button:visible").evaluateAll((ns) => ns.map((n) => (n.textContent ?? "").trim().slice(0, 14)).slice(0, 20))));
+await p.screenshot({ path: "screenshots/runde-bz/00-start.png" });
+await ctx.close();

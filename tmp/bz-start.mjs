@@ -1,0 +1,11 @@
+import { login, B } from "./bz-lib.mjs";
+const a = await login("/tmp/bz-ada", "12345");
+await a.p.goto(B + "/familieparty", { waitUntil: "domcontentloaded" });
+await a.p.waitForTimeout(1200);
+await a.p.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => (x.textContent ?? "").includes("Partie starten")); b?.click(); });
+await a.p.waitForTimeout(1500);
+console.log("URL", a.p.url());
+console.log("TEXT", (await a.p.locator("body").innerText()).slice(0, 500).replace(/\n+/g, " | "));
+console.log("BTN", JSON.stringify(await a.p.locator("button:visible").evaluateAll((ns) => ns.map((n) => (n.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 28)).slice(0, 20))));
+await a.p.screenshot({ path: "screenshots/runde-bz/01-setup.png" });
+await a.ctx.close();
