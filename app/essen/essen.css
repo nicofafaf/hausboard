@@ -1020,3 +1020,37 @@ button.ess__action {
     min-height: 68px;
   }
 }
+
+/* Runde AW: Tagesband als kurze Liste, damit Plan, Kisten und Tausch auf ein Bild passen. */
+@media (max-width: 700px) {
+  .ess__sentence,
+  .essband__title,
+  .essband__hint,
+  .ess__facts {
+    display: none;
+  }
+
+  .essband__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .essband__day {
+    grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+    align-items: center;
+    align-content: center;
+    min-height: 44px;
+    padding: 4px 10px;
+    gap: 8px;
+  }
+
+  .essband__date {
+    display: none;
+  }
+
+  .essband__weekday,
+  .essband__dish,
+  .essband__badge {
+    font-size: 16px;
+  }
+}

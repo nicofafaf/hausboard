@@ -6905,3 +6905,56 @@ body:has(.tvrev) {
     overflow-wrap: anywhere;
   }
 }
+
+/* Runde AW: letzte kleine Texte auf 16 px. */
+@media (max-width: 700px) {
+  .stage--detail .task__status,
+  .stage--detail .waste-source,
+  .wreview__name,
+  .stage--detail .wreview__name {
+    font-size: 16px !important;
+  }
+}
+
+/* Runde AW: Müll-Kopfzeile bricht um, nichts wird abgeschnitten. */
+@media (max-width: 700px) {
+  .stage--detail .waste-next__title {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  .stage--detail .waste-next__title h2 {
+    font-size: 22px !important;
+    min-width: 0;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Runde AW: Abend-Zeile klappt auf und zeigt den vollen Titel. */
+.abendrow__more {
+  display: block;
+}
+
+.abendrow__main {
+  display: grid;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.abendrow__main::-webkit-details-marker {
+  display: none;
+}
+
+.abendrow__full {
+  margin: 4px 0 8px;
+  font-size: 16px;
+  color: #f2efe9;
+}
+
+@media (min-width: 701px) {
+  .abendrow__full {
+    display: none;
+  }
+}

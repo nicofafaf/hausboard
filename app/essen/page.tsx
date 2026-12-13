@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import EssenPager from "@/components/essen/EssenPager";
 import EssenShell from "@/components/essen/EssenShell";
 import EssenWeekBand, { type BandDay } from "@/components/essen/EssenWeekBand";
 import KistenRegal from "@/components/essen/KistenRegal";
@@ -85,12 +86,11 @@ export default async function EssenPage({
       week={weekKey.split("-W")[1]}
       action={action}
     >
-      {params.zutaten ? (
-        <p className="ess__notice" role="status">
-          Woche festgelegt. {params.zutaten} Zutaten liegen in der Einkaufsliste.
-        </p>
-      ) : null}
-
+      <EssenPager
+        firstLabel="Woche"
+        secondLabel="Duell"
+        first={
+          <>
       <section className="ess__block" aria-labelledby="ess-week-title">
         <div className="ess__blockhead">
           <div>
@@ -130,6 +130,16 @@ export default async function EssenPage({
 
       <KistenRegal boxes={boxes} balance={balance} freeSlots={freeSlots} />
 
+          </>
+        }
+        second={
+          <>
+      {params.zutaten ? (
+        <p className="ess__notice" role="status">
+          Woche festgelegt. {params.zutaten} Zutaten liegen in der Einkaufsliste.
+        </p>
+      ) : null}
+
       {weekCards.length > 0 ? (
         <section className="ess__block ess__block--duel" aria-labelledby="ess-duel-title">
         <div className="ess__blockhead">
@@ -164,6 +174,9 @@ export default async function EssenPage({
         <Link href="/essen/einkauf">Einkauf ansehen</Link>
       </footer>
       ) : null}
+          </>
+        }
+      />
     </EssenShell>
   );
 }

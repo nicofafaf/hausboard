@@ -7074,3 +7074,88 @@ h1, h2, h3, strong, b {
     font-size: 16px !important;
   }
 }
+
+/* Runde AW: Spiele-Bühne am Handy — je Spiel eine Kachel mit kurzem Namen.
+   Die Beschreibung bleibt im Markup und erscheint auf der Spielseite.
+   Nur die Spiele-Seite (.stagepage) ändert sich, /heute bleibt gleich. */
+@media (max-width: 700px) {
+  .stagepage .stage {
+    min-height: auto !important;
+    padding-bottom: 6px;
+  }
+
+  .stagepage .stage__tagline,
+  .stagepage .stage__meta,
+  .stagepage .stage__cta,
+  .stagepage .stage__person-name {
+    display: none !important;
+  }
+
+  .stagepage .stage__title--full {
+    display: none !important;
+  }
+
+  .stagepage .stage__title--short {
+    display: inline !important;
+  }
+
+  .stagepage .stage__title {
+    font-size: 18px !important;
+    line-height: 1.15;
+  }
+
+  .stagepage .stage__slot.is-d0 .stage__title {
+    font-size: 24px !important;
+  }
+
+  .stagepage .stage__card,
+  .stagepage .stage__slot.is-d0 .stage__card,
+  .stagepage .stage__slot:not(.is-d0) .stage__card {
+    aspect-ratio: 2.1 !important;
+  }
+
+  .stagepage .stage__status {
+    font-size: 16px !important;
+  }
+
+  .stagepage .stage__brand {
+    font-size: 16px !important;
+  }
+
+  .stagepage .stage__context .join-code input,
+  .stagepage .stage__context .join-code button,
+  .stagepage .stage__context .join-code label {
+    font-size: 16px;
+  }
+
+  .stagepage__more {
+    padding: 10px 12px 18px;
+    gap: 8px;
+  }
+
+  .stagepage__quick {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stagepage__tile {
+    min-height: 64px;
+    padding: 10px;
+    gap: 2px;
+  }
+
+  .stagepage__tile-title {
+    font-size: 16px;
+  }
+
+  /* Die Kategorie-Zeile ("Übungsrunde", "Partie") bricht in der
+     schmalen Kachel mitten im Wort; der Titel trägt die Aussage. */
+  .stagepage__tile-kicker {
+    display: none;
+  }
+
+  .stagepage__records,
+  .stagepage__records summary {
+    font-size: 16px;
+  }
+}

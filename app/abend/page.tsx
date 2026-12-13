@@ -106,6 +106,8 @@ export default async function EveningPage() {
           <ul className="abend__rows">
             {evening.rows.map((row) => (
               <li key={row.id} className={`abendrow${row.overdue ? " is-overdue" : ""}`}>
+                <details className="abendrow__more">
+                <summary className="abendrow__main">
                 <span className="abendrow__title">
                   <span className="title-full">{row.title}</span>
                   <span className="title-short">{shortTitle(row.id, row.title)}</span>
@@ -123,6 +125,9 @@ export default async function EveningPage() {
                       : "noch nie erledigt"}
                   </span>
                 </span>
+                </summary>
+                <p className="abendrow__full">{row.title}</p>
+                </details>
               </li>
             ))}
           </ul>
