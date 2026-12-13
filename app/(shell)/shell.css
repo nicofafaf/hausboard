@@ -6688,3 +6688,11 @@ body:has(.tvrev) {
     transition: none;
   }
 }
+
+/* --- Runde AS: Handy-Lesbarkeit ----------------------------------------- */
+/* Die Namen unter den Symbolen der unteren Leiste waren 12 px. */
+@media (max-width: 700px) {
+  .bottomnav__item {
+    font-size: 16px;
+  }
+}

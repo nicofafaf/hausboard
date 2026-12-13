@@ -255,3 +255,16 @@
   line-height: 1.4;
   color: rgba(242, 239, 233, 0.72);
 }
+
+/* --- Runde AS: Handy-Lesbarkeit ----------------------------------------- */
+@media (max-width: 700px) {
+  .abendrow__meta {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  .abend__remindline {
+    font-size: 16px;
+  }
+}

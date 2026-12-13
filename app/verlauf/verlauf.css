@@ -393,3 +393,51 @@
     white-space: normal;
   }
 }
+
+/* --- Runde AS: Handy-Lesbarkeit und Tippflächen ------------------------- */
+@media (max-width: 700px) {
+  .verlauf__filters .picker__label,
+  .verlauf__party-date,
+  .verlauf__party-main span {
+    font-size: 16px;
+  }
+
+  .verlauf__party-main p {
+    font-size: 17px;
+  }
+
+  /* „Zur Partie" war 40 px hoch. Jetzt 44 px, wie jeder andere Knopf. */
+  .verlauf a[href="/familieparty"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  .verlauf__party-result {
+    font-size: 16px;
+  }
+
+  a[href="/familieparty"] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  .verlauf__duel-main p,
+  .verlauf__detail {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  .verlauf__undo-btn {
+    font-size: 16px;
+    min-height: 44px;
+  }
+}

@@ -940,3 +940,17 @@
     animation: none;
   }
 }
+
+/* --- Runde AS: Handy-Lesbarkeit ----------------------------------------- */
+/* Auf 390 px waren die Balkennamen 12 px und die Überschrift „Ohne Punkte"
+   11 px. Beides wächst auf 16 px, ohne das Raster zu ändern. */
+@media (max-width: 700px) {
+  .haus__barname {
+    font-size: 16px;
+  }
+
+  .haus__zerotitle {
+    font-size: 16px;
+    letter-spacing: 0.1em;
+  }
+}
