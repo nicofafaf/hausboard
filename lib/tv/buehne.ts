@@ -7,7 +7,7 @@
  */
 import { prisma } from "../db";
 
-export const TV_STAGES = ["heute", "essen", "haushalt", "spiele", "pause"] as const;
+export const TV_STAGES = ["uebersicht", "heute", "essen", "haushalt", "spiele", "pause"] as const;
 export type TvStage = (typeof TV_STAGES)[number];
 
 /** Nach dieser Ruhezeit ist ein Zustand verfallen. */
@@ -17,6 +17,7 @@ export const TV_STAGE_TTL_MS = 30 * 60 * 1000;
 export const TV_STAGE_ID = "haushalt";
 
 export const TV_STAGE_LABEL: Record<TvStage, string> = {
+  uebersicht: "Übersicht",
   heute: "Heute",
   essen: "Essen",
   haushalt: "Haushalt",

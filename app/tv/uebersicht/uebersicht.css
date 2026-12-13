@@ -1,0 +1,286 @@
+/* Übersicht am TV: ein Bild, kein Scrollen, Text ab 28 px. */
+
+.tvu {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 28px;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  padding: 40px 48px 36px;
+  overflow: hidden;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-size: 28px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+
+.tvu__heute {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.tvu__kicker {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c9a227;
+}
+
+.tvu__titel {
+  margin: 0 0 6px;
+  font-size: 64px;
+  line-height: 1.05;
+  font-weight: 700;
+  color: #f2efe9;
+}
+
+.tvu__aufgaben {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.tvu__aufgaben li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 18px;
+  border-left: 6px solid rgba(201, 162, 39, 0.45);
+  background: rgba(242, 239, 233, 0.05);
+  border-radius: 10px;
+  min-width: 0;
+}
+
+.tvu__aufgaben li.is-spaet {
+  border-left-color: #c9a227;
+  background: rgba(201, 162, 39, 0.12);
+}
+
+.tvu__aufgabe {
+  font-size: 34px;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.tvu__wer {
+  font-size: 28px;
+  color: rgba(242, 239, 233, 0.72);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tvu__mehr {
+  margin: 0;
+  font-size: 28px;
+  color: #c9a227;
+}
+
+.tvu__kacheln {
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr)) auto;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tvu__kachel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+  padding: 14px 20px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 14px;
+  background: rgba(242, 239, 233, 0.04);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tvu__wert {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.tvu__klein {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  color: rgba(242, 239, 233, 0.72);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tvu__mini,
+.tvu__liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tvu__mini li,
+.tvu__liste li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 28px;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.tvu__mini li span,
+.tvu__liste li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tvu__uhr {
+  margin: 0;
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 700;
+  color: #f2efe9;
+  font-variant-numeric: tabular-nums;
+}
+
+.tvu--gross {
+  grid-template-columns: 1fr;
+  place-content: center;
+  gap: 12px;
+  padding: 64px 96px;
+  animation: tvu-in 300ms ease-out both;
+}
+
+.tvu__grossinhalt {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: tvu-in 300ms ease-out both;
+  min-width: 0;
+}
+
+.tvu__gross {
+  margin: 0;
+  font-size: 96px;
+  line-height: 1.05;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.tvu--gross .tvu__liste li {
+  font-size: 40px;
+}
+
+@keyframes tvu-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvu--gross,
+  .tvu__grossinhalt {
+    animation: none;
+  }
+}
+
+
+/* 1280×720: weniger Luft, gleiche Schrift, alles bleibt im Bild. */
+@media (max-height: 820px) {
+  .tvu {
+    gap: 18px;
+    padding: 20px 26px 16px;
+  }
+  .tvu__titel {
+    font-size: 44px;
+    margin-bottom: 2px;
+  }
+  .tvu__mini li:nth-child(n + 3) {
+    display: none;
+  }
+  .tvu__mini li {
+    line-height: 1.1;
+  }
+  .tvu__aufgabe {
+    font-size: 28px;
+    line-height: 1.1;
+  }
+  .tvu__wer {
+    line-height: 1.1;
+  }
+  .tvu__kachel {
+    padding: 6px 12px;
+  }
+  .tvu__uhr {
+    font-size: 34px;
+  }
+  .tvu__aufgaben {
+    gap: 8px;
+  }
+  .tvu__aufgaben li {
+    padding: 6px 14px;
+  }
+  .tvu__aufgabe {
+    -webkit-line-clamp: 2;
+  }
+  .tvu__mini li,
+  .tvu__liste li {
+    line-height: 1;
+  }
+  .tvu__mehr {
+    margin-top: 2px;
+  }
+  .tvu__aufgaben {
+    margin-bottom: 6px;
+  }
+  .tvu__aufgabe {
+    font-size: 30px;
+  }
+  .tvu__kacheln {
+    gap: 10px;
+  }
+  .tvu__kachel {
+    padding: 8px 14px;
+    gap: 2px;
+  }
+  .tvu__wert {
+    font-size: 32px;
+  }
+  .tvu__uhr {
+    font-size: 40px;
+  }
+  .tvu--gross {
+    padding: 40px 56px;
+  }
+  .tvu__gross {
+    font-size: 72px;
+  }
+}

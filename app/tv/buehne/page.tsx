@@ -88,6 +88,11 @@ export default async function TvBuehnePage() {
     room && room.game === "familieparty" ? (room.players[room.turnIndex]?.name ?? null) : null;
 
   const views: Record<TvStage, ReactNode> = {
+    uebersicht: (
+      <Stage kicker="Übersicht" hint="Alles auf einem Bild">
+        <h1 className="tvb__title">Übersicht</h1>
+      </Stage>
+    ),
     heute: (
       <Stage kicker="Heute" hint={hero.hint}>
         <h1 className="tvb__title">{hero.title}</h1>

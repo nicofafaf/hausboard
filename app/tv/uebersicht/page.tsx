@@ -1,0 +1,122 @@
+import { forbidden } from "next/navigation";
+import TvUebersicht, { type UebersichtAufgabe, type UebersichtDaten } from "@/components/tv/TvUebersicht";
+import Welcome from "@/components/ui/Welcome";
+import { getViewer } from "@/lib/auth";
+import { todayKey } from "@/lib/date";
+import { runningRooms } from "@/lib/games/runtime";
+import { GAMES } from "@/lib/games/types";
+import { buildTaskViews } from "@/lib/haushalt/board";
+import { buildWasteView } from "@/lib/haushalt/waste";
+import {
+  listWasteConfirmations,
+  listWasteExceptions,
+  listWasteSchedules,
+  loadSnapshot,
+} from "@/lib/repo";
+import { loadStartData } from "@/lib/shell/start-data";
+import { readTvKachel } from "@/lib/tv/uebersicht";
+import "./uebersicht.css";
+
+export const dynamic = "force-dynamic";
+
+/** Höchstens so viele Aufgaben stehen links; der Rest wird gezählt. */
+const MAX_AUFGABEN = 4;
+
+type Aufgabe = {
+  id: string;
+  title?: string;
+  status?: string;
+  personId?: string | null;
+  areaName?: string | null;
+  room?: string | null;
+  due?: boolean;
+  overdue?: boolean;
+};
+
+type Person = { id: string; name: string };
+
+export default async function TvUebersichtPage() {
+  const viewer = await getViewer();
+  if (!viewer) return <Welcome message={null} tv />;
+  if (viewer.kind === "guest") forbidden();
+
+  const dayKey = todayKey();
+  const snapshot = await loadSnapshot(dayKey);
+  const alle = buildTaskViews(snapshot) as unknown as Aufgabe[];
+  const personen = snapshot.people as unknown as Person[];
+  const nameVon = (id: string | null | undefined) =>
+    personen.find((person) => person.id === id)?.name ?? "Niemand";
+
+  const offen = alle
+    .filter((task) => (task.status ?? "open") === "open")
+    .sort((a, b) => Number(Boolean(b.due || b.overdue)) - Number(Boolean(a.due || a.overdue)));
+
+  const aufgaben: UebersichtAufgabe[] = offen.slice(0, MAX_AUFGABEN).map((task) => ({
+    id: task.id,
+    titel: task.title ?? "Aufgabe",
+    person: nameVon(task.personId),
+    raum: task.areaName ?? task.room ?? "im Haus",
+    ueberfaellig: Boolean(task.overdue),
+  }));
+
+  // Haushalt: offene Aufgaben je Person.
+  const haushalt = personen.slice(0, 3).map((person) => ({
+    name: person.name,
+    offen: offen.filter((task) => task.personId === person.id).length,
+  }));
+
+  // Essen: das Gericht von heute, sonst das erste aufgedeckte.
+  let essen: UebersichtDaten["essen"] = null;
+  try {
+    const { mealPack } = await loadStartData(viewer);
+    if (mealPack) {
+      const dayIndex = (new Date(`${dayKey}T00:00:00Z`).getUTCDay() + 6) % 7;
+      const revealed = mealPack.cards.filter((card) => card.drawIndex < mealPack.revealedCount);
+      const dish = revealed.find((card) => card.dayIndex === dayIndex) ?? revealed[0] ?? null;
+      if (dish) essen = { titel: dish.recipe.name, hinweis: dish.recipe.group };
+    }
+  } catch {
+    essen = null;
+  }
+
+  // Müll: die nächste Abholung.
+  let muell: string | null = null;
+  try {
+    const waste = buildWasteView(
+      await listWasteSchedules(),
+      dayKey,
+      await listWasteConfirmations(dayKey, dayKey),
+      await listWasteExceptions(),
+    ) as unknown as { next?: { short?: string; inDays?: number } | null };
+    if (waste?.next?.short) {
+      const tage = waste.next.inDays ?? 0;
+      muell = tage <= 0 ? `${waste.next.short} heute` : `${waste.next.short} in ${tage} ${tage === 1 ? "Tag" : "Tagen"}`;
+    }
+  } catch {
+    muell = null;
+  }
+
+  // Spiele: laufende Partie zuerst, dann die bekanntesten Spiele.
+  const laufend = runningRooms()
+    .slice(0, 3)
+    .map((room) => GAMES[room.game]?.title ?? room.game);
+  const bekannte = Object.values(GAMES)
+    .map((game) => game.title)
+    .filter((titel) => !laufend.includes(titel))
+    .slice(0, 3);
+  const spiele = [...laufend, ...bekannte].slice(0, 3);
+
+  const daten: UebersichtDaten = {
+    aufgaben,
+    weitere: Math.max(0, offen.length - MAX_AUFGABEN),
+    essen,
+    haushalt,
+    muell,
+    spiele,
+    datum: new Date().toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long" }),
+    uhr: new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }),
+  };
+
+  const state = readTvKachel();
+  return <TvUebersicht daten={daten} initial={state.kachel} />;
+}

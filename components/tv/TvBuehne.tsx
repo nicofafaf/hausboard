@@ -45,6 +45,11 @@ export default function TvBuehne({
     armAudio();
   }, []);
 
+  // „Übersicht“ ist eine eigene Seite: die Bühne gibt den Bildschirm ab.
+  useEffect(() => {
+    if (stage === "uebersicht") router.push("/tv/uebersicht");
+  }, [stage, router]);
+
   useEffect(() => {
     let alive = true;
     const tick = async () => {

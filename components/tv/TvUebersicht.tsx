@@ -1,0 +1,194 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { TvKachel } from "@/lib/tv/uebersicht";
+import { TV_KACHEL_LABEL } from "@/lib/tv/uebersicht";
+
+export interface UebersichtAufgabe {
+  id: string;
+  titel: string;
+  person: string;
+  raum: string;
+  ueberfaellig: boolean;
+}
+
+export interface UebersichtDaten {
+  aufgaben: UebersichtAufgabe[];
+  weitere: number;
+  essen: { titel: string; hinweis: string } | null;
+  haushalt: { name: string; offen: number }[];
+  muell: string | null;
+  spiele: string[];
+  datum: string;
+  uhr: string;
+}
+
+const POLL_MS = 250;
+
+/**
+ * Die Übersicht am TV: links Heute, rechts die Kacheln. Das Handy wählt eine
+ * Kachel, dann steht sie groß. Jeder Wechsel blendet in 300 ms, bei
+ * reduzierter Bewegung ohne Animation.
+ */
+export default function TvUebersicht({
+  daten,
+  initial,
+}: {
+  daten: UebersichtDaten;
+  initial: TvKachel | null;
+}) {
+  const [kachel, setKachel] = useState<TvKachel | null>(initial);
+  const [uhr, setUhr] = useState(daten.uhr);
+  const [datum, setDatum] = useState(daten.datum);
+
+  useEffect(() => {
+    const tick = () => {
+      const jetzt = new Date();
+      setUhr(jetzt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }));
+      setDatum(
+        jetzt.toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long" }),
+      );
+    };
+    tick();
+    const id = window.setInterval(tick, 15_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      try {
+        const res = await fetch("/api/tv/uebersicht", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { kachel?: TvKachel | null };
+        if (alive) setKachel(data.kachel ?? null);
+      } catch {
+        // Netz weg: nächster Versuch in 250 ms.
+      }
+    };
+    const id = window.setInterval(() => void tick(), POLL_MS);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, []);
+
+  const kachelInhalt = (art: TvKachel) => {
+    if (art === "essen") {
+      return daten.essen ? (
+        <>
+          <p className="tvu__gross">{daten.essen.titel}</p>
+          <p className="tvu__klein">{daten.essen.hinweis}</p>
+        </>
+      ) : (
+        <p className="tvu__gross">Noch kein Gericht</p>
+      );
+    }
+    if (art === "haushalt") {
+      return (
+        <>
+          <p className="tvu__kicker">Offen je Person</p>
+          <ul className="tvu__liste">
+            {daten.haushalt.map((row) => (
+              <li key={row.name}>
+                <span>{row.name}</span>
+                <strong>{row.offen}</strong>
+              </li>
+            ))}
+          </ul>
+        </>
+      );
+    }
+    if (art === "muell") return <p className="tvu__gross">{daten.muell ?? "Keine Abholung geplant"}</p>;
+    if (art === "spiele") {
+      return (
+        <>
+          <p className="tvu__kicker">Zuletzt gespielt</p>
+          <ul className="tvu__liste">
+            {daten.spiele.map((spiel) => (
+              <li key={spiel}>
+                <span>{spiel}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      );
+    }
+    return (
+      <>
+        <p className="tvu__uhr">{uhr}</p>
+        <p className="tvu__klein">{datum}</p>
+      </>
+    );
+  };
+
+  if (kachel) {
+    return (
+      <main className="tvu tvu--gross" data-kachel={kachel}>
+        <p className="tvu__kicker">{TV_KACHEL_LABEL[kachel]}</p>
+        <div className="tvu__grossinhalt" key={kachel}>
+          {kachelInhalt(kachel)}
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="tvu" data-kachel="uebersicht">
+      <section className="tvu__heute" aria-label="Heute">
+        <p className="tvu__kicker">Heute</p>
+        <h1 className="tvu__titel">Offene Aufgaben</h1>
+        <ul className="tvu__aufgaben">
+          {daten.aufgaben.map((aufgabe) => (
+            <li key={aufgabe.id} className={aufgabe.ueberfaellig ? "is-spaet" : ""}>
+              <span className="tvu__aufgabe">{aufgabe.titel}</span>
+              <span className="tvu__wer">
+                {aufgabe.person} · {aufgabe.raum}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {daten.aufgaben.length === 0 ? <p className="tvu__klein">Alles erledigt.</p> : null}
+        {daten.weitere > 0 ? <p className="tvu__mehr">+{daten.weitere} weitere</p> : null}
+      </section>
+
+      <section className="tvu__kacheln" aria-label="Überblick">
+        <div className="tvu__kachel">
+          <p className="tvu__kicker">Essen</p>
+          <p className="tvu__wert">{daten.essen?.titel ?? "Noch offen"}</p>
+          <p className="tvu__klein">{daten.essen?.hinweis ?? "Wochenpack"}</p>
+        </div>
+        <div className="tvu__kachel">
+          <p className="tvu__kicker">Haushalt</p>
+          <ul className="tvu__mini">
+            {daten.haushalt.map((row) => (
+              <li key={row.name}>
+                <span>{row.name}</span>
+                <strong>{row.offen}</strong>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="tvu__kachel">
+          <p className="tvu__kicker">Müll</p>
+          <p className="tvu__wert">{daten.muell ?? "Keine Abholung"}</p>
+        </div>
+        <div className="tvu__kachel">
+          <p className="tvu__kicker">Spiele</p>
+          <ul className="tvu__mini">
+            {daten.spiele.map((spiel) => (
+              <li key={spiel}>
+                <span>{spiel}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="tvu__kachel tvu__kachel--uhr">
+          <p className="tvu__kicker">Jetzt</p>
+          <p className="tvu__uhr">{uhr}</p>
+          <p className="tvu__klein">{datum}</p>
+        </div>
+      </section>
+    </main>
+  );
+}
