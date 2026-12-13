@@ -7327,3 +7327,165 @@ nextjs-portal {
 [data-view="tv"] .fp-game__meta {
   font-size: 28px;
 }
+
+
+/* --- Runde BF: sichtbare Übergänge ------------------------------------- */
+
+.fp-uebergang {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  padding: 40px;
+  text-align: center;
+  background: rgba(11, 13, 16, 0.88);
+  animation: bf-in 180ms ease-out both;
+}
+
+.fp-uebergang__kicker {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #c9a227;
+}
+
+.fp-uebergang__leader {
+  margin: 0;
+  font-size: 72px;
+  line-height: 1.05;
+  color: #f2efe9;
+}
+
+.fp-uebergang__change {
+  margin: 0;
+  font-size: 32px;
+  color: rgba(242, 239, 233, 0.74);
+}
+
+.fp-uebergang--start .fp-uebergang__titel {
+  margin: 0;
+  font-size: 96px;
+  line-height: 1.02;
+  color: #f2efe9;
+}
+
+.fp-uebergang__spieler {
+  margin: 0;
+  font-size: 32px;
+  color: rgba(242, 239, 233, 0.74);
+}
+
+.fp-uebergang__zahl {
+  margin: 0;
+  font-size: 220px;
+  line-height: 1;
+  font-weight: 800;
+  color: #c9a227;
+  animation: bf-zahl 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes bf-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bf-zahl {
+  from { transform: scale(0.55); opacity: 0.2; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Würfel: dreht, rastet ein, dann steht die Zahl groß. */
+.fp-zug__die.is-rolling {
+  animation: bf-wurf 500ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+@keyframes bf-wurf {
+  0% { transform: rotate(-18deg) scale(0.9); }
+  45% { transform: rotate(14deg) scale(1.08); }
+  75% { transform: rotate(-6deg) scale(1.02); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+.fp-zug--wurf .fp-zug__dienumber {
+  font-size: 120px;
+  line-height: 1;
+}
+
+.fp-zug--lauf .fp-zug__dienumber,
+.fp-zug--zahlung .fp-zug__dienumber,
+.fp-zug--feld .fp-zug__dienumber {
+  font-size: 96px;
+  animation: bf-einrasten 260ms ease-out both;
+}
+
+@keyframes bf-einrasten {
+  from { transform: scale(1.25); }
+  to { transform: scale(1); }
+}
+
+/* Karte: kommt sichtbar aus dem Stapel, dann liegt sie offen. */
+.fp-zug__card.is-flip {
+  animation: bf-karte 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: 50% 0;
+}
+
+@keyframes bf-karte {
+  0% { transform: translateY(-46px) rotateX(58deg) scale(0.92); opacity: 0.2; }
+  70% { transform: translateY(4px) rotateX(0deg) scale(1.02); opacity: 1; }
+  100% { transform: translateY(0) rotateX(0deg) scale(1); opacity: 1; }
+}
+
+/* Letzte Runde: ruhigeres Bild, größere Zahlen, deutlicher Hinweis. */
+[data-letzte-runde="1"] .fp-tv__title {
+  font-size: 64px;
+}
+
+[data-letzte-runde="1"] .fp-hud__number {
+  font-size: 56px;
+}
+
+.fp-badge--letzte {
+  border-color: #c9a227;
+  color: #0b0d10;
+  background: #c9a227;
+  font-weight: 800;
+}
+
+/* Siegerehrung und Rangliste: Plätze nacheinander. */
+.fp-result li,
+.fp-awards__names,
+.fp-awards__value {
+  animation: bf-reveal 420ms ease-out both;
+}
+
+.fp-result li:nth-child(1) { animation-delay: 0ms; }
+.fp-result li:nth-child(2) { animation-delay: 220ms; }
+.fp-result li:nth-child(3) { animation-delay: 440ms; }
+.fp-result li:nth-child(4) { animation-delay: 660ms; }
+.fp-result li:nth-child(5) { animation-delay: 880ms; }
+.fp-result li:nth-child(6) { animation-delay: 1100ms; }
+
+@keyframes bf-reveal {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Reduzierte Bewegung: alles sofort im Endbild. */
+@media (prefers-reduced-motion: reduce) {
+  .fp-uebergang,
+  .fp-uebergang__zahl,
+  .fp-zug__die.is-rolling,
+  .fp-zug--lauf .fp-zug__dienumber,
+  .fp-zug--zahlung .fp-zug__dienumber,
+  .fp-zug--feld .fp-zug__dienumber,
+  .fp-zug__card.is-flip,
+  .fp-result li,
+  .fp-awards__names,
+  .fp-awards__value {
+    animation: none !important;
+    transition: none !important;
+  }
+}

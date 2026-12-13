@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { PublicFamiliePartyState } from "@/lib/games/engine";
 import { zahlungsAnteil, zaehlwert } from "@/lib/familieparty/zug-sequenz";
 import { useZugLauf } from "./useZugLauf";
@@ -43,6 +43,24 @@ export default function ZugSequenz({
     [feld],
   );
   useKlangTakt({ an: ton, seq, laeuft, feld: feldKlang, msLive });
+
+  // Runde BF: jede Phase mit Zeitstempel festhalten, damit die Dauer messbar ist.
+  const phaseRef = useRef<{ phase: string; at: number } | null>(null);
+  useEffect(() => {
+    if (!frame) return;
+    const g = globalThis as unknown as { __bf?: { name: string; start: number; end: number }[] };
+    g.__bf = g.__bf ?? [];
+    const jetzt = performance.now();
+    const alt = phaseRef.current;
+    if (!alt || alt.phase !== frame.phase) {
+      if (alt) g.__bf.push({ name: `zug-${alt.phase}`, start: alt.at, end: jetzt });
+      phaseRef.current = { phase: frame.phase, at: jetzt };
+    }
+    if (frame.phase === "fertig" && alt) {
+      g.__bf.push({ name: "zug-fertig", start: alt.at, end: jetzt });
+      phaseRef.current = null;
+    }
+  }, [frame]);
 
   if (!seq || !laeuft || !frame) return null;
 

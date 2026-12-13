@@ -20,6 +20,7 @@ import HandkartenReveal from "@/components/familieparty/HandkartenReveal";
 import RaceStage from "./RaceStage";
 import SchleuseStage from "./schleuse/SchleuseStage";
 import { FlagshipStage } from "./tvstage/FlagshipStage";
+import { MinispielStart, RundenUebergang } from "./tvstage/Uebergang";
 import HeilbronnStage from "./HeilbronnStage";
 import RecordTone from "./RecordTone";
 import ZugSequenz from "./ZugSequenz";
@@ -853,9 +854,12 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
               tvPlayerName={fp.tvPlayerName}
             />
           ) : countdown ? (
-            <p className="fp-game__countdown" aria-live="assertive">
-              {secondsLeft(game.countdownEndsAt, now)}
-            </p>
+            <MinispielStart
+              titel={game.title}
+              spieler={tv.players.map((row) => row.name)}
+              zahl={secondsLeft(game.countdownEndsAt, now)}
+              aktiv
+            />
           ) : (
             <>
               {tv.image && game.status !== "ergebnis" ? (
@@ -1313,11 +1317,13 @@ export default function FamiliePartyTv({
       ref={stageRef}
       className={`game-tv fp-tv${room.phase === "finale" ? " fp-tv--finale" : ""}${prefs.bewegung ? "" : " fp-tv--still"}`}
       data-bewegung={prefs.bewegung ? "an" : "aus"}
+      data-letzte-runde={fp.round >= fp.totalRounds ? "1" : "0"}
       data-ton={prefs.ton ? "an" : "aus"}
       tabIndex={0}
       aria-label="FamilieParty TV-Bühne, mit Pfeiltasten bedienen"
     >
       <HandkartenReveal reveal={fp.handReveal} />
+      {room.phase !== "ergebnis" ? <RundenUebergang fp={fp} /> : null}
 
       <header className="fp-tv__head">
         <div>
@@ -1339,6 +1345,9 @@ export default function FamiliePartyTv({
                 Zuschauer-Code <strong>{fp.spectatorCode}</strong>
               </Link>
             </p>
+            {fp.round >= fp.totalRounds ? (
+              <span className="fp-badge fp-badge--letzte">Letzte Runde</span>
+            ) : null}
             {fp.lastRoundDouble && fp.round >= fp.totalRounds ? (
               <span className="fp-badge">Letzte Runde zählt doppelt</span>
             ) : null}

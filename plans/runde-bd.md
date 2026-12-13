@@ -20,3 +20,11 @@
   Blind-Stopp angeboten, Gleichklang gespielt.
 - Messung: TV 28 px, kein Inhalt unter dem Spielrahmen (cut 0), Rahmen 560 px,
   Handy-Text 16 px, Knöpfe 48 bis 220 px, tiefster Knopf 686 px.
+
+## Runde BF
+- Übergänge: components/familieparty/tvstage/Uebergang.tsx (Runden-Zusammenfassung,
+  Minispiel-Start 2,2 s), CSS-Motion in app/familieparty.css (Würfel, Karte,
+  letzte Runde, Plätze nacheinander), prefers-reduced-motion schaltet alles ab.
+- Messung: window.__bf sammelt {name,start,end}; ZugSequenz schreibt jede Phase.
+  Gemessen: Würfel 447 ms, Lauf 360 ms. Offen: Rundenwechsel und Kartenzählung
+  im Messlauf nicht ausgelöst.

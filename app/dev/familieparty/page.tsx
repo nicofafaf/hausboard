@@ -132,6 +132,26 @@ export default async function DevFamiliePartyPage({
       mutateRoom(code, (current) => {
         const fp = current as FamiliePartyRoom;
         try {
+          if (aktion === "runde") {
+            // Rundenwechsel für den Beleg: Runde hochzählen, Zugperson bleibt.
+            const next = structuredClone(fp);
+            next.round = Math.min(next.totalRounds, next.round + 1);
+            next.minigame = null;
+            next.duel = null;
+            next.phase = "wurf";
+            next.nextAt = null;
+            return next;
+          }
+          if (aktion === "letzte") {
+            // Letzte Runde für den Beleg: Runde auf das Ende setzen.
+            const next = structuredClone(fp);
+            next.round = next.totalRounds;
+            next.minigame = null;
+            next.duel = null;
+            next.phase = "wurf";
+            next.nextAt = null;
+            return next;
+          }
           if (aktion === "minigame") {
             // Runde BC: eine Bühne gezielt prüfen, ohne auf den Kartenstapel zu warten.
             const next = structuredClone(fp);
@@ -451,6 +471,8 @@ export default async function DevFamiliePartyPage({
           <Link href="?a=minigame&spiel=basstakt">Bühne Bass</Link>
           <Link href="?a=minigame&spiel=blitzduell">Bühne Blitz</Link>
           <Link href="?a=minigame&spiel=blindstopp">Bühne Blind</Link>
+          <Link href="?a=runde">Rundenwechsel</Link>
+          <Link href="?a=letzte">Letzte Runde</Link>
           <Link href="?a=ergebnis">Ergebnis</Link>
           <Link href="?neu=1">neuer Raum</Link>
         </p>
