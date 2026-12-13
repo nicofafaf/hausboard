@@ -184,13 +184,13 @@ export function buildTvHouseView(input: {
     weekReview: weekCardFor(wahrheit.people),
     clearedAt:
       input.closeMark && input.closeMark.day === input.dayKey ? input.closeMark.at : null,
-    // Runde AN: Am TV steht nur, wer im Haus wohnt und mitdreht
-    // (rotationOrder gesetzt) und diese Woche mindestens eine offene Aufgabe
-    // hat. Freunde, Gäste und Familie ohne Rotation bekommen keine leere Zeile.
+    // Runde AO: Am TV steht nur, wer im Haus wohnt (role ADMIN) und diese
+    // Woche mindestens eine offene Aufgabe hat. Freunde, Gäste und Familie
+    // bekommen keine Zeile, auch nicht mit rotationOrder.
     stage: nextForPeople({
       rows: evening.rows,
       tasks: input.tasks,
-      people: input.people.filter((person) => person.active && person.rotationOrder !== null),
+      people: input.people.filter((person) => person.active && person.role === "ADMIN"),
     }).filter((column) => column.tasks.length > 0),
   };
 }

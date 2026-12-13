@@ -23,7 +23,7 @@ function person(id: string, name: string): PersonRecord {
   return {
     id,
     name,
-    role: "FAMILY",
+    role: "ADMIN",
     rotationOrder: 0,
     active: true,
     canConfirm: true,
@@ -128,10 +128,11 @@ describe("TV-Bühne Haushalt", () => {
     expect(view.stage.every((column) => column.tasks.length > 0)).toBe(true);
   });
 
-  it("zeigt nur, wer im Haus wohnt und mitdreht", () => {
-    // Kai ist Freund ohne Rotation: er bekommt keine Zeile, auch mit Aufgaben.
-    const kai = { ...person("kai", "Kai"), rotationOrder: null };
-    const tasks = [task({ id: "a" }), task({ id: "b" })];
+  it("zeigt nur, wer im Haus wohnt (ADMIN)", () => {
+    // Kai ist FRIEND mit rotationOrder 3 und bekommt genug Aufgaben: trotzdem
+    // keine Zeile. Nur ADMIN wohnen im Haus.
+    const kai = { ...person("kai", "Kai"), role: "FRIEND", rotationOrder: 3 };
+    const tasks = Array.from({ length: 12 }, (_, index) => task({ id: `t${index}` }));
     const view = buildTvHouseView({
       tasks,
       people: [...people, kai],
@@ -139,11 +140,7 @@ describe("TV-Bühne Haushalt", () => {
       dayKey: DAY,
       now: EVENING,
     });
-    expect(view.stage.length).toBeGreaterThan(0);
-    expect(view.stage.map((column) => column.name)).not.toContain("Kai");
-    for (const column of view.stage.filter((entry) => entry.tasks.length > 0)) {
-      expect(column.name).not.toBe("Kai");
-    }
+    expect(view.stage.map((column) => column.name)).toEqual(["Nico", "Selina", "Lukas"]);
   });
 
   it("zeigt niemanden, wenn nichts offen ist", () => {
