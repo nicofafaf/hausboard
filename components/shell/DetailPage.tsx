@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { NavItem } from "@/lib/shell/nav";
+import AreaSwipe from "./AreaSwipe";
 import { StageBar, StageHead } from "./StageChrome";
 
 /**
@@ -15,6 +16,7 @@ export default function DetailPage({
   nav,
   activeHref,
   back,
+  showBack = true,
   action,
   children,
 }: {
@@ -23,21 +25,27 @@ export default function DetailPage({
   nav: NavItem[];
   activeHref: string;
   back?: { href: string; label?: string };
+  /** Runde AU: Seiten, die die Leiste schon erreicht, brauchen keinen Rückweg. */
+  showBack?: boolean;
   /** Der eine Hauptknopf der Seite. */
   action?: ReactNode;
   children: ReactNode;
 }) {
   return (
+    <AreaSwipe areas={nav.map(({ href, label }) => ({ href, label }))}>
     <section className="stage stage--detail" aria-labelledby="stage-title">
       <StageHead title={title} context={context} />
       <main className="detail__main">
-        <Link className="detail__back" href={back?.href ?? "/"}>
-          <span aria-hidden>‹</span> Zurück
-        </Link>
+        {showBack ? (
+          <Link className="detail__back" href={back?.href ?? "/"}>
+            <span aria-hidden>‹</span> Zurück
+          </Link>
+        ) : null}
         <div className="detail">{children}</div>
       </main>
       {action ? <div className="pageaction">{action}</div> : null}
       <StageBar nav={nav} activeHref={activeHref} />
     </section>
+    </AreaSwipe>
   );
 }

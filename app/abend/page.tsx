@@ -69,6 +69,7 @@ export default async function EveningPage() {
       nav={navFor(viewer.role)}
       activeHref="/abend"
       back={{ href: "/" }}
+      showBack={false}
     >
       <section className="abend" aria-label="Heute Abend">
         {closed ? null : <p className="abend__sentence">{evening.sentence}</p>}

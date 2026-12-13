@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import AreaSwipe from "@/components/shell/AreaSwipe";
 import BottomNav from "@/components/shell/BottomNav";
 import { AREA_NAV } from "@/lib/shell/nav";
 
@@ -20,6 +21,7 @@ export default function EssenShell({
   children: ReactNode;
 }) {
   return (
+    <AreaSwipe areas={AREA_NAV.map(({ href, label }) => ({ href, label }))}>
     <div className="ess__page">
       <header className="ess__head">
         <Link className="ess__back" href={back.href}>
@@ -36,5 +38,6 @@ export default function EssenShell({
       {action ? <div className="pageaction">{action}</div> : null}
       <BottomNav items={AREA_NAV} activeHref="/essen" />
     </div>
+    </AreaSwipe>
   );
 }

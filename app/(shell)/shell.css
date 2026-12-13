@@ -105,8 +105,15 @@
   pointer-events: none;
 }
 
+/* Runde AU: die Wischfläche der Startseite hat keinen eigenen Kasten. */
+.areaswipe {
+  display: contents;
+}
+
 .console__card {
   position: relative;
+  color: inherit;
+  text-decoration: none;
   /* Über den Randflächen: der Knopf im Bereich bleibt klickbar. */
   z-index: 4;
   display: grid;

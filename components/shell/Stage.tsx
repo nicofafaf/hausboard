@@ -16,6 +16,7 @@ import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NavItem } from "@/lib/shell/nav";
 import type { StageCard } from "@/lib/shell/stage";
+import AreaSwipe from "./AreaSwipe";
 import { StageBar, StageHead } from "./StageChrome";
 
 const OPEN_DELAY_MS = 140;
@@ -105,6 +106,7 @@ export default function Stage({
   };
 
   return (
+    <AreaSwipe areas={nav.map(({ href, label }) => ({ href, label }))}>
     <section
       className={`stage${notice ? " stage--notice" : ""}`}
       aria-labelledby="stage-title"
@@ -275,5 +277,6 @@ export default function Stage({
 
       <StageBar nav={nav} activeHref={activeHref} />
     </section>
+    </AreaSwipe>
   );
 }

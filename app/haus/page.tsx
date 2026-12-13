@@ -52,6 +52,7 @@ export default async function HousePage() {
       nav={navFor(viewer.role)}
       activeHref="/haus"
       back={{ href: "/" }}
+      showBack={false}
     >
       <section className="haus" aria-label="Haushalt">
         <HouseBoard

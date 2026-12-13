@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
+import AreaSwipe from "@/components/shell/AreaSwipe";
 import BottomNav from "@/components/shell/BottomNav";
 import CountUp from "@/components/shell/CountUp";
 import HousePlan from "@/components/shell/HousePlan";
@@ -11,7 +12,7 @@ import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { now } from "@/lib/clock";
 import { todayKey } from "@/lib/date";
-import { navFor } from "@/lib/shell/nav";
+import { navFor, primaryNav } from "@/lib/shell/nav";
 import { loadStartData } from "@/lib/shell/start-data";
 import { formatDayContext } from "@/lib/shell/today";
 import { startHero, startStrips, startTiles, weekdayName } from "@/lib/shell/start";
@@ -37,6 +38,7 @@ export default async function TodayStartPage() {
   const strips = startStrips(input);
 
   return (
+    <AreaSwipe areas={primaryNav(navFor(viewer.role)).map(({ href, label }) => ({ href, label }))}>
     <main className="start" data-anim="tv">
       <header className="start__head">
         <p className="start__brand">
@@ -86,5 +88,6 @@ export default async function TodayStartPage() {
 
       <BottomNav items={navFor(viewer.role)} activeHref="/" />
     </main>
+    </AreaSwipe>
   );
 }
