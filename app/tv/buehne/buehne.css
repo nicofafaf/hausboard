@@ -971,3 +971,15 @@
     overflow: visible;
   }
 }
+
+@media (max-width: 999px) {
+  /* Runde AR: Auf 900 lag der Aufgabentext unter dem Knopf. Er schwebt jetzt
+     mittig in der Kopfzeile zwischen Datum und Uhr, frei über der Bühne.
+     Absolut gesetzt, damit das Raster darunter unverändert bleibt. */
+  .tvh__review {
+    position: absolute;
+    top: 6px;
+    right: 50%;
+    transform: translateX(50%);
+  }
+}
