@@ -95,9 +95,9 @@ describe("FamilieParty – Feld-Ökonomie", () => {
   it("deckelt den Talergewinn eines einzelnen Feldes", () => {
     const room = landOn(newRoom(), 2);
     expect(room.lastField!.coinDelta).toBeLessThanOrEqual(FAMILIE_PARTY_FIELD_COIN_CAP);
-    expect(FAMILIE_PARTY_FIELD_COIN_CAP).toBe(6);
+    expect(FAMILIE_PARTY_FIELD_COIN_CAP).toBe(9);
 
-    // Letzte Runde doppelt und hinten: roh wären es 8 Taler.
+    // Letzte Runde doppelt und hinten: roh wären es 9 Taler.
     const hinten = newRoom();
     hinten.round = hinten.totalRounds - 1;
     hinten.positions[nico.id] = BOARD_NODES[2].id;

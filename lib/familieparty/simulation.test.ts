@@ -164,8 +164,8 @@ describe("FamilieParty – Simulation Paket 3", () => {
   });
 
   it("Aufholen ist ein kleiner Ausgleich, kein Gummiband", () => {
-    expect(FAMILIE_PARTY_CATCHUP).toBe(1);
-    expect(FAMILIE_PARTY_CATCHUP_MIN_DEFICIT).toBe(4);
+    expect(FAMILIE_PARTY_CATCHUP).toBe(3);
+    expect(FAMILIE_PARTY_CATCHUP_MIN_DEFICIT).toBe(2);
     expect(BOARD_SHORTCUT_COST).toBe(2);
   });
 });

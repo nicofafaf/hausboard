@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FAMILIE_PARTY_CATCHUP } from "./logic";
 import { createRoom, joinRoom, publicRoom, startRoom } from "../games/engine";
 import type { FamiliePartyRoom } from "../games/types";
 import {
@@ -90,7 +91,10 @@ describe("FamilieParty – Gabelung als Phase", () => {
     expect(room.positions[nico.id]).toBe("schluesselfund-rostig");
     // Der Wartberg-Pfad kostet zwei Taler und überspringt Schlüssel und Duell.
     expect(room.keys[nico.id].rostig).toBe(0);
-    expect(room.coins[nico.id]).toBe(FAMILIE_PARTY_START_COINS + 3 - 2);
+    // Drei Taler Fund, zwei Taler Wegkosten, dazu der Aufhol-Bonus.
+    expect(room.coins[nico.id]).toBe(
+      FAMILIE_PARTY_START_COINS + 3 - 2 + FAMILIE_PARTY_CATCHUP,
+    );
   });
 
   it("lehnt eine doppelte Wahl ab", () => {

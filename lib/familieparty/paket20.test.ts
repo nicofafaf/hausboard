@@ -83,8 +83,8 @@ describe("Paket 20 – Handkarten", () => {
 });
 
 describe("Paket 20 – Taler", () => {
-  it("zahlt am Rundenende 10/7/4/2 nach Platzierung", () => {
-    expect([...FAMILIE_PARTY_ROUND_PAYOUT]).toEqual([10, 7, 4, 2]);
+  it("zahlt am Rundenende 8/7/5/4 nach Platzierung", () => {
+    expect([...FAMILIE_PARTY_ROUND_PAYOUT]).toEqual([8, 7, 5, 4]);
     const room = newRoom();
     room.round = 3;
     room.positions[nico.id] = BOARD_NODES[BOARD_NODES.length - 1].id;
@@ -93,10 +93,10 @@ describe("Paket 20 – Taler", () => {
     const vorher = { ...room.coins };
 
     payRoundPlacement(room, T + 10);
-    expect(room.lastPayout?.rows.map((row) => row.coins)).toEqual([10, 7, 4]);
-    expect(room.coins[nico.id]).toBe(vorher[nico.id] + 10);
+    expect(room.lastPayout?.rows.map((row) => row.coins)).toEqual([8, 7, 5]);
+    expect(room.coins[nico.id]).toBe(vorher[nico.id] + 8);
     expect(room.coins[selina.id]).toBe(vorher[selina.id] + 7);
-    expect(room.coins[lukas.id]).toBe(vorher[lukas.id] + 4);
+    expect(room.coins[lukas.id]).toBe(vorher[lukas.id] + 5);
   });
 
   it("kauft Stern für 20 und Schlüssel für 5", () => {

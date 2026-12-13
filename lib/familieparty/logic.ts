@@ -123,7 +123,11 @@ export const FAMILIE_PARTY_SHOP_CHANGE = 1;
 /** Startgeld, wenn jemand erneut auf dem Startfeld landet. */
 export const FAMILIE_PARTY_START_GELD = 2;
 /** Kein einzelnes Feld darf mehr als sechs Taler auf einmal geben. */
-export const FAMILIE_PARTY_FIELD_COIN_CAP = 6;
+/**
+ * Obergrenze je Feld. Muss Aufhol-Bonus und doppelte letzte Runde tragen,
+ * sonst schneidet der Deckel genau das Aufholen ab.
+ */
+export const FAMILIE_PARTY_FIELD_COIN_CAP = 9;
 /** Einsatz am Duellfeld; die Begegnungsstrafe bleibt der Ersatzweg. */
 export const FAMILIE_PARTY_DUEL_STAKE = 2;
 /** Zoll am Neckarsteg: offen zahlt allen 1 Taler, geschlossen kassiert eine Person 4. */
@@ -131,16 +135,25 @@ export const FAMILIE_PARTY_ZOLL_OPEN = 1;
 export const FAMILIE_PARTY_ZOLL_KEEPER = 4;
 export const FAMILIE_PARTY_ZOLL_OTHER = 1;
 /** Aufholen: ab vier Talern Rückstand gibt es auf Fundfeldern einen Taler dazu. */
-export const FAMILIE_PARTY_CATCHUP = 1;
+/**
+ * Aufhol-Bonus je Feld, wenn jemand hinten liegt. Drei Taler, damit ein
+ * Rückstand von einem Feld in einem Zug wieder ausgeglichen werden kann.
+ */
+export const FAMILIE_PARTY_CATCHUP = 3;
 /** Taler je Platz am Rundenende: 1., 2., 3., 4. */
-export const FAMILIE_PARTY_ROUND_PAYOUT = [10, 7, 4, 2] as const;
+/**
+ * Auszahlung je Platz am Rundenende. Flacher als vorher, damit die Führung
+ * aus der Runde nicht jede Aufholjagd im Keim erstickt.
+ */
+export const FAMILIE_PARTY_ROUND_PAYOUT = [8, 7, 5, 4] as const;
 /** Ein Stern kostet 20 Taler und zählt am Ende doppelt. */
 export const FAMILIE_PARTY_STAR_COST = 20;
 /** Ein Schlüssel kostet 5 Taler und öffnet eine Abkürzung. */
 export const FAMILIE_PARTY_KEY_COST = 5;
 /** Bonus für die meisten Minispiel-Siege. */
 export const FAMILIE_PARTY_MILESTONE_BONUS = 5;
-export const FAMILIE_PARTY_CATCHUP_MIN_DEFICIT = 4;
+/** Ab diesem Rückstand greift der Aufhol-Bonus (ein Feld Abstand). */
+export const FAMILIE_PARTY_CATCHUP_MIN_DEFICIT = 2;
 /** Kein Verlust durch eine Aktion über vier Taler. */
 export const FAMILIE_PARTY_MAX_LOSS = 4;
 /** Entscheidungsfenster am Zoll; danach öffnet der Kern selbst. */

@@ -49,7 +49,7 @@ export type RundenZeile = {
 export type Lauf = {
   keim: number;
   runden: RundenZeile[];
-  ende: { taler: Record<string, number>; plaetze: string[] };
+  ende: { taler: Record<string, number>; schluessel: Record<string, number>; plaetze: string[] };
   fuehrendNachRunde2: string[];
   sieger: string;
 };
@@ -154,48 +154,77 @@ export function partie(keim: number, anzahl = 2, maxSchritte = 4000): Lauf {
   const plaetze = ergebnis?.rows.map((r) => r.name) ?? [...room.players].map((p) => p.name).sort((a, b) => (ende.taler[b] ?? 0) - (ende.taler[a] ?? 0));
   const sieger = ergebnis?.rows[0]?.name ?? plaetze[0];
 
-  return { keim, runden, ende: { taler: ende.taler, plaetze }, fuehrendNachRunde2: standNachRunde2, sieger };
+  return { keim, runden, ende: { taler: ende.taler, schluessel: ende.schluessel, plaetze }, fuehrendNachRunde2: standNachRunde2, sieger };
 }
 
 function prozent(teil: number, ganz: number): string {
   return `${((teil / ganz) * 100).toFixed(0)} %`;
 }
 
+type Statistik = {
+  anzahl: number;
+  laeufe: number;
+  fuehrenderGewinnt: number;
+  letzterGewinnt: number;
+  abstandMittel: number;
+  drehtLetzte: number;
+  schluesselEntscheiden: number;
+};
+
+function messen(anzahl: number, laeufe: number): Statistik {
+  let fuehrenderGewinnt = 0;
+  let letzterGewinnt = 0;
+  let abstand = 0;
+  let drehtLetzte = 0;
+  let schluesselEntscheiden = 0;
+  for (let keim = 1; keim <= laeufe; keim += 1) {
+    const lauf = partie(keim, anzahl);
+    const vorletzte = lauf.runden[lauf.runden.length - 2];
+    const letzte = lauf.runden[lauf.runden.length - 1];
+    const nachRunde2 = lauf.runden.find((r) => r.runde === 3);
+    if (nachRunde2?.fuehrend.includes(lauf.sieger)) fuehrenderGewinnt += 1;
+    if (vorletzte && letzte && !letzte.fuehrend.includes(lauf.sieger)) drehtLetzte += 1;
+    if (vorletzte) {
+      const reihe = Object.entries(vorletzte.taler).sort((a, b) => b[1] - a[1]);
+      abstand += (reihe[0]?.[1] ?? 0) - (reihe[reihe.length - 1]?.[1] ?? 0);
+      const letzterName = reihe[reihe.length - 1]?.[0];
+      if (letzterName && lauf.sieger === letzterName) letzterGewinnt += 1;
+    }
+    const siegerSchluessel = lauf.ende.schluessel[lauf.sieger] ?? 0;
+    const andere = lauf.ende.plaetze.filter((name) => name !== lauf.sieger);
+    const zweiter = andere[0];
+    if (zweiter && siegerSchluessel > (lauf.ende.schluessel[zweiter] ?? 0)) schluesselEntscheiden += 1;
+  }
+  return {
+    anzahl,
+    laeufe,
+    fuehrenderGewinnt,
+    letzterGewinnt,
+    abstandMittel: Math.round((abstand / laeufe) * 10) / 10,
+    drehtLetzte,
+    schluesselEntscheiden,
+  };
+}
+
 function main(): void {
-  const anzahl = Number(process.argv[2] ?? 2);
-  const laeufe = Number(process.argv[3] ?? 100);
-  const detail = partie(1, anzahl);
-  console.log(`\nPartie mit Keim 1, ${anzahl} Spieler\n`);
-  console.log("Runde | " + Object.keys(detail.runden[0].taler).map((n) => `${n} Taler/Schl./Karten`).join(" | ") + " | Führend");
+  const laeufe = Number(process.argv[2] ?? 100);
+  const detail = partie(1, 2);
+  console.log(`\nPartie mit Keim 1, zwei Spieler\n`);
+  console.log("Runde | Ada Taler/Schl./Karten | Bo Taler/Schl./Karten | Führend");
   for (const r of detail.runden) {
     const zellen = Object.keys(r.taler).map((n) => `${r.taler[n]}/${r.schluessel[n]}/${r.karten[n]}`);
     console.log(`${r.runde} | ${zellen.join(" | ")} | ${r.fuehrend.join(", ")}`);
   }
-  console.log(`\nEndstand: ${JSON.stringify(detail.ende.taler)}`);
-  console.log(`Plätze: ${detail.ende.plaetze.join(" > ")}`);
-  console.log(`Führend nach Runde 2: ${detail.fuehrendNachRunde2.join(", ")}`);
+  console.log(`\nEndstand: ${JSON.stringify(detail.ende.taler)} · Plätze ${detail.ende.plaetze.join(" > ")}`);
 
-  let startFuehrtGewinnt = 0;
-  let drehtInLetzterRunde = 0;
-  let summeAbstand = 0;
-  const siege: Record<string, number> = {};
-  for (let keim = 1; keim <= laeufe; keim += 1) {
-    const lauf = partie(keim, anzahl);
-    if (lauf.fuehrendNachRunde2.includes(lauf.sieger)) startFuehrtGewinnt += 1;
-    const vorletzte = lauf.runden[lauf.runden.length - 2];
-    const letzte = lauf.runden[lauf.runden.length - 1];
-    if (vorletzte && letzte && !letzte.fuehrend.includes(lauf.sieger)) drehtInLetzterRunde += 1;
-    if (vorletzte) {
-      const werte = Object.values(vorletzte.taler).sort((a, b) => b - a);
-      summeAbstand += (werte[0] ?? 0) - (werte[1] ?? 0);
-    }
-    siege[lauf.sieger] = (siege[lauf.sieger] ?? 0) + 1;
+  const reihen = [2, 3, 4].map((anzahl) => messen(anzahl, laeufe));
+  console.log(`\n${laeufe} Läufe je Spielerzahl`);
+  console.log("Spieler | Führender nach R2 gewinnt | Letzter gewinnt | Abstand vor letzter Runde | letzte Runde dreht | Schlüssel entscheiden");
+  for (const r of reihen) {
+    console.log(
+      `${r.anzahl} | ${prozent(r.fuehrenderGewinnt, r.laeufe)} | ${prozent(r.letzterGewinnt, r.laeufe)} | ${r.abstandMittel} Taler | ${prozent(r.drehtLetzte, r.laeufe)} | ${prozent(r.schluesselEntscheiden, r.laeufe)}`,
+    );
   }
-  console.log(`\n${laeufe} Läufe, ${anzahl} Spieler`);
-  console.log(`Führender nach Runde 2 gewinnt: ${startFuehrtGewinnt} (${prozent(startFuehrtGewinnt, laeufe)})`);
-  console.log(`Sieg dreht sich in der letzten Runde: ${drehtInLetzterRunde} (${prozent(drehtInLetzterRunde, laeufe)})`);
-  console.log(`Mittlerer Abstand vor der letzten Runde: ${(summeAbstand / laeufe).toFixed(1)} Taler`);
-  console.log(`Siege: ${JSON.stringify(siege)}`);
 }
 
 if (process.argv[1]?.endsWith("partiefahrt.ts")) main();

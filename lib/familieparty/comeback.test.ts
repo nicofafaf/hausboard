@@ -53,15 +53,20 @@ function aufTalerfeld(room: FamiliePartyRoom, coins: number): FamiliePartyRoom {
 }
 
 describe("FamilieParty – Comeback", () => {
-  it("gibt den Aufhol-Taler genau ab vier Talern Rückstand", () => {
-    const vierHinten = applyFamiliePartyField(aufTalerfeld(newRoom(), 6), nico.id, T + 10);
-    expect(vierHinten.coinDelta).toBe(FAMILIE_PARTY_TALER_GAIN + FAMILIE_PARTY_CATCHUP);
-    expect(vierHinten.gummiband).toEqual({ behind: true, deficit: 4, rank: 2, bonus: 1 });
+  it("gibt den Aufhol-Taler genau ab zwei Talern Rückstand", () => {
+    const zweiHinten = applyFamiliePartyField(aufTalerfeld(newRoom(), 8), nico.id, T + 10);
+    expect(zweiHinten.coinDelta).toBe(FAMILIE_PARTY_TALER_GAIN + FAMILIE_PARTY_CATCHUP);
+    expect(zweiHinten.gummiband).toEqual({
+      behind: true,
+      deficit: 2,
+      rank: 2,
+      bonus: FAMILIE_PARTY_CATCHUP,
+    });
 
-    const dreiHinten = applyFamiliePartyField(aufTalerfeld(newRoom(), 7), nico.id, T + 10);
-    expect(dreiHinten.coinDelta).toBe(FAMILIE_PARTY_TALER_GAIN);
-    expect(dreiHinten.gummiband).toEqual({ behind: false, deficit: 3, rank: 2, bonus: 0 });
-    expect(FAMILIE_PARTY_CATCHUP_MIN_DEFICIT).toBe(4);
+    const einerHinten = applyFamiliePartyField(aufTalerfeld(newRoom(), 9), nico.id, T + 10);
+    expect(einerHinten.coinDelta).toBe(FAMILIE_PARTY_TALER_GAIN);
+    expect(einerHinten.gummiband).toEqual({ behind: false, deficit: 1, rank: 2, bonus: 0 });
+    expect(FAMILIE_PARTY_CATCHUP_MIN_DEFICIT).toBe(2);
   });
 
   it("schreibt den Minispiel-Ausgleich mit Rang und Talern in den Beleg", () => {
@@ -77,7 +82,7 @@ describe("FamilieParty – Comeback", () => {
         behind: true,
         deficit: 4,
         rank: 3,
-        bonus: 1,
+        bonus: FAMILIE_PARTY_CATCHUP,
         coinsBefore: 6,
         coinsAfter: room.coins[nico.id],
       },
