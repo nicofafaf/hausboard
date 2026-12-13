@@ -705,6 +705,10 @@
 .tvh__review {
   justify-self: end;
   align-self: end;
+  /* Runde AP: Die Liste darf jetzt bis unten reichen. Der Knopf bleibt über
+     ihr und bleibt klickbar. */
+  position: relative;
+  z-index: 3;
   height: 44px;
   padding: 0 22px;
   border: 1px solid #c9a227;
@@ -769,6 +773,14 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* Runde AP: Die Listenzeilen sind so hoch wie ihr Inhalt. So viele, wie mit
+   16 px Luft über die Unterkante passen, nimmt die Bühne (siehe TvHouseStage). */
+.tvh__tasks {
+  grid-template-rows: none;
+  align-content: start;
+  align-self: start;
 }
 
 /* Nur eine neu eingetauschte Zeile blendet ein, die anderen bleiben stehen. */

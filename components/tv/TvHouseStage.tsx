@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BUMP_MS, changedPeople } from "@/lib/haushalt/feel";
 import {
@@ -19,6 +19,7 @@ import {
   STAGE_PAGE_MS,
   STAGE_ROTATE_MS,
   daysAgoLabel,
+  fitRows,
   rotateList,
   visiblePeople,
   type StageTask,
@@ -127,6 +128,9 @@ export default function TvHouseStage({
   const [small, setSmall] = useState(false);
   const [wide, setWide] = useState(false);
   const [peopleOffset, setPeopleOffset] = useState(0);
+  /** Runde AP: So viele Listenzeilen passen ganz auf den Schirm. */
+  const [rows, setRows] = useState(1);
+  const tasksRef = useRef<HTMLOListElement | null>(null);
   /** So viele Personenzeilen passen auf den Schirm. */
   const peopleLimit = wide ? 4 : 3;
   const [bump, setBump] = useState<Record<string, boolean>>({});
@@ -392,9 +396,35 @@ export default function TvHouseStage({
   const stage = live.stage;
   const shown = visiblePeople(stage, peopleLimit, peopleOffset);
 
-  const rows = wide ? (shown.length <= 3 ? 4 : 2) : 1;
   const visible = rotateList(tasks, offset).slice(0, rows);
   const pageTasks = live.pages[page] ?? [];
+
+  // Runde AP: Unten war Luft. Die Zeilen sind so hoch wie ihr Inhalt (kein
+  // Strecken, kein Abschneiden). Darum nimmt die Bühne so viele Zeilen, wie mit
+  // 16 px Luft ganz über die Unterkante des Schirms passen.
+  useLayoutEffect(() => {
+    const list = tasksRef.current;
+    if (!list) return;
+    const measure = () => {
+      const first = list.firstElementChild as HTMLElement | null;
+      if (!first) return;
+      const rowHeight = first.getBoundingClientRect().height;
+      if (rowHeight <= 0) return;
+      // offsetTop statt rect: die Einblend-Animation verschiebt nur optisch.
+      let top = 0;
+      let node: HTMLElement | null = list;
+      while (node) {
+        top += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+      }
+      const available = window.innerHeight - 16 - top;
+      const next = fitRows(available, rowHeight, tasks.length);
+      setRows((current) => (current === next ? current : next));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [live.tasks, small, rows]);
 
   const todayRows = [...live.people].sort(
     (left, right) => right.today - left.today || left.name.localeCompare(right.name, "de"),
@@ -449,7 +479,7 @@ export default function TvHouseStage({
         {tasks.length === 0 ? (
           <p className="tvh__empty">Heute ist alles weg.</p>
         ) : (
-          <ol className="tvh__tasks" key={offset} style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
+          <ol ref={tasksRef} className="tvh__tasks" key={offset}>
             {visible.map((task) => (
               <li key={task.id} className={`tvh__task${task.overdue ? " is-overdue" : ""}`}>
                 <StageTaskLine task={task} />

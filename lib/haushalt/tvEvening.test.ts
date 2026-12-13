@@ -7,6 +7,7 @@ import {
   buildTvHouseView,
   daysAgoLabel,
   daysBetween,
+  fitRows,
   pageList,
   rotateList,
   shouldGoFullscreen,
@@ -146,6 +147,18 @@ describe("TV-Bühne Haushalt", () => {
   it("zeigt niemanden, wenn nichts offen ist", () => {
     const view = buildTvHouseView({ tasks: [], people, completions: [], dayKey: DAY, now: EVENING });
     expect(view.stage).toEqual([]);
+  });
+
+  it("nimmt so viele Listenzeilen, wie ganz in die Höhe passen", () => {
+    // 480 px Platz, 100 px je Zeile: vier Zeilen, keine halbe.
+    expect(fitRows(480, 100, 8)).toBe(4);
+    expect(fitRows(499, 100, 8)).toBe(4);
+    expect(fitRows(90, 100, 8)).toBe(1);
+    // Nie mehr als Aufgaben da sind.
+    expect(fitRows(1000, 100, 3)).toBe(3);
+    // Kaputte Maße: lieber eine Zeile als keine.
+    expect(fitRows(Number.NaN, 100, 5)).toBe(1);
+    expect(fitRows(500, 0, 5)).toBe(1);
   });
 
   it("rückt das Fenster weiter, wenn mehr Personen da sind als Zeilen", () => {

@@ -205,6 +205,15 @@ export function visiblePeople<T>(list: T[], limit: number, offset: number): T[] 
 }
 
 /**
+ * Runde AP: So viele ganze Listenzeilen passen in die Höhe. Mindestens eine,
+ * höchstens so viele, wie Aufgaben da sind. Keine halbe Zeile.
+ */
+export function fitRows(available: number, rowHeight: number, max: number): number {
+  if (!Number.isFinite(available) || !Number.isFinite(rowHeight) || rowHeight <= 0) return 1;
+  return Math.max(1, Math.min(Math.max(1, max), Math.floor(available / rowHeight)));
+}
+
+/**
  * Kurzer Stempel für die Live-Abfrage: gleiche Zahlen und Aufgaben ergeben
  * denselben Stempel. Der TV fragt nur, was sich ändern kann, und baut nichts
  * neu, wenn der Stempel gleich bleibt.
