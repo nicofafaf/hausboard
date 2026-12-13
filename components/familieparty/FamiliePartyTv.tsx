@@ -1321,6 +1321,40 @@ export default function FamiliePartyTv({
           }
         : null;
 
+  // Was jetzt passiert und was als Nächstes kommt: zwei Zeilen, die in jeder
+  // Phase stehen. Sie ersetzen Kicker und Titel, damit das Bild nicht wächst.
+  const turnIndex = Math.max(0, room.players.findIndex((player) => player.id === fp.turnId));
+  const naechstePerson =
+    room.players[(turnIndex + 1) % Math.max(1, room.players.length)]?.name ?? "Jemand";
+  const mg = fp.minigame;
+  const jetzt = (() => {
+    if (mg) {
+      if (mg.status === "auswahl") return `${mg.chooserName ?? "Jemand"} wählt ein Minispiel`;
+      if (mg.status === "wetten") return "Wetten am Handy";
+      if (mg.status === "ergebnis") return "Ergebnis am TV";
+      if (mg.status === "lauf") return `${mg.title} läuft`;
+      return `Gleich: ${mg.title}`;
+    }
+    if (room.phase === "wurf") return `${fp.turnName ?? "Jemand"} würfelt am Handy`;
+    if (room.phase === "gabelung") return `${fp.turnName ?? "Jemand"} wählt den Weg`;
+    if (room.phase === "feld") return "Feld wird ausgelöst";
+    if (room.phase === "finale") return "Schleuse Horkheim";
+    return "Die Stadtkarte";
+  })();
+  const danach = (() => {
+    if (mg) {
+      if (mg.status === "ergebnis")
+        return `Danach: Runde ${Math.min(fp.round + 1, fp.totalRounds)} · ${naechstePerson}`;
+      return "Danach: Ergebnis am TV";
+    }
+    if (room.phase === "wurf") return "Danach: Figur zieht";
+    if (room.phase === "gabelung") return "Danach: Feld wird ausgelöst";
+    if (room.phase === "feld")
+      return `Danach: Runde ${Math.min(fp.round + 1, fp.totalRounds)} · ${naechstePerson}`;
+    if (room.phase === "finale") return "Danach: Siegerehrung";
+    return `Danach: Runde ${fp.round + 1} · ${naechstePerson}`;
+  })();
+
   return (
     <main
       ref={stageRef}
@@ -1337,10 +1371,10 @@ export default function FamiliePartyTv({
 
       <header className="fp-tv__head">
         <div>
-          <p className="fp-tv__kicker">{fp.modeLabel}</p>
+          <p className="fp-tv__kicker">{room.phase === "ergebnis" ? fp.modeLabel : danach}</p>
           {room.phase !== "ergebnis" ? (
-            <h1 className="fp-tv__title">
-              {room.phase === "finale" ? "Schleuse Horkheim" : "Die Stadtkarte"}
+            <h1 className="fp-tv__title" aria-live="polite">
+              {jetzt}
             </h1>
           ) : null}
         </div>
