@@ -20,7 +20,9 @@ import HandkartenReveal from "@/components/familieparty/HandkartenReveal";
 import RaceStage from "./RaceStage";
 import SchleuseStage from "./schleuse/SchleuseStage";
 import { FlagshipStage } from "./tvstage/FlagshipStage";
-import { MinispielStart, RundenUebergang } from "./tvstage/Uebergang";
+import { MinispielStart } from "./tvstage/Uebergang";
+import { kategorieVon } from "@/lib/familieparty/minigames/kategorien";
+import { Rundenstart, Zwischenstand } from "./tvstage/Ablauf";
 import HeilbronnStage from "./HeilbronnStage";
 import RecordTone from "./RecordTone";
 import ZugSequenz from "./ZugSequenz";
@@ -499,6 +501,12 @@ function FinaleStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) 
   );
 }
 
+/** Kategorie in einem Wort, wie sie am TV steht. */
+function kategorieLabel(gameId: string): string {
+  const art = kategorieVon(gameId);
+  return art === "glueck" ? "Glück" : art === "wissen" ? "Wissen" : "Geschick";
+}
+
 function ResultStage({ fp, room }: { fp: PublicFamiliePartyState; room: PublicRoom }) {
   const result = fp.result;
   if (!result) return null;
@@ -858,6 +866,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
               titel={game.title}
               spieler={tv.players.map((row) => row.name)}
               zahl={secondsLeft(game.countdownEndsAt, now)}
+              kategorie={kategorieLabel(game.gameId)}
               aktiv
             />
           ) : (
@@ -1323,7 +1332,8 @@ export default function FamiliePartyTv({
       aria-label="FamilieParty TV-Bühne, mit Pfeiltasten bedienen"
     >
       <HandkartenReveal reveal={fp.handReveal} />
-      {room.phase !== "ergebnis" ? <RundenUebergang fp={fp} /> : null}
+      {room.phase !== "ergebnis" ? <Zwischenstand room={room} fp={fp} /> : null}
+      {room.phase !== "ergebnis" ? <Rundenstart room={room} fp={fp} /> : null}
 
       <header className="fp-tv__head">
         <div>

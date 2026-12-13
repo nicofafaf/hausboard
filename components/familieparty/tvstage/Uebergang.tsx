@@ -60,11 +60,13 @@ export function MinispielStart({
   titel,
   spieler,
   zahl,
+  kategorie,
   aktiv,
 }: {
   titel: string;
   spieler: string[];
   zahl: number;
+  kategorie?: string;
   aktiv: boolean;
 }) {
   const start = useRef(0);
@@ -91,9 +93,10 @@ export function MinispielStart({
   if (!aktiv || !sichtbar) return null;
   return (
     <div className="fp-uebergang fp-uebergang--start" role="status" aria-live="assertive">
-      <p className="fp-uebergang__kicker">Minispiel</p>
+      <p className="fp-uebergang__kicker">Minispiel{kategorie ? ` · ${kategorie}` : ""}</p>
       <p className="fp-uebergang__titel">{titel}</p>
       <p className="fp-uebergang__spieler">{spieler.join(" · ")}</p>
+      <p className="fp-uebergang__change">Am Handy steuern. Der Countdown startet.</p>
       <p className="fp-uebergang__zahl" key={zahl}>
         {zahl}
       </p>

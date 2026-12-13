@@ -7508,3 +7508,25 @@ nextjs-portal {
   margin-top: 8px;
   color: #c9a227;
 }
+
+
+/* Runde BU: Zwischenstand als Rangliste, drei Zeilen, feste 2 s. */
+.fp-uebergang__liste {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fp-uebergang__liste li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+.fp-uebergang__liste strong {
+  color: #f2efe9;
+  min-width: 3ch;
+}
