@@ -45,13 +45,25 @@ export function rangliste(room: PublicRoom, fp: PublicFamiliePartyState) {
 }
 
 /** Rundenstart: Runde, wer dran ist, was zählt. */
-export function Rundenstart({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState }) {
+export function Rundenstart({
+  room,
+  fp,
+  gesperrt = false,
+  erzwinge = false,
+  onEnde,
+}: {
+  room: PublicRoom;
+  fp: PublicFamiliePartyState;
+  gesperrt?: boolean;
+  erzwinge?: boolean;
+  onEnde?: () => void;
+}) {
   const [sichtbar, setSichtbar] = useState(false);
   const letzteRunde = useRef(fp.round);
   const start = useRef(0);
 
   useEffect(() => {
-    if (fp.minigame) return;
+    if (fp.minigame || gesperrt) return;
     const neu =
       fp.round !== letzteRunde.current ||
       (fp.turnId !== null && fp.round === 1 && letzteRunde.current === 1);
@@ -66,7 +78,17 @@ export function Rundenstart({ room, fp }: { room: PublicRoom; fp: PublicFamilieP
       start.current = 0;
     }, 2000);
     return () => window.clearTimeout(timer);
-  }, [fp.round, fp.turnId, fp.minigame]);
+  }, [fp.round, fp.turnId, fp.minigame, gesperrt]);
+
+  useEffect(() => {
+    if (!erzwinge || ruhig()) return;
+    setSichtbar(true);
+    const timer = window.setTimeout(() => {
+      setSichtbar(false);
+      onEnde?.();
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, [erzwinge, onEnde]);
 
   if (!sichtbar || ruhig()) return null;
   return (
@@ -122,5 +144,96 @@ export function Zwischenstand({ room, fp }: { room: PublicRoom; fp: PublicFamili
         ))}
       </ol>
     </div>
+  );
+}
+
+/**
+ * Ergebnis-Tafel nach jedem Minispiel: Platzierung, Leistung und Taler.
+ * Sie steht mindestens vier Sekunden, danach folgt „Nächste Person“, erst
+ * dann darf die Rundenstart-Ansage kommen.
+ */
+export function MinispielErgebnis({
+  fp,
+  naechsteName,
+  onPhase,
+}: {
+  fp: PublicFamiliePartyState;
+  naechsteName: string | null;
+  onPhase: (phase: "tafel" | "wechsel" | null) => void;
+}) {
+  const mg = fp.minigame;
+  const [stand, setStand] = useState<{
+    titel: string;
+    rows: { platz: number; name: string; leistung: string; taler: number }[];
+    loesung: string;
+  } | null>(null);
+  const [wechsel, setWechsel] = useState(false);
+  const letzte = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (mg?.status !== "ergebnis" || !mg.result || letzte.current === mg.id) return;
+    letzte.current = mg.id;
+    const tvSpieler = mg.tv?.players ?? [];
+    setStand({
+      titel: mg.title,
+      rows: mg.result.ranking.map((row, index) => ({
+        platz: index + 1,
+        name: row.name,
+        leistung:
+          tvSpieler.find((spieler) => spieler.playerId === row.playerId)?.value ??
+          tvSpieler.find((spieler) => spieler.playerId === row.playerId)?.status ??
+          "",
+        taler: row.award,
+      })),
+      loesung: mg.result.solution ?? "",
+    });
+    setWechsel(false);
+    onPhase("tafel");
+    const t1 = window.setTimeout(() => {
+      setWechsel(true);
+      onPhase("wechsel");
+    }, 4200);
+    const t2 = window.setTimeout(() => {
+      setStand(null);
+      setWechsel(false);
+      onPhase(null);
+    }, 5800);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [mg?.id, mg?.status, onPhase]);
+
+  if (!stand) return null;
+
+  if (wechsel) {
+    return (
+      <div className="fp-ergebnis fp-ergebnis--wechsel" role="status" aria-live="polite">
+        <p className="fp-ergebnis__kicker">Nächste Person</p>
+        <p className="fp-ergebnis__titel">{naechsteName ?? "Jemand"}</p>
+        <p className="fp-ergebnis__fuss">Gleich beginnt die Ansage.</p>
+      </div>
+    );
+  }
+
+  return (
+    <section className="fp-ergebnis" aria-label="Minispiel-Ergebnis" role="status" aria-live="polite">
+      <header className="fp-ergebnis__kopf">
+        <p className="fp-ergebnis__kicker">Minispiel vorbei</p>
+        <h2 className="fp-ergebnis__titel">{stand.titel}</h2>
+        {stand.loesung ? <p className="fp-ergebnis__fuss">{stand.loesung}</p> : null}
+      </header>
+      <ol className="fp-ergebnis__liste">
+        {stand.rows.map((row) => (
+          <li key={row.platz} className={`fp-ergebnis__zeile${row.platz === 1 ? " is-erste" : ""}`}>
+            <span className="fp-ergebnis__platz">{row.platz}.</span>
+            <strong className="fp-ergebnis__name">{row.name}</strong>
+            <span className="fp-ergebnis__leistung">{row.leistung}</span>
+            <span className="fp-ergebnis__taler">+{row.taler} Taler</span>
+          </li>
+        ))}
+      </ol>
+      <p className="fp-ergebnis__fuss">Gleich: nächste Person.</p>
+    </section>
   );
 }

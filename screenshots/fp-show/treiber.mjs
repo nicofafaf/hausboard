@@ -161,23 +161,42 @@ for (let tick = 0; tick < 500; tick += 1) {
             : s.phase;
     await aufnehmen(`${s.round}-${label}`);
     if (mg?.status === "ergebnis") {
+      await new Promise((r) => setTimeout(r, 400));
       for (const tv of tvPages) {
-        await tv.page.screenshot({ path: `${OUT}/${tv.name}-ergebnis-tv.png` });
+        await tv.page.screenshot({ path: `${OUT}/${tv.name}-tafel.png` });
       }
-      const hand = phones.get(mg.result?.ranking?.[0]?.playerId ?? fp.turnId) ?? host;
-      await hand.screenshot({ path: `${OUT}/390x844-ergebnis-handy.png` });
-      ergebnisBild = await tvPages[0].page.evaluate(() => ({
-        game: document.querySelector(".fp-game")?.innerText.slice(0, 600) ?? "",
-        winner: document.querySelector(".fp-game__winner")?.textContent?.trim() ?? "",
-        rows: [...document.querySelectorAll(".fp-game__result li")].map((li) => li.textContent?.trim() ?? ""),
-        kicker: document.querySelector(".fp-tv__kicker")?.textContent ?? "",
-        titel: document.querySelector(".fp-tv__title")?.textContent ?? "",
-      }));
-      const handyText = await hand.evaluate(() => document.querySelector(".fp-pad")?.innerText.slice(0, 400) ?? "");
+      ergebnisBild = await tvPages[0].page.evaluate(() => {
+        const tafel = document.querySelector(".fp-ergebnis");
+        const rows = [...document.querySelectorAll(".fp-ergebnis__zeile")].map((li) => li.textContent?.trim() ?? "");
+        let minFont = 999;
+        for (const el of tafel?.querySelectorAll("*") ?? []) {
+          const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent?.trim()).join("").trim();
+          if (!own) continue;
+          const px = parseFloat(getComputedStyle(el).fontSize);
+          if (px >= 1 && px < minFont) minFont = px;
+        }
+        return {
+          tafel: tafel?.innerText.slice(0, 500) ?? "",
+          rows,
+          minFont,
+          scrollH: document.documentElement.scrollHeight,
+          innerH: window.innerHeight,
+          kicker: document.querySelector(".fp-tv__kicker")?.textContent ?? "",
+        };
+      });
       ergebnisServer = { ranking: mg.result?.ranking ?? null, coins: fp.coins };
       console.log("ERGEBNIS-BILD", JSON.stringify(ergebnisBild));
-      console.log("ERGEBNIS-HANDY", JSON.stringify(handyText));
       console.log("ERGEBNIS-SERVER", JSON.stringify(ergebnisServer));
+      // Tafel vier Sekunden stehen lassen, dann den Wechsel abwarten.
+      await new Promise((r) => setTimeout(r, 4400));
+      for (const tv of tvPages) {
+        await tv.page.screenshot({ path: `${OUT}/${tv.name}-wechsel.png` });
+      }
+      for (let i = 0; i < 40; i += 1) {
+        const weg = await tvPages[0].page.evaluate(() => !document.querySelector(".fp-ergebnis"));
+        if (weg) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
     }
   }
   // Ziel: nach dem Tipp-Ergebnis ist die nächste Ansage da.
@@ -196,13 +215,12 @@ for (let tick = 0; tick < 500; tick += 1) {
   } else if (mg?.status === "wetten") {
     for (const page of phones.values()) await fireByText(page, "Wette setzen");
   } else if (mg?.status === "lauf") {
-    for (let i = 0; i < 6; i += 1) {
-      for (const page of phones.values()) await fireByText(page, "JETZT TIPPEN");
-    }
+    // Ein Tipp pro Takt, nie mehrere Klicks hintereinander.
+    for (const page of phones.values()) await fireByText(page, "JETZT TIPPEN");
   } else if (!mg && s.phase === "feld") {
     await fireByText(turnPage, "Weiter");
   }
-  await new Promise((r) => setTimeout(r, 150));
+  await new Promise((r) => setTimeout(r, 120));
 }
 
 const wechsel = log.slice(1).map((entry, index) => ({

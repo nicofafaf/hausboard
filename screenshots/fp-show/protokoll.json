@@ -1,40 +1,92 @@
 {
   "log": [
     {
-      "t": 18,
+      "t": 12,
       "label": "1-ansage-wurf"
     },
     {
-      "t": 1639,
+      "t": 1485,
       "label": "1-minispiel-wetten"
     },
     {
-      "t": 6571,
+      "t": 6452,
       "label": "1-minispiel-lauf"
     },
     {
-      "t": 69629,
+      "t": 39349,
+      "label": "1-minispiel-ergebnis"
+    },
+    {
+      "t": 49837,
       "label": "1-feld"
+    },
+    {
+      "t": 50182,
+      "label": "1-ansage-wurf"
     }
   ],
   "wechsel": [
     {
       "von": "1-ansage-wurf",
       "nach": "1-minispiel-wetten",
-      "ms": 1621
+      "ms": 1473
     },
     {
       "von": "1-minispiel-wetten",
       "nach": "1-minispiel-lauf",
-      "ms": 4932
+      "ms": 4967
     },
     {
       "von": "1-minispiel-lauf",
+      "nach": "1-minispiel-ergebnis",
+      "ms": 32897
+    },
+    {
+      "von": "1-minispiel-ergebnis",
       "nach": "1-feld",
-      "ms": 63058
+      "ms": 10488
+    },
+    {
+      "von": "1-feld",
+      "nach": "1-ansage-wurf",
+      "ms": 345
     }
   ],
-  "maxPause": 63058,
-  "ergebnisBild": null,
-  "ergebnisServer": null
+  "maxPause": 32897,
+  "ergebnisBild": {
+    "tafel": "MINISPIEL VORBEI\n\nGlocken-Takt\n\nPerfekt = 1, gut = 0,5, daneben = 0. Die letzten vier Schläge sind alle Glocken.\n\n1.\nNico\n0 perfekt · 0 gut · 16 daneben\n+8 Taler\n2.\nSelina\n0 perfekt · 0 gut · 16 daneben\n+5 Taler\n3.\nLukas\n0 perfekt · 0 gut · 16 daneben\n+3 Taler\n\nGleich: nächste Person.",
+    "rows": [
+      "1.Nico0 perfekt · 0 gut · 16 daneben+8 Taler",
+      "2.Selina0 perfekt · 0 gut · 16 daneben+5 Taler",
+      "3.Lukas0 perfekt · 0 gut · 16 daneben+3 Taler"
+    ],
+    "minFont": 28,
+    "scrollH": 1080,
+    "innerH": 1080,
+    "kicker": "Danach: Runde 2 · Nico"
+  },
+  "ergebnisServer": {
+    "ranking": [
+      {
+        "playerId": "p:nico",
+        "name": "Nico",
+        "award": 8
+      },
+      {
+        "playerId": "p:selina",
+        "name": "Selina",
+        "award": 5
+      },
+      {
+        "playerId": "p:lukas",
+        "name": "Lukas",
+        "award": 3
+      }
+    ],
+    "coins": {
+      "p:lukas": 14,
+      "p:nico": 20,
+      "p:selina": 16
+    }
+  }
 }

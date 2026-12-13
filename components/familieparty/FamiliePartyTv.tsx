@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import { CITY_EFFECT_MARKS, fieldKindLabel } from "@/lib/familieparty/board";
 import { boardJunctionName, boardOutgoingEdges } from "@/lib/familieparty/board-graph";
@@ -22,7 +22,7 @@ import SchleuseStage from "./schleuse/SchleuseStage";
 import { FlagshipStage } from "./tvstage/FlagshipStage";
 import { MinispielStart } from "./tvstage/Uebergang";
 import { kategorieVon } from "@/lib/familieparty/minigames/kategorien";
-import { Rundenstart, Zwischenstand } from "./tvstage/Ablauf";
+import { MinispielErgebnis, Rundenstart, Zwischenstand } from "./tvstage/Ablauf";
 import HeilbronnStage from "./HeilbronnStage";
 import RecordTone from "./RecordTone";
 import ZugSequenz from "./ZugSequenz";
@@ -1326,6 +1326,15 @@ export default function FamiliePartyTv({
   const turnIndex = Math.max(0, room.players.findIndex((player) => player.id === fp.turnId));
   const naechstePerson =
     room.players[(turnIndex + 1) % Math.max(1, room.players.length)]?.name ?? "Jemand";
+  const [tafelPhase, setTafelPhase] = useState<"tafel" | "wechsel" | null>(null);
+  const [ansageNach, setAnsageNach] = useState(false);
+  const tafelPhaseCb = useCallback((phase: "tafel" | "wechsel" | null) => {
+    setTafelPhase((alt) => {
+      if (alt && !phase) setAnsageNach(true);
+      return phase;
+    });
+  }, []);
+  const ansageEnde = useCallback(() => setAnsageNach(false), []);
   const mg = fp.minigame;
   const jetzt = (() => {
     if (mg) {
@@ -1367,7 +1376,16 @@ export default function FamiliePartyTv({
     >
       <HandkartenReveal reveal={fp.handReveal} />
       {room.phase !== "ergebnis" ? <Zwischenstand room={room} fp={fp} /> : null}
-      {room.phase !== "ergebnis" ? <Rundenstart room={room} fp={fp} /> : null}
+      <MinispielErgebnis fp={fp} naechsteName={naechstePerson} onPhase={tafelPhaseCb} />
+      {room.phase !== "ergebnis" ? (
+        <Rundenstart
+          room={room}
+          fp={fp}
+          gesperrt={tafelPhase !== null}
+          erzwinge={ansageNach}
+          onEnde={ansageEnde}
+        />
+      ) : null}
 
       <header className="fp-tv__head">
         <div>
