@@ -280,7 +280,9 @@ function kategorien(anzahl: number, laeufe: number): string {
     .map(([name, wert]) => {
       const p = wert.schwach / wert.spiele;
       const streuung = Math.sqrt(p * (1 - p)) * 100;
-      return `${name}: ${wert.spiele} Spiele, Schwächerer gewinnt ${(p * 100).toFixed(1)} %, Gleichstand ${wert.unentschieden ?? 0}, Streuung ±${streuung.toFixed(0)} Punkte`;
+      const entschieden = wert.spiele - (wert.unentschieden ?? 0);
+      const q = entschieden > 0 ? wert.schwach / entschieden : 0;
+      return `${name}: ${wert.spiele} Spiele, entschieden ${entschieden}, Schwächerer gewinnt ${(p * 100).toFixed(1)} % (ohne Gleichstand ${(q * 100).toFixed(1)} %), Gleichstand ${wert.unentschieden ?? 0}, Streuung ±${streuung.toFixed(0)} Punkte`;
     })
     .join("\n");
 }
@@ -296,7 +298,8 @@ function main(): void {
   }
   console.log(`\nEndstand: ${JSON.stringify(detail.ende.taler)} · Plätze ${detail.ende.plaetze.join(" > ")}`);
 
-  const reihen = [2, 3, 4].map((anzahl) => messen(anzahl, laeufe));
+  const zahlen = process.env.FP_ONLY ? [Number(process.env.FP_ONLY)] : [2, 3, 4];
+  const reihen = zahlen.map((anzahl) => messen(anzahl, laeufe));
   console.log(`\n${laeufe} Läufe je Spielerzahl`);
   console.log("Spieler | Führender nach R2 gewinnt | Letzter gewinnt | Abstand vor letzter Runde | letzte Runde dreht | Schlüssel entscheiden");
   for (const r of reihen) {
