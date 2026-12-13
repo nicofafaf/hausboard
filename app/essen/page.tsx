@@ -87,10 +87,11 @@ export default async function EssenPage({
       action={action}
     >
       <EssenPager
-        firstLabel="Woche"
-        secondLabel="Duell"
-        first={
-          <>
+        pages={[
+          {
+            label: "Woche",
+            content: (
+              <>
       <section className="ess__block" aria-labelledby="ess-week-title">
         <div className="ess__blockhead">
           <div>
@@ -105,34 +106,29 @@ export default async function EssenPage({
           </div>
         </div>
         {weekCards.length > 0 ? (
-          <>
-            <EssenWeekBand
-              days={days}
-              editable
-              note={multiPack ? "Tauschen gilt innerhalb der Kiste." : undefined}
-            />
-            <div className="ess__facts">
-              {weather ? (
-                <span>
-                  Heute: {weather.label}, {weather.temperatureC} °C.
-                </span>
-              ) : null}
-              <span>
-                Serie:{" "}
-                {streak > 0
-                  ? `${streak} ${streak === 1 ? "Woche" : "Wochen"} in Folge gekocht`
-                  : "noch keine"}
-              </span>
-            </div>
-          </>
+          <EssenWeekBand
+            days={days}
+            editable
+            note={multiPack ? "Tauschen gilt innerhalb der Kiste." : undefined}
+          />
         ) : null}
       </section>
-
-          </>
-        }
-        second={
-          <>
-      <KistenRegal boxes={boxes} balance={balance} freeSlots={freeSlots} />
+              </>
+            ),
+          },
+          {
+            label: "Kisten",
+            content: boxes.length > 0 ? (
+              <KistenRegal boxes={boxes.slice(0, 2)} balance={balance} freeSlots={freeSlots} />
+            ) : null,
+          },
+          {
+            label: "Duell",
+            content: (
+              <>
+      {boxes.length > 2 ? (
+        <KistenRegal boxes={boxes.slice(2)} balance={balance} freeSlots={freeSlots} bare />
+      ) : null}
 
       {params.zutaten ? (
         <p className="ess__notice" role="status">
@@ -174,8 +170,10 @@ export default async function EssenPage({
         <Link href="/essen/einkauf">Einkauf ansehen</Link>
       </footer>
       ) : null}
-          </>
-        }
+              </>
+            ),
+          },
+        ]}
       />
     </EssenShell>
   );

@@ -20,17 +20,19 @@ export default function KistenRegal({
   boxes,
   balance,
   freeSlots,
+  bare = false,
 }: {
   boxes: ShelfBox[];
   balance: number;
   freeSlots: number;
+  bare?: boolean;
 }) {
   const [confirm, setConfirm] = useState<BoxId | null>(null);
   const chosen = boxes.find((entry) => entry.box.id === confirm) ?? null;
 
   return (
     <section className="essshelf" aria-label="Drei Kisten">
-      <div className="essshelf__head">
+      <div className="essshelf__head" hidden={bare} style={bare ? { display: "none" } : undefined}>
         <h2 className="essshelf__title">Kistenregal</h2>
         <p className="essshelf__balance">
           <strong>{balance}</strong> Taler im Haushalt

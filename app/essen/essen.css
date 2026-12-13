@@ -1054,3 +1054,369 @@ button.ess__action {
     font-size: 16px;
   }
 }
+
+/* Runde AZ: Wischseiten als Fangpunkte, ohne JavaScript, drei Seiten. */
+.esspager {
+  display: grid;
+  gap: 8px;
+  min-height: 0;
+}
+
+.esspager__track {
+  display: flex;
+  min-height: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.esspager__track::-webkit-scrollbar {
+  display: none;
+}
+
+.esspager__pane {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.esspager__dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.esspager__dot {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.esspager__dot span {
+  display: block;
+  width: 14px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.45);
+}
+
+.esspager__dot:target span {
+  width: 30px;
+  background: #c9a227;
+}
+
+@media (min-width: 701px) {
+  .esspager,
+  .esspager__track {
+    display: contents;
+  }
+
+  .esspager__dots {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .ess__page {
+    height: 100dvh;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    gap: 8px;
+    padding: 8px 12px 0;
+  }
+
+  .ess__main {
+    min-height: 0;
+    gap: 8px;
+  }
+
+  .esspager {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .esspager__pane {
+    overflow: hidden;
+  }
+
+  .essshelf__grid {
+    gap: 8px;
+  }
+
+  .essshelf__box {
+    padding: 10px 12px;
+  }
+}
+
+/* Runde AZ: der Punkt zeigt, welche Seite im Blick ist. */
+.esspager:has(#essen-seite-2:target) .esspager__dot:nth-child(2) span,
+.esspager:has(#essen-seite-3:target) .esspager__dot:nth-child(3) span {
+  width: 30px;
+  background: #c9a227;
+}
+
+/* Runde AZ: die Fläche nimmt genau die Höhe, die ihr der Kopf lässt. */
+@media (max-width: 700px) {
+  .ess__main {
+    overflow: hidden;
+  }
+
+  .esspager {
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
+/* Runde AZ: Kisten kompakt, damit eine Wischseite ohne Scrollen reicht. */
+@media (max-width: 700px) {
+  .essshelf__head {
+    margin-bottom: 6px;
+  }
+
+  .essshelf__boxtop {
+    gap: 0;
+  }
+
+  .essshelf__name {
+    font-size: 18px;
+  }
+
+  .essshelf__target {
+    margin: 0;
+  }
+
+  .essbars {
+    gap: 0;
+  }
+
+  .essbars__row {
+    min-height: 22px;
+  }
+
+  .essshelf__foot {
+    min-height: 44px;
+    padding-top: 4px;
+  }
+
+  .essshelf__box {
+    padding: 8px 10px;
+  }
+}
+
+/* Runde AZ: Duell und Summen flach, drei Seiten ohne Scrollen. */
+@media (max-width: 700px) {
+  .essshelf__grid {
+    gap: 4px;
+  }
+
+  .essshelf__foot {
+    padding: 0;
+  }
+
+  .essbars__row {
+    min-height: 20px;
+  }
+
+  .ess__block--duel {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .ess__blockhead {
+    gap: 6px;
+  }
+
+  .ess__blocktitle {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .ess__dueltext {
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  .ess__sum {
+    min-height: 0;
+    gap: 6px 10px;
+    padding: 8px 0;
+    line-height: 1.3;
+  }
+}
+
+/* Runde AZ: die Wischfläche füllt den Platz unter dem Kopf ganz. */
+@media (max-width: 700px) {
+  .ess__page {
+    overflow: hidden;
+  }
+
+  .ess__main {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .ess__sum {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+  }
+
+  .essshelf__boxtop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 8px;
+  }
+
+  .essshelf__boxtop .essshelf__kicker {
+    order: 2;
+    text-align: right;
+  }
+
+  .essshelf__target {
+    grid-column: 1 / -1;
+  }
+
+  .essbars {
+    gap: 0;
+  }
+}
+
+/* Runde AZ: Summenzeile und Kistenköpfe flach halten. */
+@media (max-width: 700px) {
+  .ess__sum a {
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .essbars__row {
+    height: 20px;
+    min-height: 20px;
+  }
+
+  .essshelf__box {
+    padding: 6px 8px;
+  }
+
+  .essshelf__name {
+    font-size: 16px;
+    line-height: 1.2;
+  }
+}
+
+/* Runde AZ: letzter Feinschliff, damit alle drei Seiten ganz passen. */
+@media (max-width: 700px) {
+  .essshelf__head {
+    margin: 0 0 4px;
+  }
+
+  .essshelf__grid {
+    gap: 2px;
+  }
+
+  .essshelf__box {
+    padding: 4px 8px;
+  }
+
+  .essshelf__kicker {
+    line-height: 1.2;
+  }
+
+  .ess__block--duel {
+    padding: 8px 10px;
+  }
+
+  .ess__blockhead {
+    gap: 4px;
+  }
+
+  .ess__sum {
+    padding: 4px 0;
+  }
+}
+
+/* Runde AZ: Kistenkopf in einer Zeile, Stufen ohne Polster. */
+@media (max-width: 700px) {
+  .essshelf__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .essshelf__title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .essshelf__balance {
+    margin: 0;
+    justify-self: end;
+  }
+
+  .essbars__row {
+    padding: 0;
+  }
+
+  .ess__sum a {
+    min-height: 44px;
+  }
+}
+
+/* Runde AZ: Duelltext und Summe eng halten. */
+@media (max-width: 700px) {
+  .ess__dueltext {
+    line-height: 1.2;
+  }
+
+  .ess__sum {
+    row-gap: 0;
+  }
+
+  .ess__sum a {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+}
+
+/* Runde AZ: Kopf flach, Wischfläche endet über dem festen Knopf. */
+@media (max-width: 700px) {
+  .ess__head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .ess__kicker {
+    display: none;
+  }
+
+  .ess__title {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.1;
+  }
+
+  .ess__sentence {
+    margin: 0;
+  }
+
+  .ess__page {
+    padding: 8px 12px 0;
+    gap: 8px;
+  }
+
+  .esspager {
+    max-height: calc(100dvh - 236px);
+  }
+
+  .essshelf__box {
+    padding: 2px 8px;
+  }
+
+  .essshelf__target {
+    line-height: 1.2;
+  }
+}

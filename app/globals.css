@@ -7159,3 +7159,62 @@ h1, h2, h3, strong, b {
     font-size: 16px;
   }
 }
+
+/* Runde AZ: Rekordbuch am Handy offen zeigen, ohne JavaScript. */
+@media (max-width: 700px) {
+  details.stagepage__records:not([open]) .stagepage__record-list {
+    display: grid;
+    gap: 6px;
+    padding-top: 6px;
+  }
+
+  .stagepage__record {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .stagepage__more {
+    min-height: 0;
+    flex: 0 0 auto;
+  }
+}
+
+/* Runde AZ: Rekordbuch am Handy als offene Liste, ohne JavaScript. */
+.stagepage__recflat {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  details.stagepage__records,
+  .stagepage__more > .stagepage__records {
+    display: none;
+  }
+
+  .stagepage__recflat {
+    display: grid;
+    gap: 4px;
+  }
+
+  .stagepage__reckicker {
+    margin: 0;
+    font-size: 16px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(242, 239, 233, 0.62);
+  }
+
+  .stagepage__recrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid rgba(242, 239, 233, 0.14);
+    border-radius: 12px;
+  }
+}

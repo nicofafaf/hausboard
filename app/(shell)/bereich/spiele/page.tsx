@@ -75,6 +75,23 @@ export default async function GamesAreaPage() {
             })}
           </div>
         </details>
+
+        <div className="stagepage__recflat" aria-label="Rekordbuch am Handy">
+          <p className="stagepage__reckicker">Rekordbuch</p>
+          {(() => {
+            const rows = practiceCatalog.map((entry) => ({
+              entry,
+              summary: gameRecordSummary(entry.id, playerId),
+            }));
+            const withRecord = rows.filter((row) => row.summary.family);
+            return (withRecord.length > 0 ? withRecord : rows).slice(0, 3).map(({ entry, summary }) => (
+              <p key={entry.id} className="stagepage__recrow">
+                <strong>{entry.title}</strong>
+                <span>{summary.family ?? "kein Rekord"}</span>
+              </p>
+            ));
+          })()}
+        </div>
       </section>
     </div>
   );
