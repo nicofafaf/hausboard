@@ -5332,7 +5332,7 @@ body:has(.tvw) .footer {
   border: 1px solid rgba(201, 162, 39, 0.3);
   background: transparent;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -5905,7 +5905,7 @@ h1, h2, h3, strong, b {
 
 .figur-preview__detail-tag {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -6340,7 +6340,7 @@ h1, h2, h3, strong, b {
 .join-qr span {
   max-width: 190px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.3;
   text-align: center;
 }
@@ -6360,7 +6360,7 @@ h1, h2, h3, strong, b {
   max-width: 190px;
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.3;
   text-align: center;
 }
@@ -7019,11 +7019,11 @@ h1, h2, h3, strong, b {
 }
 
 .manage__point span {
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .manage__point small {
-  font-size: 11px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.5);
 }
 
@@ -7042,7 +7042,7 @@ h1, h2, h3, strong, b {
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.6);
 }
 
@@ -7054,13 +7054,13 @@ h1, h2, h3, strong, b {
   background: none;
   color: #c9a227;
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
 }
 
 .manage__last {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.62);
 }
 

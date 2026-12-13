@@ -40,7 +40,7 @@
 .verlauf__filters .picker__label {
   min-width: 88px;
   color: rgba(242, 239, 233, 0.5);
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -107,7 +107,7 @@
   display: inline-flex;
   align-items: center;
   color: #f4e4af;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .verlauf__parties ul,
@@ -136,7 +136,7 @@
 
 .verlauf__party-date {
   color: rgba(242, 239, 233, 0.42);
-  font-size: 13px;
+  font-size: 16px;
   padding-top: 2px;
   white-space: nowrap;
 }
@@ -150,27 +150,27 @@
 .verlauf__party-main p {
   margin: 0;
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .verlauf__party-main span {
   overflow: hidden;
   color: rgba(242, 239, 233, 0.52);
-  font-size: 13px;
+  font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .verlauf__party-result {
   color: #e7ce7b;
-  font-size: 13px;
+  font-size: 16px;
   white-space: nowrap;
 }
 
 
 .verlauf__duel-date {
   color: rgba(242, 239, 233, 0.42);
-  font-size: 13px;
+  font-size: 16px;
   padding-top: 2px;
 }
 
@@ -183,20 +183,20 @@
 .verlauf__duel-main p {
   margin: 0;
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .verlauf__duel-main span {
   overflow: hidden;
   color: rgba(242, 239, 233, 0.52);
-  font-size: 13px;
+  font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .verlauf__duel-result {
   color: #e7ce7b;
-  font-size: 13px;
+  font-size: 16px;
   white-space: nowrap;
 }
 
@@ -261,7 +261,7 @@
 .verlauf__detail {
   margin: 2px 0 0;
   color: rgba(242, 239, 233, 0.62);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .verlauf__side {
@@ -289,7 +289,7 @@
   background: none;
   color: rgba(242, 239, 233, 0.82);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 

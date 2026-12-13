@@ -19,7 +19,7 @@
 
 .kduell__kicker {
   margin: 0;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #c9a227;
@@ -38,7 +38,7 @@
   border: 1px solid rgba(201, 162, 39, 0.35);
   border-radius: 999px;
   color: #e7ce7b;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .kduell__players {
@@ -72,7 +72,7 @@
   border: 1px solid rgba(201, 162, 39, 0.55);
   color: #f4e4af;
   font-family: var(--font-head);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .kduell__playertop h3 {
@@ -115,7 +115,7 @@
 }
 
 .kduell__side {
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(242, 239, 233, 0.42);
@@ -148,7 +148,7 @@
 
 .kduell__back small {
   color: rgba(242, 239, 233, 0.5);
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .kduell__stage {
@@ -157,7 +157,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--stage, #c9a227) 18%, transparent);
   color: var(--stage, #c9a227);
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -171,13 +171,13 @@
 .kduell__time {
   margin-top: auto;
   color: rgba(242, 239, 233, 0.56);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .kduell__vs {
   align-self: center;
   color: rgba(242, 239, 233, 0.38);
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   writing-mode: vertical-rl;
@@ -199,7 +199,7 @@
   background: linear-gradient(180deg, #e2c04d, #b7911f);
   color: #171207;
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -207,7 +207,7 @@
   margin: 0;
   min-height: 20px;
   color: rgba(242, 239, 233, 0.52);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .kduell__wait,
@@ -215,7 +215,7 @@
 .kduell__watch {
   margin: 0;
   color: rgba(242, 239, 233, 0.58);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.45;
 }
 
@@ -230,7 +230,7 @@
 
 .kduell__resultkicker {
   margin: 0;
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #c9a227;
@@ -245,7 +245,7 @@
 .kduell__result p {
   margin: 0;
   color: rgba(242, 239, 233, 0.62);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.4;
 }
 
@@ -270,7 +270,7 @@
 .kduell__next p {
   margin: 0;
   color: rgba(242, 239, 233, 0.68);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.45;
 }
 
@@ -289,7 +289,7 @@
 
 .kduell__form label span {
   color: rgba(242, 239, 233, 0.5);
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -329,26 +329,26 @@
 
 .kduell__history li > span:first-child {
   color: rgba(242, 239, 233, 0.42);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .kduell__history li strong {
   overflow: hidden;
-  font-size: 14px;
+  font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .kduell__history li > span:nth-child(3) {
   color: #e7ce7b;
-  font-size: 13px;
+  font-size: 16px;
   white-space: nowrap;
 }
 
 .kduell__history li small {
   grid-column: 2 / -1;
   color: rgba(242, 239, 233, 0.5);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .kduell__history > a {
@@ -357,7 +357,7 @@
   display: inline-flex;
   align-items: center;
   color: #f4e4af;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .kduell__empty {
@@ -371,7 +371,7 @@
 .kduell__empty p {
   margin: 0;
   color: rgba(242, 239, 233, 0.56);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 /* Am TV: große Namen und Karten, kein Scrollen. */

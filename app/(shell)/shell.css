@@ -341,7 +341,7 @@
   }
 
   .console__fact {
-    font-size: 12px;
+    font-size: 16px;
     letter-spacing: 0.1em;
   }
 
@@ -356,7 +356,7 @@
 
   .console__modes {
     gap: 4px 14px;
-    font-size: 12px;
+    font-size: 16px;
   }
 
   .console__open {
@@ -387,7 +387,7 @@
 
   .console__railitem.is-active .console__railname {
     display: block;
-    font-size: 12px;
+    font-size: 16px;
   }
 
   .console__soundlabel {
@@ -445,7 +445,7 @@
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
-  font-size: 14px;
+  font-size: 16px;
   text-decoration: none;
 }
 
@@ -491,7 +491,7 @@ body:has(.areapage) .footer {
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
-  font-size: 15px;
+  font-size: 16px;
   text-decoration: none;
 }
 
@@ -662,7 +662,7 @@ body:has(.areapage) .footer {
 .cardrow__count {
   margin: 0;
   justify-self: end;
-  font-size: 12px;
+  font-size: 16px;
   color: var(--muted);
 }
 
@@ -904,7 +904,7 @@ body:has(.areapage) .footer {
 
 .join-code > label {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .join-code__row {
@@ -1869,7 +1869,7 @@ body:has(.stage) .footer {
 
 .stage-code__text {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   color: #f2efe9;
 }
 
@@ -1884,7 +1884,7 @@ body:has(.stage) .footer {
 
 .stage-code__hint {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.65);
 }
 
@@ -1916,7 +1916,7 @@ body:has(.stage) .footer {
   border-radius: 999px;
   border: 1px solid rgba(201, 162, 39, 0.5);
   color: #f4e4af;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .stage-shop__urgent {
@@ -1925,7 +1925,7 @@ body:has(.stage) .footer {
   border-radius: 999px;
   border: 1px solid rgba(201, 162, 39, 0.6);
   color: #f4e4af;
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.04em;
 }
 
@@ -2277,7 +2277,7 @@ body:has(.stage) .footer {
   }
 
   .stage__brand {
-    font-size: 14px;
+    font-size: 16px;
     letter-spacing: 0.1em;
   }
 
@@ -2398,7 +2398,7 @@ body:has(.stage) .footer {
     left: 10px;
     gap: 6px;
     padding: 3px 8px;
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .stage__dot {
@@ -2417,15 +2417,15 @@ body:has(.stage) .footer {
 
   .stage__tagline,
   .stage__meta {
-    font-size: 12px;
+    font-size: 16px;
   }
 
   .stage__slot.is-d0 .stage__tagline {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .stage__slot.is-d0 .stage__meta {
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .stage__cta {
@@ -2450,11 +2450,11 @@ body:has(.stage) .footer {
 
 
   .stage-shop__name {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .stage-shop__qty {
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .stage__person-face {
@@ -2463,7 +2463,7 @@ body:has(.stage) .footer {
   }
 
   .stage__person-name {
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .stage-code__digits {
@@ -2471,15 +2471,15 @@ body:has(.stage) .footer {
   }
 
   .stage-code__text {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .stage-code__hint {
-    font-size: 12px;
+    font-size: 16px;
   }
 
   .stage-join .join-qr span {
-    font-size: 12px;
+    font-size: 16px;
   }
 
   /* Am Handy ist das eigene Display kein Scan-Ziel: Code tippen reicht. */
@@ -2551,7 +2551,7 @@ body:has(.stage) .footer {
 
 .stagepage__tile-kicker {
   font-family: var(--font-head);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
@@ -2565,14 +2565,14 @@ body:has(.stage) .footer {
 
 .stagepage__records {
   padding-top: 4px;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--muted);
 }
 
 .stagepage__records summary {
   cursor: pointer;
   font-family: var(--font-head);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
@@ -2697,7 +2697,7 @@ body:has(.stage) .footer {
 .stage--detail .eyebrow {
   margin: 0;
   color: #c9a227;
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -2705,7 +2705,7 @@ body:has(.stage) .footer {
 .stage--detail .hero__meta {
   margin: 0;
   color: rgba(242, 239, 233, 0.72);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.45;
 }
 
@@ -2734,7 +2734,7 @@ body:has(.stage) .footer {
 .stage--detail .review__message,
 .stage--detail .empty {
   color: rgba(242, 239, 233, 0.66);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.45;
 }
 
@@ -2795,7 +2795,7 @@ body:has(.stage) .footer {
 
 .stage--detail .review__label {
   color: rgba(242, 239, 233, 0.5);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2920,7 +2920,7 @@ body:has(.stage) .footer {
 
 .stage--detail .scores__meta {
   color: rgba(242, 239, 233, 0.6);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .stage--detail .score {
@@ -2999,7 +2999,7 @@ body:has(.stage) .footer {
 }
 
 .stage--detail .waste-badge {
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .stage--detail .load__head {
@@ -3007,7 +3007,7 @@ body:has(.stage) .footer {
 }
 
 .stage--detail .load__meta {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 @media (min-width: 1000px) {
@@ -3021,7 +3021,7 @@ body:has(.stage) .footer {
 }
 
 .stage--detail .waste-month__pickup {
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .stage--detail .waste-remove {
@@ -3128,7 +3128,7 @@ body:has(.stage) .footer {
 }
 
 .stage--detail .figur-step__count {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .stage--detail .figur-step__question {
@@ -3312,7 +3312,7 @@ body:has(.stage) .footer {
   display: grid;
   gap: 4px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .handover__form select {
@@ -3408,7 +3408,7 @@ body:has(.stage) .footer {
 }
 
 .solo-tile__record {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--brass);
 }
 
@@ -3436,7 +3436,7 @@ body:has(.stage) .footer {
 .solo__kicker {
   margin: 0;
   font-family: var(--font-head);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--brass);
@@ -3786,13 +3786,13 @@ body:has(.stage) .footer {
 
 .stage--detail .waste-plan__when {
   color: rgba(242, 239, 233, 0.6);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .stage--detail .waste-plan__more {
   margin: 0;
   color: rgba(242, 239, 233, 0.6);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.4;
 }
 
@@ -3831,7 +3831,7 @@ body:has(.stage) .footer {
 
 .stage--detail .waste-day__date {
   color: rgba(242, 239, 233, 0.66);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .stage--detail .waste-day__soon {
@@ -3839,13 +3839,13 @@ body:has(.stage) .footer {
   border-radius: 999px;
   background: #c9a227;
   color: #0b0d10;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
 }
 
 .stage--detail .waste-day__kinds {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
 }
 
@@ -3865,7 +3865,7 @@ body:has(.stage) .footer {
   align-items: center;
   min-height: 44px;
   color: rgba(242, 239, 233, 0.72);
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -3876,7 +3876,7 @@ body:has(.stage) .footer {
   gap: 0 6px;
   margin: 0;
   color: rgba(242, 239, 233, 0.5);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .stage--detail .waste-retry {
@@ -3900,7 +3900,7 @@ body:has(.stage) .footer {
 }
 
 .stage--detail .task--compact .task__area {
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .stage--detail .task--compact .task__title {
@@ -3914,7 +3914,7 @@ body:has(.stage) .footer {
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin-top: 2px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .stage--detail .task--compact .task__actions {
@@ -3934,7 +3934,7 @@ body:has(.stage) .footer {
   display: block;
   line-height: 1.25;
   color: rgba(242, 239, 233, 0.66);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .score__week {
@@ -3985,7 +3985,7 @@ body:has(.stage) .footer {
 }
 
 .stage--detail .score__name {
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.62);
 }
 
@@ -3994,7 +3994,7 @@ body:has(.stage) .footer {
 }
 
 .stage--detail .score__line {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .stage--detail .score__week {
@@ -4019,7 +4019,7 @@ body:has(.stage) .footer {
 
 .stage--detail .task--compact .task__actions .btn {
   padding: 0 14px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 @media (min-width: 1000px) {
@@ -4036,7 +4036,7 @@ body:has(.stage) .footer {
 .stage--detail .task__status {
   margin-right: auto;
   color: rgba(242, 239, 233, 0.62);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .stage--detail .waste-teaser__body {
@@ -4046,7 +4046,7 @@ body:has(.stage) .footer {
 
 .stage--detail .waste-teaser__date {
   color: rgba(242, 239, 233, 0.6);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 400;
 }
 
@@ -4120,7 +4120,7 @@ body:has(.stage) .footer {
 
 .confirm-banner span {
   color: #c9a227;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .confirm-list {
@@ -4161,7 +4161,7 @@ body:has(.stage) .footer {
 .confirm-row__meta {
   margin: 0;
   color: rgba(242, 239, 233, 0.62);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .confirm-row__actions {
@@ -4177,7 +4177,7 @@ body:has(.stage) .footer {
   align-items: center;
   min-height: 44px;
   color: rgba(242, 239, 233, 0.72);
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -4194,14 +4194,14 @@ body:has(.stage) .footer {
   display: grid;
   gap: 6px;
   color: rgba(242, 239, 233, 0.72);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
 }
 
 .task__rework {
   margin: 4px 0 0;
   color: #f4e4af;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .trade {
@@ -4219,7 +4219,7 @@ body:has(.stage) .footer {
   background: none;
   color: #f2efe9;
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .absence {
@@ -4266,7 +4266,7 @@ body:has(.stage) .footer {
 
 .floor__progress {
   color: rgba(242, 239, 233, 0.6);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .floor__people {
@@ -4282,7 +4282,7 @@ body:has(.stage) .footer {
   height: 24px;
   border-radius: 999px;
   color: #0b0d10;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -4307,7 +4307,7 @@ body:has(.stage) .footer {
   align-items: center;
   min-height: 44px;
   color: rgba(242, 239, 233, 0.72);
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -4488,7 +4488,7 @@ body:has(.stage) .footer {
 
 .weekrank__meta {
   grid-area: meta;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.58);
 }
 
@@ -4508,7 +4508,7 @@ body:has(.stage) .footer {
 
 .rev__range {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.66);
 }
 
@@ -4535,7 +4535,7 @@ body:has(.stage) .footer {
 }
 
 .revstat__label {
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.6);
 }
 
@@ -4569,7 +4569,7 @@ body:has(.stage) .footer {
 }
 
 .revpeople__meta {
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.58);
 }
 
@@ -4768,7 +4768,7 @@ body:has(.stage) .footer {
 
 .shopnow__hint {
   margin: 0;
-  font-size: 12px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.45);
 }
 
@@ -4793,7 +4793,7 @@ body:has(.stage) .footer {
 
 .shopnow__select {
   padding: 0 8px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .shopnow__addbtn {
@@ -4804,7 +4804,7 @@ body:has(.stage) .footer {
   background: linear-gradient(180deg, #e2c04d, #b7911f);
   color: #171207;
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -4816,7 +4816,7 @@ body:has(.stage) .footer {
 }
 
 .shopnow__suggestion-label {
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(242, 239, 233, 0.5);
@@ -4833,7 +4833,7 @@ body:has(.stage) .footer {
   border: 1px solid rgba(201, 162, 39, 0.4);
   background: rgba(201, 162, 39, 0.08);
   color: #f4e4af;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -4844,7 +4844,7 @@ body:has(.stage) .footer {
 
 .shopnow__category {
   margin: 6px 0 0;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -4925,7 +4925,7 @@ body:has(.stage) .footer {
 }
 
 .shopnow__qty {
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.56);
 }
 
@@ -4934,7 +4934,7 @@ body:has(.stage) .footer {
   border-radius: 999px;
   border: 1px solid rgba(201, 162, 39, 0.5);
   color: #f4e4af;
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .shopnow__items--flash {
@@ -4963,7 +4963,7 @@ body:has(.stage) .footer {
   display: flex;
   align-items: center;
   min-height: 44px;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.6);
   cursor: pointer;
 }
@@ -4976,7 +4976,7 @@ body:has(.stage) .footer {
   border: 1px solid rgba(242, 239, 233, 0.2);
   background: none;
   color: rgba(242, 239, 233, 0.7);
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -4995,7 +4995,7 @@ body:has(.stage) .footer {
   border: 1px solid rgba(201, 162, 39, 0.55);
   background: #14181d;
   color: #f2efe9;
-  font-size: 15px;
+  font-size: 16px;
   box-shadow: 0 16px 40px -18px #000;
 }
 
@@ -5006,7 +5006,7 @@ body:has(.stage) .footer {
   border: 1px solid rgba(201, 162, 39, 0.7);
   background: rgba(201, 162, 39, 0.16);
   color: #f4e4af;
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -5014,7 +5014,7 @@ body:has(.stage) .footer {
   display: flex;
   align-items: center;
   min-height: 44px;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.6);
   cursor: pointer;
   margin-top: 4px;
@@ -5059,7 +5059,7 @@ body:has(.stage) .footer {
 }
 
 .mealcard__state {
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.58);
 }
 
@@ -5074,7 +5074,7 @@ body:has(.stage) .footer {
 }
 
 .mealcard__add {
-  font-size: 13px;
+  font-size: 16px;
 }
 
 @media (min-width: 1000px) {
@@ -5185,7 +5185,7 @@ body:has(.stage) .footer {
   display: flex;
   align-items: center;
   min-height: 44px;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.6);
   cursor: pointer;
 }
@@ -5340,13 +5340,13 @@ body:has(.tvrev) {
 
 .person__role {
   justify-self: end;
-  font-size: 14px;
+  font-size: 16px;
   color: #f4e4af;
 }
 
 .person__seen {
   grid-column: 1 / -1;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.55);
 }
 
@@ -5359,7 +5359,7 @@ body:has(.tvrev) {
 .person__field {
   display: grid;
   gap: 4px;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.65);
 }
 
@@ -5393,7 +5393,7 @@ body:has(.tvrev) {
   justify-content: space-between;
   gap: 8px;
   padding: 0 0 10px;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.65);
 }
 
@@ -5401,7 +5401,7 @@ body:has(.tvrev) {
   display: flex;
   align-items: center;
   min-height: 44px;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.55);
   cursor: pointer;
 }
@@ -5471,7 +5471,7 @@ body:has(.tvrev) {
 .guest-create__file-name {
   overflow: hidden;
   color: rgba(242, 239, 233, 0.62);
-  font-size: 14px;
+  font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -5506,7 +5506,7 @@ body:has(.tvrev) {
 .people__notice,
 .people__error {
   margin: 0 0 10px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .people__notice {
@@ -5539,7 +5539,7 @@ body:has(.tvrev) {
   display: flex;
   align-items: center;
   min-height: 44px;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.55);
   cursor: pointer;
 }
@@ -5583,14 +5583,14 @@ body:has(.tvrev) {
 .person__days-head {
   margin: 4px 0 0;
   color: #c9a227;
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .person__days-empty {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.5);
 }
 
@@ -5624,12 +5624,12 @@ body:has(.tvrev) {
 }
 
 .person__day-meta {
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.6);
 }
 
 .person__day-gift {
-  font-size: 13px;
+  font-size: 16px;
   color: #f4e4af;
 }
 
@@ -5640,7 +5640,7 @@ body:has(.tvrev) {
   background: none;
   color: rgba(242, 239, 233, 0.45);
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -5702,7 +5702,7 @@ body:has(.tvrev) {
 .wsblock__eyebrow {
   margin: 0;
   color: #c9a227;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -5710,7 +5710,7 @@ body:has(.tvrev) {
 .wsblock__range {
   margin: 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
   white-space: nowrap;
 }
 
@@ -5724,7 +5724,7 @@ body:has(.tvrev) {
 
 .wsblock__label {
   color: rgba(242, 239, 233, 0.55);
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -5733,7 +5733,7 @@ body:has(.tvrev) {
   min-width: 0;
   overflow: hidden;
   color: #f2efe9;
-  font-size: 14px;
+  font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -5752,14 +5752,14 @@ body:has(.tvrev) {
 
 .wsblock__task {
   color: #f2efe9;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
 .wsblock__person {
   color: rgba(242, 239, 233, 0.55);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.2;
 }
 
@@ -5899,7 +5899,7 @@ body:has(.tvrev) {
   border: 0;
   background: none;
   color: rgba(242, 239, 233, 0.62);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1;
   text-align: center;
   text-decoration: none;
@@ -6033,7 +6033,7 @@ body:has(.tvrev) {
   margin: auto 0 0;
   padding-top: 12px;
   color: rgba(242, 239, 233, 0.5);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 /* Der eine Hauptknopf: unten, über der Leiste, immer 56 px hoch. */
@@ -6199,7 +6199,7 @@ body:has(.tvrev) {
 }
 
 .start__itemhint {
-  font-size: 12px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.65);
 }
 
@@ -6216,7 +6216,7 @@ body:has(.tvrev) {
 .start__tvlabel {
   flex: 0 0 auto;
   width: 62px;
-  font-size: 10px;
+  font-size: 16px;
   line-height: 1.2;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -6240,7 +6240,7 @@ body:has(.tvrev) {
   background: rgba(242, 239, 233, 0.04);
   color: #f2efe9;
   font: inherit;
-  font-size: 11px;
+  font-size: 16px;
   line-height: 1.1;
   cursor: pointer;
 }
@@ -6273,7 +6273,7 @@ body:has(.tvrev) {
 .strip__title {
   margin: 0;
   font-family: var(--font-head);
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: rgba(242, 239, 233, 0.55);
@@ -6317,14 +6317,14 @@ body:has(.tvrev) {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-head);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .strip__cardmeta {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.6);
 }
 
@@ -6391,7 +6391,7 @@ body:has(.tvrev) {
   align-items: center;
   gap: 8px;
   font-family: var(--font-head);
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -6406,7 +6406,7 @@ body:has(.tvrev) {
 
 .start__date {
   margin: 0;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.7);
   text-align: right;
 }
@@ -6475,11 +6475,11 @@ body:has(.tvrev) {
 
 .start__label {
   font-family: var(--font-head);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .start__unit {
-  font-size: 10px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.55);
 }
 
@@ -7031,5 +7031,37 @@ body:has(.tvrev) {
 @media (max-width: 700px) {
   .picker__chips {
     flex-wrap: nowrap !important;
+  }
+}
+
+/* Runde AY: jedes Tippziel am Handy mindestens 44 px. */
+@media (max-width: 700px) {
+  .notice a,
+  .wpack__notice a,
+  .stagepage__more summary,
+  details > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  input[type="checkbox"] {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 700px) {
+  input[type="checkbox"] {
+    min-width: 44px;
+    flex: 0 0 44px;
+  }
+}
+
+/* Runde AY: Datum im Müll-Kopf auch ohne JavaScript 16 px. */
+@media (max-width: 700px) {
+  .stage--detail .waste-next__date,
+  .waste-next__date {
+    font-size: 16px !important;
   }
 }

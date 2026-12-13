@@ -397,3 +397,10 @@ a:hover {
     font-size: var(--type-title);
   }
 }
+
+/* Runde AY: Basisschrift am Handy 1rem, damit var(--type-text) nie unter 16 px liegt. */
+@media (max-width: 700px) {
+  :root {
+    --type-text: 1rem;
+  }
+}

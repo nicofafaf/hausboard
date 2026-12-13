@@ -1519,14 +1519,14 @@
 }
 
 .dishcard__tier {
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--tier);
 }
 
 .dishcard__flag {
-  font-size: 9px;
+  font-size: 16px;
   padding: 1px 6px;
   border: 1px solid rgba(242, 239, 233, 0.25);
   border-radius: 999px;
@@ -1549,7 +1549,7 @@
 }
 
 .dishcard__category {
-  font-size: 11px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.65);
 }
 
@@ -1575,7 +1575,7 @@
   list-style: none;
   display: grid;
   gap: 1px;
-  font-size: 10px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.6);
 }
 
@@ -1588,19 +1588,19 @@
 .dishcard__serial {
   margin-top: auto;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   color: rgba(242, 239, 233, 0.4);
 }
 
 /* Im kleinen Handy-Raster bleiben nur Teller, Name und Kategorie. */
 .reveal__fan .dishcard--fan .dishcard__name {
-  font-size: 13px;
+  font-size: 16px;
   -webkit-line-clamp: 1;
 }
 
 .reveal__fan .dishcard--fan .dishcard__category {
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .reveal__fan .dishcard--fan .dishcard__art {

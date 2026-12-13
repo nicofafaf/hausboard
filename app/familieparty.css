@@ -186,7 +186,7 @@
   border-radius: 999px;
   background: rgba(240, 169, 74, 0.16);
   color: #f0a94a;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -342,7 +342,7 @@
 .fp-menu__start a {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .fp-menu__start a {
@@ -408,14 +408,14 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   background: #101419;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .fp-pad__keys {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .fp-pad__status {
@@ -468,7 +468,7 @@
 .fp-pad__field-text {
   margin: 0;
   color: var(--text);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.45;
 }
 
@@ -702,7 +702,7 @@
 .fp-junction__hint {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.35;
 }
 
@@ -809,7 +809,7 @@
   }
 
   .fp-junction__meta {
-    font-size: 11px;
+    font-size: 16px;
   }
 }
 
@@ -937,7 +937,7 @@
   top: -5px;
   right: -5px;
   color: #f0a94a;
-  font-size: 9px;
+  font-size: 16px;
 }
 
 .fp-rail {
@@ -1332,7 +1332,7 @@
   }
 
   .fp-field__name {
-    font-size: 11px;
+    font-size: 16px;
   }
 
   .fp-rail {
@@ -1345,7 +1345,7 @@
 .fp-pad__announce {
   border-left-color: #5e9c8b;
   background: rgba(94, 156, 139, 0.08);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .fp-pad__drawer {
@@ -1383,7 +1383,7 @@
 .fp-pad__drawer > summary span {
   margin-left: auto;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
   text-align: right;
 }
@@ -1425,14 +1425,14 @@
 
 .fp-pad__items strong,
 .fp-pad__shop strong {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .fp-pad__items small,
 .fp-pad__shop small,
 .fp-pad__odds small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.3;
 }
 
@@ -1455,7 +1455,7 @@
 
 .fp-pad__price {
   color: #f0a94a;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -1473,7 +1473,7 @@
   display: grid;
   gap: 3px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .fp-pad__itemform select,
@@ -1521,7 +1521,7 @@
 .fp-pad__kicker {
   margin: 0;
   color: #f0a94a;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1530,7 +1530,7 @@
 .fp-pad__duel-time {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .fp-pad__tap {
@@ -1548,7 +1548,7 @@
 
 .fp-pad__encounter p {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.4;
 }
 
@@ -2357,7 +2357,7 @@
 
 .fp-tv__watch {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted, #9fb1ad);
@@ -2389,7 +2389,7 @@
 
 .fp-finale__kicker {
   margin: 0 0 4px;
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #f5d67b;
@@ -2506,7 +2506,7 @@
   border-radius: 999px;
   background: #f5d67b;
   color: #17211f;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -2648,7 +2648,7 @@
 
 .fp-result__kicker {
   margin: 0;
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #f5d67b;
@@ -2668,7 +2668,7 @@
 }
 
 .fp-result__table th {
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted, #9fb1ad);
@@ -2699,7 +2699,7 @@
 }
 
 .fp-result__album li span:first-child {
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted, #9fb1ad);
@@ -2784,7 +2784,7 @@
   padding: 10px 12px;
   border-left: 3px solid #f5d67b;
   background: rgba(245, 214, 123, 0.08);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .fp-pad__finale-time {
@@ -2811,7 +2811,7 @@
   padding: 4px 8px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.03);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .fp-pad__finale-order li.is-current {
@@ -2840,7 +2840,7 @@
 
 .fp-watch__kicker {
   margin: 0;
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #f5d67b;
@@ -2850,7 +2850,7 @@
   display: grid;
   gap: 4px;
   text-align: right;
-  font-size: 13px;
+  font-size: 16px;
   color: var(--muted, #9fb1ad);
 }
 
@@ -2930,14 +2930,14 @@
   border-radius: 999px;
   background: #f5d67b;
   color: #17211f;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .fp-watch__hint {
   margin: 0;
   color: var(--muted, #9fb1ad);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .fp-watch__bet {
@@ -2954,7 +2954,7 @@
 .fp-watch__bet label {
   display: grid;
   gap: 4px;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .fp-watch__bet select,
@@ -2967,7 +2967,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font-size: 16px;
   color: var(--muted, #9fb1ad);
 }
 
@@ -2983,7 +2983,7 @@
   .fp-finale__order li {
     grid-template-columns: 24px minmax(0, 1fr) auto;
     gap: 6px;
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .fp-finale__order li span:nth-of-type(4) {
@@ -3013,7 +3013,7 @@
   .fp-result__table {
     display: block;
     overflow-x: auto;
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .fp-result__table th,
@@ -3074,7 +3074,7 @@
 .fp-practice__kicker {
   margin: 0;
   color: var(--fp-gold, #f3c969);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3127,7 +3127,7 @@
   max-width: 1100px;
   margin: 0 auto 18px;
   color: rgba(248, 244, 234, 0.72);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .fp-practice__tv,
@@ -3235,7 +3235,7 @@
 .fp-practice__hint {
   margin: 10px 2px 0;
   color: rgba(248, 244, 234, 0.7);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .fp-practice__phone {
@@ -3250,7 +3250,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 16px;
   color: rgba(248, 244, 234, 0.76);
 }
 
@@ -3296,13 +3296,13 @@
 
 .fp-practice__remembered {
   color: rgba(248, 244, 234, 0.72);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .fp-practice__handtext {
   margin: 18px 0 0;
   color: rgba(248, 244, 234, 0.76);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .fp-practice__foot {
@@ -3313,7 +3313,7 @@
   max-width: 1100px;
   margin: 28px auto 0;
   color: rgba(248, 244, 234, 0.64);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .fp-practice__library {
@@ -3352,7 +3352,7 @@
 
 .fp-practice-offer p {
   margin: 2px 0 0;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .fp-practice-offer__actions {
@@ -3421,7 +3421,7 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(255, 255, 255, 0.06);
   color: inherit;
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-align: center;
@@ -3557,7 +3557,7 @@
 }
 
 .fp-choice__form {
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   opacity: 0.8;
@@ -3607,7 +3607,7 @@
 .fp-lobby__tvseat label {
   display: grid;
   gap: 4px;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -3623,7 +3623,7 @@
 .fp-lobby__tvseat small {
   flex-basis: 100%;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .fp-race {
@@ -3659,7 +3659,7 @@
 .fp-race__kicker {
   margin: 0 0 4px;
   color: var(--race-accent);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -3677,13 +3677,13 @@
   gap: 3px;
   justify-items: end;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   text-align: right;
 }
 
 .fp-race__meta strong {
   color: var(--race-accent);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .fp-race__instruction {
@@ -3712,7 +3712,7 @@
 
 .fp-race__countdown small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .fp-race__lanes {
@@ -3755,7 +3755,7 @@
 .fp-race__lanehead > span:last-child {
   margin-left: auto;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
   white-space: nowrap;
 }
 
@@ -3784,7 +3784,7 @@
   width: 2px;
   background: rgba(255, 255, 255, 0.28);
   color: rgba(255, 255, 255, 0.6);
-  font-size: 10px;
+  font-size: 16px;
   font-style: normal;
   text-align: center;
   transform: translateX(-1px);
@@ -3806,7 +3806,7 @@
   background:
     repeating-conic-gradient(#e8e8e8 0 25%, #202020 0 50%) 0 0 / 8px 8px;
   color: #fff;
-  font-size: 8px;
+  font-size: 16px;
   font-weight: 800;
   text-shadow: 0 1px 2px #000;
   writing-mode: vertical-rl;
@@ -3849,7 +3849,7 @@
 .fp-race__remaining {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .fp-race__announce {
@@ -3886,7 +3886,7 @@
 
 .fp-race__result li span:nth-child(3) {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .fp-race__result b {
@@ -3906,7 +3906,7 @@
 .fp-pad__race-kicker {
   margin: 0;
   color: #f0a94a;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -3944,7 +3944,7 @@
 
 .fp-pad__race-numbers span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .fp-pad__race-pips {
@@ -3964,7 +3964,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .fp-pad__race-pips li.is-done {
@@ -4062,7 +4062,7 @@
   gap: 2px;
   min-width: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -4079,7 +4079,7 @@
 .fp-race__seat .btn {
   min-height: 34px;
   padding: 6px 12px;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .fp-race.is-result {
@@ -4211,7 +4211,7 @@
     height: auto;
     min-height: 52px;
     padding: 6px 8px;
-    font-size: 12px;
+    font-size: 16px;
     line-height: 1.2;
     white-space: normal;
     overflow-wrap: break-word;
@@ -4239,7 +4239,7 @@
 .fp-pad__range-ends {
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 16px;
   color: var(--muted);
 }
 
@@ -4288,7 +4288,7 @@
 /* 320 px: vier Spalten bleiben, die Schrift wird kleiner statt gebrochen. */
 @media (max-width: 360px) {
   .fp-pad__gridcell {
-    font-size: 13px;
+    font-size: 16px;
     white-space: normal;
     overflow-wrap: break-word;
     word-break: break-word;
@@ -4379,7 +4379,7 @@
   padding: 2px 8px;
   border: 1px solid #c9a227;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #c9a227;
@@ -4449,7 +4449,7 @@
 }
 .fp-rail__card span {
   display: block;
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #9aa3ad;
@@ -4586,7 +4586,7 @@
   }
   .fp-tv__side .fp-rail__turn p,
   .fp-tv__side .fp-rail__event {
-    font-size: 12px;
+    font-size: 16px;
     line-height: 1.3;
   }
   /* Bei 720p zählen Zug und Rangliste; Ereignis, Feldkarte und Hinweis
@@ -4623,7 +4623,7 @@
   .fp-tv__side .fp-rail__keys {
     grid-column: 3;
     grid-row: 1;
-    font-size: 12px;
+    font-size: 16px;
     text-align: right;
   }
   .fp-tv__side .fp-rail__lantern {
@@ -4899,7 +4899,7 @@
 }
 .fp-schalter__wartet {
   color: #9aa3ad;
-  font-size: 12px;
+  font-size: 16px;
 }
 /* Am TV sitzt der Schalter in der Seitenspalte, nicht über dem Brett.
    So bleibt die Bühne frei und die Fläche über 70 %. Die Rangliste behält
@@ -5083,13 +5083,13 @@
 }
 .fp-hand__zaehler {
   color: #c9a227;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
 }
 .fp-hand__hint {
   margin: 2px 0 10px;
   color: #a9b6c4;
-  font-size: 13px;
+  font-size: 16px;
 }
 .fp-hand__fehler {
   margin: 0 0 10px;
@@ -5098,7 +5098,7 @@
   border-radius: 10px;
   background: rgba(240, 169, 74, 0.14);
   color: #ffd7a1;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.3;
 }
 .fp-hand__liste {
@@ -5151,30 +5151,30 @@
   object-fit: cover;
 }
 .fp-hand__name {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
   line-height: 1.15;
 }
 .fp-hand__kosten {
   color: #f0c36a;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
 }
 .fp-hand__wirkung {
   color: #c7d2de;
-  font-size: 11px;
+  font-size: 16px;
   line-height: 1.25;
 }
 .fp-hand__zeit {
   color: #8fa0b2;
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .fp-hand__grund {
   margin-top: 2px;
   color: #f0a94a;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -5186,7 +5186,7 @@
 .fp-hand__ziel-kicker {
   margin: 0 0 8px;
   color: #f2efe9;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
 }
 .fp-hand__ziel-liste {
@@ -5201,7 +5201,7 @@
   border-radius: 10px;
   background: #1b2634;
   color: #f2efe9;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -5215,12 +5215,12 @@
 .fp-hand__ziel-hint {
   margin: 8px 0 0;
   color: #a9b6c4;
-  font-size: 12px;
+  font-size: 16px;
 }
 .fp-hand__leer {
   margin: 0;
   color: #a9b6c4;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 /* --- Karten-Reveal am TV (Paket 5) --------------------------------------- */
@@ -5289,7 +5289,7 @@
 }
 .fp-rail__hand {
   color: #c9a227;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 @media (max-width: 760px) {
@@ -5342,7 +5342,7 @@
 .fp-pad__duel-score {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .fp-pad__duel-game {
@@ -5413,7 +5413,7 @@
 }
 
 .fp-pad__duel-symbol-name {
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -6074,7 +6074,7 @@ body:has([data-spiel-shell]) {
 .fp-stage-cta__kicker {
   margin: 0;
   color: #d9bd73;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;

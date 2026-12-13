@@ -18,7 +18,7 @@
 .myverlauf__count {
   margin: 0;
   color: rgba(242, 239, 233, 0.52);
-  font-size: 13px;
+  font-size: 16px;
   white-space: nowrap;
 }
 
@@ -46,7 +46,7 @@
   border: 1px solid rgba(242, 239, 233, 0.18);
   border-radius: 999px;
   color: rgba(242, 239, 233, 0.62);
-  font-size: 11px;
+  font-size: 16px;
   text-align: center;
   white-space: nowrap;
 }
@@ -79,7 +79,7 @@
 
 .myverlauf__main strong {
   overflow: hidden;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -88,7 +88,7 @@
 .myverlauf__main small {
   overflow: hidden;
   color: rgba(242, 239, 233, 0.54);
-  font-size: 12px;
+  font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -99,7 +99,7 @@
   flex-wrap: wrap;
   gap: 3px 10px;
   color: rgba(242, 239, 233, 0.52);
-  font-size: 11px;
+  font-size: 16px;
   white-space: nowrap;
 }
 

@@ -92,7 +92,7 @@
 
 .stage--detail .figur-editor__detail-tag {
   color: rgba(242, 239, 233, 0.55);
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -107,7 +107,7 @@
 .stage--detail .figur-editor__step {
   margin: 0;
   color: #c9a227;
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -163,7 +163,7 @@
 .stage--detail .figur-group__title {
   margin: 0 0 8px;
   color: #c9a227;
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -220,7 +220,7 @@
 }
 
 .stage--detail .figur-name__hint {
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.55);
 }
 
@@ -234,7 +234,7 @@
 .stage--detail .figur-actions__secondary {
   min-height: 44px;
   padding: 0 16px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .stage--detail .figur-actions__next {
@@ -253,7 +253,7 @@
   align-items: center;
   min-height: 44px;
   color: rgba(242, 239, 233, 0.55);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 /* Figur entfernen: selten, klein, ganz unten – kein zweiter Hauptknopf. */
@@ -267,7 +267,7 @@
   border: 0;
   background: none;
   color: rgba(242, 239, 233, 0.4);
-  font-size: 13px;
+  font-size: 16px;
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
@@ -383,7 +383,7 @@
   .stage--detail .figur-option {
     min-height: 48px;
     padding: 10px 14px;
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .stage--detail .figur-actions__next {

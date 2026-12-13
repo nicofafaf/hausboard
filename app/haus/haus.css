@@ -99,13 +99,13 @@
 
 .stage--detail .haus-plan__chip-short {
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
   letter-spacing: 0.02em;
 }
 
 .stage--detail .haus-plan__chip-meta {
   overflow: hidden;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.55);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -164,7 +164,7 @@
 .stage--detail .haus-plan__name {
   overflow: hidden;
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.15;
   letter-spacing: -0.01em;
   text-overflow: ellipsis;
@@ -174,7 +174,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.55);
 }
 
@@ -231,7 +231,7 @@
 .stage--detail .haus__people-title {
   margin: 0 0 8px;
   color: rgba(242, 239, 233, 0.48);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -271,7 +271,7 @@
 }
 
 .stage--detail .haus__person-points {
-  font-size: 13px;
+  font-size: 16px;
   color: #f4e4af;
 }
 
@@ -287,7 +287,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.66);
 }
 
@@ -360,11 +360,11 @@
   }
 
   .stage--detail .haus-plan__name {
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .stage--detail .haus-plan__meta {
-    font-size: 13px;
+    font-size: 16px;
   }
 
   /* Am Handy tragen die Räume die Zahlen; die Geschoss-Chips bleiben knapp. */
@@ -532,7 +532,7 @@
 }
 
 .haus__barname {
-  font-size: 12px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.6);
 }
 
@@ -560,7 +560,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.8);
 }
 
@@ -584,7 +584,7 @@
 
 .haus__sentence {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.35;
   color: rgba(242, 239, 233, 0.72);
 }
@@ -637,7 +637,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 10px;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.55);
 }
 
@@ -648,7 +648,7 @@
 .haus__empty {
   margin: 0;
   padding: 18px 0;
-  font-size: 15px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.6);
 }
 
@@ -661,7 +661,7 @@
 
 .haus__zerotitle {
   margin: 0 0 4px;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -697,7 +697,7 @@
 
 .tasksheet__kicker {
   margin: 0;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #c9a227;
@@ -728,7 +728,7 @@
   flex-wrap: wrap;
   gap: 6px;
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.6);
 }
 
@@ -746,7 +746,7 @@
 .tasksheet__people legend {
   margin-bottom: 6px;
   padding: 0;
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgba(242, 239, 233, 0.5);
@@ -769,7 +769,7 @@
   background: #0b0d10;
   color: rgba(242, 239, 233, 0.8);
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -798,7 +798,7 @@
 }
 
 .tasksheet__name {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .tasksheet__form {
@@ -824,7 +824,7 @@
 
 .tasksheet__msg {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .tasksheet__msg.is-ok {

@@ -45,13 +45,13 @@
 
 .paper__meta {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   overflow-wrap: break-word;
 }
 
 .paper__left {
   color: #c9a227;
-  font-size: 13px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -59,7 +59,7 @@
 .paper__hint {
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 @media (min-width: 1000px) {

@@ -456,7 +456,7 @@ body:has(.welt-page) main:not(.welt-page) {
 
 .welt-pad__room {
   margin: 0;
-  font-size: 13px;
+  font-size: 16px;
   color: var(--welt-muted);
   white-space: nowrap;
 }
@@ -471,7 +471,7 @@ body:has(.welt-page) main:not(.welt-page) {
 
 .welt-pad__progress {
   margin: 0;
-  font-size: 13px;
+  font-size: 16px;
   color: var(--welt-muted);
 }
 
@@ -528,7 +528,7 @@ body:has(.welt-page) main:not(.welt-page) {
 }
 
 .welt-option__meta {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--welt-muted);
 }
 
@@ -548,7 +548,7 @@ body:has(.welt-page) main:not(.welt-page) {
 
 .welt-pad__status {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--welt-muted);
   min-height: 2.6em;
 }
@@ -576,7 +576,7 @@ body:has(.welt-page) main:not(.welt-page) {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 11px;
+  font-size: 16px;
   color: var(--welt-muted);
   border-top: 1px solid rgba(255, 246, 230, 0.12);
   padding-top: 10px;
@@ -584,7 +584,7 @@ body:has(.welt-page) main:not(.welt-page) {
 }
 
 .welt-roster--pad .welt-roster__row {
-  font-size: 15px;
+  font-size: 16px;
   padding: 10px 12px;
 }
 
@@ -624,7 +624,7 @@ body:has(.welt-page) main:not(.welt-page) {
 
 .welt-link {
   color: var(--welt-cyan);
-  font-size: 14px;
+  font-size: 16px;
   text-underline-offset: 3px;
 }
 
@@ -665,7 +665,7 @@ body:has(.welt-page) main:not(.welt-page) {
 
 .welt-join__label {
   margin: 0;
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--welt-muted);
@@ -687,7 +687,7 @@ body:has(.welt-page) main:not(.welt-page) {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 14px;
+  font-size: 16px;
   color: var(--welt-muted);
 }
 
@@ -741,7 +741,7 @@ body:has(.welt-page) main:not(.welt-page) {
 
 .welt-join__hint {
   margin: 0;
-  font-size: 13px;
+  font-size: 16px;
   color: var(--welt-muted);
   text-align: center;
   line-height: 1.4;
@@ -753,7 +753,7 @@ body:has(.welt-page) main:not(.welt-page) {
   border-radius: 12px;
   border: 1px solid rgba(255, 107, 90, 0.6);
   background: rgba(255, 107, 90, 0.12);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 /* ---------- Lobby-Bühne und Serie ---------- */
@@ -1015,7 +1015,7 @@ body:has(.welt-page) main:not(.welt-page) {
 }
 
 .welt-series--pad {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .welt-series--pad li {

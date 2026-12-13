@@ -48,7 +48,7 @@
 }
 
 .dev__label {
-  font-size: 12px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.8);
 }
 
@@ -76,7 +76,7 @@
 .dev__code {
   margin-top: 16px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.5;
   color: rgba(242, 239, 233, 0.6);
   white-space: pre-wrap;

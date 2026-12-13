@@ -49,7 +49,7 @@ body:has(.ess) .footer {
   border: 1px solid rgba(242, 239, 233, 0.12);
   background: #14181d;
   color: var(--text);
-  font-size: 14px;
+  font-size: 16px;
   text-decoration: none;
 }
 
@@ -66,7 +66,7 @@ body:has(.ess) .footer {
 
 .ess__kicker {
   margin: 0;
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #c9a227;
@@ -92,7 +92,7 @@ body:has(.ess) .footer {
   justify-self: end;
   padding-top: 12px;
   font-family: var(--font-head);
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   color: rgba(242, 239, 233, 0.62);
   white-space: nowrap;
@@ -110,7 +110,7 @@ body:has(.ess) .footer {
   border: 1px solid rgba(201, 162, 39, 0.55);
   background: rgba(201, 162, 39, 0.08);
   color: #f4e4af;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .ess__block,
@@ -141,7 +141,7 @@ body:has(.ess) .footer {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 18px;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.56);
 }
 
@@ -163,7 +163,7 @@ button.ess__action {
   background: linear-gradient(180deg, #e2c04d, #b7911f);
   color: #171207;
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -179,20 +179,20 @@ button.ess__action {
   margin: 0;
   max-width: 78ch;
   color: rgba(242, 239, 233, 0.66);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.45;
 }
 
 .ess__note p {
   margin: 0;
   max-width: 76ch;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   color: rgba(242, 239, 233, 0.74);
 }
 
 .ess__quiet {
-  font-size: 13px !important;
+  font-size: 16px !important;
   color: rgba(242, 239, 233, 0.5) !important;
 }
 
@@ -212,7 +212,7 @@ button.ess__action {
 .essband__title {
   margin: 0;
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: rgba(242, 239, 233, 0.66);
@@ -220,7 +220,7 @@ button.ess__action {
 
 .essband__hint {
   margin: 0;
-  font-size: 12px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.48);
 }
 
@@ -278,14 +278,14 @@ button.ess__action {
 
 .essband__weekday {
   font-family: var(--font-head);
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(242, 239, 233, 0.66);
 }
 
 .essband__date {
-  font-size: 10px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.42);
 }
 
@@ -309,7 +309,7 @@ button.ess__action {
 .essband__stage {
   margin-top: auto;
   padding-top: 4px;
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.04em;
   color: #c9a227;
 }
@@ -317,7 +317,7 @@ button.ess__action {
 .essband__empty {
   align-self: center;
   margin-top: 18px;
-  font-size: 11px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.4);
 }
 
@@ -342,7 +342,7 @@ button.ess__action {
 
 .essshelf__balance {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.62);
 }
 
@@ -380,7 +380,7 @@ button.ess__action {
 
 .essshelf__kicker {
   margin: 0;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(242, 239, 233, 0.48);
@@ -395,7 +395,7 @@ button.ess__action {
 
 .essshelf__target {
   margin: 0;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.58);
 }
 
@@ -408,7 +408,7 @@ button.ess__action {
 }
 
 .essshelf__state {
-  font-size: 12px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.52);
 }
 
@@ -423,7 +423,7 @@ button.ess__action {
   background: transparent;
   color: #f4e4af;
   font-family: var(--font-head);
-  font-size: 14px;
+  font-size: 16px;
   text-decoration: none;
   cursor: pointer;
 }
@@ -451,7 +451,7 @@ button.ess__action {
   grid-template-columns: 72px minmax(0, 1fr) 52px;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .essbars__word {
@@ -503,7 +503,7 @@ button.ess__action {
 
 .essmodal__kicker {
   margin: 0;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #c9a227;
@@ -518,7 +518,7 @@ button.ess__action {
 
 .essmodal__text {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.45;
   color: rgba(242, 239, 233, 0.76);
 }
@@ -543,7 +543,7 @@ button.ess__action {
   padding: 0 18px;
   border-radius: 999px;
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -576,7 +576,7 @@ button.ess__action {
   display: inline-flex;
   align-items: center;
   color: #f4e4af;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 /* Einkauf im Laden */
@@ -591,7 +591,7 @@ button.ess__action {
 
 .essshop__count {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.62);
 }
 
@@ -604,7 +604,7 @@ button.ess__action {
 
 .essshop__next {
   margin: 0;
-  font-size: 13px;
+  font-size: 16px;
   color: #c9a227;
 }
 
@@ -632,7 +632,7 @@ button.ess__action {
   background: linear-gradient(180deg, #e2c04d, #b7911f);
   color: #171207;
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -653,7 +653,7 @@ button.ess__action {
 .essshop .shopnow__category {
   margin: 0;
   font-family: var(--font-head);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #c9a227;
@@ -719,7 +719,7 @@ button.ess__action {
 }
 
 .essshop .shopnow__qty {
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.55);
 }
 
@@ -749,12 +749,12 @@ button.ess__action {
   align-items: center;
   cursor: pointer;
   color: rgba(242, 239, 233, 0.6);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .essshop .shopnow__urgent {
   margin-left: auto;
-  font-size: 12px;
+  font-size: 16px;
   color: #f4e4af;
 }
 
@@ -782,7 +782,7 @@ button.ess__action {
   border: 1px solid rgba(201, 162, 39, 0.45);
   background: #14181d;
   color: var(--text);
-  font-size: 14px;
+  font-size: 16px;
   z-index: 40;
 }
 
@@ -847,7 +847,7 @@ button.ess__action {
   }
 
   .essband__dish {
-    font-size: 11px;
+    font-size: 16px;
   }
 
   .essband__dish.essband__dish--full {
@@ -859,7 +859,7 @@ button.ess__action {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    font-size: 8.5px;
+    font-size: 16px;
     line-height: 1.2;
     letter-spacing: -0.02em;
     overflow-wrap: normal;

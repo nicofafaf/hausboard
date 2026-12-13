@@ -3,7 +3,7 @@
 .tage__notice,
 .tage__error {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .tage__notice {
@@ -58,7 +58,7 @@
 }
 
 .tage-row__month {
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -79,24 +79,24 @@
 }
 
 .tage-row__meta {
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.62);
 }
 
 .tage-row__gift {
-  font-size: 14px;
+  font-size: 16px;
   color: #f4e4af;
 }
 
 .tage-row__gift::before {
   content: "◆ ";
   color: #c9a227;
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .tage-row__when {
   justify-self: end;
-  font-size: 15px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.7);
   white-space: nowrap;
 }
@@ -139,7 +139,7 @@
   background: none;
   color: rgba(242, 239, 233, 0.45);
   font: inherit;
-  font-size: 13px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -156,7 +156,7 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  font-size: 15px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.7);
   cursor: pointer;
 }
@@ -204,7 +204,7 @@
   }
 
   .tage-row__when {
-    font-size: 13px;
+    font-size: 16px;
   }
 
   .tage-add__date {

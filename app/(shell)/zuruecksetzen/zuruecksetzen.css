@@ -8,7 +8,7 @@
 .resetpage__lead {
   margin: 0;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .resetpage__back a {
@@ -33,7 +33,7 @@
 .resetcard__deletes {
   margin: 0;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
 }
 
@@ -44,7 +44,7 @@
   border-radius: 12px;
   background: rgba(11, 13, 16, 0.42);
   color: #f4e4af;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
@@ -59,7 +59,7 @@
   display: grid;
   gap: 6px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .resetcard__field strong {

@@ -31,7 +31,7 @@
   min-height: 44px;
   padding: 0 6px 0 0;
   color: rgba(242, 239, 233, 0.7);
-  font-size: 14px;
+  font-size: 16px;
   text-decoration: none;
 }
 
@@ -43,7 +43,7 @@
 
 .koch__kicker {
   margin: 0;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #c9a227;
@@ -62,7 +62,7 @@
 
 .koch__count {
   margin: 0;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.55);
   white-space: nowrap;
 }
@@ -82,7 +82,7 @@
 }
 
 .koch__searchlabel {
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgba(242, 239, 233, 0.5);
@@ -116,7 +116,7 @@
   color: #171207;
   font-family: var(--font-head);
   font-weight: 600;
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -126,7 +126,7 @@
   align-items: center;
   min-height: 44px;
   color: rgba(242, 239, 233, 0.62);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .koch__filters {
@@ -151,7 +151,7 @@
   border-radius: 999px;
   background: #14181d;
   color: rgba(242, 239, 233, 0.7);
-  font-size: 13px;
+  font-size: 16px;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -163,7 +163,7 @@
 }
 
 .koch__chip small {
-  font-size: 11px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.45);
   font-variant-numeric: tabular-nums;
 }
@@ -183,7 +183,7 @@
 
 .koch__hint {
   margin: 0;
-  font-size: 12px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.45);
 }
 
@@ -252,7 +252,7 @@
 }
 
 .kochrow__meta {
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.5);
 }
 
@@ -263,7 +263,7 @@
   min-height: 44px;
   padding: 0 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 16px;
   white-space: nowrap;
 }
 
@@ -278,7 +278,7 @@
   background: #14181d;
   color: rgba(242, 239, 233, 0.72);
   font: inherit;
-  font-size: 12px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -300,7 +300,7 @@
 
 .koch__note p {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
   color: rgba(242, 239, 233, 0.66);
 }
@@ -325,7 +325,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 4px 0;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.55);
 }
 
@@ -371,7 +371,7 @@
   border-radius: 999px;
   background: #14181d;
   color: rgba(242, 239, 233, 0.7);
-  font-size: 13px;
+  font-size: 16px;
   text-decoration: none;
   scroll-snap-align: start;
 }
@@ -383,7 +383,7 @@
 }
 
 .koch__tab small {
-  font-size: 11px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.45);
   font-variant-numeric: tabular-nums;
 }
@@ -419,7 +419,7 @@
 
 .kochsheet__kicker {
   margin: 0;
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #c9a227;
@@ -485,7 +485,7 @@
 
 .kochsheet__msg {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .kochsheet__msg.is-ok {
@@ -502,7 +502,7 @@
   padding: 8px 12px;
   border: 1px solid rgba(242, 239, 233, 0.12);
   border-radius: 10px;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.35;
   color: rgba(242, 239, 233, 0.72);
 }

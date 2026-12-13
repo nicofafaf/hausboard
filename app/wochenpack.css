@@ -47,13 +47,13 @@
   min-height: 44px;
   color: #9aa3ad;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .wpack-page__label {
   color: #c9a227;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -68,7 +68,7 @@
   flex: 0 0 auto;
   width: min(100%, 760px);
   margin: 0 auto 6px;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .kpack {
@@ -95,13 +95,13 @@
   gap: 6px;
   min-height: 44px;
   color: #9aa3ad;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .kpack__name {
   color: #c9a227;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -111,7 +111,7 @@
   justify-self: end;
   color: #9aa3ad;
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -128,7 +128,7 @@
   border-radius: 8px;
   background: #261110;
   color: #f2efe9;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 /* Regal und Kiste ---------------------------------------------------------- */
@@ -344,7 +344,7 @@
 }
 
 .kbox__brand {
-  font-size: 9px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.26em;
   text-transform: uppercase;
@@ -393,14 +393,14 @@
 
 .kbox__seal small {
   margin-top: -10px;
-  font-size: 7px;
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .kbox__week {
-  font-size: 9px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.1em;
   opacity: 0.55;
@@ -432,14 +432,14 @@
 
 .kpack__boxmeta span {
   color: #9aa3ad;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .kpack__pullhint {
   min-height: 18px;
   margin: 0;
   color: #9aa3ad;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .kpack__primary {
@@ -453,7 +453,7 @@
   border-radius: 999px;
   background: #c9a227;
   color: #0b0d10;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   text-align: center;
   cursor: pointer;
@@ -474,7 +474,7 @@
   border: 0;
   background: transparent;
   color: #9aa3ad;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: rgba(154, 163, 173, 0.4);
@@ -489,7 +489,7 @@
 .kpack__eyebrow {
   margin: 0;
   color: #c9a227;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -613,7 +613,7 @@
 
 .reel__stage {
   color: var(--stage);
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -626,7 +626,7 @@
   word-break: normal;
   hyphens: manual;
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.02;
   -webkit-box-orient: vertical;
@@ -636,7 +636,7 @@
 .reel__time {
   margin-top: auto;
   color: #9aa3ad;
-  font-size: 11px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -743,7 +743,7 @@
 
 .kpack__reelcount {
   color: #9aa3ad;
-  font-size: 12px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -871,7 +871,7 @@
 
 .dishcard__stage b {
   color: color-mix(in srgb, var(--stage) 82%, #0b0d10 18%);
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -897,7 +897,7 @@
   gap: 4px 12px;
   margin: auto 0 10px;
   color: #514a3d;
-  font-size: 12px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -919,7 +919,7 @@
   border: 1px solid color-mix(in srgb, var(--stage) 46%, #6b5a2a 20%);
   border-radius: 999px;
   color: #514a3d;
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -981,7 +981,7 @@
   border-radius: 6px;
   background: rgba(242, 239, 233, 0.03);
   color: #9aa3ad;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1087,7 +1087,7 @@
 
 .fan__day {
   color: #6b5a2a;
-  font-size: 9px;
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1095,7 +1095,7 @@
 
 .fan__stage {
   color: color-mix(in srgb, var(--stage) 80%, #0b0d10 20%);
-  font-size: 8px;
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1106,7 +1106,7 @@
   overflow: hidden;
   margin-top: 3px;
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.02;
   overflow-wrap: break-word;
@@ -1117,7 +1117,7 @@
 .fan__time {
   margin-top: auto;
   color: #5f5748;
-  font-size: 9px;
+  font-size: 16px;
 }
 
 .kpack__fanactions {
@@ -1205,7 +1205,7 @@
 
 .wmeals__day {
   color: var(--accent);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1223,7 +1223,7 @@
 
 .wmeals__time {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 /* TV: 1280×720, kein Scrollen, Text ab 28 px. */
@@ -1669,13 +1669,13 @@
 .kstart__head p {
   margin: 0;
   color: #9aa3ad;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.45;
 }
 
 .kstart__eyebrow {
   color: #c9a227;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1687,7 +1687,7 @@
   border: 1px solid rgba(179, 56, 47, 0.7);
   border-radius: 8px;
   background: #261110;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .kstart__form {
@@ -1707,14 +1707,14 @@
 .kstart__field legend {
   padding: 0 6px;
   color: #f2efe9;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 800;
 }
 
 .kstart__hint {
   margin: 2px 0 9px;
   color: #9aa3ad;
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.4;
 }
 
@@ -1743,7 +1743,7 @@
   border: 1px solid rgba(242, 239, 233, 0.2);
   border-radius: 999px;
   color: #cfd4da;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -1772,7 +1772,7 @@
   background: #0b0d10;
   color: #f2efe9;
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .kstart__leftovers input:last-child {
@@ -1786,7 +1786,7 @@
   background: #c9a227;
   color: #0b0d10;
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 900;
   cursor: pointer;
 }
@@ -1798,14 +1798,14 @@
 
 .kstart__back {
   color: #9aa3ad;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 
 .kpack__options {
   margin: 4px 0 0;
   color: #9aa3ad;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 600;
   text-align: center;
 }
@@ -1819,7 +1819,7 @@
   background: rgba(201, 162, 39, 0.08);
   color: #e7ce7b;
   font: inherit;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.04em;
   cursor: pointer;
@@ -1837,7 +1837,7 @@
   padding-top: 8px;
   border-top: 1px solid rgba(81, 74, 61, 0.22);
   color: #3f5f3d;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.02em;
   word-spacing: 0.24em;
@@ -1864,7 +1864,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--stage) 24%, #0b0d10);
   color: #fff;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -2025,7 +2025,7 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 10px;
   align-items: baseline;
-  font-size: 15px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.8);
 }
 
@@ -2036,13 +2036,13 @@
 }
 
 .wreview__done {
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.55);
 }
 
 .wreview__meta {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
   color: rgba(242, 239, 233, 0.7);
 }
@@ -2059,7 +2059,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 10px;
-  font-size: 14px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.72);
 }
 
@@ -2088,7 +2088,7 @@
   justify-content: space-between;
   gap: 8px;
   margin: 0;
-  font-size: 12px;
+  font-size: 16px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: rgba(242, 239, 233, 0.5);
@@ -2103,7 +2103,7 @@
 
 .wreview__barname {
   overflow: hidden;
-  font-size: 13px;
+  font-size: 16px;
   color: rgba(242, 239, 233, 0.7);
   text-overflow: ellipsis;
 }
@@ -2123,7 +2123,7 @@
 }
 
 .wreview__barpoints {
-  font-size: 13px;
+  font-size: 16px;
   text-align: right;
   color: rgba(242, 239, 233, 0.8);
 }
