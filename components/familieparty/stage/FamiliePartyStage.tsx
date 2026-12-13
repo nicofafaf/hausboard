@@ -117,6 +117,9 @@ export default function FamiliePartyStage({
     practice: false,
   });
   const [room, setRoom] = useState<PublicRoom | null>(initialRoom);
+  // Runde BB: der Kindteil hört die Änderungen des Raums mit. Ohne das blieb
+  // data-live nach dem Start auf false und das Handy zeigte den TV-Rahmen.
+  const [liveNow, setLiveNow] = useState(Boolean(initialRoom && initialRoom.phase !== "lobby"));
   const [code, setCode] = useState<string | null>(initialCode);
   const [notice, setNotice] = useState<string | null>(null);
   const sceneRef = useRef(scene);
@@ -200,7 +203,7 @@ export default function FamiliePartyStage({
   };
 
   const inRoom = scene === "raum" && code && room;
-  const live = Boolean(inRoom && room && room.phase !== "lobby");
+  const live = Boolean(inRoom && room && (liveNow || room.phase !== "lobby"));
 
   return (
     <main
@@ -209,6 +212,7 @@ export default function FamiliePartyStage({
       data-scene={scene}
       data-fading={fading ? "true" : "false"}
       data-live={live ? "true" : "false"}
+      data-view={view}
       data-transition-ms={STAGE_TRANSITION_MS}
     >
       <div className={styles.art} style={{ backgroundImage: `url(${FP_PHOTOS.hero})` }} aria-hidden />
@@ -267,6 +271,7 @@ export default function FamiliePartyStage({
             view={view}
             viewerId={viewerId}
             viewerName={viewerName}
+            onLive={setLiveNow}
             onBack={() => go("charaktere")}
             onNotice={setNotice}
           />
@@ -556,6 +561,7 @@ function StageRoom({
   view,
   viewerId,
   viewerName,
+  onLive,
   onBack,
   onNotice,
 }: {
@@ -564,6 +570,7 @@ function StageRoom({
   view: "play" | "tv";
   viewerId: string | null;
   viewerName: string | null;
+  onLive?: (live: boolean) => void;
   onBack: () => void;
   onNotice: (text: string | null) => void;
 }) {
@@ -572,6 +579,10 @@ function StageRoom({
   const [error, setError] = useState<string | null>(null);
   const meId =
     viewerId ?? room.players.find((player) => player.name === viewerName)?.id ?? null;
+
+  useEffect(() => {
+    onLive?.(room.phase !== "lobby");
+  }, [room.phase, onLive]);
 
   if (room.phase !== "lobby") {
     return (

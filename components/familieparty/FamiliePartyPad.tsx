@@ -105,8 +105,11 @@ function DuelPanel({
   const clock = useClock(Boolean(duel));
   // Handyzeit und Serverzeit können auseinanderliegen; die Differenz seit dem
   // ersten Rendern ist auf beiden Uhren gleich.
-  const [basis] = useState(() => ({ server: now, client: Date.now() }));
-  const jetzt = duel ? basis.server + (clock - basis.client) : now;
+  const [basis, setBasis] = useState<{ server: number; client: number } | null>(null);
+  useEffect(() => {
+    setBasis((cur) => cur ?? { server: now, client: Date.now() });
+  }, [now]);
+  const jetzt = duel && basis ? basis.server + (clock - basis.client) : now;
   const duelId = duel?.id ?? null;
   const participant = Boolean(shown?.isDuelist);
   const myRole = shown?.myRole ?? null;
@@ -340,13 +343,22 @@ function useZugSperre(fp: PublicFamiliePartyState | null | undefined, meId: stri
 }
 
 function useClock(active: boolean): number {
-  const [clock, setClock] = useState(() => Date.now());
+  // Runde BB: erst nach dem Aufbau ticken, damit der erste Aufbau dem Server
+  // gleicht (keine Zeit im ersten Bild, kein Hydrationsfehler).
+  const [clock, setClock] = useState(0);
   useEffect(() => {
     if (!active) return;
+    setClock(Date.now());
     const timer = window.setInterval(() => setClock(Date.now()), 250);
     return () => window.clearInterval(timer);
   }, [active]);
   return clock;
+}
+
+function useMounted(): boolean {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return mounted;
 }
 
 function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: string }) {
@@ -361,6 +373,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
       await familiepartyMinigameInputAction(data);
     });
   };
+  const mounted = useMounted();
   const [number, setNumber] = useState("");
   const [slider, setSlider] = useState(5);
   const [estimate, setEstimate] = useState("");
@@ -706,6 +719,7 @@ function MinigamePanel({
   now: number;
   isHost: boolean;
 }) {
+  const mounted = useMounted();
   const game = fp.minigame;
   const clock = useClock(game?.status === "lauf" || game?.status === "uebung");
   if (!game) return null;
@@ -870,7 +884,10 @@ function MinigamePanel({
       ) : game.status === "lauf" || game.status === "uebung" ? (
         effectiveNow < game.countdownEndsAt ? (
           <p className="fp-pad__status" role="status" aria-live="assertive">
-            Countdown: {secondsLeft(game.countdownEndsAt, effectiveNow)} · Handy bereit machen.
+            {mounted
+              ? `Das Spiel startet in ${secondsLeft(game.countdownEndsAt, effectiveNow)} Sekunden.`
+              : "Das Spiel startet gleich."}{" "}
+            Nichts tippen: Halte das Handy bereit, die Aufgabe kommt von selbst.
           </p>
         ) : fp.tvPlayerId === meId ? (
           <p className="fp-pad__status" role="status">
