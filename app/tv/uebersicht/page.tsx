@@ -1,7 +1,6 @@
-import { forbidden } from "next/navigation";
 import TvUebersicht, { type UebersichtAufgabe, type UebersichtDaten } from "@/components/tv/TvUebersicht";
 import Welcome from "@/components/ui/Welcome";
-import { getViewer } from "@/lib/auth";
+import { getTvPageViewer } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { FAMILY_MINIGAME_MODULES } from "@/lib/familieparty/minigames/games";
 import { todayKey } from "@/lib/date";
@@ -38,9 +37,8 @@ type Aufgabe = {
 type Person = { id: string; name: string };
 
 export default async function TvUebersichtPage() {
-  const viewer = await getViewer();
+  const viewer = await getTvPageViewer();
   if (!viewer) return <Welcome message={null} tv />;
-  if (viewer.kind === "guest") forbidden();
 
   const dayKey = todayKey();
   const snapshot = await loadSnapshot(dayKey);

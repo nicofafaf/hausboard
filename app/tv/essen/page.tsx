@@ -2,7 +2,7 @@ import Link from "next/link";
 import { forbidden, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { canSeeTv } from "@/lib/access";
-import { getViewer } from "@/lib/auth";
+import { getTvPageViewer } from "@/lib/auth";
 import BoxBars from "@/components/essen/BoxBars";
 import "../../wochenpack.css";
 import "../../essen/essen.css";
@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Kisten am TV · HausBoard" };
 
 export default async function EssenTvPage() {
-  const viewer = await getViewer();
+  const viewer = await getTvPageViewer();
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
   const weekKey = weekKeyOf(todayKey());

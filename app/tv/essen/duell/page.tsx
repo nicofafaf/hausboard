@@ -1,7 +1,7 @@
 import { forbidden, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { canSeeTv } from "@/lib/access";
-import { getViewer } from "@/lib/auth";
+import { getTvPageViewer } from "@/lib/auth";
 import KochDuell from "@/components/essen/KochDuell";
 import AutoRefresh from "@/components/ui/AutoRefresh";
 import { latestDuel } from "@/lib/wochenpack/duelStore";
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Koch-Duell am TV · HausBoard" };
 
 export default async function DuellTvPage() {
-  const viewer = await getViewer();
+  const viewer = await getTvPageViewer();
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
   const duel = await latestDuel();

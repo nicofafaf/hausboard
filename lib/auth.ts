@@ -7,7 +7,7 @@
  * - Gast: 6 Stunden, nie länger als der Gast-Code, endet beim Widerruf
  */
 import { cache } from "react";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { forbidden, redirect } from "next/navigation";
 import {
@@ -30,21 +30,14 @@ import {
   type Viewer,
 } from "./access";
 import { prisma } from "./db";
+import { tokenHash } from "./sessionToken";
+import { destroyTvDevice, getTvViewer } from "./tv/device";
 
 export const SESSION_COOKIE = "hausboard_session";
 
 export const WRONG_CODE_MESSAGE = "Der Code passt nicht. Bitte noch einmal.";
 export const LOCKED_MESSAGE = "Zu viele Versuche. Bitte kurz warten.";
 export { GUEST_CODE_MS };
-
-/**
- * Token-Hash mit SESSION_SECRET als Pepper: Ein neues Secret macht alle
- * Sitzungen ungültig, die Datenbank allein reicht nicht zum Einloggen.
- */
-function tokenHash(token: string): string {
-  const pepper = process.env.SESSION_SECRET?.trim() ?? "";
-  return createHash("sha256").update(`${pepper}:${token}`).digest("hex");
-}
 
 async function setSessionCookie(token: string, maxAgeMs: number): Promise<void> {
   const store = await cookies();
@@ -255,9 +248,19 @@ export async function requireFamily(): Promise<FamilyViewer> {
   return viewer;
 }
 
+/**
+ * TV-Seiten: Ein gepaartes Gerät (`hausboard_tv`) zählt wie eine TV-Sitzung,
+ * ohne PIN. Andere Rollen brauchen weiterhin ihre eigene Anmeldung.
+ */
+export async function getTvPageViewer(): Promise<FamilyViewer | null> {
+  const viewer = await getViewer();
+  if (viewer?.kind === "family") return viewer;
+  return getTvViewer();
+}
+
 /** TV-Seiten: ohne Sitzung zum Anmeldebild, sonst nur die TV-Rolle. */
 export async function requireTvPage(): Promise<FamilyViewer> {
-  const viewer = await getViewer();
+  const viewer = await getTvPageViewer();
   if (!viewer) redirect("/tv");
   if (viewer.kind !== "family") redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();

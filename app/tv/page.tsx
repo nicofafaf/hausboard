@@ -2,7 +2,7 @@ import { forbidden } from "next/navigation";
 import TvScreen from "@/components/tv/TvScreen";
 import Welcome from "@/components/ui/Welcome";
 import { canSeeTv } from "@/lib/access";
-import { getViewer } from "@/lib/auth";
+import { getTvPageViewer } from "@/lib/auth";
 import { now } from "@/lib/clock";
 import { addDays, formatClock, formatLongDate, todayKey, weekKeyOf } from "@/lib/date";
 import { hasRunningGame } from "@/lib/games/runtime";
@@ -40,8 +40,8 @@ export default async function TvPage({
   searchParams: Promise<{ ambient?: string; stock?: string; erledigt?: string }>;
 }) {
   const params = await searchParams;
-  const viewer = await getViewer();
-  if (!viewer) return <Welcome message={null} tv />;
+  const viewer = await getTvPageViewer();
+  if (!viewer) return <Welcome message={null} tv pair />;
   if (!canSeeTv(viewer)) forbidden();
 
   const dayKey = todayKey();

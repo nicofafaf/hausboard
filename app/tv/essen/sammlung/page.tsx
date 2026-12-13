@@ -1,7 +1,7 @@
 import { forbidden, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { canSeeTv } from "@/lib/access";
-import { getViewer } from "@/lib/auth";
+import { getTvPageViewer } from "@/lib/auth";
 import TvCollection from "@/components/essen/TvCollection";
 import { TV_COLLECTION_PAGE_SIZE, loadCollection } from "@/lib/wochenpack/collection";
 
@@ -13,7 +13,7 @@ export default async function CollectionTvPage({
 }: {
   searchParams: Promise<{ stufe?: string }>;
 }) {
-  const viewer = await getViewer();
+  const viewer = await getTvPageViewer();
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
   const params = await searchParams;

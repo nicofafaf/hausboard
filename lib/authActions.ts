@@ -25,6 +25,7 @@ import { isGuestExpired, normalizeRole } from "./access";
 import { prisma } from "./db";
 import { deviceNameFromAgent } from "./security/device";
 import { isSecurityUnlocked } from "./security/phrase";
+import { destroyTvDevice } from "./tv/device";
 
 export type CodeIssueResult =
   | { ok: true; name: string; code: string; hint?: string }
@@ -88,8 +89,9 @@ export async function logoutAllAction(): Promise<void> {
   redirect("/?abgemeldet=1");
 }
 
-/** TV abmelden: zurück zum Anmeldebild am Fernseher. */
+/** TV abmelden: gekoppeltes Gerät und Sitzung löschen, zurück zum Anmeldebild. */
 export async function logoutTvAction(): Promise<void> {
+  await destroyTvDevice();
   await destroySession();
   revalidatePath("/", "layout");
   redirect("/tv");

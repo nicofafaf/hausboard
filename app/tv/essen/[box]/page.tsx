@@ -3,7 +3,7 @@ import WeekPackTv from "@/components/wochenpack/WeekPackTv";
 import LiveRefresher from "@/components/ui/LiveRefresher";
 import { prisma } from "@/lib/db";
 import { canSeeTv } from "@/lib/access";
-import { getViewer } from "@/lib/auth";
+import { getTvPageViewer } from "@/lib/auth";
 import { startOfIsoWeek, todayKey, weekKeyOf } from "@/lib/date";
 import { BOXES, type BoxId } from "@/lib/wochenpack/stages";
 import { ensureWeekPack, getWeekPack } from "@/lib/wochenpack/store";
@@ -19,7 +19,7 @@ export default async function EssenTvBoxPage({ params }: { params: Promise<{ box
   const found = BOXES.find((entry) => entry.id === box);
   if (!found) notFound();
   const boxId = found.id as BoxId;
-  const viewer = await getViewer();
+  const viewer = await getTvPageViewer();
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
   const day = todayKey();

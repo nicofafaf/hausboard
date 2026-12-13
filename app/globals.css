@@ -1351,8 +1351,20 @@ body:has(.tv-root) .shell {
 }
 
 body:has(.tv-root) .topbar,
-body:has(.tv-root) .footer {
+body:has(.tv-root) .footer,
+body:has(.tvu) .topbar,
+body:has(.tvu) .footer {
   display: none;
+}
+
+/* Die TV-Übersicht füllt den Bildschirm; die Shell darf sie nicht einengen. */
+body:has(.tvu) {
+  overflow: hidden;
+}
+
+body:has(.tvu) .shell {
+  max-width: none;
+  padding: 0;
 }
 
 .tv-root {
@@ -3139,6 +3151,19 @@ body:has(.gate--tv) {
     font-size: 44px;
   }
 
+  /* Am Fernseher gibt es kein Face ID; der PIN und der Koppel-Knopf
+     bleiben, damit die Karte auch auf 720p vollständig ins Bild passt. */
+  .gate--tv .gate-login__passkey,
+  .gate--tv .gate-login__or,
+  .gate--tv .gate__pair-hint {
+    display: none;
+  }
+
+  .gate--tv .gate__pair {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
   .gate--tv .code__slot {
     height: 46px;
   }
@@ -3187,6 +3212,42 @@ body:has(.gate--tv) {
 
 .gate__link:hover {
   text-decoration: underline;
+}
+
+/* TV-Kopplung: ein ruhiger Knopf unter dem PIN-Feld, keine neue Fläche. */
+.gate__pair {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.gate__pair-button {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--motion-state) var(--ease-state), border-color var(--motion-state) var(--ease-state), background-color var(--motion-state) var(--ease-state);
+}
+
+.gate__pair-button:hover {
+  color: var(--text);
+  border-color: var(--accent);
+  background: rgba(201, 162, 39, 0.08);
+}
+
+.gate__pair-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--type-text);
+  text-align: center;
 }
 
 .code__display {

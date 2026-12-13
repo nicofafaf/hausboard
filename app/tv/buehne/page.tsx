@@ -1,4 +1,3 @@
-import { forbidden } from "next/navigation";
 import type { ReactNode } from "react";
 import DishArt from "@/components/packs/DishArt";
 import TvBuehne from "@/components/tv/TvBuehne";
@@ -6,7 +5,7 @@ import TvHouseStage from "@/components/tv/TvHouseStage";
 import TvPauseClock from "@/components/tv/TvPauseClock";
 import { now } from "@/lib/clock";
 import Welcome from "@/components/ui/Welcome";
-import { getViewer } from "@/lib/auth";
+import { getTvPageViewer } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import { getRoom, runningRooms } from "@/lib/games/runtime";
 import { GAMES } from "@/lib/games/types";
@@ -45,9 +44,8 @@ function Stage({
  * der TV liest ihn alle 250 ms und blendet jeden Wechsel 700 ms lang ein.
  */
 export default async function TvBuehnePage() {
-  const viewer = await getViewer();
+  const viewer = await getTvPageViewer();
   if (!viewer) return <Welcome message={null} tv />;
-  if (viewer.kind === "guest") forbidden();
 
   const dayKey = todayKey();
   const { input, snapshot, mealPack } = await loadStartData(viewer);
