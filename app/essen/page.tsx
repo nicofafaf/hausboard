@@ -128,12 +128,12 @@ export default async function EssenPage({
         ) : null}
       </section>
 
-      <KistenRegal boxes={boxes} balance={balance} freeSlots={freeSlots} />
-
           </>
         }
         second={
           <>
+      <KistenRegal boxes={boxes} balance={balance} freeSlots={freeSlots} />
+
       {params.zutaten ? (
         <p className="ess__notice" role="status">
           Woche festgelegt. {params.zutaten} Zutaten liegen in der Einkaufsliste.

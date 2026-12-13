@@ -22,7 +22,7 @@ export default function HistoryFilters({
   return (
     <div className="filters">
       <div className="picker" role="group" aria-label="Person filtern">
-        <span className="picker__label">Person</span>
+        <span className="picker__label">Person: {personId ? people.find((entry) => entry.id === personId)?.name ?? "Alle" : "Alle"}</span>
         <div className="picker__chips">
           <Link
             href={href(null, range)}
@@ -43,7 +43,7 @@ export default function HistoryFilters({
       </div>
 
       <div className="picker" role="group" aria-label="Zeitraum filtern">
-        <span className="picker__label">Zeitraum</span>
+        <span className="picker__label">Zeitraum: {HISTORY_RANGES.find((option) => option.value === range)?.label ?? ""}</span>
         <div className="picker__chips">
           {HISTORY_RANGES.map((option) => (
             <Link

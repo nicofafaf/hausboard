@@ -9,6 +9,7 @@ import "./familieparty.css";
 import "./(shell)/shell.css";
 import AppFrame from "@/components/shell/AppFrame";
 import { getViewer } from "@/lib/auth";
+import TextFloor from "@/components/shell/TextFloor";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -71,6 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="de">
       <body className={`${inter.variable} ${interTight.variable}`}>
+        <TextFloor />
         <AppFrame viewer={viewer} role={role}>
           {children}
         </AppFrame>

@@ -6958,3 +6958,78 @@ body:has(.tvrev) {
     display: none;
   }
 }
+
+/* Runde AX: Verlauf-Filter als zwei Wischstreifen mit dem Wert als Überschrift. */
+@media (max-width: 700px) {
+  .picker__chips {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .picker__chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .picker__chips .chip {
+    flex: 0 0 auto;
+  }
+}
+
+/* Runde AX: Spiele-Schnellstart am Handy kompakt. */
+@media (max-width: 700px) {
+  .stagepage__quick {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+
+  .stagepage__tile {
+    min-height: 44px !important;
+    padding: 8px !important;
+    aspect-ratio: auto !important;
+  }
+
+  .stagepage__tile-title {
+    font-size: 16px !important;
+  }
+}
+
+/* Runde AX: keine abgeschnittenen Zeilen mehr. */
+@media (max-width: 700px) {
+  .start__day,
+  .start__num,
+  .ess__title,
+  .weekwin__name {
+    line-height: 1.15 !important;
+    overflow: visible !important;
+  }
+
+  .task__details {
+    -webkit-line-clamp: none !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+}
+
+/* Runde AX: Startseite ohne abgeschnittene Zeilen. */
+@media (max-width: 700px) {
+  .start__tvbtn {
+    padding: 0 2px !important;
+    letter-spacing: 0 !important;
+  }
+
+  .strip__cardtitle {
+    line-height: 1.15 !important;
+    overflow: visible !important;
+  }
+}
+
+/* Runde AX: Filter bleiben in einer Zeile. */
+@media (max-width: 700px) {
+  .picker__chips {
+    flex-wrap: nowrap !important;
+  }
+}
