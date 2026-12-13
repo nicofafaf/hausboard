@@ -27,32 +27,30 @@ function ruhig(): boolean {
 
 /** Kurze Zusammenfassung am Rundenwechsel: wer vorn liegt, was sich änderte. */
 export function RundenUebergang({ fp }: { fp: PublicFamiliePartyState }) {
-  const [stand, setStand] = useState<{ runde: number; leader: string; change: string } | null>(null);
-  const vorher = useRef<{ round: number; coins: Record<string, number> } | null>(null);
+  const [stand, setStand] = useState<{ runde: number; leader: string } | null>(null);
+  const letzte = useRef(fp.round);
 
+  // Nur auf den Rundensprung hören. Andere Neuzeichnungen ändern nichts.
   useEffect(() => {
-    const jetzt = { round: fp.round, coins: { ...fp.coins } };
-    const alt = vorher.current;
-    vorher.current = jetzt;
-    if (!alt || alt.round === jetzt.round) return;
+    if (fp.round <= letzte.current) return;
+    const alt = letzte.current;
+    letzte.current = fp.round;
     if (ruhig()) return;
-    const name = fp.leaderNames?.[0] ?? "Niemand";
-    const change = `Runde ${alt.round} von ${fp.totalRounds} gespielt.`;
     const start = performance.now();
-    setStand({ runde: alt.round, leader: name, change });
+    setStand({ runde: alt, leader: fp.leaderNames?.[0] ?? "Niemand" });
     const timer = window.setTimeout(() => {
       setStand(null);
       messen("runde", start, performance.now());
     }, 2000);
     return () => window.clearTimeout(timer);
-  }, [fp.round, fp.coins, fp.leaderNames]);
+  }, [fp.round, fp.leaderNames]);
 
   if (!stand) return null;
   return (
     <div className="fp-uebergang fp-uebergang--runde" role="status" aria-live="polite">
       <p className="fp-uebergang__kicker">Runde {stand.runde} vorbei</p>
       <p className="fp-uebergang__leader">Vorn: {stand.leader}</p>
-      <p className="fp-uebergang__change">{stand.change}</p>
+      <p className="fp-uebergang__change">Die nächste Runde beginnt.</p>
     </div>
   );
 }
