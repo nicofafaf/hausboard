@@ -830,16 +830,10 @@
   white-space: normal;
 }
 
-/* Die drei Personenzeilen mit je zwei Aufgaben brauchen die Höhe. Darum
-   zeigt die Liste auf 1920 drei Zeilen, auf 1280 und 900 eine. */
+/* Die Personenzeilen brauchen die Höhe. Wie viele Zeilen die Liste zeigt,
+   entscheidet die Komponente (style), weil es von der Personenzahl abhängt. */
 .tvh__tasks {
   grid-template-rows: minmax(0, 1fr);
-}
-
-@media (min-width: 1440px) {
-  .tvh__tasks {
-    grid-template-rows: repeat(4, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 999px) {
@@ -889,13 +883,14 @@
     padding: 2px 0;
   }
 
+  /* Auf 900x600 bleiben für die Liste nur wenige Pixel: eine Zeile Titel,
+     die Angaben darunter vollständig. */
   .tvh__tasktitle {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
     overflow: hidden;
     white-space: normal;
     text-overflow: clip;
-    line-height: 1.06;
   }
 }

@@ -374,7 +374,12 @@ export default function TvHouseStage({
   // Runde AL: Die Liste steht unter den Personen. Drei Zeilen auf breiten
   // Schirmen, sonst eine – die drei Personenzeilen mit je zwei Aufgaben
   // brauchen die Höhe. Sie rückt weiter wie bisher.
-  const rows = wide ? 4 : 1;
+  // Runde AM: Auf der echten Bühne stehen bis zu sieben Personen. So viele
+  // Zeilen passen nicht auf jeden Schirm, darum nur die ersten nach
+  // Pflicht-Anzahl – die mit den meisten Pflicht-Aufgaben zuerst.
+  const peopleLimit = wide ? 4 : 3;
+  const stage = live.stage.slice(0, peopleLimit);
+  const rows = wide ? (stage.length <= 3 ? 4 : 2) : 1;
   const visible = rotateList(tasks, offset).slice(0, rows);
   const pageTasks = live.pages[page] ?? [];
 
@@ -396,7 +401,7 @@ export default function TvHouseStage({
 
       <div className="tvh__body">
         <section className="tvh__people" aria-label="Punkte diese Woche">
-          {live.stage.map((column) => {
+          {stage.map((column) => {
             const person = live.people.find((entry) => entry.personId === column.personId);
             if (!person) return null;
             const percent = Math.min(100, Math.round(person.percent * 100));
@@ -435,7 +440,7 @@ export default function TvHouseStage({
         {tasks.length === 0 ? (
           <p className="tvh__empty">Heute ist alles weg.</p>
         ) : (
-          <ol className="tvh__tasks" key={offset}>
+          <ol className="tvh__tasks" key={offset} style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
             {visible.map((task) => (
               <li key={task.id} className={`tvh__task${task.overdue ? " is-overdue" : ""}`}>
                 <StageTaskLine task={task} />

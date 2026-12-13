@@ -37,6 +37,7 @@ import { earnsJoker, mayConfirm } from "./confirm";
 import { buildTaskViews } from "./board";
 import { openTruth } from "./wahrheit";
 import { writeCloseMark } from "@/lib/tv/closeMark";
+import { clearLiveCache } from "@/lib/tv/liveCache";
 import { creditTaler } from "@/lib/wochenpack/store";
 
 function talerForPoints(points: number): number {
@@ -53,6 +54,8 @@ function readField(formData: FormData, key: string): string {
 
 function refreshAll() {
   publishChange();
+  // Runde AM: Die gemeinsame TV-Auswertung ist nach einer Änderung veraltet.
+  clearLiveCache();
   revalidatePath("/", "layout");
 }
 
