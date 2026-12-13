@@ -476,9 +476,7 @@ export default function TvHouseStage({
           })}
         </section>
 
-        {tasks.length === 0 ? (
-          <p className="tvh__empty">Heute ist alles weg.</p>
-        ) : (
+        {tasks.length === 0 ? null : (
           <ol ref={tasksRef} className="tvh__tasks" key={offset}>
             {visible.map((task) => (
               <li key={task.id} className={`tvh__task${task.overdue ? " is-overdue" : ""}`}>

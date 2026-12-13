@@ -922,3 +922,52 @@
     text-overflow: clip;
   }
 }
+
+/* --- Runde AQ: auf 900 zwei Listenzeilen ---------------------------------- */
+/* Die drei Personenzeilen geben je rund 9 px ab: engere Zeilenhöhe bei Name,
+   Soll und Aufgabentexten, keine Lücken dazwischen. Schrift bleibt 28 px,
+   nichts wird abgeschnitten. So bleibt unten Platz für zwei ganze Zeilen. */
+@media (max-width: 999px) {
+  .tvh__people {
+    gap: 0;
+  }
+
+  .tvh__body {
+    gap: 0;
+  }
+
+  .tvh__name,
+  .tvh__expect {
+    line-height: 1.2;
+  }
+
+  .tvh__nexttask {
+    line-height: 1;
+  }
+}
+
+@media (max-width: 999px) {
+  .tvh__task {
+    padding: 1px 0;
+  }
+}
+
+@media (max-width: 999px) {
+  /* Die Liste darf hier nicht gestreckt werden: jede Zeile bleibt so hoch
+     wie ihr Inhalt, damit zwei ganz hineinpassen und nichts abgeschnitten wird. */
+  .tvh__tasks {
+    grid-template-rows: none;
+    align-content: start;
+    align-self: start;
+  }
+
+  .tvh__task {
+    padding: 0;
+  }
+}
+
+@media (max-width: 999px) {
+  .tvh__body {
+    overflow: visible;
+  }
+}
