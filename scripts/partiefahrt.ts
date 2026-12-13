@@ -9,6 +9,8 @@
  */
 
 import { addPlayer, getRoom, mutateRoom, openRoom, startGame } from "@/lib/games/runtime";
+import { familyMinigamePhone } from "@/lib/familieparty/minigames/framework";
+import { kategorieVon, type MinigameKategorie } from "@/lib/familieparty/minigames/kategorien";
 import {
   advanceFamilieParty,
   inputFamiliePartyMinigame,
@@ -33,7 +35,7 @@ function mulberry32(keim: number): () => number {
 type Spieler = { id: string; name: string; fertigkeit: number };
 const SPIELER: Spieler[] = [
   { id: "p:sim-a", name: "Ada", fertigkeit: 0.5 },
-  { id: "p:sim-b", name: "Bo", fertigkeit: 0.7 },
+  { id: "p:sim-b", name: "Bo", fertigkeit: Number(process.env.FP_SKILL_B ?? 0.6) },
   { id: "p:sim-c", name: "Cy", fertigkeit: 0.6 },
   { id: "p:sim-d", name: "Di", fertigkeit: 0.55 },
 ];
@@ -46,8 +48,11 @@ export type RundenZeile = {
   fuehrend: string[];
 };
 
+export type MiniErgebnis = { kategorie: MinigameKategorie; gewinner: string; anzahl: number };
+
 export type Lauf = {
   keim: number;
+  minispiele: MiniErgebnis[];
   runden: RundenZeile[];
   ende: { taler: Record<string, number>; schluessel: Record<string, number>; plaetze: string[] };
   fuehrendNachRunde2: string[];
@@ -86,6 +91,8 @@ export function partie(keim: number, anzahl = 2, maxSchritte = 4000): Lauf {
 
   let t = Date.now();
   const runden: RundenZeile[] = [];
+  const minispiele: MiniErgebnis[] = [];
+  const gezaehlt = new Set<string>();
   let letzteRunde = 0;
   let standNachRunde2: string[] = [];
 
@@ -99,16 +106,58 @@ export function partie(keim: number, anzahl = 2, maxSchritte = 4000): Lauf {
     }
     if (room.phase === "ergebnis") break;
 
+    // Minispiel-Ergebnis festhalten, sobald es feststeht.
+    const gelaufen = room.minigame;
+    if (gelaufen && gelaufen.status === "ergebnis") {
+      const schluessel = `${gelaufen.gameId}@${room.round}`;
+      if (!gezaehlt.has(schluessel)) {
+        gezaehlt.add(schluessel);
+        const werte = Object.entries(gelaufen.awards ?? {}) as [string, number][];
+        if (werte.length) {
+          const best = Math.max(...werte.map(([, punkte]) => punkte));
+          const beste = werte.filter(([, punkte]) => punkte === best).map(([id]) => id);
+          // Gleichstand zählt als halber Sieg, sonst gewinnt immer die erste Person.
+          minispiele.push({
+            kategorie: kategorieVon(gelaufen.gameId),
+            gewinner: beste.length === 1 ? beste[0] : "unentschieden",
+            anzahl: beste.length,
+          });
+        }
+      }
+    }
+
     // Minispiel: beide Spieler geben mit ihrer Fertigkeit Eingaben ab.
     const mini = room.minigame;
     if (mini && mini.status === "lauf" && mini.run) {
       for (const s of spieler) {
         if (!mini.ranking.includes(s.id)) continue;
-        const eingaben = Math.round(2 + s.fertigkeit * 6);
-        for (let i = 0; i < eingaben; i += 1) {
+        // So spielen wie am Handy: der Aufgabentyp bestimmt die Eingabe.
+        const run = (room as FamiliePartyRoom).minigame?.run;
+        if (!run) continue;
+        const task = familyMinigamePhone(run, s.id, t, null);
+        if (!task) continue;
+        const gluck = kategorieVon(mini.gameId) === "glueck";
+        // Fertigkeit wirkt nur, wo Übung hilft; bei Glück bleibt der Zufall.
+        const genau = gluck ? 0.5 : s.fertigkeit;
+        const min = task.min ?? 0;
+        const max = task.max ?? 100;
+        const spanne = max - min;
+        const ziel = min + spanne * (0.3 + 0.4 * genau);
+        const fehler = (zufall() - 0.5) * spanne * (gluck ? 0.6 : 0.8 * (1 - genau));
+        const wert = Math.round(ziel + fehler);
+        const art =
+          task.mode === "number"
+            ? { kind: "number" as const, value: wert }
+            : task.mode === "range" || task.mode === "slider" || task.mode === "estimate"
+              ? { kind: "estimate" as const, value: wert }
+              : task.mode === "sequence" || task.mode === "grid" || task.mode === "choice" || task.mode === "sort"
+                ? { kind: "cell" as const, value: "0", index: 0 }
+                : { kind: "tap" as const };
+        const runden = gluck ? 1 : Math.max(1, Math.round(1 + s.fertigkeit * 3));
+        for (let i = 0; i < runden; i += 1) {
           room = (mutateRoom(code, (r) => {
             try {
-              return inputFamiliePartyMinigame(r as FamiliePartyRoom, s.id, { kind: "tap" }, t, "phone");
+              return inputFamiliePartyMinigame(r as FamiliePartyRoom, s.id, art, t, "phone");
             } catch {
               return r;
             }
@@ -154,7 +203,7 @@ export function partie(keim: number, anzahl = 2, maxSchritte = 4000): Lauf {
   const plaetze = ergebnis?.rows.map((r) => r.name) ?? [...room.players].map((p) => p.name).sort((a, b) => (ende.taler[b] ?? 0) - (ende.taler[a] ?? 0));
   const sieger = ergebnis?.rows[0]?.name ?? plaetze[0];
 
-  return { keim, runden, ende: { taler: ende.taler, schluessel: ende.schluessel, plaetze }, fuehrendNachRunde2: standNachRunde2, sieger };
+  return { keim, runden, minispiele, ende: { taler: ende.taler, schluessel: ende.schluessel, plaetze }, fuehrendNachRunde2: standNachRunde2, sieger };
 }
 
 function prozent(teil: number, ganz: number): string {
@@ -206,6 +255,27 @@ function messen(anzahl: number, laeufe: number): Statistik {
   };
 }
 
+function kategorien(anzahl: number, laeufe: number): string {
+  const summe: Record<string, { spiele: number; schwach: number }> = {};
+  const schwachId = "p:sim-a";
+  for (let keim = 1; keim <= laeufe; keim += 1) {
+    const lauf = partie(keim, anzahl);
+    for (const m of lauf.minispiele) {
+      const eintrag = (summe[m.kategorie] = summe[m.kategorie] ?? { spiele: 0, schwach: 0 });
+      eintrag.spiele += 1;
+      if (m.gewinner === schwachId) eintrag.schwach += 1;
+      else if (m.gewinner === "unentschieden") eintrag.schwach += 0.5;
+    }
+  }
+  return Object.entries(summe)
+    .map(([name, wert]) => {
+      const p = wert.schwach / wert.spiele;
+      const streuung = Math.sqrt(p * (1 - p)) * 100;
+      return `${name}: ${wert.spiele} Spiele, Schwächerer gewinnt ${(p * 100).toFixed(0)} % (±${streuung.toFixed(0)} Punkte)`;
+    })
+    .join("\n");
+}
+
 function main(): void {
   const laeufe = Number(process.argv[2] ?? 100);
   const detail = partie(1, 2);
@@ -225,6 +295,9 @@ function main(): void {
       `${r.anzahl} | ${prozent(r.fuehrenderGewinnt, r.laeufe)} | ${prozent(r.letzterGewinnt, r.laeufe)} | ${r.abstandMittel} Taler | ${prozent(r.drehtLetzte, r.laeufe)} | ${prozent(r.schluesselEntscheiden, r.laeufe)}`,
     );
   }
+
+  console.log("\nMinispiele je Kategorie (2 Spieler)");
+  console.log(kategorien(2, laeufe));
 }
 
 if (process.argv[1]?.endsWith("partiefahrt.ts")) main();
