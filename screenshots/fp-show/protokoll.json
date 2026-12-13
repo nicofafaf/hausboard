@@ -1,133 +1,40 @@
 {
   "log": [
     {
-      "t": 26,
+      "t": 18,
       "label": "1-ansage-wurf"
     },
     {
-      "t": 2320,
-      "label": "1-wegwahl"
+      "t": 1639,
+      "label": "1-minispiel-wetten"
     },
     {
-      "t": 14713,
+      "t": 6571,
+      "label": "1-minispiel-lauf"
+    },
+    {
+      "t": 69629,
       "label": "1-feld"
-    },
-    {
-      "t": 85826,
-      "label": "1-ansage-wurf"
-    },
-    {
-      "t": 87058,
-      "label": "1-feld"
-    },
-    {
-      "t": 90568,
-      "label": "1-ansage-wurf"
-    },
-    {
-      "t": 91410,
-      "label": "1-wegwahl"
-    },
-    {
-      "t": 94545,
-      "label": "1-feld"
-    },
-    {
-      "t": 95392,
-      "label": "2-minispiel-auswahl"
-    },
-    {
-      "t": 103400,
-      "label": "2-minispiel-angebot"
-    },
-    {
-      "t": 109298,
-      "label": "2-minispiel-wetten"
-    },
-    {
-      "t": 114295,
-      "label": "2-minispiel-lauf"
-    },
-    {
-      "t": 136184,
-      "label": "2-minispiel-ergebnis"
-    },
-    {
-      "t": 140453,
-      "label": "2-ansage-wurf"
     }
   ],
   "wechsel": [
     {
       "von": "1-ansage-wurf",
-      "nach": "1-wegwahl",
-      "ms": 2294
+      "nach": "1-minispiel-wetten",
+      "ms": 1621
     },
     {
-      "von": "1-wegwahl",
+      "von": "1-minispiel-wetten",
+      "nach": "1-minispiel-lauf",
+      "ms": 4932
+    },
+    {
+      "von": "1-minispiel-lauf",
       "nach": "1-feld",
-      "ms": 12393
-    },
-    {
-      "von": "1-feld",
-      "nach": "1-ansage-wurf",
-      "ms": 71113
-    },
-    {
-      "von": "1-ansage-wurf",
-      "nach": "1-feld",
-      "ms": 1232
-    },
-    {
-      "von": "1-feld",
-      "nach": "1-ansage-wurf",
-      "ms": 3510
-    },
-    {
-      "von": "1-ansage-wurf",
-      "nach": "1-wegwahl",
-      "ms": 842
-    },
-    {
-      "von": "1-wegwahl",
-      "nach": "1-feld",
-      "ms": 3135
-    },
-    {
-      "von": "1-feld",
-      "nach": "2-minispiel-auswahl",
-      "ms": 847
-    },
-    {
-      "von": "2-minispiel-auswahl",
-      "nach": "2-minispiel-angebot",
-      "ms": 8008
-    },
-    {
-      "von": "2-minispiel-angebot",
-      "nach": "2-minispiel-wetten",
-      "ms": 5898
-    },
-    {
-      "von": "2-minispiel-wetten",
-      "nach": "2-minispiel-lauf",
-      "ms": 4997
-    },
-    {
-      "von": "2-minispiel-lauf",
-      "nach": "2-minispiel-ergebnis",
-      "ms": 21889
-    },
-    {
-      "von": "2-minispiel-ergebnis",
-      "nach": "2-ansage-wurf",
-      "ms": 4269
+      "ms": 63058
     }
   ],
-  "maxPause": 71113,
-  "ergebnisBild": {
-    "text": "",
-    "kicker": "Danach: Ergebnis am TV",
-    "titel": "Blind-Stopp läuft"
-  }
+  "maxPause": 63058,
+  "ergebnisBild": null,
+  "ergebnisServer": null
 }
