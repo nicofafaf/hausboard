@@ -7489,3 +7489,22 @@ nextjs-portal {
     transition: none !important;
   }
 }
+
+
+/* Schätzung am Handy: Schieber und Knopf bleiben gut treffbar. */
+.fp-pad__range input[type="range"] {
+  min-height: 44px;
+  width: 100%;
+}
+
+.fp-pad__range output {
+  display: block;
+  min-height: 44px;
+  font-size: 24px;
+  line-height: 44px;
+}
+
+.fp-pad__locked {
+  margin-top: 8px;
+  color: #c9a227;
+}

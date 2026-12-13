@@ -527,6 +527,7 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
   }
 
   if (task.mode === "range") {
+    const guessLocked = task.disabled && Boolean(task.status && /steht|gewertet|Schätzung/i.test(task.status));
     const min = task.min ?? 0;
     const max = task.max ?? 100;
     const step = task.step ?? 1;
@@ -559,6 +560,15 @@ function MinigamePad({ task, code }: { task: FamilyMinigamePhoneTask; code: stri
             {task.confirmLabel ?? "Bestätigen"}
           </button>
         </form>
+        {task.disabled ? (
+          <p className="gamepad__hint fp-pad__locked" role="status">
+            {guessLocked
+              ? `Deine Schätzung steht: ${range} ${unit}. Warte auf die Auswertung.`
+              : "Noch gesperrt: die Schätzung startet erst, wenn der Countdown vorbei ist."}
+          </p>
+        ) : (
+          <p className="gamepad__hint">Schieber stellen, dann „{task.confirmLabel ?? "Bestätigen"}“ drücken.</p>
+        )}
         <p className="gamepad__hint">{task.status}</p>
       </MinispielRahmen>
     );
