@@ -137,5 +137,5 @@ export default async function TvBuehnePage() {
   };
 
   const sound = viewer.kind === "family" ? effectiveSound(viewer.soundOn, viewer.role) : false;
-  return <TvBuehne initial={state.stage} views={views} sound={sound} />;
+  return <TvBuehne initial={state.stage} initialAt={state.updatedAt} views={views} sound={sound} />;
 }
