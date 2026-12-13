@@ -15,10 +15,12 @@ import {
   resolveFamiliePartyField,
   rollFamilieParty,
   startFamiliePartyFinale,
+  startFamiliePartyMinigame,
 } from "@/lib/familieparty/logic";
 import { CITY_FIELDS } from "@/lib/familieparty/board";
 import { advanceLiveDuel, createLiveDuel, duelDeadline } from "@/lib/familieparty/duell-live";
 import { berechneAuszeichnungen } from "@/lib/familieparty/auszeichnungen";
+import type { FamilyMinigameId } from "@/lib/familieparty/minigames/types";
 
 export const dynamic = "force-dynamic";
 
@@ -96,7 +98,8 @@ export default async function DevFamiliePartyPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  if (process.env.NODE_ENV === "production") notFound();
+  // Nur für Testläufe: FP_DEV_ROUTE=1 öffnet die Seite auch im Bau, nie im Betrieb.
+  if (process.env.NODE_ENV === "production" && process.env.FP_DEV_ROUTE !== "1") notFound();
 
   const params = await searchParams;
   const aktion = typeof params.a === "string" ? params.a : null;
@@ -104,6 +107,7 @@ export default async function DevFamiliePartyPage({
   const anzahl = Number(typeof params.spieler === "string" ? params.spieler : 6);
   const sofort = params.lobby !== "1";
   const dauer = Number(typeof params.dauer === "string" ? params.dauer : 20);
+  const spielWunsch = typeof params.spiel === "string" ? params.spiel : "glockentakt";
 
   const codeParam = typeof params.code === "string" ? params.code.replace(/\D/g, "").slice(0, 6) : "";
   let code: string;
@@ -126,6 +130,25 @@ export default async function DevFamiliePartyPage({
       mutateRoom(code, (current) => {
         const fp = current as FamiliePartyRoom;
         try {
+          if (aktion === "minigame") {
+            // Runde BC: eine Bühne gezielt prüfen, ohne auf den Kartenstapel zu warten.
+            const next = structuredClone(fp);
+            next.phase = "feld";
+            next.duel = null;
+            next.minigame = null;
+            next.finale = null;
+            next.nextAt = null;
+            next.minigameRound = next.round;
+            return startFamiliePartyMinigame(
+              next,
+              "dev",
+              Date.now(),
+              Math.random,
+              "feld",
+              spielWunsch as FamilyMinigameId,
+              { practice: false },
+            );
+          }
           if (aktion === "roll" && fp.phase === "wurf") {
             return rollFamilieParty(fp, spieler, Date.now(), dieRandom(3));
           }
@@ -363,7 +386,7 @@ export default async function DevFamiliePartyPage({
       debug={params.debug === "1"}
     />
   );
-  if (only === "tv") return tv;
+  if (only === "tv") return <div data-view="tv">{tv}</div>;
   if (only === "pad") {
     const me = typeof params.me === "string" && frisch.players.some((player) => player.id === params.me)
       ? params.me
@@ -383,7 +406,7 @@ export default async function DevFamiliePartyPage({
 
   return (
     <main style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 420px", gap: 12, padding: 8 }}>
-      <div>{tv}</div>
+      <div data-view="tv">{tv}</div>
       <div>
         <p style={{ display: "flex", gap: 10, flexWrap: "wrap", fontSize: 16 }}>
           <Link href="?a=roll">würfeln</Link>
@@ -402,6 +425,11 @@ export default async function DevFamiliePartyPage({
           <Link href="?a=zoll">Zoll</Link>
           <Link href="?a=zoll-open">Zoll öffnen</Link>
           <Link href="?a=zoll-zu">Zoll kassieren</Link>
+          <Link href="?a=minigame&spiel=schleusenwaerter">Bühne Schleuse</Link>
+          <Link href="?a=minigame&spiel=glockentakt">Bühne Glocken</Link>
+          <Link href="?a=minigame&spiel=basstakt">Bühne Bass</Link>
+          <Link href="?a=minigame&spiel=blitzduell">Bühne Blitz</Link>
+          <Link href="?a=minigame&spiel=blindstopp">Bühne Blind</Link>
           <Link href="?a=ergebnis">Ergebnis</Link>
           <Link href="?neu=1">neuer Raum</Link>
         </p>

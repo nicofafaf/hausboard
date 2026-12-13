@@ -1,0 +1,607 @@
+/* Runde BC: die fünf TV-Bühnen der Flaggschiff-Minispiele.
+ * Raster: 1920 x 1080, Text ab 28 px, Farben wie im Haus: #0b0d10, Messing
+ * #c9a227, warmes Licht #f2efe9. Alles CSS und SVG, keine Fremdbilder. */
+
+.stage {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px 22px 10px;
+  border: 1px solid rgba(201, 162, 39, 0.34);
+  border-radius: 18px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(201, 162, 39, 0.12), transparent 62%),
+    linear-gradient(180deg, #101318, #0b0d10 68%);
+  color: #f2efe9;
+  font-size: 28px;
+  overflow: hidden;
+  min-height: 0;
+  max-height: 500px;
+}
+
+.stage p,
+.stage span,
+.stage strong,
+.stage b,
+.stage li,
+.stage figcaption,
+.stage text {
+  font-size: 28px;
+}
+
+.countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 160px;
+  font-weight: 800;
+  color: #c9a227;
+  background: rgba(11, 13, 16, 0.82);
+  z-index: 4;
+}
+
+.detail {
+  margin: 0;
+  color: rgba(242, 239, 233, 0.78);
+}
+
+.solution {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(201, 162, 39, 0.3);
+  color: #c9a227;
+  font-weight: 700;
+}
+
+/* --- gemeinsame Bausteine ------------------------------------------------ */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 186px;
+  padding: 6px 12px;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  border-radius: 14px;
+  background: rgba(242, 239, 233, 0.03);
+}
+
+.chip strong {
+  color: #f2efe9;
+}
+
+.chip span,
+.chip b {
+  color: rgba(242, 239, 233, 0.74);
+}
+
+.is-good {
+  border-color: rgba(201, 162, 39, 0.8);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.25);
+}
+
+.is-bad {
+  border-color: rgba(150, 74, 52, 0.7);
+  background: rgba(150, 74, 52, 0.12);
+}
+
+.is-done b,
+.is-good b {
+  color: #c9a227;
+}
+
+/* --- 1. Schleusen-Wärter ------------------------------------------------- */
+
+.gate {
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: stretch;
+}
+
+.gate__stage {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.gate__stage svg {
+  width: 100%;
+  height: auto;
+  max-height: 330px;
+}
+
+.gate__frame {
+  fill: none;
+  stroke: rgba(201, 162, 39, 0.75);
+  stroke-width: 6;
+}
+
+.gate__waterbed {
+  fill: #0e1116;
+  stroke: rgba(242, 239, 233, 0.14);
+  stroke-width: 2;
+}
+
+.gate__water {
+  animation: bc-water 3.4s ease-in-out infinite;
+}
+
+@keyframes bc-water {
+  0%,
+  100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.66;
+  }
+}
+
+.gate__mark {
+  stroke: #c9a227;
+  stroke-width: 5;
+  stroke-dasharray: 16 12;
+}
+
+.gate__tick {
+  stroke: rgba(242, 239, 233, 0.35);
+  stroke-width: 3;
+}
+
+.gate__ticklabel {
+  fill: rgba(242, 239, 233, 0.55);
+  font-size: 22px;
+  text-anchor: end;
+}
+
+.gate__post {
+  fill: rgba(201, 162, 39, 0.5);
+}
+
+.gate__marklabel {
+  fill: #c9a227;
+  font-size: 28px;
+  text-anchor: middle;
+}
+
+.bell__caption {
+  fill: rgba(242, 239, 233, 0.6);
+  font-size: 28px;
+}
+
+.gate__bars rect {
+  fill: rgba(201, 162, 39, 0.5);
+}
+
+.gate__caption {
+  color: rgba(242, 239, 233, 0.78);
+}
+
+.gate__side {
+  display: grid;
+  gap: 22px;
+  align-content: start;
+}
+
+.goals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal {
+  display: grid;
+  gap: 2px;
+  padding: 8px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 14px;
+  background: rgba(201, 162, 39, 0.08);
+}
+
+.goal span {
+  color: rgba(242, 239, 233, 0.7);
+}
+
+.goal strong {
+  color: #c9a227;
+  font-size: 38px;
+  line-height: 1.05;
+}
+
+.lanes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: 170px 80px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 6px 14px;
+  border: 1px solid rgba(242, 239, 233, 0.12);
+  border-radius: 14px;
+  background: rgba(242, 239, 233, 0.03);
+}
+
+.lane__bar {
+  display: block;
+  height: 44px;
+  border-radius: 8px;
+  background: #0e1116;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.35);
+  overflow: hidden;
+  position: relative;
+}
+
+.lane__bar i {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: block;
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.85), rgba(201, 162, 39, 0.35));
+  transition: height 220ms linear;
+}
+
+.lane__status {
+  color: rgba(242, 239, 233, 0.74);
+}
+
+/* --- 2. Glocken-Takt ----------------------------------------------------- */
+
+.bell {
+  display: grid;
+  gap: 14px;
+}
+
+.bell__tower svg {
+  width: 100%;
+  height: auto;
+  max-height: 156px;
+}
+
+.bell__arch {
+  fill: none;
+  stroke: rgba(201, 162, 39, 0.55);
+  stroke-width: 6;
+}
+
+.bell__shape {
+  fill: rgba(201, 162, 39, 0.22);
+  stroke: rgba(201, 162, 39, 0.85);
+  stroke-width: 4;
+}
+
+.bell__clapper {
+  fill: #c9a227;
+}
+
+.bell__swing {
+  animation: bc-swing 1.4s ease-in-out infinite;
+}
+
+@keyframes bc-swing {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.bell__row {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bell__cell {
+  display: grid;
+  place-items: center;
+  height: 62px;
+  border: 1px solid rgba(201, 162, 39, 0.32);
+  border-radius: 12px 12px 24px 24px;
+  background: rgba(242, 239, 233, 0.03);
+  color: rgba(242, 239, 233, 0.85);
+}
+
+.bell__cell span {
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.bell__cellLast {
+  border-color: rgba(201, 162, 39, 0.7);
+  background: rgba(201, 162, 39, 0.12);
+}
+
+.bell__cell.is-active {
+  background: rgba(201, 162, 39, 0.3);
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.65);
+  animation: bc-bell 600ms ease-out;
+}
+
+@keyframes bc-bell {
+  0% {
+    transform: translateY(-6px);
+  }
+  60% {
+    transform: translateY(2px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* --- 3. Bass-Takt ------------------------------------------------------- */
+
+.bass {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+
+.bass__drum {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  border: 6px solid rgba(201, 162, 39, 0.7);
+  background: radial-gradient(circle at 50% 40%, rgba(201, 162, 39, 0.22), #0e1116 68%);
+  display: grid;
+  place-items: center;
+}
+
+.bass__skin {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 2px solid rgba(201, 162, 39, 0.45);
+  animation: bc-thump 1.4s ease-out infinite;
+}
+
+.bass__rim {
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  border: 2px dashed rgba(242, 239, 233, 0.18);
+}
+
+@keyframes bc-thump {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  18% {
+    transform: scale(0.86);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+}
+
+.bass__tape {
+  display: grid;
+  gap: 10px;
+}
+
+.bass__label {
+  margin: 0;
+  color: rgba(242, 239, 233, 0.72);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.bass__row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bass__beat {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  background: rgba(242, 239, 233, 0.03);
+}
+
+.bass__beat span {
+  color: rgba(242, 239, 233, 0.6);
+}
+
+.bass__beatAlt {
+  border-radius: 50%;
+  border-style: dashed;
+}
+
+.bass__beat.is-active {
+  background: rgba(201, 162, 39, 0.34);
+  border-color: rgba(201, 162, 39, 0.9);
+}
+
+.bass__beat.is-active span {
+  color: #0b0d10;
+  font-weight: 800;
+}
+
+.bass .chips {
+  grid-column: 1 / -1;
+}
+
+/* --- 4. Blitzduell ------------------------------------------------------ */
+
+.blitz {
+  display: grid;
+  gap: 18px;
+}
+
+.blitz__signal {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 20px;
+  background: rgba(242, 239, 233, 0.03);
+}
+
+.blitz__signal strong {
+  font-size: 92px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: rgba(242, 239, 233, 0.55);
+}
+
+.blitz__round {
+  color: rgba(242, 239, 233, 0.7);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.blitz__hint {
+  color: rgba(242, 239, 233, 0.6);
+}
+
+.blitz__signalArmed {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.16);
+  animation: bc-armed 900ms ease-in-out infinite;
+}
+
+.blitz__signalArmed strong {
+  color: #c9a227;
+}
+
+@keyframes bc-armed {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 16px rgba(201, 162, 39, 0);
+  }
+}
+
+.blitz__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blitz__card {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.32);
+  border-radius: 16px;
+  background: rgba(242, 239, 233, 0.03);
+}
+
+.blitz__card b {
+  color: #c9a227;
+  font-size: 34px;
+}
+
+/* --- 5. Blind-Stopp ----------------------------------------------------- */
+
+.blind {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.blind__ring {
+  position: relative;
+  width: 330px;
+  height: 330px;
+  border-radius: 50%;
+  border: 2px solid rgba(242, 239, 233, 0.14);
+  display: grid;
+  place-items: center;
+}
+
+.blind__breath,
+.blind__rest {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  border: 6px solid rgba(201, 162, 39, 0.8);
+  background: radial-gradient(circle, rgba(201, 162, 39, 0.22), transparent 68%);
+}
+
+.blind__breath {
+  animation: bc-breath 5s ease-in-out infinite;
+}
+
+@keyframes bc-breath {
+  0%,
+  100% {
+    transform: scale(0.82);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.95;
+  }
+}
+
+.blind__rest {
+  transform: scale(1);
+  opacity: 0.4;
+}
+
+.blind__target {
+  position: absolute;
+  width: 290px;
+  height: 290px;
+  border-radius: 50%;
+  border: 2px dashed rgba(201, 162, 39, 0.45);
+}
+
+.blind__core {
+  position: relative;
+  color: #c9a227;
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.blind__note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: rgba(242, 239, 233, 0.74);
+}

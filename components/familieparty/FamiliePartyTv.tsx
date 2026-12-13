@@ -19,6 +19,7 @@ import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
 import HandkartenReveal from "@/components/familieparty/HandkartenReveal";
 import RaceStage from "./RaceStage";
 import SchleuseStage from "./schleuse/SchleuseStage";
+import { FlagshipStage } from "./tvstage/FlagshipStage";
 import HeilbronnStage from "./HeilbronnStage";
 import RecordTone from "./RecordTone";
 import ZugSequenz from "./ZugSequenz";
@@ -639,7 +640,7 @@ function ChoiceStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: numb
         label="Drei verdeckte Karten"
         faceDown
         captions={game.choices.map((choice) =>
-          choice.reward === "duell" ? "Duell mit Einsatz" : "Normale Punkte",
+          choice.reward === "duell" ? "Duell" : "Punkte",
         )}
       />
       <form ref={formRef} action={familiepartyChoiceAction} className="fp-choice__cards">
@@ -659,7 +660,7 @@ function ChoiceStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: numb
             <span className="fp-choice__form">{choice.form === "time" ? "Zeit" : choice.form === "race" ? "Rennen" : choice.form === "survival" ? "Überleben" : "Schätzen"}</span>
             <strong>{choice.durationSec} Sekunden</strong>
             <span className="fp-choice__reward">
-              {choice.reward === "duell" ? "Duell mit Einsatz" : "Normale Punkte"}
+              {choice.reward === "duell" ? "Duell" : "Punkte"}
             </span>
           </button>
         ))}
@@ -667,6 +668,14 @@ function ChoiceStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: numb
     </section>
   );
 }
+
+const FLAGSHIP_TV_IDS: ReadonlySet<string> = new Set([
+  "schleusenwaerter",
+  "glockentakt",
+  "basstakt",
+  "blitzduell",
+  "blindstopp",
+]);
 
 function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: number; code: string }) {
   const game = fp.minigame;
@@ -807,6 +816,12 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
             countdown={countdown ? secondsLeft(game.countdownEndsAt, now) : null}
             inPractice={inPractice}
             code={code}
+          />
+        ) : FLAGSHIP_TV_IDS.has(game.gameId) ? (
+          <FlagshipStage
+            view={tv}
+            phase={game.status === "ergebnis" ? "result" : countdown ? "countdown" : "task"}
+            countdown={countdown ? secondsLeft(game.countdownEndsAt, now) : null}
           />
         ) : (
         <>

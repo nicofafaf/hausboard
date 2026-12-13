@@ -7009,7 +7009,8 @@ nextjs-portal {
 @media (max-width: 720px) {
   .fp-pad__next {
     position: sticky;
-    bottom: 0;
+    /* Runde BC: 16 px Luft zur festen Leiste (Menü/Vollbild), gleiche Größe. */
+    bottom: 80px;
     z-index: 12;
     padding: 10px 0 12px;
     background: linear-gradient(180deg, rgba(11, 13, 16, 0), #0b0d10 42%);
