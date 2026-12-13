@@ -82,6 +82,12 @@ function leader(room: FamiliePartyRoom): string[] {
 export function partie(keim: number, anzahl = 2, maxSchritte = 4000): Lauf {
   const zufall = mulberry32(keim);
   const rng = () => zufall();
+  // Eine Uhr und ein Zufall für den ganzen Lauf: gleicher Keim, gleiches Ergebnis.
+  const echteZeit = Date.now;
+  const echterZufall = Math.random;
+  let uhr = 1_700_000_000_000;
+  Date.now = () => uhr;
+  Math.random = rng;
   const spieler = SPIELER.slice(0, anzahl);
   const erst = spieler[0];
   const raum = openRoom("familieparty", { id: erst.id, name: erst.name, guest: false }, { maxPlayers: spieler.length, familieparty: { durationMin: 20 } });
@@ -89,7 +95,7 @@ export function partie(keim: number, anzahl = 2, maxSchritte = 4000): Lauf {
   for (const s of spieler.slice(1)) addPlayer(code, { id: s.id, name: s.name, guest: false });
   startGame(code, raum.hostId);
 
-  let t = Date.now();
+  let t = uhr;
   const runden: RundenZeile[] = [];
   const minispiele: MiniErgebnis[] = [];
   const gezaehlt = new Set<string>();
@@ -129,7 +135,8 @@ export function partie(keim: number, anzahl = 2, maxSchritte = 4000): Lauf {
     // Minispiel: beide Spieler geben mit ihrer Fertigkeit Eingaben ab.
     const mini = room.minigame;
     if (mini && mini.status === "lauf" && mini.run) {
-      for (const s of spieler) {
+      const reihenfolge = [...spieler].sort(() => rng() - 0.5);
+      for (const s of reihenfolge) {
         if (!mini.ranking.includes(s.id)) continue;
         // So spielen wie am Handy: der Aufgabentyp bestimmt die Eingabe.
         const run = (room as FamiliePartyRoom).minigame?.run;
@@ -198,6 +205,8 @@ export function partie(keim: number, anzahl = 2, maxSchritte = 4000): Lauf {
     }
   }
 
+  Date.now = echteZeit;
+  Math.random = echterZufall;
   const ende = stand(room);
   const ergebnis = (room as unknown as { result?: { rows: { name: string }[] } }).result;
   const plaetze = ergebnis?.rows.map((r) => r.name) ?? [...room.players].map((p) => p.name).sort((a, b) => (ende.taler[b] ?? 0) - (ende.taler[a] ?? 0));
@@ -256,7 +265,7 @@ function messen(anzahl: number, laeufe: number): Statistik {
 }
 
 function kategorien(anzahl: number, laeufe: number): string {
-  const summe: Record<string, { spiele: number; schwach: number }> = {};
+  const summe: Record<string, { spiele: number; schwach: number; unentschieden?: number }> = {};
   const schwachId = "p:sim-a";
   for (let keim = 1; keim <= laeufe; keim += 1) {
     const lauf = partie(keim, anzahl);
@@ -264,14 +273,14 @@ function kategorien(anzahl: number, laeufe: number): string {
       const eintrag = (summe[m.kategorie] = summe[m.kategorie] ?? { spiele: 0, schwach: 0 });
       eintrag.spiele += 1;
       if (m.gewinner === schwachId) eintrag.schwach += 1;
-      else if (m.gewinner === "unentschieden") eintrag.schwach += 0.5;
+      else if (m.gewinner === "unentschieden") eintrag.unentschieden = (eintrag.unentschieden ?? 0) + 1;
     }
   }
   return Object.entries(summe)
     .map(([name, wert]) => {
       const p = wert.schwach / wert.spiele;
       const streuung = Math.sqrt(p * (1 - p)) * 100;
-      return `${name}: ${wert.spiele} Spiele, Schwächerer gewinnt ${(p * 100).toFixed(0)} % (±${streuung.toFixed(0)} Punkte)`;
+      return `${name}: ${wert.spiele} Spiele, Schwächerer gewinnt ${(p * 100).toFixed(1)} %, Gleichstand ${wert.unentschieden ?? 0}, Streuung ±${streuung.toFixed(0)} Punkte`;
     })
     .join("\n");
 }
