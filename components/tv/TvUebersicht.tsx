@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { TvKachel } from "@/lib/tv/uebersicht";
 import { TV_KACHEL_LABEL } from "@/lib/tv/uebersicht";
 
@@ -38,6 +39,7 @@ export default function TvUebersicht({
   initial: TvKachel | null;
 }) {
   const [kachel, setKachel] = useState<TvKachel | null>(initial);
+  const router = useRouter();
   const [uhr, setUhr] = useState(daten.uhr);
   const [datum, setDatum] = useState(daten.datum);
 
@@ -72,6 +74,26 @@ export default function TvUebersicht({
       window.clearInterval(id);
     };
   }, []);
+
+  // Das Handy wählt eine andere Bühne: zurück auf die Bühne.
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      try {
+        const res = await fetch("/api/tv/buehne", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { stage?: string };
+        if (alive && data.stage && data.stage !== "uebersicht") router.push("/tv/buehne");
+      } catch {
+        // Netz weg: nächster Versuch.
+      }
+    };
+    const id = window.setInterval(() => void tick(), 400);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, [router]);
 
   const kachelInhalt = (art: TvKachel) => {
     if (art === "essen") {

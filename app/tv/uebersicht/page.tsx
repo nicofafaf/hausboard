@@ -2,6 +2,8 @@ import { forbidden } from "next/navigation";
 import TvUebersicht, { type UebersichtAufgabe, type UebersichtDaten } from "@/components/tv/TvUebersicht";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { FAMILY_MINIGAME_MODULES } from "@/lib/familieparty/minigames/games";
 import { todayKey } from "@/lib/date";
 import { runningRooms } from "@/lib/games/runtime";
 import { GAMES } from "@/lib/games/types";
@@ -45,7 +47,7 @@ export default async function TvUebersichtPage() {
   const alle = buildTaskViews(snapshot) as unknown as Aufgabe[];
   const personen = snapshot.people as unknown as Person[];
   const nameVon = (id: string | null | undefined) =>
-    personen.find((person) => person.id === id)?.name ?? "Niemand";
+    personen.find((person) => person.id === id)?.name ?? "ohne Zuteilung";
 
   const offen = alle
     .filter((task) => (task.status ?? "open") === "open")
@@ -96,15 +98,40 @@ export default async function TvUebersichtPage() {
     muell = null;
   }
 
-  // Spiele: laufende Partie zuerst, dann die bekanntesten Spiele.
+  // Spiele: laufende Partie zuerst, dann die am häufigsten gespielten.
   const laufend = runningRooms()
     .slice(0, 3)
     .map((room) => GAMES[room.game]?.title ?? room.game);
-  const bekannte = Object.values(GAMES)
-    .map((game) => game.title)
-    .filter((titel) => !laufend.includes(titel))
-    .slice(0, 3);
-  const spiele = [...laufend, ...bekannte].slice(0, 3);
+  const titelVon = (id: string): string | null => {
+    const mini = FAMILY_MINIGAME_MODULES[id as keyof typeof FAMILY_MINIGAME_MODULES]?.title;
+    if (mini) return mini;
+    const spiel = GAMES[id as keyof typeof GAMES]?.title;
+    return spiel ?? null;
+  };
+  let gezaehlt: string[] = [];
+  try {
+    const eintraege = await prisma.soloRecord.findMany({ select: { gameId: true, at: true } });
+    const zaehler = new Map<string, { n: number; at: number }>();
+    for (const eintrag of eintraege) {
+      const alt = zaehler.get(eintrag.gameId) ?? { n: 0, at: 0 };
+      zaehler.set(eintrag.gameId, { n: alt.n + 1, at: Math.max(alt.at, eintrag.at.getTime()) });
+    }
+    gezaehlt = [...zaehler.entries()]
+      .sort((a, b) => b[1].n - a[1].n || b[1].at - a[1].at)
+      .map(([id]) => titelVon(id))
+      .filter((titel): titel is string => Boolean(titel));
+  } catch {
+    gezaehlt = [];
+  }
+  const bekannte = [...gezaehlt, ...Object.values(GAMES).map((game) => game.title)].filter(
+    (titel) => !laufend.includes(titel),
+  );
+  // Kurze Namen: nach dem Doppelpunkt steht der eigentliche Spielname.
+  const kurz = (titel: string) => {
+    const teil = titel.split(":").pop()?.trim();
+    return teil && teil.length > 2 ? teil : titel;
+  };
+  const spiele = [...laufend, ...new Set(bekannte)].slice(0, 3).map(kurz);
 
   const daten: UebersichtDaten = {
     aufgaben,

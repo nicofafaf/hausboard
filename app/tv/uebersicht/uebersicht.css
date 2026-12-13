@@ -33,7 +33,7 @@
 .tvu__titel {
   margin: 0 0 6px;
   font-size: 64px;
-  line-height: 1.05;
+  line-height: 1.15;
   font-weight: 700;
   color: #f2efe9;
 }
@@ -162,7 +162,7 @@
 .tvu__uhr {
   margin: 0;
   font-size: 56px;
-  line-height: 1;
+  line-height: 1.15;
   font-weight: 700;
   color: #f2efe9;
   font-variant-numeric: tabular-nums;
@@ -215,6 +215,15 @@
 
 /* 1280×720: weniger Luft, gleiche Schrift, alles bleibt im Bild. */
 @media (max-height: 820px) {
+  .tvu__kacheln {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, auto);
+    align-content: stretch;
+  }
+  .tvu__kachel--uhr {
+    grid-column: 1 / -1;
+  }
   .tvu {
     gap: 18px;
     padding: 20px 26px 16px;
@@ -225,6 +234,16 @@
   }
   .tvu__mini li:nth-child(n + 3) {
     display: none;
+  }
+  .tvu__mini li span {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: normal;
+  }
+  .tvu__wert {
+    -webkit-line-clamp: 3;
   }
   .tvu__mini li {
     line-height: 1.1;
