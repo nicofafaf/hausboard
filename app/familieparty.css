@@ -7545,3 +7545,10 @@ body:has(.fp-tv) {
   min-height: 0;
   padding: clamp(8px, 1.4vmin, 20px);
 }
+
+
+/* Runde BX: die Fußzeile ist Bedienoberfläche, kein TV-Bild. Sie schob die
+   Bühne über 1080 px hinaus und wurde dabei abgeschnitten. */
+.fp-tv > footer {
+  display: none;
+}
