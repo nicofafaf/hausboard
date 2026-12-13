@@ -7033,16 +7033,26 @@ h1, h2, h3, strong, b {
   gap: 12px;
 }
 
+/* Am TV ist der Punkt ein Ziel: 44 px Fläche, 16 px sichtbarer Punkt. */
 .tvws__dot {
-  width: 16px;
-  height: 16px;
+  position: relative;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  border: 1px solid rgba(201, 162, 39, 0.6);
+  border: 0;
   border-radius: 999px;
   background: transparent;
 }
 
-.tvws__dot.is-active {
+.tvws__dot::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  border-radius: 999px;
+}
+
+.tvws__dot.is-active::before {
   background: #c9a227;
   border-color: #c9a227;
 }

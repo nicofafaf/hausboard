@@ -1,0 +1,1012 @@
+[
+  {
+    "res": "1920x1080",
+    "panel": "tv",
+    "viewport": {
+      "w": 1920,
+      "h": 1080
+    },
+    "scroll": {
+      "w": 1920,
+      "h": 1080,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": "main>div.tvws",
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [
+      {
+        "sel": "span.tvws-person__tasks",
+        "text": "9 Aufgaben · Große Küchenreinigung · Gro",
+        "scrollW": 2701,
+        "clientW": 1303,
+        "scrollH": 34,
+        "clientH": 34
+      },
+      {
+        "sel": "span.tvws-person__tasks",
+        "text": "20 Aufgaben · Arbeitsflächen abwischen, ",
+        "scrollW": 13032,
+        "clientW": 1602,
+        "scrollH": 34,
+        "clientH": 34
+      }
+    ],
+    "minFont": {
+      "px": 28,
+      "text": "HausBoard",
+      "sel": "span"
+    },
+    "minTarget": {
+      "w": 44,
+      "h": 44,
+      "sel": "button.tvws__dot.is-active",
+      "text": ""
+    }
+  },
+  {
+    "res": "1920x1080",
+    "panel": "tv-uebersicht",
+    "viewport": {
+      "w": 1920,
+      "h": 1080
+    },
+    "scroll": {
+      "w": 1920,
+      "h": 1080,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": "main>main.tvu",
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "Heute",
+      "sel": "p.tvu__kicker"
+    },
+    "minTarget": {
+      "w": 999,
+      "h": 999,
+      "sel": "",
+      "text": ""
+    }
+  },
+  {
+    "res": "1920x1080",
+    "panel": "tv-buehne",
+    "viewport": {
+      "w": 1920,
+      "h": 1080
+    },
+    "scroll": {
+      "w": 1920,
+      "h": 1080,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": ".tvb__title",
+        "x": 635,
+        "y": 468,
+        "w": 651,
+        "h": 131
+      },
+      {
+        "sel": ".tvb__view",
+        "x": 72,
+        "y": 54,
+        "w": 1776,
+        "h": 972
+      },
+      {
+        "sel": ".tvb__main",
+        "x": 72,
+        "y": 114,
+        "w": 1776,
+        "h": 840
+      },
+      {
+        "sel": "main>main.tvb",
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "Heute",
+      "sel": "p.tvb__kicker"
+    },
+    "minTarget": {
+      "w": 999,
+      "h": 999,
+      "sel": "",
+      "text": ""
+    }
+  },
+  {
+    "res": "1920x1080",
+    "panel": "tv-erinnerung",
+    "viewport": {
+      "w": 1920,
+      "h": 1080
+    },
+    "scroll": {
+      "w": 1920,
+      "h": 1080,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": "main>main.tvw.tvw--wochenstart",
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 16,
+      "text": "Wochenstart",
+      "sel": "p.tvw__eyebrow"
+    },
+    "minTarget": {
+      "w": 999,
+      "h": 999,
+      "sel": "",
+      "text": ""
+    }
+  },
+  {
+    "res": "1920x1080",
+    "panel": "tv-essen",
+    "viewport": {
+      "w": 1920,
+      "h": 1080
+    },
+    "scroll": {
+      "w": 1920,
+      "h": 1080,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": "main>main.ktv.ktv--shelf",
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "Essen",
+      "sel": "span.ktv__brand"
+    },
+    "minTarget": {
+      "w": 195,
+      "h": 48,
+      "sel": "a.etv__collection",
+      "text": "Koch-Duell"
+    }
+  },
+  {
+    "res": "1920x1080",
+    "panel": "tv-familieparty",
+    "viewport": {
+      "w": 1920,
+      "h": 1080
+    },
+    "scroll": {
+      "w": 1920,
+      "h": 1080,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": ".tvgate__head",
+        "x": 56,
+        "y": 56,
+        "w": 1808,
+        "h": 41
+      },
+      {
+        "sel": ".tvgate__body",
+        "x": 56,
+        "y": 121,
+        "w": 1808,
+        "h": 839
+      },
+      {
+        "sel": ".tvgate__foot",
+        "x": 56,
+        "y": 983,
+        "w": 1808,
+        "h": 41
+      },
+      {
+        "sel": "main>main.tvgate",
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "FamilieParty",
+      "sel": "p.tvgate__mark"
+    },
+    "minTarget": {
+      "w": 327,
+      "h": 56,
+      "sel": "a.tvgate__action",
+      "text": "FamilieParty öffnen"
+    }
+  },
+  {
+    "res": "1920x1080",
+    "panel": "familieparty-start",
+    "viewport": {
+      "w": 1920,
+      "h": 1080
+    },
+    "scroll": {
+      "w": 1920,
+      "h": 1080,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": ".fp-tv__head",
+        "x": 15,
+        "y": 15,
+        "w": 1890,
+        "h": 157
+      },
+      {
+        "sel": ".fp-hud",
+        "x": 15,
+        "y": 185,
+        "w": 1890,
+        "h": 78
+      },
+      {
+        "sel": ".fp-stage",
+        "x": 15,
+        "y": 276,
+        "w": 1890,
+        "h": 789
+      },
+      {
+        "sel": ".fp-tv__side",
+        "x": 1485,
+        "y": 276,
+        "w": 420,
+        "h": 789
+      },
+      {
+        "sel": "main>div.fp-uebergang.fp-uebergang--start",
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "Runde 1 von 7",
+      "sel": "p.fp-uebergang__kicker"
+    },
+    "minTarget": {
+      "w": 416,
+      "h": 59,
+      "sel": "button.fp-schalter__knopf",
+      "text": "→Bewegung an"
+    }
+  },
+  {
+    "res": "1920x1080",
+    "panel": "familieparty-countdown",
+    "viewport": {
+      "w": 1920,
+      "h": 1080
+    },
+    "scroll": {
+      "w": 1920,
+      "h": 1080,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": ".fp-tv__head",
+        "x": 15,
+        "y": 15,
+        "w": 1890,
+        "h": 157
+      },
+      {
+        "sel": ".fp-hud",
+        "x": 15,
+        "y": 185,
+        "w": 1890,
+        "h": 78
+      },
+      {
+        "sel": ".fp-game",
+        "x": 15,
+        "y": 276,
+        "w": 1890,
+        "h": 789
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "FamilieParty",
+      "sel": "p.fp-tv__kicker"
+    },
+    "minTarget": {
+      "w": 397,
+      "h": 63,
+      "sel": "a",
+      "text": "Zuschauer-Code 7415"
+    }
+  },
+  {
+    "res": "1920x1080",
+    "panel": "familieparty-stage",
+    "viewport": {
+      "w": 1920,
+      "h": 1080
+    },
+    "scroll": {
+      "w": 1920,
+      "h": 1080,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": ".fp-tv__head",
+        "x": 15,
+        "y": 15,
+        "w": 1890,
+        "h": 157
+      },
+      {
+        "sel": ".fp-hud",
+        "x": 15,
+        "y": 185,
+        "w": 1890,
+        "h": 78
+      },
+      {
+        "sel": ".fp-game",
+        "x": 15,
+        "y": 276,
+        "w": 1890,
+        "h": 789
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "FamilieParty",
+      "sel": "p.fp-tv__kicker"
+    },
+    "minTarget": {
+      "w": 397,
+      "h": 63,
+      "sel": "a",
+      "text": "Zuschauer-Code 7415"
+    }
+  },
+  {
+    "res": "1920x1080",
+    "panel": "familieparty-result",
+    "viewport": {
+      "w": 1920,
+      "h": 1080
+    },
+    "scroll": {
+      "w": 1920,
+      "h": 1080,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": ".fp-tv__head",
+        "x": 15,
+        "y": 15,
+        "w": 1890,
+        "h": 31
+      },
+      {
+        "sel": ".fp-result",
+        "x": 15,
+        "y": 107,
+        "w": 1890,
+        "h": 604
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "FamilieParty",
+      "sel": "p.fp-tv__kicker"
+    },
+    "minTarget": {
+      "w": 999,
+      "h": 999,
+      "sel": "",
+      "text": ""
+    }
+  },
+  {
+    "res": "1280x720",
+    "panel": "tv",
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "scroll": {
+      "w": 1280,
+      "h": 720,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": "main>div.tvws",
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 720
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [
+      {
+        "sel": "span.tvws-person__tasks",
+        "text": "9 Aufgaben · Große Küchenreinigung · Gro",
+        "scrollW": 2701,
+        "clientW": 663,
+        "scrollH": 34,
+        "clientH": 34
+      },
+      {
+        "sel": "span.tvws-person__tasks",
+        "text": "20 Aufgaben · Arbeitsflächen abwischen, ",
+        "scrollW": 13032,
+        "clientW": 962,
+        "scrollH": 34,
+        "clientH": 34
+      }
+    ],
+    "minFont": {
+      "px": 28,
+      "text": "HausBoard",
+      "sel": "span"
+    },
+    "minTarget": {
+      "w": 44,
+      "h": 44,
+      "sel": "button.tvws__dot.is-active",
+      "text": ""
+    }
+  },
+  {
+    "res": "1280x720",
+    "panel": "tv-uebersicht",
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "scroll": {
+      "w": 1280,
+      "h": 720,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": "main>main.tvu",
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 720
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [
+      {
+        "sel": "span",
+        "text": "Nico",
+        "scrollW": 59,
+        "clientW": 59,
+        "scrollH": 31,
+        "clientH": 28
+      },
+      {
+        "sel": "span",
+        "text": "Selina",
+        "scrollW": 81,
+        "clientW": 81,
+        "scrollH": 31,
+        "clientH": 28
+      },
+      {
+        "sel": "span",
+        "text": "Haushalts-Quiz",
+        "scrollW": 202,
+        "clientW": 202,
+        "scrollH": 59,
+        "clientH": 56
+      },
+      {
+        "sel": "span",
+        "text": "Reaktionsduell",
+        "scrollW": 193,
+        "clientW": 193,
+        "scrollH": 31,
+        "clientH": 28
+      }
+    ],
+    "minFont": {
+      "px": 28,
+      "text": "Heute",
+      "sel": "p.tvu__kicker"
+    },
+    "minTarget": {
+      "w": 999,
+      "h": 999,
+      "sel": "",
+      "text": ""
+    }
+  },
+  {
+    "res": "1280x720",
+    "panel": "tv-buehne",
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "scroll": {
+      "w": 1280,
+      "h": 720,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": ".tvb__title",
+        "x": 399,
+        "y": 310,
+        "w": 483,
+        "h": 97
+      },
+      {
+        "sel": ".tvb__view",
+        "x": 64,
+        "y": 36,
+        "w": 1152,
+        "h": 648
+      },
+      {
+        "sel": ".tvb__main",
+        "x": 64,
+        "y": 87,
+        "w": 1152,
+        "h": 543
+      },
+      {
+        "sel": "main>main.tvb",
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 720
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "Heute",
+      "sel": "p.tvb__kicker"
+    },
+    "minTarget": {
+      "w": 999,
+      "h": 999,
+      "sel": "",
+      "text": ""
+    }
+  },
+  {
+    "res": "1280x720",
+    "panel": "tv-erinnerung",
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "scroll": {
+      "w": 1280,
+      "h": 720,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": "main>main.tvw.tvw--wochenstart",
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 720
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 16,
+      "text": "Wochenstart",
+      "sel": "p.tvw__eyebrow"
+    },
+    "minTarget": {
+      "w": 999,
+      "h": 999,
+      "sel": "",
+      "text": ""
+    }
+  },
+  {
+    "res": "1280x720",
+    "panel": "tv-essen",
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "scroll": {
+      "w": 1280,
+      "h": 720,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": "main>main.ktv.ktv--shelf",
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 720
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "Essen",
+      "sel": "span.ktv__brand"
+    },
+    "minTarget": {
+      "w": 195,
+      "h": 48,
+      "sel": "a.etv__collection",
+      "text": "Koch-Duell"
+    }
+  },
+  {
+    "res": "1280x720",
+    "panel": "tv-familieparty",
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "scroll": {
+      "w": 1280,
+      "h": 720,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": ".tvgate__head",
+        "x": 51,
+        "y": 51,
+        "w": 1178,
+        "h": 41
+      },
+      {
+        "sel": ".tvgate__body",
+        "x": 51,
+        "y": 116,
+        "w": 1178,
+        "h": 488
+      },
+      {
+        "sel": ".tvgate__foot",
+        "x": 51,
+        "y": 628,
+        "w": 1178,
+        "h": 41
+      },
+      {
+        "sel": "main>main.tvgate",
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 720
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "FamilieParty",
+      "sel": "p.tvgate__mark"
+    },
+    "minTarget": {
+      "w": 327,
+      "h": 56,
+      "sel": "a.tvgate__action",
+      "text": "FamilieParty öffnen"
+    }
+  },
+  {
+    "res": "1280x720",
+    "panel": "familieparty-start",
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "scroll": {
+      "w": 1280,
+      "h": 720,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": ".fp-tv__head",
+        "x": 28,
+        "y": 28,
+        "w": 1224,
+        "h": 35
+      },
+      {
+        "sel": ".fp-hud",
+        "x": 28,
+        "y": 71,
+        "w": 1224,
+        "h": 112
+      },
+      {
+        "sel": ".fp-stage",
+        "x": 28,
+        "y": 191,
+        "w": 1224,
+        "h": 501
+      },
+      {
+        "sel": ".fp-tv__side",
+        "x": 894,
+        "y": 191,
+        "w": 358,
+        "h": 501
+      },
+      {
+        "sel": "main>div.fp-uebergang.fp-uebergang--start",
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 720
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "Runde 1 von 7",
+      "sel": "p.fp-uebergang__kicker"
+    },
+    "minTarget": {
+      "w": 354,
+      "h": 59,
+      "sel": "button.fp-schalter__knopf",
+      "text": "→Bewegung an"
+    }
+  },
+  {
+    "res": "1280x720",
+    "panel": "familieparty-countdown",
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "scroll": {
+      "w": 1280,
+      "h": 720,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": ".fp-tv__head",
+        "x": 28,
+        "y": 28,
+        "w": 1224,
+        "h": 35
+      },
+      {
+        "sel": ".fp-hud",
+        "x": 28,
+        "y": 71,
+        "w": 1224,
+        "h": 112
+      },
+      {
+        "sel": ".fp-game",
+        "x": 28,
+        "y": 191,
+        "w": 1224,
+        "h": 501
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "Die Stadtkarte",
+      "sel": "h1.fp-tv__title"
+    },
+    "minTarget": {
+      "w": 397,
+      "h": 63,
+      "sel": "a",
+      "text": "Zuschauer-Code 5791"
+    }
+  },
+  {
+    "res": "1280x720",
+    "panel": "familieparty-stage",
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "scroll": {
+      "w": 1280,
+      "h": 720,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": ".fp-tv__head",
+        "x": 28,
+        "y": 28,
+        "w": 1224,
+        "h": 35
+      },
+      {
+        "sel": ".fp-hud",
+        "x": 28,
+        "y": 71,
+        "w": 1224,
+        "h": 112
+      },
+      {
+        "sel": ".fp-game",
+        "x": 28,
+        "y": 191,
+        "w": 1224,
+        "h": 501
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "Die Stadtkarte",
+      "sel": "h1.fp-tv__title"
+    },
+    "minTarget": {
+      "w": 397,
+      "h": 63,
+      "sel": "a",
+      "text": "Zuschauer-Code 5791"
+    }
+  },
+  {
+    "res": "1280x720",
+    "panel": "familieparty-result",
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "scroll": {
+      "w": 1280,
+      "h": 720,
+      "overflowX": false,
+      "overflowY": false
+    },
+    "regions": [
+      {
+        "sel": ".fp-result",
+        "x": 28,
+        "y": 84,
+        "w": 1224,
+        "h": 482
+      }
+    ],
+    "overlaps": [],
+    "clipped": [],
+    "cut": [],
+    "minFont": {
+      "px": 28,
+      "text": "2 .",
+      "sel": "span.fp-podium__rank"
+    },
+    "minTarget": {
+      "w": 999,
+      "h": 999,
+      "sel": "",
+      "text": ""
+    }
+  }
+]

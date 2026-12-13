@@ -6,6 +6,13 @@
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+/* Die FamilieParty-Bühne füllt den Bildschirm. Die 24 px Polster des
+   Entwicklungsrahmens schoben sie bei 1080 px um 48 px über das Bild. */
+.dev:has(.fp-tv) {
+  min-height: 0;
+  padding: 0;
+}
+
 .dev h1 {
   margin: 0 0 8px;
   font-family: Georgia, serif;
