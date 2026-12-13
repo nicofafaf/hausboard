@@ -7063,3 +7063,14 @@ h1, h2, h3, strong, b {
   font-size: 14px;
   color: rgba(242, 239, 233, 0.62);
 }
+
+/* Runde AV: Beschriftung und Müll-Marke am Handy auf 16 px. */
+@media (max-width: 700px) {
+  .task__area,
+  .task__details,
+  .waste-badge,
+  .stage--detail .task--compact .task__area,
+  .stage--detail .waste-badge {
+    font-size: 16px !important;
+  }
+}

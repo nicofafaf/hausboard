@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import CountUp from "@/components/shell/CountUp";
 import TaskSheet, { type SheetPerson, type SheetTask } from "./TaskSheet";
 import { openSinceLabel } from "@/lib/haushalt/fairness";
+import { shortTitle } from "@/lib/haushalt/shortTitles";
 import {
   FEEL_MS,
   addPoints,
@@ -20,6 +21,8 @@ export interface BoardPerson {
   points: number;
   expectation: number;
   isTop: boolean;
+  /** Steht in der Rotation und hat diese Woche Aufgaben. */
+  inRotation: boolean;
 }
 
 export interface BoardRow extends SheetTask {
@@ -74,7 +77,13 @@ export default function HouseBoard({
   }, []);
 
   const max = Math.max(1, ...people.map((person) => points[person.id] ?? 0));
-  const truth = people.map((person) => `${person.name} ${points[person.id] ?? 0}`).join(", ");
+  const truth = (() => {
+    const named = people.filter((person) => person.inRotation);
+    const others = people.filter((person) => !person.inRotation);
+    const list = named.map((person) => `${person.name} ${points[person.id] ?? 0}`).join(", ");
+    const rest = others.length > 0 ? ` · ${others.length} ohne Aufgabe` : "";
+    return `${list}${rest}`;
+  })();
 
   const finish = (taskId: string, personId: string, gained: number) => {
     setList((current) => current.filter((row) => row.id !== taskId));
@@ -119,7 +128,10 @@ export default function HouseBoard({
 
   const rowContent = (row: BoardRow) => (
     <>
-      <span className="hausrow__title">{row.title}</span>
+      <span className="hausrow__title">
+        <span className="title-full">{row.title}</span>
+        <span className="title-short">{shortTitle(row.id, row.title)}</span>
+      </span>
       <span className="hausrow__meta">
         {row.points > 0 ? (
           <span className="hausrow__points">

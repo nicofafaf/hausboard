@@ -47,43 +47,6 @@ function soonClass(pickup: WastePickup): string {
   return pickup.daysUntil <= 1 ? " is-soon" : "";
 }
 
-/** Eine Müllart: nächster Termin mit Wochentag, danach die folgenden. */
-function WasteRow({ entry }: { entry: WasteEntry }) {
-  const following = entry.upcoming.slice(1, 4);
-  return (
-    <li className={`waste-plan__row waste-tone--${entry.tone}`}>
-      <div className="waste-plan__head">
-        <span className="waste-badge">{entry.short}</span>
-        <h3 className="waste-plan__label">{entry.label}</h3>
-      </div>
-      {entry.next ? (
-        <>
-          <p className={`waste-plan__next${soonClass(entry.next)}`}>
-            {formatLongDate(entry.next.date)}
-            <span className="waste-plan__when">
-              {entry.next.daysUntil === 0
-                ? "heute"
-                : entry.next.daysUntil === 1
-                  ? "morgen"
-                  : `in ${entry.next.daysUntil} Tagen`}
-            </span>
-          </p>
-          {following.length > 0 ? (
-            <p className="waste-plan__more">
-              danach:{" "}
-              {following
-                .map((pickup) => `${weekdayShort(pickup.date)} ${formatDate(pickup.date)}`)
-                .join(" · ")}
-            </p>
-          ) : null}
-        </>
-      ) : (
-        <p className="panel__meta">Kein Termin in den nächsten Wochen.</p>
-      )}
-    </li>
-  );
-}
-
 export default async function WastePage({
   searchParams,
 }: {
@@ -280,13 +243,36 @@ export default async function WastePage({
           <h2 className="panel__title">Müllarten</h2>
           <span className="review__label">nächster Termin</span>
         </div>
-        <ul className="waste-plan">
+        <div className="waste-tiles">
           {view.entries
             .filter((entry) => entry.schedule)
+            .slice(0, 3)
             .map((entry) => (
-              <WasteRow key={entry.kind} entry={entry} />
+              <article
+                key={entry.kind}
+                className={`waste-tile waste-tone--${entry.tone}${
+                  entry.next && entry.next.daysUntil <= 1 ? " is-soon" : ""
+                }`}
+              >
+                <span className="waste-badge">{entry.short}</span>
+                <h3 className="waste-tile__name">{entry.label}</h3>
+                {entry.next ? (
+                  <>
+                    <p className="waste-tile__date">{formatDate(entry.next.date)}</p>
+                    <p className="waste-tile__when">
+                      {entry.next.daysUntil === 0
+                        ? "heute"
+                        : entry.next.daysUntil === 1
+                          ? "morgen"
+                          : `in ${entry.next.daysUntil} Tagen`}
+                    </p>
+                  </>
+                ) : (
+                  <p className="waste-tile__when">kein Termin</p>
+                )}
+              </article>
             ))}
-        </ul>
+        </div>
       </section>
 
       {days.length > 0 ? (

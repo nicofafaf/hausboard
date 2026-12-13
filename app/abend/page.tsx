@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { shortTitle } from "@/lib/haushalt/shortTitles";
 import DetailPage from "@/components/shell/DetailPage";
 import EveningReminderStrip from "@/components/abend/EveningReminderStrip";
 import EveningTvButton from "@/components/abend/EveningTvButton";
@@ -105,7 +106,10 @@ export default async function EveningPage() {
           <ul className="abend__rows">
             {evening.rows.map((row) => (
               <li key={row.id} className={`abendrow${row.overdue ? " is-overdue" : ""}`}>
-                <span className="abendrow__title">{row.title}</span>
+                <span className="abendrow__title">
+                  <span className="title-full">{row.title}</span>
+                  <span className="title-short">{shortTitle(row.id, row.title)}</span>
+                </span>
                 <span className="abendrow__meta">
                   <span className="abendrow__points">
                     {row.points} {row.points === 1 ? "Punkt" : "Punkte"}

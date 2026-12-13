@@ -62,6 +62,9 @@ export default async function HousePage() {
             points: person.points,
             expectation: person.expectation,
             isTop: person.personId === wahrheit.topId,
+            inRotation:
+              snapshot.people.find((entry) => entry.id === person.personId)?.rotationOrder !== null &&
+              snapshot.people.find((entry) => entry.id === person.personId)?.rotationOrder !== undefined,
           }))}
           rows={scored.map(({ task, rank }) => ({
             id: task.id,

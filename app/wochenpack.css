@@ -2127,3 +2127,15 @@
   text-align: right;
   color: rgba(242, 239, 233, 0.8);
 }
+
+/* Runde AV: Rückblick-Texte am Handy auf 16 px. */
+@media (max-width: 700px) {
+  .wreview__done,
+  .wreview__label,
+  .wreview__oldest-title,
+  .wreview__oldest-since,
+  .stage--detail .wreview__done,
+  .stage--detail .wreview__label {
+    font-size: 16px !important;
+  }
+}

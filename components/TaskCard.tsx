@@ -1,5 +1,6 @@
 import HandOverForm from "@/components/haushalt/HandOverForm";
 import TradeForm from "@/components/haushalt/TradeForm";
+import { shortTitle } from "@/lib/haushalt/shortTitles";
 import {
   completeTaskAction,
   redeemJokerAction,
@@ -70,7 +71,10 @@ export default function TaskCard({
             {task.floorLabel ? ` · ${task.floorLabel}` : ""}
           </p>
         ) : null}
-        <h3 className="task__title">{task.title}</h3>
+        <h3 className="task__title">
+          <span className="title-full">{task.title}</span>
+          <span className="title-short">{shortTitle(task.id, task.title)}</span>
+        </h3>
         {showDetails && task.details ? <p className="task__details">{task.details}</p> : null}
         {task.rejectReason ? (
           <p className="task__rework">Nacharbeit: {task.rejectReason}</p>

@@ -6703,3 +6703,205 @@ body:has(.tvrev) {
     font-size: 16px;
   }
 }
+
+/* Runde AV: kurze Namen am Handy, volle Titel ab 700 px. */
+.title-short {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .title-full {
+    display: none;
+  }
+
+  .title-short {
+    display: inline;
+  }
+}
+
+/* Runde AV: drei Kacheln für Rest, Bio, Papier. */
+.waste-tiles {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.waste-tile {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 14px;
+  background: rgba(242, 239, 233, 0.04);
+  color: #f2efe9;
+}
+
+.waste-tile.is-soon {
+  border-color: #c9a227;
+}
+
+.waste-tile__name,
+.waste-tile__date,
+.waste-tile__when {
+  margin: 0;
+  font-size: 16px;
+}
+
+.waste-tile__date,
+.waste-tile__when {
+  color: rgba(242, 239, 233, 0.72);
+}
+
+@media (max-width: 700px) {
+  .waste-tiles {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Runde AV: Startseite am Handy mit 16 px, ohne Einheit auf der Kachel. */
+@media (max-width: 700px) {
+  .start__brand,
+  .start__date,
+  .start__label,
+  .start__itemhint,
+  .start__tvbtn,
+  .start__tvlabel,
+  .strip__title,
+  .strip__cardtitle,
+  .strip__cardmeta {
+    font-size: 16px;
+  }
+
+  .start__unit {
+    display: none;
+  }
+
+  .start__tvrow {
+    overflow-x: auto;
+  }
+}
+
+/* Runde AV: Resttexte am Handy auf 16 px. */
+@media (max-width: 700px) {
+  .task__area,
+  .task__details,
+  .waste-badge,
+  .wreview__done,
+  .wreview__label {
+    font-size: 16px;
+  }
+}
+
+/* Runde AV: Startseite am Handy in der Höhe, damit 16 px hineinpassen. */
+@media (max-width: 700px) {
+  .start__head {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .start__hero {
+    height: 172px;
+  }
+
+  .start__tv {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 4px;
+  }
+
+  .start__tvlabel {
+    width: 100%;
+  }
+
+  .start__tvrow {
+    grid-template-columns: repeat(5, minmax(68px, 1fr));
+    overflow-x: auto;
+  }
+
+  .start__strips {
+    grid-template-rows: auto auto auto;
+    gap: 8px;
+  }
+
+  .strip__card {
+    min-height: 56px;
+  }
+
+  .strip__cardtitle,
+  .strip__cardmeta {
+    white-space: normal;
+  }
+}
+
+/* Runde AV: Streifen am Handy — Punkte neben dem Titel, Karte darunter. */
+@media (max-width: 700px) {
+  .start__hero {
+    height: 128px;
+  }
+
+  .strip {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+
+  .strip__title {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .strip__dots {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+    align-self: center;
+  }
+
+  .strip__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* Runde AV: Startseite — Held 140 px, Streifenkarte ohne zweite Zeile. */
+@media (max-width: 700px) {
+  .start__hero {
+    height: 140px;
+  }
+
+  .strip__cardmeta {
+    display: none;
+  }
+
+  .strip__card {
+    min-height: 56px;
+  }
+
+  .start__strips {
+    gap: 6px;
+  }
+}
+
+/* Runde AV: drei Müllkacheln nebeneinander, Marke links. */
+.waste-tile .waste-badge {
+  justify-self: start;
+}
+
+@media (max-width: 700px) {
+  .waste-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .waste-next__title {
+    flex-wrap: wrap;
+  }
+
+  .waste-next__title h2 {
+    font-size: 22px;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
