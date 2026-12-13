@@ -7552,3 +7552,149 @@ body:has(.fp-tv) {
 .fp-tv > footer {
   display: none;
 }
+
+/* --- Handy: das Menü passt in ein Bild (390×844) ------------------------ */
+
+@media (max-width: 700px) {
+  body:has(.fp-menu) {
+    overflow: hidden;
+  }
+
+  body:has(.fp-menu) .topbar {
+    display: none;
+  }
+
+  body:has(.fp-menu) .shell {
+    padding: 0;
+  }
+
+  /* 844 px: die Bühne des Menüs ist der Bildschirm, die Reiterleiste bleibt. */
+  .fp-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 100vw;
+    height: 100svh;
+    max-height: 100svh;
+    margin: 0;
+    padding: 10px 12px calc(74px + env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+
+  /* Das große Hauptmenü und die Nebenwege weichen dem Start. */
+  .fp-menu__mainmenu,
+  .fp-menu__secondary {
+    display: none;
+  }
+
+  .fp-menu__resume {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 1px solid rgba(201, 162, 39, 0.5);
+    border-radius: 14px;
+    background: rgba(201, 162, 39, 0.08);
+  }
+
+  .fp-menu__resume h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .fp-menu__resume-action {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0 14px;
+  }
+
+  .fp-menu__form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    margin: 0;
+  }
+
+  /* Drei Bereiche, ein Wisch weiter: Modus, Dauer, Spieler. */
+  .fp-menu__steps {
+    display: flex;
+    flex: 1;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    contain: paint;
+  }
+
+  .fp-menu__steps::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fp-menu__section {
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-width: 0;
+    overflow: hidden;
+    padding: 8px 2px;
+    scroll-snap-align: start;
+  }
+
+  /* Ein Wisch weiter: Modus, Dauer, Spieler. */
+  .fp-menu__swipe {
+    flex: 0 0 auto;
+    margin: 0;
+    color: rgba(242, 239, 233, 0.62);
+    font-size: 16px;
+    letter-spacing: 0.04em;
+  }
+
+  .fp-menu__sectionhead {
+    margin-bottom: 6px;
+  }
+
+  .fp-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 8px;
+  }
+
+  .fp-mode {
+    min-height: 64px;
+    padding: 8px 10px;
+  }
+
+  .fp-durations,
+  .fp-players {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .fp-switches {
+    gap: 6px;
+  }
+
+  .fp-menu__start {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  .fp-menu__start a {
+    display: none;
+  }
+
+  .fp-menu__startbutton {
+    width: 100%;
+    min-height: 56px;
+  }
+}

@@ -4,6 +4,7 @@ import AreaRail from "@/components/ui/AreaRail";
 import Welcome from "@/components/ui/Welcome";
 import { createFamiliePartyAction, createWoLiegtWasRoomAction } from "@/lib/gameActions";
 import { getViewer } from "@/lib/auth";
+import { getRoom, runningRooms } from "@/lib/games/runtime";
 import { FAMILIE_PARTY_DURATIONS } from "@/lib/familieparty/logic";
 
 export const dynamic = "force-dynamic";
@@ -19,11 +20,36 @@ export default async function FamiliePartyPage() {
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
   const guest = viewer.kind === "guest";
+  // Eine laufende Runde bleibt erreichbar: Neuladen führt zurück in die Runde,
+  // nicht auf die Startseite und nicht in eine neue Runde.
+  const meId = viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`;
+  const meinRaum =
+    runningRooms(Date.now(), "familieparty")
+      .map((entry) => getRoom(entry.code))
+      .find((room) => room?.players.some((player) => player.id === meId)) ?? null;
 
   return (
     <main className="fp-menu">
-      <FamiliePartyMainMenu />
+      {meinRaum ? (
+        <section className="fp-menu__resume" aria-labelledby="fp-resume-title">
+          <div>
+            <p className="fp-menu__kicker">Deine Runde läuft weiter</p>
+            <h2 id="fp-resume-title">
+              {meinRaum.phase === "lobby" ? "Lobby" : `Runde ${meinRaum.round}`} · Code{" "}
+              {meinRaum.code}
+            </h2>
+          </div>
+          <Link className="btn fp-menu__resume-action" href={`/spiele/familieparty/${meinRaum.code}`}>
+            Weiter spielen
+          </Link>
+        </section>
+      ) : null}
 
+      <div className="fp-menu__mainmenu">
+        <FamiliePartyMainMenu />
+      </div>
+
+      <div className="fp-menu__secondary">
       <section
         className="fp-menu__practice"
         id="fp-uebung"
@@ -60,6 +86,7 @@ export default async function FamiliePartyPage() {
           </form>
         </div>
       </section>
+      </div>
 
       {guest ? (
         <section className="fp-menu__guest" id="fp-start" style={{ scrollMarginTop: 84 }}>
@@ -76,6 +103,8 @@ export default async function FamiliePartyPage() {
           id="fp-start"
           style={{ scrollMarginTop: 84 }}
         >
+          <p className="fp-menu__swipe">Wischen: 1 Modus · 2 Dauer · 3 Spieler</p>
+          <div className="fp-menu__steps">
           <section className="fp-menu__section" aria-labelledby="fp-mode-title">
             <div className="fp-menu__sectionhead">
               <p className="fp-menu__step">1</p>
@@ -196,6 +225,7 @@ export default async function FamiliePartyPage() {
               </label>
             </div>
           </section>
+          </div>
 
           <div className="fp-menu__start">
             <button type="submit" className="btn fp-menu__startbutton">
