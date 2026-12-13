@@ -1,0 +1,13 @@
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox"], env: { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" } });
+const context = await browser.newContext({ storageState: "tmp/am-live-state.json", viewport: { width: 1920, height: 1080 } });
+const page = await context.newPage();
+const hits = [];
+page.on("response", (r) => { if (r.url().includes("/api/")) hits.push(r.url().replace("https://hausnsu.de", "") + " " + r.status()); });
+await page.goto("https://hausnsu.de/tv/buehne", { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(6000);
+console.log("URL", page.url());
+console.log("TVH", await page.evaluate(() => document.querySelectorAll(".tvh").length));
+console.log("NAMES", await page.evaluate(() => [...document.querySelectorAll(".tvh__name")].map((n) => n.textContent.trim()).join(",")));
+console.log("API", JSON.stringify(hits.slice(0, 6)), "count", hits.filter((h) => h.includes("haushalt")).length);
+await browser.close();

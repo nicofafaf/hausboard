@@ -1,0 +1,17 @@
+import { chromium } from "playwright-core";
+const B = "http://127.0.0.1:3008";
+const b = await chromium.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox"], env: { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" } });
+const dev = await b.newContext({ viewport: { width: 1200, height: 900 } });
+const dp = await dev.newPage();
+await dp.goto(`${B}/dev/familieparty?neu=1&spieler=2&lobby=1`, { waitUntil: "domcontentloaded" });
+await dp.waitForTimeout(1500);
+const code = await dp.evaluate(() => (document.body.innerText.match(/Raum\s*(\d{4,6})/i) || [])[1]);
+console.log("code", code);
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const p = await ctx.newPage();
+await p.goto(`${B}/bereich/spiele?code=${code}`, { waitUntil: "domcontentloaded" });
+await p.waitForTimeout(2500);
+console.log("inputs", await p.evaluate(() => [...document.querySelectorAll("input")].map((n) => n.name + ":" + n.type)));
+console.log("buttons", await p.evaluate(() => [...document.querySelectorAll("button")].map((n) => (n.textContent || "").trim().slice(0, 20))));
+await p.screenshot({ path: "/tmp/be-guest.png" });
+await b.close();

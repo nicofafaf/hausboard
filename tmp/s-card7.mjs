@@ -1,0 +1,31 @@
+import { chromium } from 'playwright-core';
+const BASE = 'http://127.0.0.1:3008';
+const OUT = 'screenshots/runde-s';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const b = await chromium.launch({ executablePath: '/tmp/chromium', args: ['--no-sandbox','--disable-dev-shm-usage'], env: { ...process.env, LD_LIBRARY_PATH: '/tmp/playlibs/lib', FONTCONFIG_PATH: '/tmp/spfonts' } });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+const p = await ctx.newPage();
+await p.goto(BASE, { waitUntil: 'domcontentloaded' });
+await p.getByRole('button', { name: 'Ziffer 1', exact: true }).waitFor({ state: 'visible', timeout: 20000 });
+for (const d of '28660') { await p.getByRole('button', { name: `Ziffer ${d}`, exact: true }).first().click(); await sleep(120); }
+await p.getByRole('button', { name: 'Code bestätigen', exact: true }).first().click();
+await sleep(2200);
+await p.goto(`${BASE}/packs`, { waitUntil: 'domcontentloaded' });
+await sleep(1500);
+const code = await p.locator('.packs__tv strong').first().innerText();
+const tv = await ctx.newPage();
+await tv.setViewportSize({ width: 1920, height: 1080 });
+await tv.goto(`${BASE}/packs/tv?code=${code}`, { waitUntil: 'domcontentloaded' });
+await sleep(1200);
+await p.getByRole('button', { name: /aufreißen/ }).click();
+await p.getByRole('button', { name: 'Sieben Karten ansehen' }).waitFor({ state: 'visible', timeout: 20000 });
+await p.getByRole('button', { name: 'Sieben Karten ansehen' }).click();
+await sleep(7600);
+console.log('titel', await p.locator('.reveal__title').innerText());
+await p.screenshot({ path: `${OUT}/390-karte7.png` });
+await tv.screenshot({ path: `${OUT}/tv-karte-1920.png` });
+console.log('tv1920', JSON.stringify(await tv.evaluate(() => {
+  const q = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return { px: parseFloat(getComputedStyle(el).fontSize), y: Math.round(r.y), h: Math.round(r.height), text: (el.textContent ?? '').trim().slice(0, 24) }; };
+  return { title: q('.packtv__title'), tier: q('.packtv__drawtier'), name: q('.packtv__drawname'), stage: q('.packtv__drawstage'), flag: q('.packtv__drawflag'), card: q('.packtv__drawcard'), scroll: document.documentElement.scrollHeight > window.innerHeight + 1 };
+})));
+await b.close();

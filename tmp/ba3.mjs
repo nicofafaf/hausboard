@@ -1,0 +1,17 @@
+import { chromium } from "playwright-core";
+const B = "http://127.0.0.1:3008"; const code = "053235";
+const b = await chromium.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox"], env: { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" } });
+const errs = [];
+const mk = async (state, viewport) => { const c = await b.newContext({ storageState: state, viewport, deviceScaleFactor: viewport.width < 800 ? 2 : 1, isMobile: viewport.width < 800, hasTouch: viewport.width < 800 }); const p = await c.newPage(); p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text())); return p; };
+const tv = await mk("tmp/ba-a.json", { width: 1920, height: 1080 });
+await tv.goto(`${B}/familieparty/spiel/tv?code=${code}`, { waitUntil: "networkidle" }); await tv.waitForTimeout(2500);
+await tv.screenshot({ path: "screenshots/runde-ba/tv-08-brett.png" });
+console.log("TV", (await tv.locator("body").innerText()).slice(0, 500).replace(/\n+/g, " | "));
+const guest = await mk("tmp/ba-b.json", { width: 390, height: 844 });
+await guest.goto(`${B}/spiele/familieparty/${code}`, { waitUntil: "networkidle" }); await guest.waitForTimeout(2000);
+await guest.screenshot({ path: "screenshots/runde-ba/handy-08-gast-lobby.png" });
+console.log("GAST", (await guest.locator("body").innerText()).slice(0, 500).replace(/\n+/g, " | "));
+const st = await (await fetch(`${B}/api/spiele/${code}/state`)).json();
+console.log("STATE", JSON.stringify({ phase: st.phase, round: st.round, turn: st.familieparty?.turnId, mg: st.familieparty?.minigame?.status }));
+console.log("errors", JSON.stringify(errs.slice(0, 5)));
+await b.close();

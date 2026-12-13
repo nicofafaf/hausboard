@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const b = await chromium.launch({ executablePath: '/tmp/chromium', args: ['--no-sandbox','--disable-dev-shm-usage'], env: { ...process.env, LD_LIBRARY_PATH: '/tmp/playlibs/lib', FONTCONFIG_PATH: '/tmp/spfonts' } });
+const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+await p.goto('https://hausnsu.de/?fehler=code', { waitUntil: 'domcontentloaded' });
+await sleep(1500);
+console.log((await p.locator('body').innerText()).slice(0, 900));
+console.log('buttons', await p.getByRole('button').allInnerTexts());
+console.log('inputs', await p.locator('input').count());
+await p.screenshot({ path: 'screenshots/runde-r/00-login.png' });
+await b.close();

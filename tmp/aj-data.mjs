@@ -1,0 +1,10 @@
+import { PrismaClient } from "@prisma/client";
+const prisma = new PrismaClient();
+const tasks = await prisma.task.findMany({ where: { archivedAt: null, deletedAt: null }, select: { id: true, title: true, rhythm: true, scope: true, assigneeId: true, owners: { select: { personId: true } } } });
+const byRhythm = {};
+for (const t of tasks) byRhythm[t.rhythm] = (byRhythm[t.rhythm] ?? 0) + 1;
+console.log("TASKS", tasks.length, JSON.stringify(byRhythm));
+console.log("MIT_ASSIGNEE", tasks.filter((t) => t.assigneeId).length);
+console.log("PRIVAT", tasks.filter((t) => t.scope === "PRIVATE").length);
+console.log("BEISPIELE", JSON.stringify(tasks.slice(0, 6).map((t) => ({ t: t.title.slice(0, 22), r: t.rhythm, a: t.assigneeId, o: t.owners.length }))));
+await prisma.$disconnect();

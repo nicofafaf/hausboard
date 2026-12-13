@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import { chromium } from 'playwright-core';
+const token=JSON.parse(fs.readFileSync('/tmp/runde-f-session.json','utf8')).token;
+const browser=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:390,height:844}}); await context.addCookies([{name:'hausboard_session',value:token,domain:'127.0.0.1',path:'/'}]);
+const page=await context.newPage(); const errs=[]; page.on('pageerror',e=>errs.push(String(e)));
+const res=await page.goto('http://127.0.0.1:3006/haus/kueche',{waitUntil:'networkidle'}); await page.waitForTimeout(400);
+console.log('status',res.status(),'url',page.url(),'errs',errs);
+console.log('last labels',await page.locator('text=/zuletzt/i').allTextContents());
+await page.screenshot({path:'screenshots/runde-h/kueche-390.png',fullPage:true});
+await browser.close();

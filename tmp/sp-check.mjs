@@ -1,0 +1,21 @@
+import { chromium } from "playwright-core";
+import { readFileSync } from "node:fs";
+const s = readFileSync("app/globals.css", "utf8");
+const block = s.slice(s.indexOf("/* Runde AW: Spiele-Bühne am Handy"));
+const b = await chromium.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox"], env: { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" } });
+const shot = async (w, h, path, inject) => {
+  const c = await b.newContext({ storageState: "tmp/local-state.json", viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: w < 700, hasTouch: w < 700 });
+  const p = await c.newPage();
+  await p.goto("http://127.0.0.1:3008" + path, { waitUntil: "networkidle" });
+  if (inject) await p.addStyleTag({ content: block });
+  await p.waitForTimeout(400);
+  const m = await p.evaluate(() => ({ sh: document.scrollingElement.scrollHeight, sw: document.scrollingElement.scrollWidth, stage: Math.round(document.querySelector(".stage")?.getBoundingClientRect().height ?? 0), taglines: [...document.querySelectorAll(".stage__tagline")].filter((e) => getComputedStyle(e).display !== "none").length }));
+  await c.close();
+  return m;
+};
+const heuteA = await shot(390, 844, "/", false);
+const heuteB = await shot(390, 844, "/", true);
+const tvA = await shot(1280, 720, "/bereich/spiele", false);
+const tvB = await shot(1280, 720, "/bereich/spiele", true);
+console.log(JSON.stringify({ heuteA, heuteB, tvA, tvB }));
+await b.close();

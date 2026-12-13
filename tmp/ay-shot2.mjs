@@ -1,0 +1,12 @@
+import { chromium } from "playwright-core";
+const b = await chromium.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox"], env: { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" } });
+const c = await b.newContext({ storageState: "tmp/local-state.json", viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+const p = await c.newPage();
+await p.goto("http://127.0.0.1:3008/essen", { waitUntil: "networkidle" });
+await p.waitForTimeout(900);
+await p.click('button[aria-label="Duell"]');
+await p.waitForTimeout(700);
+const info = await p.evaluate(() => ({ h: document.scrollingElement.scrollHeight, w: document.scrollingElement.scrollWidth, text: document.querySelector(".essenpager, [class*=pager]")?.className ?? "" }));
+console.log(JSON.stringify(info));
+await p.screenshot({ path: "screenshots/runde-ay/_essen-duell-390.png" });
+await b.close();

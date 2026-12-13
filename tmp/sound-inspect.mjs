@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import { chromium } from 'playwright-core';
+const { token } = JSON.parse(fs.readFileSync('/tmp/runde-f-session.json','utf8'));
+const browser = await chromium.launch({ executablePath: '/tmp/chromium', args: ['--no-sandbox'] });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+await context.addCookies([{ name: 'hausboard_session', value: token, domain: '127.0.0.1', path: '/' }]);
+const page = await context.newPage();
+await page.goto('http://127.0.0.1:3006/essen/kisten/alltag', { waitUntil: 'networkidle' });
+console.log(await page.evaluate(() => ({ text: document.body.innerText.slice(0,1000), buttons: [...document.querySelectorAll('button,a')].map(el => ({tag:el.tagName,text:el.textContent?.trim(),cls:el.className})).filter(x=>x.text) })));
+await page.screenshot({ path: 'screenshots/runde-f/kiste-before-390.png' });
+await browser.close();

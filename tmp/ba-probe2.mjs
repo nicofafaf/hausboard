@@ -1,0 +1,11 @@
+import { chromium } from "playwright-core";
+const B = "http://127.0.0.1:3008"; const code = "053235";
+const b = await chromium.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox"], env: { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" } });
+const c = await b.newContext({ storageState: "tmp/ba-b.json", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const p = await c.newPage();
+await p.goto(`${B}/spiele/familieparty/${code}`, { waitUntil: "networkidle" });
+await p.waitForTimeout(2500);
+console.log("TEXT", (await p.locator("body").innerText()).replace(/\n+/g, " | ").slice(0, 700));
+console.log("VISBTN", JSON.stringify(await p.locator("button:visible").evaluateAll((els) => els.map((e) => ({ t: e.textContent.trim().slice(0, 28), c: e.className.slice(0, 30), r: Math.round(e.getBoundingClientRect().top), h: Math.round(e.getBoundingClientRect().height) })))));
+await p.screenshot({ path: "screenshots/runde-ba/probe-feld-selina.png" });
+await b.close();

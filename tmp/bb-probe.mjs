@@ -1,0 +1,16 @@
+import { chromium } from "playwright-core";
+const B = "http://127.0.0.1:3008"; const code = "224082";
+const b = await chromium.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox"], env: { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" } });
+const c = await b.newContext({ storageState: "tmp/ba-a.json", viewport: { width: 1920, height: 1080 } });
+const tv = await c.newPage();
+await tv.goto(`${B}/familieparty/spiel/tv?code=${code}`, { waitUntil: "networkidle" });
+await tv.waitForTimeout(2000);
+console.log("ATTR", JSON.stringify(await tv.evaluate(() => { const m = document.querySelector("main"); return { view: m?.getAttribute("data-view"), live: m?.getAttribute("data-live"), cls: m?.className.slice(0, 40) }; })));
+console.log("SMALL", JSON.stringify(await tv.evaluate(() => { const vis = (el) => { const s = getComputedStyle(el); const r = el.getBoundingClientRect(); return s.display !== "none" && r.width > 0 && r.height > 0; }; return [...document.querySelectorAll("body *")].filter(vis).filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((el) => ({ f: parseFloat(getComputedStyle(el).fontSize), t: el.textContent.trim().slice(0, 14), c: (el.className || "").toString().slice(0, 28) })).sort((a, b) => a.f - b.f).slice(0, 6); })));
+const c2 = await b.newContext({ storageState: "tmp/ba-a.json", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const pad = await c2.newPage();
+await pad.goto(`${B}/familieparty/spiel?code=${code}&szene=raum`, { waitUntil: "networkidle" });
+await pad.waitForTimeout(2500);
+console.log("PAD", (await pad.locator("body").innerText()).replace(/\n+/g, " | ").slice(0, 260));
+console.log("DOM", JSON.stringify(await pad.evaluate(() => ({ scene: document.querySelector("main")?.getAttribute("data-scene"), view: document.querySelector("main")?.getAttribute("data-view"), pads: document.querySelectorAll("[class*=fp-pad]").length, rolls: document.querySelectorAll(".fp-pad__roll-button").length, live: document.querySelector("[class*=livePad]") ? getComputedStyle(document.querySelector("[class*=livePad]")).display : null }))));
+await b.close();

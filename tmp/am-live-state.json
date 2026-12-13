@@ -1,0 +1,15 @@
+{
+  "cookies": [
+    {
+      "name": "hausboard_session",
+      "value": "pEcx96t1rWIQmcynbbbpkvvUXgiGK6GNYhYaX0H2uHc",
+      "domain": "hausnsu.de",
+      "path": "/",
+      "expires": 1799713816.764,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

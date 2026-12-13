@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const browser = await chromium.launch({ executablePath: '/tmp/chromium', args: ['--no-sandbox','--disable-dev-shm-usage'], env: { ...process.env, LD_LIBRARY_PATH: '/tmp/playlibs/lib', FONTCONFIG_PATH: '/tmp/spfonts' } });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+page.on('console', (m) => console.log('console', m.type(), m.text().slice(0, 300)));
+page.on('pageerror', (e) => console.log('pageerror', String(e.stack).slice(0, 600)));
+await page.goto('http://127.0.0.1:3008/packs/tv?code=' + (process.argv[2] ?? '7744'), { waitUntil: 'domcontentloaded' });
+await sleep(2500);
+console.log('body', (await page.locator('body').innerText()).slice(0, 200));
+await browser.close();

@@ -1,0 +1,18 @@
+import { chromium } from 'playwright-core';
+import { PrismaClient } from '@prisma/client';
+const p = new PrismaClient();
+const browser=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:390,height:844}});
+const page=await context.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(String(e)));
+await page.goto('http://127.0.0.1:3006/?abgemeldet=1',{waitUntil:'networkidle'});
+for (const digit of '13579') await page.getByRole('button',{name:`Ziffer ${digit}`}).click();
+await page.getByRole('button',{name:'Code bestätigen'}).click(); await page.waitForTimeout(1500);
+const c1=(await context.cookies()).find(c=>c.name==='hausboard_session');
+const s1=(await p.session.findMany({where:{personId:'runde-h-login'}}))[0];
+console.log('login',page.url(),'cookieDays',c1&&(c1.expires-Date.now()/1000)/86400,'dbDays',s1&&(s1.expiresAt-s1.createdAt)/86400000);
+await page.goto('http://127.0.0.1:3006/einstellungen',{waitUntil:'networkidle'});
+const account=page.locator('.settings-actions--account');
+console.log('account buttons',await account.getByRole('button').allTextContents());
+await account.getByRole('button',{name:'Abmelden',exact:true}).click(); await page.waitForTimeout(1200);
+console.log('logout',page.url(),'cookie',(await context.cookies()).find(c=>c.name==='hausboard_session')??null,'sessions',await p.session.count({where:{personId:'runde-h-login'}}),'errors',errors);
+await browser.close(); await p.$disconnect();

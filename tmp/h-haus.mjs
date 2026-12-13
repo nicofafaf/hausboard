@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import { chromium } from 'playwright-core';
+import { PrismaClient } from '@prisma/client';
+const p = new PrismaClient();
+const token=JSON.parse(fs.readFileSync('/tmp/runde-f-session.json','utf8')).token;
+const browser=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:390,height:844}}); await context.addCookies([{name:'hausboard_session',value:token,domain:'127.0.0.1',path:'/'}]);
+const page=await context.newPage(); const errs=[]; page.on('pageerror',e=>errs.push(String(e)));
+await page.goto('http://127.0.0.1:3006/haus',{waitUntil:'networkidle'}); await page.waitForTimeout(400);
+await page.getByRole('button',{name:/Aufgabe/}).first().click(); await page.waitForTimeout(200);
+const title='Runde H Haus Test';
+// template click fills fields
+const chip=page.locator('.quick__chip').first();
+console.log('first chip',await chip.textContent());
+await chip.click();
+console.log('filled title',await page.locator('.quick__field input[name=title]').inputValue(),'points',await page.locator('.quick__field input[name=points]').inputValue());
+await page.locator('.quick__field input[name=title]').fill(title);
+await page.locator('.quick__field input[name=points]').fill('6');
+await page.getByRole('button',{name:'Anlegen'}).click(); await page.waitForTimeout(1500);
+const task=await p.task.findFirst({where:{title},select:{id:true,scope:true,assigneeId:true,points:true,deletedAt:true}});
+console.log('haus create',page.url(),task,'errs',errs);
+await page.screenshot({path:'screenshots/runde-h/haus-quick-390.png',fullPage:true});
+if(task) await p.task.delete({where:{id:task.id}});
+await browser.close(); await p.$disconnect();

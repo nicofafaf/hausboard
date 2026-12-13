@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import { chromium } from 'playwright-core';
+const token=JSON.parse(fs.readFileSync('/tmp/runde-f-session.json','utf8')).token;
+const browser=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:390,height:844}}); await context.addCookies([{name:'hausboard_session',value:token,domain:'127.0.0.1',path:'/'}]);
+const page=await context.newPage(); await page.goto('http://127.0.0.1:3006/verwaltung',{waitUntil:'networkidle'});
+const row=page.locator('li.manage__task',{hasText:'Runde H Testaufgabe'}).first();
+console.log('visible',await row.isVisible(),'html', (await row.innerHTML()).slice(0,1000));
+console.log('body text has', (await page.locator('body').innerText()).includes('Runde H Testaufgabe'));
+await page.screenshot({path:'screenshots/runde-h/verwaltung-390.png',fullPage:true});
+await browser.close();

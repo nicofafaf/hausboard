@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import { chromium } from 'playwright-core';
+const token=JSON.parse(fs.readFileSync('/tmp/runde-f-session.json','utf8')).token;
+const browser=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:1280,height:720}});
+await context.addCookies([{name:'hausboard_session',value:token,domain:'127.0.0.1',path:'/'}]);
+const page=await context.newPage();
+page.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url())});
+page.on('requestfailed',r=>console.log('FAIL',r.url(),r.failure()?.errorText));
+await page.goto('http://127.0.0.1:3007/woche',{waitUntil:'networkidle'});
+await page.waitForTimeout(2000);
+const html=await page.content();
+console.log('has wtv html',html.includes('wtv'), 'has WeekViewSwitch',html.includes('WeekViewSwitch'), 'len',html.length);
+console.log(await page.evaluate(()=>({next:typeof window.next, react:!!window.React, bodyClass:document.body.className, scripts:[...document.scripts].map(s=>s.src).filter(Boolean).slice(-5)})));
+await browser.close();

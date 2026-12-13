@@ -1,0 +1,25 @@
+import { chromium } from "playwright-core";
+import { readFileSync, mkdirSync } from "node:fs";
+const css = readFileSync("app/globals.css", "utf8").split("/* Runde AW: Spiele-Bühne am Handy")[1];
+const block = "@media (max-width: 700px) {" + css.split("@media (max-width: 700px) {").slice(1).join("@media (max-width: 700px) {");
+mkdirSync("screenshots/runde-aw", { recursive: true });
+const b = await chromium.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox"], env: { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" } });
+const c = await b.newContext({ storageState: "tmp/local-state.json", viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const p = await c.newPage();
+const errors = [];
+p.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 60)); });
+await p.goto("http://127.0.0.1:3008/bereich/spiele", { waitUntil: "networkidle" });
+await p.addStyleTag({ content: block });
+await p.waitForTimeout(500);
+const out = await p.evaluate(() => {
+  const vis = (el) => { const s = getComputedStyle(el); const r = el.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && r.width > 0 && r.height > 0; };
+  const fonts = [...document.querySelectorAll("*")].filter(vis).filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((el) => ({ f: parseFloat(getComputedStyle(el).fontSize), t: el.textContent.trim().slice(0, 20), cls: (el.className || "").toString().slice(0, 26) }));
+  fonts.sort((a, b) => a.f - b.f);
+  const cards = [...document.querySelectorAll(".stage__slot")].map((el) => { const r = el.querySelector("a, .stage__card").getBoundingClientRect(); return { id: el.dataset.card, w: Math.round(r.width), h: Math.round(r.height) }; });
+  const clipped = [...document.querySelectorAll(".stage__title, .stagepage__tile-title, .stagepage__tile-kicker")].filter(vis).filter((el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1).length;
+  return { scrollH: document.scrollingElement.scrollHeight, scrollW: document.scrollingElement.scrollWidth, innerW: innerWidth, minFont: fonts[0]?.f, minText: fonts[0]?.t, minCls: fonts[0]?.cls, cards, clipped, clippedList: [...document.querySelectorAll(".stage__title, .stagepage__tile-title, .stagepage__tile-kicker, .stagepage__tile")].filter(vis).filter((el) => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1).map((el) => ({ cls: (el.className || "").toString().slice(0, 26), t: el.textContent.trim().slice(0, 24), sw: el.scrollWidth, cw: el.clientWidth, sh: el.scrollHeight, ch: el.clientHeight })), taglinesHidden: [...document.querySelectorAll(".stage__tagline")].every((e) => getComputedStyle(e).display === "none") };
+});
+await p.screenshot({ path: "screenshots/runde-aw/spiele-390-probe.png" });
+await p.screenshot({ path: "screenshots/runde-aw/spiele-390-full-probe.png", fullPage: true });
+console.log(JSON.stringify({ ...out, errors: errors.length }));
+await b.close();

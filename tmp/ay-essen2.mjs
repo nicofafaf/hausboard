@@ -1,0 +1,12 @@
+import { chromium } from "playwright-core";
+const b = await chromium.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox"], env: { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" } });
+const c = await b.newContext({ storageState: "tmp/local-state.json", viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+const p = await c.newPage();
+await p.goto("http://127.0.0.1:3008/essen", { waitUntil: "networkidle" });
+await p.waitForTimeout(900);
+const btns = await p.$$("button[aria-label]");
+for (const btn of btns) console.log(await btn.getAttribute("aria-label"));
+const second = btns.find ? null : null;
+const labels = await p.evaluate(() => [...document.querySelectorAll("button")].map((el) => el.getAttribute("aria-label") || el.className).slice(0, 12));
+console.log(JSON.stringify(labels));
+await b.close();

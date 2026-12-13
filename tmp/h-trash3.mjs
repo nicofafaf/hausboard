@@ -1,0 +1,20 @@
+import fs from 'node:fs';
+import { chromium } from 'playwright-core';
+import { PrismaClient } from '@prisma/client';
+import { softDeleteTask } from '../lib/trashData.ts';
+const p = new PrismaClient();
+const title='Runde H Testaufgabe';
+const task=await p.task.findFirst({where:{title}});
+if(!task) throw new Error('task missing');
+await softDeleteTask(task.id);
+console.log('deletedAt set',await p.task.findFirst({where:{id:task.id},select:{deletedAt:true}}));
+const token=JSON.parse(fs.readFileSync('/tmp/runde-f-session.json','utf8')).token;
+const browser=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:390,height:844}}); await context.addCookies([{name:'hausboard_session',value:token,domain:'127.0.0.1',path:'/'}]);
+const page=await context.newPage(); await page.goto('http://127.0.0.1:3006/papierkorb',{waitUntil:'networkidle'}); await page.waitForTimeout(400);
+console.log('trash rows',await page.locator('li.paper__row',{hasText:title}).count());
+await page.screenshot({path:'screenshots/runde-h/trash-390.png',fullPage:true});
+const row=page.locator('li.paper__row',{hasText:title}).first();
+if(await row.count()){ await row.getByRole('button',{name:'Zurückholen'}).click(); await page.waitForTimeout(1000); }
+console.log('after restore',await p.task.findFirst({where:{id:task.id},select:{deletedAt:true}}));
+await browser.close(); await p.$disconnect();

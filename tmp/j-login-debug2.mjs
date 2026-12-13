@@ -1,0 +1,12 @@
+import { chromium } from 'playwright-core';
+const b=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox'],env:{...process.env,LD_LIBRARY_PATH:'/tmp/playlibs/lib',FONTCONFIG_PATH:'/tmp/spfonts'}});
+const p=await b.newPage({viewport:{width:390,height:844}});
+await p.goto('http://127.0.0.1:3007',{waitUntil:'networkidle'});
+await new Promise(r=>setTimeout(r,2500));
+const btn=p.getByRole('button',{name:'Ziffer 2',exact:true});
+console.log('count',await btn.count(),'enabled',await btn.isEnabled());
+await btn.click();
+await new Promise(r=>setTimeout(r,800));
+console.log((await p.locator('body').innerText()).slice(0,300));
+await p.screenshot({path:'screenshots/runde-j/debug-login2.png'});
+await b.close();

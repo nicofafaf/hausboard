@@ -1,0 +1,23 @@
+import fs from 'node:fs';
+import { chromium } from 'playwright-core';
+const admin=JSON.parse(fs.readFileSync('/tmp/runde-f-session.json','utf8'));
+const b=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox']});
+const c=await b.newContext({viewport:{width:1280,height:720}}); await c.addCookies([{name:'hausboard_session',value:admin.token,domain:'127.0.0.1',path:'/'}]);
+const page=await c.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(String(e))); page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+await page.goto('http://127.0.0.1:3006/familieparty',{waitUntil:'networkidle'}); await page.waitForTimeout(500);
+console.log('url',page.url(),'title',await page.title(),'errors',errors);
+console.log('buttons',await page.getByRole('button').allTextContents());
+console.log('links',(await page.getByRole('link').allTextContents()).slice(0,20));
+await page.screenshot({path:'screenshots/runde-i/menu-tv.png',fullPage:true});
+await page.getByRole('link',{name:/Partie starten/}).click(); await page.waitForTimeout(300);
+// choose 15 min, 3 players, flott
+await page.locator('input[name=duration][value="15"]').check();
+await page.locator('input[name=players][value="3"]').check();
+await page.locator('input[name=tempo]').check();
+console.log('start buttons',await page.getByRole('button').allTextContents());
+await page.getByRole('button',{name:'FamilieParty starten'}).click(); await page.waitForTimeout(1500);
+console.log('after start',page.url(),'errors',errors);
+await page.screenshot({path:'screenshots/runde-i/host-lobby.png',fullPage:true});
+const code=(page.url().match(/familieparty\/(\d+)/)||[])[1]; console.log('code',code);
+if(code) fs.writeFileSync('/tmp/runde-i-room.json',JSON.stringify({code}));
+await b.close();

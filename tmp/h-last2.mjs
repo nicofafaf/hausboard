@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import { chromium } from 'playwright-core';
+const token=JSON.parse(fs.readFileSync('/tmp/runde-f-session.json','utf8')).token;
+const browser=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:390,height:844}}); await context.addCookies([{name:'hausboard_session',value:token,domain:'127.0.0.1',path:'/'}]);
+const page=await context.newPage(); await page.goto('http://127.0.0.1:3006/haus/kueche',{waitUntil:'networkidle'});
+const card=page.locator('article, li, .task').filter({hasText:'Große Küchenreinigung'}).first();
+await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(200);
+console.log('card text', (await card.innerText()).slice(0,300));
+await page.screenshot({path:'screenshots/runde-h/kueche-zuletzt-390.png'});
+await browser.close();

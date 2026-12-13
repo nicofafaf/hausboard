@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const BASE='http://127.0.0.1:3007';
+const browser=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox','--disable-dev-shm-usage'],env:{...process.env,LD_LIBRARY_PATH:'/tmp/playlibs/lib',FONTCONFIG_PATH:'/tmp/spfonts'}});
+const p=await browser.newPage({viewport:{width:1280,height:720}});
+await p.goto(BASE,{waitUntil:'domcontentloaded'});
+await p.waitForTimeout(800);
+for (const d of '28660') await p.getByRole('button',{name:`Ziffer ${d}`,exact:true}).click();
+await p.getByRole('button',{name:'Code bestätigen',exact:true}).click();
+await p.waitForURL(/neu=1/,{timeout:15000});
+await p.goto(`${BASE}/familieparty/spiel`,{waitUntil:'domcontentloaded'});
+await p.waitForTimeout(1000);
+await p.getByRole('button',{name:/^Partie starten/}).first().click();
+await p.waitForTimeout(1000);
+console.log((await p.locator('body').innerText()).slice(-1200));
+console.log('buttons', await p.locator('button').allInnerTexts());
+await p.screenshot({path:'screenshots/runde-l/00-setup.png'});
+await browser.close();

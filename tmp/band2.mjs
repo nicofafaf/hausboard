@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import { chromium } from 'playwright-core';
+const { token } = JSON.parse(fs.readFileSync('/tmp/runde-f-session.json','utf8'));
+const browser = await chromium.launch({ executablePath: '/tmp/chromium', args: ['--no-sandbox'] });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+await context.addCookies([{ name: 'hausboard_session', value: token, domain: '127.0.0.1', path: '/' }]);
+const page = await context.newPage();
+await page.goto('http://127.0.0.1:3006/essen', { waitUntil: 'networkidle' });
+const read=()=>page.evaluate(()=>[...document.querySelectorAll('.essband__day')].map(el=>({day:el.dataset.day,text:el.innerText.split('\n').slice(2,3)[0]})));
+console.log('before', await read());
+await page.locator('.essband__day[data-day="0"]').click();
+await page.locator('.essband__day[data-day="2"]').click();
+await page.waitForTimeout(2500);
+console.log('after', await read());
+await browser.close();

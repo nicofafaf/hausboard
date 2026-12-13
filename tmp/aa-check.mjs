@@ -1,0 +1,16 @@
+import { PrismaClient } from '@prisma/client';
+const p = new PrismaClient();
+const tasks = await p.task.findMany({ where: { archivedAt: null, deletedAt: null } });
+const byPoints = {};
+for (const t of tasks) byPoints[t.points] = (byPoints[t.points] ?? 0) + 1;
+const comps = await p.taskCompletion.findMany();
+const cBy = {};
+for (const c of comps) cBy[c.points] = (cBy[c.points] ?? 0) + 1;
+const templates = await p.taskTemplate.findMany();
+console.log('Task-Punkte', byPoints);
+console.log('Completion-Punkte', cBy, 'n=', comps.length);
+console.log('Vorlagen', templates.map(t => `${t.title}:${t.points}`));
+console.log('Summe Erledigungen', comps.reduce((s,c)=>s+c.points,0));
+const shared = tasks.filter(t => t.scope === 'SHARED');
+console.log('Summe offene Aufgabenpunkte (alle)', shared.reduce((s,t)=>s+t.points,0));
+await p.$disconnect();

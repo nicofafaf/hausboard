@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import { chromium } from 'playwright-core';
+const token=JSON.parse(fs.readFileSync('/tmp/runde-f-session.json','utf8')).token;
+const browser=await chromium.launch({executablePath:'/tmp/chromium',args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:1280,height:720}});
+await context.addCookies([{name:'hausboard_session',value:token,domain:'127.0.0.1',path:'/'}]);
+const page=await context.newPage();
+page.on('console',m=>console.log('console',m.type(),m.text())); page.on('pageerror',e=>console.log('pageerror',String(e)));
+await page.goto('http://127.0.0.1:3007/woche',{waitUntil:'networkidle'});
+await page.waitForTimeout(2500);
+console.log(await page.evaluate(()=>({mq:matchMedia('(min-width: 1000px)').matches, wtv:!!document.querySelector('.wtv'), detail:!!document.querySelector('.detail__main'), scripts:[...document.scripts].length})));
+await page.screenshot({path:'screenshots/runde-g/wcheck.png'});
+await browser.close();

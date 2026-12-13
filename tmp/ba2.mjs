@@ -1,0 +1,44 @@
+import fs from "node:fs";
+import { chromium } from "playwright-core";
+const B = "http://127.0.0.1:3008";
+const code = fs.readFileSync("/tmp/ba-code.json", "utf8").match(/\d{6}/)[0];
+const b = await chromium.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox"], env: { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" } });
+const errs = [];
+const mk = async (state, viewport) => {
+  const c = await b.newContext({ storageState: state, viewport, deviceScaleFactor: viewport.width < 800 ? 2 : 1, isMobile: viewport.width < 800, hasTouch: viewport.width < 800 });
+  const p = await c.newPage();
+  p.on("pageerror", (e) => errs.push(String(e)));
+  p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+  return p;
+};
+const host = await mk("tmp/ba-a.json", { width: 390, height: 844 });
+const guest = await mk("tmp/ba-b.json", { width: 390, height: 844 });
+const tv = await mk("tmp/ba-a.json", { width: 1920, height: 1080 });
+await tv.goto(`${B}/familieparty/spiel/tv?code=${code}`, { waitUntil: "networkidle" });
+await tv.waitForTimeout(1200);
+await tv.screenshot({ path: "screenshots/runde-ba/tv-05-tv-lobby.png" });
+console.log("tv lobby", (await tv.locator("body").innerText()).slice(0, 300).replace(/\n+/g, " | "));
+await guest.goto(`${B}/bereich/spiele?code=${code}`, { waitUntil: "networkidle" });
+await guest.waitForTimeout(700);
+await guest.screenshot({ path: "screenshots/runde-ba/handy-04b-beitreten.png" });
+console.log("join inputs", JSON.stringify(await guest.locator("input").evaluateAll((els) => els.map((e) => ({ n: e.name, ph: e.placeholder, v: e.value })))));
+const input = guest.locator("input[name=code]").first();
+if (await input.count()) { await input.fill(code); }
+await guest.getByRole("button", { name: /Beitreten/ }).first().click();
+await guest.waitForTimeout(2500);
+console.log("guest url", guest.url());
+await guest.screenshot({ path: "screenshots/runde-ba/handy-05-lobby-zu-zweit.png" });
+console.log("guest text", (await guest.locator("main").innerText()).slice(0, 400).replace(/\n+/g, " | "));
+await host.goto(`${B}/familieparty/spiel?code=${code}&szene=raum`, { waitUntil: "networkidle" });
+await host.waitForTimeout(1000);
+await host.screenshot({ path: "screenshots/runde-ba/handy-06-bereit.png" });
+console.log("host text", (await host.locator("main").innerText()).slice(0, 300).replace(/\n+/g, " | "));
+const start = host.getByRole("button", { name: /^Partie starten$/ }).first();
+if (await start.count()) { await start.click(); }
+await host.waitForTimeout(3000);
+await host.screenshot({ path: "screenshots/runde-ba/handy-07-launch.png" });
+await tv.screenshot({ path: "screenshots/runde-ba/tv-07-launch.png" });
+const state = await (await fetch(`${B}/api/spiele/${code}/state`)).json();
+console.log("state", JSON.stringify({ phase: state.phase, round: state.round, players: state.players?.map((p) => p.name), turnId: state.familieparty?.turnId }).slice(0, 300));
+console.log("errors", JSON.stringify(errs.slice(0, 6)));
+await b.close();

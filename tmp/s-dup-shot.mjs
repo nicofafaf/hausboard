@@ -1,0 +1,21 @@
+import { chromium } from 'playwright-core';
+const BASE = 'http://127.0.0.1:3008';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const b = await chromium.launch({ executablePath: '/tmp/chromium', args: ['--no-sandbox','--disable-dev-shm-usage'], env: { ...process.env, LD_LIBRARY_PATH: '/tmp/playlibs/lib', FONTCONFIG_PATH: '/tmp/spfonts' } });
+const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+await p.goto(BASE, { waitUntil: 'domcontentloaded' });
+await p.getByRole('button', { name: 'Ziffer 1', exact: true }).waitFor({ state: 'visible', timeout: 20000 });
+for (const d of '28660') { await p.getByRole('button', { name: `Ziffer ${d}`, exact: true }).first().click(); await sleep(120); }
+await p.getByRole('button', { name: 'Code bestätigen', exact: true }).first().click();
+await sleep(2200);
+await p.goto(`${BASE}/packs/sammlung?tier=bronze`, { waitUntil: 'domcontentloaded' });
+await sleep(1500);
+const target = p.locator('.samsheet__meta', { hasText: '× gezogen' }).first();
+console.log('treffer', await p.locator('.samsheet__meta', { hasText: '× gezogen' }).count());
+console.log('meta', await target.innerText());
+const sheet = p.locator('details', { has: target }).first();
+await sheet.scrollIntoViewIfNeeded();
+await sheet.locator('summary').click();
+await sleep(500);
+await p.screenshot({ path: 'screenshots/runde-s/390-sammlung-duplikat.png' });
+await b.close();

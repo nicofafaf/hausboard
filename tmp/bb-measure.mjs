@@ -1,0 +1,27 @@
+import { chromium } from "playwright-core";
+const B = "http://127.0.0.1:3008";
+const code = (process.argv[2] || "924212");
+const b = await chromium.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox"], env: { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" } });
+const c = await b.newContext({ storageState: "tmp/ba-a.json", viewport: { width: 1920, height: 1080 } });
+const tv = await c.newPage();
+const errs = [];
+tv.on("pageerror", (e) => errs.push(String(e).slice(0, 90)));
+await tv.goto(`${B}/familieparty/spiel/tv?code=${code}`, { waitUntil: "networkidle" });
+await tv.waitForTimeout(2500);
+console.log("TV small:", JSON.stringify(await tv.evaluate(() => {
+  const vis = (el) => { const s = getComputedStyle(el); const r = el.getBoundingClientRect(); return s.display !== "none" && s.visibility !== "hidden" && r.width > 0 && r.height > 0; };
+  return [...document.querySelectorAll("body *")].filter(vis).filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((el) => ({ f: parseFloat(getComputedStyle(el).fontSize), t: el.textContent.trim().slice(0, 22), c: (el.className || el.tagName).toString().slice(0, 34) })).sort((a, b) => a.f - b.f).slice(0, 14);
+})));
+console.log("TV menu:", JSON.stringify(await tv.evaluate(() => [...document.querySelectorAll("a,button")].filter((el) => /Menü|Menu/i.test(el.textContent)).map((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return { t: el.textContent.trim().slice(0, 14), c: el.className.toString().slice(0, 30), x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), pos: s.position, z: s.zIndex }; }))));
+console.log("TV errs", JSON.stringify(errs));
+const c2 = await b.newContext({ storageState: "tmp/ba-a.json", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const pad = await c2.newPage();
+const perrs = [];
+pad.on("console", (m) => { if (m.type() === "error") perrs.push(m.text().slice(0, 120)); });
+pad.on("pageerror", (e) => perrs.push(String(e).slice(0, 120)));
+await pad.goto(`${B}/familieparty/spiel?code=${code}&szene=raum`, { waitUntil: "networkidle" });
+await pad.waitForTimeout(2500);
+console.log("PAD errs", JSON.stringify(perrs.slice(0, 5)));
+console.log("PAD next:", JSON.stringify(await pad.evaluate(() => { const el = document.querySelector("[class*=fp-pad__next]"); if (!el) return null; const r = el.getBoundingClientRect(); return { y: Math.round(r.y), h: Math.round(r.height), scrollH: document.scrollingElement.scrollHeight }; })));
+console.log("PAD text", (await pad.locator("body").innerText()).replace(/\n+/g, " | ").slice(0, 300));
+await b.close();

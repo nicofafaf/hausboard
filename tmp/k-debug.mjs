@@ -1,0 +1,14 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/tmp/chromium', args: ['--no-sandbox'], env: { ...process.env, LD_LIBRARY_PATH: '/tmp/playlibs/lib', FONTCONFIG_PATH: '/tmp/spfonts' } });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+p.on('console', (m) => console.log('console', m.type(), m.text().slice(0, 300)));
+p.on('pageerror', (e) => console.log('pageerror', e.message));
+p.on('requestfailed', (r) => console.log('failed', r.url(), r.failure()?.errorText));
+await p.goto('http://127.0.0.1:3007/familieparty/sofort', { waitUntil: 'domcontentloaded' });
+await p.waitForTimeout(1500);
+const btn = p.getByRole('button', { name: /Neckarturm: Wie weit/ });
+console.log('count', await btn.count(), 'disabled', await btn.first().isDisabled());
+await btn.first().click();
+await p.waitForTimeout(3000);
+console.log((await p.locator('body').innerText()).slice(0, 900));
+await b.close();

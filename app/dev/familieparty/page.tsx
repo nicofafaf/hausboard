@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FamiliePartyPad from "@/components/familieparty/FamiliePartyPad";
+import PadLive from "./PadLive";
 import FamiliePartyTv from "@/components/familieparty/FamiliePartyTv";
 import { publicRoom } from "@/lib/games/engine";
 import { familiepartyTvZollAction } from "@/lib/gameActions";
@@ -433,14 +434,11 @@ export default async function DevFamiliePartyPage({
       ? params.me
       : "p:ada";
     return (
-      <FamiliePartyPad
-        room={publicRoom(frisch, "play", now, me)}
-        meId={me}
-        isHost
+      <PadLive
         code={code}
-        zollAction={familiepartyTvZollAction}
+        initial={publicRoom(frisch, "play", now, me)}
+        meId={me}
         handAction={devHandAction}
-        duellPing={false}
       />
     );
   }

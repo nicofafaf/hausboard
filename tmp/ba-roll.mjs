@@ -1,0 +1,16 @@
+import { chromium } from "playwright-core";
+const B = "http://127.0.0.1:3008"; const code = "226448";
+const b = await chromium.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox"], env: { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" } });
+const c = await b.newContext({ storageState: "tmp/ba-a.json", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const p = await c.newPage();
+await p.goto(`${B}/familieparty/spiel?code=${code}&szene=raum`, { waitUntil: "networkidle" });
+await p.waitForTimeout(2000);
+const st = async () => { const s = await (await fetch(`${B}/api/spiele/${code}/state`)).json(); return `${s.phase}/${s.familieparty?.turnId}`; };
+console.log("vor", await st());
+await p.locator(".fp-pad__roll-button").first().evaluate((e) => e.click());
+await p.waitForTimeout(2500);
+console.log("nach DOM-click", await st());
+await p.locator(".fp-pad__roll-button").first().click({ timeout: 4000 }).catch((e) => console.log("err", String(e).slice(0, 80)));
+await p.waitForTimeout(2500);
+console.log("nach echtem click", await st());
+await b.close();
