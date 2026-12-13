@@ -1,0 +1,11 @@
+import { chromium } from "playwright-core";
+const B = "http://127.0.0.1:3008";
+const b = await chromium.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox"], env: { ...process.env, LD_LIBRARY_PATH: "/tmp/playlibs/lib", FONTCONFIG_PATH: "/tmp/spfonts" } });
+const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+const p = await c.newPage();
+await p.goto(B + "/", { waitUntil: "domcontentloaded" });
+await p.waitForTimeout(1200);
+console.log("URL", p.url());
+console.log("INPUTS", JSON.stringify(await p.locator("input").evaluateAll((ns) => ns.map((n) => ({ n: n.name, t: n.type, ph: n.placeholder })))));
+console.log("BUTTONS", JSON.stringify(await p.locator("button:visible").evaluateAll((ns) => ns.map((n) => (n.textContent ?? "").trim().slice(0, 24)).slice(0, 8))));
+await b.close();
