@@ -1,0 +1,76 @@
+{
+  "1920x1080": {
+    "viewport": {
+      "w": 1920,
+      "h": 1080
+    },
+    "scrollHeight": 1080,
+    "scrollYAfterTry": 0,
+    "overlaps": [],
+    "clipped": [],
+    "smallTargets": [],
+    "bottomNav": "none",
+    "tvStrip": "none",
+    "tvButton": "flex",
+    "rail": "flex",
+    "fonts": [
+      "Inter",
+      "Inter Tight"
+    ]
+  },
+  "1440x900": {
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "scrollHeight": 900,
+    "scrollYAfterTry": 0,
+    "overlaps": [],
+    "clipped": [],
+    "smallTargets": [],
+    "bottomNav": "none",
+    "tvStrip": "none",
+    "tvButton": "flex",
+    "rail": "flex",
+    "fonts": [
+      "Inter",
+      "Inter Tight"
+    ]
+  },
+  "dialog": {
+    "open": true,
+    "rect": {
+      "w": 760,
+      "h": 525
+    },
+    "buttons": 13,
+    "clipped": [],
+    "closed": true
+  },
+  "handy": {
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "scrollHeight": 844,
+    "scrollYAfterTry": 0,
+    "overlaps": [],
+    "clipped": [
+      {
+        "cls": "span.start__itemtitle",
+        "text": "Bett machen, lüften, Ordnung halten, Müll wegräumen",
+        "dx": 0,
+        "dy": 2
+      }
+    ],
+    "smallTargets": [],
+    "bottomNav": "flex",
+    "tvStrip": "flex",
+    "tvButton": "none",
+    "rail": "none",
+    "fonts": [
+      "Inter",
+      "Inter Tight"
+    ]
+  }
+}

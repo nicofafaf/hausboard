@@ -21,7 +21,7 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 /** Ein Strichbild je Ziel. Kein Bildpaket, nur Pfade. */
-function Icon({ name }: { name: string }) {
+export function NavIcon({ name }: { name: string }) {
   const common = {
     width: 24,
     height: 24,
@@ -130,7 +130,7 @@ export default function BottomNav({
               className={active ? "bottomnav__item is-active" : "bottomnav__item"}
               aria-current={active ? "page" : undefined}
             >
-              <Icon name={item.href} />
+              <NavIcon name={item.href} />
               <span>{item.label}</span>
             </Link>
           );
@@ -144,7 +144,7 @@ export default function BottomNav({
             aria-controls="mehr-band"
             onClick={() => setOpen(true)}
           >
-            <Icon name="more" />
+            <NavIcon name="more" />
             <span>Mehr</span>
           </button>
         ) : null}

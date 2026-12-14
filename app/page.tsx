@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import AreaSwipe from "@/components/shell/AreaSwipe";
 import BottomNav from "@/components/shell/BottomNav";
 import CountUp from "@/components/shell/CountUp";
+import DesktopRail from "@/components/shell/DesktopRail";
 import HousePlan from "@/components/shell/HousePlan";
 import StartCarousel from "@/components/shell/StartCarousel";
 import TvStageButtons from "@/components/tv/TvStageButtons";
@@ -21,8 +22,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * Startbild „Heute“: warmes Licht über dem geprägten Grundriss, darunter vier
- * Kacheln, der Streifen „Am TV zeigen“ und drei wischbare Streifen. Kein
- * Scrollen der Seite.
+ * Kacheln und drei Streifen. Am Rechner führt eine schmale Leiste links; die
+ * TV-Steuerung liegt hinter einem Knopf im Kopf. Kein Scrollen der Seite.
  */
 export default async function TodayStartPage() {
   const viewer = await getViewer();
@@ -36,10 +37,13 @@ export default async function TodayStartPage() {
   const hero = startHero(input);
   const tiles = startTiles(input);
   const strips = startStrips(input);
+  const items = navFor(viewer.role);
 
   return (
-    <AreaSwipe areas={primaryNav(navFor(viewer.role)).map(({ href, label }) => ({ href, label }))}>
+    <AreaSwipe areas={primaryNav(items).map(({ href, label }) => ({ href, label }))}>
     <main className="start" data-anim="tv">
+      <DesktopRail items={items} />
+
       <header className="start__head">
         <p className="start__brand">
           <span className="start__mark" aria-hidden />
@@ -48,34 +52,36 @@ export default async function TodayStartPage() {
         <p className="start__date">{formatDayContext(dayKey, now())}</p>
       </header>
 
-      <section className="start__hero" aria-labelledby="start-hero">
-        <span className="start__licht" aria-hidden data-anim="licht" />
-        <HousePlan className="start__plan" />
-        <div className="start__herotext">
-          <h1 className="start__day" id="start-hero">
-            {weekdayName(dayKey)}.
-          </h1>
-          <Link className="start__item" href={hero.href}>
-            <span className="start__itemtitle">{hero.title}</span>
-            <span className="start__itemhint">{hero.hint}</span>
-          </Link>
-        </div>
-      </section>
+      <div className="start__top">
+        <section className="start__hero" aria-labelledby="start-hero">
+          <span className="start__licht" aria-hidden data-anim="licht" />
+          <HousePlan className="start__plan" />
+          <div className="start__herotext">
+            <h1 className="start__day" id="start-hero">
+              {weekdayName(dayKey)}.
+            </h1>
+            <Link className="start__item" href={hero.href}>
+              <span className="start__itemtitle">{hero.title}</span>
+              <span className="start__itemhint">{hero.hint}</span>
+            </Link>
+          </div>
+        </section>
 
-      <div className="start__grid">
-        {tiles.map((tile, index) => (
-          <Link
-            key={tile.id}
-            className={`start__tile start__tile--${tile.id}${tile.active ? " is-active" : ""}`}
-            href={tile.href}
-            data-anim="karte"
-            style={{ "--i": index } as CSSProperties}
-          >
-            <CountUp value={tile.value} />
-            <span className="start__label">{tile.label}</span>
-            <span className="start__unit">{tile.unit}</span>
-          </Link>
-        ))}
+        <div className="start__grid">
+          {tiles.map((tile, index) => (
+            <Link
+              key={tile.id}
+              className={`start__tile start__tile--${tile.id}${tile.active ? " is-active" : ""}`}
+              href={tile.href}
+              data-anim="karte"
+              style={{ "--i": index } as CSSProperties}
+            >
+              <CountUp value={tile.value} />
+              <span className="start__label">{tile.label}</span>
+              <span className="start__unit">{tile.unit}</span>
+            </Link>
+          ))}
+        </div>
       </div>
 
       <TvStageButtons />
@@ -86,7 +92,7 @@ export default async function TodayStartPage() {
         ))}
       </div>
 
-      <BottomNav items={navFor(viewer.role)} activeHref="/" />
+      <BottomNav items={items} activeHref="/" />
     </main>
     </AreaSwipe>
   );

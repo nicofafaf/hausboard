@@ -18,6 +18,13 @@ next-env.d.ts
 # lokal erzeugte Belege: Screenshots und Prüfprotokolle bleiben hier
 artifacts/
 
+# lokale Messumgebung: Browser-Bibliotheken, Pakete, Datenbank
+/tmp/apt/
+/tmp/debs/
+/tmp/chromedeps/
+/tmp/fonts/
+/tmp/pgdata-*/
+
 # vom Docker-Build erzeugt
 prisma/seed.cjs
 
