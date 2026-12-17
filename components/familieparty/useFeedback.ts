@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PublicFamiliePartyState } from "@/lib/games/engine";
 import { klangPlan, type FeldKlang } from "@/lib/familieparty/klang";
+import { DUELL_VIBRATION } from "@/lib/familieparty/audio-matrix";
 import type { ZugSequenz } from "@/lib/familieparty/zug-sequenz";
 import { klangBereit, klangStarten, klangStoppen, klangTestStarten, spieleKlang } from "./klang-spiel";
 
@@ -201,9 +202,16 @@ export function useVibration(
 ): { wurf: () => void; ergebnis: () => void } {
   const letzterMove = useRef<string | null>(null);
   const warDran = useRef(false);
+  const warDuell = useRef<string | null>(null);
 
   useEffect(() => {
     if (!fp || !an) return;
+    // A-06: Duellstart meldet sich auch als Vibrationsmuster (800 ms).
+    const duelKey = fp.duel ? `${fp.duel.id}:${fp.duel.round}` : null;
+    if (duelKey && duelKey !== warDuell.current) {
+      warDuell.current = duelKey;
+      vibriere([...DUELL_VIBRATION]);
+    }
     const move = fp.lastMove;
     const moveKey = move ? `${move.playerId}:${move.from}:${move.path.join(".")}` : null;
     if (moveKey && moveKey !== letzterMove.current) {

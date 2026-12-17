@@ -1,0 +1,688 @@
+{
+  "werkzeug": "ffmpeg/ffprobe (johnvansickle static 7.1, ebur128=peak=true, astats)",
+  "ziel": "Einzelclips ca. -18 LUFS, Loop ca. -20 LUFS; kurze Clips unter 0,4 s per RMS-Pegel (dBFS), da ebur128-Integration mindestens 0,4 s misst",
+  "clips": {
+    "wuerfel-01": {
+      "id": "wuerfel-01",
+      "art": "A-01",
+      "desc": "Würfel-Klackern mit Aufprall-Stopp (0,90 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": -2.5,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "wuerfel-01.ogg",
+          "bytes": 11168,
+          "duration": 0.9,
+          "lufs": -32.6,
+          "mode": "integrated",
+          "truePeakDb": -3.0,
+          "measure": "ebur128-integrated",
+          "rmsDb": -35.2
+        },
+        "mp3": {
+          "file": "wuerfel-01.mp3",
+          "bytes": 7775,
+          "duration": 0.94,
+          "lufs": -30.9,
+          "mode": "integrated",
+          "truePeakDb": -1.2,
+          "measure": "ebur128-integrated",
+          "rmsDb": -34.4
+        }
+      }
+    },
+    "schritt-01": {
+      "id": "schritt-01",
+      "art": "A-02",
+      "desc": "Schritt Variante 1 (0,15 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": -1.0,
+      "mode": "momentary-max",
+      "files": {
+        "ogg": {
+          "file": "schritt-01.ogg",
+          "bytes": 4702,
+          "duration": 0.15,
+          "lufs": null,
+          "mode": "momentary-max",
+          "truePeakDb": -1.8,
+          "rmsDb": -20.2,
+          "measure": "rms-db"
+        },
+        "mp3": {
+          "file": "schritt-01.mp3",
+          "bytes": 1714,
+          "duration": 0.183,
+          "lufs": null,
+          "mode": "momentary-max",
+          "truePeakDb": -1.8,
+          "rmsDb": -20.8,
+          "measure": "rms-db"
+        }
+      }
+    },
+    "schritt-02": {
+      "id": "schritt-02",
+      "art": "A-02",
+      "desc": "Schritt Variante 2 (0,15 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": -1.5,
+      "mode": "momentary-max",
+      "files": {
+        "ogg": {
+          "file": "schritt-02.ogg",
+          "bytes": 4550,
+          "duration": 0.15,
+          "lufs": null,
+          "mode": "momentary-max",
+          "truePeakDb": -1.6,
+          "rmsDb": -19.3,
+          "measure": "rms-db"
+        },
+        "mp3": {
+          "file": "schritt-02.mp3",
+          "bytes": 1714,
+          "duration": 0.183,
+          "lufs": null,
+          "mode": "momentary-max",
+          "truePeakDb": -1.8,
+          "rmsDb": -19.7,
+          "measure": "rms-db"
+        }
+      }
+    },
+    "taler-01": {
+      "id": "taler-01",
+      "art": "A-03",
+      "desc": "Taler mit Münzring (0,60 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": -1.8,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "taler-01.ogg",
+          "bytes": 8435,
+          "duration": 0.6,
+          "lufs": -24.9,
+          "mode": "integrated",
+          "truePeakDb": -1.7,
+          "measure": "ebur128-integrated",
+          "rmsDb": -29.9
+        },
+        "mp3": {
+          "file": "taler-01.mp3",
+          "bytes": 5267,
+          "duration": 0.627,
+          "lufs": -26.6,
+          "mode": "integrated",
+          "truePeakDb": -1.6,
+          "measure": "ebur128-integrated",
+          "rmsDb": -30.1
+        }
+      }
+    },
+    "schluessel-01": {
+      "id": "schluessel-01",
+      "art": "A-04",
+      "desc": "Schlüssel, Tonlage tief (1,00 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": 9.3,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "schluessel-01.ogg",
+          "bytes": 9483,
+          "duration": 1.0,
+          "lufs": -26.0,
+          "mode": "integrated",
+          "truePeakDb": -1.5,
+          "measure": "ebur128-integrated",
+          "rmsDb": -30.7
+        },
+        "mp3": {
+          "file": "schluessel-01.mp3",
+          "bytes": 8611,
+          "duration": 1.045,
+          "lufs": -26.1,
+          "mode": "integrated",
+          "truePeakDb": -1.7,
+          "measure": "ebur128-integrated",
+          "rmsDb": -30.8
+        }
+      }
+    },
+    "schluessel-02": {
+      "id": "schluessel-02",
+      "art": "A-04",
+      "desc": "Schlüssel, Tonlage mittel (1,00 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": 9.2,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "schluessel-02.ogg",
+          "bytes": 9131,
+          "duration": 1.0,
+          "lufs": -26.2,
+          "mode": "integrated",
+          "truePeakDb": -1.6,
+          "measure": "ebur128-integrated",
+          "rmsDb": -31.2
+        },
+        "mp3": {
+          "file": "schluessel-02.mp3",
+          "bytes": 8611,
+          "duration": 1.045,
+          "lufs": -26.1,
+          "mode": "integrated",
+          "truePeakDb": -2.2,
+          "measure": "ebur128-integrated",
+          "rmsDb": -31.2
+        }
+      }
+    },
+    "schluessel-03": {
+      "id": "schluessel-03",
+      "art": "A-04",
+      "desc": "Schlüssel, Tonlage hoch (1,00 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": 9.2,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "schluessel-03.ogg",
+          "bytes": 8717,
+          "duration": 1.0,
+          "lufs": -27.0,
+          "mode": "integrated",
+          "truePeakDb": -2.0,
+          "measure": "ebur128-integrated",
+          "rmsDb": -31.7
+        },
+        "mp3": {
+          "file": "schluessel-03.mp3",
+          "bytes": 8611,
+          "duration": 1.045,
+          "lufs": -27.2,
+          "mode": "integrated",
+          "truePeakDb": -2.9,
+          "measure": "ebur128-integrated",
+          "rmsDb": -32.0
+        }
+      }
+    },
+    "karte-01": {
+      "id": "karte-01",
+      "art": "A-05",
+      "desc": "Karten-Zug, Papier-Zupf (0,25 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": -2.5,
+      "mode": "momentary-max",
+      "files": {
+        "ogg": {
+          "file": "karte-01.ogg",
+          "bytes": 4358,
+          "duration": 0.247,
+          "lufs": null,
+          "mode": "momentary-max",
+          "truePeakDb": -4.2,
+          "rmsDb": -26.6,
+          "measure": "rms-db"
+        },
+        "mp3": {
+          "file": "karte-01.mp3",
+          "bytes": 2550,
+          "duration": 0.287,
+          "lufs": null,
+          "mode": "momentary-max",
+          "truePeakDb": -4.2,
+          "rmsDb": -26.8,
+          "measure": "rms-db"
+        }
+      }
+    },
+    "duell-alarm-01": {
+      "id": "duell-alarm-01",
+      "art": "A-06",
+      "desc": "Duell-Alarm-Signal (0,80 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": -6.4,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "duell-alarm-01.ogg",
+          "bytes": 7679,
+          "duration": 0.797,
+          "lufs": -17.9,
+          "mode": "integrated",
+          "truePeakDb": -7.3,
+          "measure": "ebur128-integrated",
+          "rmsDb": -18.2
+        },
+        "mp3": {
+          "file": "duell-alarm-01.mp3",
+          "bytes": 6939,
+          "duration": 0.836,
+          "lufs": -18.4,
+          "mode": "integrated",
+          "truePeakDb": -7.8,
+          "measure": "ebur128-integrated",
+          "rmsDb": -18.7
+        }
+      }
+    },
+    "shop-kauf-01": {
+      "id": "shop-kauf-01",
+      "art": "A-07",
+      "desc": "Shop-Kauf, Kassen-Ton (0,50 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": -7.7,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "shop-kauf-01.ogg",
+          "bytes": 5154,
+          "duration": 0.49,
+          "lufs": -18.0,
+          "mode": "integrated",
+          "truePeakDb": -8.8,
+          "measure": "ebur128-integrated",
+          "rmsDb": -19.4
+        },
+        "mp3": {
+          "file": "shop-kauf-01.mp3",
+          "bytes": 4431,
+          "duration": 0.522,
+          "lufs": -18.4,
+          "mode": "integrated",
+          "truePeakDb": -9.0,
+          "measure": "ebur128-integrated",
+          "rmsDb": -19.9
+        }
+      }
+    },
+    "schleuse-tor-01": {
+      "id": "schleuse-tor-01",
+      "art": "A-08",
+      "desc": "Schleusentor schabt und stoppt (0,93 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": -1.5,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "schleuse-tor-01.ogg",
+          "bytes": 10704,
+          "duration": 0.93,
+          "lufs": -19.8,
+          "mode": "integrated",
+          "truePeakDb": -0.5,
+          "measure": "ebur128-integrated",
+          "rmsDb": -22.8
+        },
+        "mp3": {
+          "file": "schleuse-tor-01.mp3",
+          "bytes": 7984,
+          "duration": 0.967,
+          "lufs": -20.1,
+          "mode": "integrated",
+          "truePeakDb": -1.1,
+          "measure": "ebur128-integrated",
+          "rmsDb": -23.1
+        }
+      }
+    },
+    "schleuse-wasser-01": {
+      "id": "schleuse-wasser-01",
+      "art": "A-08",
+      "desc": "Wasser an der Schleuse (1,80 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": 12.0,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "schleuse-wasser-01.ogg",
+          "bytes": 17755,
+          "duration": 1.8,
+          "lufs": -22.4,
+          "mode": "integrated",
+          "truePeakDb": -11.6,
+          "measure": "ebur128-integrated",
+          "rmsDb": -25.6
+        },
+        "mp3": {
+          "file": "schleuse-wasser-01.mp3",
+          "bytes": 14880,
+          "duration": 1.829,
+          "lufs": -22.7,
+          "mode": "integrated",
+          "truePeakDb": -12.0,
+          "measure": "ebur128-integrated",
+          "rmsDb": -25.9
+        }
+      }
+    },
+    "ui-klick-01": {
+      "id": "ui-klick-01",
+      "art": "A-09",
+      "desc": "UI-Klick Fokus (0,08 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": 1.3,
+      "mode": "momentary-max",
+      "files": {
+        "ogg": {
+          "file": "ui-klick-01.ogg",
+          "bytes": 3933,
+          "duration": 0.077,
+          "lufs": null,
+          "mode": "momentary-max",
+          "truePeakDb": -1.7,
+          "rmsDb": -22.4,
+          "measure": "rms-db"
+        },
+        "mp3": {
+          "file": "ui-klick-01.mp3",
+          "bytes": 1087,
+          "duration": 0.104,
+          "lufs": null,
+          "mode": "momentary-max",
+          "truePeakDb": -3.0,
+          "rmsDb": -23.1,
+          "measure": "rms-db"
+        }
+      }
+    },
+    "ui-klick-02": {
+      "id": "ui-klick-02",
+      "art": "A-09",
+      "desc": "UI-Klick Bestätigen (0,08 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": 0.8,
+      "mode": "momentary-max",
+      "files": {
+        "ogg": {
+          "file": "ui-klick-02.ogg",
+          "bytes": 3814,
+          "duration": 0.077,
+          "lufs": null,
+          "mode": "momentary-max",
+          "truePeakDb": -1.6,
+          "rmsDb": -17.7,
+          "measure": "rms-db"
+        },
+        "mp3": {
+          "file": "ui-klick-02.mp3",
+          "bytes": 1087,
+          "duration": 0.104,
+          "lufs": null,
+          "mode": "momentary-max",
+          "truePeakDb": -1.8,
+          "rmsDb": -18.2,
+          "measure": "rms-db"
+        }
+      }
+    },
+    "sieges-fanfare-01": {
+      "id": "sieges-fanfare-01",
+      "art": "A-10",
+      "desc": "Sieges-Fanfare Podest (2,50 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": 3.0,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "sieges-fanfare-01.ogg",
+          "bytes": 18362,
+          "duration": 2.5,
+          "lufs": -18.0,
+          "mode": "integrated",
+          "truePeakDb": -4.2,
+          "measure": "ebur128-integrated",
+          "rmsDb": -17.5
+        },
+        "mp3": {
+          "file": "sieges-fanfare-01.mp3",
+          "bytes": 20523,
+          "duration": 2.534,
+          "lufs": -18.4,
+          "mode": "integrated",
+          "truePeakDb": -4.4,
+          "measure": "ebur128-integrated",
+          "rmsDb": -17.9
+        }
+      }
+    },
+    "trost-01": {
+      "id": "trost-01",
+      "art": "A-11",
+      "desc": "Trost-Punkt 1 von 6 (0,45 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": 4.9,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "trost-01.ogg",
+          "bytes": 4549,
+          "duration": 0.447,
+          "lufs": -21.1,
+          "mode": "integrated",
+          "truePeakDb": -3.3,
+          "measure": "ebur128-integrated",
+          "rmsDb": -23.7
+        },
+        "mp3": {
+          "file": "trost-01.mp3",
+          "bytes": 4222,
+          "duration": 0.496,
+          "lufs": -21.3,
+          "mode": "integrated",
+          "truePeakDb": -3.2,
+          "measure": "ebur128-integrated",
+          "rmsDb": -23.9
+        }
+      }
+    },
+    "trost-02": {
+      "id": "trost-02",
+      "art": "A-11",
+      "desc": "Trost-Punkt 2 von 6 (0,45 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": 4.7,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "trost-02.ogg",
+          "bytes": 4648,
+          "duration": 0.447,
+          "lufs": -20.8,
+          "mode": "integrated",
+          "truePeakDb": -1.8,
+          "measure": "ebur128-integrated",
+          "rmsDb": -23.3
+        },
+        "mp3": {
+          "file": "trost-02.mp3",
+          "bytes": 4222,
+          "duration": 0.496,
+          "lufs": -21.3,
+          "mode": "integrated",
+          "truePeakDb": -2.3,
+          "measure": "ebur128-integrated",
+          "rmsDb": -23.8
+        }
+      }
+    },
+    "trost-03": {
+      "id": "trost-03",
+      "art": "A-11",
+      "desc": "Trost-Punkt 3 von 6 (0,45 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": 5.0,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "trost-03.ogg",
+          "bytes": 4746,
+          "duration": 0.447,
+          "lufs": -20.5,
+          "mode": "integrated",
+          "truePeakDb": -0.5,
+          "measure": "ebur128-integrated",
+          "rmsDb": -22.8
+        },
+        "mp3": {
+          "file": "trost-03.mp3",
+          "bytes": 4222,
+          "duration": 0.496,
+          "lufs": -20.8,
+          "mode": "integrated",
+          "truePeakDb": -2.2,
+          "measure": "ebur128-integrated",
+          "rmsDb": -23.1
+        }
+      }
+    },
+    "trost-04": {
+      "id": "trost-04",
+      "art": "A-11",
+      "desc": "Trost-Punkt 4 von 6 (0,45 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": 4.4,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "trost-04.ogg",
+          "bytes": 4804,
+          "duration": 0.447,
+          "lufs": -20.6,
+          "mode": "integrated",
+          "truePeakDb": -1.0,
+          "measure": "ebur128-integrated",
+          "rmsDb": -22.8
+        },
+        "mp3": {
+          "file": "trost-04.mp3",
+          "bytes": 4222,
+          "duration": 0.496,
+          "lufs": -21.0,
+          "mode": "integrated",
+          "truePeakDb": -2.8,
+          "measure": "ebur128-integrated",
+          "rmsDb": -23.3
+        }
+      }
+    },
+    "trost-05": {
+      "id": "trost-05",
+      "art": "A-11",
+      "desc": "Trost-Punkt 5 von 6 (0,45 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": 3.6,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "trost-05.ogg",
+          "bytes": 4787,
+          "duration": 0.446,
+          "lufs": -21.1,
+          "mode": "integrated",
+          "truePeakDb": -1.1,
+          "measure": "ebur128-integrated",
+          "rmsDb": -23.3
+        },
+        "mp3": {
+          "file": "trost-05.mp3",
+          "bytes": 4222,
+          "duration": 0.496,
+          "lufs": -21.5,
+          "mode": "integrated",
+          "truePeakDb": -2.2,
+          "measure": "ebur128-integrated",
+          "rmsDb": -23.7
+        }
+      }
+    },
+    "trost-06": {
+      "id": "trost-06",
+      "art": "A-11",
+      "desc": "Trost-Punkt 6 von 6 (0,45 s)",
+      "loop": false,
+      "targetLufs": -18.0,
+      "gainDb": 2.5,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "trost-06.ogg",
+          "bytes": 4874,
+          "duration": 0.446,
+          "lufs": -21.9,
+          "mode": "integrated",
+          "truePeakDb": -1.0,
+          "measure": "ebur128-integrated",
+          "rmsDb": -23.9
+        },
+        "mp3": {
+          "file": "trost-06.mp3",
+          "bytes": 4222,
+          "duration": 0.496,
+          "lufs": -22.0,
+          "mode": "integrated",
+          "truePeakDb": -2.4,
+          "measure": "ebur128-integrated",
+          "rmsDb": -24.1
+        }
+      }
+    },
+    "rhythmus-loop-01": {
+      "id": "rhythmus-loop-01",
+      "art": "A-12",
+      "desc": "Laufender Minispiel-Rhythmus, 10-s-Loop aus 3,33-s-Percussion-Phrase (0,00 s)",
+      "loop": true,
+      "targetLufs": -20.0,
+      "gainDb": -7.4,
+      "mode": "integrated",
+      "files": {
+        "ogg": {
+          "file": "rhythmus-loop-01.ogg",
+          "bytes": 41173,
+          "duration": 9.958,
+          "lufs": -19.9,
+          "mode": "integrated",
+          "truePeakDb": -7.5,
+          "measure": "ebur128-integrated",
+          "rmsDb": -17.4
+        },
+        "mp3": {
+          "file": "rhythmus-loop-01.mp3",
+          "bytes": 40286,
+          "duration": 10.005,
+          "lufs": -20.4,
+          "mode": "integrated",
+          "truePeakDb": -8.3,
+          "measure": "ebur128-integrated",
+          "rmsDb": -17.9
+        }
+      }
+    }
+  }
+}

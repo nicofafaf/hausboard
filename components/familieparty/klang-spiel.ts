@@ -6,12 +6,22 @@ import {
   klangPlan,
   type KlangArt,
 } from "@/lib/familieparty/klang";
+import {
+  AUDIO_CLIPS,
+  TROST_SCHRITTE,
+  TROST_TAKT_MS,
+  klangDatei,
+  type AudioClipId,
+} from "@/lib/familieparty/audio-matrix";
 import { baueZugSequenz } from "@/lib/familieparty/zug-sequenz";
 
 /**
- * Alle Geräusche im Browser: Oszillator, Rauschen, Hüllkurven.
+ * Alle Geräusche im Browser.
  *
- * Kein Sample, keine Datei, keine Lizenz. Ein gemeinsamer Kontext, ein leiser
+ * Welle L: Die zwölf Klangarten spielen echte CC0-Dateien aus
+ * `public/assets/familieparty/audio/` (OGG, für Safari MP3). Die alte
+ * WebAudio-Synthese bleibt als Fallback, wenn eine Datei nicht läd oder
+ * der Browser sie nicht dekodieren kann. Ein gemeinsamer Kontext, ein leiser
  * Master; der Grundteppich liegt darunter und hebt sich am Wendepunkt.
  * Ohne Nutzergeste bleibt alles still, der Bildschirm trägt weiter.
  */
@@ -22,10 +32,78 @@ let analyser: AnalyserNode | null = null;
 let pegelDaten: Float32Array<ArrayBuffer> | null = null;
 let rauschen: AudioBuffer | null = null;
 let teppich: { gain: GainNode; stoppen: () => void } | null = null;
+const dateiPuffer = new Map<AudioClipId, Promise<AudioBuffer | null>>();
+const aktiveDateien = new Set<AudioBufferSourceNode>();
+let rhythmusQuelle: AudioBufferSourceNode | null = null;
+let rhythmusSoll = false;
+let trostTimer: number[] = [];
 
 /** Beweisliste für Dev-Route und QA: was wurde wann gespielt. */
-export const klangSpuren: { art: KlangArt; at: number }[] = [];
+export const klangSpuren: { art: KlangArt; at: number; clip?: AudioClipId }[] = [];
 const MAX_SPUREN = 400;
+
+function dateiFormat(): "ogg" | "mp3" {
+  if (typeof document === "undefined") return "ogg";
+  try {
+    const probe = document.createElement("audio");
+    return probe.canPlayType('audio/ogg; codecs="vorbis"') ? "ogg" : "mp3";
+  } catch {
+    return "mp3";
+  }
+}
+
+function dateiUrl(clipId: AudioClipId): string {
+  const clip = AUDIO_CLIPS[clipId];
+  return dateiFormat() === "ogg" ? clip.ogg : clip.mp3;
+}
+
+function ladePuffer(context: AudioContext, clipId: AudioClipId): Promise<AudioBuffer | null> {
+  const vorhanden = dateiPuffer.get(clipId);
+  if (vorhanden) return vorhanden;
+  const versuch = (async () => {
+    try {
+      const antwort = await fetch(dateiUrl(clipId));
+      if (!antwort.ok) return null;
+      const roh = await antwort.arrayBuffer();
+      return await new Promise<AudioBuffer | null>((resolve) => {
+        try {
+          context.decodeAudioData(roh, (puffer) => resolve(puffer), () => resolve(null));
+        } catch {
+          resolve(null);
+        }
+      });
+    } catch {
+      return null;
+    }
+  })();
+  dateiPuffer.set(clipId, versuch);
+  return versuch;
+}
+
+/**
+ * Spielt einen Clip aus der Audio-Matrix. Liefert `false`, wenn die Datei
+ * nicht geladen oder dekodiert werden konnte; dann greift die Synthese.
+ */
+export function spieleClip(clipId: AudioClipId): Promise<boolean> {
+  const context = audio();
+  if (!context || !master) return Promise.resolve(false);
+  const ziel = master;
+  return ladePuffer(context, clipId).then((puffer) => {
+    if (!puffer || ctx !== context || context.state !== "running") return false;
+    try {
+      const quelle = context.createBufferSource();
+      quelle.buffer = puffer;
+      quelle.loop = Boolean(AUDIO_CLIPS[clipId].loop);
+      quelle.connect(ziel);
+      aktiveDateien.add(quelle);
+      quelle.onended = () => aktiveDateien.delete(quelle);
+      quelle.start();
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
 
 export function klangBereit(): boolean {
   return ctx !== null && ctx.state === "running";
@@ -82,10 +160,28 @@ export function klangStarten(mitTeppich = true): void {
   merken();
 }
 
-/** „Ton aus“: Teppich und Kontext schließen, damit wirklich nichts nachklingt. */
+/** „Ton aus“: Teppich, Clips und Kontext schließen, damit wirklich nichts nachklingt. */
 export function klangStoppen(): void {
   teppich?.stoppen();
   teppich = null;
+  rhythmusSoll = false;
+  for (const quelle of aktiveDateien) {
+    try {
+      quelle.stop();
+    } catch {
+      // Schon gestoppt.
+    }
+  }
+  aktiveDateien.clear();
+  try {
+    rhythmusQuelle?.stop();
+  } catch {
+    // Schon gestoppt.
+  }
+  rhythmusQuelle = null;
+  for (const timer of trostTimer) window.clearTimeout(timer);
+  trostTimer = [];
+  dateiPuffer.clear();
   const context = ctx;
   ctx = null;
   master = null;
@@ -100,6 +196,75 @@ export function klangStoppen(): void {
     }
   }
   merken();
+}
+
+/** A-12: 10-s-Loop des Minispiel-Rhythmus, leise unter dem Master. */
+export function rhythmusStarten(): void {
+  const context = audio();
+  if (!context || !master) return;
+  rhythmusSoll = true;
+  if (rhythmusQuelle) return;
+  if (context.state === "suspended") void context.resume();
+  const ziel = master;
+  void ladePuffer(context, "rhythmus-loop-01").then((puffer) => {
+    if (!puffer || !rhythmusSoll || ctx !== context || !ziel || context.state !== "running") return;
+    if (rhythmusQuelle) return;
+    const quelle = context.createBufferSource();
+    quelle.buffer = puffer;
+    quelle.loop = true;
+    quelle.connect(ziel);
+    rhythmusQuelle = quelle;
+    quelle.start();
+  });
+}
+
+export function rhythmusStoppen(): void {
+  rhythmusSoll = false;
+  try {
+    rhythmusQuelle?.stop();
+  } catch {
+    // Schon gestoppt.
+  }
+  rhythmusQuelle = null;
+}
+
+/** A-09: UI-Klick für Fokus und Bestätigen. */
+export function spieleUiKlick(art: "fokus" | "bestaetigen"): void {
+  const context = audio();
+  if (!context || context.state !== "running") return;
+  const clipId: AudioClipId = art === "fokus" ? "ui-klick-01" : "ui-klick-02";
+  void spieleClip(clipId).then((ok) => {
+    if (!ok && ctx === context) spieleSynthese(context, "gabelung", 0);
+  });
+}
+
+/** A-11: Verlierer-Trost, sechs Punkte in zwei Schritten zu je drei Tönen. */
+export function spieleTrost(): void {
+  if (typeof window === "undefined") return;
+  for (const timer of trostTimer) window.clearTimeout(timer);
+  trostTimer = [];
+  const context = audio();
+  if (!context || context.state !== "running") return;
+  let bei = 0;
+  TROST_SCHRITTE.forEach((schritt, s) => {
+    schritt.forEach((clipId, p) => {
+      const zeit = s * TROST_TAKT_MS.schritt + p * TROST_TAKT_MS.punkt;
+      trostTimer.push(
+        window.setTimeout(() => {
+          if (ctx === context) void spieleClip(clipId);
+        }, zeit),
+      );
+    });
+    bei += schritt.length;
+  });
+  if (bei === 0) return;
+}
+
+/** Bricht laufende Trost-Töne ab (z. B. wenn der Ergebnis-Screen wechselt). */
+export function trostStoppen(): void {
+  if (typeof window === "undefined") return;
+  for (const timer of trostTimer) window.clearTimeout(timer);
+  trostTimer = [];
 }
 
 /** Wendepunkt: der Teppich wird hörbar höher, ohne laut zu werden. */
@@ -159,8 +324,8 @@ function merken(): void {
   ziel.__fpKlangState = () => ({ state: ctx?.state ?? "closed", rms: klangPegel() });
 }
 
-function spur(art: KlangArt): void {
-  klangSpuren.push({ art, at: Math.round(performance.now()) });
+function spur(art: KlangArt, clip?: AudioClipId): void {
+  klangSpuren.push({ art, at: Math.round(performance.now()), clip });
   if (klangSpuren.length > MAX_SPUREN) klangSpuren.splice(0, klangSpuren.length - MAX_SPUREN);
   merken();
 }
@@ -230,7 +395,7 @@ function rauschKlang(
   quelle.stop(start + dauer + 0.02);
 }
 
-/** Ein Klang je Ereignis; jede Art hat eine eigene Farbe. */
+/** Ein Klang je Ereignis: erst die echte Datei, Synthese nur als Fallback. */
 export function spieleKlang(art: KlangArt, stufe = 0): void {
   const context = audio();
   if (!context) return;
@@ -242,8 +407,18 @@ export function spieleKlang(art: KlangArt, stufe = 0): void {
     return;
   }
   if (context.state !== "running") return;
+  const clipId = klangDatei(art, stufe);
+  spur(art, clipId);
+  void spieleClip(clipId).then((ok) => {
+    if (!ok && ctx === context && context.state === "running") {
+      spieleSynthese(context, art, stufe);
+    }
+  });
+}
+
+/** Alte WebAudio-Synthese; greift nur, wenn eine Tondatei fehlt oder scheitert. */
+function spieleSynthese(context: AudioContext, art: KlangArt, stufe = 0): void {
   const now = context.currentTime + 0.01;
-  spur(art);
   switch (art) {
     case "wurf":
       // Würfelrasseln: Rauschen plus drei harte Klacken.

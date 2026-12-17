@@ -14,7 +14,7 @@
  * - Welle I: zehn Kulissen mit LOD, je ein Mesh und ein Material, und 18 Platzierungen
  * - Welle J: acht eigene Kartenmotive für die Duell-Bühnen, vier Ortsfotos
  */
-import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -307,6 +307,105 @@ for (let nummer = 1; nummer <= 10; nummer += 1) {
 }
 if (!existsSync(path.join(ROOT, "app", "dev", "styleguide", "page.tsx"))) {
   errors.push("Welle K: /dev/styleguide fehlt");
+}
+
+/* Welle L: Audio-Matrix A-01 bis A-12 als echte CC0-Dateien (OGG + MP3, je ≤ 50 KB). */
+const AUDIO_DIR = path.join(ROOT, "public", "assets", "familieparty", "audio");
+const AUDIO_MAX_BYTES = 50 * 1024;
+const AUDIO_MATRIX_IDS = Array.from({ length: 12 }, (_, i) => `A-${String(i + 1).padStart(2, "0")}`);
+const CREDITS_PATH = path.join(ROOT, "AUDIO_CREDITS.md");
+let audioClips = 0;
+const audioArten = new Set();
+if (!existsSync(AUDIO_DIR)) {
+  errors.push("Welle L: Ordner public/assets/familieparty/audio fehlt");
+} else {
+  const messungPath = path.join(AUDIO_DIR, "messung.json");
+  if (!existsSync(messungPath)) {
+    errors.push("Welle L: audio/messung.json fehlt");
+  } else {
+    let messung = null;
+    try {
+      messung = JSON.parse(readFileSync(messungPath, "utf8"));
+    } catch (error) {
+      errors.push(`Welle L: messung.json unlesbar (${error instanceof Error ? error.message : String(error)})`);
+    }
+    const clips = messung?.clips ?? {};
+    audioClips = Object.keys(clips).length;
+    if (audioClips < 12) errors.push(`Welle L: nur ${audioClips} Audio-Clips statt mindestens 12`);
+    for (const [clipId, eintrag] of Object.entries(clips)) {
+      if (typeof eintrag?.art === "string") audioArten.add(eintrag.art);
+      for (const fmt of ["ogg", "mp3"]) {
+        const datei = eintrag?.files?.[fmt];
+        if (!datei?.file) {
+          errors.push(`Welle L: ${clipId}.${fmt} fehlt in messung.json`);
+          continue;
+        }
+        const filePath = path.join(AUDIO_DIR, datei.file);
+        if (!existsSync(filePath)) {
+          errors.push(`Welle L: ${datei.file} fehlt`);
+          continue;
+        }
+        const bytes = statSync(filePath).size;
+        if (bytes === 0) errors.push(`Welle L: ${datei.file} ist leer`);
+        if (bytes > AUDIO_MAX_BYTES) {
+          errors.push(`Welle L: ${datei.file} ist ${bytes} B > ${AUDIO_MAX_BYTES} B`);
+        }
+        const head = readFileSync(filePath).subarray(0, 4);
+        if (fmt === "ogg") {
+          if (head.toString("ascii", 0, 4) !== "OggS") errors.push(`Welle L: ${datei.file} hat keinen OGG-Header`);
+        } else {
+          const id3 = head.toString("ascii", 0, 3) === "ID3";
+          const frame = head[0] === 0xff && (head[1] & 0xe0) === 0xe0;
+          if (!id3 && !frame) errors.push(`Welle L: ${datei.file} hat keinen MP3-Header`);
+        }
+        if (!(typeof datei.lufs === "number" || typeof datei.rmsDb === "number")) {
+          errors.push(`Welle L: ${datei.file} hat keinen Lautheits-Messwert`);
+        }
+        if (!(typeof datei.duration === "number" && datei.duration > 0)) {
+          errors.push(`Welle L: ${datei.file} hat keine Dauer`);
+        }
+        if (datei.bytes !== bytes) {
+          errors.push(`Welle L: ${datei.file} Größe in messung.json (${datei.bytes}) weicht von Datei (${bytes}) ab`);
+        }
+      }
+    }
+    for (const id of AUDIO_MATRIX_IDS) {
+      if (!audioArten.has(id)) errors.push(`Welle L: Matrix ${id} hat keinen Clip`);
+    }
+    // Keine ungemessenen Tondateien im Ordner.
+    const gemessen = new Set(
+      Object.values(clips).flatMap((eintrag) =>
+        [eintrag?.files?.ogg?.file, eintrag?.files?.mp3?.file].filter(Boolean),
+      ),
+    );
+    for (const name of readdirSync(AUDIO_DIR)) {
+      if ((name.endsWith(".ogg") || name.endsWith(".mp3")) && !gemessen.has(name)) {
+        errors.push(`Welle L: ${name} steht nicht in messung.json`);
+      }
+    }
+  }
+}
+if (!existsSync(CREDITS_PATH)) {
+  errors.push("Welle L: AUDIO_CREDITS.md fehlt");
+} else {
+  const credits = readFileSync(CREDITS_PATH, "utf8");
+  if (!/CC0|CC-BY/.test(credits)) errors.push("Welle L: AUDIO_CREDITS.md nennt keine CC0-/CC-BY-Lizenz");
+  if (!/https:\/\//.test(credits)) errors.push("Welle L: AUDIO_CREDITS.md nennt keine Quell-URL");
+  for (const id of AUDIO_MATRIX_IDS) {
+    if (!credits.includes(id)) errors.push(`Welle L: AUDIO_CREDITS.md nennt Matrix ${id} nicht`);
+  }
+  if (audioClips > 0) {
+    for (const clipId of Object.keys(JSON.parse(readFileSync(path.join(AUDIO_DIR, "messung.json"), "utf8")).clips ?? {})) {
+      if (!credits.includes(`\`${clipId}\``)) errors.push(`Welle L: AUDIO_CREDITS.md nennt Clip ${clipId} nicht`);
+    }
+  }
+}
+if (!existsSync(path.join(ROOT, "lib", "familieparty", "audio-matrix.ts"))) {
+  errors.push("Welle L: lib/familieparty/audio-matrix.ts fehlt");
+}
+if (audioClips > 0) {
+  const audioLines = [`Welle L Audio: ${audioClips} Clips, ${audioClips * 2} Dateien (OGG + MP3), je ≤ 50 KB, Matrix A-01 bis A-12`];
+  lines.push(...audioLines);
 }
 
 console.log(`FamilieParty 3D-Assets: ${files.length} volle Dateien, ${files.length} LOD-Dateien`);

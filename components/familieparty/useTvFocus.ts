@@ -2,6 +2,7 @@
 
 import { useEffect, type RefObject } from "react";
 import { focusStep } from "@/lib/familieparty/tv-focus";
+import { spieleUiKlick } from "./klang-spiel";
 
 const FOCUSABLE =
   'button:not([disabled]), a[href], select:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -27,6 +28,11 @@ export function useTvFocus(ref: RefObject<HTMLElement | null>): void {
         event.preventDefault();
         return;
       }
+      // A-09: Bestätigen mit Enter klickt hörbar, sofern Ton läuft.
+      if (event.key === "Enter" && active && root.contains(active)) {
+        if (/^(BUTTON|A)$/.test(active.tagName)) spieleUiKlick("bestaetigen");
+        return;
+      }
       if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) {
         return;
       }
@@ -41,6 +47,7 @@ export function useTvFocus(ref: RefObject<HTMLElement | null>): void {
       const next = focusStep(items.length, current, event.key);
       if (next === null) return;
       items[next]?.focus();
+      spieleUiKlick("fokus");
       event.preventDefault();
     };
     window.addEventListener("keydown", onKey, true);

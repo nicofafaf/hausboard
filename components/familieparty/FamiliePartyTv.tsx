@@ -36,7 +36,14 @@ import BrettLive from "./brett3d/BrettLive";
 import FeedbackSchalter from "./FeedbackSchalter";
 import JoinQr from "@/components/ui/JoinQr";
 import { useFeedback } from "./useFeedback";
-import { spieleKlang, teppichHoehe } from "./klang-spiel";
+import {
+  rhythmusStarten,
+  rhythmusStoppen,
+  spieleKlang,
+  spieleTrost,
+  teppichHoehe,
+  trostStoppen,
+} from "./klang-spiel";
 import { zahlungsAnteil, zaehlwert, ZUG_SCHRITT_MS, ZUG_WURF_MS } from "@/lib/familieparty/zug-sequenz";
 import { zahlRichtung } from "@/lib/familieparty/stage-feedback";
 import { useZugLauf } from "./useZugLauf";
@@ -1205,6 +1212,28 @@ export default function FamiliePartyTv({
     // Auch ein Minispiel-Sieg bekommt die gemeinsame Fanfare über den Master.
     spieleKlang("schleuse", 3);
   }, [prefs.ton, minigameFanfare]);
+
+  // A-12: Laufender Minispiel-Rhythmus (10-s-Loop) während einer Aufgabe.
+  const rhythmusLaeuft = fp?.minigame?.status === "lauf";
+  useEffect(() => {
+    if (!prefs.ton || !rhythmusLaeuft) {
+      rhythmusStoppen();
+      return;
+    }
+    rhythmusStarten();
+    return () => rhythmusStoppen();
+  }, [prefs.ton, rhythmusLaeuft]);
+
+  // A-11: Verlierer-Trost für Nicht-Sieger, nach der Sieges-Fanfare.
+  const hatErgebnis = Boolean(fp?.result);
+  useEffect(() => {
+    if (!prefs.ton || !hatErgebnis || room.players.length <= 1) return;
+    const timer = window.setTimeout(() => spieleTrost(), 2700);
+    return () => {
+      window.clearTimeout(timer);
+      trostStoppen();
+    };
+  }, [prefs.ton, hatErgebnis, room.players.length]);
 
   // Wendepunkt: Zoll offen, Duell, Finale oder Minispiel heben den Teppich.
   const wendepunkt = Boolean(
