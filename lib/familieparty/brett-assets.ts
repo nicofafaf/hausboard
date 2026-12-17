@@ -36,7 +36,15 @@ export type BrettAssetId =
   | "ufer"
   | "weg"
   | "bruecke-neckarsteg"
-  | "bruecke-wartberg";
+  | "bruecke-wartberg"
+  | "sockel-01"
+  | "sockel-02"
+  | "sockel-03"
+  | "sockel-04"
+  | "sockel-05"
+  | "sockel-06"
+  | "sockel-07"
+  | "sockel-08";
 
 /** Woran das Modell ausgerichtet wird: an der Höhe oder an der Grundfläche. */
 export type BrettFitMode = "height" | "footprint";
@@ -328,6 +336,118 @@ export const BRETT_ASSETS: readonly BrettAsset[] = [
     materials: 3,
     meshes: 3,
     anchor: "origin",
+  },
+  {
+    id: "sockel-01",
+    label: "Feld-Sockel Start",
+    height: 0.0111,
+    nativeHeight: 0.0111,
+    width: 0.109956,
+    depth: 0.109956,
+    fit: "footprint",
+    scale: BRETT_MODEL_SCALE,
+    shadow: false,
+    triangles: 336,
+    materials: 1,
+    meshes: 1,
+  },
+  {
+    id: "sockel-02",
+    label: "Feld-Sockel Taler",
+    height: 0.01035,
+    nativeHeight: 0.01035,
+    width: 0.109956,
+    depth: 0.109956,
+    fit: "footprint",
+    scale: BRETT_MODEL_SCALE,
+    shadow: false,
+    triangles: 312,
+    materials: 1,
+    meshes: 1,
+  },
+  {
+    id: "sockel-03",
+    label: "Feld-Sockel Schlüssel",
+    height: 0.0101,
+    nativeHeight: 0.0101,
+    width: 0.109956,
+    depth: 0.109956,
+    fit: "footprint",
+    scale: BRETT_MODEL_SCALE,
+    shadow: false,
+    triangles: 296,
+    materials: 1,
+    meshes: 1,
+  },
+  {
+    id: "sockel-04",
+    label: "Feld-Sockel Duell",
+    height: 0.0106,
+    nativeHeight: 0.0106,
+    width: 0.109956,
+    depth: 0.109956,
+    fit: "footprint",
+    scale: BRETT_MODEL_SCALE,
+    shadow: false,
+    triangles: 296,
+    materials: 1,
+    meshes: 1,
+  },
+  {
+    id: "sockel-05",
+    label: "Feld-Sockel Nacht",
+    height: 0.0104,
+    nativeHeight: 0.0104,
+    width: 0.109956,
+    depth: 0.109956,
+    fit: "footprint",
+    scale: BRETT_MODEL_SCALE,
+    shadow: false,
+    triangles: 320,
+    materials: 1,
+    meshes: 1,
+  },
+  {
+    id: "sockel-06",
+    label: "Feld-Sockel Ereignis",
+    height: 0.0105,
+    nativeHeight: 0.0105,
+    width: 0.109956,
+    depth: 0.109956,
+    fit: "footprint",
+    scale: BRETT_MODEL_SCALE,
+    shadow: false,
+    triangles: 212,
+    materials: 1,
+    meshes: 1,
+  },
+  {
+    id: "sockel-07",
+    label: "Feld-Sockel Handel",
+    height: 0.0104,
+    nativeHeight: 0.0104,
+    width: 0.109956,
+    depth: 0.109956,
+    fit: "footprint",
+    scale: BRETT_MODEL_SCALE,
+    shadow: false,
+    triangles: 248,
+    materials: 1,
+    meshes: 1,
+  },
+  {
+    id: "sockel-08",
+    label: "Feld-Sockel Weg",
+    height: 0.0105,
+    nativeHeight: 0.0105,
+    width: 0.109956,
+    depth: 0.109956,
+    fit: "footprint",
+    scale: BRETT_MODEL_SCALE,
+    shadow: false,
+    triangles: 296,
+    materials: 1,
+    meshes: 1,
   },
   {
     id: "bruecke-neckarsteg",

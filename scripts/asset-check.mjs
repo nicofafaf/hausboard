@@ -19,6 +19,17 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const DIR = path.join(ROOT, "public", "assets", "familieparty3d");
 
+const GATE_G = [
+  "sockel-01",
+  "sockel-02",
+  "sockel-03",
+  "sockel-04",
+  "sockel-05",
+  "sockel-06",
+  "sockel-07",
+  "sockel-08",
+];
+
 const GATE_F = [
   "fluss",
   "ufer",
@@ -149,6 +160,14 @@ for (const slug of GATE_F) {
   if (!existsSync(path.join(DIR, `${slug}-lod.glb`))) errors.push(`Welle F: ${slug}-lod.glb fehlt`);
   if (!existsSync(path.join(DIR, `${slug}-generator.html`))) {
     errors.push(`Welle F: ${slug}-generator.html fehlt`);
+  }
+}
+
+for (const slug of GATE_G) {
+  if (!existsSync(path.join(DIR, `${slug}.glb`))) errors.push(`Welle G: ${slug}.glb fehlt`);
+  if (!existsSync(path.join(DIR, `${slug}-lod.glb`))) errors.push(`Welle G: ${slug}-lod.glb fehlt`);
+  if (!existsSync(path.join(DIR, `${slug}-generator.html`))) {
+    errors.push(`Welle G: ${slug}-generator.html fehlt`);
   }
 }
 

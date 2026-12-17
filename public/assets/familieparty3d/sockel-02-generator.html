@@ -1,0 +1,170 @@
+<!doctype html>
+<!--
+  FamilieParty · 3D-Generator "sockel-02" (Welle G, Taler-Sockel)
+  Einzeldatei ohne Build. three.js liegt lokal unter ./vendor/, deshalb über
+  einen HTTP-Server öffnen: python3 -m http.server 8099
+  Button "Als .glb speichern" exportiert sockel-02.glb (1 Einheit = 1 cm,
+  Ursprung unten mittig, Unterkante y = 0). palette #0b0d10 #c9a227 #f2efe9 #9aa3ad.
+-->
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FamilieParty · sockel-02 (Taler, Welle G)</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body { background: radial-gradient(120% 90% at 50% 8%, #1a1d22 0%, #0b0d10 60%); color: #f2efe9; font: 14px/1.45 system-ui, sans-serif; overflow: hidden; }
+      canvas { display: block; width: 100%; height: 100%; }
+      #hud { position: fixed; top: 16px; left: 16px; width: 260px; background: rgba(11,13,16,0.88); border: 1px solid rgba(201,162,39,0.35); border-radius: 12px; padding: 14px; }
+      h1 { margin: 0 0 4px; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; }
+      h1 span { color: #c9a227; }
+      p { margin: 0 0 10px; font-size: 11.5px; color: #9aa3ad; }
+      button { width: 100%; cursor: pointer; font: inherit; font-size: 12px; color: #f2efe9; background: #1a1f25; border: 1px solid rgba(201,162,39,0.5); border-radius: 8px; padding: 8px 10px; }
+      button:hover { border-color: #c9a227; }
+      #status { margin: 10px 0 0; font-size: 11px; color: #9aa3ad; min-height: 15px; }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+    </script>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="hud">
+      <h1>sockel-02 <span>· Welle G</span></h1>
+      <p>Taler-Sockel · 11 × 0,9 × 11 cm · ein Mesh, ein PBR-Material</p>
+      <button id="save">Als .glb speichern</button>
+      <p id="status">Bereit.</p>
+    </div>
+    <script type="module">
+      import * as THREE from "three";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+      import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+      import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+      const SLUG = "sockel-02";
+      const PROFILE = [[0.0001,0],[4.9,0],[5.15,0.05],[5.4,0.28],[5.7,0.55],[5.92,0.78],[5.9508,0.8],[5.9508,0.87],[5.86,0.9],[0.0001,0.9]];
+      const TEILE = [["t",[4.3,0.13,6,8],[0,0.9,0],"#c9a227"],["c",[0.28,0.32,0.15,6],[3.4,0.96,0],"#c9a227"],["c",[0.28,0.32,0.15,6],[-1.7,0.96,2.95],"#c9a227"],["c",[0.28,0.32,0.15,6],[-1.7,0.96,-2.95],"#c9a227"]];
+      const STEIN = "#5c626b", STEIN_HELL = "#8b939d", MESSING = "#c9a227", LICHT = "#f2efe9", DUNKEL = "#1a1f25";
+      const statusEl = document.getElementById("status");
+
+      function faerbe(geometry, hex) {
+        const c = new THREE.Color(hex).convertSRGBToLinear();
+        const count = geometry.attributes.position.count;
+        const colors = new Float32Array(count * 3);
+        for (let i = 0; i < count; i += 1) { colors[i*3] = c.r; colors[i*3+1] = c.g; colors[i*3+2] = c.b; }
+        geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        return geometry;
+      }
+
+      // Farben je Teil sauber aus der Datenzeile lesen (Box/Zylinder 5, Torus 4 Felder).
+      function baueSockel() {
+        const teile = [];
+        const basis = new THREE.LatheGeometry(PROFILE.map(([r, y]) => new THREE.Vector2(r, y)), 8);
+        basis.rotateY(Math.PI / 8);
+        teile.push(faerbe(basis, STEIN));
+        for (const row of TEILE) {
+          const art = row[0], masse = row[1], pos = row[2];
+          let g;
+          if (art === "b") {
+            g = new THREE.BoxGeometry(masse[0], masse[1], masse[2]);
+            g.rotateY(row[3] || 0);
+            g.translate(pos[0], pos[1], pos[2]);
+            teile.push(faerbe(g, row[4]));
+          } else if (art === "c") {
+            g = new THREE.CylinderGeometry(masse[0], masse[1], masse[2], masse[3]);
+            g.translate(pos[0], pos[1], pos[2]);
+            teile.push(faerbe(g, row[4]));
+          } else {
+            g = new THREE.TorusGeometry(masse[0], masse[1], masse[2], masse[3]);
+            g.rotateX(Math.PI / 2);
+            g.translate(pos[0], pos[1], pos[2]);
+            teile.push(faerbe(g, row[3]));
+          }
+        }
+        return mergeGeometries(teile, false);
+      }
+
+      function steinTextur() {
+        const size = 256;
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = size;
+        const c = canvas.getContext("2d");
+        c.fillStyle = "#b4b4b4";
+        c.fillRect(0, 0, size, size);
+        let a = 20261217;
+        const rand = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), 1 | t); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+        for (let i = 0; i < 9000; i += 1) {
+          const v = Math.round(150 + rand() * 75);
+          c.fillStyle = "rgba(" + v + "," + v + "," + v + ",0.35)";
+          c.fillRect(rand() * size, rand() * size, 1 + rand() * 2, 1 + rand() * 2);
+        }
+        for (let i = 0; i < 90; i += 1) {
+          c.fillStyle = "rgba(201,162,39,0.25)";
+          c.fillRect(rand() * size, rand() * size, 1.5, 1.5);
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      const geometry = baueSockel();
+      const material = new THREE.MeshStandardMaterial({
+        map: steinTextur(),
+        vertexColors: true,
+        metalness: 0.55,
+        roughness: 0.62,
+      });
+      const model = new THREE.Mesh(geometry, material);
+      model.name = SLUG.replace("-", "_");
+
+      const canvas = document.getElementById("view");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#0b0d10");
+      scene.add(new THREE.HemisphereLight("#f2efe9", "#0b0d10", 2.1));
+      const key = new THREE.DirectionalLight("#ffe6bf", 3.2);
+      key.position.set(8, 12, 9);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight("#9aa3ad", 1.0);
+      rim.position.set(-9, 5, -8);
+      scene.add(rim);
+      scene.add(model);
+      const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(14, 12, 17);
+      const controls = new OrbitControls(camera, canvas);
+      controls.target.set(0, 0.5, 0);
+      controls.update();
+
+      document.getElementById("save").addEventListener("click", async () => {
+        try {
+          const exporter = new GLTFExporter();
+          const data = await exporter.parseAsync(model, { binary: true, onlyVisible: true });
+          const blob = new Blob([data], { type: "model/gltf-binary" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = SLUG + ".glb";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          statusEl.textContent = SLUG + ".glb · " + (blob.size / 1024).toFixed(0) + " KB";
+        } catch (error) {
+          statusEl.textContent = "Export fehlgeschlagen: " + error.message;
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+      });
+      renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+      window.__sockel = { model, geometry, material, SLUG };
+    </script>
+  </body>
+</html>

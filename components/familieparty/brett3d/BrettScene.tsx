@@ -20,10 +20,7 @@ import {
 import { BRETT_SCHLEUSE, BRETT_SCHLEUSE_Y, kursTangente } from "@/lib/familieparty/brett-kurs";
 import {
   BRETT_FELD_HOEHE,
-  EFFECT_FARBE,
-  EFFECT_ICON,
   feldGrund,
-  feldPlatte,
   figur,
   gelaende,
   kulisse,
@@ -31,6 +28,7 @@ import {
   schleusenKammer,
   startTor,
 } from "./brett-gebaut";
+import { SOCKEL_IDS, feldSockelId, feldSymbolPfad, type SockelId } from "@/lib/familieparty/feld-symbole";
 
 /**
  * FamilieParty – die 3D-Bühne des Brettes.
@@ -128,18 +126,19 @@ export const BRETT_COUNTER_POSITION: BrettPoint = { x: -0.02, z: 0.235 };
 // --- Icons --------------------------------------------------------------
 
 /**
- * Alle Feld-Icons in einer Textur: 5 Spalten, 2 Zeilen, je Kachel mit dunkler
- * Platte. Alle 20 Felder sind damit ein einziges Mesh und ein Zeichenaufruf.
+ * Alle 20 Feld-Symbole in einer Textur: 5 Spalten, 4 Zeilen, je Kachel mit
+ * dunkler Platte und dem Kartenmotiv des Feldes. Alle 20 Felder sind damit
+ * ein einziges Mesh und ein Zeichenaufruf.
  */
 const KACHEL = 128;
 const ATLAS_SPALTEN = 5;
-const ATLAS_ZEILEN = 2;
-const ICON_ARTEN = Object.values(EFFECT_ICON);
-const ICON_KACHEL = new Map<string, number>(ICON_ARTEN.map((art, index) => [art, index]));
+const ATLAS_ZEILEN = 4;
+const FELD_ANZAHL = 20;
+const ICON_ARTEN = Array.from({ length: FELD_ANZAHL }, (_, index) => feldSymbolPfad(index));
 
 let atlas: { textur: THREE.CanvasTexture; stand: number } | null = null;
 
-/** Icon-Platten für alle Feldtypen; zeichnet neu, sobald ein SVG da ist. */
+/** Symbol-Platten für alle 20 Felder; zeichnet neu, sobald ein SVG da ist. */
 function iconAtlas(): { textur: THREE.CanvasTexture; stand: number } {
   if (atlas) return atlas;
   const canvas = document.createElement("canvas");
@@ -173,17 +172,17 @@ function iconAtlas(): { textur: THREE.CanvasTexture; stand: number } {
     ctx.restore();
   };
 
-  ICON_ARTEN.forEach((art, index) => {
+  ICON_ARTEN.forEach((pfad, index) => {
     const x = (index % ATLAS_SPALTEN) * KACHEL;
     const y = Math.floor(index / ATLAS_SPALTEN) * KACHEL;
     platte(x, y);
     const bild = new Image();
     bild.onload = () => {
-      ctx.drawImage(bild, x + 14, y + 14, KACHEL - 28, KACHEL - 28);
+      ctx.drawImage(bild, x + 12, y + 12, KACHEL - 24, KACHEL - 24);
       textur.needsUpdate = true;
       zustand.stand += 1;
     };
-    bild.src = `/assets/icons/brett/${art}.svg`;
+    bild.src = pfad;
   });
   textur.needsUpdate = true;
   return zustand;
@@ -389,10 +388,13 @@ function Bruecken({
 }
 
 /**
- * Felder: 20 abgeschrägte Plattformen mit Typ-Farbring, dunkler Mitte und
- * Icon. Jede Plattform ist leicht in Laufrichtung gedreht.
+ * Felder: 20 Feld-Sockel aus acht GLB-Typen (je Typ ein InstancedMesh) und
+ * darüber das Symbol des Feldes aus dem Kartenmotiv-Satz. Jede Plattform ist
+ * leicht in Laufrichtung gedreht.
  */
-/** Alle 20 Icon-Platten als eine Geometrie: ein Zeichenaufruf. */
+const SOCKEL_OBEN = 0.0116;
+
+/** Alle 20 Symbol-Platten als eine Geometrie: ein Zeichenaufruf. */
 function iconGeometrie(felder: ReturnType<typeof brettFields>): THREE.BufferGeometry {
   const positionen: number[] = [];
   const uvs: number[] = [];
@@ -400,9 +402,7 @@ function iconGeometrie(felder: ReturnType<typeof brettFields>): THREE.BufferGeom
   const halb = 0.038;
 
   felder.forEach((feld, index) => {
-    const art = EFFECT_ICON[feld.effect];
-    if (!art) return;
-    const kachel = ICON_KACHEL.get(art) ?? 0;
+    const kachel = Math.max(0, Math.min(FELD_ANZAHL - 1, feld.index));
     const spalte = kachel % ATLAS_SPALTEN;
     const zeile = Math.floor(kachel / ATLAS_SPALTEN);
     const u0 = spalte / ATLAS_SPALTEN;
@@ -414,7 +414,7 @@ function iconGeometrie(felder: ReturnType<typeof brettFields>): THREE.BufferGeom
     const yaw = Math.atan2(-tangente.x, -tangente.z);
     const cos = Math.cos(yaw);
     const sin = Math.sin(yaw);
-    const y = feld.y + PLATE_TOP + 0.0026;
+    const y = feld.y + SOCKEL_OBEN;
     const basis = positionen.length / 3;
     const ecken: Array<[number, number, number, number]> = [
       [-halb, -halb, u0, v1],
@@ -437,16 +437,20 @@ function iconGeometrie(felder: ReturnType<typeof brettFields>): THREE.BufferGeom
   return geometry;
 }
 
-function Felder() {
-  const felder = useMemo(() => brettFields(), []);
-  const grund = useMemo(() => feldGrund(0.11), []);
-  const ring = useMemo(() => feldPlatte(0.096, 0.0016), []);
-  const platten = useMemo(() => iconGeometrie(felder), [felder]);
-  const atlasDaten = useMemo(() => iconAtlas(), []);
-  const stand = useIconStand();
+type Feld = ReturnType<typeof brettFields>[number];
 
-  const basen = useRef<THREE.InstancedMesh>(null);
-  const ringe = useRef<THREE.InstancedMesh>(null);
+/** Ein Sockel-Typ als InstancedMesh; fehlt die Datei, hält der alte Steinboden die Felder. */
+function SockelGruppe({
+  geladen,
+  felder,
+  gesamt,
+}: {
+  geladen: ReturnType<typeof useBrettAsset>;
+  felder: Feld[];
+  gesamt: number;
+}) {
+  const meshes = useRef<Array<THREE.InstancedMesh | null>>([]);
+  const grund = useMemo(() => feldGrund(0.11), []);
 
   useEffect(() => {
     const matrix = new THREE.Matrix4();
@@ -454,48 +458,90 @@ function Felder() {
     const quaternion = new THREE.Quaternion();
     const up = new THREE.Vector3(0, 1, 0);
     const scale = new THREE.Vector3(1, 1, 1);
-    const grundMesh = basen.current;
-    const ringMesh = ringe.current;
-    if (!grundMesh || !ringMesh) return;
-
-    const steinFarbe = new THREE.Color("#b8b0a1");
     felder.forEach((feld, index) => {
-      const tangente = kursTangente(index / felder.length);
-      const yaw = Math.atan2(-tangente.x, -tangente.z);
-      quaternion.setFromAxisAngle(up, yaw);
-
+      const tangente = kursTangente(feld.index / gesamt);
+      quaternion.setFromAxisAngle(up, Math.atan2(-tangente.x, -tangente.z));
       position.set(feld.x, feld.y, feld.z);
       matrix.compose(position, quaternion, scale);
-      grundMesh.setMatrixAt(index, matrix);
-      grundMesh.setColorAt(index, steinFarbe);
-
-      position.set(feld.x, feld.y + PLATE_TOP, feld.z);
-      matrix.compose(position, quaternion, scale);
-      ringMesh.setMatrixAt(index, matrix);
-      ringMesh.setColorAt(index, new THREE.Color(EFFECT_FARBE[feld.effect] ?? "#9aa3ad"));
+      for (const mesh of meshes.current) mesh?.setMatrixAt(index, matrix);
     });
-
-    for (const mesh of [grundMesh, ringMesh]) {
+    for (const mesh of meshes.current) {
+      if (!mesh) continue;
       mesh.instanceMatrix.needsUpdate = true;
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.computeBoundingSphere();
     }
-  }, [felder]);
+  }, [felder, geladen, gesamt]);
+
+  useEffect(() => () => grund.dispose(), [grund]);
+
+  if (felder.length === 0) return null;
+  if (geladen.fallback === "silhouette" || geladen.submeshes.length === 0) {
+    return (
+      <instancedMesh
+        ref={(node) => {
+          meshes.current[0] = node;
+        }}
+        args={[undefined, undefined, felder.length]}
+        geometry={grund}
+        frustumCulled
+      >
+        <meshLambertMaterial color="#8f8878" />
+      </instancedMesh>
+    );
+  }
+  return (
+    <>
+      {geladen.submeshes.map((sub, index) => (
+        <instancedMesh
+          key={index}
+          ref={(node) => {
+            meshes.current[index] = node;
+          }}
+          args={[undefined, undefined, felder.length]}
+          geometry={sub.geometry}
+          material={sub.material}
+          frustumCulled
+        />
+      ))}
+    </>
+  );
+}
+
+function Sockel({ profile }: { profile: BrettProfile }) {
+  const felder = useMemo(() => brettFields(), []);
+  const geladen: Record<SockelId, ReturnType<typeof useBrettAsset>> = {
+    "sockel-01": useBrettAsset("sockel-01", profile),
+    "sockel-02": useBrettAsset("sockel-02", profile),
+    "sockel-03": useBrettAsset("sockel-03", profile),
+    "sockel-04": useBrettAsset("sockel-04", profile),
+    "sockel-05": useBrettAsset("sockel-05", profile),
+    "sockel-06": useBrettAsset("sockel-06", profile),
+    "sockel-07": useBrettAsset("sockel-07", profile),
+    "sockel-08": useBrettAsset("sockel-08", profile),
+  };
+  return (
+    <>
+      {SOCKEL_IDS.map((id) => (
+        <SockelGruppe
+          key={id}
+          geladen={geladen[id]}
+          felder={felder.filter((feld) => feldSockelId(feld.effect) === id)}
+          gesamt={felder.length}
+        />
+      ))}
+    </>
+  );
+}
+
+function Felder({ profile }: { profile: BrettProfile }) {
+  const felder = useMemo(() => brettFields(), []);
+  const platten = useMemo(() => iconGeometrie(felder), [felder]);
+  const atlasDaten = useMemo(() => iconAtlas(), []);
+  const stand = useIconStand();
 
   return (
     <>
-      <instancedMesh
-        ref={basen}
-        args={[undefined, undefined, felder.length]}
-        geometry={grund}
-        receiveShadow
-        frustumCulled
-      >
-        <meshLambertMaterial vertexColors={false} />
-      </instancedMesh>
-      <instancedMesh ref={ringe} args={[undefined, undefined, felder.length]} geometry={ring} frustumCulled>
-        <meshLambertMaterial vertexColors={false} />
-      </instancedMesh>
+      <Sockel profile={profile} />
       <mesh geometry={platten} renderOrder={4} frustumCulled>
         <meshBasicMaterial map={atlasDaten.textur} transparent depthWrite={false} toneMapped={false} />
       </mesh>
@@ -1135,7 +1181,7 @@ function SceneContent({
         <Landschaft profile={profile} shadows={shadows} />
         <Wege profile={profile} />
         <Bruecken profile={profile} bruecken={layout.bridges} />
-        <Felder />
+        <Felder profile={profile} />
         <Starttor />
         <Kulisse profile={profile} shadows={shadows} landmarks={layout.landmarks} />
         <Schleuse profile={profile} shadows={shadows} />

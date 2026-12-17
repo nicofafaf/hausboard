@@ -194,6 +194,34 @@ Die LOD-Fassungen entstehen mit `gltf-transform simplify` (Verhältnis 0,5),
 dann WebP (Qualität 80) und Draco (`--encode-speed 5`). Die Dreiecke sinken,
 die Box bleibt gleich.
 
+## Welle G: acht Feld-Sockel
+
+Jedes der 20 Spielfelder steht auf einem von acht Sockel-Typen. Alle acht sind
+11,00 × 11,00 cm groß, 1,01 bis 1,11 cm hoch, haben ein Mesh, ein
+PBR-Material (Metall/Rauheit, 256er-Steintextur, Vertexfarben) und wiegen
+72–79 KB (LOD 13–14 KB). Palette: `#0b0d10`, `#c9a227`, `#f2efe9`, `#9aa3ad`,
+kein Neon, kein Text.
+
+| Datei | Typ | Felder | Maße L × H × B in cm | Dreiecke | LOD-Dreiecke |
+| --- | --- | ---: | --- | ---: | ---: |
+| `sockel-01.glb` | Start | 1 | 11,00 × 1,11 × 11,00 | 336 | 336 |
+| `sockel-02.glb` | Taler | 3 | 11,00 × 1,04 × 11,00 | 312 | 312 |
+| `sockel-03.glb` | Schlüssel | 3 | 11,00 × 1,01 × 11,00 | 296 | 296 |
+| `sockel-04.glb` | Duell | 2 | 11,00 × 1,06 × 11,00 | 296 | 296 |
+| `sockel-05.glb` | Nacht | 2 | 11,00 × 1,04 × 11,00 | 320 | 320 |
+| `sockel-06.glb` | Ereignis | 2 | 11,00 × 1,05 × 11,00 | 212 | 212 |
+| `sockel-07.glb` | Handel (Shop, Zoll) | 4 | 11,00 × 1,04 × 11,00 | 248 | 248 |
+| `sockel-08.glb` | Weg (Gabelung, Finale) | 3 | 11,00 × 1,05 × 11,00 | 296 | 296 |
+
+Erzeugt mit `node scripts/build-sockel.mjs` (volle Fassung und je eine
+Generator-Seite `sockel-0X-generator.html`); die `-lod.glb` entsteht danach mit
+`gltf-transform webp` und `gltf-transform draco`. Die Sockel stehen als
+ein `InstancedMesh` je Typ in der Szene, also acht Zeichenaufrufe für alle 20
+Felder. Das Symbol jedes Feldes kommt aus dem Kartenmotiv-Satz: Feld i zeigt
+`karte-(i+1).svg` (siehe `lib/familieparty/feld-symbole.ts`) und liegt als
+eine Textur über allen Feldern. Fehlt ein Sockel, hält der alte Steinboden das
+Feld.
+
 ## Inhalt der Assets
 
 Alle Modelle nutzen PBR-Metall/Rauheit mit selbst gezeichneten

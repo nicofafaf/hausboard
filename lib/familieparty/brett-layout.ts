@@ -7,6 +7,7 @@ import {
 } from "./board-graph";
 import { BRETT_BUDGETS, BRETT_QUALITY_LADDER, type BrettBudget, type BrettProfile } from "./brett-budget";
 import { brettAsset, type BrettAssetId } from "./brett-assets";
+import { sockelVerteilung, type SockelId } from "./feld-symbole";
 import {
   BRETT_BOARD,
   BRETT_FELD_KANTE,
@@ -489,6 +490,12 @@ export function planBrett(profile: BrettProfile, _options: BrettPlanOptions = {}
         ];
 
   for (const [id, amount] of core) add(id, amount);
+
+  // Acht Sockel-Typen als InstancedMesh; die Anzahl je Typ ergibt zusammen 20.
+  const sockel = sockelVerteilung(brettFields().map((feld) => feld.effect));
+  for (const [id, amount] of Object.entries(sockel) as Array<[SockelId, number]>) {
+    if (amount > 0) add(id, amount);
+  }
 
   if (profile === "phone" && !counts["taler"]) silhouettes.push("taler");
 
