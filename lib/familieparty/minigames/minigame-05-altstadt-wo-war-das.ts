@@ -12,6 +12,7 @@
  */
 import type {
   FamilyMinigameEvaluation,
+  FamilyMinigameImage,
   FamilyMinigameModule,
   FamilyMinigameRow,
 } from "./types";
@@ -68,6 +69,34 @@ export function ortsFotoVerfuegbar(): boolean {
 export function ortsFotoDistance(a: number, b: number): number {
   return Math.abs(Math.floor(a / RATING_COLUMNS) - Math.floor(b / RATING_COLUMNS)) +
     Math.abs((a % RATING_COLUMNS) - (b % RATING_COLUMNS));
+}
+
+/** Mittelpunkt eines Feldes in Prozent der Bildfläche. */
+export function feldMitte(feld: number): { x: number; y: number } {
+  const spalte = feld % RATING_COLUMNS;
+  const zeile = Math.floor(feld / RATING_COLUMNS);
+  return {
+    x: (spalte + 0.5) * (100 / RATING_COLUMNS),
+    y: (zeile + 0.5) * (100 / RATING_ROWS),
+  };
+}
+
+/** Zoomstufe nach der Auflösung: doppelt hinein auf das gesuchte Feld. */
+export const ORTSFOTO_ZOOM = 2.4;
+
+/** Foto samt Zoom und Treffer-Marke; beides erscheint erst nach der Auflösung. */
+export function ortsBild(foto: OrtsFoto, aufgeloest: boolean): FamilyMinigameImage {
+  const mitte = feldMitte(foto.feld);
+  return {
+    src: foto.src,
+    alt: foto.alt,
+    ...(aufgeloest
+      ? {
+          zoom: { scale: ORTSFOTO_ZOOM, x: mitte.x, y: mitte.y },
+          marker: { x: mitte.x, y: mitte.y, label: `Feld ${fieldName(foto.feld)}` },
+        }
+      : {}),
+  };
 }
 
 interface FotoState {
@@ -174,8 +203,7 @@ const altstadtWoWarDas: FamilyMinigameModule<FotoState> = {
       rows,
     );
     view.image = {
-      src: state.foto.src,
-      alt: state.foto.alt,
+      ...ortsBild(state.foto, phase === "result"),
       credit: `Foto: ${state.foto.credit.author} · ${state.foto.credit.license} · ${state.foto.credit.source}`,
     };
     if (phase === "result" && evaluation) view.solution = evaluation.solution;
@@ -195,6 +223,7 @@ const altstadtWoWarDas: FamilyMinigameModule<FotoState> = {
           id: String(index),
           label: fieldName(index),
         })),
+        image: ortsBild(state.foto, phase === "result"),
         submitted: guess !== null,
         disabled: phase !== "task" || guess !== null,
         status: guess === null ? "Ein Tipp, dann ist Ruhe." : `Dein Feld: ${fieldName(guess)}.`,

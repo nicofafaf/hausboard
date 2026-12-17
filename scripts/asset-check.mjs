@@ -12,6 +12,7 @@
  * - passende -lod.glb mit WebP und Draco, nicht mehr Dreiecken und gleicher Box
  * - die Pflichtdateien der Welle F (Fluss, Ufer, Weg, zwei Brücken, zwei Schilder)
  * - Welle I: zehn Kulissen mit LOD, je ein Mesh und ein Material, und 18 Platzierungen
+ * - Welle J: acht eigene Kartenmotive für die Duell-Bühnen, vier Ortsfotos
  */
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
@@ -240,6 +241,25 @@ const kulissenBloecke = b.match(/"kulisse-\d{2}",/g) ?? [];
 if (kulissenBloecke.length < 18) errors.push(`Welle I: nur ${kulissenBloecke.length} Kulissen-Platzierungen`);
 const kulissenTypen = new Set(kulissenBloecke);
 if (kulissenTypen.size !== 10) errors.push(`Welle I: ${kulissenTypen.size} Kulissen-Typen statt 10`);
+
+/* Welle J: acht Bühnen-Motive (Karten 23–30) und die vier belegten Ortsfotos. */
+const MOTIV_DIR = path.join(ROOT, "public", "assets", "icons", "karten");
+for (let nummer = 23; nummer <= 30; nummer += 1) {
+  const datei = `karte-${String(nummer).padStart(2, "0")}.svg`;
+  if (!existsSync(path.join(MOTIV_DIR, datei))) errors.push(`Welle J: Motiv ${datei} fehlt`);
+}
+const fotoEintraege = JSON.parse(readFileSync(path.join(ROOT, "data", "familieparty", "orts_fotos.json"), "utf8")).fotos;
+if (!Array.isArray(fotoEintraege) || fotoEintraege.length < 4) {
+  errors.push("Welle J: zu wenige belegte Ortsfotos");
+} else {
+  for (const foto of fotoEintraege) {
+    const datei = path.join(ROOT, "public", String(foto.src).replace(/^\//, ""));
+    if (!existsSync(datei)) errors.push(`Welle J: Ortsfoto ${foto.src} fehlt`);
+  }
+}
+if (!existsSync(path.join(ROOT, "components", "familieparty", "PhotoFrame.tsx"))) {
+  errors.push("Welle J: PhotoFrame.tsx fehlt");
+}
 
 console.log(`FamilieParty 3D-Assets: ${files.length} volle Dateien, ${files.length} LOD-Dateien`);
 for (const line of lines) console.log(`  ${line}`);

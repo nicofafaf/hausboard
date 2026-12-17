@@ -5,6 +5,7 @@ import { FAMILY_MINIGAME_ACTIVE_IDS, familyMinigameDescription, familyMinigameTi
 import type { FamilyMinigameId } from "@/lib/familieparty/minigames/types";
 import type { SofortPublic } from "@/lib/familieparty/sofort-types";
 import HeilbronnStage from "../HeilbronnStage";
+import PhotoFrame from "../PhotoFrame";
 import styles from "./Sofort.module.css";
 
 type Choice = { code: string; token: string };
@@ -217,8 +218,8 @@ function SofortTvStage({ room }: { room: SofortPublic }) {
           <p className={styles.stageInstruction}>{tv.instruction}</p>
           {tv.detail ? <p className={styles.stageDetail}>{tv.detail}</p> : null}
           {tv.image ? (
-            <figure className={styles.photo}>
-              <img src={tv.image.src} alt={tv.image.alt} />
+            <figure className={`${styles.photo} fp-game__photo${tv.image.motif ? " fp-game__photo--motif" : ""}`}>
+              <PhotoFrame image={tv.image} variant="tv" />
               <figcaption>{tv.image.credit}</figcaption>
             </figure>
           ) : null}

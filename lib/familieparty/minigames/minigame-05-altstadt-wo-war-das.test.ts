@@ -15,8 +15,11 @@ import {
 } from "../records";
 import type { FamilyMinigamePlayer } from "./types";
 import {
+  ORTSFOTO_ZOOM,
   RATING_COLUMNS,
   RATING_ROWS,
+  feldMitte,
+  fieldName,
   ortsFotoDistance,
   ortsFotos,
   ortsFotoVerfuegbar,
@@ -78,6 +81,23 @@ describe("Karte 05 · Altstadt: Wo war das?", () => {
     expect(tv.image?.src.startsWith("/images/")).toBe(true);
     expect(tv.image?.credit).toContain("Foto:");
     expect(tv.cells).toHaveLength(20);
+    // Während der Aufgabe noch ohne Zoom und Treffer-Marke.
+    expect(tv.image?.zoom).toBeUndefined();
+    expect(tv.image?.marker).toBeUndefined();
+    expect(phone.image?.src).toBe(tv.image?.src);
+    expect(phone.image?.marker).toBeUndefined();
+
+    // Nach der Auflösung: Zoom auf das Zielfeld und sichtbare Treffer-Marke,
+    // am TV und am Handy an derselben Stelle.
+    const mitte = feldMitte(right);
+    const resultTv = familyMinigameTv(run, w.endsAt, evaluation);
+    expect(resultTv.phase).toBe("result");
+    expect(resultTv.image?.src).toBe(tv.image?.src);
+    expect(resultTv.image?.zoom).toEqual({ scale: ORTSFOTO_ZOOM, x: mitte.x, y: mitte.y });
+    expect(resultTv.image?.marker).toEqual({ x: mitte.x, y: mitte.y, label: `Feld ${fieldName(right)}` });
+    const resultPhone = familyMinigamePhone(run, A.id, w.endsAt, evaluation)!;
+    expect(resultPhone.image?.zoom).toEqual(resultTv.image?.zoom);
+    expect(resultPhone.image?.marker).toEqual(resultTv.image?.marker);
   });
 
   it("lässt die Übungsrunde aus Wertung und Rekordbuch", () => {

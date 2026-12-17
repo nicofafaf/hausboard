@@ -1012,6 +1012,8 @@ export interface PublicFamiliePartyMinigame {
   tv: FamilyMinigameTvView | null;
   /** Nur am Handy und nur für Teilnehmende. */
   phone: FamilyMinigamePhoneTask | null;
+  /** Welle J: am Handy nach der Auflösung dasselbe Foto mit Zoom und Treffer-Marke. */
+  resultImage: import("../familieparty/minigames/types").FamilyMinigameTvImage | null;
   result: {
     winnerId: string | null;
     winnerName: string | null;
@@ -1314,6 +1316,12 @@ function publicFamiliePartyMinigame(
     (game.status === "lauf" || (game.status === "uebung" && !practiceEvaluation))
       ? familyMinigamePhone(activeRun, viewerId, now, stageEvaluation)
       : null;
+  // Nach der Auflösung bekommt auch das Handy das Bühnenbild (mit Zoom und
+  // Treffer-Marke). Der Text der Auflösung bleibt weiter am TV.
+  const resultImage =
+    !revealsStage && game.status === "ergebnis"
+      ? (familyMinigameTv(activeRun, Math.max(now, activeRun.endsAt), stageEvaluation).image ?? null)
+      : null;
   const choices = game.choices.map((choice, index) => ({
     index,
     form: choice.form,
@@ -1358,6 +1366,7 @@ function publicFamiliePartyMinigame(
     myBet: viewerId ? (bets.find((bet) => bet.playerId === viewerId) ?? null) : null,
     tv,
     phone,
+    resultImage,
     practice:
       game.status === "angebot" || game.status === "uebung"
         ? {

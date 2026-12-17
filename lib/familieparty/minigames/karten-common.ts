@@ -16,6 +16,7 @@ import type {
   FamilyMinigamePlayer,
   FamilyMinigameRow,
   FamilyMinigameTvCell,
+  FamilyMinigameTvImage,
   FamilyMinigameTvPlayer,
   FamilyMinigameTvView,
 } from "./types";
@@ -141,6 +142,20 @@ export function teamRoleOf(
   const members = teamMembersOf(teams, playerId);
   if (members.length < 2) return { role: "solo", members };
   return { role: members[0] === playerId ? "a" : "b", members };
+}
+
+/**
+ * Eigenes Kartenmotiv für die TV-Bühne (Welle J). Die Dateien liegen lokal
+ * unter public/assets/icons/karten und sind eigene, lizenzfreie Vektorgrafiken.
+ */
+export function kartenMotiv(nummer: number, alt: string): FamilyMinigameTvImage {
+  const datei = `karte-${String(nummer).padStart(2, "0")}.svg`;
+  return {
+    src: `/assets/icons/karten/${datei}`,
+    alt,
+    credit: `Eigenes Motiv · FamilieParty Karte ${String(nummer).padStart(2, "0")}`,
+    motif: true,
+  };
 }
 
 /** Beschriftetes Raster für Karten, die Felder nummerieren (A1 … E4). */

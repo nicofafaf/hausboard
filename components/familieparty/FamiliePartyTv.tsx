@@ -25,6 +25,7 @@ import { kategorieVon } from "@/lib/familieparty/minigames/kategorien";
 import { MinispielErgebnis, Rundenstart, Zwischenstand } from "./tvstage/Ablauf";
 import HeilbronnStage from "./HeilbronnStage";
 import RecordTone from "./RecordTone";
+import PhotoFrame from "./PhotoFrame";
 import ZugSequenz from "./ZugSequenz";
 import BrettLive from "./brett3d/BrettLive";
 import FeedbackSchalter from "./FeedbackSchalter";
@@ -712,7 +713,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
     !game.practice?.result;
   return (
     <section
-      className={`fp-game${tv && !tv.scene && !tv.race && !tv.sluice && tv.cells.length > 0 ? " fp-game--grid" : ""}`}
+      className={`fp-game${tv && !tv.scene && !tv.race && !tv.sluice && tv.cells.length > 0 && game.status !== "ergebnis" ? " fp-game--grid" : ""}${tv?.image?.motif ? " fp-game--motif" : ""}${tv?.image && !tv.image.motif && game.status !== "ergebnis" ? " fp-game--foto" : ""}`}
       aria-live="polite"
       aria-label={`Minispiel ${game.title}`}
     >
@@ -871,9 +872,9 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
             />
           ) : (
             <>
-              {tv.image && game.status !== "ergebnis" ? (
-                <figure className="fp-game__photo">
-                  <img src={tv.image.src} alt={tv.image.alt} />
+              {tv.image ? (
+                <figure className={`fp-game__photo${tv.image.motif ? " fp-game__photo--motif" : ""}`}>
+                  <PhotoFrame image={tv.image} variant="tv" />
                   <figcaption>{tv.image.credit}</figcaption>
                 </figure>
               ) : null}

@@ -223,9 +223,28 @@ export interface FamilyMinigameEvaluation {
   hitRate?: string;
 }
 
+export interface FamilyMinigameZoom {
+  /** Vergrößerung nach der Auflösung, z. B. 2,4. */
+  scale: number;
+  /** Fokuspunkt in Prozent der Bildfläche. */
+  x: number;
+  y: number;
+}
+
+export interface FamilyMinigameMarker {
+  /** Treffer-Marke in Prozent der Bildfläche. */
+  x: number;
+  y: number;
+  label: string;
+}
+
 export interface FamilyMinigameImage {
   src: string;
   alt: string;
+  /** Nur nach der Auflösung: Zoom auf die Trefferstelle. */
+  zoom?: FamilyMinigameZoom;
+  /** Nur nach der Auflösung: sichtbare Treffer-Marke. */
+  marker?: FamilyMinigameMarker;
 }
 
 export interface FamilyMinigameTvCell {
@@ -361,6 +380,12 @@ export interface FamilyMinigameTvImage {
   alt: string;
   /** Ein Satz Bildnachweis, z. B. „Foto: Name · CC BY-SA 4.0“. */
   credit: string;
+  /** Nur nach der Auflösung: Zoom auf die Trefferstelle. */
+  zoom?: FamilyMinigameZoom;
+  /** Nur nach der Auflösung: sichtbare Treffer-Marke. */
+  marker?: FamilyMinigameMarker;
+  /** Eigenes Vektormotiv statt Foto: bleibt klein und unverzerrt. */
+  motif?: boolean;
 }
 
 export interface FamilyMinigameOption {

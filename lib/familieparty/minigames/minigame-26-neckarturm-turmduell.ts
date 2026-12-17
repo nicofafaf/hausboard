@@ -12,7 +12,7 @@ import type {
   FamilyMinigamePlayer,
   FamilyMinigameRow,
 } from "./types";
-import { cardPhone, cardTv, copy, scoreCard, teamSetup } from "./karten-common";
+import { cardPhone, cardTv, copy, kartenMotiv, scoreCard, teamSetup } from "./karten-common";
 
 export const TURM_GRIFFE = 12;
 export const TURM_GRIFF_MS = 900;
@@ -178,6 +178,7 @@ const turmduell: FamilyMinigameModule<TurmState> = {
       }),
     );
     view.kicker = state.mode === "duel" ? "FamilieParty · Duell" : "FamilieParty · Minispiel";
+    view.image = kartenMotiv(26, "Eigenes Motiv: Neckarturm mit Klettergriffen");
     return view;
   },
   phone(state, playerId, _players, now, phase) {

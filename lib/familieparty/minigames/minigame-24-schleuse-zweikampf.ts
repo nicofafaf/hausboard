@@ -13,7 +13,7 @@ import type {
   FamilyMinigamePlayer,
   FamilyMinigameRow,
 } from "./types";
-import { cardPhone, cardTv, copy, scoreCard, teamSetup } from "./karten-common";
+import { cardPhone, cardTv, copy, kartenMotiv, scoreCard, teamSetup } from "./karten-common";
 
 export const ZWEIKAMPF_SIGNALE = 4;
 export const ZWEIKAMPF_SIGNAL_MS = 400;
@@ -165,6 +165,7 @@ const zweikampf: FamilyMinigameModule<ZweikampfState> = {
       }),
     );
     view.kicker = state.mode === "duel" ? "FamilieParty · Duell" : "FamilieParty · Minispiel";
+    view.image = kartenMotiv(24, "Eigenes Motiv: Schleusentor mit zwei Hebeln");
     return view;
   },
   phone(state, playerId, players, now, phase) {

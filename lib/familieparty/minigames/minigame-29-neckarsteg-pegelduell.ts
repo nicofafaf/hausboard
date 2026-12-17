@@ -18,7 +18,7 @@ import type {
   FamilyMinigameModule,
   FamilyMinigameRow,
 } from "./types";
-import { cardPhone, cardTv, copy, scoreCard, teamSetup } from "./karten-common";
+import { cardPhone, cardTv, copy, kartenMotiv, scoreCard, teamSetup } from "./karten-common";
 import { PEGEL_QUELLE, PEGEL_START_CM } from "./minigame-08-neckarsteg-pegel";
 
 export const PEGELDUELL_QUELLE = PEGEL_QUELLE;
@@ -161,6 +161,7 @@ const pegelduell: FamilyMinigameModule<PegelduellState> = {
       }),
     );
     view.kicker = state.mode === "duel" ? "FamilieParty · Duell" : "FamilieParty · Minispiel";
+    view.image = kartenMotiv(29, "Eigenes Motiv: Neckarsteg mit zwei Pegelfahnen");
     return view;
   },
   phone(state, playerId, _players, now, phase) {

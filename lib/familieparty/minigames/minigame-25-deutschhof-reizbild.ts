@@ -15,7 +15,7 @@ import type {
   FamilyMinigamePlayer,
   FamilyMinigameRow,
 } from "./types";
-import { cardPhone, cardTv, copy, scoreCard, teamSetup } from "./karten-common";
+import { cardPhone, cardTv, copy, kartenMotiv, scoreCard, teamSetup } from "./karten-common";
 
 interface Schatten {
   motiv: string;
@@ -201,6 +201,7 @@ const reizbild: FamilyMinigameModule<ReizState> = {
       }),
     );
     view.kicker = state.mode === "duel" ? "FamilieParty · Duell" : "FamilieParty · Minispiel";
+    view.image = kartenMotiv(25, "Eigenes Motiv: Schattenriss am Deutschhof");
     return view;
   },
   phone(state, playerId, players, now, phase) {

@@ -18,7 +18,7 @@ import type {
   FamilyMinigameModule,
   FamilyMinigameRow,
 } from "./types";
-import { cardPhone, cardTv, copy, scoreCard, teamSetup } from "./karten-common";
+import { cardPhone, cardTv, copy, kartenMotiv, scoreCard, teamSetup } from "./karten-common";
 
 export const NACHT_FORMEN = ["◯ Kreis", "✚ Kreuz", "★ Stern", "≋ Welle"] as const;
 /** Ein Schritt: 350 ms sichtbar, 350 ms Pause – 1,4 Hz, nie über 3 Hz. */
@@ -195,6 +195,7 @@ const nachtduell: FamilyMinigameModule<NachtState> = {
       }),
     );
     view.kicker = state.mode === "duel" ? "FamilieParty · Duell" : "FamilieParty · Minispiel";
+    view.image = kartenMotiv(28, "Eigenes Motiv: Mond und Nachtformen über Bukowski");
     return view;
   },
   phone(state, playerId, _players, now, phase) {

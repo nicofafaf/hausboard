@@ -36,6 +36,7 @@ import SchleusePad from "./schleuse/SchleusePad";
 import { MinispielRahmen } from "./minigame/MinispielRahmen";
 import { MixPad, SteerPad } from "./HeilbronnPads";
 import RecordTone from "./RecordTone";
+import PhotoFrame from "./PhotoFrame";
 import FeedbackSchalter from "./FeedbackSchalter";
 import { useFeedback, useVibration } from "./useFeedback";
 import { boardJunctionName, boardOutgoingEdges } from "@/lib/familieparty/board-graph";
@@ -785,7 +786,7 @@ function MinigamePanel({
       ) : null}
       {task?.image ? (
         <figure className="fp-pad__photo">
-          <img src={task.image.src} alt={task.image.alt} loading="lazy" />
+          <PhotoFrame image={task.image} variant="pad" />
         </figure>
       ) : null}
       {game.status === "uebung" && game.practice?.result ? (
@@ -918,6 +919,11 @@ function MinigamePanel({
         )
       ) : result ? (
         <>
+          {game.resultImage ? (
+            <figure className="fp-pad__photo fp-pad__resultphoto">
+              <PhotoFrame image={game.resultImage} variant="pad" />
+            </figure>
+          ) : null}
           <p className="fp-pad__status" role="status">
             {result.ranking.length > 0
               ? result.ranking.map((row) => `${row.name}: +${row.award} Taler`).join(" · ")

@@ -16,7 +16,7 @@ import type {
   FamilyMinigamePlayer,
   FamilyMinigameRow,
 } from "./types";
-import { cardPhone, cardTv, copy, scoreCard, teamSetup } from "./karten-common";
+import { cardPhone, cardTv, copy, kartenMotiv, scoreCard, teamSetup } from "./karten-common";
 
 export const GIPFEL_GRIFFE = 18;
 export const GIPFEL_GRIFF_MS = 650;
@@ -184,6 +184,7 @@ const gipfelduell: FamilyMinigameModule<GipfelState> = {
       }),
     );
     view.kicker = state.mode === "duel" ? "FamilieParty · Duell" : "FamilieParty · Minispiel";
+    view.image = kartenMotiv(30, "Eigenes Motiv: Wartbergturm mit Gipfelfahne");
     return view;
   },
   phone(state, playerId, _players, now, phase) {

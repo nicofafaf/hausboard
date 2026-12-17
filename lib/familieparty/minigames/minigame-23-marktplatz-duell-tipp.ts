@@ -15,7 +15,7 @@ import type {
   FamilyMinigamePlayer,
   FamilyMinigameRow,
 } from "./types";
-import { cardPhone, cardTv, copy, scoreCard, teamSetup } from "./karten-common";
+import { cardPhone, cardTv, copy, kartenMotiv, scoreCard, teamSetup } from "./karten-common";
 
 export const DUEL_TIPP_RUNDEN = 3;
 /** Eine volle Wanderung dauert 1,3 s – langsam genug zum Zielen, schnell genug zum Duell. */
@@ -181,6 +181,7 @@ const duellTipp: FamilyMinigameModule<DuellTippState> = {
       }),
     );
     view.kicker = state.mode === "duel" ? "FamilieParty · Duell" : "FamilieParty · Minispiel";
+    view.image = kartenMotiv(23, "Eigenes Motiv: Marktplatz mit Zielscheibe und wanderndem Zeiger");
     return view;
   },
   phone(state, playerId, players, now, phase) {

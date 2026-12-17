@@ -13,7 +13,7 @@ import type {
   FamilyMinigamePlayer,
   FamilyMinigameRow,
 } from "./types";
-import { cardPhone, cardTv, copy, scoreCard, teamSetup } from "./karten-common";
+import { cardPhone, cardTv, copy, kartenMotiv, scoreCard, teamSetup } from "./karten-common";
 
 export const BREZEL_RUNDEN = 3;
 export const BREZEL_RUNDEN_MS = 2_200;
@@ -171,6 +171,7 @@ const brezelduell: FamilyMinigameModule<BrezelState> = {
       }),
     );
     view.kicker = state.mode === "duel" ? "FamilieParty · Duell" : "FamilieParty · Minispiel";
+    view.image = kartenMotiv(27, "Eigenes Motiv: Brezel im Altstadt-Raster");
     return view;
   },
   phone(state, playerId, _players, now, phase) {
