@@ -261,6 +261,54 @@ if (!existsSync(path.join(ROOT, "components", "familieparty", "PhotoFrame.tsx"))
   errors.push("Welle J: PhotoFrame.tsx fehlt");
 }
 
+/* Welle K: eigene SVGs der zehn Zustands- und Ereignis-Screens Z-01 bis Z-10. */
+const ZUSTAND_DIR = path.join(ROOT, "public", "assets", "familieparty", "zustand");
+const GATE_K = [
+  "kabel-getrennt",
+  "pfeil-rechts",
+  "pfeil-links",
+  "pfeil-vor",
+  "thron-messing",
+  "silh-figur",
+  "silh-wuerfel",
+  "silh-taler",
+  "schluessel-z07",
+  "figur-laufrad",
+];
+const K_FARBEN = new Set(["#0b0d10", "#c9a227", "#f2efe9", "#9aa3ad", "#131a22", "#8f7448"]);
+for (const slug of GATE_K) {
+  const datei = path.join(ZUSTAND_DIR, `${slug}.svg`);
+  if (!existsSync(datei)) {
+    errors.push(`Welle K: ${slug}.svg fehlt`);
+    continue;
+  }
+  const text = readFileSync(datei, "utf8");
+  if (!/<svg\b[^>]*viewBox=/.test(text)) errors.push(`Welle K: ${slug}.svg ohne viewBox`);
+  if (!text.includes("<desc>")) errors.push(`Welle K: ${slug}.svg ohne Beschreibung`);
+  for (const farbe of text.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []) {
+    if (!K_FARBEN.has(farbe.toLowerCase())) {
+      errors.push(`Welle K: ${slug}.svg nutzt fremde Farbe ${farbe}`);
+    }
+  }
+  for (const verboten of ["<image", "data:image", "<script"]) {
+    if (text.includes(verboten)) errors.push(`Welle K: ${slug}.svg enthält ${verboten}`);
+  }
+}
+for (let nummer = 1; nummer <= 10; nummer += 1) {
+  const id = `Z-${String(nummer).padStart(2, "0")}`;
+  const datei = path.join(
+    ROOT,
+    "components",
+    "familieparty",
+    "zustand",
+    `Z${String(nummer).padStart(2, "0")}${["Laden", "Verbindung", "Rundenstart", "ZugAnkuendigung", "Duell", "ShopTheke", "Schluessel", "Podest", "Silhouette", "SpielErklaerung"][nummer - 1]}.tsx`,
+  );
+  if (!existsSync(datei)) errors.push(`Welle K: Screen ${id} fehlt (${path.basename(datei)})`);
+}
+if (!existsSync(path.join(ROOT, "app", "dev", "styleguide", "page.tsx"))) {
+  errors.push("Welle K: /dev/styleguide fehlt");
+}
+
 console.log(`FamilieParty 3D-Assets: ${files.length} volle Dateien, ${files.length} LOD-Dateien`);
 for (const line of lines) console.log(`  ${line}`);
 if (errors.length > 0) {

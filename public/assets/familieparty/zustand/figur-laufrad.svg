@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g data-motif="figur-laufrad">
+    <circle cx="128" cy="128" r="104" stroke="#c9a227" stroke-width="7"/>
+    <circle cx="128" cy="128" r="88" stroke="#8f7448" stroke-width="2.5"/>
+    <path d="M128 24 V44 M232 128 H212 M128 232 V212 M24 128 H44" stroke="#8f7448" stroke-width="4"/>
+    <path d="M34 78 L52 88 M222 78 L204 88 M222 178 L204 168 M34 178 L52 168" stroke="#8f7448" stroke-width="4"/>
+    <g class="laufrad-figur">
+      <circle cx="132" cy="92" r="17" fill="#131a22" stroke="#f2efe9" stroke-width="5"/>
+      <path d="M132 114 L118 150 L96 184 M118 150 L146 164 L160 190 M132 120 L162 138" stroke="#f2efe9" stroke-width="6"/>
+    </g>
+    <path d="M62 198 H194" stroke="#c9a227" stroke-width="5"/>
+  </g>
+  <desc>Figur läuft im Rad: Ladeanzeige in Messing.</desc>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g data-motif="schluessel-z07">
+    <circle cx="128" cy="66" r="40" stroke="#c9a227" stroke-width="9"/>
+    <circle cx="128" cy="66" r="18" stroke="#f2efe9" stroke-width="5"/>
+    <path d="M128 106 V224" stroke="#c9a227" stroke-width="9"/>
+    <path d="M128 150 H176 M128 184 H166 M128 210 H176" stroke="#c9a227" stroke-width="9"/>
+    <path d="M128 106 V224" stroke="#f2efe9" stroke-width="2.5"/>
+    <path d="M110 224 H146" stroke="#c9a227" stroke-width="9"/>
+  </g>
+  <desc>Schlüssel im Linienstil der Art Bible, Ersatz für das 3D-Modell.</desc>
+</svg>

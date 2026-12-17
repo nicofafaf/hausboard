@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g data-motif="silh-figur">
+    <circle cx="128" cy="66" r="30" fill="#131a22" stroke="#c9a227" stroke-width="6"/>
+    <path d="M74 226 Q78 140 128 112 Q178 140 182 226 Z" fill="#131a22" stroke="#c9a227" stroke-width="6"/>
+    <path d="M104 150 Q128 176 152 150" stroke="#f2efe9" stroke-width="4"/>
+    <circle cx="116" cy="62" r="4" fill="#f2efe9"/>
+    <circle cx="140" cy="62" r="4" fill="#f2efe9"/>
+  </g>
+  <desc>Silhouette einer Spielfigur als Ersatz bei Modell-Ladefehler.</desc>
+</svg>

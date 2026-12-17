@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g data-motif="silh-taler">
+    <circle cx="128" cy="128" r="92" fill="#131a22" stroke="#c9a227" stroke-width="7"/>
+    <circle cx="128" cy="128" r="72" stroke="#8f7448" stroke-width="3"/>
+    <path d="M104 108 H152 M104 128 H152 M128 108 V172" stroke="#f2efe9" stroke-width="8"/>
+  </g>
+  <desc>Silhouette eines Talers als Ersatz bei Modell-Ladefehler.</desc>
+</svg>

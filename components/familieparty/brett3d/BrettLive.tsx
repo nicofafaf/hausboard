@@ -19,6 +19,7 @@ import {
 } from "@/lib/familieparty/brett-budget";
 import { feldZoom } from "@/lib/familieparty/stage-feedback";
 import { useZugLauf } from "../useZugLauf";
+import { Z09Silhouette } from "../zustand/Z09Silhouette";
 import BrettScene, {
   BrettFehlergrenze,
   type BrettFeedback,
@@ -301,6 +302,9 @@ function Brett2D({ layout }: { layout: BrettLayout }) {
         .map((figure) => `${figure.name} auf Feld ${(layout.fields.find((field) => field.id === figure.nodeId)?.index ?? 0) + 1}`)
         .join(", ")}.`}
     >
+      <div className="fp-live__ersatz">
+        <Z09Silhouette arten={["figur", "wuerfel", "taler"]} />
+      </div>
       <svg viewBox={`${bounds.x} ${bounds.z} ${bounds.width} ${bounds.height}`} preserveAspectRatio="xMidYMid meet">
         <rect
           x={bounds.x}

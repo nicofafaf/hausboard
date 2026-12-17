@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
+import { Z03Rundenstart } from "../zustand/Z03Rundenstart";
 
 type Messung = { name: string; start: number; end: number };
 
@@ -91,16 +92,23 @@ export function Rundenstart({
   }, [erzwinge, onEnde]);
 
   if (!sichtbar || ruhig()) return null;
+  const feld = fp.board?.fields.find(
+    (eintrag) => eintrag.index === (fp.turnId ? (fp.positions[fp.turnId] ?? 0) : 0),
+  );
+  const viertel = fp.board?.quarters.find((eintrag) => eintrag.id === feld?.quarter);
   return (
-    <div className="fp-uebergang fp-uebergang--start" role="status" aria-live="polite">
-      <p className="fp-uebergang__kicker">Runde {fp.round} von {fp.totalRounds}</p>
-      <p className="fp-uebergang__titel">{fp.turnName ?? "Niemand"} ist dran</p>
-      <p className="fp-uebergang__spieler">
-        Diese Runde zählt: Schlüssel, Position und Taler.
-      </p>
-      {fp.round >= fp.totalRounds ? (
-        <p className="fp-uebergang__change">Letzte Runde. Danach das Finale.</p>
-      ) : null}
+    <div className="fp-uebergang fp-uebergang--start fp-uebergang--karte" role="status" aria-live="polite">
+      <Z03Rundenstart
+        runde={fp.round}
+        gesamt={fp.totalRounds}
+        viertel={viertel?.name ?? "Neckarsulm"}
+        viertelId={viertel?.id}
+        hinweis={
+          fp.round >= fp.totalRounds
+            ? "Letzte Runde. Danach das Finale."
+            : `${fp.turnName ?? "Niemand"} ist dran · Schlüssel, Position und Taler zählen.`
+        }
+      />
     </div>
   );
 }

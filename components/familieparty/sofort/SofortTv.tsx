@@ -6,6 +6,9 @@ import type { FamilyMinigameId } from "@/lib/familieparty/minigames/types";
 import type { SofortPublic } from "@/lib/familieparty/sofort-types";
 import HeilbronnStage from "../HeilbronnStage";
 import PhotoFrame from "../PhotoFrame";
+import { Z01Laden } from "../zustand/Z01Laden";
+import { Z07Schluessel } from "../zustand/Z07Schluessel";
+import { Z10SpielErklaerung } from "../zustand/Z10SpielErklaerung";
 import styles from "./Sofort.module.css";
 
 type Choice = { code: string; token: string };
@@ -21,6 +24,7 @@ export default function SofortTv() {
   const [choice, setChoice] = useState<Choice | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [zeigeErklaerung, setZeigeErklaerung] = useState(false);
 
   const load = useCallback(async (code: string) => {
     const response = await fetch(`/api/familieparty/sofort/${code}?view=tv`, { cache: "no-store" });
@@ -35,6 +39,11 @@ export default function SofortTv() {
     const timer = window.setInterval(() => void load(choice.code), 600);
     return () => window.clearInterval(timer);
   }, [choice, load]);
+
+  const countdownKey = room?.status === "countdown" ? `${room.code}:${room.gameId}:${room.countdownEndsAt ?? 0}` : null;
+  useEffect(() => {
+    if (countdownKey) setZeigeErklaerung(true);
+  }, [countdownKey]);
 
   const open = async (gameId: FamilyMinigameId) => {
     setBusy(true);
@@ -87,10 +96,7 @@ export default function SofortTv() {
   if (choice && !room) {
     return (
       <main className={styles.tv}>
-        <div className={styles.tvInner}>
-          <p className={styles.kicker}>Sofortspiel</p>
-          <h1>Raum öffnet …</h1>
-        </div>
+        <Z01Laden fortschritt={40} text="Der Raum wird geöffnet." titel="Sofortspiel" />
       </main>
     );
   }
@@ -173,7 +179,11 @@ export default function SofortTv() {
         ) : null}
 
         {room.status !== "lobby" ? (
-          <SofortTvStage room={room} />
+          <SofortTvStage
+            room={room}
+            zeigeErklaerung={zeigeErklaerung}
+            onErklaerungEnde={() => setZeigeErklaerung(false)}
+          />
         ) : null}
 
         {room.status === "result" ? (
@@ -188,7 +198,15 @@ export default function SofortTv() {
   );
 }
 
-function SofortTvStage({ room }: { room: SofortPublic }) {
+function SofortTvStage({
+  room,
+  zeigeErklaerung,
+  onErklaerungEnde,
+}: {
+  room: SofortPublic;
+  zeigeErklaerung: boolean;
+  onErklaerungEnde: () => void;
+}) {
   const tv = room.tv;
   const countdown =
     room.status === "countdown" && room.countdownEndsAt
@@ -196,6 +214,22 @@ function SofortTvStage({ room }: { room: SofortPublic }) {
       : null;
   return (
     <section className={styles.stage} aria-live="polite">
+      {countdown && zeigeErklaerung ? (
+        <div className="fp-z-overlay fp-z-overlay--fest">
+          <Z10SpielErklaerung
+            gameId={String(room.gameId)}
+            titel={room.title}
+            aktiv
+            dauerMs={2000}
+            onEnde={onErklaerungEnde}
+          />
+        </div>
+      ) : null}
+      {countdown && (room.gameId.includes("schluessel") || room.title.includes("Schlüssel")) ? (
+        <div className="fp-z-overlay fp-z-overlay--schluessel">
+          <Z07Schluessel variante="golden" menge={1} />
+        </div>
+      ) : null}
       <div className={styles.stageHead}>
         <p>{room.status === "result" ? "Ergebnis" : countdown ? "Gleich geht es los" : "Aufgabe"}</p>
         <span>

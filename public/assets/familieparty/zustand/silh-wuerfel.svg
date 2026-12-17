@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g data-motif="silh-wuerfel">
+    <path d="M128 30 L210 74 V178 L128 226 L46 178 V74 Z" fill="#131a22" stroke="#c9a227" stroke-width="6"/>
+    <path d="M46 74 L128 120 L210 74 M128 120 V226" stroke="#8f7448" stroke-width="4"/>
+    <circle cx="102" cy="84" r="6" fill="#f2efe9"/>
+    <circle cx="154" cy="106" r="6" fill="#f2efe9"/>
+    <circle cx="90" cy="150" r="6" fill="#f2efe9"/>
+    <circle cx="128" cy="172" r="6" fill="#f2efe9"/>
+    <circle cx="166" cy="150" r="6" fill="#f2efe9"/>
+  </g>
+  <desc>Silhouette eines Würfels als Ersatz bei Modell-Ladefehler.</desc>
+</svg>

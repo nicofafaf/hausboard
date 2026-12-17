@@ -1,0 +1,209 @@
+.seite {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 8px 0 48px;
+  color: #f2efe9;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.kopf {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.kopf h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(30px, 4vw, 48px);
+  color: #f2efe9;
+}
+
+.kopf p {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.farbe {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgba(242, 239, 233, 0.16);
+  border-radius: 999px;
+  color: #f2efe9;
+  font-size: 14px;
+}
+
+.farbe i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 239, 233, 0.3);
+}
+
+.raster {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.karte {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 16px;
+  background: #12151a;
+}
+
+.karteKopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.karteTitel {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  color: #f2efe9;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.karteTitel span {
+  color: #c9a227;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+.karteText {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.steuerung {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1px solid #c9a227;
+  border-radius: 999px;
+  background: transparent;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.knopf:hover {
+  background: rgba(201, 162, 39, 0.14);
+}
+
+.knopfAktiv {
+  background: #c9a227;
+  color: #171207;
+}
+
+.seite .knopf:focus-visible,
+.seite select:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 3px;
+}
+
+.auswahl {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  border-radius: 10px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 15px;
+}
+
+.vorschau {
+  position: relative;
+  height: 460px;
+  overflow: hidden;
+  border: 1px solid rgba(242, 239, 233, 0.12);
+  border-radius: 12px;
+  background: #0b0d10;
+}
+
+.vorschauHoch {
+  height: 660px;
+}
+
+.vorschau > * {
+  height: 100%;
+  min-height: 0;
+}
+
+.vorschauLeer {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  gap: 12px;
+  padding: 20px;
+  color: #9aa3ad;
+  font-size: 16px;
+  text-align: center;
+}
+
+.seite .vorschau p {
+  margin: 0;
+}
+
+.z10Liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.z10Liste .knopf {
+  justify-content: flex-start;
+}
+
+.hinweis {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 15px;
+}
+
+@media (max-width: 900px) {
+  .vorschau {
+    height: 560px;
+  }
+
+  .vorschauHoch {
+    height: 700px;
+  }
+}

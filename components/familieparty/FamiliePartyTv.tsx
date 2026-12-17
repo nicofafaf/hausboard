@@ -20,7 +20,12 @@ import HandkartenReveal from "@/components/familieparty/HandkartenReveal";
 import RaceStage from "./RaceStage";
 import SchleuseStage from "./schleuse/SchleuseStage";
 import { FlagshipStage } from "./tvstage/FlagshipStage";
-import { MinispielStart } from "./tvstage/Uebergang";
+import { Z01Laden } from "./zustand/Z01Laden";
+import { Z02Verbindung } from "./zustand/Z02Verbindung";
+import { Z05Duell } from "./zustand/Z05Duell";
+import { Z07Schluessel } from "./zustand/Z07Schluessel";
+import { Z08Podest } from "./zustand/Z08Podest";
+import { Z10SpielErklaerung } from "./zustand/Z10SpielErklaerung";
 import { kategorieVon } from "@/lib/familieparty/minigames/kategorien";
 import { MinispielErgebnis, Rundenstart, Zwischenstand } from "./tvstage/Ablauf";
 import HeilbronnStage from "./HeilbronnStage";
@@ -314,8 +319,10 @@ function useTvClock(active: boolean): number {
   return clock;
 }
 
-function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
+function DuelStage({ fp, now, room }: { fp: PublicFamiliePartyState; now: number; room: PublicRoom }) {
   const duel = fp.duel;
+  const seedOf = (playerId: string) =>
+    room.players.find((player) => player.id === playerId)?.avatarSeed ?? "";
   const result = fp.lastDuel;
   const clock = useTvClock(Boolean(duel));
   const [basis] = useState(() => ({ server: now, client: Date.now() }));
@@ -359,6 +366,12 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
         </span>
         <strong>{duel.targetName}</strong>
       </div>
+      <Z05Duell
+        links={{ name: duel.challengerName, seed: seedOf(duel.challengerId) }}
+        rechts={{ name: duel.targetName, seed: seedOf(duel.targetId) }}
+        runde={`Runde ${duel.round}`}
+        aktiv={duel.phase !== "entschieden"}
+      />
 
       {duel.phase === "bereit" ? (
         <div className="fp-duel__phase">
@@ -511,55 +524,14 @@ function kategorieLabel(gameId: string): string {
 function ResultStage({ fp, room }: { fp: PublicFamiliePartyState; room: PublicRoom }) {
   const result = fp.result;
   if (!result) return null;
-  const podium = [2, 1, 3]
-    .map((place) => result.rows.find((row) => row.place === place))
-    .filter((row): row is NonNullable<typeof row> => Boolean(row));
   const seedOf = (playerId: string) =>
     room.players.find((player) => player.id === playerId)?.avatarSeed ?? "";
   return (
     <section className="fp-result fp-result--podium" aria-live="polite" aria-label="Siegerehrung">
-      <header className="fp-result__head">
-        <p className="fp-result__kicker">Siegerehrung · Schleuse Horkheim</p>
-        <h2>{result.winnerNames.join(" & ") || "Kein Sieger"}</h2>
-        <p>{result.solution}</p>
-      </header>
-      <div className="fp-podium">
-        <Avatar3dStage
-          className="fp-podium__stage"
-          layout="podium"
-          label={`Podium mit ${podium.length} Figuren`}
-          figures={podium.map((row) => ({
-            id: row.playerId,
-            seed: seedOf(row.playerId),
-            clip: "cheer" as const,
-            place: row.place - 1,
-          }))}
-          fallback={
-            <ul className="fp-podium__fallback" aria-hidden>
-              {podium.map((row) => (
-                <li key={row.playerId}>
-                  <AvatarPortrait seed={seedOf(row.playerId)} className="fp-podium__portrait" />
-                </li>
-              ))}
-            </ul>
-          }
-        />
-        <ol className="fp-podium__places" aria-label="Podium">
-          {podium.map((row) => (
-            <li key={row.playerId} className={`fp-podium__place is-${row.place}`}>
-              <span className="fp-podium__rank">{row.place}.</span>
-              <strong className="fp-podium__name">{row.name}</strong>
-              <span className="fp-podium__points">
-                {row.finalPoints} {row.finalPoints === 1 ? "Punkt" : "Punkte"}
-              </span>
-              <span className="fp-podium__coins">{row.coins} Taler</span>
-              <span className="fp-podium__stars">
-                {row.stars} {row.stars === 1 ? "Stern" : "Sterne"}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
+      <Z08Podest
+        rows={result.rows.map((row) => ({ ...row, seed: seedOf(row.playerId) }))}
+        loesung={result.solution}
+      />
       <p className="fp-result__hint">Zurück zum Menü am Handy.</p>
     </section>
   );
@@ -695,6 +667,22 @@ const FLAGSHIP_TV_IDS: ReadonlySet<string> = new Set([
 
 function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: number; code: string }) {
   const game = fp.minigame;
+  const [erklaerungFuer, setErklaerungFuer] = useState<string | null>(null);
+  const imCountdown = Boolean(
+    game &&
+      (game.status === "lauf" || game.status === "uebung") &&
+      now < game.countdownEndsAt &&
+      !game.practice?.result,
+  );
+  useEffect(() => {
+    if (!game || !imCountdown) return;
+    setErklaerungFuer(game.id);
+    const timer = window.setTimeout(
+      () => setErklaerungFuer((aktuell) => (aktuell === game.id ? null : aktuell)),
+      2000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [game, imCountdown]);
   if (!game) return null;
   const tv = game.tv;
   const inPractice = game.status === "uebung";
@@ -717,6 +705,17 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
       aria-live="polite"
       aria-label={`Minispiel ${game.title}`}
     >
+      {erklaerungFuer === game.id && imCountdown ? (
+        <div className="fp-z-overlay fp-z-overlay--fest">
+          <Z10SpielErklaerung
+            gameId={game.gameId}
+            titel={game.title}
+            aktiv
+            dauerMs={2000}
+            onEnde={() => setErklaerungFuer(null)}
+          />
+        </div>
+      ) : null}
       {game.tv?.sluice ? null : (
       <header className="fp-game__head">
         <div>
@@ -862,15 +861,7 @@ function MinigameStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: nu
               tvPlayerId={fp.tvPlayerId}
               tvPlayerName={fp.tvPlayerName}
             />
-          ) : countdown ? (
-            <MinispielStart
-              titel={game.title}
-              spieler={tv.players.map((row) => row.name)}
-              zahl={secondsLeft(game.countdownEndsAt, now)}
-              kategorie={kategorieLabel(game.gameId)}
-              aktiv
-            />
-          ) : (
+          ) : countdown ? null : (
             <>
               {tv.image ? (
                 <figure className={`fp-game__photo${tv.image.motif ? " fp-game__photo--motif" : ""}`}>
@@ -1186,6 +1177,18 @@ export default function FamiliePartyTv({
   const fp = room.familieparty;
   const stageRef = useRef<HTMLElement | null>(null);
   useTvFocus(stageRef);
+  const [offline, setOffline] = useState(false);
+  const [gastWeiter, setGastWeiter] = useState(false);
+  useEffect(() => {
+    const update = () => setOffline(typeof navigator !== "undefined" && navigator.onLine === false);
+    update();
+    window.addEventListener("offline", update);
+    window.addEventListener("online", update);
+    return () => {
+      window.removeEventListener("offline", update);
+      window.removeEventListener("online", update);
+    };
+  }, []);
   const { prefs, bereit, setTon, setBewegung } = useFeedback("tv");
   const fanfare = room.phase === "ergebnis" || fp?.finale?.status === "ergebnis";
   const minigameFanfare =
@@ -1243,7 +1246,7 @@ export default function FamiliePartyTv({
   if (!fp) {
     return (
       <main className="game-tv fp-tv" ref={stageRef}>
-        <p className="game-tv__hint">FamilieParty wird geladen …</p>
+        <Z01Laden fortschritt={48} text="Die Stadtkarte wird geladen." />
       </main>
     );
   }
@@ -1376,6 +1379,18 @@ export default function FamiliePartyTv({
       aria-label="FamilieParty TV-Bühne, mit Pfeiltasten bedienen"
     >
       <HandkartenReveal reveal={fp.handReveal} />
+      {offline && !gastWeiter ? (
+        <div className="fp-z-overlay fp-z-overlay--fest">
+          <Z02Verbindung
+            auto
+            onWeiterAlsGast={() => {
+              setGastWeiter(true);
+              setOffline(false);
+            }}
+            onErneut={() => window.location.reload()}
+          />
+        </div>
+      ) : null}
       {room.phase !== "ergebnis" ? <Zwischenstand room={room} fp={fp} /> : null}
       <MinispielErgebnis fp={fp} naechsteName={naechstePerson} onPhase={tafelPhaseCb} />
       {room.phase !== "ergebnis" ? (
@@ -1447,6 +1462,11 @@ export default function FamiliePartyTv({
 
       {room.phase === "finale" && fp.finale ? <FinaleStage fp={fp} now={room.now} /> : null}
       {room.phase === "ergebnis" ? <ResultStage fp={fp} room={room} /> : null}
+      {fp.lastField && fp.lastField.keyDelta > 0 && room.phase === "feld" ? (
+        <div className="fp-z-overlay fp-z-overlay--schluessel" aria-live="polite">
+          <Z07Schluessel variante="golden" menge={fp.lastField.keyDelta} />
+        </div>
+      ) : null}
       {room.phase === "ergebnis" ? <EndBonusStage fp={fp} now={room.now} /> : null}
 
       {room.phase !== "finale" && room.phase !== "ergebnis"
@@ -1454,7 +1474,7 @@ export default function FamiliePartyTv({
           ? fp.minigame?.status === "auswahl"
             ? <ChoiceStage fp={fp} now={room.now} code={code} />
             : <MinigameStage fp={fp} now={room.now} code={code} />
-          : <DuelStage fp={fp} now={room.now} />
+          : <DuelStage fp={fp} now={room.now} room={room} />
         : null}
 
       {!fp.minigame && room.phase !== "finale" && room.phase !== "ergebnis" ? (

@@ -5,6 +5,7 @@ import type { PublicFamiliePartyState } from "@/lib/games/engine";
 import { zahlungsAnteil, zaehlwert } from "@/lib/familieparty/zug-sequenz";
 import { useZugLauf } from "./useZugLauf";
 import { useKlangTakt } from "./useFeedback";
+import { Z04ZugAnkuendigung } from "./zustand/Z04ZugAnkuendigung";
 
 /**
  * Die sichtbare Zug-Sequenz am TV.
@@ -84,9 +85,12 @@ export default function ZugSequenz({
         <span className="fp-zug__dielabel">Würfel</span>
       </div>
       <div className="fp-zug__mid">
-        <p className="fp-zug__name">
-          {name} zieht <strong>{seq.schritte}</strong> {seq.schritte === 1 ? "Feld" : "Felder"}
-        </p>
+        <Z04ZugAnkuendigung
+          name={name}
+          schritte={seq.schritte}
+          richtung="rechts"
+          aktiv={bewegung}
+        />
         <ol className="fp-zug__steps" aria-hidden>
           {seq.path.map((node, index) => (
             <li key={`${node}-${index}`} className={index < frame.schritt ? "is-done" : ""} />

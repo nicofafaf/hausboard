@@ -9,15 +9,12 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import {
-  familiepartyBuyAction,
-  familiepartyKeyAction,
-  familiepartyStarAction,
-} from "@/lib/gameActions";
+import { familiepartyKeyAction, familiepartyStarAction } from "@/lib/gameActions";
 import type { FamiliePartyKeys } from "@/lib/games/types";
 import { FP_PALETTE } from "@/lib/familieparty/design";
 import { fpCurrencyAsset } from "@/lib/familieparty/design";
 import styles from "./familiepartyCards.module.css";
+import { Z06ShopTheke } from "./zustand/Z06ShopTheke";
 
 const themeVars = {
   "--fpc-ink": FP_PALETTE.ink,
@@ -90,50 +87,7 @@ export function FamiliePartyShop({ items, coins, keys, buy = null, label = "Shop
   return (
     <section className={styles.shop} style={themeVars} aria-label={label}>
       <FamiliePartyCurrencyBar coins={coins} keys={keys} extra={buy?.lockReason ?? null} />
-      <ul className={styles.shopList}>
-        {items.map((item) => {
-          const tooExpensive = coins < item.price;
-          const full = buy ? buy.carried >= buy.maxCarried : false;
-          return (
-            <li key={item.id} className={styles.shopItem}>
-              <img
-                className={styles.shopIcon}
-                src={`/assets/familieparty/shop/${item.id}.svg`}
-                alt=""
-                width={256}
-                height={256}
-              />
-              <span className={styles.shopText}>
-                <strong className={styles.shopName}>{item.name}</strong>
-                <span className={styles.shopEffect}>{item.effect}</span>
-              </span>
-              <span className={styles.price}>
-                <img
-                  className={styles.priceIcon}
-                  src={fpCurrencyAsset("taler")}
-                  alt=""
-                  width={256}
-                  height={256}
-                />
-                {item.price}
-              </span>
-              {buy ? (
-                <form action={familiepartyBuyAction}>
-                  <input type="hidden" name="code" value={buy.code} />
-                  <input type="hidden" name="item" value={item.id} />
-                  <button
-                    type="submit"
-                    className="btn btn--quiet"
-                    disabled={buy.disabled || Boolean(buy.lockReason) || tooExpensive || full}
-                  >
-                    Kaufen
-                  </button>
-                </form>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+      <Z06ShopTheke items={items} coins={coins} buy={buy} />
       {buy ? (
         <div className={styles.shopExtras}>
           <form action={familiepartyStarAction}>

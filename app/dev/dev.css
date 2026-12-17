@@ -13,19 +13,19 @@
   padding: 0;
 }
 
-.dev h1 {
+.dev > h1 {
   margin: 0 0 8px;
   font-family: Georgia, serif;
   font-size: 26px;
 }
 
-.dev h2 {
+.dev > h2 {
   margin: 24px 0 8px;
   color: #c9a227;
   font-size: 18px;
 }
 
-.dev p {
+.dev > p {
   margin: 0 0 16px;
 }
 

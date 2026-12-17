@@ -10,6 +10,7 @@
 
 import { useEffect } from "react";
 import styles from "./FlagshipStage.module.css";
+import { Z05Duell } from "../zustand/Z05Duell";
 import type { FamilyMinigameTvView } from "@/lib/familieparty/minigames/types";
 
 type StagePhase = "countdown" | "task" | "result" | "other";
@@ -117,9 +118,18 @@ export function FlagshipStage({
   }, [phase, cue, view.gameId]);
 
   const inPlay = phase === "task" || phase === "countdown";
+  const duellSpieler = view.players.slice(0, 2);
 
   return (
     <div className={styles.stage} data-phase={phase} data-game={view.gameId}>
+      {view.gameId === "blitzduell" && phase !== "result" && duellSpieler.length >= 2 ? (
+        <Z05Duell
+          links={{ name: duellSpieler[0].name }}
+          rechts={{ name: duellSpieler[1].name }}
+          runde="Blitzduell · Best of 3"
+          aktiv={inPlay}
+        />
+      ) : null}
       {phase === "countdown" && countdown !== null ? (
         <p className={styles.countdown} aria-live="assertive">
           {countdown}

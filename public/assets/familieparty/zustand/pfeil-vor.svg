@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g data-motif="pfeil-vor">
+    <path d="M128 232 V50" stroke="#c9a227" stroke-width="14"/>
+    <path d="M128 232 V50" stroke="#f2efe9" stroke-width="4"/>
+    <path d="M82 92 L128 40 L174 92" stroke="#c9a227" stroke-width="14"/>
+    <path d="M82 92 L128 40 L174 92" stroke="#f2efe9" stroke-width="4"/>
+  </g>
+  <desc>Pfeil nach oben: Zugrichtung geradeaus.</desc>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g data-motif="thron-messing">
+    <path d="M74 222 V70 Q128 26 182 70 V222" fill="#131a22" stroke="#c9a227" stroke-width="7"/>
+    <path d="M98 222 V90 Q128 62 158 90 V222" fill="#0b0d10" stroke="#8f7448" stroke-width="3"/>
+    <circle cx="128" cy="58" r="9" fill="#c9a227"/>
+    <path d="M58 130 H74 M182 130 H198" stroke="#c9a227" stroke-width="7"/>
+    <circle cx="54" cy="130" r="9" fill="#131a22" stroke="#c9a227" stroke-width="6"/>
+    <circle cx="202" cy="130" r="9" fill="#131a22" stroke="#c9a227" stroke-width="6"/>
+    <rect x="86" y="170" width="84" height="24" rx="8" fill="#f2efe9" stroke="#c9a227" stroke-width="5"/>
+    <path d="M74 222 H182" stroke="#c9a227" stroke-width="10"/>
+    <path d="M104 222 V244 M152 222 V244" stroke="#8f7448" stroke-width="5"/>
+  </g>
+  <desc>Thron in Messing mit erhöhter Lehne und warmem Sitzpolster.</desc>
+</svg>
