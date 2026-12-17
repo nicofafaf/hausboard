@@ -447,7 +447,7 @@ export function planBrett(profile: BrettProfile, _options: BrettPlanOptions = {}
   const limit = budget.maxTriangles * PLAN_HEADROOM;
   const counts: Partial<Record<BrettAssetId, number>> = {};
   let triangles = 0;
-  let drawCalls = 10; // Gelände, Wasser, Weg, Böschungskanten, Plattformen, Ringe, Icons
+  let drawCalls = 10; // Grundplatte, Gelände, Pfeile, Plattformen, Ringe, Icons
   const types = new Set<BrettAssetId>();
   const silhouettes: BrettAssetId[] = [];
 
@@ -463,6 +463,15 @@ export function planBrett(profile: BrettProfile, _options: BrettPlanOptions = {}
     return true;
   }
 
+  const terrain: Array<[BrettAssetId, number]> = [
+    ["fluss", 1],
+    ["ufer", 1],
+    ["weg", 1],
+    ["bruecke-neckarsteg", 1],
+    ["bruecke-wartberg", 1],
+    ["schild-neckarsteg", 1],
+    ["schild-wartberg", 1],
+  ];
   const core: Array<[BrettAssetId, number]> =
     profile === "tv"
       ? [
@@ -470,13 +479,13 @@ export function planBrett(profile: BrettProfile, _options: BrettPlanOptions = {}
           ["finale-schleuse-horkheim", 1],
           ["shop-tresen-weindorf", 1],
           ["figuren-sockel", 4],
-          ["schild-neckarsteg", 1],
-          ["schild-wartberg", 1],
+          ...terrain,
         ]
       : [
           ["wuerfel", 1],
           ["finale-schleuse-horkheim", 1],
           ["figuren-sockel", 4],
+          ...terrain,
         ];
 
   for (const [id, amount] of core) add(id, amount);

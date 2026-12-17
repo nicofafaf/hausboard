@@ -227,12 +227,16 @@ function normalize(root: THREE.Object3D, asset: BrettAsset): BrettMeasurement {
   root.scale.multiplyScalar(measurement.factor);
   root.updateMatrixWorld(true);
 
-  const box = new THREE.Box3().setFromObject(root);
-  const center = box.getCenter(new THREE.Vector3());
-  root.position.x -= center.x;
-  root.position.z -= center.z;
-  root.position.y -= box.min.y;
-  root.updateMatrixWorld(true);
+  // Geländeteile stehen schon in Brettkoordinaten; ihr Ursprung ist die
+  // Brettmitte, nicht die Mitte der eigenen Box.
+  if (asset.anchor !== "origin") {
+    const box = new THREE.Box3().setFromObject(root);
+    const center = box.getCenter(new THREE.Vector3());
+    root.position.x -= center.x;
+    root.position.z -= center.z;
+    root.position.y -= box.min.y;
+    root.updateMatrixWorld(true);
+  }
   return measurement;
 }
 

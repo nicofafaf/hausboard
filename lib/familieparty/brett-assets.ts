@@ -31,7 +31,12 @@ export type BrettAssetId =
   | "finale-schleuse-horkheim"
   | "figuren-sockel"
   | "schild-neckarsteg"
-  | "schild-wartberg";
+  | "schild-wartberg"
+  | "fluss"
+  | "ufer"
+  | "weg"
+  | "bruecke-neckarsteg"
+  | "bruecke-wartberg";
 
 /** Woran das Modell ausgerichtet wird: an der Höhe oder an der Grundfläche. */
 export type BrettFitMode = "height" | "footprint";
@@ -59,6 +64,13 @@ export interface BrettAsset {
   materials: number;
   /** Noch nicht auf main: Werte sind geschätzt, die Prüfung vergleicht nur die Grundfläche. */
   estimated?: boolean;
+  /**
+   * Bezugspunkt der Datei. `center` (Standard) zentriert die Box auf x/z = 0
+   * und setzt die Unterkante auf y = 0. `origin` lässt die Koordinaten
+   * unverändert: Geländeteile liegen schon in Brettkoordinaten (cm, y = 0 ist
+   * die Brettfläche) und werden direkt in die Szene gesetzt.
+   */
+  anchor?: "center" | "origin";
 }
 
 export const BRETT_ASSETS: readonly BrettAsset[] = [
@@ -271,6 +283,79 @@ export const BRETT_ASSETS: readonly BrettAsset[] = [
     triangles: 468,
     materials: 3,
     meshes: 8,
+  },
+  {
+    id: "fluss",
+    label: "Fluss",
+    height: 0.0013,
+    nativeHeight: 0.0012946,
+    width: 1.3,
+    depth: 0.250035,
+    fit: "footprint",
+    scale: BRETT_MODEL_SCALE,
+    shadow: false,
+    triangles: 768,
+    materials: 1,
+    meshes: 1,
+    anchor: "origin",
+  },
+  {
+    id: "ufer",
+    label: "Ufer",
+    height: 0.0536314,
+    nativeHeight: 0.0536314,
+    width: 1.3,
+    depth: 0.310116,
+    fit: "footprint",
+    scale: BRETT_MODEL_SCALE,
+    shadow: false,
+    triangles: 2016,
+    materials: 1,
+    meshes: 2,
+    anchor: "origin",
+  },
+  {
+    id: "weg",
+    label: "Weg",
+    height: 0.0788522,
+    nativeHeight: 0.0788522,
+    width: 1.213863,
+    depth: 0.659179,
+    fit: "footprint",
+    scale: BRETT_MODEL_SCALE,
+    shadow: false,
+    triangles: 2016,
+    materials: 3,
+    meshes: 3,
+    anchor: "origin",
+  },
+  {
+    id: "bruecke-neckarsteg",
+    label: "Brücke Neckarsteg",
+    height: 0.0689,
+    nativeHeight: 0.0689,
+    width: 0.36,
+    depth: 0.102,
+    fit: "footprint",
+    scale: BRETT_MODEL_SCALE,
+    shadow: false,
+    triangles: 4116,
+    materials: 2,
+    meshes: 2,
+  },
+  {
+    id: "bruecke-wartberg",
+    label: "Brücke Wartberg",
+    height: 0.0624,
+    nativeHeight: 0.0624,
+    width: 0.3402,
+    depth: 0.0765,
+    fit: "footprint",
+    scale: BRETT_MODEL_SCALE,
+    shadow: false,
+    triangles: 6200,
+    materials: 2,
+    meshes: 2,
   },
 ];
 

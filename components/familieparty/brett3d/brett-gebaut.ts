@@ -10,12 +10,10 @@ import {
   BRETT_WASSER_Y,
   abkuerzungBahn,
   bodenHoehe,
-  bruecken,
   flussMitte,
   kursBahn,
   kursFelder,
   kursTangente,
-  type KursSample,
 } from "@/lib/familieparty/brett-kurs";
 import { BRETT_QUARTER_COLORS, brettFields, brettLandmarks } from "@/lib/familieparty/brett-layout";
 
@@ -61,7 +59,6 @@ export const EFFECT_ICON: Readonly<Record<string, string>> = {
 
 const SAND = new THREE.Color("#6f6350");
 const BETT = new THREE.Color("#1a2a2e");
-const UFERKANTE = new THREE.Color("#8a7f6a");
 
 function faerbe(geometry: THREE.BufferGeometry, farbe: THREE.ColorRepresentation): THREE.BufferGeometry {
   const c = new THREE.Color(farbe);
@@ -215,112 +212,6 @@ export function gelaende(): THREE.BufferGeometry {
   return geometry;
 }
 
-/** Wasserfläche: folgt der Flussmitte, liegt flach auf einer Höhe. */
-export function wasser(): THREE.BufferGeometry {
-  const schritte = 64;
-  // Breiter als das Bett: die Wasserlinie schneidet die Böschung, kein Spalt.
-  const breite = BRETT_FLUSS_HALB * 2 + 0.062;
-  const positionen: number[] = [];
-  const uvs: number[] = [];
-  const indizes: number[] = [];
-  for (let i = 0; i <= schritte; i += 1) {
-    const anteil = i / schritte;
-    const x = -BRETT_BOARD.width / 2 + BRETT_BOARD.width * anteil;
-    const mitte = flussMitte(x);
-    positionen.push(x, BRETT_WASSER_Y, mitte - breite / 2);
-    positionen.push(x, BRETT_WASSER_Y, mitte + breite / 2);
-    uvs.push(anteil * 3, 0, anteil * 3, 1);
-    if (i < schritte) {
-      // Wicklung von oben gesehen gegen den Uhrzeigersinn: sonst ist die
-      // Fläche von oben eine Rückseite und wird weggeschnitten.
-      const a = i * 2;
-      indizes.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positionen, 3));
-  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
-  geometry.setIndex(indizes);
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-/** Steinkanten oben an beiden Uferböschungen. */
-export function uferkanten(): THREE.BufferGeometry {
-  const teile: THREE.BufferGeometry[] = [];
-  const schritte = 48;
-  for (const seite of [-1, 1]) {
-    const positionen: number[] = [];
-    const farben: number[] = [];
-    const indizes: number[] = [];
-    for (let i = 0; i <= schritte; i += 1) {
-      const x = -BRETT_BOARD.width / 2 + (BRETT_BOARD.width * i) / schritte;
-      const d = BRETT_FLUSS_HALB + BRETT_UFER;
-      const z = flussMitte(x) + seite * d;
-      const y = bodenHoehe(x, z) + 0.0015;
-      const breite = 0.011;
-      const dz = flussMitte(x + 0.01) - flussMitte(x - 0.01);
-      const nx = -dz / 0.02;
-      const nz = 1;
-      const laenge = Math.hypot(nx, nz) || 1;
-      positionen.push(x - (nx / laenge) * breite, y, z - (nz / laenge) * breite);
-      positionen.push(x + (nx / laenge) * breite, y, z + (nz / laenge) * breite);
-      farben.push(UFERKANTE.r, UFERKANTE.g, UFERKANTE.b, UFERKANTE.r, UFERKANTE.g, UFERKANTE.b);
-      if (i < schritte) {
-        const a = i * 2;
-        indizes.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-      }
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positionen, 3));
-    geometry.setAttribute("color", new THREE.Float32BufferAttribute(farben, 3));
-    geometry.setIndex(indizes);
-    geometry.computeVertexNormals();
-    teile.push(geometry);
-  }
-  return zusammen(teile);
-}
-
-const MESSING_WEG = new THREE.Color("#c9a43a");
-const HOLZ_WEG = new THREE.Color("#8a6f45");
-const WARTBERG_WEG = new THREE.Color("#b09a72");
-
-/** Ein Wegband aus Abtastpunkten, mit fester Breite und Neigung nach oben. */
-function band(punkte: KursSample[], breite: number, farbe: THREE.Color, lift: number): THREE.BufferGeometry {
-  const positionen: number[] = [];
-  const farben: number[] = [];
-  const indizes: number[] = [];
-  for (let i = 0; i < punkte.length; i += 1) {
-    const p = punkte[i];
-    const nx = -p.dz * (breite / 2);
-    const nz = p.dx * (breite / 2);
-    const y = p.y + lift;
-    positionen.push(p.x + nx, y, p.z + nz);
-    positionen.push(p.x - nx, y, p.z - nz);
-    const körnung = 0.92 + 0.06 * Math.sin(i * 0.7);
-    farben.push(farbe.r * körnung, farbe.g * körnung, farbe.b * körnung);
-    farben.push(farbe.r * körnung, farbe.g * körnung, farbe.b * körnung);
-    if (i < punkte.length - 1) {
-      const a = i * 2;
-      indizes.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positionen, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(farben, 3));
-  geometry.setIndex(indizes);
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-/** Der Weg: Messingrundkurs, Holzsteg und heller Wartberg-Pfad. */
-export function weg(): THREE.BufferGeometry {
-  const teile: THREE.BufferGeometry[] = [band(kursBahn(240), 0.072, MESSING_WEG, 0.0012)];
-  teile.push(band(abkuerzungBahn(4, 9), 0.05, HOLZ_WEG, 0.0014));
-  teile.push(band(abkuerzungBahn(15, 18), 0.05, WARTBERG_WEG, 0.0014));
-  return zusammen(teile);
-}
-
 /**
  * Bodenpfeile in Laufrichtung: ein gefüllter Pfeilkopf je zwei Felder.
  * Damit ist die Richtung auch ohne Bewegung eindeutig.
@@ -355,59 +246,6 @@ export function pfeile(): THREE.BufferGeometry {
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(farben, 3));
   geometry.computeVertexNormals();
   return geometry;
-}
-
-/**
- * Brücken: Deck, Widerlager, Pfeiler und Geländer. Zwei Materialien – Stein
- * für die Hauptbrücke, Holz für Deck und Geländer.
- */
-export function brueckenGeometrie(): { stein: THREE.BufferGeometry; holz: THREE.BufferGeometry } {
-  const steinTeile: THREE.BufferGeometry[] = [];
-  const holzTeile: THREE.BufferGeometry[] = [];
-
-  for (const bruecke of bruecken()) {
-    const laenge = bruecke.laenge;
-    const breite = bruecke.breite;
-    const deck = bruecke.deckY;
-    const drehung = -bruecke.winkel;
-    const deckTeile: THREE.BufferGeometry[] = [];
-
-    deckTeile.push(kasten(laenge, 0.012, breite, 0, deck - 0.006, 0, 0));
-    // Widerlager an beiden Enden.
-    for (const seite of [-1, 1]) {
-      deckTeile.push(kasten(0.038, 0.05, breite + 0.012, seite * (laenge / 2 - 0.012), deck - 0.034, 0, 0));
-    }
-    // Pfeiler im Wasser.
-    for (const seite of [-1, 1]) {
-      for (const rand of [-1, 1]) {
-        deckTeile.push(
-          zylinder(0.009, 0.011, 0.05, seite * laenge * 0.16, deck - 0.036, rand * (breite / 2 - 0.014), 8),
-        );
-      }
-    }
-    const geländer: THREE.BufferGeometry[] = [];
-    for (const rand of [-1, 1]) {
-      geländer.push(kasten(laenge, 0.005, 0.006, 0, deck + 0.02, rand * (breite / 2), 0));
-      geländer.push(kasten(laenge, 0.004, 0.005, 0, deck + 0.009, rand * (breite / 2), 0));
-      for (let i = -2; i <= 2; i += 1) {
-        geländer.push(
-          kasten(0.006, 0.022, 0.006, (i * laenge) / 5, deck + 0.01, rand * (breite / 2), 0),
-        );
-      }
-    }
-
-    const deckTeil = zusammen(deckTeile);
-    deckTeil.rotateY(drehung);
-    deckTeil.translate(bruecke.x, 0, bruecke.z);
-    (bruecke.art === "stein" ? steinTeile : holzTeile).push(deckTeil);
-
-    const geländerTeil = zusammen(geländer);
-    geländerTeil.rotateY(drehung);
-    geländerTeil.translate(bruecke.x, 0, bruecke.z);
-    holzTeile.push(geländerTeil);
-  }
-
-  return { stein: zusammen(steinTeile), holz: zusammen(holzTeile) };
 }
 
 /** Plattformsockel: abgeschrägtes Achteck, oben breiter als unten. */
@@ -561,15 +399,6 @@ export function kulisse(): THREE.BufferGeometry {
       }
       teile.push(kasten(0.11 * s, 0.006 * s, 0.052 * s, x, y + 0.078 * s, z - 0.018 * s, d, "#8a4034"));
       teile.push(kasten(0.106 * s, 0.008 * s, 0.006 * s, x, y + 0.07 * s, z + 0.008 * s, d, "#f2efe9"));
-    }
-
-    if (landmark.kind === "schild-neckarsteg" || landmark.kind === "schild-wartberg") {
-      // Wegweiser an der Gabelung: Pfosten und zwei Arme.
-      teile.push(zylinder(0.004 * s, 0.005 * s, 0.075 * s, x, y + 0.038 * s, z, 6, "#5c4326"));
-      const arm = landmark.kind === "schild-neckarsteg" ? 1 : -1;
-      teile.push(kasten(0.052 * s, 0.014 * s, 0.004 * s, x + arm * 0.022 * s, y + 0.062 * s, z, d, "#8a6f45"));
-      teile.push(kasten(0.046 * s, 0.012 * s, 0.005 * s, x + arm * 0.02 * s, y + 0.044 * s, z, d, "#6a5334"));
-      teile.push(kasten(0.05 * s, 0.002 * s, 0.005 * s, x + arm * 0.022 * s, y + 0.07 * s, z, d, "#c9a227"));
     }
 
     if (landmark.kind === "treffpunkt") {

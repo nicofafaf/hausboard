@@ -1,0 +1,930 @@
+<!doctype html>
+<!--
+  FamilieParty · 3D-Generator "bruecke-neckarsteg" (Welle F · Gelände)
+  Einzeldatei ohne Build. three.js liegt lokal unter ./vendor/, deshalb über
+  einen HTTP-Server öffnen, z. B.:
+    python3 -m http.server 8099
+  Button "Als .glb speichern" exportiert bruecke-neckarsteg.glb.
+
+  Einheit 1 cm. Ursprung unten mittig (y = 0 = Flussbett), Deckenhöhe 4,3 cm über Flussbett.
+  Kein Text, keine Wasserzeichen. PBR-Materialien mit Canvas-Texturen (384²).
+-->
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FamilieParty · Brücke Neckarsteg (Welle F)</title>
+    <style>
+      :root {
+        --panel: rgba(15, 21, 22, 0.86);
+        --gold: #d8b271;
+        --cream: #f0e6d2;
+        --muted: #9aa4a3;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body {
+        background: radial-gradient(120% 90% at 50% 8%, #162021 0%, #0b1112 42%, #06090a 100%);
+        color: var(--cream);
+        font: 14px/1.45 "Inter", "Segoe UI", system-ui, sans-serif;
+        overflow: hidden;
+      }
+      canvas#view { display: block; width: 100%; height: 100%; }
+      #hud {
+        position: fixed; top: 18px; left: 18px; width: 278px;
+        background: var(--panel);
+        border: 1px solid rgba(216, 178, 113, 0.28);
+        border-radius: 14px; padding: 16px 16px 13px;
+        backdrop-filter: blur(12px) saturate(120%);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 233, 195, 0.12);
+      }
+      #hud h1 {
+        margin: 0; font-size: 15px; letter-spacing: 0.16em;
+        text-transform: uppercase; color: var(--cream); font-weight: 600;
+      }
+      #hud h1 span { color: var(--gold); }
+      #hud p.sub { margin: 5px 0 13px; font-size: 11.5px; color: var(--muted); letter-spacing: 0.03em; }
+      .row { display: flex; gap: 8px; }
+      button {
+        flex: 1; cursor: pointer; font: inherit; font-size: 12px;
+        color: var(--cream); background: linear-gradient(180deg, #1b2425, #131a1b);
+        border: 1px solid rgba(216, 178, 113, 0.3);
+        border-radius: 9px; padding: 8px 10px;
+        transition: border-color 140ms ease, background 140ms ease, transform 90ms ease;
+      }
+      button:hover { border-color: rgba(216, 178, 113, 0.65); background: linear-gradient(180deg, #222e2f, #17201f); }
+      button:active { transform: translateY(1px); }
+      button.primary {
+        border-color: rgba(216, 178, 113, 0.75);
+        background: linear-gradient(180deg, #3a2f1c, #241c10); color: #f7e6c4;
+      }
+      button.primary:hover { background: linear-gradient(180deg, #4a3a22, #2c2213); }
+      button[disabled] { opacity: 0.55; cursor: default; }
+      #status { margin: 11px 0 0; font-size: 11px; color: var(--muted); min-height: 15px; letter-spacing: 0.02em; }
+      #status.ok { color: var(--gold); }
+      #status.err { color: #e08b6f; }
+      #hint {
+        position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+        font-size: 11.5px; letter-spacing: 0.06em; color: rgba(240, 230, 210, 0.42); white-space: nowrap;
+      }
+      #veil {
+        position: fixed; inset: 0; display: grid; place-items: center;
+        background: #070a0b; color: var(--gold); letter-spacing: 0.22em;
+        font-size: 11px; text-transform: uppercase; transition: opacity 420ms ease;
+      }
+      #veil.gone { opacity: 0; pointer-events: none; }
+      @media (max-width: 620px) {
+        #hud { left: 10px; right: 10px; width: auto; top: 10px; }
+        #hint { font-size: 10px; }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+
+    <div id="hud">
+      <h1>Brücke Neckarsteg <span>· Welle F</span></h1>
+      <p class="sub">FamilieParty · 36 × 10 cm · Steinbogen mit Geländer · PBR</p>
+      <div class="row">
+        <button id="save" class="primary">Als .glb speichern</button>
+      </div>
+      <div class="row" style="margin-top: 8px">
+        <button id="spin">Drehen: aus</button>
+        <button id="reset">Ansicht</button>
+      </div>
+      <p id="status">Bereit.</p>
+    </div>
+
+    <p id="hint">Ziehen = drehen · Mausrad = zoomen · 2 Finger = verschieben</p>
+    <div id="veil">Brücke Neckarsteg wird gesetzt …</div>
+
+    <script type="module">
+      import * as THREE from "three";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+      import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+      import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+      import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+      const SLUG = "bruecke-neckarsteg";
+      const statusEl = document.getElementById("status");
+      const setStatus = (text, kind = "") => {
+        statusEl.textContent = text;
+        statusEl.className = kind;
+      };
+      window.addEventListener("error", (event) => {
+        setStatus("Fehler: " + (event.message || "unbekannt"), "err");
+      });
+
+      /* ------------------------------------------------------------------ *
+       * 1. Maße (1 Einheit = 1 cm)
+       * ------------------------------------------------------------------ */
+      const TEX = 384;
+      const ANCHOR_ORIGIN = false;
+      const CAM_HOME = new THREE.Vector3(26, 20, 30);
+      const CAM_TARGET = new THREE.Vector3(0, 2.6, 0);
+      const CAM_MIN = 8;
+      const CAM_MAX = 120;
+      const FOG_NEAR = 60;
+      const FOG_FAR = 180;
+      const GROUND_RADIUS = 60;
+      const GROUND_Y = -0.02;
+      const LIGHT_POS = new THREE.Vector3(28, 40, 22);
+      const SHADOW_EXTENT = 30;
+
+      /* ------------------------------------------------------------------ *
+       * 2. Zufall und Canvas-Werkzeuge
+       * ------------------------------------------------------------------ */
+      function makeRandom(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), 1 | t);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const canvas2d = (size = TEX) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = size;
+        return canvas;
+      };
+      const ctx2d = (canvas) => canvas.getContext("2d", { willReadFrequently: true });
+      const textureFrom = (canvas, srgb = false) => {
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.anisotropy = 8;
+        texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+        if (srgb) texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      };
+
+      /* ------------------------------------------------------------------ *
+       * 3. PBR-Maps: Stein, Messing, Wasser, Holz, Sand, Weg
+       *    Palette: #0b0d10 / #c9a227 / #f2efe9 / #9aa3ad, keine Neonfarben.
+       * ------------------------------------------------------------------ */
+      function grainMaps(seed, base, light, dark, metalValue, roughBase) {
+        const rand = makeRandom(seed);
+        const color = canvas2d();
+        const c = ctx2d(color);
+        c.fillStyle = base;
+        c.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 80; i += 1) {
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          const radius = 20 + rand() * 150;
+          const grad = c.createRadialGradient(x, y, 0, x, y, radius);
+          grad.addColorStop(0, rand() < 0.5 ? light : dark);
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+          c.fillStyle = grad;
+          c.beginPath();
+          c.arc(x, y, radius, 0, Math.PI * 2);
+          c.fill();
+        }
+        for (let i = 0; i < 320; i += 1) {
+          c.fillStyle = "rgba(242,239,233," + (0.03 + rand() * 0.1) + ")";
+          c.beginPath();
+          c.arc(rand() * TEX, rand() * TEX, 0.4 + rand() * 1.0, 0, Math.PI * 2);
+          c.fill();
+        }
+        const rough = canvas2d();
+        const r = ctx2d(rough);
+        r.fillStyle = roughBase;
+        r.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 90; i += 1) {
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          const radius = 22 + rand() * 140;
+          const grad = r.createRadialGradient(x, y, 0, x, y, radius);
+          grad.addColorStop(0, rand() < 0.5 ? "rgba(0,0,0,0.18)" : "rgba(255,255,255,0.14)");
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+          r.fillStyle = grad;
+          r.beginPath();
+          r.arc(x, y, radius, 0, Math.PI * 2);
+          r.fill();
+        }
+        const metal = canvas2d();
+        const m = ctx2d(metal);
+        m.fillStyle = metalValue;
+        m.fillRect(0, 0, TEX, TEX);
+        const height = canvas2d();
+        const h = ctx2d(height);
+        h.fillStyle = "#808080";
+        h.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 2400; i += 1) {
+          h.fillStyle = "rgba(" + (rand() < 0.5 ? "255,255,255" : "0,0,0") + "," + (0.02 + rand() * 0.05) + ")";
+          h.beginPath();
+          h.arc(rand() * TEX, rand() * TEX, 0.5 + rand() * 1.6, 0, Math.PI * 2);
+          h.fill();
+        }
+        return { color, rough, metal, height };
+      }
+
+      function stoneMaps(seed) {
+        return grainMaps(seed, "#2b343a", "rgba(154,163,173,0.34)", "rgba(11,13,16,0.5)", "#2a2a2a", "#b4b4b4");
+      }
+      function sandMaps(seed) {
+        return grainMaps(seed, "#6f6758", "rgba(242,239,233,0.3)", "rgba(11,13,16,0.42)", "#2a2a2a", "#c8c8c8");
+      }
+      function woodMaps(seed) {
+        const rand = makeRandom(seed);
+        const color = canvas2d();
+        const c = ctx2d(color);
+        c.fillStyle = "#3a342b";
+        c.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 900; i += 1) {
+          c.strokeStyle = rand() < 0.5
+            ? "rgba(154,163,173," + (0.04 + rand() * 0.1) + ")"
+            : "rgba(201,162,39," + (0.03 + rand() * 0.08) + ")";
+          c.lineWidth = 0.6 + rand() * 1.4;
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          c.beginPath();
+          c.moveTo(x, y);
+          c.lineTo(x + (rand() - 0.5) * 4, y + 14 + rand() * 70);
+          c.stroke();
+        }
+        const rough = canvas2d();
+        const r = ctx2d(rough);
+        r.fillStyle = "#c8c8c8";
+        r.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 700; i += 1) {
+          r.strokeStyle = rand() < 0.5 ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.07)";
+          r.lineWidth = 0.7 + rand() * 1.2;
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          r.beginPath();
+          r.moveTo(x, y);
+          r.lineTo(x + (rand() - 0.5) * 3, y + 12 + rand() * 50);
+          r.stroke();
+        }
+        const metal = canvas2d();
+        const m = ctx2d(metal);
+        m.fillStyle = "#1a1a1a";
+        m.fillRect(0, 0, TEX, TEX);
+        const height = canvas2d();
+        const h = ctx2d(height);
+        h.fillStyle = "#808080";
+        h.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 1100; i += 1) {
+          h.strokeStyle = rand() < 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)";
+          h.lineWidth = 0.6 + rand() * 1.1;
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          h.beginPath();
+          h.moveTo(x, y);
+          h.lineTo(x + (rand() - 0.5) * 3, y + 10 + rand() * 50);
+          h.stroke();
+        }
+        return { color, rough, metal, height };
+      }
+
+      function brassMaps(seed) {
+        const rand = makeRandom(seed);
+        const color = canvas2d();
+        const c = ctx2d(color);
+        const grad = c.createLinearGradient(0, 0, 0, TEX);
+        grad.addColorStop(0, "#6b5320");
+        grad.addColorStop(0.3, "#c9a227");
+        grad.addColorStop(0.55, "#f2efe9");
+        grad.addColorStop(0.8, "#9a7a2e");
+        grad.addColorStop(1, "#3a2d12");
+        c.fillStyle = grad;
+        c.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 900; i += 1) {
+          c.strokeStyle = rand() < 0.5
+            ? "rgba(242,239,233," + (0.02 + rand() * 0.05) + ")"
+            : "rgba(11,13,16," + (0.02 + rand() * 0.06) + ")";
+          c.lineWidth = 0.6 + rand() * 1.2;
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          c.beginPath();
+          c.moveTo(x, y);
+          c.lineTo(x + (rand() - 0.5) * 3, y + 10 + rand() * 60);
+          c.stroke();
+        }
+        const rough = canvas2d();
+        const r = ctx2d(rough);
+        r.fillStyle = "#6a6a6a";
+        r.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 700; i += 1) {
+          r.strokeStyle = rand() < 0.5 ? "rgba(0,0,0,0.07)" : "rgba(255,255,255,0.06)";
+          r.lineWidth = 0.7 + rand() * 1.2;
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          r.beginPath();
+          r.moveTo(x, y);
+          r.lineTo(x + (rand() - 0.5) * 3, y + 12 + rand() * 50);
+          r.stroke();
+        }
+        const height = canvas2d();
+        const h = ctx2d(height);
+        h.fillStyle = "#808080";
+        h.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 1100; i += 1) {
+          h.strokeStyle = rand() < 0.5 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)";
+          h.lineWidth = 0.6 + rand() * 1.1;
+          const x = rand() * TEX;
+          const y = rand() * TEX;
+          h.beginPath();
+          h.moveTo(x, y);
+          h.lineTo(x + (rand() - 0.5) * 3, y + 10 + rand() * 50);
+          h.stroke();
+        }
+        return { color, rough, height };
+      }
+
+      function waterMaps(seed) {
+        const rand = makeRandom(seed);
+        const color = canvas2d();
+        const c = ctx2d(color);
+        c.fillStyle = "#16242a";
+        c.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 26; i += 1) {
+          const y = rand() * TEX;
+          c.strokeStyle = rand() < 0.72
+            ? "rgba(154,163,173," + (0.1 + rand() * 0.22) + ")"
+            : "rgba(201,162,39," + (0.08 + rand() * 0.16) + ")";
+          c.lineWidth = 1 + rand() * 2.4;
+          c.beginPath();
+          for (let x = 0; x <= TEX; x += 12) {
+            const yy = y + Math.sin(x * 0.05 + i) * 5 + Math.sin(x * 0.11 + i * 2) * 2;
+            if (x === 0) c.moveTo(x, yy);
+            else c.lineTo(x, yy);
+          }
+          c.stroke();
+        }
+        const rough = canvas2d();
+        const r = ctx2d(rough);
+        r.fillStyle = "#5a5a5a";
+        r.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 40; i += 1) {
+          r.strokeStyle = rand() < 0.5 ? "rgba(0,0,0,0.14)" : "rgba(255,255,255,0.12)";
+          r.lineWidth = 1 + rand() * 3;
+          const y = rand() * TEX;
+          r.beginPath();
+          r.moveTo(0, y);
+          r.bezierCurveTo(TEX * 0.3, y + 8, TEX * 0.6, y - 8, TEX, y);
+          r.stroke();
+        }
+        const metal = canvas2d();
+        const m = ctx2d(metal);
+        m.fillStyle = "#3a3a3a";
+        m.fillRect(0, 0, TEX, TEX);
+        const height = canvas2d();
+        const h = ctx2d(height);
+        h.fillStyle = "#808080";
+        h.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 30; i += 1) {
+          h.strokeStyle = rand() < 0.5 ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.12)";
+          h.lineWidth = 1 + rand() * 2.5;
+          const y = rand() * TEX;
+          h.beginPath();
+          for (let x = 0; x <= TEX; x += 14) {
+            const yy = y + Math.sin(x * 0.06 + i) * 6;
+            if (x === 0) h.moveTo(x, yy);
+            else h.lineTo(x, yy);
+          }
+          h.stroke();
+        }
+        return { color, rough, metal, height };
+      }
+
+      function pathMaps(seed) {
+        const rand = makeRandom(seed);
+        const color = canvas2d();
+        const c = ctx2d(color);
+        c.fillStyle = "#6b5a2e";
+        c.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 160; i += 1) {
+          c.fillStyle = rand() < 0.5
+            ? "rgba(201,162,39," + (0.12 + rand() * 0.22) + ")"
+            : "rgba(242,239,233," + (0.06 + rand() * 0.14) + ")";
+          const w = 6 + rand() * 18;
+          const h = 4 + rand() * 10;
+          c.fillRect(rand() * TEX, rand() * TEX, w, h);
+        }
+        for (let i = 0; i < 60; i += 1) {
+          c.strokeStyle = "rgba(11,13,16,0.28)";
+          c.lineWidth = 1 + rand() * 1.5;
+          const y = rand() * TEX;
+          c.beginPath();
+          c.moveTo(0, y);
+          c.lineTo(TEX, y + (rand() - 0.5) * 10);
+          c.stroke();
+        }
+        const rough = canvas2d();
+        const r = ctx2d(rough);
+        r.fillStyle = "#8a8a8a";
+        r.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 120; i += 1) {
+          r.fillStyle = rand() < 0.5 ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.1)";
+          r.fillRect(rand() * TEX, rand() * TEX, 8 + rand() * 22, 5 + rand() * 12);
+        }
+        const metal = canvas2d();
+        const m = ctx2d(metal);
+        m.fillStyle = "#6a6a6a";
+        m.fillRect(0, 0, TEX, TEX);
+        const height = canvas2d();
+        const h = ctx2d(height);
+        h.fillStyle = "#808080";
+        h.fillRect(0, 0, TEX, TEX);
+        for (let i = 0; i < 180; i += 1) {
+          h.fillStyle = rand() < 0.5 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
+          h.fillRect(rand() * TEX, rand() * TEX, 8 + rand() * 20, 5 + rand() * 10);
+        }
+        return { color, rough, metal, height };
+      }
+
+      function normalFromHeight(heightCanvas, strength = 1.1) {
+        const size = heightCanvas.width;
+        const source = ctx2d(heightCanvas).getImageData(0, 0, size, size).data;
+        const target = canvas2d(size);
+        const out = ctx2d(target);
+        const image = out.createImageData(size, size);
+        const height = (x, y) => {
+          const xx = (x + size) % size;
+          const yy = (y + size) % size;
+          return source[(yy * size + xx) * 4] / 255;
+        };
+        for (let y = 0; y < size; y += 1) {
+          for (let x = 0; x < size; x += 1) {
+            const dx = (height(x + 1, y) - height(x - 1, y)) * strength;
+            const dy = (height(x, y + 1) - height(x, y - 1)) * strength;
+            const len = Math.hypot(dx, dy, 1);
+            const i = (y * size + x) * 4;
+            image.data[i] = ((-dx / len) * 0.5 + 0.5) * 255;
+            image.data[i + 1] = ((-dy / len) * 0.5 + 0.5) * 255;
+            image.data[i + 2] = (1 / len) * 255;
+            image.data[i + 3] = 255;
+          }
+        }
+        out.putImageData(image, 0, 0);
+        return target;
+      }
+
+      /* ------------------------------------------------------------------ *
+       * 4. Studio-Umgebung aus Canvas (kein HDR-Import)
+       * ------------------------------------------------------------------ */
+      function buildEnvironment(renderer) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 512;
+        const g = canvas.getContext("2d");
+        const sky = g.createLinearGradient(0, 0, 0, 512);
+        sky.addColorStop(0.0, "#2f4142");
+        sky.addColorStop(0.32, "#1d2829");
+        sky.addColorStop(0.47, "#33291b");
+        sky.addColorStop(0.55, "#161c1c");
+        sky.addColorStop(1.0, "#040607");
+        g.fillStyle = sky;
+        g.fillRect(0, 0, 1024, 512);
+        const blob = (x, y, radius, stops) => {
+          const grad = g.createRadialGradient(x, y, 0, x, y, radius);
+          stops.forEach(([offset, color]) => grad.addColorStop(offset, color));
+          g.fillStyle = grad;
+          g.beginPath();
+          g.arc(x, y, radius, 0, Math.PI * 2);
+          g.fill();
+        };
+        blob(292, 158, 250, [
+          [0, "rgba(255,232,190,1)"],
+          [0.32, "rgba(255,208,146,0.45)"],
+          [1, "rgba(255,200,130,0)"],
+        ]);
+        blob(748, 120, 175, [
+          [0, "rgba(255,198,128,0.8)"],
+          [1, "rgba(255,180,105,0)"],
+        ]);
+        blob(524, 306, 300, [
+          [0, "rgba(92,188,192,0.42)"],
+          [1, "rgba(70,156,162,0)"],
+        ]);
+        blob(884, 56, 185, [
+          [0, "rgba(204,236,236,0.62)"],
+          [1, "rgba(204,236,236,0)"],
+        ]);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+        const target = pmrem.fromEquirectangular(texture);
+        texture.dispose();
+        pmrem.dispose();
+        return target.texture;
+      }
+
+      function bakeCreaseShade(geometry, floor = 0.5) {
+        const normal = geometry.attributes.normal;
+        const colors = new Float32Array(normal.count * 3);
+        for (let i = 0; i < normal.count; i += 1) {
+          const up = THREE.MathUtils.clamp(normal.getY(i) * 0.5 + 0.5, 0, 1);
+          const shade = floor + (1 - floor) * Math.pow(up, 0.75);
+          colors[i * 3] = shade;
+          colors[i * 3 + 1] = shade * 0.97;
+          colors[i * 3 + 2] = shade * 0.92;
+        }
+        geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        return geometry;
+      }
+
+      function addMesh(geometry, material, name, parent) {
+        const g = bakeCreaseShade(geometry, 0.62);
+        const mesh = new THREE.Mesh(g, material);
+        mesh.name = name;
+        parent.add(mesh);
+        return mesh;
+      }
+
+      function addMerged(geos, material, name, parent) {
+        if (!geos.length) return null;
+        const flat = geos.map((g) => (g.index ? g.toNonIndexed() : g));
+        const merged = flat.length === 1 ? flat[0] : mergeGeometries(flat, false);
+        if (flat.length > 1) flat.forEach((g) => g.dispose());
+        if (!merged) throw new Error("Geometrie nicht zusammenlegbar: " + name);
+        return addMesh(merged, material, name, parent);
+      }
+
+      /* ------------------------------------------------------------------ *
+       * 5. Brett-Geometrie in cm (identisch zu lib/familieparty/brett-kurs.ts)
+       * ------------------------------------------------------------------ */
+      const FLUSS_HALB = 7.5;
+      const UFER = 5.0;
+      const WASSER_Y = 1.0;
+      function glatt(t) {
+        const k = Math.max(0, Math.min(1, t));
+        return k * k * (3 - 2 * k);
+      }
+      function glocke(wert, mitte, breite) {
+        const d = (wert - mitte) / breite;
+        return Math.exp(-d * d);
+      }
+      function flussMitte(x) {
+        const xm = x / 100;
+        return 100 * (0.018 * Math.sin(xm * 3.6 + 0.6) + 0.007 * Math.sin(xm * 1.4 - 1.1));
+      }
+      function bodenHoehe(x, z) {
+        const xm = x / 100;
+        const zm = z / 100;
+        const mitte = 0.018 * Math.sin(xm * 3.6 + 0.6) + 0.007 * Math.sin(xm * 1.4 - 1.1);
+        const d = Math.abs(zm - mitte);
+        const ufer = glatt((d - 0.075) / 0.05);
+        const sued = zm > mitte ? 1 : 0;
+        const plateau = 0.024 + 0.014 * sued;
+        const wartberg = 0.04 * glocke(xm, -0.34, 0.2) * glocke(zm, -0.36, 0.09);
+        const wartbergHang = 0.028 * glocke(xm, -0.46, 0.09) * glocke(zm, 0.15, 0.055);
+        const weinberg = 0.012 * glocke(xm, 0.02, 0.3) * glocke(zm, 0.3, 0.1);
+        const kante = 0.008 * glocke(xm, -0.3, 0.12) * glocke(zm, 0.3, 0.08);
+        const land = plateau + wartberg + wartbergHang + weinberg + kante;
+        const bett = -0.011;
+        return 100 * (bett + (land - bett) * Math.pow(ufer, 1.5));
+      }
+
+      /* ------------------------------------------------------------------ *
+       * 6. Szene
+       * ------------------------------------------------------------------ */
+      const canvas = document.getElementById("view");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070a0b);
+      scene.fog = new THREE.Fog(0x070a0b, FOG_NEAR, FOG_FAR);
+      scene.environment = buildEnvironment(renderer);
+      scene.environmentIntensity = 1.0;
+
+      const camera = new THREE.PerspectiveCamera(33, window.innerWidth / window.innerHeight, 0.05, 1200);
+      camera.position.copy(CAM_HOME);
+
+      const controls = new OrbitControls(camera, canvas);
+      controls.target.copy(CAM_TARGET);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.rotateSpeed = 0.62;
+      controls.zoomSpeed = 0.65;
+      controls.minDistance = CAM_MIN;
+      controls.maxDistance = CAM_MAX;
+      controls.minPolarAngle = 0.1;
+      controls.maxPolarAngle = 1.5;
+      controls.update();
+
+      const keyLight = new THREE.DirectionalLight(0xffd2a0, 2.7);
+      keyLight.position.copy(LIGHT_POS);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = SHADOW_EXTENT * 4;
+      keyLight.shadow.camera.left = -SHADOW_EXTENT;
+      keyLight.shadow.camera.right = SHADOW_EXTENT;
+      keyLight.shadow.camera.top = SHADOW_EXTENT;
+      keyLight.shadow.camera.bottom = -SHADOW_EXTENT;
+      keyLight.shadow.bias = -0.0004;
+      keyLight.shadow.normalBias = 0.01;
+      keyLight.shadow.radius = 2.2;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0x8fd2d7, 0.95);
+      fillLight.position.set(-LIGHT_POS.x, LIGHT_POS.y * 0.6, -LIGHT_POS.z * 0.7);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0xfff1d6, 1.8);
+      rimLight.position.set(-LIGHT_POS.x * 0.4, LIGHT_POS.y * 0.5, -LIGHT_POS.z * 1.4);
+      scene.add(rimLight);
+
+      scene.add(new THREE.HemisphereLight(0x9dc7cb, 0x140f0a, 0.38));
+
+      function groundTexture() {
+        const size = 512;
+        const c = canvas2d(size);
+        const g = ctx2d(c);
+        g.fillStyle = "#050708";
+        g.fillRect(0, 0, size, size);
+        const pool = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size * 0.5);
+        pool.addColorStop(0, "rgba(52,64,64,0.95)");
+        pool.addColorStop(0.45, "rgba(22,29,29,0.85)");
+        pool.addColorStop(1, "rgba(5,7,8,0)");
+        g.fillStyle = pool;
+        g.fillRect(0, 0, size, size);
+        for (let i = 0; i < 7000; i += 1) {
+          g.fillStyle = "rgba(255,255,255," + (Math.random() * 0.018) + ")";
+          g.fillRect(Math.random() * size, Math.random() * size, 1, 1);
+        }
+        return c;
+      }
+      const ground = new THREE.Mesh(
+        new THREE.CircleGeometry(GROUND_RADIUS, 96),
+        new THREE.MeshStandardMaterial({
+          map: textureFrom(groundTexture(), true),
+          color: 0x3a4343,
+          roughness: 0.9,
+          metalness: 0.08,
+        }),
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = GROUND_Y;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      /* ------------------------------------------------------------------ *
+       * 7. PBR-Materialien
+       * ------------------------------------------------------------------ */
+      const stoneData = stoneMaps(20261217);
+      const sandData = sandMaps(20261218);
+      const woodData = woodMaps(20261219);
+      const brassData = brassMaps(20261220);
+      const waterData = waterMaps(20261221);
+      const pathData = pathMaps(20261222);
+
+      const stoneMaterial = new THREE.MeshStandardMaterial({
+        map: textureFrom(stoneData.color, true),
+        roughnessMap: textureFrom(stoneData.rough),
+        metalnessMap: textureFrom(stoneData.metal),
+        normalMap: textureFrom(normalFromHeight(stoneData.height, 1.0)),
+        normalScale: new THREE.Vector2(0.35, 0.35),
+        metalness: 1,
+        roughness: 1,
+        envMapIntensity: 1.2,
+        vertexColors: true,
+      });
+      const sandMaterial = new THREE.MeshStandardMaterial({
+        map: textureFrom(sandData.color, true),
+        roughnessMap: textureFrom(sandData.rough),
+        metalnessMap: textureFrom(sandData.metal),
+        normalMap: textureFrom(normalFromHeight(sandData.height, 1.0)),
+        normalScale: new THREE.Vector2(0.32, 0.32),
+        metalness: 1,
+        roughness: 1,
+        envMapIntensity: 1.15,
+        vertexColors: true,
+      });
+      const woodMaterial = new THREE.MeshStandardMaterial({
+        map: textureFrom(woodData.color, true),
+        roughnessMap: textureFrom(woodData.rough),
+        metalnessMap: textureFrom(woodData.metal),
+        normalMap: textureFrom(normalFromHeight(woodData.height, 0.9)),
+        normalScale: new THREE.Vector2(0.3, 0.3),
+        metalness: 1,
+        roughness: 1,
+        envMapIntensity: 1.0,
+        vertexColors: true,
+      });
+      const brassMaterial = new THREE.MeshStandardMaterial({
+        map: textureFrom(brassData.color, true),
+        roughnessMap: textureFrom(brassData.rough),
+        normalMap: textureFrom(normalFromHeight(brassData.height, 0.9)),
+        normalScale: new THREE.Vector2(0.26, 0.26),
+        metalness: 1,
+        roughness: 1,
+        envMapIntensity: 1.45,
+        vertexColors: true,
+      });
+      const waterMaterial = new THREE.MeshStandardMaterial({
+        map: textureFrom(waterData.color, true),
+        roughnessMap: textureFrom(waterData.rough),
+        metalnessMap: textureFrom(waterData.metal),
+        normalMap: textureFrom(normalFromHeight(waterData.height, 1.2)),
+        normalScale: new THREE.Vector2(0.55, 0.55),
+        metalness: 1,
+        roughness: 1,
+        envMapIntensity: 1.5,
+        vertexColors: true,
+        side: THREE.DoubleSide,
+      });
+      const pathMaterial = new THREE.MeshStandardMaterial({
+        map: textureFrom(pathData.color, true),
+        roughnessMap: textureFrom(pathData.rough),
+        metalnessMap: textureFrom(pathData.metal),
+        normalMap: textureFrom(normalFromHeight(pathData.height, 1.0)),
+        normalScale: new THREE.Vector2(0.34, 0.34),
+        metalness: 1,
+        roughness: 1,
+        envMapIntensity: 1.35,
+        vertexColors: true,
+      });
+
+      /* ------------------------------------------------------------------ *
+       * 8. Das Modell
+       * ------------------------------------------------------------------ */
+
+      const model = new THREE.Group();
+      model.name = "bruecke_neckarsteg";
+      const deckTop = 4.3;
+      const stoneGeos = [];
+      const brassGeos = [];
+      const shape = new THREE.Shape();
+      shape.moveTo(-17.95, 0);
+      shape.lineTo(-8.5, 0);
+      shape.lineTo(-8.5, 1.2);
+      shape.quadraticCurveTo(-8.5, 3.0, 0, 3.0);
+      shape.quadraticCurveTo(8.5, 3.0, 8.5, 1.2);
+      shape.lineTo(8.5, 0);
+      shape.lineTo(17.95, 0);
+      shape.lineTo(17.95, 4.2);
+      shape.lineTo(-17.95, 4.2);
+      shape.closePath();
+      const body = new THREE.ExtrudeGeometry(shape, {
+        depth: 9.4,
+        bevelEnabled: true,
+        bevelThickness: 0.08,
+        bevelSize: 0.05,
+        bevelSegments: 1,
+        curveSegments: 10,
+        steps: 1,
+      });
+      body.translate(0, 0.05, -4.7);
+      stoneGeos.push(body);
+      for (const side of [-1, 1]) {
+        for (let k = 0; k < 9; k += 1) {
+          const theta = ((k + 0.5) / 9) * Math.PI;
+          const x = -8.5 * Math.cos(theta);
+          const y = 1.2 + 1.8 * Math.sin(theta);
+          const dx = 8.5 * Math.sin(theta);
+          const dy = 1.8 * Math.cos(theta);
+          const ang = Math.atan2(dy, dx);
+          const g = new RoundedBoxGeometry(1.55, 0.85, 0.38, 1, 0.08);
+          g.rotateZ(ang);
+          g.translate(x, y, side * 4.78);
+          stoneGeos.push(g);
+        }
+        const key = new RoundedBoxGeometry(1.2, 1.5, 0.42, 1, 0.08);
+        key.translate(0, 3.0, side * 4.78);
+        stoneGeos.push(key);
+        const wall = new RoundedBoxGeometry(35.8, 1.5, 0.45, 1, 0.08);
+        wall.translate(0, deckTop + 0.75, side * 4.55);
+        stoneGeos.push(wall);
+        for (const px of [-16.5, -5.5, 5.5, 16.5]) {
+          const post = new RoundedBoxGeometry(1.1, 2.1, 1.1, 1, 0.12);
+          post.translate(px, deckTop + 1.05, side * 4.55);
+          stoneGeos.push(post);
+          const cap = new THREE.SphereGeometry(0.34, 8, 6);
+          cap.translate(px, deckTop + 2.25, side * 4.55);
+          brassGeos.push(cap);
+        }
+        const inlay = new THREE.BoxGeometry(35.2, 0.08, 0.35);
+        inlay.translate(0, deckTop + 0.04, side * 3.2);
+        brassGeos.push(inlay);
+      }
+      addMerged(stoneGeos, stoneMaterial, "bruecke_stein", model);
+      addMerged(brassGeos, brassMaterial, "bruecke_messing", model);
+
+      if (!ANCHOR_ORIGIN) {
+        model.updateMatrixWorld(true);
+        const bounds = new THREE.Box3().setFromObject(model);
+        const center = bounds.getCenter(new THREE.Vector3());
+        model.position.x -= center.x;
+        model.position.z -= center.z;
+        model.position.y -= bounds.min.y;
+        model.updateMatrixWorld(true);
+      }
+      scene.add(model);
+
+      /* ------------------------------------------------------------------ *
+       * 9. Bedienung
+       * ------------------------------------------------------------------ */
+      let spinning = false;
+      let lastTime = performance.now();
+
+      const spinButton = document.getElementById("spin");
+      spinButton.addEventListener("click", () => {
+        spinning = !spinning;
+        spinButton.textContent = "Drehen: " + (spinning ? "an" : "aus");
+      });
+
+      document.getElementById("reset").addEventListener("click", () => {
+        camera.position.copy(CAM_HOME);
+        controls.target.copy(CAM_TARGET);
+        controls.update();
+      });
+
+      const saveButton = document.getElementById("save");
+      saveButton.addEventListener("click", async () => {
+        saveButton.disabled = true;
+        setStatus("Exportiere …");
+        try {
+          const exporter = new GLTFExporter();
+          const result = await exporter.parseAsync(model, { binary: true, onlyVisible: true });
+          const blob = new Blob([result], { type: "model/gltf-binary" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = SLUG + ".glb";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          setStatus(SLUG + ".glb · " + (blob.size / 1024).toFixed(0) + " KB", "ok");
+        } catch (error) {
+          console.error(error);
+          setStatus("Export fehlgeschlagen: " + error.message, "err");
+        } finally {
+          saveButton.disabled = false;
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+      });
+
+      function animate(now) {
+        const delta = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        if (spinning) model.rotation.y += delta * 0.35;
+        controls.update();
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+
+      if (new URLSearchParams(location.search).has("selftest")) {
+        let meshes = 0;
+        let triangles = 0;
+        model.traverse((node) => {
+          if (!node.isMesh) return;
+          meshes += 1;
+          const index = node.geometry.index;
+          triangles += (index ? index.count : node.geometry.attributes.position.count) / 3;
+        });
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        const exporter = new GLTFExporter();
+        exporter
+          .parseAsync(model, { binary: true, onlyVisible: true })
+          .then(async (data) => {
+            const digest = await crypto.subtle.digest("SHA-256", data);
+            const hex = Array.from(new Uint8Array(digest))
+              .map((b) => b.toString(16).padStart(2, "0"))
+              .join("");
+            console.log("[" + SLUG + "] sha256=" + hex);
+            window.__selftestGlb = new Uint8Array(data);
+            console.log(
+              "[" + SLUG + "] glb=" + data.byteLength + " bytes meshes=" + meshes + " tris=" + Math.round(triangles) +
+                " masse=" + size.x.toFixed(2) + "x" + size.y.toFixed(2) + "x" + size.z.toFixed(2) +
+                " unten=" + box.min.y.toFixed(3) + " oben=" + box.max.y.toFixed(3),
+            );
+            setStatus("Selbsttest: " + (data.byteLength / 1024).toFixed(0) + " KB · " + Math.round(triangles) + " Tris", "ok");
+          })
+          .catch((error) => {
+            console.log("[" + SLUG + "] export fehlgeschlagen: " + error.message);
+            setStatus("Export fehlgeschlagen: " + error.message, "err");
+          });
+      }
+
+      setStatus("Bereit · " + SLUG);
+      requestAnimationFrame(() => document.getElementById("veil").classList.add("gone"));
+    </script>
+  </body>
+</html>

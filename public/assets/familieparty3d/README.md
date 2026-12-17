@@ -1,6 +1,6 @@
 # FamilieParty · 3D-Assets
 
-Hier liegen die sechs fertigen 3D-Assets als `.glb` und je eine leichte
+Hier liegen die zwanzig fertigen 3D-Assets als `.glb` und je eine leichte
 Handy-Fassung mit dem Suffix `-lod`.
 
 **Alle Dateien sind maschinell aus den Generator-Seiten dieses Ordners
@@ -157,6 +157,43 @@ Budget: höchstens 3.500 Dreiecke (erreicht 1.552). Die LOD-Fassung hat
 1.390 Dreiecke (Grenze 1.500) und 0,09 MB (Grenze 0,25 MB). Sie entsteht
 wie bei Welle 2: vereinfachen, WebP, Draco.
 
+## Welle F: Gelände (Fluss, Ufer, Weg, zwei Brücken)
+
+Alle fünf Teile liegen als PBR-GLB mit Generator-Seite und `-lod.glb` vor.
+Die Wegweiser `schild-neckarsteg.glb` und `schild-wartberg.glb` aus Welle 1
+werden in der Szene mit verwendet.
+
+| Datei | Maße L × H × B in cm | Dreiecke | Meshes | Materialien | y-Unterkante | Größe | LOD-Größe | LOD-Dreiecke |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `fluss.glb` | 130,00 × 0,13 × 25,00 | 768 | 1 | 1 | 0,935 | 0,25 MB | 0,02 MB | 384 |
+| `ufer.glb` | 130,00 × 5,36 × 31,01 | 2.016 | 2 | 1 | 0,750 | 0,68 MB | 0,02 MB | 1.728 |
+| `weg.glb` | 121,39 × 7,89 × 65,92 | 2.016 | 3 | 3 | −0,600 | 1,07 MB | 0,03 MB | 1.062 |
+| `bruecke-neckarsteg.glb` | 36,00 × 6,89 × 10,20 | 4.116 | 2 | 2 | 0,000 | 1,23 MB | 0,03 MB | 2.390 |
+| `bruecke-wartberg.glb` | 34,02 × 6,24 × 7,65 | 6.200 | 2 | 2 | 0,000 | 1,24 MB | 0,03 MB | 3.500 |
+
+- `fluss`: Wasserfläche bei y = 1,0 cm, folgt der Flussmitte aus
+  `brett-kurs.ts`, leichte Wellen, PBR mit Rauheit/Metall und WebP-fähigen
+  Texturen.
+- `ufer`: Steinkanten und 24 einzelne Steine an beiden Böschungen, folgen
+  der Geländehöhe. Die Steinkanten liegen 1,5 mm über dem Gelände, die
+  Steine darauf.
+- `weg`: Messingrundkurs (7,2 cm breit) und die beiden Abkürzungen (5 cm),
+  folgen Gelände und Brückendeck. Drei Materialien (Messing, Holz, Sand).
+- `bruecke-neckarsteg`: Steinbogen mit Widerlagern, Pfeilern, Geländer,
+  Messingeinlagen und Kappen. Deckenhöhe 4,3 cm über Flussbett.
+- `bruecke-wartberg`: Holzsteg aus 28 Planken, Stringern, Stützen und
+  Geländer mit Messingkappen. Deckenhöhe 3,9 cm über Flussbett.
+
+**Ursprung:** Die drei flächigen Geländeteile (`fluss`, `ufer`, `weg`) liegen
+schon in Brettkoordinaten (x/z in Brettmitte, y = 0 ist die Brettfläche). Der
+Lader zentriert sie deshalb nicht, sondern skaliert nur mit 0,01. Die zwei
+Brücken sind unten mittig zentriert (y = 0 = Flussbett) und stehen in der
+Szene auf y = −0,011 m.
+
+Die LOD-Fassungen entstehen mit `gltf-transform simplify` (Verhältnis 0,5),
+dann WebP (Qualität 80) und Draco (`--encode-speed 5`). Die Dreiecke sinken,
+die Box bleibt gleich.
+
 ## Inhalt der Assets
 
 Alle Modelle nutzen PBR-Metall/Rauheit mit selbst gezeichneten
@@ -170,6 +207,8 @@ Boden sind Hilfsmittel der Szene und werden nicht mit exportiert.
 - Dreiecke, Meshes und Byte-Zahl stammen aus dem Selbsttest der
   Generator-Seiten; die SHA-256 der exportierten Datei stimmt mit der
   SHA-256 überein, die die Seite beim Selbsttest berechnet hat.
-- Alle dreißig Dateien bestehen `gltf-transform validate`.
+- Alle vierzig Dateien bestehen `gltf-transform validate`.
+- `npm run assets:check` prüft alle 20 Paare auf GLB-Header, PBR-Metall/Rauheit,
+  WebP + Draco in der LOD-Fassung, gleiche Box und die Pflichtdateien der Welle F.
 - Jede LOD-Datei lässt sich wieder dekodieren (Draco + WebP) und hat
   danach dieselbe Box wie die volle Fassung.

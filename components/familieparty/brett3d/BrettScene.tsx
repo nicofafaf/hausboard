@@ -22,7 +22,6 @@ import {
   BRETT_FELD_HOEHE,
   EFFECT_FARBE,
   EFFECT_ICON,
-  brueckenGeometrie,
   feldGrund,
   feldPlatte,
   figur,
@@ -31,9 +30,6 @@ import {
   pfeile,
   schleusenKammer,
   startTor,
-  uferkanten,
-  wasser,
-  weg,
 } from "./brett-gebaut";
 
 /**
@@ -208,7 +204,15 @@ function useIconStand(): number {
 
 // --- Modell-Helfer ------------------------------------------------------
 
-function ModelMeshes({ loaded, shadows }: { loaded: ReturnType<typeof useBrettAsset>; shadows: boolean }) {
+function ModelMeshes({
+  loaded,
+  shadows,
+  renderOrder,
+}: {
+  loaded: ReturnType<typeof useBrettAsset>;
+  shadows: boolean;
+  renderOrder?: number;
+}) {
   const meshes = useMemo(
     () =>
       loaded.submeshes.map((sub) => {
@@ -216,9 +220,10 @@ function ModelMeshes({ loaded, shadows }: { loaded: ReturnType<typeof useBrettAs
         mesh.applyMatrix4(sub.matrix);
         mesh.castShadow = shadows && loaded.asset.shadow;
         mesh.receiveShadow = false;
+        if (renderOrder !== undefined) mesh.renderOrder = renderOrder;
         return mesh;
       }),
-    [loaded, shadows],
+    [loaded, shadows, renderOrder],
   );
   return (
     <>
@@ -280,11 +285,9 @@ function Dunst() {
   );
 }
 
-/** Gelände, Wasser, Uferkanten, Bodenpfeile, Grundplatte. */
-function Landschaft({ shadows }: { shadows: boolean }) {
+/** Gelände, Bodenpfeile, Grundplatte; Fluss und Ufer kommen als GLB. */
+function Landschaft({ profile, shadows }: { profile: BrettProfile; shadows: boolean }) {
   const terrain = useMemo(() => gelaende(), []);
-  const fluss = useMemo(() => wasser(), []);
-  const kanten = useMemo(() => uferkanten(), []);
   const marken = useMemo(() => pfeile(), []);
   const board = useMemo(() => brettBoardSize(), []);
   const boden = useMemo(() => {
@@ -301,69 +304,14 @@ function Landschaft({ shadows }: { shadows: boolean }) {
     kante.dispose();
     return merged ?? new THREE.BoxGeometry(board.width, 0.05, board.depth);
   }, [board]);
-  const land = useMemo(() => {
-    const merged = mergeGeometries([terrain, kanten], false);
-    if (!merged) return terrain;
-    terrain.dispose();
-    kanten.dispose();
-    return merged;
-  }, [terrain, kanten]);
-
-  const wasserMaterial = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        uniforms: {
-          uZeit: { value: 0 },
-          uTief: { value: new THREE.Color("#24565c") },
-          uHell: { value: new THREE.Color("#74b3a6") },
-          uGold: { value: new THREE.Color(BRASS) },
-        },
-        vertexShader: /* glsl */ `
-          uniform float uZeit;
-          varying vec2 vUv;
-          varying float vWelle;
-          void main() {
-            vUv = uv;
-            vec3 p = position;
-            float welle = sin(uv.x * 12.0 - uZeit * 0.9) * 0.0012
-                        + sin(uv.x * 26.0 + uv.y * 6.0 + uZeit * 1.4) * 0.0008;
-            p.y += welle;
-            vWelle = welle;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-          }
-        `,
-        fragmentShader: /* glsl */ `
-          uniform vec3 uTief;
-          uniform vec3 uHell;
-          uniform vec3 uGold;
-          varying vec2 vUv;
-          varying float vWelle;
-          void main() {
-            float ufer = smoothstep(0.0, 0.42, abs(vUv.y - 0.5) * 2.0);
-            vec3 farbe = mix(uTief, uHell, ufer * 0.75);
-            float streifen = smoothstep(0.0006, 0.0014, vWelle);
-            farbe += uGold * streifen * 0.10;
-            farbe += uHell * 0.12 * (0.5 + 0.5 * sin(vUv.x * 44.0 + vUv.y * 9.0));
-            gl_FragColor = vec4(farbe, 1.0);
-          }
-        `,
-      }),
-    [],
-  );
-
-  useFrame((state) => {
-    wasserMaterial.uniforms.uZeit.value = state.clock.elapsedTime;
-  });
 
   useEffect(
     () => () => {
       boden.dispose();
-      land.dispose();
-      fluss.dispose();
+      terrain.dispose();
       marken.dispose();
-      wasserMaterial.dispose();
     },
-    [boden, land, fluss, marken, wasserMaterial],
+    [boden, terrain, marken],
   );
 
   return (
@@ -373,13 +321,12 @@ function Landschaft({ shadows }: { shadows: boolean }) {
         <meshLambertMaterial vertexColors />
       </mesh>
 
-      <mesh geometry={land} receiveShadow={shadows}>
+      <mesh geometry={terrain} receiveShadow={shadows}>
         <meshLambertMaterial vertexColors side={THREE.DoubleSide} />
       </mesh>
 
-      <mesh geometry={fluss} renderOrder={2}>
-        <primitive object={wasserMaterial} attach="material" />
-      </mesh>
+      <FlussModell profile={profile} />
+      <UferModell profile={profile} />
 
       <mesh geometry={marken} renderOrder={5}>
         <meshBasicMaterial vertexColors transparent opacity={0.72} depthWrite={false} />
@@ -388,36 +335,56 @@ function Landschaft({ shadows }: { shadows: boolean }) {
   );
 }
 
-/** Der Weg als Messingband, die zwei Abkürzungen als Holzsteg. */
-function Wege() {
-  const geometrie = useMemo(() => weg(), []);
-  useEffect(() => () => geometrie.dispose(), [geometrie]);
-  return (
-    <mesh geometry={geometrie} renderOrder={3}>
-      <meshLambertMaterial vertexColors />
-    </mesh>
-  );
+/** Fluss als PBR-GLB: Wasserfläche in Brettkoordinaten. */
+function FlussModell({ profile }: { profile: BrettProfile }) {
+  const loaded = useBrettAsset("fluss", profile);
+  if (loaded.fallback === "silhouette") return null;
+  return <ModelMeshes loaded={loaded} shadows={false} renderOrder={2} />;
 }
 
-/** Zwei Brücken: Stein am Ostende, Holz für den Steg. */
-function Bruecken() {
-  const teile = useMemo(() => brueckenGeometrie(), []);
-  const bruecke = useMemo(() => {
-    const stein = mitFarbe(teile.stein, "#cfc6b6");
-    const holz = mitFarbe(teile.holz, "#d8c6a6");
-    const merged = mergeGeometries([stein, holz], false);
-    if (!merged) return stein;
-    stein.dispose();
-    holz.dispose();
-    return merged;
-  }, [teile]);
+/** Ufer als PBR-GLB: Steinkanten und Steine an beiden Böschungen. */
+function UferModell({ profile }: { profile: BrettProfile }) {
+  const loaded = useBrettAsset("ufer", profile);
+  if (loaded.fallback === "silhouette") return null;
+  return <ModelMeshes loaded={loaded} shadows={false} />;
+}
 
-  useEffect(() => () => bruecke.dispose(), [bruecke]);
+/** Der Weg als PBR-GLB: Messingrundkurs und zwei Abkürzungen. */
+function Wege({ profile }: { profile: BrettProfile }) {
+  const loaded = useBrettAsset("weg", profile);
+  if (loaded.fallback === "silhouette") return null;
+  return <ModelMeshes loaded={loaded} shadows={false} renderOrder={3} />;
+}
 
+/** Flussbett-Höhe in Metern; die Brücken-GLB stehen mit y = 0 auf dieser Höhe. */
+const BRETT_BETT_Y = -0.011;
+
+/** Zwei Brücken als GLB: Stein am Ostende, Holz für den Steg. */
+function Bruecken({
+  profile,
+  bruecken,
+}: {
+  profile: BrettProfile;
+  bruecken: BrettLayout["bridges"];
+}) {
+  const stein = useBrettAsset("bruecke-neckarsteg", profile);
+  const holz = useBrettAsset("bruecke-wartberg", profile);
   return (
-    <mesh geometry={bruecke} castShadow={false}>
-      <meshLambertMaterial vertexColors />
-    </mesh>
+    <>
+      {bruecken.map((bruecke) => {
+        const loaded = bruecke.id === "neckarsteg" ? stein : holz;
+        if (loaded.fallback === "silhouette") return null;
+        return (
+          <group
+            key={bruecke.id}
+            position={[bruecke.x, BRETT_BETT_Y, bruecke.z]}
+            rotation={[0, -bruecke.winkel, 0]}
+          >
+            <ModelMeshes loaded={loaded} shadows={false} />
+          </group>
+        );
+      })}
+    </>
   );
 }
 
@@ -565,8 +532,16 @@ function Starttor() {
   );
 }
 
-/** Kulisse mit Heilbronner Motiven am Weg, dazu die zwei Wegweiser. */
-function Kulisse({ shadows }: { shadows: boolean }) {
+/** Kulisse mit Heilbronner Motiven am Weg, dazu die zwei Wegweiser als GLB. */
+function Kulisse({
+  profile,
+  shadows,
+  landmarks,
+}: {
+  profile: BrettProfile;
+  shadows: boolean;
+  landmarks: BrettLayout["landmarks"];
+}) {
   const steine = useMemo(() => kulisse(), []);
   const kammer = useMemo(() => schleusenKammer(), []);
   const kulisseGeometrie = useMemo(() => {
@@ -577,13 +552,39 @@ function Kulisse({ shadows }: { shadows: boolean }) {
     kammerFarbe.dispose();
     return merged;
   }, [steine, kammer]);
+  const neckarsteg = useBrettAsset("schild-neckarsteg", profile);
+  const wartberg = useBrettAsset("schild-wartberg", profile);
+  const wegweiser = useMemo(
+    () =>
+      landmarks.filter(
+        (landmark) =>
+          landmark.kind === "schild-neckarsteg" || landmark.kind === "schild-wartberg",
+      ),
+    [landmarks],
+  );
 
   useEffect(() => () => kulisseGeometrie.dispose(), [kulisseGeometrie]);
 
   return (
-    <mesh geometry={kulisseGeometrie} castShadow={shadows} receiveShadow>
-      <meshLambertMaterial vertexColors />
-    </mesh>
+    <>
+      <mesh geometry={kulisseGeometrie} castShadow={shadows} receiveShadow>
+        <meshLambertMaterial vertexColors />
+      </mesh>
+      {wegweiser.map((landmark, index) => {
+        const loaded = landmark.kind === "schild-neckarsteg" ? neckarsteg : wartberg;
+        if (loaded.fallback === "silhouette") return null;
+        return (
+          <group
+            key={`${landmark.kind}-${index}`}
+            position={[landmark.x, landmark.y, landmark.z]}
+            rotation={[0, landmark.rotationY, 0]}
+            scale={landmark.scale}
+          >
+            <ModelMeshes loaded={loaded} shadows={shadows} />
+          </group>
+        );
+      })}
+    </>
   );
 }
 
@@ -1131,12 +1132,12 @@ function SceneContent({
       <Lights shadows={shadows} shadowMapSize={shadowMapSize} />
 
       <Suspense fallback={null}>
-        <Landschaft shadows={shadows} />
-        <Wege />
-        <Bruecken />
+        <Landschaft profile={profile} shadows={shadows} />
+        <Wege profile={profile} />
+        <Bruecken profile={profile} bruecken={layout.bridges} />
         <Felder />
         <Starttor />
-        <Kulisse shadows={shadows} />
+        <Kulisse profile={profile} shadows={shadows} landmarks={layout.landmarks} />
         <Schleuse profile={profile} shadows={shadows} />
         <Figuren layout={layout} animating={animating} />
 
