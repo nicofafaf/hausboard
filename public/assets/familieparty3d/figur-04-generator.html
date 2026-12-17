@@ -1,0 +1,249 @@
+<!doctype html>
+<!--
+  FamilieParty · 3D-Generator "figur-04" (Welle H, Figur Nachtwächter)
+  Einzeldatei ohne Build. three.js liegt lokal unter ./vendor/, deshalb über
+  einen HTTP-Server öffnen: python3 -m http.server 8099
+  Button "Als .glb speichern" exportiert figur-04.glb (1 Einheit = 1 cm,
+  Ursprung unten mittig, Unterkante y = 0, 3,6 × 7,0 × 3,6 cm, Animationen
+  Idle + Walk). Palette #0b0d10 #c9a227 #f2efe9 #9aa3ad.
+-->
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FamilieParty · figur-04 (Nachtwächter, Welle H)</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body { background: radial-gradient(120% 90% at 50% 8%, #1a1d22 0%, #0b0d10 60%); color: #f2efe9; font: 14px/1.45 system-ui, sans-serif; overflow: hidden; }
+      canvas { display: block; width: 100%; height: 100%; }
+      #hud { position: fixed; top: 16px; left: 16px; width: 264px; background: rgba(11,13,16,0.88); border: 1px solid rgba(201,162,39,0.35); border-radius: 12px; padding: 14px; }
+      h1 { margin: 0 0 4px; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; }
+      h1 span { color: #c9a227; }
+      p { margin: 0 0 10px; font-size: 11.5px; color: #9aa3ad; }
+      .row { display: flex; gap: 8px; }
+      button { flex: 1; width: 100%; cursor: pointer; font: inherit; font-size: 12px; color: #f2efe9; background: #1a1f25; border: 1px solid rgba(201,162,39,0.5); border-radius: 8px; padding: 8px 10px; }
+      button:hover { border-color: #c9a227; }
+      #status { margin: 10px 0 0; font-size: 11px; color: #9aa3ad; min-height: 15px; }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+    </script>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="hud">
+      <h1>figur-04 <span>· Welle H</span></h1>
+      <p>Nachtwächter · breite Hutkrempe, dunkler Mantel, Messingknöpfe · 3,6 × 7,0 × 3,6 cm · PBR, Idle + Walk</p>
+      <div class="row">
+        <button id="clip" type="button">Animation: Idle</button>
+        <button id="save" class="primary" type="button">Als .glb speichern</button>
+      </div>
+      <p id="status">Bereit.</p>
+    </div>
+    <script type="module">
+      import * as THREE from "three";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+      import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+      import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+      const SLUG = "figur-04";
+      const INK = "#0b0d10", BRASS = "#c9a227", CREAM = "#f2efe9", SLATE = "#9aa3ad";
+      const FIGUR = {"name":"Nachtwächter","coat":"#0b0d10","legs":"#9aa3ad","hat":"brim","hatFarbe":"#0b0d10","band":"#c9a227","hair":"#0b0d10"};
+      const statusEl = document.getElementById("status");
+
+      function faerbe(geometry, hex) {
+        const c = new THREE.Color(hex).convertSRGBToLinear();
+        const count = geometry.attributes.position.count;
+        const colors = new Float32Array(count * 3);
+        for (let i = 0; i < count; i += 1) { colors[i*3] = c.r; colors[i*3+1] = c.g; colors[i*3+2] = c.b; }
+        geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        return geometry;
+      }
+      function zyl(oben, unten, h, x, y, z, seg, hex) {
+        const g = new THREE.CylinderGeometry(oben, unten, h, seg); g.translate(x, y, z); return faerbe(g, hex);
+      }
+      function kugel(r, x, y, z, b, h, hex) {
+        const g = new THREE.SphereGeometry(r, b, h); g.translate(x, y, z); return faerbe(g, hex);
+      }
+      function kasten(b, h, t, x, y, z, hex) {
+        const g = new THREE.BoxGeometry(b, h, t); g.translate(x, y, z); return faerbe(g, hex);
+      }
+
+      // Ein skinnedMesh mit fünf Knochen; Bind-Pose wie in build-figuren.mjs.
+      const rig = new THREE.Group();
+      const knochen = {
+        torso: new THREE.Bone(), armL: new THREE.Bone(), armR: new THREE.Bone(),
+        legL: new THREE.Bone(), legR: new THREE.Bone(),
+      };
+      knochen.torso.position.set(0, 2.15, 0);
+      knochen.armL.position.set(-1.22, 4.15, 0);
+      knochen.armR.position.set(1.22, 4.15, 0);
+      knochen.legL.position.set(-0.5, 2.15, 0);
+      knochen.legR.position.set(0.5, 2.15, 0);
+      rig.add(knochen.torso, knochen.armL, knochen.armR, knochen.legL, knochen.legR);
+      knochen.torso.updateMatrixWorld(true);
+
+      const teile = [];
+      function teil(joint, geos) {
+        const g = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
+        const count = g.attributes.position.count;
+        const j = new Uint16Array(count * 4);
+        const w = new Float32Array(count * 4);
+        const index = ["torso", "armL", "armR", "legL", "legR"].indexOf(joint);
+        for (let i = 0; i < count; i += 1) { j[i*4] = index; w[i*4] = 1; }
+        g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(j, 4));
+        g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(w, 4));
+        teile.push(g);
+      }
+
+      const rumpfTeile = [
+        zyl(1.8, 1.8, 0.35, 0, 0.175, 0, 8, INK),
+        zyl(1.45, 1.45, 0.06, 0, 0.38, 0, 8, BRASS),
+        zyl(0.92, 1.14, 2.1, 0, 3.2, 0, 8, FIGUR.coat),
+        zyl(1.0, 1.04, 0.24, 0, 2.55, 0, 8, FIGUR.band),
+        zyl(0.36, 0.4, 0.3, 0, 4.38, 0, 6, CREAM),
+        kugel(0.82, 0, 5.15, 0, 8, 5, CREAM),
+        kugel(0.16, 0, 5.05, 0.8, 5, 3, CREAM),
+      ];
+      if (FIGUR.hat === "cap") {
+        rumpfTeile.push(zyl(1.12, 1.12, 0.12, 0, 6.02, 0, 8, FIGUR.hatFarbe));
+        rumpfTeile.push(zyl(0.74, 0.84, 0.86, 0, 6.57, 0, 8, FIGUR.hatFarbe));
+        rumpfTeile.push(zyl(0.86, 0.88, 0.14, 0, 6.12, 0, 6, FIGUR.band));
+      } else if (FIGUR.hat === "tall") {
+        rumpfTeile.push(kugel(0.42, 0, 5.5, -0.82, 6, 4, FIGUR.hair));
+        rumpfTeile.push(zyl(1.0, 1.0, 0.1, 0, 5.96, 0, 8, FIGUR.hatFarbe));
+        rumpfTeile.push(zyl(0.6, 0.78, 0.94, 0, 6.53, 0, 8, FIGUR.hatFarbe));
+        rumpfTeile.push(zyl(0.8, 0.82, 0.16, 0, 6.12, 0, 6, FIGUR.band));
+      } else if (FIGUR.hat === "hood") {
+        const schale = new THREE.SphereGeometry(0.98, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.62);
+        schale.translate(0, 5.15, 0);
+        rumpfTeile.push(faerbe(schale, FIGUR.hatFarbe));
+        const zipfel = new THREE.ConeGeometry(0.72, 1.15, 8);
+        zipfel.translate(0, 6.425, 0);
+        rumpfTeile.push(faerbe(zipfel, FIGUR.hatFarbe));
+        rumpfTeile.push(zyl(0.86, 0.96, 0.26, 0, 4.32, 0, 6, FIGUR.band));
+      } else {
+        rumpfTeile.push(zyl(1.25, 1.25, 0.12, 0, 6.0, 0, 8, FIGUR.hatFarbe));
+        rumpfTeile.push(zyl(0.68, 0.8, 0.94, 0, 6.53, 0, 8, FIGUR.hatFarbe));
+        rumpfTeile.push(zyl(0.8, 0.82, 0.18, 0, 6.2, 0, 6, FIGUR.band));
+        for (const y of [2.9, 3.45]) rumpfTeile.push(kasten(0.18, 0.18, 0.14, 0, y, 1.0, BRASS));
+      }
+      teil("torso", rumpfTeile);
+
+      for (const seite of [-1, 1]) {
+        const arm = new THREE.CylinderGeometry(0.28, 0.24, 1.65, 6);
+        arm.rotateZ(-seite * 0.1);
+        arm.translate(seite * 1.22 + seite * 0.08, 3.3, 0);
+        faerbe(arm, FIGUR.coat);
+        teil(seite < 0 ? "armL" : "armR", [arm, kugel(0.27, seite * 1.38, 2.36, 0, 5, 3, CREAM)]);
+        const bein = zyl(0.42, 0.34, 1.85, seite * 0.5, 1.275, 0, 6, FIGUR.legs);
+        const fuss = kasten(0.54, 0.24, 0.92, seite * 0.5, 0.47, 0.16, INK);
+        teil(seite < 0 ? "legL" : "legR", [bein, fuss]);
+      }
+
+      const geometry = mergeGeometries(teile, false);
+      geometry.computeBoundingBox();
+      const textur = (() => {
+        const c = document.createElement("canvas"); c.width = c.height = 128;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#f2f2f2"; ctx.fillRect(0, 0, 128, 128);
+        ctx.globalAlpha = 0.12;
+        for (let y = 0; y < 128; y += 4) { ctx.fillStyle = y % 8 ? "#fff" : "#000"; ctx.fillRect(0, y, 128, 2); }
+        ctx.globalAlpha = 1;
+        const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+      })();
+      const material = new THREE.MeshStandardMaterial({ map: textur, vertexColors: true, metalness: 0.3, roughness: 0.65 });
+      const mesh = new THREE.SkinnedMesh(geometry, material);
+      mesh.name = SLUG.replace("-", "_");
+      mesh.bind(new THREE.Skeleton([knochen.torso, knochen.armL, knochen.armR, knochen.legL, knochen.legR]));
+      rig.add(mesh);
+
+      // Clips wie im GLB: Idle (2,4 s) und Walk (0,8 s).
+      function qx(g) { return new THREE.Quaternion().setFromEuler(new THREE.Euler(g * Math.PI / 180, 0, 0)).toArray(); }
+      function qz(g) { return new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, g * Math.PI / 180)).toArray(); }
+      const idleTimes = [0, 0.6, 1.2, 1.8, 2.4];
+      const idle = new THREE.AnimationClip("Idle", 2.4, [
+        new THREE.QuaternionKeyframeTrack("armL.quaternion", idleTimes, idleTimes.map((_, i) => qx(6 * Math.sin(i / 4 * Math.PI * 2))).flat()),
+        new THREE.QuaternionKeyframeTrack("armR.quaternion", idleTimes, idleTimes.map((_, i) => qx(-5 * Math.sin(i / 4 * Math.PI * 2))).flat()),
+        new THREE.QuaternionKeyframeTrack("legL.quaternion", idleTimes, idleTimes.map((_, i) => qx(2 * Math.sin(i / 4 * Math.PI * 2))).flat()),
+        new THREE.QuaternionKeyframeTrack("legR.quaternion", idleTimes, idleTimes.map((_, i) => qx(-2 * Math.sin(i / 4 * Math.PI * 2))).flat()),
+        new THREE.QuaternionKeyframeTrack("torso.quaternion", idleTimes, idleTimes.map((_, i) => qz(1.6 * Math.sin(i / 4 * Math.PI * 2))).flat()),
+        new THREE.VectorKeyframeTrack("torso.position", idleTimes, idleTimes.map((_, i) => [0, 2.15 + Math.abs(Math.sin(i / 4 * Math.PI * 2)) * 0.05, 0]).flat()),
+      ]);
+      const walkTimes = [0, 0.2, 0.4, 0.6, 0.8];
+      const walk = new THREE.AnimationClip("Walk", 0.8, [
+        new THREE.QuaternionKeyframeTrack("armL.quaternion", walkTimes, walkTimes.map((_, i) => qx(32 * Math.sin(i / 4 * Math.PI * 2))).flat()),
+        new THREE.QuaternionKeyframeTrack("armR.quaternion", walkTimes, walkTimes.map((_, i) => qx(-32 * Math.sin(i / 4 * Math.PI * 2))).flat()),
+        new THREE.QuaternionKeyframeTrack("legL.quaternion", walkTimes, walkTimes.map((_, i) => qx(-24 * Math.sin(i / 4 * Math.PI * 2))).flat()),
+        new THREE.QuaternionKeyframeTrack("legR.quaternion", walkTimes, walkTimes.map((_, i) => qx(24 * Math.sin(i / 4 * Math.PI * 2))).flat()),
+        new THREE.VectorKeyframeTrack("torso.position", walkTimes, walkTimes.map((_, i) => [0, 2.15 + Math.abs(Math.sin(i / 4 * Math.PI * 2)) * 0.1, 0]).flat()),
+      ]);
+
+      const canvas = document.getElementById("view");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#0b0d10");
+      scene.add(new THREE.HemisphereLight("#f2efe9", "#0b0d10", 2.1));
+      const key = new THREE.DirectionalLight("#ffe6bf", 3.0);
+      key.position.set(7, 11, 9);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight("#9aa3ad", 1.0);
+      rim.position.set(-8, 5, -7);
+      scene.add(rim);
+      scene.add(rig);
+      const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(10, 8, 13);
+      const controls = new OrbitControls(camera, canvas);
+      controls.target.set(0, 3.4, 0);
+      controls.update();
+
+      const mixer = new THREE.AnimationMixer(rig);
+      let modus = "Idle";
+      const aktion = mixer.clipAction(idle);
+      aktion.play();
+      document.getElementById("clip").addEventListener("click", () => {
+        modus = modus === "Idle" ? "Walk" : "Idle";
+        mixer.stopAllAction();
+        mixer.clipAction(modus === "Idle" ? idle : walk).reset().play();
+        document.getElementById("clip").textContent = "Animation: " + modus;
+      });
+
+      document.getElementById("save").addEventListener("click", async () => {
+        try {
+          const exporter = new GLTFExporter();
+          const data = await exporter.parseAsync(rig, { binary: true, onlyVisible: true, animations: [idle, walk] });
+          const blob = new Blob([data], { type: "model/gltf-binary" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = SLUG + ".glb";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          statusEl.textContent = SLUG + ".glb · " + (blob.size / 1024).toFixed(0) + " KB";
+        } catch (error) {
+          statusEl.textContent = "Export fehlgeschlagen: " + error.message;
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+      });
+      let letzte = performance.now();
+      renderer.setAnimationLoop(() => {
+        const jetzt = performance.now();
+        mixer.update((jetzt - letzte) / 1000);
+        letzte = jetzt;
+        controls.update();
+        renderer.render(scene, camera);
+      });
+      window.__figur = { rig, mesh, geometry, material, idle, walk, SLUG };
+    </script>
+  </body>
+</html>

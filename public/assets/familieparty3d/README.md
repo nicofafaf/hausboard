@@ -222,6 +222,31 @@ Felder. Das Symbol jedes Feldes kommt aus dem Kartenmotiv-Satz: Feld i zeigt
 eine Textur über allen Feldern. Fehlt ein Sockel, hält der alte Steinboden das
 Feld.
 
+## Welle H: vier Spielfiguren
+
+Vier eigene Spielfiguren als skinned Mesh mit PBR-Material und Animation.
+Alle vier sind 3,60 × 7,00 × 3,60 cm groß, Ursprung unten mittig, Unterkante
+bei y = 0. Palette: `#0b0d10`, `#c9a227`, `#f2efe9`, `#9aa3ad`, kein Neon.
+Jede Figur hat ein Mesh, ein PBR-Material (128er-Stofftextur, Metall 0,3,
+Rauheit 0,65, Vertexfarben), ein Skelett mit fünf Knochen und die Clips
+`Idle` (2,4 s) und `Walk` (0,8 s).
+
+| Datei | Figur | Dreiecke | Größe | LOD-Größe |
+| --- | --- | ---: | ---: | ---: |
+| `figur-01.glb` | Messing (Mütze, Messingrock) | 500 | 75 KB | 11 KB |
+| `figur-02.glb` | Elfenbein (hohe Mütze, Dutt) | 536 | 78 KB | 11 KB |
+| `figur-03.glb` | Schiefer (Kapuze, Schal) | 508 | 74 KB | 11 KB |
+| `figur-04.glb` | Nachtwächter (breite Krempe, Messingknöpfe) | 524 | 79 KB | 11 KB |
+
+Erzeugt mit `node scripts/build-figuren.mjs` (volle Fassung und je eine
+Generator-Seite `figur-0X-generator.html`). Die `-lod.glb` entsteht danach mit
+`gltf-transform webp` (Qualität 80) und `gltf-transform draco`
+(`--encode-speed 5`). Das Vereinfachen lässt skinnende Meshes unverändert,
+deshalb haben die LOD-Fassungen dieselbe Dreieckszahl und dieselbe Box; sie
+sind nur komprimiert. Im Brett kommen die vier Figuren als Figuren des
+Welle-H-Pakets zum Einsatz; jede Person trägt eine eigene Kopie mit eigenem
+Skelett. Der Fokus-Spot der Szene folgt der aktiven Figur.
+
 ## Inhalt der Assets
 
 Alle Modelle nutzen PBR-Metall/Rauheit mit selbst gezeichneten

@@ -44,7 +44,11 @@ export type BrettAssetId =
   | "sockel-05"
   | "sockel-06"
   | "sockel-07"
-  | "sockel-08";
+  | "sockel-08"
+  | "figur-01"
+  | "figur-02"
+  | "figur-03"
+  | "figur-04";
 
 /** Woran das Modell ausgerichtet wird: an der Höhe oder an der Grundfläche. */
 export type BrettFitMode = "height" | "footprint";
@@ -476,6 +480,62 @@ export const BRETT_ASSETS: readonly BrettAsset[] = [
     triangles: 6200,
     materials: 2,
     meshes: 2,
+  },
+  {
+    id: "figur-01",
+    label: "Spielfigur Messing",
+    height: 0.07,
+    nativeHeight: 0.07,
+    width: 0.036,
+    depth: 0.036,
+    fit: "height",
+    scale: BRETT_MODEL_SCALE,
+    shadow: true,
+    triangles: 500,
+    materials: 1,
+    meshes: 1,
+  },
+  {
+    id: "figur-02",
+    label: "Spielfigur Elfenbein",
+    height: 0.07,
+    nativeHeight: 0.07,
+    width: 0.036,
+    depth: 0.036,
+    fit: "height",
+    scale: BRETT_MODEL_SCALE,
+    shadow: true,
+    triangles: 536,
+    materials: 1,
+    meshes: 1,
+  },
+  {
+    id: "figur-03",
+    label: "Spielfigur Schiefer",
+    height: 0.07,
+    nativeHeight: 0.07,
+    width: 0.036,
+    depth: 0.036,
+    fit: "height",
+    scale: BRETT_MODEL_SCALE,
+    shadow: true,
+    triangles: 508,
+    materials: 1,
+    meshes: 1,
+  },
+  {
+    id: "figur-04",
+    label: "Spielfigur Nachtwächter",
+    height: 0.07,
+    nativeHeight: 0.07,
+    width: 0.036,
+    depth: 0.036,
+    fit: "height",
+    scale: BRETT_MODEL_SCALE,
+    shadow: true,
+    triangles: 524,
+    materials: 1,
+    meshes: 1,
   },
 ];
 

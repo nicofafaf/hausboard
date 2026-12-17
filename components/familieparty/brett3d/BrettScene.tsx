@@ -21,13 +21,13 @@ import { BRETT_SCHLEUSE, BRETT_SCHLEUSE_Y, kursTangente } from "@/lib/familiepar
 import {
   BRETT_FELD_HOEHE,
   feldGrund,
-  figur,
   gelaende,
   kulisse,
   pfeile,
   schleusenKammer,
   startTor,
 } from "./brett-gebaut";
+import { FIGUREN_IDS, kloneFigur, useFigurVorlage } from "./figuren-load";
 import { SOCKEL_IDS, feldSockelId, feldSymbolPfad, type SockelId } from "@/lib/familieparty/feld-symbole";
 
 /**
@@ -664,8 +664,6 @@ function FinaleModel({ profile, shadows }: { profile: BrettProfile; shadows: boo
   return <ModelMeshes loaded={loaded} shadows={shadows} />;
 }
 
-const PLAYER_COLORS = ["#f6c453", "#7fd1c7", "#e09ac0"];
-
 function Schatten({ layout }: { layout: BrettLayout }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
 
@@ -725,44 +723,133 @@ function Staub({ layout, animating }: { layout: BrettLayout; animating: boolean 
   );
 }
 
-/** Drei Figurenfarben, je eine Instanzgruppe: drei Zeichenaufrufe statt sechs. */
-function Figuren({ layout, animating }: { layout: BrettLayout; animating: boolean }) {
-  const geometrien = useMemo(() => PLAYER_COLORS.map((color) => figur(color)), []);
-  const gruppen = useMemo(
-    () =>
-      PLAYER_COLORS.map((color, colorIndex) => ({
-        color,
-        geometry: geometrien[colorIndex],
-        figures: layout.figures.filter((_, index) => index % PLAYER_COLORS.length === colorIndex),
-      })),
-    [layout.figures, geometrien],
+/**
+ * Eine Spielfigur aus dem Welle-H-Paket: skinned Mesh mit PBR-Material,
+ * Idle-Animation im Stand und Walk-Animation, während die Figur zieht.
+ */
+function FigurSpieler({
+  figure,
+  index,
+  profile,
+  animating,
+}: {
+  figure: BrettLayout["figures"][number];
+  index: number;
+  profile: BrettProfile;
+  animating: boolean;
+}) {
+  const id = FIGUREN_IDS[index % FIGUREN_IDS.length];
+  const vorlage = useFigurVorlage(id, profile);
+  const root = useMemo(() => kloneFigur(vorlage), [vorlage]);
+  const mixer = useMemo(() => new THREE.AnimationMixer(root), [root]);
+  const clips = useMemo(() => {
+    const walk = vorlage.clips.find((clip) => /walk/i.test(clip.name)) ?? null;
+    const idle = vorlage.clips.find((clip) => /idle/i.test(clip.name)) ?? null;
+    return {
+      walk: walk ? mixer.clipAction(walk) : null,
+      idle: idle ? mixer.clipAction(idle) : null,
+    };
+  }, [mixer, vorlage]);
+  const group = useRef<THREE.Group>(null);
+  const invalidate = useThree((state) => state.invalidate);
+  const laeuft = animating && figure.active;
+
+  // Neue Figur ist geladen: kurze Bildpumpe, damit sie im ruhenden Brett
+  // sofort gezeichnet wird und die Messwerte den Endstand zeigen.
+  useEffect(() => {
+    let frame = 0;
+    const started = performance.now();
+    const loop = () => {
+      invalidate();
+      if (performance.now() - started < 1800) frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, [invalidate, root]);
+
+  useEffect(() => {
+    const aktiv = laeuft ? clips.walk : clips.idle;
+    const ruhig = laeuft ? clips.idle : clips.walk;
+    ruhig?.stop();
+    if (!aktiv) return;
+    aktiv.reset();
+    aktiv.setLoop(THREE.LoopRepeat, Infinity);
+    aktiv.play();
+    return () => {
+      aktiv.stop();
+    };
+  }, [clips, laeuft]);
+
+  useEffect(() => {
+    return () => {
+      mixer.stopAllAction();
+    };
+  }, [mixer]);
+
+  useFrame((state, delta) => {
+    const node = group.current;
+    if (node) {
+      const t = state.clock.elapsedTime;
+      const hop = laeuft ? Math.abs(Math.sin(t * 6.4)) * 0.006 : Math.sin(t * 1.8) * 0.0012;
+      node.position.set(figure.x, figure.y + PLATE_TOP + hop, figure.z);
+    }
+    mixer.update(Math.min(delta, 0.1));
+  });
+
+  return (
+    <group ref={group} position={[figure.x, figure.y + PLATE_TOP, figure.z]}>
+      <primitive object={root} />
+    </group>
   );
-  const meshes = useRef<Array<THREE.InstancedMesh | null>>([]);
+}
+
+/**
+ * Fokus-Spot: ein warmes Spotlight folgt der aktiven Figur. Es hebt die
+ * Person am Zug hervor, ohne die Figur selbst umzufärben.
+ */
+function FokusSpot({ layout }: { layout: BrettLayout }) {
+  const light = useRef<THREE.SpotLight>(null);
+  const target = useMemo(() => new THREE.Object3D(), []);
+  const active = layout.figures.find((figure) => figure.active) ?? null;
+  const x = active?.x ?? 0;
+  const y = (active?.y ?? 0) + PLATE_TOP;
+  const z = active?.z ?? 0;
+
+  useEffect(() => {
+    const node = light.current;
+    if (node) node.target = target;
+  }, [target, active]);
+
+  useEffect(() => {
+    target.position.set(x, y + 0.035, z);
+    target.updateMatrixWorld(true);
+    light.current?.updateMatrixWorld(true);
+  }, [x, y, z, target]);
+
+  return (
+    <>
+      <primitive object={target} />
+      <spotLight
+        ref={light}
+        position={[x, y + 0.44, z + 0.18]}
+        color="#ffe6bf"
+        intensity={1.15}
+        angle={0.34}
+        penumbra={0.85}
+        distance={1.3}
+        decay={1.2}
+      />
+    </>
+  );
+}
+
+function Figuren({ layout, animating, profile }: { layout: BrettLayout; animating: boolean; profile: BrettProfile }) {
   const ring = useRef<THREE.Mesh>(null);
   const active = layout.figures.find((figure) => figure.active) ?? null;
 
-  useEffect(() => () => geometrien.forEach((geometry) => geometry.dispose()), [geometrien]);
-
   useFrame((state) => {
-    const t = state.clock.elapsedTime;
-    const dummy = new THREE.Object3D();
-    gruppen.forEach((gruppe, groupIndex) => {
-      const mesh = meshes.current[groupIndex];
-      if (!mesh) return;
-      gruppe.figures.forEach((figure, index) => {
-        const hop = figure.active && animating ? Math.abs(Math.sin(t * 3.2)) * 0.012 : 0;
-        dummy.position.set(
-          figure.x,
-          figure.y + PLATE_TOP + hop + Math.sin(t * 1.8) * 0.0016,
-          figure.z,
-        );
-        dummy.rotation.set(0, 0, 0);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(index, dummy.matrix);
-      });
-      mesh.instanceMatrix.needsUpdate = true;
-    });
     if (ring.current && active) {
+      const t = state.clock.elapsedTime;
       const puls = 1 + Math.sin(t * 2.2) * 0.06;
       ring.current.scale.setScalar(puls);
       const material = ring.current.material as THREE.MeshBasicMaterial;
@@ -773,18 +860,15 @@ function Figuren({ layout, animating }: { layout: BrettLayout; animating: boolea
   return (
     <>
       <Schatten layout={layout} />
-      {gruppen.map((gruppe, groupIndex) => (
-        <instancedMesh
-          key={gruppe.color}
-          ref={(node) => {
-            meshes.current[groupIndex] = node;
-          }}
-          args={[undefined, undefined, Math.max(1, gruppe.figures.length)]}
-          geometry={gruppe.geometry}
-          frustumCulled={false}
-        >
-          <meshLambertMaterial vertexColors />
-        </instancedMesh>
+      <FokusSpot layout={layout} />
+      {layout.figures.map((figure, index) => (
+        <FigurSpieler
+          key={figure.id}
+          figure={figure}
+          index={index}
+          profile={profile}
+          animating={animating}
+        />
       ))}
       {active ? (
         <mesh
@@ -1090,6 +1174,7 @@ function StatsWatcher({
   const frames = useRef(0);
   const last = useRef(performance.now());
   const ready = useRef(false);
+  const lastCounts = useRef("");
 
   useFrame(() => {
     onFrame?.();
@@ -1106,15 +1191,21 @@ function StatsWatcher({
       return;
     }
     frames.current += 1;
+    const calls = gl.info.render.calls;
+    const triangles = gl.info.render.triangles;
+    const counts = `${calls}:${triangles}`;
     const span = now - last.current;
-    if (span < 1000) return;
-    const fps = (frames.current * 1000) / span;
+    // Ändern sich Dreiecke oder Draw Calls (Figur lädt, Sparstufe greift),
+    // sofort melden – auch wenn in langsamem Rendering noch keine Sekunde voll ist.
+    if (span < 1000 && counts === lastCounts.current) return;
+    const fps = span > 0 ? (frames.current * 1000) / span : 0;
     frames.current = 0;
     last.current = now;
+    lastCounts.current = counts;
     onStats?.({
       fps: Math.round(fps * 10) / 10,
-      drawCalls: gl.info.render.calls,
-      triangles: gl.info.render.triangles,
+      drawCalls: calls,
+      triangles,
     });
   });
 
@@ -1185,7 +1276,7 @@ function SceneContent({
         <Starttor />
         <Kulisse profile={profile} shadows={shadows} landmarks={layout.landmarks} />
         <Schleuse profile={profile} shadows={shadows} />
-        <Figuren layout={layout} animating={animating} />
+        <Figuren layout={layout} animating={animating} profile={profile} />
 
         {layout.dice ? <DiceProp placement={layout.dice} feedback={feedback} /> : null}
 

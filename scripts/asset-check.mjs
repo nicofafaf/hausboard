@@ -30,6 +30,8 @@ const GATE_G = [
   "sockel-08",
 ];
 
+const GATE_H = ["figur-01", "figur-02", "figur-03", "figur-04"];
+
 const GATE_F = [
   "fluss",
   "ufer",
@@ -168,6 +170,29 @@ for (const slug of GATE_G) {
   if (!existsSync(path.join(DIR, `${slug}-lod.glb`))) errors.push(`Welle G: ${slug}-lod.glb fehlt`);
   if (!existsSync(path.join(DIR, `${slug}-generator.html`))) {
     errors.push(`Welle G: ${slug}-generator.html fehlt`);
+  }
+}
+
+for (const slug of GATE_H) {
+  for (const suffix of ["", "-lod"]) {
+    const file = `${slug}${suffix}.glb`;
+    if (!existsSync(path.join(DIR, file))) {
+      errors.push(`Welle H: ${file} fehlt`);
+      continue;
+    }
+    try {
+      const parsed = parseGlb(path.join(DIR, file));
+      const names = (parsed.json.animations ?? []).map((clip) => clip.name);
+      if (names.length < 2 || !names.includes("Walk") || !names.includes("Idle")) {
+        errors.push(`Welle H: ${file} hat keine Idle-/Walk-Animation`);
+      }
+      if (!(parsed.json.skins ?? []).length) errors.push(`Welle H: ${file} hat kein Skelett`);
+    } catch (error) {
+      errors.push(`Welle H: ${file}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  if (!existsSync(path.join(DIR, `${slug}-generator.html`))) {
+    errors.push(`Welle H: ${slug}-generator.html fehlt`);
   }
 }
 

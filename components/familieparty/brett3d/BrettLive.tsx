@@ -56,6 +56,7 @@ export default function BrettLive({
   const [fehler, setFehler] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const framesRef = useRef(0);
+  const statsRef = useRef<BrettSceneStats | null>(null);
   const [renderScale, setRenderScale] = useState(0.35);
 
   // Geräteklasse einmal pro Sitzung. 700 px und schmaler ist das Handy-Profil.
@@ -157,6 +158,7 @@ export default function BrettLive({
 
   const onStats = useCallback(
     (stats: BrettSceneStats) => {
+      statsRef.current = stats;
       const node = stageRef.current;
       if (!node) return;
       node.dataset.fps = String(stats.fps);
@@ -173,6 +175,7 @@ export default function BrettLive({
       );
       // Stufenlose Auflösung: kleine Schritte, damit kein Umschalten sichtbar wird.
       setRenderScale((current) => {
+        if (stats.fps <= 0) return current;
         const next =
           stats.fps < 45
             ? Math.max(0.25, current - 0.05)
@@ -193,6 +196,17 @@ export default function BrettLive({
   const onReady = useCallback(() => {
     if (stageRef.current) stageRef.current.dataset.ready = "1";
   }, []);
+
+  // Nach jedem Neuzeichnen der Komponente die gemessenen Werte zurückschreiben:
+  // React setzt die data-Attribute sonst auf die Planwerte zurück.
+  useEffect(() => {
+    const node = stageRef.current;
+    const stats = statsRef.current;
+    if (!node || !stats) return;
+    node.dataset.fps = String(stats.fps);
+    node.dataset.drawCalls = String(stats.drawCalls);
+    node.dataset.triangles = String(stats.triangles);
+  });
 
   const darstellung = fehler ? "2d" : brettDarstellung(webgl);
 
