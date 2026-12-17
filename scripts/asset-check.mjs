@@ -67,16 +67,52 @@ function parseGlb(file) {
   if (total !== buf.length) throw new Error(`Länge ${buf.length} passt nicht zu Header ${total}`);
   let offset = 12;
   let json = null;
+  let bin = Buffer.alloc(0);
   while (offset + 8 <= total) {
     const length = buf.readUInt32LE(offset);
     const type = buf.toString("ascii", offset + 4, offset + 8);
     if (type === "JSON") {
       json = JSON.parse(buf.toString("utf8", offset + 8, offset + 8 + length));
+    } else if (type === "BIN\0") {
+      bin = buf.subarray(offset + 8, offset + 8 + length);
     }
     offset += 8 + length;
   }
   if (!json) throw new Error("kein JSON-Chunk");
-  return { json, bytes: buf.length };
+  return { json, bin, bytes: buf.length };
+}
+
+/** Größte eingebettete Texturkante in Pixeln (PNG oder WebP). */
+function bildGroesse(buf) {
+  if (buf[0] === 0x89 && buf[1] === 0x50) return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+  if (buf.toString("ascii", 0, 4) === "RIFF" && buf.toString("ascii", 8, 12) === "WEBP") {
+    const art = buf.toString("ascii", 12, 16);
+    if (art === "VP8X") {
+      return [
+        1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16)),
+        1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16)),
+      ];
+    }
+    if (art === "VP8 ") return [buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff];
+    if (art === "VP8L") {
+      const bits = buf.readUInt32LE(21);
+      return [(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1];
+    }
+  }
+  return [0, 0];
+}
+
+function groessteTextur(parsed) {
+  let groesste = 0;
+  for (const bild of parsed.json.images ?? []) {
+    if (bild.bufferView === undefined) continue;
+    const view = parsed.json.bufferViews?.[bild.bufferView];
+    if (!view) continue;
+    const start = view.byteOffset ?? 0;
+    const [w, h] = bildGroesse(parsed.bin.subarray(start, start + view.byteLength));
+    groesste = Math.max(groesste, w, h);
+  }
+  return groesste;
 }
 
 function stats(json) {
@@ -146,6 +182,8 @@ for (const name of files) {
     const full = parseGlb(fullPath);
     const fullStats = stats(full.json);
     if (!pbrOk(full.json)) errors.push(`${slug}: PBR-Metall/Rauheit fehlt`);
+    const fullTex = groessteTextur(full);
+    if (fullTex > 256) errors.push(`${slug}: Textur ${fullTex} px > 256 px (Gate M)`);
     if (!existsSync(lodPath)) {
       errors.push(`${slug}: ${slug}-lod.glb fehlt`);
       lines.push(`${name}: ${fullStats.triangles} Dreiecke, ${fullStats.meshes} Meshes, ${fullStats.materials} Materialien`);
@@ -153,6 +191,8 @@ for (const name of files) {
     }
     const lod = parseGlb(lodPath);
     const lodStats = stats(lod.json);
+    const lodTex = groessteTextur(lod);
+    if (lodTex > 256) errors.push(`${slug}-lod: Textur ${lodTex} px > 256 px (Gate M)`);
     const extensions = new Set(lod.json.extensionsUsed ?? []);
     if (!extensions.has("EXT_texture_webp")) errors.push(`${slug}-lod: EXT_texture_webp fehlt`);
     if (!extensions.has("KHR_draco_mesh_compression")) {
@@ -407,6 +447,34 @@ if (audioClips > 0) {
   const audioLines = [`Welle L Audio: ${audioClips} Clips, ${audioClips * 2} Dateien (OGG + MP3), je ≤ 50 KB, Matrix A-01 bis A-12`];
   lines.push(...audioLines);
 }
+
+/* Gate M: Ladegewicht der Szene (TV volle Modelle) und LOD-Grenze prüfen. */
+const KERN = [
+  "fluss", "ufer", "weg", "bruecke-neckarsteg", "bruecke-wartberg",
+  "schild-neckarsteg", "schild-wartberg", "finale-schleuse-horkheim",
+  ...GATE_G,
+  ...GATE_I,
+];
+const GATE_M_TV_MAX_BYTES = 10_000_000;
+let tvBytes = 0;
+let lodBytes = 0;
+for (const slug of KERN) {
+  const voll = path.join(DIR, `${slug}.glb`);
+  const lod = path.join(DIR, `${slug}-lod.glb`);
+  if (!existsSync(voll)) {
+    errors.push(`Gate M: ${slug}.glb fehlt`);
+    continue;
+  }
+  tvBytes += statSync(voll).size;
+  if (existsSync(lod)) lodBytes += statSync(lod).size;
+}
+if (tvBytes >= GATE_M_TV_MAX_BYTES) {
+  errors.push(`Gate M: TV-Ladegewicht ${tvBytes} B >= ${GATE_M_TV_MAX_BYTES} B`);
+}
+lines.push(
+  `Gate M: TV ${(tvBytes / 1e6).toFixed(2)} MB (${KERN.length} volle GLBs), ` +
+    `Handy ${(lodBytes / 1e6).toFixed(2)} MB (LOD), Texturen alle ≤ 256 px`,
+);
 
 console.log(`FamilieParty 3D-Assets: ${files.length} volle Dateien, ${files.length} LOD-Dateien`);
 for (const line of lines) console.log(`  ${line}`);

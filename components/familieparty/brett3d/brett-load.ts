@@ -9,6 +9,7 @@ import {
   brettAsset,
   brettAssetFallback,
   brettAssetPath,
+  brettAssetVariant,
   measureBrettAsset,
   type BrettAsset,
   type BrettAssetId,
@@ -33,7 +34,8 @@ const DRACO_PATH = "/vendor/draco/";
 let gltfLoader: GLTFLoader | null = null;
 let dracoLoader: DRACOLoader | null = null;
 
-function getDraco(): DRACOLoader {
+/** Gemeinsamer Draco-Decoder für Brett-Assets und Figuren (nur ein Download). */
+export function getDraco(): DRACOLoader {
   if (!dracoLoader) {
     dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath(DRACO_PATH);
@@ -243,9 +245,8 @@ function normalize(root: THREE.Object3D, asset: BrettAsset): BrettMeasurement {
 async function loadOnce(requestedId: BrettAssetId, profile: BrettProfile): Promise<LoadedBrettAsset> {
   const started = performance.now();
   const asset = brettAsset(requestedId);
-  // Große Modelle nutzen die leichte Texturfassung; die Geometrie wird unten
-  // zusätzlich vereinfacht. Kleine Requisiten bleiben in der vollen Fassung.
-  const variant = profile === "phone" || asset.triangles > 10_000 ? "lod" : "tv";
+  // TV lädt die vollen Modelle, das Handy die LOD-Dateien.
+  const variant = brettAssetVariant(profile);
   const url = brettAssetPath(requestedId, variant);
 
   try {
@@ -329,6 +330,47 @@ export function loadBrettAsset(
 /** Synchroner Blick auf den Cache – für Messwerte und die Textliste. */
 export function brettLoadReport(): LoadedBrettAsset[] {
   return [...settled.values()];
+}
+
+/**
+ * Die Assets, die die Bühne in jedem Fall zeigt: Gelände, Wege, Brücken,
+ * Sockel, Kulissen, Wegweiser und Finale. Sie werden beim Einhängen der
+ * Szene sofort angestoßen, damit die Downloads parallel zum Aufbau laufen.
+ * Taler und Schlüssel bleiben absichtlich draußen: sie kommen nur beim
+ * jeweiligen Ereignis dazu und würden das Ladegewicht unnötig erhöhen.
+ */
+export const BRETT_KERN_ASSETS: readonly BrettAssetId[] = [
+  "fluss",
+  "ufer",
+  "weg",
+  "bruecke-neckarsteg",
+  "bruecke-wartberg",
+  "schild-neckarsteg",
+  "schild-wartberg",
+  "finale-schleuse-horkheim",
+  "sockel-01",
+  "sockel-02",
+  "sockel-03",
+  "sockel-04",
+  "sockel-05",
+  "sockel-06",
+  "sockel-07",
+  "sockel-08",
+  "kulisse-01",
+  "kulisse-02",
+  "kulisse-03",
+  "kulisse-04",
+  "kulisse-05",
+  "kulisse-06",
+  "kulisse-07",
+  "kulisse-08",
+  "kulisse-09",
+  "kulisse-10",
+];
+
+/** Lädt die Kern-Assets im Voraus; Fehler landen wie beim normalen Laden im Cache. */
+export function brettVorwaermen(profile: BrettProfile): void {
+  for (const id of BRETT_KERN_ASSETS) void loadBrettAsset(id, profile);
 }
 
 /**

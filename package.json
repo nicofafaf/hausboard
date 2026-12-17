@@ -10,6 +10,8 @@
     "test": "vitest run",
     "welt:pruefen": "node scripts/pruefe-weltkarte.mjs",
     "assets:check": "node scripts/asset-check.mjs",
+    "brett:messen": "node scripts/brett-messung.mjs",
+    "assets:texturen": "node scripts/asset-texturen.mjs",
     "test:watch": "vitest",
     "db:generate": "prisma generate",
     "db:push": "prisma db push --skip-generate",

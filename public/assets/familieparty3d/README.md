@@ -57,9 +57,10 @@ Erzeugt mit `gltf-transform` aus der jeweiligen `.glb`:
 1. Texturen als WebP (Qualität 80), Auflösung unverändert.
 2. Geometrie mit Draco komprimiert (`--encode-speed 5`).
 
-Die Texturen sind in allen Assets schon 384 × 384 Pixel, also unter dem
-Ziel von 1024. Eine Verkleinerung auf 1024 war deshalb nicht nötig und
-hätte die Dateien nur größer gemacht.
+Die Texturen sind in allen Assets höchstens 256 × 256 Pixel (Gate M). Die
+Generator-Seiten zeichnen mit `TEX = 256`; die bereits exportierten GLBs
+wurden mit `node scripts/asset-texturen.mjs` auf 256 px nachgezogen, ohne
+Geometrie oder Draco-/WebP-Kodierung anzufassen.
 
 | Datei | Größe | Dreiecke |
 | --- | --- | --- |
@@ -283,7 +284,7 @@ GLB ersetzt; Bäume, Weinberge, Boote, Kisten und Treffpunkte bleiben.
 ## Inhalt der Assets
 
 Alle Modelle nutzen PBR-Metall/Rauheit mit selbst gezeichneten
-Canvas-Texturen (384²) und Vertexfarben für die Verschattung in den
+Canvas-Texturen (höchstens 256²) und Vertexfarben für die Verschattung in den
 Vertiefungen. Es gibt keine externen Texturen, keine HDR-Dateien, keine
 Texte und keine Wasserzeichen. Der Kontaktschatten der Vorschau und der
 Boden sind Hilfsmittel der Szene und werden nicht mit exportiert.

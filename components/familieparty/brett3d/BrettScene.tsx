@@ -5,7 +5,7 @@ import { Component, Suspense, memo, useEffect, useMemo, useRef, useState, type R
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useBrettAsset } from "./brett-load";
-import type { BrettProfile } from "@/lib/familieparty/brett-budget";
+import { BRETT_MAX_DPR, type BrettProfile } from "@/lib/familieparty/brett-budget";
 import {
   BRETT_CAMERA_FOV,
   brettBoardSize,
@@ -56,6 +56,10 @@ export interface BrettSceneStats {
   fps: number;
   drawCalls: number;
   triangles: number;
+  /** Geometrien im Speicher laut renderer.info.memory. */
+  geometries: number;
+  /** Texturen im Speicher laut renderer.info.memory. */
+  textures: number;
 }
 
 export interface BrettSceneProps {
@@ -74,6 +78,8 @@ export interface BrettSceneProps {
   moving?: boolean;
   /** Ruhige Atmung und minimales Kameraschweben, auch ohne Zug. */
   ambient?: boolean;
+  /** Bildpumpe dauerhaft an, damit Bildrate und Zähler messbar sind (QA). */
+  continuous?: boolean;
   /** Aktuelle Sparstufe; nur für die Anzeige und die QA. */
   qualityStep?: number;
   onStats?: (stats: BrettSceneStats) => void;
@@ -508,18 +514,76 @@ function SockelGruppe({
   );
 }
 
+/**
+ * Alle 20 Sockel als eine Geometrie mit einem Material: ein Zeichenaufruf
+ * statt acht. Die acht Welle-G-Dateien teilen dieselbe Steintextur und
+ * dieselben Materialwerte; die Typfarbe steckt in den Vertexfarben.
+ */
+function sockelVerschmelzen(
+  geladen: Record<SockelId, ReturnType<typeof useBrettAsset>>,
+  felder: Feld[],
+): { geometry: THREE.BufferGeometry; material: THREE.Material } | null {
+  if (felder.length === 0) return null;
+  const teile: THREE.BufferGeometry[] = [];
+  const matrix = new THREE.Matrix4();
+  const position = new THREE.Vector3();
+  const quaternion = new THREE.Quaternion();
+  const up = new THREE.Vector3(0, 1, 0);
+  const scale = new THREE.Vector3(1, 1, 1);
+  for (const feld of felder) {
+    const id = feldSockelId(feld.effect);
+    const asset = geladen[id];
+    if (asset.fallback === "silhouette" || asset.submeshes.length !== 1) return null;
+    const tangente = kursTangente(feld.index / felder.length);
+    quaternion.setFromAxisAngle(up, Math.atan2(-tangente.x, -tangente.z));
+    position.set(feld.x, feld.y, feld.z);
+    matrix.compose(position, quaternion, scale);
+    teile.push(asset.submeshes[0].geometry.clone().applyMatrix4(matrix));
+  }
+  const geometry = mergeGeometries(teile, false);
+  for (const teil of teile) teil.dispose();
+  if (!geometry) return null;
+  const erste = geladen[feldSockelId(felder[0].effect)];
+  return { geometry, material: erste.submeshes[0].material };
+}
+
 function Sockel({ profile }: { profile: BrettProfile }) {
   const felder = useMemo(() => brettFields(), []);
+  const s01 = useBrettAsset("sockel-01", profile);
+  const s02 = useBrettAsset("sockel-02", profile);
+  const s03 = useBrettAsset("sockel-03", profile);
+  const s04 = useBrettAsset("sockel-04", profile);
+  const s05 = useBrettAsset("sockel-05", profile);
+  const s06 = useBrettAsset("sockel-06", profile);
+  const s07 = useBrettAsset("sockel-07", profile);
+  const s08 = useBrettAsset("sockel-08", profile);
   const geladen: Record<SockelId, ReturnType<typeof useBrettAsset>> = {
-    "sockel-01": useBrettAsset("sockel-01", profile),
-    "sockel-02": useBrettAsset("sockel-02", profile),
-    "sockel-03": useBrettAsset("sockel-03", profile),
-    "sockel-04": useBrettAsset("sockel-04", profile),
-    "sockel-05": useBrettAsset("sockel-05", profile),
-    "sockel-06": useBrettAsset("sockel-06", profile),
-    "sockel-07": useBrettAsset("sockel-07", profile),
-    "sockel-08": useBrettAsset("sockel-08", profile),
+    "sockel-01": s01,
+    "sockel-02": s02,
+    "sockel-03": s03,
+    "sockel-04": s04,
+    "sockel-05": s05,
+    "sockel-06": s06,
+    "sockel-07": s07,
+    "sockel-08": s08,
   };
+  const verschmolzen = useMemo(
+    () => sockelVerschmelzen(geladen, felder),
+    // Die acht Lade-Datensätze sind stabil, sobald sie geladen sind.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [s01, s02, s03, s04, s05, s06, s07, s08, felder],
+  );
+  useEffect(() => () => verschmolzen?.geometry.dispose(), [verschmolzen]);
+
+  if (verschmolzen) {
+    return (
+      <mesh
+        geometry={verschmolzen.geometry}
+        material={verschmolzen.material}
+        frustumCulled
+      />
+    );
+  }
   return (
     <>
       {SOCKEL_IDS.map((id) => (
@@ -616,6 +680,38 @@ function KulissenGruppe({
   );
 }
 
+/**
+ * Alle 18 Kulissen-Instanzen als eine Geometrie mit einem Material: ein
+ * Zeichenaufruf statt zehn. Die zehn Welle-I-Dateien teilen dieselbe
+ * Steintextur und dieselben Materialwerte; die Farben stehen in den
+ * Vertexfarben. Fehlt eine Datei, bleibt die bisherige Instancing-Gruppe.
+ */
+function kulissenVerschmelzen(
+  geladen: Record<KulissenId, ReturnType<typeof useBrettAsset>>,
+  kulissen: BrettLayout["kulissen"],
+): { geometry: THREE.BufferGeometry; material: THREE.Material } | null {
+  if (kulissen.length === 0) return null;
+  const teile: THREE.BufferGeometry[] = [];
+  const matrix = new THREE.Matrix4();
+  const position = new THREE.Vector3();
+  const quaternion = new THREE.Quaternion();
+  const up = new THREE.Vector3(0, 1, 0);
+  const scale = new THREE.Vector3();
+  for (const eintrag of kulissen) {
+    const asset = geladen[eintrag.id];
+    if (asset.fallback === "silhouette" || asset.submeshes.length !== 1) return null;
+    quaternion.setFromAxisAngle(up, eintrag.rotationY);
+    position.set(eintrag.x, eintrag.y, eintrag.z);
+    scale.setScalar(eintrag.scale);
+    matrix.compose(position, quaternion, scale);
+    teile.push(asset.submeshes[0].geometry.clone().applyMatrix4(matrix));
+  }
+  const geometry = mergeGeometries(teile, false);
+  for (const teil of teile) teil.dispose();
+  if (!geometry) return null;
+  return { geometry, material: geladen[kulissen[0].id].submeshes[0].material };
+}
+
 function Kulissen({
   profile,
   shadows,
@@ -625,18 +721,46 @@ function Kulissen({
   shadows: boolean;
   kulissen: BrettLayout["kulissen"];
 }) {
+  const k01 = useBrettAsset("kulisse-01", profile);
+  const k02 = useBrettAsset("kulisse-02", profile);
+  const k03 = useBrettAsset("kulisse-03", profile);
+  const k04 = useBrettAsset("kulisse-04", profile);
+  const k05 = useBrettAsset("kulisse-05", profile);
+  const k06 = useBrettAsset("kulisse-06", profile);
+  const k07 = useBrettAsset("kulisse-07", profile);
+  const k08 = useBrettAsset("kulisse-08", profile);
+  const k09 = useBrettAsset("kulisse-09", profile);
+  const k10 = useBrettAsset("kulisse-10", profile);
   const geladen: Record<KulissenId, ReturnType<typeof useBrettAsset>> = {
-    "kulisse-01": useBrettAsset("kulisse-01", profile),
-    "kulisse-02": useBrettAsset("kulisse-02", profile),
-    "kulisse-03": useBrettAsset("kulisse-03", profile),
-    "kulisse-04": useBrettAsset("kulisse-04", profile),
-    "kulisse-05": useBrettAsset("kulisse-05", profile),
-    "kulisse-06": useBrettAsset("kulisse-06", profile),
-    "kulisse-07": useBrettAsset("kulisse-07", profile),
-    "kulisse-08": useBrettAsset("kulisse-08", profile),
-    "kulisse-09": useBrettAsset("kulisse-09", profile),
-    "kulisse-10": useBrettAsset("kulisse-10", profile),
+    "kulisse-01": k01,
+    "kulisse-02": k02,
+    "kulisse-03": k03,
+    "kulisse-04": k04,
+    "kulisse-05": k05,
+    "kulisse-06": k06,
+    "kulisse-07": k07,
+    "kulisse-08": k08,
+    "kulisse-09": k09,
+    "kulisse-10": k10,
   };
+  const verschmolzen = useMemo(
+    () => kulissenVerschmelzen(geladen, kulissen),
+    // Die zehn Lade-Datensätze sind stabil, sobald sie geladen sind.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [k01, k02, k03, k04, k05, k06, k07, k08, k09, k10, kulissen],
+  );
+  useEffect(() => () => verschmolzen?.geometry.dispose(), [verschmolzen]);
+
+  if (verschmolzen) {
+    return (
+      <mesh
+        geometry={verschmolzen.geometry}
+        material={verschmolzen.material}
+        castShadow={shadows}
+        frustumCulled
+      />
+    );
+  }
   return (
     <>
       {KULISSEN_IDS.map((id) => (
@@ -1286,6 +1410,8 @@ function StatsWatcher({
     frames.current += 1;
     const calls = gl.info.render.calls;
     const triangles = gl.info.render.triangles;
+    const geometries = gl.info.memory.geometries;
+    const textures = gl.info.memory.textures;
     const counts = `${calls}:${triangles}`;
     const span = now - last.current;
     // Ändern sich Dreiecke oder Draw Calls (Figur lädt, Sparstufe greift),
@@ -1299,6 +1425,8 @@ function StatsWatcher({
       fps: Math.round(fps * 10) / 10,
       drawCalls: calls,
       triangles,
+      geometries,
+      textures,
     });
   });
 
@@ -1345,6 +1473,7 @@ function SceneContent({
   animating,
   zoom = 1,
   ambient = false,
+  continuous = false,
 }: BrettSceneProps & { animating: boolean }) {
   const cameraDuration = brettCameraMoveMs(profile, reducedMotion);
   const showCoin = feedback?.kind === "taler";
@@ -1420,8 +1549,8 @@ export default memo(function BrettScene(props: BrettSceneProps) {
 
   return (
     <Canvas
-      frameloop={ambient ? "always" : "demand"}
-      dpr={Math.min(1.5, props.renderScale)}
+      frameloop={ambient || props.continuous ? "always" : "demand"}
+      dpr={Math.min(BRETT_MAX_DPR, Math.max(0.25, props.renderScale))}
       flat
       shadows={props.shadows ? { type: THREE.PCFShadowMap } : false}
       camera={{
@@ -1438,6 +1567,8 @@ export default memo(function BrettScene(props: BrettSceneProps) {
         powerPreference: "high-performance",
       }}
       onCreated={({ gl, scene }) => {
+        // Pixeldichte hart begrenzen: 4K-/Retina-Geräte sollen nicht 3-fach zeichnen.
+        gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, BRETT_MAX_DPR, gl.getPixelRatio()));
         gl.setClearColor(new THREE.Color("#0b0d10"), 1);
         // Warmer Dunst statt schwarzer Wand: der Rand läuft weich aus.
         scene.fog = new THREE.Fog("#1a150d", 2.3, 3.9);
@@ -1446,7 +1577,7 @@ export default memo(function BrettScene(props: BrettSceneProps) {
       style={{ width: "100%", height: "100%", display: "block" }}
     >
       <SceneContent {...props} animating={moving} />
-      <FramePump active={moving || ruhePumpe} />
+      <FramePump active={moving || ruhePumpe || props.continuous === true} />
     </Canvas>
   );
 });

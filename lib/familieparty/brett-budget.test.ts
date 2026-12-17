@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   BRETT_BUDGETS,
+  BRETT_MAX_DPR,
   BRETT_PHONE_MAX_WIDTH,
   brettDarstellung,
   brettQualityStep,
@@ -11,14 +12,18 @@ import {
 } from "./brett-budget";
 
 describe("brett-budget", () => {
-  it("hält die Budgets aus dem Auftrag", () => {
-    expect(BRETT_BUDGETS.tv.maxDrawCalls).toBe(120);
+  it("hält die Gate-M-Budgets ein", () => {
+    expect(BRETT_BUDGETS.tv.maxDrawCalls).toBe(60);
     expect(BRETT_BUDGETS.tv.maxTriangles).toBe(140000);
+    expect(BRETT_BUDGETS.tv.maxLoadBytes).toBe(10_000_000);
+    expect(BRETT_BUDGETS.tv.maxTexturePx).toBe(256);
     expect(BRETT_BUDGETS.tv.targetFps).toBe(60);
     expect(BRETT_BUDGETS.tv.minFps).toBe(30);
     expect(BRETT_BUDGETS.phone.maxDrawCalls).toBe(60);
     expect(BRETT_BUDGETS.phone.maxTriangles).toBe(80000);
     expect(BRETT_BUDGETS.phone.minFps).toBe(30);
+    expect(BRETT_BUDGETS.phone.maxTexturePx).toBe(256);
+    expect(BRETT_MAX_DPR).toBe(1.5);
     expect(BRETT_PHONE_MAX_WIDTH).toBe(700);
   });
 

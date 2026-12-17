@@ -2,10 +2,10 @@
 
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
-import { BRETT_MODEL_SCALE, brettAssetPath } from "@/lib/familieparty/brett-assets";
+import { BRETT_MODEL_SCALE, brettAssetPath, brettAssetVariant } from "@/lib/familieparty/brett-assets";
 import type { BrettProfile } from "@/lib/familieparty/brett-budget";
+import { getDraco } from "./brett-load";
 
 /**
  * Laden der Spielfiguren (Welle H).
@@ -23,12 +23,8 @@ let loader: GLTFLoader | null = null;
 
 function getLoader(): GLTFLoader {
   if (!loader) {
-    const draco = new DRACOLoader();
-    draco.setDecoderPath("/vendor/draco/");
-    draco.setDecoderConfig({ type: "wasm" });
-    draco.preload();
     loader = new GLTFLoader();
-    loader.setDRACOLoader(draco);
+    loader.setDRACOLoader(getDraco());
   }
   return loader;
 }
@@ -42,7 +38,7 @@ const settled = new Map<string, FigurVorlage>();
 const pending = new Map<string, Promise<FigurVorlage>>();
 
 function loadOnce(id: FigurId, profile: BrettProfile): Promise<FigurVorlage> {
-  const url = brettAssetPath(id, profile === "phone" ? "lod" : "tv");
+  const url = brettAssetPath(id, brettAssetVariant(profile));
   return getLoader()
     .loadAsync(url)
     .then((gltf) => {
@@ -71,6 +67,18 @@ export function useFigurVorlage(id: FigurId, profile: BrettProfile): FigurVorlag
     pending.set(key, running);
   }
   throw running;
+}
+
+/** Lädt alle vier Figuren im Voraus, parallel zum Aufbau der Szene. */
+export function figurenVorwaermen(profile: BrettProfile): void {
+  for (const id of FIGUREN_IDS) {
+    const key = `${id}:${profile}`;
+    if (settled.has(key) || pending.has(key)) continue;
+    const running = loadOnce(id, profile);
+    // Der Fehler wird beim Suspense-Wurf erneut gemeldet; hier nur auffangen.
+    running.catch(() => undefined);
+    pending.set(key, running);
+  }
 }
 
 /** Eigene Kopie einer Figur mit eigenem Skelett. */

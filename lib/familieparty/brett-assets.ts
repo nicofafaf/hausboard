@@ -644,6 +644,14 @@ export function brettAssetPath(id: BrettAssetId, variant: "tv" | "lod" = "tv"): 
 }
 
 /**
+ * Fassung je Geräteklasse: Das TV zeigt die vollen Modelle, das Handy die
+ * LOD-Dateien. Die Wahl hängt nur am Profil, nie an der Dateigröße.
+ */
+export function brettAssetVariant(profile: "tv" | "phone"): "tv" | "lod" {
+  return profile === "phone" ? "lod" : "tv";
+}
+
+/**
  * Fehlt eine Viertel-Kachel, trägt die neutrale Kachel das Feld weiter.
  * Alles andere fällt auf die 2D-Silhouette zurück.
  */

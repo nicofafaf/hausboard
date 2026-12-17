@@ -133,7 +133,7 @@
       const REEDS = 148;
       const COIN_COUNT = 9;
       const GAP = 0.013;
-      const TEX = 384;
+      const TEX = 256;
 
       /* ------------------------------------------------------------------ *
        * 2. Zufall und Canvas-Werkzeuge
@@ -300,15 +300,15 @@
        * radialen Rillen an der Kante.
        */
       function reedingHeight(reeds = 148) {
-        const canvas = canvas2d(512);
+        const canvas = canvas2d(256);
         const g = ctx2d(canvas);
         g.fillStyle = "#808080";
-        g.fillRect(0, 0, 512, 512);
-        for (let x = 0; x < 512; x += 1) {
-          const phase = (x / 512) * reeds * Math.PI * 2;
+        g.fillRect(0, 0, 256, 256);
+        for (let x = 0; x < 256; x += 1) {
+          const phase = (x / 256) * reeds * Math.PI * 2;
           const value = 128 + 64 * Math.cos(phase);
           g.fillStyle = `rgb(${value},${value},${value})`;
-          g.fillRect(x, 0, 1, 512);
+          g.fillRect(x, 0, 1, 256);
         }
         return canvas;
       }

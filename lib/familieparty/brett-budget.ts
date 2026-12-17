@@ -10,10 +10,14 @@ export type BrettProfile = "tv" | "phone";
 
 export interface BrettBudget {
   profile: BrettProfile;
-  /** Höchstzahl Draw Calls. */
+  /** Höchstzahl Draw Calls (Gate M: beide Profile unter 60). */
   maxDrawCalls: number;
   /** Höchstzahl Dreiecke. */
   maxTriangles: number;
+  /** Summe der geladenen GLBs in Byte (Gate M: TV unter 10 MB). */
+  maxLoadBytes: number;
+  /** Größte erlaubte Texturkante in Pixeln (Gate M: 256). */
+  maxTexturePx: number;
   /** Ziel-Bildrate. */
   targetFps: number;
   /** Untergrenze, die nicht unterschritten werden darf. */
@@ -25,8 +29,10 @@ export interface BrettBudget {
 export const BRETT_BUDGETS: Readonly<Record<BrettProfile, BrettBudget>> = {
   tv: {
     profile: "tv",
-    maxDrawCalls: 120,
+    maxDrawCalls: 60,
     maxTriangles: 140000,
+    maxLoadBytes: 10_000_000,
+    maxTexturePx: 256,
     targetFps: 60,
     minFps: 30,
     shadows: false,
@@ -36,12 +42,17 @@ export const BRETT_BUDGETS: Readonly<Record<BrettProfile, BrettBudget>> = {
     profile: "phone",
     maxDrawCalls: 60,
     maxTriangles: 80000,
+    maxLoadBytes: 10_000_000,
+    maxTexturePx: 256,
     targetFps: 60,
     minFps: 30,
     shadows: false,
     shadowMapSize: 0,
   },
 };
+
+/** Obergrenze der Pixeldichte für das Brett (TV und Handy). */
+export const BRETT_MAX_DPR = 1.5;
 
 /** Bis 700 px Fensterbreite gilt die Handy-Fassung. */
 export const BRETT_PHONE_MAX_WIDTH = 700;

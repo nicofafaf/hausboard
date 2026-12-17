@@ -25,6 +25,8 @@ import BrettScene, {
   type BrettFeedback,
   type BrettSceneStats,
 } from "./BrettScene";
+import { brettVorwaermen } from "./brett-load";
+import { figurenVorwaermen } from "./figuren-load";
 
 /**
  * Das echte 3D-Brett am TV.
@@ -88,6 +90,10 @@ export default function BrettLive({
 
   useEffect(() => {
     setQualityStep(0);
+    // Wichtigste Assets früh anstoßen: Downloads laufen parallel zum Aufbau
+    // der Szene, nicht erst nach dem ersten Suspense-Durchlauf.
+    brettVorwaermen(profile);
+    figurenVorwaermen(profile);
   }, [profile]);
 
   const plan = useMemo(
@@ -165,6 +171,8 @@ export default function BrettLive({
       node.dataset.fps = String(stats.fps);
       node.dataset.drawCalls = String(stats.drawCalls);
       node.dataset.triangles = String(stats.triangles);
+      node.dataset.geometries = String(stats.geometries);
+      node.dataset.textures = String(stats.textures);
       // Live-Regel: Budgetbruch oder unter 30 fps spart eine Stufe.
       setQualityStep((current) =>
         nextBrettQualityStep(current, {
@@ -207,6 +215,8 @@ export default function BrettLive({
     node.dataset.fps = String(stats.fps);
     node.dataset.drawCalls = String(stats.drawCalls);
     node.dataset.triangles = String(stats.triangles);
+    node.dataset.geometries = String(stats.geometries);
+    node.dataset.textures = String(stats.textures);
   });
 
   const darstellung = fehler ? "2d" : brettDarstellung(webgl);
