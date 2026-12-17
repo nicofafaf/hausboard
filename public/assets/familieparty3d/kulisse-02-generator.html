@@ -1,0 +1,154 @@
+<!doctype html>
+<!--
+  FamilieParty · 3D-Generator "kulisse-02" (Welle I, Kirchturm, Heilbronn)
+  Einzeldatei ohne Build. three.js liegt lokal unter ./vendor/, deshalb über
+  einen HTTP-Server öffnen: python3 -m http.server 8099
+  Button "Als .glb speichern" exportiert kulisse-02.glb (1 Einheit = 1 cm,
+  Ursprung unten mittig, Unterkante y = 0). Palette #0b0d10 #c9a227 #f2efe9 #9aa3ad.
+-->
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FamilieParty · kulisse-02 (Kirchturm, Welle I)</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; }
+      body { background: radial-gradient(120% 90% at 50% 8%, #1a1d22 0%, #0b0d10 60%); color: #f2efe9; font: 14px/1.45 system-ui, sans-serif; overflow: hidden; }
+      canvas { display: block; width: 100%; height: 100%; }
+      #hud { position: fixed; top: 16px; left: 16px; width: 264px; background: rgba(11,13,16,0.88); border: 1px solid rgba(201,162,39,0.35); border-radius: 12px; padding: 14px; }
+      h1 { margin: 0 0 4px; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; }
+      h1 span { color: #c9a227; }
+      p { margin: 0 0 10px; font-size: 11.5px; color: #9aa3ad; }
+      button { width: 100%; cursor: pointer; font: inherit; font-size: 12px; color: #f2efe9; background: #1a1f25; border: 1px solid rgba(201,162,39,0.5); border-radius: 8px; padding: 8px 10px; }
+      button:hover { border-color: #c9a227; }
+      #status { margin: 10px 0 0; font-size: 11px; color: #9aa3ad; min-height: 15px; }
+    </style>
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+    </script>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="hud">
+      <h1>kulisse-02 <span>· Welle I</span></h1>
+      <p>Kirchturm · Heilbronn · ein Mesh, ein PBR-Material</p>
+      <button id="save">Als .glb speichern</button>
+      <p id="status">Bereit.</p>
+    </div>
+    <script type="module">
+      import * as THREE from "three";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+      import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+      import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+      const SLUG = "kulisse-02";
+      const TEILE = [["b",4.6,0.8,4.6,0,0.4,0,"#6e757e"],["b",4,8.6,4,0,5.1,0,"#7a4434"],["b",0.5,8.6,0.5,-1.75,5.1,-1.75,"#9aa3ad"],["b",0.5,8.6,0.5,-1.75,5.1,1.75,"#9aa3ad"],["b",0.5,8.6,0.5,1.75,5.1,-1.75,"#9aa3ad"],["b",0.5,8.6,0.5,1.75,5.1,1.75,"#9aa3ad"],["b",4.7,0.35,4.7,0,9.55,0,"#9aa3ad"],["b",4.4,2.2,4.4,0,10.8,0,"#6e757e"],["b",1.6,1.6,0.2,0,10.8,2.24,"#1a1f25"],["b",1.6,1.6,0.2,2.24,10.8,0,"#1a1f25",1.5707963267948966],["z",1,1,0.18,0,7.4,2.06,"#f2efe9",8,1.5707963267948966],["b",0.16,0.7,0.1,0,7.65,2.2,"#c9a227"],["b",0.5,0.16,0.1,0.15,7.4,2.2,"#c9a227"],["b",5,0.35,5,0,12.05,0,"#3c454e"],["k",3,5.4,0,14.9,0,"#3c454e",8],["s",0.42,0,17.9,0,"#c9a227",6,4],["z",0.12,0.16,1,0,18.6,0,"#c9a227",6],["b",1.5,2.4,0.22,0,2,2.06,"#1a1f25"],["b",0.28,2.7,0.3,-0.95,2.1,2.08,"#9aa3ad"],["b",0.28,2.7,0.3,0.95,2.1,2.08,"#9aa3ad"],["b",0.5,1.4,0.16,-0.9,5.2,2.06,"#f2efe9"],["b",0.5,1.4,0.16,0.9,5.2,2.06,"#f2efe9"]];
+      const statusEl = document.getElementById("status");
+
+      function faerbe(geometry, hex) {
+        const c = new THREE.Color(hex).convertSRGBToLinear();
+        const count = geometry.attributes.position.count;
+        const colors = new Float32Array(count * 3);
+        for (let i = 0; i < count; i += 1) { colors[i*3] = c.r; colors[i*3+1] = c.g; colors[i*3+2] = c.b; }
+        geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        return geometry;
+      }
+      function teilGeometrie(row) {
+        const art = row[0];
+        if (art === "b") {
+          const [, w, h, d, x, y, z, hex, ry = 0, rx = 0, rz = 0] = row;
+          const g = new THREE.BoxGeometry(w, h, d);
+          if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); if (ry) g.rotateY(ry);
+          g.translate(x, y, z); return faerbe(g, hex);
+        }
+        if (art === "z") {
+          const [, rTop, rBot, h, x, y, z, hex, seg = 8, rx = 0, rz = 0] = row;
+          const g = new THREE.CylinderGeometry(rTop, rBot, h, seg);
+          if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz);
+          g.translate(x, y, z); return faerbe(g, hex);
+        }
+        if (art === "k") {
+          const [, r, h, x, y, z, hex, seg = 8] = row;
+          const g = new THREE.ConeGeometry(r, h, seg); g.translate(x, y, z); return faerbe(g, hex);
+        }
+        if (art === "s") {
+          const [, r, x, y, z, hex, ws = 8, hs = 4] = row;
+          const g = new THREE.SphereGeometry(r, ws, hs); g.translate(x, y, z); return faerbe(g, hex);
+        }
+        const [, R, r, x, y, z, hex, rs = 6, ts = 8] = row;
+        const g = new THREE.TorusGeometry(R, r, rs, ts); g.rotateX(Math.PI / 2); g.translate(x, y, z); return faerbe(g, hex);
+      }
+      const geometry = mergeGeometries(TEILE.map(teilGeometrie), false);
+      geometry.computeBoundingBox();
+
+      function steinTextur() {
+        const size = 256;
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = size;
+        const c = canvas.getContext("2d");
+        c.fillStyle = "#b4b4b4"; c.fillRect(0, 0, size, size);
+        let a = 20261219;
+        const rand = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), 1 | t); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+        for (let i = 0; i < 9000; i += 1) {
+          const v = Math.round(150 + rand() * 75);
+          c.fillStyle = "rgba(" + v + "," + v + "," + v + ",0.35)";
+          c.fillRect(rand() * size, rand() * size, 1 + rand() * 2, 1 + rand() * 2);
+        }
+        for (let i = 0; i < 90; i += 1) { c.fillStyle = "rgba(201,162,39,0.25)"; c.fillRect(rand() * size, rand() * size, 1.5, 1.5); }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+      const material = new THREE.MeshStandardMaterial({ map: steinTextur(), vertexColors: true, metalness: 0.4, roughness: 0.68 });
+      const model = new THREE.Mesh(geometry, material);
+      model.name = SLUG.replace("-", "_");
+
+      const canvas = document.getElementById("view");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#0b0d10");
+      scene.add(new THREE.HemisphereLight("#f2efe9", "#0b0d10", 2.1));
+      const key = new THREE.DirectionalLight("#ffe6bf", 3.2); key.position.set(14, 18, 16); scene.add(key);
+      const rim = new THREE.DirectionalLight("#9aa3ad", 1.0); rim.position.set(-12, 7, -10); scene.add(rim);
+      scene.add(model);
+      const bb = geometry.boundingBox;
+      const size = bb.getSize(new THREE.Vector3());
+      const center = bb.getCenter(new THREE.Vector3());
+      const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 400);
+      const radius = Math.max(size.x, size.y, size.z);
+      camera.position.set(center.x + radius * 1.3, center.y + radius * 1.0, center.z + radius * 1.7);
+      const controls = new OrbitControls(camera, canvas);
+      controls.target.set(center.x, center.y, center.z);
+      controls.update();
+
+      document.getElementById("save").addEventListener("click", async () => {
+        try {
+          const exporter = new GLTFExporter();
+          const data = await exporter.parseAsync(model, { binary: true, onlyVisible: true });
+          const blob = new Blob([data], { type: "model/gltf-binary" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url; link.download = SLUG + ".glb"; link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          statusEl.textContent = SLUG + ".glb · " + (blob.size / 1024).toFixed(0) + " KB";
+        } catch (error) {
+          statusEl.textContent = "Export fehlgeschlagen: " + error.message;
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+      });
+      renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+      window.__kulisse = { model, geometry, material, SLUG };
+    </script>
+  </body>
+</html>

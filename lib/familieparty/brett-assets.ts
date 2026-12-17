@@ -48,7 +48,33 @@ export type BrettAssetId =
   | "figur-01"
   | "figur-02"
   | "figur-03"
-  | "figur-04";
+  | "figur-04"
+  | "kulisse-01"
+  | "kulisse-02"
+  | "kulisse-03"
+  | "kulisse-04"
+  | "kulisse-05"
+  | "kulisse-06"
+  | "kulisse-07"
+  | "kulisse-08"
+  | "kulisse-09"
+  | "kulisse-10";
+
+/** Zehn Kulissen-Typen der Welle I, je Typ ein InstancedMesh. */
+export const KULISSEN_IDS = [
+  "kulisse-01",
+  "kulisse-02",
+  "kulisse-03",
+  "kulisse-04",
+  "kulisse-05",
+  "kulisse-06",
+  "kulisse-07",
+  "kulisse-08",
+  "kulisse-09",
+  "kulisse-10",
+] as const;
+
+export type KulissenId = (typeof KULISSEN_IDS)[number];
 
 /** Woran das Modell ausgerichtet wird: an der Höhe oder an der Grundfläche. */
 export type BrettFitMode = "height" | "footprint";
@@ -536,6 +562,66 @@ export const BRETT_ASSETS: readonly BrettAsset[] = [
     triangles: 524,
     materials: 1,
     meshes: 1,
+  },
+  {
+    id: "kulisse-01",
+    label: "Kulisse Rathaus",
+    height: 0.1165, nativeHeight: 0.1165, width: 0.146, depth: 0.0971,
+    fit: "footprint", scale: BRETT_MODEL_SCALE, shadow: true, triangles: 308, materials: 1, meshes: 1,
+  },
+  {
+    id: "kulisse-02",
+    label: "Kulisse Kirchturm",
+    height: 0.191, nativeHeight: 0.191, width: 0.06, depth: 0.06,
+    fit: "footprint", scale: BRETT_MODEL_SCALE, shadow: true, triangles: 324, materials: 1, meshes: 1,
+  },
+  {
+    id: "kulisse-03",
+    label: "Kulisse Fachwerkhaus",
+    height: 0.1072, nativeHeight: 0.1072, width: 0.096, depth: 0.0821,
+    fit: "footprint", scale: BRETT_MODEL_SCALE, shadow: true, triangles: 372, materials: 1, meshes: 1,
+  },
+  {
+    id: "kulisse-04",
+    label: "Kulisse Brunnen",
+    height: 0.0704, nativeHeight: 0.0704, width: 0.07, depth: 0.07,
+    fit: "footprint", scale: BRETT_MODEL_SCALE, shadow: true, triangles: 404, materials: 1, meshes: 1,
+  },
+  {
+    id: "kulisse-05",
+    label: "Kulisse Marktstand",
+    height: 0.0586, nativeHeight: 0.0586, width: 0.0778, depth: 0.04,
+    fit: "footprint", scale: BRETT_MODEL_SCALE, shadow: true, triangles: 432, materials: 1, meshes: 1,
+  },
+  {
+    id: "kulisse-06",
+    label: "Kulisse Backsteinfabrik",
+    height: 0.1425, nativeHeight: 0.1425, width: 0.126, depth: 0.0938,
+    fit: "footprint", scale: BRETT_MODEL_SCALE, shadow: true, triangles: 300, materials: 1, meshes: 1,
+  },
+  {
+    id: "kulisse-07",
+    label: "Kulisse Pegelhaus",
+    height: 0.0729, nativeHeight: 0.0729, width: 0.062, depth: 0.0678,
+    fit: "footprint", scale: BRETT_MODEL_SCALE, shadow: true, triangles: 216, materials: 1, meshes: 1,
+  },
+  {
+    id: "kulisse-08",
+    label: "Kulisse Laterne",
+    height: 0.1156, nativeHeight: 0.1156, width: 0.0372, depth: 0.023,
+    fit: "footprint", scale: BRETT_MODEL_SCALE, shadow: true, triangles: 336, materials: 1, meshes: 1,
+  },
+  {
+    id: "kulisse-09",
+    label: "Kulisse Bank",
+    height: 0.0393, nativeHeight: 0.0393, width: 0.058, depth: 0.0222,
+    fit: "footprint", scale: BRETT_MODEL_SCALE, shadow: true, triangles: 180, materials: 1, meshes: 1,
+  },
+  {
+    id: "kulisse-10",
+    label: "Kulisse Uferkran",
+    height: 0.166, nativeHeight: 0.166, width: 0.126, depth: 0.044,
+    fit: "footprint", scale: BRETT_MODEL_SCALE, shadow: true, triangles: 400, materials: 1, meshes: 1,
   },
 ];
 

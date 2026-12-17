@@ -6,7 +6,7 @@ import {
   type BoardQuarterId,
 } from "./board-graph";
 import { BRETT_BUDGETS, BRETT_QUALITY_LADDER, type BrettBudget, type BrettProfile } from "./brett-budget";
-import { brettAsset, type BrettAssetId } from "./brett-assets";
+import { brettAsset, type BrettAssetId, type KulissenId } from "./brett-assets";
 import { sockelVerteilung, type SockelId } from "./feld-symbole";
 import {
   BRETT_BOARD,
@@ -125,6 +125,15 @@ export interface BrettLandmark {
   y: number;
 }
 
+export interface BrettKulisse {
+  id: KulissenId;
+  x: number;
+  z: number;
+  y: number;
+  rotationY: number;
+  scale: number;
+}
+
 export interface BrettPlacement {
   asset: BrettAssetId;
   x: number;
@@ -157,6 +166,7 @@ export interface BrettLayout {
   path: BrettPathSegment[];
   bridges: BrettBruecke[];
   landmarks: BrettLandmark[];
+  kulissen: BrettKulisse[];
   figures: BrettFigurePlacement[];
   dice: BrettPlacement | null;
   coins: BrettPlacement[];
@@ -354,6 +364,47 @@ export function brettLandmarks(): BrettLandmark[] {
   }
 
   return landmarks;
+}
+
+/**
+ * Zehn Kulissen-Typen der Welle I, passend zu den Viertel-Motiven:
+ * Rathaus, Kirchturm, Fachwerkhaus, Brunnen, Marktstand, Backsteinfabrik,
+ * Pegelhaus, Laterne, Bank und Uferkran. 18 Instanzen stehen als
+ * Straßenmöbel und Gebäude am Rand und in den Rückräumen des Brettes.
+ */
+export function brettKulissen(): BrettKulisse[] {
+  const roh: Array<[KulissenId, number, number, number, number]> = [
+    // Nordufer innen: Rathaus, Kirchturm, Marktstand, Laterne, Bank.
+    ["kulisse-01", 0.08, -0.2, 0.06, 0.9],
+    ["kulisse-02", -0.16, -0.195, 0.5, 0.78],
+    ["kulisse-05", -0.02, -0.205, 0.35, 1],
+    ["kulisse-08", 0.41, -0.2, 0.2, 0.85],
+    ["kulisse-09", -0.45, -0.2, 0.2, 1],
+    // Südufer innen: Brunnen und zweiter Marktstand zwischen den Weinbergen.
+    ["kulisse-04", -0.34, 0.155, 0, 1],
+    ["kulisse-05", 0.14, 0.16, 0.1, 1],
+    // Rückraum Nord: Fachwerkhaus, Backsteinfabrik, Pegelhaus.
+    ["kulisse-07", -0.48, -0.37, 0.15, 1],
+    ["kulisse-03", -0.3, -0.37, 0.08, 0.95],
+    ["kulisse-06", 0.39, -0.355, -0.1, 0.85],
+    // Rückraum Süd: Fabrik, Fachwerk, Bank, Laterne, zwei Uferkrane.
+    ["kulisse-06", -0.4, 0.36, 0.1, 0.85],
+    ["kulisse-07", 0.62, 0.3, -0.4, 1],
+    ["kulisse-03", 0.14, 0.35, -0.08, 0.95],
+    ["kulisse-04", -0.2, 0.35, 0, 1],
+    ["kulisse-09", -0.02, 0.36, Math.PI, 1],
+    ["kulisse-08", 0.55, 0.34, -0.3, 0.85],
+    ["kulisse-10", 0.45, 0.3, 0.15, 0.85],
+    ["kulisse-10", -0.52, 0.3, 2.6, 0.85],
+  ];
+  return roh.map(([id, x, z, rotationY, scale]) => ({
+    id,
+    x,
+    z,
+    rotationY,
+    scale,
+    y: bodenHoehe(x, z),
+  }));
 }
 
 /**
@@ -596,6 +647,7 @@ export function brettLayout(view: BrettBoardView, plan: BrettPlan): BrettLayout 
     path: brettPathSegments(),
     bridges: brettBridges(),
     landmarks: brettLandmarks(),
+    kulissen: brettKulissen(),
     figures,
     dice,
     coins,

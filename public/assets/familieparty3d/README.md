@@ -247,6 +247,39 @@ sind nur komprimiert. Im Brett kommen die vier Figuren als Figuren des
 Welle-H-Pakets zum Einsatz; jede Person trägt eine eigene Kopie mit eigenem
 Skelett. Der Fokus-Spot der Szene folgt der aktiven Figur.
 
+## Welle I: zehn Kulissen
+
+Zehn eigene Kulissen passend zu den fünf Viertel-Modellen und als
+`InstancedMesh` in der Szene. Alle sind PBR-GLB mit einem Mesh, einem
+Material (256er-Steintextur, Metall 0,4, Rauheit 0,68, Vertexfarben),
+Ursprung unten mittig und Unterkante bei y = 0. Palette: `#0b0d10`,
+`#c9a227`, `#f2efe9`, `#9aa3ad` mit gedämpftem Stein, Backstein und Holz;
+kein Neon, kein Text.
+
+| Datei | Kulisse | Viertel | Maße L × H × B in cm | Dreiecke | Größe | LOD-Größe |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| `kulisse-01.glb` | Rathaus | Neckarsulm Mitte | 14,60 × 11,65 × 9,71 | 308 | 91 KB | 15 KB |
+| `kulisse-02.glb` | Kirchturm | Heilbronn | 6,00 × 19,10 × 6,00 | 324 | 91 KB | 15 KB |
+| `kulisse-03.glb` | Fachwerkhaus | Neckarsulm Süd | 9,60 × 10,72 × 8,21 | 372 | 98 KB | 15 KB |
+| `kulisse-04.glb` | Brunnen | Marktplatz | 7,00 × 7,04 × 7,00 | 404 | 90 KB | 15 KB |
+| `kulisse-05.glb` | Marktstand | Weindorf | 7,78 × 5,86 × 4,00 | 432 | 92 KB | 15 KB |
+| `kulisse-06.glb` | Backsteinfabrik | Böckingen | 12,60 × 14,25 × 9,38 | 300 | 89 KB | 15 KB |
+| `kulisse-07.glb` | Pegelhaus | Horkheim | 6,20 × 7,29 × 6,78 | 216 | 83 KB | 14 KB |
+| `kulisse-08.glb` | Laterne | Straßenmöbel | 3,72 × 11,56 × 2,30 | 336 | 90 KB | 15 KB |
+| `kulisse-09.glb` | Bank | Straßenmöbel | 5,80 × 3,93 × 2,22 | 180 | 79 KB | 14 KB |
+| `kulisse-10.glb` | Uferkran | Heilbronn | 12,60 × 16,60 × 4,40 | 400 | 93 KB | 15 KB |
+
+Erzeugt mit `node scripts/build-kulissen.mjs` (volle Fassung und je eine
+Generator-Seite `kulisse-XX-generator.html`). Die `-lod.glb` entsteht danach
+mit `gltf-transform` (WebP, Qualität 80, und Draco, `--encode-speed 5`). Die
+Geometrie bleibt dabei gleich, wie bei den Sockeln aus Welle G.
+
+Im Brett stehen 18 Instanzen (acht Typen doppelt, Rathaus und Kirchturm
+einmal) als zehn `InstancedMesh`, also zehn Zeichenaufrufe. Die Platzierung
+kommt aus `brettKulissen()` in `lib/familieparty/brett-layout.ts`. Die alten
+prozeduralen Klötze für Rathaus, Turm, Tresen und Backstein sind durch die
+GLB ersetzt; Bäume, Weinberge, Boote, Kisten und Treffpunkte bleiben.
+
 ## Inhalt der Assets
 
 Alle Modelle nutzen PBR-Metall/Rauheit mit selbst gezeichneten
@@ -261,7 +294,8 @@ Boden sind Hilfsmittel der Szene und werden nicht mit exportiert.
   Generator-Seiten; die SHA-256 der exportierten Datei stimmt mit der
   SHA-256 überein, die die Seite beim Selbsttest berechnet hat.
 - Alle vierzig Dateien bestehen `gltf-transform validate`.
-- `npm run assets:check` prüft alle 20 Paare auf GLB-Header, PBR-Metall/Rauheit,
-  WebP + Draco in der LOD-Fassung, gleiche Box und die Pflichtdateien der Welle F.
+- `npm run assets:check` prüft alle Paare auf GLB-Header, PBR-Metall/Rauheit,
+  WebP + Draco in der LOD-Fassung, gleiche Box und die Pflichtdateien der
+  Wellen F, G, H und I (zehn Kulissen, je ein Mesh und ein Material, 18 Platzierungen).
 - Jede LOD-Datei lässt sich wieder dekodieren (Draco + WebP) und hat
   danach dieselbe Box wie die volle Fassung.

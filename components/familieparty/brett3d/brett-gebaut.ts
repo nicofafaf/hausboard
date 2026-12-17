@@ -313,7 +313,7 @@ export function startTor(): { holz: THREE.BufferGeometry; messing: THREE.BufferG
   return { holz, messing };
 }
 
-/** Kulisse: Backstein, Türme, Weinberge, Boote, Bäume, Kisten. */
+/** Kulisse: Schleuse, Weinberge, Boote, Bäume, Kisten, Treffpunkte. */
 export function kulisse(): THREE.BufferGeometry {
   const teile: THREE.BufferGeometry[] = [];
 
@@ -322,29 +322,15 @@ export function kulisse(): THREE.BufferGeometry {
     const s = landmark.scale;
     const d = landmark.rotationY;
 
-    if (landmark.kind === "rathaus") {
-      teile.push(kasten(0.13 * s, 0.062 * s, 0.082 * s, x, y + 0.031 * s, z, d, "#7d4636"));
-      const dach = new THREE.ConeGeometry(0.086 * s, 0.05 * s, 4);
-      dach.rotateY(Math.PI / 4 + d);
-      dach.translate(x, y + 0.088 * s, z);
-      teile.push(faerbe(dach, "#5e3a30"));
-      teile.push(kasten(0.02 * s, 0.03 * s, 0.004 * s, x, y + 0.018 * s, z + 0.042 * s, d, "#2b2320"));
-      const uhr = new THREE.CylinderGeometry(0.009 * s, 0.009 * s, 0.004, 12);
-      uhr.rotateX(Math.PI / 2);
-      uhr.translate(x, y + 0.05 * s, z + 0.043 * s);
-      teile.push(faerbe(uhr, "#f2efe9"));
-    }
-
-    if (landmark.kind === "backstein") {
-      teile.push(kasten(0.1 * s, 0.075 * s, 0.07 * s, x, y + 0.0375 * s, z, d, "#74412f"));
-      teile.push(kasten(0.104 * s, 0.008 * s, 0.074 * s, x, y + 0.078 * s, z, d, "#8a5a40"));
-      teile.push(zylinder(0.008 * s, 0.01 * s, 0.075 * s, x + 0.03 * s, y + 0.11 * s, z, 8, "#5e3527"));
-    }
-
-    if (landmark.kind === "turm") {
-      teile.push(zylinder(0.017 * s, 0.023 * s, 0.09 * s, x, y + 0.045 * s, z, 10, "#8c8375"));
-      teile.push(zylinder(0.026 * s, 0.026 * s, 0.008 * s, x, y + 0.092 * s, z, 10, "#6f6656"));
-      teile.push(kegel(0.028 * s, 0.05 * s, x, y + 0.121 * s, z, 10, "#4f6b60"));
+    // Die alten Klötze für Rathaus, Turm, Tresen und Backstein ersetzt seit
+    // Welle I das Kulissen-Paket (GLB, InstancedMesh in BrettScene).
+    if (
+      landmark.kind === "rathaus" ||
+      landmark.kind === "turm" ||
+      landmark.kind === "tresen" ||
+      landmark.kind === "backstein"
+    ) {
+      continue;
     }
 
     if (landmark.kind === "schleuse") {
@@ -388,17 +374,6 @@ export function kulisse(): THREE.BufferGeometry {
           );
         }
       }
-    }
-
-    if (landmark.kind === "tresen") {
-      // Weindorf-Stand: Tresen, Markise, zwei Pfosten.
-      teile.push(kasten(0.1 * s, 0.026 * s, 0.044 * s, x, y + 0.013 * s, z, d, "#7a5a34"));
-      teile.push(kasten(0.104 * s, 0.005 * s, 0.048 * s, x, y + 0.027 * s, z, d, "#c9a227"));
-      for (const rand of [-1, 1]) {
-        teile.push(kasten(0.006 * s, 0.05 * s, 0.006 * s, x + rand * 0.042 * s, y + 0.05 * s, z - 0.018 * s, d, "#5a4632"));
-      }
-      teile.push(kasten(0.11 * s, 0.006 * s, 0.052 * s, x, y + 0.078 * s, z - 0.018 * s, d, "#8a4034"));
-      teile.push(kasten(0.106 * s, 0.008 * s, 0.006 * s, x, y + 0.07 * s, z + 0.008 * s, d, "#f2efe9"));
     }
 
     if (landmark.kind === "treffpunkt") {

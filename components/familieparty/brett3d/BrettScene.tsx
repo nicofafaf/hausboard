@@ -29,6 +29,7 @@ import {
 } from "./brett-gebaut";
 import { FIGUREN_IDS, kloneFigur, useFigurVorlage } from "./figuren-load";
 import { SOCKEL_IDS, feldSockelId, feldSymbolPfad, type SockelId } from "@/lib/familieparty/feld-symbole";
+import { KULISSEN_IDS, type KulissenId } from "@/lib/familieparty/brett-assets";
 
 /**
  * FamilieParty – die 3D-Bühne des Brettes.
@@ -556,6 +557,98 @@ function RepaintStand({ stand }: { stand: number }) {
     if (stand >= 0) invalidate();
   }, [stand, invalidate]);
   return null;
+}
+
+/**
+ * Welle I: zehn Kulissen-Typen (Gebäude, Marktstände, Straßenmöbel, Brunnen,
+ * Uferkran) als je ein InstancedMesh. Fehlt eine Datei, bleibt der Platz leer;
+ * die alte Sammel-Kulisse deckt Bäume, Weinberge und Boote weiter ab.
+ */
+function KulissenGruppe({
+  geladen,
+  kulissen,
+  shadows,
+}: {
+  geladen: ReturnType<typeof useBrettAsset>;
+  kulissen: BrettLayout["kulissen"];
+  shadows: boolean;
+}) {
+  const meshes = useRef<Array<THREE.InstancedMesh | null>>([]);
+
+  useEffect(() => {
+    const matrix = new THREE.Matrix4();
+    const position = new THREE.Vector3();
+    const quaternion = new THREE.Quaternion();
+    const up = new THREE.Vector3(0, 1, 0);
+    const scale = new THREE.Vector3();
+    kulissen.forEach((eintrag, index) => {
+      quaternion.setFromAxisAngle(up, eintrag.rotationY);
+      position.set(eintrag.x, eintrag.y, eintrag.z);
+      scale.setScalar(eintrag.scale);
+      matrix.compose(position, quaternion, scale);
+      for (const mesh of meshes.current) mesh?.setMatrixAt(index, matrix);
+    });
+    for (const mesh of meshes.current) {
+      if (!mesh) continue;
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    }
+  }, [kulissen, geladen]);
+
+  if (kulissen.length === 0) return null;
+  if (geladen.fallback === "silhouette" || geladen.submeshes.length === 0) return null;
+  return (
+    <>
+      {geladen.submeshes.map((sub, index) => (
+        <instancedMesh
+          key={index}
+          ref={(node) => {
+            meshes.current[index] = node;
+          }}
+          args={[undefined, undefined, kulissen.length]}
+          geometry={sub.geometry}
+          material={sub.material}
+          castShadow={shadows && geladen.asset.shadow}
+          frustumCulled
+        />
+      ))}
+    </>
+  );
+}
+
+function Kulissen({
+  profile,
+  shadows,
+  kulissen,
+}: {
+  profile: BrettProfile;
+  shadows: boolean;
+  kulissen: BrettLayout["kulissen"];
+}) {
+  const geladen: Record<KulissenId, ReturnType<typeof useBrettAsset>> = {
+    "kulisse-01": useBrettAsset("kulisse-01", profile),
+    "kulisse-02": useBrettAsset("kulisse-02", profile),
+    "kulisse-03": useBrettAsset("kulisse-03", profile),
+    "kulisse-04": useBrettAsset("kulisse-04", profile),
+    "kulisse-05": useBrettAsset("kulisse-05", profile),
+    "kulisse-06": useBrettAsset("kulisse-06", profile),
+    "kulisse-07": useBrettAsset("kulisse-07", profile),
+    "kulisse-08": useBrettAsset("kulisse-08", profile),
+    "kulisse-09": useBrettAsset("kulisse-09", profile),
+    "kulisse-10": useBrettAsset("kulisse-10", profile),
+  };
+  return (
+    <>
+      {KULISSEN_IDS.map((id) => (
+        <KulissenGruppe
+          key={id}
+          geladen={geladen[id]}
+          kulissen={kulissen.filter((eintrag) => eintrag.id === id)}
+          shadows={shadows}
+        />
+      ))}
+    </>
+  );
 }
 
 /** Starttor an Feld 1. */
@@ -1275,6 +1368,7 @@ function SceneContent({
         <Felder profile={profile} />
         <Starttor />
         <Kulisse profile={profile} shadows={shadows} landmarks={layout.landmarks} />
+        <Kulissen profile={profile} shadows={shadows} kulissen={layout.kulissen} />
         <Schleuse profile={profile} shadows={shadows} />
         <Figuren layout={layout} animating={animating} profile={profile} />
 

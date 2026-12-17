@@ -11,6 +11,7 @@
  * - PBR-Materialien mit Metall/Rauheit (Textur oder Faktoren)
  * - passende -lod.glb mit WebP und Draco, nicht mehr Dreiecken und gleicher Box
  * - die Pflichtdateien der Welle F (Fluss, Ufer, Weg, zwei Brücken, zwei Schilder)
+ * - Welle I: zehn Kulissen mit LOD, je ein Mesh und ein Material, und 18 Platzierungen
  */
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
@@ -31,6 +32,19 @@ const GATE_G = [
 ];
 
 const GATE_H = ["figur-01", "figur-02", "figur-03", "figur-04"];
+
+const GATE_I = [
+  "kulisse-01",
+  "kulisse-02",
+  "kulisse-03",
+  "kulisse-04",
+  "kulisse-05",
+  "kulisse-06",
+  "kulisse-07",
+  "kulisse-08",
+  "kulisse-09",
+  "kulisse-10",
+];
 
 const GATE_F = [
   "fluss",
@@ -195,6 +209,37 @@ for (const slug of GATE_H) {
     errors.push(`Welle H: ${slug}-generator.html fehlt`);
   }
 }
+
+for (const slug of GATE_I) {
+  for (const suffix of ["", "-lod"]) {
+    const file = `${slug}${suffix}.glb`;
+    const filePath = path.join(DIR, file);
+    if (!existsSync(filePath)) {
+      errors.push(`Welle I: ${file} fehlt`);
+      continue;
+    }
+    try {
+      const parsed = parseGlb(filePath);
+      const s = stats(parsed.json);
+      if (s.meshes !== 1) errors.push(`Welle I: ${file} hat ${s.meshes} Meshes statt 1`);
+      if (s.materials !== 1) errors.push(`Welle I: ${file} hat ${s.materials} Materialien statt 1`);
+      if (s.triangles > 1000) errors.push(`Welle I: ${file} hat ${s.triangles} Dreiecke (Grenze 1000)`);
+      if (s.min[1] < -0.05) errors.push(`Welle I: ${file} steht unter y = 0 (${s.min[1].toFixed(2)})`);
+    } catch (error) {
+      errors.push(`Welle I: ${file}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  if (!existsSync(path.join(DIR, `${slug}-generator.html`))) {
+    errors.push(`Welle I: ${slug}-generator.html fehlt`);
+  }
+}
+
+/* Welle-I-Budget: zehn Typen, 18 Instanzen, 18 Zeichenaufrufe mit je einem Material. */
+const b = readFileSync(path.join(ROOT, "lib", "familieparty", "brett-layout.ts"), "utf8");
+const kulissenBloecke = b.match(/"kulisse-\d{2}",/g) ?? [];
+if (kulissenBloecke.length < 18) errors.push(`Welle I: nur ${kulissenBloecke.length} Kulissen-Platzierungen`);
+const kulissenTypen = new Set(kulissenBloecke);
+if (kulissenTypen.size !== 10) errors.push(`Welle I: ${kulissenTypen.size} Kulissen-Typen statt 10`);
 
 console.log(`FamilieParty 3D-Assets: ${files.length} volle Dateien, ${files.length} LOD-Dateien`);
 for (const line of lines) console.log(`  ${line}`);
