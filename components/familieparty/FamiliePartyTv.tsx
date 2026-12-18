@@ -26,6 +26,7 @@ import { Z05Duell } from "./zustand/Z05Duell";
 import { Z07Schluessel } from "./zustand/Z07Schluessel";
 import { Z08Podest } from "./zustand/Z08Podest";
 import { Z10SpielErklaerung } from "./zustand/Z10SpielErklaerung";
+import { WertLadung, useWertLadung } from "./zustand/WertLadung";
 import { kategorieVon } from "@/lib/familieparty/minigames/kategorien";
 import { MinispielErgebnis, Rundenstart, Zwischenstand } from "./tvstage/Ablauf";
 import HeilbronnStage from "./HeilbronnStage";
@@ -1024,6 +1025,12 @@ function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
     keys: sichtbar(totalKeys(fp.keys[row.playerId]), keyDelta, row.playerId),
     stars: fp.sterne[row.playerId] ?? 0,
   }));
+  const coinsSum = Object.values(fp.coins).reduce((summe, wert) => summe + wert, 0);
+  const keysSum = Object.values(fp.keys).reduce(
+    (summe, wert) => summe + totalKeys(wert),
+    0,
+  );
+  const ladungen = useWertLadung(coinsSum, keysSum);
   return (
     <section className="fp-hud" aria-label="Spielerleiste">
       <ol
@@ -1061,6 +1068,13 @@ function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
           );
         })}
       </ol>
+      {ladungen.length > 0 ? (
+        <div className="fp-wertladung__leiste" aria-label="Taler- und Schlüssel-Ladung">
+          {ladungen.map((eintrag) => (
+            <WertLadung key={eintrag.art} art={eintrag.art} delta={eintrag.delta} />
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -1492,9 +1506,18 @@ export default function FamiliePartyTv({
       {room.phase === "finale" && fp.finale ? <FinaleStage fp={fp} now={room.now} /> : null}
       {room.phase === "ergebnis" ? <ResultStage fp={fp} room={room} /> : null}
       {fp.lastField && fp.lastField.keyDelta > 0 && room.phase === "feld" ? (
-        <div className="fp-z-overlay fp-z-overlay--schluessel" aria-live="polite">
-          <Z07Schluessel variante="golden" menge={fp.lastField.keyDelta} />
-        </div>
+        <>
+          <div className="fp-z-overlay fp-z-overlay--schluessel" aria-live="polite">
+            <Z07Schluessel variante="golden" menge={fp.lastField.keyDelta} />
+          </div>
+          <div className="fp-wertladung__leiste">
+            <WertLadung
+              art="schluessel"
+              delta={fp.lastField.keyDelta}
+              text={`Schlüssel +${fp.lastField.keyDelta}`}
+            />
+          </div>
+        </>
       ) : null}
       {room.phase === "ergebnis" ? <EndBonusStage fp={fp} now={room.now} /> : null}
 

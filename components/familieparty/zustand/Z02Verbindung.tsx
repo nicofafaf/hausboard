@@ -45,13 +45,37 @@ export function Z02Verbindung({
       aria-describedby="z02-text"
       data-screen="Z-02"
     >
-      <img
+      {/* Inline statt <img>: der Schirm erscheint erst, wenn das Netz weg ist.
+          Ein nachgeladenes SVG käme dann nicht mehr an (Cache max-age=0). */}
+      <svg
         className={styles.verbindung__symbol}
-        src="/assets/familieparty/zustand/kabel-getrennt.svg"
-        alt="Kabel getrennt"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 256 256"
         width={256}
         height={256}
-      />
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        role="img"
+        aria-label="Kabel getrennt"
+      >
+        <g data-motif="kabel-getrennt">
+          <path d="M12 92 C58 92 70 120 104 120" stroke="#9aa3ad" strokeWidth="7" />
+          <path d="M12 92 C58 92 70 120 104 120" stroke="#f2efe9" strokeWidth="2.5" />
+          <rect x="102" y="98" width="30" height="44" rx="8" fill="#0b0d10" stroke="#c9a227" strokeWidth="6" />
+          <path d="M112 120 H124" stroke="#c9a227" strokeWidth="5" />
+          <path d="M244 164 C198 164 186 136 152 136" stroke="#9aa3ad" strokeWidth="7" />
+          <path d="M244 164 C198 164 186 136 152 136" stroke="#f2efe9" strokeWidth="2.5" />
+          <rect x="124" y="114" width="30" height="44" rx="8" fill="#0b0d10" stroke="#c9a227" strokeWidth="6" />
+          <path d="M132 136 H144" stroke="#c9a227" strokeWidth="5" />
+          <path d="M128 74 V92" stroke="#c9a227" strokeWidth="5" strokeDasharray="6 10" />
+          <path d="M128 164 V182" stroke="#c9a227" strokeWidth="5" strokeDasharray="6 10" />
+          <path d="M112 68 L120 84" stroke="#9aa3ad" strokeWidth="4" />
+          <path d="M146 172 L154 188" stroke="#9aa3ad" strokeWidth="4" />
+          <circle cx="128" cy="128" r="7" stroke="#9aa3ad" strokeWidth="3" />
+        </g>
+        <desc>Kabel getrennt: zwei Stecker mit Abstand, dazwischen eine unterbrochene Linie.</desc>
+      </svg>
       <p className={styles.kicker}>Verbindung verloren</p>
       <h1 className={styles.verbindung__titel} id="z02-titel">
         Die Verbindung ist weg

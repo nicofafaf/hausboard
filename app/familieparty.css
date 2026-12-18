@@ -828,7 +828,7 @@
   overflow: hidden;
 }
 
-.fp-field--q-neckarsulm-mitte { border-left-color: #c8a97e; }
+.fp-field--q-neckarsulm-mitte { border-left-color: #c9a227; }
 .fp-field--q-neckarsulm-sued { border-left-color: #6e7f78; }
 .fp-field--q-heilbronn { border-left-color: #a8503c; }
 .fp-field--q-boeckingen { border-left-color: #4d6a78; }
@@ -3048,8 +3048,8 @@
 .fp-practice {
   min-height: 100vh;
   padding: 28px clamp(16px, 4vw, 56px) 48px;
-  color: var(--fp-ink, #f8f4ea);
-  background: var(--fp-night, #101a24);
+  color: var(--fp-ink, #f2efe9);
+  background: var(--fp-night, #0b0d10);
 }
 
 .fp-practice__head {
@@ -3073,7 +3073,7 @@
 
 .fp-practice__kicker {
   margin: 0;
-  color: var(--fp-gold, #f3c969);
+  color: var(--fp-gold, #c9a227);
   font-size: 16px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -3113,7 +3113,7 @@
 
 .fp-practice__games a.is-current,
 .fp-practice__switch button.is-current {
-  border-color: var(--fp-gold, #f3c969);
+  border-color: var(--fp-gold, #c9a227);
   background: rgba(243, 201, 105, 0.18);
   font-weight: 800;
 }
@@ -3159,7 +3159,7 @@
 
 .fp-practice__detail {
   margin: 0 0 18px;
-  color: var(--fp-gold, #f3c969);
+  color: var(--fp-gold, #c9a227);
   font-weight: 700;
 }
 
@@ -3200,7 +3200,7 @@
   padding: 12px 16px;
   border: 1px dashed rgba(243, 201, 105, 0.45);
   border-radius: 16px;
-  color: var(--fp-gold, #f3c969);
+  color: var(--fp-gold, #c9a227);
 }
 
 .fp-practice__handshape {
@@ -3227,8 +3227,8 @@
 .fp-practice__goal {
   margin: 14px 2px 0;
   padding: 12px 14px;
-  border-left: 3px solid var(--fp-gold, #f3c969);
-  color: var(--fp-ink, #f8f4ea);
+  border-left: 3px solid var(--fp-gold, #c9a227);
+  color: var(--fp-ink, #f2efe9);
   font-weight: 700;
 }
 
@@ -3255,7 +3255,7 @@
 }
 
 .fp-practice__phonebar strong {
-  color: var(--fp-ink, #f8f4ea);
+  color: var(--fp-ink, #f2efe9);
 }
 
 .fp-practice__task {
@@ -3267,7 +3267,7 @@
 .fp-practice__status {
   min-height: 48px;
   margin: 4px 0 14px;
-  color: var(--fp-gold, #f3c969);
+  color: var(--fp-gold, #c9a227);
 }
 
 .fp-practice__controls {
@@ -5618,7 +5618,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* "safe center": mittig, solange es passt; bei 720p-Höhe beginnt der
+     Inhalt oben, statt unter den Bildschirmrand zu rutschen. */
+  justify-content: safe center;
   gap: clamp(8px, 1.4vh, 18px);
   padding: clamp(16px, 3vw, 48px);
   overflow: auto;
@@ -6792,7 +6794,7 @@ nextjs-portal {
   gap: 12px;
   align-items: flex-end;
   padding-top: 20px;
-  border-bottom: 4px solid #c8a97e;
+  border-bottom: 4px solid #c9a227;
 }
 
 .hb-water__tank {
@@ -7129,7 +7131,7 @@ nextjs-portal {
   bottom: 0;
   width: 12%;
   height: 100%;
-  border: 4px solid #c8a97e;
+  border: 4px solid #c9a227;
   border-bottom: 0;
   background: repeating-linear-gradient(0deg, rgba(200, 169, 126, 0.45) 0 12px, transparent 12px 24px);
   transform-origin: bottom;
@@ -8031,4 +8033,28 @@ body:has(.fp-tv) {
   bottom: 16px;
   z-index: 2;
   width: min(340px, 46%);
+}
+
+
+/* Taler-/Schlüssel-Ladung in laufender Sitzung (Welle K-Stil). */
+.fp-wertladung__leiste {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 95;
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+  pointer-events: none;
+}
+
+.fp-pad__ladungen {
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  z-index: 60;
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+  pointer-events: none;
 }

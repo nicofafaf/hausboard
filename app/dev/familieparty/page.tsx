@@ -9,8 +9,11 @@ import type { FamiliePartyRoom } from "@/lib/games/types";
 import { addPlayer, getRoom, mutateRoom, openRoom, startGame } from "@/lib/games/runtime";
 import { EREIGNIS_KARTEN } from "@/lib/familieparty/ereignis-karten";
 import {
+  buyFamiliePartyItem,
   chooseFamiliePartyJunction,
   decideFamiliePartyZoll,
+  useFamiliePartyItem,
+
   familiePartyFinaleRanking,
   playHandCard,
   resolveFamiliePartyField,
@@ -79,6 +82,41 @@ async function devHandAction(input: {
   return fehler ? { ok: false, error: fehler } : { ok: true };
 }
 
+async function devKaufAction(formData: FormData): Promise<void> {
+  "use server";
+  const code = String(formData.get("code") ?? "");
+  const item = String(formData.get("item") ?? "");
+  mutateRoom(code, (room) => {
+    if (room.game !== "familieparty") return room;
+    try {
+      return buyFamiliePartyItem(room, "p:ada", item, Date.now());
+    } catch {
+      return room;
+    }
+  });
+}
+
+async function devItemAction(formData: FormData): Promise<void> {
+  "use server";
+  const code = String(formData.get("code") ?? "");
+  const item = String(formData.get("item") ?? "");
+  const value = Number(formData.get("value"));
+  const route = String(formData.get("route") ?? "") === "main" ? "main" : "shortcut";
+  mutateRoom(code, (room) => {
+    if (room.game !== "familieparty") return room;
+    try {
+      return useFamiliePartyItem(room, "p:ada", item, Date.now(), {
+        ...(Number.isFinite(value) && value > 0 ? { value } : {}),
+        targetId: String(formData.get("target") ?? "") || undefined,
+        text: String(formData.get("text") ?? ""),
+        route,
+      });
+    } catch {
+      return room;
+    }
+  });
+}
+
 function dieRandom(die: number): () => number {
   return () => (die - 0.5) / 6;
 }
@@ -133,6 +171,33 @@ export default async function DevFamiliePartyPage({
       mutateRoom(code, (current) => {
         const fp = current as FamiliePartyRoom;
         try {
+          if (aktion === "shop") {
+            // Ada am Shopfeld, eigener Zug, genug Taler für einen Kauf.
+            const next = structuredClone(fp);
+            const shopFeld = CITY_FIELDS.find((feld) => feld.effect === "shop");
+            const adaIndex = Math.max(
+              0,
+              next.players.findIndex((player) => player.id === "p:ada"),
+            );
+            next.turnIndex = adaIndex;
+            if (shopFeld) next.positions["p:ada"] = shopFeld.id;
+            next.phase = "wurf";
+            next.phaseAt = 0;
+            next.turnEndsAt = 0;
+            next.turnStartedAt = 0;
+            next.nextAt = null;
+            next.junction = null;
+            next.minigame = null;
+            next.duel = null;
+            next.zoll = null;
+            next.encounter = null;
+            next.lastField = null;
+            next.lastMove = null;
+            next.lastRoll = null;
+            next.coins["p:ada"] = 20;
+            next.lastShopRound = {};
+            return next;
+          }
           if (aktion === "runde") {
             // Rundenwechsel für den Beleg: Runde hochzählen, Zugperson bleibt.
             const next = structuredClone(fp);
@@ -439,6 +504,8 @@ export default async function DevFamiliePartyPage({
         initial={publicRoom(frisch, "play", now, me)}
         meId={me}
         handAction={devHandAction}
+        buyAction={devKaufAction}
+        useItemAction={devItemAction}
       />
     );
   }
@@ -449,6 +516,7 @@ export default async function DevFamiliePartyPage({
       <div>
         <p style={{ display: "flex", gap: 10, flexWrap: "wrap", fontSize: 16 }}>
           <Link href="?a=roll">würfeln</Link>
+          <Link href="?a=shop">Shop (Ada)</Link>
           <Link href="?a=field">Feld</Link>
           <Link href="?a=junction">Weg</Link>
           <Link href="?a=aussetzen">Aussetzen</Link>
@@ -481,6 +549,8 @@ export default async function DevFamiliePartyPage({
           code={code}
           zollAction={familiepartyTvZollAction}
           handAction={devHandAction}
+          buyAction={devKaufAction}
+          useItemAction={devItemAction}
         />
       </div>
     </main>

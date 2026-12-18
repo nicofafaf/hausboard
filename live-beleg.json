@@ -1,0 +1,320 @@
+{
+  "basis": "http://127.0.0.1:3017",
+  "werkzeug": "Playwright/Chromium 159.0.8154.6, headless",
+  "zScreens": [
+    {
+      "id": "Z-01",
+      "name": "Laden",
+      "sichtbar": true,
+      "wartezeitMs": 886,
+      "screenshot": "screenshots/politur-2/z-01-laden-tv.png",
+      "ort": "/familieparty/spiel/sofort (echter Klick, POST 700 ms verzögert)",
+      "ariaLabel": "Sofortspiel: Der Raum wird geöffnet.",
+      "text": "HausBoard · PartyspielSofortspielDer Raum wird geöffnet.40 % geladen"
+    },
+    {
+      "id": "Z-03",
+      "name": "Rundenstart",
+      "sichtbar": true,
+      "wartezeitMs": 425,
+      "screenshot": "z-03-rundenstart-tv",
+      "ariaLabel": "Runde 1 von 7, Neckarsulm Mitte",
+      "text": "RundwechselNeckarsulm MitteRunde 1 von 7Ada ist dran · Schlüssel, Position und Taler zählen.",
+      "breite": 884,
+      "hoehe": 447
+    },
+    {
+      "id": "Z-06",
+      "name": "Shop",
+      "sichtbar": true,
+      "wartezeitMs": 453,
+      "screenshot": "screenshots/politur-2/pad-390x844-shop.png",
+      "ariaLabel": "Shop-Theke mit fünf Auslagen",
+      "text": "Weindorf · Theke20 TalerFahrkarteBewegung ohne Wurf5 TalerKaufenTaschenlampeNachtsicht und nächste Abkürzung5 TalerKaufenGlückswürfelWurf 1 bis 10 wählbar8 TalerKaufenFunkgerätEine",
+      "breite": 304,
+      "hoehe": 1563,
+      "hinweis": "Am 1280×720-TV per CSS ausgeblendet; im Pad sichtbar.",
+      "ort": "Pad 390×844, Shop-Drawer geöffnet (gleicher Raum)"
+    },
+    {
+      "id": "Z-02",
+      "name": "Verbindung",
+      "sichtbar": true,
+      "wartezeitMs": 524,
+      "screenshot": "screenshots/politur-2/z-02-verbindung-tv.png",
+      "ariaLabel": null,
+      "text": "Kabel getrennt: zwei Stecker mit Abstand, dazwischen eine unterbrochene Linie.Verbindung verlorenDie Verbindung ist wegDie Runde läuft weiter. Neuer Versuch in 12Sekunden. Oder du "
+    },
+    {
+      "id": "Z-04",
+      "name": "Zugankündigung",
+      "sichtbar": true,
+      "wartezeitMs": 855,
+      "screenshot": "z-04-zugankuendigung-tv",
+      "ariaLabel": "Ada ist dran: 3 Felder vorwärts",
+      "text": "AAdazieht 3 Felder · vorwärts",
+      "breite": 834,
+      "hoehe": 111
+    },
+    {
+      "id": "Z-05",
+      "name": "Duell",
+      "sichtbar": true,
+      "wartezeitMs": 391,
+      "screenshot": "z-05-duell-tv",
+      "ariaLabel": "Duell: Ada gegen Bo",
+      "text": "AAdaVSBBoRunde 1",
+      "breite": 1203,
+      "hoehe": 272
+    },
+    {
+      "id": "Z-07",
+      "name": "Schlüssel",
+      "sichtbar": true,
+      "wartezeitMs": 391,
+      "screenshot": "screenshots/politur-2/z-07-schluessel-tv.png",
+      "ariaLabel": "Goldener Schlüssel: 1 Schlüssel gefunden",
+      "text": "SchlüsselfundGoldener Schlüssel+1 Schlüssel · zählt fürs Finale",
+      "breite": 1280,
+      "hoehe": 720
+    },
+    {
+      "id": "Z-08",
+      "name": "Podest",
+      "sichtbar": true,
+      "wartezeitMs": 80,
+      "screenshot": "z-08-podest-tv",
+      "ariaLabel": "Sieger-Podest mit vier Plätzen",
+      "text": "Siegerehrung · Schleuse HorkheimAda gewinntSchleuse Horkheim: Ada gewinnt.2.Bo1 Punkt18 Taler0 Sterne1.Ada2 Punkte20 Taler0 Sterne3.Cy1 Punkt16 Taler0 Sterne4.Di1 Punkt14 Taler0 St",
+      "breite": 1182,
+      "hoehe": 688
+    },
+    {
+      "id": "Z-10",
+      "name": "Spiel-Erklärung",
+      "sichtbar": true,
+      "wartezeitMs": 135,
+      "screenshot": "z-10-spielerklaerung-tv",
+      "ariaLabel": "So geht Glocken-Takt: Sechzehn Schläge im Muster. Perfekte und gute Schläge bringen Punkte.",
+      "text": "So geht · Glocken-TaktGlocken-TaktSechzehn Schläge im Muster. Perfekte und gute Schläge bringen Punkte.",
+      "breite": 1280,
+      "hoehe": 720,
+      "spiel": null
+    },
+    {
+      "id": "Z-09",
+      "name": "Silhouette (ohne WebGL)",
+      "sichtbar": true,
+      "wartezeitMs": 9,
+      "screenshot": "z-09-silhouette-tv",
+      "ariaLabel": "Ersatzbilder: Figur, Würfel, Taler",
+      "text": "Modell nicht geladen · Ersatzbild aktivFigurWürfelTaler",
+      "breite": 340,
+      "hoehe": 467,
+      "bedingung": "WebGL in der Seite deaktiviert (2D-Ersatzbild ohne WebGL)"
+    }
+  ],
+  "handy": {
+    "viewport": {
+      "breite": 390,
+      "hoehe": 844
+    },
+    "raum": "016626",
+    "coinsVorher": "20 Taler",
+    "coinsNachher": "15 Taler",
+    "shopOffen": true,
+    "overflow": {
+      "vorher": {
+        "innerWidth": 390,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "bodyScrollWidth": 390,
+        "ueberlauf": false
+      },
+      "shop": {
+        "innerWidth": 390,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "bodyScrollWidth": 390,
+        "ueberlauf": false
+      },
+      "nachKauf": {
+        "innerWidth": 390,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "bodyScrollWidth": 390,
+        "ueberlauf": false
+      },
+      "ende": {
+        "innerWidth": 390,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "bodyScrollWidth": 390,
+        "ueberlauf": false
+      }
+    },
+    "talerLadung": {
+      "sichtbar": true,
+      "msBisSichtbar": 81,
+      "dauerMs": 747,
+      "text": "Taler −5",
+      "delta": "-5",
+      "breite": 136,
+      "hoehe": 58,
+      "fontSize": "18px"
+    },
+    "gepaeck": {
+      "zusammenfassung": "Gepäck 1/3",
+      "offen": true,
+      "fahrkarteSichtbar": true
+    },
+    "einsetzen": {
+      "geklickt": true,
+      "fehler": null,
+      "bagDanach": "Gepäck 0/3",
+      "coinsDanach": "15 Taler"
+    },
+    "screenshot": [
+      "screenshots/politur-2/pad-390x844-vorher.png",
+      "screenshots/politur-2/pad-390x844-shop.png",
+      "screenshots/politur-2/pad-390x844-taler-ladung.png",
+      "screenshots/politur-2/pad-390x844-nach-kauf.png",
+      "screenshots/politur-2/pad-390x844-nach-gepaeck.png"
+    ]
+  },
+  "seitenfehler": [],
+  "consoleFehler": [
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 2. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "z09",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "z09",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 1. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    },
+    {
+      "seite": "pad",
+      "text": "Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216."
+    },
+    {
+      "seite": "tv",
+      "text": "THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index 2. All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."
+    }
+  ],
+  "api500": [
+    {
+      "seite": "tv",
+      "status": 500,
+      "url": "http://127.0.0.1:3017/api/spiele/665309/events?view=tv"
+    },
+    {
+      "seite": "tv",
+      "status": 500,
+      "url": "http://127.0.0.1:3017/api/spiele/665309/state?view=tv"
+    }
+  ],
+  "screenshots": [
+    "screenshots/politur-2/z-01-laden-tv.png",
+    "screenshots/politur-2/z-03-rundenstart-tv.png",
+    "screenshots/politur-2/z-02-verbindung-tv.png",
+    "screenshots/politur-2/z-04-zugankuendigung-tv.png",
+    "screenshots/politur-2/z-05-duell-tv.png",
+    "screenshots/politur-2/z-07-schluessel-tv.png",
+    "screenshots/politur-2/z-08-podest-tv.png",
+    "screenshots/politur-2/z-10-spielerklaerung-tv.png",
+    "screenshots/politur-2/tv-live-4spieler.png",
+    "screenshots/politur-2/z-09-silhouette-tv.png",
+    "screenshots/politur-2/pad-390x844-vorher.png",
+    "screenshots/politur-2/pad-390x844-shop.png",
+    "screenshots/politur-2/pad-390x844-taler-ladung.png",
+    "screenshots/politur-2/pad-390x844-nach-kauf.png",
+    "screenshots/politur-2/pad-390x844-nach-gepaeck.png"
+  ],
+  "raum": "665309",
+  "raum2": "510880",
+  "spielerAufTv": [
+    "Ada",
+    "Bo",
+    "Cy",
+    "Di"
+  ],
+  "schluesselLadung": {
+    "text": "Schlüssel +1",
+    "delta": "1",
+    "breite": 267,
+    "hoehe": 84
+  },
+  "failedRequests": [],
+  "zusammenfassung": {
+    "zScreensGesehen": [
+      "Z-01",
+      "Z-03",
+      "Z-06",
+      "Z-02",
+      "Z-04",
+      "Z-05",
+      "Z-07",
+      "Z-08",
+      "Z-10",
+      "Z-09"
+    ],
+    "zScreensVollstaendig": true,
+    "seitenfehler": 0,
+    "consoleFehler": 17,
+    "api500": 2,
+    "handyOhneUeberlauf": true,
+    "talerLadungSichtbar": true
+  }
+}

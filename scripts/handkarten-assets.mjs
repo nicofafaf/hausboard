@@ -26,7 +26,7 @@ const FARBEN = {
   "taler-nehmen": "#e08a6a",
   position: "#8fb8f0",
   schutz: "#a6d48c",
-  zoll: "#c8a97e",
+  zoll: "#c9a227",
   "extra-wurf": "#d8a6f0",
 };
 
@@ -56,12 +56,12 @@ function glyph(card) {
 function build(card) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="${esc(card.name)}">
   <rect width="128" height="128" rx="14" fill="#0f1620"/>
-  <rect x="3" y="3" width="122" height="122" rx="11" fill="none" stroke="${FARBEN[card.wirkung] ?? "#c8a97e"}" stroke-width="3"/>
-  <rect x="14" y="14" width="100" height="4" rx="2" fill="${FARBEN[card.wirkung] ?? "#c8a97e"}"/>
-  <text x="64" y="30" text-anchor="middle" font-family="${SANS}" font-size="9" letter-spacing="1.2" fill="#c8a97e">AKTIONSKARTE</text>
+  <rect x="3" y="3" width="122" height="122" rx="11" fill="none" stroke="${FARBEN[card.wirkung] ?? "#c9a227"}" stroke-width="3"/>
+  <rect x="14" y="14" width="100" height="4" rx="2" fill="${FARBEN[card.wirkung] ?? "#c9a227"}"/>
+  <text x="64" y="30" text-anchor="middle" font-family="${SANS}" font-size="9" letter-spacing="1.2" fill="#c9a227">AKTIONSKARTE</text>
   ${glyph(card)}
   <text x="64" y="100" text-anchor="middle" font-family="${SERIF}" font-size="12" fill="#f4ead6">${esc(card.name)}</text>
-  <circle cx="104" cy="112" r="11" fill="#1b2634" stroke="#c8a97e" stroke-width="2"/>
+  <circle cx="104" cy="112" r="11" fill="#1b2634" stroke="#c9a227" stroke-width="2"/>
   <text x="104" y="116" text-anchor="middle" font-family="${SANS}" font-size="11" font-weight="700" fill="#f0c36a">${card.kosten}</text>
   <text x="16" y="116" font-family="${SANS}" font-size="8" fill="#a9b6c4">${card.zeit === "vorwurf" ? "VOR DEM WURF" : "NACH DEM WURF"}</text>
 </svg>

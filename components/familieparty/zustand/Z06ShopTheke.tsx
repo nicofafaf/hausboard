@@ -29,12 +29,15 @@ export function Z06ShopTheke({
   coins,
   buy = null,
   onDemoKauf,
+  buyAction,
 }: {
   items: readonly ThekeWare[];
   coins: number;
   buy?: ThekeKauf | null;
   /** Nur für den Styleguide: löst die Kauf-Animation ohne Server aus. */
   onDemoKauf?: (id: string) => void;
+  /** Dev-Route: Kauf ohne Anmeldung. */
+  buyAction?: (formData: FormData) => void | Promise<void>;
 }) {
   const [gekauft, setGekauft] = useState<string | null>(null);
   const auslagen = items.slice(0, 5);
@@ -85,7 +88,7 @@ export function Z06ShopTheke({
                 </button>
               ) : buy ? (
                 <form
-                  action={familiepartyBuyAction}
+                  action={buyAction ?? familiepartyBuyAction}
                   onSubmit={() => setGekauft(item.id)}
                 >
                   <input type="hidden" name="code" value={buy.code} />

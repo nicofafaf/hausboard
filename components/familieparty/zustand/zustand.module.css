@@ -867,11 +867,16 @@
   display: grid;
   place-items: center;
   width: clamp(180px, 26vw, 340px);
+  /* Feste Höhe: ein Prozent-Canvas in einer Aspect-Ratio-Zelle wächst in
+     Chromium sonst auf die vielfache Höhe und schiebt Text aus dem Bild. */
+  height: clamp(180px, 26vw, 340px);
   aspect-ratio: 1;
   perspective: 900px;
 }
 
 .schluessel__svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   animation: schluesselDreht 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -879,6 +884,8 @@
 }
 
 .schluessel__canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
@@ -1359,6 +1366,82 @@
   }
 }
 
+/* --- Taler-/Schlüssel-Ladung (laufende Sitzung) ----------------------- */
+
+.wertladung {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 6px;
+  width: max-content;
+  max-width: 100%;
+  padding: 10px 18px 12px;
+  border: 2px solid #c9a227;
+  border-radius: 14px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-family: var(--font-body, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.wertladungPad {
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 8px;
+  padding: 6px 10px 8px;
+  border-radius: 10px;
+  font-size: 18px;
+}
+
+.wertladung__icon {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.wertladungPad .wertladung__icon {
+  width: 28px;
+  height: 28px;
+}
+
+.wertladung__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wertladung__balken {
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.14);
+}
+
+.wertladungPad .wertladung__balken {
+  height: 6px;
+}
+
+.wertladung__balken span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8f7448, #c9a227 60%, #e6d3ae);
+  transform-origin: left center;
+  animation: wertladungBalken 900ms linear both;
+}
+
+@keyframes wertladungBalken {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 /* --- Schmale Ansichten (Handy 390 px) -------------------------------- */
 
 @media (max-width: 720px) {
@@ -1475,6 +1558,18 @@
   .podest__platz.isDritter,
   .podest__platz.isVierter {
     margin-bottom: 0;
+  }
+
+  .wertladung {
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: 8px;
+    padding: 6px 10px 8px;
+    font-size: 18px;
+  }
+
+  .wertladung__icon {
+    width: 28px;
+    height: 28px;
   }
 }
 

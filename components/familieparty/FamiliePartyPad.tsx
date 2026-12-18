@@ -40,6 +40,7 @@ import PhotoFrame from "./PhotoFrame";
 import FeedbackSchalter from "./FeedbackSchalter";
 import { useFeedback, useVibration } from "./useFeedback";
 import { boardJunctionName, boardOutgoingEdges } from "@/lib/familieparty/board-graph";
+import { WertLadung, useWertLadung } from "./zustand/WertLadung";
 
 interface Props {
   room: PublicRoom;
@@ -56,6 +57,10 @@ interface Props {
   }) => Promise<{ ok: boolean; error?: string }>;
   /** Nur für die Dev-Route ohne Anmeldung: kein Ping (der würde weiterleiten). */
   duellPing?: boolean;
+  /** Nur für die Dev-Route: Kauf ohne Anmeldung. */
+  buyAction?: (formData: FormData) => void | Promise<void>;
+  /** Nur für die Dev-Route: Gegenstand nutzen ohne Anmeldung. */
+  useItemAction?: (formData: FormData) => void | Promise<void>;
 }
 
 function keyText(keys: FamiliePartyKeys | undefined): string {
@@ -952,12 +957,14 @@ function InventoryPanel({
   meId,
   code,
   disabled,
+  useItemAction,
 }: {
   fp: PublicFamiliePartyState;
   room: PublicRoom;
   meId: string;
   code: string;
   disabled: boolean;
+  useItemAction?: (formData: FormData) => void | Promise<void>;
 }) {
   const items = fp.inventory[meId] ?? [];
   const targets = room.players.filter((player) => player.id !== meId);
@@ -977,7 +984,7 @@ function InventoryPanel({
                 <small>{fp.shop.find((item) => item.id === id)?.effect ?? ""}</small>
               </div>
               {id === "glueckswuerfel" ? (
-                <form action={familiepartyUseItemAction} className="fp-pad__itemform">
+                <form action={useItemAction ?? familiepartyUseItemAction} className="fp-pad__itemform">
                   <input type="hidden" name="code" value={code} />
                   <input type="hidden" name="item" value={id} />
                   <label>
@@ -995,7 +1002,7 @@ function InventoryPanel({
                   </button>
                 </form>
               ) : id === "funkgeraet" ? (
-                <form action={familiepartyUseItemAction} className="fp-pad__itemform">
+                <form action={useItemAction ?? familiepartyUseItemAction} className="fp-pad__itemform">
                   <input type="hidden" name="code" value={code} />
                   <input type="hidden" name="item" value={id} />
                   <label>
@@ -1017,7 +1024,7 @@ function InventoryPanel({
                   </button>
                 </form>
               ) : id === "stadtplan" ? (
-                <form action={familiepartyUseItemAction} className="fp-pad__itemform">
+                <form action={useItemAction ?? familiepartyUseItemAction} className="fp-pad__itemform">
                   <input type="hidden" name="code" value={code} />
                   <input type="hidden" name="item" value={id} />
                   <label>
@@ -1032,7 +1039,7 @@ function InventoryPanel({
                   </button>
                 </form>
               ) : (
-                <form action={familiepartyUseItemAction} className="fp-pad__itemform">
+                <form action={useItemAction ?? familiepartyUseItemAction} className="fp-pad__itemform">
                   <input type="hidden" name="code" value={code} />
                   <input type="hidden" name="item" value={id} />
                   <button type="submit" className="btn btn--quiet" disabled={disabled}>
@@ -1053,11 +1060,13 @@ function ShopPanel({
   code,
   meId,
   disabled,
+  buyAction,
 }: {
   fp: PublicFamiliePartyState;
   code: string;
   meId: string;
   disabled: boolean;
+  buyAction?: (formData: FormData) => void | Promise<void>;
 }) {
   const coins = fp.coins[meId] ?? 0;
   const count = (fp.inventory[meId] ?? []).length;
@@ -1081,6 +1090,7 @@ function ShopPanel({
           disabled,
           lockReason: fp.shopLockReason,
         }}
+        buyAction={buyAction}
       />
     </details>
   );
@@ -1179,6 +1189,8 @@ export default function FamiliePartyPad({
   zollAction = familiepartyZollAction,
   handAction,
   duellPing = true,
+  buyAction,
+  useItemAction,
 }: Props) {
   const fp = room.familieparty;
   const finalClock = useClock(
@@ -1189,6 +1201,7 @@ export default function FamiliePartyPad({
   const { prefs, bereit, setTon, setBewegung } = useFeedback("pad");
   // Vibration nur, wo der Browser sie erlaubt; sonst bleibt es still.
   const vibration = useVibration(fp, meId, prefs.bewegung);
+  const ladungen = useWertLadung(fp?.coins[meId] ?? 0, total(fp?.keys[meId]));
   if (!fp) return <p className="gamepad__hint">Die Stadtkarte wird geladen …</p>;
 
   const me = room.players.find((player) => player.id === meId) ?? null;
@@ -1371,6 +1384,18 @@ export default function FamiliePartyPad({
         </p>
         <p className="fp-pad__coins">{myCoins} Taler</p>
       </div>
+      {ladungen.length > 0 ? (
+        <div className="fp-pad__ladungen" aria-label="Taler- und Schlüssel-Ladung">
+          {ladungen.map((eintrag) => (
+            <WertLadung
+              key={eintrag.art}
+              art={eintrag.art}
+              delta={eintrag.delta}
+              groesse="pad"
+            />
+          ))}
+        </div>
+      ) : null}
 
       {fp.duel || fp.lastDuel ? (
         <DuelPanel fp={fp} code={code} now={room.now} ping={duellPing} />
@@ -1541,7 +1566,7 @@ export default function FamiliePartyPad({
                 beim Weitergehen.
               </p>
               {(fp.inventory[meId] ?? []).includes("bukowski") ? (
-                <form action={familiepartyUseItemAction}>
+                <form action={useItemAction ?? familiepartyUseItemAction}>
                   <input type="hidden" name="code" value={code} />
                   <input type="hidden" name="item" value="bukowski" />
                   <button type="submit" className="btn btn--quiet">
@@ -1576,8 +1601,8 @@ export default function FamiliePartyPad({
         <p className="gamepad__hint">Du kannst Gepäck und Shop nur am eigenen Zug bedienen.</p>
       ) : null}
 
-      <InventoryPanel fp={fp} room={room} meId={meId} code={code} disabled={!canAct} />
-      <ShopPanel fp={fp} code={code} meId={meId} disabled={!canAct} />
+      <InventoryPanel fp={fp} room={room} meId={meId} code={code} disabled={!canAct} useItemAction={useItemAction} />
+      <ShopPanel fp={fp} code={code} meId={meId} disabled={!canAct} buyAction={buyAction} />
 
       <p className="gamepad__hint">
         {fp.lastRoundDouble && fp.round >= fp.totalRounds

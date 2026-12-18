@@ -81,13 +81,15 @@ interface ShopProps {
     lockReason: string | null;
   } | null;
   label?: string;
+  /** Dev-Route: Kauf ohne Anmeldung. */
+  buyAction?: (formData: FormData) => void | Promise<void>;
 }
 
-export function FamiliePartyShop({ items, coins, keys, buy = null, label = "Shop" }: ShopProps) {
+export function FamiliePartyShop({ items, coins, keys, buy = null, label = "Shop", buyAction }: ShopProps) {
   return (
     <section className={styles.shop} style={themeVars} aria-label={label}>
       <FamiliePartyCurrencyBar coins={coins} keys={keys} extra={buy?.lockReason ?? null} />
-      <Z06ShopTheke items={items} coins={coins} buy={buy} />
+      <Z06ShopTheke items={items} coins={coins} buy={buy} buyAction={buyAction} />
       {buy ? (
         <div className={styles.shopExtras}>
           <form action={familiepartyStarAction}>

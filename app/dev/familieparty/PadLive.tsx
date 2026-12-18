@@ -15,6 +15,8 @@ export default function PadLive({
   initial,
   meId,
   handAction,
+  buyAction,
+  useItemAction,
 }: {
   code: string;
   initial: PublicRoom;
@@ -24,6 +26,8 @@ export default function PadLive({
     cardId: string;
     targetId: string | null;
   }) => Promise<{ ok: boolean; error?: string }>;
+  buyAction?: (formData: FormData) => void | Promise<void>;
+  useItemAction?: (formData: FormData) => void | Promise<void>;
 }) {
   const room = useRoom(code, "play", initial);
   return (
@@ -35,6 +39,8 @@ export default function PadLive({
       zollAction={familiepartyTvZollAction}
       handAction={handAction}
       duellPing={false}
+      buyAction={buyAction}
+      useItemAction={useItemAction}
     />
   );
 }
