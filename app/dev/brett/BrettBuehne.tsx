@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import BrettScene, { type BrettSceneStats } from "@/components/familieparty/brett3d/BrettScene";
+import { brettVorwaermen } from "@/components/familieparty/brett3d/brett-load";
+import { figurenVorwaermen } from "@/components/familieparty/brett3d/figuren-load";
 import type { BrettProfile } from "@/lib/familieparty/brett-budget";
 import { brettBoardView } from "@/lib/familieparty/brett-live";
 import { brettLayout, planBrett } from "@/lib/familieparty/brett-layout";
@@ -16,6 +18,12 @@ const SPIELER = [
 const POSITIONEN: Record<string, number> = { "p:ada": 3, "p:bo": 7, "p:cy": 12, "p:di": 17 };
 
 export default function BrettBuehne({ profile }: { profile: BrettProfile }) {
+  // Wie in BrettLive: Kern-Assets und Figuren früh und parallel anstoßen,
+  // statt sie nacheinander über die Suspense-Grenzen zu laden.
+  useEffect(() => {
+    brettVorwaermen(profile);
+    figurenVorwaermen(profile);
+  }, [profile]);
   const plan = useMemo(() => planBrett(profile), [profile]);
   const layout = useMemo(
     () =>

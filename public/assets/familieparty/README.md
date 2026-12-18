@@ -43,13 +43,15 @@ Generator erzeugt:
 
 | Datei | Zweck | Stand |
 | --- | --- | --- |
-| `keyart-mainmenu.jpg` | Hero im Hauptmenü | fehlt noch |
-| `card-back.jpg` | Foto unter `card-back-frame.svg` | fehlt noch |
-| `backdrop-neckar.jpg` | Bühne unter dem Brett | fehlt noch |
+| `keyart-mainmenu.jpg` | Hero im Hauptmenü | vorhanden (1392 × 752) |
+| `card-back.jpg` | Foto unter `card-back-frame.svg` | vorhanden (880 × 1184) |
+| `backdrop-neckar.jpg` | Bühne unter dem Brett | vorhanden (1392 × 752) |
 
-Bis die Dateien da sind, greifen im Hauptmenü und auf der Bühne die
-Vektor-Ersatzflächen; der Kartenrücken ist mit `card-back.svg` auch ohne Foto
-vollständig.
+Alle drei Dateien sind im Repo vorhanden und im `manifest.json` als geliefert
+geführt. Das Hauptmenü (`design.ts: FP_PHOTOS.hero`), der Kartenrücken
+(`FamiliePartyCard` mit `card-back.jpg` plus `card-back-frame.svg`) und die
+Brettbühne (`app/familieparty.css`) nutzen die Fotos; `card-back.svg` bleibt
+der Vektor-Rücken für Ansichten ohne Foto.
 
 ## Annahmen, wo das Datenmodell nichts vorgibt
 
@@ -111,6 +113,7 @@ keine fertige Kartendefinition. Diese Zuordnungen sind gesetzt, nicht belegt:
     Minispiel-Titel. Die sieben Sonderkarten und die acht Schlüsselkarten
     stehen weiter als „vorgesehen" im Manifest: für sie gibt es im Spiel
     noch keine Fläche.
-13. **Kartenrücken.** `card-back-frame.svg` ist für ein 3:4-Foto
-    `card-back.jpg` mit transparenter Mitte gebaut. Das Foto fehlt noch; ohne
-    es zeigt `card-back.svg` den vollständigen Rücken.
+13. **Kartenrücken.** `card-back-frame.svg` ist für das 3:4-Foto
+    `card-back.jpg` mit transparenter Mitte gebaut. Das Foto liegt vor und wird
+    in `FamiliePartyCard` verwendet; `card-back.svg` bleibt der vollständige
+    Vektor-Rücken ohne Foto.

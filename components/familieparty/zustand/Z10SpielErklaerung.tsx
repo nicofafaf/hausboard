@@ -16,11 +16,11 @@ const VORHANDEN: Record<string, string> = {
   blindstopp: "/assets/familieparty/cards/uebung-blindstopp.svg",
   zahlenjagd: "/assets/familieparty/cards/uebung-zahlenjagd.svg",
   merkfolge: "/assets/familieparty/cards/uebung-merkfolge.svg",
-  spurfolge: "/assets/familieparty/icons/karten/karte-23.svg",
-  gleichklang: "/assets/familieparty/icons/karten/karte-24.svg",
-  halteband: "/assets/familieparty/icons/karten/karte-25.svg",
-  signalwechsel: "/assets/familieparty/icons/karten/karte-26.svg",
-  saatkorb: "/assets/familieparty/icons/karten/karte-27.svg",
+  spurfolge: "/assets/icons/karten/karte-23.svg",
+  gleichklang: "/assets/icons/karten/karte-24.svg",
+  halteband: "/assets/icons/karten/karte-25.svg",
+  signalwechsel: "/assets/icons/karten/karte-26.svg",
+  saatkorb: "/assets/icons/karten/karte-27.svg",
   rennen: "/assets/familieparty/cards/rennen-hafenlauf.svg",
 };
 
@@ -31,7 +31,7 @@ export function spielMotiv(gameId: string): string {
   let summe = 0;
   for (const zeichen of gameId) summe = (summe * 31 + zeichen.charCodeAt(0)) % 2300;
   const nummer = (summe % 30) + 1;
-  return `/assets/familieparty/icons/karten/karte-${String(nummer).padStart(2, "0")}.svg`;
+  return `/assets/icons/karten/karte-${String(nummer).padStart(2, "0")}.svg`;
 }
 
 const SAETZE: Record<string, string> = {
