@@ -11,8 +11,8 @@ import {
 const NOW = Date.UTC(2026, 11, 12, 18, 0, 0);
 
 describe("TV-Bühne", () => {
-  it("kennt genau sechs Zustände", () => {
-    expect(TV_STAGES).toEqual(["uebersicht", "heute", "essen", "haushalt", "spiele", "pause"]);
+  it("kennt genau sieben Zustände", () => {
+    expect(TV_STAGES).toEqual(["uebersicht", "heute", "essen", "haushalt", "haus3d", "spiele", "pause"]);
     for (const stage of TV_STAGES) expect(isTvStage(stage)).toBe(true);
     expect(isTvStage("film")).toBe(false);
     expect(isTvStage(null)).toBe(false);

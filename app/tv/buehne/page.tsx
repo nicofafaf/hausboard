@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import DishArt from "@/components/packs/DishArt";
+import Haus3dTv from "@/components/haus3d/Haus3dTv";
 import TvBuehne from "@/components/tv/TvBuehne";
 import TvHouseStage from "@/components/tv/TvHouseStage";
 import TvPauseClock from "@/components/tv/TvPauseClock";
@@ -10,6 +11,7 @@ import { todayKey } from "@/lib/date";
 import { getRoom, runningRooms } from "@/lib/games/runtime";
 import { GAMES } from "@/lib/games/types";
 import { buildTaskViews } from "@/lib/haushalt/board";
+import { buildHaus3dView } from "@/lib/haus3d/model";
 import { buildTvHouseView, stageDateLabel, tvHaushaltStamp } from "@/lib/haushalt/tvEvening";
 import { dishLook } from "@/lib/packs/teller";
 import { loadStartData } from "@/lib/shell/start-data";
@@ -17,6 +19,7 @@ import { startHero, weekdayName } from "@/lib/shell/start";
 import { effectiveSound } from "@/lib/sound/tones";
 import { readTvStage, type TvStage } from "@/lib/tv/buehne";
 import { readCloseMark } from "@/lib/tv/closeMark";
+import "./haus3d-tv.css";
 
 export const dynamic = "force-dynamic";
 
@@ -69,6 +72,8 @@ export default async function TvBuehnePage() {
 
   // Haushalt: dieselbe Zählung wie /abend, drei Personen und fünf Aufgaben.
   const tasks = buildTaskViews(snapshot);
+  // Am TV private Bereiche ohne Zahlen; der Fernseher läuft in diesem Moment.
+  const haus3d = buildHaus3dView(snapshot, { viewerId: "", tvOn: true });
   const closeMark = await readCloseMark();
   const house = buildTvHouseView({
     tasks,
@@ -111,6 +116,7 @@ export default async function TvBuehnePage() {
         )}
       </Stage>
     ),
+    haus3d: <Haus3dTv view={haus3d} />,
     haushalt: (
       <TvHouseStage
         view={house}

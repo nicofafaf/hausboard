@@ -1,0 +1,347 @@
+{
+  "base": "http://127.0.0.1:3012",
+  "startedAt": "2026-12-22T19:43:29.132Z",
+  "phone": {
+    "hausLink": {
+      "text": "Haus in 3D ansehenVier Ebenen, Räume und Geräte mit echtem Status›",
+      "w": 366,
+      "h": 95,
+      "href": "/haus/3d"
+    },
+    "load": {
+      "tapToPageMs": 187,
+      "tapToCanvasMs": 593
+    },
+    "egBeforeTv": {
+      "floor": "EG23 offen",
+      "card": "EBENE |  | EG · Erdgeschoss |  | 23 Aufgaben offen · 0 Punkte diese Woche |  | TV aus · Rotation diese Woche: Nico",
+      "rooms": 6,
+      "devices": 5,
+      "deviceLines": [
+        "Spülmaschine · Diese Woche Nico · nächste Woche Selina",
+        "Herd · 6 offen · 0 Punkte diese Woche",
+        "Kühlschrank · 6 offen · 0 Punkte diese Woche",
+        "Fernseher · aus",
+        "Terrasse / Garten · 3 offen · 0 Punkte diese Woche"
+      ]
+    },
+    "dom": {
+      "fonts": {
+        "count": 38,
+        "smallest": {
+          "text": "HausBoard",
+          "px": 16,
+          "tag": "p",
+          "cls": "stage__brand"
+        },
+        "below28": [
+          {
+            "text": "HausBoard",
+            "px": 16,
+            "tag": "p",
+            "cls": "stage__brand"
+          },
+          {
+            "text": "·",
+            "px": 16,
+            "tag": "span",
+            "cls": ""
+          },
+          {
+            "text": "Haus 3D",
+            "px": 16,
+            "tag": "p",
+            "cls": "stage__brand"
+          },
+          {
+            "text": "36",
+            "px": 16,
+            "tag": "p",
+            "cls": "stage__day"
+          },
+          {
+            "text": "offen",
+            "px": 16,
+            "tag": "p",
+            "cls": "stage__day"
+          },
+          {
+            "text": "20:43",
+            "px": 18,
+            "tag": "p",
+            "cls": "stage__clock"
+          },
+          {
+            "text": "‹",
+            "px": 16,
+            "tag": "span",
+            "cls": ""
+          },
+          {
+            "text": "Haus",
+            "px": 16,
+            "tag": "a",
+            "cls": "detail__back"
+          }
+        ]
+      },
+      "targets": {
+        "count": 11,
+        "smallest": {
+          "text": "‹ Haus",
+          "w": 54,
+          "h": 44
+        },
+        "below44": []
+      },
+      "scroll": {
+        "innerW": 390,
+        "innerH": 844,
+        "docScrollW": 390,
+        "docScrollH": 844,
+        "bodyScrollH": 844
+      },
+      "clipped": [
+        {
+          "cls": "detail__main",
+          "clientH": 673,
+          "scrollH": 1695
+        }
+      ]
+    },
+    "gl": {
+      "canvas": true,
+      "gl": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "size": {
+        "cssW": 364,
+        "cssH": 348,
+        "w": 364,
+        "h": 348
+      }
+    },
+    "fps": {
+      "frames": 136,
+      "seconds": 3,
+      "fps": 45.3
+    },
+    "floorTapMs": 4.9,
+    "roomTapMs": 2.2,
+    "deviceTapMs": 1.6,
+    "deviceCard": "GERÄT |  | Spülmaschine |  | Diese Woche Nico · nächste Woche Selina |  | Wochenrotation: dieselbe Reihenfolge wie im Haushalt, 3 Wochen im Umlauf.",
+    "floors": [
+      {
+        "active": "UG6 offen",
+        "title": "UG · Untergeschoss",
+        "rooms": 4,
+        "devices": 2
+      },
+      {
+        "active": "EG23 offen",
+        "title": "EG · Erdgeschoss",
+        "rooms": 6,
+        "devices": 5
+      },
+      {
+        "active": "1. OG7 offen",
+        "title": "1. OG · Erstes Obergeschoss",
+        "rooms": 3,
+        "devices": 1
+      },
+      {
+        "active": "DGfrei",
+        "title": "DG · Dachgeschoss",
+        "rooms": 3,
+        "devices": 1
+      }
+    ],
+    "remoteButtons": [
+      "Übersicht",
+      "Heute",
+      "Essen",
+      "Haushalt",
+      "Haus 3D",
+      "Spiele",
+      "Pause",
+      "Essen",
+      "Haushalt",
+      "Müll",
+      "Spiele",
+      "Uhr",
+      "Ganze Übersicht"
+    ],
+    "remoteSendMs": 196,
+    "remoteStatus": "Am Fernseher: Haus 3D.",
+    "egAfterTv": {
+      "card": "EBENE |  | EG · Erdgeschoss |  | 23 Aufgaben offen · 0 Punkte diese Woche |  | TV läuft · Rotation diese Woche: Nico",
+      "deviceLines": [
+        "Spülmaschine · Diese Woche Nico · nächste Woche Selina",
+        "Herd · 6 offen · 0 Punkte diese Woche",
+        "Kühlschrank · 6 offen · 0 Punkte diese Woche",
+        "Fernseher · läuft",
+        "Terrasse / Garten · 3 offen · 0 Punkte diese Woche"
+      ]
+    }
+  },
+  "tv": {
+    "paired": {
+      "url": "/tv",
+      "hasTvRoot": true
+    },
+    "loadMs": 865,
+    "canvasMs": 1280,
+    "stage": "haus3d",
+    "gl": {
+      "canvas": true,
+      "gl": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "size": {
+        "cssW": 947,
+        "cssH": 796,
+        "w": 757,
+        "h": 636
+      }
+    },
+    "overview": {
+      "title": "EG · Erdgeschoss",
+      "summary": "21 offen · 0 Punkte",
+      "floors": [
+        {
+          "text": "UG",
+          "active": false
+        },
+        {
+          "text": "EG",
+          "active": true
+        },
+        {
+          "text": "1. OG",
+          "active": false
+        },
+        {
+          "text": "DG",
+          "active": false
+        }
+      ],
+      "rows": [
+        "Wohnen | 5 Aufgaben offen · 0 Punkte diese Woche",
+        "Küche | 6 Aufgaben offen · 0 Punkte diese Woche",
+        "Flur | 4 Aufgaben offen · 0 Punkte diese Woche",
+        "Treppe | 1 Aufgabe offen · 0 Punkte diese Woche",
+        "WC EG | 2 Aufgaben offen · 0 Punkte diese Woche",
+        "Garten | 3 Aufgaben offen · 0 Punkte diese Woche",
+        "Spülmaschine | Diese Woche Nico · nächste Woche Selina",
+        "Herd | 6 offen · 0 Punkte diese Woche",
+        "Kühlschrank | 6 offen · 0 Punkte diese Woche",
+        "Fernseher | läuft",
+        "Terrasse / Garten | 3 offen · 0 Punkte diese Woche"
+      ],
+      "foot": "◀ ▶ Ebene · ▲ ▼ Auswahl · OK Öffnen · Zurück Schließen |  | TV läuft · Rotation Nico"
+    },
+    "dom1920": {
+      "fonts": {
+        "count": 41,
+        "smallest": {
+          "text": "Haus 3D",
+          "px": 28,
+          "tag": "p",
+          "cls": "h3tv__kicker"
+        },
+        "below28": []
+      },
+      "targets": {
+        "count": 4,
+        "smallest": {
+          "text": "UG",
+          "w": 84,
+          "h": 48
+        },
+        "below44": []
+      },
+      "scroll": {
+        "innerW": 1920,
+        "innerH": 1080,
+        "docScrollW": 1920,
+        "docScrollH": 1080,
+        "bodyScrollH": 0
+      },
+      "clipped": []
+    },
+    "fps": {
+      "frames": 37,
+      "seconds": 3.06,
+      "fps": 12.1
+    },
+    "keys": {
+      "right": {
+        "ms": 9.4,
+        "changed": true
+      },
+      "down": {
+        "ms": 4.4,
+        "changed": true
+      },
+      "down2": {
+        "ms": 10.4,
+        "changed": true
+      },
+      "ok": {
+        "ms": 7.2,
+        "changed": true
+      },
+      "back": {
+        "ms": 43.1,
+        "changed": true
+      }
+    },
+    "afterRight": {
+      "title": "1. OG · Erstes Obergeschoss",
+      "floor": "1. OG"
+    },
+    "afterDown": "Bad S&N | privat",
+    "afterDown2": "Gäste | 1 Aufgabe offen · 0 Punkte diese Woche",
+    "detail": {
+      "open": true,
+      "text": "RAUM |  | Gästezimmer |  | 1 Aufgabe offen · 0 Punkte diese Woche |  | 3 Punkte offen |  | Gästezimmer |  | Zurück schließt die Auswahl."
+    },
+    "afterBack": {
+      "detailOpen": false,
+      "overview": true
+    },
+    "dom1280": {
+      "fonts": {
+        "count": 41,
+        "smallest": {
+          "text": "Haus 3D",
+          "px": 28,
+          "tag": "p",
+          "cls": "h3tv__kicker"
+        },
+        "below28": []
+      },
+      "targets": {
+        "count": 4,
+        "smallest": {
+          "text": "UG",
+          "w": 84,
+          "h": 44
+        },
+        "below44": []
+      },
+      "scroll": {
+        "innerW": 1280,
+        "innerH": 720,
+        "docScrollW": 1280,
+        "docScrollH": 720,
+        "bodyScrollH": 0
+      },
+      "clipped": []
+    },
+    "overview1280": {
+      "title": "EG · Erdgeschoss",
+      "rows": 11
+    }
+  },
+  "errors": [],
+  "finishedAt": "2026-12-22T19:44:05.397Z"
+}

@@ -1314,3 +1314,60 @@
   min-height: 0;
   overflow: visible;
 }
+
+/* ================================================================== */
+/* Runde 3D: Weg zum 3D-Haus von /haus                                  */
+/* ================================================================== */
+
+.stage--detail .haus__3dlink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 14px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(201, 162, 39, 0.16), rgba(16, 20, 26, 0.8) 72%);
+  color: #f2efe9;
+  text-decoration: none;
+}
+
+.stage--detail .haus__3dlink:hover,
+.stage--detail .haus__3dlink:focus-visible {
+  border-color: #c9a227;
+  background: linear-gradient(160deg, rgba(201, 162, 39, 0.24), rgba(16, 20, 26, 0.85) 72%);
+  outline: none;
+}
+
+.stage--detail .haus__3dlink-title {
+  font-family: var(--font-head);
+  font-size: 19px;
+  font-weight: 600;
+  color: #f4e4af;
+}
+
+.stage--detail .haus__3dlink-meta {
+  grid-column: 1;
+  font-size: 15px;
+  line-height: 1.3;
+  color: #9aa3ad;
+}
+
+.stage--detail .haus__3dlink-arrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 28px;
+  line-height: 1;
+  color: #c9a227;
+}
+
+@media (min-width: 1000px) {
+  .stage--detail .haus__3dlink-title {
+    font-size: 28px;
+  }
+
+  .stage--detail .haus__3dlink-meta {
+    font-size: 20px;
+  }
+}
