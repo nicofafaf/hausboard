@@ -8,20 +8,21 @@ import GuestHome from "@/components/guest/GuestHome";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { todayKey, weekdayShort } from "@/lib/date";
-import { isSonntag } from "@/lib/deintag/tag";
-import "@/components/deintag/entry.css";
 import { navFor, primaryNav } from "@/lib/shell/nav";
 import { loadStartData } from "@/lib/shell/start-data";
-import { startFigures, startHero, startOpenLabel, startStrips, weekdayName } from "@/lib/shell/start";
+import { buildStartBlocks } from "@/lib/shell/startBlocks";
+import { startFigures, startHero, startOpenLabel } from "@/lib/shell/start";
 import { buildTaskViews } from "@/lib/haushalt/board";
+import { buildWahrheit } from "@/lib/haushalt/wahrheit";
 import { residents } from "@/lib/haushalt/residents";
+import "@/components/deintag/entry.css";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Startbild „Heute“: ein klarer Fokus, eine kurze Liste, sonst nichts.
- * Die vier Kacheln von früher sind weg – die untere Leiste trägt die Wege,
- * und Zahlen stehen nur dort, wo sie etwas sagen.
+ * Startbild „Heute“: drei klare Blöcke – Heute, Haus, Familie. Jeder Block
+ * hat genau eine Zustandszeile und genau eine Aktion. Heute steht vorn und
+ * trägt das Licht; der wichtigste Punkt ist in zwei Sekunden lesbar.
  */
 export default async function TodayStartPage() {
   const viewer = await getViewer();
@@ -33,18 +34,31 @@ export default async function TodayStartPage() {
   const dayKey = todayKey();
   const { input, snapshot } = await loadStartData(viewer);
   const hero = startHero(input);
-  const todayCards = startStrips(input).find((strip) => strip.id === "heute")?.cards ?? [];
   const items = navFor(viewer.role);
 
   const tasks = buildTaskViews(snapshot);
-  // Offene Aufgaben, offene Punkte und Wochenpunkte kommen aus derselben Wahrheit.
-  const figures = startFigures({
-    people: residents(snapshot.people),
+  const people = residents(snapshot.people);
+  const wahrheit = buildWahrheit({
+    people,
     completions: snapshot.completions,
     tasks,
     dayKey,
   });
-  const weekPoints = figures.weekPoints;
+  // Offene Aufgaben, offene Punkte und Wochenpunkte kommen aus derselben Wahrheit.
+  const figures = startFigures({
+    people,
+    completions: snapshot.completions,
+    tasks,
+    dayKey,
+  });
+  const topName =
+    wahrheit.people.find((person) => person.personId === wahrheit.topId)?.name ?? null;
+  const blocks = buildStartBlocks({
+    hero,
+    openLabel: startOpenLabel(figures),
+    weekPoints: figures.weekPoints,
+    topName,
+  });
 
   return (
     <AreaSwipe areas={primaryNav(items).map(({ href, label }) => ({ href, label }))}>
@@ -76,79 +90,20 @@ export default async function TodayStartPage() {
 
         <TvLiveBanner autoOpen />
 
-        <section className="home__focus" aria-labelledby="home-hero">
-          <Link className="home__hero" href={hero.href}>
-            <span className="home__day">{weekdayName(dayKey)}</span>
-            <h1 className="home__herotitle" id="home-hero">
-              {hero.title}
-            </h1>
-            <span className="home__herohint">{hero.hint}</span>
-            <span className="home__herocta">
-              Öffnen
-              <span className="home__heroarrow" aria-hidden>
-                ›
-              </span>
-            </span>
-          </Link>
+        <section className="homeblocks" aria-label="Heute, Haus, Familie">
+          {blocks.map((block) => (
+            <article key={block.id} className={`homeblock homeblock--${block.id}`}>
+              <h2 className="homeblock__title">{block.title}</h2>
+              <p className="homeblock__state">{block.state}</p>
+              <Link className="homeblock__action" href={block.href}>
+                <span>{block.actionLabel}</span>
+                <span className="homeblock__arrow" aria-hidden>
+                  ›
+                </span>
+              </Link>
+            </article>
+          ))}
         </section>
-
-        <Link className="home__tagtile" href="/tag">
-          <span className="home__tagtilemain">
-            <span className="home__tagtilekick">Dein Tag</span>
-            <span className="home__tagtilesub">Aufgaben, Müll, Taler</span>
-          </span>
-          <span className="home__heroarrow" aria-hidden>
-            ›
-          </span>
-        </Link>
-
-        {isSonntag(dayKey) ? (
-          <Link className="home__sonntag" href="/sonntag">
-            <span className="home__sonntagtext">
-              <strong>Sonntagsritual</strong> Woche abschließen und Rückblick
-            </span>
-            <span className="home__heroarrow" aria-hidden>
-              ›
-            </span>
-          </Link>
-        ) : null}
-
-        <section className="home__today" aria-labelledby="home-today">
-          <header className="home__sectionhead">
-            <h2 className="home__sectiontitle" id="home-today">
-              Heute dran
-            </h2>
-            <span className="home__sectionmeta">{startOpenLabel(figures)}</span>
-          </header>
-          {todayCards.length > 0 ? (
-            <ul className="home__list">
-              {todayCards.slice(0, 4).map((card) => (
-                <li key={card.id}>
-                  <Link className="home__row" href={card.href}>
-                    <span className="home__rowtitle">{card.title}</span>
-                    <span className="home__rowmeta">{card.meta}</span>
-                    <span className="home__rowarrow" aria-hidden>
-                      ›
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="home__quiet">Nichts offen. Der Tag ist frei.</p>
-          )}
-        </section>
-
-        {weekPoints > 0 ? (
-          <Link className="home__points" href="/verlauf">
-            <span>
-              {weekPoints} {weekPoints === 1 ? "Punkt" : "Punkte"} diese Woche
-            </span>
-            <span className="home__heroarrow" aria-hidden>
-              ›
-            </span>
-          </Link>
-        ) : null}
 
         <BottomNav items={items} activeHref="/" />
       </main>

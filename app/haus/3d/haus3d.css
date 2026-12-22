@@ -1,8 +1,16 @@
-/* Haus 3D am Handy: Ebenen, Modell, Auswahl, Räume und Geräte. */
+/* Haus 3D: Ebenen, Modell oder Räume-Streifen, Auswahl und Geräte.
+   Text >= 16 px am Handy, >= 28 px an der TV-Fassung. */
 
 .h3d {
   display: grid;
-  gap: 14px;
+  gap: 12px;
+  min-width: 0;
+}
+
+.h3d__bar {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
 }
 
 .h3d__floors {
@@ -15,12 +23,13 @@
   display: grid;
   align-content: center;
   gap: 2px;
-  min-height: 54px;
+  min-height: 56px;
   padding: 6px 10px;
   border: 1px solid rgba(242, 239, 233, 0.1);
   border-radius: 14px;
   background: rgba(16, 20, 26, 0.7);
-  color: rgba(242, 239, 233, 0.72);
+  color: rgba(242, 239, 233, 0.76);
+  font: inherit;
   text-align: left;
   cursor: pointer;
 }
@@ -31,14 +40,6 @@
   color: #f2efe9;
 }
 
-.h3d__floor:focus-visible,
-.h3d__row:focus-visible,
-.h3d__link:focus-visible,
-.h3d-fallback__room:focus-visible {
-  outline: 2px solid rgba(201, 162, 39, 0.8);
-  outline-offset: 2px;
-}
-
 .h3d__floor-label {
   font-family: var(--font-head);
   font-size: 17px;
@@ -47,13 +48,53 @@
 }
 
 .h3d__floor-meta {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.2;
   color: #9aa3ad;
 }
 
 .h3d__floor.is-active .h3d__floor-meta {
   color: rgba(244, 228, 175, 0.85);
+}
+
+.h3d__mode {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+.h3d__modebtn {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 14px;
+  background: #12161c;
+  color: rgba(242, 239, 233, 0.78);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.h3d__modebtn.is-active {
+  border-color: rgba(201, 162, 39, 0.72);
+  background: rgba(201, 162, 39, 0.14);
+  color: #f2efe9;
+}
+
+.h3d__autonote {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 14px;
+  background: rgba(18, 22, 28, 0.9);
+  color: #f2efe9;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.h3d__loading {
+  min-height: 120px;
 }
 
 .h3d__stage {
@@ -81,9 +122,91 @@
 
 .h3d__hint {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.3;
   color: #9aa3ad;
+}
+
+/* Streifen: dieselben Räume, dieselben Zustände, ein Tipp öffnet den Raum. */
+.h3d__strip {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.h3d__striprow {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  list-style: none;
+}
+
+.h3d__striprow > li {
+  flex: 0 0 148px;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.h3d__striptile {
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 112px;
+  padding: 14px 12px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  border-left: 3px solid rgba(242, 239, 233, 0.16);
+  border-radius: 16px;
+  background: #12161c;
+  color: #f2efe9;
+  text-decoration: none;
+}
+
+.h3d__striptile.is-today {
+  border-color: rgba(201, 162, 39, 0.7);
+  border-left-color: #c9a227;
+  background:
+    radial-gradient(100% 100% at 0% 0%, rgba(201, 162, 39, 0.18), transparent 74%),
+    #12161c;
+}
+
+.h3d__striptile.is-open {
+  border-left-color: rgba(201, 162, 39, 0.62);
+}
+
+.h3d__striptile.is-quiet {
+  border-left-color: rgba(154, 163, 173, 0.36);
+}
+
+.h3d__striptile.is-private {
+  border-left-color: rgba(154, 163, 173, 0.2);
+}
+
+.h3d__stripname {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.h3d__stripmeta {
+  font-size: 16px;
+  line-height: 1.2;
+  color: #9aa3ad;
+}
+
+.h3d__striptile.is-today .h3d__stripmeta {
+  color: #f2efe9;
+  font-weight: 600;
+}
+
+.h3d__striptile.is-open .h3d__stripmeta {
+  color: rgba(242, 239, 233, 0.86);
 }
 
 .h3d-fallback {
@@ -120,12 +243,12 @@
 
 .h3d-fallback__name {
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.1;
 }
 
 .h3d-fallback__meta {
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.15;
   color: #9aa3ad;
 }
@@ -148,7 +271,7 @@
 
 .h3d__kicker {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #c9a227;
@@ -172,7 +295,7 @@
 
 .h3d__sub {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.35;
   color: #9aa3ad;
 }
@@ -186,12 +309,12 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 14px;
   border: 1px solid rgba(201, 162, 39, 0.6);
   border-radius: 999px;
   color: #f2efe9;
-  font-size: 15px;
+  font-size: 16px;
   text-decoration: none;
 }
 
@@ -209,7 +332,7 @@
   gap: 10px;
   padding-top: 6px;
   border-top: 1px solid rgba(242, 239, 233, 0.08);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.3;
   color: rgba(242, 239, 233, 0.82);
 }
@@ -250,12 +373,14 @@
   border-radius: 14px;
   background: rgba(16, 20, 26, 0.7);
   color: #f2efe9;
+  font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .h3d__row.is-open,
-.h3d__row.is-overdue {
+.h3d__row.is-overdue,
+.h3d__row.is-today {
   border-left: 3px solid rgba(201, 162, 39, 0.6);
 }
 
@@ -272,7 +397,7 @@
 }
 
 .h3d__rowmeta {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.3;
   color: #9aa3ad;
 }
@@ -283,30 +408,196 @@
 
 .h3d__note {
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.4;
   color: #9aa3ad;
 }
 
 @media (min-width: 1000px) {
-  .h3d {
-    gap: 18px;
-  }
-
-  .h3d__title {
+  /* TV-Fassung: Rahmen, Kopf und Leiste mindestens 28 px. */
+  body:has(.h3d) .stage__brand,
+  body:has(.h3d) .stage__day,
+  body:has(.h3d) .stage__clock {
     font-size: 28px;
   }
 
-  .h3d__status,
-  .h3d__rowname {
-    font-size: 20px;
+  body:has(.h3d) .detail__back {
+    min-height: 56px;
+    font-size: 28px;
   }
 
-  .h3d__rows {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  body:has(.h3d) .bottomnav {
+    height: calc(94px + env(safe-area-inset-bottom));
+  }
+
+  body:has(.h3d) .bottomnav__item {
+    gap: 2px;
+    min-height: 60px;
+    font-size: 28px;
+    line-height: 1.05;
+  }
+
+  body:has(.h3d) .bottomnav__item svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  body:has(.h3d) .stage {
+    gap: 12px;
+    padding: 16px 32px calc(108px + env(safe-area-inset-bottom));
+  }
+
+  body:has(.h3d) .detail__main {
+    padding-bottom: 8px;
+  }
+
+  body:has(.h3d) .detail {
+    max-width: 1680px;
+    gap: 14px;
+  }
+
+  .h3d {
+    gap: 10px;
+  }
+
+  .h3d__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .h3d__floors {
+    gap: 12px;
+  }
+
+  .h3d__floor {
+    min-height: 72px;
+    padding: 8px 16px;
+    gap: 0;
+    border-radius: 16px;
+  }
+
+  .h3d__floor-label {
+    font-size: 28px;
+  }
+
+  .h3d__floor-meta {
+    font-size: 28px;
+    line-height: 1.1;
+  }
+
+  .h3d__mode {
+    grid-template-columns: auto auto;
+    gap: 10px;
+  }
+
+  .h3d__modebtn {
+    min-height: 72px;
+    padding: 0 22px;
+    border-radius: 16px;
+    font-size: 28px;
+  }
+
+  .h3d__autonote {
+    padding: 12px 18px;
+    font-size: 28px;
   }
 
   .h3d__canvas {
-    height: min(50vh, 440px);
+    height: min(24vh, 270px);
+    min-height: 220px;
+  }
+
+  .h3d__hint {
+    font-size: 28px;
+  }
+
+  .h3d__sectiontitle {
+    font-size: 30px;
+  }
+
+  .h3d__strip {
+    gap: 12px;
+  }
+
+  .h3d__striprow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));
+    gap: 12px;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .h3d__striprow > li {
+    min-width: 0;
+  }
+
+  .h3d__striptile {
+    gap: 10px;
+    min-height: 132px;
+    padding: 16px 14px;
+    border-left-width: 4px;
+    border-radius: 18px;
+  }
+
+  .h3d__stripname {
+    font-size: 30px;
+  }
+
+  .h3d__stripmeta {
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  .h3d__card {
+    gap: 8px;
+    padding: 16px 20px;
+    border-radius: 18px;
+  }
+
+  .h3d__kicker {
+    font-size: 28px;
+  }
+
+  .h3d__title {
+    font-size: 36px;
+  }
+
+  .h3d__status,
+  .h3d__sub,
+  .h3d__link,
+  .h3d__tasks li,
+  .h3d__rowname,
+  .h3d__rowmeta,
+  .h3d__note,
+  .h3d-fallback__name,
+  .h3d-fallback__meta {
+    font-size: 28px;
+  }
+
+  .h3d__link {
+    min-height: 60px;
+    padding: 0 22px;
+  }
+
+  .h3d__rows {
+    grid-template-columns: repeat(auto-fit, minmax(172px, 1fr));
+    gap: 10px;
+  }
+
+  .h3d__note,
+  .h3d__list--devices {
+    display: none;
+  }
+
+  .h3d__row {
+    gap: 2px;
+    min-height: 76px;
+    padding: 10px 16px;
+  }
+
+  .h3d-fallback__room {
+    min-height: 72px;
+    padding: 8px 10px;
   }
 }

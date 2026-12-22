@@ -321,7 +321,12 @@ export default function TvMirror({
       if (!rect || rect.width <= 0 || rect.height <= 0) return;
       const nx = (start.x - rect.left) / rect.width;
       const ny = (start.y - rect.top) / rect.height;
-      const target = hitMirrorTarget(buildMirrorTargets(), nx, ny);
+      // Bei schmalem TV-Bild ist das Bereichs-Dock ausgeblendet; dann zählt
+      // nur der sichtbare Inhalt als Trefferfläche.
+      const targets = buildMirrorTargets().filter(
+        (entry) => rect.width >= 720 || entry.id === "content",
+      );
+      const target = hitMirrorTarget(targets, nx, ny);
       if (!target) return;
       dismissHint();
       showMarker(nx, ny, target.label);

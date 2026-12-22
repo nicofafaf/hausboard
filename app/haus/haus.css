@@ -1676,3 +1676,395 @@
     font-size: 20px;
   }
 }
+
+/* ================================================================== */
+/* Welle D: Haus als Räume-Streifen, keine langen Listen               */
+/* ================================================================== */
+
+.detail__main:has(.haus--d) {
+  display: block;
+  overflow-y: auto;
+}
+
+.stage--detail:has(.haus--d) .detail {
+  max-width: 1760px;
+  min-height: 0;
+}
+
+.haus--d {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  gap: clamp(10px, 1.7vh, 22px);
+  height: auto;
+  min-height: 0;
+}
+
+.haus--d .haus__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  min-width: 0;
+}
+
+.haus--d .haus__summarytext {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.haus--d .haus__state {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #f2efe9;
+}
+
+.haus--d .haus__week {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+  color: #9aa3ad;
+}
+
+.haus--d .haus__taglink,
+.haus--d .haus__3dlink {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 14px;
+  background: rgba(201, 162, 39, 0.1);
+  color: #f2efe9;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.haus--d .haus__arrow {
+  color: #c9a227;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.haus--d .haus__rooms {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.haus--d .haus__sectionhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.haus--d .haus__sectiontitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 233, 0.8);
+}
+
+.haus--d .haus__sectionmeta {
+  font-size: 16px;
+  color: #9aa3ad;
+}
+
+.haus--d .haus__extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+
+.haus--d .haus__devices {
+  flex: 1 1 300px;
+  margin: 0;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.3;
+  color: #f2efe9;
+}
+
+.haus--d .haus__label {
+  margin-right: 8px;
+  color: #c9a227;
+  font-weight: 600;
+}
+
+/* Räume: Etagenchips und ein Streifen Kacheln mit einem Zustand. */
+.haus--d .rooms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.haus--d .rooms__floors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.haus--d .rooms__floor {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 6px 10px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  border-radius: 14px;
+  background: #12161c;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.haus--d .rooms__floor.is-active {
+  border-color: rgba(201, 162, 39, 0.72);
+  background: rgba(201, 162, 39, 0.14);
+}
+
+.haus--d .rooms__floorshort {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.haus--d .rooms__floormeta {
+  font-size: 16px;
+  line-height: 1.15;
+  color: #9aa3ad;
+  white-space: nowrap;
+}
+
+.haus--d .rooms__floor.is-active .rooms__floormeta {
+  color: rgba(244, 228, 175, 0.88);
+}
+
+.haus--d .rooms__strip {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  list-style: none;
+}
+
+.haus--d .rooms__strip > li {
+  flex: 0 0 148px;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.haus--d .rooms__room {
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 112px;
+  padding: 14px 12px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  border-left: 3px solid rgba(242, 239, 233, 0.16);
+  border-radius: 16px;
+  background: #12161c;
+  color: #f2efe9;
+  text-decoration: none;
+}
+
+.haus--d .rooms__room.is-today {
+  border-color: rgba(201, 162, 39, 0.7);
+  border-left-color: #c9a227;
+  background:
+    radial-gradient(100% 100% at 0% 0%, rgba(201, 162, 39, 0.18), transparent 74%),
+    #12161c;
+}
+
+.haus--d .rooms__room.is-open {
+  border-left-color: rgba(201, 162, 39, 0.62);
+}
+
+.haus--d .rooms__room.is-quiet {
+  border-left-color: rgba(154, 163, 173, 0.36);
+}
+
+.haus--d .rooms__room.is-private {
+  border-left-color: rgba(154, 163, 173, 0.2);
+}
+
+.haus--d .rooms__name {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: normal;
+}
+
+.haus--d .rooms__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 1.2;
+  color: #9aa3ad;
+}
+
+.haus--d .rooms__room.is-today .rooms__meta {
+  color: #f2efe9;
+  font-weight: 600;
+}
+
+.haus--d .rooms__room.is-open .rooms__meta {
+  color: rgba(242, 239, 233, 0.86);
+}
+
+.haus--d .rooms__dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #c9a227;
+}
+
+@media (min-width: 1000px) {
+  /* TV-Fassung: Rahmen, Kopf und Leiste mindestens 28 px. */
+  body:has(.haus--d) .stage__brand,
+  body:has(.haus--d) .stage__day,
+  body:has(.haus--d) .stage__clock {
+    font-size: 28px;
+  }
+
+  body:has(.haus--d) .stage__brand {
+    letter-spacing: 0.1em;
+  }
+
+  body:has(.haus--d) .bottomnav {
+    height: calc(94px + env(safe-area-inset-bottom));
+  }
+
+  body:has(.haus--d) .bottomnav__item {
+    gap: 2px;
+    min-height: 60px;
+    font-size: 28px;
+    line-height: 1.05;
+  }
+
+  body:has(.haus--d) .bottomnav__item svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  body:has(.haus--d) .stage {
+    gap: 12px;
+    padding: 16px 32px calc(108px + env(safe-area-inset-bottom));
+  }
+
+  .haus--d {
+    gap: clamp(10px, 1.5vh, 20px);
+  }
+
+  .haus--d .haus__state {
+    font-size: 32px;
+  }
+
+  .haus--d .haus__week,
+  .haus--d .haus__devices,
+  .haus--d .haus__sectionmeta,
+  .haus--d .haus__taglink,
+  .haus--d .haus__3dlink {
+    font-size: 28px;
+    line-height: 1.2;
+  }
+
+  .haus--d .haus__taglink,
+  .haus--d .haus__3dlink {
+    min-height: 60px;
+    padding: 0 20px;
+    border-radius: 16px;
+  }
+
+  .haus--d .haus__arrow {
+    font-size: 36px;
+  }
+
+  .haus--d .haus__sectiontitle {
+    font-size: 30px;
+  }
+
+  .haus--d .rooms {
+    gap: 10px;
+  }
+
+  .haus--d .rooms__floors {
+    gap: 12px;
+  }
+
+  .haus--d .rooms__floor {
+    gap: 0;
+    min-height: 70px;
+    padding: 8px 16px;
+  }
+
+  .haus--d .rooms__floorshort {
+    font-size: 28px;
+  }
+
+  .haus--d .rooms__floormeta {
+    font-size: 28px;
+  }
+
+  .haus--d .rooms__strip {
+    display: grid;
+    grid-template-columns: repeat(var(--room-count, 4), minmax(0, 1fr));
+    gap: 12px;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .haus--d .rooms__strip > li {
+    min-width: 0;
+  }
+
+  .haus--d .rooms__room {
+    gap: 10px;
+    min-height: clamp(128px, 17vh, 180px);
+    padding: 16px 14px;
+    border-left-width: 4px;
+    border-radius: 18px;
+  }
+
+  .haus--d .rooms__name {
+    font-size: 30px;
+    line-height: 1.12;
+  }
+
+  .haus--d .rooms__meta {
+    gap: 8px;
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  .haus--d .rooms__dot {
+    width: 10px;
+    height: 10px;
+  }
+}

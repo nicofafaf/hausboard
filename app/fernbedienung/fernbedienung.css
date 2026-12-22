@@ -865,6 +865,18 @@ body:has(.tvr) {
   color: var(--ds-light);
 }
 
+/* Welle D: In schmalen TV-Bildern (z. B. 1280×720) ist die Miniatur-Leiste
+   nicht lesbar. Sie verschwindet dort sauber; nur der Inhalt bleibt Ziel. */
+@container (max-width: 720px) {
+  .tvm__dock {
+    display: none;
+  }
+
+  .tvm__screen {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
 .tvm__offline {
   position: absolute;
   inset: 0;

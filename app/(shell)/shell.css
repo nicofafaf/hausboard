@@ -8361,7 +8361,7 @@ body:has(.tvrev) {
 /* Die feste Leiste: aktives Ziel mit Lichtkante und ruhiger Fläche. */
 .bottomnav__item {
   min-height: 56px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .bottomnav__item svg {
@@ -8501,5 +8501,262 @@ body:has(.tvrev) {
 
   .tvb__paircode {
     font-size: 28px;
+  }
+}
+
+/* ================================================================== */
+/* Welle D: Start mit drei klaren Blöcken (Heute, Haus, Familie)       */
+/* ================================================================== */
+
+.home__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home__date {
+  margin: 0;
+  font-size: 16px;
+  color: #9aa3ad;
+}
+
+.home__tvopen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(242, 239, 233, 0.2);
+  border-radius: 999px;
+  color: #f2efe9;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.homeblocks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.homeblock {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  border-radius: 20px;
+  background: #12161c;
+  color: #f2efe9;
+}
+
+.homeblock--heute {
+  border-color: rgba(201, 162, 39, 0.55);
+  background:
+    radial-gradient(90% 100% at 0% 0%, rgba(201, 162, 39, 0.18), transparent 72%),
+    #12161c;
+}
+
+.homeblock__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 233, 0.62);
+}
+
+.homeblock--heute .homeblock__title {
+  color: #c9a227;
+}
+
+.homeblock__state {
+  margin: 0;
+  align-self: center;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.22;
+  color: #f2efe9;
+  overflow-wrap: anywhere;
+}
+
+.homeblock--heute .homeblock__state {
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.homeblock__action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid rgba(201, 162, 39, 0.42);
+  border-radius: 14px;
+  background: rgba(201, 162, 39, 0.08);
+  color: #f2efe9;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.homeblock--heute .homeblock__action {
+  border-color: rgba(201, 162, 39, 0.75);
+  background: #c9a227;
+  color: #0b0d10;
+}
+
+.homeblock__arrow {
+  font-size: 24px;
+  line-height: 1;
+  color: #c9a227;
+}
+
+.homeblock--heute .homeblock__arrow {
+  color: #0b0d10;
+}
+
+.home .tvlive {
+  width: 100%;
+  margin: 0;
+  font-size: 16px;
+}
+
+.home .tvlive__kicker,
+.home .tvlive__hint,
+.home .tvlive__cta {
+  font-size: 16px;
+}
+
+.home .tvlive__title {
+  font-size: 18px;
+}
+
+@media (min-width: 1000px) {
+  .home {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "rail head"
+      "rail tv"
+      "rail blocks";
+    gap: 18px 36px;
+    padding: 24px 44px 24px 0;
+  }
+
+  .home .deskrail {
+    padding: 6px 18px 10px 22px;
+    gap: 2px;
+    overflow: visible;
+  }
+
+  .home .deskrail__caption {
+    margin: 0 0 8px;
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: 0.12em;
+  }
+
+  .home .deskrail__item {
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 10px;
+    font-size: 28px;
+    line-height: 1.1;
+  }
+
+  .home .deskrail__item svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .home__head {
+    grid-area: head;
+    min-height: 56px;
+  }
+
+  .home__date {
+    font-size: 28px;
+  }
+
+  .home__tvopen {
+    min-height: 56px;
+    padding: 0 20px;
+    font-size: 28px;
+  }
+
+  .home__tvopen svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .home .tvlive {
+    grid-area: tv;
+    font-size: 28px;
+  }
+
+  .home .tvlive__kicker,
+  .home .tvlive__hint,
+  .home .tvlive__cta {
+    font-size: 28px;
+  }
+
+  .home .tvlive__title {
+    font-size: 32px;
+  }
+
+  .homeblocks {
+    grid-area: blocks;
+    align-self: center;
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 22px;
+    width: 100%;
+    max-height: 520px;
+  }
+
+  .homeblock {
+    gap: 16px;
+    min-height: 360px;
+    padding: 28px 22px;
+    border-radius: 26px;
+  }
+
+  .homeblock__title {
+    font-size: 28px;
+    letter-spacing: 0.1em;
+  }
+
+  .homeblock__state {
+    font-size: 30px;
+    line-height: 1.2;
+    overflow-wrap: break-word;
+  }
+
+  .homeblock--heute .homeblock__state {
+    font-size: clamp(28px, 2vw, 38px);
+    line-height: 1.15;
+    overflow-wrap: normal;
+    hyphens: manual;
+  }
+
+  .homeblock__action {
+    justify-content: center;
+    gap: 10px;
+    min-height: 64px;
+    padding: 0 16px;
+    border-radius: 18px;
+    font-size: 28px;
+    white-space: nowrap;
+  }
+
+  .homeblock__arrow {
+    display: none;
   }
 }
