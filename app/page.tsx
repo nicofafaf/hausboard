@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import AreaSwipe from "@/components/shell/AreaSwipe";
 import BottomNav from "@/components/shell/BottomNav";
 import DesktopRail from "@/components/shell/DesktopRail";
-import TvStageButtons from "@/components/tv/TvStageButtons";
 import GuestHome from "@/components/guest/GuestHome";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
@@ -53,7 +52,23 @@ export default async function TodayStartPage() {
           <p className="home__date">
             {weekdayShort(dayKey)}, {dayKey.slice(8, 10)}.{dayKey.slice(5, 7)}.{dayKey.slice(0, 4)}
           </p>
-          <TvStageButtons />
+          <Link className="home__tvopen" href="/fernbedienung" aria-label="TV-Fernbedienung öffnen">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5" />
+              <path d="M8 21h8M12 17v4" />
+            </svg>
+            <span>TV</span>
+          </Link>
         </header>
 
         <section className="home__focus" aria-labelledby="home-hero">

@@ -1,14 +1,28 @@
 import { getTvPageViewer } from "@/lib/auth";
 import { isTvCounts, isTvStage, readTvStage, setTvStage } from "@/lib/tv/buehne";
+import { hasActivePairCode, readTvRemoteView } from "@/lib/tv/remoteServer";
 
 export const dynamic = "force-dynamic";
 
-/** Der TV liest den Stand alle 250 ms. */
+/**
+ * Der TV liest den Stand alle 40 ms – Bühne und Fernbedienungs-Zustand in
+ * einer Antwort (Auswahl im Dock, Lautstärke, Pause, Bildschirm, Aufgabe,
+ * wer zuletzt gesteuert hat).
+ */
 export async function GET() {
   const viewer = await getTvPageViewer();
   if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
-  const state = await readTvStage();
-  return Response.json(state, { headers: { "Cache-Control": "no-store" } });
+  const [state, remote, pairCodeActive] = await Promise.all([
+    readTvStage(),
+    readTvRemoteView(),
+    // Nur der TV selbst erfährt, ob sein angezeigter Code noch gilt. Nach
+    // jedem Koppeln holt er sich sofort einen neuen.
+    viewer.role === "TV" ? hasActivePairCode(viewer.personId) : Promise.resolve(true),
+  ]);
+  return Response.json(
+    { ...state, remote, pairCodeActive },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 /** Das Handy setzt den Zustand. Gäste und der TV selbst dürfen das nicht. */

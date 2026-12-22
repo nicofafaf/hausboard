@@ -1,0 +1,52 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import TvHouse from "@/components/tv/TvHouse";
+import type { TvHouse as TvHouseView } from "@/lib/haushalt/tvHouse";
+
+/** So lange steht eine Etage am TV, dann kommt die nächste. */
+const FLOOR_MS = 15_000;
+
+/**
+ * Haus mit Etagen am TV: derselbe Grundriss wie in /tv, eine Etage groß.
+ * Alle 15 Sekunden rückt die Etage ruhig weiter; die Fernbedienung öffnet
+ * den Bereich sofort.
+ */
+export default function TvHausStage({ house }: { house: TvHouseView }) {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (house.floors.length < 2) return;
+    const id = window.setInterval(
+      () => setIndex((value) => (value + 1) % house.floors.length),
+      FLOOR_MS,
+    );
+    return () => window.clearInterval(id);
+  }, [house.floors.length]);
+
+  const safeIndex = index % Math.max(1, house.floors.length);
+  const floor = house.floors[safeIndex] ?? house.floors[0];
+  if (!floor) {
+    return (
+      <section className="tvb__view">
+        <p className="tvb__kicker">Haus</p>
+        <div className="tvb__main">
+          <h1 className="tvb__title">Keine Räume</h1>
+        </div>
+        <p className="tvb__hint">Noch ist kein Raum angelegt.</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="tvb__view tvhaus" aria-label={`Haus, ${floor.label}`}>
+      <p className="tvb__kicker">Haus · {floor.label}</p>
+      <div className="tvb__main tvhaus__main">
+        <TvHouse floor={floor} active />
+      </div>
+      <p className="tvb__hint">
+        Etage {safeIndex + 1} von {house.floors.length} · {floor.openCount} offen
+      </p>
+    </section>
+  );
+}

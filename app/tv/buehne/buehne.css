@@ -1068,3 +1068,182 @@ body:has(.tvb) .shell {
     font-size: 32px;
   }
 }
+
+/* ================================================================== */
+/* TV-Fernbedienung: Dock, Kopplungscode, „wer steuert“, Lautstärke    */
+/* ================================================================== */
+
+/* Unten bleibt Platz für das Dock mit den Bereichen. */
+.tvb__scene {
+  padding-bottom: clamp(88px, 12vh, 124px);
+}
+
+/* Kleines Dock unten: sechs Bereiche, der ausgewählte in Messing. */
+.tvb__dock {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(12px, 2vh, 24px);
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(6px, 0.8vw, 12px);
+  width: max-content;
+  max-width: calc(100vw - 40px);
+  padding: 8px 14px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.92);
+}
+
+.tvb__dockitem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 clamp(10px, 1.2vw, 20px);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: rgba(242, 239, 233, 0.62);
+  font-size: clamp(28px, 2vw, 34px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tvb__dockitem.is-focus {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.16);
+  color: #f7ebc6;
+}
+
+/* Der Kopplungscode unten rechts: sechs Ziffern, 28 px und größer. Unten
+   liegt er frei neben dem Dock und verdeckt keinen Kopf und keine Uhr. */
+.tvb__pair {
+  position: fixed;
+  bottom: clamp(12px, 2vh, 24px);
+  right: clamp(18px, 2vw, 36px);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 16px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.86);
+  color: rgba(242, 239, 233, 0.72);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tvb__paircode {
+  color: #c9a227;
+  font-family: var(--font-head);
+  font-size: 30px;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* „Nico steuert“: kurz oben in der Mitte, weich eingeblendet. */
+.tvb__who {
+  position: fixed;
+  top: clamp(14px, 2vh, 26px);
+  left: clamp(18px, 2vw, 36px);
+  z-index: 7;
+  margin: 0;
+  padding: 8px 26px;
+  border: 1px solid #c9a227;
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.94);
+  color: #f2efe9;
+  font-family: var(--font-head);
+  font-size: 30px;
+  line-height: 1.2;
+  animation: tvb-who-in 200ms ease-out both;
+}
+
+@keyframes tvb-who-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Lautstärke: kurz rechts in der Mitte. */
+.tvb__vol {
+  position: fixed;
+  right: clamp(18px, 2vw, 36px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 7;
+  margin: 0;
+  padding: 10px 20px;
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.94);
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bildschirm aus: schwarz, ohne Text. Der TV fragt weiter nach. */
+.tvb--off {
+  background: #000;
+}
+
+.tvb--off::before {
+  display: none;
+}
+
+/* Haus mit Etagen: der Grundriss füllt die Bühne. */
+.tvhaus__main {
+  display: grid;
+  place-items: stretch;
+  width: 100%;
+  min-height: 0;
+}
+
+.tvhaus .tvx-floor {
+  width: 100%;
+  min-height: 0;
+}
+
+.tvhaus .tvx-plan {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Im eigenen Bereich ist die Etage groß: Raumname und Stand wachsen mit. */
+.tvhaus .tvx-roomtile__name {
+  font-size: clamp(30px, 3vw, 60px);
+  line-height: 1.08;
+}
+
+.tvhaus .tvx-roomtile__meta {
+  font-size: clamp(28px, 2.1vw, 40px);
+}
+
+/* Schmaler TV (1280): Dock enger, damit es neben dem Kopplungscode frei bleibt. */
+@media (max-width: 1400px) {
+  .tvb__dock {
+    gap: 5px;
+    padding: 8px 10px;
+  }
+
+  .tvb__dockitem {
+    padding: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvb__who {
+    animation: none;
+  }
+}

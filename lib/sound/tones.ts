@@ -93,9 +93,14 @@ export function isAudioUnlocked(): boolean {
   return unlocked;
 }
 
-/** Spielt ein Signal, wenn Ton an ist und das Gerät schon berührt wurde. */
-export function playTone(name: ToneName, enabled: boolean): void {
+/**
+ * Spielt ein Signal, wenn Ton an ist und das Gerät schon berührt wurde.
+ * `volume` ist der Faktor 0 bis 1 (am TV aus der Fernbedienung, 0 = stumm).
+ */
+export function playTone(name: ToneName, enabled: boolean, volume = 1): void {
   if (!canPlaySound({ enabled, unlocked })) return;
+  const factor = Math.min(1, Math.max(0, Number.isFinite(volume) ? volume : 1));
+  if (factor <= 0) return;
   const Ctx = audioClass();
   if (!Ctx) return;
 
@@ -111,7 +116,7 @@ export function playTone(name: ToneName, enabled: boolean): void {
       oscillator.type = spec.type;
       oscillator.frequency.setValueAtTime(note.freq, at);
       gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(spec.gain, at + 0.008);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, spec.gain * factor), at + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, end);
       oscillator.connect(gain).connect(context.destination);
       oscillator.start(at);

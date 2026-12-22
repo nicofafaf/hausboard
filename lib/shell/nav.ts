@@ -16,6 +16,7 @@ const HOUSEHOLD_PRIMARY: NavItem[] = [
   { href: "/", label: "Heute" },
   { href: "/essen", label: "Essen" },
   { href: "/haus", label: "Haus" },
+  { href: "/fernbedienung", label: "TV" },
   { href: "/bereich/spiele", label: "Spiele" },
 ];
 
@@ -46,6 +47,7 @@ export const ADMIN_NAV: NavItem[] = [...HOUSEHOLD_PRIMARY, ...ADMIN_MORE];
 export const FRIEND_NAV: NavItem[] = [
   { href: "/", label: "Heute" },
   { href: "/haus", label: "Haus" },
+  { href: "/fernbedienung", label: "TV" },
   { href: "/bereich/spiele", label: "Spiele" },
   { href: "/einkauf", label: "Einkauf", group: "more" },
   { href: "/muell", label: "Müll", group: "more" },
@@ -57,6 +59,7 @@ export const FRIEND_NAV: NavItem[] = [
 export const GUEST_NAV: NavItem[] = [
   { href: "/", label: "Start" },
   { href: "/haus", label: "Haus" },
+  { href: "/fernbedienung", label: "TV" },
   { href: "/bereich/spiele", label: "Spiele" },
   { href: "/einkauf", label: "Einkauf", group: "more" },
   { href: "/muell", label: "Müll", group: "more" },

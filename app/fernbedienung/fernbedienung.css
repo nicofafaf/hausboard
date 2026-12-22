@@ -1,0 +1,551 @@
+/*
+ * TV-Fernbedienung am Handy: dunkle Fläche, Messing für aktive Tasten,
+ * warmes Licht als Schrift. Alle Tasten mindestens 56 px hoch, Text ab 18 px.
+ * Kein Neon, kein Glas, keine Emojis.
+ */
+
+body:has(.tvr) {
+  background: #0b0d10;
+}
+
+.tvr {
+  --tvr-bg: #0b0d10;
+  --tvr-brass: #c9a227;
+  --tvr-light: #f2efe9;
+  --tvr-muted: #9aa3ad;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
+  background: var(--tvr-bg);
+  color: var(--tvr-light);
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.tvr button,
+.tvr input {
+  font: inherit;
+}
+
+.tvr :where(button, a, input):focus-visible {
+  outline: 3px solid var(--tvr-brass);
+  outline-offset: 3px;
+}
+
+/* --- Kopf ---------------------------------------------------------------- */
+
+.tvr__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.tvr__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 1px solid rgba(242, 239, 233, 0.22);
+  border-radius: 999px;
+  color: var(--tvr-light);
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.tvr__back:active {
+  background: rgba(201, 162, 39, 0.18);
+}
+
+.tvr__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.tvr__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  max-width: 170px;
+  color: var(--tvr-muted);
+  font-size: 18px;
+  line-height: 1.15;
+  text-align: right;
+}
+
+.tvr__dot {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tvr-muted);
+}
+
+.tvr__status.is-on {
+  color: var(--tvr-light);
+}
+
+.tvr__status.is-on .tvr__dot {
+  background: var(--tvr-brass);
+}
+
+.tvr__kicker {
+  margin: 0;
+  color: var(--tvr-brass);
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* --- Vorschau ------------------------------------------------------------ */
+
+.tvr__preview {
+  display: grid;
+  gap: 6px;
+  min-height: 132px;
+  padding: 16px 18px;
+  border: 1px solid rgba(201, 162, 39, 0.42);
+  border-radius: 18px;
+  background: #11151a;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tvr__ptitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 28px;
+  line-height: 1.1;
+  color: var(--tvr-light);
+  overflow-wrap: anywhere;
+}
+
+.tvr__phint {
+  margin: 0;
+  color: var(--tvr-muted);
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.tvr__pcontroller {
+  margin: 0;
+  color: var(--tvr-brass);
+  font-size: 18px;
+}
+
+.tvr__warn {
+  margin: 6px 0 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 12px;
+  background: rgba(201, 162, 39, 0.08);
+  color: var(--tvr-light);
+  font-size: 18px;
+}
+
+.tvr__warn--foot {
+  margin: 0;
+}
+
+/* --- Steuerkreuz --------------------------------------------------------- */
+
+.tvr__pad {
+  display: grid;
+  gap: 10px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tvr__padgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(64px, auto));
+  gap: 8px;
+}
+
+.tvr__key {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  border: 1px solid rgba(242, 239, 233, 0.22);
+  border-radius: 16px;
+  background: #151a20;
+  color: var(--tvr-light);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 70ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.tvr__key:active,
+.tvr__wide:active,
+.tvr__area:active,
+.tvr__task:active,
+.tvr__pairbtn:active,
+.tvr__switch:active {
+  transform: scale(0.97);
+  background: rgba(201, 162, 39, 0.24);
+  border-color: var(--tvr-brass);
+}
+
+.tvr__key--up {
+  grid-area: 1 / 2;
+}
+
+.tvr__key--left {
+  grid-area: 2 / 1;
+}
+
+.tvr__key--ok {
+  grid-area: 2 / 2;
+  min-height: 72px;
+  border-color: var(--tvr-brass);
+  background: linear-gradient(180deg, #d9b43a, #a9871d);
+  color: #171207;
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.tvr__key--ok:active {
+  background: #e2c04d;
+  color: #171207;
+}
+
+.tvr__key--right {
+  grid-area: 2 / 3;
+}
+
+.tvr__key--down {
+  grid-area: 3 / 2;
+}
+
+.tvr__navrow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tvr__wide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  padding: 8px 14px;
+  border: 1px solid rgba(242, 239, 233, 0.22);
+  border-radius: 14px;
+  background: #151a20;
+  color: var(--tvr-light);
+  font-size: 19px;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 70ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.tvr__wide--main {
+  border-color: rgba(201, 162, 39, 0.7);
+  font-family: var(--font-head);
+  font-size: 22px;
+}
+
+/* --- Bereiche ------------------------------------------------------------ */
+
+.tvr__areas,
+.tvr__tasks,
+.tvr__transport,
+.tvr__admin {
+  display: grid;
+  gap: 8px;
+}
+
+.tvr__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tvr__area {
+  min-height: 58px;
+  padding: 8px 6px;
+  border: 1px solid rgba(242, 239, 233, 0.22);
+  border-radius: 14px;
+  background: #151a20;
+  color: var(--tvr-light);
+  font-size: 19px;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: transform 70ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.tvr__area.is-active {
+  border-color: var(--tvr-brass);
+  background: rgba(201, 162, 39, 0.16);
+  color: #f7ebc6;
+}
+
+/* --- Aufgaben ------------------------------------------------------------ */
+
+.tvr__tasklist {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvr__task {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 62px;
+  padding: 10px 16px;
+  border: 1px solid rgba(242, 239, 233, 0.22);
+  border-radius: 14px;
+  background: #151a20;
+  color: var(--tvr-light);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 70ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.tvr__tasktitle {
+  font-size: 19px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.tvr__taskmeta {
+  color: var(--tvr-muted);
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+/* --- Wiedergabe, Ton, Bildschirm ----------------------------------------- */
+
+.tvr__volrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.tvr__vol {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 58px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 14px;
+  color: var(--tvr-brass);
+  font-family: var(--font-head);
+  font-size: 24px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Gaststeuerung (nur Bewohner) ---------------------------------------- */
+
+.tvr__admin {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(242, 239, 233, 0.12);
+}
+
+.tvr__switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 16px;
+  border: 1px solid rgba(242, 239, 233, 0.22);
+  border-radius: 14px;
+  background: #151a20;
+  color: var(--tvr-light);
+  font-size: 19px;
+  cursor: pointer;
+  transition: transform 70ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.tvr__switch.is-on {
+  border-color: var(--tvr-brass);
+  background: rgba(201, 162, 39, 0.16);
+}
+
+.tvr__switchstate {
+  flex: 0 0 auto;
+  min-width: 54px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 239, 233, 0.24);
+  color: var(--tvr-muted);
+  font-size: 18px;
+  text-align: center;
+}
+
+.tvr__switch.is-on .tvr__switchstate {
+  border-color: var(--tvr-brass);
+  color: #f7ebc6;
+}
+
+.tvr__texthint {
+  margin: 0;
+  color: var(--tvr-muted);
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+/* --- Karten: Koppeln und Sperre ------------------------------------------ */
+
+.tvr__card {
+  display: grid;
+  gap: 14px;
+  padding: 20px 18px;
+  border: 1px solid rgba(201, 162, 39, 0.42);
+  border-radius: 18px;
+  background: #11151a;
+}
+
+.tvr__cardtitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.tvr__text {
+  margin: 0;
+  color: var(--tvr-light);
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.tvr__pairform {
+  display: grid;
+  gap: 10px;
+}
+
+.tvr__label {
+  color: var(--tvr-muted);
+  font-size: 18px;
+}
+
+.tvr__input {
+  min-height: 64px;
+  padding: 8px 16px;
+  border: 1px solid rgba(242, 239, 233, 0.3);
+  border-radius: 14px;
+  background: #0b0d10;
+  color: var(--tvr-light);
+  font-family: var(--font-head);
+  font-size: 34px;
+  letter-spacing: 0.28em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tvr__input:focus {
+  border-color: var(--tvr-brass);
+  outline: none;
+}
+
+.tvr__pairbtn {
+  min-height: 60px;
+  border: 1px solid var(--tvr-brass);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #d9b43a, #a9871d);
+  color: #171207;
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tvr__pairbtn:disabled {
+  opacity: 0.6;
+}
+
+/* --- Quer: zwei Spalten, links Vorschau und Kreuz, rechts der Rest -------- */
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .tvr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "head head"
+      "preview areas"
+      "pad areas"
+      "pad tasks"
+      "pad transport"
+      "pad admin";
+    align-items: start;
+    gap: 12px 16px;
+    max-width: none;
+    padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  .tvr__head {
+    grid-area: head;
+  }
+
+  .tvr__preview {
+    grid-area: preview;
+    min-height: 0;
+  }
+
+  .tvr__pad {
+    grid-area: pad;
+  }
+
+  .tvr__areas {
+    grid-area: areas;
+  }
+
+  .tvr__tasks {
+    grid-area: tasks;
+  }
+
+  .tvr__transport {
+    grid-area: transport;
+  }
+
+  .tvr__admin {
+    grid-area: admin;
+  }
+
+  .tvr__padgrid {
+    grid-template-rows: repeat(3, minmax(56px, auto));
+  }
+
+  .tvr__key {
+    min-height: 56px;
+  }
+
+  .tvr__warn--foot {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvr__key,
+  .tvr__wide,
+  .tvr__area,
+  .tvr__task,
+  .tvr__switch {
+    transition: none;
+  }
+}

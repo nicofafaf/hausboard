@@ -58,6 +58,14 @@ export function NavIcon({ name }: { name: string }) {
       </svg>
     );
   }
+  if (name === "/fernbedienung") {
+    return (
+      <svg {...common}>
+        <rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5" />
+        <path d="M8 21h8M12 17v4" />
+      </svg>
+    );
+  }
   if (name === "/bereich/spiele") {
     return (
       <svg {...common}>

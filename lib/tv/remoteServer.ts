@@ -1,0 +1,447 @@
+/**
+ * Server-Seite der TV-Fernbedienung: Kopplungscode, Rechte, Befehle und der
+ * gemeldete TV-Bildschirm. Alle Prüfungen passieren hier – das Handy bekommt
+ * nie mehr Rechte, als die aktuelle Anmeldung und die Gastfreigabe erlauben.
+ */
+import { randomBytes, randomInt } from "node:crypto";
+import { cookies } from "next/headers";
+import { prisma } from "../db";
+import { tokenHash } from "../sessionToken";
+import { todayKey } from "../date";
+import { buildTaskViews } from "../haushalt/board";
+import { loadSnapshot } from "../repo";
+import {
+  PAIR_CODE_LENGTH,
+  TV_REMOTE_COOKIE,
+  TV_REMOTE_COOKIE_MAX_AGE,
+  TV_REMOTE_COOKIE_OPTIONS,
+  TV_REMOTE_MS,
+  applyRemoteCommand,
+  canToggleGuestControl,
+  controllerActive,
+  defaultRemoteState,
+  isPairCode,
+  isRemoteArea,
+  normalizePairCode,
+  pairCodeExpiresAt,
+  parseTvScreenReport,
+  remoteAccess,
+  remoteUsable,
+  stateView,
+  tvOnline,
+  VOLUME_DEFAULT,
+  type RemoteIdentity,
+  type RemotePoll,
+  type RemotePreview,
+  type RemoteStateView,
+  type RemoteTaskView,
+  type TvRemoteArea,
+  type TvRemoteCommand,
+  type TvRemoteState,
+  type TvScreenReport,
+} from "./remote";
+import { setTvStage } from "./buehne";
+
+/** Einstellung: dürfen Gäste den TV steuern? Vorgabe nein. */
+export const GUEST_CONTROL_KEY = "tv.guestControl";
+/** Eine Zeile je Haushalt, wie bei TvStage. */
+export const TV_REMOTE_STATE_ID = "haushalt";
+export const TV_SCREEN_ID = "haushalt";
+
+type RemoteRow = {
+  seq: number;
+  focus: string;
+  volume: number;
+  paused: boolean;
+  screenOn: boolean;
+  taskId: string | null;
+  taskTitle: string | null;
+  taskMeta: string | null;
+  controllerName: string | null;
+  controllerAt: Date | null;
+};
+
+export interface RemoteStateRead {
+  state: TvRemoteState;
+  controllerName: string | null;
+  controllerAt: number | null;
+}
+
+function toState(row: RemoteRow | null): TvRemoteState {
+  const base = defaultRemoteState();
+  if (!row) return base;
+  return {
+    seq: Number.isInteger(row.seq) ? row.seq : 0,
+    focus: isRemoteArea(row.focus) ? row.focus : base.focus,
+    volume: Number.isFinite(row.volume) ? row.volume : VOLUME_DEFAULT,
+    paused: row.paused === true,
+    screenOn: row.screenOn !== false,
+    taskId: row.taskId ?? null,
+    taskTitle: row.taskTitle ?? null,
+    taskMeta: row.taskMeta ?? null,
+  };
+}
+
+// --- Gast-Freigabe ----------------------------------------------------------
+
+export async function readGuestControl(): Promise<boolean> {
+  try {
+    const row = await prisma.setting.findUnique({ where: { key: GUEST_CONTROL_KEY } });
+    return row?.value === "1";
+  } catch {
+    return false;
+  }
+}
+
+export async function writeGuestControl(allow: boolean): Promise<boolean> {
+  await prisma.setting.upsert({
+    where: { key: GUEST_CONTROL_KEY },
+    create: { key: GUEST_CONTROL_KEY, value: allow ? "1" : "0" },
+    update: { value: allow ? "1" : "0" },
+  });
+  return allow;
+}
+
+// --- Kopplungscode am TV ----------------------------------------------------
+
+export interface IssuedPairCode {
+  code: string;
+  expiresAt: number;
+}
+
+/**
+ * Erzeugt einen neuen sechsstelligen Code für dieses TV-Gerät. Ein älterer,
+ * noch nicht benutzter Code verfällt sofort. Gespeichert wird nur der Hash.
+ */
+export async function issuePairCode(tvId: string, now: number = Date.now()): Promise<IssuedPairCode> {
+  const code = String(randomInt(0, 10 ** PAIR_CODE_LENGTH)).padStart(PAIR_CODE_LENGTH, "0");
+  const expiresAt = new Date(pairCodeExpiresAt(now));
+  await prisma.$transaction([
+    prisma.tvPairCode.updateMany({
+      where: { tvId, usedAt: null },
+      data: { usedAt: new Date(now) },
+    }),
+    prisma.tvPairCode.create({
+      data: { tvId, codeHash: tokenHash(code), expiresAt },
+    }),
+  ]);
+  return { code, expiresAt: expiresAt.getTime() };
+}
+
+/** Gibt es für dieses TV-Gerät gerade einen frischen, unbenutzten Code? */
+export async function hasActivePairCode(tvId: string, now: number = Date.now()): Promise<boolean> {
+  const count = await prisma.tvPairCode.count({
+    where: { tvId, usedAt: null, expiresAt: { gt: new Date(now) } },
+  });
+  return count > 0;
+}
+
+export type PairResult =
+  | { ok: true }
+  | { ok: false; reason: "locked" | "invalid" | "expired" };
+
+/** Prüft den Code vom TV und legt das dauerhafte Gerät für dieses Handy an. */
+export async function pairRemoteDevice(
+  identity: RemoteIdentity,
+  rawCode: string,
+  options: { deviceName?: string; now?: number } = {},
+): Promise<PairResult> {
+  const now = options.now ?? Date.now();
+  const guestControl = await readGuestControl();
+  const access = remoteAccess(identity.role, guestControl);
+  if (access !== "resident" && access !== "guest-allowed") return { ok: false, reason: "locked" };
+
+  const code = normalizePairCode(rawCode);
+  if (!isPairCode(code)) return { ok: false, reason: "invalid" };
+
+  const candidates = await prisma.tvPairCode.findMany({
+    where: { usedAt: null, expiresAt: { gt: new Date(now) } },
+    orderBy: { createdAt: "desc" },
+    take: 30,
+  });
+  const hash = tokenHash(code);
+  const match = candidates.find((entry: { codeHash: string }) => entry.codeHash === hash);
+  if (!match) {
+    // Gab es überhaupt einen gültigen Code? Dann war die Eingabe falsch,
+    // sonst ist der Code abgelaufen.
+    const anyFresh = candidates.length > 0;
+    return { ok: false, reason: anyFresh ? "invalid" : "expired" };
+  }
+
+  // Genau einmal: Wer den Code zuerst einlöst, bekommt das Gerät. Ein
+  // gleichzeitiger zweiter Versuch mit demselben Code verliert.
+  const claim = await prisma.tvPairCode.updateMany({
+    where: { id: match.id, usedAt: null },
+    data: { usedAt: new Date(now) },
+  });
+  if (claim.count !== 1) return { ok: false, reason: "invalid" };
+
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(now + TV_REMOTE_MS);
+  await prisma.tvRemote.create({
+    data: {
+      tokenHash: tokenHash(token),
+      personId: identity.personId,
+      name: identity.name.slice(0, 60),
+      role: String(identity.role),
+      deviceName: options.deviceName?.slice(0, 80) ?? null,
+      expiresAt,
+    },
+  });
+
+  const store = await cookies();
+  store.set(TV_REMOTE_COOKIE, token, {
+    ...TV_REMOTE_COOKIE_OPTIONS,
+    maxAge: TV_REMOTE_COOKIE_MAX_AGE,
+  });
+  return { ok: true };
+}
+
+/** Das gekoppelte Gerät hinter dem Cookie dieses Handys; sonst null. */
+export async function currentRemote(now: number = Date.now()) {
+  const store = await cookies();
+  const token = store.get(TV_REMOTE_COOKIE)?.value;
+  if (!token) return null;
+  const row = await prisma.tvRemote.findUnique({ where: { tokenHash: tokenHash(token) } });
+  if (!row) return null;
+  if (row.expiresAt.getTime() <= now) return null;
+  return row;
+}
+
+export async function remotePaired(
+  identity: RemoteIdentity,
+  guestControl: boolean,
+  now: number = Date.now(),
+): Promise<boolean> {
+  const remote = await currentRemote(now);
+  return remoteUsable(remote, identity, guestControl, now);
+}
+
+// --- Zustand lesen und schreiben --------------------------------------------
+
+export async function readRemoteState(): Promise<RemoteStateRead> {
+  const row = await prisma.tvRemoteState.findUnique({ where: { id: TV_REMOTE_STATE_ID } });
+  return {
+    state: toState(row),
+    controllerName: row?.controllerName ?? null,
+    controllerAt: row?.controllerAt ? row.controllerAt.getTime() : null,
+  };
+}
+
+export type CommandOutcome =
+  | { ok: true; state: RemoteStateView; controllerName: string | null }
+  | { ok: false; status: number; reason: "locked" | "unpaired" };
+
+/**
+ * Führt einen Befehl aus. Rechte und Kopplung werden bei jedem Befehl neu
+ * geprüft; mehrere gekoppelte Handys dürfen abwechselnd steuern.
+ */
+export async function executeRemoteCommand(
+  identity: RemoteIdentity,
+  command: TvRemoteCommand,
+  now: number = Date.now(),
+): Promise<CommandOutcome> {
+  const guestControl = await readGuestControl();
+  const access = remoteAccess(identity.role, guestControl);
+  if (access !== "resident" && access !== "guest-allowed") {
+    return { ok: false, status: 403, reason: "locked" };
+  }
+  const remote = await currentRemote(now);
+  if (!remoteUsable(remote, identity, guestControl, now)) {
+    return { ok: false, status: 403, reason: "unpaired" };
+  }
+
+  const current = await readRemoteState();
+  const result = applyRemoteCommand(current.state, command);
+  const at = new Date(now);
+  const controllerName = identity.name.slice(0, 60);
+
+  await prisma.tvRemoteState.upsert({
+    where: { id: TV_REMOTE_STATE_ID },
+    create: {
+      id: TV_REMOTE_STATE_ID,
+      seq: result.state.seq,
+      focus: result.state.focus,
+      volume: result.state.volume,
+      paused: result.state.paused,
+      screenOn: result.state.screenOn,
+      taskId: result.state.taskId,
+      taskTitle: result.state.taskTitle,
+      taskMeta: result.state.taskMeta,
+      controllerName,
+      controllerAt: at,
+    },
+    update: {
+      seq: result.state.seq,
+      focus: result.state.focus,
+      volume: result.state.volume,
+      paused: result.state.paused,
+      screenOn: result.state.screenOn,
+      taskId: result.state.taskId,
+      taskTitle: result.state.taskTitle,
+      taskMeta: result.state.taskMeta,
+      controllerName,
+      controllerAt: at,
+    },
+  });
+
+  if (result.stage) {
+    // Dieselbe TvStage wie bei den bisherigen Knöpfen: Der TV liest sie
+    // ohnehin alle 100 ms und blendet den Bereich weich ein.
+    await setTvStage(result.stage, identity.personId);
+  }
+
+  await prisma.tvRemote
+    .updateMany({ where: { id: remote!.id }, data: { lastUsedAt: at } })
+    .catch(() => undefined);
+
+  return { ok: true, state: stateView(result.state), controllerName };
+}
+
+// --- Was der TV meldet ------------------------------------------------------
+
+export async function reportTvScreen(
+  report: TvScreenReport,
+  tvId: string | null,
+): Promise<void> {
+  await prisma.tvScreenReport.upsert({
+    where: { id: TV_SCREEN_ID },
+    create: {
+      id: TV_SCREEN_ID,
+      stage: report.stage,
+      title: report.title,
+      hint: report.hint,
+      volume: report.volume,
+      paused: report.paused,
+      screenOn: report.screenOn,
+      tvId,
+    },
+    update: {
+      stage: report.stage,
+      title: report.title,
+      hint: report.hint,
+      volume: report.volume,
+      paused: report.paused,
+      screenOn: report.screenOn,
+      tvId,
+    },
+  });
+}
+
+export async function readTvScreen(now: number = Date.now()): Promise<RemotePreview | null> {
+  const row = await prisma.tvScreenReport.findUnique({ where: { id: TV_SCREEN_ID } });
+  if (!row) return null;
+  return {
+    stage: row.stage,
+    title: row.title,
+    hint: row.hint,
+    volume: row.volume,
+    paused: row.paused,
+    screenOn: row.screenOn,
+    online: tvOnline(row.updatedAt, now),
+  };
+}
+
+/** Für den TV selbst: was das Handy zuletzt verlangt hat (ohne Namen im Klartext). */
+export async function readTvRemoteView(): Promise<{
+  seq: number;
+  focus: TvRemoteArea;
+  volume: number;
+  paused: boolean;
+  screenOn: boolean;
+  taskId: string | null;
+  taskTitle: string | null;
+  taskMeta: string | null;
+  controllerName: string | null;
+  controllerAt: number | null;
+}> {
+  const { state, controllerName, controllerAt } = await readRemoteState();
+  return {
+    ...stateView(state),
+    focus: state.focus,
+    controllerName,
+    controllerAt,
+  };
+}
+
+// --- Offene Aufgaben für die Fernbedienung ----------------------------------
+
+export async function loadRemoteTasks(limit = 6): Promise<RemoteTaskView[]> {
+  try {
+    const dayKey = todayKey();
+    const snapshot = await loadSnapshot(dayKey);
+    return buildTaskViews(snapshot)
+      .filter((task) => task.due && !task.completedInPeriod && !task.voluntary)
+      .sort((a, b) => {
+        if (a.overdue !== b.overdue) return a.overdue ? -1 : 1;
+        if (a.points !== b.points) return b.points - a.points;
+        return a.title.localeCompare(b.title, "de");
+      })
+      .slice(0, limit)
+      .map((task) => ({
+        id: task.id,
+        title: task.title,
+        meta: [task.areaName, task.points > 0 ? `${task.points} Punkte` : null]
+          .filter(Boolean)
+          .join(" · "),
+      }));
+  } catch {
+    return [];
+  }
+}
+
+// --- Die eine Antwort für das Handy -----------------------------------------
+
+export async function readRemotePoll(identity: RemoteIdentity, now: number = Date.now()): Promise<RemotePoll> {
+  const guestControl = await readGuestControl();
+  const access = remoteAccess(identity.role, guestControl);
+  const allowed = access === "resident" || access === "guest-allowed";
+  if (!allowed) {
+    return {
+      allowed: false,
+      access,
+      guestControl,
+      paired: false,
+      state: null,
+      preview: null,
+      controllerName: null,
+      tasks: [],
+    };
+  }
+
+  const paired = await remotePaired(identity, guestControl, now);
+  if (!paired) {
+    return {
+      allowed: true,
+      access,
+      guestControl,
+      paired: false,
+      state: null,
+      preview: null,
+      controllerName: null,
+      tasks: [],
+    };
+  }
+
+  const [remote, preview, tasks] = await Promise.all([
+    readRemoteState(),
+    readTvScreen(now),
+    loadRemoteTasks(),
+  ]);
+
+  return {
+    allowed: true,
+    access,
+    guestControl,
+    paired: true,
+    state: stateView(remote.state),
+    preview,
+    controllerName:
+      controllerActive(remote.controllerAt, now) && remote.controllerName
+        ? remote.controllerName
+        : null,
+    tasks,
+  };
+}
+
+export { canToggleGuestControl, parseTvScreenReport };

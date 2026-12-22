@@ -1,17 +1,21 @@
 import type { ReactNode } from "react";
 import DishArt from "@/components/packs/DishArt";
 import TvBuehne from "@/components/tv/TvBuehne";
+import TvHausStage from "@/components/tv/TvHausStage";
 import TvHouseStage from "@/components/tv/TvHouseStage";
 import TvPauseClock from "@/components/tv/TvPauseClock";
 import { now } from "@/lib/clock";
 import Welcome from "@/components/ui/Welcome";
 import { getTvPageViewer } from "@/lib/auth";
-import { todayKey } from "@/lib/date";
+import { addDays, todayKey } from "@/lib/date";
 import { getRoom, runningRooms } from "@/lib/games/runtime";
 import { GAMES } from "@/lib/games/types";
 import { buildTaskViews } from "@/lib/haushalt/board";
+import { buildTvHouse } from "@/lib/haushalt/tvHouse";
 import { buildTvHouseView, stageDateLabel, tvHaushaltStamp } from "@/lib/haushalt/tvEvening";
+import { buildWasteView, wasteLabelText } from "@/lib/haushalt/waste";
 import { dishLook } from "@/lib/packs/teller";
+import { listWasteConfirmations, listWasteExceptions, listWasteSchedules } from "@/lib/repo";
 import { loadStartData } from "@/lib/shell/start-data";
 import { startHero, weekdayName } from "@/lib/shell/start";
 import { effectiveSound } from "@/lib/sound/tones";
@@ -39,9 +43,15 @@ function Stage({
   );
 }
 
+function pickupWhenLabel(daysUntil: number): string {
+  if (daysUntil === 0) return "heute";
+  if (daysUntil === 1) return "morgen";
+  return `in ${daysUntil} Tagen`;
+}
+
 /**
  * Die TV-Bühne: immer nur eine Sache im Licht. Das Handy setzt den Zustand,
- * der TV liest ihn alle 250 ms und blendet jeden Wechsel 700 ms lang ein.
+ * der TV liest ihn alle 100 ms und blendet jeden Wechsel 700 ms lang ein.
  */
 export default async function TvBuehnePage() {
   const viewer = await getTvPageViewer();
@@ -79,11 +89,44 @@ export default async function TvBuehnePage() {
     closeMark,
   });
 
+  // Haus mit Etagen: derselbe Grundriss wie in /tv, eine Etage groß.
+  const tvHouse = buildTvHouse(snapshot);
+  const hausHint =
+    tvHouse.floors.length > 0
+      ? `${tvHouse.floors.length} Etagen · ${tvHouse.openCount} offen`
+      : "Noch keine Räume";
+
+  // Müll: die nächsten Abholtage aus dem echten Plan.
+  const wasteConfirmations = await listWasteConfirmations(
+    addDays(dayKey, -7),
+    addDays(dayKey, 1),
+  );
+  const waste = buildWasteView(
+    await listWasteSchedules(),
+    dayKey,
+    wasteConfirmations,
+    await listWasteExceptions(),
+  );
+  const wasteNext = waste.next;
+  const muellTitle = wasteNext
+    ? wasteNext.daysUntil === 0
+      ? "Heute raus"
+      : wasteNext.daysUntil === 1
+        ? "Morgen raus"
+        : `In ${wasteNext.daysUntil} Tagen raus`
+    : "Kein Müllplan";
+  const muellHint = wasteNext
+    ? `${wasteLabelText(waste.nextPickups)} · ${weekdayName(wasteNext.date)}`
+    : "Noch nichts eingetragen";
+
   // Spiele: laufende Partie und wer dran ist.
   const running = runningRooms()[0] ?? null;
   const room = running ? getRoom(running.code) : null;
   const turn =
     room && room.game === "familieparty" ? (room.players[room.turnIndex]?.name ?? null) : null;
+  const spieleHint = running
+    ? `Runde ${running.round} von ${running.totalRounds}${turn ? ` · ${turn} ist dran` : ""}`
+    : "Alle Spiele bereit";
 
   const views: Record<TvStage, ReactNode> = {
     uebersicht: (
@@ -121,24 +164,58 @@ export default async function TvBuehnePage() {
       />
     ),
     spiele: (
-      <Stage
-        kicker="Spiele"
-        hint={
-          running
-            ? `Runde ${running.round} von ${running.totalRounds}${turn ? ` · ${turn} ist dran` : ""}`
-            : "Alle Spiele bereit"
-        }
-      >
+      <Stage kicker="Spiele" hint={spieleHint}>
         <h1 className="tvb__title">{running ? GAMES[running.game].title : "Keine Partie"}</h1>
       </Stage>
     ),
     pause: (
-      <Stage kicker="Pause" hint="Pause">
+      <Stage kicker="Pause" hint="Weiter mit Pause/Weiter">
         <TvPauseClock />
+      </Stage>
+    ),
+    haus: <TvHausStage house={tvHouse} />,
+    muell: (
+      <Stage kicker="Müll" hint={muellHint}>
+        <div className="tvb__waste">
+          <h1 className="tvb__title">{muellTitle}</h1>
+          {waste.upcoming.length > 0 ? (
+            <ul className="tvb__list">
+              {waste.upcoming.slice(0, 4).map((pickup) => (
+                <li key={`${pickup.kind}-${pickup.date}`} className="tvb__listitem">
+                  <span className="tvb__bullet" aria-hidden />
+                  {pickup.label} · {pickupWhenLabel(pickup.daysUntil)}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       </Stage>
     ),
   };
 
+  const labels: Record<TvStage, { title: string; hint: string }> = {
+    uebersicht: { title: "Übersicht", hint: "Alles auf einem Bild" },
+    heute: { title: hero.title, hint: hero.hint },
+    essen: {
+      title: dish?.recipe.name ?? "Wochenpack",
+      hint: dish ? `${weekdayName(dayKey)} · ${dish.recipe.group}` : "Noch kein Gericht aufgedeckt",
+    },
+    haushalt: { title: "Haushalt", hint: house.sentence },
+    spiele: { title: running ? GAMES[running.game].title : "Keine Partie", hint: spieleHint },
+    pause: { title: "Pause", hint: "Weiter mit Pause/Weiter" },
+    haus: { title: "Haus", hint: hausHint },
+    muell: { title: muellTitle, hint: muellHint },
+  };
+
   const sound = viewer.kind === "family" ? effectiveSound(viewer.soundOn, viewer.role) : false;
-  return <TvBuehne initial={state.stage} initialAt={state.updatedAt} views={views} sound={sound} />;
+  return (
+    <TvBuehne
+      initial={state.stage}
+      initialAt={state.updatedAt}
+      views={views}
+      labels={labels}
+      sound={sound}
+      tvPairing={viewer.role === "TV"}
+    />
+  );
 }

@@ -1,0 +1,357 @@
+{
+  "latencies": [
+    {
+      "label": "Müll",
+      "ms": 72
+    },
+    {
+      "label": "Essen",
+      "ms": 84
+    },
+    {
+      "label": "Heute",
+      "ms": 85
+    },
+    {
+      "label": "Haus",
+      "ms": 96
+    },
+    {
+      "label": "Spiele",
+      "ms": 99
+    },
+    {
+      "label": "Haushalt",
+      "ms": 97
+    },
+    {
+      "label": "Müll",
+      "ms": 78
+    },
+    {
+      "label": "Essen",
+      "ms": 76
+    },
+    {
+      "label": "Heute",
+      "ms": 98
+    },
+    {
+      "label": "Haus",
+      "ms": 81
+    },
+    {
+      "label": "Spiele",
+      "ms": 93
+    },
+    {
+      "label": "Haushalt",
+      "ms": 89
+    },
+    {
+      "label": "Müll",
+      "ms": 104
+    },
+    {
+      "label": "Essen",
+      "ms": 81
+    },
+    {
+      "label": "Heute",
+      "ms": 80
+    },
+    {
+      "label": "Haus",
+      "ms": 85
+    },
+    {
+      "label": "Spiele",
+      "ms": 50
+    },
+    {
+      "label": "Haushalt",
+      "ms": 51
+    }
+  ],
+  "results": [
+    {
+      "name": "TV zeigt Kopplungscode",
+      "value": "04••••"
+    },
+    {
+      "name": "TV Paircode Format",
+      "value": true
+    },
+    {
+      "name": "Startseite: TV-Knopf in der unteren Leiste",
+      "value": 1
+    },
+    {
+      "name": "Startseite: TV-Knopf oben",
+      "value": 1
+    },
+    {
+      "name": "Ein Tipp öffnet Fernbedienung",
+      "value": true
+    },
+    {
+      "name": "Falscher Code wird abgelehnt",
+      "value": "Der Code passt nicht. Bitte noch einmal."
+    },
+    {
+      "name": "Nach Code gekoppelt",
+      "value": 1
+    },
+    {
+      "name": "Kopplung bleibt nach Neuladen",
+      "value": true
+    },
+    {
+      "name": "Vorschau am Handy (vom TV gemeldet)",
+      "value": {
+        "title": "Müll raus",
+        "hint": "Restmüll · heute",
+        "status": "Verbunden"
+      }
+    },
+    {
+      "name": "Reaktionszeit Messwerte (ms)",
+      "value": [
+        72,
+        84,
+        85,
+        96,
+        99,
+        97,
+        78,
+        76,
+        98,
+        81,
+        93,
+        89,
+        104,
+        81,
+        80,
+        85,
+        50,
+        51
+      ]
+    },
+    {
+      "name": "Reaktionszeit Mittel / Median / Min / Max (ms)",
+      "value": {
+        "mittel": 83.3,
+        "median": 85,
+        "min": 50,
+        "max": 104,
+        "messungen": 18
+      }
+    },
+    {
+      "name": "TV zeigt wer steuert",
+      "value": "Nico steuert"
+    },
+    {
+      "name": "Steuerkreuz rechts bewegt Auswahl am TV",
+      "value": "Heute → Haushalt"
+    },
+    {
+      "name": "OK öffnet die ausgewählte Bühne",
+      "value": "haushalt"
+    },
+    {
+      "name": "Wischen über Vorschau bewegt Auswahl",
+      "value": "Haushalt → Haus"
+    },
+    {
+      "name": "Home öffnet Heute",
+      "value": "heute"
+    },
+    {
+      "name": "Aufgabe groß am TV",
+      "value": {
+        "gewählt": "Alle Fenster samt Rahmen und Türen putzen",
+        "amTV": "Alle Fenster samt Rahmen und Türen putzen"
+      }
+    },
+    {
+      "name": "Zurück schließt Aufgabe",
+      "value": "heute"
+    },
+    {
+      "name": "Pause am TV",
+      "value": "pause"
+    },
+    {
+      "name": "Weiter am TV",
+      "value": "heute"
+    },
+    {
+      "name": "Lautstärke",
+      "value": {
+        "vorher": "6",
+        "hud": "Lautstärke 7",
+        "nachher": "7"
+      }
+    },
+    {
+      "name": "Bildschirm aus",
+      "value": {
+        "tv": "off",
+        "handyVorschau": "TV ist aus",
+        "knopf": "TV an"
+      }
+    },
+    {
+      "name": "TV an weckt Bildschirm",
+      "value": "on"
+    },
+    {
+      "name": "Handy 390x844 Maße",
+      "value": {
+        "ziele": 25,
+        "kleinsteHoehe": 56,
+        "unter56": [],
+        "kleinsterText": 18,
+        "unter18": [],
+        "querScroll": false,
+        "seitenhoehe": 1622
+      }
+    },
+    {
+      "name": "Handy quer 844x390",
+      "value": {
+        "querScroll": false,
+        "breite": 844,
+        "fenster": 844
+      }
+    },
+    {
+      "name": "Verbindung weg",
+      "value": {
+        "status": "Keine Verbindung – neuer Versuch läuft",
+        "hinweis": "Keine Verbindung zum TV. Neuer Versuch läuft automatisch."
+      }
+    },
+    {
+      "name": "Automatisch neu verbunden",
+      "value": "Verbunden"
+    },
+    {
+      "name": "Gastschalter vorher",
+      "value": "false"
+    },
+    {
+      "name": "Gastschalter nach Erlauben",
+      "value": "true"
+    },
+    {
+      "name": "Gast sieht Kopplung, weil erlaubt",
+      "value": 1
+    },
+    {
+      "name": "TV zeigt nach Koppeln einen neuen Code",
+      "value": true
+    },
+    {
+      "name": "Gast steuert (erlaubt)",
+      "value": {
+        "stage": "essen",
+        "wer": "Anna steuert"
+      }
+    },
+    {
+      "name": "Zweites Handy steuert gleichzeitig",
+      "value": {
+        "stage": "muell",
+        "wer": "Selina steuert"
+      }
+    },
+    {
+      "name": "Gastschalter nach Sperren",
+      "value": "false"
+    },
+    {
+      "name": "Gast sieht Sperre",
+      "value": "Gäste gesperrt"
+    },
+    {
+      "name": "Gast-Befehl nach Sperre (Server)",
+      "value": {
+        "status": 403,
+        "body": {
+          "error": "Gäste dürfen den TV gerade nicht steuern.",
+          "reason": "locked"
+        }
+      }
+    },
+    {
+      "name": "TV 1920x1080 Maße je Bereich",
+      "value": {
+        "heute": {
+          "kleinsterText": 28,
+          "unter28": [],
+          "scrollX": false,
+          "scrollY": false,
+          "sceneOverflow": false
+        },
+        "haushalt": {
+          "kleinsterText": 28,
+          "unter28": [],
+          "scrollX": false,
+          "scrollY": false,
+          "sceneOverflow": false
+        },
+        "haus": {
+          "kleinsterText": 28,
+          "unter28": [],
+          "scrollX": false,
+          "scrollY": false,
+          "sceneOverflow": false
+        },
+        "muell": {
+          "kleinsterText": 28,
+          "unter28": [],
+          "scrollX": false,
+          "scrollY": false,
+          "sceneOverflow": false
+        },
+        "essen": {
+          "kleinsterText": 28,
+          "unter28": [],
+          "scrollX": false,
+          "scrollY": false,
+          "sceneOverflow": false
+        },
+        "spiele": {
+          "kleinsterText": 28,
+          "unter28": [],
+          "scrollX": false,
+          "scrollY": false,
+          "sceneOverflow": false
+        }
+      }
+    },
+    {
+      "name": "Dock im 1280-Bild",
+      "value": {
+        "hoehe": 62,
+        "zeilen": 6,
+        "ueberlapptHinweis": false,
+        "ueberlapptCode": false,
+        "breite": 634
+      }
+    },
+    {
+      "name": "TV 1280x720 Scrollen",
+      "value": {
+        "scrollY": false,
+        "sceneOverflow": false
+      }
+    },
+    {
+      "name": "TV pageerror",
+      "value": []
+    }
+  ]
+}

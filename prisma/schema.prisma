@@ -829,6 +829,72 @@ model TvStage {
   updatedAt DateTime @default(now()) @updatedAt
 }
 
+/// Gekoppeltes Handy für die TV-Fernbedienung. Im Cookie liegt nur ein
+/// Zufallstoken; in der Datenbank dessen Hash. Gilt 180 Tage und bleibt
+/// bestehen, bis die Person die Kopplung verliert oder die Sitzung endet.
+model TvRemote {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  /// Person, die gekoppelt hat; null bei einer reinen Gast-Sitzung.
+  personId   String?
+  /// Anzeigename für „Nico steuert“ am TV.
+  name       String
+  /// Rolle zum Zeitpunkt der Kopplung; die Rechte werden bei jeder Aktion
+  /// frisch aus der aktuellen Anmeldung geprüft, nicht aus dieser Spalte.
+  role       String
+  deviceName String?
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([personId])
+  @@index([expiresAt])
+}
+
+/// Kurzlebiger Kopplungscode, den der TV zeigt. Pro TV-Gerät gilt höchstens
+/// ein frischer Code; gespeichert wird nur sein Hash.
+model TvPairCode {
+  id        String    @id @default(cuid())
+  tvId      String
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([tvId, expiresAt])
+}
+
+/// Fernbedienungs-Zustand: Auswahl im Dock, Lautstärke, Pause, Bildschirm,
+/// große Aufgabe und wer zuletzt gesteuert hat. Eine Zeile je Haushalt.
+model TvRemoteState {
+  id             String    @id @default("haushalt")
+  seq            Int       @default(0)
+  focus          String    @default("heute")
+  volume         Int       @default(6)
+  paused         Boolean   @default(false)
+  screenOn       Boolean   @default(true)
+  taskId         String?
+  taskTitle      String?
+  taskMeta       String?
+  controllerName String?
+  controllerAt   DateTime?
+  updatedAt      DateTime  @default(now()) @updatedAt
+}
+
+/// Was der TV zuletzt tatsächlich gezeigt hat. Das Handy zeigt es als
+/// Vorschau; der Zeitstempel sagt, ob der TV noch antwortet.
+model TvScreenReport {
+  id        String   @id @default("haushalt")
+  stage     String   @default("heute")
+  title     String   @default("")
+  hint      String   @default("")
+  volume    Int      @default(6)
+  paused    Boolean  @default(false)
+  screenOn  Boolean  @default(true)
+  tvId      String?
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
 model OnUseRequest {
   id                  String    @id @default(cuid())
   taskId              String

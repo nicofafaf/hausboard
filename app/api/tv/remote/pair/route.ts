@@ -1,0 +1,53 @@
+import { headers } from "next/headers";
+import { getTvPageViewer, getViewer } from "@/lib/auth";
+import type { RemoteIdentity } from "@/lib/tv/remote";
+import { issuePairCode, pairRemoteDevice } from "@/lib/tv/remoteServer";
+
+export const dynamic = "force-dynamic";
+
+/** Der TV holt sich einen frischen sechsstelligen Code, den er anzeigt. */
+export async function GET() {
+  const viewer = await getTvPageViewer();
+  if (!viewer || viewer.role !== "TV") {
+    return Response.json({ error: "Nur der TV darf den Code lesen" }, { status: 403 });
+  }
+  const issued = await issuePairCode(viewer.personId);
+  return Response.json(issued, { headers: { "Cache-Control": "no-store" } });
+}
+
+/** Das Handy tippt den Code ein und ist danach dauerhaft gekoppelt. */
+export async function POST(request: Request) {
+  const viewer = await getViewer();
+  if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
+  const identity: RemoteIdentity =
+    viewer.kind === "family"
+      ? { personId: viewer.personId, name: viewer.name, role: viewer.role }
+      : { personId: null, name: "Gast", role: "GUEST" };
+  if (identity.role === "TV") {
+    return Response.json({ error: "Der TV koppelt sich nicht selbst" }, { status: 403 });
+  }
+  const body = (await request.json().catch(() => null)) as { code?: unknown } | null;
+  const code = typeof body?.code === "string" ? body.code : "";
+  const userAgent = (await headers()).get("user-agent") ?? undefined;
+  const result = await pairRemoteDevice(identity, code, { deviceName: userAgent });
+
+  if (!result.ok) {
+    if (result.reason === "locked") {
+      return Response.json(
+        { error: "Gäste dürfen den TV gerade nicht steuern.", reason: "locked" },
+        { status: 403 },
+      );
+    }
+    if (result.reason === "expired") {
+      return Response.json(
+        { error: "Der Code ist abgelaufen. Der TV zeigt gleich einen neuen.", reason: "expired" },
+        { status: 400 },
+      );
+    }
+    return Response.json(
+      { error: "Der Code passt nicht. Bitte noch einmal.", reason: "invalid" },
+      { status: 400 },
+    );
+  }
+  return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+}
