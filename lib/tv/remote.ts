@@ -10,6 +10,7 @@ export const TV_REMOTE_AREAS = [
   { id: "heute", label: "Heute" },
   { id: "haushalt", label: "Haushalt" },
   { id: "haus", label: "Haus" },
+  { id: "haus3d", label: "Haus 3D" },
   { id: "muell", label: "Müll" },
   { id: "essen", label: "Essen" },
   { id: "spiele", label: "Spiele" },

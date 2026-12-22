@@ -410,14 +410,11 @@ export default function TvHouseStage({
       if (!first) return;
       const rowHeight = first.getBoundingClientRect().height;
       if (rowHeight <= 0) return;
-      // offsetTop statt rect: die Einblend-Animation verschiebt nur optisch.
-      let top = 0;
-      let node: HTMLElement | null = list;
-      while (node) {
-        top += node.offsetTop;
-        node = node.offsetParent as HTMLElement | null;
-      }
-      const available = window.innerHeight - 16 - top;
+      // Die Liste endet über dem Dock, nicht am Bildschirmrand.
+      const dock = document.querySelector(".tvb__dock");
+      const bottom = dock ? dock.getBoundingClientRect().top : window.innerHeight;
+      const top = list.getBoundingClientRect().top;
+      const available = bottom - 16 - top;
       const next = fitRows(available, rowHeight, tasks.length);
       setRows((current) => (current === next ? current : next));
     };

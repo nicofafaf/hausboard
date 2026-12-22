@@ -25,6 +25,7 @@ describe("TV-Seiten in der Fernbedienung", () => {
       "heute",
       "haushalt",
       "haus",
+      "haus3d",
       "muell",
       "essen",
       "spiele",

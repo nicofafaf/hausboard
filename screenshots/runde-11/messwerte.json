@@ -1,0 +1,1859 @@
+{
+  "base": "http://127.0.0.1:3012",
+  "startedAt": "2026-12-22T21:00:38.934Z",
+  "sizes": {
+    "phone": {
+      "viewport": "390x844",
+      "pages": {
+        "/haus": {
+          "title": "Haus · HausBoard",
+          "url": "http://127.0.0.1:3012/haus",
+          "load": {
+            "t0Epoch": 1797973250697,
+            "domMs": 148,
+            "readyMs": 1472,
+            "navLoadMs": {
+              "domContentLoadedMs": 139,
+              "loadMs": 147
+            }
+          },
+          "dom": {
+            "fonts": {
+              "count": 39,
+              "smallest": {
+                "text": "HausBoard",
+                "px": 16,
+                "tag": "p",
+                "cls": "stage__brand"
+              },
+              "below28": [
+                {
+                  "text": "HausBoard",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "stage__brand"
+                },
+                {
+                  "text": "·",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": ""
+                },
+                {
+                  "text": "Haus",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "stage__brand"
+                },
+                {
+                  "text": "30",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "stage__day"
+                },
+                {
+                  "text": "offen",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "stage__day"
+                },
+                {
+                  "text": "21:00",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "stage__clock"
+                },
+                {
+                  "text": "Dein Tag",
+                  "px": 18,
+                  "tag": "span",
+                  "cls": "haus__tagtilekick"
+                },
+                {
+                  "text": "Aufgaben, Müll, Taler",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "haus__tagtilesub"
+                },
+                {
+                  "text": "›",
+                  "px": 26,
+                  "tag": "span",
+                  "cls": "haus__tagtilearrow"
+                },
+                {
+                  "text": "Diese Woche",
+                  "px": 22,
+                  "tag": "h2",
+                  "cls": "haus__sectiontitle"
+                }
+              ]
+            },
+            "targets": {
+              "count": 8,
+              "smallest": {
+                "text": "Termine nachtragen",
+                "w": 213,
+                "h": 48
+              },
+              "below44": []
+            },
+            "scroll": {
+              "innerW": 390,
+              "innerH": 844,
+              "docScrollW": 390,
+              "docScrollH": 844,
+              "bodyScrollH": 844,
+              "needed": false
+            },
+            "clipped": [
+              {
+                "text": "Dein Tag Aufgaben, Müll, Taler › Diese Woche 5 Pun",
+                "cls": "detail__main",
+                "axis": "y",
+                "clientH": 673,
+                "scrollH": 4009
+              }
+            ],
+            "offRight": [],
+            "offBottom": [
+              {
+                "text": "Dein Tag Aufgaben, Müll, Taler › Diese W",
+                "cls": "detail",
+                "bottom": 4087
+              },
+              {
+                "text": "Dein Tag Aufgaben, Müll, Taler › Diese W",
+                "cls": "haus",
+                "bottom": 4087
+              },
+              {
+                "text": "Wochenzug KW 52 · noch nicht gezogen Zug",
+                "cls": "zugpanel",
+                "bottom": 991
+              },
+              {
+                "text": "Wochenzug KW 52 · noch nicht gezogen Zug",
+                "cls": "zugpanel__head",
+                "bottom": 913
+              },
+              {
+                "text": "Wochenzug KW 52 · noch nicht gezogen",
+                "cls": "",
+                "bottom": 857
+              },
+              {
+                "text": "KW 52 · noch nicht gezogen",
+                "cls": "zugpanel__meta",
+                "bottom": 857
+              }
+            ]
+          },
+          "reaction": {
+            "action": "Tipp: Mehr (Bottom-Nav)",
+            "reacted": true,
+            "reactionMs": 29,
+            "active": "Mehr"
+          },
+          "after": {
+            "active": "Woche›",
+            "tvmText": null,
+            "tvmActive": null,
+            "pressedHaus3d": null
+          },
+          "extra": null,
+          "screenshots": [
+            "screenshots/runde-11/haus-phone.png",
+            "screenshots/runde-11/haus-phone-nachher.png"
+          ]
+        },
+        "/haus/3d": {
+          "title": "Haus 3D · HausBoard",
+          "url": "http://127.0.0.1:3012/haus/3d",
+          "load": {
+            "t0Epoch": 1797973253046,
+            "domMs": 147,
+            "readyMs": 2260,
+            "navLoadMs": {
+              "domContentLoadedMs": 136,
+              "loadMs": 189
+            }
+          },
+          "dom": {
+            "fonts": {
+              "count": 39,
+              "smallest": {
+                "text": "HausBoard",
+                "px": 16,
+                "tag": "p",
+                "cls": "stage__brand"
+              },
+              "below28": [
+                {
+                  "text": "HausBoard",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "stage__brand"
+                },
+                {
+                  "text": "·",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": ""
+                },
+                {
+                  "text": "Haus 3D",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "stage__brand"
+                },
+                {
+                  "text": "35",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "stage__day"
+                },
+                {
+                  "text": "offen",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "stage__day"
+                },
+                {
+                  "text": "21:00",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "stage__clock"
+                },
+                {
+                  "text": "‹",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": ""
+                },
+                {
+                  "text": "Haus",
+                  "px": 16,
+                  "tag": "a",
+                  "cls": "detail__back"
+                },
+                {
+                  "text": "UG",
+                  "px": 17,
+                  "tag": "span",
+                  "cls": "h3d__floor-label"
+                },
+                {
+                  "text": "6 offen",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "h3d__floor-meta"
+                }
+              ]
+            },
+            "targets": {
+              "count": 12,
+              "smallest": {
+                "text": "‹ Haus",
+                "w": 54,
+                "h": 44
+              },
+              "below44": []
+            },
+            "scroll": {
+              "innerW": 390,
+              "innerH": 844,
+              "docScrollW": 390,
+              "docScrollH": 844,
+              "bodyScrollH": 844,
+              "needed": false
+            },
+            "clipped": [
+              {
+                "text": "‹ Haus UG 6 offen EG 22 offen 1. OG 7 offen DG fre",
+                "cls": "detail__main",
+                "axis": "y",
+                "clientH": 673,
+                "scrollH": 1695
+              }
+            ],
+            "offRight": [],
+            "offBottom": [
+              {
+                "text": "UG 6 offen EG 22 offen 1. OG 7 offen DG ",
+                "cls": "detail",
+                "bottom": 1773
+              },
+              {
+                "text": "UG 6 offen EG 22 offen 1. OG 7 offen DG ",
+                "cls": "h3d",
+                "bottom": 1773
+              },
+              {
+                "text": "Räume Wohnen 5 Aufgaben offen · 0 Punkte",
+                "cls": "h3d__list",
+                "bottom": 1255
+              },
+              {
+                "text": "Wohnen 5 Aufgaben offen · 0 Punkte diese",
+                "cls": "h3d__rows",
+                "bottom": 1255
+              },
+              {
+                "text": "Wohnen 5 Aufgaben offen · 0 Punkte diese",
+                "cls": "h3d__row is-open",
+                "bottom": 884
+              },
+              {
+                "text": "Wohnen",
+                "cls": "h3d__rowname",
+                "bottom": 850
+              }
+            ]
+          },
+          "reaction": {
+            "action": "Tipp: Etage UG",
+            "reacted": true,
+            "reactionMs": 84,
+            "active": "UG6 offen"
+          },
+          "after": {
+            "active": "UG6 offen",
+            "tvmText": null,
+            "tvmActive": null,
+            "pressedHaus3d": null
+          },
+          "extra": null,
+          "screenshots": [
+            "screenshots/runde-11/haus-3d-phone.png",
+            "screenshots/runde-11/haus-3d-phone-nachher.png"
+          ]
+        },
+        "/fernbedienung": {
+          "title": "TV · HausBoard",
+          "url": "http://127.0.0.1:3012/fernbedienung",
+          "load": {
+            "t0Epoch": 1797973256372,
+            "domMs": 194,
+            "readyMs": 1452,
+            "navLoadMs": {
+              "domContentLoadedMs": 188,
+              "loadMs": 188
+            }
+          },
+          "dom": {
+            "fonts": {
+              "count": 28,
+              "smallest": {
+                "text": "Heute",
+                "px": 10.1,
+                "tag": "span",
+                "cls": "tvm__dockitem"
+              },
+              "below28": [
+                {
+                  "text": "Start",
+                  "px": 18,
+                  "tag": "a",
+                  "cls": "tvr__back"
+                },
+                {
+                  "text": "Verbunden",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "tvr__status is-on"
+                },
+                {
+                  "text": "Am TV",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "tvr__kicker"
+                },
+                {
+                  "text": "4 Etagen · 27 offen",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "tvr__phint"
+                },
+                {
+                  "text": "TV-Bild",
+                  "px": 18,
+                  "tag": "h2",
+                  "cls": "tvr__kicker"
+                },
+                {
+                  "text": "Haus 3D",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "tvm__meta"
+                },
+                {
+                  "text": "·",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "tvm__meta"
+                },
+                {
+                  "text": "22:00",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "tvm__meta"
+                },
+                {
+                  "text": "Haus 3D",
+                  "px": 11.3,
+                  "tag": "span",
+                  "cls": "tvm__label"
+                },
+                {
+                  "text": "Haus 3D",
+                  "px": 24.2,
+                  "tag": "p",
+                  "cls": "tvm__title"
+                }
+              ]
+            },
+            "targets": {
+              "count": 5,
+              "smallest": {
+                "text": "Start",
+                "w": 77,
+                "h": 56
+              },
+              "below44": []
+            },
+            "scroll": {
+              "innerW": 390,
+              "innerH": 844,
+              "docScrollW": 390,
+              "docScrollH": 2402,
+              "bodyScrollH": 2402,
+              "needed": true
+            },
+            "clipped": [],
+            "offRight": [],
+            "offBottom": [
+              {
+                "text": "Start TV Verbunden AM TV Haus 3D 4 Etage",
+                "cls": "tvr",
+                "bottom": 2402
+              },
+              {
+                "text": "OK Zurück Home",
+                "cls": "tvr__pad",
+                "bottom": 981
+              },
+              {
+                "text": "OK",
+                "cls": "tvr__padgrid",
+                "bottom": 913
+              }
+            ]
+          },
+          "reaction": {
+            "action": "Tipp: Bereichstaste Haus 3D",
+            "reacted": true,
+            "reactionMs": 25,
+            "active": "Haus 3D"
+          },
+          "after": {
+            "active": "Haus 3D",
+            "tvmText": "TV-BildHaus 3D · 22:00Haus 3DHaus 3D4 Etagen · 27 offenHeuteHaushaltHausHaus 3DMüllEssenSpieleZugKistenChronikBudget",
+            "tvmActive": null,
+            "pressedHaus3d": "Haus 3D"
+          },
+          "extra": {
+            "tvmDockCols": {
+              "cols": 4,
+              "rows": 3,
+              "items": 11
+            },
+            "hasHaus3d": true,
+            "hasTvBild": true,
+            "areas": 13
+          },
+          "screenshots": [
+            "screenshots/runde-11/fernbedienung-phone.png",
+            "screenshots/runde-11/fernbedienung-phone-nachher.png"
+          ]
+        },
+        "/tag": {
+          "title": "Dein Tag · HausBoard",
+          "url": "http://127.0.0.1:3012/tag",
+          "load": {
+            "t0Epoch": 1797973258447,
+            "domMs": 143,
+            "readyMs": 1439,
+            "navLoadMs": {
+              "domContentLoadedMs": 135,
+              "loadMs": 146
+            }
+          },
+          "dom": {
+            "fonts": {
+              "count": 44,
+              "smallest": {
+                "text": "Dienstag",
+                "px": 16,
+                "tag": "p",
+                "cls": "tagpage__date"
+              },
+              "below28": [
+                {
+                  "text": "Dienstag",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "tagpage__date"
+                },
+                {
+                  "text": ",",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "tagpage__date"
+                },
+                {
+                  "text": "22.12.",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "tagpage__date"
+                },
+                {
+                  "text": "5",
+                  "px": 24,
+                  "tag": "span",
+                  "cls": "tagpage__statval"
+                },
+                {
+                  "text": "Punkte diese Woche",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "tagpage__statlabel"
+                },
+                {
+                  "text": "10",
+                  "px": 24,
+                  "tag": "span",
+                  "cls": "tagpage__statval"
+                },
+                {
+                  "text": "Taler",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "tagpage__statlabel"
+                },
+                {
+                  "text": "Spülmaschine",
+                  "px": 18,
+                  "tag": "span",
+                  "cls": "tagpage__statval tagpage__statval--duty"
+                },
+                {
+                  "text": "Gerät diese Woche",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "tagpage__statlabel"
+                },
+                {
+                  "text": "Heute",
+                  "px": 16,
+                  "tag": "h2",
+                  "cls": "tagpage__sectiontitle"
+                }
+              ]
+            },
+            "targets": {
+              "count": 6,
+              "smallest": {
+                "text": "‹",
+                "w": 48,
+                "h": 48
+              },
+              "below44": []
+            },
+            "scroll": {
+              "innerW": 390,
+              "innerH": 844,
+              "docScrollW": 390,
+              "docScrollH": 844,
+              "bodyScrollH": 844,
+              "needed": false
+            },
+            "clipped": [],
+            "offRight": [],
+            "offBottom": [
+              {
+                "text": "",
+                "cls": "tagpage__tasks tagpage__tasks--more",
+                "bottom": 1368
+              },
+              {
+                "text": "",
+                "cls": "",
+                "bottom": 874
+              },
+              {
+                "text": "",
+                "cls": "",
+                "bottom": 874
+              },
+              {
+                "text": "",
+                "cls": "tagtask__box",
+                "bottom": 851
+              },
+              {
+                "text": "",
+                "cls": "tagtask__title",
+                "bottom": 870
+              },
+              {
+                "text": "",
+                "cls": "tagtask__points",
+                "bottom": 849
+              }
+            ]
+          },
+          "reaction": {
+            "action": "Tipp: erste Aufgabe",
+            "reacted": true,
+            "reactionMs": 10,
+            "active": "Große Küchenreinigung5 Punkte"
+          },
+          "after": {
+            "active": "‹Dienstag, 22.12.Hallo Nico10Punkte diese Woche20TalerSpülma",
+            "tvmText": null,
+            "tvmActive": null,
+            "pressedHaus3d": null
+          },
+          "extra": null,
+          "screenshots": [
+            "screenshots/runde-11/tag-phone.png",
+            "screenshots/runde-11/tag-phone-nachher.png"
+          ]
+        },
+        "/essen": {
+          "title": "Essen · HausBoard",
+          "url": "http://127.0.0.1:3012/essen",
+          "load": {
+            "t0Epoch": 1797973260460,
+            "domMs": 174,
+            "readyMs": 1428,
+            "navLoadMs": {
+              "domContentLoadedMs": 166,
+              "loadMs": 175
+            }
+          },
+          "dom": {
+            "fonts": {
+              "count": 32,
+              "smallest": {
+                "text": "‹",
+                "px": 16,
+                "tag": "span",
+                "cls": ""
+              },
+              "below28": [
+                {
+                  "text": "‹",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": ""
+                },
+                {
+                  "text": "Zurück",
+                  "px": 16,
+                  "tag": "a",
+                  "cls": "ess__back"
+                },
+                {
+                  "text": "Essen",
+                  "px": 26,
+                  "tag": "h1",
+                  "cls": "ess__title"
+                },
+                {
+                  "text": "Woche",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "ess__week"
+                },
+                {
+                  "text": "52",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "ess__week"
+                },
+                {
+                  "text": "Noch kein Gericht.",
+                  "px": 20,
+                  "tag": "h2",
+                  "cls": "ess__blocktitle"
+                },
+                {
+                  "text": "Kistenregal",
+                  "px": 18,
+                  "tag": "h2",
+                  "cls": "essshelf__title"
+                },
+                {
+                  "text": "Gratis",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "essshelf__kicker"
+                },
+                {
+                  "text": "Alltagskiste",
+                  "px": 16,
+                  "tag": "h3",
+                  "cls": "essshelf__name"
+                },
+                {
+                  "text": "Sieben Gerichte für die Woche",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "essshelf__target"
+                }
+              ]
+            },
+            "targets": {
+              "count": 12,
+              "smallest": {
+                "text": "‹ Zurück",
+                "w": 99,
+                "h": 44
+              },
+              "below44": []
+            },
+            "scroll": {
+              "innerW": 390,
+              "innerH": 844,
+              "docScrollW": 390,
+              "docScrollH": 844,
+              "bodyScrollH": 844,
+              "needed": false
+            },
+            "clipped": [
+              {
+                "text": "Noch kein Gericht. Kistenregal 20 Taler im Haushal",
+                "cls": "esspager__track",
+                "axis": "x",
+                "clientW": 366,
+                "scrollW": 1464
+              }
+            ],
+            "offRight": [
+              {
+                "text": "Kistenregal 20 Taler im Haushalt GRATIS ",
+                "cls": "esspager__pane",
+                "right": 744
+              },
+              {
+                "text": "Kistenregal 20 Taler im Haushalt GRATIS ",
+                "cls": "essshelf",
+                "right": 744
+              },
+              {
+                "text": "Kistenregal 20 Taler im Haushalt",
+                "cls": "essshelf__head",
+                "right": 744
+              },
+              {
+                "text": "Kistenregal",
+                "cls": "essshelf__title",
+                "right": 476
+              },
+              {
+                "text": "GRATIS Alltagskiste Sieben Gerichte für ",
+                "cls": "essshelf__grid",
+                "right": 744
+              },
+              {
+                "text": "GRATIS Alltagskiste Sieben Gerichte für ",
+                "cls": "essshelf__box",
+                "right": 744
+              },
+              {
+                "text": "GRATIS Alltagskiste Sieben Gerichte für ",
+                "cls": "essshelf__boxtop",
+                "right": 735
+              },
+              {
+                "text": "GRATIS",
+                "cls": "essshelf__kicker",
+                "right": 727
+              }
+            ],
+            "offBottom": []
+          },
+          "reaction": {
+            "action": "Tipp: nächste Essensseite",
+            "reacted": true,
+            "reactionMs": 12,
+            "active": "‹ ZurückEssenEssenWoche 52Diese WocheNoc"
+          },
+          "after": {
+            "active": "‹ ZurückEssenEssenWoche 52Diese WocheNoch kein Gericht.Kiste",
+            "tvmText": null,
+            "tvmActive": null,
+            "pressedHaus3d": null
+          },
+          "extra": null,
+          "screenshots": [
+            "screenshots/runde-11/essen-phone.png",
+            "screenshots/runde-11/essen-phone-nachher.png"
+          ]
+        },
+        "/tv/buehne": {
+          "title": "HausBoard",
+          "url": "http://127.0.0.1:3012/tv/buehne",
+          "load": {
+            "t0Epoch": 1797973262467,
+            "domMs": 149,
+            "readyMs": 1569,
+            "navLoadMs": {
+              "domContentLoadedMs": 133,
+              "loadMs": 136
+            }
+          },
+          "dom": {
+            "fonts": {
+              "count": 41,
+              "smallest": {
+                "text": "Haus 3D",
+                "px": 28,
+                "tag": "p",
+                "cls": "h3tv__kicker"
+              },
+              "below28": []
+            },
+            "targets": {
+              "count": 4,
+              "smallest": {
+                "text": "UG",
+                "w": 84,
+                "h": 58
+              },
+              "below44": []
+            },
+            "scroll": {
+              "innerW": 390,
+              "innerH": 844,
+              "docScrollW": 390,
+              "docScrollH": 844,
+              "bodyScrollH": 0,
+              "needed": false
+            },
+            "clipped": [
+              {
+                "text": "HAUS 3D EG · Erdgeschoss UG EG 1. OG DG 19 offen ·",
+                "cls": "h3tv",
+                "axis": "x",
+                "clientW": 362,
+                "scrollW": 647
+              },
+              {
+                "text": "RÄUME Wohnen 5 offen Küche 5 offen Flur 4 offen Tr",
+                "cls": "h3tv__overview",
+                "axis": "x",
+                "clientW": 157,
+                "scrollW": 235
+              },
+              {
+                "text": "5 offen",
+                "cls": "h3tv__rowshort",
+                "axis": "x",
+                "clientW": 13,
+                "scrollW": 93
+              },
+              {
+                "text": "5 offen",
+                "cls": "h3tv__rowshort",
+                "axis": "x",
+                "clientW": 40,
+                "scrollW": 93
+              },
+              {
+                "text": "4 offen",
+                "cls": "h3tv__rowshort",
+                "axis": "x",
+                "clientW": 72,
+                "scrollW": 95
+              },
+              {
+                "text": "1 offen",
+                "cls": "h3tv__rowshort",
+                "axis": "x",
+                "clientW": 30,
+                "scrollW": 88
+              },
+              {
+                "text": "2 offen",
+                "cls": "h3tv__rowshort",
+                "axis": "x",
+                "clientW": 31,
+                "scrollW": 94
+              },
+              {
+                "text": "2 offen",
+                "cls": "h3tv__rowshort",
+                "axis": "x",
+                "clientW": 31,
+                "scrollW": 94
+              },
+              {
+                "text": "5 offen",
+                "cls": "h3tv__rowshort",
+                "axis": "x",
+                "clientW": 58,
+                "scrollW": 93
+              },
+              {
+                "text": "◀ ▶ Ebene · ▲ ▼ Auswahl · OK Öffnen · Zurück Schli",
+                "cls": "",
+                "axis": "x",
+                "clientW": 243,
+                "scrollW": 774
+              },
+              {
+                "text": "TV läuft · Rotation Nico",
+                "cls": "",
+                "axis": "x",
+                "clientW": 95,
+                "scrollW": 302
+              }
+            ],
+            "offRight": [
+              {
+                "text": "Spülmaschine",
+                "cls": "h3tv__rowname",
+                "right": 410
+              },
+              {
+                "text": "Terrasse / Garten",
+                "cls": "h3tv__rowname",
+                "right": 454
+              },
+              {
+                "text": "Haus 3D",
+                "cls": "tvb__dockitem is-focus",
+                "right": 511
+              },
+              {
+                "text": "Chronik",
+                "cls": "tvb__dockitem",
+                "right": 506
+              }
+            ],
+            "offBottom": []
+          },
+          "reaction": {
+            "action": "Taste: ArrowRight (Dock, TV-Fernbedienung)",
+            "reacted": true,
+            "reactionMs": 9,
+            "active": "HausBoardHaus 3D1. OG · Erstes Obergesch"
+          },
+          "after": {
+            "active": "HausBoardHaus 3D1. OG · Erstes ObergeschossUGEG1. OGDG1 offe",
+            "tvmText": null,
+            "tvmActive": null,
+            "pressedHaus3d": null
+          },
+          "extra": null,
+          "screenshots": [
+            "screenshots/runde-11/tv-buehne-phone.png",
+            "screenshots/runde-11/tv-buehne-phone-nachher.png"
+          ]
+        }
+      }
+    },
+    "tv": {
+      "viewport": "1920x1080",
+      "pages": {
+        "/haus": {
+          "title": "Haus · HausBoard",
+          "url": "http://127.0.0.1:3012/haus",
+          "load": {
+            "t0Epoch": 1797973276257,
+            "domMs": 144,
+            "readyMs": 1494,
+            "navLoadMs": {
+              "domContentLoadedMs": 132,
+              "loadMs": 241
+            }
+          },
+          "dom": {
+            "fonts": {
+              "count": 56,
+              "smallest": {
+                "text": "Punkte",
+                "px": 13,
+                "tag": "span",
+                "cls": "haus__fairunit"
+              },
+              "below28": [
+                {
+                  "text": "HausBoard",
+                  "px": 24,
+                  "tag": "p",
+                  "cls": "stage__brand"
+                },
+                {
+                  "text": "·",
+                  "px": 24,
+                  "tag": "span",
+                  "cls": ""
+                },
+                {
+                  "text": "Haus",
+                  "px": 24,
+                  "tag": "p",
+                  "cls": "stage__brand"
+                },
+                {
+                  "text": "Dein Tag",
+                  "px": 18,
+                  "tag": "span",
+                  "cls": "haus__tagtilekick"
+                },
+                {
+                  "text": "Aufgaben, Müll, Taler",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "haus__tagtilesub"
+                },
+                {
+                  "text": "›",
+                  "px": 26,
+                  "tag": "span",
+                  "cls": "haus__tagtilearrow"
+                },
+                {
+                  "text": "Diese Woche",
+                  "px": 22,
+                  "tag": "h2",
+                  "cls": "haus__sectiontitle"
+                },
+                {
+                  "text": "10",
+                  "px": 14,
+                  "tag": "span",
+                  "cls": "haus__sectionmeta"
+                },
+                {
+                  "text": "Punkte",
+                  "px": 14,
+                  "tag": "span",
+                  "cls": "haus__sectionmeta"
+                },
+                {
+                  "text": "Nico",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "haus__personname"
+                }
+              ]
+            },
+            "targets": {
+              "count": 13,
+              "smallest": {
+                "text": "Termine nachtragen",
+                "w": 213,
+                "h": 48
+              },
+              "below44": []
+            },
+            "scroll": {
+              "innerW": 1920,
+              "innerH": 1080,
+              "docScrollW": 1920,
+              "docScrollH": 1080,
+              "bodyScrollH": 1080,
+              "needed": false
+            },
+            "clipped": [
+              {
+                "text": "Dein Tag Aufgaben, Müll, Taler › Diese Woche 10 Pu",
+                "cls": "detail__main",
+                "axis": "y",
+                "clientH": 906,
+                "scrollH": 2705
+              }
+            ],
+            "offRight": [],
+            "offBottom": [
+              {
+                "text": "Dein Tag Aufgaben, Müll, Taler › Diese W",
+                "cls": "detail",
+                "bottom": 2782
+              },
+              {
+                "text": "Dein Tag Aufgaben, Müll, Taler › Diese W",
+                "cls": "haus",
+                "bottom": 2782
+              },
+              {
+                "text": "Offene Aufgaben 29 Aufgaben HEUTE FÄLLIG",
+                "cls": "haus__tasks",
+                "bottom": 2460
+              },
+              {
+                "text": "HEUTE FÄLLIG 19 Alle Fenster samt Rahmen",
+                "cls": "haus__group",
+                "bottom": 1977
+              },
+              {
+                "text": "Alle Fenster samt Rahmen und Türen putze",
+                "cls": "haus__rows",
+                "bottom": 1977
+              },
+              {
+                "text": "Alle Fenster samt Rahmen und Türen putze",
+                "cls": "hausrow",
+                "bottom": 1102
+              },
+              {
+                "text": "Alle Fenster samt Rahmen und Türen putze",
+                "cls": "hausrow__main",
+                "bottom": 1101
+              },
+              {
+                "text": "5 Punkte Flur / Haustür",
+                "cls": "hausrow__meta",
+                "bottom": 1089
+              }
+            ]
+          },
+          "reaction": {
+            "action": "Taste: Tab",
+            "reacted": true,
+            "reactionMs": 13,
+            "active": "Dein TagAufgaben, Müll, Taler›"
+          },
+          "after": {
+            "active": "Dein TagAufgaben, Müll, Taler›",
+            "tvmText": null,
+            "tvmActive": null,
+            "pressedHaus3d": null
+          },
+          "extra": null,
+          "screenshots": [
+            "screenshots/runde-11/haus-tv.png",
+            "screenshots/runde-11/haus-tv-nachher.png"
+          ]
+        },
+        "/haus/3d": {
+          "title": "Haus 3D · HausBoard",
+          "url": "http://127.0.0.1:3012/haus/3d",
+          "load": {
+            "t0Epoch": 1797973279153,
+            "domMs": 175,
+            "readyMs": 2953,
+            "navLoadMs": {
+              "domContentLoadedMs": 169,
+              "loadMs": 208
+            }
+          },
+          "dom": {
+            "fonts": {
+              "count": 50,
+              "smallest": {
+                "text": "6 offen",
+                "px": 14,
+                "tag": "span",
+                "cls": "h3d__floor-meta"
+              },
+              "below28": [
+                {
+                  "text": "HausBoard",
+                  "px": 24,
+                  "tag": "p",
+                  "cls": "stage__brand"
+                },
+                {
+                  "text": "·",
+                  "px": 24,
+                  "tag": "span",
+                  "cls": ""
+                },
+                {
+                  "text": "Haus 3D",
+                  "px": 24,
+                  "tag": "p",
+                  "cls": "stage__brand"
+                },
+                {
+                  "text": "‹",
+                  "px": 20,
+                  "tag": "span",
+                  "cls": ""
+                },
+                {
+                  "text": "Haus",
+                  "px": 20,
+                  "tag": "a",
+                  "cls": "detail__back"
+                },
+                {
+                  "text": "UG",
+                  "px": 17,
+                  "tag": "span",
+                  "cls": "h3d__floor-label"
+                },
+                {
+                  "text": "6 offen",
+                  "px": 14,
+                  "tag": "span",
+                  "cls": "h3d__floor-meta"
+                },
+                {
+                  "text": "EG",
+                  "px": 17,
+                  "tag": "span",
+                  "cls": "h3d__floor-label"
+                },
+                {
+                  "text": "21 offen",
+                  "px": 14,
+                  "tag": "span",
+                  "cls": "h3d__floor-meta"
+                },
+                {
+                  "text": "1. OG",
+                  "px": 17,
+                  "tag": "span",
+                  "cls": "h3d__floor-label"
+                }
+              ]
+            },
+            "targets": {
+              "count": 17,
+              "smallest": {
+                "text": "‹ Haus",
+                "w": 64,
+                "h": 44
+              },
+              "below44": []
+            },
+            "scroll": {
+              "innerW": 1920,
+              "innerH": 1080,
+              "docScrollW": 1920,
+              "docScrollH": 1080,
+              "bodyScrollH": 1080,
+              "needed": false
+            },
+            "clipped": [
+              {
+                "text": "‹ Haus UG 6 offen EG 21 offen 1. OG 7 offen DG fre",
+                "cls": "detail__main",
+                "axis": "y",
+                "clientH": 906,
+                "scrollH": 1340
+              }
+            ],
+            "offRight": [],
+            "offBottom": [
+              {
+                "text": "UG 6 offen EG 21 offen 1. OG 7 offen DG ",
+                "cls": "detail",
+                "bottom": 1417
+              },
+              {
+                "text": "UG 6 offen EG 21 offen 1. OG 7 offen DG ",
+                "cls": "h3d",
+                "bottom": 1417
+              },
+              {
+                "text": "Räume Wohnen 5 Aufgaben offen · 0 Punkte",
+                "cls": "h3d__list",
+                "bottom": 1103
+              },
+              {
+                "text": "Wohnen 5 Aufgaben offen · 0 Punkte diese",
+                "cls": "h3d__rows",
+                "bottom": 1103
+              },
+              {
+                "text": "WC EG 2 Aufgaben offen · 0 Punkte diese ",
+                "cls": "h3d__row is-open",
+                "bottom": 1103
+              },
+              {
+                "text": "2 Aufgaben offen · 0 Punkte diese Woche",
+                "cls": "h3d__rowmeta",
+                "bottom": 1092
+              },
+              {
+                "text": "Garten 2 Aufgaben offen · 5 Punkte diese",
+                "cls": "h3d__row is-open",
+                "bottom": 1103
+              },
+              {
+                "text": "2 Aufgaben offen · 5 Punkte diese Woche",
+                "cls": "h3d__rowmeta",
+                "bottom": 1092
+              }
+            ]
+          },
+          "reaction": {
+            "action": "Taste: Tab",
+            "reacted": true,
+            "reactionMs": 2,
+            "active": "‹ Haus"
+          },
+          "after": {
+            "active": "‹ Haus",
+            "tvmText": null,
+            "tvmActive": null,
+            "pressedHaus3d": null
+          },
+          "extra": null,
+          "screenshots": [
+            "screenshots/runde-11/haus-3d-tv.png",
+            "screenshots/runde-11/haus-3d-tv-nachher.png"
+          ]
+        },
+        "/fernbedienung": {
+          "title": "TV · HausBoard",
+          "url": "http://127.0.0.1:3012/fernbedienung",
+          "load": {
+            "t0Epoch": 1797973285107,
+            "domMs": 528,
+            "readyMs": 1793,
+            "navLoadMs": {
+              "domContentLoadedMs": 524,
+              "loadMs": 531
+            }
+          },
+          "dom": {
+            "fonts": {
+              "count": 30,
+              "smallest": {
+                "text": "Heute",
+                "px": 13,
+                "tag": "span",
+                "cls": "tvm__dockitem"
+              },
+              "below28": [
+                {
+                  "text": "Start",
+                  "px": 18,
+                  "tag": "a",
+                  "cls": "tvr__back"
+                },
+                {
+                  "text": "Verbunden",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "tvr__status is-on"
+                },
+                {
+                  "text": "Am TV",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "tvr__kicker"
+                },
+                {
+                  "text": "4 Etagen · 26 offen",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "tvr__phint"
+                },
+                {
+                  "text": "TV-Bild",
+                  "px": 18,
+                  "tag": "h2",
+                  "cls": "tvr__kicker"
+                },
+                {
+                  "text": "Haus 3D",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "tvm__meta"
+                },
+                {
+                  "text": "·",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "tvm__meta"
+                },
+                {
+                  "text": "22:01",
+                  "px": 18,
+                  "tag": "p",
+                  "cls": "tvm__meta"
+                },
+                {
+                  "text": "Haus 3D",
+                  "px": 15,
+                  "tag": "span",
+                  "cls": "tvm__label"
+                },
+                {
+                  "text": "4 Etagen · 26 offen",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "tvm__hint"
+                }
+              ]
+            },
+            "targets": {
+              "count": 8,
+              "smallest": {
+                "text": "Start",
+                "w": 77,
+                "h": 56
+              },
+              "below44": []
+            },
+            "scroll": {
+              "innerW": 1920,
+              "innerH": 1080,
+              "docScrollW": 1920,
+              "docScrollH": 2452,
+              "bodyScrollH": 2452,
+              "needed": true
+            },
+            "clipped": [],
+            "offRight": [],
+            "offBottom": [
+              {
+                "text": "Start TV Verbunden AM TV Haus 3D 4 Etage",
+                "cls": "tvr",
+                "bottom": 2452
+              }
+            ]
+          },
+          "reaction": {
+            "action": "Taste: Tab",
+            "reacted": true,
+            "reactionMs": 7,
+            "active": "Start"
+          },
+          "after": {
+            "active": "Start",
+            "tvmText": "TV-BildHaus 3D · 22:01Haus 3DHaus 3D4 Etagen · 26 offenHeuteHaushaltHausHaus 3DMüllEssenSpieleZugKistenChronikBudget",
+            "tvmActive": null,
+            "pressedHaus3d": "Haus 3D"
+          },
+          "extra": {
+            "tvmDockCols": {
+              "cols": 4,
+              "rows": 3,
+              "items": 11
+            },
+            "hasHaus3d": true,
+            "hasTvBild": true,
+            "areas": 13
+          },
+          "screenshots": [
+            "screenshots/runde-11/fernbedienung-tv.png",
+            "screenshots/runde-11/fernbedienung-tv-nachher.png"
+          ]
+        },
+        "/tag": {
+          "title": "Dein Tag · HausBoard",
+          "url": "http://127.0.0.1:3012/tag",
+          "load": {
+            "t0Epoch": 1797973287697,
+            "domMs": 190,
+            "readyMs": 1480,
+            "navLoadMs": {
+              "domContentLoadedMs": 161,
+              "loadMs": 219
+            }
+          },
+          "dom": {
+            "fonts": {
+              "count": 54,
+              "smallest": {
+                "text": "Dienstag",
+                "px": 16,
+                "tag": "p",
+                "cls": "tagpage__date"
+              },
+              "below28": [
+                {
+                  "text": "Dienstag",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "tagpage__date"
+                },
+                {
+                  "text": ",",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "tagpage__date"
+                },
+                {
+                  "text": "22.12.",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "tagpage__date"
+                },
+                {
+                  "text": "10",
+                  "px": 24,
+                  "tag": "span",
+                  "cls": "tagpage__statval"
+                },
+                {
+                  "text": "Punkte diese Woche",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "tagpage__statlabel"
+                },
+                {
+                  "text": "20",
+                  "px": 24,
+                  "tag": "span",
+                  "cls": "tagpage__statval"
+                },
+                {
+                  "text": "Taler",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "tagpage__statlabel"
+                },
+                {
+                  "text": "Spülmaschine",
+                  "px": 18,
+                  "tag": "span",
+                  "cls": "tagpage__statval tagpage__statval--duty"
+                },
+                {
+                  "text": "Gerät diese Woche",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "tagpage__statlabel"
+                },
+                {
+                  "text": "Heute",
+                  "px": 16,
+                  "tag": "h2",
+                  "cls": "tagpage__sectiontitle"
+                }
+              ]
+            },
+            "targets": {
+              "count": 6,
+              "smallest": {
+                "text": "‹",
+                "w": 48,
+                "h": 48
+              },
+              "below44": []
+            },
+            "scroll": {
+              "innerW": 1920,
+              "innerH": 1080,
+              "docScrollW": 1920,
+              "docScrollH": 1080,
+              "bodyScrollH": 1080,
+              "needed": false
+            },
+            "clipped": [],
+            "offRight": [],
+            "offBottom": [
+              {
+                "text": "",
+                "cls": "tagpage__tasks tagpage__tasks--more",
+                "bottom": 1161
+              },
+              {
+                "text": "",
+                "cls": "",
+                "bottom": 1103
+              },
+              {
+                "text": "",
+                "cls": "",
+                "bottom": 1103
+              },
+              {
+                "text": "",
+                "cls": "tagtask__box",
+                "bottom": 1090
+              },
+              {
+                "text": "",
+                "cls": "tagtask__title",
+                "bottom": 1099
+              },
+              {
+                "text": "",
+                "cls": "tagtask__points",
+                "bottom": 1089
+              }
+            ]
+          },
+          "reaction": {
+            "action": "Taste: Tab",
+            "reacted": true,
+            "reactionMs": 4,
+            "active": "‹"
+          },
+          "after": {
+            "active": "‹",
+            "tvmText": null,
+            "tvmActive": null,
+            "pressedHaus3d": null
+          },
+          "extra": null,
+          "screenshots": [
+            "screenshots/runde-11/tag-tv.png",
+            "screenshots/runde-11/tag-tv-nachher.png"
+          ]
+        },
+        "/essen": {
+          "title": "Essen · HausBoard",
+          "url": "http://127.0.0.1:3012/essen",
+          "load": {
+            "t0Epoch": 1797973290009,
+            "domMs": 109,
+            "readyMs": 1383,
+            "navLoadMs": {
+              "domContentLoadedMs": 98,
+              "loadMs": 120
+            }
+          },
+          "dom": {
+            "fonts": {
+              "count": 78,
+              "smallest": {
+                "text": "Heute",
+                "px": 15,
+                "tag": "span",
+                "cls": ""
+              },
+              "below28": [
+                {
+                  "text": "‹",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": ""
+                },
+                {
+                  "text": "Zurück",
+                  "px": 16,
+                  "tag": "a",
+                  "cls": "ess__back"
+                },
+                {
+                  "text": "Essen",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "ess__kicker"
+                },
+                {
+                  "text": "Woche",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "ess__week"
+                },
+                {
+                  "text": "52",
+                  "px": 16,
+                  "tag": "span",
+                  "cls": "ess__week"
+                },
+                {
+                  "text": "Diese Woche",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "ess__kicker"
+                },
+                {
+                  "text": "20",
+                  "px": 22,
+                  "tag": "strong",
+                  "cls": ""
+                },
+                {
+                  "text": "Taler im Haushalt",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "essshelf__balance"
+                },
+                {
+                  "text": "Gratis",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "essshelf__kicker"
+                },
+                {
+                  "text": "Sieben Gerichte für die Woche",
+                  "px": 16,
+                  "tag": "p",
+                  "cls": "essshelf__target"
+                }
+              ]
+            },
+            "targets": {
+              "count": 11,
+              "smallest": {
+                "text": "‹ Zurück",
+                "w": 99,
+                "h": 44
+              },
+              "below44": []
+            },
+            "scroll": {
+              "innerW": 1920,
+              "innerH": 1080,
+              "docScrollW": 1920,
+              "docScrollH": 1498,
+              "bodyScrollH": 1498,
+              "needed": true
+            },
+            "clipped": [],
+            "offRight": [],
+            "offBottom": [
+              {
+                "text": "‹ Zurück ESSEN Essen Woche 52 DIESE WOCH",
+                "cls": "ess",
+                "bottom": 1498
+              },
+              {
+                "text": "‹ Zurück ESSEN Essen Woche 52 DIESE WOCH",
+                "cls": "ess__page",
+                "bottom": 1498
+              },
+              {
+                "text": "DIESE WOCHE Noch kein Gericht. Kistenreg",
+                "cls": "ess__main",
+                "bottom": 1458
+              },
+              {
+                "text": "80 TALER Festtagskiste Festessen und Gol",
+                "cls": "esspager__pane",
+                "bottom": 1114
+              },
+              {
+                "text": "80 TALER Festtagskiste Festessen und Gol",
+                "cls": "essshelf",
+                "bottom": 1114
+              },
+              {
+                "text": "80 TALER Festtagskiste Festessen und Gol",
+                "cls": "essshelf__grid",
+                "bottom": 1114
+              },
+              {
+                "text": "80 TALER Festtagskiste Festessen und Gol",
+                "cls": "essshelf__box",
+                "bottom": 1114
+              },
+              {
+                "text": "Noch verschlossen Zu wenig Taler",
+                "cls": "essshelf__foot",
+                "bottom": 1093
+              }
+            ]
+          },
+          "reaction": {
+            "action": "Taste: Tab",
+            "reacted": true,
+            "reactionMs": 5,
+            "active": "‹ Zurück"
+          },
+          "after": {
+            "active": "‹ Zurück",
+            "tvmText": null,
+            "tvmActive": null,
+            "pressedHaus3d": null
+          },
+          "extra": null,
+          "screenshots": [
+            "screenshots/runde-11/essen-tv.png",
+            "screenshots/runde-11/essen-tv-nachher.png"
+          ]
+        },
+        "/tv/buehne": {
+          "title": "HausBoard",
+          "url": "http://127.0.0.1:3012/tv/buehne",
+          "load": {
+            "t0Epoch": 1797973292254,
+            "domMs": 310,
+            "readyMs": 1632,
+            "navLoadMs": {
+              "domContentLoadedMs": 296,
+              "loadMs": 298
+            }
+          },
+          "dom": {
+            "fonts": {
+              "count": 54,
+              "smallest": {
+                "text": "Haus 3D",
+                "px": 28,
+                "tag": "p",
+                "cls": "h3tv__kicker"
+              },
+              "below28": []
+            },
+            "targets": {
+              "count": 4,
+              "smallest": {
+                "text": "UG",
+                "w": 84,
+                "h": 48
+              },
+              "below44": []
+            },
+            "scroll": {
+              "innerW": 1920,
+              "innerH": 1080,
+              "docScrollW": 1920,
+              "docScrollH": 1080,
+              "bodyScrollH": 0,
+              "needed": false
+            },
+            "clipped": [],
+            "offRight": [],
+            "offBottom": []
+          },
+          "reaction": {
+            "action": "Taste: ArrowRight (Dock)",
+            "reacted": true,
+            "reactionMs": 7,
+            "active": "HausBoardHaus 3D1. OG · Erstes Obergesch"
+          },
+          "after": {
+            "active": "HausBoardHaus 3D1. OG · Erstes ObergeschossUGEG1. OGDG1 offe",
+            "tvmText": null,
+            "tvmActive": null,
+            "pressedHaus3d": null
+          },
+          "extra": null,
+          "screenshots": [
+            "screenshots/runde-11/tv-buehne-tv.png",
+            "screenshots/runde-11/tv-buehne-tv-nachher.png"
+          ]
+        }
+      }
+    }
+  },
+  "fpsHaus3dTv": {
+    "fps": {
+      "frames": 78,
+      "seconds": 5.03,
+      "fps": 15.5
+    },
+    "gl": {
+      "canvas": true,
+      "gl": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "size": {
+        "cssW": 947,
+        "cssH": 699,
+        "w": 947,
+        "h": 698
+      }
+    },
+    "dpr": 1
+  },
+  "errors": [],
+  "notes": [],
+  "finishedAt": "2026-12-22T21:01:42.426Z"
+}

@@ -178,6 +178,17 @@
   color: #f4e4af;
 }
 
+.h3tv__rowshort {
+  display: none;
+  min-width: 0;
+  color: #9aa3ad;
+  white-space: nowrap;
+}
+
+.h3tv__row.is-selected .h3tv__rowshort {
+  color: #f4e4af;
+}
+
 .h3tv__detail {
   display: grid;
   align-content: start;
@@ -283,6 +294,19 @@
   color: #9aa3ad;
 }
 
+/* 1280 px: kurze Zeilen statt Abschneiden (die volle Zeile braucht ~550 px). */
+@media (max-width: 1400px) {
+  .h3tv__rowmeta {
+    display: none;
+  }
+
+  .h3tv__rowshort {
+    display: inline;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 /* 1280×720: gleiche Schrift, engere Abstände, damit alles im Bild bleibt. */
 @media (max-height: 820px) {
   .h3tv {
@@ -302,11 +326,20 @@
     font-size: 28px;
   }
 
+  .h3tv__overview {
+    gap: 2px;
+  }
+
+  .h3tv__list {
+    gap: 0;
+  }
+
   .h3tv__row {
-    padding: 1px 8px;
+    padding: 0 8px;
+    line-height: 1.06;
   }
 
   .h3tv__kicker--gap {
-    margin-top: 4px;
+    margin-top: 2px;
   }
 }

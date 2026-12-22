@@ -339,6 +339,14 @@ export function buildHaus3dView(snapshot: Snapshot, options: Haus3dOptions): Hau
   };
 }
 
+/** Aufgabentitel, der nur den Raumnamen wiederholt, nicht doppelt anzeigen. */
+export function visibleRoomTasks(
+  room: Pick<Haus3dRoom, "name" | "short" | "openTasks">,
+): Haus3dOpenTask[] {
+  const names = new Set([room.name, room.short].map((value) => value.trim().toLowerCase()));
+  return room.openTasks.filter((task) => !names.has(task.title.trim().toLowerCase()));
+}
+
 /** Ein Satz Zustand für eine Gerätezeile. */
 export function deviceStatusLine(device: Pick<Haus3dDevice, "status">): string {
   const status = device.status;
@@ -356,6 +364,23 @@ export function roomMetaLine(room: Pick<Haus3dRoom, "tasksVisible" | "openCount"
   if (!room.tasksVisible) return "privat";
   const open = room.openCount ?? 0;
   return `${open} ${open === 1 ? "Aufgabe" : "Aufgaben"} offen · ${room.weekPoints ?? 0} Punkte diese Woche`;
+}
+
+/** Kurze Zeile für die TV-Liste bei 1280 px, damit nichts abgeschnitten wird. */
+export function roomMetaShort(room: Pick<Haus3dRoom, "tasksVisible" | "openCount">): string {
+  if (!room.tasksVisible) return "privat";
+  return `${room.openCount ?? 0} offen`;
+}
+
+/** Kurze Gerätezeile für die TV-Liste bei 1280 px. */
+export function deviceStatusShort(device: Pick<Haus3dDevice, "status">): string {
+  const status = device.status;
+  if (status.kind === "tv") return status.on ? "läuft" : "aus";
+  if (status.kind === "rotation") {
+    return `${status.personName ?? "niemand"} → ${status.nextName ?? "niemand"}`;
+  }
+  if (!status.tasksVisible) return "privat";
+  return `${status.openCount ?? 0} offen`;
 }
 
 export interface PlaceholderAsset {

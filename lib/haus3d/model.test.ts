@@ -4,7 +4,10 @@ import {
   HAUS3D_FLOORS,
   buildHaus3dView,
   deviceStatusLine,
+  deviceStatusShort,
   placeholderAssets,
+  roomMetaShort,
+  visibleRoomTasks,
 } from "./model";
 import { HOUSE_FLOORS } from "../haushalt/house";
 import type { AreaRecord, CompletionRecord, Snapshot, TaskRecord } from "../types";
@@ -241,6 +244,46 @@ describe("Haus 3D: Zustände aus der Datenbank", () => {
     const tvOff = off.floors.flatMap((floor) => floor.devices).find((entry) => entry.type === "tv")!;
     expect(tvOff.status).toEqual({ kind: "tv", on: false });
     expect(deviceStatusLine(tvOff)).toBe("aus");
+  });
+
+  it("wiederholt den Raumnamen nicht als Aufgabentitel", () => {
+    const room = {
+      name: "Gästezimmer",
+      short: "Gästezimmer",
+      openTasks: [
+        { id: "g-gaestezimmer", title: "Gästezimmer", points: 3, overdue: false },
+        { id: "o-gaestezimmer-bett", title: "Gästezimmer: Bettwäsche nach Benutzung wechseln", points: 3, overdue: false },
+      ],
+    };
+    expect(visibleRoomTasks(room).map((task) => task.id)).toEqual(["o-gaestezimmer-bett"]);
+    expect(visibleRoomTasks({ ...room, name: "Küche", short: "Küche" })).toHaveLength(2);
+  });
+
+  it("hält die kurzen TV-Zeilen für 1280 px knapp", () => {
+    expect(roomMetaShort({ tasksVisible: true, openCount: 5 })).toBe("5 offen");
+    expect(roomMetaShort({ tasksVisible: false, openCount: null })).toBe("privat");
+    expect(
+      deviceStatusShort({
+        status: {
+          kind: "rotation",
+          personId: "nico",
+          personName: "Nico",
+          nextId: "lukas",
+          nextName: "Lukas",
+        },
+      }),
+    ).toBe("Nico → Lukas");
+    expect(deviceStatusShort({ status: { kind: "tv", on: true } })).toBe("läuft");
+    expect(
+      deviceStatusShort({
+        status: { kind: "room", tasksVisible: true, openCount: 3, weekPoints: 7, roomName: "Küche" },
+      }),
+    ).toBe("3 offen");
+    expect(
+      deviceStatusShort({
+        status: { kind: "room", tasksVisible: false, openCount: null, weekPoints: null, roomName: "Bad" },
+      }),
+    ).toBe("privat");
   });
 
   it("gibt die Geräte je Ebene mit Status zurück", () => {

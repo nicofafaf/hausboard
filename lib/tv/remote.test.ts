@@ -44,6 +44,7 @@ describe("Fernbedienung: Bereiche", () => {
       "heute",
       "haushalt",
       "haus",
+      "haus3d",
       "muell",
       "essen",
       "spiele",
@@ -56,6 +57,8 @@ describe("Fernbedienung: Bereiche", () => {
     expect(isRemoteArea("gruppenfotos")).toBe(false);
     expect(isRemoteArea("wochenzug")).toBe(false);
     expect(areaLabel("muell")).toBe("Müll");
+    expect(areaLabel("haus3d")).toBe("Haus 3D");
+    expect(parseRemoteCommand({ kind: "area", area: "haus3d" })).toEqual({ kind: "area", area: "haus3d" });
   });
 });
 
@@ -175,6 +178,8 @@ describe("Befehle", () => {
     expect(moveFocus("budget", "right")).toBe("heute");
     expect(moveFocus("heute", "left")).toBe("budget");
     expect(moveFocus("haushalt", "down")).toBe("haus");
+    expect(moveFocus("haus", "down")).toBe("haus3d");
+    expect(moveFocus("haus3d", "up")).toBe("haus");
     expect(moveFocus("haushalt", "up")).toBe("heute");
   });
 

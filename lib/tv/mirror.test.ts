@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TV_REMOTE_AREAS } from "./remote";
 import {
+  MIRROR_CONTENT_RECT,
   MIRROR_DOCK,
   buildMirrorTargets,
   hitMirrorTarget,
@@ -38,7 +39,7 @@ describe("TV-Bild: Trefferzuordnung Tipp → Ziel", () => {
   it("trifft den Inhalt in der Mitte und oben, auch knapp am Rand", () => {
     expect(mirrorActionAt(0.5, 0.4)).toEqual({ kind: "ok" });
     expect(mirrorActionAt(0.1, 0.1)).toEqual({ kind: "ok" });
-    expect(mirrorActionAt(0.95, 0.75)).toEqual({ kind: "ok" });
+    expect(mirrorActionAt(0.95, MIRROR_CONTENT_RECT.y + MIRROR_CONTENT_RECT.h - 0.005)).toEqual({ kind: "ok" });
     expect(mirrorCommand({ kind: "ok" })).toEqual({ kind: "ok" });
   });
 
@@ -46,13 +47,13 @@ describe("TV-Bild: Trefferzuordnung Tipp → Ziel", () => {
     // Knapp unter dem Inhalt, über der ersten Docktaste: die Docktaste ist näher.
     const first = buildMirrorTargets()[1];
     const x = first.rect.x + first.rect.w / 2;
-    const y = (MIRROR_DOCK.y + (0.06 + 0.7)) / 2;
+    const y = (MIRROR_DOCK.y + MIRROR_CONTENT_RECT.y + MIRROR_CONTENT_RECT.h) / 2;
     expect(hitMirrorTarget(buildMirrorTargets(), x, y)?.id).toBe(first.id);
     // Ganz oben links ist der Inhalt am nächsten.
     expect(hitMirrorTarget(buildMirrorTargets(), -0.2, -0.1)?.id).toBe("content");
-    // Ganz unten rechts ist die letzte Docktaste am nächsten.
-    const last = buildMirrorTargets().at(-1)!;
-    expect(hitMirrorTarget(buildMirrorTargets(), 1.2, 1.1)?.id).toBe(last.id);
+    // Ganz unten rechts liegt eine Docktaste näher als der Inhalt.
+    const corner = hitMirrorTarget(buildMirrorTargets(), 1.2, 1.1);
+    expect(corner?.id.startsWith("area:")).toBe(true);
   });
 
   it("verträgt leere Listen und ungültige Koordinaten", () => {

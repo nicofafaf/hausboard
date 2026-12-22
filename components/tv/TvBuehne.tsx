@@ -441,13 +441,12 @@ export default function TvBuehne({
               </span>
             );
           })}
+          {tvPairing && pairCode ? (
+            <p className="tvb__pair" aria-label={`Kopplungscode ${pairCode}`}>
+              Koppeln <span className="tvb__paircode">{pairCode}</span>
+            </p>
+          ) : null}
         </nav>
-      ) : null}
-
-      {tvPairing && pairCode && !off ? (
-        <p className="tvb__pair" aria-label={`Kopplungscode ${pairCode}`}>
-          Koppeln <span className="tvb__paircode">{pairCode}</span>
-        </p>
       ) : null}
 
       {notice ? (

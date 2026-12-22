@@ -3,7 +3,7 @@
 import { useRef, useState, type PointerEvent } from "react";
 import Link from "next/link";
 import type { Haus3dDevice, Haus3dFloor, Haus3dRoom, Haus3dView } from "@/lib/haus3d/model";
-import { deviceStatusLine, roomMetaLine } from "@/lib/haus3d/model";
+import { deviceStatusLine, roomMetaLine, visibleRoomTasks } from "@/lib/haus3d/model";
 import Haus3dStage from "./Haus3dStage";
 
 function FloorFallback({
@@ -146,20 +146,20 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
                 {room.openPoints} {room.openPoints === 1 ? "Punkt" : "Punkte"} offen
               </p>
             ) : null}
-            {room.tasksVisible && room.openTasks.length > 0 ? (
+            {room.tasksVisible && visibleRoomTasks(room).length > 0 ? (
               <ul className="h3d__tasks">
-                {room.openTasks.slice(0, 5).map((task) => (
+                {visibleRoomTasks(room).slice(0, 5).map((task) => (
                   <li key={task.id} className={task.overdue ? "is-overdue" : undefined}>
                     <span>{task.title}</span>
                     {task.points > 0 ? <span className="h3d__points">{task.points} P.</span> : null}
                   </li>
                 ))}
               </ul>
-            ) : room.tasksVisible ? (
-              <p className="h3d__sub">Gerade nichts offen.</p>
-            ) : (
+            ) : !room.tasksVisible ? (
               <p className="h3d__sub">Privater Bereich: Zahlen nur für die zugeordneten Personen.</p>
-            )}
+            ) : room.openTasks.length === 0 ? (
+              <p className="h3d__sub">Gerade nichts offen.</p>
+            ) : null}
           </>
         ) : device ? (
           <>

@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Haus3dDevice, Haus3dRoom, Haus3dView } from "@/lib/haus3d/model";
-import { deviceStatusLine, roomMetaLine } from "@/lib/haus3d/model";
+import {
+  deviceStatusLine,
+  deviceStatusShort,
+  roomMetaLine,
+  roomMetaShort,
+  visibleRoomTasks,
+} from "@/lib/haus3d/model";
 import Haus3dStage from "./Haus3dStage";
 
 type Haus3dFloorLike = Haus3dView["floors"][number];
@@ -110,6 +116,8 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
     [items],
   );
 
+  const shownTasks = selected?.kind === "room" ? visibleRoomTasks(selected.room) : [];
+
   const roomItems = items.filter((item): item is Extract<Item, { kind: "room" }> => item.kind === "room");
   const deviceItems = items.filter(
     (item): item is Extract<Item, { kind: "device" }> => item.kind === "device",
@@ -153,7 +161,7 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
             onSelect={selectById}
             label={`${floor.name} als 3D-Modell`}
             className="h3tv__canvas"
-            dpr={0.8}
+            dpr={1}
             fallback={<TvFallback floor={floor} />}
           />
         </div>
@@ -173,19 +181,19 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
                   ) : null}
                   {!selected.room.tasksVisible ? (
                     <p className="h3tv__detailmeta">Privater Bereich: am TV ohne Zahlen.</p>
-                  ) : selected.room.openTasks.length > 0 ? (
+                  ) : shownTasks.length > 0 ? (
                     <ul className="h3tv__tasklist">
-                      {selected.room.openTasks.slice(0, 4).map((task) => (
+                      {shownTasks.slice(0, 4).map((task) => (
                         <li key={task.id} className={task.overdue ? "is-overdue" : undefined}>
                           {task.title}
                         </li>
                       ))}
                     </ul>
-                  ) : (
+                  ) : selected.room.openTasks.length === 0 ? (
                     <p className="h3tv__detailmeta">Gerade nichts offen.</p>
-                  )}
-                  {selected.room.openTasks.length > 4 ? (
-                    <p className="h3tv__detailmeta">+{selected.room.openTasks.length - 4} weitere</p>
+                  ) : null}
+                  {shownTasks.length > 4 ? (
+                    <p className="h3tv__detailmeta">+{shownTasks.length - 4} weitere</p>
                   ) : null}
                 </>
               ) : (
@@ -217,6 +225,7 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
                     >
                       <span className="h3tv__rowname">{item.room.short}</span>
                       <span className="h3tv__rowmeta">{roomMetaLine(item.room)}</span>
+                      <span className="h3tv__rowshort">{roomMetaShort(item.room)}</span>
                     </li>
                   );
                 })}
@@ -235,6 +244,7 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
                         >
                           <span className="h3tv__rowname">{item.device.label}</span>
                           <span className="h3tv__rowmeta">{deviceStatusLine(item.device)}</span>
+                          <span className="h3tv__rowshort">{deviceStatusShort(item.device)}</span>
                         </li>
                       );
                     })}

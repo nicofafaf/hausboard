@@ -1,0 +1,944 @@
+{
+  "base": "http://127.0.0.1:3012",
+  "startedAt": "2026-12-22T20:52:13.262Z",
+  "pages": {
+    "1920x1080": {
+      "uebersicht": {
+        "loadMs": 1534,
+        "dom": null,
+        "extra": {
+          "url": "/tv/uebersicht",
+          "dock": null,
+          "pair": null,
+          "dockItems": 0,
+          "dockRows": 0,
+          "itemPairOverlap": null,
+          "contentBottom": null,
+          "dockTop": null
+        }
+      },
+      "heute": {
+        "loadMs": 1485,
+        "dom": {
+          "fonts": {
+            "count": 16,
+            "smallest": {
+              "text": "Heute",
+              "px": 28,
+              "tag": "p",
+              "cls": "tvb__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 0,
+            "smallest": null,
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1920,
+            "innerH": 1080,
+            "docScrollW": 1920,
+            "docScrollH": 1080,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "heute",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 377,
+            "y": 942,
+            "w": 1166,
+            "h": 116
+          },
+          "pair": {
+            "x": 1266,
+            "y": 1005,
+            "w": 262,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 929,
+          "dockTop": 942
+        }
+      },
+      "essen": {
+        "loadMs": 1501,
+        "dom": {
+          "fonts": {
+            "count": 16,
+            "smallest": {
+              "text": "Essen",
+              "px": 28,
+              "tag": "p",
+              "cls": "tvb__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 0,
+            "smallest": null,
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1920,
+            "innerH": 1080,
+            "docScrollW": 1920,
+            "docScrollH": 1080,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "essen",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 378,
+            "y": 942,
+            "w": 1164,
+            "h": 116
+          },
+          "pair": {
+            "x": 1267,
+            "y": 1005,
+            "w": 260,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 929,
+          "dockTop": 942
+        }
+      },
+      "haushalt": {
+        "loadMs": 1507,
+        "dom": {
+          "fonts": {
+            "count": 48,
+            "smallest": {
+              "text": "Rückblick",
+              "px": 28,
+              "tag": "button",
+              "cls": "tvh__review"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 1,
+            "smallest": {
+              "text": "Rückblick",
+              "w": 179,
+              "h": 48
+            },
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1920,
+            "innerH": 1080,
+            "docScrollW": 1920,
+            "docScrollH": 1080,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "haushalt",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 377,
+            "y": 942,
+            "w": 1165,
+            "h": 116
+          },
+          "pair": {
+            "x": 1266,
+            "y": 1005,
+            "w": 261,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 929,
+          "dockTop": 942
+        }
+      },
+      "haus3d": {
+        "loadMs": 1800,
+        "dom": {
+          "fonts": {
+            "count": 54,
+            "smallest": {
+              "text": "Haus 3D",
+              "px": 28,
+              "tag": "p",
+              "cls": "h3tv__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 4,
+            "smallest": {
+              "text": "UG",
+              "w": 84,
+              "h": 48
+            },
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1920,
+            "innerH": 1080,
+            "docScrollW": 1920,
+            "docScrollH": 1080,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "haus3d",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 376,
+            "y": 942,
+            "w": 1167,
+            "h": 116
+          },
+          "pair": {
+            "x": 1265,
+            "y": 1005,
+            "w": 263,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 929,
+          "dockTop": 942
+        }
+      },
+      "spiele": {
+        "loadMs": 1568,
+        "dom": {
+          "fonts": {
+            "count": 16,
+            "smallest": {
+              "text": "Spiele",
+              "px": 28,
+              "tag": "p",
+              "cls": "tvb__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 0,
+            "smallest": null,
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1920,
+            "innerH": 1080,
+            "docScrollW": 1920,
+            "docScrollH": 1080,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "spiele",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 377,
+            "y": 942,
+            "w": 1165,
+            "h": 116
+          },
+          "pair": {
+            "x": 1266,
+            "y": 1005,
+            "w": 261,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 929,
+          "dockTop": 942
+        }
+      },
+      "pause": {
+        "loadMs": 1500,
+        "dom": {
+          "fonts": {
+            "count": 16,
+            "smallest": {
+              "text": "Pause",
+              "px": 28,
+              "tag": "p",
+              "cls": "tvb__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 0,
+            "smallest": null,
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1920,
+            "innerH": 1080,
+            "docScrollW": 1920,
+            "docScrollH": 1080,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "pause",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 378,
+            "y": 942,
+            "w": 1164,
+            "h": 116
+          },
+          "pair": {
+            "x": 1267,
+            "y": 1005,
+            "w": 260,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 929,
+          "dockTop": 942
+        }
+      },
+      "haus": {
+        "loadMs": 1514,
+        "dom": {
+          "fonts": {
+            "count": 28,
+            "smallest": {
+              "text": "Haus ·",
+              "px": 28,
+              "tag": "p",
+              "cls": "tvb__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 0,
+            "smallest": null,
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1920,
+            "innerH": 1080,
+            "docScrollW": 1920,
+            "docScrollH": 1080,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "haus",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 378,
+            "y": 942,
+            "w": 1164,
+            "h": 116
+          },
+          "pair": {
+            "x": 1267,
+            "y": 1005,
+            "w": 260,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 929,
+          "dockTop": 942
+        }
+      },
+      "muell": {
+        "loadMs": 1513,
+        "dom": {
+          "fonts": {
+            "count": 16,
+            "smallest": {
+              "text": "Müll",
+              "px": 28,
+              "tag": "p",
+              "cls": "tvb__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 0,
+            "smallest": null,
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1920,
+            "innerH": 1080,
+            "docScrollW": 1920,
+            "docScrollH": 1080,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "muell",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 377,
+            "y": 942,
+            "w": 1165,
+            "h": 116
+          },
+          "pair": {
+            "x": 1266,
+            "y": 1005,
+            "w": 261,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 929,
+          "dockTop": 942
+        }
+      },
+      "tvmuell": {
+        "loadMs": 1532,
+        "dom": null,
+        "extra": {
+          "url": "/tv/muell",
+          "dock": null,
+          "pair": null,
+          "dockItems": 0,
+          "dockRows": 0,
+          "itemPairOverlap": null,
+          "contentBottom": null,
+          "dockTop": null
+        }
+      },
+      "tvsonntag": {
+        "loadMs": 1487,
+        "dom": null,
+        "extra": {
+          "url": "/tv/sonntag",
+          "dock": null,
+          "pair": null,
+          "dockItems": 0,
+          "dockRows": 0,
+          "itemPairOverlap": null,
+          "contentBottom": null,
+          "dockTop": null
+        }
+      }
+    },
+    "1280x720": {
+      "uebersicht": {
+        "loadMs": 1479,
+        "dom": null,
+        "extra": {
+          "url": "/tv/uebersicht",
+          "dock": null,
+          "pair": null,
+          "dockItems": 0,
+          "dockRows": 0,
+          "itemPairOverlap": null,
+          "contentBottom": null,
+          "dockTop": null
+        }
+      },
+      "heute": {
+        "loadMs": 1462,
+        "dom": {
+          "fonts": {
+            "count": 16,
+            "smallest": {
+              "text": "Heute",
+              "px": 28,
+              "tag": "p",
+              "cls": "tvb__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 0,
+            "smallest": null,
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1280,
+            "innerH": 720,
+            "docScrollW": 1280,
+            "docScrollH": 720,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "heute",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 201,
+            "y": 600,
+            "w": 878,
+            "h": 106
+          },
+          "pair": {
+            "x": 814,
+            "y": 655,
+            "w": 254,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 586,
+          "dockTop": 600
+        }
+      },
+      "essen": {
+        "loadMs": 1508,
+        "dom": {
+          "fonts": {
+            "count": 16,
+            "smallest": {
+              "text": "Essen",
+              "px": 28,
+              "tag": "p",
+              "cls": "tvb__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 0,
+            "smallest": null,
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1280,
+            "innerH": 720,
+            "docScrollW": 1280,
+            "docScrollH": 720,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "essen",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 202,
+            "y": 600,
+            "w": 876,
+            "h": 106
+          },
+          "pair": {
+            "x": 815,
+            "y": 655,
+            "w": 252,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 586,
+          "dockTop": 600
+        }
+      },
+      "haushalt": {
+        "loadMs": 1485,
+        "dom": {
+          "fonts": {
+            "count": 33,
+            "smallest": {
+              "text": "Rückblick",
+              "px": 28,
+              "tag": "button",
+              "cls": "tvh__review"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 1,
+            "smallest": {
+              "text": "Rückblick",
+              "w": 179,
+              "h": 48
+            },
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1280,
+            "innerH": 720,
+            "docScrollW": 1280,
+            "docScrollH": 720,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "haushalt",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 201,
+            "y": 600,
+            "w": 877,
+            "h": 106
+          },
+          "pair": {
+            "x": 814,
+            "y": 655,
+            "w": 253,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 586,
+          "dockTop": 600
+        }
+      },
+      "haus3d": {
+        "loadMs": 1557,
+        "dom": {
+          "fonts": {
+            "count": 54,
+            "smallest": {
+              "text": "Haus 3D",
+              "px": 28,
+              "tag": "p",
+              "cls": "h3tv__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 4,
+            "smallest": {
+              "text": "UG",
+              "w": 84,
+              "h": 44
+            },
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1280,
+            "innerH": 720,
+            "docScrollW": 1280,
+            "docScrollH": 720,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "haus3d",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 201,
+            "y": 600,
+            "w": 877,
+            "h": 106
+          },
+          "pair": {
+            "x": 814,
+            "y": 655,
+            "w": 253,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 586,
+          "dockTop": 600
+        }
+      },
+      "spiele": {
+        "loadMs": 1526,
+        "dom": {
+          "fonts": {
+            "count": 16,
+            "smallest": {
+              "text": "Spiele",
+              "px": 28,
+              "tag": "p",
+              "cls": "tvb__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 0,
+            "smallest": null,
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1280,
+            "innerH": 720,
+            "docScrollW": 1280,
+            "docScrollH": 720,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "spiele",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 200,
+            "y": 600,
+            "w": 879,
+            "h": 106
+          },
+          "pair": {
+            "x": 813,
+            "y": 655,
+            "w": 255,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 586,
+          "dockTop": 600
+        }
+      },
+      "pause": {
+        "loadMs": 1485,
+        "dom": {
+          "fonts": {
+            "count": 16,
+            "smallest": {
+              "text": "Pause",
+              "px": 28,
+              "tag": "p",
+              "cls": "tvb__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 0,
+            "smallest": null,
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1280,
+            "innerH": 720,
+            "docScrollW": 1280,
+            "docScrollH": 720,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "pause",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 201,
+            "y": 600,
+            "w": 877,
+            "h": 106
+          },
+          "pair": {
+            "x": 814,
+            "y": 655,
+            "w": 253,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 586,
+          "dockTop": 600
+        }
+      },
+      "haus": {
+        "loadMs": 1480,
+        "dom": {
+          "fonts": {
+            "count": 28,
+            "smallest": {
+              "text": "Haus ·",
+              "px": 28,
+              "tag": "p",
+              "cls": "tvb__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 0,
+            "smallest": null,
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1280,
+            "innerH": 720,
+            "docScrollW": 1280,
+            "docScrollH": 720,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "haus",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 200,
+            "y": 600,
+            "w": 879,
+            "h": 106
+          },
+          "pair": {
+            "x": 813,
+            "y": 655,
+            "w": 255,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 586,
+          "dockTop": 600
+        }
+      },
+      "muell": {
+        "loadMs": 1484,
+        "dom": {
+          "fonts": {
+            "count": 16,
+            "smallest": {
+              "text": "Müll",
+              "px": 28,
+              "tag": "p",
+              "cls": "tvb__kicker"
+            },
+            "below28": []
+          },
+          "targets": {
+            "count": 0,
+            "smallest": null,
+            "below44": []
+          },
+          "scroll": {
+            "innerW": 1280,
+            "innerH": 720,
+            "docScrollW": 1280,
+            "docScrollH": 720,
+            "bodyScrollH": 0,
+            "needed": false
+          },
+          "clipped": [],
+          "offRight": [],
+          "offBottom": []
+        },
+        "extra": {
+          "stage": "muell",
+          "url": "/tv/buehne",
+          "dock": {
+            "x": 201,
+            "y": 600,
+            "w": 877,
+            "h": 106
+          },
+          "pair": {
+            "x": 814,
+            "y": 655,
+            "w": 253,
+            "h": 44
+          },
+          "dockItems": 12,
+          "dockRows": 2,
+          "itemPairOverlap": null,
+          "contentBottom": 586,
+          "dockTop": 600
+        }
+      },
+      "tvmuell": {
+        "loadMs": 1490,
+        "dom": null,
+        "extra": {
+          "url": "/tv/muell",
+          "dock": null,
+          "pair": null,
+          "dockItems": 0,
+          "dockRows": 0,
+          "itemPairOverlap": null,
+          "contentBottom": null,
+          "dockTop": null
+        }
+      },
+      "tvsonntag": {
+        "loadMs": 1464,
+        "dom": null,
+        "extra": {
+          "url": "/tv/sonntag",
+          "dock": null,
+          "pair": null,
+          "dockItems": 0,
+          "dockRows": 0,
+          "itemPairOverlap": null,
+          "contentBottom": null,
+          "dockTop": null
+        }
+      }
+    }
+  },
+  "errors": [],
+  "finishedAt": "2026-12-22T20:52:52.752Z"
+}
