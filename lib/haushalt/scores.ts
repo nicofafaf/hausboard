@@ -5,6 +5,7 @@
 import { endOfIsoWeek, startOfIsoWeek, weekKeyOf, type DayKey } from "../date";
 import type { PersonRecord } from "../types";
 import { buildWahrheit } from "./wahrheit";
+import { residents } from "./residents";
 
 export interface ScoreEntry {
   personId: string;
@@ -36,6 +37,7 @@ export function buildScoreBoard(
 ): ScoreBoard {
   const weekStart = startOfIsoWeek(dayKey);
   const weekEnd = endOfIsoWeek(dayKey);
+  people = residents(people);
 
   // Wochenpunkte und „heute“ kommen aus der einen Wahrheit; das laufende
   // Gesamt zählt hier alle Einträge.

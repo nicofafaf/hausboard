@@ -7,7 +7,7 @@ import type { PersonRecord } from "../types";
 const DAY = "2026-12-12"; // Samstag, KW 50; letzte Woche 07.–13.12. ist KW 49
 
 function person(id: string, name: string): PersonRecord {
-  return { id, name, role: "FAMILY", rotationOrder: 0, active: true };
+  return { id, name, role: "ADMIN", rotationOrder: 0, active: true };
 }
 
 function entry(personId: string, points: number, completedOn: string): HistoryEntry {

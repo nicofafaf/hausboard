@@ -25,6 +25,7 @@ import { wastePickupsBetween } from "@/lib/haushalt/waste";
 import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
 import { requireHouseholdPage } from "@/lib/auth";
 import { rotationState } from "@/lib/haushalt/rotation";
+import { residents } from "@/lib/haushalt/residents";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +43,7 @@ export default async function WeekPage({
   await ensureWasteTerms({ today: dayKey });
   const snapshot = await loadSnapshot(dayKey);
   const view = buildWeekView(snapshot);
-  const people = snapshot.people.filter((person) => person.active && person.rotationOrder !== null);
+  const people = residents(snapshot.people);
   const entries = await loadHistoryEntries({
     personId: null,
     from: addDays(startOfIsoWeek(dayKey), -27),

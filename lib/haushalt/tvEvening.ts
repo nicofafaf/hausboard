@@ -7,6 +7,7 @@ import { keyToUtc, type DayKey } from "../date";
 import type { CompletionRecord, PersonRecord } from "../types";
 import type { TaskView } from "./board";
 import { settled } from "./wahrheit";
+import { residents } from "./residents";
 import { buildEvening, type EveningRow } from "./evening";
 import { buildWahrheit, type WahrheitPerson } from "./wahrheit";
 import { buildWeekCard, weekCardFor, type ClosePerson, type WeekCard } from "./abschluss";
@@ -75,7 +76,8 @@ export function lastDoneToday(
     .filter((completion) => settled(completion.status) && completion.completedOn === dayKey)
     .sort((left, right) => (left.createdAt < right.createdAt ? 1 : left.createdAt > right.createdAt ? -1 : 0))[0];
   if (!settledToday) return null;
-  const person = people.find((entry) => entry.id === settledToday.personId);
+  // Nur Bewohner erscheinen in „wer hat was gemacht“ – nie ein Gast.
+  const person = residents(people).find((entry) => entry.id === settledToday.personId);
   const task = tasks.find((entry) => entry.id === settledToday.taskId);
   if (!person) return null;
   return {
@@ -190,7 +192,7 @@ export function buildTvHouseView(input: {
     stage: nextForPeople({
       rows: evening.rows,
       tasks: input.tasks,
-      people: input.people.filter((person) => person.active && person.role === "ADMIN"),
+      people: residents(input.people),
     }).filter((column) => column.tasks.length > 0),
   };
 }

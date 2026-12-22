@@ -100,9 +100,10 @@ const lukasPrivateTask = { scope: "PRIVATE", ownerIds: ["lukas"] };
 const sharedTask = { scope: "SHARED", ownerIds: [] as string[] };
 
 describe("Rollen", () => {
-  it("nur Familienmitglieder dürfen schreiben, Gäste nie", () => {
+  it("nur Bewohner (ADMIN) dürfen schreiben, Gäste nie", () => {
     expect(canEdit(nico)).toBe(true);
-    expect(canEdit(lukas)).toBe(true);
+    expect(canEdit(lukas)).toBe(false);
+    expect(canEdit(friend)).toBe(false);
     expect(canEdit(guest)).toBe(false);
     expect(canEdit(null)).toBe(false);
   });
@@ -116,37 +117,37 @@ describe("Rollen", () => {
     expect(isAdmin(null)).toBe(false);
   });
 
-  it("Freund, Gast und TV schreiben nicht", () => {
+  it("Familie, Freund, Gast und TV schreiben nicht", () => {
     expect(canEdit(nico)).toBe(true);
-    expect(canEdit(lukas)).toBe(true);
-    expect(canEdit(friend)).toBe(false);
-    expect(canEdit(tv)).toBe(false);
-    expect(canEdit(guest)).toBe(false);
+    for (const viewer of [lukas, selina, friend, tv, guest]) {
+      expect(canEdit(viewer)).toBe(false);
+    }
   });
 
-  it("Freund und TV sehen keine Aufgaben, keine Punkte, keine Einstellungen", () => {
-    for (const viewer of [friend, tv, guest]) {
+  it("Gäste sehen keine Aufgaben, keine Punkte, keine Einstellungen", () => {
+    for (const viewer of [lukas, selina, friend, tv, guest]) {
       expect(canSeeTasks(viewer)).toBe(false);
       expect(canEarnPoints(viewer)).toBe(false);
       expect(canSeeSettings(viewer)).toBe(false);
       expect(canWriteShopping(viewer)).toBe(false);
     }
     expect(canSeeTasks(nico)).toBe(true);
-    expect(canSeeSettings(lukas)).toBe(true);
-    expect(canWriteShopping(lukas)).toBe(true);
+    expect(canSeeSettings(nico)).toBe(true);
+    expect(canWriteShopping(nico)).toBe(true);
   });
 
-  it("Bestätigen nur Haushalt mit Schalter", () => {
+  it("Bestätigen nur Bewohner mit Schalter", () => {
     expect(canConfirm(nico)).toBe(true);
-    expect(canConfirm(lukas)).toBe(true);
-    expect(canConfirm({ ...lukas, canConfirm: false })).toBe(false);
+    expect(canConfirm({ ...nico, canConfirm: false })).toBe(false);
+    expect(canConfirm(lukas)).toBe(false);
     expect(canConfirm(friend)).toBe(false);
     expect(canConfirm(guest)).toBe(false);
   });
 
-  it("Punkte nur Haushalt mit Schalter", () => {
+  it("Punkte nur Bewohner mit Schalter", () => {
     expect(canEarnPoints(nico)).toBe(true);
-    expect(canEarnPoints({ ...lukas, earnsPoints: false })).toBe(false);
+    expect(canEarnPoints({ ...nico, earnsPoints: false })).toBe(false);
+    expect(canEarnPoints(lukas)).toBe(false);
     expect(canEarnPoints(friend)).toBe(false);
   });
 
@@ -163,9 +164,9 @@ describe("Rollen", () => {
     expect(canSeeGames(null)).toBe(false);
   });
 
-  it("Abendspiele nur für freigegebene Familie, nie für Gäste", () => {
+  it("Abendspiele nur für freigegebene Bewohner, nie für Gäste", () => {
     expect(canSeeEveningGames(nico)).toBe(true);
-    expect(canSeeEveningGames(selina)).toBe(true);
+    expect(canSeeEveningGames(selina)).toBe(false);
     expect(canSeeEveningGames(lukas)).toBe(false);
     expect(canSeeEveningGames(guest)).toBe(false);
     expect(canSeeEveningGames(null)).toBe(false);
@@ -188,10 +189,11 @@ describe("Privat-Maskierung", () => {
     expect(canSeeTask(sharedTask, null)).toBe(true);
   });
 
-  it("erledigen darf nur, wer die Aufgabe sieht", () => {
-    expect(canCompleteTask(lukasPrivateTask, lukas)).toBe(true);
+  it("erledigen darf nur ein Bewohner, der die Aufgabe sieht", () => {
+    expect(canCompleteTask(sharedTask, nico)).toBe(true);
     expect(canCompleteTask(lukasPrivateTask, nico)).toBe(false);
-    expect(canCompleteTask(sharedTask, lukas)).toBe(true);
+    expect(canCompleteTask(sharedTask, lukas)).toBe(false);
+    expect(canCompleteTask(lukasPrivateTask, lukas)).toBe(false);
     expect(canCompleteTask(sharedTask, guest)).toBe(false);
     expect(canCompleteTask(sharedTask, null)).toBe(false);
   });
@@ -287,15 +289,13 @@ describe("Gast-Modus", () => {
     expect(canGuestSeeFloor("3")).toBe(false);
   });
 
-  it("Gast übernimmt nur gemeinsame Aufgaben auf Etage 0 und 1", () => {
+  it("Gäste übernehmen keine Haushaltsaufgaben", () => {
     const shared = { type: "SHARED", floor: "1" };
     const privateArea = { type: "PRIVATE", floor: "0" };
-    expect(canGuestTakeTask({ scope: "SHARED" }, shared, gast)).toBe(true);
+    expect(canGuestTakeTask({ scope: "SHARED" }, shared, gast)).toBe(false);
     expect(canGuestTakeTask({ scope: "PRIVATE" }, shared, gast)).toBe(false);
     expect(canGuestTakeTask({ scope: "SHARED" }, privateArea, gast)).toBe(false);
-    expect(canGuestTakeTask({ scope: "SHARED" }, { type: "SHARED", floor: "2" }, gast)).toBe(
-      false,
-    );
+    expect(canGuestTakeTask({ scope: "SHARED" }, shared, friend)).toBe(false);
     expect(canGuestTakeTask({ scope: "SHARED" }, shared, nico)).toBe(false);
   });
 

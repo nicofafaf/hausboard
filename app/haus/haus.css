@@ -1314,3 +1314,308 @@
   min-height: 0;
   overflow: visible;
 }
+
+/* ================================================================== */
+/* Runde Haustelefon: Punkte ruhig, Aufgaben in drei Gruppen          */
+/* ================================================================== */
+
+.stage--detail .haus {
+  display: grid;
+  gap: 24px;
+  max-width: 100%;
+}
+
+.stage--detail .haus__week,
+.stage--detail .haus__tasks,
+.stage--detail .haus__rooms {
+  display: grid;
+  gap: 10px;
+}
+
+.stage--detail .haus__sectionhead {
+  align-items: baseline;
+}
+
+.stage--detail .haus__sectiontitle {
+  font-size: 22px;
+}
+
+.stage--detail .haus__sectionmeta {
+  font-size: 14px;
+  color: #9aa3ad;
+}
+
+.stage--detail .haus__people {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage--detail .haus__person {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(242, 239, 233, 0.09);
+  border-radius: 16px;
+  background: #10141a;
+  transition: border-color 200ms ease, background 200ms ease;
+}
+
+.stage--detail .haus__person.is-bump {
+  border-color: rgba(201, 162, 39, 0.65);
+  background: rgba(201, 162, 39, 0.12);
+}
+
+.stage--detail .haus__personname {
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #f2efe9;
+  overflow-wrap: anywhere;
+}
+
+.stage--detail .haus__fairvalue {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-height: 28px;
+  font-size: 13px;
+  color: #9aa3ad;
+}
+
+.stage--detail .haus__fairpoints {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+  color: #f4e4af;
+}
+
+.stage--detail .haus__fairunit {
+  font-size: 13px;
+  color: #9aa3ad;
+}
+
+.stage--detail .haus__fairquiet {
+  font-family: var(--font-head);
+  font-size: 22px;
+  line-height: 1;
+  color: rgba(242, 239, 233, 0.35);
+}
+
+.stage--detail .haus__person .haus__fairbar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.09);
+}
+
+.stage--detail .haus__person .haus__fairbar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #c9a227;
+  transition: width 220ms ease-out;
+}
+
+.stage--detail .haus__sentence {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #9aa3ad;
+}
+
+.stage--detail .haus__group {
+  display: grid;
+  gap: 8px;
+}
+
+.stage--detail .haus__group + .haus__group {
+  margin-top: 8px;
+}
+
+.stage--detail .haus__grouphead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stage--detail .haus__grouptitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 233, 0.58);
+}
+
+.stage--detail .haus__groupcount {
+  font-size: 14px;
+  color: #9aa3ad;
+}
+
+.stage--detail .haus__message:not(:empty) {
+  display: block;
+  padding: 12px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 14px;
+  background: rgba(201, 162, 39, 0.1);
+  font-size: 15px;
+  line-height: 1.35;
+  color: #f4e4af;
+}
+
+.stage--detail .hausrow {
+  min-height: 72px;
+}
+
+.stage--detail .hausrow__main {
+  min-height: 70px;
+  padding: 12px 4px 12px 14px;
+}
+
+.stage--detail .hausrow__title {
+  font-size: 17px;
+}
+
+.stage--detail .hausrow__meta {
+  font-size: 14px;
+}
+
+.stage--detail .hausrow__done {
+  min-width: 96px;
+  min-height: 52px;
+  font-size: 16px;
+}
+
+/* Räume: Etagenchips und ruhige Kacheln statt Grundriss-Raster. */
+.rooms {
+  display: grid;
+  gap: 10px;
+}
+
+.rooms__floors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rooms__floor {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid rgba(242, 239, 233, 0.09);
+  border-radius: 14px;
+  background: #10141a;
+  color: #f2efe9;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rooms__floor.is-active {
+  border-color: rgba(201, 162, 39, 0.7);
+  background: rgba(201, 162, 39, 0.12);
+}
+
+.rooms__floorshort {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.rooms__floormeta {
+  font-size: 12px;
+  color: #9aa3ad;
+  white-space: nowrap;
+}
+
+.rooms__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rooms__room {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 72px;
+  padding: 12px 14px;
+  border: 1px solid rgba(242, 239, 233, 0.09);
+  border-radius: 16px;
+  background: #10141a;
+  color: #f2efe9;
+  text-decoration: none;
+}
+
+.rooms__room.is-overdue {
+  border-color: rgba(201, 162, 39, 0.4);
+}
+
+.rooms__name {
+  font-family: var(--font-head);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.rooms__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #9aa3ad;
+}
+
+.rooms__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #c9a227;
+}
+
+@media (max-width: 640px) {
+  .stage--detail .hausrow__title {
+    font-size: 17px;
+  }
+
+  .stage--detail .hausrow__done {
+    min-width: 96px;
+    padding: 0 12px;
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .stage--detail .haus__people {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .rooms__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stage--detail .haus__rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}

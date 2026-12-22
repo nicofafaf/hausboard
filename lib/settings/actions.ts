@@ -97,7 +97,7 @@ export async function savePersonSettingsAction(formData: FormData): Promise<void
   const adminCount = await prisma.person.count({ where: { active: true, role: "ADMIN" } });
   if (lastAdminError({ targetRole: person.role, nextRole: role, adminCount })) return;
 
-  const household = role === "ADMIN" || role === "FAMILY";
+  const household = role === "ADMIN";
   const notifications = household && formData.get("notifications") === "on";
 
   const profiles = parsePersonProfiles(await getSetting(PERSON_PROFILE_SETTINGS_KEY));

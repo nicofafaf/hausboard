@@ -8,6 +8,7 @@ import { todayKey } from "../date";
 import { publishChange } from "../events";
 import { occurrenceKeyFor, awardedPoints } from "../rhythm";
 import { assigneeForWeek } from "../haushalt/rotation";
+import { isResident } from "../haushalt/residents";
 import {
   addNotice,
   closeOnUseRequest,
@@ -59,10 +60,7 @@ export async function completeGuestTaskAction(formData: FormData): Promise<void>
   const fixed = snapshot.people.find((person) => person.id === task.assigneeId);
   const partner =
     [fixed, rotation, ...snapshot.people].find(
-      (person) =>
-        person &&
-        person.active &&
-        (person.role === "ADMIN" || person.role === "FAMILY"),
+      (person) => person !== undefined && isResident(person),
     ) ?? null;
   if (!partner) throw new Error("Keine Haushaltsperson für die Punkte gefunden.");
 

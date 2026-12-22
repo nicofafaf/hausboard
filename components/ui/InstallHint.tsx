@@ -12,7 +12,7 @@ interface BeforeInstallPromptEvent extends Event {
  * Ruhiger Installationshinweis: erscheint nur, wenn der Browser die App
  * installieren kann (oder auf iOS mit der Teilen-Anleitung) und nie auf dem TV.
  */
-export default function InstallHint() {
+export default function InstallHint({ inline = false }: { inline?: boolean } = {}) {
   const pathname = usePathname();
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
@@ -88,7 +88,10 @@ export default function InstallHint() {
   };
 
   return (
-    <aside className="install" aria-label="HausBoard installieren">
+    <aside
+      className={inline ? "install install--inline" : "install"}
+      aria-label="HausBoard installieren"
+    >
       <div className="install__text">
         <p className="install__title">HausBoard aufs Handy</p>
         {ios ? (
@@ -107,7 +110,7 @@ export default function InstallHint() {
         </button>
       ) : null}
       <button type="button" className="btn btn--quiet" onClick={dismiss}>
-        Später
+        {inline ? "Ausblenden" : "Später"}
       </button>
     </aside>
   );

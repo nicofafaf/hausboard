@@ -73,7 +73,7 @@ export async function createTaskAction(values: TaskFormValues): Promise<ManageRe
   const viewer = await requireFamily();
   const [areas, people] = await Promise.all([
     prisma.area.findMany({ select: { id: true, type: true } }),
-    prisma.person.findMany({ where: { active: true }, select: { id: true } }),
+    prisma.person.findMany({ where: { active: true, role: "ADMIN" }, select: { id: true } }),
   ]);
   const parsed = parseTaskForm(
     values,
@@ -103,7 +103,7 @@ export async function updateTaskAction(
       include: { owners: { select: { personId: true } } },
     }),
     prisma.area.findMany({ select: { id: true, type: true } }),
-    prisma.person.findMany({ where: { active: true }, select: { id: true } }),
+    prisma.person.findMany({ where: { active: true, role: "ADMIN" }, select: { id: true } }),
   ]);
   if (!task) return { ok: false, error: "Aufgabe nicht gefunden." };
 
@@ -176,7 +176,7 @@ export async function deleteTaskAction(taskId: string): Promise<ManageResult> {
 export async function createAreaAction(values: AreaFormValues): Promise<ManageResult> {
   const viewer = await requireFamily();
   const people = await prisma.person.findMany({
-    where: { active: true },
+    where: { active: true, role: "ADMIN" },
     select: { id: true },
   });
   const parsed = parseAreaForm(
@@ -204,7 +204,7 @@ export async function updateAreaAction(
       where: { id: areaId },
       include: { owners: { select: { personId: true } }, tasks: { select: { id: true } } },
     }),
-    prisma.person.findMany({ where: { active: true }, select: { id: true } }),
+    prisma.person.findMany({ where: { active: true, role: "ADMIN" }, select: { id: true } }),
   ]);
   if (!area) return { ok: false, error: "Bereich nicht gefunden." };
 

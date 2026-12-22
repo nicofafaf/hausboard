@@ -7,6 +7,7 @@ import { todayKey } from "@/lib/date";
 import { runningRooms } from "@/lib/games/runtime";
 import { GAMES } from "@/lib/games/types";
 import { buildTaskViews } from "@/lib/haushalt/board";
+import { residents } from "@/lib/haushalt/residents";
 import { buildWasteView } from "@/lib/haushalt/waste";
 import {
   listWasteConfirmations,
@@ -43,7 +44,7 @@ export default async function TvUebersichtPage() {
   const dayKey = todayKey();
   const snapshot = await loadSnapshot(dayKey);
   const alle = buildTaskViews(snapshot) as unknown as Aufgabe[];
-  const personen = snapshot.people as unknown as Person[];
+  const personen = residents(snapshot.people) as unknown as Person[];
   const nameVon = (id: string | null | undefined) =>
     personen.find((person) => person.id === id)?.name ?? "ohne Zuteilung";
 

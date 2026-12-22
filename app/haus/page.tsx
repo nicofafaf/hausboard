@@ -5,8 +5,9 @@ import { canSeeTasks } from "@/lib/access";
 import { todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildHouseView, isKnownFloor } from "@/lib/haushalt/house";
-import { openTaskRows, splitByPoints } from "@/lib/haushalt/fairness";
+import { openTaskRows, splitByPoints, type OpenTaskRow } from "@/lib/haushalt/fairness";
 import { buildWahrheit } from "@/lib/haushalt/wahrheit";
+import { residents } from "@/lib/haushalt/residents";
 import { loadSnapshot, settlePendingCompletions } from "@/lib/repo";
 import { effectiveSound } from "@/lib/sound/tones";
 import { navFor } from "@/lib/shell/nav";
@@ -40,18 +41,35 @@ export default async function HousePage({
       task.assigneeId === viewer.personId,
   );
   const { scored, zero } = splitByPoints(openTaskRows(tasks, dayKey));
-  const householdPeople = snapshot.people.filter(
-    (person) => person.active && person.rotationOrder !== null,
-  );
+  // Drei klare Gruppen: heute/überfällig, der Rest der Woche (morgen und
+  // spätere offene Aufgaben) und Aufgaben ohne Punkte.
+  const todayRows = scored.filter((row) => row.rank <= 1);
+  const scoredIds = new Set(scored.map((row) => row.task.id));
+  const laterRows: OpenTaskRow[] = tasks
+    .filter(
+      (task) =>
+        task.points > 0 &&
+        !task.completedInPeriod &&
+        !task.voluntary &&
+        !scoredIds.has(task.id),
+    )
+    .map((task) => ({ task, rank: 3 }));
+  const weekRows = [
+    ...scored.filter((row) => row.rank > 1),
+    ...laterRows.sort((left, right) => left.task.title.localeCompare(right.task.title, "de")),
+  ];
+  const householdPeople = residents(snapshot.people);
   const wahrheit = buildWahrheit({
     people: householdPeople,
     completions: snapshot.completions,
     tasks,
     dayKey,
   });
-  const people = snapshot.people
-    .filter((person) => person.active)
-    .map((person) => ({ id: person.id, name: person.name, photo: person.photo ?? null }));
+  const people = residents(snapshot.people).map((person) => ({
+    id: person.id,
+    name: person.name,
+    photo: person.photo ?? null,
+  }));
   const sound = effectiveSound(viewer.soundOn, viewer.role);
   const house = buildHouseView(snapshot, canWork ? viewer.personId : "");
   const activeFloor =
@@ -62,7 +80,11 @@ export default async function HousePage({
   return (
     <DetailPage
       title="Haus"
-      context={<p className="stage__day">{scored.length + zero.length} offen</p>}
+      context={
+        <p className="stage__day">
+          {todayRows.length + weekRows.length + zero.length} offen
+        </p>
+      }
       nav={navFor(viewer.role)}
       activeHref="/haus"
       back={{ href: "/" }}
@@ -78,7 +100,17 @@ export default async function HousePage({
             isTop: person.personId === wahrheit.topId,
             inRotation: true,
           }))}
-          rows={scored.map(({ task, rank }) => ({
+          todayRows={todayRows.map(({ task, rank }) => ({
+            id: task.id,
+            title: task.title,
+            areaId: task.areaId,
+            areaName: task.areaName,
+            points: task.points,
+            daysSince: task.daysSince,
+            overdue: task.overdue,
+            rank,
+          }))}
+          weekRows={weekRows.map(({ task, rank }) => ({
             id: task.id,
             title: task.title,
             areaId: task.areaId,

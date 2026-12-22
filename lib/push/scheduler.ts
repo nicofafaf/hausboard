@@ -3,6 +3,7 @@ import { prisma } from "../db";
 import { addDays, startOfIsoWeek, weekKeyOf, weekdayIndex } from "../date";
 import { berlinTime } from "../haushalt/reminders";
 import { buildMyTasks } from "../haushalt/meine";
+import { isResident } from "../haushalt/residents";
 import { weekPackFor } from "../haushalt/weekPack";
 import {
   listSpecialDays,
@@ -100,12 +101,10 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
   ]);
 
   const prefsById = new Map<string, PushPrefs>(prefRows.map((row) => [row.personId, row]));
+  // Haushalts-Erinnerungen gehen nur an Bewohner (aktiv, ADMIN).
   const activeSubs = subscriptions.filter(
     (subscription) =>
-      subscription.person.active &&
-      subscription.person.getsReminders &&
-      subscription.person.role !== "GUEST" &&
-      subscription.person.role !== "TV",
+      isResident(subscription.person) && subscription.person.getsReminders,
   );
   if (activeSubs.length === 0) return { sent: 0, failed: 0, reason: "no-subscribers" };
 
@@ -250,10 +249,7 @@ export async function sendShoppingReadyPush(nowDate: Date = new Date()): Promise
   ]);
   const active = subscriptions.filter(
     (subscription) =>
-      subscription.person.active &&
-      subscription.person.getsReminders &&
-      subscription.person.role !== "GUEST" &&
-      subscription.person.role !== "TV",
+      isResident(subscription.person) && subscription.person.getsReminders,
   );
   if (active.length === 0) return { sent: 0, failed: 0, reason: "no-subscribers" };
   const prefsById = new Map(prefRows.map((row) => [row.personId, row]));

@@ -29,6 +29,7 @@ import {
   settlePendingCompletions,
 } from "@/lib/repo";
 import { buildScoreBoard } from "@/lib/haushalt/scores";
+import { residents } from "@/lib/haushalt/residents";
 import { buildWasteView, staleWastePickups, wastePickupsOn } from "@/lib/haushalt/waste";
 import { weekdayIndex } from "@/lib/date";
 import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
@@ -68,7 +69,7 @@ export default async function HeutePage({
   const view = buildTodayView(snapshot, viewerId);
   const mine = buildMyTasks(snapshot, viewerId, dayKey);
   const quick = await loadQuickTaskPanel(viewerId);
-  const people = snapshot.people.filter((person) => person.active);
+  const people = residents(snapshot.people);
   const scores = buildScoreBoard(people, await loadScoreEntries(), dayKey);
   const [jokers, notices] = await Promise.all([countJokers(viewerId), listNotices(3)]);
   const wasteConfirmations = await listWasteConfirmations(addDays(dayKey, -7), addDays(dayKey, 1));

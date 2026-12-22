@@ -7,6 +7,7 @@
  */
 import { isoWeekOf, type DayKey } from "../date";
 import type { PersonRecord } from "../types";
+import { residents } from "./residents";
 
 export interface PauseRecord {
   id: string;
@@ -31,8 +32,8 @@ export function isPausedOn(
 
 /** Aktive Personen in Rotationsreihenfolge (nur wer eine rotationOrder hat). */
 export function rotationCandidates(people: PersonRecord[]): PersonRecord[] {
-  return people
-    .filter((person) => person.active && person.rotationOrder !== null)
+  return residents(people)
+    .filter((person) => person.rotationOrder !== null)
     .sort((a, b) => (a.rotationOrder ?? 0) - (b.rotationOrder ?? 0));
 }
 

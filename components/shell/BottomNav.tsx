@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { moreNav, primaryNav, type NavItem } from "@/lib/shell/nav";
+import InstallHint from "@/components/ui/InstallHint";
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -212,6 +213,7 @@ export default function BottomNav({
                 );
               })}
             </nav>
+            <InstallHint inline />
             <p className="moreband__hint">Wischen oder daneben tippen schließt.</p>
           </aside>
         </div>

@@ -3,6 +3,7 @@ import { todayKey, weekKeyOf } from "../date";
 import { recordDrawnRecipes } from "./collection";
 import { compareDuelCards, duelStage, type DuelOutcome } from "./duel";
 import { BOXES, drawPack, type BoxId, type StageId } from "./stages";
+import { isResident } from "../haushalt/residents";
 
 export interface DuelCardView {
   recipeId: string;
@@ -176,15 +177,8 @@ export async function createDuel(input: {
   ]);
   const a = people.find((person) => person.id === input.playerAId);
   const b = people.find((person) => person.id === input.playerBId);
-  if (
-    !a ||
-    !b ||
-    !a.active ||
-    !b.active ||
-    (a.role !== "ADMIN" && a.role !== "FAMILY") ||
-    (b.role !== "ADMIN" && b.role !== "FAMILY")
-  ) {
-    throw new Error("Nur Familienmitglieder spielen mit.");
+  if (!a || !b || !isResident(a) || !isResident(b)) {
+    throw new Error("Nur Bewohner spielen beim Koch-Duell mit.");
   }
 
   const drawn = drawPack(

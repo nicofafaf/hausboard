@@ -40,7 +40,7 @@ export default async function DuellPage({
     recentDuels(5),
     family
       ? prisma.person.findMany({
-          where: { active: true, role: { in: ["ADMIN", "FAMILY"] } },
+          where: { active: true, role: "ADMIN" },
           orderBy: { name: "asc" },
           select: { id: true, name: true },
         })

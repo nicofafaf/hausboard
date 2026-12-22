@@ -6,8 +6,8 @@ import type { WahrheitOpenRow } from "./wahrheit";
 
 const people: PersonRecord[] = [
   { id: "nico", name: "Nico", role: "ADMIN", rotationOrder: 0, active: true },
-  { id: "selina", name: "Selina", role: "FAMILY", rotationOrder: 1, active: true },
-  { id: "lukas", name: "Lukas", role: "FAMILY", rotationOrder: 2, active: true },
+  { id: "selina", name: "Selina", role: "ADMIN", rotationOrder: 1, active: true },
+  { id: "lukas", name: "Lukas", role: "ADMIN", rotationOrder: 2, active: true },
 ];
 
 function task(overrides: Partial<TaskView> & { id: string; title: string }): TaskView {

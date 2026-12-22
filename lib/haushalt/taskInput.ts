@@ -203,24 +203,19 @@ export interface Manager {
   personId: string;
 }
 
-/** Private Aufgaben verwaltet nur, wer ihnen zugeordnet ist; Admin darf alles. */
+/** Aufgaben und Bereiche pflegen nur Bewohner (Rolle ADMIN); Gäste nie. */
 export function mayManageTask(
   viewer: Manager,
-  task: { scope: string; ownerIds: string[] },
+  _task: { scope: string; ownerIds: string[] },
 ): boolean {
-  if (viewer.role === "ADMIN") return true;
-  if (task.scope !== "PRIVATE") return true;
-  return task.ownerIds.includes(viewer.personId);
+  return viewer.role === "ADMIN";
 }
 
-/** Bereiche dürfen alle Familienmitglieder pflegen, private nur ihre Besitzer. */
 export function mayManageArea(
   viewer: Manager,
-  area: { type: string; ownerIds: string[] },
+  _area: { type: string; ownerIds: string[] },
 ): boolean {
-  if (viewer.role === "ADMIN") return true;
-  if (area.type !== "PRIVATE") return true;
-  return area.ownerIds.includes(viewer.personId);
+  return viewer.role === "ADMIN";
 }
 
 /** Lesbare ID aus einem Titel; Kollisionen löst die Action mit einem Suffix. */

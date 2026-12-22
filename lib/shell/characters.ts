@@ -4,6 +4,7 @@
  */
 import type { PauseRecord, PersonRecord } from "../types";
 import type { PersonScore } from "../haushalt/scores";
+import { residents } from "../haushalt/residents";
 
 export interface CharacterLine {
   id: string;
@@ -55,8 +56,7 @@ export function characterLines(
   includeInactive = false,
 ): CharacterLine[] {
   const byPerson = new Map(scores.map((row) => [row.personId, row]));
-  return people
-    .filter((person) => includeInactive || person.active)
+  return residents(people)
     .map((person) => ({
       id: person.id,
       name: person.name,
@@ -75,7 +75,7 @@ export function characterCards(
   scores: PersonScore[],
   names: string[],
 ): CharacterCard[] {
-  const active = people.filter((person) => person.active);
+  const active = residents(people);
   const figures = active.filter((person) => Boolean(person.avatarSeed)).length;
   const week = scores.reduce((sum, row) => sum + row.week, 0);
   return [

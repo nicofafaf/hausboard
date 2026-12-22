@@ -6,6 +6,7 @@ import WasteExceptionForm from "@/components/waste/WasteExceptionForm";
 import WasteReminderCard from "@/components/waste/WasteReminderCard";
 import { requirePerson } from "@/lib/auth";
 import { canSeeTasks } from "@/lib/access";
+import { residents } from "@/lib/haushalt/residents";
 import {
   addDays,
   diffDays,
@@ -68,8 +69,8 @@ export default async function WastePage({
   const view = buildWasteView(schedules, dayKey, confirmations, exceptions);
   const canWrite = canSeeTasks(viewer);
 
-  const people = snapshot.people
-    .filter((person) => person.active && person.rotationOrder !== null)
+  const people = residents(snapshot.people)
+    .filter((person) => person.rotationOrder !== null)
     .sort((a, b) => (a.rotationOrder ?? 0) - (b.rotationOrder ?? 0))
     .map((person) => ({ id: person.id, name: person.name }));
 

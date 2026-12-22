@@ -7,6 +7,7 @@ import { now } from "../clock";
 import { prisma } from "../db";
 import { openEveningRows } from "../haushalt/evening";
 import { buildMyTasks } from "../haushalt/meine";
+import { isResident } from "../haushalt/residents";
 import { berlinTime } from "../haushalt/reminders";
 import { loadSnapshot } from "../repo";
 import { sendToAbo, type AboRow } from "./abo";
@@ -40,10 +41,7 @@ export async function deliverEveningPush(nowDate: Date = now()): Promise<Evening
   });
   const active = subscriptions.filter(
     (subscription) =>
-      subscription.person.active &&
-      subscription.person.getsReminders &&
-      subscription.person.role !== "GUEST" &&
-      subscription.person.role !== "TV",
+      isResident(subscription.person) && subscription.person.getsReminders,
   );
   if (active.length === 0) return { sent: 0, failed: 0, reason: "no-subscribers" };
 

@@ -121,19 +121,21 @@ describe("Pflegerechte", () => {
   const family = { role: "FAMILY", personId: "selina" };
   const admin = { role: "ADMIN", personId: "nico" };
 
-  it("private Aufgaben nur für ihre Besitzer, Admin darf alles", () => {
+  it("Aufgaben pflegt nur ein Bewohner (ADMIN), nie ein Gast", () => {
     const own = { scope: "PRIVATE", ownerIds: ["selina"] };
     const foreign = { scope: "PRIVATE", ownerIds: ["lukas"] };
-    expect(mayManageTask(family, own)).toBe(true);
+    expect(mayManageTask(family, own)).toBe(false);
     expect(mayManageTask(family, foreign)).toBe(false);
+    expect(mayManageTask(family, { scope: "SHARED", ownerIds: [] })).toBe(false);
     expect(mayManageTask(admin, foreign)).toBe(true);
-    expect(mayManageTask(family, { scope: "SHARED", ownerIds: [] })).toBe(true);
+    expect(mayManageTask(admin, { scope: "SHARED", ownerIds: [] })).toBe(true);
   });
 
-  it("gilt genauso für private Bereiche", () => {
+  it("gilt genauso für Bereiche", () => {
     expect(mayManageArea(family, { type: "PRIVATE", ownerIds: ["lukas"] })).toBe(false);
+    expect(mayManageArea(family, { type: "SHARED", ownerIds: [] })).toBe(false);
     expect(mayManageArea(admin, { type: "PRIVATE", ownerIds: ["lukas"] })).toBe(true);
-    expect(mayManageArea(family, { type: "SHARED", ownerIds: [] })).toBe(true);
+    expect(mayManageArea(admin, { type: "SHARED", ownerIds: [] })).toBe(true);
   });
 });
 

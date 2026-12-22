@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildFairness } from "@/lib/haushalt/fairness";
+import { residents } from "@/lib/haushalt/residents";
 import { loadCatalogAreas, loadSnapshot, loadTaskCatalog, listPeople } from "@/lib/repo";
 import { effectiveSound } from "@/lib/sound/tones";
 import { managePeople, manageRooms } from "@/lib/verwalten/model";
@@ -35,7 +36,7 @@ export default async function ManagePage() {
   const activePeople = people.filter((person) => person.active);
   const views = buildTaskViews(snapshot);
   const fairness = buildFairness(
-    snapshot.people.filter((person) => person.active),
+    residents(snapshot.people),
     snapshot.completions,
     views,
     dayKey,

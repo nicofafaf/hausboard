@@ -4,6 +4,7 @@
  */
 import { addDays, formatDate, type DayKey } from "../date";
 import type { PersonRecord } from "../types";
+import { residentIds, residents } from "./residents";
 
 export type HistoryRange = "7" | "30" | "90" | "all";
 
@@ -123,8 +124,10 @@ export function buildHistory(
   filter: HistoryFilter,
 ): HistoryView {
   const from = rangeStart(dayKey, filter.range);
+  const allowed = residentIds(people);
 
   const selected = entries
+    .filter((entry) => allowed.has(entry.personId))
     .filter((entry) => (filter.personId ? entry.personId === filter.personId : true))
     .filter((entry) => (from ? entry.completedOn >= from : true))
     .filter((entry) => entry.completedOn <= dayKey)
@@ -151,7 +154,7 @@ export function buildHistory(
     }
   }
 
-  const totals = people.map((person) => {
+  const totals = residents(people).map((person) => {
     const personRows = rows.filter((row) => row.personId === person.id);
     return {
       personId: person.id,

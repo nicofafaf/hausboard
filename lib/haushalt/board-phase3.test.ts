@@ -8,8 +8,8 @@ const base = (overrides: Partial<Snapshot> = {}): Snapshot => ({
   dayKey: DAY,
   people: [
     { id: "nico", name: "Nico", role: "ADMIN", rotationOrder: 0, active: true },
-    { id: "selina", name: "Selina", role: "FAMILY", rotationOrder: 1, active: true },
-    { id: "lukas", name: "Lukas", role: "FAMILY", rotationOrder: 2, active: true },
+    { id: "selina", name: "Selina", role: "ADMIN", rotationOrder: 1, active: true },
+    { id: "lukas", name: "Lukas", role: "ADMIN", rotationOrder: 2, active: true },
   ],
   pauses: [],
   areas: [

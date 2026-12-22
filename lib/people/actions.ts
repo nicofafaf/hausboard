@@ -121,7 +121,7 @@ export async function updatePersonAccessAction(formData: FormData): Promise<void
   const guard = lastAdminError({ targetRole: person.role, nextRole: role, adminCount });
   if (guard) back(`fehler=${encodeURIComponent(guard)}`);
 
-  const household = role === "ADMIN" || role === "FAMILY";
+  const household = role === "ADMIN";
   const canConfirm = household && formData.get("canConfirm") === "on";
   const earnsPoints = household && formData.get("earnsPoints") === "on";
   const getsReminders = household && formData.get("getsReminders") === "on";

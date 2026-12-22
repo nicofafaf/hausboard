@@ -17,6 +17,7 @@ import { duelResultText } from "@/lib/wochenpack/duel";
 import { duelsForPerson } from "@/lib/wochenpack/duelStore";
 import { AREA_NAV } from "@/lib/shell/nav";
 import type { PersonRecord } from "@/lib/types";
+import { residents } from "@/lib/haushalt/residents";
 import "./verlauf.css";
 
 export const dynamic = "force-dynamic";
@@ -37,13 +38,15 @@ export default async function HistoryPage({
   const viewer = await requireHouseholdPage();
   const dayKey = todayKey();
 
-  const people: PersonRecord[] = (await listPeople()).map((person) => ({
-    id: person.id,
-    name: person.name,
-    role: person.role,
-    rotationOrder: person.rotationOrder,
-    active: person.active,
-  }));
+  const people: PersonRecord[] = residents(
+    (await listPeople()).map((person) => ({
+      id: person.id,
+      name: person.name,
+      role: person.role,
+      rotationOrder: person.rotationOrder,
+      active: person.active,
+    })),
+  );
 
   const range = parseHistoryRange(params.range);
   const personId =

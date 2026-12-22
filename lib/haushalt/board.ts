@@ -12,6 +12,7 @@ import {
 import { assigneeForWeek, isPausedOn } from "./rotation";
 import { buildWahrheit } from "./wahrheit";
 import { isPending, isSettled } from "./confirm";
+import { residents } from "./residents";
 import type {
   AreaRecord,
   CompletionRecord,
@@ -107,8 +108,9 @@ function newestCompletionByTask(completions: CompletionRecord[]): Map<string, Co
 /** Alle Aufgaben mit Fälligkeit, Zuständigkeit und Erledigungsstand für den Snapshot-Tag. */
 export function buildTaskViews(snapshot: Snapshot): TaskView[] {
   const areaById = new Map<string, AreaRecord>(snapshot.areas.map((area) => [area.id, area]));
+  // Namen in Aufgaben-Zuständigkeit und Erledigungen kommen nur von Bewohnern.
   const personById = new Map<string, PersonRecord>(
-    snapshot.people.map((person) => [person.id, person]),
+    residents(snapshot.people).map((person) => [person.id, person]),
   );
   const lastByTask = newestCompletionByTask(snapshot.completions);
 
@@ -149,9 +151,7 @@ export function buildTaskViews(snapshot: Snapshot): TaskView[] {
 
     const isRotation = task.scope === "SHARED" && task.rhythm.type === "weekly_rotation";
     // Feste Zuständigkeit (Übernahme/Tausch) schlägt die Rotation.
-    const fixedAssignee = task.assigneeId
-      ? (snapshot.people.find((person) => person.id === task.assigneeId) ?? null)
-      : null;
+    const fixedAssignee = task.assigneeId ? (personById.get(task.assigneeId) ?? null) : null;
     const assignee = fixedAssignee ?? (isRotation ? rotationAssignee : null);
     // Wer abwesend ist, gibt gemeinsame Aufgaben frei – ohne Rückstand.
     const released =
@@ -316,8 +316,7 @@ export function buildTodayView(snapshot: Snapshot, viewerId: string): TodayView 
   );
   const rotationAssignee = assigneeForWeek(snapshot.dayKey, snapshot.people, snapshot.pauses);
 
-  const groups: PersonGroup[] = snapshot.people
-    .filter((person) => person.active)
+  const groups: PersonGroup[] = residents(snapshot.people)
     .map((person) => ({
       personId: person.id,
       name: person.name,
@@ -422,8 +421,7 @@ export function buildWeekView(snapshot: Snapshot): WeekView {
       (task.due || task.completedInPeriod || task.rhythm.type === "weekly_rotation"),
   );
 
-  const groups: WeekGroup[] = snapshot.people
-    .filter((person) => person.active)
+  const groups: WeekGroup[] = residents(snapshot.people)
     .map((person) => ({
       key: person.id,
       label: person.name,

@@ -35,6 +35,7 @@ import {
 } from "../repo";
 import { earnsJoker, mayConfirm } from "./confirm";
 import { buildTaskViews } from "./board";
+import { isResident, residents } from "./residents";
 import { openTruth } from "./wahrheit";
 import { writeCloseMark } from "@/lib/tv/closeMark";
 import { clearLiveCache } from "@/lib/tv/liveCache";
@@ -183,8 +184,8 @@ export async function completeTaskForPersonAction(
   if (!canCompleteTask(task, viewer)) {
     return { ok: false, message: "Diese Aufgabe gehört zu einem privaten Bereich." };
   }
-  const person = snapshot.people.find((item) => item.id === personId && item.active);
-  if (!person) return { ok: false, message: "Diese Person gibt es nicht." };
+  const person = snapshot.people.find((item) => item.id === personId && isResident(item));
+  if (!person) return { ok: false, message: "Diese Person gehört nicht zum Haushalt." };
 
   const result = await completeTaskCore({
     taskId,
@@ -334,8 +335,8 @@ export async function requestHandoverAction(formData: FormData): Promise<void> {
   if (!task || !canSeeTask(task, viewer.personId)) {
     throw new Error("Diese Aufgabe gehört zu einem privaten Bereich.");
   }
-  const person = snapshot.people.find((item) => item.id === toPersonId && item.active);
-  if (!person) throw new Error("Diese Person ist nicht aktiv.");
+  const person = snapshot.people.find((item) => item.id === toPersonId && isResident(item));
+  if (!person) throw new Error("Diese Person gehört nicht zum Haushalt.");
 
   await createHandover({ taskId, fromPersonId: viewer.personId, toPersonId });
   await addNotice({
@@ -430,8 +431,8 @@ export async function handOverTaskAction(formData: FormData): Promise<void> {
     throw new Error("Diese Aufgabe gehört zu einem privaten Bereich.");
   }
 
-  const person = snapshot.people.find((item) => item.id === personId && item.active);
-  if (!person) throw new Error("Diese Person ist nicht aktiv.");
+  const person = snapshot.people.find((item) => item.id === personId && isResident(item));
+  if (!person) throw new Error("Diese Person gehört nicht zum Haushalt.");
   if (!canSeeTask(task, person.id)) {
     throw new Error("Diese Aufgabe gehört zu einem privaten Bereich.");
   }
@@ -522,8 +523,8 @@ export async function pausePersonAction(formData: FormData): Promise<void> {
   const personId = readField(formData, "personId");
   const dayKey = todayKey();
   const snapshot = await loadSnapshot(dayKey);
-  if (!snapshot.people.some((person) => person.id === personId)) {
-    throw new Error(`Person ${personId} nicht gefunden.`);
+  if (!residents(snapshot.people).some((person) => person.id === personId)) {
+    throw new Error(`Person ${personId} gehört nicht zum Haushalt.`);
   }
   const alreadyPaused = snapshot.pauses.some(
     (pause) =>

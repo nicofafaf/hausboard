@@ -32,7 +32,7 @@ describe("Fremdfigur speichern", () => {
     mocks.loadPerson.mockResolvedValue({
       id: "selina",
       name: "Selina",
-      role: "FAMILY",
+      role: "ADMIN",
       active: true,
       avatarSeed: null,
       bodyStyle: null,
@@ -68,7 +68,7 @@ describe("Fremdfigur speichern", () => {
     form.set("person", "selina");
     form.set("seed", encodeAvatar(DEFAULT_AVATAR));
 
-    await expect(saveAvatarAction(form)).rejects.toThrow(/fehler=/);
+    await expect(saveAvatarAction(form)).rejects.toThrow(/weiter=/);
     expect(mocks.savePersonAvatar).not.toHaveBeenCalled();
     expect(mocks.savePersonAvatarStyles).not.toHaveBeenCalled();
     expect(mocks.savePersonName).not.toHaveBeenCalled();

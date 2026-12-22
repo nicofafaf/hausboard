@@ -10,6 +10,7 @@ import { isAdmin } from "@/lib/access";
 import { requireHouseholdPage } from "@/lib/auth";
 import { loadCatalogAreas, loadSnapshot, loadTaskCatalog, listPeople } from "@/lib/repo";
 import { buildTaskViews } from "@/lib/haushalt/board";
+import { residents } from "@/lib/haushalt/residents";
 import { todayKey } from "@/lib/date";
 import { isSecurityUnlocked } from "@/lib/security/phrase";
 import { securityPhraseStatus } from "@/lib/security/store";
@@ -36,7 +37,7 @@ export default async function AdminPage() {
   // „Wer sie zuletzt gemacht hat und wann“ kommt aus dem Erledigungs-Verlauf.
   const lastByTask = new Map(buildTaskViews(snapshot).map((task) => [task.id, task]));
 
-  const activePeople = people.filter((person) => person.active);
+  const activePeople = residents(people);
 
   return (
     <DetailPage

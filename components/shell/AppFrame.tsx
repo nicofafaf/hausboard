@@ -6,7 +6,6 @@ import type { Role, Viewer } from "@/lib/access";
 import { NavLinks } from "@/components/ui/AppNav";
 import AreaRail from "@/components/ui/AreaRail";
 import AccountMenu from "@/components/ui/AccountMenu";
-import InstallHint from "@/components/ui/InstallHint";
 import LiveRefresher from "@/components/ui/LiveRefresher";
 import HouseLight from "@/components/ui/HouseLight";
 import EscapeToConsole from "@/components/shell/EscapeToConsole";
@@ -55,7 +54,6 @@ export default function AppFrame({
         </header>
         <AreaRail role={role} className="area-rail--shell" />
         <main>{children}</main>
-        <InstallHint />
         <LiveRefresher />
       </div>
     </>

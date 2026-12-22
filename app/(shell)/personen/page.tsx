@@ -124,7 +124,7 @@ export default async function PeoplePage({
         <ul className="people">
           {people.map((person) => {
             const role = person.role as Role;
-            const household = role === "ADMIN" || role === "FAMILY";
+            const household = role === "ADMIN";
             const expired =
               role === "GUEST" &&
               (!person.expiresAt || person.expiresAt.getTime() <= Date.now());

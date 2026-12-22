@@ -49,7 +49,7 @@ function group(personId: string, name: string, tasks: TaskView[]): PersonGroup {
   return {
     personId,
     name,
-    role: "FAMILY",
+    role: "ADMIN",
     paused: false,
     tasks,
     assignedTasks: tasks.filter((item) => !item.voluntary),

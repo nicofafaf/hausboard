@@ -10,6 +10,7 @@ import { diffDays, type DayKey } from "../date";
 import { buildTaskViews, type TaskView } from "../haushalt/board";
 import type { WasteKind, WasteView } from "../haushalt/waste";
 import type { PersonRecord, Snapshot } from "../types";
+import { isResident } from "../haushalt/residents";
 
 export type TvAnnouncementKind = "task" | "waste" | "confirm";
 
@@ -151,8 +152,7 @@ function pickPerson(
 
   const candidates = people.filter(
     (person) =>
-      person.active &&
-      (person.role === "ADMIN" || person.role === "FAMILY") &&
+      isResident(person) &&
       (!options.excludeId || person.id !== options.excludeId) &&
       (!options.mustConfirm || person.canConfirm !== false),
   );

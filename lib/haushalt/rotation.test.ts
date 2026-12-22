@@ -4,8 +4,8 @@ import type { PauseRecord, PersonRecord } from "../types";
 
 const people: PersonRecord[] = [
   { id: "nico", name: "Nico", role: "ADMIN", rotationOrder: 0, active: true },
-  { id: "selina", name: "Selina", role: "FAMILY", rotationOrder: 1, active: true },
-  { id: "lukas", name: "Lukas", role: "FAMILY", rotationOrder: 2, active: true },
+  { id: "selina", name: "Selina", role: "ADMIN", rotationOrder: 1, active: true },
+  { id: "lukas", name: "Lukas", role: "ADMIN", rotationOrder: 2, active: true },
 ];
 
 // Montage 2026: KW1 beginnt am 29.12.2025 (ISO-Jahr 2026).

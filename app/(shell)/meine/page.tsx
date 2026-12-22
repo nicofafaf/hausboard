@@ -6,6 +6,7 @@ import { requireHouseholdPage } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import { buildMyTasks } from "@/lib/haushalt/meine";
 import { isPausedOn } from "@/lib/haushalt/rotation";
+import { residents } from "@/lib/haushalt/residents";
 import {
   answerHandoverAction,
   endAbsenceAction,
@@ -40,7 +41,7 @@ export default async function MyTasksPage() {
     listOpenHandovers(viewer.personId),
     listPendingConfirmations(viewer.personId),
   ]);
-  const activePeople = snapshot.people.filter((person) => person.active);
+  const activePeople = residents(snapshot.people);
   const people = activePeople
     .filter((person) => person.id !== viewer.personId)
     .map((person) => ({ id: person.id, name: person.name }));

@@ -11,6 +11,7 @@ import {
   tasksForArea,
 } from "@/lib/haushalt/house";
 import { pointsLabel } from "@/lib/haushalt/floorPlan";
+import { residents } from "@/lib/haushalt/residents";
 import { loadSnapshot } from "@/lib/repo";
 import { navFor } from "@/lib/shell/nav";
 import "../haus.css";
@@ -43,7 +44,7 @@ export default async function RoomPage({
   const room = findHouseRoom(buildHouseView(snapshot, canWork ? viewerId : ""), areaId);
   if (!room) notFound();
 
-  const people = snapshot.people.filter((person) => person.active);
+  const people = residents(snapshot.people);
   const openPoints = data.tasks
     .filter((task) => task.due && !task.completedInPeriod)
     .reduce((sum, task) => sum + task.points, 0);

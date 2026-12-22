@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import CountUp from "@/components/shell/CountUp";
-import FloorPlan from "@/components/house/FloorPlan";
-import TaskSheet, { type SheetPerson, type SheetTask } from "./TaskSheet";
+import RoomList from "./RoomList";
+import TaskSheet, { type SheetTask } from "./TaskSheet";
 import { openSinceLabel } from "@/lib/haushalt/fairness";
 import { shortTitle } from "@/lib/haushalt/shortTitles";
 import {
@@ -44,14 +44,15 @@ interface Fly {
 }
 
 /**
- * Das Haus auf dem Handy: oben die Punkte der Woche, darunter der Grundriss
- * mit allen Räumen (ein Tipp öffnet den Raum) und die offenen Aufgaben.
- * Jede Zeile lässt sich direkt mit einem Tipp erledigen oder öffnen, um eine
- * andere Person einzutragen.
+ * Das Haus auf dem Handy: oben die Punkte der Woche (ohne „0 von X“),
+ * darunter die offenen Aufgaben in drei klaren Gruppen (Heute, Diese Woche,
+ * Ohne Punkte) und zuletzt die Räume. Jede Aufgabe ist in einem Tipp
+ * erledigt und gibt sichtbar Antwort.
  */
 export default function HouseBoard({
   people,
-  rows,
+  todayRows,
+  weekRows,
   zeroRows,
   sentence,
   canWork,
@@ -61,7 +62,8 @@ export default function HouseBoard({
   viewerId,
 }: {
   people: BoardPerson[];
-  rows: BoardRow[];
+  todayRows: BoardRow[];
+  weekRows: BoardRow[];
   zeroRows: BoardRow[];
   sentence: string;
   canWork: boolean;
@@ -74,7 +76,8 @@ export default function HouseBoard({
   const [points, setPoints] = useState<Record<string, number>>(() =>
     Object.fromEntries(people.map((person) => [person.id, person.points])),
   );
-  const [list, setList] = useState(rows);
+  const [today, setToday] = useState(todayRows);
+  const [week, setWeek] = useState(weekRows);
   const [zero, setZero] = useState(zeroRows);
   const [open, setOpen] = useState<BoardRow | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
@@ -86,9 +89,10 @@ export default function HouseBoard({
 
   // Neue Server-Daten nach dem Erledigen übernehmen.
   useEffect(() => {
-    setList(rows);
+    setToday(todayRows);
+    setWeek(weekRows);
     setZero(zeroRows);
-  }, [rows, zeroRows]);
+  }, [todayRows, weekRows, zeroRows]);
 
   useEffect(() => {
     armAudio();
@@ -97,17 +101,11 @@ export default function HouseBoard({
     };
   }, []);
 
-  const max = Math.max(1, ...people.map((person) => person.points ?? 0));
-  const truth = (() => {
-    const named = people.filter((person) => person.inRotation);
-    const others = people.filter((person) => !person.inRotation);
-    const list = named.map((person) => `${person.name} ${points[person.id] ?? 0}`).join(", ");
-    const rest = others.length > 0 ? ` · ${others.length} ohne Aufgabe` : "";
-    return `${list}${rest}`;
-  })();
+  const totalPoints = people.reduce((sum, person) => sum + (points[person.id] ?? 0), 0);
 
   const finish = (taskId: string, personId: string, gained: number) => {
-    setList((current) => current.filter((row) => row.id !== taskId));
+    setToday((current) => current.filter((row) => row.id !== taskId));
+    setWeek((current) => current.filter((row) => row.id !== taskId));
     setZero((current) => current.filter((row) => row.id !== taskId));
     setPoints((current) => ({ ...current, [personId]: addPoints(current[personId] ?? 0, gained) }));
     setLeaving(null);
@@ -121,7 +119,11 @@ export default function HouseBoard({
     if (!result.personId) return;
 
     const gained = result.points ?? row.points;
-    if (result.message) setMessage(result.message);
+    const feedback =
+      result.message ??
+      `${row.title} erledigt${gained > 0 ? ` · +${gained} ${gained === 1 ? "Punkt" : "Punkte"}` : ""}`;
+    setMessage(feedback);
+    timers.current.push(window.setTimeout(() => setMessage(null), 4500));
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const rowEl = document.querySelector(`[data-row="${row.id}"]`);
@@ -180,7 +182,9 @@ export default function HouseBoard({
           </span>
         ) : null}
         <span>{row.areaName}</span>
-        <span>{openSinceLabel(row.daysSince)}</span>
+        {row.daysSince !== null && row.daysSince > 0 ? (
+          <span>{openSinceLabel(row.daysSince)}</span>
+        ) : null}
       </span>
     </>
   );
@@ -217,38 +221,106 @@ export default function HouseBoard({
     </li>
   );
 
+  const totalTasks = today.length + week.length + zero.length;
+
   return (
     <>
-      <section className="haus__week" aria-label="Diese Woche">
-        <p className="haus__truthline">Diese Woche: {truth} Punkte</p>
-        <ul className="haus__fairlist">
+      <section className="haus__week" aria-labelledby="haus-week-title">
+        <header className="haus__sectionhead">
+          <h2 className="haus__sectiontitle" id="haus-week-title">
+            Diese Woche
+          </h2>
+          {totalPoints > 0 ? (
+            <span className="haus__sectionmeta">
+              {totalPoints} {totalPoints === 1 ? "Punkt" : "Punkte"}
+            </span>
+          ) : null}
+        </header>
+        <ul className="haus__people">
           {people.map((person) => {
             const own = points[person.id] ?? 0;
             const percent = percentOf(own, person.expectation);
             return (
               <li
                 key={person.id}
-                className={`haus__fairrow${bumped === person.id ? " is-bump" : ""}`}
+                className={`haus__person${bumped === person.id ? " is-bump" : ""}`}
               >
-                <div className="haus__fairhead">
-                  <span className="haus__fairname">{person.name}</span>
-                  <span className="haus__fairvalue">
-                    <CountUp value={own} className="haus__fairpoints" /> von{" "}
-                    {Math.round(person.expectation)} Punkten
-                  </span>
-                </div>
-                <div className="haus__fairbar" aria-hidden>
+                <span className="haus__personname">{person.name}</span>
+                <span className="haus__fairvalue">
+                  {totalPoints > 0 ? (
+                    <>
+                      <CountUp value={own} className="haus__fairpoints" />
+                      <span className="haus__fairunit">
+                        {own === 1 ? "Punkt" : "Punkte"}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="haus__fairquiet">–</span>
+                  )}
+                </span>
+                <span className="haus__fairbar" aria-hidden>
                   <span
                     data-bar={person.id}
                     className={percent >= 1 ? "is-full" : ""}
                     style={{ width: `${Math.min(100, Math.round(percent * 100))}%` }}
                   />
-                </div>
+                </span>
               </li>
             );
           })}
         </ul>
-        <p className="haus__sentence">{sentence}</p>
+        <p className="haus__sentence">
+          {totalPoints > 0 ? sentence : "Noch keine Punkte diese Woche."}
+        </p>
+      </section>
+
+      <section className="haus__tasks" aria-labelledby="haus-tasks-title">
+        <header className="haus__sectionhead">
+          <h2 className="haus__sectiontitle" id="haus-tasks-title">
+            Offene Aufgaben
+          </h2>
+          <span className="haus__sectionmeta">
+            {totalTasks} {totalTasks === 1 ? "Aufgabe" : "Aufgaben"}
+          </span>
+        </header>
+
+        <p className="haus__message" role="status" aria-live="polite">
+          {message ?? ""}
+        </p>
+
+        {totalTasks === 0 ? (
+          <p className="haus__empty">Nichts offen. Der Tag ist frei.</p>
+        ) : null}
+
+        {today.length > 0 ? (
+          <section className="haus__group" aria-label="Heute">
+            <header className="haus__grouphead">
+              <h3 className="haus__grouptitle">Heute</h3>
+              <span className="haus__groupcount">{today.length}</span>
+            </header>
+            <ul className="haus__rows">{today.map(row)}</ul>
+          </section>
+        ) : null}
+
+        {week.length > 0 ? (
+          <section className="haus__group" aria-label="Diese Woche">
+            <header className="haus__grouphead">
+              <h3 className="haus__grouptitle">Diese Woche</h3>
+              <span className="haus__groupcount">{week.length}</span>
+            </header>
+            <ul className="haus__rows">{week.map(row)}</ul>
+          </section>
+        ) : null}
+
+        {zero.length > 0 ? (
+          <section className="haus__group haus__group--zero" aria-label="Ohne Punkte">
+            <header className="haus__grouphead">
+              <h3 className="haus__grouptitle">Ohne Punkte</h3>
+              <span className="haus__groupcount">{zero.length}</span>
+            </header>
+            <ul className="haus__rows">{zero.map(row)}</ul>
+          </section>
+        ) : null}
       </section>
 
       <section className="haus__rooms" id="raeume" aria-labelledby="haus-rooms-title">
@@ -256,35 +328,9 @@ export default function HouseBoard({
           <h2 className="haus__sectiontitle" id="haus-rooms-title">
             Räume
           </h2>
-          <span className="haus__sectionmeta">Tipp auf einen Raum öffnet seine Aufgaben</span>
+          <span className="haus__sectionmeta">Tipp öffnet die Aufgaben</span>
         </header>
-        <FloorPlan floors={floors} active={activeFloor} />
-      </section>
-
-      <section className="haus__list" aria-labelledby="haus-tasks-title">
-        <header className="haus__sectionhead">
-          <h2 className="haus__sectiontitle" id="haus-tasks-title">
-            Offene Aufgaben
-          </h2>
-          <span className="haus__sectionmeta">
-            {list.length + zero.length} {list.length + zero.length === 1 ? "Aufgabe" : "Aufgaben"}
-          </span>
-        </header>
-        <p className="haus__message" role="status" aria-live="polite">
-          {message ?? ""}
-        </p>
-        {list.length > 0 ? (
-          <ul className="haus__rows">{list.map(row)}</ul>
-        ) : (
-          <p className="haus__empty">Nichts offen. Der Tag ist frei.</p>
-        )}
-
-        {zero.length > 0 ? (
-          <section className="haus__zero" aria-label="Ohne Punkte">
-            <h3 className="haus__zerotitle">Ohne Punkte</h3>
-            <ul className="haus__rows">{zero.map(row)}</ul>
-          </section>
-        ) : null}
+        <RoomList floors={floors} active={activeFloor} />
       </section>
 
       {fly ? (

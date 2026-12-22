@@ -18,6 +18,7 @@ import type { TaskView } from "./board";
 import type { WeekSummary } from "./weekSummary";
 import type { WastePickup } from "./waste";
 import { headline, nextOccurrence, type SpecialDayRecord } from "../tage/days";
+import { residents } from "./residents";
 
 export const WEEK_START_EVENING_MINUTE = 18 * 60;
 export const WEEK_START_MORNING_MINUTE = 6 * 60;
@@ -140,11 +141,7 @@ export function buildWeekStartScreen(input: {
 }): WeekStartScreen {
   const { monday, nextTasks, currentTasks, lastWeek, waste, specialDays } = input;
   const sunday = addDays(monday, 6);
-  const people = input.people
-    .filter(
-      (person) =>
-        person.active && person.role !== "GUEST" && person.role !== "TV",
-    )
+  const people = residents(input.people)
     .sort(
       (left, right) =>
         (left.rotationOrder ?? 99) - (right.rotationOrder ?? 99) ||

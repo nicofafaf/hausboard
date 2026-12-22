@@ -16,7 +16,7 @@ const people = (): PersonRecord[] =>
     { id: "lukas", name: "Lukas", rotationOrder: 2 },
   ].map((person) => ({
     ...person,
-    role: "FAMILY",
+    role: "ADMIN",
     active: true,
     adult: false,
     createdAt: "2026-01-01T00:00:00.000Z",

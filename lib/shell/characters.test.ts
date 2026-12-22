@@ -44,7 +44,7 @@ describe("Charaktere", () => {
   it("zeigt je Person Figur, Punkte und die eigene Markierung", () => {
     const people = [
       person(),
-      person({ id: "p2", name: "Selina", role: "FAMILY", avatarSeed: null }),
+      person({ id: "p2", name: "Selina", role: "ADMIN", avatarSeed: null }),
       person({ id: "p3", name: "Alt", active: false }),
     ];
     const lines = characterLines(people, [], [score(), score({ personId: "p2", week: 3 })], "p2", DAY);
@@ -66,11 +66,14 @@ describe("Charaktere", () => {
     });
   });
 
-  it("zeigt dem Admin auch Personen ohne Rotation", () => {
-    const people = [person(), person({ id: "p3", name: "Biggi", role: "FAMILY", active: false })];
+  it("zeigt auch mit includeInactive nur Bewohner, nie Gäste", () => {
+    const people = [
+      person(),
+      person({ id: "p2", name: "Selina", role: "ADMIN", active: false }),
+      person({ id: "p3", name: "Biggi", role: "FAMILY", active: true }),
+    ];
     const lines = characterLines(people, [], [], "p1", DAY, true);
-    expect(lines).toHaveLength(2);
-    expect(lines[1]).toMatchObject({ name: "Biggi", inactive: true, weekPoints: 0 });
+    expect(lines.map((line) => line.name)).toEqual(["Nico"]);
   });
 
   it("zählt Personen, Figuren und Wochenpunkte aus den Daten", () => {

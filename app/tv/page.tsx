@@ -20,6 +20,7 @@ import {
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { isKnownFloor } from "@/lib/haushalt/house";
 import { buildScoreBoard } from "@/lib/haushalt/scores";
+import { residents } from "@/lib/haushalt/residents";
 import { buildTvGuests, buildTvView } from "@/lib/tv";
 import { buildTvHouse } from "@/lib/haushalt/tvHouse";
 import { buildWasteView, staleWastePickups, wasteLabelText } from "@/lib/haushalt/waste";
@@ -54,9 +55,7 @@ export default async function TvPage({
     .slice(0, 2)
     .map((task) => task.title);
   const dueHint = dueShared.length > 0 ? `Heute gemeinsam: ${dueShared.join(" · ")}` : null;
-  const activePeople = snapshot.people.filter(
-    (person) => person.active && person.role !== "GUEST" && person.role !== "TV",
-  );
+  const activePeople = residents(snapshot.people);
   const scores = buildScoreBoard(activePeople, await loadScoreEntries(), dayKey);
   const view = buildTvView(snapshot, scores);
   const house = buildTvHouse(snapshot);

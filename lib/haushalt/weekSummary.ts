@@ -13,6 +13,7 @@ import type { TaskView } from "./board";
 import type { CompletionRecord, PersonRecord } from "../types";
 import type { RankingJoker } from "./weekRanking";
 import { buildWahrheit } from "./wahrheit";
+import { residents } from "./residents";
 
 export interface SummaryPerson {
   personId: string;
@@ -54,9 +55,7 @@ export function buildWeekSummary(input: {
   const { dayKey, people, tasks, completions, jokers } = input;
   const from = startOfIsoWeek(dayKey);
   const to = dayKey;
-  const active = people.filter(
-    (person) => person.active && person.role !== "GUEST" && person.role !== "TV",
-  );
+  const active = residents(people);
   const activeIds = new Set(active.map((person) => person.id));
 
   const selected = completions.filter(

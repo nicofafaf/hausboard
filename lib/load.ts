@@ -6,6 +6,7 @@
 import { addDays, startOfIsoWeek, type DayKey } from "./date";
 import type { HistoryEntry } from "./haushalt/history";
 import type { PersonRecord } from "./types";
+import { residents } from "./haushalt/residents";
 
 export interface LoadPerson {
   personId: string;
@@ -37,7 +38,7 @@ export function buildLoadBalance(
   const safeWeeks = Math.max(1, Math.floor(weeks));
   const from = addDays(weekStart, -7 * (safeWeeks - 1));
 
-  const active = people.filter((person) => person.active);
+  const active = residents(people);
   const activeIds = new Set(active.map((person) => person.id));
   const selected = entries.filter(
     (entry) =>

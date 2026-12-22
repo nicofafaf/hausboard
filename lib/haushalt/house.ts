@@ -5,6 +5,7 @@
  */
 import { buildTaskViews, floorLabel, type TaskView } from "./board";
 import type { AreaRecord, Snapshot } from "../types";
+import { residents } from "./residents";
 
 /** Isometrie: Kachelbreite/-höhe, Baukörperhöhe und Rand der Zeichenfläche. */
 export const ISO = {
@@ -363,7 +364,8 @@ export function buildHouseView(snapshot: Snapshot, viewerId: string): HouseView 
   }
 
   const areaById = new Map(snapshot.areas.map((area) => [area.id, area]));
-  const personById = new Map(snapshot.people.map((person) => [person.id, person]));
+  // Nur Bewohner haben Namen im Haushalt – Gäste tauchen auch bei Besitzern nicht auf.
+  const personById = new Map(residents(snapshot.people).map((person) => [person.id, person]));
 
   const floors: HouseFloorView[] = HOUSE_FLOORS.map((def) => {
     const rooms: HouseRoom[] = [];
@@ -372,7 +374,10 @@ export function buildHouseView(snapshot: Snapshot, viewerId: string): HouseView 
       if (!area) continue;
       // Alle Räume stehen im Haus. Private Bereiche zeigen ihre Aufgaben
       // und Zahlen nur den Besitzern; für alle anderen sind sie „privat“.
-      const ownerNames = area.ownerIds.map((id) => personById.get(id)?.name ?? id);
+      const ownerNames = area.ownerIds.flatMap((id) => {
+        const name = personById.get(id)?.name;
+        return name ? [name] : [];
+      });
       const room = aggregateArea(area, tasksByArea.get(area.id) ?? [], viewerId, ownerNames);
       rooms.push({ ...room, col: slot.col, row: slot.row, w: slot.w, h: slot.h });
     }

@@ -8158,3 +8158,227 @@ body:has(.tvrev) {
   gap: 8px;
   padding-top: 10px;
 }
+
+/* ================================================================== */
+/* Runde Haustelefon: Startseite ohne Kacheln, klarer Fokus           */
+/* ================================================================== */
+
+.home {
+  gap: 14px;
+  max-width: 100%;
+  overflow-x: clip;
+  color: #f2efe9;
+}
+
+.home__head {
+  min-height: 44px;
+}
+
+.home__date {
+  font-size: 16px;
+  color: #9aa3ad;
+}
+
+.home__focus {
+  display: block;
+  min-width: 0;
+}
+
+.home__hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-height: 0;
+  padding: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 162, 39, 0.34);
+  border-radius: 22px;
+  background: linear-gradient(150deg, rgba(201, 162, 39, 0.14), #10141a 58%);
+  color: #f2efe9;
+  text-decoration: none;
+}
+
+.home__hero:active {
+  border-color: rgba(201, 162, 39, 0.7);
+  background: rgba(201, 162, 39, 0.12);
+}
+
+.home__day {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #c9a227;
+}
+
+.home__herotitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(26px, 8vw, 32px);
+  font-weight: 600;
+  line-height: 1.12;
+  overflow-wrap: break-word;
+}
+
+.home__herohint {
+  font-size: 16px;
+  line-height: 1.35;
+  color: #9aa3ad;
+  overflow-wrap: break-word;
+}
+
+.home__herocta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(242, 239, 233, 0.1);
+  font-size: 17px;
+  font-weight: 600;
+  color: #f4e4af;
+}
+
+.home__heroarrow {
+  font-size: 24px;
+  line-height: 1;
+  color: #c9a227;
+}
+
+.home__today {
+  gap: 8px;
+}
+
+.home__sectionhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home__sectiontitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 233, 0.62);
+}
+
+.home__sectionmeta {
+  font-size: 14px;
+  color: #9aa3ad;
+}
+
+.home__list {
+  gap: 8px;
+}
+
+.home__row {
+  min-height: 68px;
+  padding: 12px 14px;
+  border: 1px solid rgba(242, 239, 233, 0.08);
+  border-radius: 16px;
+  background: #10141a;
+}
+
+.home__rowtitle {
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.home__rowmeta {
+  font-size: 14px;
+  color: #9aa3ad;
+}
+
+.home__quiet {
+  margin: 0;
+  padding: 18px 16px;
+  border: 1px solid rgba(242, 239, 233, 0.08);
+  border-radius: 16px;
+  background: #10141a;
+  font-size: 16px;
+  color: #9aa3ad;
+}
+
+.home__points {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid rgba(242, 239, 233, 0.08);
+  border-radius: 16px;
+  background: #10141a;
+  color: #f2efe9;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+@media (max-width: 999px) {
+  .home {
+    padding: 14px 16px calc(94px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 1000px) {
+  .home__focus {
+    grid-area: hero;
+    display: flex;
+    min-height: 0;
+  }
+
+  .home__hero {
+    flex: 1;
+    padding: 28px 32px;
+  }
+
+  .home__herotitle {
+    font-size: clamp(32px, 3vw, 46px);
+  }
+
+  .home__points {
+    display: none;
+  }
+}
+
+/* Die feste Leiste: aktives Ziel mit Lichtkante und ruhiger Fläche. */
+.bottomnav__item {
+  min-height: 56px;
+  font-size: 15px;
+}
+
+.bottomnav__item svg {
+  width: 26px;
+  height: 26px;
+}
+
+.bottomnav__item.is-active {
+  color: #f4e4af;
+  font-weight: 600;
+  background: rgba(201, 162, 39, 0.08);
+  box-shadow: inset 0 2px 0 #c9a227;
+}
+
+/* Installationshinweis liegt im Band „Mehr“ und nie über dem Inhalt. */
+.install.install--inline {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  width: auto;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #10141a;
+  box-shadow: none;
+  backdrop-filter: none;
+}

@@ -20,6 +20,7 @@
 import { endOfIsoWeek, startOfIsoWeek, weekKeyOf, type DayKey } from "../date";
 import type { CompletionRecord, PersonRecord } from "../types";
 import type { TaskView } from "./board";
+import { residents } from "./residents";
 
 export interface WahrheitPerson {
   personId: string;
@@ -138,7 +139,7 @@ export function buildWahrheit(input: {
 }): Wahrheit {
   const from = startOfIsoWeek(input.dayKey);
   const to = endOfIsoWeek(input.dayKey);
-  const active = input.people.filter((person) => person.active);
+  const active = residents(input.people);
 
   const rows = active.map((person) => ({
     personId: person.id,

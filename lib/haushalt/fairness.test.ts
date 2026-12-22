@@ -9,7 +9,7 @@ function person(id: string, name: string): PersonRecord {
   return {
     id,
     name,
-    role: "FAMILY",
+    role: "ADMIN",
     rotationOrder: 0,
     active: true,
     canConfirm: true,

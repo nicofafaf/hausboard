@@ -8,6 +8,7 @@ import { addDays, startOfIsoWeek, weekKeyOf, type DayKey } from "../date";
 import type { PersonRecord } from "../types";
 import type { TaskView } from "./board";
 import type { HistoryEntry } from "./history";
+import { residents } from "./residents";
 
 export interface ReviewPerson {
   personId: string;
@@ -49,7 +50,7 @@ function sumWeek(
   from: DayKey,
   to: DayKey,
 ): ReviewPerson[] {
-  const active = people.filter((person) => person.active);
+  const active = residents(people);
   const rows = active.map((person) => ({
     personId: person.id,
     name: person.name,

@@ -8,12 +8,12 @@
     {
       "id": "selina",
       "name": "Selina",
-      "role": "family"
+      "role": "admin"
     },
     {
       "id": "lukas",
       "name": "Lukas",
-      "role": "family"
+      "role": "admin"
     }
   ],
   "areas": [

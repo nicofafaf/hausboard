@@ -50,7 +50,7 @@ function subscription(personId: string, id = `abo-${personId}`) {
     auth: "a".repeat(20),
     failCount: 0,
     personId,
-    person: { id: personId, active: true, getsReminders: true, role: "FAMILY" },
+    person: { id: personId, active: true, getsReminders: true, role: "ADMIN" },
   };
 }
 

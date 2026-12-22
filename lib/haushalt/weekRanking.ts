@@ -6,6 +6,7 @@
 import { endOfIsoWeek, startOfIsoWeek, weekKeyOf, type DayKey } from "../date";
 import type { CompletionRecord, PersonRecord } from "../types";
 import { buildWahrheit, settled } from "./wahrheit";
+import { residents } from "./residents";
 
 export interface WeekRankPerson {
   personId: string;
@@ -41,7 +42,7 @@ export function buildWeekRanking(
 ): WeekRanking {
   const from = startOfIsoWeek(dayKey);
   const to = endOfIsoWeek(dayKey);
-  const active = people.filter((person) => person.active);
+  const active = residents(people);
   const activeIds = new Set(active.map((person) => person.id));
 
   // Punkte und Erledigungen kommen aus der einen Wahrheit; hier kommen nur

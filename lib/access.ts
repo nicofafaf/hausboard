@@ -85,9 +85,13 @@ export function isGuestExpired(
   return isExpired(expiresAt, now);
 }
 
-/** Haushalt: Admin und Familie. Freunde, Gäste und TV dürfen nicht schreiben. */
+/**
+ * Haushalt: nur aktive Bewohner mit Rolle ADMIN. Familie, Freunde, Gäste und
+ * TV sind Gäste – sie dürfen TV bedienen und Spiele mitspielen, aber nicht im
+ * Haushalt mitmachen.
+ */
 export function isHousehold(viewer: Viewer | null): viewer is FamilyViewer {
-  return viewer?.kind === "family" && (viewer.role === "ADMIN" || viewer.role === "FAMILY");
+  return viewer?.kind === "family" && viewer.role === "ADMIN";
 }
 
 /** Schreibrechte auf Familien-Daten: nur Haushalt. */
@@ -142,16 +146,15 @@ export function canGuestSeeFloor(floor: string): boolean {
 }
 
 /**
- * Ein Gast übernimmt eine gemeinsame Aufgabe. Private Aufgaben und höhere
- * Etagen bleiben außen vor; die Punkte gehen an die begleitende Person.
+ * Gäste übernehmen keine Haushaltsaufgaben. Die Regel bleibt als eigene
+ * Funktion stehen, damit Aufrufer und Tests dieselbe Antwort bekommen.
  */
 export function canGuestTakeTask(
-  task: { scope: string },
-  area: { type: string; floor: string },
-  viewer: Viewer | null,
+  _task: { scope: string },
+  _area: { type: string; floor: string },
+  _viewer: Viewer | null,
 ): boolean {
-  if (viewer?.kind !== "family" || viewer.role !== "GUEST") return false;
-  return task.scope === "SHARED" && area.type === "SHARED" && canGuestSeeFloor(area.floor);
+  return false;
 }
 
 /** Spiele sind für alle angemeldeten Personen gedacht. */

@@ -9,6 +9,7 @@ import DetailPage from "@/components/shell/DetailPage";
 import PushToggle from "@/components/ui/PushToggle";
 import { logoutAction, logoutAllAction } from "@/lib/authActions";
 import { requireHouseholdPage } from "@/lib/auth";
+import { residents } from "@/lib/haushalt/residents";
 import { backupDateLabel, backupSizeLabel } from "@/lib/backup/files";
 import { runBackupAction } from "@/lib/backup/actions";
 import { listBackupEntries } from "@/lib/backup/storage";
@@ -65,9 +66,7 @@ export default async function SettingsPage({
 }) {
   const viewer = await requireHouseholdPage();
   const params = await searchParams;
-  const people = (await listPeople()).filter(
-    (person) => person.active && person.role !== "GUEST",
-  );
+  const people = residents(await listPeople());
   const avatarSeed =
     people.find((person) => person.id === viewer.personId)?.avatarSeed ?? null;
   // Schlüssel liegen in der Datenbank und entstehen beim ersten Start.

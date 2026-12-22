@@ -5,8 +5,8 @@ import type { PersonRecord } from "../types";
 const DAY = "2026-05-13"; // Mittwoch, KW 20
 const people: PersonRecord[] = [
   { id: "nico", name: "Nico", role: "ADMIN", rotationOrder: 0, active: true },
-  { id: "selina", name: "Selina", role: "FAMILY", rotationOrder: 1, active: true },
-  { id: "lukas", name: "Lukas", role: "FAMILY", rotationOrder: 2, active: true },
+  { id: "selina", name: "Selina", role: "ADMIN", rotationOrder: 1, active: true },
+  { id: "lukas", name: "Lukas", role: "ADMIN", rotationOrder: 2, active: true },
 ];
 
 describe("Punkte-Stand", () => {

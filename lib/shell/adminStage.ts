@@ -5,6 +5,7 @@
  */
 import { formatDate, isDayKey, type DayKey } from "../date";
 import type { StageCard } from "./stage";
+import { residents } from "../haushalt/residents";
 
 const IMAGE = {
   src: "/kulissen/schleuse-regen.jpg",
@@ -58,7 +59,7 @@ function dayOf(iso: string): DayKey | null {
 }
 
 export function adminStageCards(input: AdminStageInput): StageCard[] {
-  const family = input.people.filter((person) => person.active && person.role !== "GUEST");
+  const family = residents(input.people);
   const missing = family.filter((person) => !person.codeSetAt);
   const changed =
     family

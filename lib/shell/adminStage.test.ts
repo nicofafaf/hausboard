@@ -13,7 +13,7 @@ const PEOPLE: AdminStagePerson[] = [
   {
     id: "p2",
     name: "Selina",
-    role: "FAMILY",
+    role: "ADMIN",
     active: true,
     codeSetAt: "2026-12-08T10:00:00.000Z",
     avatarSeed: null,
@@ -21,7 +21,7 @@ const PEOPLE: AdminStagePerson[] = [
   {
     id: "p3",
     name: "Lukas",
-    role: "FAMILY",
+    role: "ADMIN",
     active: true,
     codeSetAt: null,
     avatarSeed: null,
