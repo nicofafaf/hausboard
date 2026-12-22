@@ -1,0 +1,213 @@
+{
+  "mode": "after",
+  "base": "http://127.0.0.1:3026",
+  "weekKey": "2026-W52",
+  "date": "2026-12-22T17:52:52.119Z",
+  "runs": {
+    "tv-woche-zug": {
+      "arrivedPath": "/tv/zug",
+      "button": {
+        "text": "Jetzt ziehen",
+        "top": 36,
+        "bottom": 104,
+        "left": 1450,
+        "right": 1727,
+        "width": 277,
+        "height": 68,
+        "fontSize": "32px",
+        "inView": true
+      },
+      "afterArrowDown": {
+        "active": {
+          "tag": "BUTTON",
+          "text": "Jetzt ziehen",
+          "cls": "tvzug__btn tvzug__btn--primary",
+          "rect": {
+            "top": 36,
+            "bottom": 104,
+            "left": 1450,
+            "right": 1727
+          },
+          "inView": true,
+          "outline": "4px solid rgb(242, 239, 233)"
+        },
+        "focusStillButton": true
+      },
+      "enter": {
+        "postStatus": 200,
+        "animatingPhase": "draw",
+        "cardVisible": true,
+        "finalPhase": "result",
+        "draws": 1,
+        "resultText": "HausBoard · WochenzugKW 52 · 21.12.2026 – 27.12.2026Einmal neu ziehenNochmal ansehenTon anNico15 PunkteFlur & Treppenhaus3 Pkt.Gäste-WC EG & UG komplett3 Pkt.Hobbyraum3 Pkt.Bad komplett2 Pkt.Flur: aufräumen, Staubsaugen, Bodenwischen2 Pkt.Staubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften,"
+      }
+    },
+    "tv-haus-scroll": {
+      "initial": {
+        "path": "/haus",
+        "detail": {
+          "scrollTop": 0,
+          "maxScroll": 2173,
+          "clientHeight": 906
+        }
+      },
+      "afterArrowDown": {
+        "detail": {
+          "scrollTop": 648,
+          "maxScroll": 2173,
+          "clientHeight": 906
+        },
+        "delta": 648
+      },
+      "afterPageDown": {
+        "detail": {
+          "scrollTop": 1728,
+          "maxScroll": 2173,
+          "clientHeight": 906
+        },
+        "delta": 1080
+      },
+      "atBottom": {
+        "detail": {
+          "scrollTop": 2173,
+          "maxScroll": 2173,
+          "clientHeight": 906
+        },
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        }
+      },
+      "focusAfterEdge": {
+        "detail": {
+          "scrollTop": 2173,
+          "maxScroll": 2173,
+          "clientHeight": 906
+        },
+        "active": {
+          "tag": "BUTTON",
+          "text": "Waschküche: Geräte-Außenflächen putzenWaschküche außen putzen1 PunktWaschküche",
+          "cls": "hausrow__main tv-fokus",
+          "rect": {
+            "top": 130,
+            "bottom": 200,
+            "left": 364,
+            "right": 835
+          },
+          "inView": true,
+          "outline": "3px solid rgb(201, 162, 39)"
+        }
+      },
+      "afterArrowUp": {
+        "detail": {
+          "scrollTop": 1525,
+          "maxScroll": 2173,
+          "clientHeight": 906
+        },
+        "delta": -648
+      }
+    },
+    "tv-essen-scroll": {
+      "initial": {
+        "docScrollTop": 0,
+        "docMaxScroll": 1224
+      },
+      "afterArrowDown": {
+        "docScrollTop": 648,
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        },
+        "delta": 648
+      }
+    },
+    "tv-woche-scroll": {
+      "initial": {
+        "docScrollTop": 0,
+        "docMaxScroll": 0,
+        "detail": null,
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        }
+      },
+      "afterArrowDown": {
+        "docScrollTop": 0,
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        }
+      }
+    },
+    "tv-kistenstaffel-scroll": {
+      "initial": {
+        "docScrollTop": 0,
+        "docMaxScroll": 95,
+        "detail": null
+      },
+      "afterArrowDown": {
+        "docScrollTop": 95,
+        "delta": 95,
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        }
+      }
+    },
+    "tv-carousel-doppelschutz": {
+      "focused": "FamiliePartyFamilie PartyEine Stadt, 20 ",
+      "before": "familieparty",
+      "afterDown": "familieparty",
+      "afterRight": "familieparty",
+      "scrollAfterCardDown": 301,
+      "handled": {
+        "scrollBefore": 0,
+        "scrollAfter": 0,
+        "active": "BODY",
+        "tvFocus": false
+      }
+    },
+    "desktop-1920-unveraendert": {
+      "path": "/woche/zug",
+      "detail": {
+        "scrollTop": 0,
+        "maxScroll": 632,
+        "clientHeight": 906
+      },
+      "afterArrowDown": {
+        "path": "/woche/zug",
+        "detail": {
+          "scrollTop": 0,
+          "maxScroll": 632,
+          "clientHeight": 906
+        },
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        },
+        "hasTvFocus": false
+      }
+    },
+    "handy-390-unveraendert": {
+      "path": "/woche/zug",
+      "detail": {
+        "scrollTop": 0,
+        "maxScroll": 1239,
+        "clientHeight": 673
+      },
+      "afterArrowDown": {
+        "detail": {
+          "scrollTop": 0,
+          "maxScroll": 1239,
+          "clientHeight": 673
+        },
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        },
+        "hasTvFocus": false
+      }
+    }
+  },
+  "consoleErrors": []
+}
