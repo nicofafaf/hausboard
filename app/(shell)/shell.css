@@ -8475,7 +8475,7 @@ body:has(.tvrev) {
 }
 
 /* TV-Fokusring: ein klarer Messingrahmen auf jeder TV-Ansicht. */
-:where(.tv-root, .tvb, .tvzug, .tvu, .chrontv, .budtv, .tvrev, .kkv, .tve, .tvfp)
+:where(.tv-root, .tvb, .tvzug, .tvu, .chrontv, .budtv, .tvrev, .kkv, .tve, .tvfp, .mtv, .stv)
   :where(a, button, [tabindex]):focus-visible {
   outline: 3px solid #c9a227;
   outline-offset: 4px;

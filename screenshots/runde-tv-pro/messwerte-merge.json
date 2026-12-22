@@ -1,0 +1,89 @@
+{
+  "results": [
+    {
+      "name": "Remote-Tasten vorhanden",
+      "value": {
+        "muellkarte": true,
+        "sonntag": true,
+        "flaeche": true
+      }
+    },
+    {
+      "name": "Gestenfläche sendet (Wisch rechts)",
+      "value": {
+        "vorher": "Heute",
+        "nachher": "Haushalt",
+        "ok": true
+      }
+    },
+    {
+      "name": "Müllkarte und Sonntag über Fernbedienung",
+      "value": [
+        {
+          "label": "Müllkarte",
+          "path": "/tv/muell",
+          "url": "/tv/muell",
+          "ok": true
+        },
+        {
+          "label": "Sonntag",
+          "path": "/tv/sonntag",
+          "url": "/tv/sonntag",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "Zurück zur Bühne",
+      "value": {
+        "ok": true,
+        "url": "/tv/buehne"
+      }
+    },
+    {
+      "name": "/tv/zug Fokusrahmen",
+      "value": {
+        "tag": "BUTTON",
+        "outlineStyle": "solid",
+        "outlineWidth": "4px",
+        "outlineColor": "rgb(242, 239, 233)"
+      }
+    },
+    {
+      "name": "/tv/zug Jetzt ziehen per OK",
+      "value": {
+        "text": "Jetzt ziehen",
+        "btnGroesse": {
+          "w": 277,
+          "h": 68
+        },
+        "fokussiert": true,
+        "gestartet": true,
+        "phase": "intro"
+      }
+    },
+    {
+      "name": "/tv/zug Präsenz gemeldet",
+      "value": {
+        "active": true,
+        "stage": "zug",
+        "title": "Wochenzug"
+      }
+    },
+    {
+      "name": "Scrollen auf /haus",
+      "value": {
+        "tag": "MAIN.detail__main",
+        "top": 0,
+        "max": 2427,
+        "nachArrowDown": 648,
+        "nachPageDown": 1728
+      }
+    },
+    {
+      "name": "Konsolenfehler",
+      "value": []
+    }
+  ],
+  "errors": []
+}

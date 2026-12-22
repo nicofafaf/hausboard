@@ -337,3 +337,28 @@ Fällen: Pfeil runter und OK erreichten keine Taste, der Zug startete nicht.
   sind abgedeckt.
 - Die Wiedergabe am echten Sony-Gerät wurde in dieser Runde nicht wiederholt;
   gemessen wurde per Playwright mit BRAVIA-Kennzeichen bei 1920×1080.
+
+## 7. Zusammenführung mit `tv-scroll` und `runde-deintag`
+
+Datum: 22.12.2026, Branch `freebuff/tv-fernbedienung-pro` nach Merge von
+`origin/freebuff/tv-scroll` (`d720653`) und `origin/freebuff/runde-deintag`
+(`28c6dcc`). Geprüft mit Playwright (Chromium, 1920×1080, TV-Kennzeichen
+`BRAVIA`), Skript `tmp/tv-merge-check.mjs`, Rohwerte
+`screenshots/runde-tv-pro/messwerte-merge.json`, Bilder `07`–`11` angesehen.
+
+- `npx tsc --noEmit`: 0 Fehler.
+- `npm test`: 236 Dateien, **1654 Tests** grün.
+- `npm run build`: erfolgreich.
+- Fernbedienung: Tasten „Müllkarte“ und „Sonntag“ vorhanden, Gestenfläche
+  vorhanden; Wisch rechts bewegt den Fokus am TV Heute → Haushalt (`ok: true`).
+- „Müllkarte“ öffnet `/tv/muell`, „Sonntag“ öffnet `/tv/sonntag`, „Heute“
+  führt zurück auf `/tv/buehne` (alle `ok: true`).
+- `/tv/zug` (Nico am TV): Taste „Jetzt ziehen“ 277×68 px, fokussiert,
+  Fokusrahmen `4px solid`, Enter startet den Zug (`phase: intro`); Präsenz
+  meldet `stage: zug`, `active: true`.
+- Scrollen auf `/haus` (TV): `.detail__main` max. 2427 px, vorher 0, nach
+  Pfeil runter 648, nach PageDown 1728.
+- Konsolenfehler: keine (`[]`).
+- Screenshots: `07-handy-fernbedienung-merge-390.png` (mit Müllkarte/Sonntag),
+  `08-tv-muell-1920.png`, `09-tv-sonntag-1920.png`,
+  `10-tv-zug-jetzt-ziehen-1920.png`, `11-tv-haus-scroll-1920.png`.

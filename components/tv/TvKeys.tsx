@@ -59,7 +59,8 @@ export default function TvKeys() {
         target?.tagName === "TEXTAREA" ||
         target?.tagName === "SELECT" ||
         Boolean(target?.isContentEditable);
-      const ownKeys = Boolean(document.querySelector(".tv-root, .tvb, .tvzug"));
+      // Bühne, Haus, Zug und Sonntagsritual haben eigene Pfeiltasten-Logik.
+      const ownKeys = Boolean(document.querySelector(".tv-root, .tvb, .tvzug, .stv"));
       const inCarousel = Boolean(
         target?.closest(".stage__track, .tvzug__room, .stage, [data-tv-carousel]"),
       );
