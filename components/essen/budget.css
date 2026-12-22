@@ -1,0 +1,443 @@
+/* Essensbudget und Wochenrückblick am Handy. Messing #c9a227, warmes Licht
+   #f2efe9, Sekundärgrau #9aa3ad, Hintergrund #0b0d10. Text >= 18 px,
+   Tasten >= 56 px. */
+
+body:has(.budgt) .ess__head,
+body:has(.budgtrev) .ess__head {
+  display: none;
+}
+
+body:has(.budgt) .ess__main,
+body:has(.budgt) .ess__page,
+body:has(.budgt) .ess,
+body:has(.budgtrev) .ess__main,
+body:has(.budgtrev) .ess__page,
+body:has(.budgtrev) .ess {
+  overflow: visible;
+}
+
+body:has(.budgt) .ess__page,
+body:has(.budgtrev) .ess__page {
+  height: auto;
+  min-height: 100dvh;
+  grid-template-rows: auto;
+}
+
+body:has(.budgt) .ess__main,
+body:has(.budgtrev) .ess__main {
+  height: auto;
+}
+
+body:has(.budgt) .bottomnav__item span,
+body:has(.budgtrev) .bottomnav__item span {
+  font-size: 18px;
+}
+
+.budgt,
+.budgtrev {
+  display: grid;
+  gap: 28px;
+  color: #f2efe9;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.budgt *,
+.budgtrev * {
+  font-size: inherit;
+}
+
+.budgt :where(button, a, input):focus-visible,
+.budgtrev :where(button, a, input):focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 3px;
+}
+
+.budgt__top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.budgt__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  min-width: 56px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 239, 233, 0.16);
+  background: #14181d;
+  color: #f2efe9;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.budgt__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 32px;
+  line-height: 1;
+  text-align: center;
+}
+
+.budgt__kicker {
+  margin: 0;
+  color: #c9a227;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.budgt__cardtitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.budgt__notice,
+.budgt__error {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  background: rgba(201, 162, 39, 0.08);
+  color: #f4e4af;
+  font-size: 18px;
+}
+
+.budgt__error {
+  border-color: rgba(242, 239, 233, 0.4);
+  background: rgba(242, 239, 233, 0.06);
+  color: #f2efe9;
+}
+
+/* Budgetkarte */
+.budgt__card {
+  display: grid;
+  gap: 10px;
+  padding: 24px 20px;
+  border-radius: 22px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  background:
+    radial-gradient(80% 70% at 50% 0%, rgba(201, 162, 39, 0.12), transparent 70%),
+    #14181d;
+}
+
+.budgt__label {
+  margin: 6px 0 0;
+  color: #9aa3ad;
+  font-size: 18px;
+}
+
+.budgt__amount {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 56px;
+  line-height: 1;
+  color: #f2efe9;
+  font-variant-numeric: tabular-nums;
+}
+
+.budgt__goalhead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: #f2efe9;
+  font-size: 18px;
+}
+
+.budgt__bar {
+  position: relative;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  background: rgba(242, 239, 233, 0.07);
+  overflow: hidden;
+}
+
+.budgt__bar span {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a8851e, #c9a227 60%, #e0c158);
+  transition: width 500ms ease;
+}
+
+.budgt__hint {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.budgt__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.budgt__primary,
+.budgt__secondary,
+.budgt__delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.budgt__primary {
+  border: 1px solid rgba(201, 162, 39, 0.7);
+  background: linear-gradient(180deg, #e2c04d, #b7911f);
+  color: #171207;
+}
+
+.budgt__secondary {
+  border: 1px solid rgba(242, 239, 233, 0.24);
+  background: #14181d;
+  color: #f2efe9;
+}
+
+.budgt__delete {
+  min-height: 56px;
+  padding: 0 14px;
+  border: 1px solid rgba(242, 239, 233, 0.2);
+  background: transparent;
+  color: #9aa3ad;
+}
+
+.budgt__reviewlink {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.budgt__section {
+  display: grid;
+  gap: 12px;
+  padding: 20px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  background: #14181d;
+}
+
+.budgt__form {
+  display: grid;
+  gap: 14px;
+}
+
+.budgt__field {
+  display: grid;
+  gap: 6px;
+  color: #f2efe9;
+  font-size: 18px;
+}
+
+.budgt__input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(242, 239, 233, 0.22);
+  background: #0b0d10;
+  color: #f2efe9;
+  font-size: 20px;
+}
+
+.budgt__input::placeholder {
+  color: #6f7781;
+}
+
+.budgt__submit {
+  width: 100%;
+  border: 1px solid rgba(201, 162, 39, 0.7);
+}
+
+.budgt__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.budgt__item {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  background: #0f1318;
+}
+
+.budgt__itemmain {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.budgt__itempurpose {
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.budgt__itemamount {
+  font-family: var(--font-head);
+  font-size: 22px;
+  color: #e0c158;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.budgt__itemmeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #9aa3ad;
+  font-size: 18px;
+}
+
+.budgt__itemmeta form {
+  margin: 0;
+}
+
+/* Teaser im Essenbereich */
+.budgt__teaser {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  background:
+    radial-gradient(80% 100% at 100% 0%, rgba(201, 162, 39, 0.1), transparent 65%),
+    #14181d;
+}
+
+.budgt__teaserhead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.budgt__teaseramount {
+  font-family: var(--font-head);
+  font-size: clamp(28px, 3vw, 40px);
+  color: #f2efe9;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Rückblick */
+.budgt__review {
+  display: grid;
+  gap: 14px;
+  padding: 20px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  background: #14181d;
+}
+
+.budgt__reviewhead {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.budgt__rows {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.budgt__row {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  background: #0f1318;
+}
+
+.budgt__rowname {
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.budgt__rowcell strong {
+  font-family: var(--font-head);
+  font-size: 26px;
+  color: #e0c158;
+}
+
+.budgt__rowmeta {
+  color: #9aa3ad;
+  font-size: 18px;
+}
+
+.budgt__house {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  background: rgba(201, 162, 39, 0.06);
+}
+
+.budgt__houseline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: baseline;
+}
+
+.budgt__houseline span {
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.budgt__houseline strong {
+  font-family: var(--font-head);
+  font-size: 24px;
+  color: #e0c158;
+}
+
+.budgt__housemeta {
+  margin: 0;
+  color: #f2efe9;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+@media (max-width: 700px) {
+  .budgt,
+  .budgtrev {
+    padding-bottom: 96px;
+  }
+
+  .budgt__amount {
+    font-size: 52px;
+  }
+}

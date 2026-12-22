@@ -4,6 +4,8 @@ import EssenPager from "@/components/essen/EssenPager";
 import EssenShell from "@/components/essen/EssenShell";
 import EssenWeekBand, { type BandDay } from "@/components/essen/EssenWeekBand";
 import KistenRegal from "@/components/essen/KistenRegal";
+import { MealBudgetTeaser } from "@/components/essen/BudgetPhone";
+import { loadMealBudgetCard } from "@/lib/taler/store";
 import { prisma } from "@/lib/db";
 import { startOfIsoWeek, todayKey, weekKeyOf, weekdayShort } from "@/lib/date";
 import { weekDates } from "@/lib/wochenpack/recipes";
@@ -60,6 +62,7 @@ export default async function EssenPage({
     recipes: catalogueRecipes,
     totalRecipes: recipeTotal,
   });
+  const budgetCard = await loadMealBudgetCard(day);
   const dates = weekDates(startsOn);
   const cardsByDay = new Map(weekCards.map((card) => [card.dayIndex, card]));
   const days: BandDay[] = dates.map((date, index) => {
@@ -195,12 +198,32 @@ export default async function EssenPage({
         <span>{euroLabel(cost.perPersonCents)} pro Person</span>
         <span aria-hidden>·</span>
         <span>{peopleCount} Personen</span>
+        <Link href="/essen/budget">Budget</Link>
         <Link href="/essen/sammlung">Sammlung</Link>
         <Link href="/packs/sammlung">Packs</Link>
         <Link href="/essen/einkauf">Einkauf ansehen</Link>
       </footer>
       ) : null}
               </>
+            ),
+          },
+          {
+            label: "Budget",
+            content: (
+              <MealBudgetTeaser
+                summary={{
+                  spentCents: budgetCard.spentCents,
+                  budgetCents: budgetCard.budgetCents,
+                  savedCents: budgetCard.savedCents,
+                  goalCents: budgetCard.goalCents,
+                  goalPercent: budgetCard.goalPercent,
+                  hasEntries: budgetCard.hasEntries,
+                  hasBudget: budgetCard.hasBudget,
+                }}
+                weekKey={budgetCard.weekKey}
+                from={budgetCard.from}
+                to={budgetCard.to}
+              />
             ),
           },
         ]}

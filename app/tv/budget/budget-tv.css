@@ -1,0 +1,238 @@
+/* Essensbudget und Wochenrückblick am TV: dunkler Grund, Messing, warmes Licht.
+   Text >= 28 px, Ziele >= 44 px, kein Scrollen. */
+
+body:has(.budtv) {
+  overflow: hidden;
+  background: #0b0d10;
+}
+
+body:has(.budtv) .shell {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+body:has(.budtv) .topbar,
+body:has(.budtv) .footer {
+  display: none;
+}
+
+.budtv {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 20px;
+  overflow: hidden;
+  padding: 26px 48px 24px;
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(201, 162, 39, 0.12), transparent 70%),
+    #0b0d10;
+  color: #f2efe9;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.budtv * {
+  font-size: inherit;
+}
+
+.budtv__top {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.budtv__brand {
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 40px;
+  letter-spacing: -0.01em;
+}
+
+.budtv__week {
+  margin-left: auto;
+  color: #9aa3ad;
+  font-size: 28px;
+}
+
+.budtv__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  background: #14181d;
+  color: #f2efe9;
+  font-size: 28px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.budtv__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  min-height: 0;
+}
+
+.budtv__panel {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-height: 0;
+  padding: 26px 30px;
+  border-radius: 26px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  background:
+    radial-gradient(80% 70% at 50% 0%, rgba(201, 162, 39, 0.1), transparent 70%),
+    linear-gradient(180deg, #171a1d, #0c0f12);
+  overflow: hidden;
+}
+
+.budtv__kicker {
+  margin: 0;
+  color: #c9a227;
+  font-size: 28px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.budtv__title {
+  margin: 0;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 40px;
+  line-height: 1.05;
+}
+
+.budtv__amount {
+  margin: 6px 0 0;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 128px;
+  line-height: 1;
+  color: #f2efe9;
+  font-variant-numeric: tabular-nums;
+}
+
+.budtv__saved {
+  margin: 0;
+  font-size: 34px;
+  color: #f2efe9;
+}
+
+.budtv__bar {
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  background: rgba(242, 239, 233, 0.07);
+  overflow: hidden;
+}
+
+.budtv__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a8851e, #c9a227 60%, #e0c158);
+}
+
+.budtv__hint {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.budtv__rows {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.budtv__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  background: #0f1318;
+}
+
+.budtv__name {
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.budtv__cell {
+  font-size: 28px;
+  white-space: nowrap;
+}
+
+.budtv__cell strong {
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 36px;
+  color: #e0c158;
+}
+
+.budtv__house {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  background: rgba(201, 162, 39, 0.06);
+}
+
+.budtv__houseline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: baseline;
+}
+
+.budtv__houseline span {
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.budtv__houseline strong {
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 34px;
+  color: #e0c158;
+}
+
+.budtv__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: #9aa3ad;
+  font-size: 28px;
+}
+
+@media (max-height: 900px) {
+  .budtv {
+    gap: 12px;
+    padding: 18px 36px 16px;
+  }
+
+  .budtv__amount {
+    font-size: 96px;
+  }
+
+  .budtv__panel {
+    gap: 10px;
+    padding: 18px 22px;
+  }
+
+  .budtv__row {
+    padding: 8px 12px;
+  }
+}

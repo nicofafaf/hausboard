@@ -24,6 +24,7 @@ export const TALER_SOURCE = {
   chest: "kiste",
   swap: "umtausch",
   general: "allgemein",
+  weekBonus: "wochenbonus",
 } as const;
 
 export type TalerSource = (typeof TALER_SOURCE)[keyof typeof TALER_SOURCE];

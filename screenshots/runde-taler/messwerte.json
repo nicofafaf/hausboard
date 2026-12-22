@@ -1,0 +1,279 @@
+{
+  "date": "2026-12-22",
+  "basis": "origin/freebuff/runde-mythic (def603b), Branch freebuff/runde-taler",
+  "base": "http://127.0.0.1:3026",
+  "phone": {
+    "emptyTextHasZero": true,
+    "emptyShowsHonestHint": true,
+    "empty": {
+      "doc": {
+        "scrollH": 2133,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "Essen",
+        "size": 18
+      },
+      "textsUnder18": 0,
+      "textsUnder28": 35,
+      "underSamples": [],
+      "targets": 16,
+      "smallestTarget": {
+        "text": "‹ Essen",
+        "w": 94,
+        "h": 56
+      },
+      "smallTargets56": [],
+      "smallTargets44": []
+    },
+    "filledShowsSpent": true,
+    "filledShowsSaved": true,
+    "filled": {
+      "doc": {
+        "scrollH": 2452,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "Essen",
+        "size": 18
+      },
+      "textsUnder18": 0,
+      "textsUnder28": 45,
+      "underSamples": [],
+      "targets": 18,
+      "smallestTarget": {
+        "text": "‹ Essen",
+        "w": 94,
+        "h": 56
+      },
+      "smallTargets56": [],
+      "smallTargets44": []
+    },
+    "reviewPrevShowsCredited": true,
+    "reviewPrevShowsBonus": true,
+    "reviewPrev": {
+      "doc": {
+        "scrollH": 2034,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "Budget",
+        "size": 18
+      },
+      "textsUnder18": 0,
+      "textsUnder28": 62,
+      "underSamples": [],
+      "targets": 8,
+      "smallestTarget": {
+        "text": "‹ Budget",
+        "w": 106,
+        "h": 56
+      },
+      "smallTargets56": [],
+      "smallTargets44": []
+    },
+    "reviewCurrentShowsMonday": true,
+    "reviewCurrent": {
+      "doc": {
+        "scrollH": 2163,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "Budget",
+        "size": 18
+      },
+      "textsUnder18": 0,
+      "textsUnder28": 63,
+      "underSamples": [],
+      "targets": 8,
+      "smallestTarget": {
+        "text": "‹ Budget",
+        "w": 106,
+        "h": 56
+      },
+      "smallTargets56": [],
+      "smallTargets44": []
+    },
+    "essen": {
+      "doc": {
+        "scrollH": 844,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "Zurück",
+        "size": 16
+      },
+      "textsUnder18": 91,
+      "textsUnder28": 107,
+      "underSamples": [
+        {
+          "text": "Zurück",
+          "size": 16
+        },
+        {
+          "text": "Woche",
+          "size": 16
+        },
+        {
+          "text": "52",
+          "size": 16
+        },
+        {
+          "text": "Adas Polo – Linsenreis mit Rosinen",
+          "size": 17
+        },
+        {
+          "text": "Reis, Getreide & Bowls",
+          "size": 16
+        },
+        {
+          "text": "· 45 Min.",
+          "size": 16
+        }
+      ],
+      "targets": 17,
+      "smallestTarget": {
+        "text": "‹ Zurück",
+        "w": 99,
+        "h": 44
+      },
+      "smallTargets56": [
+        {
+          "text": "‹ Zurück",
+          "w": 99,
+          "h": 44
+        },
+        {
+          "text": "Öffnen",
+          "w": 83,
+          "h": 44
+        },
+        {
+          "text": "Für 25 Taler öffnen",
+          "w": 167,
+          "h": 44
+        },
+        {
+          "text": "Für 80 Taler öffnen",
+          "w": 169,
+          "h": 44
+        },
+        {
+          "text": "Woche",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "text": "Kisten",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "text": "Duell",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "text": "Budget",
+          "w": 44,
+          "h": 44
+        }
+      ],
+      "smallTargets44": []
+    }
+  },
+  "tv": {
+    "budgetShowsSpent": true,
+    "budgetShowsSaved": true,
+    "reviewShowsPerPerson": true,
+    "reviewShowsPrevious": true,
+    "view": {
+      "doc": {
+        "scrollH": 1080,
+        "innerH": 1080,
+        "scrollW": 1920,
+        "innerW": 1920
+      },
+      "smallestText": {
+        "text": "Woche",
+        "size": 28
+      },
+      "textsUnder18": 0,
+      "textsUnder28": 0,
+      "underSamples": [],
+      "targets": 1,
+      "smallestTarget": {
+        "text": "Zurück",
+        "w": 142,
+        "h": 56
+      },
+      "smallTargets56": [],
+      "smallTargets44": []
+    },
+    "noScroll": true,
+    "startHasBudgetLink": true
+  },
+  "data": {
+    "entries": [
+      {
+        "ref": "wochenbonus:2026-W51:gemeinsam",
+        "amount": 10,
+        "source": "wochenbonus",
+        "reason": "Gemeinsamer Wochenbonus 2026-W51 · alle 3 Bewohner haben ihren Anteil geschafft"
+      },
+      {
+        "ref": "wochenbonus:2026-W51:lukas",
+        "amount": 58,
+        "source": "wochenbonus",
+        "reason": "Lukas · 29 Punkte in 2026-W51 · 58 Taler"
+      },
+      {
+        "ref": "wochenbonus:2026-W51:nico",
+        "amount": 58,
+        "source": "wochenbonus",
+        "reason": "Nico · 29 Punkte in 2026-W51 · 58 Taler"
+      },
+      {
+        "ref": "wochenbonus:2026-W51:selina",
+        "amount": 58,
+        "source": "wochenbonus",
+        "reason": "Selina · 29 Punkte in 2026-W51 · 58 Taler"
+      }
+    ],
+    "personalSum": 174,
+    "sharedBonus": 10,
+    "balance": 184,
+    "sumEntries": 184,
+    "expenses": [
+      {
+        "amountCents": 6000,
+        "spentOn": "2026-12-22",
+        "purpose": "Wocheneinkauf",
+        "weekKey": "2026-W52"
+      },
+      {
+        "amountCents": 3550,
+        "spentOn": "2026-12-22",
+        "purpose": "Markt",
+        "weekKey": "2026-W52"
+      }
+    ],
+    "budgetCents": 15000,
+    "reloadIdempotent": true,
+    "reloadCountBefore": 4,
+    "reloadCountAfter": 4,
+    "reloadBalanceBefore": 184,
+    "reloadBalanceAfter": 184
+  },
+  "consoleErrors": []
+}

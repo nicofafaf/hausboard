@@ -84,6 +84,7 @@ model Person {
   specialDays       SpecialDay[] @relation("SpecialDayPerson")
   specialDaysCreated SpecialDay[] @relation("SpecialDayCreator")
   taskTemplates     TaskTemplate[]
+  mealExpenses      MealExpense[]
 }
 
 /// Geburtstag, Jahrestag, Hochzeitstag, eigener Tag oder Haus-Tag.
@@ -746,6 +747,23 @@ model TalerEntry {
   createdAt DateTime     @default(now())
 
   @@index([accountId, createdAt])
+}
+
+/// Eine Essens-Ausgabe, vom Haushalt eingetragen. Kein erfundener Betrag:
+/// ohne Einträge summiert sich nichts. `spentOn` ist der Berliner Kalendertag,
+/// `weekKey` die ISO-Woche für Wochenrückblick und Budgetkarte.
+model MealExpense {
+  id                String   @id @default(cuid())
+  amountCents       Int
+  spentOn           String // YYYY-MM-DD
+  purpose           String
+  weekKey           String // z. B. 2026-W52
+  createdByPersonId String?
+  createdBy         Person?  @relation(fields: [createdByPersonId], references: [id], onDelete: SetNull)
+  createdAt         DateTime @default(now())
+
+  @@index([weekKey, spentOn])
+  @@index([createdByPersonId])
 }
 
 /// Ein Zug aus der Kistenstaffel: welche Kiste, welches Gericht, welcher Preis.

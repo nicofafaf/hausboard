@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { avatarWithStyles, resolveStyles } from "@/lib/characters/assets";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -349,6 +350,9 @@ export default function TvScreen({
           {paused ? "Weiter" : "Pause"}
         </button>
         <TvLogout />
+        <Link href="/tv/budget" className="tv-logout__button tv-budgetlink">
+          Budget
+        </Link>
         {daysHint.length > 0 ? (
           <div className="tv-days" aria-label="Bald">
             {daysHint.map((line) => (
