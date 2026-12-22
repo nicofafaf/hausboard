@@ -1,0 +1,660 @@
+{
+  "date": "2026-12-22",
+  "viewport": {
+    "phoneChoose": {
+      "doc": {
+        "scrollH": 1338,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "Kisten",
+        "size": 18
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 24,
+      "smallestButton": {
+        "text": "‹ Kisten",
+        "w": 94,
+        "h": 56
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "NAV",
+          "cls": "kkp__chests",
+          "scrollW": 1069,
+          "clientW": 366
+        },
+        {
+          "tag": "DIV",
+          "cls": "kkp__artwrap",
+          "scrollW": 136,
+          "clientW": 126
+        },
+        {
+          "tag": "DIV",
+          "cls": "moreband",
+          "scrollW": 725,
+          "clientW": 390
+        }
+      ]
+    },
+    "phoneRainbowChoose": {
+      "doc": {
+        "scrollH": 1318,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "Kisten",
+        "size": 18
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 24,
+      "smallestButton": {
+        "text": "‹ Kisten",
+        "w": 94,
+        "h": 56
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "NAV",
+          "cls": "kkp__chests",
+          "scrollW": 1069,
+          "clientW": 366
+        },
+        {
+          "tag": "DIV",
+          "cls": "kkp__artwrap",
+          "scrollW": 136,
+          "clientW": 126
+        },
+        {
+          "tag": "DIV",
+          "cls": "moreband",
+          "scrollW": 725,
+          "clientW": 390
+        }
+      ]
+    },
+    "phoneRainbowResult": {
+      "doc": {
+        "scrollH": 1716,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "Kisten",
+        "size": 18
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 25,
+      "smallestButton": {
+        "text": "‹ Kisten",
+        "w": 94,
+        "h": 56
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "moreband",
+          "scrollW": 725,
+          "clientW": 390
+        }
+      ]
+    },
+    "phoneMythicChoose": {
+      "doc": {
+        "scrollH": 1504,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "Kisten",
+        "size": 18
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 25,
+      "smallestButton": {
+        "text": "‹ Kisten",
+        "w": 94,
+        "h": 56
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "NAV",
+          "cls": "kkp__chests",
+          "scrollW": 1069,
+          "clientW": 366
+        },
+        {
+          "tag": "DIV",
+          "cls": "kkp__artwrap",
+          "scrollW": 136,
+          "clientW": 126
+        },
+        {
+          "tag": "DIV",
+          "cls": "moreband",
+          "scrollW": 725,
+          "clientW": 390
+        }
+      ]
+    },
+    "phoneMythicStage": {
+      "doc": {
+        "scrollH": 844,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "Kisten",
+        "size": 18
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 16,
+      "smallestButton": {
+        "text": "‹ Kisten",
+        "w": 94,
+        "h": 56
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "moreband",
+          "scrollW": 725,
+          "clientW": 390
+        }
+      ]
+    },
+    "phoneMythicResult": {
+      "doc": {
+        "scrollH": 1996,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "Kisten",
+        "size": 18
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 26,
+      "smallestButton": {
+        "text": "‹ Kisten",
+        "w": 94,
+        "h": 56
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "moreband",
+          "scrollW": 725,
+          "clientW": 390
+        }
+      ]
+    },
+    "phoneChronik": {
+      "doc": {
+        "scrollH": 844,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "Zurück",
+        "size": 18
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 14,
+      "smallestButton": {
+        "text": "‹ Zurück",
+        "w": 102,
+        "h": 56
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "moreband",
+          "scrollW": 725,
+          "clientW": 390
+        }
+      ]
+    },
+    "tvMythicReload": {
+      "doc": {
+        "scrollH": 1080,
+        "innerH": 1080,
+        "scrollW": 1920,
+        "innerW": 1920
+      },
+      "smallestText": {
+        "text": "Ton aus",
+        "size": 28
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 11,
+      "smallestButton": {
+        "text": "Ton aus",
+        "w": 172,
+        "h": 48
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "ARTICLE",
+          "cls": "kk-result kk-result--tv kk-result--mythic is-highl",
+          "scrollW": 2812,
+          "clientW": 1838
+        }
+      ]
+    },
+    "tvChoose": {
+      "doc": {
+        "scrollH": 1080,
+        "innerH": 1080,
+        "scrollW": 1920,
+        "innerW": 1920
+      },
+      "smallestText": {
+        "text": "Ton aus",
+        "size": 28
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 11,
+      "smallestButton": {
+        "text": "Ton aus",
+        "w": 172,
+        "h": 48
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "kkv__artwrap",
+          "scrollW": 857,
+          "clientW": 847
+        }
+      ]
+    },
+    "tvRainbowChoose": {
+      "doc": {
+        "scrollH": 1080,
+        "innerH": 1080,
+        "scrollW": 1920,
+        "innerW": 1920
+      },
+      "smallestText": {
+        "text": "Ton aus",
+        "size": 28
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 11,
+      "smallestButton": {
+        "text": "Ton aus",
+        "w": 172,
+        "h": 48
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "kkv__artwrap",
+          "scrollW": 857,
+          "clientW": 847
+        }
+      ]
+    },
+    "tvMythicChoose": {
+      "doc": {
+        "scrollH": 1080,
+        "innerH": 1080,
+        "scrollW": 1920,
+        "innerW": 1920
+      },
+      "smallestText": {
+        "text": "Ton aus",
+        "size": 28
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 11,
+      "smallestButton": {
+        "text": "Ton aus",
+        "w": 172,
+        "h": 48
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "kkv__artwrap",
+          "scrollW": 857,
+          "clientW": 847
+        }
+      ]
+    },
+    "tvMythicStage": {
+      "doc": {
+        "scrollH": 1080,
+        "innerH": 1080,
+        "scrollW": 1920,
+        "innerW": 1920
+      },
+      "smallestText": {
+        "text": "Ton aus",
+        "size": 28
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 3,
+      "smallestButton": {
+        "text": "Ton aus",
+        "w": 172,
+        "h": 48
+      },
+      "smallButtons": [],
+      "overflow": []
+    },
+    "tvMythicResult": {
+      "doc": {
+        "scrollH": 1080,
+        "innerH": 1080,
+        "scrollW": 1920,
+        "innerW": 1920
+      },
+      "smallestText": {
+        "text": "Ton aus",
+        "size": 28
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 12,
+      "smallestButton": {
+        "text": "Ton aus",
+        "w": 172,
+        "h": 48
+      },
+      "smallButtons": [],
+      "overflow": []
+    },
+    "tvChronik": {
+      "doc": {
+        "scrollH": 1080,
+        "innerH": 1080,
+        "scrollW": 1920,
+        "innerW": 1920
+      },
+      "smallestText": {
+        "text": "5 Einträge",
+        "size": 28
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 2,
+      "smallestButton": {
+        "text": "Zur Kistenstaffel",
+        "w": 275,
+        "h": 56
+      },
+      "smallButtons": [],
+      "overflow": []
+    }
+  },
+  "durations": {
+    "phoneRainbow": {
+      "startToResultMs": 4164,
+      "phases": [
+        {
+          "phase": "opening",
+          "t": 86
+        },
+        {
+          "phase": "reel",
+          "t": 693
+        },
+        {
+          "phase": "stop",
+          "t": 3867
+        },
+        {
+          "phase": "result",
+          "t": 4164
+        }
+      ]
+    },
+    "phoneMythic": {
+      "startToResultMs": 6560,
+      "phases": [
+        {
+          "phase": "mythic",
+          "t": 52
+        },
+        {
+          "phase": "result",
+          "t": 6560
+        }
+      ]
+    },
+    "phoneReducedMotion": {
+      "startToResultMs": 383,
+      "phases": [
+        {
+          "phase": "mythic",
+          "t": 61
+        },
+        {
+          "phase": "result",
+          "t": 383
+        }
+      ]
+    },
+    "tvMythic": {
+      "startToResultMs": 6519,
+      "phases": [
+        {
+          "phase": "mythic",
+          "t": 14
+        },
+        {
+          "phase": "result",
+          "t": 6519
+        }
+      ]
+    },
+    "tvSkip": {
+      "startToResultMs": 379,
+      "phases": [
+        {
+          "phase": "mythic",
+          "t": 215
+        },
+        {
+          "phase": "result",
+          "t": 379
+        }
+      ]
+    },
+    "tvReducedMotion": {
+      "startToResultMs": 264,
+      "phases": [
+        {
+          "phase": "mythic",
+          "t": 10
+        },
+        {
+          "phase": "result",
+          "t": 264
+        }
+      ]
+    }
+  },
+  "checks": {
+    "phoneChestChips": [
+      "1Nachttisch",
+      "2Alltags",
+      "3Feierabend",
+      "4Festtags",
+      "5Goldene",
+      "6Regenbogen",
+      "7Mythic"
+    ],
+    "phoneRainbowLabel": "Stufe 6 von 7 · Messing mit Prismenkante\n\nRegenbogen-Kiste\n\nFestessen, Goldstücke und seltene Gerichte mit Prismenschimmer.\n\n250 Taler\nHighlight: sehr hoch · 90 %",
+    "phoneRainbowProbabilities": [
+      "Alltag0 %",
+      "Beliebt2 %",
+      "Besonders8 %",
+      "Festessen50 %",
+      "Goldstück40 %"
+    ],
+    "phoneRainbowResult": {
+      "eyebrow": "Regenbogen-Kiste · Festessen · Highlight",
+      "name": "Festlicher Lamm-Eintopf / Navarin mit Bohnen, Tomaten, Rosmarin und Knoblauch",
+      "variant": "Farbvariante: Bernstein",
+      "meta": "30 Min. · 3,80 € · 250 Taler · Messing mit Prismenkante",
+      "price": 0
+    },
+    "phoneRainbowReload": {
+      "sameDish": true,
+      "sameVariant": true,
+      "phase": "result"
+    },
+    "phoneMythicChoose": {
+      "konto": "Mythic-Schlüssel: 1\n\nWoche 2026-W51\nAlle drei Bewohner haben in 2026-W51 ihren Anteil geschafft.\nWochenpokal\nWochenpokal: offen (keine Quelle hinterlegt).",
+      "price": "Nur mit Mythic-Schlüssel\nHighlight: sehr hoch · 100 %",
+      "drawButton": "Mit Mythic-Schlüssel öffnen",
+      "probabilities": [
+        "Alltag0 %",
+        "Beliebt0 %",
+        "Besonders0 %",
+        "Festessen55 %",
+        "Goldstück45 %"
+      ]
+    },
+    "phoneMythicResult": {
+      "eyebrow": "Mythic-Kiste · Goldstück · Highlight",
+      "name": "Falscher Kotelett-Braten / Panierte Jagdwurst mit Spirelli und Tomatensauce",
+      "mythicKicker": "MYTHIC",
+      "mythicDish": "Festlicher Enten-Eintopf mit Ingwer, Sternanis, Kohl, Pilzen und Sojasauce",
+      "mythicMeta": "Mythisches Gericht mit eigener Krone · gezogen von Nico",
+      "crown": 1,
+      "nochmal": "Kein Mythic-Schlüssel"
+    },
+    "phoneMythicReload": {
+      "sameDish": true,
+      "phase": "result",
+      "kontoAfter": "(nur Auswahl)"
+    },
+    "phoneChronik": {
+      "entries": [
+        "22.12.2026, 17:09\n\nGezogen von Nico\n\nFestlicher Enten-Eintopf mit Ingwer, Sternanis, Kohl, Pilzen und Sojasauce\n\nMythic-Kiste · Mythisch · eigene Krone"
+      ],
+      "tvLink": "Große Ansicht am TV"
+    },
+    "tvMythicReload": {
+      "phase": "result",
+      "mythicDish": "Kjötsúpa – isländische Lammsuppe",
+      "kicker": "MYTHIC",
+      "meta": "Mythisches Gericht mit eigener Krone · gezogen von Nico",
+      "eyebrow": "Mythic-Kiste · Goldstück · Highlight"
+    },
+    "tvChests": [
+      "Stufe 1\nNachttischkiste\n10 Taler",
+      "Stufe 2\nAlltagskiste\nGratis",
+      "Stufe 3\nFeierabendkiste\n25 Taler",
+      "Stufe 4\nFesttagskiste\n80 Taler",
+      "Stufe 5\nGoldene Kiste\n150 Taler",
+      "Stufe 6\nRegenbogen-Kiste\n250 Taler",
+      "Stufe 7\nMythic-Kiste\nMit Schlüssel"
+    ],
+    "tvChooseKonto": "Mythic-Schlüssel: 1 · 2 verbraucht\n\nWoche 2026-W51\nAlle drei Bewohner haben in 2026-W51 ihren Anteil geschafft.\nWochenpokal\nWochenpokal: offen (keine Quelle hinterlegt).",
+    "tvRainbowSelected": "Stufe 6 von 7 · Messing mit Prismenkante\n\nRegenbogen-Kiste\n\nFestessen, Goldstücke und seltene Gerichte mit Prismenschimmer.\n\n250 Taler\nHighlight: sehr hoch · 90 %\n\nAlltag\n0 %\nBeliebt\n2 %\nBesonders\n8 %\nFestessen\n50 %\nGoldstück\n40 %\n\nMythic-Schlüssel: 1 · 2 verbraucht\n\nWoche 2026-W51\nAlle drei Bewohner haben in 2026-W51 ihren Anteil geschafft.\nWochenpokal\nWochenpokal: offen (keine Quelle hinterlegt).\nZiehen · 250 Taler\nHauschronik",
+    "tvMythicSelected": "Stufe 7 von 7 · Schwarzer Kern mit Messingkante\n\nMythic-Kiste\n\nGarantiert Festessen oder Goldstück, dazu ein mythisches Gericht mit eigener Krone.\n\nNur mit Mythic-Schlüssel\nHighlight: sehr hoch · 100 %\n\nAlltag\n0 %\nBeliebt\n0 %\nBesonders\n0 %\nFestessen\n55 %\nGoldstück\n45 %\n\nMythic-Schlüssel: 1 · 2 verbraucht\n\nWoche 2026-W51\nAlle drei Bewohner haben in 2026-W51 ihren Anteil geschafft.\nWochenpokal\nWochenpokal: offen (keine Quelle hinterlegt).\nMit Mythic-Schlüssel öffnen\nHauschronik",
+    "tvMythicResult": {
+      "eyebrow": "Mythic-Kiste · Goldstück · Highlight",
+      "name": "Gefüllter Truthahn / Thanksgiving-Style",
+      "kicker": "MYTHIC",
+      "mythicDish": "Weihnachts-Gänsebraten mit Kartoffelklößen, Apfel-Rotkohl und Bratensauce",
+      "meta": "Mythisches Gericht mit eigener Krone · gezogen von TV"
+    },
+    "tvChronik": {
+      "kicker": "Mythic",
+      "dish": "Gulasch aus dem Bräter",
+      "who": "Gezogen von TV",
+      "rows": 4
+    },
+    "db": {
+      "draws": 6,
+      "drawsByChest": {
+        "mythic": 5,
+        "regenbogen": 1
+      },
+      "latest": {
+        "chestId": "mythic",
+        "stage": "festessen",
+        "pricePaid": 0,
+        "variant": null,
+        "mythicRecipeId": "5-30"
+      },
+      "keys": 6,
+      "keysUsed": 5,
+      "keysUnused": 1,
+      "chronik": 5,
+      "chronikLatest": {
+        "chestId": "mythic",
+        "recipeName": "Gulasch aus dem Bräter",
+        "personName": "TV",
+        "drawnAt": "2026-12-22T16:10:39.207Z"
+      },
+      "talerEntries": [
+        {
+          "amount": -250,
+          "reason": "Regenbogen-Kiste (2026-W52)",
+          "source": "kiste"
+        }
+      ],
+      "balance": 1750
+    }
+  },
+  "screenshots": [
+    "01-handy-auswahl-390.png",
+    "02-handy-auswahl-regenbogen-390.png",
+    "03-handy-ergebnis-regenbogen-390.png",
+    "04-handy-auswahl-mythic-390.png",
+    "05-handy-mythic-buehne-390.png",
+    "06-handy-ergebnis-mythic-390.png",
+    "07-handy-hauschronik-390.png",
+    "08-handy-mythic-bewegung-reduziert-390.png",
+    "09-tv-ergebnis-mythic-1920.png",
+    "10-tv-auswahl-1920.png",
+    "11-tv-auswahl-regenbogen-1920.png",
+    "12-tv-auswahl-mythic-1920.png",
+    "13-tv-mythic-buehne-1920.png",
+    "14-tv-ergebnis-mythic-1920.png",
+    "15-tv-mythic-uebersprungen-1920.png",
+    "16-tv-mythic-bewegung-reduziert-1920.png",
+    "17-tv-hauschronik-1920.png"
+  ]
+}

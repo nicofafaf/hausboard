@@ -25,7 +25,7 @@ export default async function KistenStaffelPage() {
   return (
     <EssenShell
       title="Kistenstaffel"
-      sentence="Fünf Kisten von mattem Ton bis poliertem Gold. Jede zeigt ihre Chancen offen."
+      sentence="Sieben Kisten von mattem Ton bis zum schwarzen Kern mit Messingkante. Jede zeigt ihre Chancen offen."
       week={weekKey.split("-W")[1]}
       back={{ href: "/essen/kisten" }}
     >

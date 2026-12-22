@@ -5,12 +5,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import PackReel from "@/components/wochenpack/PackReel";
 import {
   CHEST_BY_ID,
-  CHEST_ORDER,
+  KISTEN_ORDER,
+  MYTHIC_LIGHT_BACK_MS,
+  MYTHIC_STRIKE_MS,
+  MYTHIC_UNFOLD_MS,
   OPEN_MS,
   STOP_HOLD_MS,
+  canOpenChest,
   chestPrice,
+  chestRequiresKey,
   highlightChancePercent,
   isRareStage,
+  mythicDurationFor,
   priceLabel,
   reelDurationFor,
   type ChestId,
@@ -22,11 +28,12 @@ import {
   vibrateStop,
 } from "@/lib/kisten/klang";
 import type { KistenDrawView, KistenOverview } from "@/lib/kisten/store";
+import type { MythicKeyOverview } from "@/lib/mythic/store";
 import { REEL_STOP_INDEX, STAGE_BY_ID, type ReelEntry } from "@/lib/wochenpack/stages";
 import ChestArt from "./ChestArt";
-import { KistenProbability, KistenResult, SoundButton } from "./KistenTeile";
+import { KistenProbability, KistenResult, KontoPanel, SoundButton } from "./KistenTeile";
 
-type Phase = "choose" | "opening" | "reel" | "stop" | "result";
+type Phase = "choose" | "opening" | "reel" | "stop" | "mythic" | "result";
 
 function reducedMotion(): boolean {
   return (
@@ -39,6 +46,24 @@ function reducedMotion(): boolean {
 function shortTime(name: string): string {
   return name.length > 28 ? `${name.slice(0, 27).trimEnd()}…` : name;
 }
+
+function chestShortLabel(label: string): string {
+  return label.replace(/-?kiste$/i, "").trim();
+}
+
+function drawMeta(entry: KistenDrawView): string {
+  if (entry.chestId === "mythic") return `${CHEST_BY_ID.mythic.label} · Mythic · Mit Schlüssel`;
+  return `${CHEST_BY_ID[entry.chestId].label} · ${STAGE_BY_ID[entry.stage].word}${
+    entry.pricePaid === 0 ? " · Gratis" : ` · ${entry.pricePaid} Taler`
+  }`;
+}
+
+const MYTHIC_TIMING = {
+  "--kk-mythic-total": `${mythicDurationFor()}ms`,
+  "--kk-mythic-light": `${MYTHIC_LIGHT_BACK_MS}ms`,
+  "--kk-mythic-strike": `${MYTHIC_STRIKE_MS}ms`,
+  "--kk-mythic-unfold": `${MYTHIC_UNFOLD_MS}ms`,
+} as React.CSSProperties;
 
 export default function KistenStaffelPhone({
   initial,
@@ -111,24 +136,41 @@ export default function KistenStaffelPhone({
     timers.current.push(timer);
   }, []);
 
+  const finishMythic = useCallback((target: KistenDrawView) => {
+    playChestSound("mythic", "stop", soundRef.current);
+    vibrateStop(true);
+    setDraw(target);
+    setReel(null);
+    setPhase("result");
+  }, []);
+
   const skip = useCallback(() => {
-    if (phaseRef.current !== "opening" && phaseRef.current !== "reel" && phaseRef.current !== "stop") {
+    const current = phaseRef.current;
+    if (current !== "opening" && current !== "reel" && current !== "stop" && current !== "mythic") {
       return;
     }
     skipRef.current = true;
     skipResolvers.current.forEach((resolve) => resolve());
-    if (phaseRef.current === "reel" || phaseRef.current === "stop") {
+    if (current === "mythic") {
+      for (const timer of timers.current) window.clearTimeout(timer);
+      timers.current = [];
+      const target = activeDrawRef.current;
+      if (target) finishMythic(target);
+      return;
+    }
+    if (current === "reel" || current === "stop") {
       for (const timer of timers.current) window.clearTimeout(timer);
       timers.current = [];
       const target = activeDrawRef.current;
       if (target) finishStop(target, activeChestRef.current);
     }
-  }, [finishStop]);
+  }, [finishMythic, finishStop]);
 
   const startDraw = useCallback(
     async (requested?: ChestId) => {
       if (busyRef.current) return;
       const chestId = requested ?? selected;
+      const keyChest = chestRequiresKey(chestId);
       unlockKistenTone();
       const reduced = reducedMotion();
       busyRef.current = true;
@@ -138,7 +180,7 @@ export default function KistenStaffelPhone({
       setBusy(true);
       setError(null);
       setReel(null);
-      setPhase("opening");
+      setPhase(keyChest ? "mythic" : "opening");
       playChestSound(chestId, "open", soundRef.current);
 
       try {
@@ -147,19 +189,19 @@ export default function KistenStaffelPhone({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ chestId }),
         });
-        const opening = waitSkippable(OPEN_MS);
+        const opening = waitSkippable(keyChest ? mythicDurationFor() : OPEN_MS);
         const response = await responsePromise;
         const data = (await response.json()) as {
           draw?: KistenDrawView;
           balance?: number;
           freeAlltagUsed?: boolean;
+          mythicKeys?: MythicKeyOverview;
           reel?: ReelEntry[] | null;
           error?: string;
         };
         if (!response.ok || !data.draw) {
           throw new Error(data.error ?? "Der Zug wurde nicht gespeichert.");
         }
-        await opening;
         const nextDraw = data.draw;
         activeDrawRef.current = nextDraw;
         setDraw(nextDraw);
@@ -168,10 +210,26 @@ export default function KistenStaffelPhone({
           ...current,
           balance: typeof data.balance === "number" ? data.balance : current.balance,
           freeAlltagUsed: Boolean(data.freeAlltagUsed),
+          mythicKeys: data.mythicKeys ?? current.mythicKeys,
           latest: nextDraw,
           history: [nextDraw, ...current.history.filter((entry) => entry.id !== nextDraw.id)].slice(0, 20),
         }));
+
+        if (keyChest) {
+          if (reduced || skipRef.current) {
+            finishMythic(nextDraw);
+            return;
+          }
+          await opening;
+          finishMythic(nextDraw);
+          return;
+        }
         if (reduced || skipRef.current || !data.reel || data.reel.length === 0) {
+          finishStop(nextDraw, chestId);
+          return;
+        }
+        await opening;
+        if (skipRef.current) {
           finishStop(nextDraw, chestId);
           return;
         }
@@ -184,13 +242,24 @@ export default function KistenStaffelPhone({
             ? drawError.message
             : "Der Zug wurde nicht gespeichert. Bitte noch einmal.",
         );
+        setDraw(null);
         setPhase("choose");
+        // Schlüsselstand nach Fehler auffrischen (z. B. kein Schlüssel mehr).
+        try {
+          const refreshed = await fetch("/api/kisten", { cache: "no-store" });
+          if (refreshed.ok) {
+            const fresh = (await refreshed.json()) as KistenOverview;
+            setOverview((current) => ({ ...current, mythicKeys: fresh.mythicKeys, balance: fresh.balance }));
+          }
+        } catch {
+          // Kein Netz: der bisherige Stand bleibt.
+        }
       } finally {
         busyRef.current = false;
         setBusy(false);
       }
     },
-    [finishStop, selected, waitSkippable],
+    [finishMythic, finishStop, selected, waitSkippable],
   );
 
   const onReelDone = useCallback(() => {
@@ -206,9 +275,11 @@ export default function KistenStaffelPhone({
     setPhase("result");
   };
 
+  const keys = overview.mythicKeys;
   const selectedChest = CHEST_BY_ID[selected];
   const price = chestPrice(selected, overview.freeAlltagUsed);
-  const canAfford = price === 0 || overview.balance >= price;
+  const keyChest = chestRequiresKey(selected);
+  const canAfford = canOpenChest(selected, overview.balance, overview.freeAlltagUsed, keys.available);
   const highlightPercent = highlightChancePercent(selected);
   const animating = phase === "opening" || phase === "reel" || phase === "stop";
   const activeStage = draw?.stage ?? null;
@@ -217,7 +288,7 @@ export default function KistenStaffelPhone({
     <section
       className={`kkp kkp--${phase}`}
       data-phase={phase}
-      data-chest={animating || phase === "result" ? activeChestRef.current : selected}
+      data-chest={animating || phase === "result" || phase === "mythic" ? activeChestRef.current : selected}
       data-rare={draw && isRareStage(draw.stage) ? "true" : "false"}
       aria-label="Kistenstaffel"
     >
@@ -242,7 +313,7 @@ export default function KistenStaffelPhone({
       {phase === "choose" ? (
         <>
           <nav className="kkp__chests" aria-label="Kiste wählen">
-            {CHEST_ORDER.map((id) => {
+            {KISTEN_ORDER.map((id) => {
               const chest = CHEST_BY_ID[id];
               return (
                 <button
@@ -253,11 +324,13 @@ export default function KistenStaffelPhone({
                   onClick={() => setSelected(id)}
                 >
                   <span className="kkp__chipno">{chest.order}</span>
-                  {chest.label.replace("kiste", "")}
+                  {chestShortLabel(chest.label)}
                 </button>
               );
             })}
           </nav>
+
+          <KontoPanel keys={keys} variant="phone" />
 
           <div className="kkp__picked" data-material={selectedChest.material}>
             <div className="kkp__artwrap">
@@ -266,7 +339,7 @@ export default function KistenStaffelPhone({
             </div>
             <div className="kkp__intro">
               <p className="kkp__kicker">
-                Stufe {selectedChest.order} von 5 · {selectedChest.materialWord}
+                Stufe {selectedChest.order} von {KISTEN_ORDER.length} · {selectedChest.materialWord}
               </p>
               <h1 className="kkp__name">{selectedChest.label}</h1>
               <p className="kkp__character">{selectedChest.character}</p>
@@ -285,6 +358,11 @@ export default function KistenStaffelPhone({
               Offene Chancen
             </h2>
             <KistenProbability chestId={selected} variant="phone" />
+            {keyChest ? (
+              <p className="kkp__chance-note">
+                Dazu garantiert ein mythisches Gericht mit eigener Krone.
+              </p>
+            ) : null}
           </section>
 
           <button
@@ -293,12 +371,20 @@ export default function KistenStaffelPhone({
             disabled={busy || !canAfford}
             onClick={() => void startDraw()}
           >
-            {!canAfford
-              ? `Zu wenig Taler · ${price} nötig`
-              : price === 0
-                ? "Ziehen · Gratis"
-                : `Ziehen · ${price} Taler`}
+            {keyChest
+              ? keys.available > 0
+                ? "Mit Mythic-Schlüssel öffnen"
+                : "Kein Mythic-Schlüssel"
+              : !canAfford
+                ? `Zu wenig Taler · ${price} nötig`
+                : price === 0
+                  ? "Ziehen · Gratis"
+                  : `Ziehen · ${price} Taler`}
           </button>
+
+          <Link className="kkp__chroniklink" href="/chronik">
+            Hauschronik ansehen
+          </Link>
 
           {overview.history.length > 0 ? (
             <section className="kkp__history" aria-labelledby="kkp-history-title">
@@ -314,10 +400,7 @@ export default function KistenStaffelPhone({
                       onClick={() => showHistoryDraw(entry)}
                     >
                       <span className="kkp__historyname">{shortTime(entry.recipe.name)}</span>
-                      <span className="kkp__historymeta">
-                        {CHEST_BY_ID[entry.chestId].label} · {STAGE_BY_ID[entry.stage].word}
-                        {entry.pricePaid === 0 ? " · Gratis" : ` · ${entry.pricePaid} Taler`}
-                      </span>
+                      <span className="kkp__historymeta">{drawMeta(entry)}</span>
                     </button>
                   </li>
                 ))}
@@ -329,6 +412,22 @@ export default function KistenStaffelPhone({
             </p>
           )}
         </>
+      ) : null}
+
+      {phase === "mythic" ? (
+        <div className="kkp__stage kkp__stage--mythic" data-mythic-step="light-strike-unfold" style={MYTHIC_TIMING} onClick={skip}>
+          <p className="kkp__stagekicker">Mythic-Kiste · Licht fährt zurück</p>
+          <div className="kkp__mythicscene">
+            <span className="kkp__mythiclight" aria-hidden />
+            <span className="kkp__mythicstrike" aria-hidden />
+            <ChestArt chestId="mythic" open={false} />
+            <span className="kkp__mythicgold" aria-hidden />
+          </div>
+          <p className="kkp__stagehint">Ein tiefer Schlag. Dann klappt das Gold auf.</p>
+          <button type="button" className="kkp__skip" onClick={(event) => { event.stopPropagation(); skip(); }}>
+            Tippen zum Überspringen
+          </button>
+        </div>
       ) : null}
 
       {animating ? (
@@ -374,15 +473,18 @@ export default function KistenStaffelPhone({
             <button
               type="button"
               className="kk-btn kk-btn--primary kk-btn--phone"
-              disabled={busy || (chestPrice(draw.chestId, overview.freeAlltagUsed) > 0 && overview.balance < chestPrice(draw.chestId, overview.freeAlltagUsed))}
+              disabled={busy || !canOpenChest(draw.chestId, overview.balance, overview.freeAlltagUsed, keys.available)}
               onClick={() => void startDraw(draw.chestId)}
             >
               {(() => {
+                if (chestRequiresKey(draw.chestId)) {
+                  return keys.available > 0 ? "Nochmal · Mythic-Schlüssel" : "Kein Mythic-Schlüssel";
+                }
                 const again = chestPrice(draw.chestId, overview.freeAlltagUsed);
                 if (overview.balance < again) return `Zu wenig Taler für nochmal`;
                 return again === 0
                   ? `Nochmal · Gratis`
-                  : `Nochmal ${CHEST_BY_ID[draw.chestId].label.replace("kiste", "")} · ${again} Taler`;
+                  : `Nochmal ${chestShortLabel(CHEST_BY_ID[draw.chestId].label)} · ${again} Taler`;
               })()}
             </button>
             <button
@@ -395,6 +497,9 @@ export default function KistenStaffelPhone({
             >
               Andere Kiste wählen
             </button>
+            <Link className="kk-btn kk-btn--quiet kk-btn--phone" href="/chronik">
+              Zur Hauschronik
+            </Link>
           </KistenResult>
         </div>
       ) : null}

@@ -30,10 +30,11 @@ export default async function KistenPage() {
       <section className="ess__note" aria-labelledby="kistenstaffel-teaser">
         <p className="ess__kicker">Kistenstaffel</p>
         <h2 className="ess__blocktitle" id="kistenstaffel-teaser">
-          Fünf Kisten von Nachttisch bis Gold.
+          Sieben Kisten von Nachttisch bis Mythic.
         </h2>
         <p>
           Jede Kiste hat ihr eigenes Material, ihren Klang und ihren Zug. Die Chancen stehen offen auf der Karte.
+          Die Mythic-Kiste öffnet sich nur mit einem Mythic-Schlüssel aus einer echten Wochenleistung.
         </p>
         <Link className="ess__action" href="/essen/kisten/staffel">
           Kistenstaffel öffnen

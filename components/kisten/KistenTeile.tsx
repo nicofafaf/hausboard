@@ -7,10 +7,12 @@ import { dishLook } from "@/lib/packs/teller";
 import {
   CHEST_BY_ID,
   HIGHLIGHT_STAGES,
+  prismVariantById,
   probabilityRows,
   type ChestId,
 } from "@/lib/kisten/staffel";
 import type { KistenDrawView } from "@/lib/kisten/store";
+import type { MythicKeyOverview } from "@/lib/mythic/store";
 import { STAGE_BY_ID } from "@/lib/wochenpack/stages";
 
 export function SoundSymbol({ on }: { on: boolean }) {
@@ -80,6 +82,61 @@ export function KistenProbability({
   );
 }
 
+/** Schlüsselstand und Bedingungen im Konto: ehrlich offen, wenn Daten fehlen. */
+export function KontoPanel({
+  keys,
+  variant,
+}: {
+  keys: MythicKeyOverview;
+  variant: "phone" | "tv";
+}) {
+  return (
+    <section className={`kk-konto kk-konto--${variant}`} aria-label="Mythic-Schlüsselstand">
+      <p className="kk-konto__count">
+        Mythic-Schlüssel: <strong>{keys.available}</strong>
+        {keys.used > 0 ? <span> · {keys.used} verbraucht</span> : null}
+      </p>
+      <ul className="kk-konto__list">
+        <li>
+          <span className="kk-konto__label">Woche {keys.weekShare.weekKey}</span>
+          <span className={`kk-konto__state is-${keys.weekShare.state}`}>
+            {keys.weekShare.sentence}
+          </span>
+        </li>
+        <li>
+          <span className="kk-konto__label">Wochenpokal</span>
+          <span className="kk-konto__state is-offen">{keys.weekTrophy.sentence}</span>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
+/** Krone für das mythische Gericht: ruhiges Messing, keine Emojis. */
+export function MythicCrown({ size = 44 }: { size?: number }) {
+  return (
+    <svg
+      className="kk-crown"
+      viewBox="0 0 64 44"
+      width={size}
+      height={Math.round((size * 44) / 64)}
+      aria-hidden
+    >
+      <path
+        d="M6 34 L10 12 L22 23 L32 7 L42 23 L54 12 L58 34 Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinejoin="round"
+      />
+      <path d="M8 39 H56" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="10" cy="11" r="2.4" fill="currentColor" />
+      <circle cx="32" cy="6" r="2.6" fill="currentColor" />
+      <circle cx="54" cy="11" r="2.4" fill="currentColor" />
+    </svg>
+  );
+}
+
 function formatEuro(cents: number | null): string {
   if (cents === null) return "Kosten offen";
   return `${(cents / 100).toFixed(2).replace(".", ",")} €`;
@@ -98,6 +155,7 @@ export function KistenResult({
   const chest = CHEST_BY_ID[draw.chestId];
   const stage = STAGE_BY_ID[draw.stage];
   const highlight = HIGHLIGHT_STAGES.includes(draw.stage);
+  const prism = prismVariantById(draw.variant);
   const look = useMemo(
     () =>
       dishLook({
@@ -168,10 +226,34 @@ export function KistenResult({
           {" · "}
           {formatEuro(draw.recipe.costCents)}
           {" · "}
-          {draw.pricePaid === 0 ? "Gratis-Zug" : `${draw.pricePaid} Taler`}
+          {draw.chestId === "mythic"
+            ? "Mit Mythic-Schlüssel"
+            : draw.pricePaid === 0
+              ? "Gratis-Zug"
+              : `${draw.pricePaid} Taler`}
           {" · "}
           {chest.materialWord}
         </p>
+        {prism ? (
+          <p className="kk-result__variant" data-variant={prism.id}>
+            <span className="kk-result__swatch" style={{ background: prism.tint }} aria-hidden />
+            Farbvariante: {prism.label}
+          </p>
+        ) : null}
+        {draw.mythic ? (
+          <section className="kk-mythic" aria-label="Mythisches Gericht">
+            <span className="kk-mythic__glow" aria-hidden />
+            <MythicCrown size={variant === "tv" ? 72 : 52} />
+            <div className="kk-mythic__text">
+              <p className="kk-mythic__kicker">Mythic</p>
+              <h3 className="kk-mythic__name">{draw.mythic.name}</h3>
+              <p className="kk-mythic__meta">
+                Mythisches Gericht mit eigener Krone
+                {draw.personName ? ` · gezogen von ${draw.personName}` : ""}
+              </p>
+            </div>
+          </section>
+        ) : null}
       </header>
 
       <div className="kk-result__dish">

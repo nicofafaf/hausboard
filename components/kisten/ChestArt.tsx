@@ -29,8 +29,27 @@ export default function ChestArt({
           <stop offset="45%" stopColor="#c9a227" stopOpacity="0.22" />
           <stop offset="100%" stopColor="#0b0d10" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={`${uid}-prism`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#d7a394" />
+          <stop offset="25%" stopColor="#d4bd86" />
+          <stop offset="50%" stopColor="#9db08d" />
+          <stop offset="75%" stopColor="#9db6c8" />
+          <stop offset="100%" stopColor="#b0a2c4" />
+        </linearGradient>
         <linearGradient id={`${uid}-body`} x1="0" y1="0" x2="0" y2="1">
-          {chestId === "gold" ? (
+          {chestId === "mythic" ? (
+            <>
+              <stop offset="0%" stopColor="#25282d" />
+              <stop offset="45%" stopColor="#14161a" />
+              <stop offset="100%" stopColor="#07080a" />
+            </>
+          ) : chestId === "regenbogen" ? (
+            <>
+              <stop offset="0%" stopColor="#d8b750" />
+              <stop offset="45%" stopColor="#a8862a" />
+              <stop offset="100%" stopColor="#5f4a13" />
+            </>
+          ) : chestId === "gold" ? (
             <>
               <stop offset="0%" stopColor="#e6c55a" />
               <stop offset="38%" stopColor="#c9a227" />
@@ -51,7 +70,19 @@ export default function ChestArt({
           )}
         </linearGradient>
         <linearGradient id={`${uid}-lid`} x1="0" y1="0" x2="1" y2="1">
-          {chestId === "gold" ? (
+          {chestId === "mythic" ? (
+            <>
+              <stop offset="0%" stopColor="#33373d" />
+              <stop offset="50%" stopColor="#15171b" />
+              <stop offset="100%" stopColor="#08090b" />
+            </>
+          ) : chestId === "regenbogen" ? (
+            <>
+              <stop offset="0%" stopColor="#f0d98d" />
+              <stop offset="40%" stopColor="#d2ae44" />
+              <stop offset="100%" stopColor="#7d631d" />
+            </>
+          ) : chestId === "gold" ? (
             <>
               <stop offset="0%" stopColor="#f6e3a1" />
               <stop offset="35%" stopColor="#d8b542" />
@@ -169,6 +200,65 @@ export default function ChestArt({
             <path d="M 74 120 H 246" stroke="#fff4c9" strokeWidth="1.6" opacity="0.45" />
             <path d="M 160 84 L 176 100 L 160 116 L 144 100 Z" fill="#fff4c9" opacity="0.75" />
             <path d="M 30 128 H 290" stroke="#6b5212" strokeWidth="4" opacity="0.65" />
+          </g>
+        </g>
+      ) : null}
+
+      {chestId === "regenbogen" ? (
+        <g>
+          <g className="chestart__body">
+            <rect x="48" y="134" width="224" height="86" rx="12" fill={`url(#${uid}-body)`} stroke="#e6c55a" strokeWidth="2" />
+            <path d="M 60 148 H 260" stroke="#f6e3a1" strokeWidth="1.4" opacity="0.5" />
+            <rect x="70" y="160" width="180" height="38" rx="8" fill="none" stroke="#f2efe9" strokeOpacity="0.22" strokeWidth="1.2" />
+            <rect x="144" y="160" width="32" height="38" rx="6" fill="#f6e3a1" stroke="#8a6a17" strokeWidth="1.5" />
+            <path d="M 50 140 L 60 214 M 270 140 L 260 214" stroke={`url(#${uid}-prism)`} strokeWidth="2.4" opacity="0.55" />
+            <path d="M 54 214 H 266" stroke={`url(#${uid}-prism)`} strokeWidth="2" opacity="0.5" />
+          </g>
+          <g className="chestart__lid">
+            <path d="M 42 104 Q 48 88 66 88 L 254 88 Q 272 88 278 104 L 284 134 L 36 134 Z" fill={`url(#${uid}-lid)`} stroke="#f0d98d" strokeWidth="2" />
+            <path d="M 46 100 Q 160 84 274 100" fill="none" stroke={`url(#${uid}-prism)`} strokeWidth="2.2" opacity="0.55" />
+            <path d="M 62 124 H 258" stroke="#fff4c9" strokeWidth="1.4" opacity="0.4" />
+            <path d="M 160 92 L 174 106 L 160 120 L 146 106 Z" fill="#f6e3a1" opacity="0.8" />
+            <path d="M 36 130 L 52 104" stroke={`url(#${uid}-prism)`} strokeWidth="2.4" opacity="0.7" />
+            <path d="M 284 130 L 268 104" stroke={`url(#${uid}-prism)`} strokeWidth="2.4" opacity="0.7" />
+          </g>
+          <g className="chestart__prismdust" aria-hidden>
+            <circle cx="64" cy="76" r="2.6" fill="#d7a394" opacity="0.55" />
+            <circle cx="92" cy="48" r="1.8" fill="#d4bd86" opacity="0.5" />
+            <circle cx="236" cy="52" r="2.2" fill="#9db6c8" opacity="0.5" />
+            <circle cx="264" cy="78" r="1.8" fill="#9db08d" opacity="0.5" />
+            <circle cx="156" cy="40" r="1.6" fill="#b0a2c4" opacity="0.4" />
+          </g>
+        </g>
+      ) : null}
+
+      {chestId === "mythic" ? (
+        <g>
+          <defs>
+            <radialGradient id={`${uid}-kern`} cx="50%" cy="40%" r="65%">
+              <stop offset="0%" stopColor="#3a3d44" />
+              <stop offset="55%" stopColor="#121418" />
+              <stop offset="100%" stopColor="#050607" />
+            </radialGradient>
+          </defs>
+          <g className="chestart__body">
+            <path d="M 44 138 L 276 138 L 268 220 Q 266 226 258 226 L 62 226 Q 54 226 52 220 Z" fill={`url(#${uid}-body)`} stroke="#c9a227" strokeWidth="2.6" />
+            <path d="M 52 150 H 268" stroke="#c9a227" strokeWidth="1.6" opacity="0.55" />
+            <rect x="138" y="160" width="44" height="46" rx="7" fill="#0a0b0d" stroke="#c9a227" strokeWidth="2.2" />
+            <path d="M 160 168 L 172 183 L 160 198 L 148 183 Z" fill="none" stroke="#c9a227" strokeWidth="2" />
+            <circle cx="160" cy="183" r="4" fill="#f2efe9" opacity="0.75" />
+            <path d="M 60 144 L 72 222 M 260 144 L 248 222" stroke="#c9a227" strokeWidth="2" opacity="0.35" />
+          </g>
+          <g className="chestart__lid">
+            <path d="M 36 100 Q 42 84 62 84 L 258 84 Q 278 84 284 100 L 292 136 L 28 136 Z" fill={`url(#${uid}-lid)`} stroke="#c9a227" strokeWidth="2.6" />
+            <path d="M 50 98 Q 160 82 270 98" fill="none" stroke="#c9a227" strokeWidth="1.6" opacity="0.6" />
+            <path d="M 30 130 H 290" stroke="#c9a227" strokeWidth="3" opacity="0.85" />
+            <path d="M 160 86 L 184 108 L 160 130 L 136 108 Z" fill="#0b0d10" stroke="#f2efe9" strokeWidth="1.8" opacity="0.9" />
+            <circle cx="160" cy="108" r="5" fill="#c9a227" />
+          </g>
+          <g className="chestart__dust" aria-hidden>
+            <circle cx="84" cy="54" r="1.8" fill="#c9a227" opacity="0.45" />
+            <circle cx="246" cy="66" r="1.6" fill="#f2efe9" opacity="0.35" />
           </g>
         </g>
       ) : null}

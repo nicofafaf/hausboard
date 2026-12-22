@@ -1,0 +1,101 @@
+/* Hauschronik am Handy: ruhig, Messing und warmes Licht, Text >= 18 px,
+   Tasten >= 56 px. Die Hülle der Essensseite wird hier auf dieselben Maße
+   gehoben wie die Kistenstaffel. */
+
+body:has(.chronikpage) .ess__back,
+body:has(.chronikpage) .ess__kicker,
+body:has(.chronikpage) .ess__week,
+body:has(.chronikpage) .ess__sentence,
+body:has(.chronikpage) .ess__action,
+body:has(.chronikpage) .bottomnav__item span {
+  font-size: 18px;
+}
+
+body:has(.chronikpage) .ess__back,
+body:has(.chronikpage) .ess__action {
+  min-height: 56px;
+}
+
+body:has(.chronikpage) .bottomnav__item {
+  min-height: 56px;
+}
+
+.chronikpage {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  color: #f2efe9;
+}
+
+.chronik__empty {
+  margin: 0;
+  padding: 18px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  background: #12161b;
+  font-size: 18px;
+  line-height: 1.45;
+  color: #f2efe9;
+}
+
+.chronik__list {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chronik__entry {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(201, 162, 39, 0.42);
+  background:
+    radial-gradient(120% 120% at 10% 0%, rgba(242, 239, 233, 0.08), transparent 55%),
+    linear-gradient(180deg, #14181d, #0d1013);
+}
+
+.chronik__when,
+.chronik__who,
+.chronik__meta {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+  color: #9aa3ad;
+}
+
+.chronik__who {
+  color: #f2efe9;
+}
+
+.chronik__dish {
+  margin: 0;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 24px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  color: #f6ecd0;
+}
+
+.chronik__meta {
+  color: #e6c55a;
+}
+
+.chronik__tvlink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  background: #14181d;
+  color: #f2efe9;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+}

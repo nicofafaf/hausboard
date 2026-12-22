@@ -19,10 +19,15 @@ import {
 } from "../wochenpack/stages";
 import { fitRecipe, hasLeftoverMatch, type FoodPerson } from "../wochenpack/preferences";
 
+/** Die fünf unteren Stufen; bleibt unverändert für bestehende Regeln und Tests. */
 export const CHEST_ORDER = ["nachttisch", "alltag", "feierabend", "festtag", "gold"] as const;
-export type ChestId = (typeof CHEST_ORDER)[number];
+/** Die zwei oberen Stufen: Regenbogen-Kiste und Mythic-Kiste. */
+export const MYTHIC_CHEST_IDS = ["regenbogen", "mythic"] as const;
+/** Alle sieben Kisten in fester Reihenfolge für Auswahl und Anzeige. */
+export const KISTEN_ORDER = [...CHEST_ORDER, ...MYTHIC_CHEST_IDS] as const;
+export type ChestId = (typeof KISTEN_ORDER)[number];
 
-export type ChestMaterial = "matt" | "messing" | "poliert";
+export type ChestMaterial = "matt" | "messing" | "poliert" | "prisma" | "kern";
 
 export interface ChestDefinition {
   id: ChestId;
@@ -44,6 +49,8 @@ export interface ChestDefinition {
   highlightWord: "sehr selten" | "selten" | "mittel" | "hoch" | "sehr hoch";
   /** Anteile in Prozent, in der Reihenfolge von STAGE_ORDER. Summe 100. */
   weights: readonly [number, number, number, number, number];
+  /** true: nicht mit Talern kaufbar, nur mit Mythic-Schlüssel. */
+  keyOnly?: boolean;
 }
 
 export const CHESTS: readonly ChestDefinition[] = [
@@ -119,14 +126,95 @@ export const CHESTS: readonly ChestDefinition[] = [
   },
 ];
 
+/** Die oberen zwei Stufen: Regenbogen-Kiste und Mythic-Kiste. */
+export const UPPER_CHESTS: readonly ChestDefinition[] = [
+  {
+    id: "regenbogen",
+    order: 6,
+    label: "Regenbogen-Kiste",
+    price: 250,
+    freePerWeek: false,
+    followPrice: null,
+    character: "Festessen, Goldstücke und seltene Gerichte mit Prismenschimmer.",
+    target: "Festessen, Goldstücke und Prismenschimmer",
+    material: "prisma",
+    materialWord: "Messing mit Prismenkante",
+    highlightWord: "sehr hoch",
+    weights: [0, 2, 8, 50, 40],
+  },
+  {
+    id: "mythic",
+    order: 7,
+    label: "Mythic-Kiste",
+    price: 0,
+    freePerWeek: false,
+    followPrice: null,
+    character: "Garantiert Festessen oder Goldstück, dazu ein mythisches Gericht mit eigener Krone.",
+    target: "Mythisches Gericht mit eigener Krone",
+    material: "kern",
+    materialWord: "Schwarzer Kern mit Messingkante",
+    highlightWord: "sehr hoch",
+    weights: [0, 0, 0, 55, 45],
+    keyOnly: true,
+  },
+];
+
+/** Alle sieben Kisten. */
+export const ALL_CHESTS: readonly ChestDefinition[] = [...CHESTS, ...UPPER_CHESTS];
+
 export const CHEST_BY_ID = Object.fromEntries(
-  CHESTS.map((chest) => [chest.id, chest]),
+  ALL_CHESTS.map((chest) => [chest.id, chest]),
 ) as Record<ChestId, ChestDefinition>;
 
 export const HIGHLIGHT_STAGES: readonly StageId[] = ["festessen", "gold"];
 
 export function isChestId(value: unknown): value is ChestId {
-  return typeof value === "string" && (CHEST_ORDER as readonly string[]).includes(value);
+  return typeof value === "string" && (KISTEN_ORDER as readonly string[]).includes(value);
+}
+
+/** Die Mythic-Kiste lässt sich nicht mit Talern kaufen, nur mit einem Schlüssel. */
+export function chestRequiresKey(chestId: ChestId): boolean {
+  return CHEST_BY_ID[chestId].keyOnly === true;
+}
+
+/** Kann diese Kiste mit dem aktuellen Stand geöffnet werden? */
+export function canOpenChest(
+  chestId: ChestId,
+  balance: number,
+  freeAlltagUsed: boolean,
+  keysAvailable: number,
+): boolean {
+  if (chestRequiresKey(chestId)) return keysAvailable > 0;
+  const price = chestPrice(chestId, freeAlltagUsed);
+  return price === 0 || balance >= price;
+}
+
+// --- Farbvarianten der Regenbogen-Kiste (feiner Lichtbruch, keine grelle Farbe) ---
+
+export interface PrismVariant {
+  id: string;
+  label: string;
+  /** Gedeckter Farbton nur für den feinen Lichtbruch. */
+  tint: string;
+}
+
+export const PRISM_VARIANTS: readonly PrismVariant[] = [
+  { id: "morgenrot", label: "Morgenrot", tint: "#d7a394" },
+  { id: "himmel", label: "Himmelblau", tint: "#9db6c8" },
+  { id: "moos", label: "Moosgrün", tint: "#9db08d" },
+  { id: "flieder", label: "Flieder", tint: "#b0a2c4" },
+  { id: "bernstein", label: "Bernstein", tint: "#d4bd86" },
+  { id: "meer", label: "Meergrün", tint: "#8fb4ad" },
+];
+
+export function pickPrismVariant(random: () => number = Math.random): PrismVariant {
+  const index = Math.min(PRISM_VARIANTS.length - 1, Math.floor(random() * PRISM_VARIANTS.length));
+  return PRISM_VARIANTS[Math.max(0, index)];
+}
+
+export function prismVariantById(id: string | null | undefined): PrismVariant | null {
+  if (!id) return null;
+  return PRISM_VARIANTS.find((variant) => variant.id === id) ?? null;
 }
 
 /** Anteil eines Highlights (Festessen oder Goldstück) in Prozent. */
@@ -148,6 +236,7 @@ export function chestPrice(chestId: ChestId, freeAlltagUsedThisWeek: boolean): n
 
 export function priceLabel(chestId: ChestId, freeAlltagUsedThisWeek = false): string {
   const chest = CHEST_BY_ID[chestId];
+  if (chest.keyOnly) return "Nur mit Mythic-Schlüssel";
   if (chest.freePerWeek) {
     return freeAlltagUsedThisWeek ? `${chest.followPrice} Taler` : `Gratis · danach ${chest.followPrice} Taler`;
   }
@@ -176,6 +265,20 @@ export function reelDurationFor(stage: StageId): number {
 /** Gesamtdauer eines Zugs vom Tipp bis zum Ergebnis. */
 export function drawDurationFor(stage: StageId): number {
   return OPEN_MS + REEL_DURATION_MS[stage] + STOP_HOLD_MS;
+}
+
+/**
+ * Eigene Bühne der Mythic-Kiste: Licht fährt zurück, ein tiefer Schlag,
+ * dann klappt das Gold auf. Gesamt 6,5 s (Soll 6–8 s). Ein Tipp überspringt,
+ * bei „Bewegung reduzieren“ steht das Ergebnis sofort.
+ */
+export const MYTHIC_LIGHT_BACK_MS = 1500;
+export const MYTHIC_STRIKE_MS = 1000;
+export const MYTHIC_UNFOLD_MS = 4000;
+export const MYTHIC_DRAW_MS = MYTHIC_LIGHT_BACK_MS + MYTHIC_STRIKE_MS + MYTHIC_UNFOLD_MS;
+
+export function mythicDurationFor(): number {
+  return MYTHIC_DRAW_MS;
 }
 
 /** Seltene Treffer: Band wird langsamer, Ton tiefer, Bild dunkler. */
@@ -313,6 +416,51 @@ export const CHEST_SOUNDS: Record<ChestId, ChestSoundSet> = {
       ],
     },
   },
+  // Regenbogen-Kiste: feiner, klarer Lichtbruch aus weichen Tönen.
+  regenbogen: {
+    open: {
+      type: "sine",
+      gain: 0.055,
+      notes: [
+        { freq: 523.25, at: 0, ms: 180 },
+        { freq: 659.25, at: 0.14, ms: 220 },
+        { freq: 783.99, at: 0.3, ms: 340 },
+      ],
+    },
+    stop: {
+      type: "sine",
+      gain: 0.055,
+      notes: [
+        { freq: 523.25, at: 0, ms: 180 },
+        { freq: 659.25, at: 0.14, ms: 220 },
+        { freq: 783.99, at: 0.3, ms: 360 },
+        { freq: 1046.5, at: 0.5, ms: 620 },
+      ],
+    },
+  },
+  // Mythic-Kiste: tiefer Schlag, danach klappt das Gold auf.
+  mythic: {
+    open: {
+      type: "sine",
+      gain: 0.07,
+      notes: [
+        { freq: 49, at: 0.05, ms: 420 },
+        { freq: 73.42, at: 0.28, ms: 520 },
+        { freq: 146.83, at: 0.55, ms: 600 },
+      ],
+    },
+    stop: {
+      type: "sine",
+      gain: 0.07,
+      notes: [
+        { freq: 49, at: 0, ms: 520 },
+        { freq: 98, at: 0.3, ms: 620 },
+        { freq: 293.66, at: 0.7, ms: 700 },
+        { freq: 440, at: 1.05, ms: 780 },
+        { freq: 659.25, at: 1.45, ms: 1200 },
+      ],
+    },
+  },
 };
 
 export function chestSoundLengthMs(sound: ChestSound): number {
@@ -325,6 +473,7 @@ export interface KistenDrawOptions {
   people?: readonly FoodPerson[];
   historyIds?: readonly string[];
   skipIds?: readonly string[];
+  leftovers?: readonly string[];
 }
 
 export interface KistenDrawn {
@@ -364,7 +513,7 @@ export function drawKistenDish(
   const skip = new Set(options.skipIds ?? []);
   const history = new Set(options.historyIds ?? []);
   const people = options.people ?? [];
-  const leftovers = (options as { leftovers?: readonly string[] }).leftovers ?? [];
+  const leftovers = options.leftovers ?? [];
 
   type Entry = { recipe: DrawRecipe; fit: ReturnType<typeof fitRecipe>; fresh: boolean; liked: boolean };
   const pools = new Map<StageId, Entry[]>();
@@ -426,6 +575,66 @@ export function drawKistenDish(
   if (!recipe) throw new Error("Zu wenige passende Gerichte.");
   const fit = fitRecipe((recipe.ingredients ?? []).map((entry) => entry.name), people);
   return { recipe, stage, fitNote: fit.note };
+}
+
+/**
+ * Zieht das mythische Gericht zur Mythic-Kiste: ein Gericht der höchsten
+ * Stufe (Goldstück), sonst die höchste vorhandene Stufe. Allergien sperren
+ * hart, frische Gerichte kommen zuerst. Reine Regel, keine Erfindung.
+ */
+export function drawMythicDish(
+  recipes: readonly DrawRecipe[],
+  random: () => number = Math.random,
+  options: KistenDrawOptions = {},
+): KistenDrawn {
+  const skip = new Set(options.skipIds ?? []);
+  const history = new Set(options.historyIds ?? []);
+  const people = options.people ?? [];
+  const leftovers = options.leftovers ?? [];
+
+  const pools = new Map<StageId, { recipe: DrawRecipe; fresh: boolean; liked: boolean }[]>();
+  for (const stage of STAGE_ORDER) pools.set(stage, []);
+  for (const recipe of recipes) {
+    if (skip.has(recipe.id)) continue;
+    const fit =
+      people.length === 0
+        ? { allergyHits: [] as string[], dislikePersons: [] as string[] }
+        : fitRecipe((recipe.ingredients ?? []).map((entry) => entry.name), people);
+    if (fit.allergyHits.length > 0) continue;
+    const stage = classifyStage(recipe);
+    pools.get(stage)!.push({
+      recipe,
+      fresh: !history.has(recipe.id),
+      liked: fit.dislikePersons.length < 2,
+    });
+  }
+  for (const stage of [...STAGE_ORDER].reverse()) {
+    const entries = pools.get(stage)!;
+    if (entries.length === 0) continue;
+    const tiers = [
+      entries.filter((entry) => entry.fresh && entry.liked),
+      entries.filter((entry) => entry.fresh),
+      entries.filter((entry) => entry.liked),
+      entries,
+    ];
+    for (const tier of tiers) {
+      if (tier.length === 0) continue;
+      const weights = tier.map((entry) =>
+        leftovers.length > 0 && hasLeftoverMatch(entry.recipe, leftovers) ? 4 : 1,
+      );
+      const total = weights.reduce((sum, value) => sum + value, 0);
+      let roll = random() * total;
+      let index = 0;
+      for (; index < tier.length - 1; index += 1) {
+        roll -= weights[index];
+        if (roll < 0) break;
+      }
+      const recipe = tier[index].recipe;
+      const fit = fitRecipe((recipe.ingredients ?? []).map((entry) => entry.name), people);
+      return { recipe, stage, fitNote: fit.note };
+    }
+  }
+  throw new Error("Zu wenige passende Gerichte.");
 }
 
 function shuffle<T>(values: readonly T[], random: () => number): T[] {

@@ -5,6 +5,7 @@ import { publishChange } from "@/lib/events";
 import { isChestId } from "@/lib/kisten/staffel";
 import { reelForKistenDraw } from "@/lib/kisten/reel";
 import { KistenError, drawFromChest, loadKistenOverview } from "@/lib/kisten/store";
+import { loadMythicKeyOverview } from "@/lib/mythic/store";
 import type { ReelEntry } from "@/lib/wochenpack/stages";
 
 export const dynamic = "force-dynamic";
@@ -62,19 +63,22 @@ export async function POST(request: NextRequest) {
   try {
     const result = await drawFromChest({ chestId: raw, personId: viewer.personId });
     publishChange();
+    const mythicKeys = await loadMythicKeyOverview().catch(() => undefined);
     const reel = await reelForKistenDraw(result.draw).catch(() => null);
     return NextResponse.json(
       {
         draw: result.draw,
         balance: result.balance,
         freeAlltagUsed: result.freeAlltagUsed,
+        mythicKeys,
         reel,
       },
       { headers: noStore },
     );
   } catch (error) {
     if (error instanceof KistenError) {
-      const status = error.code === "taler" ? 402 : error.code === "chest" ? 400 : 409;
+      const status =
+        error.code === "taler" ? 402 : error.code === "chest" ? 400 : error.code === "key" ? 409 : 409;
       return NextResponse.json({ error: error.message, code: error.code }, { status, headers: noStore });
     }
     return NextResponse.json(

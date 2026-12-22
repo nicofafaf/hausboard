@@ -5,11 +5,16 @@ import { classifyStage, STAGE_ORDER, type DrawRecipe, type StageId } from "../wo
 import {
   CHEST_BY_ID,
   chestPrice,
+  chestRequiresKey,
   drawKistenDish,
+  drawMythicDish,
   isChestId,
+  pickPrismVariant,
   type ChestId,
   type KistenDrawn,
 } from "./staffel";
+import { loadMythicKeyOverview, type MythicKeyOverview } from "../mythic/store";
+import { WEEK_TROPHY_STATUS, type WeekShareStatus } from "../mythic/schluss";
 
 export interface KistenIngredientView {
   name: string;
@@ -31,6 +36,9 @@ export interface KistenDrawView {
   chestId: ChestId;
   stage: StageId;
   pricePaid: number;
+  variant: string | null;
+  mythic: KistenRecipeView | null;
+  personName: string | null;
   weekKey: string;
   drawnAt: string;
   recipe: KistenRecipeView;
@@ -42,11 +50,13 @@ export interface KistenOverview {
   freeAlltagUsed: boolean;
   latest: KistenDrawView | null;
   history: KistenDrawView[];
+  /** Mythic-Schlüsselstand; fällt bei fehlender Datenquelle auf offen zurück. */
+  mythicKeys: MythicKeyOverview;
 }
 
 export class KistenError extends Error {
   constructor(
-    public readonly code: "chest" | "taler" | "recipes",
+    public readonly code: "chest" | "taler" | "recipes" | "key",
     message: string,
   ) {
     super(message);
@@ -68,12 +78,23 @@ const RECIPE_SELECT = {
   },
 };
 
+const RECIPE_INCLUDE = {
+  ingredients: { orderBy: { sortOrder: "asc" as const } },
+};
+
 const DRAW_INCLUDE = {
-  recipe: {
-    include: {
-      ingredients: { orderBy: { sortOrder: "asc" as const } },
-    },
-  },
+  recipe: { include: RECIPE_INCLUDE },
+  mythicRecipe: { include: RECIPE_INCLUDE },
+};
+
+type RecipeRow = {
+  id: string;
+  name: string;
+  group: string;
+  timeMinutes: number | null;
+  costCents: number | null;
+  tags: string;
+  ingredients: { name: string; quantityText?: string | null; amount?: number | null; unit?: string | null }[];
 };
 
 type DrawRow = {
@@ -81,17 +102,12 @@ type DrawRow = {
   chestId: string;
   stage: string;
   pricePaid: number;
+  variant?: string | null;
   weekKey: string;
   drawnAt: Date;
-  recipe: {
-    id: string;
-    name: string;
-    group: string;
-    timeMinutes: number | null;
-    costCents: number | null;
-    tags: string;
-    ingredients: { name: string; quantityText?: string | null; amount?: number | null; unit?: string | null }[];
-  };
+  drawnByPersonId?: string | null;
+  recipe: RecipeRow;
+  mythicRecipe?: RecipeRow | null;
 };
 
 function stageOf(value: string): StageId {
@@ -106,33 +122,66 @@ function quantityOf(ingredient: { name: string; quantityText?: string | null; am
   return null;
 }
 
-function toView(row: DrawRow): KistenDrawView {
+function toRecipeView(recipe: RecipeRow): KistenRecipeView {
+  return {
+    id: recipe.id,
+    name: recipe.name,
+    group: recipe.group,
+    timeMinutes: recipe.timeMinutes,
+    costCents: recipe.costCents,
+    tags: recipe.tags,
+    ingredients: recipe.ingredients.map((ingredient) => ({
+      name: ingredient.name,
+      quantity: quantityOf(ingredient),
+    })),
+  };
+}
+
+function personNameOf(personId: string | null | undefined, names?: Map<string, string>): string | null {
+  if (!personId) return null;
+  const known = names?.get(personId);
+  if (known) return known;
+  return personId.startsWith("tv:") ? "TV" : null;
+}
+
+function toView(row: DrawRow, names?: Map<string, string>): KistenDrawView {
   return {
     id: row.id,
     chestId: isChestId(row.chestId) ? row.chestId : "alltag",
     stage: stageOf(row.stage),
     pricePaid: row.pricePaid,
+    variant: row.variant ?? null,
+    mythic: row.mythicRecipe ? toRecipeView(row.mythicRecipe) : null,
+    personName: personNameOf(row.drawnByPersonId, names),
     weekKey: row.weekKey,
     drawnAt: row.drawnAt.toISOString(),
-    recipe: {
-      id: row.recipe.id,
-      name: row.recipe.name,
-      group: row.recipe.group,
-      timeMinutes: row.recipe.timeMinutes,
-      costCents: row.recipe.costCents,
-      tags: row.recipe.tags,
-      ingredients: row.recipe.ingredients.map((ingredient) => ({
-        name: ingredient.name,
-        quantity: quantityOf(ingredient),
-      })),
-    },
+    recipe: toRecipeView(row.recipe),
   };
 }
 
 export const KISTEN_HISTORY_LIMIT = 20;
 
+function emptyMythicKeys(weekKey: string): MythicKeyOverview {
+  const openShare: WeekShareStatus = {
+    weekKey,
+    state: "offen",
+    granted: false,
+    sentence: "Offen: Schlüsselstand nicht erreichbar.",
+    residents: [],
+    missing: ["Schlüsselstand nicht erreichbar"],
+  };
+  return {
+    available: 0,
+    used: 0,
+    keys: [],
+    weekShare: openShare,
+    weekTrophy: WEEK_TROPHY_STATUS,
+  };
+}
+
 export async function loadKistenOverview(weekKey: string = weekKeyOf(todayKey())): Promise<KistenOverview> {
-  const [account, freeCount, rows] = await Promise.all([
+  const mythicKeysPromise = loadMythicKeyOverview().catch(() => emptyMythicKeys(weekKey));
+  const [account, freeCount, rows, mythicKeys, people] = await Promise.all([
     prisma.talerAccount.findUnique({ where: { id: "haushalt" } }),
     prisma.kistenDraw.count({ where: { chestId: "alltag", pricePaid: 0, weekKey } }),
     prisma.kistenDraw.findMany({
@@ -140,26 +189,36 @@ export async function loadKistenOverview(weekKey: string = weekKeyOf(todayKey())
       take: KISTEN_HISTORY_LIMIT,
       include: DRAW_INCLUDE,
     }),
+    mythicKeysPromise,
+    prisma.person.findMany({ select: { id: true, name: true } }).catch(() => [] as { id: string; name: string }[]),
   ]);
-  const history = rows.map((row) => toView(row as DrawRow));
+  const names = new Map(people.map((person) => [person.id, person.name]));
+  const history = rows.map((row) => toView(row as DrawRow, names));
   return {
     balance: account?.balance ?? 0,
     weekKey,
     freeAlltagUsed: freeCount > 0,
     latest: history[0] ?? null,
     history,
+    mythicKeys,
   };
 }
 
 export async function getKistenDraw(id: string): Promise<KistenDrawView | null> {
   const row = await prisma.kistenDraw.findUnique({ where: { id }, include: DRAW_INCLUDE });
-  return row ? toView(row as DrawRow) : null;
+  if (!row) return null;
+  const people = await prisma.person.findMany({ select: { id: true, name: true } }).catch(() => [] as { id: string; name: string }[]);
+  return toView(row as DrawRow, new Map(people.map((person) => [person.id, person.name])));
 }
 
 /**
  * Zieht genau ein Gericht aus einer Kiste und bucht den Preis ab.
  * Alles, was Taler kostet, wird in derselben Transaktion geprüft und gebucht;
- * die Gratis-Alltagskiste zählt nur einmal pro Kalenderwoche.
+ * die Gratis-Alltagskiste zählt nur einmal pro Kalenderwoche. Die
+ * Regenbogen-Kiste bekommt eine Farbvariante. Die Mythic-Kiste kostet keine
+ * Taler, verbraucht einen Mythic-Schlüssel und zieht garantiert Festessen
+ * oder Goldstück plus ein mythisches Gericht mit eigener Krone; jeder solche
+ * Zug kommt in die Hauschronik.
  */
 export async function drawFromChest(input: {
   chestId: ChestId;
@@ -170,6 +229,7 @@ export async function drawFromChest(input: {
   if (!isChestId(input.chestId)) throw new KistenError("chest", "Unbekannte Kiste.");
   const chest = CHEST_BY_ID[input.chestId];
   const weekKey = input.weekKey ?? weekKeyOf(todayKey());
+  const keyChest = chestRequiresKey(input.chestId);
 
   const [recipeRows, people, recentRows] = await Promise.all([
     prisma.recipe.findMany({ select: RECIPE_SELECT }),
@@ -204,16 +264,89 @@ export async function drawFromChest(input: {
     ingredients: row.ingredients.map((ingredient) => ({ name: ingredient.name })),
   }));
 
+  const historyIds = recentRows.map((row) => row.recipeId);
   let drawn: KistenDrawn;
+  let mythicDrawn: KistenDrawn | null = null;
   try {
     drawn = drawKistenDish(recipes, input.chestId, input.random, {
       people,
-      historyIds: recentRows.map((row) => row.recipeId),
+      historyIds,
     });
+    if (keyChest) {
+      mythicDrawn = drawMythicDish(recipes, input.random, {
+        people,
+        historyIds,
+        skipIds: [drawn.recipe.id],
+      });
+    }
   } catch {
     throw new KistenError("recipes", "Kein passendes Gericht in dieser Kiste.");
   }
+  const variant =
+    input.chestId === "regenbogen" ? pickPrismVariant(input.random).id : null;
+
   const result = await prisma.$transaction(async (tx) => {
+    if (keyChest) {
+      const key = await tx.mythicKey.findFirst({
+        where: { usedAt: null },
+        orderBy: { grantedAt: "asc" },
+      });
+      if (!key) {
+        throw new KistenError(
+          "key",
+          "Kein Mythic-Schlüssel. Der Schlüssel kommt aus einer Woche, in der alle drei ihren Anteil geschafft haben.",
+        );
+      }
+      const created = await tx.kistenDraw.create({
+        data: {
+          chestId: input.chestId,
+          recipeId: drawn.recipe.id,
+          mythicRecipeId: mythicDrawn?.recipe.id ?? null,
+          stage: drawn.stage,
+          pricePaid: 0,
+          variant: null,
+          weekKey,
+          drawnByPersonId: input.personId,
+        },
+        include: DRAW_INCLUDE,
+      });
+      await tx.mythicKey.update({
+        where: { id: key.id },
+        data: { usedAt: created.drawnAt, usedOnDrawId: created.id },
+      });
+      const person = input.personId
+        ? await tx.person.findUnique({
+            where: { id: input.personId },
+            select: { name: true },
+          })
+        : null;
+      const personName =
+        person?.name ??
+        (input.personId?.startsWith("tv:") ? "TV" : "Haushalt");
+      if (mythicDrawn) {
+        await tx.chronikEntry.create({
+          data: {
+            drawId: created.id,
+            chestId: input.chestId,
+            recipeId: mythicDrawn.recipe.id,
+            recipeName: mythicDrawn.recipe.name,
+            personId: input.personId,
+            personName,
+            drawnAt: created.drawnAt,
+          },
+        });
+      }
+      const account = await tx.talerAccount.findUnique({ where: { id: "haushalt" } });
+      const freeCount = await tx.kistenDraw.count({
+        where: { chestId: "alltag", pricePaid: 0, weekKey },
+      });
+      return {
+        draw: toView(created as DrawRow, new Map(input.personId ? [[input.personId, personName]] : [])),
+        balance: account?.balance ?? 0,
+        freeAlltagUsed: freeCount > 0,
+      };
+    }
+
     const freeCount = await tx.kistenDraw.count({
       where: { chestId: "alltag", pricePaid: 0, weekKey },
     });
@@ -228,6 +361,7 @@ export async function drawFromChest(input: {
         recipeId: drawn.recipe.id,
         stage: drawn.stage,
         pricePaid: price,
+        variant,
         weekKey,
         drawnByPersonId: input.personId,
       },

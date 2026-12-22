@@ -550,6 +550,7 @@ model Recipe {
   ingredients Ingredient[]
   cards       WeekPackCard[]
   kistenDraws KistenDraw[]
+  mythicKistenDraws KistenDraw[] @relation("KistenDrawMythic")
   collection  RecipeCollection?
 
   @@index([box])
@@ -751,21 +752,64 @@ model TalerEntry {
 /// Bleibt dauerhaft erhalten; Neuladen zeigt denselben letzten Zug.
 model KistenDraw {
   id              String   @id @default(cuid())
-  /// nachttisch | alltag | feierabend | festtag | gold
+  /// nachttisch | alltag | feierabend | festtag | gold | regenbogen | mythic
   chestId         String
   recipeId        String
   recipe          Recipe   @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  /// Zusätzliches mythisches Gericht mit eigener Krone (nur Mythic-Kiste).
+  mythicRecipeId  String?
+  mythicRecipe    Recipe?  @relation("KistenDrawMythic", fields: [mythicRecipeId], references: [id], onDelete: Restrict)
   /// alltag | beliebt | besonders | festessen | gold
   stage           String
-  /// Gezahlte Taler; 0 beim Gratis-Zug der Alltagskiste.
+  /// Gezahlte Taler; 0 beim Gratis-Zug der Alltagskiste und bei der Mythic-Kiste.
   pricePaid       Int      @default(0)
+  /// Farbvariante der Regenbogen-Kiste (feiner Lichtbruch), sonst null.
+  variant         String?
   weekKey         String
+  /// Personen-ID oder "tv:<sitzung>" bei einem Zug am TV; keine Fremdschlüssel,
+  /// damit auch ein TV-Gerät ohne Personenzeile ziehen kann.
   drawnByPersonId String?
   drawnAt         DateTime @default(now())
 
   @@index([drawnAt])
   @@index([chestId, drawnAt])
   @@index([weekKey])
+  @@index([drawnByPersonId])
+}
+
+/// Mythic-Schlüssel: nur für echte Wochenleistung oder den Wochenpokal.
+/// Kein Kauf mit Talern, kein Kauf mit echtem Geld. Jeder Schlüssel wird
+/// beim Öffnen der Mythic-Kiste verbraucht. (reason, weekKey) ist eindeutig,
+/// damit dieselbe Woche nie doppelt zahlt.
+model MythicKey {
+  id           String    @id @default(cuid())
+  /// woche_anteil | wochenpokal
+  reason       String
+  weekKey      String
+  note         String?
+  grantedAt    DateTime  @default(now())
+  usedAt       DateTime?
+  usedOnDrawId String?   @unique
+
+  @@unique([reason, weekKey])
+  @@index([usedAt])
+  @@index([grantedAt])
+}
+
+/// Hauschronik: ein Eintrag je mythischem Gericht. Datum, wer gezogen hat,
+/// welches Gericht und welche Kiste bleiben als Momentaufnahme erhalten.
+model ChronikEntry {
+  id         String   @id @default(cuid())
+  drawId     String   @unique
+  /// gezogene Kiste, z. B. mythic
+  chestId    String
+  recipeId   String
+  recipeName String
+  personId   String?
+  personName String
+  drawnAt    DateTime @default(now())
+
+  @@index([drawnAt])
 }
 
 /// Eine beendete FamilieParty für den sichtbaren Verlauf. Die Partie-ID ist

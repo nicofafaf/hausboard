@@ -1,15 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import PackReel from "@/components/wochenpack/PackReel";
 import {
   CHEST_BY_ID,
-  CHEST_ORDER,
+  KISTEN_ORDER,
+  MYTHIC_LIGHT_BACK_MS,
+  MYTHIC_STRIKE_MS,
+  MYTHIC_UNFOLD_MS,
   OPEN_MS,
   STOP_HOLD_MS,
+  canOpenChest,
   chestPrice,
+  chestRequiresKey,
   highlightChancePercent,
   isRareStage,
+  mythicDurationFor,
   priceLabel,
   reelDurationFor,
   type ChestId,
@@ -20,11 +27,12 @@ import {
   unlockKistenTone,
 } from "@/lib/kisten/klang";
 import type { KistenDrawView, KistenOverview } from "@/lib/kisten/store";
+import type { MythicKeyOverview } from "@/lib/mythic/store";
 import { REEL_STOP_INDEX, STAGE_BY_ID, type ReelEntry } from "@/lib/wochenpack/stages";
 import ChestArt from "./ChestArt";
-import { KistenProbability, KistenResult, SoundButton } from "./KistenTeile";
+import { KistenProbability, KistenResult, KontoPanel, SoundButton } from "./KistenTeile";
 
-type Phase = "choose" | "opening" | "reel" | "stop" | "result";
+type Phase = "choose" | "opening" | "reel" | "stop" | "mythic" | "result";
 
 const POLL_MS = 3000;
 
@@ -35,6 +43,17 @@ function reducedMotion(): boolean {
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
 }
+
+function chestShortLabel(label: string): string {
+  return label.replace(/-?kiste$/i, "").trim();
+}
+
+const MYTHIC_TIMING = {
+  "--kk-mythic-total": `${mythicDurationFor()}ms`,
+  "--kk-mythic-light": `${MYTHIC_LIGHT_BACK_MS}ms`,
+  "--kk-mythic-strike": `${MYTHIC_STRIKE_MS}ms`,
+  "--kk-mythic-unfold": `${MYTHIC_UNFOLD_MS}ms`,
+} as React.CSSProperties;
 
 export default function KistenStaffelTv({
   initial,
@@ -101,18 +120,32 @@ export default function KistenStaffelTv({
     timers.current.push(timer);
   }, []);
 
+  const finishMythic = useCallback((target: KistenDrawView) => {
+    playChestSound("mythic", "stop", soundRef.current);
+    setDraw(target);
+    setReel(null);
+    setPhase("result");
+  }, []);
+
   const skip = useCallback(() => {
     const current = phaseRef.current;
-    if (current !== "opening" && current !== "reel" && current !== "stop") return;
+    if (current !== "opening" && current !== "reel" && current !== "stop" && current !== "mythic") return;
     skipRef.current = true;
     skipResolvers.current.forEach((resolve) => resolve());
+    if (current === "mythic") {
+      for (const timer of timers.current) window.clearTimeout(timer);
+      timers.current = [];
+      const target = activeDrawRef.current;
+      if (target) finishMythic(target);
+      return;
+    }
     if (current === "reel" || current === "stop") {
       for (const timer of timers.current) window.clearTimeout(timer);
       timers.current = [];
       const target = activeDrawRef.current;
       if (target) finishStop(target, activeChestRef.current);
     }
-  }, [finishStop]);
+  }, [finishMythic, finishStop]);
 
   const playDraw = useCallback(
     async (target: KistenDrawView, entries: ReelEntry[] | null) => {
@@ -122,8 +155,19 @@ export default function KistenStaffelTv({
       setSelected(target.chestId);
       skipRef.current = false;
       setReel(null);
-      setPhase("opening");
+      const keyChest = chestRequiresKey(target.chestId);
+      setPhase(keyChest ? "mythic" : "opening");
       playChestSound(target.chestId, "open", soundRef.current);
+      if (keyChest) {
+        if (reducedMotion()) {
+          finishMythic(target);
+          return;
+        }
+        await waitSkippable(mythicDurationFor());
+        if (!activeDrawRef.current) return;
+        finishMythic(target);
+        return;
+      }
       await waitSkippable(OPEN_MS);
       if (reducedMotion() || skipRef.current || !entries || entries.length === 0) {
         finishStop(target, target.chestId);
@@ -133,13 +177,14 @@ export default function KistenStaffelTv({
       setPhase("reel");
       playReelPulse(target.stage, soundRef.current);
     },
-    [finishStop, waitSkippable],
+    [finishMythic, finishStop, waitSkippable],
   );
 
   const startDraw = useCallback(
     async (requested?: ChestId) => {
       if (busyRef.current) return;
       const chestId = requested ?? selected;
+      const keyChest = chestRequiresKey(chestId);
       unlockKistenTone();
       busyRef.current = true;
       setBusy(true);
@@ -148,7 +193,7 @@ export default function KistenStaffelTv({
       activeChestRef.current = chestId;
       skipRef.current = false;
       setReel(null);
-      setPhase("opening");
+      setPhase(keyChest ? "mythic" : "opening");
       playChestSound(chestId, "open", soundRef.current);
       try {
         const responsePromise = fetch("/api/kisten", {
@@ -156,19 +201,19 @@ export default function KistenStaffelTv({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ chestId }),
         });
-        const opening = waitSkippable(OPEN_MS);
+        const opening = waitSkippable(keyChest ? mythicDurationFor() : OPEN_MS);
         const response = await responsePromise;
         const data = (await response.json()) as {
           draw?: KistenDrawView;
           balance?: number;
           freeAlltagUsed?: boolean;
+          mythicKeys?: MythicKeyOverview;
           reel?: ReelEntry[] | null;
           error?: string;
         };
         if (!response.ok || !data.draw) {
           throw new Error(data.error ?? "Der Zug wurde nicht gespeichert.");
         }
-        await opening;
         const nextDraw = data.draw;
         activeDrawRef.current = nextDraw;
         latestIdRef.current = nextDraw.id;
@@ -178,10 +223,25 @@ export default function KistenStaffelTv({
           ...current,
           balance: typeof data.balance === "number" ? data.balance : current.balance,
           freeAlltagUsed: Boolean(data.freeAlltagUsed),
+          mythicKeys: data.mythicKeys ?? current.mythicKeys,
           latest: nextDraw,
           history: [nextDraw, ...current.history.filter((entry) => entry.id !== nextDraw.id)].slice(0, 20),
         }));
+        if (keyChest) {
+          if (reducedMotion() || skipRef.current) {
+            finishMythic(nextDraw);
+            return;
+          }
+          await opening;
+          finishMythic(nextDraw);
+          return;
+        }
         if (reducedMotion() || skipRef.current || !data.reel || data.reel.length === 0) {
+          finishStop(nextDraw, chestId);
+          return;
+        }
+        await opening;
+        if (skipRef.current) {
           finishStop(nextDraw, chestId);
           return;
         }
@@ -194,13 +254,23 @@ export default function KistenStaffelTv({
             ? drawError.message
             : "Der Zug wurde nicht gespeichert. Bitte noch einmal.",
         );
+        setDraw(null);
         setPhase("choose");
+        try {
+          const refreshed = await fetch("/api/kisten", { cache: "no-store" });
+          if (refreshed.ok) {
+            const fresh = (await refreshed.json()) as KistenOverview;
+            setOverview((current) => ({ ...current, mythicKeys: fresh.mythicKeys, balance: fresh.balance }));
+          }
+        } catch {
+          // Kein Netz: der bisherige Stand bleibt.
+        }
       } finally {
         busyRef.current = false;
         setBusy(false);
       }
     },
-    [finishStop, selected, waitSkippable],
+    [finishMythic, finishStop, selected, waitSkippable],
   );
 
   const onReelDone = useCallback(() => {
@@ -224,6 +294,7 @@ export default function KistenStaffelTv({
           ...current,
           balance: data.balance,
           freeAlltagUsed: data.freeAlltagUsed,
+          mythicKeys: data.mythicKeys ?? current.mythicKeys,
           latest: data.latest,
           history: data.history,
         }));
@@ -256,9 +327,9 @@ export default function KistenStaffelTv({
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
         setSelected((current) => {
-          const index = CHEST_ORDER.indexOf(current);
+          const index = KISTEN_ORDER.indexOf(current);
           const step = event.key === "ArrowLeft" ? -1 : 1;
-          return CHEST_ORDER[(index + step + CHEST_ORDER.length) % CHEST_ORDER.length];
+          return KISTEN_ORDER[(index + step + KISTEN_ORDER.length) % KISTEN_ORDER.length];
         });
         return;
       }
@@ -266,7 +337,7 @@ export default function KistenStaffelTv({
       const phaseNow = phaseRef.current;
       const target = event.target as HTMLElement | null;
       const onButton = target?.tagName === "BUTTON" || target?.tagName === "A";
-      if (phaseNow === "opening" || phaseNow === "reel" || phaseNow === "stop") {
+      if (phaseNow === "opening" || phaseNow === "reel" || phaseNow === "stop" || phaseNow === "mythic") {
         event.preventDefault();
         skip();
       } else if (phaseNow === "result") {
@@ -281,22 +352,24 @@ export default function KistenStaffelTv({
     return () => window.removeEventListener("keydown", onKey);
   }, [skip, startDraw]);
 
+  const keys = overview.mythicKeys;
   const selectedChest = CHEST_BY_ID[selected];
-  const price = chestPrice(selected, overview.freeAlltagUsed);
-  const canAfford = price === 0 || overview.balance >= price;
+  const keyChest = chestRequiresKey(selected);
+  const canAfford = canOpenChest(selected, overview.balance, overview.freeAlltagUsed, keys.available);
   const animating = phase === "opening" || phase === "reel" || phase === "stop";
 
   return (
     <main
       className={`kkv kkv--${phase}`}
       data-phase={phase}
-      data-chest={animating || phase === "result" ? activeChestRef.current : selected}
+      data-chest={animating || phase === "result" || phase === "mythic" ? activeChestRef.current : selected}
       data-rare={draw && isRareStage(draw.stage) ? "true" : "false"}
       aria-label="Kistenstaffel am TV"
     >
       <header className="kkv__top">
         <span className="kkv__brand">Kistenstaffel</span>
         <span className="kkv__taler">{overview.balance} Taler</span>
+        <span className="kkv__taler kkv__keys">Mythic-Schlüssel: {keys.available}</span>
         <SoundButton on={soundOn} onToggle={() => setSoundOn((value) => !value)} variant="tv" />
       </header>
 
@@ -309,7 +382,7 @@ export default function KistenStaffelTv({
       {phase === "choose" ? (
         <>
           <nav className="kkv__chests" aria-label="Kiste wählen">
-            {CHEST_ORDER.map((id) => {
+            {KISTEN_ORDER.map((id) => {
               const chest = CHEST_BY_ID[id];
               return (
                 <button
@@ -323,11 +396,15 @@ export default function KistenStaffelTv({
                   <span className="kkv__chestno">Stufe {chest.order}</span>
                   <strong>{chest.label}</strong>
                   <span className="kkv__chestprice">
-                    {id === "alltag"
-                      ? overview.freeAlltagUsed
-                        ? "15 Taler"
-                        : "Gratis"
-                      : `${chest.price} Taler`}
+                    {id === "mythic"
+                      ? keys.available > 0
+                        ? "Mit Schlüssel"
+                        : "Kein Schlüssel"
+                      : id === "alltag"
+                        ? overview.freeAlltagUsed
+                          ? "15 Taler"
+                          : "Gratis"
+                        : `${chest.price} Taler`}
                   </span>
                 </button>
               );
@@ -340,7 +417,7 @@ export default function KistenStaffelTv({
             </div>
             <div className="kkv__intro">
               <p className="kkv__kicker">
-                Stufe {selectedChest.order} von 5 · {selectedChest.materialWord}
+                Stufe {selectedChest.order} von {KISTEN_ORDER.length} · {selectedChest.materialWord}
               </p>
               <h1 className="kkv__name">{selectedChest.label}</h1>
               <p className="kkv__character">{selectedChest.character}</p>
@@ -352,22 +429,53 @@ export default function KistenStaffelTv({
                 </span>
               </p>
               <KistenProbability chestId={selected} variant="tv" />
-              <button
-                type="button"
-                className="kkv__draw"
-                disabled={busy || !canAfford}
-                onClick={() => void startDraw()}
-              >
-                {!canAfford
-                  ? `Zu wenig Taler · ${price} nötig`
-                  : price === 0
-                    ? "Ziehen · Gratis"
-                    : `Ziehen · ${price} Taler`}
-              </button>
+              <KontoPanel keys={keys} variant="tv" />
+              <div className="kkv__actions">
+                <button
+                  type="button"
+                  className="kkv__draw"
+                  disabled={busy || !canAfford}
+                  onClick={() => void startDraw()}
+                >
+                  {keyChest
+                    ? keys.available > 0
+                      ? "Mit Mythic-Schlüssel öffnen"
+                      : "Kein Mythic-Schlüssel"
+                    : !canAfford
+                      ? `Zu wenig Taler · ${chestPrice(selected, overview.freeAlltagUsed)} nötig`
+                      : chestPrice(selected, overview.freeAlltagUsed) === 0
+                        ? "Ziehen · Gratis"
+                        : `Ziehen · ${chestPrice(selected, overview.freeAlltagUsed)} Taler`}
+                </button>
+                <Link className="kkv__chronik" href="/tv/chronik">
+                  Hauschronik
+                </Link>
+              </div>
             </div>
           </section>
           <p className="kkv__hint">Pfeiltasten wählen · OK zieht</p>
         </>
+      ) : null}
+
+      {phase === "mythic" ? (
+        <section
+          className="kkv__stage kkv__stage--mythic"
+          data-mythic-step="light-strike-unfold"
+          style={MYTHIC_TIMING}
+          onClick={skip}
+        >
+          <p className="kkv__stagekicker">Mythic-Kiste · Licht fährt zurück</p>
+          <div className="kkv__mythicscene">
+            <span className="kkv__mythiclight" aria-hidden />
+            <span className="kkv__mythicstrike" aria-hidden />
+            <ChestArt chestId="mythic" open={false} />
+            <span className="kkv__mythicgold" aria-hidden />
+          </div>
+          <p className="kkv__mythichint">Ein tiefer Schlag. Dann klappt das Gold auf.</p>
+          <button type="button" className="kkv__skip" onClick={(event) => { event.stopPropagation(); skip(); }}>
+            OK zum Überspringen
+          </button>
+        </section>
       ) : null}
 
       {animating ? (
@@ -407,10 +515,13 @@ export default function KistenStaffelTv({
           <button
             type="button"
             className="kk-btn kk-btn--primary kk-btn--tv"
-            disabled={busy || (chestPrice(draw.chestId, overview.freeAlltagUsed) > 0 && overview.balance < chestPrice(draw.chestId, overview.freeAlltagUsed))}
+            disabled={busy || !canOpenChest(draw.chestId, overview.balance, overview.freeAlltagUsed, keys.available)}
             onClick={() => void startDraw(draw.chestId)}
           >
             {(() => {
+              if (chestRequiresKey(draw.chestId)) {
+                return keys.available > 0 ? "Nochmal · Mythic-Schlüssel" : "Kein Mythic-Schlüssel";
+              }
               const again = chestPrice(draw.chestId, overview.freeAlltagUsed);
               if (overview.balance < again) return "Zu wenig Taler";
               return again === 0 ? "Nochmal · Gratis" : `Nochmal · ${again} Taler`;
@@ -426,6 +537,9 @@ export default function KistenStaffelTv({
           >
             Kiste wählen
           </button>
+          <Link className="kk-btn kk-btn--quiet kk-btn--tv" href="/tv/chronik">
+            Hauschronik
+          </Link>
         </KistenResult>
       ) : null}
     </main>
