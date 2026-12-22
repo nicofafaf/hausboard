@@ -1,0 +1,207 @@
+/* Müll-Verwaltung im Verwalten-Bereich: Termine anlegen und löschen,
+   Rhythmus je Art. Handy: Text >= 16 px, Tasten >= 44 px. */
+
+.vmm {
+  display: grid;
+  gap: 18px;
+  padding-bottom: 12px;
+  color: #f2efe9;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.vmm__notice,
+.vmm__error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  background: rgba(201, 162, 39, 0.08);
+  color: #f4e4af;
+  font-size: 16px;
+}
+
+.vmm__error {
+  border-color: rgba(242, 239, 233, 0.35);
+  background: rgba(242, 239, 233, 0.06);
+  color: #f2efe9;
+}
+
+.vmm__block {
+  display: grid;
+  gap: 10px;
+}
+
+.vmm__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vmm__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 20px;
+  line-height: 1.15;
+  color: #f2efe9;
+}
+
+.vmm__count,
+.vmm__note,
+.vmm__empty,
+.vmm__foot {
+  margin: 0;
+  font-size: 16px;
+  color: #9aa3ad;
+}
+
+.vmm__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.vmm__form .vmm__submit {
+  grid-column: 1 / -1;
+}
+
+.vmm__field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 16px;
+  color: #9aa3ad;
+}
+
+.vmm__input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid rgba(242, 239, 233, 0.2);
+  border-radius: 12px;
+  background: #10141a;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 16px;
+  color-scheme: dark;
+}
+
+.vmm__input:focus-visible {
+  border-color: #c9a227;
+  outline: 2px solid #c9a227;
+  outline-offset: 1px;
+}
+
+.vmm__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vmm__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(242, 239, 233, 0.08);
+}
+
+.vmm__row:last-child {
+  border-bottom: none;
+}
+
+.vmm__date {
+  font-size: 16px;
+  font-weight: 600;
+  color: #f2efe9;
+}
+
+.vmm__badge {
+  min-height: 28px;
+  font-size: 16px;
+  border-color: var(--waste, #c9a227);
+  color: var(--waste, #c9a227);
+  white-space: nowrap;
+}
+
+.vmm__delete,
+.vmm__save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(242, 239, 233, 0.22);
+  border-radius: 12px;
+  background: transparent;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.vmm__save {
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+  font-weight: 600;
+}
+
+.vmm__delete:focus-visible,
+.vmm__save:focus-visible {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+}
+
+.vmm__cycles {
+  display: grid;
+  gap: 12px;
+}
+
+.vmm__cycle {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  border-radius: 14px;
+  background: #10141a;
+}
+
+.vmm__cycle > .vmm__badge {
+  justify-self: start;
+}
+
+.vmm__cycleform {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.vmm__cycleremove {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vmm__cyclecurrent {
+  font-size: 16px;
+  color: #9aa3ad;
+}
+
+@media (max-width: 420px) {
+  .vmm__cycleform {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .vmm__cycleform .vmm__save {
+    grid-column: 1 / -1;
+  }
+}

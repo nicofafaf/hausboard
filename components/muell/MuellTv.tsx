@@ -1,0 +1,96 @@
+"use client";
+
+import Link from "next/link";
+import { muellKindsText, type MuellKarteView } from "@/lib/muell/karte";
+import { useTvPageReport } from "@/components/tv/useTvPageReport";
+import "./muell-tv.css";
+
+/**
+ * Müllkarte am TV: der nächste Termin riesig (Wochentag, Datum, Art), daneben
+ * die folgenden Termine. Text >= 28 px, Ziele >= 44 px, kein Scrollen.
+ */
+export default function MuellTv({ view }: { view: MuellKarteView }) {
+  const next = view.next;
+  const title = next
+    ? `${next.weekday}, ${next.dateShort} · ${muellKindsText(next)}`
+    : view.configured
+      ? "Keine kommenden Termine"
+      : "Keine Termine gepflegt";
+  const hint = next ? "Nächster Termin" : "Termine im Verwalten nachtragen";
+  const { screenOn } = useTvPageReport("tvmuell", title, hint);
+
+  return (
+    <main className="mtv" aria-label="Müllkarte am TV">
+      <header className="mtv__top">
+        <span className="mtv__brand">HausBoard</span>
+        <span className="mtv__label">Müll</span>
+        <Link className="mtv__back" href="/tv/buehne">
+          Zurück
+        </Link>
+      </header>
+
+      {next ? (
+        <div className="mtv__grid">
+          <section
+            className={`mtv__next waste-tone--${next.kinds[0]?.tone ?? "rest"}`}
+            aria-labelledby="mtv-next-title"
+          >
+            <p className="mtv__kicker">Nächster Termin</p>
+            <p className="mtv__when">{next.when}</p>
+            <h1 className="mtv__weekday" id="mtv-next-title">
+              {next.weekday}
+            </h1>
+            <p className="mtv__date">{next.dateShort}</p>
+            <div className="mtv__kinds">
+              {next.kinds.map((kind) => (
+                <span key={kind.kind} className={`mtv__badge waste-tone--${kind.tone}`}>
+                  {kind.label}
+                </span>
+              ))}
+            </div>
+          </section>
+
+          <section className="mtv__following" aria-labelledby="mtv-following-title">
+            <p className="mtv__kicker" id="mtv-following-title">
+              Danach
+            </p>
+            {view.following.length > 0 ? (
+              <ul className="mtv__list">
+                {view.following.map((termin) => (
+                  <li key={termin.date} className="mtv__row">
+                    <span className="mtv__rowdate">
+                      {termin.weekdayShort} {termin.dateShort}
+                    </span>
+                    <span className="mtv__rowkinds">
+                      {termin.kinds.map((kind) => (
+                        <span key={kind.kind} className={`mtv__badge mtv__badge--small waste-tone--${kind.tone}`}>
+                          {kind.label}
+                        </span>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mtv__quiet">Keine weiteren Termine.</p>
+            )}
+          </section>
+        </div>
+      ) : (
+        <section className="mtv__empty" aria-labelledby="mtv-empty-title">
+          <p className="mtv__kicker">Müll</p>
+          <h1 className="mtv__emptytitle" id="mtv-empty-title">
+            {view.configured ? "Keine kommenden Termine" : "Keine Termine gepflegt"}
+          </h1>
+          <p className="mtv__emptyhint">Termine im Verwalten nachtragen.</p>
+        </section>
+      )}
+
+      {!screenOn ? (
+        <div className="mtv__off" role="status">
+          <p className="mtv__offtext">Bildschirm aus</p>
+        </div>
+      ) : null}
+    </main>
+  );
+}

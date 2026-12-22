@@ -1,0 +1,168 @@
+{
+  "results": [
+    {
+      "name": "A. Messdatum",
+      "value": "Dienstag, 22.12.2026"
+    },
+    {
+      "name": "A0 /tv/muell leer",
+      "value": {
+        "titel": "Keine Termine gepflegt",
+        "hinweis": "Termine im Verwalten nachtragen.",
+        "masse": {
+          "kleinsterText": {
+            "text": "Zurück",
+            "size": 28
+          },
+          "textUnter28": [],
+          "kleinsteTaste": {
+            "text": "Zurück",
+            "w": 146,
+            "h": 56
+          },
+          "zieleUnter44": [],
+          "scrollX": false,
+          "scrollY": false,
+          "seitenhoehe": 1080,
+          "fensterhoehe": 1080,
+          "ueberlauf": []
+        }
+      }
+    },
+    {
+      "name": "A1 /tag (leerer Müll) Maße",
+      "value": {
+        "kleinsterText": {
+          "text": "Dienstag, 22.12.",
+          "size": 16,
+          "cls": "tagpage__date"
+        },
+        "textUnter16": [],
+        "kleinsteTaste": {
+          "text": "‹",
+          "w": 48,
+          "h": 48
+        },
+        "zieleUnter44": [],
+        "ziele": 19,
+        "scrollY": false,
+        "scrollX": false,
+        "seitenhoehe": 844,
+        "fensterhoehe": 844
+      }
+    },
+    {
+      "name": "A1 /tag leerer Zustand",
+      "value": {
+        "name": "Hallo Nico",
+        "stats": [
+          "0Punkte diese Woche",
+          "0Taler",
+          "SpülmaschineGerät diese Woche"
+        ],
+        "offen": 16,
+        "hinweis": "MüllKeine Termine gepflegt",
+        "leertext": "Keine Termine gepflegt.",
+        "knopf": "Termine nachtragen",
+        "naechstes": "Garten / Stellplatz / Vorgarten"
+      }
+    },
+    {
+      "name": "A1 Aufgabe abgehakt",
+      "value": {
+        "aufgabe": "Garten / Stellplatz / Vorgarten",
+        "punkteVorher": "0Punkte diese Woche",
+        "punkteNachher": "5Punkte diese Woche",
+        "erledigt": 1
+      }
+    },
+    {
+      "name": "A2 Startseite Dienstag",
+      "value": {
+        "tagKachel": "Dein TagAufgaben, Müll, Taler›",
+        "sonntagHinweis": 0
+      }
+    },
+    {
+      "name": "A2 /haus Dienstag",
+      "value": {
+        "tagKachel": "Dein TagAufgaben, Müll, Taler›",
+        "muellKarte": "Keine Termine gepflegt."
+      }
+    },
+    {
+      "name": "A3 Verwalten leer",
+      "value": {
+        "tabs": [
+          "Personen",
+          "Räume",
+          "Aufgaben",
+          "Zugang",
+          "Müll"
+        ],
+        "text": "Noch keine Termine gepflegt. Die Müllkarte zeigt so lange ehrlich „Keine Termine gepflegt“."
+      }
+    },
+    {
+      "name": "A3 Termine angelegt",
+      "value": [
+        "Mittwoch 23.12.RestmüllLöschen",
+        "Donnerstag 24.12.BioabfallLöschen",
+        "Dienstag 29.12.PapierLöschen",
+        "Mittwoch 30.12.Gelber SackLöschen"
+      ]
+    },
+    {
+      "name": "A3 Rhythmus gesetzt",
+      "value": "Gilt: Jede Woche ab 23.12."
+    },
+    {
+      "name": "A3 Löschen",
+      "value": {
+        "vorher": 5,
+        "nachher": 4
+      }
+    },
+    {
+      "name": "A4 /tag mit Müll Maße",
+      "value": {
+        "kleinsterText": {
+          "text": "Dienstag, 22.12.",
+          "size": 16,
+          "cls": "tagpage__date"
+        },
+        "textUnter16": [],
+        "kleinsteTaste": {
+          "text": "‹",
+          "w": 48,
+          "h": 48
+        },
+        "zieleUnter44": [],
+        "ziele": 17,
+        "scrollY": false,
+        "scrollX": false,
+        "seitenhoehe": 844,
+        "fensterhoehe": 844
+      }
+    },
+    {
+      "name": "A4 /tag Müllkarte",
+      "value": {
+        "naechster": "Mittwoch23.12.Restmüll",
+        "danach": [
+          "Do 24.12.Bio",
+          "Di 29.12.Papier"
+        ],
+        "hinweis": "MüllMorgen · Restmüll"
+      }
+    },
+    {
+      "name": "A4 /haus Müllkarte",
+      "value": {
+        "naechster": "Mittwoch23.12.Restmüll",
+        "folgende": 4
+      }
+    }
+  ],
+  "errors": []
+}

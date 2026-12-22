@@ -1,7 +1,10 @@
+import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import HouseBoard from "@/components/haushalt/HouseBoard";
+import MuellKarte from "@/components/muell/MuellKarte";
+import { loadMuellKarte } from "@/lib/muell/store";
 import { requirePerson } from "@/lib/auth";
-import { canSeeTasks } from "@/lib/access";
+import { canSeeTasks, isAdmin } from "@/lib/access";
 import { todayKey, weekKeyOf } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildHouseView, isKnownFloor } from "@/lib/haushalt/house";
@@ -15,6 +18,7 @@ import { navFor } from "@/lib/shell/nav";
 import WochenzugPanel from "@/components/zug/WochenzugPanel";
 import { buildZugView, drawAssigneeMap } from "@/lib/zug/view";
 import { readWeekDrawState } from "@/lib/zug/server";
+import "@/components/deintag/entry.css";
 import "./haus.css";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +44,7 @@ export default async function HousePage({
 
   const drawState = await readWeekDrawState(weekKeyOf(dayKey));
   const drawAssignees = drawAssigneeMap(drawState.record);
+  const muell = await loadMuellKarte(dayKey);
   const zugView = canWork
     ? buildZugView({
         dayKey,
@@ -145,6 +150,18 @@ export default async function HousePage({
           }))}
           sentence={wahrheit.sentence}
           deviceRotation={deviceRotation}
+          tagTile={
+            <Link className="haus__tagtile" href="/tag">
+              <span className="haus__tagtilemain">
+                <span className="haus__tagtilekick">Dein Tag</span>
+                <span className="haus__tagtilesub">Aufgaben, Müll, Taler</span>
+              </span>
+              <span className="haus__tagtilearrow" aria-hidden>
+                ›
+              </span>
+            </Link>
+          }
+          muell={<MuellKarte view={muell} canEdit={isAdmin(viewer)} />}
           zug={zugView ? <WochenzugPanel view={zugView} /> : null}
           canWork={canWork}
           sound={sound}

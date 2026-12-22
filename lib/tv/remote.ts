@@ -18,6 +18,27 @@ export const TV_REMOTE_AREAS = [
 
 export type TvRemoteArea = (typeof TV_REMOTE_AREAS)[number]["id"];
 
+/**
+ * Eigene TV-Seiten für Müllkarte und Sonntagsritual. Die Tasten stehen
+ * zusätzlich zu den Bereichen in der Fernbedienung; der TV öffnet dazu die
+ * eigene Ansicht und meldet sie in der Vorschau.
+ */
+export const TV_REMOTE_PAGES = [
+  { id: "muell", label: "Müllkarte", stage: "tvmuell" },
+  { id: "sonntag", label: "Sonntag", stage: "tvsonntag" },
+] as const;
+
+export type TvRemotePage = (typeof TV_REMOTE_PAGES)[number]["id"];
+export type TvPageStage = (typeof TV_REMOTE_PAGES)[number]["stage"];
+
+export function isRemotePage(value: unknown): value is TvRemotePage {
+  return typeof value === "string" && TV_REMOTE_PAGES.some((page) => page.id === value);
+}
+
+export function pageLabel(page: TvRemotePage): string {
+  return TV_REMOTE_PAGES.find((entry) => entry.id === page)?.label ?? page;
+}
+
 export function isRemoteArea(value: unknown): value is TvRemoteArea {
   return typeof value === "string" && TV_REMOTE_AREAS.some((area) => area.id === value);
 }
@@ -161,6 +182,7 @@ export type TvRemoteCommand =
   | { kind: "back" }
   | { kind: "home" }
   | { kind: "area"; area: TvRemoteArea }
+  | { kind: "page"; page: TvRemotePage }
   | { kind: "pause" }
   | { kind: "volume"; delta: 1 | -1 }
   | { kind: "power" }
@@ -188,6 +210,8 @@ export function parseRemoteCommand(value: unknown): TvRemoteCommand | null {
       return { kind: "home" };
     case "area":
       return isRemoteArea(raw.area) ? { kind: "area", area: raw.area } : null;
+    case "page":
+      return isRemotePage(raw.page) ? { kind: "page", page: raw.page } : null;
     case "pause":
       return { kind: "pause" };
     case "volume":
@@ -224,7 +248,7 @@ export function volumeStep(volume: number, delta: number): number {
 export interface RemoteCommandResult {
   state: TvRemoteState;
   /** Bühne, die der Server zusätzlich in TvStage schreibt; null = keine. */
-  stage: TvRemoteArea | null;
+  stage: TvRemoteArea | TvPageStage | null;
 }
 
 /**
@@ -233,7 +257,7 @@ export interface RemoteCommandResult {
  */
 export function applyRemoteCommand(state: TvRemoteState, command: TvRemoteCommand): RemoteCommandResult {
   const next: TvRemoteState = { ...state, seq: state.seq + 1 };
-  let stage: TvRemoteArea | null = null;
+  let stage: TvRemoteArea | TvPageStage | null = null;
 
   switch (command.kind) {
     case "dpad": {
@@ -280,6 +304,14 @@ export function applyRemoteCommand(state: TvRemoteState, command: TvRemoteComman
     case "area": {
       next.focus = command.area;
       stage = command.area;
+      next.paused = false;
+      next.taskId = null;
+      next.taskTitle = null;
+      next.taskMeta = null;
+      break;
+    }
+    case "page": {
+      stage = TV_REMOTE_PAGES.find((page) => page.id === command.page)?.stage ?? null;
       next.paused = false;
       next.taskId = null;
       next.taskTitle = null;

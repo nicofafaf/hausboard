@@ -134,10 +134,13 @@ export default function TvBuehne({
     [],
   );
 
-  // „Übersicht“ und „Wochenzug“ sind eigene Seiten: die Bühne gibt den Bildschirm ab.
+  // „Übersicht“, „Wochenzug“, Müllkarte und Sonntag sind eigene Seiten: die
+  // Bühne gibt den Bildschirm ab.
   useEffect(() => {
     if (stage === "uebersicht") router.push("/tv/uebersicht");
     else if (stage === "zug") router.push("/tv/zug");
+    else if (stage === "tvmuell") router.push("/tv/muell");
+    else if (stage === "tvsonntag") router.push("/tv/sonntag");
   }, [stage, router]);
 
   useEffect(() => {

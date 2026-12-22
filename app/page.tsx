@@ -7,6 +7,8 @@ import GuestHome from "@/components/guest/GuestHome";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { todayKey, weekdayShort } from "@/lib/date";
+import { isSonntag } from "@/lib/deintag/tag";
+import "@/components/deintag/entry.css";
 import { navFor, primaryNav } from "@/lib/shell/nav";
 import { loadStartData } from "@/lib/shell/start-data";
 import { startFigures, startHero, startOpenLabel, startStrips, weekdayName } from "@/lib/shell/start";
@@ -86,6 +88,27 @@ export default async function TodayStartPage() {
             </span>
           </Link>
         </section>
+
+        <Link className="home__tagtile" href="/tag">
+          <span className="home__tagtilemain">
+            <span className="home__tagtilekick">Dein Tag</span>
+            <span className="home__tagtilesub">Aufgaben, Müll, Taler</span>
+          </span>
+          <span className="home__heroarrow" aria-hidden>
+            ›
+          </span>
+        </Link>
+
+        {isSonntag(dayKey) ? (
+          <Link className="home__sonntag" href="/sonntag">
+            <span className="home__sonntagtext">
+              <strong>Sonntagsritual</strong> Woche abschließen und Rückblick
+            </span>
+            <span className="home__heroarrow" aria-hidden>
+              ›
+            </span>
+          </Link>
+        ) : null}
 
         <section className="home__today" aria-labelledby="home-today">
           <header className="home__sectionhead">

@@ -1,0 +1,98 @@
+/* Klare Kachel zu „Dein Tag“ auf Startseite und /haus sowie der
+   Sonntags-Hinweis auf der Startseite. Messing #c9a227, warmes Licht #f2efe9,
+   Sekundärgrau #9aa3ad. Text >= 16 px, Tasten >= 48 px. */
+
+.home__tagtile,
+.haus__tagtile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(201, 162, 39, 0.18), #10141a 68%);
+  color: #f2efe9;
+  text-decoration: none;
+}
+
+.haus__tagtile {
+  min-height: 56px;
+  padding: 8px 14px;
+  border-radius: 16px;
+}
+
+.home__tagtile:active,
+.haus__tagtile:active {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.16);
+}
+
+.home__tagtile:focus-visible,
+.haus__tagtile:focus-visible,
+.home__sonntag:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+}
+
+.home__tagtilemain,
+.haus__tagtilemain {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home__tagtilekick,
+.haus__tagtilekick {
+  font-family: var(--font-head, system-ui, sans-serif);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #f4e4af;
+}
+
+.haus__tagtilekick {
+  font-size: 18px;
+}
+
+.home__tagtilesub,
+.haus__tagtilesub {
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.haus__tagtilearrow {
+  color: #c9a227;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.home__sonntag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 16px;
+  background: #14181d;
+  color: #f2efe9;
+  font-size: 16px;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.home__sonntagtext {
+  min-width: 0;
+}
+
+.home__sonntagtext strong {
+  margin-right: 6px;
+  font-family: var(--font-head, system-ui, sans-serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: #f4e4af;
+}

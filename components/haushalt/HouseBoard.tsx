@@ -60,6 +60,8 @@ export default function HouseBoard({
   sentence,
   deviceRotation,
   zug,
+  tagTile = null,
+  muell = null,
   canWork,
   sound,
   floors,
@@ -75,6 +77,10 @@ export default function HouseBoard({
   deviceRotation: DeviceRotationWeek;
   /** Gespeicherter Wochenzug als fertiger Block (nur für Bewohner). */
   zug?: ReactNode;
+  /** Klare Kachel zu „Dein Tag“ (/tag). */
+  tagTile?: ReactNode;
+  /** Müllkarte mit dem nächsten Termin. */
+  muell?: ReactNode;
   canWork: boolean;
   sound: boolean;
   floors: HouseFloorView[];
@@ -237,6 +243,8 @@ export default function HouseBoard({
 
   return (
     <>
+      {tagTile}
+
       <section className="haus__week" aria-labelledby="haus-week-title">
         <header className="haus__sectionhead">
           <h2 className="haus__sectiontitle" id="haus-week-title">
@@ -279,6 +287,8 @@ export default function HouseBoard({
       </section>
 
       <DeviceRotation rotation={deviceRotation} />
+
+      {muell}
 
       {zug}
 

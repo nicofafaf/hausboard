@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import TaskManager, { type ManagerPerson, type ManagerTask } from "@/components/admin/TaskManager";
 import CountUp from "@/components/shell/CountUp";
 import PersonSheet from "./PersonSheet";
@@ -17,9 +17,14 @@ interface Props {
   viewer: { personId: string; role: "ADMIN" };
   access: { name: string; hasCode: boolean }[];
   sound: boolean;
+  /** Start-Tab, z. B. 4 für Müll über /verwalten?tab=muell. */
+  initialTab?: number;
+  /** Fertiger Müll-Verwaltungsblock aus dem Server. */
+  muell?: ReactNode;
+  muellCount?: number;
 }
 
-const BLOCKS = ["Personen", "Räume", "Aufgaben", "Zugang"];
+const BLOCKS = ["Personen", "Räume", "Aufgaben", "Zugang", "Müll"];
 
 /**
  * Vier Bereiche als klare Tab-Leiste: ein Tipp zeigt genau einen Bereich,
@@ -34,8 +39,13 @@ export default function VerwaltenDeck({
   viewer,
   access,
   sound,
+  initialTab = 0,
+  muell = null,
+  muellCount = 0,
 }: Props) {
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(() =>
+    Number.isInteger(initialTab) && initialTab >= 0 && initialTab < BLOCKS.length ? initialTab : 0,
+  );
   const [personSheet, setPersonSheet] = useState<ManagePersonRow | "neu" | null>(null);
   const [roomSheet, setRoomSheet] = useState<ManageRoomRow | "neu" | null>(null);
   const [accessOpen, setAccessOpen] = useState(false);
@@ -44,7 +54,7 @@ export default function VerwaltenDeck({
 
   return (
     <div className="vw">
-      <div className="vw__tabs" role="tablist" aria-label="Verwalten">
+      <div className="vw__tabs vw__tabs--five" role="tablist" aria-label="Verwalten">
         {BLOCKS.map((label, dot) => (
           <button
             key={label}
@@ -210,6 +220,22 @@ export default function VerwaltenDeck({
               </div>
             ) : null}
           </div>
+        </section>
+
+        <section className="vw__block" aria-label="Müll" hidden={tab !== 4}>
+          <header className="vw__head">
+            <div>
+              <h2 className="vw__title">Müll</h2>
+              <p className="vw__count">
+                {muellCount === 0
+                  ? "noch keine Termine"
+                  : muellCount === 1
+                    ? "1 Termin gepflegt"
+                    : `${muellCount} Termine gepflegt`}
+              </p>
+            </div>
+          </header>
+          <div className="vw__body">{muell}</div>
         </section>
       </div>
 
