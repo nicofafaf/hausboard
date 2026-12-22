@@ -734,81 +734,44 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         </div>
       ) : (
         <>
-          <section className="tvr__preview" aria-label="Was der TV zeigt">
-            <p className="tvr__kicker">Am TV</p>
-            {preview ? (
-              <>
-                <p className="tvr__ptitle">{screenOn ? preview.title || "Ohne Titel" : "TV ist aus"}</p>
-                <p className="tvr__phint">
-                  {screenOn
-                    ? preview.hint
-                    : "Tippe unten auf „TV an“, um den Bildschirm zu wecken."}
-                </p>
-              </>
-            ) : (
-              <p className="tvr__phint">Der TV hat sich noch nicht gemeldet.</p>
-            )}
-            {!online ? (
-              <p className="tvr__warn" role="alert">
-                Keine Verbindung zum TV. Neuer Versuch läuft automatisch.
-              </p>
-            ) : null}
-            {controllerName ? (
-              <p className="tvr__pcontroller">Gerade steuert: {controllerName}</p>
-            ) : null}
-          </section>
-
           <div className="tvr__tvtop">
             <TvMirror
               send={(command) => void send(command)}
               clock={clock}
               enabled={poll.allowed && poll.paired}
               focusable={!isTv}
+              showHint={!isTv}
             />
           </div>
 
-          <div className="tvr__dock">
-            <div className="tvr__dockcol tvr__dockcol--pad">
-              <section className="tvr__trackbed" aria-label="Touch-Fläche">
-                <div className="tvr__trackhead">
-                  <h2 className="tvr__kicker">Fläche</h2>
-                  <p className="tvr__where" aria-live="polite">
-                    Am TV: {where}
-                  </p>
-                </div>
-                <div
-                  className={flash ? `tvr__track is-${flash}` : "tvr__track"}
-                  role="application"
-                  tabIndex={0}
-                  aria-label="Touch-Fläche: wischen für Pfeile, tippen für OK, zwei Finger nach unten für Zurück"
-                  onPointerDown={onTrackDown}
-                  onPointerMove={onTrackMove}
-                  onPointerUp={onTrackUp}
-                  onPointerCancel={onTrackCancel}
-                  onLostPointerCapture={onTrackCancel}
-                  onContextMenu={(event) => event.preventDefault()}
-                  onKeyDown={onTrackKey}
+          {controllerName ? (
+            <p className="tvr__pcontroller">Gerade steuert: {controllerName}</p>
+          ) : null}
+
+          <div className="tvr__dock hb-card">
+            <div className="tvr__dockmain">
+              <div className="tvr__sides tvr__sides--left">
+                <button
+                  type="button"
+                  className="hb-btn hb-btn--secondary tvr__side"
+                  onClick={() => void send({ kind: "back" })}
                 >
-                  <span className="tvr__trackring" aria-hidden />
-                  <Arrow dir="up" />
-                  <span className="tvr__trackmid" aria-hidden />
-                  <span className={flash ? `tvr__flash is-${flash}` : "tvr__flash"} aria-hidden>
-                    {flash === "ok" ? (
-                      "OK"
-                    ) : flash === "back" ? (
-                      "Zurück"
-                    ) : flash ? (
-                      <Arrow dir={flash} />
-                    ) : null}
-                  </span>
-                </div>
-              </section>
+                  Zurück
+                </button>
+                <button
+                  type="button"
+                  className="hb-btn hb-btn--secondary tvr__side"
+                  onClick={() => void send({ kind: "home" })}
+                >
+                  Home
+                </button>
+              </div>
 
               <section className="tvr__pad" aria-label="Steuerkreuz">
                 <div className="tvr__padgrid">
                   <button
                     type="button"
-                    className="tvr__key tvr__key--up"
+                    className="hb-btn hb-btn--secondary tvr__key tvr__key--up"
                     aria-label="Nach oben"
                     onClick={() => void send({ kind: "dpad", dir: "up" })}
                   >
@@ -816,7 +779,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                   </button>
                   <button
                     type="button"
-                    className="tvr__key tvr__key--left"
+                    className="hb-btn hb-btn--secondary tvr__key tvr__key--left"
                     aria-label="Nach links"
                     onClick={() => void send({ kind: "dpad", dir: "left" })}
                   >
@@ -824,7 +787,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                   </button>
                   <button
                     type="button"
-                    className="tvr__key tvr__key--ok"
+                    className="hb-btn tvr__key tvr__key--ok"
                     aria-label="OK"
                     onClick={() => void send({ kind: "ok" })}
                   >
@@ -832,7 +795,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                   </button>
                   <button
                     type="button"
-                    className="tvr__key tvr__key--right"
+                    className="hb-btn hb-btn--secondary tvr__key tvr__key--right"
                     aria-label="Nach rechts"
                     onClick={() => void send({ kind: "dpad", dir: "right" })}
                   >
@@ -840,246 +803,237 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                   </button>
                   <button
                     type="button"
-                    className="tvr__key tvr__key--down"
+                    className="hb-btn hb-btn--secondary tvr__key tvr__key--down"
                     aria-label="Nach unten"
                     onClick={() => void send({ kind: "dpad", dir: "down" })}
                   >
                     <Arrow dir="down" />
                   </button>
                 </div>
-                <div className="tvr__navrow">
-                  <button
-                    type="button"
-                    className="tvr__wide"
-                    onClick={() => void send({ kind: "back" })}
-                  >
-                    Zurück
-                  </button>
-                  <button
-                    type="button"
-                    className="tvr__wide"
-                    onClick={() => void send({ kind: "home" })}
-                  >
-                    Home
-                  </button>
-                </div>
               </section>
-            </div>
 
-            <div className="tvr__dockcol tvr__dockcol--areas">
-              <section className="tvr__areas" aria-label="Bereiche am TV öffnen">
-                <h2 className="tvr__kicker">Bereiche</h2>
-                <div className="tvr__grid">
-                  {TV_REMOTE_AREAS.map((area) => {
-                    const active = activeArea === area.id;
-                    return (
-                      <button
-                        key={area.id}
-                        type="button"
-                        className={active ? "tvr__area is-active" : "tvr__area"}
-                        aria-pressed={active}
-                        data-active={active ? "true" : undefined}
-                        onClick={() => void send({ kind: "area", area: area.id })}
-                      >
-                        {area.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                <h2 className="tvr__kicker tvr__kicker--sub">TV-Ansichten</h2>
-                <div className="tvr__grid tvr__grid--pages">
-                  {TV_REMOTE_PAGES.map((page) => {
-                    const active = preview?.stage === page.stage;
-                    return (
-                      <button
-                        key={page.id}
-                        type="button"
-                        className={active ? "tvr__area is-active" : "tvr__area"}
-                        aria-pressed={active}
-                        onClick={() => void send({ kind: "page", page: page.id })}
-                      >
-                        {page.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            </div>
-
-            <div className="tvr__dockcol tvr__dockcol--side">
-              <section className="tvr__transport" aria-label="Wiedergabe, Ton und Bildschirm">
-                <h2 className="tvr__kicker">Wiedergabe</h2>
+              <div className="tvr__sides tvr__sides--right">
                 <button
                   type="button"
-                  className="tvr__wide tvr__wide--main"
+                  className="hb-btn hb-btn--secondary tvr__side"
                   aria-pressed={paused}
                   onClick={() => void send({ kind: "pause" })}
                 >
                   {paused ? "Weiter" : "Pause"}
                 </button>
-                <div className="tvr__volrow">
-                  <button
-                    type="button"
-                    className="tvr__wide"
-                    aria-label="Leiser"
-                    onClick={() => void send({ kind: "volume", delta: -1 })}
-                  >
-                    Leiser
-                  </button>
-                  <p className="tvr__vol" aria-live="polite" aria-label={`Lautstärke ${volume} von 10`}>
-                    {volume}
-                  </p>
-                  <button
-                    type="button"
-                    className="tvr__wide"
-                    aria-label="Lauter"
-                    onClick={() => void send({ kind: "volume", delta: 1 })}
-                  >
-                    Lauter
-                  </button>
-                </div>
                 <button
                   type="button"
-                  className="tvr__wide"
+                  className="hb-btn hb-btn--secondary tvr__side"
                   aria-pressed={!screenOn}
                   onClick={() => void send({ kind: "power" })}
                 >
-                  {screenOn ? "Bildschirm aus" : "TV an"}
+                  <span className="tvr__long">{screenOn ? "Bildschirm aus" : "TV an"}</span>
+                  <span className="tvr__short">{screenOn ? "Bild aus" : "TV an"}</span>
                 </button>
-              </section>
+              </div>
+            </div>
 
-              {poll.tasks.length > 0 ? (
-                <section className="tvr__tasks" aria-label="Aufgabe groß am TV öffnen">
-                  <h2 className="tvr__kicker">Aufgabe groß öffnen</h2>
-                  <ul className="tvr__tasklist">
-                    {poll.tasks.map((task) => (
-                      <li key={task.id}>
+            <section className="tvr__areas" aria-label="Bereiche am TV öffnen">
+              <div className="tvr__arearow">
+                {TV_REMOTE_AREAS.map((area) => {
+                  const active = activeArea === area.id;
+                  return (
+                    <button
+                      key={area.id}
+                      type="button"
+                      className={active ? "hb-chip hb-chip--active tvr__area is-active" : "hb-chip tvr__area"}
+                      aria-pressed={active}
+                      data-active={active ? "true" : undefined}
+                      onClick={() => void send({ kind: "area", area: area.id })}
+                    >
+                      {area.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            <details className="tvr__more">
+              <summary className="tvr__moresum">Mehr</summary>
+              <div className="tvr__morebody">
+                <section className="tvr__pages" aria-label="Weitere TV-Ansichten">
+                  <h2 className="tvr__kicker">Weitere Ansichten</h2>
+                  <div className="tvr__grid tvr__grid--pages">
+                    {TV_REMOTE_PAGES.map((page) => {
+                      const active = preview?.stage === page.stage;
+                      return (
                         <button
+                          key={page.id}
                           type="button"
-                          className="tvr__task"
-                          onClick={() =>
-                            void send({
-                              kind: "task",
-                              taskId: task.id,
-                              title: task.title,
-                              meta: task.meta,
-                            })
-                          }
+                          className={active ? "hb-chip hb-chip--active tvr__area is-active" : "hb-chip tvr__area"}
+                          aria-pressed={active}
+                          onClick={() => void send({ kind: "page", page: page.id })}
                         >
-                          <span className="tvr__tasktitle">{task.title}</span>
-                          <span className="tvr__taskmeta">{task.meta}</span>
+                          {page.label}
                         </button>
-                      </li>
-                    ))}
-                  </ul>
+                      );
+                    })}
+                  </div>
                 </section>
-              ) : null}
 
-              {focus === "zug" || preview?.stage === "zug" ? (
-                <section className="tvr__zug" aria-label="Wochenzug">
-                  <h2 className="tvr__kicker">Wochenzug</h2>
-                  {zug ? (
-                    <>
-                      <p className="tvr__zugtext">
-                        {zug.drawId
-                          ? `KW ${zug.weekNumber} · Lauf ${zug.run} · ${zug.people
-                              .map((person) => `${person.name} ${person.points}`)
-                              .join(" · ")} Punkte`
-                          : `KW ${zug.weekNumber} · noch nicht gezogen`}
-                      </p>
-                      {initial.isAdmin ? (
-                        zugConfirm ? (
-                          <div className="tvr__zugconfirm" role="alertdialog" aria-label="Zug bestätigen">
-                            <p className="tvr__zugtext tvr__zugtext--strong">
-                              {zugConfirm === "restart"
-                                ? "Neu ziehen? Das alte Ergebnis bleibt gespeichert, gilt aber nicht mehr. Neu ziehen geht nur einmal pro Woche."
-                                : "Jetzt ziehen? Die Wochenaufgaben werden fair verteilt, gespeichert und am TV gezogen."}
-                            </p>
-                            <button
-                              type="button"
-                              className="tvr__wide tvr__wide--main"
-                              disabled={zugBusy}
-                              onClick={() => void startZug()}
-                            >
-                              {zugBusy ? "Zieht …" : zugConfirm === "restart" ? "Ja, neu ziehen" : "Ja, jetzt ziehen"}
-                            </button>
-                            <button
-                              type="button"
-                              className="tvr__wide"
-                              disabled={zugBusy}
-                              onClick={() => setZugConfirm(null)}
-                            >
-                              Abbrechen
-                            </button>
-                          </div>
-                        ) : !zug.drawId ? (
+                <section className="tvr__transport" aria-label="Ton">
+                  <h2 className="tvr__kicker">Ton</h2>
+                  <div className="tvr__volrow">
+                    <button
+                      type="button"
+                      className="hb-btn hb-btn--secondary tvr__wide"
+                      aria-label="Leiser"
+                      onClick={() => void send({ kind: "volume", delta: -1 })}
+                    >
+                      Leiser
+                    </button>
+                    <p className="tvr__vol" aria-live="polite" aria-label={`Lautstärke ${volume} von 10`}>
+                      {volume}
+                    </p>
+                    <button
+                      type="button"
+                      className="hb-btn hb-btn--secondary tvr__wide"
+                      aria-label="Lauter"
+                      onClick={() => void send({ kind: "volume", delta: 1 })}
+                    >
+                      Lauter
+                    </button>
+                  </div>
+                </section>
+
+                {poll.tasks.length > 0 ? (
+                  <section className="tvr__tasks" aria-label="Aufgabe groß am TV öffnen">
+                    <h2 className="tvr__kicker">Aufgabe groß öffnen</h2>
+                    <ul className="tvr__tasklist">
+                      {poll.tasks.map((task) => (
+                        <li key={task.id}>
                           <button
                             type="button"
-                            className="tvr__wide tvr__wide--main"
-                            onClick={() => setZugConfirm("start")}
+                            className="tvr__task"
+                            onClick={() =>
+                              void send({
+                                kind: "task",
+                                taskId: task.id,
+                                title: task.title,
+                                meta: task.meta,
+                              })
+                            }
                           >
-                            Wochenzug starten
+                            <span className="tvr__tasktitle">{task.title}</span>
+                            <span className="tvr__taskmeta">{task.meta}</span>
                           </button>
-                        ) : zug.canRestart ? (
-                          <button
-                            type="button"
-                            className="tvr__wide"
-                            onClick={() => setZugConfirm("restart")}
-                          >
-                            Einmal neu ziehen
-                          </button>
-                        ) : (
-                          <p className="tvr__zugtext">
-                            Neu ziehen ist diese Woche schon verbraucht.
-                          </p>
-                        )
-                      ) : (
-                        <p className="tvr__zugtext">Nur Bewohner können den Zug starten.</p>
-                      )}
-                      {zugError ? (
-                        <p className="tvr__warn" role="alert">
-                          {zugError}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ) : null}
+
+                {focus === "zug" || preview?.stage === "zug" ? (
+                  <section className="tvr__zug" aria-label="Wochenzug">
+                    <h2 className="tvr__kicker">Wochenzug</h2>
+                    {zug ? (
+                      <>
+                        <p className="tvr__zugtext">
+                          {zug.drawId
+                            ? `KW ${zug.weekNumber} · Lauf ${zug.run} · ${zug.people
+                                .map((person) => `${person.name} ${person.points}`)
+                                .join(" · ")} Punkte`
+                            : `KW ${zug.weekNumber} · noch nicht gezogen`}
                         </p>
-                      ) : null}
-                    </>
-                  ) : (
-                    <p className="tvr__zugtext">Lädt …</p>
-                  )}
-                </section>
-              ) : null}
+                        {initial.isAdmin ? (
+                          zugConfirm ? (
+                            <div className="tvr__zugconfirm" role="alertdialog" aria-label="Zug bestätigen">
+                              <p className="tvr__zugtext tvr__zugtext--strong">
+                                {zugConfirm === "restart"
+                                  ? "Neu ziehen? Das alte Ergebnis bleibt gespeichert, gilt aber nicht mehr. Neu ziehen geht nur einmal pro Woche."
+                                  : "Jetzt ziehen? Die Wochenaufgaben werden fair verteilt, gespeichert und am TV gezogen."}
+                              </p>
+                              <button
+                                type="button"
+                                className="hb-btn tvr__wide tvr__wide--main"
+                                disabled={zugBusy}
+                                onClick={() => void startZug()}
+                              >
+                                {zugBusy ? "Zieht …" : zugConfirm === "restart" ? "Ja, neu ziehen" : "Ja, jetzt ziehen"}
+                              </button>
+                              <button
+                                type="button"
+                                className="hb-btn hb-btn--secondary tvr__wide"
+                                disabled={zugBusy}
+                                onClick={() => setZugConfirm(null)}
+                              >
+                                Abbrechen
+                              </button>
+                            </div>
+                          ) : !zug.drawId ? (
+                            <button
+                              type="button"
+                              className="hb-btn tvr__wide tvr__wide--main"
+                              onClick={() => setZugConfirm("start")}
+                            >
+                              Wochenzug starten
+                            </button>
+                          ) : zug.canRestart ? (
+                            <button
+                              type="button"
+                              className="hb-btn hb-btn--secondary tvr__wide"
+                              onClick={() => setZugConfirm("restart")}
+                            >
+                              Einmal neu ziehen
+                            </button>
+                          ) : (
+                            <p className="tvr__zugtext">
+                              Neu ziehen ist diese Woche schon verbraucht.
+                            </p>
+                          )
+                        ) : (
+                          <p className="tvr__zugtext">Nur Bewohner können den Zug starten.</p>
+                        )}
+                        {zugError ? (
+                          <p className="tvr__warn" role="alert">
+                            {zugError}
+                          </p>
+                        ) : null}
+                      </>
+                    ) : (
+                      <p className="tvr__zugtext">Lädt …</p>
+                    )}
+                  </section>
+                ) : null}
 
-              <section className="tvr__prefs" aria-label="Fernbedienung">
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={autoOpen}
-                  className={autoOpen ? "tvr__switch is-on" : "tvr__switch"}
-                  onClick={toggleAutoOpen}
-                >
-                  <span className="tvr__switchlabel"><span className="tvr__switchlong">Öffnen, wenn der TV läuft</span><span className="tvr__switchshort">Auto-öffnen</span></span>
-                  <span className="tvr__switchstate">{autoOpen ? "An" : "Aus"}</span>
-                </button>
-              </section>
-
-              {initial.isAdmin ? (
-                <section className="tvr__admin" aria-label="Gaststeuerung">
+                <section className="tvr__prefs" aria-label="Fernbedienung">
                   <button
                     type="button"
                     role="switch"
-                    aria-checked={poll.guestControl}
-                    className={poll.guestControl ? "tvr__switch is-on" : "tvr__switch"}
-                    disabled={guestBusy}
-                    onClick={() => void toggleGuest()}
+                    aria-checked={autoOpen}
+                    className={autoOpen ? "tvr__switch is-on" : "tvr__switch"}
+                    onClick={toggleAutoOpen}
                   >
-                    <span className="tvr__switchlabel"><span className="tvr__switchlong">Gäste dürfen steuern</span><span className="tvr__switchshort">Gäste erlauben</span></span>
-                    <span className="tvr__switchstate">{poll.guestControl ? "An" : "Aus"}</span>
+                    <span className="tvr__switchlabel"><span className="tvr__switchlong">Öffnen, wenn der TV läuft</span><span className="tvr__switchshort">Auto-öffnen</span></span>
+                    <span className="tvr__switchstate">{autoOpen ? "An" : "Aus"}</span>
                   </button>
-                  <p className="tvr__texthint">
-                    Als Bewohner entscheidest du, ob Familie, Freunde und Gäste den TV steuern dürfen.
-                  </p>
                 </section>
-              ) : null}
-            </div>
+
+                {initial.isAdmin ? (
+                  <section className="tvr__admin" aria-label="Gaststeuerung">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={poll.guestControl}
+                      className={poll.guestControl ? "tvr__switch is-on" : "tvr__switch"}
+                      disabled={guestBusy}
+                      onClick={() => void toggleGuest()}
+                    >
+                      <span className="tvr__switchlabel"><span className="tvr__switchlong">Gäste dürfen steuern</span><span className="tvr__switchshort">Gäste erlauben</span></span>
+                      <span className="tvr__switchstate">{poll.guestControl ? "An" : "Aus"}</span>
+                    </button>
+                    <p className="tvr__texthint">
+                      Als Bewohner entscheidest du, ob Familie, Freunde und Gäste den TV steuern dürfen.
+                    </p>
+                  </section>
+                ) : null}
+              </div>
+            </details>
           </div>
 
           {commandError ? (

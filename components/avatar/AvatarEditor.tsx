@@ -242,7 +242,7 @@ export default function AvatarEditor({
                           <span className="figur-option__label">{asset.label}</span>
                           {selected ? (
                             <span className="figur-option__check" aria-hidden="true">
-                              ✓
+                              ●
                             </span>
                           ) : null}
                         </button>
@@ -269,7 +269,7 @@ export default function AvatarEditor({
                           <span className="figur-option__label">{option.label}</span>
                           {selected ? (
                             <span className="figur-option__check" aria-hidden="true">
-                              ✓
+                              ●
                             </span>
                           ) : null}
                         </button>

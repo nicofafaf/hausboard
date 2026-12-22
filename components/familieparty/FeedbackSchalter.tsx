@@ -40,7 +40,7 @@ export default memo(function FeedbackSchalter({
         onClick={() => setTon(!ton)}
       >
         <span className="fp-schalter__zeichen" aria-hidden>
-          {ton ? "♪" : "∅"}
+          {ton ? "●" : "○"}
         </span>
         <span className="fp-schalter__text">Ton {ton ? "an" : "aus"}</span>
       </button>

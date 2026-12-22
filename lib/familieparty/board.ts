@@ -175,11 +175,11 @@ export const CITY_EFFECT_MARKS: Readonly<Record<BoardEffectKind, CityFieldMark>>
   schluessel: { symbol: "◆", word: "Schlüssel", color: "#f2d98a" },
   ereignis: { symbol: "▲", word: "Ereignis", color: "#7fa8d8" },
   shop: { symbol: "■", word: "Shop", color: "#7fc47f" },
-  duell: { symbol: "✕", word: "Duell", color: "#ef8f7a" },
+  duell: { symbol: "×", word: "Duell", color: "#ef8f7a" },
   zoll: { symbol: "⇄", word: "Zoll", color: "#c9a227" },
-  nacht: { symbol: "☾", word: "Nacht", color: "#9aa3ad" },
+  nacht: { symbol: "◐", word: "Nacht", color: "#9aa3ad" },
   gabelung: { symbol: "⑂", word: "Gabelung", color: "#f2efe9" },
-  finale: { symbol: "⚑", word: "Schleuse", color: "#f2d98a" },
+  finale: { symbol: "▮", word: "Schleuse", color: "#f2d98a" },
 };
 
 export function fieldKindLabel(kind: CityFieldKind): string {

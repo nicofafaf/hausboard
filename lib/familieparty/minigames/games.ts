@@ -881,7 +881,7 @@ const duelltipp: FamilyMinigameModule<DuelTapState> = {
  * 8. Gedächtnis-Wette
  * ------------------------------------------------------------------------ */
 
-const MEMORY_POOL = ["🏠", "🔑", "🚲", "⚓", "🌉", "🎲", "🥨", "🔦", "🚂"] as const;
+const MEMORY_POOL = ["Haus", "Schlüssel", "Rad", "Anker", "Brücke", "Würfel", "Brezel", "Lampe", "Zug"] as const;
 
 interface MemoryState {
   sequence: number[];

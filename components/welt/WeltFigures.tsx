@@ -59,7 +59,7 @@ export default function WeltFigures({ players }: { players: WeltFigurePlayer[] }
             <span className="welt-figures__state">
               {player.presence === "weg" ? "weg" : player.ready ? "bereit" : "wartet"}
               <span aria-hidden>
-                {player.presence === "weg" ? " ⏸" : player.ready ? " ✓" : " …"}
+                {player.presence === "weg" ? " –" : player.ready ? " ●" : " …"}
               </span>
             </span>
           </li>

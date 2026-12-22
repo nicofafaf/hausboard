@@ -86,7 +86,7 @@ function secondsLeft(until: number | null, now: number): number {
   return until === null ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
 }
 
-const DUEL_SYMBOL: Record<string, string> = { kreis: "●", dreieck: "▲", stern: "★" };
+const DUEL_SYMBOL: Record<string, string> = { kreis: "●", dreieck: "▲", stern: "*" };
 
 function DuelPanel({
   fp,
@@ -1467,7 +1467,7 @@ export default function FamiliePartyPad({
                   className="btn gamepad__primary fp-pad__roll-button"
                   onClick={() => vibration.wurf()}
                 >
-                  <span aria-hidden>🎲</span>
+                  <span aria-hidden>●</span>
                   Würfeln
                 </button>
               </form>

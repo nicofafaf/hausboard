@@ -17,10 +17,15 @@ import {
 import { buildMirrorTargets, hitMirrorTarget, mirrorCommand } from "@/lib/tv/mirror";
 import type { TvPresence } from "@/lib/tv/presence";
 
-/** So oft fragt das Bild den TV-Stand ab; leicht, pausiert im Hintergrund. */
-const POLL_MS = 500;
+/**
+ * So oft fragt das Bild den TV-Stand ab. Die Abfrage ist leicht und pausiert
+ * im Hintergrund; 100 ms statt 500 ms kürzen den Weg Handy → TV-Bild.
+ */
+const POLL_MS = 100;
 /** So lange bleibt die Tipp-Markierung stehen. */
 const MARKER_MS = 600;
+/** Einmal gesehen: das Gesten-Overlay kommt nur auf Wunsch über „?“ zurück. */
+const GESTURE_HINT_KEY = "hausboard_tv_gesture_hint_seen";
 
 interface MirrorView {
   active: boolean;
@@ -41,6 +46,18 @@ const OFFLINE: MirrorView = {
   screenOn: true,
   area: null,
 };
+
+function sameView(a: MirrorView, b: MirrorView): boolean {
+  return (
+    a.active === b.active &&
+    a.stage === b.stage &&
+    a.title === b.title &&
+    a.hint === b.hint &&
+    a.paused === b.paused &&
+    a.screenOn === b.screenOn &&
+    a.area === b.area
+  );
+}
 
 function areaTitle(stage: string): string {
   if (stage === "pause") return "Pause";
@@ -72,6 +89,32 @@ function MirrorArrow({ dir }: { dir: DpadDirection }) {
   );
 }
 
+/** Schlichte Strichsymbole für das Gesten-Overlay: Zeiger, Klick, Zurück. */
+function PointerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M5 3l14 8-6 1.5L10.5 19z" />
+    </svg>
+  );
+}
+
+function TapIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 4v2M12 18v2M4 12h2M18 12h2" />
+    </svg>
+  );
+}
+
+function BackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M19 12H6M11 7l-5 5 5 5" />
+    </svg>
+  );
+}
+
 type MirrorFlash = DpadDirection | "ok" | "back" | null;
 
 /**
@@ -85,15 +128,18 @@ export default function TvMirror({
   clock,
   enabled,
   focusable = true,
+  showHint = true,
 }: {
   send: (command: TvRemoteCommand) => void;
   clock: string;
   enabled: boolean;
   focusable?: boolean;
+  showHint?: boolean;
 }) {
   const [view, setView] = useState<MirrorView>(OFFLINE);
   const [marker, setMarker] = useState<{ x: number; y: number; label: string } | null>(null);
   const [flash, setFlash] = useState<MirrorFlash>(null);
+  const [hintOpen, setHintOpen] = useState(false);
   const markerTimer = useRef<number | null>(null);
   const flashTimer = useRef<number | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -117,8 +163,10 @@ export default function TvMirror({
 
   useEffect(() => {
     let alive = true;
+    let inflight = false;
     const load = async () => {
-      if (document.visibilityState !== "visible") return;
+      if (document.visibilityState !== "visible" || inflight) return;
+      inflight = true;
       try {
         const res = await fetch("/api/tv/presence", { cache: "no-store" });
         if (!res.ok) throw new Error("status");
@@ -126,10 +174,10 @@ export default function TvMirror({
         if (!alive) return;
         const p = data.presence;
         if (!p?.active) {
-          setView(OFFLINE);
+          setView((prev) => (prev.active ? OFFLINE : prev));
           return;
         }
-        setView({
+        const next: MirrorView = {
           active: true,
           stage: p.stage,
           title: p.title,
@@ -137,9 +185,12 @@ export default function TvMirror({
           paused: p.paused,
           screenOn: p.screenOn,
           area: p.area,
-        });
+        };
+        setView((prev) => (sameView(prev, next) ? prev : next));
       } catch {
-        if (alive) setView(OFFLINE);
+        if (alive) setView((prev) => (prev.active ? OFFLINE : prev));
+      } finally {
+        inflight = false;
       }
     };
     void load();
@@ -157,6 +208,29 @@ export default function TvMirror({
     };
   }, []);
 
+  useEffect(() => {
+    if (!showHint) {
+      setHintOpen(false);
+      return;
+    }
+    let seen = false;
+    try {
+      seen = window.localStorage.getItem(GESTURE_HINT_KEY) === "1";
+    } catch {
+      seen = false;
+    }
+    setHintOpen(!seen);
+  }, [showHint]);
+
+  const dismissHint = useCallback(() => {
+    setHintOpen(false);
+    try {
+      window.localStorage.setItem(GESTURE_HINT_KEY, "1");
+    } catch {
+      // Kein Speicher: gilt für diese Sitzung.
+    }
+  }, []);
+
   const showFlash = useCallback((next: MirrorFlash) => {
     setFlash(next);
     if (flashTimer.current) window.clearTimeout(flashTimer.current);
@@ -172,10 +246,11 @@ export default function TvMirror({
   const fireGesture = useCallback(
     (gesture: RemoteGesture) => {
       if (!enabled) return;
+      dismissHint();
       showFlash(gesture.kind === "dpad" ? gesture.dir : gesture.kind);
       send(gestureCommand(gesture));
     },
-    [enabled, send, showFlash],
+    [enabled, send, showFlash, dismissHint],
   );
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -248,6 +323,7 @@ export default function TvMirror({
       const ny = (start.y - rect.top) / rect.height;
       const target = hitMirrorTarget(buildMirrorTargets(), nx, ny);
       if (!target) return;
+      dismissHint();
       showMarker(nx, ny, target.label);
       if (!enabled) return;
       showFlash("ok");
@@ -343,6 +419,41 @@ export default function TvMirror({
             </div>
           </div>
         )}
+        {showHint ? (
+          <button
+            type="button"
+            className="tvm__help"
+            aria-label="Gesten erklären"
+            aria-expanded={hintOpen}
+            onPointerDown={(event) => event.stopPropagation()}
+            onPointerUp={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation();
+              setHintOpen((open) => !open);
+            }}
+          >
+            ?
+          </button>
+        ) : null}
+        {showHint && hintOpen ? (
+          <div className="tvm__gesture" role="note" aria-label="Gesten">
+            <p className="tvm__gestureline">Wischen: Zeiger. Tippen: Klick.</p>
+            <ul className="tvm__gestureicons">
+              <li>
+                <PointerIcon />
+                <span>Zeiger</span>
+              </li>
+              <li>
+                <TapIcon />
+                <span>Klick</span>
+              </li>
+              <li>
+                <BackIcon />
+                <span>Zurück</span>
+              </li>
+            </ul>
+          </div>
+        ) : null}
         {marker ? (
           <span
             className="tvm__marker"

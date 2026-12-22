@@ -1,0 +1,400 @@
+{
+  "paired": {
+    "1920x1080": {
+      "view": "tvr tvr--paired is-tv",
+      "scroll": false,
+      "scrollH": 1080,
+      "innerH": 1080,
+      "scrollW": 1920,
+      "innerW": 1920,
+      "minText": {
+        "tag": "a",
+        "cls": "tvr__back hb-btn hb-btn--secondary",
+        "text": "Start",
+        "size": 32
+      },
+      "minTarget": {
+        "label": "Nach oben",
+        "w": 48,
+        "h": 48,
+        "area": 2304
+      },
+      "focusables": 22,
+      "frame": {
+        "w": 1038,
+        "h": 584
+      },
+      "areas": {
+        "clientW": 1654,
+        "scrollW": 1654,
+        "h": 44
+      },
+      "dockH": 287,
+      "latency": {
+        "runs": [
+          66,
+          115,
+          118
+        ],
+        "min": 66,
+        "median": 115,
+        "mean": 99.7,
+        "max": 118
+      }
+    },
+    "1280x720": {
+      "view": "tvr tvr--paired is-tv",
+      "scroll": false,
+      "scrollH": 720,
+      "innerH": 720,
+      "scrollW": 1280,
+      "innerW": 1280,
+      "minText": {
+        "tag": "a",
+        "cls": "tvr__back hb-btn hb-btn--secondary",
+        "text": "Start",
+        "size": 32
+      },
+      "minTarget": {
+        "label": "Nach oben",
+        "w": 48,
+        "h": 48,
+        "area": 2304
+      },
+      "focusables": 22,
+      "frame": {
+        "w": 398,
+        "h": 224
+      },
+      "areas": {
+        "clientW": 1222,
+        "scrollW": 1222,
+        "h": 44
+      },
+      "dockH": 287,
+      "latency": {
+        "runs": [
+          63,
+          101,
+          141
+        ],
+        "min": 63,
+        "median": 101,
+        "mean": 101.7,
+        "max": 141
+      }
+    },
+    "390x844": {
+      "view": "tvr tvr--paired",
+      "scroll": false,
+      "scrollH": 844,
+      "innerH": 844,
+      "scrollW": 390,
+      "innerW": 390,
+      "minText": {
+        "tag": "a",
+        "cls": "tvr__back hb-btn hb-btn--secondary",
+        "text": "Start",
+        "size": 16
+      },
+      "minTarget": {
+        "label": "Gesten erklären",
+        "w": 44,
+        "h": 44,
+        "area": 1936
+      },
+      "focusables": 24,
+      "frame": {
+        "w": 358,
+        "h": 201
+      },
+      "areas": {
+        "clientW": 332,
+        "scrollW": 332,
+        "h": 152
+      },
+      "dockH": 415,
+      "latency": {
+        "runs": [
+          67,
+          74,
+          126
+        ],
+        "min": 67,
+        "median": 74,
+        "mean": 89,
+        "max": 126
+      },
+      "swipeVisual": {
+        "runs": [
+          1,
+          2,
+          2
+        ],
+        "min": 1,
+        "median": 2,
+        "mean": 1.7,
+        "max": 2
+      }
+    }
+  },
+  "overlay": {
+    "initial": {
+      "visible": true,
+      "line": "Wischen: Zeiger. Tippen: Klick.",
+      "labels": [
+        "Zeiger",
+        "Klick",
+        "Zurück"
+      ],
+      "help": true
+    },
+    "afterFirstGesture": {
+      "visible": false,
+      "seenKey": "1"
+    },
+    "afterReload": 0,
+    "reopenedByHelp": {
+      "visible": true,
+      "line": "Wischen: Zeiger. Tippen: Klick.",
+      "labels": [
+        "Zeiger",
+        "Klick",
+        "Zurück"
+      ]
+    }
+  },
+  "errors": [],
+  "keyboard": {
+    "helpOnTv": 0,
+    "tabOrder": [
+      {
+        "tag": "a",
+        "text": "Start",
+        "cls": "tvr__back hb-btn hb-btn--secondary",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Zurück",
+        "cls": "hb-btn hb-btn--secondary tvr__side",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Home",
+        "cls": "hb-btn hb-btn--secondary tvr__side",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Nach oben",
+        "cls": "hb-btn hb-btn--secondary tvr__key tvr__key--up",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Nach links",
+        "cls": "hb-btn hb-btn--secondary tvr__key tvr__key--left",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "OK",
+        "cls": "hb-btn tvr__key tvr__key--ok",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Nach rechts",
+        "cls": "hb-btn hb-btn--secondary tvr__key tvr__key--right",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Nach unten",
+        "cls": "hb-btn hb-btn--secondary tvr__key tvr__key--down",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Pause",
+        "cls": "hb-btn hb-btn--secondary tvr__side",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Bildschirm ausBild aus",
+        "cls": "hb-btn hb-btn--secondary tvr__side",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Heute",
+        "cls": "hb-chip tvr__area",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Haushalt",
+        "cls": "hb-chip tvr__area",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Haus",
+        "cls": "hb-chip tvr__area",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Haus 3D",
+        "cls": "hb-chip tvr__area",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Müll",
+        "cls": "hb-chip tvr__area",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Essen",
+        "cls": "hb-chip hb-chip--active tvr__area is-active",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Spiele",
+        "cls": "hb-chip tvr__area",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Zug",
+        "cls": "hb-chip tvr__area",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Kisten",
+        "cls": "hb-chip tvr__area",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Chronik",
+        "cls": "hb-chip tvr__area",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "button",
+        "text": "Budget",
+        "cls": "hb-chip tvr__area",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      },
+      {
+        "tag": "summary",
+        "text": "Mehr",
+        "cls": "tvr__moresum",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px",
+        "shadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px"
+      }
+    ],
+    "ringBad": [],
+    "spatial": [
+      {
+        "key": "Tab",
+        "text": "Start",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px"
+      },
+      {
+        "key": "Tab",
+        "text": "Zurück",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px"
+      },
+      {
+        "key": "ArrowDown",
+        "text": "Home",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px"
+      },
+      {
+        "key": "ArrowRight",
+        "text": "Spiele",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px"
+      },
+      {
+        "key": "Enter",
+        "text": "Spiele",
+        "outline": "3px solid rgb(201, 162, 39)",
+        "offset": "4px"
+      }
+    ],
+    "activate": {
+      "found": true,
+      "targetText": "Heute",
+      "before": "spiele",
+      "after": "heute",
+      "enterMs": 164
+    },
+    "afterEscape": "/"
+  },
+  "baseline": {
+    "note": "Vor Welle C, Runde-13-Build, gleicher lokaler Lauf",
+    "tapUpToTitleMs": 515,
+    "swipeVisualUpToArrowMs": 2,
+    "cause": "TvMirror fragte /api/tv/presence alle 500 ms ab; doppelt zur 400-ms-Abfrage der Fernbedienung."
+  },
+  "changes": {
+    "presencePollMs": 100,
+    "sameViewGuard": true
+  }
+}

@@ -61,7 +61,7 @@ export default function RacePad({
       <ol className="fp-pad__race-pips" aria-label="Deine Checkpoints">
         {pips.map((pip) => (
           <li key={pip} className={pip <= race.checkpoint ? "is-done" : ""}>
-            <span aria-hidden>{pip <= race.checkpoint ? "✓" : "○"}</span>
+            <span aria-hidden>{pip <= race.checkpoint ? "●" : "○"}</span>
             <span className="fp-sr">Checkpoint {pip}</span>
           </li>
         ))}
@@ -132,7 +132,7 @@ export default function RacePad({
             disabled={task.disabled}
             aria-keyshortcuts="Space"
           >
-            <span aria-hidden>♪</span>
+            <span aria-hidden>●</span>
             <strong>JETZT TIPPEN</strong>
           </button>
         </form>

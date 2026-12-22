@@ -20,7 +20,7 @@ import type {
 } from "./types";
 import { cardPhone, cardTv, copy, scoreCard, teamSetup } from "./karten-common";
 
-export const NACHT_FORMEN = ["◯ Kreis", "✚ Kreuz", "★ Stern", "≋ Welle"] as const;
+export const NACHT_FORMEN = ["Kreis", "Kreuz", "Stern", "Welle"] as const;
 /** Ein Schritt: 350 ms sichtbar, 350 ms Pause – 1,4 Hz, nie über 3 Hz. */
 export const NACHT_SCHRITT_MS = 700;
 export const NACHT_LEUCHTEN_MS = 350;

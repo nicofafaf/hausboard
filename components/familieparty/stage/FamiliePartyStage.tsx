@@ -301,7 +301,7 @@ export default function FamiliePartyStage({
             aria-pressed={sound.on}
             aria-label={sound.on ? "Ton ausschalten" : "Ton einschalten"}
           >
-            <span aria-hidden>{sound.on ? "♪" : "×"}</span>
+            <span aria-hidden>{sound.on ? "●" : "○"}</span>
             <small>{sound.on ? "Ton" : "Stumm"}</small>
           </button>
         ) : null}
@@ -312,7 +312,7 @@ export default function FamiliePartyStage({
           aria-pressed={fullscreen.full}
           aria-label={fullscreen.full ? "Vollbild verlassen" : "Vollbild öffnen"}
         >
-          <span aria-hidden>⛶</span>
+          <span aria-hidden>▢</span>
           <small>{fullscreen.full ? "Bild" : "Vollbild"}</small>
         </button>
       </div>

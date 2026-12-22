@@ -25,8 +25,8 @@ import {
 
 export const GLOCKEN_TAKT_MS = 700;
 export const GLOCKEN_ANZAHL = 4;
-/** Sichtbare Note je Glocke – der Ersatz für den Ton. */
-export const GLOCKEN_NOTEN = ["♪", "♫", "♩", "♬"] as const;
+/** Sichtbares Zeichen je Glocke – der Ersatz für den Ton. */
+export const GLOCKEN_NOTEN = ["●", "▲", "■", "◆"] as const;
 export const GLOCKEN_VORLAUF_MS = 120;
 export const GLOCKEN_NACHLAUF_MS = 280;
 

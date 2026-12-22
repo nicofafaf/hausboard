@@ -89,7 +89,10 @@ export default function WeltKeypad({
           onClick={() => setCode((current) => current.slice(0, -1))}
           aria-label="Letzte Ziffer löschen"
         >
-          ⌫
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M9 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-6-6z" />
+            <path d="M12 10l4 4M16 10l-4 4" />
+          </svg>
         </button>
         <button
           type="button"

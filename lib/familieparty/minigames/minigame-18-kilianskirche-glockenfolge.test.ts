@@ -75,7 +75,7 @@ describe("Karte 18 · Kilianskirche: Glockenfolge", () => {
     const tv = familyMinigameTv(w.run, at);
     // Jede Glocke trägt eine sichtbare Note, die laufende Glocke blinkt auf.
     expect(tv.cells).toHaveLength(4);
-    for (const cell of tv.cells) expect(cell.label).toMatch(/[♪♫♩♬]/);
+    for (const cell of tv.cells) expect(cell.label).toMatch(/[●▲■◆]/);
     expect(tv.cells.filter((cell) => cell.tone === "active")).toHaveLength(1);
     expect(tv.cells[data.schlaege[0].bell].tone).toBe("active");
     // Es gibt kein Tonfeld, an dem die Wertung hängen könnte.

@@ -175,7 +175,7 @@ export default async function WeekPage({
                       className={`weekplan__row${task.completedInPeriod ? " is-done" : ""}${task.overdue ? " is-overdue" : ""}`}
                     >
                       <span className="weekplan__mark" aria-hidden>
-                        {task.completedInPeriod ? "✓" : ""}
+                        {task.completedInPeriod ? "■" : ""}
                       </span>
                       <span className="weekplan__rowtitle">{task.title}</span>
                       <span className="weekplan__rowmeta">

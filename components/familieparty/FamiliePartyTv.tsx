@@ -301,7 +301,7 @@ function TvJunction({
   );
 }
 
-const DUEL_TV_SYMBOL: Record<string, string> = { kreis: "●", dreieck: "▲", stern: "★" };
+const DUEL_TV_SYMBOL: Record<string, string> = { kreis: "●", dreieck: "▲", stern: "*" };
 
 function useTvClock(active: boolean): number {
   const [clock, setClock] = useState(() => Date.now());
@@ -325,7 +325,7 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
         <p className="fp-duel__kicker">Duell beendet</p>
         <div className="fp-duel__names">
           <strong>{result.challengerName}</strong>
-          <span aria-hidden>⚔</span>
+          <span aria-hidden>gegen</span>
           <strong>{result.targetName}</strong>
         </div>
         <p className="fp-duel__message">{result.message}</p>
@@ -364,10 +364,10 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
           <p className="fp-duel__phase-title">Bereit?</p>
           <div className="fp-duel__ready">
             <span className={duel.ready[duel.challengerId] ? "is-ready" : ""}>
-              {duel.ready[duel.challengerId] ? "✓" : "○"} {duel.challengerName}
+              {duel.ready[duel.challengerId] ? "●" : "○"} {duel.challengerName}
             </span>
             <span className={duel.ready[duel.targetId] ? "is-ready" : ""}>
-              {duel.ready[duel.targetId] ? "✓" : "○"} {duel.targetName}
+              {duel.ready[duel.targetId] ? "●" : "○"} {duel.targetName}
             </span>
           </div>
           <p className="fp-duel__clock">Noch {secondsLeft(duel.readyEndsAt, jetzt)} s</p>

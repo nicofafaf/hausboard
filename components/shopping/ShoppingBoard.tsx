@@ -119,7 +119,7 @@ function ShoppingRow({
         onClick={() => onToggle(item)}
       >
         <span className="shopnow__check" aria-hidden>
-          {item.done ? "✓" : ""}
+          {item.done ? "■" : ""}
         </span>
         <span className="shopnow__text">
           <span className="shopnow__name">{item.name}</span>

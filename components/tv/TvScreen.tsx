@@ -569,7 +569,7 @@ export default function TvScreen({
                           .join(" ")}
                       >
                         <span className="tvx-person__mark" aria-hidden="true">
-                          {task.done ? "✓" : "○"}
+                          {task.done ? "●" : "○"}
                         </span>
                         <span className="tvx-person__title">{task.title}</span>
                       </li>

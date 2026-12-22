@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 
 const PAIRS = [
-  { key: "korb", icon: "🧺", label: "Wäschekorb" },
-  { key: "schwamm", icon: "🧽", label: "Schwamm" },
-  { key: "eimer", icon: "🪣", label: "Eimer" },
-  { key: "besen", icon: "🧹", label: "Besen" },
-  { key: "seife", icon: "🧴", label: "Seife" },
-  { key: "fenster", icon: "🪟", label: "Fenster" },
+  { key: "korb", icon: "■", label: "Wäschekorb" },
+  { key: "schwamm", icon: "●", label: "Schwamm" },
+  { key: "eimer", icon: "▲", label: "Eimer" },
+  { key: "besen", icon: "◆", label: "Besen" },
+  { key: "seife", icon: "▬", label: "Seife" },
+  { key: "fenster", icon: "□", label: "Fenster" },
 ];
 
 interface Card {
