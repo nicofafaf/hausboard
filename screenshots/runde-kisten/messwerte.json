@@ -1,0 +1,644 @@
+{
+  "date": "2026-12-22",
+  "viewport": {
+    "phoneChoose": {
+      "doc": {
+        "scrollH": 1033,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "‹",
+        "size": 18
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 14,
+      "smallestButton": {
+        "text": "‹ Kisten",
+        "w": 94,
+        "h": 56
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "kkp__artwrap",
+          "scrollW": 136,
+          "clientW": 126
+        }
+      ]
+    },
+    "phoneReel": {
+      "doc": {
+        "scrollH": 844,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "‹",
+        "size": 18
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 9,
+      "smallestButton": {
+        "text": "‹ Kisten",
+        "w": 94,
+        "h": 56
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "reel reel--phone",
+          "scrollW": 1929,
+          "clientW": 352
+        },
+        {
+          "tag": "SPAN",
+          "cls": "reel__stage",
+          "scrollW": 126,
+          "clientW": 118
+        },
+        {
+          "tag": "DIV",
+          "cls": "reel__cell",
+          "scrollW": 149,
+          "clientW": 146
+        },
+        {
+          "tag": "SPAN",
+          "cls": "reel__stage",
+          "scrollW": 135,
+          "clientW": 118
+        },
+        {
+          "tag": "STRONG",
+          "cls": "reel__name",
+          "scrollW": 133,
+          "clientW": 118
+        },
+        {
+          "tag": "DIV",
+          "cls": "reel__cell",
+          "scrollW": 149,
+          "clientW": 146
+        }
+      ]
+    },
+    "phoneResult": {
+      "doc": {
+        "scrollH": 1627,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "‹",
+        "size": 18
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 18,
+      "smallestButton": {
+        "text": "‹ Kisten",
+        "w": 94,
+        "h": 56
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "ARTICLE",
+          "cls": "kk-result kk-result--phone kk-result--go",
+          "scrollW": 750,
+          "clientW": 364
+        }
+      ]
+    },
+    "tvResultReload": {
+      "doc": {
+        "scrollH": 1080,
+        "innerH": 1080,
+        "scrollW": 1920,
+        "innerW": 1920
+      },
+      "smallestText": {
+        "text": "Ton aus",
+        "size": 28
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 9,
+      "smallestButton": {
+        "text": "Ton aus",
+        "w": 172,
+        "h": 48
+      },
+      "smallButtons": [],
+      "overflow": []
+    },
+    "tvChoose": {
+      "doc": {
+        "scrollH": 1080,
+        "innerH": 1080,
+        "scrollW": 1920,
+        "innerW": 1920
+      },
+      "smallestText": {
+        "text": "Ton aus",
+        "size": 28
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 7,
+      "smallestButton": {
+        "text": "Ton aus",
+        "w": 172,
+        "h": 48
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "kkv__artwrap",
+          "scrollW": 857,
+          "clientW": 847
+        }
+      ]
+    },
+    "tvReel": {
+      "doc": {
+        "scrollH": 1080,
+        "innerH": 1080,
+        "scrollW": 1920,
+        "innerW": 1920
+      },
+      "smallestText": {
+        "text": "Ton aus",
+        "size": 28
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 2,
+      "smallestButton": {
+        "text": "Ton aus",
+        "w": 172,
+        "h": 48
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "reel reel--tv",
+          "scrollW": 3298,
+          "clientW": 1560
+        },
+        {
+          "tag": "SPAN",
+          "cls": "reel__pointer",
+          "scrollW": 9,
+          "clientW": 2
+        }
+      ]
+    },
+    "tvResult": {
+      "doc": {
+        "scrollH": 1080,
+        "innerH": 1080,
+        "scrollW": 1920,
+        "innerW": 1920
+      },
+      "smallestText": {
+        "text": "Ton aus",
+        "size": 28
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 12,
+      "smallestButton": {
+        "text": "Ton aus",
+        "w": 172,
+        "h": 48
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "ARTICLE",
+          "cls": "kk-result kk-result--tv kk-result--gold ",
+          "scrollW": 3502,
+          "clientW": 1838
+        }
+      ]
+    }
+  },
+  "durations": {
+    "phoneGoldRare": {
+      "openingToReelMs": 657,
+      "reelToResultMs": 4134,
+      "startToResultMs": 4791,
+      "skipToResultMs": null,
+      "phases": [
+        {
+          "phase": "opening",
+          "t": 57
+        },
+        {
+          "phase": "reel",
+          "t": 657
+        },
+        {
+          "phase": "stop",
+          "t": 4490
+        },
+        {
+          "phase": "result",
+          "t": 4791
+        }
+      ]
+    },
+    "phoneSkip": {
+      "openingToReelMs": 631,
+      "reelToResultMs": 534,
+      "startToResultMs": 1165,
+      "skipToResultMs": 340,
+      "phases": [
+        {
+          "phase": "opening",
+          "t": 34
+        },
+        {
+          "phase": "reel",
+          "t": 631
+        },
+        {
+          "phase": "stop",
+          "t": 863
+        },
+        {
+          "phase": "result",
+          "t": 1165
+        }
+      ]
+    },
+    "phoneNormalAlltag": {
+      "openingToReelMs": 629,
+      "reelToResultMs": 1063,
+      "startToResultMs": 1692,
+      "skipToResultMs": 3585,
+      "phases": [
+        {
+          "phase": "opening",
+          "t": 29
+        },
+        {
+          "phase": "reel",
+          "t": 629
+        },
+        {
+          "phase": "stop",
+          "t": 1391
+        },
+        {
+          "phase": "result",
+          "t": 1692
+        }
+      ]
+    },
+    "phoneReducedMotionMs": 832,
+    "tvGoldRare": {
+      "openingToReelMs": 605,
+      "reelToResultMs": 4138,
+      "startToResultMs": 4743,
+      "skipToResultMs": null,
+      "phases": [
+        {
+          "phase": "opening",
+          "t": 4
+        },
+        {
+          "phase": "reel",
+          "t": 605
+        },
+        {
+          "phase": "stop",
+          "t": 4441
+        },
+        {
+          "phase": "result",
+          "t": 4743
+        }
+      ]
+    },
+    "tvReducedMotionMs": 847
+  },
+  "checks": {
+    "phoneSoundToggle": {
+      "before": "Ton aus",
+      "after": "Ton an"
+    },
+    "phoneGoldProbabilities": [
+      "Alltag\n0 %",
+      "Beliebt\n3 %",
+      "Besonders\n12 %",
+      "Festessen\n48 %",
+      "Goldstück\n37 %"
+    ],
+    "phoneChooseOverflow": {
+      "doc": {
+        "scrollH": 957,
+        "innerH": 844,
+        "scrollW": 390,
+        "innerW": 390
+      },
+      "smallestText": {
+        "text": "‹",
+        "size": 18
+      },
+      "textsUnder": 0,
+      "underSamples": [],
+      "buttons": 14,
+      "smallestButton": {
+        "text": "‹ Kisten",
+        "w": 94,
+        "h": 56
+      },
+      "smallButtons": [],
+      "overflow": [
+        {
+          "tag": "DIV",
+          "cls": "kkp__artwrap",
+          "scrollW": 136,
+          "clientW": 126
+        }
+      ]
+    },
+    "phoneReelRare": "true",
+    "phoneResultDish": "Mole Poblano mit Hähnchen",
+    "phoneResultEyebrow": "Goldene Kiste · Goldstück · Highlight",
+    "phoneMissingCount": 5,
+    "phoneShoppingStatus": "4 Zutaten liegen auf der Einkaufsliste.",
+    "phoneReload": {
+      "sameDish": true,
+      "name": "Mole Poblano mit Hähnchen",
+      "phase": "result"
+    },
+    "phoneHistory": [
+      "Mole Poblano mit Hähnchen\nGoldene Kiste · Goldstück · 150 Taler"
+    ],
+    "phoneSkip": {
+      "phase": "result",
+      "dish": "Ofen-Feta-Tomaten-Pasta-Auflauf"
+    },
+    "tvReloadPhase": "result",
+    "tvChests": [
+      "Stufe 1\nNachttischkiste\n10 Taler",
+      "Stufe 2\nAlltagskiste\n15 Taler",
+      "Stufe 3\nFeierabendkiste\n25 Taler",
+      "Stufe 4\nFesttagskiste\n80 Taler",
+      "Stufe 5\nGoldene Kiste\n150 Taler"
+    ],
+    "tvSelectedChest": "Goldene Kiste",
+    "tvResultDish": "Mauretanisches Méchoui – Lammkeule aus dem Ofen",
+    "tvResultEyebrow": "Goldene Kiste · Goldstück · Highlight",
+    "db": {
+      "draws": 6,
+      "latest": {
+        "id": "cmxyurxo9001nnjgxwveym0wd",
+        "chestId": "nachttisch",
+        "stage": "beliebt",
+        "pricePaid": 10
+      },
+      "balance": 155,
+      "talerEntries": [
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -25,
+          "reason": "Feierabendkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -25,
+          "reason": "Feierabendkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -25,
+          "reason": "Feierabendkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -25,
+          "reason": "Feierabendkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -25,
+          "reason": "Feierabendkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -25,
+          "reason": "Feierabendkiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -150,
+          "reason": "Goldene Kiste (2026-W52)",
+          "source": "kiste"
+        },
+        {
+          "amount": -10,
+          "reason": "Nachttischkiste (2026-W52)",
+          "source": "kiste"
+        }
+      ],
+      "shoppingAdded": 40
+    }
+  },
+  "screenshots": [
+    "01-handy-auswahl-alltag-390.png",
+    "02-handy-auswahl-gold-390.png",
+    "03-handy-kiste-oeffnet-390.png",
+    "04-handy-band-laeuft-390.png",
+    "05-handy-ergebnis-390.png",
+    "06-handy-zutaten-haken-390.png",
+    "07-handy-was-fehlt-einkauf-390.png",
+    "08-handy-neu-geladen-390.png",
+    "09-handy-letzte-zuege-390.png",
+    "10-handy-bewegung-reduziert-390.png",
+    "11-tv-neu-geladen-ergebnis-1920.png",
+    "12-tv-auswahl-1920.png",
+    "13-tv-auswahl-gold-1920.png",
+    "14-tv-kiste-oeffnet-1920.png",
+    "15-tv-band-laeuft-1920.png",
+    "16-tv-ergebnis-gold-1920.png",
+    "17-tv-bewegung-reduziert-1920.png"
+  ]
+}

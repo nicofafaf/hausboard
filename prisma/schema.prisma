@@ -549,6 +549,7 @@ model Recipe {
 
   ingredients Ingredient[]
   cards       WeekPackCard[]
+  kistenDraws KistenDraw[]
   collection  RecipeCollection?
 
   @@index([box])
@@ -736,11 +737,35 @@ model TalerEntry {
   account   TalerAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
   amount    Int
   reason    String
+  /// Herkunft der Buchung: aufgabe | partie | kiste | umtausch | allgemein.
+  /// Für Runde 8 (Taler-Verdienst und Budgetkarte) nach Herkunft auswertbar.
+  source    String       @default("allgemein")
   /// Eindeutige Herkunft, damit dieselbe Aufgabe nicht doppelt zahlt.
   ref       String?      @unique
   createdAt DateTime     @default(now())
 
   @@index([accountId, createdAt])
+}
+
+/// Ein Zug aus der Kistenstaffel: welche Kiste, welches Gericht, welcher Preis.
+/// Bleibt dauerhaft erhalten; Neuladen zeigt denselben letzten Zug.
+model KistenDraw {
+  id              String   @id @default(cuid())
+  /// nachttisch | alltag | feierabend | festtag | gold
+  chestId         String
+  recipeId        String
+  recipe          Recipe   @relation(fields: [recipeId], references: [id], onDelete: Restrict)
+  /// alltag | beliebt | besonders | festessen | gold
+  stage           String
+  /// Gezahlte Taler; 0 beim Gratis-Zug der Alltagskiste.
+  pricePaid       Int      @default(0)
+  weekKey         String
+  drawnByPersonId String?
+  drawnAt         DateTime @default(now())
+
+  @@index([drawnAt])
+  @@index([chestId, drawnAt])
+  @@index([weekKey])
 }
 
 /// Eine beendete FamilieParty für den sichtbaren Verlauf. Die Partie-ID ist

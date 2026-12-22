@@ -191,7 +191,12 @@ export async function getTalerBalance(): Promise<number> {
   return account?.balance ?? 0;
 }
 
-export async function creditTaler(amount: number, reason: string, ref: string): Promise<number> {
+export async function creditTaler(
+  amount: number,
+  reason: string,
+  ref: string,
+  source = "allgemein",
+): Promise<number> {
   const value = Math.max(1, Math.trunc(amount));
   return prisma.$transaction(async (tx) => {
     const exists = await tx.talerEntry.findUnique({ where: { ref } });
@@ -201,12 +206,17 @@ export async function creditTaler(amount: number, reason: string, ref: string): 
       create: { id: "haushalt", balance: value },
       update: { balance: { increment: value } },
     });
-    await tx.talerEntry.create({ data: { amount: value, reason, ref } });
+    await tx.talerEntry.create({ data: { amount: value, reason, source, ref } });
     return account.balance;
   });
 }
 
-export async function debitTaler(amount: number, reason: string, ref: string): Promise<number> {
+export async function debitTaler(
+  amount: number,
+  reason: string,
+  ref: string,
+  source = "allgemein",
+): Promise<number> {
   const value = Math.max(1, Math.trunc(amount));
   return prisma.$transaction(async (tx) => {
     const account = await tx.talerAccount.findUnique({ where: { id: "haushalt" } });
@@ -215,7 +225,7 @@ export async function debitTaler(amount: number, reason: string, ref: string): P
       where: { id: "haushalt" },
       data: { balance: { decrement: value } },
     });
-    await tx.talerEntry.create({ data: { amount: -value, reason, ref } });
+    await tx.talerEntry.create({ data: { amount: -value, reason, source, ref } });
     return updated.balance;
   });
 }
@@ -313,7 +323,7 @@ export async function ensureWeekPack(input: {
 
   // Erst zeichnen, dann abbuchen: ein leerer Filter kostet keine Taler.
   if (box.price > 0) {
-    await debitTaler(box.price, `${box.label} für ${input.weekKey}`, `box:${input.weekKey}:${boxId}`);
+    await debitTaler(box.price, `${box.label} für ${input.weekKey}`, `box:${input.weekKey}:${boxId}`, "kiste");
   }
 
   try {
@@ -636,6 +646,7 @@ export async function swapWeekPackCard(input: {
         data: {
           amount: -cost,
           reason: `Umtausch ${input.weekKey}`,
+          source: "umtausch",
           ref: `swap:${pack.id}:${card.id}`,
         },
       });

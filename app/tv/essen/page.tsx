@@ -55,6 +55,9 @@ export default async function EssenTvPage() {
             </span>
           </div>
           <div className="etv__links">
+            <Link className="etv__collection" href="/tv/kisten">
+              Kistenstaffel
+            </Link>
             <Link className="etv__collection" href="/tv/essen/duell">
               Koch-Duell
             </Link>

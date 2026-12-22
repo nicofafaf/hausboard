@@ -1,0 +1,1510 @@
+/*
+ * Kistenstaffel: Handy (.kkp) und TV (.kkv).
+ * Farben unveränderlich: #0b0d10 Hintergrund, #c9a227 Messing,
+ * #f2efe9 warmes Licht, #9aa3ad Sekundärgrau.
+ * Seltenheit zeigen Material, Licht und Bewegung – kein Neon, kein Konfetti.
+ */
+
+.kkp,
+.kkv {
+  --kk-bg: #0b0d10;
+  --kk-brass: #c9a227;
+  --kk-light: #f2efe9;
+  --kk-muted: #9aa3ad;
+  --kk-panel: #12161b;
+  --kk-line: rgba(242, 239, 233, 0.14);
+  color: var(--kk-light);
+}
+
+.kkp button,
+.kkv button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.kkp button:disabled,
+.kkv button:disabled {
+  cursor: not-allowed;
+}
+
+.kkp :where(button, a):focus-visible,
+.kkv :where(button, a):focus-visible {
+  outline: 3px solid var(--kk-brass);
+  outline-offset: 3px;
+}
+
+/* --- Ton an / Ton aus ------------------------------------------------------ */
+
+.kk-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  background: #14181d;
+  color: var(--kk-light);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.kk-sound[aria-pressed="true"] {
+  color: #f4e4af;
+  background: rgba(201, 162, 39, 0.14);
+}
+
+.kk-soundicon {
+  flex: 0 0 auto;
+  color: var(--kk-brass);
+}
+
+.kk-sound--phone {
+  min-height: 56px;
+  padding: 0 14px;
+  font-size: 18px;
+}
+
+.kk-sound--tv {
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 28px;
+}
+
+/* --- Tasten ----------------------------------------------------------------- */
+
+.kk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--kk-line);
+  background: #14181d;
+  color: var(--kk-light);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.kk-btn--phone {
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.kk-btn--tv {
+  min-height: 56px;
+  padding: 10px 24px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.kk-btn--primary {
+  border-color: #e6c55a;
+  background: linear-gradient(180deg, #dab63c, #b38d1f);
+  color: #0b0d10;
+  font-weight: 800;
+}
+
+.kk-btn--primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #e7c757, #c39c27);
+}
+
+.kk-btn--primary:disabled {
+  opacity: 0.45;
+}
+
+.kk-btn--quiet:hover {
+  border-color: rgba(201, 162, 39, 0.6);
+  color: #f4e4af;
+}
+
+/* --- Offene Wahrscheinlichkeiten -------------------------------------------- */
+
+.kk-prob {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kk-prob__row {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) 70px;
+  align-items: center;
+  gap: 10px;
+}
+
+.kk-prob--phone .kk-prob__row {
+  font-size: 18px;
+  min-height: 28px;
+}
+
+.kk-prob--tv .kk-prob__row {
+  grid-template-columns: 190px minmax(0, 1fr) 132px;
+  gap: 16px;
+  font-size: 28px;
+  min-height: 40px;
+}
+
+.kk-prob__word {
+  color: rgba(242, 239, 233, 0.86);
+  white-space: nowrap;
+}
+
+.kk-prob__track {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.1);
+  overflow: hidden;
+}
+
+.kk-prob--tv .kk-prob__track {
+  height: 10px;
+}
+
+.kk-prob__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7d6216, #c9a227);
+  opacity: 0.9;
+}
+
+.kk-prob__fill.is-highlight {
+  background: linear-gradient(90deg, #b8911f, #f2e3b0);
+  opacity: 1;
+}
+
+.kk-prob__value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--kk-muted);
+  white-space: nowrap;
+}
+
+/* --- Kistenzeichnung -------------------------------------------------------- */
+
+.chestart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.55));
+}
+
+.chestart__lid {
+  transform-box: fill-box;
+  transform-origin: 12% 100%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.chestart.is-open .chestart__lid {
+  transform: translateY(-22px) rotate(-9deg);
+}
+
+.chestart--nachttisch.is-open .chestart__lid {
+  transform: translateY(-14px) rotate(-7deg);
+}
+
+.chestart--gold.is-open .chestart__lid {
+  transform: translateY(-28px) rotate(-11deg);
+}
+
+.chestart__light {
+  transition: opacity 0.5s ease;
+}
+
+.chestart__dust circle {
+  animation: kk-dust 5s ease-in-out infinite alternate;
+}
+
+.chestart__dust circle:nth-child(2n) {
+  animation-delay: 1.4s;
+}
+
+/* --- Handy ------------------------------------------------------------------ */
+
+.kkp {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  padding-bottom: 104px;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+/* Die Essensseite kappt sonst ihren Hauptbereich für den Pager. Die
+   Kistenstaffel braucht normales Scrollen, damit Ergebnis und Checkliste
+   erreichbar bleiben. Ihr eigener Kopf ersetzt den doppelten Seitenkopf. */
+body:has(.kkp) .ess__main,
+body:has(.kkp) .ess__page,
+body:has(.kkp) .ess {
+  overflow: visible;
+}
+
+body:has(.kkp) .ess__head {
+  display: none;
+}
+
+/* Auch die feste Navigationsleiste hält die 18-px-Grenze auf dieser Seite. */
+body:has(.kkp) .bottomnav__item span {
+  font-size: 18px;
+}
+
+.kkp__brand {
+  margin: 0;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 700px) {
+  body:has(.kkp) .ess__page {
+    height: auto;
+    min-height: 100dvh;
+    grid-template-rows: auto;
+    padding-bottom: 0;
+  }
+
+  body:has(.kkp) .ess__main {
+    height: auto;
+    overflow: visible;
+  }
+}
+
+/* Feste Navigationsleiste unten: Tasten bleiben darüber erreichbar. */
+.kkp button,
+.kkp a {
+  scroll-margin-bottom: 96px;
+}
+
+.kkp__top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.kkp__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 56px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--kk-line);
+  background: #14181d;
+  color: var(--kk-light);
+  font-size: 18px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.kkp__taler {
+  justify-self: center;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 18px;
+  color: var(--kk-muted);
+  white-space: nowrap;
+}
+
+.kkp__taler strong {
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 26px;
+  color: #f4e4af;
+}
+
+.kkp__error {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  background: rgba(201, 162, 39, 0.1);
+  color: #f4e4af;
+  font-size: 18px;
+}
+
+.kkp__chests {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 6px;
+  margin: 0;
+  scrollbar-width: thin;
+}
+
+.kkp__chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--kk-line);
+  background: var(--kk-panel);
+  color: var(--kk-light);
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.kkp__chip.is-active {
+  border-color: var(--kk-brass);
+  background: rgba(201, 162, 39, 0.14);
+  color: #f4e4af;
+}
+
+.kkp__chipno {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  color: var(--kk-brass);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.kkp__picked {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid var(--kk-line);
+  background: linear-gradient(180deg, #14181d, #0d1013);
+}
+
+.kkp__picked[data-material="messing"] {
+  border-color: rgba(201, 162, 39, 0.5);
+  background:
+    radial-gradient(80% 90% at 20% 10%, rgba(201, 162, 39, 0.16), transparent 60%),
+    linear-gradient(180deg, #161a1f, #0d1013);
+}
+
+.kkp__picked[data-material="poliert"] {
+  border-color: rgba(230, 197, 90, 0.8);
+  background:
+    radial-gradient(90% 100% at 20% 0%, rgba(242, 227, 176, 0.2), transparent 62%),
+    linear-gradient(180deg, #1a1a17, #0d1013);
+}
+
+.kkp__artwrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.kkp__beamline {
+  position: absolute;
+  inset: -6px -10px;
+  border-radius: 18px;
+  background: radial-gradient(60% 70% at 50% 20%, rgba(242, 239, 233, 0.12), transparent 70%);
+  pointer-events: none;
+}
+
+.kkp__intro {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kkp__kicker {
+  margin: 0;
+  font-size: 18px;
+  color: var(--kk-muted);
+}
+
+.kkp__name {
+  margin: 0;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.kkp__character {
+  margin: 0;
+  font-size: 18px;
+  color: rgba(242, 239, 233, 0.78);
+}
+
+.kkp__price {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 0;
+}
+
+.kkp__price strong {
+  font-size: 20px;
+  color: #f4e4af;
+}
+
+.kkp__price span {
+  font-size: 18px;
+  color: var(--kk-muted);
+}
+
+.kkp__chances {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--kk-line);
+  background: #0e1115;
+}
+
+.kkp__h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kk-brass);
+}
+
+.kkp__draw {
+  min-height: 64px;
+  padding: 12px 20px;
+  border-radius: 18px;
+  border: 1px solid #e6c55a;
+  background: linear-gradient(180deg, #dab63c, #b38d1f);
+  color: #0b0d10;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.kkp__draw:disabled {
+  opacity: 0.45;
+}
+
+.kkp__history {
+  display: grid;
+  gap: 10px;
+}
+
+.kkp__historylist {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kkp__historyitem {
+  width: 100%;
+  min-height: 56px;
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  text-align: left;
+  border-radius: 14px;
+  border: 1px solid var(--kk-line);
+  background: var(--kk-panel);
+  color: var(--kk-light);
+  font-size: 18px;
+}
+
+.kkp__historyname {
+  font-weight: 700;
+}
+
+.kkp__historymeta {
+  color: var(--kk-muted);
+  font-size: 18px;
+}
+
+.kkp__footnote {
+  margin: 0;
+  font-size: 18px;
+  color: var(--kk-muted);
+}
+
+/* Handy: Bühne mit Kamera, Deckel und Band */
+
+.kkp__stage {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  cursor: pointer;
+}
+
+.kkp__stagekicker {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kk-brass);
+  text-align: center;
+}
+
+.kkp__scene {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--kk-line);
+  background:
+    radial-gradient(70% 55% at 50% 18%, rgba(201, 162, 39, 0.14), transparent 70%),
+    #0a0c0f;
+  overflow: hidden;
+}
+
+.kkp__scenecone {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 78%;
+  height: 70%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(242, 239, 233, 0.14), transparent 80%);
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.kkp__scene .chestart {
+  position: relative;
+  width: min(220px, 62%);
+  z-index: 1;
+}
+
+.kkp--opening .kkp__scene .chestart__lid {
+  animation: kk-lid-open 0.6s 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.kkp__reelwrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-width: 0;
+}
+
+.kkp__scene .reel {
+  --wcell: 148px;
+  --wh: 214px;
+  --wgap: 8px;
+}
+
+.kkp__scene .reel__cell {
+  border-color: rgba(201, 162, 39, 0.42);
+  background: linear-gradient(180deg, #181c21, #0e1115 72%), #101318;
+}
+
+.kkp__scene .reel__cell::before {
+  background: linear-gradient(90deg, transparent, var(--kk-brass), transparent);
+}
+
+.kkp__scene .reel__cell.is-target {
+  box-shadow:
+    inset 0 0 0 2px rgba(201, 162, 39, 0.85),
+    0 0 22px rgba(201, 162, 39, 0.32);
+}
+
+.kkp__scene .reel__stage {
+  color: #e6c55a;
+  font-size: 18px;
+}
+
+.kkp__scene .reel__name {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.kkp__scene .reel__time {
+  font-size: 18px;
+}
+
+.kkp__flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: radial-gradient(45% 45% at 50% 42%, rgba(242, 239, 233, 0.34), transparent 72%);
+  pointer-events: none;
+  animation: kk-flash 0.4s ease-out both;
+}
+
+.kkp__stagehint {
+  margin: 0;
+  font-size: 18px;
+  color: var(--kk-muted);
+  text-align: center;
+}
+
+.kkp__skip {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 16px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  background: #14181d;
+  color: var(--kk-light);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Seltene Treffer: das Bild wird dunkler, das Band langsamer, der Ton tiefer. */
+
+.kkp[data-rare="true"].kkp--reel .kkp__scene::after,
+.kkv[data-rare="true"].kkv--reel .kkv__scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(70% 70% at 50% 45%, transparent 20%, rgba(0, 0, 0, 0.55) 100%);
+  animation: kk-darken 1.6s ease-in both;
+}
+
+/* Kamera je Kiste: eigener Weg und eigenes Tempo */
+
+.kkp[data-chest="nachttisch"] .kkp__scene .chestart {
+  animation: kk-kamera-nachttisch 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.kkp[data-chest="alltag"] .kkp__scene .chestart {
+  animation: kk-kamera-alltag 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.kkp[data-chest="feierabend"] .kkp__scene .chestart {
+  animation: kk-kamera-feierabend 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.kkp[data-chest="festtag"] .kkp__scene .chestart {
+  animation: kk-kamera-festtag 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.kkp[data-chest="gold"] .kkp__scene .chestart {
+  animation: kk-kamera-gold 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.kkp--reel .kkp__scene .chestart,
+.kkp--stop .kkp__scene .chestart {
+  width: min(150px, 46%);
+}
+
+/* --- Ergebnis (Handy und TV) ------------------------------------------------ */
+
+.kk-result {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  border-radius: 20px;
+  border: 1px solid var(--kk-line);
+  background: linear-gradient(180deg, #14181d, #0d1013);
+  overflow: hidden;
+  transform-origin: 50% 0;
+  animation: kk-unfold 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.kk-result[data-material="messing"] {
+  border-color: rgba(201, 162, 39, 0.55);
+  background:
+    linear-gradient(115deg, rgba(201, 162, 39, 0.1), transparent 42%),
+    linear-gradient(180deg, #161a1f, #0d1013);
+}
+
+.kk-result[data-material="poliert"] {
+  border-color: rgba(230, 197, 90, 0.85);
+  background:
+    radial-gradient(70% 60% at 18% 0%, rgba(242, 227, 176, 0.22), transparent 65%),
+    linear-gradient(115deg, rgba(230, 197, 90, 0.14), transparent 48%),
+    linear-gradient(180deg, #1a1a17, #0d1013);
+}
+
+.kk-result.is-highlight::before {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  background: linear-gradient(115deg, transparent 42%, rgba(242, 239, 233, 0.16) 50%, transparent 58%);
+  transform: translateX(-40%);
+  animation: kk-sheen 1.8s 0.25s ease-out both;
+  pointer-events: none;
+}
+
+.kk-result--phone {
+  padding: 16px;
+}
+
+.kk-result__head {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kk-result__eyebrow {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  color: #f4e4af;
+}
+
+.kk-result__name {
+  margin: 0;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 27px;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.kk-result__meta {
+  margin: 0;
+  font-size: 18px;
+  color: var(--kk-muted);
+}
+
+.kk-result__dish {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 10px 0 6px;
+  border-radius: 16px;
+  background: radial-gradient(60% 80% at 50% 30%, rgba(242, 239, 233, 0.1), transparent 72%);
+}
+
+.kk-result__cone {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 70%;
+  height: 100%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(242, 239, 233, 0.18), transparent 82%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.kk-result__art {
+  position: relative;
+  width: 168px;
+  height: auto;
+}
+
+.kk-check,
+.kk-missing {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kk-check__head {
+  display: grid;
+  gap: 2px;
+}
+
+.kk-check h3,
+.kk-missing h3 {
+  margin: 0;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.kk-check__head p,
+.kk-missing__tip,
+.kk-quiet,
+.kk-missing__done {
+  margin: 0;
+  font-size: 18px;
+  color: var(--kk-muted);
+}
+
+.kk-missing__done {
+  color: #f4e4af;
+}
+
+.kk-check__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kk-check__item {
+  width: 100%;
+  min-height: 56px;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--kk-line);
+  background: #10141a;
+  color: var(--kk-light);
+  font-size: 18px;
+  text-align: left;
+}
+
+.kk-check__item.is-checked {
+  border-color: rgba(201, 162, 39, 0.7);
+  background: rgba(201, 162, 39, 0.12);
+  color: #f6ecd0;
+}
+
+.kk-check__box {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 2px solid rgba(242, 239, 233, 0.38);
+  color: var(--kk-brass);
+}
+
+.kk-check__item.is-checked .kk-check__box {
+  border-color: var(--kk-brass);
+  background: rgba(201, 162, 39, 0.18);
+}
+
+.kk-check__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kk-check__qty {
+  font-size: 18px;
+  color: var(--kk-muted);
+  white-space: nowrap;
+}
+
+.kk-missing__list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 18px;
+}
+
+.kk-missing__actions {
+  display: grid;
+  gap: 8px;
+}
+
+.kk-missing__status {
+  margin: 0;
+  font-size: 18px;
+  color: #f4e4af;
+}
+
+.kk-result__actions {
+  display: grid;
+  gap: 8px;
+}
+
+/* --- TV --------------------------------------------------------------------- */
+
+body:has(.kkv) {
+  overflow: hidden;
+  background: #0b0d10;
+}
+
+body:has(.kkv) .shell {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+body:has(.kkv) .topbar,
+body:has(.kkv) .footer {
+  display: none;
+}
+
+.kkv {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 12px;
+  overflow: hidden;
+  padding: 24px 40px 20px;
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(201, 162, 39, 0.1), transparent 70%),
+    var(--kk-bg);
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.kkv__top {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.kkv__brand {
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 36px;
+  letter-spacing: -0.01em;
+}
+
+.kkv__taler {
+  margin-left: auto;
+  font-size: 32px;
+  font-weight: 700;
+  color: #f4e4af;
+  font-variant-numeric: tabular-nums;
+}
+
+.kkv__error {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  background: rgba(201, 162, 39, 0.1);
+  color: #f4e4af;
+  font-size: 28px;
+}
+
+.kkv__chests {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.kkv__chest {
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  min-height: 104px;
+  padding: 10px 16px;
+  text-align: left;
+  border-radius: 16px;
+  border: 1px solid var(--kk-line);
+  background: #10141a;
+  color: var(--kk-light);
+  font-size: 28px;
+}
+
+.kkv__chest strong {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.kkv__chestno,
+.kkv__chestprice {
+  font-size: 28px;
+  color: var(--kk-muted);
+}
+
+.kkv__chest.is-active {
+  border-color: var(--kk-brass);
+  background: rgba(201, 162, 39, 0.13);
+  color: #f4e4af;
+}
+
+.kkv__chest.is-active .kkv__chestno,
+.kkv__chest.is-active .kkv__chestprice {
+  color: #e6c55a;
+}
+
+.kkv__picked {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 40px;
+  min-height: 0;
+  padding: 6px 8px;
+}
+
+.kkv__artwrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  max-height: 100%;
+}
+
+.kkv__artwrap .chestart {
+  width: min(560px, 100%);
+  max-height: 62vh;
+}
+
+.kkv__beamline {
+  position: absolute;
+  inset: -10px;
+  background: radial-gradient(50% 60% at 50% 30%, rgba(242, 239, 233, 0.12), transparent 72%);
+  pointer-events: none;
+}
+
+.kkv__intro {
+  display: grid;
+  gap: 10px;
+  align-content: center;
+  min-width: 0;
+}
+
+.kkv__kicker {
+  margin: 0;
+  font-size: 28px;
+  color: var(--kk-muted);
+}
+
+.kkv__name {
+  margin: 0;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+.kkv__character {
+  margin: 0;
+  font-size: 28px;
+  color: rgba(242, 239, 233, 0.8);
+}
+
+.kkv__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin: 0;
+}
+
+.kkv__price strong {
+  font-size: 32px;
+  color: #f4e4af;
+}
+
+.kkv__price span {
+  font-size: 28px;
+  color: var(--kk-muted);
+}
+
+.kkv__draw {
+  justify-self: start;
+  min-height: 72px;
+  padding: 12px 34px;
+  border-radius: 18px;
+  border: 1px solid #e6c55a;
+  background: linear-gradient(180deg, #dab63c, #b38d1f);
+  color: #0b0d10;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.kkv__draw:disabled {
+  opacity: 0.45;
+}
+
+.kkv__hint {
+  margin: 0;
+  text-align: center;
+  font-size: 28px;
+  color: var(--kk-muted);
+}
+
+.kkv__stage {
+  grid-row: 2 / 4;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  min-height: 0;
+  cursor: pointer;
+}
+
+.kkv__stagekicker {
+  margin: 0;
+  text-align: center;
+  font-size: 28px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--kk-brass);
+}
+
+.kkv__scene {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 18px;
+  min-height: 0;
+  padding: 12px 24px;
+  border-radius: 24px;
+  border: 1px solid var(--kk-line);
+  background:
+    radial-gradient(60% 55% at 50% 20%, rgba(201, 162, 39, 0.14), transparent 70%),
+    #0a0c0f;
+  overflow: hidden;
+}
+
+.kkv__scenecone {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 60%;
+  height: 90%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(242, 239, 233, 0.14), transparent 80%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.kkv__scene .chestart {
+  position: relative;
+  z-index: 1;
+  width: min(360px, 34vw);
+}
+
+.kkv--reel .kkv__scene .chestart,
+.kkv--stop .kkv__scene .chestart {
+  width: min(240px, 22vw);
+}
+
+.kkv--opening .kkv__scene .chestart__lid {
+  animation: kk-lid-open 0.6s 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.kkv__reelwrap {
+  position: relative;
+  z-index: 2;
+  width: min(1560px, 92vw);
+}
+
+.kkv__scene .reel {
+  --wcell: 264px;
+  --wh: 272px;
+  --wgap: 12px;
+}
+
+.kkv__scene .reel__cell {
+  border-color: rgba(201, 162, 39, 0.42);
+  background: linear-gradient(180deg, #181c21, #0e1115 72%), #101318;
+}
+
+.kkv__scene .reel__cell::before {
+  background: linear-gradient(90deg, transparent, var(--kk-brass), transparent);
+}
+
+.kkv__scene .reel__cell.is-target {
+  box-shadow:
+    inset 0 0 0 2px rgba(201, 162, 39, 0.85),
+    0 0 26px rgba(201, 162, 39, 0.34);
+}
+
+.kkv__scene .reel__stage {
+  color: #e6c55a;
+}
+
+.kkv__flash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: radial-gradient(40% 45% at 50% 45%, rgba(242, 239, 233, 0.32), transparent 72%);
+  pointer-events: none;
+  animation: kk-flash 0.45s ease-out both;
+}
+
+.kkv__skip {
+  justify-self: center;
+  min-height: 56px;
+  padding: 8px 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  background: #14181d;
+  color: var(--kk-light);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.kkv[data-chest="nachttisch"] .kkv__scene .chestart {
+  animation: kk-kamera-nachttisch 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.kkv[data-chest="alltag"] .kkv__scene .chestart {
+  animation: kk-kamera-alltag 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.kkv[data-chest="feierabend"] .kkv__scene .chestart {
+  animation: kk-kamera-feierabend 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.kkv[data-chest="festtag"] .kkv__scene .chestart {
+  animation: kk-kamera-festtag 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.kkv[data-chest="gold"] .kkv__scene .chestart {
+  animation: kk-kamera-gold 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* TV-Ergebnis: Gericht links, Checkliste und Einkaufs-Tipp rechts. */
+
+.kk-result--tv {
+  grid-row: 2 / 5;
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.05fr) minmax(0, 1.05fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head head head"
+    "dish check missing"
+    "dish actions actions";
+  gap: 10px 32px;
+  min-height: 0;
+  padding: 18px 26px;
+  font-size: 28px;
+}
+
+.kk-result--tv .kk-result__head {
+  grid-area: head;
+  gap: 2px;
+}
+
+.kk-result--tv .kk-result__eyebrow,
+.kk-result--tv .kk-result__meta {
+  font-size: 28px;
+}
+
+.kk-result--tv .kk-result__name {
+  font-size: 52px;
+  line-height: 1.02;
+}
+
+.kk-result--tv .kk-result__dish {
+  grid-area: dish;
+  align-self: center;
+  padding: 0;
+  min-height: 0;
+}
+
+.kk-result--tv .kk-result__art {
+  width: min(360px, 26vw);
+}
+
+.kk-result--tv .kk-check {
+  grid-area: check;
+  align-content: start;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.kk-result--tv .kk-missing {
+  grid-area: missing;
+  align-content: start;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.kk-result--tv .kk-check h3,
+.kk-result--tv .kk-missing h3 {
+  font-size: 34px;
+}
+
+.kk-result--tv .kk-check__head p,
+.kk-result--tv .kk-missing__tip,
+.kk-result--tv .kk-quiet,
+.kk-result--tv .kk-missing__done {
+  font-size: 28px;
+}
+
+.kk-result--tv .kk-check__list {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 12px;
+  align-content: start;
+}
+
+.kk-result--tv .kk-check__item {
+  min-height: 52px;
+  grid-template-columns: 30px minmax(0, 1fr);
+  padding: 4px 12px;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.kk-result--tv .kk-check__qty {
+  display: none;
+}
+
+.kk-result--tv .kk-check__box {
+  width: 28px;
+  height: 28px;
+}
+
+.kk-result--tv .kk-missing__list {
+  gap: 6px;
+  font-size: 28px;
+}
+
+.kk-result--tv .kk-missing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.kk-result--tv .kk-missing__status {
+  font-size: 28px;
+}
+
+.kk-result--tv .kk-result__actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-content: end;
+}
+
+/* --- Bewegung ----------------------------------------------------------------- */
+
+@keyframes kk-lid-open {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  100% {
+    transform: translateY(-22px) rotate(-9deg);
+  }
+}
+
+@keyframes kk-kamera-nachttisch {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1.02);
+  }
+}
+
+@keyframes kk-kamera-alltag {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) rotate(-1.2deg) scale(0.93);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1.03);
+  }
+}
+
+@keyframes kk-kamera-feierabend {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.9);
+  }
+  70% {
+    transform: translateY(-2px) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1.04);
+  }
+}
+
+@keyframes kk-kamera-festtag {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) rotate(1.6deg) scale(0.87);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1.06);
+  }
+}
+
+@keyframes kk-kamera-gold {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.82);
+    filter: brightness(0.7) drop-shadow(0 18px 26px rgba(0, 0, 0, 0.55));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1.09);
+    filter: brightness(1.12) drop-shadow(0 18px 30px rgba(201, 162, 39, 0.35));
+  }
+}
+
+@keyframes kk-darken {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes kk-flash {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes kk-sheen {
+  0% {
+    transform: translateX(-45%) rotate(0.001deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(45%) rotate(0.001deg);
+    opacity: 0;
+  }
+}
+
+@keyframes kk-unfold {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) rotateX(-14deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes kk-dust {
+  from {
+    transform: translateY(0);
+    opacity: 0.25;
+  }
+  to {
+    transform: translateY(-8px);
+    opacity: 0.65;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kkp *,
+  .kkv * {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Sehr schmale Handys: Bild und Text bleiben lesbar, nichts läuft über. */
+@media (max-width: 360px) {
+  .kkp__picked {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+
+  .kkp__name {
+    font-size: 26px;
+  }
+}

@@ -146,6 +146,7 @@ export async function creditPartyTaler(room: FamiliePartyRoom): Promise<PartyTal
             data: {
               amount: credited,
               reason: `FamilieParty ${partyId}`,
+              source: "partie",
               ref: `party:${partyId}:${personId}`,
             },
           });

@@ -16898,3 +16898,11 @@ INSERT INTO "Ingredient" ("id","recipeId","name","amount","unit","quantityText",
 ('6-276-4','6-276','Salz',NULL,NULL,NULL,'Salz',4),
 ('6-276-5','6-276','Pfeffer nach Geschmack',NULL,NULL,NULL,'Pfeffer nach Geschmack',5)
 ON CONFLICT ("id") DO NOTHING;
+
+-- Frische Datenbank: 20261211193000_wochenpack_kiste lief vor dem Anlegen der
+-- Tabellen und war dort ohne Wirkung. Die Spalten kommen deshalb hier direkt
+-- nach der Tabelle. Auf bestehenden Datenbanken ist das ein No-op.
+ALTER TABLE "WeekPack" ADD COLUMN IF NOT EXISTS "boxId" TEXT NOT NULL DEFAULT 'alltag';
+ALTER TABLE "WeekPack" ADD COLUMN IF NOT EXISTS "revealedCount" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "WeekPackCard" ADD COLUMN IF NOT EXISTS "drawIndex" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "WeekPackCard" ADD COLUMN IF NOT EXISTS "stage" TEXT;

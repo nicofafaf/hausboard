@@ -40,10 +40,7 @@ import { openTruth } from "./wahrheit";
 import { writeCloseMark } from "@/lib/tv/closeMark";
 import { clearLiveCache } from "@/lib/tv/liveCache";
 import { creditTaler } from "@/lib/wochenpack/store";
-
-function talerForPoints(points: number): number {
-  return Math.max(1, Math.round(points / 5));
-}
+import { TALER_SOURCE, talerForPoints } from "@/lib/taler/rules";
 
 function readField(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -113,9 +110,12 @@ async function completeTaskCore(input: {
     reportedAt: needsConfirmation ? new Date() : null,
   });
   if (!needsConfirmation) {
-    await creditTaler(talerForPoints(points), `Aufgabe: ${task.title}`, `completion:${completion.id}`).catch(
-      () => undefined,
-    );
+    await creditTaler(
+      talerForPoints(points),
+      `Aufgabe: ${task.title}`,
+      `completion:${completion.id}`,
+      TALER_SOURCE.task,
+    ).catch(() => undefined);
   }
 
   if ((before.mustToday > 0 && mustAfter < 1) || (before.count > 0 && openAfter < 1)) {
@@ -246,6 +246,7 @@ export async function confirmTaskAction(formData: FormData): Promise<void> {
     talerForPoints(confirmed.points),
     `Aufgabe: ${completion.task.title}`,
     `completion:${confirmed.id}`,
+    TALER_SOURCE.task,
   ).catch(() => undefined);
 
   // Wer für eine andere Person gearbeitet hat, bekommt einen Joker.

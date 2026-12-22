@@ -1,136 +1,135 @@
-# Messwerte Runde „Wochenzug mit Zieh-Animation“
+# Messwerte Runde „Kistenstaffel: Nachttischkiste bis Goldene Kiste“
 
 Datum: 22.12.2026
-Basis: `origin/freebuff/runde-rotation` (Commit `773f6e3`), eigener Branch `freebuff/runde-wochenzug`.
-Gemessen mit Playwright (Chromium Headless Shell) auf dem lokalen Produktions-Build
-(`next start`, Port 3011) mit lokaler Postgres-Datenbank (embedded Postgres, Port 5436),
-Seed aus `data/tasks.json`, angemeldet als Nico (`ADMIN`) mit gekoppeltem Testhandy
-(`TvRemote`, Person Nico). Kein Live-Deploy, `main` unverändert.
+Basis: `origin/freebuff/runde-wochenzug` (Commit `36d11a3`), eigener Branch `freebuff/runde-kisten`.
+Gemessen mit Playwright (Chromium) auf dem lokalen Produktions-Build (`next start`,
+Port 3010) mit lokaler Postgres-Datenbank (embedded Postgres, Port 5441), Seed mit
+2742 Rezepten aus der Migration `20261211200000_wochenpack`. Angemeldet als Lukas
+(`ADMIN`, Test-Session) und TV-Gerät (`role: "TV"`, Cookie `hausboard_tv`).
+Kein Live-Deploy, `main` unverändert.
 
-Rohwerte: `screenshots/runde-wochenzug/messwerte.json`.
+Rohwerte: `screenshots/runde-kisten/messwerte.json`.
 
-## 1. Ablauf am TV (KW 52, 2026-W52)
+## 1. Kistenstaffel
 
-| Schritt | Dauer | Hinweis |
-|---|---:|---|
-| Klick „Ja, jetzt ziehen“ bis TV `intro` | 816 ms | TV fragt den Stand alle 500 ms ab |
-| `intro` bis `result` (3 Personen) | 6.714 ms | nur die Animation |
-| Gesamt vom Klick bis Ergebnis | 7.530 ms | Grenze etwa 25 s → deutlich darunter |
-| Karte tritt ein / dreht / fliegt / landet | 0,45 s / 0,60 s / 0,65 s / 0,30 s | jeder Schritt 0,3 bis 0,8 s |
-| „Überspringen“-Taste | 33 ms | jederzeit sichtbar, 64 px hoch |
-| OK auf der Fernbedienung | 816 ms | zwei HTTP-Befehle (Bereich `zug`, dann OK) |
-| „Bewegung reduzieren“ (`prefers-reduced-motion: reduce`) | 157 ms | direkt `result`, `data-reduced="true"`, keine Übergänge |
+| Stufe | Kiste | Preis | Gewichte Alltag / Beliebt / Besonders / Festessen / Goldstück | Highlight |
+|---|---|---:|---|---|
+| 1 | Nachttischkiste | 10 Taler | 90 / 8,8 / 1 / 0,15 / 0,05 % | sehr selten |
+| 2 | Alltagskiste | erster Zug je Woche gratis, danach 15 Taler | 79,9 / 16 / 3,2 / 0,64 / 0,26 % | selten |
+| 3 | Feierabendkiste | 25 Taler | 55 / 33 / 9 / 2,6 / 0,4 % | mittel |
+| 4 | Festtagskiste | 80 Taler | 0 / 45 / 38 / 13 / 4 % | hoch |
+| 5 | Goldene Kiste | 150 Taler | 0 / 3 / 12 / 48 / 37 % | sehr hoch |
 
-Ablauf: dunkler Raum mit drei Lichtsäulen (Nico, Selina, Lukas). Jede Person zieht
-nacheinander eine Karte, die Karte dreht sich, zeigt Name, Punkte und ihre gemeinsamen
-Aufgaben und fliegt in die eigene Lichtsäule. Danach steht die Verteilung ruhig im Bild:
-pro Person alle Aufgaben mit Punkten, Gesamtpunkte und der Gerätedienst aus
-`deviceRotation` (Spülmaschine, Waschmaschine oder Frei).
+- Material: matt (Stufe 1–2), Messing (3–4), poliertes Gold (5).
+- Wahrscheinlichkeiten stehen offen auf der Karte (`KistenProbability`), gemessen für
+  die Goldene Kiste: `Alltag 0 %`, `Beliebt 3 %`, `Besonders 12 %`, `Festessen 48 %`,
+  `Goldstück 37 %`.
+- Taler: `lib/taler/rules.ts` mit `TALER_PER_POINT = 2`; Abbuchung je Zug in
+  `KistenDraw` plus `TalerEntry` mit `source: "kiste"`. Kein Echtgeld, keine
+  erfundenen Ausgaben oder Sparbeträge.
 
-## 2. Ergebnis und Fairness (KW 52)
+## 2. Dauer der Zieh-Animation
 
-Lauf 1 und Lauf 2 (Neustart) liefern eine andere Verteilung, jeweils mit gleichem Seed
-je Woche und Lauf (`2026-W52#1`, `2026-W52#2`).
+Gemessen im Browser über DOM-Phasenwechsel (`opening → reel → stop → result`) ab Tipp
+auf „Ziehen“; Screenshots lagen außerhalb der Messung.
 
-| Person | Punkte Lauf 1 | Punkte Lauf 2 | Aufgaben Lauf 2 (gemeinsam + privat) | Gerät |
-|---|---:|---:|---|---|
-| Nico | 15 | 15 | Große Küchenreinigung (5), Hobbyraum (3), Bad UG (1) + Bad komplett, Flur privat, Staubsaugen/Bett machen (je 2, privat) | Spülmaschine |
-| Selina | 15 | 15 | Garten / Stellplatz / Vorgarten (5), Gäste-WC EG & UG komplett (3), Waschküche (1) + Bad komplett, Flur privat, Staubsaugen/Bett machen (je 2, privat) | Waschmaschine |
-| Lukas | 15 | 15 | Flur & Treppenhaus (3), Gästezimmer (3), Große Wohnzimmerreinigung (3) + Ankleideraum, Bad komplett, Staubsaugen/Bett machen (je 2, privat) | Frei |
+| Zug | Öffnen bis Band | Band bis Ergebnis | Gesamt Tipp bis Ergebnis | Soll |
+|---|---:|---:|---:|---|
+| Handy, Alltagskiste, Treffer Alltag | 629 ms | 1.063 ms | **1.692 ms** | normal 1,5–2 s |
+| Handy, Goldene Kiste, Treffer Goldstück | 657 ms | 4.134 ms | **4.791 ms** | Festessen/Goldstück 4–5 s |
+| TV, Goldene Kiste, Treffer Goldstück | 605 ms | 4.138 ms | **4.743 ms** | Festessen/Goldstück 4–5 s |
 
-- Punkteabstand (größter minus kleinster Wert): **0** in beiden Läufen (je 15 Punkte).
-- Gemeinsame Wochenaufgaben: 9 Aufgaben, jede genau einmal vergeben; Punkte 5/5/3/3/3/3/3/1/1.
-- Private Wochenaufgaben: bleiben bei ihren Besitzern (Nico/Selina: Schlafzimmer, Bad, Flur;
-  Lukas: Zimmer, Bad, Ankleideraum).
-- Geräte-Rotation unverändert: Spülmaschine Nico, Waschmaschine Selina, Frei Lukas
-  (`deviceRotationForWeek`, 3-Wochen-Takt, `(52−1) mod 3 = 0`).
+- Banddauer (`REEL_DURATION_MS`): Alltag 750 ms, Beliebt 1.000 ms, Besonders 1.850 ms,
+  Festessen 3.150 ms, Goldstück 3.800 ms; dazu 600 ms Öffnen und 300 ms Stopp.
+  Damit bleibt der ganze Zug in den vorgegebenen Bereichen (Tests prüfen
+  `drawDurationFor`).
+- Überspringen: Tipp auf „Tippen zum Überspringen“ → Ergebnis nach **340 ms**.
+- „Bewegung reduzieren“: direkt Ergebnis, **832 ms** am Handy und **847 ms** am TV
+  (inkl. Server-Antwort, ohne Band und ohne Öffnen).
+- TV-Fernbedienung: Pfeiltasten wählen die Kiste, OK zieht bzw. überspringt.
 
-Datenbank nach dem Playwright-Lauf:
-
-| Lauf | ID | Seed | Angelegt von | Zuteilungen | Datum |
-|---|---|---|---|---:|---|
-| 1 | `cmxys06b90024nj3n6qa6uswx` | `2026-W52#1` | nico | 18 | 2026-12-22T14:05:14.613Z |
-| 2 | `cmxys0dkr002nnj3nbbbj5og7` | `2026-W52#2` | nico | 18 | 2026-12-22T14:05:24.026Z |
-
-Beide Läufe stehen in `WeekDraw`/`WeekDrawAssignment`, Lauf 1 bleibt unverändert, die
-Verteilungen unterscheiden sich. Ein dritter Lauf wird abgelehnt (409), ohne Bestätigung
-abgelehnt (400).
-
-## 3. Reproduzierbarkeit und Konsistenz
+## 3. Ergebnis, Neuladen, Historie
 
 | Prüfung | Ergebnis |
 |---|---|
-| TV neu laden nach dem Zug | `data-phase="result"` sofort, gleiche `drawId`, gleiche Zuteilungen (`sameDrawId: true`, `sameAssignments: true`) |
-| Gleiche Woche, gleicher Lauf (Unit-Test) | `computeWeekDraw` zweimal identisch, Seed fest `2026-W52#1` |
-| `/woche` zeigt alle Aufgaben des gespeicherten Zugs | ja (`wocheHasAllTasks: true`) |
-| `/haus` zeigt alle Aufgaben des gespeicherten Zugs | ja (`hausHasAllTasks: true`) |
-| TV-Plan `/woche` Seite „Zug“ zeigt Punkte und alle Aufgaben | ja (`tvPlanHasAllTasks: true`) |
-| TV-Ergebnis zeigt alle Aufgaben | ja (`tvResultHasAllTasks: true`) |
-| Fernbedienung Bereichstaste „Zug“ | setzt `TvStage.stage = "zug"`, `focus = "zug"` |
+| Goldene Kiste (Handy) | „Mole Poblano mit Hähnchen“, Goldene Kiste · Goldstück · Highlight, `data-rare="true"` |
+| Goldene Kiste (TV) | „Mauretanisches Méchoui – Lammkeule aus dem Ofen“, Goldene Kiste · Goldstück · Highlight |
+| Neuladen Handy | gleiche Phase `result`, gleiches Gericht (`sameDish: true`) |
+| Neuladen TV | `data-phase="result"` mit demselben gespeicherten Zug |
+| Historie | letzter Zug in „Letzte Züge“: „Mole Poblano mit Hähnchen · Goldene Kiste · Goldstück · 150 Taler“ |
+| „Kann ich das kochen?“ | Zutaten-Haken vorhanden; „Was fehlt“ zeigte 5 fehlende Zutaten, Tipp setzte 4 davon auf die Einkaufsliste („4 Zutaten liegen auf der Einkaufsliste.“) |
+| Datenbank | 6 `KistenDraw`-Zeilen, 41 `TalerEntry` mit `source: "kiste"`, Talerstand nach Testzug 155 |
+| Ton | sichtbarer Schalter wechselt „Ton aus“ → „Ton an“ (Symbol Lautsprecher) |
 
 ## 4. Darstellung und Bedienbarkeit
 
-| Ansicht | Gerät | Kleinster Text | Text unter Grenze | Scrollen | Ziele |
-|---|---|---|---|---|---|
-| `/tv/zug` Ergebnis | 1920×1080 | 28 px | 0 unter 28 px | Dokument 1080 = 1080, `.tvzug` 1920×1080 = 1080, jede Säule 930 = 930 | „Nochmal ansehen“ 301×64 px; „Überspringen“ 64 px hoch |
-| `/tv/zug` leer | 1920×1080 | 28 px | 0 unter 28 px | keins | – |
-| `/tv/zug` reduziert | 1920×1080 | 28 px | 0 unter 28 px | keins | Ergebnis direkt sichtbar |
-| TV-Plan Seite „Zug“ | 1920×1080 | 28 px | 0 unter 28 px | Dokument 1080 = 1080, `.wtv__stage` 796 = 796, Säulen 700 = 700 | Fußtasten 44 px |
-| `/woche/zug` Ergebnis | 390×844 | 18 px | 0 unter 18 px | waagerecht 390 = 390, kein Überlauf | „Einmal neu ziehen“ 366×60 px |
-| `/woche/zug` + Fernbedienung | 390×844 | 18 px | 0 unter 18 px | waagerecht 390 = 390 | Tasten 60 px hoch (CSS `min-height: 60px`, gleiche Klasse wie gemessen) |
+| Ansicht | Gerät | Kleinster Text | Text unter Grenze | Tasten | Scrollen waagerecht | Scrollen senkrecht |
+|---|---|---|---|---|---|---|
+| Handy Auswahl | 390×844 | 18 px | 0 unter 18 px | kleinste 94×56 px, 0 unter 56 px | 390 = 390 | 1033 px (Auswahl + Chancen + Ziehen, bewusst scrollbar) |
+| Handy Band | 390×844 | 18 px | 0 unter 18 px | 94×56 px | 390 = 390 (Band läuft im eigenen Rahmen) | 844 = 844 |
+| Handy Ergebnis | 390×844 | 18 px | 0 unter 18 px | 94×56 px | 390 = 390 | 1627 px (Zutaten, Checkliste, Einkauf) |
+| TV Auswahl | 1920×1080 | 28 px | 0 unter 28 px | kleinste 172×48 px, 0 unter 44 px | 1920 = 1920 | 1080 = 1080, kein Scrollen |
+| TV Band | 1920×1080 | 28 px | 0 unter 28 px | 172×48 px | 1920 = 1920 | 1080 = 1080, kein Scrollen |
+| TV Ergebnis | 1920×1080 | 28 px | 0 unter 28 px | 172×48 px | 1920 = 1920 | 1080 = 1080, kein Scrollen |
 
-Farben: `#0b0d10` Grund, `#c9a227` Messing, `#f2efe9` warmes Licht, `#9aa3ad` gedämpft.
-Kein Konfetti, kein Neon, kein Glas, keine Emojis. Ton nutzt `lib/sound/tones.ts`
-(`tvSwitch`, `done`), nur wenn Ton an ist, und zeigt sichtbar „Ton an“ bzw. „Ton aus“
-mit Lautsprecher-Symbol.
+- Farben: `#0b0d10` Grund, `#c9a227` Messing, `#f2efe9` warmes Licht, `#9aa3ad` Grau.
+  Kein Neon, kein Konfetti, keine Emojis.
+- Der doppelte Seitenkopf der Essensseite und die feste Navigation wurden für die
+  Kistenstaffel angepasst, damit alle Texte ≥ 18 px und alle Tasten ≥ 56 px sind.
+- Einzelne dekorative Flächen (z. B. Lichtkegel innerhalb der Ergebniskarte) ragen
+  über ihren Rahmen hinaus und werden dort beschnitten; die Seite selbst hat keinen
+  waagerechten Überlauf.
+- Klang: eigene Tonfolge je Kiste über `lib/sound/tones.ts` (Klopfen, Messingtöne,
+  tiefer Ton, langer Ausklang), sichtbar „Ton an“/„Ton aus“ mit Symbol; kurzes
+  Vibrieren beim Stopp am Handy über `navigator.vibrate`, wenn unterstützt.
 
-## 5. Tests
+## 5. Tests und Migration
 
 - `npx tsc --noEmit`: 0 Fehler.
-- `npm test`: 221 Testdateien, 1549 Tests grün (davon 10 neue in `lib/zug/wochenzug.test.ts`).
-- `npm run build`: 0, Routen `/tv/zug` und `/woche/zug` im Build enthalten.
-- Migration `20261222160000_wochenzug` in leerem Schema geprüft: legt `WeekDraw` und
-  `WeekDrawAssignment` an.
-
-Neue Tests in `lib/zug/wochenzug.test.ts`:
-1. Nur Wochenaufgaben (`weekly`, `weekly_rotation`) kommen in den Zug.
-2. Zwölf Wochen hintereinander: Punkteabstand ≤ 5 (mit Katalog exakt 0, je 15 Punkte
-   in Woche 1), jede gemeinsame Aufgabe genau einmal, private bei ihren Besitzern,
-   keine Wiederholung in den letzten zwei Wochen (`repeats = 0`).
-3. Gleiche Woche und gleicher Lauf ergeben immer dieselbe Verteilung.
-4. Wer in der Vorwoche viel hatte, bekommt diese Woche weniger (Punkteabstand bleibt ≤ 5).
-5. Geräte-Rotation bleibt unverändert, Gerätedienste sind keine Zugaufgaben.
-6. Gespeicherte Verteilung bestimmt `/woche` und `/haus` statt der alten Rotation.
-7. Speicherung: Lauf 1, einmaliger Neustart mit Lauf 2, alter Lauf bleibt, dritter Lauf 409.
-8. Start nur mit Bestätigung (400 ohne Bestätigung).
-9. Rechte: null, Gast, FAMILY, FRIEND, TV → 403; Bewohner → erlaubt.
-10. Anzeige aus gespeichertem Lauf mit Punkten und Gerätediensten.
+- `npm test`: 224 Testdateien, **1569 Tests grün** (1549 bestehende + 20 neue:
+  17 in `lib/kisten`, 3 in `lib/taler`).
+- `npm run build`: erfolgreich (Routen `/essen/kisten/staffel`, `/tv/kisten`,
+  `/api/kisten`, `/api/kisten/einkauf` im Build).
+- Migration `20261222180000_kistenstaffel` in leerem Schema geprüft:
+  `prisma migrate deploy` lief mit allen 35 Migrationen durch. Dafür wurden die
+  Migrationen `20261211193000_wochenpack_kiste` (in `DO $$ … IF to_regclass('"WeekPack"') …`)
+  und `20261211200000_wochenpack` (`ADD COLUMN IF NOT EXISTS`) kompatibel gemacht, weil
+  die ältere Kistenmigration sonst vor der Wochenpack-Migration lief.
+- Neue Tests: Wahrscheinlichkeiten/Gewichte je Kiste, offene Chancen, Highlight-Ränge,
+  Materialstufen, Zieh-Dauer, Klanglängen, Allergie-/Historie-Regeln, Band mit 40
+  Gerichten und Stopp-Position, Zieh-Verteilung (3000 Läufe je Kiste), Talerregel
+  (1 Haushaltspunkt = 2 Taler, Abbuchung mit Quelle).
 
 ## 6. Screenshots
 
-Unter `screenshots/runde-wochenzug/`:
+Unter `screenshots/runde-kisten/`:
 
-- `01-tv-leer-1920.png` – TV vor dem Zug, drei Lichtsäulen warten
-- `02-handy-fernbedienung-zug-390.png` – Fernbedienung mit Bereichstaste „Zug“
-- `03-handy-bestaetigung-390.png` – klare Bestätigung vor dem Start
-- `04-tv-karte-zieht-1920.png` – Karte kommt verdeckt hoch
-- `05-tv-karte-dreht-1920.png` – Karte dreht sich
-- `06-tv-karte-fliegt-1920.png` – Karte zeigt Aufgaben und fliegt zur Person
-- `07-tv-zwischenschritt-1920.png` – Nico gelandet, Selina zieht gerade
-- `08-tv-ergebnis-1920.png` – ruhige Verteilung, Lauf 1
-- `09-handy-zug-ergebnis-390.png` – `/woche/zug` mit Ergebnis und „Einmal neu ziehen“
-- `10-handy-neustart-bestaetigung-390.png` – Bestätigung für den einmaligen Neustart
-- `11-handy-neustart-ergebnis-390.png` – Lauf 2, Neustart verbraucht
-- `12-tv-neustart-ergebnis-1920.png` – TV zeigt Lauf 2
-- `13-tv-bewegung-reduziert-1920.png` – mit „Bewegung reduzieren“ direkt das Ergebnis
-- `14-tv-plan-zug-1920.png` – TV-Plan `/woche`, Seite „Zug“
-- `15-handy-woche-mit-zug-390.png` – `/woche` mit Wochenzug-Block
-- `16-handy-haus-mit-zug-390.png` – `/haus` mit Wochenzug-Block
+- `01-handy-auswahl-alltag-390.png` – Handy-Auswahl mit Kisten, Taler-Stand, Chancen
+- `02-handy-auswahl-gold-390.png` – Goldene Kiste mit offenen Wahrscheinlichkeiten
+- `03-handy-kiste-oeffnet-390.png` – Kiste öffnet sich mit Lichtspalt
+- `04-handy-band-laeuft-390.png` – laufendes Band, seltener Zug dunkler
+- `05-handy-ergebnis-390.png` – Ergebnis mit Lichtkegel, Name, Seltenheit, Zutaten
+- `06-handy-zutaten-haken-390.png` – „Kann ich das kochen?“ mit Haken
+- `07-handy-was-fehlt-einkauf-390.png` – „Was fehlt“ mit Tipp auf die Einkaufsliste
+- `08-handy-neu-geladen-390.png` – nach Neuladen dasselbe Ergebnis
+- `09-handy-letzte-zuege-390.png` – Auswahl mit Historie „Letzte Züge“
+- `10-handy-bewegung-reduziert-390.png` – „Bewegung reduzieren“: direkt Ergebnis
+- `11-tv-neu-geladen-ergebnis-1920.png` – TV nach Neuladen mit gespeichertem Zug
+- `12-tv-auswahl-1920.png` – TV-Auswahl mit allen fünf Kisten
+- `13-tv-auswahl-gold-1920.png` – Goldene Kiste per Pfeiltaste gewählt
+- `14-tv-kiste-oeffnet-1920.png` – Kiste öffnet sich am TV
+- `15-tv-band-laeuft-1920.png` – Band der Goldstücke am TV
+- `16-tv-ergebnis-gold-1920.png` – TV-Ergebnis mit Festessen/Goldstück
+- `17-tv-bewegung-reduziert-1920.png` – TV mit „Bewegung reduzieren“
 - `messwerte.json` – Rohwerte der Playwright-Messung
 
 ## 7. Offene Punkte
 
-- Die Fernbedienungs-Vorschau „Am TV“ bleibt auf `/tv/zug` leer, weil nur die Bühne
-  `/tv/buehne` ihren Bildschirm meldet; die Bereichstaste und der Zug selbst funktionieren.
-  Das war nicht Teil dieser Runde.
-- Kein Live-Deploy; live ist unverändert.
+- `speisekarte/wochenpack-gerichte.csv` fehlt im Repo. Die Gerichte kommen wie beim
+  Wochenpack aus der Migration `20261211200000_wochenpack` (2742 Rezepte im Seed);
+  die Kistenstaffel arbeitet mit diesen Daten.
+- Die Fernbedienung hat keine eigene Bereichstaste für die Kisten bekommen:
+  `lib/tv/remote.test.ts` prüft genau sieben Bereiche (`TV_REMOTE_AREAS`), eine
+  Änderung würde bestehende Tests brechen. Am TV wird `/tv/kisten` direkt geöffnet
+  und mit Pfeiltasten sowie OK bedient.
+- Kein Live-Deploy; `main` ist unverändert.

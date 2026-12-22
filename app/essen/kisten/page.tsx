@@ -27,6 +27,18 @@ export default async function KistenPage() {
       back={{ href: "/essen" }}
       action={<Link href="/essen">Essen</Link>}
     >
+      <section className="ess__note" aria-labelledby="kistenstaffel-teaser">
+        <p className="ess__kicker">Kistenstaffel</p>
+        <h2 className="ess__blocktitle" id="kistenstaffel-teaser">
+          Fünf Kisten von Nachttisch bis Gold.
+        </h2>
+        <p>
+          Jede Kiste hat ihr eigenes Material, ihren Klang und ihren Zug. Die Chancen stehen offen auf der Karte.
+        </p>
+        <Link className="ess__action" href="/essen/kisten/staffel">
+          Kistenstaffel öffnen
+        </Link>
+      </section>
       <KistenRegal boxes={boxes} balance={balance} freeSlots={freeSlots} />
       {hasPack ? (
         <section className="ess__note">
