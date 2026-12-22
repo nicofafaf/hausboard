@@ -7,7 +7,7 @@
   border: 1px solid rgba(242, 239, 233, 0.12);
   background:
     radial-gradient(60% 80% at 50% 0%, rgba(201, 162, 39, 0.08), transparent 70%),
-    #14181d;
+    #12161c;
 }
 
 .kduell__head {
@@ -37,7 +37,7 @@
   padding: 6px 10px;
   border: 1px solid rgba(201, 162, 39, 0.35);
   border-radius: 999px;
-  color: #e7ce7b;
+  color: #c9a227;
   font-size: 16px;
 }
 
@@ -70,7 +70,7 @@
   height: 28px;
   border-radius: 50%;
   border: 1px solid rgba(201, 162, 39, 0.55);
-  color: #f4e4af;
+  color: #f2efe9;
   font-family: var(--font-head);
   font-size: 16px;
 }
@@ -196,8 +196,8 @@
   padding: 0 16px;
   border: 1px solid rgba(201, 162, 39, 0.7);
   border-radius: 999px;
-  background: linear-gradient(180deg, #e2c04d, #b7911f);
-  color: #171207;
+  background: linear-gradient(180deg, #c9a227, #c9a227);
+  color: #0b0d10;
   font-family: var(--font-head);
   font-size: 16px;
   cursor: pointer;
@@ -239,7 +239,7 @@
 .kduell__result strong {
   font-family: var(--font-head);
   font-size: clamp(22px, 2vw, 30px);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .kduell__result p {
@@ -256,7 +256,7 @@
   padding: 20px;
   border-radius: 18px;
   border: 1px solid rgba(242, 239, 233, 0.12);
-  background: #14181d;
+  background: #12161c;
 }
 
 .kduell__next h2,
@@ -340,7 +340,7 @@
 }
 
 .kduell__history li > span:nth-child(3) {
-  color: #e7ce7b;
+  color: #c9a227;
   font-size: 16px;
   white-space: nowrap;
 }
@@ -356,7 +356,7 @@
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  color: #f4e4af;
+  color: #f2efe9;
   font-size: 16px;
 }
 

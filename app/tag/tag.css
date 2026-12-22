@@ -58,7 +58,7 @@ body:has(.tagpage) .footer {
   height: 48px;
   border: 1px solid rgba(242, 239, 233, 0.16);
   border-radius: 999px;
-  background: #14181d;
+  background: #12161c;
   color: #f2efe9;
   font-size: 28px;
   line-height: 1;
@@ -95,7 +95,7 @@ body:has(.tagpage) .footer {
   padding: 8px 14px;
   border: 1px solid rgba(201, 162, 39, 0.6);
   border-radius: 16px;
-  background: linear-gradient(150deg, rgba(201, 162, 39, 0.2), #10141a 70%);
+  background: linear-gradient(150deg, rgba(201, 162, 39, 0.2), #12161c 70%);
   color: #f2efe9;
   text-decoration: none;
 }
@@ -111,7 +111,7 @@ body:has(.tagpage) .footer {
   font-family: var(--font-head, system-ui, sans-serif);
   font-size: 18px;
   font-weight: 600;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .tagpage__sundaytext span {
@@ -141,7 +141,7 @@ body:has(.tagpage) .footer {
   padding: 8px 10px;
   border: 1px solid rgba(242, 239, 233, 0.1);
   border-radius: 14px;
-  background: #10141a;
+  background: #12161c;
 }
 
 .tagpage__statval {
@@ -149,7 +149,7 @@ body:has(.tagpage) .footer {
   font-size: 24px;
   font-weight: 600;
   line-height: 1.05;
-  color: #e0c158;
+  color: #c9a227;
   font-variant-numeric: tabular-nums;
 }
 
@@ -215,7 +215,7 @@ body:has(.tagpage) .footer {
   padding: 7px 12px;
   border: 1px solid rgba(242, 239, 233, 0.12);
   border-radius: 14px;
-  background: #10141a;
+  background: #12161c;
   color: #f2efe9;
   font: inherit;
   font-size: 17px;
@@ -263,14 +263,14 @@ button.tagtask:disabled {
   padding: 1px 8px;
   border: 1px solid rgba(201, 162, 39, 0.6);
   border-radius: 999px;
-  color: #e0c158;
+  color: #c9a227;
   font-size: 16px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .tagtask__points {
-  color: #e0c158;
+  color: #c9a227;
   font-size: 16px;
   font-weight: 600;
   white-space: nowrap;
@@ -308,7 +308,7 @@ button.tagtask:disabled {
   padding: 7px 12px;
   border: 1px solid rgba(201, 162, 39, 0.28);
   border-radius: 14px;
-  background: #10141a;
+  background: #12161c;
 }
 
 .tagpage__nextrow {
@@ -361,8 +361,8 @@ button.tagtask:disabled {
   padding: 0 12px;
   border: 1px solid rgba(201, 162, 39, 0.4);
   border-radius: 14px;
-  background: #10141a;
-  color: #f4e4af;
+  background: #12161c;
+  color: #f2efe9;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;

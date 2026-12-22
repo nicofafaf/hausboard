@@ -116,8 +116,8 @@ function WorldMap({
       >
         <defs>
           <linearGradient id="wlw-sea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#17384d" />
-            <stop offset="100%" stopColor="#0b2333" />
+            <stop offset="0%" stopColor="#9aa3ad" />
+            <stop offset="100%" stopColor="#0b0d10" />
           </linearGradient>
           <pattern id="wlw-grid" width="50" height="50" patternUnits="userSpaceOnUse">
             <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(255,255,255,.09)" strokeWidth="1" />

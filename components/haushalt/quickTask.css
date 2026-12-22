@@ -16,7 +16,7 @@
   border: 1px solid #c9a227;
   border-radius: 999px;
   background: #c9a227;
-  color: #171207;
+  color: #0b0d10;
   font: inherit;
   font-weight: 800;
   cursor: pointer;
@@ -31,7 +31,7 @@
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  color: #f4e4af;
+  color: #f2efe9;
   font-size: 15px;
   text-decoration: none;
 }
@@ -43,7 +43,7 @@
   padding: 16px;
   border: 1px solid rgba(242, 239, 233, 0.14);
   border-radius: 16px;
-  background: #14181d;
+  background: #12161c;
 }
 
 .quick__templates {

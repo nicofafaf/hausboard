@@ -53,22 +53,22 @@
 
 .myverlauf__kind--task {
   border-color: rgba(201, 162, 39, 0.55);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .myverlauf__kind--confirm {
   border-color: rgba(123, 191, 154, 0.55);
-  color: #b8dfc8;
+  color: #f2efe9;
 }
 
 .myverlauf__kind--box {
   border-color: rgba(208, 138, 106, 0.55);
-  color: #efc2ae;
+  color: #f2efe9;
 }
 
 .myverlauf__kind--duel {
   border-color: rgba(143, 168, 200, 0.6);
-  color: #ccd8e8;
+  color: #f2efe9;
 }
 
 .myverlauf__main {

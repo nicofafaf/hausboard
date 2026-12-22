@@ -1,0 +1,145 @@
+{
+  "unpaired": {
+    "1920x1080": {
+      "view": "tvr tvr--pair is-tv",
+      "scroll": false,
+      "scrollH": 1080,
+      "innerH": 1080,
+      "minText": {
+        "tag": "a",
+        "cls": "tvr__back hb-btn hb-btn--secondary",
+        "text": "Start",
+        "size": 32
+      },
+      "minTarget": {
+        "label": "Start",
+        "w": 112,
+        "h": 48,
+        "area": 5376
+      },
+      "focusables": 8,
+      "primaryButtons": [
+        "Koppeln"
+      ],
+      "steps": 0,
+      "reactMs": 353
+    },
+    "1280x720": {
+      "view": "tvr tvr--pair is-tv",
+      "scroll": false,
+      "scrollH": 720,
+      "innerH": 720,
+      "minText": {
+        "tag": "a",
+        "cls": "tvr__back hb-btn hb-btn--secondary",
+        "text": "Start",
+        "size": 32
+      },
+      "minTarget": {
+        "label": "Start",
+        "w": 112,
+        "h": 48,
+        "area": 5376
+      },
+      "focusables": 8,
+      "primaryButtons": [
+        "Koppeln"
+      ],
+      "steps": 0,
+      "reactMs": 139
+    },
+    "390x844": {
+      "view": "tvr tvr--pair",
+      "scroll": false,
+      "scrollH": 844,
+      "innerH": 844,
+      "minText": {
+        "tag": "a",
+        "cls": "tvr__back hb-btn hb-btn--secondary",
+        "text": "Start",
+        "size": 16
+      },
+      "minTarget": {
+        "label": "Ziffer 1",
+        "w": 51,
+        "h": 64,
+        "area": 3242
+      },
+      "focusables": 8,
+      "primaryButtons": [
+        "Koppeln"
+      ],
+      "steps": 3,
+      "reactMs": 216
+    }
+  },
+  "paired": {
+    "1920x1080": {
+      "view": "tvr tvr--paired is-tv",
+      "scroll": false,
+      "scrollH": 1080,
+      "innerH": 1080,
+      "minText": {
+        "tag": "a",
+        "cls": "tvr__back hb-btn hb-btn--secondary",
+        "text": "Start",
+        "size": 32
+      },
+      "minTarget": {
+        "label": "Nach oben",
+        "w": 68,
+        "h": 56,
+        "area": 3808
+      },
+      "focusables": 33,
+      "primaryButtons": [],
+      "steps": 0,
+      "pairSuccessMs": 394
+    },
+    "1280x720": {
+      "view": "tvr tvr--paired is-tv",
+      "scroll": false,
+      "scrollH": 720,
+      "innerH": 720,
+      "minText": {
+        "tag": "a",
+        "cls": "tvr__back hb-btn hb-btn--secondary",
+        "text": "Start",
+        "size": 32
+      },
+      "minTarget": {
+        "label": "Nach oben",
+        "w": 68,
+        "h": 56,
+        "area": 3808
+      },
+      "focusables": 33,
+      "primaryButtons": [],
+      "steps": 0,
+      "pairSuccessMs": 394
+    },
+    "390x844": {
+      "view": "tvr tvr--paired",
+      "scroll": true,
+      "scrollH": 2456,
+      "innerH": 844,
+      "minText": {
+        "tag": "a",
+        "cls": "tvr__back hb-btn hb-btn--secondary",
+        "text": "Start",
+        "size": 16
+      },
+      "minTarget": {
+        "label": "Start",
+        "w": 76,
+        "h": 48,
+        "area": 3648
+      },
+      "focusables": 35,
+      "primaryButtons": [],
+      "steps": 0,
+      "pairSuccessMs": 394
+    }
+  },
+  "errors": []
+}

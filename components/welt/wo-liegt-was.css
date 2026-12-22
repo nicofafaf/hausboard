@@ -1,10 +1,10 @@
 .wlw {
-  --wlw-ink: #f4efe2;
-  --wlw-gold: #f3b34c;
+  --wlw-ink: #f2efe9;
+  --wlw-gold: #c9a227;
   min-height: 100dvh;
   margin: 0;
   padding: clamp(18px, 3vw, 40px);
-  background: radial-gradient(circle at 20% 0%, #1e4b52, #0b1d24 55%, #071218);
+  background: radial-gradient(circle at 20% 0%, #9aa3ad, #0b0d10 55%, #0b0d10);
   color: var(--wlw-ink);
 }
 
@@ -66,9 +66,9 @@
   overflow: hidden;
   min-height: 260px;
   margin: 0;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(242, 239, 233, 0.18);
   border-radius: 18px;
-  background: #10252d;
+  background: #0b0d10;
 }
 
 .wlw__photo img {
@@ -106,9 +106,9 @@
   padding: 24px;
   text-align: center;
   background:
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 8px, transparent 8px 16px),
-    #10252d;
-  color: rgba(255, 255, 255, 0.78);
+    repeating-linear-gradient(135deg, rgba(242, 239, 233, 0.04) 0 8px, transparent 8px 16px),
+    #0b0d10;
+  color: rgba(242, 239, 233, 0.78);
 }
 
 .wlw__photo-placeholder span {
@@ -128,7 +128,7 @@
   position: relative;
   min-height: 180px;
   margin-top: 14px;
-  border: 1px dashed rgba(255, 255, 255, 0.22);
+  border: 1px dashed rgba(242, 239, 233, 0.22);
   border-radius: 14px;
 }
 
@@ -145,9 +145,9 @@
 .wlw-map {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(242, 239, 233, 0.2);
   border-radius: 18px;
-  background: #0b2333;
+  background: #0b0d10;
 }
 
 .wlw-map__svg {
@@ -160,14 +160,14 @@
 }
 
 .wlw-land path {
-  fill: #3f6b58;
-  stroke: #8ab28d;
+  fill: #9aa3ad;
+  stroke: #9aa3ad;
   stroke-width: 1;
 }
 
 .wlw-graticule path {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.08);
+  stroke: rgba(242, 239, 233, 0.08);
   stroke-width: 1;
 }
 
@@ -187,7 +187,7 @@
 .wlw-map__hud button {
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(242, 239, 233, 0.3);
   border-radius: 50%;
   background: transparent;
   color: inherit;
@@ -208,19 +208,19 @@
 }
 
 .wlw-flag circle {
-  fill: #ff6b57;
-  stroke: #fff;
+  fill: #c9a227;
+  stroke: #f2efe9;
   stroke-width: 1;
 }
 
 .wlw-flag path {
   fill: none;
-  stroke: #ff6b57;
+  stroke: #c9a227;
   stroke-width: 2;
 }
 
 .wlw-flag text {
-  fill: #fff;
+  fill: #f2efe9;
   font-weight: 700;
 }
 
@@ -231,11 +231,11 @@
   animation: wlw-flag-drop 0.5s ease-out both;
 }
 
-.wlw-flag--truth circle { fill: #7ef0b2; }
-.wlw-flag--truth text { fill: #7ef0b2; }
+.wlw-flag--truth circle { fill: #9aa3ad; }
+.wlw-flag--truth text { fill: #9aa3ad; }
 
 .wlw-flight {
-  stroke: #fff;
+  stroke: #f2efe9;
   stroke-width: 2;
   stroke-dasharray: 7 5;
   animation: wlw-dash 1.2s linear infinite;
@@ -270,7 +270,7 @@
   border: 0;
   border-radius: 12px;
   background: var(--wlw-gold);
-  color: #1c1408;
+  color: #0b0d10;
   font-size: 17px;
   font-weight: 800;
   cursor: pointer;
@@ -324,7 +324,7 @@
   gap: 12px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(242, 239, 233, 0.07);
 }
 
 .wlw__flags em {
@@ -402,7 +402,7 @@
 }
 
 .wlw-citydetail .wlw-river {
-  stroke: #2f7f9c;
+  stroke: #9aa3ad;
   stroke-width: 14;
   opacity: 0.75;
 }

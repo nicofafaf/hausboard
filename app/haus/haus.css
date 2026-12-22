@@ -24,7 +24,7 @@
 }
 
 .stage--detail .haus__lead em {
-  color: #f4e4af;
+  color: #f2efe9;
   font-style: normal;
 }
 
@@ -72,7 +72,7 @@
 
 .stage--detail .haus-plan__arrow:hover {
   background: rgba(201, 162, 39, 0.18);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .stage--detail .haus-plan__chip {
@@ -94,7 +94,7 @@
 
 .stage--detail .haus-plan__chip.is-active {
   background: rgba(201, 162, 39, 0.16);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .stage--detail .haus-plan__chip-short {
@@ -120,8 +120,8 @@
   gap: 6px;
   padding: 8px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.025);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  background: rgba(242, 239, 233, 0.025);
+  box-shadow: inset 0 1px 0 rgba(242, 239, 233, 0.04);
   outline: none;
 }
 
@@ -138,9 +138,9 @@
   min-height: 82px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: linear-gradient(160deg, #171c22, #0f1317);
+  background: linear-gradient(160deg, #0b0d10, #0b0d10);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 1px 0 rgba(242, 239, 233, 0.05),
     0 10px 22px rgba(0, 0, 0, 0.32);
   color: #f2efe9;
   text-decoration: none;
@@ -152,7 +152,7 @@
 .stage--detail .haus-plan__room:hover {
   transform: translateY(-1px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(242, 239, 233, 0.08),
     0 14px 26px rgba(0, 0, 0, 0.42);
 }
 
@@ -188,7 +188,7 @@
 
 /* Offene Arbeit liegt im Licht, Erledigtes tritt zurück. */
 .stage--detail .haus-plan__room.is-open {
-  background: linear-gradient(160deg, rgba(201, 162, 39, 0.2), #14181d 78%);
+  background: linear-gradient(160deg, rgba(201, 162, 39, 0.2), #12161c 78%);
   box-shadow:
     inset 0 0 0 1px rgba(201, 162, 39, 0.35),
     0 12px 26px rgba(0, 0, 0, 0.35),
@@ -196,11 +196,11 @@
 }
 
 .stage--detail .haus-plan__room.is-open .haus-plan__meta {
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .stage--detail .haus-plan__room.is-overdue {
-  background: linear-gradient(160deg, rgba(201, 162, 39, 0.32), #14181d 80%);
+  background: linear-gradient(160deg, rgba(201, 162, 39, 0.32), #12161c 80%);
   box-shadow:
     inset 0 0 0 1px rgba(201, 162, 39, 0.6),
     0 12px 26px rgba(0, 0, 0, 0.38);
@@ -214,10 +214,10 @@
   background:
     repeating-linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.022) 0 6px,
+      rgba(242, 239, 233, 0.022) 0 6px,
       transparent 6px 12px
     ),
-    #101418;
+    #0b0d10;
 }
 
 /* ---------- Personen mit offenen Punkten ---------- */
@@ -272,7 +272,7 @@
 
 .stage--detail .haus__person-points {
   font-size: 16px;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 /* ---------- Fortschritt ---------- */
@@ -307,7 +307,7 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(201, 162, 39, 0.7), #f4e4af);
+  background: linear-gradient(90deg, rgba(201, 162, 39, 0.7), #f2efe9);
 }
 
 /* ---------- Raumseite ---------- */
@@ -326,7 +326,7 @@
 }
 
 .stage--detail .room-head__stats strong {
-  color: #f4e4af;
+  color: #f2efe9;
   font-weight: 600;
 }
 
@@ -1017,7 +1017,7 @@
 }
 
 .stage--detail .haus__fairpoints {
-  color: #f4e4af;
+  color: #f2efe9;
   font-weight: 600;
 }
 
@@ -1078,7 +1078,7 @@
   min-height: 0;
   margin: 0;
   font-size: 15px;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .stage--detail .haus__message:empty {
@@ -1144,7 +1144,7 @@
 }
 
 .stage--detail .hausrow__points {
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .stage--detail .hausrow__done {
@@ -1156,7 +1156,7 @@
   border: 1px solid rgba(201, 162, 39, 0.7);
   border-radius: 999px;
   background: rgba(201, 162, 39, 0.1);
-  color: #f4e4af;
+  color: #f2efe9;
   font: inherit;
   font-size: 16px;
   font-weight: 600;
@@ -1198,7 +1198,7 @@
   position: fixed;
   z-index: 60;
   pointer-events: none;
-  color: #f4e4af;
+  color: #f2efe9;
   font-family: var(--font-head);
   font-size: 28px;
   font-weight: 600;
@@ -1362,7 +1362,7 @@
   padding: 12px;
   border: 1px solid rgba(242, 239, 233, 0.09);
   border-radius: 16px;
-  background: #10141a;
+  background: #12161c;
   transition: border-color 200ms ease, background 200ms ease;
 }
 
@@ -1394,7 +1394,7 @@
   font-size: 26px;
   font-weight: 600;
   line-height: 1;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .stage--detail .haus__fairunit {
@@ -1471,7 +1471,7 @@
   background: rgba(201, 162, 39, 0.1);
   font-size: 15px;
   line-height: 1.35;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .stage--detail .hausrow {
@@ -1518,7 +1518,7 @@
   padding: 8px 12px;
   border: 1px solid rgba(242, 239, 233, 0.09);
   border-radius: 14px;
-  background: #10141a;
+  background: #12161c;
   color: #f2efe9;
   font: inherit;
   text-align: left;
@@ -1560,7 +1560,7 @@
   padding: 12px 14px;
   border: 1px solid rgba(242, 239, 233, 0.09);
   border-radius: 16px;
-  background: #10141a;
+  background: #12161c;
   color: #f2efe9;
   text-decoration: none;
 }
@@ -1649,7 +1649,7 @@
   font-family: var(--font-head);
   font-size: 19px;
   font-weight: 600;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .stage--detail .haus__3dlink-meta {

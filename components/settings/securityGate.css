@@ -5,7 +5,7 @@
   padding: 20px;
   border: 1px solid rgba(201, 162, 39, 0.45);
   border-radius: 20px;
-  background: linear-gradient(180deg, #1b2027, #14181d);
+  background: linear-gradient(180deg, #12161c, #12161c);
   box-shadow: var(--elev-3, 0 34px 70px -34px rgba(0, 0, 0, 0.95));
 }
 

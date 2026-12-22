@@ -1,29 +1,27 @@
 /*
- * TV-Fernbedienung am Handy: dunkle Fläche, Messing für aktive Tasten,
- * warmes Licht als Schrift. Alle Tasten mindestens 56 px hoch, Text ab 18 px.
- * Kein Neon, kein Glas, keine Emojis.
+ * TV-Fernbedienung (Welle B): eigene TV-Fassung ab 1200 px, schlanke
+ * Handy-Fassung darunter. Farben, Abstände, Radien und Fokus kommen aus
+ * app/design-system.css. Kein Neon, kein Glas, keine Emojis.
  */
 
 body:has(.tvr) {
-  background: #0b0d10;
+  background: var(--ds-bg);
 }
 
 .tvr {
-  --tvr-bg: #0b0d10;
-  --tvr-brass: #c9a227;
-  --tvr-light: #f2efe9;
-  --tvr-muted: #9aa3ad;
   display: grid;
   align-content: start;
-  gap: 14px;
+  gap: var(--ds-space-4);
+  width: 100%;
   max-width: 560px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
-  background: var(--tvr-bg);
-  color: var(--tvr-light);
+  padding: var(--ds-space-4) var(--ds-space-4) calc(var(--ds-space-5) + env(safe-area-inset-bottom));
+  background: var(--ds-bg);
+  color: var(--ds-light);
+  font-family: var(--font-body);
   font-size: 18px;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .tvr button,
@@ -31,54 +29,53 @@ body:has(.tvr) {
   font: inherit;
 }
 
-.tvr :where(button, a, input):focus-visible {
-  outline: 3px solid var(--tvr-brass);
-  outline-offset: 3px;
-}
-
-/* --- Kopf ---------------------------------------------------------------- */
-
 .tvr__head {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 12px;
+  gap: var(--ds-space-3);
 }
 
 .tvr__back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
-  padding: 0 18px;
-  border: 1px solid rgba(242, 239, 233, 0.22);
-  border-radius: 999px;
-  color: var(--tvr-light);
-  font-size: 18px;
+  min-height: 48px;
+  padding: 0 var(--ds-space-4);
+  border-radius: var(--ds-radius-pill);
+  font-size: 16px;
   text-decoration: none;
+  white-space: nowrap;
 }
 
-.tvr__back:active {
-  background: rgba(201, 162, 39, 0.18);
+.tvr__headmid {
+  display: none;
+  align-items: baseline;
+  gap: var(--ds-space-3);
+  min-width: 0;
+}
+
+.tvr__brand {
+  color: var(--ds-muted);
+  font-size: 32px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .tvr__title {
-  margin: 0;
+  color: var(--ds-light);
   font-family: var(--font-head);
   font-size: 32px;
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.04em;
-  text-align: center;
 }
 
 .tvr__status {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   margin: 0;
-  max-width: 170px;
-  color: var(--tvr-muted);
-  font-size: 18px;
+  max-width: 180px;
+  color: var(--ds-muted);
+  font-size: 16px;
   line-height: 1.15;
   text-align: right;
 }
@@ -88,82 +85,253 @@ body:has(.tvr) {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--tvr-muted);
+  background: var(--ds-muted);
 }
 
 .tvr__status.is-on {
-  color: var(--tvr-light);
+  color: var(--ds-light);
 }
 
 .tvr__status.is-on .tvr__dot {
-  background: var(--tvr-brass);
+  background: var(--ds-brass);
 }
 
 .tvr__kicker {
   margin: 0;
-  color: var(--tvr-brass);
+  color: var(--ds-brass);
   font-size: 18px;
   line-height: 1.2;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
-/* --- Vorschau ------------------------------------------------------------ */
+/* --- Kopplung: Handy (schlank, drei Schritte) ---------------------------- */
+
+.tvr__pairstage {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.tvr__intro {
+  display: grid;
+  gap: var(--ds-space-2);
+}
+
+.tvr__screenicon,
+.tvr__eyebrow,
+.tvr__lead {
+  display: none;
+}
+
+.tvr__headline {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.tvr__steps {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvr__steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-height: 44px;
+  color: var(--ds-light);
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.tvr__stepnum {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ds-brass);
+  border-radius: 50%;
+  color: var(--ds-brass);
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tvr__paircard {
+  display: grid;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  border-radius: var(--ds-radius-lg);
+}
+
+.tvr__pairstatus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+}
+
+.tvr__statuslabel {
+  color: var(--ds-muted);
+  font-size: 16px;
+}
+
+.tvr__statechip {
+  min-height: 44px;
+  padding: 0 var(--ds-space-3);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.tvr__cardtitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.tvr__text {
+  margin: 0;
+  color: var(--ds-light);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.tvr__pairform {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.tvr__codefield {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.tvr__label {
+  padding: 0;
+  color: var(--ds-muted);
+  font-size: 16px;
+}
+
+.tvr__digits {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--ds-space-1);
+}
+
+.tvr__digit {
+  width: 100%;
+  min-width: 0;
+  height: 64px;
+  padding: 0;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-bg);
+  color: var(--ds-light);
+  font-family: var(--font-head);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--ds-brass);
+  transition: border-color var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease);
+}
+
+.tvr__digit:hover {
+  border-color: var(--ds-muted);
+}
+
+.tvr__digit.is-active {
+  border: 2px solid var(--ds-brass);
+  background: rgba(201, 162, 39, 0.08);
+}
+
+.tvr__pairbtn {
+  width: 100%;
+  min-height: 56px;
+  border-radius: var(--ds-radius-md);
+  font-size: 18px;
+}
+
+.tvr__pairhint {
+  margin: 0;
+  color: var(--ds-muted);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.tvr__warn {
+  margin: 0;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border: 1px solid var(--ds-brass-line);
+  border-radius: var(--ds-radius-md);
+  background: rgba(201, 162, 39, 0.08);
+  color: var(--ds-light);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+/* --- Gekoppelt: Vorschau, TV-Bild, Dock (Handy) -------------------------- */
 
 .tvr__preview {
   display: grid;
-  gap: 6px;
+  gap: var(--ds-space-2);
   min-height: 132px;
-  padding: 16px 18px;
-  border: 1px solid rgba(201, 162, 39, 0.42);
-  border-radius: 18px;
-  background: #11151a;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-brass-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
 }
 
 .tvr__ptitle {
   margin: 0;
   font-family: var(--font-head);
-  font-size: 28px;
+  font-size: 26px;
   line-height: 1.1;
-  color: var(--tvr-light);
+  color: var(--ds-light);
   overflow-wrap: anywhere;
 }
 
 .tvr__phint {
   margin: 0;
-  color: var(--tvr-muted);
-  font-size: 18px;
+  color: var(--ds-muted);
+  font-size: 17px;
   line-height: 1.3;
 }
 
 .tvr__pcontroller {
   margin: 0;
-  color: var(--tvr-brass);
-  font-size: 18px;
+  color: var(--ds-brass);
+  font-size: 17px;
 }
 
-.tvr__warn {
-  margin: 6px 0 0;
-  padding: 10px 14px;
-  border: 1px solid rgba(201, 162, 39, 0.5);
-  border-radius: 12px;
-  background: rgba(201, 162, 39, 0.08);
-  color: var(--tvr-light);
-  font-size: 18px;
+.tvr__tvtop {
+  display: grid;
+  gap: var(--ds-space-2);
 }
 
-.tvr__warn--foot {
-  margin: 0;
+.tvr__dock {
+  display: contents;
 }
 
-/* --- Steuerkreuz --------------------------------------------------------- */
+.tvr__dockcol {
+  display: contents;
+}
 
 .tvr__pad {
   display: grid;
-  gap: 10px;
+  gap: var(--ds-space-2);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -173,32 +341,21 @@ body:has(.tvr) {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(3, minmax(64px, auto));
-  gap: 8px;
+  gap: var(--ds-space-2);
 }
 
 .tvr__key {
   display: grid;
   place-items: center;
   min-height: 64px;
-  border: 1px solid rgba(242, 239, 233, 0.22);
-  border-radius: 16px;
-  background: #151a20;
-  color: var(--tvr-light);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  color: var(--ds-light);
   font-size: 24px;
   line-height: 1;
   cursor: pointer;
-  transition: transform 70ms ease, background 120ms ease, border-color 120ms ease;
-}
-
-.tvr__key:active,
-.tvr__wide:active,
-.tvr__area:active,
-.tvr__task:active,
-.tvr__pairbtn:active,
-.tvr__switch:active {
-  transform: scale(0.97);
-  background: rgba(201, 162, 39, 0.24);
-  border-color: var(--tvr-brass);
+  transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
 }
 
 .tvr__key--up {
@@ -212,18 +369,13 @@ body:has(.tvr) {
 .tvr__key--ok {
   grid-area: 2 / 2;
   min-height: 72px;
-  border-color: var(--tvr-brass);
-  background: linear-gradient(180deg, #d9b43a, #a9871d);
-  color: #171207;
+  border-color: var(--ds-brass);
+  background: var(--ds-brass);
+  color: var(--ds-bg);
   font-family: var(--font-head);
   font-size: 26px;
   font-weight: 700;
   letter-spacing: 0.06em;
-}
-
-.tvr__key--ok:active {
-  background: #e2c04d;
-  color: #171207;
 }
 
 .tvr__key--right {
@@ -234,49 +386,57 @@ body:has(.tvr) {
   grid-area: 3 / 2;
 }
 
+.tvr__key:active,
+.tvr__wide:active,
+.tvr__area:active,
+.tvr__task:active,
+.tvr__switch:active {
+  transform: scale(0.97);
+  border-color: var(--ds-brass);
+  background: rgba(201, 162, 39, 0.2);
+}
+
 .tvr__navrow {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--ds-space-2);
 }
 
 .tvr__wide {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 58px;
-  padding: 8px 14px;
-  border: 1px solid rgba(242, 239, 233, 0.22);
-  border-radius: 14px;
-  background: #151a20;
-  color: var(--tvr-light);
-  font-size: 19px;
+  min-height: 56px;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface);
+  color: var(--ds-light);
+  font-size: 18px;
   line-height: 1.15;
   text-align: center;
   cursor: pointer;
-  transition: transform 70ms ease, background 120ms ease, border-color 120ms ease;
+  transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
 }
 
 .tvr__wide--main {
-  border-color: rgba(201, 162, 39, 0.7);
+  border-color: var(--ds-brass-line);
   font-family: var(--font-head);
-  font-size: 22px;
+  font-size: 21px;
 }
-
-/* --- Bereiche ------------------------------------------------------------ */
 
 .tvr__areas,
 .tvr__tasks,
 .tvr__transport,
-.tvr__admin {
+.tvr__prefs {
   display: grid;
-  gap: 8px;
+  gap: var(--ds-space-2);
 }
 
 .tvr__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--ds-space-2);
 }
 
 .tvr__grid--pages {
@@ -284,33 +444,31 @@ body:has(.tvr) {
 }
 
 .tvr__kicker--sub {
-  margin-top: 6px;
+  margin-top: var(--ds-space-1);
 }
 
 .tvr__area {
-  min-height: 58px;
-  padding: 8px 6px;
-  border: 1px solid rgba(242, 239, 233, 0.22);
-  border-radius: 14px;
-  background: #151a20;
-  color: var(--tvr-light);
-  font-size: 19px;
+  min-height: 56px;
+  padding: var(--ds-space-2) var(--ds-space-1);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface);
+  color: var(--ds-light);
+  font-size: 18px;
   line-height: 1.1;
   cursor: pointer;
-  transition: transform 70ms ease, background 120ms ease, border-color 120ms ease;
+  transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
 }
 
 .tvr__area.is-active {
-  border-color: var(--tvr-brass);
+  border-color: var(--ds-brass);
   background: rgba(201, 162, 39, 0.16);
-  color: #f7ebc6;
+  color: var(--ds-light);
 }
-
-/* --- Aufgaben ------------------------------------------------------------ */
 
 .tvr__tasklist {
   display: grid;
-  gap: 8px;
+  gap: var(--ds-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -320,277 +478,126 @@ body:has(.tvr) {
   display: grid;
   gap: 2px;
   width: 100%;
-  min-height: 62px;
-  padding: 10px 16px;
-  border: 1px solid rgba(242, 239, 233, 0.22);
-  border-radius: 14px;
-  background: #151a20;
-  color: var(--tvr-light);
+  min-height: 60px;
+  padding: 10px var(--ds-space-4);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface);
+  color: var(--ds-light);
   text-align: left;
   cursor: pointer;
-  transition: transform 70ms ease, background 120ms ease, border-color 120ms ease;
+  transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
 }
 
 .tvr__tasktitle {
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 .tvr__taskmeta {
-  color: var(--tvr-muted);
-  font-size: 18px;
+  color: var(--ds-muted);
+  font-size: 16px;
   line-height: 1.2;
 }
-
-/* --- Wiedergabe, Ton, Bildschirm ----------------------------------------- */
 
 .tvr__volrow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  gap: var(--ds-space-2);
 }
 
 .tvr__vol {
-  margin: 0;
   display: grid;
   place-items: center;
-  min-height: 58px;
-  border: 1px solid rgba(201, 162, 39, 0.4);
-  border-radius: 14px;
-  color: var(--tvr-brass);
+  min-height: 56px;
+  margin: 0;
+  border: 1px solid var(--ds-brass-line);
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-brass);
   font-family: var(--font-head);
   font-size: 24px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
-/* --- Gaststeuerung (nur Bewohner) ---------------------------------------- */
-
-.tvr__admin {
-  margin-top: 6px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(242, 239, 233, 0.12);
-}
-
 .tvr__switch {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--ds-space-3);
   min-height: 60px;
-  padding: 10px 16px;
-  border: 1px solid rgba(242, 239, 233, 0.22);
-  border-radius: 14px;
-  background: #151a20;
-  color: var(--tvr-light);
-  font-size: 19px;
+  padding: 10px var(--ds-space-4);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface);
+  color: var(--ds-light);
+  font-size: 18px;
+  text-align: left;
   cursor: pointer;
-  transition: transform 70ms ease, background 120ms ease, border-color 120ms ease;
+  transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
 }
 
 .tvr__switch.is-on {
-  border-color: var(--tvr-brass);
-  background: rgba(201, 162, 39, 0.16);
+  border-color: var(--ds-brass);
+  background: rgba(201, 162, 39, 0.14);
+}
+
+.tvr__switchshort {
+  display: none;
 }
 
 .tvr__switchstate {
   flex: 0 0 auto;
-  min-width: 54px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(242, 239, 233, 0.24);
-  color: var(--tvr-muted);
-  font-size: 18px;
+  min-width: 56px;
+  padding: 0 var(--ds-space-2);
+  border: 1px solid var(--ds-hairline);
+  border-radius: var(--ds-radius-pill);
+  color: var(--ds-muted);
+  font-size: 16px;
   text-align: center;
 }
 
 .tvr__switch.is-on .tvr__switchstate {
-  border-color: var(--tvr-brass);
-  color: #f7ebc6;
+  border-color: var(--ds-brass);
+  color: var(--ds-light);
+}
+
+.tvr__admin {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin-top: var(--ds-space-2);
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid var(--ds-hairline);
 }
 
 .tvr__texthint {
   margin: 0;
-  color: var(--tvr-muted);
-  font-size: 18px;
-  line-height: 1.3;
+  color: var(--ds-muted);
+  font-size: 16px;
+  line-height: 1.35;
 }
 
-/* --- Karten: Koppeln und Sperre ------------------------------------------ */
-
-.tvr__card {
-  display: grid;
-  gap: 14px;
-  padding: 20px 18px;
-  border: 1px solid rgba(201, 162, 39, 0.42);
-  border-radius: 18px;
-  background: #11151a;
-}
-
-.tvr__cardtitle {
+.tvr__warn--foot {
   margin: 0;
-  font-family: var(--font-head);
-  font-size: 30px;
-  line-height: 1.1;
 }
 
-.tvr__text {
-  margin: 0;
-  color: var(--tvr-light);
-  font-size: 19px;
-  line-height: 1.4;
-}
-
-.tvr__pairform {
-  display: grid;
-  gap: 10px;
-}
-
-.tvr__label {
-  color: var(--tvr-muted);
-  font-size: 18px;
-}
-
-.tvr__input {
-  min-height: 64px;
-  padding: 8px 16px;
-  border: 1px solid rgba(242, 239, 233, 0.3);
-  border-radius: 14px;
-  background: #0b0d10;
-  color: var(--tvr-light);
-  font-family: var(--font-head);
-  font-size: 34px;
-  letter-spacing: 0.28em;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.tvr__input:focus {
-  border-color: var(--tvr-brass);
-  outline: none;
-}
-
-.tvr__pairbtn {
-  min-height: 60px;
-  border: 1px solid var(--tvr-brass);
-  border-radius: 14px;
-  background: linear-gradient(180deg, #d9b43a, #a9871d);
-  color: #171207;
-  font-family: var(--font-head);
-  font-size: 22px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.tvr__pairbtn:disabled {
-  opacity: 0.6;
-}
-
-/* --- Quer: zwei Spalten, links Vorschau und Kreuz, rechts der Rest -------- */
-
-@media (orientation: landscape) and (max-height: 560px) {
-  .tvr {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "head head"
-      "preview areas"
-      "track areas"
-      "pad areas"
-      "pad tasks"
-      "pad transport"
-      "pad prefs"
-      "pad admin";
-    align-items: start;
-    gap: 12px 16px;
-    max-width: none;
-    padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
-  }
-
-  .tvr__head {
-    grid-area: head;
-  }
-
-  .tvr__preview {
-    grid-area: preview;
-    min-height: 0;
-  }
-
-  .tvr__trackbed {
-    grid-area: track;
-  }
-
-  .tvr__track {
-    height: 132px;
-  }
-
-  .tvr__prefs {
-    grid-area: prefs;
-  }
-
-  .tvr__pad {
-    grid-area: pad;
-  }
-
-  .tvr__areas {
-    grid-area: areas;
-  }
-
-  .tvr__tasks {
-    grid-area: tasks;
-  }
-
-  .tvr__transport {
-    grid-area: transport;
-  }
-
-  .tvr__admin {
-    grid-area: admin;
-  }
-
-  .tvr__padgrid {
-    grid-template-rows: repeat(3, minmax(56px, auto));
-  }
-
-  .tvr__key {
-    min-height: 56px;
-  }
-
-  .tvr__warn--foot {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tvr__key,
-  .tvr__wide,
-  .tvr__area,
-  .tvr__task,
-  .tvr__switch {
-    transition: none;
-  }
-}
-
-/* --- Wochenzug in der Fernbedienung -------------------------------------- */
+/* --- Wochenzug ------------------------------------------------------------ */
 
 .tvr__zug {
   display: grid;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid rgba(201, 162, 39, 0.32);
-  border-radius: 18px;
-  background: #10141a;
-}
-
-.tvr__zug .tvr__kicker {
-  margin: 0;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-brass-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
 }
 
 .tvr__zugtext {
   margin: 0;
-  color: var(--tvr-light);
-  font-size: 19px;
+  color: var(--ds-light);
+  font-size: 18px;
   line-height: 1.35;
 }
 
@@ -600,28 +607,28 @@ body:has(.tvr) {
 
 .tvr__zugconfirm {
   display: grid;
-  gap: 10px;
+  gap: var(--ds-space-2);
 }
 
-/* --- Touch-Fläche und Einstellungen ------------------------------------- */
+/* --- Touch-Fläche (nur Handy) -------------------------------------------- */
 
 .tvr__trackbed,
 .tvr__prefs {
   display: grid;
-  gap: 8px;
+  gap: var(--ds-space-2);
 }
 
 .tvr__trackhead {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--ds-space-3);
 }
 
 .tvr__where {
   margin: 0;
-  color: var(--tvr-muted);
-  font-size: 18px;
+  color: var(--ds-muted);
+  font-size: 16px;
   line-height: 1.2;
   text-align: right;
   overflow-wrap: anywhere;
@@ -632,38 +639,38 @@ body:has(.tvr) {
   display: grid;
   place-items: center;
   height: 176px;
-  border: 1px solid rgba(201, 162, 39, 0.42);
-  border-radius: 20px;
-  background: #11151a;
+  border: 1px solid var(--ds-brass-line);
+  border-radius: var(--ds-radius-xl);
+  background: var(--ds-surface);
   color: rgba(242, 239, 233, 0.26);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   overflow: hidden;
   cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease;
+  transition: border-color var(--ds-dur-mid) var(--ds-ease), background-color var(--ds-dur-mid) var(--ds-ease);
 }
 
 .tvr__track > svg {
   position: absolute;
-  top: 12px;
+  top: var(--ds-space-3);
 }
 
 .tvr__trackring {
   position: absolute;
-  inset: 18px;
+  inset: var(--ds-space-4);
   border: 1px solid rgba(242, 239, 233, 0.1);
-  border-radius: 16px;
+  border-radius: var(--ds-radius-lg);
   pointer-events: none;
 }
 
 .tvr__trackmid {
   width: 64px;
   height: 64px;
-  border: 1px solid rgba(201, 162, 39, 0.55);
+  border: 1px solid var(--ds-brass-line);
   border-radius: 50%;
   background: rgba(201, 162, 39, 0.08);
-  transition: transform 120ms ease, background 160ms ease;
+  transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-mid) var(--ds-ease);
 }
 
 .tvr__track.is-up,
@@ -672,7 +679,7 @@ body:has(.tvr) {
 .tvr__track.is-right,
 .tvr__track.is-ok,
 .tvr__track.is-back {
-  border-color: var(--tvr-brass);
+  border-color: var(--ds-brass);
   background: rgba(201, 162, 39, 0.14);
 }
 
@@ -688,17 +695,17 @@ body:has(.tvr) {
   place-items: center;
   min-width: 64px;
   min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: var(--tvr-brass);
-  color: #171207;
+  padding: 0 var(--ds-space-4);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-brass);
+  color: var(--ds-bg);
   font-family: var(--font-head);
   font-size: 22px;
   font-weight: 700;
   opacity: 0;
   transform: scale(0.92);
   pointer-events: none;
-  transition: opacity 120ms ease, transform 120ms ease;
+  transition: opacity var(--ds-dur-fast) var(--ds-ease), transform var(--ds-dur-fast) var(--ds-ease);
 }
 
 .tvr__flash > * {
@@ -710,36 +717,26 @@ body:has(.tvr) {
   transform: scale(1);
 }
 
-.tvr__prefs {
-  margin-top: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tvr__track,
-  .tvr__trackmid,
-  .tvr__flash {
-    transition: none;
-  }
-}
-
-/* --- TV-Bild: 16:9-Abbild der TV-Bühne, live und antippbar -------------- */
+/* --- TV-Bild: 16:9-Abbild der TV-Bühne ----------------------------------- */
 
 .tvm {
   display: grid;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-2);
 }
 
 .tvm__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--ds-space-1) var(--ds-space-3);
 }
 
 .tvm__meta {
   margin: 0;
-  color: var(--tvr-muted);
-  font-size: 18px;
+  color: var(--ds-muted);
+  font-size: 16px;
   line-height: 1.2;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -752,20 +749,20 @@ body:has(.tvr) {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 1px solid rgba(201, 162, 39, 0.42);
-  border-radius: 16px;
-  background: #0b0d10;
+  border: 1px solid var(--ds-brass-line);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg);
   overflow: hidden;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   cursor: pointer;
-  transition: border-color 160ms ease;
+  transition: border-color var(--ds-dur-mid) var(--ds-ease);
   container-type: inline-size;
 }
 
 .tvm__frame[class*=" is-"] {
-  border-color: var(--tvr-brass);
+  border-color: var(--ds-brass);
 }
 
 .tvm__screen {
@@ -775,18 +772,18 @@ body:has(.tvr) {
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 2%;
   padding: 4.5% 5% 3.5%;
-  background: radial-gradient(120% 90% at 50% 20%, #171a1e 0%, #0b0d10 70%);
+  background: radial-gradient(120% 90% at 50% 20%, var(--ds-surface) 0%, var(--ds-bg) 70%);
 }
 
 .tvm__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--ds-space-2);
 }
 
 .tvm__label {
-  color: var(--tvr-brass);
+  color: var(--ds-brass);
   font-size: clamp(10px, 2.9vw, 15px);
   line-height: 1.1;
   letter-spacing: 0.12em;
@@ -794,10 +791,10 @@ body:has(.tvr) {
 }
 
 .tvm__badge {
-  padding: 2px 8px;
-  border: 1px solid var(--tvr-brass);
-  border-radius: 999px;
-  color: #f7ebc6;
+  padding: 2px var(--ds-space-2);
+  border: 1px solid var(--ds-brass);
+  border-radius: var(--ds-radius-pill);
+  color: var(--ds-light);
   font-size: clamp(10px, 2.7vw, 14px);
   line-height: 1.2;
 }
@@ -805,14 +802,14 @@ body:has(.tvr) {
 .tvm__main {
   display: grid;
   align-content: center;
-  gap: 4px;
+  gap: var(--ds-space-1);
   min-height: 0;
   padding: 0 2%;
 }
 
 .tvm__title {
   margin: 0;
-  color: var(--tvr-light);
+  color: var(--ds-light);
   font-family: var(--font-head);
   font-weight: 700;
   font-size: clamp(20px, 6.2vw, 34px);
@@ -825,12 +822,12 @@ body:has(.tvr) {
 }
 
 .tvm__title.is-off {
-  color: var(--tvr-muted);
+  color: var(--ds-muted);
 }
 
 .tvm__hint {
   margin: 0;
-  color: var(--tvr-muted);
+  color: var(--ds-muted);
   font-size: clamp(11px, 3vw, 16px);
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -845,15 +842,15 @@ body:has(.tvr) {
   grid-auto-rows: 1fr;
   align-items: center;
   justify-items: center;
-  gap: 2px 4px;
+  gap: 2px var(--ds-space-1);
   padding: 0 1%;
 }
 
 .tvm__dockitem {
   max-width: 100%;
-  padding: 1px 4px;
+  padding: 1px var(--ds-space-1);
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--ds-radius-pill);
   color: rgba(242, 239, 233, 0.66);
   font-size: clamp(10px, 2.6vw, 13px);
   line-height: 1.1;
@@ -863,9 +860,9 @@ body:has(.tvr) {
 }
 
 .tvm__dockitem.is-focus {
-  border-color: var(--tvr-brass);
+  border-color: var(--ds-brass);
   background: rgba(201, 162, 39, 0.16);
-  color: #f7ebc6;
+  color: var(--ds-light);
 }
 
 .tvm__offline {
@@ -875,21 +872,21 @@ body:has(.tvr) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  background: #0b0d10;
-  color: var(--tvr-muted);
+  gap: var(--ds-space-3);
+  background: var(--ds-bg);
+  color: var(--ds-muted);
 }
 
 .tvm__offlineDot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--tvr-muted);
+  background: var(--ds-muted);
 }
 
 .tvm__offlineText {
   margin: 0;
-  color: var(--tvr-light);
+  color: var(--ds-light);
   font-family: var(--font-head);
   font-size: clamp(18px, 5.2vw, 26px);
   line-height: 1.1;
@@ -904,11 +901,11 @@ body:has(.tvr) {
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 12px;
-  border: 2px solid var(--tvr-brass);
-  border-radius: 999px;
+  padding: 0 var(--ds-space-3);
+  border: 2px solid var(--ds-brass);
+  border-radius: var(--ds-radius-pill);
   background: rgba(11, 13, 16, 0.86);
-  color: #f7ebc6;
+  color: var(--ds-light);
   font-family: var(--font-head);
   font-size: 18px;
   font-weight: 700;
@@ -926,10 +923,10 @@ body:has(.tvr) {
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--tvr-brass);
+  border: 1px solid var(--ds-brass);
   border-radius: 50%;
   background: rgba(11, 13, 16, 0.86);
-  color: var(--tvr-brass);
+  color: var(--ds-brass);
   pointer-events: none;
 }
 
@@ -948,10 +945,408 @@ body:has(.tvr) {
   }
 }
 
+/* --- Ab 1200 px: eigene TV-Fassung -------------------------------------- */
+
+@media (min-width: 1200px) {
+  .tvr {
+    max-width: none;
+    align-content: start;
+    gap: var(--ds-space-4);
+    padding: var(--ds-space-4) var(--ds-space-6) calc(var(--ds-space-4) + env(safe-area-inset-bottom));
+    font-size: 32px;
+    line-height: 1.15;
+  }
+
+  .tvr__head {
+    grid-template-columns: auto 1fr auto;
+    gap: var(--ds-space-5);
+    min-height: 48px;
+  }
+
+  .tvr__back {
+    min-height: 48px;
+    padding: 0 var(--ds-space-4);
+    border-radius: var(--ds-radius-md);
+    font-size: 32px;
+  }
+
+  .tvr__headmid {
+    display: flex;
+  }
+
+  .tvr__status {
+    max-width: none;
+    gap: var(--ds-space-3);
+    font-size: 32px;
+    white-space: nowrap;
+  }
+
+  .tvr__dot {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Kopplung: zwei ruhige Spalten statt schmaler Handykarte. */
+  .tvr__pairstage {
+    grid-template-columns: minmax(0, 1.05fr) minmax(500px, 0.95fr);
+    align-items: center;
+    gap: 64px;
+    width: 100%;
+    max-width: 1440px;
+    min-height: calc(100dvh - 150px);
+    margin: 0 auto;
+  }
+
+  .tvr__intro {
+    align-content: center;
+    justify-items: start;
+    gap: var(--ds-space-4);
+  }
+
+  .tvr__screenicon {
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-radius-xl);
+    background: var(--ds-surface);
+    color: var(--ds-brass);
+  }
+
+  .tvr__screenicon svg {
+    width: 68px;
+    height: 68px;
+  }
+
+  .tvr__eyebrow {
+    display: block;
+    margin: 0;
+    color: var(--ds-brass);
+    font-size: 32px;
+    line-height: 1.1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .tvr__headline {
+    font-size: clamp(56px, 5vw, 80px);
+    line-height: 1;
+  }
+
+  .tvr__lead {
+    display: block;
+    margin: 0;
+    max-width: 23ch;
+    color: var(--ds-light);
+    font-size: 32px;
+    line-height: 1.25;
+  }
+
+  .tvr__steps {
+    display: none;
+  }
+
+  .tvr__paircard {
+    gap: var(--ds-space-5);
+    padding: var(--ds-space-6);
+    border-radius: var(--ds-radius-xl);
+    box-shadow: var(--ds-shadow-2);
+  }
+
+  .tvr__statuslabel,
+  .tvr__label {
+    font-size: 32px;
+  }
+
+  .tvr__statechip {
+    min-height: 48px;
+    padding: 0 var(--ds-space-4);
+    font-size: 32px;
+  }
+
+  .tvr__cardtitle {
+    font-size: 44px;
+  }
+
+  .tvr__text {
+    font-size: 32px;
+    line-height: 1.25;
+  }
+
+  .tvr__pairform {
+    gap: var(--ds-space-5);
+  }
+
+  .tvr__codefield {
+    gap: var(--ds-space-3);
+  }
+
+  .tvr__digits {
+    gap: var(--ds-space-3);
+  }
+
+  .tvr__digit {
+    height: 112px;
+    border-radius: var(--ds-radius-lg);
+    font-size: 56px;
+  }
+
+  .tvr__digit.is-active {
+    border-width: 3px;
+  }
+
+  .tvr__pairbtn {
+    min-height: 72px;
+    border-radius: var(--ds-radius-lg);
+    font-size: 36px;
+  }
+
+  .tvr__pairhint {
+    font-size: 32px;
+  }
+
+  .tvr__warn {
+    padding: var(--ds-space-4);
+    font-size: 32px;
+    line-height: 1.2;
+  }
+
+  /* Gekoppelt: TV-Bild oben, Dock darunter. */
+  .tvr--paired {
+    padding-top: var(--ds-space-4);
+    padding-bottom: var(--ds-space-2);
+    gap: var(--ds-space-4);
+  }
+
+  .tvr--paired .tvr__preview,
+  .tvr--paired .tvr__trackbed,
+  .tvr--paired .tvr__texthint {
+    display: none;
+  }
+
+  .tvr--paired .tvr__tvtop {
+    display: grid;
+    justify-items: center;
+  }
+
+  .tvr--paired .tvm {
+    width: min(100%, calc((100dvh - 500px) * 16 / 9));
+    min-width: 320px;
+  }
+
+  .tvr__kicker {
+    font-size: 32px;
+    line-height: 1.1;
+    letter-spacing: 0.06em;
+  }
+
+  .tvr__dock {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) minmax(300px, 360px);
+    align-items: start;
+    gap: var(--ds-space-4);
+    width: 100%;
+    max-width: 1680px;
+    margin: 0 auto;
+  }
+
+  .tvr__dockcol {
+    display: grid;
+    align-content: start;
+    gap: var(--ds-space-2);
+    min-width: 0;
+  }
+
+  .tvr__pad {
+    gap: var(--ds-space-2);
+  }
+
+  .tvr__padgrid {
+    grid-template-rows: repeat(3, 56px);
+    gap: var(--ds-space-2);
+  }
+
+  .tvr__key,
+  .tvr__key--ok {
+    min-height: 56px;
+    border-radius: var(--ds-radius-md);
+    font-size: 32px;
+  }
+
+  .tvr__navrow {
+    gap: var(--ds-space-2);
+  }
+
+  .tvr__wide {
+    min-height: 44px;
+    padding: 0 var(--ds-space-2);
+    border-radius: var(--ds-radius-md);
+    font-size: 32px;
+    line-height: 1.05;
+  }
+
+  .tvr__wide--main {
+    font-size: 32px;
+  }
+
+  .tvr__areas,
+  .tvr__tasks,
+  .tvr__prefs {
+    gap: var(--ds-space-2);
+  }
+
+  .tvr__transport {
+    gap: var(--ds-space-1);
+  }
+
+  .tvr__grid {
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: var(--ds-space-2);
+  }
+
+  .tvr__grid--pages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tvr__area {
+    min-height: 48px;
+    padding: var(--ds-space-1) var(--ds-space-2);
+    border-radius: var(--ds-radius-md);
+    font-size: 32px;
+    line-height: 1.05;
+  }
+
+  .tvr__kicker--sub {
+    margin-top: 0;
+  }
+
+  .tvr__transport .tvr__kicker,
+  .tvr__tasks .tvr__kicker {
+    display: none;
+  }
+
+  .tvr__volrow {
+    grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+    gap: var(--ds-space-1);
+  }
+
+  .tvr__vol {
+    min-height: 44px;
+    font-size: 32px;
+    line-height: 1.05;
+  }
+
+  .tvr__tasklist {
+    gap: var(--ds-space-1);
+    max-height: 44px;
+    overflow-y: auto;
+    padding-right: var(--ds-space-1);
+  }
+
+  .tvr__task {
+    min-height: 44px;
+    padding: 0 var(--ds-space-2);
+    border-radius: var(--ds-radius-md);
+  }
+
+  .tvr__tasktitle {
+    font-size: 32px;
+    line-height: 1.05;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tvr__taskmeta {
+    display: none;
+  }
+
+  .tvr__switch {
+    min-height: 48px;
+    padding: 0 var(--ds-space-2);
+    border-radius: var(--ds-radius-md);
+    font-size: 32px;
+    line-height: 1.05;
+  }
+
+  .tvr__switchlong {
+    display: none;
+  }
+
+  .tvr__switchshort {
+    display: inline;
+  }
+
+  .tvr__switchstate {
+    min-width: 48px;
+    padding: 0 var(--ds-space-2);
+    font-size: 32px;
+    line-height: 1.05;
+  }
+
+  .tvr__admin {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .tvr__zug {
+    gap: var(--ds-space-2);
+    padding: var(--ds-space-3);
+    border-radius: var(--ds-radius-md);
+  }
+
+  .tvr__zugtext {
+    font-size: 32px;
+  }
+
+  /* TV-Bild bleibt ein 16:9-Abbild, aber alle sichtbaren Texte sind TV-groß. */
+  .tvr--paired .tvm {
+    gap: var(--ds-space-2);
+  }
+
+  .tvr--paired .tvm__head {
+    gap: var(--ds-space-3);
+  }
+
+  .tvr--paired .tvm__meta,
+  .tvr--paired .tvm__label,
+  .tvr--paired .tvm__badge,
+  .tvr--paired .tvm__hint,
+  .tvr--paired .tvm__dockitem,
+  .tvr--paired .tvm__offlineText,
+  .tvr--paired .tvm__title {
+    font-size: 32px;
+    line-height: 1.05;
+  }
+
+  .tvr--paired .tvm__title {
+    -webkit-line-clamp: 1;
+  }
+
+  .tvr--paired .tvm__offlineText {
+    font-size: 32px;
+  }
+
+  .tvr--paired .tvm__marker {
+    font-size: 32px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tvr__key,
+  .tvr__wide,
+  .tvr__area,
+  .tvr__task,
+  .tvr__switch,
+  .tvr__track,
+  .tvr__trackmid,
+  .tvr__flash,
   .tvm__frame {
     transition: none;
   }
+
   .tvm__marker {
     animation: none;
   }

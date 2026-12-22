@@ -12,7 +12,7 @@ import {
 } from "@/lib/avatar";
 
 const INK = "#0b0d10";
-const SURFACE = "#14181d";
+const SURFACE = "#12161c";
 const TEXT = "#f2efe9";
 const ACCENT = "#c9a227";
 

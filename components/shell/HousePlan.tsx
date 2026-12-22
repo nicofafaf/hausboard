@@ -14,9 +14,9 @@ export default function HousePlan({ className }: { className?: string }) {
     >
       <defs>
         <linearGradient id="hb-wand" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e3c463" />
+          <stop offset="0" stopColor="#c9a227" />
           <stop offset="0.55" stopColor="#c9a227" />
-          <stop offset="1" stopColor="#8f731d" />
+          <stop offset="1" stopColor="#c9a227" />
         </linearGradient>
         <radialGradient id="hb-licht" cx="0.3" cy="0.18" r="0.85">
           <stop offset="0" stopColor="#f2efe9" stopOpacity="0.16" />
@@ -24,7 +24,7 @@ export default function HousePlan({ className }: { className?: string }) {
           <stop offset="1" stopColor="#0b0d10" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="hb-punkt" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#f0d68a" stopOpacity="0.55" />
+          <stop offset="0" stopColor="#f2efe9" stopOpacity="0.55" />
           <stop offset="1" stopColor="#c9a227" stopOpacity="0" />
         </radialGradient>
         <pattern id="hb-schraffur" width="7" height="7" patternTransform="rotate(45)">
@@ -35,7 +35,7 @@ export default function HousePlan({ className }: { className?: string }) {
       {/* Hausfläche: warmes Licht von oben links auf ruhiger Fläche. */}
       <path
         d="M 28 26 H 332 V 172 H 216 V 212 H 28 Z"
-        fill="#0c0f13"
+        fill="#0b0d10"
         stroke="none"
       />
       <path
@@ -75,7 +75,7 @@ export default function HousePlan({ className }: { className?: string }) {
       <path
         d="M 168 94 A 40 40 0 0 1 208 134 M 84 120 A 42 42 0 0 1 126 162 M 210 120 A 42 42 0 0 0 252 162"
         fill="none"
-        stroke="#d8bb66"
+        stroke="#c9a227"
         strokeWidth="1.3"
         opacity="0.7"
       />
@@ -144,8 +144,8 @@ export default function HousePlan({ className }: { className?: string }) {
 
       {/* Die Lampe im Flur: ein warmer Punkt, kein Neon. */}
       <circle cx="196" cy="82" r="26" fill="url(#hb-punkt)" />
-      <circle cx="196" cy="82" r="7" fill="none" stroke="#e3c463" strokeWidth="1.2" opacity="0.85" />
-      <circle cx="196" cy="82" r="1.6" fill="#f0d68a" opacity="0.9" />
+      <circle cx="196" cy="82" r="7" fill="none" stroke="#c9a227" strokeWidth="1.2" opacity="0.85" />
+      <circle cx="196" cy="82" r="1.6" fill="#f2efe9" opacity="0.9" />
     </svg>
   );
 }

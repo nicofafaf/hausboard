@@ -112,8 +112,8 @@
   padding: 0 14px;
   border: 1px solid rgba(201, 162, 39, 0.6);
   border-radius: 12px;
-  background: linear-gradient(180deg, #e2c04d, #b7911f);
-  color: #171207;
+  background: linear-gradient(180deg, #c9a227, #c9a227);
+  color: #0b0d10;
   font-family: var(--font-head);
   font-weight: 600;
   font-size: 16px;
@@ -149,7 +149,7 @@
   padding: 0 4px;
   border: 1px solid rgba(242, 239, 233, 0.14);
   border-radius: 999px;
-  background: #14181d;
+  background: #12161c;
   color: rgba(242, 239, 233, 0.7);
   font-size: 16px;
   text-decoration: none;
@@ -159,7 +159,7 @@
 .koch__chip.is-active {
   border-color: rgba(201, 162, 39, 0.8);
   background: rgba(201, 162, 39, 0.14);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .koch__chip small {
@@ -270,12 +270,12 @@
 .kochrow__mark.is-kann {
   border: 1px solid rgba(201, 162, 39, 0.5);
   background: rgba(201, 162, 39, 0.1);
-  color: #e7ce7b;
+  color: #c9a227;
 }
 
 .kochrow__mark.is-fehlt {
   border: 1px solid rgba(242, 239, 233, 0.16);
-  background: #14181d;
+  background: #12161c;
   color: rgba(242, 239, 233, 0.72);
   font: inherit;
   font-size: 16px;
@@ -312,8 +312,8 @@
   min-height: 44px;
   padding: 0 16px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #e2c04d, #b7911f);
-  color: #171207;
+  background: linear-gradient(180deg, #c9a227, #c9a227);
+  color: #0b0d10;
   font-family: var(--font-head);
   font-weight: 600;
   text-decoration: none;
@@ -340,7 +340,7 @@
 .koch__pages a {
   border: 1px solid rgba(242, 239, 233, 0.14);
   border-radius: 999px;
-  color: #f4e4af;
+  color: #f2efe9;
   text-decoration: none;
 }
 
@@ -369,7 +369,7 @@
   padding: 0 12px;
   border: 1px solid rgba(242, 239, 233, 0.14);
   border-radius: 999px;
-  background: #14181d;
+  background: #12161c;
   color: rgba(242, 239, 233, 0.7);
   font-size: 16px;
   text-decoration: none;
@@ -379,7 +379,7 @@
 .koch__tab.is-active {
   border-color: #c9a227;
   background: rgba(201, 162, 39, 0.14);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .koch__tab small {
@@ -406,7 +406,7 @@
   border: 1px solid rgba(201, 162, 39, 0.3);
   border-bottom: 0;
   border-radius: 20px 20px 0 0;
-  background: #14181d;
+  background: #12161c;
   overflow-y: auto;
 }
 
@@ -471,8 +471,8 @@
   min-height: 48px;
   border: 1px solid rgba(201, 162, 39, 0.6);
   border-radius: 12px;
-  background: linear-gradient(180deg, #e2c04d, #b7911f);
-  color: #171207;
+  background: linear-gradient(180deg, #c9a227, #c9a227);
+  color: #0b0d10;
   font-family: var(--font-head);
   font-weight: 600;
   font-size: 16px;
@@ -489,11 +489,11 @@
 }
 
 .kochsheet__msg.is-ok {
-  color: #e7ce7b;
+  color: #c9a227;
 }
 
 .kochsheet__msg.is-bad {
-  color: #f0a58a;
+  color: #c9a227;
 }
 
 /* Inspektor: die Zeile zum Bestand. */
@@ -510,7 +510,7 @@
 .dishsheet__avail.is-ok {
   border-color: rgba(201, 162, 39, 0.5);
   background: rgba(201, 162, 39, 0.08);
-  color: #e7ce7b;
+  color: #c9a227;
 }
 
 /* Handy 390: Text 16 px, Ziele 44 px. */

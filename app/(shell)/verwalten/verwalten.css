@@ -514,7 +514,7 @@
 .vw__tab.is-active {
   border-color: rgba(201, 162, 39, 0.8);
   background: rgba(201, 162, 39, 0.16);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .vw__tab:focus-visible {

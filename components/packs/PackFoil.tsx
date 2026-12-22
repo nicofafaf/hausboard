@@ -214,8 +214,8 @@ export default function PackFoil({
             <stop offset="1" stopColor="#f2efe9" stopOpacity="0" />
           </linearGradient>
           <radialGradient id={vignetteId} cx="0.5" cy="0.5" r="0.72">
-            <stop offset="0.55" stopColor="#000000" stopOpacity="0" />
-            <stop offset="1" stopColor="#000000" stopOpacity="0.55" />
+            <stop offset="0.55" stopColor="#0b0d10" stopOpacity="0" />
+            <stop offset="1" stopColor="#0b0d10" stopOpacity="0.55" />
           </radialGradient>
           <linearGradient id={metalL} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor="#f2efe9" stopOpacity="0.55" />
@@ -265,13 +265,13 @@ export default function PackFoil({
             <g transform="translate(-1.6 -1.6)" color="#f2efe9" opacity="0.55">
               <Emblem />
             </g>
-            <g transform="translate(1.6 1.6)" color="#000000" opacity="0.65">
+            <g transform="translate(1.6 1.6)" color="#0b0d10" opacity="0.65">
               <Emblem />
             </g>
             <g color="#c9a227">
               <Emblem />
             </g>
-            <g color="#7a5f14" opacity="0.5" fill="none" stroke="currentColor" strokeWidth="0.8">
+            <g color="#c9a227" opacity="0.5" fill="none" stroke="currentColor" strokeWidth="0.8">
               <Emblem />
             </g>
           </g>
@@ -336,7 +336,7 @@ export default function PackFoil({
         />
 
         {/* Untere Siegelkante. */}
-        <path d={bottomCrimp()} fill="#1e242b" />
+        <path d={bottomCrimp()} fill="#0b0d10" />
         <path d={bottomCrimp()} fill="none" stroke="#c9a227" strokeWidth="0.6" opacity="0.45" />
         <line x1="0" y1="379" x2="300" y2="379" stroke="#c9a227" strokeWidth="0.5" opacity="0.4" />
 
@@ -356,7 +356,7 @@ export default function PackFoil({
           </clipPath>
         </defs>
         <g clipPath={`url(#${tearClip})`}>
-          <rect width="300" height="400" fill="#05070a" />
+          <rect width="300" height="400" fill="#0b0d10" />
           <rect width="300" height="400" fill={`url(#${insideId})`} opacity="0.5" />
           <rect width="300" height="400" fill={`url(#${vignetteId})`} opacity="0.8" />
         </g>
@@ -367,7 +367,7 @@ export default function PackFoil({
       {/* Crimp-Siegel: der Griff. */}
       <div className="foil__crimp" style={{ transform: `translateY(${crimpShift}%)` }} aria-hidden>
         <svg viewBox="0 0 300 34" preserveAspectRatio="none">
-          <path d={crimpPath()} fill="#1e242b" />
+          <path d={crimpPath()} fill="#0b0d10" />
           <path d={crimpEdge()} fill="none" stroke="#c9a227" strokeWidth="0.8" opacity="0.7" />
           {[10, 14, 18, 22, 26, 30].map((y) => (
             <line key={y} x1="0" y1={y} x2="300" y2={y} stroke="#f2efe9" strokeWidth="0.6" opacity="0.18" />

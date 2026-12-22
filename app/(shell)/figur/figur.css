@@ -29,7 +29,7 @@
   background:
     radial-gradient(circle at 50% 28%, rgba(201, 162, 39, 0.2), transparent 68%),
     radial-gradient(ellipse at 50% 92%, rgba(0, 0, 0, 0.55), transparent 60%),
-    rgba(255, 255, 255, 0.025);
+    rgba(242, 239, 233, 0.025);
 }
 
 .stage--detail .figur-editor__figure::after {
@@ -179,7 +179,7 @@
   padding: 12px 16px;
   border: 1px solid rgba(242, 239, 233, 0.16);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(242, 239, 233, 0.03);
   color: #f2efe9;
   font-size: 16px;
 }

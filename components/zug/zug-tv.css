@@ -14,7 +14,7 @@ body:has(.tvzug) {
   --zug-brass: #c9a227;
   --zug-light: #f2efe9;
   --zug-muted: #9aa3ad;
-  --zug-panel: #10141a;
+  --zug-panel: #12161c;
   position: fixed;
   inset: 0;
   display: grid;
@@ -110,7 +110,7 @@ body:has(.tvzug) {
 }
 
 .tvzug button.tvzug__btn--primary:hover {
-  background: #d8b33a;
+  background: #c9a227;
 }
 
 .tvzug__sound {

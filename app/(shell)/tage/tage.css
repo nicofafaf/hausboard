@@ -7,11 +7,11 @@
 }
 
 .tage__notice {
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .tage__error {
-  color: #e08a7a;
+  color: #c9a227;
 }
 
 .tage-empty {
@@ -85,7 +85,7 @@
 
 .tage-row__gift {
   font-size: 16px;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .tage-row__gift::before {
@@ -107,7 +107,7 @@
 }
 
 .tage-row--today .tage-row__when {
-  color: #f4e4af;
+  color: #f2efe9;
   font-weight: 600;
 }
 
@@ -144,7 +144,7 @@
 }
 
 .tage-row__remove-button:hover {
-  color: #e08a7a;
+  color: #c9a227;
 }
 
 .tage-add {
@@ -162,7 +162,7 @@
 }
 
 .tage-add > summary:hover {
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .tage-add__form {

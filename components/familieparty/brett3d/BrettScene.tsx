@@ -172,7 +172,7 @@ function iconAtlas(): { textur: THREE.CanvasTexture; stand: number } {
       else ctx.lineTo(px, py);
     }
     ctx.closePath();
-    ctx.fillStyle = "#12181e";
+    ctx.fillStyle = "#0b0d10";
     ctx.fill();
     ctx.restore();
   };
@@ -242,7 +242,7 @@ function Dunst() {
         depthTest: false,
         uniforms: {
           uDunkel: { value: new THREE.Color("#0b0d10") },
-          uGlut: { value: new THREE.Color("#3d2f13") },
+          uGlut: { value: new THREE.Color("#c9a227") },
           uGold: { value: new THREE.Color("#c9a227") },
         },
         vertexShader: /* glsl */ `
@@ -290,11 +290,11 @@ function Landschaft({ shadows }: { shadows: boolean }) {
   const boden = useMemo(() => {
     const unten = mitFarbe(
       new THREE.BoxGeometry(board.width + 0.03, 0.05, board.depth + 0.03).translate(0, -0.028, 0),
-      "#0e1216",
+      "#0b0d10",
     );
     const kante = mitFarbe(
       new THREE.BoxGeometry(board.width + 0.012, 0.004, board.depth + 0.012).translate(0, -0.003, 0),
-      "#2a2313",
+      "#0b0d10",
     );
     const merged = mergeGeometries([unten, kante], false);
     unten.dispose();
@@ -314,8 +314,8 @@ function Landschaft({ shadows }: { shadows: boolean }) {
       new THREE.ShaderMaterial({
         uniforms: {
           uZeit: { value: 0 },
-          uTief: { value: new THREE.Color("#24565c") },
-          uHell: { value: new THREE.Color("#74b3a6") },
+          uTief: { value: new THREE.Color("#9aa3ad") },
+          uHell: { value: new THREE.Color("#9aa3ad") },
           uGold: { value: new THREE.Color(BRASS) },
         },
         vertexShader: /* glsl */ `
@@ -403,8 +403,8 @@ function Wege() {
 function Bruecken() {
   const teile = useMemo(() => brueckenGeometrie(), []);
   const bruecke = useMemo(() => {
-    const stein = mitFarbe(teile.stein, "#cfc6b6");
-    const holz = mitFarbe(teile.holz, "#d8c6a6");
+    const stein = mitFarbe(teile.stein, "#f2efe9");
+    const holz = mitFarbe(teile.holz, "#f2efe9");
     const merged = mergeGeometries([stein, holz], false);
     if (!merged) return stein;
     stein.dispose();
@@ -491,7 +491,7 @@ function Felder() {
     const ringMesh = ringe.current;
     if (!grundMesh || !ringMesh) return;
 
-    const steinFarbe = new THREE.Color("#b8b0a1");
+    const steinFarbe = new THREE.Color("#9aa3ad");
     felder.forEach((feld, index) => {
       const tangente = kursTangente(index / felder.length);
       const yaw = Math.atan2(-tangente.x, -tangente.z);
@@ -549,8 +549,8 @@ function RepaintStand({ stand }: { stand: number }) {
 function Starttor() {
   const teile = useMemo(() => startTor(), []);
   const tor = useMemo(() => {
-    const holz = mitFarbe(teile.holz, "#e0cfae");
-    const messing = mitFarbe(teile.messing, "#e8cf83");
+    const holz = mitFarbe(teile.holz, "#f2efe9");
+    const messing = mitFarbe(teile.messing, "#f2efe9");
     const merged = mergeGeometries([holz, messing], false);
     if (!merged) return holz;
     holz.dispose();
@@ -570,7 +570,7 @@ function Kulisse({ shadows }: { shadows: boolean }) {
   const steine = useMemo(() => kulisse(), []);
   const kammer = useMemo(() => schleusenKammer(), []);
   const kulisseGeometrie = useMemo(() => {
-    const kammerFarbe = mitFarbe(kammer, "#cfc6b6");
+    const kammerFarbe = mitFarbe(kammer, "#f2efe9");
     const merged = mergeGeometries([steine, kammerFarbe], false);
     if (!merged) return steine;
     steine.dispose();
@@ -617,7 +617,7 @@ function FinaleModel({ profile, shadows }: { profile: BrettProfile; shadows: boo
   return <ModelMeshes loaded={loaded} shadows={shadows} />;
 }
 
-const PLAYER_COLORS = ["#f6c453", "#7fd1c7", "#e09ac0"];
+const PLAYER_COLORS = ["#c9a227", "#9aa3ad", "#9aa3ad"];
 
 function Schatten({ layout }: { layout: BrettLayout }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
@@ -644,7 +644,7 @@ function Schatten({ layout }: { layout: BrettLayout }) {
       renderOrder={6}
     >
       <circleGeometry args={[0.031, 16]} />
-      <meshBasicMaterial color="#05070a" transparent opacity={0.45} depthWrite={false} />
+      <meshBasicMaterial color="#0b0d10" transparent opacity={0.45} depthWrite={false} />
     </instancedMesh>
   );
 }
@@ -673,7 +673,7 @@ function Staub({ layout, animating }: { layout: BrettLayout; animating: boolean 
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, 3]} frustumCulled={false} visible={false}>
       <circleGeometry args={[0.008, 10]} />
-      <meshBasicMaterial color="#d7c6a2" transparent opacity={0.26} depthWrite={false} />
+      <meshBasicMaterial color="#f2efe9" transparent opacity={0.26} depthWrite={false} />
     </instancedMesh>
   );
 }
@@ -748,7 +748,7 @@ function Figuren({ layout, animating }: { layout: BrettLayout; animating: boolea
         >
           <ringGeometry args={[0.032, 0.047, 32]} />
           <meshBasicMaterial
-            color="#f2d38a"
+            color="#f2efe9"
             transparent
             opacity={0.55}
             depthWrite={false}
@@ -848,7 +848,7 @@ function DiceProp({
       </mesh>
       <instancedMesh ref={pips} args={[undefined, undefined, 21]} frustumCulled={false}>
         <circleGeometry args={[PIP_RADIUS, 6]} />
-        <meshBasicMaterial color="#15181c" />
+        <meshBasicMaterial color="#0b0d10" />
       </instancedMesh>
     </group>
   );
@@ -1078,11 +1078,11 @@ function StatsWatcher({
 function Lights({ shadows, shadowMapSize }: { shadows: boolean; shadowMapSize: number }) {
   return (
     <>
-      <hemisphereLight args={["#f7ecd8", "#1c2429", 2.4]} />
+      <hemisphereLight args={["#f2efe9", "#0b0d10", 2.4]} />
       <directionalLight
         position={[0.9, 1.2, 1.1]}
         intensity={2.5}
-        color="#ffe6bf"
+        color="#f2efe9"
         castShadow={shadows}
         shadow-mapSize-width={shadowMapSize}
         shadow-mapSize-height={shadowMapSize}
@@ -1208,7 +1208,7 @@ export default memo(function BrettScene(props: BrettSceneProps) {
       onCreated={({ gl, scene }) => {
         gl.setClearColor(new THREE.Color("#0b0d10"), 1);
         // Warmer Dunst statt schwarzer Wand: der Rand läuft weich aus.
-        scene.fog = new THREE.Fog("#1a150d", 2.3, 3.9);
+        scene.fog = new THREE.Fog("#0b0d10", 2.3, 3.9);
       }}
       data-quality={props.qualityStep ?? 0}
       style={{ width: "100%", height: "100%", display: "block" }}

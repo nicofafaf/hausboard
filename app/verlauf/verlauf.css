@@ -65,13 +65,13 @@
 
 .verlauf__filters .chip:hover {
   border-color: rgba(201, 162, 39, 0.6);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .verlauf__filters .chip--active {
   border-color: rgba(201, 162, 39, 0.85);
   background: rgba(201, 162, 39, 0.14);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .verlauf__parties,
@@ -95,7 +95,7 @@
 .verlauf__parties-head h2,
 .verlauf__duels-head h2 {
   margin: 0;
-  color: #e7ce7b;
+  color: #c9a227;
   font-family: var(--font-head);
   font-size: 18px;
   letter-spacing: 0.04em;
@@ -106,7 +106,7 @@
   min-height: 40px;
   display: inline-flex;
   align-items: center;
-  color: #f4e4af;
+  color: #f2efe9;
   font-size: 16px;
 }
 
@@ -162,7 +162,7 @@
 }
 
 .verlauf__party-result {
-  color: #e7ce7b;
+  color: #c9a227;
   font-size: 16px;
   white-space: nowrap;
 }
@@ -195,7 +195,7 @@
 }
 
 .verlauf__duel-result {
-  color: #e7ce7b;
+  color: #c9a227;
   font-size: 16px;
   white-space: nowrap;
 }
@@ -271,7 +271,7 @@
 }
 
 .verlauf__points {
-  color: #f4e4af;
+  color: #f2efe9;
   font-size: 16px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -295,7 +295,7 @@
 
 .verlauf__undo-btn:hover {
   border-color: rgba(201, 162, 39, 0.7);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .verlauf__empty {

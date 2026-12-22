@@ -11,7 +11,7 @@
   --kk-brass: #c9a227;
   --kk-light: #f2efe9;
   --kk-muted: #9aa3ad;
-  --kk-panel: #12161b;
+  --kk-panel: #12161c;
   --kk-line: rgba(242, 239, 233, 0.14);
   color: var(--kk-light);
 }
@@ -41,14 +41,14 @@
   gap: 8px;
   border-radius: 999px;
   border: 1px solid rgba(201, 162, 39, 0.5);
-  background: #14181d;
+  background: #12161c;
   color: var(--kk-light);
   font-weight: 600;
   white-space: nowrap;
 }
 
 .kk-sound[aria-pressed="true"] {
-  color: #f4e4af;
+  color: #f2efe9;
   background: rgba(201, 162, 39, 0.14);
 }
 
@@ -78,7 +78,7 @@
   gap: 10px;
   border-radius: 16px;
   border: 1px solid var(--kk-line);
-  background: #14181d;
+  background: #12161c;
   color: var(--kk-light);
   font-weight: 600;
   text-align: center;
@@ -101,14 +101,14 @@
 }
 
 .kk-btn--primary {
-  border-color: #e6c55a;
-  background: linear-gradient(180deg, #dab63c, #b38d1f);
+  border-color: #c9a227;
+  background: linear-gradient(180deg, #c9a227, #c9a227);
   color: #0b0d10;
   font-weight: 800;
 }
 
 .kk-btn--primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #e7c757, #c39c27);
+  background: linear-gradient(180deg, #c9a227, #c9a227);
 }
 
 .kk-btn--primary:disabled {
@@ -117,7 +117,7 @@
 
 .kk-btn--quiet:hover {
   border-color: rgba(201, 162, 39, 0.6);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 /* --- Offene Wahrscheinlichkeiten -------------------------------------------- */
@@ -170,12 +170,12 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #7d6216, #c9a227);
+  background: linear-gradient(90deg, #c9a227, #c9a227);
   opacity: 0.9;
 }
 
 .kk-prob__fill.is-highlight {
-  background: linear-gradient(90deg, #b8911f, #f2e3b0);
+  background: linear-gradient(90deg, #c9a227, #f2efe9);
   opacity: 1;
 }
 
@@ -299,7 +299,7 @@ body:has(.kkp) .bottomnav__item span {
   padding: 0 14px;
   border-radius: 999px;
   border: 1px solid var(--kk-line);
-  background: #14181d;
+  background: #12161c;
   color: var(--kk-light);
   font-size: 18px;
   text-decoration: none;
@@ -319,7 +319,7 @@ body:has(.kkp) .bottomnav__item span {
 .kkp__taler strong {
   font-family: var(--font-head, Georgia, serif);
   font-size: 26px;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .kkp__error {
@@ -328,7 +328,7 @@ body:has(.kkp) .bottomnav__item span {
   border-radius: 12px;
   border: 1px solid rgba(201, 162, 39, 0.55);
   background: rgba(201, 162, 39, 0.1);
-  color: #f4e4af;
+  color: #f2efe9;
   font-size: 18px;
 }
 
@@ -362,7 +362,7 @@ body:has(.kkp) .bottomnav__item span {
 .kkp__chip.is-active {
   border-color: var(--kk-brass);
   background: rgba(201, 162, 39, 0.14);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .kkp__chipno {
@@ -385,21 +385,21 @@ body:has(.kkp) .bottomnav__item span {
   padding: 12px 14px;
   border-radius: 18px;
   border: 1px solid var(--kk-line);
-  background: linear-gradient(180deg, #14181d, #0d1013);
+  background: linear-gradient(180deg, #12161c, #0b0d10);
 }
 
 .kkp__picked[data-material="messing"] {
   border-color: rgba(201, 162, 39, 0.5);
   background:
     radial-gradient(80% 90% at 20% 10%, rgba(201, 162, 39, 0.16), transparent 60%),
-    linear-gradient(180deg, #161a1f, #0d1013);
+    linear-gradient(180deg, #0b0d10, #0b0d10);
 }
 
 .kkp__picked[data-material="poliert"] {
   border-color: rgba(230, 197, 90, 0.8);
   background:
     radial-gradient(90% 100% at 20% 0%, rgba(242, 227, 176, 0.2), transparent 62%),
-    linear-gradient(180deg, #1a1a17, #0d1013);
+    linear-gradient(180deg, #0b0d10, #0b0d10);
 }
 
 .kkp__artwrap {
@@ -450,7 +450,7 @@ body:has(.kkp) .bottomnav__item span {
 
 .kkp__price strong {
   font-size: 20px;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .kkp__price span {
@@ -464,7 +464,7 @@ body:has(.kkp) .bottomnav__item span {
   padding: 14px;
   border-radius: 16px;
   border: 1px solid var(--kk-line);
-  background: #0e1115;
+  background: #0b0d10;
 }
 
 .kkp__h2 {
@@ -479,8 +479,8 @@ body:has(.kkp) .bottomnav__item span {
   min-height: 64px;
   padding: 12px 20px;
   border-radius: 18px;
-  border: 1px solid #e6c55a;
-  background: linear-gradient(180deg, #dab63c, #b38d1f);
+  border: 1px solid #c9a227;
+  background: linear-gradient(180deg, #c9a227, #c9a227);
   color: #0b0d10;
   font-size: 21px;
   font-weight: 800;
@@ -562,7 +562,7 @@ body:has(.kkp) .bottomnav__item span {
   border: 1px solid var(--kk-line);
   background:
     radial-gradient(70% 55% at 50% 18%, rgba(201, 162, 39, 0.14), transparent 70%),
-    #0a0c0f;
+    #0b0d10;
   overflow: hidden;
 }
 
@@ -603,7 +603,7 @@ body:has(.kkp) .bottomnav__item span {
 
 .kkp__scene .reel__cell {
   border-color: rgba(201, 162, 39, 0.42);
-  background: linear-gradient(180deg, #181c21, #0e1115 72%), #101318;
+  background: linear-gradient(180deg, #0b0d10, #0b0d10 72%), #12161c;
 }
 
 .kkp__scene .reel__cell::before {
@@ -617,7 +617,7 @@ body:has(.kkp) .bottomnav__item span {
 }
 
 .kkp__scene .reel__stage {
-  color: #e6c55a;
+  color: #c9a227;
   font-size: 18px;
 }
 
@@ -651,7 +651,7 @@ body:has(.kkp) .bottomnav__item span {
   min-height: 56px;
   border-radius: 16px;
   border: 1px solid rgba(201, 162, 39, 0.5);
-  background: #14181d;
+  background: #12161c;
   color: var(--kk-light);
   font-size: 18px;
   font-weight: 600;
@@ -705,7 +705,7 @@ body:has(.kkp) .bottomnav__item span {
   gap: 16px;
   border-radius: 20px;
   border: 1px solid var(--kk-line);
-  background: linear-gradient(180deg, #14181d, #0d1013);
+  background: linear-gradient(180deg, #12161c, #0b0d10);
   overflow: hidden;
   transform-origin: 50% 0;
   animation: kk-unfold 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -715,7 +715,7 @@ body:has(.kkp) .bottomnav__item span {
   border-color: rgba(201, 162, 39, 0.55);
   background:
     linear-gradient(115deg, rgba(201, 162, 39, 0.1), transparent 42%),
-    linear-gradient(180deg, #161a1f, #0d1013);
+    linear-gradient(180deg, #0b0d10, #0b0d10);
 }
 
 .kk-result[data-material="poliert"] {
@@ -723,7 +723,7 @@ body:has(.kkp) .bottomnav__item span {
   background:
     radial-gradient(70% 60% at 18% 0%, rgba(242, 227, 176, 0.22), transparent 65%),
     linear-gradient(115deg, rgba(230, 197, 90, 0.14), transparent 48%),
-    linear-gradient(180deg, #1a1a17, #0d1013);
+    linear-gradient(180deg, #0b0d10, #0b0d10);
 }
 
 .kk-result.is-highlight::before {
@@ -750,7 +750,7 @@ body:has(.kkp) .bottomnav__item span {
   margin: 0;
   font-size: 18px;
   letter-spacing: 0.08em;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .kk-result__name {
@@ -824,7 +824,7 @@ body:has(.kkp) .bottomnav__item span {
 }
 
 .kk-missing__done {
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .kk-check__list {
@@ -845,7 +845,7 @@ body:has(.kkp) .bottomnav__item span {
   padding: 8px 12px;
   border-radius: 12px;
   border: 1px solid var(--kk-line);
-  background: #10141a;
+  background: #12161c;
   color: var(--kk-light);
   font-size: 18px;
   text-align: left;
@@ -854,7 +854,7 @@ body:has(.kkp) .bottomnav__item span {
 .kk-check__item.is-checked {
   border-color: rgba(201, 162, 39, 0.7);
   background: rgba(201, 162, 39, 0.12);
-  color: #f6ecd0;
+  color: #f2efe9;
 }
 
 .kk-check__box {
@@ -900,7 +900,7 @@ body:has(.kkp) .bottomnav__item span {
 .kk-missing__status {
   margin: 0;
   font-size: 18px;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .kk-result__actions {
@@ -960,7 +960,7 @@ body:has(.kkv) .footer {
   margin-left: auto;
   font-size: 32px;
   font-weight: 700;
-  color: #f4e4af;
+  color: #f2efe9;
   font-variant-numeric: tabular-nums;
 }
 
@@ -970,7 +970,7 @@ body:has(.kkv) .footer {
   border-radius: 12px;
   border: 1px solid rgba(201, 162, 39, 0.55);
   background: rgba(201, 162, 39, 0.1);
-  color: #f4e4af;
+  color: #f2efe9;
   font-size: 28px;
 }
 
@@ -993,7 +993,7 @@ body:has(.kkv) .footer {
   text-align: left;
   border-radius: 16px;
   border: 1px solid var(--kk-line);
-  background: #10141a;
+  background: #12161c;
   color: var(--kk-light);
   font-size: 28px;
 }
@@ -1012,12 +1012,12 @@ body:has(.kkv) .footer {
 .kkv__chest.is-active {
   border-color: var(--kk-brass);
   background: rgba(201, 162, 39, 0.13);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .kkv__chest.is-active .kkv__chestno,
 .kkv__chest.is-active .kkv__chestprice {
-  color: #e6c55a;
+  color: #c9a227;
 }
 
 .kkv__picked {
@@ -1086,7 +1086,7 @@ body:has(.kkv) .footer {
 
 .kkv__price strong {
   font-size: 32px;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .kkv__price span {
@@ -1099,8 +1099,8 @@ body:has(.kkv) .footer {
   min-height: 72px;
   padding: 12px 34px;
   border-radius: 18px;
-  border: 1px solid #e6c55a;
-  background: linear-gradient(180deg, #dab63c, #b38d1f);
+  border: 1px solid #c9a227;
+  background: linear-gradient(180deg, #c9a227, #c9a227);
   color: #0b0d10;
   font-size: 32px;
   font-weight: 800;
@@ -1147,7 +1147,7 @@ body:has(.kkv) .footer {
   border: 1px solid var(--kk-line);
   background:
     radial-gradient(60% 55% at 50% 20%, rgba(201, 162, 39, 0.14), transparent 70%),
-    #0a0c0f;
+    #0b0d10;
   overflow: hidden;
 }
 
@@ -1192,7 +1192,7 @@ body:has(.kkv) .footer {
 
 .kkv__scene .reel__cell {
   border-color: rgba(201, 162, 39, 0.42);
-  background: linear-gradient(180deg, #181c21, #0e1115 72%), #101318;
+  background: linear-gradient(180deg, #0b0d10, #0b0d10 72%), #12161c;
 }
 
 .kkv__scene .reel__cell::before {
@@ -1206,7 +1206,7 @@ body:has(.kkv) .footer {
 }
 
 .kkv__scene .reel__stage {
-  color: #e6c55a;
+  color: #c9a227;
 }
 
 .kkv__flash {
@@ -1224,7 +1224,7 @@ body:has(.kkv) .footer {
   padding: 8px 30px;
   border-radius: 999px;
   border: 1px solid rgba(201, 162, 39, 0.55);
-  background: #14181d;
+  background: #12161c;
   color: var(--kk-light);
   font-size: 28px;
   font-weight: 600;
@@ -1523,7 +1523,7 @@ body:has(.kkv) .footer {
   border: 1px solid rgba(201, 162, 39, 0.4);
   background:
     radial-gradient(90% 120% at 0% 0%, rgba(201, 162, 39, 0.1), transparent 60%),
-    #0e1115;
+    #0b0d10;
   color: var(--kk-light);
 }
 
@@ -1536,7 +1536,7 @@ body:has(.kkv) .footer {
 .kk-konto__count strong {
   font-family: var(--font-head, Georgia, serif);
   font-size: 26px;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .kk-konto__count span {
@@ -1569,7 +1569,7 @@ body:has(.kkv) .footer {
 }
 
 .kk-konto__state.is-erfuellt {
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .kk-konto__state.is-offen {
@@ -1605,21 +1605,21 @@ body:has(.kkv) .footer {
   border-color: rgba(201, 162, 39, 0.6);
   background:
     radial-gradient(80% 90% at 20% 10%, rgba(242, 239, 233, 0.12), transparent 60%),
-    linear-gradient(180deg, #171a1d, #0d1013);
+    linear-gradient(180deg, #0b0d10, #0b0d10);
 }
 
 .kkp__picked[data-material="kern"] {
   border-color: rgba(201, 162, 39, 0.55);
   background:
     radial-gradient(80% 90% at 20% 10%, rgba(201, 162, 39, 0.1), transparent 60%),
-    linear-gradient(180deg, #121418, #08090b);
+    linear-gradient(180deg, #0b0d10, #0b0d10);
 }
 
 .kkp__chance-note {
   margin: 0;
   font-size: 18px;
   line-height: 1.35;
-  color: #e6c55a;
+  color: #c9a227;
 }
 
 .kkp__chroniklink {
@@ -1630,7 +1630,7 @@ body:has(.kkv) .footer {
   padding: 0 18px;
   border-radius: 16px;
   border: 1px solid rgba(201, 162, 39, 0.5);
-  background: #14181d;
+  background: #12161c;
   color: var(--kk-light);
   font-size: 18px;
   font-weight: 600;
@@ -1664,7 +1664,7 @@ body:has(.kkv) .footer {
   border: 1px solid rgba(201, 162, 39, 0.6);
   background:
     radial-gradient(80% 120% at 20% 10%, rgba(242, 239, 233, 0.14), transparent 62%),
-    linear-gradient(180deg, #191611, #0d1013);
+    linear-gradient(180deg, #0b0d10, #0b0d10);
   overflow: hidden;
 }
 
@@ -1694,7 +1694,7 @@ body:has(.kkv) .footer {
   font-size: 20px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #f6ecd0;
+  color: #f2efe9;
 }
 
 .kk-mythic__name {
@@ -1738,7 +1738,7 @@ body:has(.kkv) .footer {
 
 .kk-result--tv .kk-result__variant {
   font-size: 28px;
-  color: #e6c55a;
+  color: #c9a227;
 }
 
 /* --- Eigene Bühne der Mythic-Kiste ---------------------------------------- */
@@ -1760,7 +1760,7 @@ body:has(.kkv) .footer {
   border: 1px solid rgba(201, 162, 39, 0.4);
   background:
     radial-gradient(70% 55% at 50% 18%, rgba(201, 162, 39, 0.12), transparent 70%),
-    #06070a;
+    #0b0d10;
   overflow: hidden;
 }
 
@@ -1867,7 +1867,7 @@ body:has(.kkv) .footer {
   padding: 0 22px;
   border-radius: 18px;
   border: 1px solid rgba(201, 162, 39, 0.5);
-  background: #14181d;
+  background: #12161c;
   color: var(--kk-light);
   font-size: 28px;
   font-weight: 600;

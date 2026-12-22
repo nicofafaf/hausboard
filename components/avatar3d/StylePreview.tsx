@@ -77,7 +77,7 @@ export default function StylePreview({ styles, label }: StylePreviewProps) {
         <HeadLook />
         <ReleaseContext />
         <ambientLight intensity={0.9} color="#f2efe9" />
-        <directionalLight position={[1.6, 3, 2.4]} intensity={1.5} color="#ffe9c8" />
+        <directionalLight position={[1.6, 3, 2.4]} intensity={1.5} color="#f2efe9" />
         <directionalLight position={[-2, 1.8, -1.6]} intensity={0.5} color="#c9a227" />
         <Suspense fallback={null}>
           <PreviewFigure styles={styles} />

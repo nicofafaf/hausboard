@@ -1,14 +1,14 @@
 .wr-tv,
 .wr-pad {
-  --wr-ink: #f4efe2;
-  --wr-gold: #f3b34c;
+  --wr-ink: #f2efe9;
+  --wr-gold: #c9a227;
   color: var(--wr-ink);
 }
 
 .wr-tv {
   min-height: 100dvh;
   padding: clamp(16px, 2.5vw, 34px);
-  background: radial-gradient(circle at 20% 0%, #1e4b52, #0b1d24 55%, #071218);
+  background: radial-gradient(circle at 20% 0%, #9aa3ad, #0b0d10 55%, #0b0d10);
 }
 
 .wr-tv__head,
@@ -47,7 +47,7 @@
   overflow: hidden;
   height: 28px;
   margin: 14px 0;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(242, 239, 233, 0.25);
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.28);
 }
@@ -55,7 +55,7 @@
 .wr-tv__timer span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #f3b34c, #e46d4f);
+  background: linear-gradient(90deg, #c9a227, #c9a227);
   transition: width 0.2s linear;
 }
 
@@ -80,7 +80,7 @@
   min-height: 300px;
   margin: 0;
   border-radius: 18px;
-  background: #10252d;
+  background: #0b0d10;
 }
 
 .wr-tv__photo img {
@@ -108,9 +108,9 @@
   padding: 24px;
   text-align: center;
   background:
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 8px, transparent 8px 16px),
-    #10252d;
-  color: rgba(255, 255, 255, 0.78);
+    repeating-linear-gradient(135deg, rgba(242, 239, 233, 0.04) 0 8px, transparent 8px 16px),
+    #0b0d10;
+  color: rgba(242, 239, 233, 0.78);
 }
 
 .wr-tv__photo-placeholder span {
@@ -135,9 +135,9 @@
   position: relative;
   overflow: hidden;
   min-height: 340px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(242, 239, 233, 0.2);
   border-radius: 18px;
-  background: #0b2333;
+  background: #0b0d10;
 }
 
 .wr-map__svg {
@@ -150,14 +150,14 @@
 }
 
 .wr-land path {
-  fill: #3f6b58;
-  stroke: #8ab28d;
+  fill: #9aa3ad;
+  stroke: #9aa3ad;
   stroke-width: 1;
 }
 
 .wr-graticule path {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.08);
+  stroke: rgba(242, 239, 233, 0.08);
 }
 
 .wr-map__hud {
@@ -176,7 +176,7 @@
 .wr-map__hud button {
   width: 64px;
   height: 64px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(242, 239, 233, 0.35);
   border-radius: 50%;
   background: transparent;
   color: inherit;
@@ -185,19 +185,19 @@
 }
 
 .wr-flag circle {
-  fill: #ff6b57;
-  stroke: #fff;
+  fill: #c9a227;
+  stroke: #f2efe9;
   stroke-width: 1;
 }
 
 .wr-flag path {
   fill: none;
-  stroke: #ff6b57;
+  stroke: #c9a227;
   stroke-width: 2;
 }
 
 .wr-flag text {
-  fill: #fff;
+  fill: #f2efe9;
   font-weight: 700;
 }
 
@@ -208,19 +208,19 @@
 }
 
 .wr-flag.is-gold circle {
-  fill: #ffd166;
+  fill: #c9a227;
 }
 
 .wr-flag.is-truth circle {
-  fill: #7ef0b2;
+  fill: #9aa3ad;
 }
 
 .wr-flag.is-truth text {
-  fill: #7ef0b2;
+  fill: #9aa3ad;
 }
 
 .wr-flight {
-  stroke: #fff;
+  stroke: #f2efe9;
   stroke-width: 2;
   stroke-dasharray: 7 5;
   animation: wr-dash 1.2s linear infinite;
@@ -237,7 +237,7 @@
 }
 
 .wr-citydetail .wr-river {
-  stroke: #2f7f9c;
+  stroke: #9aa3ad;
   stroke-width: 14;
 }
 
@@ -278,7 +278,7 @@
   gap: 12px;
   padding: 9px 11px;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(242, 239, 233, 0.07);
 }
 
 .wr-tv__rows em {
@@ -311,7 +311,7 @@
   border: 0;
   border-radius: 12px;
   background: var(--wr-gold);
-  color: #1c1408;
+  color: #0b0d10;
   font-size: 17px;
   font-weight: 800;
   cursor: pointer;
@@ -325,7 +325,7 @@
 .wr-button:focus-visible,
 .wr-map__hud button:focus-visible,
 .wr-map__svg:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid #f2efe9;
   outline-offset: 3px;
 }
 
@@ -364,7 +364,7 @@
   height: 10px;
   margin: 10px 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(242, 239, 233, 0.15);
 }
 
 .wr-timebar span {

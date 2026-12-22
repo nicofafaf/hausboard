@@ -103,12 +103,12 @@ export default function HeilbronnStage({ view }: { view: FamilyMinigameTvView })
 
         {scene.kind === "labor" ? (
           <div className="hb-lab" aria-hidden>
-            <span className="hb-lab__target" style={{ background: scene.targetColor ?? "#8fd3bd" }}>
+            <span className="hb-lab__target" style={{ background: scene.targetColor ?? "#9aa3ad" }}>
               Ziel
             </span>
             <span className="hb-lab__plus">+</span>
             <span className="hb-lab__glass">
-              <span style={{ background: scene.rows[0]?.color ?? "#8fd3bd" }} />
+              <span style={{ background: scene.rows[0]?.color ?? "#9aa3ad" }} />
             </span>
             <span className="hb-lab__caption">Gelb und Blau mischen</span>
           </div>

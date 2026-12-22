@@ -84,10 +84,12 @@ export default function TvMirror({
   send,
   clock,
   enabled,
+  focusable = true,
 }: {
   send: (command: TvRemoteCommand) => void;
   clock: string;
   enabled: boolean;
+  focusable?: boolean;
 }) {
   const [view, setView] = useState<MirrorView>(OFFLINE);
   const [marker, setMarker] = useState<{ x: number; y: number; label: string } | null>(null);
@@ -301,8 +303,8 @@ export default function TvMirror({
         data-tvm
         data-stage={online ? view.stage : "offline"}
         data-active={activeArea ?? ""}
-        role="application"
-        tabIndex={0}
+        role={focusable ? "application" : undefined}
+        tabIndex={focusable ? 0 : -1}
         aria-label="TV-Bild: tippen öffnet das angetippte Ziel am TV, wischen sendet Pfeile"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -310,7 +312,7 @@ export default function TvMirror({
         onPointerCancel={onPointerCancel}
         onLostPointerCapture={onPointerCancel}
         onContextMenu={(event) => event.preventDefault()}
-        onKeyDown={onKeyDown}
+        onKeyDown={focusable ? onKeyDown : undefined}
       >
         {!online ? (
           <div className="tvm__offline" role="status">

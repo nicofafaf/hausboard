@@ -104,7 +104,7 @@
 }
 
 .settings-static strong {
-  color: #f4e4af;
+  color: #f2efe9;
   font-size: 18px;
 }
 
@@ -120,7 +120,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: #f4e4af;
+  color: #f2efe9;
   cursor: pointer;
 }
 
@@ -451,7 +451,7 @@
   padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #10141a;
+  background: #12161c;
   color: #f2efe9;
   font: inherit;
   font-size: 18px;
@@ -514,7 +514,7 @@
 }
 
 .push__switch.is-on .push__switchstate {
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .push__switch:focus-visible {

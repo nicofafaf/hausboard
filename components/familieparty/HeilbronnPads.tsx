@@ -104,7 +104,7 @@ export function MixPad({
   task: FamilyMinigamePhoneTask;
   onSend: (input: FamilyMinigameInput) => void;
 }) {
-  const target = task.mixTarget ?? { a: 5, b: 5, color: "#8fd3bd" };
+  const target = task.mixTarget ?? { a: 5, b: 5, color: "#9aa3ad" };
   const [a, setA] = useState(5);
   const [b, setB] = useState(5);
 

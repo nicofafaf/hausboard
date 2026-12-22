@@ -4,7 +4,7 @@
   --ink: #0b0d10;
   --brass: #c9a227;
   --warm: #f2efe9;
-  --water-hi: #8fe3d6;
+  --water-hi: #9aa3ad;
   display: grid;
   grid-template-rows: auto auto auto auto minmax(0, 1fr);
   gap: 12px;
@@ -12,7 +12,7 @@
   padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
   background:
     radial-gradient(ellipse at 50% -10%, rgba(201, 162, 39, 0.16), transparent 55%),
-    linear-gradient(180deg, #101619, var(--ink) 60%);
+    linear-gradient(180deg, #0b0d10, var(--ink) 60%);
   color: var(--warm);
   touch-action: manipulation;
   user-select: none;
@@ -54,7 +54,7 @@
   height: 76px;
   border-radius: 12px;
   border: 1px solid rgba(201, 162, 39, 0.4);
-  background: linear-gradient(180deg, #0a1416, #102326);
+  background: linear-gradient(180deg, #0b0d10, #0b0d10);
   overflow: hidden;
 }
 
@@ -62,7 +62,7 @@
   position: absolute;
   inset: auto 0 0 0;
   height: var(--fill, 0%);
-  background: linear-gradient(180deg, var(--water-hi), #2f8c85 60%, #174a47);
+  background: linear-gradient(180deg, var(--water-hi), #9aa3ad 60%, #9aa3ad);
   transition: height 90ms linear;
 }
 
@@ -135,7 +135,7 @@
 }
 
 .spilled {
-  color: #e79a7a;
+  color: #c9a227;
 }
 
 .buttonWrap {
@@ -152,7 +152,7 @@
   border: 2px solid rgba(201, 162, 39, 0.65);
   background:
     radial-gradient(circle at 50% 20%, rgba(242, 239, 233, 0.16), transparent 60%),
-    linear-gradient(180deg, #2b2a1d, #17170f);
+    linear-gradient(180deg, #0b0d10, #0b0d10);
   color: var(--warm);
   font: inherit;
   font-size: 30px;
@@ -179,7 +179,7 @@
   transform: translateY(2px) scale(0.995);
   background:
     radial-gradient(circle at 50% 20%, rgba(143, 227, 214, 0.35), transparent 60%),
-    linear-gradient(180deg, #17403d, #0d2423);
+    linear-gradient(180deg, #9aa3ad, #12161c);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 0 36px rgba(143, 227, 214, 0.3);
 }
 
@@ -203,5 +203,5 @@
 .error {
   margin: 0;
   font-size: 14px;
-  color: #e79a7a;
+  color: #c9a227;
 }

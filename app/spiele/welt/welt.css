@@ -1,18 +1,18 @@
 /* Spielewelt (Etappe E1) – eigene Bildsprache, getrennt vom Haushalt.
-   Werte aus docs/SPIELEWELT.md, Abschnitt 2: Nachtviolett #0E0A24,
-   Cyan #26E0F0, Magenta #FF3D9A, Limette #C6F24E, Warmlicht #FFB347. */
+   Werte aus docs/SPIELEWELT.md, Abschnitt 2: Nachtviolett #0b0d10,
+   Cyan #9aa3ad, Magenta #9aa3ad, Limette #9aa3ad, Warmlicht #c9a227. */
 
 .welt-tv,
 .welt-page,
 .welt-joinpage {
-  --welt-bg: #0e0a24;
-  --welt-bg-2: #1b1140;
-  --welt-cyan: #26e0f0;
-  --welt-magenta: #ff3d9a;
-  --welt-lime: #c6f24e;
-  --welt-warm: #ffb347;
-  --welt-text: #fff6e6;
-  --welt-muted: #b9aedb;
+  --welt-bg: #0b0d10;
+  --welt-bg-2: #9aa3ad;
+  --welt-cyan: #9aa3ad;
+  --welt-magenta: #9aa3ad;
+  --welt-lime: #9aa3ad;
+  --welt-warm: #c9a227;
+  --welt-text: #f2efe9;
+  --welt-muted: #f2efe9;
   --welt-focus: #c9a227;
   color-scheme: dark;
 }
@@ -25,9 +25,9 @@
   overflow: hidden;
   padding: clamp(28px, 3.4vmin, 56px) clamp(36px, 4.4vmin, 72px);
   background:
-    radial-gradient(70% 55% at 22% 12%, rgba(255, 61, 154, 0.16) 0%, transparent 60%),
-    radial-gradient(60% 50% at 82% 8%, rgba(38, 224, 240, 0.14) 0%, transparent 62%),
-    radial-gradient(120% 90% at 50% 120%, #1b1140 0%, #0e0a24 62%);
+    radial-gradient(70% 55% at 22% 12%, rgba(201, 162, 39, 0.16) 0%, transparent 60%),
+    radial-gradient(60% 50% at 82% 8%, rgba(154, 163, 173, 0.14) 0%, transparent 62%),
+    radial-gradient(120% 90% at 50% 120%, #9aa3ad 0%, #0b0d10 62%);
   color: var(--welt-text);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   display: flex;
@@ -40,8 +40,8 @@
   inset: -10% -5% auto -5%;
   height: 60%;
   background:
-    conic-gradient(from 200deg at 24% -10%, rgba(255, 255, 255, 0.1) 0 6deg, transparent 7deg 20deg),
-    conic-gradient(from 320deg at 76% -10%, rgba(255, 255, 255, 0.08) 0 5deg, transparent 6deg 22deg);
+    conic-gradient(from 200deg at 24% -10%, rgba(242, 239, 233, 0.1) 0 6deg, transparent 7deg 20deg),
+    conic-gradient(from 320deg at 76% -10%, rgba(242, 239, 233, 0.08) 0 5deg, transparent 6deg 22deg);
   pointer-events: none;
   opacity: 0.55;
 }
@@ -52,7 +52,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 24px;
-  border-bottom: 1px solid rgba(255, 246, 230, 0.16);
+  border-bottom: 1px solid rgba(242, 239, 233, 0.16);
   padding-bottom: 16px;
 }
 
@@ -125,7 +125,7 @@
   opacity: 1;
   background: transparent;
   color: var(--welt-muted);
-  border-color: rgba(255, 246, 230, 0.28);
+  border-color: rgba(242, 239, 233, 0.28);
 }
 
 .welt-stage--reiz {
@@ -185,7 +185,7 @@
   border: 1px solid rgba(198, 242, 78, 0.35);
   border-radius: 24px;
   background: linear-gradient(160deg, rgba(27, 17, 64, 0.9), rgba(14, 10, 36, 0.9));
-  box-shadow: 0 0 80px rgba(38, 224, 240, 0.08) inset;
+  box-shadow: 0 0 80px rgba(154, 163, 173, 0.08) inset;
   display: inline-block;
 }
 
@@ -231,7 +231,7 @@
   gap: 16px;
   padding: clamp(10px, 1.3vmin, 16px) clamp(14px, 1.8vmin, 22px);
   border-radius: 14px;
-  border: 1px solid rgba(255, 246, 230, 0.12);
+  border: 1px solid rgba(242, 239, 233, 0.12);
   background: rgba(27, 17, 64, 0.6);
   font-size: clamp(18px, 2vmin, 28px);
 }
@@ -258,7 +258,7 @@
 }
 
 .welt-roster__state.is-offline {
-  color: #ff9a8a;
+  color: #c9a227;
 }
 
 /* Countdown, Reiz, Auflösung */
@@ -289,7 +289,7 @@
 }
 
 .welt-target__shape {
-  filter: drop-shadow(0 0 26px rgba(255, 255, 255, 0.22));
+  filter: drop-shadow(0 0 26px rgba(242, 239, 233, 0.22));
 }
 
 .welt-target__word {
@@ -308,7 +308,7 @@
 }
 
 .welt-reiz__side {
-  border-left: 1px solid rgba(255, 246, 230, 0.16);
+  border-left: 1px solid rgba(242, 239, 233, 0.16);
   padding-left: clamp(20px, 3vmin, 44px);
   display: flex;
   flex-direction: column;
@@ -359,7 +359,7 @@
   margin-top: 20px;
   padding: 12px 20px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 246, 230, 0.2);
+  border: 1px solid rgba(242, 239, 233, 0.2);
   background: rgba(27, 17, 64, 0.7);
   font-size: clamp(18px, 2vmin, 28px);
 }
@@ -509,7 +509,7 @@ body:has(.welt-page) main:not(.welt-page) {
   align-items: flex-start;
   gap: 4px;
   border-radius: 18px;
-  border: 2px solid rgba(255, 246, 230, 0.18);
+  border: 2px solid rgba(242, 239, 233, 0.18);
   background: var(--welt-bg-2);
   color: var(--welt-text);
   text-align: left;
@@ -578,7 +578,7 @@ body:has(.welt-page) main:not(.welt-page) {
   gap: 12px;
   font-size: 16px;
   color: var(--welt-muted);
-  border-top: 1px solid rgba(255, 246, 230, 0.12);
+  border-top: 1px solid rgba(242, 239, 233, 0.12);
   padding-top: 10px;
   font-variant-numeric: tabular-nums;
 }
@@ -597,7 +597,7 @@ body:has(.welt-page) main:not(.welt-page) {
   padding: 12px 18px;
   border-radius: 14px;
   border: 2px solid var(--welt-cyan);
-  background: rgba(38, 224, 240, 0.12);
+  background: rgba(154, 163, 173, 0.12);
   color: var(--welt-text);
   font: inherit;
   font-size: 17px;
@@ -608,11 +608,11 @@ body:has(.welt-page) main:not(.welt-page) {
 .welt-btn--go {
   border-color: var(--welt-lime);
   background: var(--welt-lime);
-  color: #14100a;
+  color: #0b0d10;
 }
 
 .welt-btn--quiet {
-  border-color: rgba(255, 246, 230, 0.3);
+  border-color: rgba(242, 239, 233, 0.3);
   background: transparent;
   color: var(--welt-muted);
 }
@@ -695,7 +695,7 @@ body:has(.welt-page) main:not(.welt-page) {
   min-height: 48px;
   padding: 10px 14px;
   border-radius: 12px;
-  border: 2px solid rgba(255, 246, 230, 0.25);
+  border: 2px solid rgba(242, 239, 233, 0.25);
   background: var(--welt-bg-2);
   color: var(--welt-text);
   font: inherit;
@@ -712,7 +712,7 @@ body:has(.welt-page) main:not(.welt-page) {
   appearance: none;
   min-height: 64px;
   border-radius: 16px;
-  border: 1px solid rgba(255, 246, 230, 0.2);
+  border: 1px solid rgba(242, 239, 233, 0.2);
   background: var(--welt-bg-2);
   color: var(--welt-text);
   font: inherit;
@@ -730,7 +730,7 @@ body:has(.welt-page) main:not(.welt-page) {
 .welt-key--go {
   background: var(--welt-lime);
   border-color: var(--welt-lime);
-  color: #14100a;
+  color: #0b0d10;
   font-size: 18px;
 }
 
@@ -751,8 +751,8 @@ body:has(.welt-page) main:not(.welt-page) {
   margin: 0;
   padding: 10px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 107, 90, 0.6);
-  background: rgba(255, 107, 90, 0.12);
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  background: rgba(201, 162, 39, 0.12);
   font-size: 16px;
 }
 
@@ -766,9 +766,9 @@ body:has(.welt-page) main:not(.welt-page) {
 .welt-figures__stage {
   height: clamp(220px, 34vh, 360px);
   border-radius: 18px;
-  border: 1px solid rgba(255, 246, 230, 0.14);
+  border: 1px solid rgba(242, 239, 233, 0.14);
   background:
-    radial-gradient(80% 60% at 50% 105%, rgba(38, 224, 240, 0.14), transparent 70%),
+    radial-gradient(80% 60% at 50% 105%, rgba(154, 163, 173, 0.14), transparent 70%),
     rgba(14, 10, 36, 0.72);
   overflow: hidden;
 }
@@ -797,7 +797,7 @@ body:has(.welt-page) main:not(.welt-page) {
   width: min(72px, 100%);
   height: auto;
   border-radius: 14px;
-  background: #14181d;
+  background: #12161c;
 }
 
 .welt-figures__names {
@@ -851,7 +851,7 @@ body:has(.welt-page) main:not(.welt-page) {
 }
 
 .welt-figures__name.is-away .welt-figures__state {
-  color: #ff9a8a;
+  color: #c9a227;
 }
 
 .welt-figures__free {
@@ -876,7 +876,7 @@ body:has(.welt-page) main:not(.welt-page) {
   gap: 10px;
   padding: 8px 12px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 246, 230, 0.14);
+  border: 1px solid rgba(242, 239, 233, 0.14);
   background: rgba(27, 17, 64, 0.62);
   min-height: 62px;
 }
@@ -892,7 +892,7 @@ body:has(.welt-page) main:not(.welt-page) {
 
 .welt-seat.is-free {
   border-style: dashed;
-  border-color: rgba(255, 246, 230, 0.2);
+  border-color: rgba(242, 239, 233, 0.2);
   background: transparent;
 }
 
@@ -900,13 +900,13 @@ body:has(.welt-page) main:not(.welt-page) {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: #14181d;
+  background: #12161c;
 }
 
 .welt-seat__figure--free {
   display: grid;
   place-items: center;
-  border: 1px dashed rgba(255, 246, 230, 0.3);
+  border: 1px dashed rgba(242, 239, 233, 0.3);
   background: transparent;
   color: var(--welt-muted);
   font-size: 24px;
@@ -931,7 +931,7 @@ body:has(.welt-page) main:not(.welt-page) {
 }
 
 .welt-seat.is-away .welt-seat__state {
-  color: #ff9a8a;
+  color: #c9a227;
 }
 
 .welt-force {

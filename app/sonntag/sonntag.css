@@ -58,7 +58,7 @@ body:has(.snt) .footer {
   height: 48px;
   border: 1px solid rgba(242, 239, 233, 0.16);
   border-radius: 999px;
-  background: #14181d;
+  background: #12161c;
   color: #f2efe9;
   font-size: 28px;
   line-height: 1;
@@ -120,7 +120,7 @@ body:has(.snt) .footer {
 }
 
 .snt__step.is-active .snt__steplabel {
-  color: #f4e4af;
+  color: #f2efe9;
   font-weight: 600;
 }
 
@@ -134,7 +134,7 @@ body:has(.snt) .footer {
   border-radius: 20px;
   background:
     radial-gradient(90% 66% at 50% 0%, rgba(201, 162, 39, 0.08), transparent 72%),
-    #10141a;
+    #12161c;
 }
 
 .snt__week {
@@ -157,7 +157,7 @@ body:has(.snt) .footer {
   font-family: var(--font-head, system-ui, sans-serif);
   font-size: 18px;
   font-weight: 600;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .snt__bignum {
@@ -173,7 +173,7 @@ body:has(.snt) .footer {
   font-size: 52px;
   font-weight: 600;
   line-height: 1;
-  color: #e0c158;
+  color: #c9a227;
   font-variant-numeric: tabular-nums;
 }
 
@@ -195,7 +195,7 @@ body:has(.snt) .footer {
   border: 1px solid rgba(201, 162, 39, 0.5);
   border-radius: 12px;
   background: rgba(201, 162, 39, 0.08);
-  color: #f4e4af;
+  color: #f2efe9;
   font-size: 16px;
 }
 
@@ -251,7 +251,7 @@ body:has(.snt) .footer {
   padding: 9px 10px;
   border: 1px solid rgba(242, 239, 233, 0.1);
   border-radius: 14px;
-  background: #0f1318;
+  background: #0b0d10;
 }
 
 .snt__tilelabel {
@@ -272,11 +272,11 @@ body:has(.snt) .footer {
 
 .snt__tileval {
   font: inherit;
-  color: #e0c158;
+  color: #c9a227;
 }
 
 .snt__tilevalue--money {
-  color: #e0c158;
+  color: #c9a227;
 }
 
 .snt__bar {
@@ -292,7 +292,7 @@ body:has(.snt) .footer {
   height: 100%;
   width: var(--snt-pct, 0%);
   border-radius: 999px;
-  background: linear-gradient(90deg, #a8851e, #c9a227 60%, #e0c158);
+  background: linear-gradient(90deg, #c9a227, #c9a227 60%, #c9a227);
   animation: sntBar 700ms ease-out both;
 }
 
@@ -315,7 +315,7 @@ body:has(.snt) .footer {
   padding: 8px 12px;
   border: 1px solid rgba(242, 239, 233, 0.2);
   border-radius: 14px;
-  background: #0f1318;
+  background: #0b0d10;
   color: #f2efe9;
   font: inherit;
   font-size: 20px;
@@ -409,7 +409,7 @@ body:has(.snt) .footer {
   border: 1px solid var(--waste, #c9a227);
   border-radius: 999px;
   color: var(--waste, #c9a227);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(242, 239, 233, 0.03);
   font-size: 16px;
   font-weight: 600;
   white-space: nowrap;

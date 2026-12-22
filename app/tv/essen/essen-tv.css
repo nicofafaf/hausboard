@@ -78,7 +78,7 @@ body:has(.ktv.etv) .footer {
   padding: 0 18px;
   border: 1px solid rgba(201, 162, 39, 0.55);
   border-radius: 10px;
-  color: #e7ce7b;
+  color: #c9a227;
   font-size: 28px;
   font-weight: 800;
   text-decoration: none;
@@ -106,7 +106,7 @@ body:has(.ktv.etv) .footer {
   overflow: hidden;
   border-radius: 20px;
   border: 1px solid rgba(242, 239, 233, 0.12);
-  background: #14181d;
+  background: #12161c;
   color: var(--text);
   text-decoration: none;
   transition: border-color 200ms ease-out, transform 200ms ease-out;

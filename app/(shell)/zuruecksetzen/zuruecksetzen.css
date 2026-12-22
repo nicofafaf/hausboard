@@ -15,7 +15,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .resetcard {
@@ -43,7 +43,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   background: rgba(11, 13, 16, 0.42);
-  color: #f4e4af;
+  color: #f2efe9;
   font-size: 16px;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
@@ -63,7 +63,7 @@
 }
 
 .resetcard__field strong {
-  color: #f4e4af;
+  color: #f2efe9;
   letter-spacing: 0.04em;
 }
 
@@ -83,9 +83,9 @@
 .resetcard__button {
   justify-self: start;
   min-height: 44px;
-  border-color: #d08a58;
-  background: #d08a58;
-  color: #171207;
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
   font-weight: 700;
 }
 

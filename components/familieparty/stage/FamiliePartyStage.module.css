@@ -1,12 +1,12 @@
 .stage {
-  --ink: #071012;
-  --ink-raised: #0c1a1d;
-  --teal: #123238;
-  --teal-deep: #0a2226;
+  --ink: #0b0d10;
+  --ink-raised: #0b0d10;
+  --teal: #0b0d10;
+  --teal-deep: #0b0d10;
   --brass: #c9a227;
-  --brass-soft: #d9bd73;
+  --brass-soft: #c9a227;
   --cream: #f2efe9;
-  --muted: #b9b2a3;
+  --muted: #9aa3ad;
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -366,7 +366,7 @@
 .primaryButton {
   border: 1px solid var(--brass);
   background: var(--brass);
-  color: #171207;
+  color: #0b0d10;
   font-weight: 700;
 }
 

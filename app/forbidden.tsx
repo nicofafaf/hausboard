@@ -27,7 +27,7 @@ export default function ForbiddenPage() {
           padding: "0 18px",
           borderRadius: 999,
           border: "1px solid rgba(201,162,39,0.7)",
-          color: "#f4e4af",
+          color: "#f2efe9",
           textDecoration: "none",
         }}
       >

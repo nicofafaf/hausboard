@@ -56,9 +56,9 @@ function materialColorFor(
 ): string {
   const name = material.name ?? "";
   if (debugColors) {
-    if (/hair/i.test(name)) return "#00ff00";
-    if (/eye/i.test(name)) return "#ff00ff";
-    return "#00aaff";
+    if (/hair/i.test(name)) return "#9aa3ad";
+    if (/eye/i.test(name)) return "#9aa3ad";
+    return "#9aa3ad";
   }
   if (/hair/i.test(name)) return look.hair;
   if (/eye/i.test(name)) return INK;
@@ -146,7 +146,7 @@ function splitBody(mesh: THREE.Mesh, look: Avatar3dLook, debugColors: boolean): 
     return copy;
   };
 
-  build(head, debugColors ? "#ffaa00" : look.skin, "skin");
+  build(head, debugColors ? "#c9a227" : look.skin, "skin");
   build(rest, materialColorFor(new THREE.MeshStandardMaterial({ name: "cloth" }), look, debugColors), "cloth");
   mesh.visible = false;
   return true;
@@ -321,7 +321,7 @@ function Lights({ layout, shadows }: { layout: StageLayout; shadows: boolean }) 
       <directionalLight
         position={[2.4, 4.2, 3]}
         intensity={layout === "board" ? 1.1 : 1.7}
-        color="#ffe9c8"
+        color="#f2efe9"
         castShadow={shadows}
         shadow-mapSize={[1024, 1024]}
       />
@@ -341,7 +341,7 @@ function Stage({ layout, width = 1.9 }: { layout: StageLayout; width?: number })
           return (
             <mesh key={place} position={[x, height / 2, 0]} receiveShadow>
               <cylinderGeometry args={[0.52, 0.52, Math.max(height, 0.06), 40]} />
-              <meshStandardMaterial color="#14181d" roughness={0.9} />
+              <meshStandardMaterial color="#12161c" roughness={0.9} />
             </mesh>
           );
         })}
@@ -350,7 +350,7 @@ function Stage({ layout, width = 1.9 }: { layout: StageLayout; width?: number })
           angle={0.6}
           penumbra={0.85}
           intensity={14}
-          color="#ffe9c8"
+          color="#f2efe9"
         />
       </>
     );
@@ -359,7 +359,7 @@ function Stage({ layout, width = 1.9 }: { layout: StageLayout; width?: number })
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
         <circleGeometry args={[width, 48]} />
-        <meshStandardMaterial color="#14181d" roughness={0.95} />
+        <meshStandardMaterial color="#12161c" roughness={0.95} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
         <ringGeometry args={[width, width + 0.1, 48]} />

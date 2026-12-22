@@ -157,7 +157,7 @@ function Krone() {
       <path
         d="M3 28 L6 8 L17 18 L24 3 L31 18 L42 8 L45 28 Z"
         fill="currentColor"
-        stroke="#f0d77a"
+        stroke="#c9a227"
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
@@ -357,7 +357,7 @@ export default function SchleuseStage({
             <span
               ref={clockRef}
               className={styles.clock}
-              style={urgent ? { color: "#f0a98a" } : undefined}
+              style={urgent ? { color: "#f2efe9" } : undefined}
               aria-hidden="true"
             >
               0:{String(secondsLeft).padStart(2, "0")}

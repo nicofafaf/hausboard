@@ -30,8 +30,8 @@ function BaseMap() {
     >
       <defs>
         <radialGradient id="worldmap-land" cx="45%" cy="38%" r="70%">
-          <stop offset="0%" stopColor="#e7dfc1" />
-          <stop offset="100%" stopColor="#cfc5a2" />
+          <stop offset="0%" stopColor="#f2efe9" />
+          <stop offset="100%" stopColor="#f2efe9" />
         </radialGradient>
         <clipPath id="worldmap-clip">
           <circle cx="500" cy="500" r="468" />
@@ -41,7 +41,7 @@ function BaseMap() {
         </pattern>
       </defs>
 
-      <circle cx="500" cy="500" r="475" fill="#0b2530" />
+      <circle cx="500" cy="500" r="475" fill="#0b0d10" />
       <circle cx="500" cy="500" r="468" fill="url(#worldmap-land)" />
       <g clipPath="url(#worldmap-clip)">
         <rect width="1000" height="1000" fill="url(#worldmap-grid)" />

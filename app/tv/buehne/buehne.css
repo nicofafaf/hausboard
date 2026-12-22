@@ -1117,7 +1117,7 @@ body:has(.tvb) .shell {
 .tvb__dockitem.is-focus {
   border-color: #c9a227;
   background: rgba(201, 162, 39, 0.16);
-  color: #f7ebc6;
+  color: #f2efe9;
 }
 
 /* Der Kopplungscode steht als letzte Zelle im Dock: sechs Ziffern, 28 px
@@ -1195,7 +1195,7 @@ body:has(.tvb) .shell {
 
 /* Bildschirm aus: schwarz, ohne Text. Der TV fragt weiter nach. */
 .tvb--off {
-  background: #000;
+  background: #0b0d10;
 }
 
 .tvb--off::before {

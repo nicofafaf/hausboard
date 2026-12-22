@@ -102,7 +102,7 @@ body:has(.stv) .footer {
 }
 
 .stv__dot.is-active .stv__dotlabel {
-  color: #f4e4af;
+  color: #f2efe9;
   font-weight: 600;
 }
 
@@ -122,7 +122,7 @@ body:has(.stv) .footer {
   border-radius: 28px;
   background:
     radial-gradient(80% 70% at 50% 0%, rgba(201, 162, 39, 0.1), transparent 70%),
-    linear-gradient(180deg, #171a1d, #0c0f12);
+    linear-gradient(180deg, #0b0d10, #0b0d10);
   overflow: hidden;
 }
 
@@ -157,7 +157,7 @@ body:has(.stv) .footer {
   font-size: 120px;
   font-weight: 600;
   line-height: 1;
-  color: #e0c158;
+  color: #c9a227;
   font-variant-numeric: tabular-nums;
 }
 
@@ -194,7 +194,7 @@ body:has(.stv) .footer {
   padding: 10px 18px;
   border: 1px solid rgba(242, 239, 233, 0.1);
   border-radius: 16px;
-  background: #0f1318;
+  background: #0b0d10;
 }
 
 .stv__personname {
@@ -222,7 +222,7 @@ body:has(.stv) .footer {
   padding: 18px 22px;
   border: 1px solid rgba(242, 239, 233, 0.1);
   border-radius: 20px;
-  background: #0f1318;
+  background: #0b0d10;
 }
 
 .stv__tilelabel {
@@ -240,11 +240,11 @@ body:has(.stv) .footer {
 
 .stv__tileval {
   font: inherit;
-  color: #e0c158;
+  color: #c9a227;
 }
 
 .stv__tilevalue--brass {
-  color: #e0c158;
+  color: #c9a227;
 }
 
 .stv__bar {
@@ -261,7 +261,7 @@ body:has(.stv) .footer {
   height: 100%;
   width: var(--stv-pct, 0%);
   border-radius: 999px;
-  background: linear-gradient(90deg, #a8851e, #c9a227 60%, #e0c158);
+  background: linear-gradient(90deg, #c9a227, #c9a227 60%, #c9a227);
   animation: stvBar 700ms ease-out both;
 }
 
@@ -284,7 +284,7 @@ body:has(.stv) .footer {
   font-family: var(--font-head, system-ui, sans-serif);
   font-size: 38px;
   font-weight: 600;
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .stv__waste {
@@ -303,7 +303,7 @@ body:has(.stv) .footer {
   padding: 12px 18px;
   border: 1px solid rgba(242, 239, 233, 0.1);
   border-radius: 16px;
-  background: #0f1318;
+  background: #0b0d10;
 }
 
 .stv__wasteday {
@@ -328,7 +328,7 @@ body:has(.stv) .footer {
   padding: 2px 16px;
   border: 2px solid var(--waste, #c9a227);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.035);
+  background: rgba(242, 239, 233, 0.035);
   color: var(--waste, #c9a227);
   font-size: 30px;
   font-weight: 600;
@@ -348,7 +348,7 @@ body:has(.stv) .footer {
   padding: 0 28px;
   border: 1px solid rgba(242, 239, 233, 0.22);
   border-radius: 16px;
-  background: #14181d;
+  background: #12161c;
   color: #f2efe9;
   font: inherit;
   font-size: 30px;

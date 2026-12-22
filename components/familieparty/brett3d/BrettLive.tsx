@@ -302,7 +302,7 @@ function Brett2D({ layout }: { layout: BrettLayout }) {
             y1={segment.from.z}
             x2={segment.to.x}
             y2={segment.to.z}
-            stroke={segment.shortcut ? "#c9a227" : "#6b5a35"}
+            stroke={segment.shortcut ? "#c9a227" : "#c9a227"}
             strokeWidth={0.012}
             strokeLinecap="round"
             strokeDasharray={segment.shortcut ? "0.03 0.02" : undefined}
@@ -314,7 +314,7 @@ function Brett2D({ layout }: { layout: BrettLayout }) {
               cx={field.x}
               cy={field.z}
               r={0.034}
-              fill="#141b1e"
+              fill="#0b0d10"
               stroke="#c9a227"
               strokeWidth={0.006}
             />

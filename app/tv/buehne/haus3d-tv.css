@@ -72,7 +72,7 @@
 .h3tv__floor.is-active {
   border-color: #c9a227;
   background: rgba(201, 162, 39, 0.18);
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .h3tv__floor:focus-visible {
@@ -105,7 +105,7 @@
   border-radius: 20px;
   background:
     radial-gradient(58% 58% at 50% 44%, rgba(242, 239, 233, 0.075), transparent 72%),
-    #0e1116;
+    #0b0d10;
 }
 
 .h3tv__canvas {
@@ -175,7 +175,7 @@
 }
 
 .h3tv__row.is-selected .h3tv__rowmeta {
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .h3tv__rowshort {
@@ -186,7 +186,7 @@
 }
 
 .h3tv__row.is-selected .h3tv__rowshort {
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .h3tv__detail {
@@ -236,7 +236,7 @@
 }
 
 .h3tv__tasklist li.is-overdue {
-  color: #f4e4af;
+  color: #f2efe9;
 }
 
 .h3tv__backhint {

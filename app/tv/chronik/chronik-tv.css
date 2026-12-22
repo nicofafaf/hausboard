@@ -61,7 +61,7 @@ body:has(.chrontv) .footer {
   padding: 0 22px;
   border-radius: 999px;
   border: 1px solid rgba(201, 162, 39, 0.55);
-  background: #14181d;
+  background: #12161c;
   color: #f2efe9;
   font-size: 28px;
   font-weight: 600;
@@ -80,7 +80,7 @@ body:has(.chrontv) .footer {
   border: 1px solid rgba(201, 162, 39, 0.55);
   background:
     radial-gradient(70% 80% at 50% 20%, rgba(242, 239, 233, 0.14), transparent 68%),
-    linear-gradient(180deg, #171a1d, #0c0f12);
+    linear-gradient(180deg, #0b0d10, #0b0d10);
   overflow: hidden;
   text-align: center;
 }
@@ -106,7 +106,7 @@ body:has(.chrontv) .footer {
   font-size: 56px;
   line-height: 1;
   letter-spacing: 0.06em;
-  color: #f6ecd0;
+  color: #f2efe9;
 }
 
 .chrontv__dish {
@@ -139,7 +139,7 @@ body:has(.chrontv) .footer {
   gap: 12px;
   border-radius: 26px;
   border: 1px solid rgba(201, 162, 39, 0.4);
-  background: #0e1115;
+  background: #0b0d10;
   text-align: center;
 }
 
@@ -147,7 +147,7 @@ body:has(.chrontv) .footer {
   margin: 0;
   max-width: 1100px;
   font-size: 30px;
-  color: #c8cdd3;
+  color: #f2efe9;
 }
 
 .chrontv__list {
@@ -166,7 +166,7 @@ body:has(.chrontv) .footer {
   padding: 10px 18px;
   border-radius: 14px;
   border: 1px solid rgba(242, 239, 233, 0.12);
-  background: #10141a;
+  background: #12161c;
 }
 
 .chrontv__rowdish {

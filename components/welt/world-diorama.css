@@ -1,12 +1,12 @@
 .worldmap {
-  --wm-bg: #081b24;
-  --wm-panel: #102b35;
-  --wm-panel-2: #143540;
-  --wm-ink: #f7f2e6;
-  --wm-muted: #c8d6d4;
-  --wm-gold: #ffd166;
-  --wm-pending: #ffe0a3;
-  --wm-ready: #b9e8c4;
+  --wm-bg: #0b0d10;
+  --wm-panel: #0b0d10;
+  --wm-panel-2: #9aa3ad;
+  --wm-ink: #f2efe9;
+  --wm-muted: #f2efe9;
+  --wm-gold: #c9a227;
+  --wm-pending: #f2efe9;
+  --wm-ready: #f2efe9;
   --wm-line: rgba(247, 242, 230, 0.2);
   min-height: 100dvh;
   padding: clamp(14px, 2.4vw, 32px);
@@ -86,7 +86,7 @@
   border-radius: 50%;
   background:
     radial-gradient(circle at 50% 42%, rgba(255, 230, 166, 0.1), transparent 55%),
-    #0b2530;
+    #0b0d10;
   box-shadow:
     inset 0 0 0 10px rgba(8, 27, 36, 0.65),
     inset 0 0 60px rgba(0, 0, 0, 0.55),
@@ -129,18 +129,18 @@
 
 .worldmap__river {
   fill: none;
-  stroke: #2f7d90;
+  stroke: #9aa3ad;
   stroke-width: 26;
   stroke-linecap: round;
 }
 
 .worldmap__river--small {
   stroke-width: 12;
-  stroke: #3e92a2;
+  stroke: #9aa3ad;
 }
 
 .worldmap__water-label {
-  fill: #1d5868;
+  fill: #9aa3ad;
   font-size: 22px;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -149,30 +149,30 @@
 
 .worldmap__roads path {
   fill: none;
-  stroke: #aa9773;
+  stroke: #c9a227;
   stroke-width: 9;
   stroke-linecap: round;
   opacity: 0.82;
 }
 
 .worldmap__blocks path {
-  fill: #bdae8b;
-  stroke: #8d7f61;
+  fill: #c9a227;
+  stroke: #c9a227;
   stroke-width: 2;
 }
 
 .worldmap__parks ellipse {
-  fill: #7e9a64;
+  fill: #9aa3ad;
 }
 
 .worldmap__vine path {
-  fill: #8ca16d;
-  stroke: #6d8254;
+  fill: #9aa3ad;
+  stroke: #9aa3ad;
   stroke-width: 3;
 }
 
 .worldmap__labels text {
-  fill: #514a38;
+  fill: #c9a227;
   font-size: 21px;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -239,46 +239,46 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border: 2px solid #081b24;
+  border: 2px solid #0b0d10;
   border-radius: 50%;
   background: var(--wm-gold);
-  color: #1b170b;
+  color: #0b0d10;
   font-size: 12px;
   line-height: 1;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
 }
 
 .worldmap__pin[data-category="night"] .worldmap__pin-shape {
-  background: #c9a4ff;
+  background: #9aa3ad;
 }
 
 .worldmap__pin[data-category="culture"] .worldmap__pin-shape {
-  background: #ffd166;
+  background: #c9a227;
 }
 
 .worldmap__pin[data-category="outdoor"] .worldmap__pin-shape {
-  background: #9bdf9d;
+  background: #9aa3ad;
   border-radius: 8px 8px 8px 2px;
 }
 
 .worldmap__pin[data-category="transport"] .worldmap__pin-shape {
-  background: #9ed8ee;
+  background: #9aa3ad;
   border-radius: 4px;
 }
 
 .worldmap__pin[data-category="seasonal"] .worldmap__pin-shape {
-  background: #ffb27d;
+  background: #c9a227;
   border-radius: 4px;
 }
 
 .worldmap__pin[data-category="sight"] .worldmap__pin-shape {
-  background: #ffe9a8;
+  background: #f2efe9;
 }
 
 .worldmap__pin.is-selected .worldmap__pin-shape {
   width: 36px;
   height: 36px;
-  border-color: #fff;
+  border-color: #f2efe9;
   box-shadow: 0 0 0 5px rgba(255, 209, 102, 0.35), 0 4px 14px rgba(0, 0, 0, 0.55);
 }
 
@@ -312,7 +312,7 @@
   bottom: 3px;
   width: 9px;
   height: 9px;
-  border: 1px solid #081b24;
+  border: 1px solid #0b0d10;
   border-radius: 50%;
 }
 
@@ -416,7 +416,7 @@
 }
 
 .worldmap__search input::placeholder {
-  color: #a9bfc0;
+  color: #9aa3ad;
 }
 
 .worldmap__search input:focus-visible {
@@ -510,13 +510,13 @@
 .worldmap__result em.is-pending,
 .worldmap__status.is-pending {
   background: var(--wm-pending);
-  color: #2a1f06;
+  color: #0b0d10;
 }
 
 .worldmap__result em.is-ready,
 .worldmap__status.is-ready {
   background: var(--wm-ready);
-  color: #102a18;
+  color: #12161c;
 }
 
 .worldmap__detail {
@@ -566,8 +566,8 @@
   padding: 18px;
   border: 1px dashed rgba(255, 224, 163, 0.65);
   background:
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 8px, transparent 8px 16px),
-    #16313a;
+    repeating-linear-gradient(135deg, rgba(242, 239, 233, 0.04) 0 8px, transparent 8px 16px),
+    #9aa3ad;
   color: var(--wm-pending);
   text-align: center;
 }
