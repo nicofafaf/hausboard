@@ -1,0 +1,89 @@
+.mehr {
+  display: grid;
+  gap: 12px;
+}
+
+.mehr__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 28px;
+  line-height: 1.1;
+  color: #f2efe9;
+}
+
+.mehr__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mehr__link {
+  display: grid;
+  gap: 4px;
+  min-height: 64px;
+  padding: 14px 16px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  border-radius: 16px;
+  background: #10141a;
+  color: #f2efe9;
+  text-decoration: none;
+}
+
+.mehr__link:hover,
+.mehr__link:focus-visible {
+  border-color: rgba(201, 162, 39, 0.7);
+}
+
+.mehr__label {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  color: #f4e4af;
+}
+
+.mehr__hint {
+  font-size: 15px;
+  line-height: 1.35;
+  color: #9aa3ad;
+}
+
+.mehr__section {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mehr__subtitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  color: #f2efe9;
+}
+
+.mehr__logout {
+  margin: 0;
+}
+
+.mehr__logout .btn {
+  min-height: 48px;
+  min-width: 160px;
+  font-size: 17px;
+}
+
+@media (min-width: 1000px) {
+  .mehr__title,
+  .mehr__label,
+  .mehr__subtitle,
+  .mehr__hint,
+  .mehr__logout .btn {
+    font-size: 28px;
+  }
+
+  .mehr__link {
+    min-height: 96px;
+    padding: 18px 22px;
+  }
+}

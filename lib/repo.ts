@@ -9,6 +9,7 @@ import type { HistoryEntry } from "./haushalt/history";
 import type { RhythmSpec, RhythmType } from "./rhythm";
 import type { ScoreEntry } from "./haushalt/scores";
 import type { PushPrefs } from "./push/prefs";
+import { isTestAccountName } from "./haushalt/residents";
 import { isSpecialDayKind, type SpecialDayRecord } from "./tage/days";
 import {
   isWasteKind,
@@ -208,7 +209,10 @@ export async function loadSnapshot(dayKey: string): Promise<Snapshot> {
 }
 
 export async function listPeople() {
-  return prisma.person.findMany({ orderBy: [{ rotationOrder: "asc" }, { name: "asc" }] });
+  const rows = await prisma.person.findMany({
+    orderBy: [{ rotationOrder: "asc" }, { name: "asc" }],
+  });
+  return rows.filter((person) => !isTestAccountName(person.name));
 }
 
 /** Geburtstage, Jahrestage und Haus-Tage, mit Namen der Person. */

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildFairness, dueRank, openSinceLabel, openTaskRows, splitByPoints } from "./fairness";
+import {
+  buildFairness,
+  dueRank,
+  groupOpenTasks,
+  openSinceLabel,
+  openTaskRows,
+  splitByPoints,
+} from "./fairness";
 import type { TaskView } from "./board";
 import type { CompletionRecord, PersonRecord } from "../types";
 
@@ -201,5 +208,50 @@ describe("Offene Aufgaben", () => {
     expect(openSinceLabel(1)).toBe("seit gestern");
     expect(openSinceLabel(3)).toBe("seit 3 Tagen");
     expect(openSinceLabel(null)).toBe("neu");
+  });
+
+  it("gruppiert heute fällig, diese Woche, später und ohne Punkte", () => {
+    const groups = groupOpenTasks(
+      [
+        task({ id: "weekly", title: "Woche", points: 5, rhythm: { type: "weekly" } }),
+        task({
+          id: "overdue",
+          title: "Alt",
+          points: 5,
+          overdue: true,
+          rhythm: { type: "weekly_rotation" },
+        }),
+        task({
+          id: "interval",
+          title: "Intervall",
+          points: 3,
+          rhythm: { type: "every_2_weeks" },
+        }),
+        task({
+          id: "tomorrow",
+          title: "Morgen",
+          points: 3,
+          due: false,
+          dueOn: "2026-12-13",
+          rhythm: { type: "once", dueOn: "2026-12-13" },
+        }),
+        task({
+          id: "later",
+          title: "Später",
+          points: 5,
+          due: false,
+          rhythm: { type: "semiannual" },
+        }),
+        task({ id: "zero", title: "Null", points: 0, rhythm: { type: "daily" } }),
+        task({ id: "done", title: "Fertig", completedInPeriod: true }),
+        task({ id: "frei", title: "Frei", points: 0, voluntary: true }),
+        task({ id: "pending", title: "Wartet", points: 5, due: false, status: "pending" }),
+      ],
+      DAY,
+    );
+    expect(groups.today.map((row) => row.task.id)).toEqual(["overdue", "interval"]);
+    expect(groups.week.map((row) => row.task.id)).toEqual(["weekly", "tomorrow"]);
+    expect(groups.later.map((row) => row.task.id)).toEqual(["later"]);
+    expect(groups.zero.map((row) => row.task.id)).toEqual(["zero"]);
   });
 });

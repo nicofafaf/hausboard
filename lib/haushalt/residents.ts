@@ -9,16 +9,34 @@ import type { PersonRecord } from "../types";
 export interface ResidentLike {
   active: boolean;
   role: string;
+  name?: string;
 }
 
-/** Aktiv und Rolle ADMIN: gehören zum Haushalt. */
+/** Testkonten tauchen nirgends im Haushalt oder in Filtern auf. */
+export function isTestAccountName(name: string | null | undefined): boolean {
+  return /^test(?:\b|\d|$)/i.test(String(name ?? "").trim());
+}
+
+/** Aktiv und Rolle ADMIN: gehören zum Haushalt. Testkonten nie. */
 export function isResident(person: ResidentLike | null | undefined): boolean {
-  return Boolean(person && person.active === true && person.role === "ADMIN");
+  return Boolean(
+    person &&
+      person.active === true &&
+      person.role === "ADMIN" &&
+      !isTestAccountName(person.name),
+  );
 }
 
-/** Nur die Bewohner, in der übergebenen Reihenfolge. */
+/** Nur die Bewohner, in der übergebenen Reihenfolge, ohne Dubletten. */
 export function residents<T extends ResidentLike>(people: T[]): T[] {
-  return people.filter((person) => isResident(person));
+  const seen = new Set<string>();
+  return people.filter((person) => {
+    if (!isResident(person)) return false;
+    const key = (person as { id?: string }).id ?? person.name ?? "";
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /** Alle anderen: Gäste, Freunde, Familie, TV. */

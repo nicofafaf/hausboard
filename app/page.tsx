@@ -9,11 +9,9 @@ import { getViewer } from "@/lib/auth";
 import { todayKey, weekdayShort } from "@/lib/date";
 import { navFor, primaryNav } from "@/lib/shell/nav";
 import { loadStartData } from "@/lib/shell/start-data";
-import { startHero, startStrips, weekdayName } from "@/lib/shell/start";
+import { startFigures, startHero, startOpenLabel, startStrips, weekdayName } from "@/lib/shell/start";
 import { buildTaskViews } from "@/lib/haushalt/board";
-import { buildScoreBoard } from "@/lib/haushalt/scores";
 import { residents } from "@/lib/haushalt/residents";
-import { loadScoreEntries } from "@/lib/repo";
 
 export const dynamic = "force-dynamic";
 
@@ -36,12 +34,14 @@ export default async function TodayStartPage() {
   const items = navFor(viewer.role);
 
   const tasks = buildTaskViews(snapshot);
-  const openHousehold = tasks.filter(
-    (task) => task.due && !task.completedInPeriod && !task.voluntary,
-  ).length;
-  const activePeople = residents(snapshot.people);
-  const scores = buildScoreBoard(activePeople, await loadScoreEntries(), dayKey);
-  const weekPoints = scores.rows.reduce((sum, row) => sum + row.week, 0);
+  // Offene Aufgaben, offene Punkte und Wochenpunkte kommen aus derselben Wahrheit.
+  const figures = startFigures({
+    people: residents(snapshot.people),
+    completions: snapshot.completions,
+    tasks,
+    dayKey,
+  });
+  const weekPoints = figures.weekPoints;
 
   return (
     <AreaSwipe areas={primaryNav(items).map(({ href, label }) => ({ href, label }))}>
@@ -92,11 +92,7 @@ export default async function TodayStartPage() {
             <h2 className="home__sectiontitle" id="home-today">
               Heute dran
             </h2>
-            {openHousehold > 0 ? (
-              <span className="home__sectionmeta">
-                {openHousehold} {openHousehold === 1 ? "offen" : "offen"}
-              </span>
-            ) : null}
+            <span className="home__sectionmeta">{startOpenLabel(figures)}</span>
           </header>
           {todayCards.length > 0 ? (
             <ul className="home__list">

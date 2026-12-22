@@ -416,7 +416,6 @@ export interface WeekView {
 export function buildWeekView(snapshot: Snapshot): WeekView {
   const tasks = buildTaskViews(snapshot).filter(
     (task) =>
-      task.scope === "SHARED" &&
       task.status !== "pending" &&
       (task.due || task.completedInPeriod || task.rhythm.type === "weekly_rotation"),
   );
@@ -447,6 +446,14 @@ export function buildWeekView(snapshot: Snapshot): WeekView {
   const groupById = new Map(groups.map((group) => [group.key, group]));
 
   for (const task of tasks) {
+    if (task.scope === "PRIVATE") {
+      // Private Aufgaben gehören zu jeder zugeordneten Bewohner-Person.
+      const owners = [...new Set(task.ownerIds)]
+        .map((ownerId) => groupById.get(ownerId))
+        .filter((group): group is WeekGroup => Boolean(group));
+      for (const owner of owners) owner.tasks.push(task);
+      continue;
+    }
     const target = task.assigneeId ? (groupById.get(task.assigneeId) ?? poolGroup) : poolGroup;
     target.tasks.push(task);
   }
@@ -465,14 +472,20 @@ export function buildWeekView(snapshot: Snapshot): WeekView {
     }
   }
 
+  // Summen zählen jede Aufgabe einmal, auch wenn eine private Aufgabe bei
+  // zwei Bewohnern in deren Block steht.
+  const uniqueTasks = [...new Map(tasks.map((task) => [task.id, task])).values()];
+  const openTasks = uniqueTasks.filter((task) => task.due && !task.completedInPeriod);
+  const doneTasks = uniqueTasks.filter((task) => !task.due || task.completedInPeriod);
+
   return {
     weekKey: weekKeyOf(snapshot.dayKey),
     rangeLabel: formatWeekRange(snapshot.dayKey),
     groups: allGroups,
-    totalOpen: allGroups.reduce((sum, group) => sum + group.openCount, 0),
-    totalDone: allGroups.reduce((sum, group) => sum + group.doneCount, 0),
-    totalOpenPoints: allGroups.reduce((sum, group) => sum + group.openPoints, 0),
-    totalDonePoints: allGroups.reduce((sum, group) => sum + group.donePoints, 0),
+    totalOpen: openTasks.length,
+    totalDone: doneTasks.length,
+    totalOpenPoints: openTasks.reduce((sum, task) => sum + task.points, 0),
+    totalDonePoints: doneTasks.reduce((sum, task) => sum + task.points, 0),
   };
 }
 

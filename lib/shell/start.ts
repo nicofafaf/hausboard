@@ -4,6 +4,9 @@
  */
 import { GAMES, GAME_IDS } from "../games/types";
 import { keyToUtc, type DayKey } from "../date";
+import type { TaskView } from "../haushalt/board";
+import { buildWahrheit } from "../haushalt/wahrheit";
+import type { CompletionRecord, PersonRecord } from "../types";
 
 export interface StartTask {
   id: string;
@@ -44,6 +47,39 @@ export interface StartHero {
   title: string;
   hint: string;
   href: string;
+}
+
+export interface StartFigures {
+  /** Offene Pflichtaufgaben im Haushalt. */
+  openCount: number;
+  /** Punkte der offenen Pflichtaufgaben. */
+  openPoints: number;
+  /** Diese Woche verdiente Punkte. */
+  weekPoints: number;
+}
+
+/** Zahl und Punkte der Startseite aus derselben Wahrheit wie /haus und /woche. */
+export function startFigures(input: {
+  people: PersonRecord[];
+  completions: CompletionRecord[];
+  tasks: TaskView[];
+  dayKey: DayKey;
+}): StartFigures {
+  const wahrheit = buildWahrheit(input);
+  return {
+    openCount: wahrheit.open.count,
+    openPoints: wahrheit.open.points,
+    weekPoints: wahrheit.people.reduce((sum, person) => sum + person.points, 0),
+  };
+}
+
+/** „29 offen · 62 Punkte offen“ – die Zahl nennt auch die Punkte. */
+export function startOpenLabel(figures: StartFigures): string {
+  if (figures.openCount === 0) return "nichts offen";
+  if (figures.openPoints <= 0) return `${figures.openCount} offen`;
+  return `${figures.openCount} offen · ${figures.openPoints} ${
+    figures.openPoints === 1 ? "Punkt" : "Punkte"
+  } offen`;
 }
 
 export type StartTileId = "haushalt" | "essen" | "spiele" | "einkauf" | "abend";
