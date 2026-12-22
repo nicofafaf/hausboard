@@ -20,6 +20,8 @@ export const TV_STAGES = [
   "kisten",
   "chronik",
   "budget",
+  "tvmuell",
+  "tvsonntag",
 ] as const;
 export type TvStage = (typeof TV_STAGES)[number];
 
@@ -42,6 +44,8 @@ export const TV_STAGE_LABEL: Record<TvStage, string> = {
   kisten: "Kisten",
   chronik: "Chronik",
   budget: "Budget",
+  tvmuell: "Müllkarte",
+  tvsonntag: "Sonntag",
 };
 
 /** Eigene TV-Seite je Bereich; alle übrigen laufen auf der Bühne. */
@@ -57,6 +61,10 @@ export function tvStagePath(stage: TvStage): string {
       return "/tv/chronik";
     case "budget":
       return "/tv/budget";
+    case "tvmuell":
+      return "/tv/muell";
+    case "tvsonntag":
+      return "/tv/sonntag";
     default:
       return "/tv/buehne";
   }
@@ -75,6 +83,10 @@ export function tvStageForPath(pathname: string): TvStage | null {
       return "chronik";
     case "/tv/budget":
       return "budget";
+    case "/tv/muell":
+      return "tvmuell";
+    case "/tv/sonntag":
+      return "tvsonntag";
     default:
       return null;
   }

@@ -279,6 +279,14 @@ body:has(.tvr) {
   gap: 8px;
 }
 
+.tvr__grid--pages {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tvr__kicker--sub {
+  margin-top: 6px;
+}
+
 .tvr__area {
   min-height: 58px;
   padding: 8px 6px;

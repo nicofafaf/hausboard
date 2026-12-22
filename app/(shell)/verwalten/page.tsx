@@ -1,5 +1,6 @@
 import DetailPage from "@/components/shell/DetailPage";
 import VerwaltenDeck from "@/components/verwalten/VerwaltenDeck";
+import MuellManager from "@/components/verwalten/MuellManager";
 import { ADMIN_NAV } from "@/lib/shell/nav";
 import { requireAdminPage } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -10,6 +11,7 @@ import { residents } from "@/lib/haushalt/residents";
 import { loadCatalogAreas, loadSnapshot, loadTaskCatalog, listPeople } from "@/lib/repo";
 import { effectiveSound } from "@/lib/sound/tones";
 import { managePeople, manageRooms } from "@/lib/verwalten/model";
+import { loadMuellAdminData } from "@/lib/muell/store";
 import "./verwalten.css";
 
 export const dynamic = "force-dynamic";
@@ -20,18 +22,35 @@ export const metadata = { title: "Verwalten · HausBoard" };
  * Alles Einrichten an einer Stelle: Personen, Räume, Aufgaben, Zugang.
  * Nur der Admin; vier Blöcke als Karussell.
  */
-export default async function ManagePage() {
+export default async function ManagePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string; ok?: string; fehler?: string }>;
+}) {
+  const params = await searchParams;
   const viewer = await requireAdminPage();
   const dayKey = todayKey();
 
-  const [people, areas, tasks, snapshot, codes] = await Promise.all([
+  const [people, areas, tasks, snapshot, codes, muellData] = await Promise.all([
     listPeople(),
     loadCatalogAreas(),
     loadTaskCatalog(),
     loadSnapshot(dayKey),
     // Nur ob ein Code gesetzt ist – der Hash selbst bleibt in der Datenbank.
     prisma.person.findMany({ where: { active: true }, select: { id: true, codeHash: true } }),
+    loadMuellAdminData(dayKey),
   ]);
+  const muellNotice =
+    params.ok === "termin"
+      ? "Termin angelegt."
+      : params.ok === "geloescht"
+        ? "Termin gelöscht."
+        : params.ok === "rhythmus"
+          ? "Rhythmus gespeichert."
+          : params.ok === "rhythmus-weg"
+            ? "Rhythmus entfernt."
+            : null;
+  const muellError = params.fehler ? params.fehler.slice(0, 160) : null;
 
   const activePeople = people.filter((person) => person.active);
   const views = buildTaskViews(snapshot);
@@ -100,6 +119,18 @@ export default async function ManagePage() {
         viewer={{ personId: viewer.personId, role: "ADMIN" }}
         access={access}
         sound={effectiveSound(viewer.soundOn, viewer.role)}
+        initialTab={params.tab === "muell" ? 4 : 0}
+        muellCount={muellData.appointments.length + muellData.cycles.length}
+        muell={
+          <MuellManager
+            view={muellData.view}
+            appointments={muellData.appointments}
+            cycles={muellData.cycles}
+            today={dayKey}
+            notice={muellNotice}
+            error={muellError}
+          />
+        }
       />
     </DetailPage>
   );

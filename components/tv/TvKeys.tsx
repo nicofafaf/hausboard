@@ -49,6 +49,10 @@ export default function TvKeys() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // Hat eine andere Tastenlogik (etwa TvScroll oder ein Karussell) die
+      // Taste schon behandelt, bleibt sie unberührt – nichts doppelt auslösen.
+      if (event.defaultPrevented) return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as HTMLElement | null;
       const inField =
         target?.tagName === "INPUT" ||

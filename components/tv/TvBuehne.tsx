@@ -134,8 +134,8 @@ export default function TvBuehne({
     [],
   );
 
-  // „Übersicht“, „Wochenzug“, Kisten, Chronik und Budget sind eigene Seiten:
-  // die Bühne gibt den Bildschirm ab.
+  // Übersicht, Wochenzug, Kisten, Chronik, Budget, Müllkarte und Sonntag
+  // sind eigene Seiten: die Bühne gibt den Bildschirm ab.
   useEffect(() => {
     const target = tvStagePath(stage);
     if (target !== "/tv/buehne") router.push(target);
@@ -233,6 +233,7 @@ export default function TvBuehne({
       }).catch(() => undefined);
     };
     const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target as HTMLElement | null;
       if (
         target?.tagName === "INPUT" ||

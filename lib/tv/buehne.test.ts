@@ -13,7 +13,7 @@ import {
 const NOW = Date.UTC(2026, 11, 12, 18, 0, 0);
 
 describe("TV-Bühne", () => {
-  it("kennt genau die zwölf Zustände der Bühne", () => {
+  it("kennt genau die vierzehn Zustände der Bühne", () => {
     expect(TV_STAGES).toEqual([
       "uebersicht",
       "heute",
@@ -27,6 +27,8 @@ describe("TV-Bühne", () => {
       "kisten",
       "chronik",
       "budget",
+      "tvmuell",
+      "tvsonntag",
     ]);
     for (const stage of TV_STAGES) expect(isTvStage(stage)).toBe(true);
     expect(isTvStage("film")).toBe(false);
@@ -40,7 +42,11 @@ describe("TV-Bühne", () => {
     expect(tvStagePath("kisten")).toBe("/tv/kisten");
     expect(tvStagePath("chronik")).toBe("/tv/chronik");
     expect(tvStagePath("budget")).toBe("/tv/budget");
+    expect(tvStagePath("tvmuell")).toBe("/tv/muell");
+    expect(tvStagePath("tvsonntag")).toBe("/tv/sonntag");
     expect(tvStageForPath("/tv/chronik")).toBe("chronik");
+    expect(tvStageForPath("/tv/muell")).toBe("tvmuell");
+    expect(tvStageForPath("/tv/sonntag")).toBe("tvsonntag");
     expect(tvStageForPath("/tv/buehne")).toBeNull();
   });
 

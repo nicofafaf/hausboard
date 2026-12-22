@@ -1,0 +1,498 @@
+{
+  "results": [
+    {
+      "name": "B. Messdatum",
+      "value": "Sonntag, 27.12.2026"
+    },
+    {
+      "name": "B1 Startseite Sonntag",
+      "value": {
+        "sonntagHinweis": "Sonntagsritual Woche abschließen und Rückblick›",
+        "tagKachel": "Dein TagAufgaben, Müll, Taler›"
+      }
+    },
+    {
+      "name": "B2 /tag Sonntag",
+      "value": {
+        "hinweis": "SonntagsritualWoche abschließen und Rückblick›",
+        "datum": "Sonntag, 27.12.",
+        "masse": {
+          "kleinsterText": {
+            "text": "Sonntag, 27.12.",
+            "size": 16,
+            "cls": "tagpage__date"
+          },
+          "textUnter16": [],
+          "kleinsteTaste": {
+            "text": "‹",
+            "w": 48,
+            "h": 48
+          },
+          "zieleUnter44": [],
+          "ziele": 18,
+          "scrollY": false,
+          "scrollX": false,
+          "seitenhoehe": 844,
+          "fensterhoehe": 844
+        }
+      }
+    },
+    {
+      "name": "B3 Taler-Buchungen vor dem Sonntagsritual",
+      "value": [
+        {
+          "ref": "wochenbonus:2026-W52:nico",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "name": "B3 /sonntag Schritt a",
+      "value": {
+        "titel": "Schritt 1 von 4",
+        "schritt": "Woche abschließen",
+        "woche": "KW 52 · 21.12.–27.12.",
+        "gross": "10Taler gutgeschrieben",
+        "personen": [
+          "Nico5 Punkte · 10 Taler",
+          "Selina0 Punkte · 0 Taler",
+          "Lukas0 Punkte · 0 Taler"
+        ],
+        "meta": "Kein gemeinsamer Bonus – nicht alle drei hatten ihren Anteil.",
+        "masse": {
+          "kleinsterText": {
+            "text": "Sonntagsritual",
+            "size": 16,
+            "cls": "snt__kicker"
+          },
+          "textUnter16": [],
+          "kleinsteTaste": {
+            "text": "‹",
+            "w": 48,
+            "h": 48
+          },
+          "zieleUnter44": [],
+          "ziele": 4,
+          "scrollY": false,
+          "scrollX": false,
+          "seitenhoehe": 844,
+          "fensterhoehe": 844
+        },
+        "buchungenNachSeite": [
+          {
+            "ref": "wochenbonus:2026-W52:nico",
+            "amount": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "B3 Woche abschließen (Klick)",
+      "value": {
+        "url": "/sonntag?schritt=1&gebucht=0",
+        "hinweis": "Woche abgeschlossen – nichts doppelt gebucht.",
+        "titel": "Schritt 2 von 4",
+        "buchungen": [
+          {
+            "ref": "wochenbonus:2026-W52:nico",
+            "amount": 10
+          }
+        ],
+        "anzahlGleich": true,
+        "summe": 10
+      }
+    },
+    {
+      "name": "B4 /sonntag Schritt b Maße",
+      "value": {
+        "kleinsterText": {
+          "text": "Sonntagsritual",
+          "size": 16,
+          "cls": "snt__kicker"
+        },
+        "textUnter16": [],
+        "kleinsteTaste": {
+          "text": "‹",
+          "w": 48,
+          "h": 48
+        },
+        "zieleUnter44": [],
+        "ziele": 3,
+        "scrollY": false,
+        "scrollX": false,
+        "seitenhoehe": 844,
+        "fensterhoehe": 844
+      }
+    },
+    {
+      "name": "B4 Rückblick",
+      "value": {
+        "kacheln": [
+          "Punkte5",
+          "Ausgaben0,00 €",
+          "Gespart0,00 €"
+        ],
+        "balken": "0,00 € von 50,00 €",
+        "meta": "Noch keine Ausgabe eingetragen. Die Zahlen bleiben ehrlich 0. Wochenbudget 150,00 €."
+      }
+    },
+    {
+      "name": "B3 Zweiter Klick (kein Doppelbuchen)",
+      "value": {
+        "hinweis": "Woche abgeschlossen – nichts doppelt gebucht.",
+        "anzahl": 1,
+        "summe": 10
+      }
+    },
+    {
+      "name": "B5 /sonntag Schritt c",
+      "value": {
+        "titel": "Essensbudget für die neue Woche",
+        "meta": "Aktuell gesetzt: 150,00 € pro Woche.",
+        "masse": {
+          "kleinsterText": {
+            "text": "Sonntagsritual",
+            "size": 16,
+            "cls": "snt__kicker"
+          },
+          "textUnter16": [],
+          "kleinsteTaste": {
+            "text": "‹",
+            "w": 48,
+            "h": 48
+          },
+          "zieleUnter44": [],
+          "ziele": 5,
+          "scrollY": false,
+          "scrollX": false,
+          "seitenhoehe": 844,
+          "fensterhoehe": 844
+        }
+      }
+    },
+    {
+      "name": "B5 Ungültiges Budget",
+      "value": {
+        "hinweis": "Bitte ein gültiges Budget eingeben, z. B. 150."
+      }
+    },
+    {
+      "name": "B5 Budget gespeichert",
+      "value": {
+        "url": "/sonntag?schritt=3&budget=1",
+        "setting": "15000",
+        "hinweis": "Budget für die neue Woche gespeichert."
+      }
+    },
+    {
+      "name": "B6 /sonntag Schritt d",
+      "value": {
+        "titel": "Die neue Woche",
+        "woche": "Ausblick · KW 53 · 28.12.–03.01.",
+        "rotation": [
+          "SpülmaschineSelina",
+          "WaschmaschineLukas",
+          "FreiNico"
+        ],
+        "muell": [
+          "Di 29.12.Papier",
+          "Mi 30.12.RestmüllGelber Sack"
+        ],
+        "masse": {
+          "kleinsterText": {
+            "text": "Sonntagsritual",
+            "size": 16,
+            "cls": "snt__kicker"
+          },
+          "textUnter16": [],
+          "kleinsteTaste": {
+            "text": "‹",
+            "w": 48,
+            "h": 48
+          },
+          "zieleUnter44": [],
+          "ziele": 3,
+          "scrollY": false,
+          "scrollX": false,
+          "seitenhoehe": 844,
+          "fensterhoehe": 844
+        }
+      }
+    },
+    {
+      "name": "B5 Budget vorbelegt",
+      "value": "150"
+    },
+    {
+      "name": "C1 Fernbedienung Tasten",
+      "value": {
+        "ansichten": [
+          "Heute",
+          "Haushalt",
+          "Haus",
+          "Müll",
+          "Essen",
+          "Spiele",
+          "Zug",
+          "Müllkarte",
+          "Sonntag"
+        ],
+        "vorschau": "Nichts offen"
+      }
+    },
+    {
+      "name": "C2 /tv/muell per Fernbedienung",
+      "value": {
+        "tvUrl": "/tv/muell",
+        "vorschauTitel": "Dienstag, 29.12. · Papier",
+        "vorschauHinweis": "Nächster Termin",
+        "naechster": "Nächster Terminin 2 TagenDienstag29.12.Papier",
+        "danach": [
+          "Mi 30.12.RestmüllGelber Sack",
+          "Mi 06.01.Restmüll",
+          "Mi 13.01.Restmüll",
+          "Mi 20.01.Restmüll"
+        ],
+        "masse": {
+          "kleinsterText": {
+            "text": "Zurück",
+            "size": 28
+          },
+          "textUnter28": [],
+          "kleinsteTaste": {
+            "text": "Zurück",
+            "w": 146,
+            "h": 56
+          },
+          "zieleUnter44": [],
+          "scrollX": false,
+          "scrollY": false,
+          "seitenhoehe": 1080,
+          "fensterhoehe": 1080,
+          "ueberlauf": []
+        }
+      }
+    },
+    {
+      "name": "C3 /tv/sonntag Schritt 1 (abschluss)",
+      "value": {
+        "step": "0",
+        "titel": "Woche abgeschlossen",
+        "inhalt": "WOCHE ABSCHLIESSEN · KW 52 · 21.12.–27.12. | Woche abgeschlossen | 10 | Taler gutgeschrieben | Kein gemeinsamer Bonus – nicht alle drei hatten ihren Anteil. | Nico | 5 Punkte · 10 Taler | Selina | 0 Punkte · 0 Taler | Lukas | 0 Punkte · 0 Taler | Wochenbonus ist gebucht. Jede Woche zählt nur einmal.",
+        "masse": {
+          "kleinsterText": {
+            "text": "Abschluss",
+            "size": 28
+          },
+          "textUnter28": [],
+          "kleinsteTaste": {
+            "text": "Zurück",
+            "w": 160,
+            "h": 64
+          },
+          "zieleUnter44": [],
+          "scrollX": false,
+          "scrollY": false,
+          "seitenhoehe": 1080,
+          "fensterhoehe": 1080,
+          "ueberlauf": []
+        },
+        "vorschauTitel": "Woche abschließen · KW 52",
+        "vorschauHinweis": "10 Taler gutgeschrieben"
+      }
+    },
+    {
+      "name": "C3 /tv/sonntag Schritt 2 (rueckblick)",
+      "value": {
+        "step": "1",
+        "titel": "Punkte, Ausgaben, Gespartes",
+        "inhalt": "WOCHENRÜCKBLICK · KW 52 · 21.12.–27.12. | Punkte, Ausgaben, Gespartes | Punkte | 5 | Ausgaben | 0,00 € | Gespart | 0,00 € | Gespart: 0,00 € von mindestens 50,00 €. Noch keine Ausgabe eingetragen – die Zahlen bleiben ehrlich 0.",
+        "masse": {
+          "kleinsterText": {
+            "text": "Abschluss",
+            "size": 28
+          },
+          "textUnter28": [],
+          "kleinsteTaste": {
+            "text": "Zurück",
+            "w": 160,
+            "h": 64
+          },
+          "zieleUnter44": [],
+          "scrollX": false,
+          "scrollY": false,
+          "seitenhoehe": 1080,
+          "fensterhoehe": 1080,
+          "ueberlauf": []
+        },
+        "vorschauTitel": "Wochenrückblick · KW 52",
+        "vorschauHinweis": "5 Punkte · 0,00 € ausgegeben · 0,00 € gespart"
+      }
+    },
+    {
+      "name": "C3 /tv/sonntag Schritt 3 (budget)",
+      "value": {
+        "step": "2",
+        "titel": "Essensbudget",
+        "inhalt": "ESSENSBUDGET · NEUE WOCHE AB MONTAG | Essensbudget | 150,00 € | pro Woche | Für die neue Woche gesetzt. Gespart ist, was am Ende übrig bleibt. | Budget am Handy im Sonntagsritual setzen.",
+        "masse": {
+          "kleinsterText": {
+            "text": "Abschluss",
+            "size": 28
+          },
+          "textUnter28": [],
+          "kleinsteTaste": {
+            "text": "Zurück",
+            "w": 160,
+            "h": 64
+          },
+          "zieleUnter44": [],
+          "scrollX": false,
+          "scrollY": false,
+          "seitenhoehe": 1080,
+          "fensterhoehe": 1080,
+          "ueberlauf": []
+        },
+        "vorschauTitel": "Essensbudget für die neue Woche",
+        "vorschauHinweis": "150,00 € pro Woche gesetzt"
+      }
+    },
+    {
+      "name": "C3 /tv/sonntag Schritt 4 (ausblick)",
+      "value": {
+        "step": "3",
+        "titel": "Die neue Woche",
+        "inhalt": "AUSBLICK · KW 53 · 28.12.–03.01. | Die neue Woche | Geräte-Rotation | Spülmaschine | Selina | Waschmaschine | Lukas | Frei | Nico | Müll | Di 29.12. | Papier | Mi 30.12. | Restmüll | Gelber Sack",
+        "masse": {
+          "kleinsterText": {
+            "text": "Abschluss",
+            "size": 28
+          },
+          "textUnter28": [],
+          "kleinsteTaste": {
+            "text": "Zurück",
+            "w": 160,
+            "h": 64
+          },
+          "zieleUnter44": [],
+          "scrollX": false,
+          "scrollY": false,
+          "seitenhoehe": 1080,
+          "fensterhoehe": 1080,
+          "ueberlauf": []
+        },
+        "vorschauTitel": "Ausblick · KW 53",
+        "vorschauHinweis": "Geräte-Rotation und Müll der neuen Woche"
+      }
+    },
+    {
+      "name": "C4 Wischen am TV",
+      "value": {
+        "stepNachWischRechts": "2",
+        "titel": "Essensbudget"
+      }
+    },
+    {
+      "name": "C4 Pfeiltaste rechts",
+      "value": {
+        "stepNachPfeil": "3"
+      }
+    },
+    {
+      "name": "C4 Zurück in der Fernbedienung führt zur Bühne",
+      "value": "/tv/buehne"
+    },
+    {
+      "name": "C5 /tv/muell 1280x720",
+      "value": {
+        "kleinsterText": {
+          "text": "Zurück",
+          "size": 28
+        },
+        "textUnter28": [],
+        "kleinsteTaste": {
+          "text": "Zurück",
+          "w": 146,
+          "h": 56
+        },
+        "zieleUnter44": [],
+        "scrollX": false,
+        "scrollY": false,
+        "seitenhoehe": 720,
+        "fensterhoehe": 720,
+        "ueberlauf": []
+      }
+    },
+    {
+      "name": "C5 /tv/sonntag 1280x720 Schritt 1",
+      "value": {
+        "kleinsterText": {
+          "text": "Abschluss",
+          "size": 28
+        },
+        "textUnter28": [],
+        "kleinsteTaste": {
+          "text": "Zurück",
+          "w": 160,
+          "h": 56
+        },
+        "zieleUnter44": [],
+        "scrollX": false,
+        "scrollY": false,
+        "seitenhoehe": 720,
+        "fensterhoehe": 720,
+        "ueberlauf": []
+      }
+    },
+    {
+      "name": "C5 /tv/sonntag 1280x720 Schritt 4",
+      "value": {
+        "kleinsterText": {
+          "text": "Abschluss",
+          "size": 28
+        },
+        "textUnter28": [],
+        "kleinsteTaste": {
+          "text": "Zurück",
+          "w": 160,
+          "h": 56
+        },
+        "zieleUnter44": [],
+        "scrollX": false,
+        "scrollY": false,
+        "seitenhoehe": 720,
+        "fensterhoehe": 720,
+        "ueberlauf": []
+      }
+    },
+    {
+      "name": "C6 /tag Selina",
+      "value": {
+        "name": "Hallo Selina",
+        "stats": [
+          "0Punkte diese Woche",
+          "20Taler",
+          "WaschmaschineGerät diese Woche"
+        ],
+        "gerät": "Waschmaschine"
+      }
+    },
+    {
+      "name": "C6 /tag Lukas",
+      "value": {
+        "name": "Hallo Lukas",
+        "stats": [
+          "0Punkte diese Woche",
+          "20Taler",
+          "freiGerät diese Woche"
+        ],
+        "gerät": "frei"
+      }
+    },
+    {
+      "name": "Konsolenfehler",
+      "value": 0
+    }
+  ],
+  "errors": []
+}

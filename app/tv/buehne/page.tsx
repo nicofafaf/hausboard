@@ -200,6 +200,16 @@ export default async function TvBuehnePage() {
     kisten: <Stage kicker="Kisten" hint={null}>{null}</Stage>,
     chronik: <Stage kicker="Chronik" hint={null}>{null}</Stage>,
     budget: <Stage kicker="Budget" hint={null}>{null}</Stage>,
+    tvmuell: (
+      <Stage kicker="Müllkarte" hint="Öffnet die große Müllkarte">
+        <h1 className="tvb__title">Müll</h1>
+      </Stage>
+    ),
+    tvsonntag: (
+      <Stage kicker="Sonntag" hint="Öffnet das Sonntagsritual">
+        <h1 className="tvb__title">Sonntag</h1>
+      </Stage>
+    ),
   };
 
   const labels: Record<TvStage, { title: string; hint: string }> = {
@@ -218,6 +228,8 @@ export default async function TvBuehnePage() {
     kisten: { title: "Kistenstaffel", hint: "Kisten am TV" },
     chronik: { title: "Hauschronik", hint: "Chronik am TV" },
     budget: { title: "Budget", hint: "Budget am TV" },
+    tvmuell: { title: "Müllkarte", hint: "Öffnet die große Müllkarte" },
+    tvsonntag: { title: "Sonntag", hint: "Öffnet das Sonntagsritual" },
   };
 
   const sound = viewer.kind === "family" ? effectiveSound(viewer.soundOn, viewer.role) : false;

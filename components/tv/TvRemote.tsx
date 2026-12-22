@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   TV_REMOTE_AREAS,
+  TV_REMOTE_PAGES,
   applyRemoteCommand,
   areaLabel,
   isRemoteArea,
@@ -632,6 +633,23 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                     onClick={() => void send({ kind: "area", area: area.id })}
                   >
                     {area.label}
+                  </button>
+                );
+              })}
+            </div>
+            <h2 className="tvr__kicker tvr__kicker--sub">TV-Ansichten</h2>
+            <div className="tvr__grid tvr__grid--pages">
+              {TV_REMOTE_PAGES.map((page) => {
+                const active = preview?.stage === page.stage;
+                return (
+                  <button
+                    key={page.id}
+                    type="button"
+                    className={active ? "tvr__area is-active" : "tvr__area"}
+                    aria-pressed={active}
+                    onClick={() => void send({ kind: "page", page: page.id })}
+                  >
+                    {page.label}
                   </button>
                 );
               })}

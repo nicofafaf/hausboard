@@ -1030,3 +1030,28 @@ model OnUseRequest {
 
   @@index([taskId, closedAt])
 }
+
+/// Vom Admin gepflegter Abfuhrtermin. Keine externe Quelle, keine geratenen
+/// Daten: Was hier steht, hat der Haushalt selbst eingetragen.
+model WasteAppointment {
+  id        String   @id @default(cuid())
+  /// rest | bio | papier | gelb
+  kind      String
+  /// YYYY-MM-DD
+  date      String
+  createdAt DateTime @default(now())
+
+  @@unique([kind, date])
+  @@index([date])
+}
+
+/// Optionaler Rhythmus je Müllart: aus Stichtag und Takt werden die nächsten
+/// Termine vorausgerechnet. Gilt zusätzlich zu eingetragenen Einzelterminen.
+model WasteCycle {
+  kind      String   @id
+  /// weekly | every_2_weeks | every_4_weeks
+  rhythm    String
+  /// Stichtag YYYY-MM-DD
+  startOn   String
+  updatedAt DateTime @updatedAt
+}
