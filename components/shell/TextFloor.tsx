@@ -14,6 +14,9 @@ const FLOOR = 16;
  * Am Handy bekommt jedes Element, das Text direkt trägt und kleiner als
  * 16 px rechnet, genau 16 px. Größere Schriften bleiben, wie sie sind.
  * Neue Inhalte nach dem Laden werden über einen Beobachter nachgezogen.
+ * Ausnahme: das „TV-Bild“ in der Fernbedienung ist ein maßstabsgetreues
+ * Abbild des Fernsehers; dort bleiben die verkleinerten Schriften, wie sie
+ * sind, sonst passt das Bild nicht mehr in 16:9.
  */
 export default function TextFloor() {
   useEffect(() => {
@@ -27,7 +30,7 @@ export default function TextFloor() {
       while (node) {
         if (node.textContent?.trim()) {
           const el = node.parentElement;
-          if (el && !seen.has(el) && !el.closest("svg") && !el.closest("select")) {
+          if (el && !seen.has(el) && !el.closest("svg") && !el.closest("select") && !el.closest(".tvm")) {
             seen.add(el);
             const size = parseFloat(getComputedStyle(el).fontSize);
             if (Number.isFinite(size) && size < FLOOR) {

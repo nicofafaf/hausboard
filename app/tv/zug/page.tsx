@@ -22,7 +22,7 @@ export default async function TvZugPage() {
 
   return (
     <>
-      <TvPagePresence stage="zug" title="Wochenzug" hint="Start am Handy unter Zug" sync={false} />
+      <TvPagePresence stage="zug" title="Wochenzug" hint="Start am Handy unter Zug" />
       <TvZug initial={view} sound={sound} canStart={canStartWeekDraw(viewer)} />
     </>
   );

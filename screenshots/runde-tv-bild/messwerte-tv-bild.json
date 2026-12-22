@@ -1,0 +1,163 @@
+{
+  "bild": {
+    "groesse": {
+      "w": 362,
+      "h": 204
+    },
+    "seitenverhaeltnis": 1.778,
+    "stage": "heute"
+  },
+  "wischen": {
+    "vorher": "Heute",
+    "nachher": "Haushalt",
+    "ok": true
+  },
+  "marker": "Essen",
+  "bildwiederholung": {
+    "messungen": [
+      {
+        "bereich": "Essen",
+        "tvOk": true,
+        "handyNachTvMs": 443,
+        "tippBisBildMs": 527
+      },
+      {
+        "bereich": "Haus",
+        "tvOk": true,
+        "handyNachTvMs": 432,
+        "tippBisBildMs": 490
+      },
+      {
+        "bereich": "Müll",
+        "tvOk": true,
+        "handyNachTvMs": 359,
+        "tippBisBildMs": 411
+      },
+      {
+        "bereich": "Spiele",
+        "tvOk": true,
+        "handyNachTvMs": 441,
+        "tippBisBildMs": 490
+      },
+      {
+        "bereich": "Heute",
+        "tvOk": true,
+        "handyNachTvMs": 368,
+        "tippBisBildMs": 399
+      }
+    ],
+    "mittelHandyNachTvMs": 408.6
+  },
+  "zugZurueck": {
+    "ok": true,
+    "url": "/tv/buehne"
+  },
+  "tipps": [
+    {
+      "ziel": "Heute",
+      "treffer": true,
+      "tippBisTvMs": 12,
+      "tvBisHandyMs": 4
+    },
+    {
+      "ziel": "Haushalt",
+      "treffer": true,
+      "tippBisTvMs": 143,
+      "tvBisHandyMs": 511
+    },
+    {
+      "ziel": "Haus",
+      "treffer": true,
+      "tippBisTvMs": 34,
+      "tvBisHandyMs": 527
+    },
+    {
+      "ziel": "Müll",
+      "treffer": true,
+      "tippBisTvMs": 113,
+      "tvBisHandyMs": 88
+    },
+    {
+      "ziel": "Essen",
+      "treffer": true,
+      "tippBisTvMs": 99,
+      "tvBisHandyMs": 72
+    },
+    {
+      "ziel": "Spiele",
+      "treffer": true,
+      "tippBisTvMs": 158,
+      "tvBisHandyMs": 432
+    },
+    {
+      "ziel": "Kisten",
+      "treffer": true,
+      "tippBisTvMs": 127,
+      "tvBisHandyMs": 59
+    },
+    {
+      "ziel": "Chronik",
+      "treffer": true,
+      "tippBisTvMs": 479,
+      "tvBisHandyMs": 150
+    },
+    {
+      "ziel": "Budget",
+      "treffer": true,
+      "tippBisTvMs": 415,
+      "tvBisHandyMs": 144
+    },
+    {
+      "ziel": "Zug",
+      "treffer": true,
+      "tippBisTvMs": 414,
+      "tvBisHandyMs": 214
+    }
+  ],
+  "trefferquote": "10/10",
+  "mittel": {
+    "tippBisTvMs": 199.4,
+    "tippBisTvMinMax": [
+      12,
+      479
+    ],
+    "tvBisHandyMs": 220.1,
+    "tvBisHandyMinMax": [
+      4,
+      527
+    ]
+  },
+  "masse": {
+    "kleinsteTaste": {
+      "text": "Start",
+      "w": 77,
+      "h": 56
+    },
+    "kleinsterTextGesamt": {
+      "text": "Heute",
+      "fs": 10.14,
+      "inBild": true
+    },
+    "kleinsterTextOhneBild": {
+      "text": "Start",
+      "fs": 18,
+      "inBild": false
+    },
+    "kleinsterTextImBild": {
+      "text": "Heute",
+      "fs": 10.14,
+      "inBild": true
+    },
+    "bildFlaeche": {
+      "w": 362,
+      "h": 204
+    }
+  },
+  "offline": {
+    "text": "TV nicht verbunden",
+    "meta": "TV nicht verbunden · 19:47",
+    "gestenflaecheSichtbar": true,
+    "gestenflaecheAktiv": "0"
+  },
+  "konsolenfehler": []
+}

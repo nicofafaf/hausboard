@@ -362,3 +362,38 @@ Datum: 22.12.2026, Branch `freebuff/tv-fernbedienung-pro` nach Merge von
 - Screenshots: `07-handy-fernbedienung-merge-390.png` (mit Müllkarte/Sonntag),
   `08-tv-muell-1920.png`, `09-tv-sonntag-1920.png`,
   `10-tv-zug-jetzt-ziehen-1920.png`, `11-tv-haus-scroll-1920.png`.
+
+## 8. TV-Bild in der Fernbedienung
+
+Datum: 22.12.2026, Branch `freebuff/tv-fernbedienung-pro`. Gebaut ist ein
+live nachgebautes, maßstabsgetreues 16:9-Abbild der aktuellen TV-Bühne
+(gleiche Elemente, Zustände und Texte, antippbar). Kein Video, keine
+Aufnahme: laufende Animationen und Kamerabild am TV fehlen technisch, weil der
+TV keinen Bildstrom liefert. Datenquelle ist die Präsenzmeldung
+(`/api/tv/presence`, Abfrage alle 500 ms, pausiert im Hintergrund).
+Geprüft mit Playwright (Chromium 159, 390×844 Handy, 1920×1080 TV mit
+`BRAVIA`), Skript `tmp/tv-bild-measure.mjs`, Rohwerte
+`screenshots/runde-tv-bild/messwerte-tv-bild.json`, Bilder `01`, `01b`, `02`,
+`03` angesehen.
+
+- Bild: 362×204 px, Verhältnis 1,778 (16:9); antippbare Fläche ein Ziel
+  (kein kleines Ziel im Bild), Treffer über die Regeln in `lib/tv/mirror.ts`
+  (5 Tests in `lib/tv/mirror.test.ts`).
+- Trefferquote bei 10 Tipps auf verschiedene Ziele: **10/10**.
+- Zeit Tipp → sichtbare Reaktion am TV: **im Mittel 199,4 ms**
+  (Spanne 12–479 ms; Bereichstasten der Bühne 12–158 ms, Seitenwechsel
+  Kisten/Chronik/Budget/Zug 127–479 ms).
+- Bildwiederholung (TV-Wechsel → Handy zeigt ihn): **im Mittel 220,1 ms**
+  (Spanne 4–527 ms); über die bestehenden Bereichstasten gemessen im Mittel
+  408,6 ms (fünf Wechsel, 359–443 ms).
+- Wischen im Bild wirkt wie die Gestenfläche: Wisch rechts am TV Heute →
+  Haushalt (`ok: true`). Danach führt „Heute“ auch von `/tv/zug` zurück zur
+  Bühne (`ok: true`); die Wochenzug-Seite folgt jetzt Bereichswechseln.
+- Kleinste Taste am Handy: 77×56 px („Start“). Kleinster Text ohne Bild:
+  18 px. Im Bild (maßstäblich verkleinert): 10,14 px.
+- TV nicht verbunden: ruhige Meldung „TV nicht verbunden“ im Bild, Meta-Zeile
+  „TV nicht verbunden · Uhrzeit“, Gestenfläche bleibt sichtbar und bedienbar.
+- Konsolenfehler: keine (`[]`).
+- Screenshots: `screenshots/runde-tv-bild/01-handy-tv-bild-390.png`,
+  `01b-tv-bild-nah-390.png`, `02-tipp-markiert-390.png`,
+  `03-tv-nicht-verbunden-390.png`.

@@ -24,6 +24,7 @@ import {
 import { TV_AUTO_OPEN_KEY, readAutoOpen, writeAutoOpenValue } from "@/lib/tv/presence";
 import { armAudio, playTone } from "@/lib/sound/tones";
 import type { ZugView } from "@/lib/zug/view";
+import TvMirror from "@/components/tv/TvMirror";
 
 const POLL_MS = 400;
 const ZUG_POLL_MS = 1500;
@@ -423,6 +424,11 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const volume = state?.volume ?? preview?.volume ?? 6;
   const controllerName =
     poll.controllerName && now > 0 ? poll.controllerName : null;
+  const clock = new Date(now).toLocaleTimeString("de-DE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Berlin",
+  });
 
   return (
     <main className="tvr">
@@ -521,6 +527,12 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
               <p className="tvr__pcontroller">Gerade steuert: {controllerName}</p>
             ) : null}
           </section>
+
+          <TvMirror
+            send={(command) => void send(command)}
+            clock={clock}
+            enabled={poll.allowed && poll.paired}
+          />
 
           <section className="tvr__trackbed" aria-label="Touch-Fläche">
             <div className="tvr__trackhead">
