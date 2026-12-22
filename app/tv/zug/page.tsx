@@ -1,4 +1,5 @@
 import TvZug from "@/components/zug/TvZug";
+import TvPagePresence from "@/components/tv/TvPagePresence";
 import Welcome from "@/components/ui/Welcome";
 import { getTvPageViewer } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
@@ -18,5 +19,10 @@ export default async function TvZugPage() {
   const view = await loadZugView(dayKey);
   const sound = viewer.kind === "family" ? effectiveSound(viewer.soundOn, viewer.role) : false;
 
-  return <TvZug initial={view} sound={sound} />;
+  return (
+    <>
+      <TvPagePresence stage="zug" title="Wochenzug" hint="Start am Handy unter Zug" sync={false} />
+      <TvZug initial={view} sound={sound} />
+    </>
+  );
 }

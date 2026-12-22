@@ -98,3 +98,87 @@ Alle Texte ohne SVG-Beschriftung, alle sichtbaren Tasten/Links/Eingaben gemessen
 - „Gespart“ braucht ein vom Haushalt gesetztes Wochenbudget; ohne Budget bleibt
   der Wert ehrlich 0. Ausgaben werden am Handy eingetragen, der TV ist nur Anzeige.
 - Kein Push-Hinweis für den Wochenbonus, kein Export der Ausgaben.
+
+# Runde „TV-Fernbedienung Pro“ (Gesten am Handy, Fokus am TV)
+
+Datum: 22.12.2026
+Basis: `origin/freebuff/runde-taler` (`a08de51`), Branch `freebuff/tv-fernbedienung-pro`.
+Gemessen mit Playwright (Chromium) gegen den lokalen Produktions-Build
+(`next start`, `127.0.0.1:3027`) und embedded Postgres (Port 5452, Datenbank
+`hausboard_pro`). Skript: `tmp/tv-pro-measure.mjs`, Rohwerte in
+`screenshots/runde-tv-pro/messwerte.json`, Bilder `01`–`06` im selben Ordner.
+Alle sechs Screenshots wurden angesehen.
+
+## 1. Gesten auf der Touch-Fläche (Wischen, Tippen)
+
+Fläche: 176 px hoch, `touch-action: none`, ein Finger wischt (Pfeil) oder tippt
+(OK), zwei Finger nach unten senden Zurück. Reaktionszeit = Wisch-Ende bis
+sichtbare Änderung am TV (Fokus im Dock).
+
+- Messungen: 20 (5 Runden × 4 Richtungen).
+- Reaktionszeit: **Mittel 44,5 ms**, Median 50 ms, min 15 ms, max 67 ms.
+- Rohwerte (ms): 33, 32, 15, 67, 49, 32, 33, 66, 34, 16, 65, 65, 16, 50, 50,
+  50, 67, 50, 65, 34.
+- Trefferquote vier Richtungen: **20 von 20 (100 %)**, 0 Fehlauslösungen,
+  0 Doppelsenden (Laufnummer je Geste genau +1).
+- Tipp in die Mitte: Fokus Haushalt → OK öffnet `haushalt` (`tapOk: true`).
+- Einheitstests decken kurze Wege (ab 24 px), Diagonale ohne klare Richtung
+  (nichts senden), Tipp/Halten, zwei Finger nach unten und Doppelsenden ab.
+
+## 2. Maße
+
+| Ansicht | Viewport | kleinste Taste | kleinster Text | unter Grenze | Quer-Scroll |
+|---|---|---:|---:|---:|---|
+| Handy Fernbedienung | 390×844 | 77×56 px („Start“) | 18 px | 0 (< 44 px) / 0 (< 16 px) | nein |
+| Handy Fernbedienung quer | 844×390 | – | – | – | nein (844/844) |
+| TV `/tv/budget` | 1920×1080 | 142×56 px | 28 px | 0 | nein |
+| TV `/tv/chronik` | 1920×1080 | 275×56 px | 28 px | 0 | nein |
+| TV `/tv/kisten` | 1920×1080 | 172×48 px | 28 px | 0 | nein |
+| TV `/tv/essen` | 1920×1080 | 195×48 px | 28 px | 0 | nein |
+| TV `/tv/familieparty` | 1920×1080 | 153×44 px | 28 px | 0 | nein |
+
+- Kleinste Taste am Handy: 56 px hoch (Grenze 44 px). Kleinster Text 18 px.
+- Kleinste Taste am TV: 44 px hoch (`/tv/familieparty`, „HausBoard“), sonst
+  48–56 px. Kleinster Text 28 px auf allen geprüften TV-Ansichten.
+
+## 3. Bedienung am TV
+
+- Fokusrahmen: nach Pfeiltaste `outline: 3px solid rgb(201, 162, 39)`,
+  Element „Zurück“ auf `/tv/budget`, sichtbar im Bild `03-tv-fokus-1920.png`.
+- Physische Pfeiltasten auf `/tv/buehne`: Rechts bewegt den Fokus
+  Heute → Haushalt, Enter öffnet `haushalt`, Escape (Zurück) führt zu `heute`.
+- Alle TV-Ansichten über die Handy-Fernbedienung erreichbar: Zug → `/tv/zug`,
+  Kisten → `/tv/kisten`, Chronik → `/tv/chronik`, Budget → `/tv/budget`,
+  Heute → `/tv/buehne` (alle `ok: true`).
+- Scrolltest langer TV-Seiten: `/tv/rueckblick` bei 1280×720 (Höhe 885 px,
+  sichtbar 720 px): vorher 0, nach PageDown 165, nach PageUp 0. Die dedizierten
+  TV-Flächen bei 1920×1080 scrollen nicht (Scrollhöhe = sichtbare Höhe).
+- Karussell `stage__track` und Wisch-Bereiche behalten ihre Pfeiltasten
+  (`tvKeyAction` liefert dort `none`, per Test belegt).
+
+## 4. „TV läuft“ am Handy
+
+- Startseite bei laufendem TV: Bereich „TV läuft“ mit TV-Titel („Wochenpack“),
+  Hinweis und Knopf „TV steuern“; Tipp öffnet `/fernbedienung`
+  (`openedRemote: true`), Bild `04-handy-tv-laeuft-390.png`.
+- Schalter „Öffnen, wenn der TV läuft“ in der Fernbedienung lokal gemerkt:
+  0 → 1, neues Öffnen der Startseite landet automatisch auf `/fernbedienung`
+  (`geoeffnet: true`).
+
+## 5. Prüfungen
+
+- `npx tsc --noEmit`: 0 Fehler.
+- `npm test`: 232 Dateien, **1621 Tests** grün (neu: `lib/tv/remoteGesture.test.ts`,
+  `lib/tv/keys.test.ts`, `lib/tv/presence.test.ts`; `remote.test.ts` und
+  `buehne.test.ts` an die neuen Bereiche Kisten/Chronik/Budget angepasst).
+- `npm run build`: erfolgreich.
+- Konsolenfehler: keine (`handy: []`, `tv: []`, `tv401: []`).
+
+## 6. Screenshots (`screenshots/runde-tv-pro/`)
+
+1. `01-handy-fernbedienung-flaeche-390.png` – Fernbedienung mit Touch-Fläche
+2. `02-handy-aktive-bereiche-390.png` – aktiver Bereich „Essen“ markiert
+3. `03-tv-fokus-1920.png` – Messing-Fokusrahmen am TV
+4. `04-handy-tv-laeuft-390.png` – Bereich „TV läuft“ auf der Startseite
+5. `05-handy-quer-844x390.png` – Fernbedienung quer
+6. `06-tv-scroll-1280.png` – Scrolltest `/tv/rueckblick` 1280×720

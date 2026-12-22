@@ -1,0 +1,580 @@
+{
+  "results": [
+    {
+      "name": "Gekoppelt",
+      "value": "Verbunden"
+    },
+    {
+      "name": "Handy 390x844 Maße",
+      "value": {
+        "ziele": 30,
+        "kleinsteTaste": {
+          "text": "Start",
+          "w": 77,
+          "h": 56
+        },
+        "unter44": [],
+        "kleinsterText": 18,
+        "unter16": [],
+        "trackHoehe": 176,
+        "querScroll": false
+      }
+    },
+    {
+      "name": "Gesten-Reaktionszeit Mittel / Median / Min / Max (ms)",
+      "value": {
+        "mittel": 44.5,
+        "median": 50,
+        "min": 15,
+        "max": 67,
+        "messungen": 20
+      }
+    },
+    {
+      "name": "Gesten-Reaktionszeit Rohwerte (ms)",
+      "value": [
+        "right:33",
+        "down:32",
+        "left:15",
+        "up:67",
+        "right:49",
+        "down:32",
+        "left:33",
+        "up:66",
+        "right:34",
+        "down:16",
+        "left:65",
+        "up:65",
+        "right:16",
+        "down:50",
+        "left:50",
+        "up:50",
+        "right:67",
+        "down:50",
+        "left:65",
+        "up:34"
+      ]
+    },
+    {
+      "name": "Trefferquote vier Richtungen",
+      "value": {
+        "versuche": 20,
+        "treffer": 20,
+        "quote": 100,
+        "fehlausloesungen": [],
+        "doppeltGesendet": []
+      }
+    },
+    {
+      "name": "Tipp auf Fläche sendet OK",
+      "value": {
+        "vorher": "heute",
+        "nachher": "haushalt",
+        "tapOk": true
+      }
+    },
+    {
+      "name": "Handy markiert aktiven Bereich",
+      "value": {
+        "active": "Essen",
+        "where": "Am TV: Essen",
+        "preview": "Wochenpack"
+      }
+    },
+    {
+      "name": "TV-Ansichten über Fernbedienung erreichbar",
+      "value": [
+        {
+          "area": "Zug",
+          "path": "/tv/zug",
+          "url": "/tv/zug",
+          "ok": true
+        },
+        {
+          "area": "Kisten",
+          "path": "/tv/kisten",
+          "url": "/tv/kisten",
+          "ok": true
+        },
+        {
+          "area": "Chronik",
+          "path": "/tv/chronik",
+          "url": "/tv/chronik",
+          "ok": true
+        },
+        {
+          "area": "Budget",
+          "path": "/tv/budget",
+          "url": "/tv/budget",
+          "ok": true
+        },
+        {
+          "area": "Heute",
+          "path": "/tv/buehne",
+          "url": "/tv/buehne",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "TV physische Pfeiltasten",
+      "value": {
+        "vorher": "Heute",
+        "nachher": "Haushalt",
+        "pfeilOk": true,
+        "enterOk": true,
+        "stage": "haushalt"
+      }
+    },
+    {
+      "name": "TV Zurück-Taste",
+      "value": {
+        "stage": "heute"
+      }
+    },
+    {
+      "name": "TV 1920x1080 Maße je Ansicht",
+      "value": {
+        "/tv/budget": {
+          "kleinsteTaste": {
+            "text": "Zurück",
+            "w": 142,
+            "h": 56
+          },
+          "unter44": [],
+          "kleinsterText": 28,
+          "scrollH": 1080,
+          "clientH": 1080
+        },
+        "/tv/chronik": {
+          "kleinsteTaste": {
+            "text": "Zur Kistenstaffel",
+            "w": 275,
+            "h": 56
+          },
+          "unter44": [],
+          "kleinsterText": 28,
+          "scrollH": 1080,
+          "clientH": 1080
+        },
+        "/tv/kisten": {
+          "kleinsteTaste": {
+            "text": "Ton aus",
+            "w": 172,
+            "h": 48
+          },
+          "unter44": [],
+          "kleinsterText": 28,
+          "scrollH": 1080,
+          "clientH": 1080
+        },
+        "/tv/uebersicht": {
+          "kleinsteTaste": null,
+          "unter44": [],
+          "kleinsterText": 28,
+          "scrollH": 1080,
+          "clientH": 1080
+        },
+        "/tv/essen": {
+          "kleinsteTaste": {
+            "text": "Koch-Duell",
+            "w": 195,
+            "h": 48
+          },
+          "unter44": [],
+          "kleinsterText": 28,
+          "scrollH": 1080,
+          "clientH": 1080
+        },
+        "/tv/familieparty": {
+          "kleinsteTaste": {
+            "text": "HausBoard",
+            "w": 153,
+            "h": 44
+          },
+          "unter44": [],
+          "kleinsterText": 28,
+          "scrollH": 1080,
+          "clientH": 1080
+        }
+      }
+    },
+    {
+      "name": "TV scrollbare Ansichten 1920",
+      "value": []
+    },
+    {
+      "name": "TV Fokus nach Pfeiltaste",
+      "value": {
+        "tag": "A",
+        "text": "Zurück",
+        "outlineStyle": "solid",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(201, 162, 39)",
+        "rect": {
+          "x": 1730,
+          "y": 26,
+          "w": 142,
+          "h": 56
+        }
+      }
+    },
+    {
+      "name": "TV Scrolltest langer Seiten",
+      "value": {
+        "path": "/tv/rueckblick",
+        "viewport": "1280x720",
+        "selector": "window",
+        "scrollHoehe": 885,
+        "sichtbar": 720,
+        "vorher": 0,
+        "nachPageDown": 165,
+        "nachPageUp": 0
+      }
+    },
+    {
+      "name": "TV läuft Bereich am Handy",
+      "value": {
+        "text": "TV läuftWochenpackPfeile, OK und Bereiche am HandyTV steuern",
+        "cta": "TV steuern",
+        "href": "/fernbedienung",
+        "openedRemote": true
+      }
+    },
+    {
+      "name": "Fernbedienung öffnet sich von selbst",
+      "value": {
+        "schalterVorher": "false",
+        "schalterNachher": "true",
+        "geoeffnet": true
+      }
+    },
+    {
+      "name": "Handy quer 844x390",
+      "value": {
+        "querScroll": false,
+        "breite": 844,
+        "fenster": 844
+      }
+    },
+    {
+      "name": "Konsolenfehler",
+      "value": {
+        "handy": [],
+        "tv": [],
+        "tv401": []
+      }
+    }
+  ],
+  "latencies": [
+    {
+      "dir": "right",
+      "ms": 33
+    },
+    {
+      "dir": "down",
+      "ms": 32
+    },
+    {
+      "dir": "left",
+      "ms": 15
+    },
+    {
+      "dir": "up",
+      "ms": 67
+    },
+    {
+      "dir": "right",
+      "ms": 49
+    },
+    {
+      "dir": "down",
+      "ms": 32
+    },
+    {
+      "dir": "left",
+      "ms": 33
+    },
+    {
+      "dir": "up",
+      "ms": 66
+    },
+    {
+      "dir": "right",
+      "ms": 34
+    },
+    {
+      "dir": "down",
+      "ms": 16
+    },
+    {
+      "dir": "left",
+      "ms": 65
+    },
+    {
+      "dir": "up",
+      "ms": 65
+    },
+    {
+      "dir": "right",
+      "ms": 16
+    },
+    {
+      "dir": "down",
+      "ms": 50
+    },
+    {
+      "dir": "left",
+      "ms": 50
+    },
+    {
+      "dir": "up",
+      "ms": 50
+    },
+    {
+      "dir": "right",
+      "ms": 67
+    },
+    {
+      "dir": "down",
+      "ms": 50
+    },
+    {
+      "dir": "left",
+      "ms": 65
+    },
+    {
+      "dir": "up",
+      "ms": 34
+    }
+  ],
+  "hits": [
+    {
+      "dir": "right",
+      "expected": "Haushalt",
+      "got": "Haushalt",
+      "hit": true,
+      "ms": 33
+    },
+    {
+      "dir": "down",
+      "expected": "Haushalt",
+      "got": "Haushalt",
+      "hit": true,
+      "ms": 32
+    },
+    {
+      "dir": "left",
+      "expected": "Budget",
+      "got": "Budget",
+      "hit": true,
+      "ms": 15
+    },
+    {
+      "dir": "up",
+      "expected": "Budget",
+      "got": "Budget",
+      "hit": true,
+      "ms": 67
+    },
+    {
+      "dir": "right",
+      "expected": "Haushalt",
+      "got": "Haushalt",
+      "hit": true,
+      "ms": 49
+    },
+    {
+      "dir": "down",
+      "expected": "Haushalt",
+      "got": "Haushalt",
+      "hit": true,
+      "ms": 32
+    },
+    {
+      "dir": "left",
+      "expected": "Budget",
+      "got": "Budget",
+      "hit": true,
+      "ms": 33
+    },
+    {
+      "dir": "up",
+      "expected": "Budget",
+      "got": "Budget",
+      "hit": true,
+      "ms": 66
+    },
+    {
+      "dir": "right",
+      "expected": "Haushalt",
+      "got": "Haushalt",
+      "hit": true,
+      "ms": 34
+    },
+    {
+      "dir": "down",
+      "expected": "Haushalt",
+      "got": "Haushalt",
+      "hit": true,
+      "ms": 16
+    },
+    {
+      "dir": "left",
+      "expected": "Budget",
+      "got": "Budget",
+      "hit": true,
+      "ms": 65
+    },
+    {
+      "dir": "up",
+      "expected": "Budget",
+      "got": "Budget",
+      "hit": true,
+      "ms": 65
+    },
+    {
+      "dir": "right",
+      "expected": "Haushalt",
+      "got": "Haushalt",
+      "hit": true,
+      "ms": 16
+    },
+    {
+      "dir": "down",
+      "expected": "Haushalt",
+      "got": "Haushalt",
+      "hit": true,
+      "ms": 50
+    },
+    {
+      "dir": "left",
+      "expected": "Budget",
+      "got": "Budget",
+      "hit": true,
+      "ms": 50
+    },
+    {
+      "dir": "up",
+      "expected": "Budget",
+      "got": "Budget",
+      "hit": true,
+      "ms": 50
+    },
+    {
+      "dir": "right",
+      "expected": "Haushalt",
+      "got": "Haushalt",
+      "hit": true,
+      "ms": 67
+    },
+    {
+      "dir": "down",
+      "expected": "Haushalt",
+      "got": "Haushalt",
+      "hit": true,
+      "ms": 50
+    },
+    {
+      "dir": "left",
+      "expected": "Budget",
+      "got": "Budget",
+      "hit": true,
+      "ms": 65
+    },
+    {
+      "dir": "up",
+      "expected": "Budget",
+      "got": "Budget",
+      "hit": true,
+      "ms": 34
+    }
+  ],
+  "scrollTest": {
+    "path": "/tv/rueckblick",
+    "viewport": "1280x720",
+    "selector": "window",
+    "scrollHoehe": 885,
+    "sichtbar": 720,
+    "vorher": 0,
+    "nachPageDown": 165,
+    "nachPageUp": 0
+  },
+  "phoneMetrics": {
+    "ziele": 30,
+    "kleinsteTaste": {
+      "text": "Start",
+      "w": 77,
+      "h": 56
+    },
+    "unter44": [],
+    "kleinsterText": 18,
+    "unter16": [],
+    "trackHoehe": 176,
+    "querScroll": false
+  },
+  "tvMetrics": {
+    "/tv/budget": {
+      "kleinsteTaste": {
+        "text": "Zurück",
+        "w": 142,
+        "h": 56
+      },
+      "unter44": [],
+      "kleinsterText": 28,
+      "scrollH": 1080,
+      "clientH": 1080
+    },
+    "/tv/chronik": {
+      "kleinsteTaste": {
+        "text": "Zur Kistenstaffel",
+        "w": 275,
+        "h": 56
+      },
+      "unter44": [],
+      "kleinsterText": 28,
+      "scrollH": 1080,
+      "clientH": 1080
+    },
+    "/tv/kisten": {
+      "kleinsteTaste": {
+        "text": "Ton aus",
+        "w": 172,
+        "h": 48
+      },
+      "unter44": [],
+      "kleinsterText": 28,
+      "scrollH": 1080,
+      "clientH": 1080
+    },
+    "/tv/uebersicht": {
+      "kleinsteTaste": null,
+      "unter44": [],
+      "kleinsterText": 28,
+      "scrollH": 1080,
+      "clientH": 1080
+    },
+    "/tv/essen": {
+      "kleinsteTaste": {
+        "text": "Koch-Duell",
+        "w": 195,
+        "h": 48
+      },
+      "unter44": [],
+      "kleinsterText": 28,
+      "scrollH": 1080,
+      "clientH": 1080
+    },
+    "/tv/familieparty": {
+      "kleinsteTaste": {
+        "text": "HausBoard",
+        "w": 153,
+        "h": 44
+      },
+      "unter44": [],
+      "kleinsterText": 28,
+      "scrollH": 1080,
+      "clientH": 1080
+    }
+  }
+}

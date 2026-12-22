@@ -5,11 +5,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   TV_REMOTE_AREAS,
   applyRemoteCommand,
+  areaLabel,
+  isRemoteArea,
   normalizePairCode,
+  type DpadDirection,
   type RemotePoll,
   type RemoteStateView,
   type TvRemoteCommand,
 } from "@/lib/tv/remote";
+import {
+  classifySwipe,
+  classifyTwoFinger,
+  gestureCommand,
+  isDuplicateGesture,
+  type RemoteGesture,
+} from "@/lib/tv/remoteGesture";
+import { TV_AUTO_OPEN_KEY, readAutoOpen, writeAutoOpenValue } from "@/lib/tv/presence";
 import { armAudio, playTone } from "@/lib/sound/tones";
 import type { ZugView } from "@/lib/zug/view";
 
@@ -55,6 +66,17 @@ function Arrow({ dir }: { dir: "up" | "down" | "left" | "right" }) {
   );
 }
 
+type Flash = DpadDirection | "ok" | "back" | null;
+
+/** Wo der TV gerade steht: Bereich, Pause, Aufgabe oder aus. */
+function whereText(stage: string | undefined, focus: string): string {
+  if (stage === "aus") return "TV aus";
+  if (stage === "pause") return "Pause";
+  if (stage === "aufgabe") return "Aufgabe";
+  if (stage && isRemoteArea(stage)) return areaLabel(stage);
+  return isRemoteArea(focus) ? areaLabel(focus) : focus;
+}
+
 function statusText(
   connection: "ok" | "lost",
   preview: RemotePoll["preview"],
@@ -89,14 +111,52 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const [zugConfirm, setZugConfirm] = useState<"start" | "restart" | null>(null);
   const [zugBusy, setZugBusy] = useState(false);
   const [zugError, setZugError] = useState<string | null>(null);
+  const [autoOpen, setAutoOpen] = useState(false);
+  const [flash, setFlash] = useState<Flash>(null);
+  const flashTimer = useRef<number | null>(null);
   const pending = useRef(0);
-  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const lastGesture = useRef<{ key: string; at: number } | null>(null);
+  const track = useRef<{
+    pointers: Map<number, { x: number; y: number }>;
+    start: { x: number; y: number } | null;
+    primaryId: number | null;
+    end: { x: number; y: number } | null;
+    startedAt: number;
+    maxPointers: number;
+  }>({
+    pointers: new Map(),
+    start: null,
+    primaryId: null,
+    end: null,
+    startedAt: 0,
+    maxPointers: 0,
+  });
 
   useEffect(() => {
     armAudio();
+    try {
+      setAutoOpen(readAutoOpen(window.localStorage.getItem(TV_AUTO_OPEN_KEY)));
+    } catch {
+      setAutoOpen(false);
+    }
     const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      if (flashTimer.current) window.clearTimeout(flashTimer.current);
+    };
   }, []);
+
+  const toggleAutoOpen = () => {
+    setAutoOpen((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(TV_AUTO_OPEN_KEY, writeAutoOpenValue(next));
+      } catch {
+        // Kein Speicher: gilt für diese Sitzung.
+      }
+      return next;
+    });
+  };
 
   const refresh = useCallback(async () => {
     try {
@@ -253,20 +313,100 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
     }
   };
 
-  const onSwipeStart = (event: React.PointerEvent) => {
-    swipe.current = { x: event.clientX, y: event.clientY };
-  };
-  const onSwipeEnd = (event: React.PointerEvent) => {
-    const start = swipe.current;
-    swipe.current = null;
-    if (!start || !poll.paired || !poll.allowed) return;
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
-    if (Math.abs(dx) >= Math.abs(dy)) {
-      void send({ kind: "dpad", dir: dx < 0 ? "left" : "right" });
+  const showFlash = useCallback((next: Flash) => {
+    setFlash(next);
+    if (flashTimer.current) window.clearTimeout(flashTimer.current);
+    flashTimer.current = window.setTimeout(() => setFlash(null), 180);
+  }, []);
+
+  const fireGesture = useCallback(
+    (gesture: RemoteGesture) => {
+      if (!poll.paired || !poll.allowed) return;
+      const command = gestureCommand(gesture);
+      const key = gesture.kind === "dpad" ? `dpad:${gesture.dir}` : gesture.kind;
+      const at = Date.now();
+      if (isDuplicateGesture(lastGesture.current, key, at)) return;
+      lastGesture.current = { key, at };
+      showFlash(gesture.kind === "dpad" ? gesture.dir : gesture.kind);
+      void send(command);
+    },
+    [poll.paired, poll.allowed, send, showFlash],
+  );
+
+  const onTrackDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.preventDefault();
+    const el = event.currentTarget;
+    try {
+      el.setPointerCapture(event.pointerId);
+    } catch {
+      // Manche Browser kennen kein Capture: Gesten laufen trotzdem.
+    }
+    const state = track.current;
+    const point = { x: event.clientX, y: event.clientY };
+    if (state.pointers.size === 0) {
+      state.start = point;
+      state.primaryId = event.pointerId;
+      state.end = point;
+      state.startedAt = performance.now();
+      state.maxPointers = 1;
     } else {
-      void send({ kind: "dpad", dir: dy < 0 ? "up" : "down" });
+      state.maxPointers = Math.max(state.maxPointers, state.pointers.size + 1);
+    }
+    state.pointers.set(event.pointerId, point);
+  };
+
+  const onTrackMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const state = track.current;
+    if (!state.pointers.has(event.pointerId)) return;
+    const point = { x: event.clientX, y: event.clientY };
+    state.pointers.set(event.pointerId, point);
+    if (event.pointerId === state.primaryId) state.end = point;
+  };
+
+  const onTrackUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const state = track.current;
+    if (!state.pointers.has(event.pointerId)) return;
+    const point = { x: event.clientX, y: event.clientY };
+    if (event.pointerId === state.primaryId) state.end = point;
+    state.pointers.delete(event.pointerId);
+    if (state.pointers.size > 0) return;
+
+    const start = state.start;
+    const end = state.end ?? point;
+    const duration = performance.now() - state.startedAt;
+    const maxPointers = state.maxPointers;
+    state.start = null;
+    state.primaryId = null;
+    state.end = null;
+    state.maxPointers = 0;
+    if (!start) return;
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const gesture =
+      maxPointers >= 2 ? classifyTwoFinger(dx, dy) : classifySwipe(dx, dy, duration);
+    if (gesture) fireGesture(gesture);
+  };
+
+  const onTrackCancel = () => {
+    track.current.pointers.clear();
+    track.current.start = null;
+    track.current.primaryId = null;
+    track.current.end = null;
+    track.current.maxPointers = 0;
+  };
+
+  const onTrackKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      const dir = event.key.slice(5).toLowerCase() as DpadDirection;
+      fireGesture({ kind: "dpad", dir });
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      fireGesture({ kind: "ok" });
+    } else if (event.key === "Escape" || event.key === "Backspace") {
+      event.preventDefault();
+      fireGesture({ kind: "back" });
     }
   };
 
@@ -274,6 +414,9 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const status = statusText(connection, preview, poll.allowed, poll.paired);
   const online = connection === "ok" && Boolean(preview?.online);
   const focus = state?.focus ?? "heute";
+  const previewArea = preview?.stage && isRemoteArea(preview.stage) ? preview.stage : null;
+  const activeArea = previewArea ?? focus;
+  const where = whereText(preview?.stage, focus);
   const paused = state?.paused ?? preview?.paused ?? false;
   const screenOn = state?.screenOn ?? preview?.screenOn ?? true;
   const volume = state?.volume ?? preview?.volume ?? 6;
@@ -354,15 +497,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         </section>
       ) : (
         <>
-          <section
-            className="tvr__preview"
-            aria-label="Was der TV zeigt"
-            onPointerDown={onSwipeStart}
-            onPointerUp={onSwipeEnd}
-            onPointerCancel={() => {
-              swipe.current = null;
-            }}
-          >
+          <section className="tvr__preview" aria-label="Was der TV zeigt">
             <p className="tvr__kicker">Am TV</p>
             {preview ? (
               <>
@@ -386,15 +521,42 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
             ) : null}
           </section>
 
-          <section
-            className="tvr__pad"
-            aria-label="Steuerkreuz"
-            onPointerDown={onSwipeStart}
-            onPointerUp={onSwipeEnd}
-            onPointerCancel={() => {
-              swipe.current = null;
-            }}
-          >
+          <section className="tvr__trackbed" aria-label="Touch-Fläche">
+            <div className="tvr__trackhead">
+              <h2 className="tvr__kicker">Fläche</h2>
+              <p className="tvr__where" aria-live="polite">
+                Am TV: {where}
+              </p>
+            </div>
+            <div
+              className={flash ? `tvr__track is-${flash}` : "tvr__track"}
+              role="application"
+              tabIndex={0}
+              aria-label="Touch-Fläche: wischen für Pfeile, tippen für OK, zwei Finger nach unten für Zurück"
+              onPointerDown={onTrackDown}
+              onPointerMove={onTrackMove}
+              onPointerUp={onTrackUp}
+              onPointerCancel={onTrackCancel}
+              onLostPointerCapture={onTrackCancel}
+              onContextMenu={(event) => event.preventDefault()}
+              onKeyDown={onTrackKey}
+            >
+              <span className="tvr__trackring" aria-hidden />
+              <Arrow dir="up" />
+              <span className="tvr__trackmid" aria-hidden />
+              <span className={flash ? `tvr__flash is-${flash}` : "tvr__flash"} aria-hidden>
+                {flash === "ok" ? (
+                  "OK"
+                ) : flash === "back" ? (
+                  "Zurück"
+                ) : flash ? (
+                  <Arrow dir={flash} />
+                ) : null}
+              </span>
+            </div>
+          </section>
+
+          <section className="tvr__pad" aria-label="Steuerkreuz">
             <div className="tvr__padgrid">
               <button
                 type="button"
@@ -459,13 +621,14 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
             <h2 className="tvr__kicker">Bereiche</h2>
             <div className="tvr__grid">
               {TV_REMOTE_AREAS.map((area) => {
-                const active = focus === area.id || preview?.stage === area.id;
+                const active = activeArea === area.id;
                 return (
                   <button
                     key={area.id}
                     type="button"
                     className={active ? "tvr__area is-active" : "tvr__area"}
-                    aria-pressed={focus === area.id}
+                    aria-pressed={active}
+                    data-active={active ? "true" : undefined}
                     onClick={() => void send({ kind: "area", area: area.id })}
                   >
                     {area.label}
@@ -620,6 +783,19 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
               {commandError}
             </p>
           ) : null}
+
+          <section className="tvr__prefs" aria-label="Fernbedienung">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoOpen}
+              className={autoOpen ? "tvr__switch is-on" : "tvr__switch"}
+              onClick={toggleAutoOpen}
+            >
+              <span className="tvr__switchlabel">Öffnen, wenn der TV läuft</span>
+              <span className="tvr__switchstate">{autoOpen ? "An" : "Aus"}</span>
+            </button>
+          </section>
 
           {initial.isAdmin ? (
             <section className="tvr__admin" aria-label="Gaststeuerung">

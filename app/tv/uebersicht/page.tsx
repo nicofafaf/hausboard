@@ -1,4 +1,5 @@
 import TvUebersicht, { type UebersichtAufgabe, type UebersichtDaten } from "@/components/tv/TvUebersicht";
+import TvPagePresence from "@/components/tv/TvPagePresence";
 import Welcome from "@/components/ui/Welcome";
 import { getTvPageViewer } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -144,5 +145,10 @@ export default async function TvUebersichtPage() {
   };
 
   const state = readTvKachel();
-  return <TvUebersicht daten={daten} initial={state.kachel} />;
+  return (
+    <>
+      <TvPagePresence stage="uebersicht" title="Übersicht" hint="Alles auf einem Bild" />
+      <TvUebersicht daten={daten} initial={state.kachel} />
+    </>
+  );
 }

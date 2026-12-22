@@ -48,6 +48,9 @@ describe("Fernbedienung: Bereiche", () => {
       "essen",
       "spiele",
       "zug",
+      "kisten",
+      "chronik",
+      "budget",
     ]);
     for (const area of TV_REMOTE_AREAS) expect(isRemoteArea(area.id)).toBe(true);
     expect(isRemoteArea("gruppenfotos")).toBe(false);
@@ -168,8 +171,9 @@ describe("Befehle", () => {
   it("bewegt die Auswahl wie am Fire-TV-Remote und läuft an den Enden um", () => {
     expect(moveFocus("heute", "right")).toBe("haushalt");
     expect(moveFocus("spiele", "right")).toBe("zug");
-    expect(moveFocus("zug", "right")).toBe("heute");
-    expect(moveFocus("heute", "left")).toBe("zug");
+    expect(moveFocus("zug", "right")).toBe("kisten");
+    expect(moveFocus("budget", "right")).toBe("heute");
+    expect(moveFocus("heute", "left")).toBe("budget");
     expect(moveFocus("haushalt", "down")).toBe("haus");
     expect(moveFocus("haushalt", "up")).toBe("heute");
   });

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ChronikTv from "@/components/chronik/ChronikTv";
+import TvPagePresence from "@/components/tv/TvPagePresence";
 import Welcome from "@/components/ui/Welcome";
 import { getTvPageViewer } from "@/lib/auth";
 import { loadChronik } from "@/lib/mythic/chronik";
@@ -14,5 +15,10 @@ export default async function TvChronikPage() {
   if (!viewer) return <Welcome message={null} tv />;
 
   const entries = await loadChronik(12);
-  return <ChronikTv initial={entries} />;
+  return (
+    <>
+      <TvPagePresence stage="chronik" title="Hauschronik" hint="Mythic am TV" />
+      <ChronikTv initial={entries} />
+    </>
+  );
 }

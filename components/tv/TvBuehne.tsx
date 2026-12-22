@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { TV_STAGE_LABEL, type TvStage } from "@/lib/tv/buehne";
+import { TV_STAGE_LABEL, tvStagePath, type TvStage } from "@/lib/tv/buehne";
 import { TV_REMOTE_AREAS, tvOnline } from "@/lib/tv/remote";
 import { armAudio, playTone } from "@/lib/sound/tones";
 
@@ -134,10 +134,11 @@ export default function TvBuehne({
     [],
   );
 
-  // „Übersicht“ und „Wochenzug“ sind eigene Seiten: die Bühne gibt den Bildschirm ab.
+  // „Übersicht“, „Wochenzug“, Kisten, Chronik und Budget sind eigene Seiten:
+  // die Bühne gibt den Bildschirm ab.
   useEffect(() => {
-    if (stage === "uebersicht") router.push("/tv/uebersicht");
-    else if (stage === "zug") router.push("/tv/zug");
+    const target = tvStagePath(stage);
+    if (target !== "/tv/buehne") router.push(target);
   }, [stage, router]);
 
   useEffect(() => {
@@ -219,6 +220,45 @@ export default function TvBuehne({
       clearInterval(id);
     };
   }, [sound]);
+
+  // Physische Pfeiltasten am TV: bewegen die Auswahl im Dock, OK öffnet den
+  // Bereich, Zurück führt zu Heute. Die Antwort kommt über den normalen Poll.
+  useEffect(() => {
+    const sendKey = (command: Record<string, unknown>) => {
+      void fetch("/api/tv/key", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ command }),
+        cache: "no-store",
+      }).catch(() => undefined);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.tagName === "SELECT" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+      let command: Record<string, unknown> | null = null;
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        command = { kind: "dpad", dir: "right" };
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        command = { kind: "dpad", dir: "left" };
+      } else if (event.key === "Enter" || event.key === " ") {
+        command = { kind: "ok" };
+      } else if (event.key === "Escape" || event.key === "Backspace") {
+        command = { kind: "back" };
+      }
+      if (!command) return;
+      event.preventDefault();
+      sendKey(command);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     const id = setInterval(() => router.refresh(), REFRESH_MS);

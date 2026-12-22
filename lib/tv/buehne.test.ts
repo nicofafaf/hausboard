@@ -4,14 +4,16 @@ import {
   TV_STAGE_TTL_MS,
   isTvCounts,
   isTvStage,
+  tvStageForPath,
   tvStageFresh,
+  tvStagePath,
   tvStageState,
 } from "./buehne";
 
 const NOW = Date.UTC(2026, 11, 12, 18, 0, 0);
 
 describe("TV-Bühne", () => {
-  it("kennt genau die neun Zustände der Bühne", () => {
+  it("kennt genau die zwölf Zustände der Bühne", () => {
     expect(TV_STAGES).toEqual([
       "uebersicht",
       "heute",
@@ -22,10 +24,24 @@ describe("TV-Bühne", () => {
       "haus",
       "muell",
       "zug",
+      "kisten",
+      "chronik",
+      "budget",
     ]);
     for (const stage of TV_STAGES) expect(isTvStage(stage)).toBe(true);
     expect(isTvStage("film")).toBe(false);
     expect(isTvStage(null)).toBe(false);
+  });
+
+  it("führt jeden Bereich zu seiner TV-Seite und wieder zurück", () => {
+    expect(tvStagePath("heute")).toBe("/tv/buehne");
+    expect(tvStagePath("uebersicht")).toBe("/tv/uebersicht");
+    expect(tvStagePath("zug")).toBe("/tv/zug");
+    expect(tvStagePath("kisten")).toBe("/tv/kisten");
+    expect(tvStagePath("chronik")).toBe("/tv/chronik");
+    expect(tvStagePath("budget")).toBe("/tv/budget");
+    expect(tvStageForPath("/tv/chronik")).toBe("chronik");
+    expect(tvStageForPath("/tv/buehne")).toBeNull();
   });
 
   it("verfällt nach 30 Minuten", () => {

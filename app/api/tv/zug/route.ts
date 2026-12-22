@@ -1,5 +1,5 @@
 import { isHousehold } from "@/lib/access";
-import { getViewer } from "@/lib/auth";
+import { getTvPageViewer, getViewer } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import { loadZugView, startZugDraw } from "@/lib/zug/server";
 import { setTvStage } from "@/lib/tv/buehne";
@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 
 /** Der TV und das Handy lesen den gültigen Zug dieser Woche. */
 export async function GET() {
-  const viewer = await getViewer();
+  // Der TV liest mit seinem eigenen Geräte-Cookie, das Handy mit der Sitzung.
+  const viewer = (await getViewer()) ?? (await getTvPageViewer());
   if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
   const view = await loadZugView(todayKey());
   return Response.json({ view }, { headers: { "Cache-Control": "no-store" } });

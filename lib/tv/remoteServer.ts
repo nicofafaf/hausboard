@@ -255,35 +255,7 @@ export async function executeRemoteCommand(
   const result = applyRemoteCommand(current.state, command);
   const at = new Date(now);
   const controllerName = identity.name.slice(0, 60);
-
-  await prisma.tvRemoteState.upsert({
-    where: { id: TV_REMOTE_STATE_ID },
-    create: {
-      id: TV_REMOTE_STATE_ID,
-      seq: result.state.seq,
-      focus: result.state.focus,
-      volume: result.state.volume,
-      paused: result.state.paused,
-      screenOn: result.state.screenOn,
-      taskId: result.state.taskId,
-      taskTitle: result.state.taskTitle,
-      taskMeta: result.state.taskMeta,
-      controllerName,
-      controllerAt: at,
-    },
-    update: {
-      seq: result.state.seq,
-      focus: result.state.focus,
-      volume: result.state.volume,
-      paused: result.state.paused,
-      screenOn: result.state.screenOn,
-      taskId: result.state.taskId,
-      taskTitle: result.state.taskTitle,
-      taskMeta: result.state.taskMeta,
-      controllerName,
-      controllerAt: at,
-    },
-  });
+  await writeRemoteState(result.state, controllerName, at);
 
   if (result.stage) {
     // Dieselbe TvStage wie bei den bisherigen Knöpfen: Der TV liest sie
@@ -296,6 +268,46 @@ export async function executeRemoteCommand(
     .catch(() => undefined);
 
   return { ok: true, state: stateView(result.state), controllerName };
+}
+
+/** Schreibt einen Fernbedienungs-Zustand; eine Zeile je Haushalt. */
+async function writeRemoteState(
+  state: TvRemoteState,
+  controllerName: string | null,
+  at: Date,
+): Promise<void> {
+  const data = {
+    seq: state.seq,
+    focus: state.focus,
+    volume: state.volume,
+    paused: state.paused,
+    screenOn: state.screenOn,
+    taskId: state.taskId,
+    taskTitle: state.taskTitle,
+    taskMeta: state.taskMeta,
+    controllerName,
+    controllerAt: controllerName ? at : null,
+  };
+  await prisma.tvRemoteState.upsert({
+    where: { id: TV_REMOTE_STATE_ID },
+    create: { id: TV_REMOTE_STATE_ID, ...data },
+    update: data,
+  });
+}
+
+/**
+ * Physische Pfeiltasten direkt am TV: derselbe Zustand wie über die
+ * Fernbedienung, aber ohne „wer steuert“ – der TV bedient sich selbst.
+ */
+export async function executeLocalTvCommand(
+  command: TvRemoteCommand,
+  now: number = Date.now(),
+): Promise<RemoteStateView> {
+  const current = await readRemoteState();
+  const result = applyRemoteCommand(current.state, command);
+  await writeRemoteState(result.state, null, new Date(now));
+  if (result.stage) await setTvStage(result.stage, null);
+  return stateView(result.state);
 }
 
 // --- Was der TV meldet ------------------------------------------------------

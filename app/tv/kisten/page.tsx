@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import KistenStaffelTv from "@/components/kisten/KistenStaffelTv";
+import TvPagePresence from "@/components/tv/TvPagePresence";
 import Welcome from "@/components/ui/Welcome";
 import { getTvPageViewer } from "@/lib/auth";
 import { loadKistenOverview } from "@/lib/kisten/store";
@@ -18,5 +19,10 @@ export default async function TvKistenPage() {
   const overview = await loadKistenOverview();
   const sound = viewer.kind === "family" ? effectiveSound(viewer.soundOn, viewer.role) : false;
 
-  return <KistenStaffelTv initial={overview} soundEnabled={sound} />;
+  return (
+    <>
+      <TvPagePresence stage="kisten" title="Kistenstaffel" hint="Talerkisten und Schlüssel" />
+      <KistenStaffelTv initial={overview} soundEnabled={sound} />
+    </>
+  );
 }

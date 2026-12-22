@@ -488,9 +488,11 @@ body:has(.tvr) {
     grid-template-areas:
       "head head"
       "preview areas"
+      "track areas"
       "pad areas"
       "pad tasks"
       "pad transport"
+      "pad prefs"
       "pad admin";
     align-items: start;
     gap: 12px 16px;
@@ -505,6 +507,18 @@ body:has(.tvr) {
   .tvr__preview {
     grid-area: preview;
     min-height: 0;
+  }
+
+  .tvr__trackbed {
+    grid-area: track;
+  }
+
+  .tvr__track {
+    height: 132px;
+  }
+
+  .tvr__prefs {
+    grid-area: prefs;
   }
 
   .tvr__pad {
@@ -579,4 +593,123 @@ body:has(.tvr) {
 .tvr__zugconfirm {
   display: grid;
   gap: 10px;
+}
+
+/* --- Touch-Fläche und Einstellungen ------------------------------------- */
+
+.tvr__trackbed,
+.tvr__prefs {
+  display: grid;
+  gap: 8px;
+}
+
+.tvr__trackhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tvr__where {
+  margin: 0;
+  color: var(--tvr-muted);
+  font-size: 18px;
+  line-height: 1.2;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.tvr__track {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 176px;
+  border: 1px solid rgba(201, 162, 39, 0.42);
+  border-radius: 20px;
+  background: #11151a;
+  color: rgba(242, 239, 233, 0.26);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.tvr__track > svg {
+  position: absolute;
+  top: 12px;
+}
+
+.tvr__trackring {
+  position: absolute;
+  inset: 18px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+.tvr__trackmid {
+  width: 64px;
+  height: 64px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 50%;
+  background: rgba(201, 162, 39, 0.08);
+  transition: transform 120ms ease, background 160ms ease;
+}
+
+.tvr__track.is-up,
+.tvr__track.is-down,
+.tvr__track.is-left,
+.tvr__track.is-right,
+.tvr__track.is-ok,
+.tvr__track.is-back {
+  border-color: var(--tvr-brass);
+  background: rgba(201, 162, 39, 0.14);
+}
+
+.tvr__track.is-ok .tvr__trackmid,
+.tvr__track.is-back .tvr__trackmid {
+  transform: scale(0.92);
+  background: rgba(201, 162, 39, 0.32);
+}
+
+.tvr__flash {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--tvr-brass);
+  color: #171207;
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 700;
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.tvr__flash > * {
+  display: block;
+}
+
+.tvr__track[class*=" is-"] .tvr__flash {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.tvr__prefs {
+  margin-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvr__track,
+  .tvr__trackmid,
+  .tvr__flash {
+    transition: none;
+  }
 }

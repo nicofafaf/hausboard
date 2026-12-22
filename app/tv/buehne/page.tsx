@@ -196,6 +196,10 @@ export default async function TvBuehnePage() {
         </div>
       </Stage>
     ),
+    // Diese Bereiche haben eigene Seiten; die Bühne gibt sofort dorthin ab.
+    kisten: <Stage kicker="Kisten" hint={null}>{null}</Stage>,
+    chronik: <Stage kicker="Chronik" hint={null}>{null}</Stage>,
+    budget: <Stage kicker="Budget" hint={null}>{null}</Stage>,
   };
 
   const labels: Record<TvStage, { title: string; hint: string }> = {
@@ -211,6 +215,9 @@ export default async function TvBuehnePage() {
     haus: { title: "Haus", hint: hausHint },
     muell: { title: muellTitle, hint: muellHint },
     zug: { title: "Wochenzug", hint: "Start am Handy unter Zug" },
+    kisten: { title: "Kistenstaffel", hint: "Kisten am TV" },
+    chronik: { title: "Hauschronik", hint: "Chronik am TV" },
+    budget: { title: "Budget", hint: "Budget am TV" },
   };
 
   const sound = viewer.kind === "family" ? effectiveSound(viewer.soundOn, viewer.role) : false;

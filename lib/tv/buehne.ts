@@ -17,6 +17,9 @@ export const TV_STAGES = [
   "haus",
   "muell",
   "zug",
+  "kisten",
+  "chronik",
+  "budget",
 ] as const;
 export type TvStage = (typeof TV_STAGES)[number];
 
@@ -36,7 +39,46 @@ export const TV_STAGE_LABEL: Record<TvStage, string> = {
   haus: "Haus",
   muell: "Müll",
   zug: "Wochenzug",
+  kisten: "Kisten",
+  chronik: "Chronik",
+  budget: "Budget",
 };
+
+/** Eigene TV-Seite je Bereich; alle übrigen laufen auf der Bühne. */
+export function tvStagePath(stage: TvStage): string {
+  switch (stage) {
+    case "uebersicht":
+      return "/tv/uebersicht";
+    case "zug":
+      return "/tv/zug";
+    case "kisten":
+      return "/tv/kisten";
+    case "chronik":
+      return "/tv/chronik";
+    case "budget":
+      return "/tv/budget";
+    default:
+      return "/tv/buehne";
+  }
+}
+
+/** Welcher Bereich gehört zu dieser TV-Seite? Sonst null. */
+export function tvStageForPath(pathname: string): TvStage | null {
+  switch (pathname) {
+    case "/tv/uebersicht":
+      return "uebersicht";
+    case "/tv/zug":
+      return "zug";
+    case "/tv/kisten":
+      return "kisten";
+    case "/tv/chronik":
+      return "chronik";
+    case "/tv/budget":
+      return "budget";
+    default:
+      return null;
+  }
+}
 
 export function isTvStage(value: unknown): value is TvStage {
   return typeof value === "string" && (TV_STAGES as readonly string[]).includes(value);

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import AreaSwipe from "@/components/shell/AreaSwipe";
 import BottomNav from "@/components/shell/BottomNav";
 import DesktopRail from "@/components/shell/DesktopRail";
+import TvLiveBanner from "@/components/tv/TvLiveBanner";
 import GuestHome from "@/components/guest/GuestHome";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
@@ -70,6 +71,8 @@ export default async function TodayStartPage() {
             <span>TV</span>
           </Link>
         </header>
+
+        <TvLiveBanner autoOpen />
 
         <section className="home__focus" aria-labelledby="home-hero">
           <Link className="home__hero" href={hero.href}>

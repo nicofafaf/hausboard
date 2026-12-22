@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { armAudio, playTone } from "@/lib/sound/tones";
+import { isTvStage, tvStagePath } from "@/lib/tv/buehne";
 import type { ZugView } from "@/lib/zug/view";
 import "./zug-tv.css";
 
@@ -249,7 +250,7 @@ export default function TvZug({
         if (!alive) return;
         if (data.stage === "zug") wasZug = true;
         else if (wasZug) {
-          router.push("/tv/buehne");
+          router.push(isTvStage(data.stage) ? tvStagePath(data.stage) : "/tv/buehne");
           return;
         }
         const seq = typeof data.remote?.seq === "number" ? data.remote.seq : null;

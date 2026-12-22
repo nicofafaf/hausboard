@@ -1,0 +1,79 @@
+/**
+ * TV-Präsenz fürs Handy: Läuft der TV, erscheint oben „TV läuft“ mit der
+ * nächsten Aktion. Alles reine Regeln; die Anzeige kommt aus dem, was der TV
+ * ohnehin über /api/tv/remote/report meldet.
+ */
+import { TV_REMOTE_AREAS, type TvRemoteArea } from "./remote";
+
+export interface TvPresence {
+  active: boolean;
+  stage: string;
+  title: string;
+  hint: string;
+  paused: boolean;
+  screenOn: boolean;
+  area: TvRemoteArea | null;
+}
+
+export interface TvNextAction {
+  key: "weiter" | "zug" | "an" | "steuern";
+  label: string;
+  hint: string;
+  href: string;
+}
+
+const AREA_IDS = new Set<string>(TV_REMOTE_AREAS.map((area) => area.id));
+
+export function areaForStage(stage: string | null | undefined): TvRemoteArea | null {
+  if (!stage) return null;
+  return AREA_IDS.has(stage) ? (stage as TvRemoteArea) : null;
+}
+
+/** Welche eine Sache das Handy als Nächstes anbietet. */
+export function tvNextAction(view: {
+  active: boolean;
+  stage: string;
+  paused: boolean;
+  screenOn: boolean;
+}): TvNextAction | null {
+  if (!view.active) return null;
+  const href = "/fernbedienung";
+  if (!view.screenOn) {
+    return { key: "an", label: "TV an", hint: "Bildschirm wecken", href };
+  }
+  if (view.paused) {
+    return { key: "weiter", label: "Weiter schauen", hint: "Pause beenden", href };
+  }
+  if (view.stage === "zug") {
+    return { key: "zug", label: "Wochenzug", hint: "Zug am TV ansehen oder starten", href };
+  }
+  return { key: "steuern", label: "TV steuern", hint: "Pfeile, OK und Bereiche am Handy", href };
+}
+
+export const TV_AUTO_OPEN_KEY = "hausboard.tv.autoOpen";
+
+/** Schalter merkt sich nur „an“ oder „aus“; alles andere ist aus. */
+export function readAutoOpen(raw: string | null | undefined): boolean {
+  return raw === "1";
+}
+
+export function writeAutoOpenValue(enabled: boolean): string {
+  return enabled ? "1" : "0";
+}
+
+/**
+ * Öffnet sich die Fernbedienung beim Öffnen der App von selbst?
+ * Nur wenn der TV läuft, der Wunsch an ist, wir nicht schon dort sind und
+ * in dieser Sitzung noch nicht automatisch geöffnet wurde.
+ */
+export function shouldAutoOpen(input: {
+  active: boolean;
+  enabled: boolean;
+  pathname: string;
+  alreadyOpened: boolean;
+}): boolean {
+  if (!input.active || !input.enabled || input.alreadyOpened) return false;
+  return input.pathname !== "/fernbedienung";
+}
+
+export const TV_AUTO_OPEN_SESSION_KEY = "hausboard.tv.autoOpenDone";
