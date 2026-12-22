@@ -155,7 +155,7 @@ describe("Haus-Ansicht", () => {
     const view = buildHouseView(snapshot(), "nico");
     const kueche = findHouseRoom(view, "kueche");
 
-    expect(kueche).toMatchObject({ taskCount: 2, openCount: 2, doneCount: 0, pointsOpen: 15 });
+    expect(kueche).toMatchObject({ taskCount: 2, openCount: 2, doneCount: 0, pointsOpen: 16 });
     expect(kueche?.tone).toBe("open");
 
     const overdue = buildHouseView(
@@ -204,9 +204,9 @@ describe("Haus-Ansicht", () => {
 
   it("summiert offene Punkte über alle Stockwerke", () => {
     const view = buildHouseView(snapshot(), "nico");
-    // Küche (2) + privates Bad (1) + Garten (1).
+    // Küche (2: Tag 1 + Woche 15) + privates Bad (1: Tag 1) + Garten (1: 5 Punkte).
     expect(view.openCount).toBe(4);
-    expect(view.pointsOpen).toBe(20);
+    expect(view.pointsOpen).toBe(22);
     expect(view.floors.find((floor) => floor.floor === "1")?.openCount).toBe(3);
     expect(view.floors.find((floor) => floor.floor === "2")?.openCount).toBe(1);
   });

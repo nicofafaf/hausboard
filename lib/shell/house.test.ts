@@ -123,8 +123,8 @@ describe("Haushalt-Zusammenfassung", () => {
     const summary = summarizeHouseTasks(tasks, DAY);
     expect(summary.total).toBe(4);
     expect(summary.open).toBe(4);
-    // Tagesaufgaben bringen keine Punkte, die Wochenaufgabe 15 und die Hecke 5.
-    expect(summary.openPoints).toBe(20);
+    // Tagesaufgaben bringen je 1 Punkt, die Wochenaufgabe 15 und die Hecke 5.
+    expect(summary.openPoints).toBe(22);
     expect(summary.people.length).toBeGreaterThan(0);
     expect(summary.people.reduce((sum, entry) => sum + entry.open, 0)).toBe(4);
   });

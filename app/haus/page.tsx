@@ -6,6 +6,7 @@ import { todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildHouseView, isKnownFloor } from "@/lib/haushalt/house";
 import { groupOpenTasks } from "@/lib/haushalt/fairness";
+import { deviceRotationForWeek } from "@/lib/haushalt/deviceRotation";
 import { buildWahrheit } from "@/lib/haushalt/wahrheit";
 import { residents } from "@/lib/haushalt/residents";
 import { loadSnapshot, settlePendingCompletions } from "@/lib/repo";
@@ -58,6 +59,7 @@ export default async function HousePage({
     photo: person.photo ?? null,
   }));
   const sound = effectiveSound(viewer.soundOn, viewer.role);
+  const deviceRotation = deviceRotationForWeek(dayKey);
   const house = buildHouseView(snapshot, canWork ? viewer.personId : "");
   const activeFloor =
     params.stock && isKnownFloor(params.stock)
@@ -128,6 +130,7 @@ export default async function HousePage({
             rank,
           }))}
           sentence={wahrheit.sentence}
+          deviceRotation={deviceRotation}
           canWork={canWork}
           sound={sound}
           floors={house.floors}

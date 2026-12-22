@@ -13,6 +13,7 @@ import {
   type CatalogRhythm,
 } from "../lib/catalog";
 import { generateCode, hashCode } from "../lib/codes";
+import { rulePoints } from "../lib/pointsRules";
 
 const prisma = new PrismaClient();
 
@@ -82,7 +83,7 @@ async function main() {
       scope: task.scope === "private" ? "PRIVATE" : "SHARED",
       title: task.title,
       details: task.details ?? null,
-      points: task.points,
+      points: rulePoints(task.scope, task.rhythm.type, task.points),
       mandatory: task.mandatory ?? true,
       sortOrder: index,
       ...rhythmColumns(task.rhythm),

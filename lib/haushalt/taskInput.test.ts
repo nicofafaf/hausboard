@@ -67,15 +67,18 @@ describe("Aufgabenformular", () => {
     if (result.ok) expect(result.value.rhythm).toEqual({ type: "once", dueOn: "2026-12-24" });
   });
 
-  it("setzt Punkte bei täglichen und privaten Aufgaben auf 0", () => {
+  it("setzt Punkte nach Regel: täglich 1, privat 2", () => {
     const daily = parseTaskForm({ ...base, rhythm: "daily", points: "25" }, areas, people);
-    expect(daily.ok && daily.value.points).toBe(0);
+    expect(daily.ok && daily.value.points).toBe(1);
     const privat = parseTaskForm(
       { ...base, scope: "PRIVATE", ownerIds: ["selina"], points: "25" },
       areas,
       people,
     );
-    expect(privat.ok && privat.value.points).toBe(0);
+    expect(privat.ok && privat.value.points).toBe(2);
+    const shared = parseTaskForm({ ...base, points: "3" }, areas, people);
+    expect(shared.ok && shared.value.points).toBe(3);
+    expect(privat.ok && shared.ok && privat.value.points < shared.value.points).toBe(true);
   });
 
   it("weist unbekannte Bereiche, Rhythmen und Punkte ab", () => {

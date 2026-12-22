@@ -24,6 +24,11 @@ export interface WeekTvView {
   }[];
   totalOpen: number;
   totalDone: number;
+  deviceRotation: {
+    weekNumber: number;
+    entries: { dutyId: string; dutyName: string; personName: string }[];
+    free: string;
+  };
   waste: { date: string; day: string; label: string }[];
   balance: {
     message: string;
@@ -97,6 +102,18 @@ export default function WeekTv({ view }: { view: WeekTvView }) {
                 </li>
               ))}
             </ol>
+            <ul className="wtv__devices" aria-label="Geräte-Rotation">
+              {view.deviceRotation.entries.map((entry) => (
+                <li key={entry.dutyId}>
+                  <span className="wtv__devduty">{entry.dutyName}</span>
+                  <span className="wtv__devperson">{entry.personName}</span>
+                </li>
+              ))}
+              <li>
+                <span className="wtv__devduty">Frei</span>
+                <span className="wtv__devperson">{view.deviceRotation.free}</span>
+              </li>
+            </ul>
             <p className="wtv__meal">Essen diese Woche: {view.meal}</p>
           </>
         ) : null}

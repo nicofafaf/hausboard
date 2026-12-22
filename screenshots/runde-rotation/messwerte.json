@@ -1,0 +1,146 @@
+{
+  "haus390": {
+    "text": "Geräte-Rotation KW 52 · 3-Wochen-Takt SPÜLMASCHINE Nico WASCHMASCHINE Selina FREI Lukas",
+    "kleinsterText": 16,
+    "unter28": [
+      {
+        "text": "Geräte-Rotation",
+        "size": 18
+      },
+      {
+        "text": "KW 52 · 3-Wochen-Takt",
+        "size": 16
+      },
+      {
+        "text": "Spülmaschine",
+        "size": 16
+      },
+      {
+        "text": "Nico",
+        "size": 18
+      },
+      {
+        "text": "Waschmaschine",
+        "size": 16
+      },
+      {
+        "text": "Selina",
+        "size": 18
+      },
+      {
+        "text": "Frei",
+        "size": 16
+      },
+      {
+        "text": "Lukas",
+        "size": 18
+      }
+    ],
+    "ziele": 0,
+    "kleinsteZielhoehe": null,
+    "doc": {
+      "scrollWidth": 390,
+      "innerWidth": 390
+    }
+  },
+  "woche390": {
+    "text": "Geräte-Rotation KW 52 · 3-Wochen-Takt SPÜLMASCHINE Nico WASCHMASCHINE Selina FREI Lukas",
+    "kleinsterText": 16,
+    "unter28": [
+      {
+        "text": "Geräte-Rotation",
+        "size": 18
+      },
+      {
+        "text": "KW 52 · 3-Wochen-Takt",
+        "size": 16
+      },
+      {
+        "text": "Spülmaschine",
+        "size": 16
+      },
+      {
+        "text": "Nico",
+        "size": 18
+      },
+      {
+        "text": "Waschmaschine",
+        "size": 16
+      },
+      {
+        "text": "Selina",
+        "size": 18
+      },
+      {
+        "text": "Frei",
+        "size": 16
+      },
+      {
+        "text": "Lukas",
+        "size": 18
+      }
+    ],
+    "ziele": 0,
+    "kleinsteZielhoehe": null,
+    "doc": {
+      "scrollWidth": 390,
+      "innerWidth": 390
+    }
+  },
+  "haus1920": {
+    "text": "Geräte-Rotation KW 52 · 3-Wochen-Takt SPÜLMASCHINE Nico WASCHMASCHINE Selina FREI Lukas",
+    "kleinsterText": 28,
+    "unter28": [],
+    "ziele": 0,
+    "kleinsteZielhoehe": null,
+    "doc": {
+      "scrollX": false,
+      "scrollY": false,
+      "docHeight": 1080,
+      "innerHeight": 1080,
+      "mainScroll": true,
+      "mainHeight": {
+        "scroll": 2220,
+        "client": 906
+      }
+    }
+  },
+  "wocheTv1920": {
+    "rotation": {
+      "text": "Spülmaschine Nico Waschmaschine Selina Frei Lukas",
+      "kleinsterText": 28,
+      "unter28": [],
+      "ziele": 0,
+      "kleinsteZielhoehe": null
+    },
+    "tvText": {
+      "kleinsterText": 28,
+      "unter28": []
+    },
+    "doc": {
+      "scrollX": false,
+      "scrollY": false,
+      "docHeight": 1080,
+      "innerHeight": 1080,
+      "stageScroll": false
+    }
+  },
+  "tvPages": {
+    "page1": {
+      "stageScroll": false,
+      "docScroll": false
+    },
+    "page2": {
+      "stageScroll": false,
+      "docScroll": false
+    },
+    "page3": {
+      "stageScroll": false,
+      "docScroll": false
+    },
+    "page4": {
+      "stageScroll": false,
+      "docScroll": false
+    }
+  }
+}

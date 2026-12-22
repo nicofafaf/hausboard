@@ -1,59 +1,80 @@
-# Messwerte Runde „Kaputte Stellen und Zahlenabgleich“
+# Messwerte Runde „Private Punkte und feste Geräte-Rotation“
 
 Datum: 22.12.2026
-Basis: `origin/freebuff/a4705c8bb083f1d747c9adb7` (Commit `994a5c4`)
-Gemessen mit Playwright (390×844, 2×) als angemeldeter Nico (`ADMIN`).
+Basis: `origin/freebuff/35a8464235276bd1605fe788` (TV-Fernbedienung), gemergt mit
+`origin/freebuff/c4ca4a130fccfe3ce7a132c6` (kaputte Stellen).
+Gemessen mit Playwright (Chromium Headless Shell) auf dem eigenen Branch mit
+lokaler Postgres-Datenbank (Port 5435) und Seed, angemeldet als Nico (`ADMIN`).
+Kein Live-Deploy.
 
-**Wichtig:** Die „Vorher“-Werte sind live auf https://hausnsu.de gemessen. Die
-„Nachher“-Werte sind auf dem eigenen Branch mit lokaler Postgres-Datenbank und
-Seed gemessen. Es gab keinen Live-Deploy; live ist unverändert. Für die
-Nachher-Messung wurden 7 echte Gerichte in die lokale DB gesetzt (die CSV fehlt
-im Repo), eine Erledigung für Nico diese Woche (5 Punkte) und die Test-/Gast-
-Konten `TEST` und `Biggi` angelegt, um Filter und Wochenpunkte zu prüfen.
+## 1. Punkte vorher / nachher je Aufgabentyp
 
-## Die sieben Punkte
+| Aufgabentyp | Anzahl | Punkte vorher | Punkte nachher | Regel |
+|---|---:|---:|---:|---|
+| Täglich gemeinsam | 5 | 0 | 1 | `DAILY_POINTS = 1` |
+| Täglich privat | 5 | 0 | 1 | `DAILY_POINTS = 1` |
+| Privat wöchentlich | 6 | 0 | 2 | `PRIVATE_POINTS = 2` |
+| Privat alle 2–3 Wochen | 2 | 0 | 2 | `PRIVATE_POINTS = 2` |
+| Gemeinsam wöchentlich (Rotation) | 9 | 1/3/5 | 1/3/5 (unverändert) | gespeicherter Wert |
+| Gemeinsam übrige Rhythmen | 17 | 1/3/5 | 1/3/5 (unverändert) | gespeicherter Wert |
 
-| # | Stelle | Vorher (live) | Nachher (Branch, lokal) |
+Summe: 10 tägliche Aufgaben mit 1 Punkt, 8 private Nich-Tagesaufgaben mit 2
+Punkten, gemeinsame Aufgaben unverändert (1/3/5). Die Regel steht sichtbar in
+`lib/pointsRules.ts`, im Katalog (`data/tasks.json`), im Seed
+(`prisma/seed.ts`) und in der Migration `20261222140000_punkte_rotation`.
+Dieselbe Regel nutzt `awardedPoints` in `lib/rhythm.ts` und das Aufgabenformular
+(`lib/haushalt/taskInput.ts`).
+
+Datenbank nach Seed (44 Aufgaben): 15 × 1 Punkt (10 täglich + 5 gemeinsame
+Kleinigkeiten), 8 × 2 Punkte (privat), 14 × 3 Punkte, 7 × 5 Punkte.
+Migration geprüft: aus 0/0-Altwerten werden 10 × 1 (täglich) und 8 × 2 (privat).
+
+## 2. Feste Geräte-Rotation über 3 Wochen
+
+Daten in `data/tasks.json` unter `deviceRotation`:
+`people = [nico, selina, lukas]`, `duties = [spülmaschine, waschmaschine]`,
+`cycleWeeks = 3`. Berechnung in `lib/haushalt/deviceRotation.ts` aus der
+ISO-Kalenderwoche: `(KW − 1) mod 3`.
+
+| Woche | Spülmaschine | Waschmaschine | Frei |
 |---|---|---|---|
-| 1 | `/haus` Gruppierung | 31 offen; Gruppen: „Heute 24“, „Diese Woche 2“, „Ohne Punkte 5“; Wochenaufgaben standen unter Heute | 30 offen (davon 1 erledigt); Gruppen: „Heute fällig 14“, „Diese Woche 9“, „Später 2“, „Ohne Punkte 5“; Summe = 30 |
-| 2 | `/haus` Wochenpunkte | „Diese Woche: Nico – Selina – Lukas –“, „Noch keine Punkte diese Woche.“ | „Nico 5 Punkte“, „Selina 0 Punkte“, „Lukas 0 Punkte“; Meta „5 Punkte“ |
-| 3 | Startseite | „Heute dran: 29 offen“ ohne Punkte, dazu 0 Punkte | „28 offen · 71 Punkte offen“; Wochenzeile „5 Punkte diese Woche“ – beide aus `buildWahrheit` |
-| 4 | `/mehr` | HTTP 404 | HTTP 200; Links: `/einstellungen`, `/gast-info`, `/personen` (nur Admin), Installationstext + `InstallHint`, „Abmelden“ |
-| 5 | `/verlauf`-Filter | Live beim Messen: nur „Alle, Nico, Selina, Lukas“ (Fehler live nicht mehr sichtbar). Branch-Regel ließ aber `TEST` (Rolle ADMIN) und Dubletten zu | Mit `TEST` und `Biggi` in der DB: nur „Alle, Nico, Selina, Lukas“; kein `TEST`, kein `Biggi`/`Gregor`/`Kai`/`Kevin` im Text |
-| 6 | `/essen` | Live: „1 von 7 Gerichten.“ (Pack vorhanden). Branch-Code ohne Pack zeigte „Noch kein Gericht.“ | Ohne Pack, mit 7 Rezepten: „7 Gerichte in der Speisekarte.“ und 7 echte Gerichte; Leerzustand nur bei 0 Rezepten |
-| 7 | `/woche` | Nico 9 offen, Selina 0 offen mit „Keine Aufgaben in dieser Gruppe.“ | Nico 15 offen · 22 Punkte, Selina 7 offen, Lukas 6 offen, Gemeinsam 20 offen; keine leere Gruppe, keine falsche Personenzuordnung |
+| KW 1 | Nico | Selina | Lukas |
+| KW 2 | Selina | Lukas | Nico |
+| KW 3 | Lukas | Nico | Selina |
+| KW 4 (= KW 1) | Nico | Selina | Lukas |
 
-## TV-Prüfung 1920×1080
+Pro Person in drei Wochen: je einmal Spülmaschine, einmal Waschmaschine,
+einmal frei. Pro Woche genau drei verschiedene Personen, keine Doppelbelegung,
+keine Person außerhalb Nico/Selina/Lukas. Heute (KW 52, `(52−1) mod 3 = 0`):
+Spülmaschine Nico, Waschmaschine Selina, frei Lukas (siehe Screenshots).
 
-| Seite | Dokument | Inhalt | Kleinste Schrift | Text < 28 px |
-|---|---|---|---|---|
-| `/woche` (TV-Ansicht) | 1920×1080, kein Scrollen | kein Scrollen | 28 px | 0 |
-| `/mehr` (neu) | 1920×1080, kein Scrollen | kein Scrollen | 15 px (nur Shell-Navigation/Zurück), Inhalt 28 px | 7 (Shell) |
-| `/haus` | kein Dokument-Scrollen | `.detail__main` scrollt (2023 px > 906 px) | 12 px | 159 |
-| `/essen` | 2045 px hoch | Seite scrollt | 15 px | 52 |
-| `/` | 1920×1080 | kein Scrollen | 13 px | 29 |
-| `/verlauf` | 1920×1080 | kein Scrollen | 15 px | 18 |
+## 3. Playwright-Messung
 
-Offen: `/haus` und `/essen` scrollen am TV weiterhin; kleine Schriften liegen in
-der bestehenden Shell bzw. bestehenden Seiten und wurden in dieser Runde nicht
-umgebaut (Auftrag: nur die sieben Punkte).
+| Ansicht | Gerät | Rotationstext sichtbar | Kleinster Text im Block | Text < 28 px | Scrollen waagerecht | Scrollen senkrecht |
+|---|---|---|---|---|---:|---|
+| `/haus` | 390×844 | „Geräte-Rotation KW 52 · 3-Wochen-Takt SPÜLMASCHINE Nico WASCHMASCHINE Selina FREI Lukas“ | 16 px (Handy) | – | nein (390 = 390) | Seite rollt (Handy normal) |
+| `/woche` | 390×844 | gleich | 16 px (Handy) | – | nein (390 = 390) | Seite rollt (Handy normal) |
+| `/haus` | 1920×1080 | gleich | 28 px (2 Zeilen 28/32/36 px) | 0 | nein | Dokument 1080 = 1080; `.detail__main` scrollt weiter (2220 px > 906 px, bestehende Aufgabenliste) |
+| `/woche` (TV-Plan) | 1920×1080 | „Spülmaschine Nico Waschmaschine Selina Frei Lukas“ | 28 px (gesamte TV-Seite) | 0 | nein | nein; alle 4 TV-Seiten: `.wtv__stage` und Dokument ohne Scrollen |
 
-## Screenshots
+Klickziele im neuen Block: keine (reine Anzeige). Farben nur #0b0d10,
+#c9a227, #f2efe9, #9aa3ad; kein Neon, kein Glas, keine Emojis.
 
-Unter `screenshots/runde-kaputte-stellen/`:
+## 4. Screenshots
 
-- `01-haus-gruppen-390.png` – Gruppen „Heute fällig“ usw.
-- `02-haus-punkte-390.png` – Wochenpunkte pro Person
-- `03-start-390.png` – Startseite mit offen + Punkten
-- `04-mehr-390.png` – neue Mehr-Seite
-- `05-verlauf-390.png` – Filter nur mit Bewohnern
-- `06-essen-390.png` – echte Gerichte aus der Speisekarte
-- `07-woche-390.png`, `07-woche-selina-390.png`, `07-woche-lukas-390.png` – Wochenplan pro Person
-- `tv-haus-1920.png`, `tv-mehr-1920.png` – TV-Kontrolle
+Unter `screenshots/runde-rotation/`:
 
-## Offene Punkte
+- `01-haus-390.png` – `/haus` am Handy
+- `02-haus-rotation-390.png` – `/haus`, Geräte-Rotation am Handy
+- `03-woche-390.png` – `/woche` am Handy
+- `04-woche-rotation-390.png` – `/woche`, Geräte-Rotation am Handy
+- `05-haus-1920.png` – `/haus` am TV
+- `06-woche-tv-1920.png` – TV-Wochenplan mit Geräte-Rotation
+- `messwerte.json` – Rohwerte der Playwright-Messung
 
-- `speisekarte/wochenpack-gerichte.csv` fehlt im Repo. `/essen` fällt daher auf
-  die Rezepte in der Datenbank zurück; die Live-DB hat 2742 Gerichte.
-- `components/shell/BottomNav.tsx` und `lib/shell/nav.ts` wurden nicht geändert.
-- Kein Live-Deploy; live zeigt weiter die alten Werte.
+## 5. Offene Punkte
+
+- `/haus` am TV: der neue Block ist mit 28 px lesbar und ohne Dokument-Scrollen
+  sichtbar; die bestehende Aufgabenliste in `.detail__main` scrollt weiterhin
+  (2220 px > 906 px). Das war schon vor dieser Runde so und wurde nicht umgebaut.
+- Kein Live-Deploy; live ist unverändert.

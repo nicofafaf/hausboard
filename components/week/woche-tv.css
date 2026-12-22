@@ -160,6 +160,52 @@ body:has(.wtv) {
   white-space: nowrap;
 }
 
+.wtv__devices {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wtv__devices li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: 12px;
+  background: rgba(201, 162, 39, 0.08);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.wtv__devices li:last-child {
+  border-color: rgba(242, 239, 233, 0.16);
+  background: rgba(242, 239, 233, 0.05);
+}
+
+.wtv__devduty {
+  color: #c9a227;
+  font-size: 28px;
+  white-space: nowrap;
+}
+
+.wtv__devices li:last-child .wtv__devduty {
+  color: #9aa3ad;
+}
+
+.wtv__devperson {
+  color: #f2efe9;
+  font-size: 28px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .wtv__meal {
   flex: 0 0 auto;
   padding-top: 8px;

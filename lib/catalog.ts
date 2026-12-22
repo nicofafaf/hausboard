@@ -49,10 +49,20 @@ export interface CatalogTask {
   mandatory?: boolean;
 }
 
+export interface CatalogDeviceRotation {
+  /** Genau drei feste Personen in Rotationsreihenfolge. */
+  people: string[];
+  /** Die Gerätedienste; der Rest der Personen hat frei. */
+  duties: { id: string; name: string }[];
+  /** Takt in Wochen; bei drei Personen und zwei Diensten = 3. */
+  cycleWeeks: number;
+}
+
 export interface Catalog {
   people: CatalogPerson[];
   areas: CatalogArea[];
   tasks: CatalogTask[];
+  deviceRotation?: CatalogDeviceRotation;
 }
 
 /** Etagen von unten (0) nach oben (3). */

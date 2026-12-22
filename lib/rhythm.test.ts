@@ -121,10 +121,13 @@ describe("on_use und Punkte", () => {
     expect(requested.occurrenceKey).toBe("on_use:req1");
   });
 
-  it("gibt Punkte nur für Gemeinschaftsaufgaben und nicht für tägliche", () => {
+  it("gibt täglichen 1 Punkt und privaten 2 Punkte, weniger als gemeinsamen", () => {
     expect(awardedPoints({ scope: "SHARED", points: 15 }, spec("weekly_rotation"))).toBe(15);
-    expect(awardedPoints({ scope: "SHARED", points: 15 }, spec("daily"))).toBe(0);
-    expect(awardedPoints({ scope: "PRIVATE", points: 10 }, spec("weekly"))).toBe(0);
+    expect(awardedPoints({ scope: "SHARED", points: 15 }, spec("daily"))).toBe(1);
+    expect(awardedPoints({ scope: "PRIVATE", points: 10 }, spec("weekly"))).toBe(2);
+    expect(awardedPoints({ scope: "PRIVATE", points: 3 }, spec("weekly"))).toBeLessThan(
+      awardedPoints({ scope: "SHARED", points: 3 }, spec("weekly")),
+    );
   });
 
   it("beschriftet die Rhythmen auf Deutsch", () => {

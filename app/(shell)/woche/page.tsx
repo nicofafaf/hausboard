@@ -25,6 +25,8 @@ import { wastePickupsBetween } from "@/lib/haushalt/waste";
 import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
 import { requireHouseholdPage } from "@/lib/auth";
 import { rotationState } from "@/lib/haushalt/rotation";
+import { deviceRotationForWeek } from "@/lib/haushalt/deviceRotation";
+import DeviceRotation from "@/components/haushalt/DeviceRotation";
 import { residents } from "@/lib/haushalt/residents";
 
 export const dynamic = "force-dynamic";
@@ -72,6 +74,7 @@ export default async function WeekPage({
   );
 
   const rotation = rotationState(dayKey, snapshot.people, snapshot.pauses);
+  const deviceRotation = deviceRotationForWeek(dayKey);
 
   const normal = (
     <DetailPage
@@ -117,6 +120,8 @@ export default async function WeekPage({
           </ol>
         )}
       </section>
+
+      <DeviceRotation rotation={deviceRotation} />
 
       {params.zutaten ? (
         <p className="notice wpack__notice" role="status">
@@ -282,6 +287,15 @@ export default async function WeekPage({
         })),
         totalOpen: view.totalOpen,
         totalDone: view.totalDone,
+        deviceRotation: {
+          weekNumber: deviceRotation.weekNumber,
+          entries: deviceRotation.entries.map((entry) => ({
+            dutyId: entry.dutyId,
+            dutyName: entry.dutyName,
+            personName: entry.personName,
+          })),
+          free: deviceRotation.free.personName,
+        },
         waste: wasteWeek.map((pickup) => ({
           date: pickup.date,
           day: weekdayShort(pickup.date),

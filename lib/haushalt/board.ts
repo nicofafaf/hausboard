@@ -43,7 +43,7 @@ export interface TaskView {
   title: string;
   details: string | null;
   scope: Scope;
-  /** Punkte, die diese Aufgabe einbringt (0 bei privat/täglich). */
+  /** Punkte, die diese Aufgabe einbringt (täglich 1, privat 2, gemeinsam gespeichert). */
   points: number;
   areaId: string;
   areaName: string;

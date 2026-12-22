@@ -108,7 +108,7 @@ export interface OpenGroups {
  * - Diese Woche: wöchentliche Aufgaben (auch Rotation/Saison) und feste
  *   Termine bis Sonntag.
  * - Später: noch nicht fällige Aufgaben mit Punkten.
- * - Ohne Punkte: offene Aufgaben mit 0 Punkten (z. B. tägliche Aufgaben).
+ * - Ohne Punkte: offene Aufgaben mit 0 Punkten (selbst angelegte Aufgaben).
  */
 export function groupOpenTasks(tasks: TaskView[], dayKey: DayKey): OpenGroups {
   const dueRows = openTaskRows(tasks, dayKey);

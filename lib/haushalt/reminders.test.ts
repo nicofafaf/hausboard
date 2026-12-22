@@ -252,11 +252,11 @@ describe("Wochenstart", () => {
 });
 
 describe("Tagesabschluss", () => {
-  it("zeigt gemeinsame Tagesaufgaben ohne Punkte und ohne Abzüge", () => {
+  it("zeigt gemeinsame Tagesaufgaben mit 1 Punkt und ohne Abzüge", () => {
     const view = buildDailyClose(snapshot(), "nico");
     const gemeinsam = view.groups.find((group) => group.name === "Gemeinsam");
     expect(gemeinsam?.tasks.map((task) => task.id)).toEqual(["d-kueche"]);
-    expect(gemeinsam?.tasks[0].points).toBe(0);
+    expect(gemeinsam?.tasks[0].points).toBe(1);
   });
 
   it("zeigt private Tagesaufgaben nur der zugehörigen Person", () => {

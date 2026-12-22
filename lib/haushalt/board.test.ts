@@ -79,7 +79,7 @@ describe("Aufgaben-Ansicht", () => {
   it("berechnet Fälligkeit, Punkte und Zuständigkeit", () => {
     const [daily, weekly] = buildTaskViews(snapshot());
     expect(daily.due).toBe(true);
-    expect(daily.points).toBe(0);
+    expect(daily.points).toBe(1);
     expect(weekly.assigneeName).toBe("Selina");
     expect(weekly.points).toBe(15);
   });

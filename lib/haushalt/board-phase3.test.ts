@@ -84,7 +84,7 @@ describe("Private Aufgaben", () => {
     expect(task?.voluntary).toBe(true);
     expect(task?.due).toBe(true);
     expect(task?.overdue).toBe(false);
-    expect(task?.points).toBe(0);
+    expect(task?.points).toBe(2);
   });
 
   it("landen im eigenen Freiwillig-Block und nicht im Pflichtblock", () => {

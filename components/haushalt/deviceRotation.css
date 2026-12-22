@@ -1,0 +1,124 @@
+/* Feste Geräte-Rotation: ruhig, ohne Neon, Farbe nie allein als Information. */
+.devrot {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid rgba(242, 239, 233, 0.09);
+  border-radius: 16px;
+  background: #10141a;
+}
+
+.devrot__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.devrot__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  color: #f2efe9;
+}
+
+.devrot__meta {
+  font-size: 14px;
+  color: #9aa3ad;
+}
+
+.devrot__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.devrot__item {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: 14px;
+  background: rgba(201, 162, 39, 0.06);
+}
+
+.devrot__item--free {
+  border-color: rgba(242, 239, 233, 0.14);
+  background: rgba(242, 239, 233, 0.04);
+}
+
+.devrot__duty {
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9aa3ad;
+}
+
+.devrot__item:not(.devrot__item--free) .devrot__duty {
+  color: #c9a227;
+}
+
+.devrot__person {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #f2efe9;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .devrot__list {
+    grid-template-columns: 1fr;
+  }
+
+  .devrot__item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 8px;
+    min-height: 52px;
+  }
+
+  .devrot__duty {
+    font-size: 15px;
+  }
+
+  .devrot__person {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .devrot {
+    gap: 12px;
+    padding: 18px 22px;
+  }
+
+  .devrot__title {
+    font-size: 32px;
+  }
+
+  .devrot__meta {
+    font-size: 28px;
+  }
+
+  .devrot__item {
+    min-height: 84px;
+    padding: 12px 18px;
+  }
+
+  .devrot__duty {
+    font-size: 28px;
+  }
+
+  .devrot__person {
+    font-size: 36px;
+  }
+}

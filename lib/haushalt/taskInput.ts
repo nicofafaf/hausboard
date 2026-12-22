@@ -4,6 +4,7 @@
  * Regeln, damit die Oberfläche nicht die einzige Prüfung ist.
  */
 import { isDayKey } from "../date";
+import { rulePoints } from "../pointsRules";
 import type { RhythmSpec, RhythmType } from "../rhythm";
 import type { Scope } from "../types";
 
@@ -133,9 +134,8 @@ export function parseTaskForm(
   const details = text(values.details);
   if (details.length > 500) return { ok: false, error: "Die Notiz ist zu lang (max. 500 Zeichen)." };
 
-  // Punkte gibt es nur für gemeinsame, nicht-tägliche Aufgaben.
-  const points =
-    scope === "SHARED" && rhythmType !== "daily" ? Math.round(rawPoints) : 0;
+  // Punkte nach fester Regel: täglich 1, privat 2, gemeinsam gespeicherter Wert.
+  const points = rulePoints(scope, rhythmType, rawPoints);
 
   return {
     ok: true,

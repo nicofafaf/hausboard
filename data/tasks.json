@@ -139,7 +139,7 @@
       "rhythm": {
         "type": "daily"
       },
-      "points": 0,
+      "points": 1,
       "title": "Arbeitsflächen abwischen, Spüle sauber hinterlassen, Müll rausbringen",
       "details": "Waschbecken, Abflüsse und Siebe (Haare & Essensreste) reinigen"
     },
@@ -150,7 +150,7 @@
       "rhythm": {
         "type": "daily"
       },
-      "points": 0,
+      "points": 1,
       "title": "Kissen aufschütteln, Decken falten, Rumliegendes wegräumen"
     },
     {
@@ -160,7 +160,7 @@
       "rhythm": {
         "type": "daily"
       },
-      "points": 0,
+      "points": 1,
       "title": "Nach Benutzung kurz lüften, bei Bedarf Waschbecken auswischen",
       "details": "Abflüsse/Siebe (Haare & Seifenreste), Handtücher bei Bedarf wechseln"
     },
@@ -171,7 +171,7 @@
       "rhythm": {
         "type": "daily"
       },
-      "points": 0,
+      "points": 1,
       "title": "Schuhe & Jacken ordentlich, grober Schmutz weg, Rumliegendes wegräumen"
     },
     {
@@ -181,7 +181,7 @@
       "rhythm": {
         "type": "daily"
       },
-      "points": 0,
+      "points": 1,
       "title": "Nichts auf den Treppen liegen lassen, sonst wegräumen"
     },
     {
@@ -290,7 +290,7 @@
       "rhythm": {
         "type": "daily"
       },
-      "points": 0,
+      "points": 1,
       "mandatory": false,
       "title": "Bett machen, lüften, Ordnung halten, Müll wegräumen"
     },
@@ -301,7 +301,7 @@
       "rhythm": {
         "type": "daily"
       },
-      "points": 0,
+      "points": 1,
       "mandatory": false,
       "title": "Lüften, aufräumen, Waschbecken kurz auswischen, Abflüsse/Siebe"
     },
@@ -312,7 +312,7 @@
       "rhythm": {
         "type": "daily"
       },
-      "points": 0,
+      "points": 1,
       "mandatory": false,
       "title": "Flur: aufräumen, was rumliegt"
     },
@@ -323,7 +323,7 @@
       "rhythm": {
         "type": "weekly"
       },
-      "points": 0,
+      "points": 2,
       "mandatory": false,
       "title": "Staubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll"
     },
@@ -334,7 +334,7 @@
       "rhythm": {
         "type": "weekly"
       },
-      "points": 0,
+      "points": 2,
       "mandatory": false,
       "title": "Bad komplett",
       "details": "Lüften, aufräumen, Staubwischen, Toilette innen/außen, Dusche/Badewanne, Waschbecken, Abflüsse, Bodenwischen, Spiegel, Mülleimer"
@@ -346,7 +346,7 @@
       "rhythm": {
         "type": "weekly"
       },
-      "points": 0,
+      "points": 2,
       "mandatory": false,
       "title": "Flur: aufräumen, Staubsaugen, Bodenwischen"
     },
@@ -357,7 +357,7 @@
       "rhythm": {
         "type": "every_2_3_weeks"
       },
-      "points": 0,
+      "points": 2,
       "mandatory": false,
       "title": "Bett neu beziehen"
     },
@@ -368,7 +368,7 @@
       "rhythm": {
         "type": "daily"
       },
-      "points": 0,
+      "points": 1,
       "mandatory": false,
       "title": "Bett machen, lüften, Ordnung halten, Müll wegräumen"
     },
@@ -379,7 +379,7 @@
       "rhythm": {
         "type": "daily"
       },
-      "points": 0,
+      "points": 1,
       "mandatory": false,
       "title": "Lüften, aufräumen, Waschbecken, Abflüsse/Siebe"
     },
@@ -390,7 +390,7 @@
       "rhythm": {
         "type": "weekly"
       },
-      "points": 0,
+      "points": 2,
       "mandatory": false,
       "title": "Staubsaugen, Staubwischen, Bodenwischen, Bett machen, Ordnung, Müll, lüften"
     },
@@ -401,7 +401,7 @@
       "rhythm": {
         "type": "weekly"
       },
-      "points": 0,
+      "points": 2,
       "mandatory": false,
       "title": "Bad komplett",
       "details": "Lüften, aufräumen, Staubwischen, Toilette innen/außen, Dusche/Badewanne, Waschbecken, Abflüsse, Bodenwischen, Spiegel, Mülleimer"
@@ -413,7 +413,7 @@
       "rhythm": {
         "type": "every_2_3_weeks"
       },
-      "points": 0,
+      "points": 2,
       "mandatory": false,
       "title": "Bettwäsche frisch beziehen"
     },
@@ -424,7 +424,7 @@
       "rhythm": {
         "type": "weekly"
       },
-      "points": 0,
+      "points": 2,
       "mandatory": false,
       "title": "Ankleideraum: Ordnung, Staubwischen, Boden"
     },
@@ -611,5 +611,23 @@
       "points": 3,
       "title": "Gästezimmer: Bettwäsche nach Benutzung wechseln"
     }
-  ]
+  ],
+  "deviceRotation": {
+    "people": [
+      "nico",
+      "selina",
+      "lukas"
+    ],
+    "duties": [
+      {
+        "id": "spuelmaschine",
+        "name": "Spülmaschine"
+      },
+      {
+        "id": "waschmaschine",
+        "name": "Waschmaschine"
+      }
+    ],
+    "cycleWeeks": 3
+  }
 }

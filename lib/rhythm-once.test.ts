@@ -34,9 +34,9 @@ describe("Einmalige Aufgaben", () => {
     expect(occurrenceKeyFor(spec, "2026-12-27")).toBe("once:2026-12-24");
   });
 
-  it("gibt Punkte nur für gemeinsame Aufgaben", () => {
+  it("gibt gemeinsamen 5 Punkte und privaten 2 Punkte", () => {
     expect(awardedPoints({ scope: "SHARED", points: 5 }, spec)).toBe(5);
-    expect(awardedPoints({ scope: "PRIVATE", points: 5 }, spec)).toBe(0);
+    expect(awardedPoints({ scope: "PRIVATE", points: 5 }, spec)).toBe(2);
     expect(rhythmLabel(spec)).toBe("Einmalig");
   });
 });

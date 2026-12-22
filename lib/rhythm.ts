@@ -12,6 +12,7 @@ import {
   weekKeyOf,
   type DayKey,
 } from "./date";
+import { rulePoints } from "./pointsRules";
 
 export type RhythmType =
   | "daily"
@@ -307,14 +308,14 @@ export function evaluateRhythm(
 }
 
 /**
- * Punkte: nur Gemeinschaftsaufgaben geben Punkte, tägliche Aufgaben 0,
- * private Aufgaben 0. Keine Abzüge.
+ * Punkte laut Punkteregeln (lib/pointsRules.ts):
+ * - tägliche Aufgaben: immer 1 Punkt
+ * - private Aufgaben: immer 2 Punkte (weniger als gemeinsame)
+ * - gemeinsame Aufgaben: gespeicherte Punkte, keine Abzüge
  */
 export function awardedPoints(
   task: { scope: string; points: number },
   spec: RhythmSpec,
 ): number {
-  if (task.scope !== "SHARED") return 0;
-  if (spec.type === "daily") return 0;
-  return Math.max(0, task.points);
+  return rulePoints(task.scope, spec.type, task.points);
 }

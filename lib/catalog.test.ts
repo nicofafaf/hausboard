@@ -67,10 +67,12 @@ describe("Aufgabenkatalog", () => {
     }
   });
 
-  it("gibt täglichen und privaten Aufgaben keine Punkte", () => {
+  it("gibt täglichen Aufgaben 1 Punkt und privaten 2 Punkte", () => {
     for (const task of catalog.tasks) {
-      if (task.rhythm.type === "daily" || task.scope === "private") {
-        expect(task.points, task.id).toBe(0);
+      if (task.rhythm.type === "daily") {
+        expect(task.points, task.id).toBe(1);
+      } else if (task.scope === "private") {
+        expect(task.points, task.id).toBe(2);
       }
     }
   });

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import CountUp from "@/components/shell/CountUp";
 import RoomList from "./RoomList";
+import DeviceRotation from "./DeviceRotation";
+import type { DeviceRotationWeek } from "@/lib/haushalt/deviceRotation";
 import TaskSheet, { type SheetTask } from "./TaskSheet";
 import { openSinceLabel } from "@/lib/haushalt/fairness";
 import { shortTitle } from "@/lib/haushalt/shortTitles";
@@ -56,6 +58,7 @@ export default function HouseBoard({
   laterRows,
   zeroRows,
   sentence,
+  deviceRotation,
   canWork,
   sound,
   floors,
@@ -68,6 +71,7 @@ export default function HouseBoard({
   laterRows: BoardRow[];
   zeroRows: BoardRow[];
   sentence: string;
+  deviceRotation: DeviceRotationWeek;
   canWork: boolean;
   sound: boolean;
   floors: HouseFloorView[];
@@ -270,6 +274,8 @@ export default function HouseBoard({
           {totalPoints > 0 ? sentence : "Noch keine Punkte diese Woche."}
         </p>
       </section>
+
+      <DeviceRotation rotation={deviceRotation} />
 
       <section className="haus__tasks" aria-labelledby="haus-tasks-title">
         <header className="haus__sectionhead">
