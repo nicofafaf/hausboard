@@ -12,7 +12,7 @@ import { rotationCandidates, assigneeForWeek } from "./rotation";
 import { buildTvHouseView } from "./tvEvening";
 import { buildTvView } from "../tv";
 import { buildHistory } from "./history";
-import { isResident, residents } from "./residents";
+import { isResident, isTestAccountName, residents } from "./residents";
 
 const DAY = "2026-12-12";
 
@@ -111,6 +111,31 @@ describe("Bewohner-Regel", () => {
     expect(isResident(tv)).toBe(false);
     expect(isResident({ ...nico, active: false })).toBe(false);
     expect(residents(everyone).map((entry) => entry.name)).toEqual(["Nico", "Selina", "Lukas"]);
+  });
+
+  it("lässt Testkonten und Dubletten in Filtern weg", () => {
+    const testAdmin = person("test", "TEST", "ADMIN");
+    const testFamily = person("test2", "TEST", "FAMILY");
+    const duplicateNico = person("nico", "Nico", "ADMIN");
+    expect(isTestAccountName("TEST")).toBe(true);
+    expect(isTestAccountName("Test 2")).toBe(true);
+    expect(isTestAccountName("Nico")).toBe(false);
+    const filtered = residents([
+      nico,
+      selina,
+      lukas,
+      testAdmin,
+      testFamily,
+      duplicateNico,
+      friend,
+      family,
+    ]);
+    expect(filtered.map((entry) => entry.name)).toEqual(["Nico", "Selina", "Lukas"]);
+    const history = buildHistory([], [...filtered, testAdmin, friend], DAY, {
+      personId: null,
+      range: "30",
+    });
+    expect(history.totals.map((row) => row.name)).toEqual(["Nico", "Selina", "Lukas"]);
   });
 });
 

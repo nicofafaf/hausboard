@@ -53,6 +53,7 @@ export default function HouseBoard({
   people,
   todayRows,
   weekRows,
+  laterRows,
   zeroRows,
   sentence,
   canWork,
@@ -64,6 +65,7 @@ export default function HouseBoard({
   people: BoardPerson[];
   todayRows: BoardRow[];
   weekRows: BoardRow[];
+  laterRows: BoardRow[];
   zeroRows: BoardRow[];
   sentence: string;
   canWork: boolean;
@@ -78,6 +80,7 @@ export default function HouseBoard({
   );
   const [today, setToday] = useState(todayRows);
   const [week, setWeek] = useState(weekRows);
+  const [later, setLater] = useState(laterRows);
   const [zero, setZero] = useState(zeroRows);
   const [open, setOpen] = useState<BoardRow | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
@@ -91,8 +94,9 @@ export default function HouseBoard({
   useEffect(() => {
     setToday(todayRows);
     setWeek(weekRows);
+    setLater(laterRows);
     setZero(zeroRows);
-  }, [todayRows, weekRows, zeroRows]);
+  }, [todayRows, weekRows, laterRows, zeroRows]);
 
   useEffect(() => {
     armAudio();
@@ -106,6 +110,7 @@ export default function HouseBoard({
   const finish = (taskId: string, personId: string, gained: number) => {
     setToday((current) => current.filter((row) => row.id !== taskId));
     setWeek((current) => current.filter((row) => row.id !== taskId));
+    setLater((current) => current.filter((row) => row.id !== taskId));
     setZero((current) => current.filter((row) => row.id !== taskId));
     setPoints((current) => ({ ...current, [personId]: addPoints(current[personId] ?? 0, gained) }));
     setLeaving(null);
@@ -221,7 +226,7 @@ export default function HouseBoard({
     </li>
   );
 
-  const totalTasks = today.length + week.length + zero.length;
+  const totalTasks = today.length + week.length + later.length + zero.length;
 
   return (
     <>
@@ -230,11 +235,9 @@ export default function HouseBoard({
           <h2 className="haus__sectiontitle" id="haus-week-title">
             Diese Woche
           </h2>
-          {totalPoints > 0 ? (
-            <span className="haus__sectionmeta">
-              {totalPoints} {totalPoints === 1 ? "Punkt" : "Punkte"}
-            </span>
-          ) : null}
+          <span className="haus__sectionmeta">
+            {totalPoints} {totalPoints === 1 ? "Punkt" : "Punkte"}
+          </span>
         </header>
         <ul className="haus__people">
           {people.map((person) => {
@@ -247,16 +250,10 @@ export default function HouseBoard({
               >
                 <span className="haus__personname">{person.name}</span>
                 <span className="haus__fairvalue">
-                  {totalPoints > 0 ? (
-                    <>
-                      <CountUp value={own} className="haus__fairpoints" />
-                      <span className="haus__fairunit">
-                        {own === 1 ? "Punkt" : "Punkte"}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="haus__fairquiet">–</span>
-                  )}
+                  <CountUp value={own} className="haus__fairpoints" />
+                  <span className="haus__fairunit">
+                    {own === 1 ? "Punkt" : "Punkte"}
+                  </span>
                 </span>
                 <span className="haus__fairbar" aria-hidden>
                   <span
@@ -293,9 +290,9 @@ export default function HouseBoard({
         ) : null}
 
         {today.length > 0 ? (
-          <section className="haus__group" aria-label="Heute">
+          <section className="haus__group" aria-label="Heute fällig">
             <header className="haus__grouphead">
-              <h3 className="haus__grouptitle">Heute</h3>
+              <h3 className="haus__grouptitle">Heute fällig</h3>
               <span className="haus__groupcount">{today.length}</span>
             </header>
             <ul className="haus__rows">{today.map(row)}</ul>
@@ -309,6 +306,16 @@ export default function HouseBoard({
               <span className="haus__groupcount">{week.length}</span>
             </header>
             <ul className="haus__rows">{week.map(row)}</ul>
+          </section>
+        ) : null}
+
+        {later.length > 0 ? (
+          <section className="haus__group" aria-label="Später">
+            <header className="haus__grouphead">
+              <h3 className="haus__grouptitle">Später</h3>
+              <span className="haus__groupcount">{later.length}</span>
+            </header>
+            <ul className="haus__rows">{later.map(row)}</ul>
           </section>
         ) : null}
 

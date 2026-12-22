@@ -2,7 +2,7 @@
  * Fairness im Haushalt: die Zahlen kommen aus `wahrheit.ts`, hier stehen nur
  * die Listen für die Oberfläche (offene Aufgaben, Reihenfolge, Text).
  */
-import { addDays, type DayKey } from "../date";
+import { addDays, endOfIsoWeek, type DayKey } from "../date";
 import type { CompletionRecord, PersonRecord } from "../types";
 import type { TaskView } from "./board";
 import {
@@ -86,6 +86,64 @@ export function splitByPoints(rows: OpenTaskRow[]): { scored: OpenTaskRow[]; zer
     scored: rows.filter((row) => row.task.points > 0),
     zero: rows.filter((row) => row.task.points <= 0),
   };
+}
+
+export interface OpenGroups {
+  /** Überfällig, heute fällig oder jetzt fällig (nicht Wochenrhythmus). */
+  today: OpenTaskRow[];
+  /** Wochenaufgaben und Aufgaben mit Datum bis Sonntag. */
+  week: OpenTaskRow[];
+  /** Noch nicht fällig, aber mit Punkten. */
+  later: OpenTaskRow[];
+  /** Offene Aufgaben ohne Punkte. */
+  zero: OpenTaskRow[];
+}
+
+/**
+ * Offene Aufgaben in die vier Gruppen der Haus-Seite teilen:
+ * heute fällig, diese Woche, später, ohne Punkte.
+ *
+ * - Heute fällig: überfällig oder jetzt fällig (Intervalle, Einmaliges,
+ *   nach Bedarf).
+ * - Diese Woche: wöchentliche Aufgaben (auch Rotation/Saison) und feste
+ *   Termine bis Sonntag.
+ * - Später: noch nicht fällige Aufgaben mit Punkten.
+ * - Ohne Punkte: offene Aufgaben mit 0 Punkten (z. B. tägliche Aufgaben).
+ */
+export function groupOpenTasks(tasks: TaskView[], dayKey: DayKey): OpenGroups {
+  const dueRows = openTaskRows(tasks, dayKey);
+  const { scored, zero } = splitByPoints(dueRows);
+  const weekEnd = endOfIsoWeek(dayKey);
+  const today: OpenTaskRow[] = [];
+  const week: OpenTaskRow[] = [];
+
+  for (const row of scored) {
+    const type = row.task.rhythm.type;
+    const dueThisWeek =
+      row.task.dueOn !== null && row.task.dueOn > dayKey && row.task.dueOn <= weekEnd;
+    const weeklyRhythm =
+      type === "weekly" || type === "weekly_rotation" || type === "seasonal";
+    if (!row.task.overdue && (weeklyRhythm || dueThisWeek)) {
+      week.push(row);
+    } else {
+      today.push(row);
+    }
+  }
+
+  const dueIds = new Set(dueRows.map((row) => row.task.id));
+  const later: OpenTaskRow[] = tasks
+    .filter(
+      (task) =>
+        task.points > 0 &&
+        !task.completedInPeriod &&
+        !task.voluntary &&
+        task.status === "open" &&
+        !dueIds.has(task.id),
+    )
+    .map((task) => ({ task, rank: 3 }))
+    .sort((left, right) => left.task.title.localeCompare(right.task.title, "de"));
+
+  return { today, week, later, zero };
 }
 
 /** „seit 3 Tagen“, „seit gestern“, „neu“. */

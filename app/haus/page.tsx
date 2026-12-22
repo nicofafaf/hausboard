@@ -5,7 +5,7 @@ import { canSeeTasks } from "@/lib/access";
 import { todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildHouseView, isKnownFloor } from "@/lib/haushalt/house";
-import { openTaskRows, splitByPoints, type OpenTaskRow } from "@/lib/haushalt/fairness";
+import { groupOpenTasks } from "@/lib/haushalt/fairness";
 import { buildWahrheit } from "@/lib/haushalt/wahrheit";
 import { residents } from "@/lib/haushalt/residents";
 import { loadSnapshot, settlePendingCompletions } from "@/lib/repo";
@@ -40,24 +40,11 @@ export default async function HousePage({
       task.ownerIds.includes(viewer.personId) ||
       task.assigneeId === viewer.personId,
   );
-  const { scored, zero } = splitByPoints(openTaskRows(tasks, dayKey));
-  // Drei klare Gruppen: heute/überfällig, der Rest der Woche (morgen und
-  // spätere offene Aufgaben) und Aufgaben ohne Punkte.
-  const todayRows = scored.filter((row) => row.rank <= 1);
-  const scoredIds = new Set(scored.map((row) => row.task.id));
-  const laterRows: OpenTaskRow[] = tasks
-    .filter(
-      (task) =>
-        task.points > 0 &&
-        !task.completedInPeriod &&
-        !task.voluntary &&
-        !scoredIds.has(task.id),
-    )
-    .map((task) => ({ task, rank: 3 }));
-  const weekRows = [
-    ...scored.filter((row) => row.rank > 1),
-    ...laterRows.sort((left, right) => left.task.title.localeCompare(right.task.title, "de")),
-  ];
+  // Vier klare Gruppen: heute fällig, diese Woche, später, ohne Punkte.
+  const { today: todayRows, week: weekRows, later: laterRows, zero } = groupOpenTasks(
+    tasks,
+    dayKey,
+  );
   const householdPeople = residents(snapshot.people);
   const wahrheit = buildWahrheit({
     people: householdPeople,
@@ -82,7 +69,7 @@ export default async function HousePage({
       title="Haus"
       context={
         <p className="stage__day">
-          {todayRows.length + weekRows.length + zero.length} offen
+          {todayRows.length + weekRows.length + laterRows.length + zero.length} offen
         </p>
       }
       nav={navFor(viewer.role)}
@@ -111,6 +98,16 @@ export default async function HousePage({
             rank,
           }))}
           weekRows={weekRows.map(({ task, rank }) => ({
+            id: task.id,
+            title: task.title,
+            areaId: task.areaId,
+            areaName: task.areaName,
+            points: task.points,
+            daysSince: task.daysSince,
+            overdue: task.overdue,
+            rank,
+          }))}
+          laterRows={laterRows.map(({ task, rank }) => ({
             id: task.id,
             title: task.title,
             areaId: task.areaId,

@@ -181,6 +181,16 @@ describe("Woche", () => {
     expect(done.groups.find((group) => group.personId === "selina")?.doneCount).toBe(1);
     expect(done.totalDonePoints).toBe(15);
   });
+
+  it("füllt den Wochenplan je Person mit privaten Aufgaben", () => {
+    const view = buildWeekView(snapshot());
+    const lukas = view.groups.find((group) => group.personId === "lukas");
+    expect(lukas?.tasks.map((task) => task.id)).toEqual(["p-lukas"]);
+    expect(lukas?.openCount).toBe(1);
+    const selina = view.groups.find((group) => group.personId === "selina");
+    expect(selina?.tasks.map((task) => task.id)).toContain("w-kueche");
+    expect(view.totalOpen).toBe(3);
+  });
 });
 
 describe("Räume", () => {

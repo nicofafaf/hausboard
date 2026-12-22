@@ -10,6 +10,7 @@ import { weekDates } from "@/lib/wochenpack/recipes";
 import { STAGE_BY_ID } from "@/lib/wochenpack/stages";
 import { loadShelf } from "@/lib/wochenpack/shelf";
 import { lockWeekPackAction } from "@/lib/wochenpack/actions";
+import { essenWeekView, type CatalogueDish } from "@/lib/wochenpack/essenWeek";
 import { estimateWeekCost } from "@/lib/wochenpack/prices";
 import { loadCookStreak } from "@/lib/wochenpack/streak";
 import { euroLabel } from "@/lib/settings/model";
@@ -39,6 +40,26 @@ export default async function EssenPage({
       getTodayWeather(),
       loadCookStreak(day),
     ]);
+  // Ohne aktives Pack keine leere Seite: echte Gerichte aus der Speisekarte zeigen.
+  let catalogueRecipes: CatalogueDish[] = [];
+  let recipeTotal = 0;
+  if (!active) {
+    [catalogueRecipes, recipeTotal] = await Promise.all([
+      prisma.recipe.findMany({
+        take: 7,
+        orderBy: [{ name: "asc" }],
+        select: { id: true, name: true, group: true, timeMinutes: true },
+      }),
+      prisma.recipe.count(),
+    ]);
+  }
+  const weekView = essenWeekView({
+    active: Boolean(active),
+    weekFull: freeSlots === 0,
+    cardCount: weekCards.length,
+    recipes: catalogueRecipes,
+    totalRecipes: recipeTotal,
+  });
   const dates = weekDates(startsOn);
   const cardsByDay = new Map(weekCards.map((card) => [card.dayIndex, card]));
   const days: BandDay[] = dates.map((date, index) => {
@@ -97,11 +118,7 @@ export default async function EssenPage({
           <div>
             <p className="ess__kicker">Diese Woche</p>
             <h2 className="ess__blocktitle" id="ess-week-title">
-              {active
-                ? weekFull
-                  ? "Die Woche steht."
-                  : `${weekCards.length} von 7 Gerichten.`
-                : "Noch kein Gericht."}
+              {weekView.title}
             </h2>
           </div>
         </div>
@@ -111,6 +128,19 @@ export default async function EssenPage({
             editable
             note={multiPack ? "Tauschen gilt innerhalb der Kiste." : undefined}
           />
+        ) : null}
+        {weekView.mode === "catalogue" ? (
+          <ul className="ess__dishes" aria-label="Gerichte aus der Speisekarte">
+            {weekView.dishes.map((dish) => (
+              <li key={dish.id} className="ess__dish">
+                <span className="ess__dishname">{dish.name}</span>
+                <span className="ess__dishmeta">
+                  {dish.group}
+                  {dish.timeMinutes !== null ? ` · ${dish.timeMinutes} Min.` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
         ) : null}
       </section>
               </>
