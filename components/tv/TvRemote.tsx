@@ -11,8 +11,10 @@ import {
   type TvRemoteCommand,
 } from "@/lib/tv/remote";
 import { armAudio, playTone } from "@/lib/sound/tones";
+import type { ZugView } from "@/lib/zug/view";
 
 const POLL_MS = 400;
+const ZUG_POLL_MS = 1500;
 
 export interface TvRemoteInitial {
   name: string;
@@ -83,6 +85,10 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const [pairBusy, setPairBusy] = useState(false);
   const [pairError, setPairError] = useState<string | null>(null);
   const [guestBusy, setGuestBusy] = useState(false);
+  const [zug, setZug] = useState<ZugView | null>(null);
+  const [zugConfirm, setZugConfirm] = useState<"start" | "restart" | null>(null);
+  const [zugBusy, setZugBusy] = useState(false);
+  const [zugError, setZugError] = useState<string | null>(null);
   const pending = useRef(0);
   const swipe = useRef<{ x: number; y: number } | null>(null);
 
@@ -110,6 +116,56 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
     const id = window.setInterval(() => void refresh(), POLL_MS);
     return () => window.clearInterval(id);
   }, [refresh]);
+
+  // Wochenzug-Stand für das Handy: Ergebnis, Lauf und ob Neuziehen noch geht.
+  useEffect(() => {
+    if (!poll.allowed || !poll.paired) return;
+    let alive = true;
+    const loadZug = async () => {
+      try {
+        const res = await fetch("/api/tv/zug", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { view?: ZugView };
+        if (alive && data.view) setZug(data.view);
+      } catch {
+        // Kein Netz: nächster Versuch.
+      }
+    };
+    void loadZug();
+    const id = window.setInterval(() => void loadZug(), ZUG_POLL_MS);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, [poll.allowed, poll.paired]);
+
+  const startZug = async () => {
+    if (zugBusy || !zugConfirm) return;
+    setZugBusy(true);
+    setZugError(null);
+    try {
+      const res = await fetch("/api/tv/zug", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ confirm: true }),
+        cache: "no-store",
+      });
+      const data = (await res.json().catch(() => null)) as
+        | { view?: ZugView; error?: string }
+        | null;
+      if (!res.ok || !data?.view) {
+        setZugError(data?.error ?? "Das hat nicht geklappt. Bitte noch einmal.");
+        return;
+      }
+      setZug(data.view);
+      setZugConfirm(null);
+      void refresh();
+    } catch {
+      setZugError("Keine Verbindung. Neuer Versuch läuft automatisch.");
+    } finally {
+      setZugBusy(false);
+    }
+  };
 
   const send = useCallback(
     async (command: TvRemoteCommand) => {
@@ -418,6 +474,79 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
               })}
             </div>
           </section>
+
+          {focus === "zug" || preview?.stage === "zug" ? (
+            <section className="tvr__zug" aria-label="Wochenzug">
+              <h2 className="tvr__kicker">Wochenzug</h2>
+              {zug ? (
+                <>
+                  <p className="tvr__zugtext">
+                    {zug.drawId
+                      ? `KW ${zug.weekNumber} · Lauf ${zug.run} · ${zug.people
+                          .map((person) => `${person.name} ${person.points}`)
+                          .join(" · ")} Punkte`
+                      : `KW ${zug.weekNumber} · noch nicht gezogen`}
+                  </p>
+                  {initial.isAdmin ? (
+                    zugConfirm ? (
+                      <div className="tvr__zugconfirm" role="alertdialog" aria-label="Zug bestätigen">
+                        <p className="tvr__zugtext tvr__zugtext--strong">
+                          {zugConfirm === "restart"
+                            ? "Neu ziehen? Das alte Ergebnis bleibt gespeichert, gilt aber nicht mehr. Neu ziehen geht nur einmal pro Woche."
+                            : "Jetzt ziehen? Die Wochenaufgaben werden fair verteilt, gespeichert und am TV gezogen."}
+                        </p>
+                        <button
+                          type="button"
+                          className="tvr__wide tvr__wide--main"
+                          disabled={zugBusy}
+                          onClick={() => void startZug()}
+                        >
+                          {zugBusy ? "Zieht …" : zugConfirm === "restart" ? "Ja, neu ziehen" : "Ja, jetzt ziehen"}
+                        </button>
+                        <button
+                          type="button"
+                          className="tvr__wide"
+                          disabled={zugBusy}
+                          onClick={() => setZugConfirm(null)}
+                        >
+                          Abbrechen
+                        </button>
+                      </div>
+                    ) : !zug.drawId ? (
+                      <button
+                        type="button"
+                        className="tvr__wide tvr__wide--main"
+                        onClick={() => setZugConfirm("start")}
+                      >
+                        Wochenzug starten
+                      </button>
+                    ) : zug.canRestart ? (
+                      <button
+                        type="button"
+                        className="tvr__wide"
+                        onClick={() => setZugConfirm("restart")}
+                      >
+                        Einmal neu ziehen
+                      </button>
+                    ) : (
+                      <p className="tvr__zugtext">
+                        Neu ziehen ist diese Woche schon verbraucht.
+                      </p>
+                    )
+                  ) : (
+                    <p className="tvr__zugtext">Nur Bewohner können den Zug starten.</p>
+                  )}
+                  {zugError ? (
+                    <p className="tvr__warn" role="alert">
+                      {zugError}
+                    </p>
+                  ) : null}
+                </>
+              ) : (
+                <p className="tvr__zugtext">Lädt …</p>
+              )}
+            </section>
+          ) : null}
 
           {poll.tasks.length > 0 ? (
             <section className="tvr__tasks" aria-label="Aufgabe groß am TV öffnen">

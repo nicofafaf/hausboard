@@ -1,0 +1,469 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { armAudio, playTone } from "@/lib/sound/tones";
+import type { ZugView } from "@/lib/zug/view";
+import "./zug-tv.css";
+
+/** Schritte der Zieh-Animation in Millisekunden (alle 0,3 bis 0,8 s). */
+const INTRO_MS = 500;
+const ENTER_MS = 450;
+const FLIP_MS = 600;
+const FLY_MS = 650;
+const SETTLE_MS = 300;
+const PERSON_MS = ENTER_MS + FLIP_MS + FLY_MS + SETTLE_MS; // 2000 ms
+const OUTRO_MS = 450;
+const POLL_DRAW_MS = 500;
+const POLL_REMOTE_MS = 500;
+
+type Phase = "leer" | "intro" | "draw" | "outro" | "result";
+type CardPhase = "hidden" | "enter" | "flip" | "fly" | "landed";
+
+function seenKey(weekKey: string): string {
+  return `hausboard:zug:seen:${weekKey}`;
+}
+
+function SpeakerIcon({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+      {on ? (
+        <>
+          <path d="M15.5 9a4.2 4.2 0 0 1 0 6" />
+          <path d="M18 6.5a7.6 7.6 0 0 1 0 11" />
+        </>
+      ) : (
+        <path d="M16 9.5l5 5M21 9.5l-5 5" />
+      )}
+    </svg>
+  );
+}
+
+/**
+ * Der Wochenzug am TV: dunkler Raum, drei Lichtsäulen. Nacheinander zieht jede
+ * Person eine Karte, sie dreht sich und landet bei der Person. Am Ende steht
+ * die Verteilung ruhig im Bild. Jederzeit mit der großen Taste überspringbar
+ * (auch mit OK auf der Fernbedienung). Bei „Bewegung reduzieren“ entfällt die
+ * Animation.
+ */
+export default function TvZug({
+  initial,
+  sound,
+}: {
+  initial: ZugView;
+  sound: boolean;
+}) {
+  const router = useRouter();
+  const [view, setView] = useState<ZugView>(initial);
+  const [phase, setPhase] = useState<Phase>("leer");
+  const [active, setActive] = useState(-1);
+  const [card, setCard] = useState<CardPhase>("hidden");
+  const [landed, setLanded] = useState<number[]>([]);
+  const [fly, setFly] = useState<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
+  const [reduced, setReduced] = useState(false);
+
+  const viewRef = useRef<ZugView>(initial);
+  const phaseRef = useRef<Phase>("leer");
+  const soundRef = useRef(sound);
+  const reducedRef = useRef(false);
+  const timers = useRef<number[]>([]);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const colRefs = useRef<(HTMLElement | null)[]>([]);
+  const skipRef = useRef<() => void>(() => undefined);
+  const startRef = useRef<(next: ZugView) => void>(() => undefined);
+
+  useEffect(() => {
+    soundRef.current = sound;
+  }, [sound]);
+
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
+
+  useEffect(() => {
+    armAudio();
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => {
+      reducedRef.current = query.matches;
+      setReduced(query.matches);
+    };
+    apply();
+    query.addEventListener?.("change", apply);
+    return () => query.removeEventListener?.("change", apply);
+  }, []);
+
+  const clearTimers = useCallback(() => {
+    for (const id of timers.current) window.clearTimeout(id);
+    timers.current = [];
+  }, []);
+
+  useEffect(() => clearTimers, [clearTimers]);
+
+  const markSeen = useCallback((next: ZugView) => {
+    if (!next.drawId) return;
+    try {
+      window.sessionStorage.setItem(seenKey(next.weekKey), next.drawId);
+    } catch {
+      // Kein Speicher im Browser: die Animation läuft dann eben beim Neuladen.
+    }
+  }, []);
+
+  const showResult = useCallback(
+    (next: ZugView) => {
+      clearTimers();
+      viewRef.current = next;
+      setView(next);
+      setPhase("result");
+      setActive(-1);
+      setCard("hidden");
+      setLanded(next.people.map((_, index) => index));
+      markSeen(next);
+    },
+    [clearTimers, markSeen],
+  );
+
+  const skip = useCallback(() => {
+    if (phaseRef.current === "result" || phaseRef.current === "leer") return;
+    showResult(viewRef.current);
+  }, [showResult]);
+
+  skipRef.current = skip;
+
+  const startAnimation = useCallback(
+    (next: ZugView) => {
+      clearTimers();
+      viewRef.current = next;
+      setView(next);
+      setLanded([]);
+      setActive(-1);
+      setCard("hidden");
+      if (!next.drawId) {
+        setPhase("leer");
+        return;
+      }
+      if (reducedRef.current) {
+        showResult(next);
+        return;
+      }
+
+      setPhase("intro");
+      playTone("tvSwitch", soundRef.current, 0.6);
+
+      let at = INTRO_MS;
+      next.people.forEach((_, index) => {
+        const enterAt = at;
+        timers.current.push(
+          window.setTimeout(() => {
+            setPhase("draw");
+            setActive(index);
+            setCard("enter");
+          }, enterAt),
+        );
+        timers.current.push(window.setTimeout(() => setCard("flip"), enterAt + ENTER_MS));
+        timers.current.push(window.setTimeout(() => setCard("fly"), enterAt + ENTER_MS + FLIP_MS));
+        timers.current.push(
+          window.setTimeout(() => {
+            setCard("landed");
+            setLanded((current) => (current.includes(index) ? current : [...current, index]));
+            playTone("done", soundRef.current, 0.7);
+          }, enterAt + ENTER_MS + FLIP_MS + FLY_MS),
+        );
+        at += PERSON_MS;
+      });
+
+      timers.current.push(
+        window.setTimeout(() => {
+          setPhase("outro");
+          setActive(-1);
+          setCard("hidden");
+        }, at),
+      );
+      timers.current.push(
+        window.setTimeout(() => {
+          showResult(viewRef.current);
+        }, at + OUTRO_MS),
+      );
+    },
+    [clearTimers, showResult],
+  );
+
+  startRef.current = startAnimation;
+
+  // Erster Start: gespeichertes Ergebnis direkt zeigen, neues Ergebnis ziehen.
+  useEffect(() => {
+    const current = viewRef.current;
+    if (!current.drawId) {
+      setPhase("leer");
+      return;
+    }
+    let alreadySeen = false;
+    try {
+      alreadySeen = window.sessionStorage.getItem(seenKey(current.weekKey)) === current.drawId;
+    } catch {
+      alreadySeen = false;
+    }
+    if (alreadySeen) showResult(current);
+    else startAnimation(current);
+  }, [showResult, startAnimation]);
+
+  // Neuer Zug vom Handy: der TV liest den Stand und startet die Animation.
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch("/api/tv/zug", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { view?: ZugView };
+        if (!alive || !data.view) return;
+        const incoming = data.view;
+        if (incoming.drawId !== viewRef.current.drawId) {
+          startRef.current(incoming);
+        }
+      } catch {
+        // Netz weg: nächster Versuch.
+      }
+    };
+    const id = window.setInterval(() => void tick(), POLL_DRAW_MS);
+    void tick();
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, []);
+
+  // Fernbedienung: OK überspringt die Animation, Bereichswechsel führt zurück.
+  useEffect(() => {
+    let alive = true;
+    let lastSeq: number | null = null;
+    let wasZug = false;
+    const tick = async () => {
+      try {
+        const res = await fetch("/api/tv/buehne", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          stage?: string;
+          remote?: { seq?: number };
+        };
+        if (!alive) return;
+        if (data.stage === "zug") wasZug = true;
+        else if (wasZug) {
+          router.push("/tv/buehne");
+          return;
+        }
+        const seq = typeof data.remote?.seq === "number" ? data.remote.seq : null;
+        if (seq === null) return;
+        if (lastSeq === null) {
+          lastSeq = seq;
+          return;
+        }
+        if (seq !== lastSeq) {
+          lastSeq = seq;
+          if (phaseRef.current !== "result" && phaseRef.current !== "leer") skipRef.current();
+        }
+      } catch {
+        // Netz weg: nächster Versuch.
+      }
+    };
+    const id = window.setInterval(() => void tick(), POLL_REMOTE_MS);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, [router]);
+
+  // Karte fliegt zur Person: Ziel aus der Lichtsäule messen.
+  useEffect(() => {
+    if (card !== "fly" || active < 0) return;
+    const cardEl = cardRef.current;
+    const colEl = colRefs.current[active];
+    if (!cardEl || !colEl) return;
+    const cardBox = cardEl.getBoundingClientRect();
+    const colBox = colEl.getBoundingClientRect();
+    setFly({
+      dx: colBox.left + colBox.width / 2 - (cardBox.left + cardBox.width / 2),
+      dy: colBox.top + Math.min(190, colBox.height * 0.3) - (cardBox.top + cardBox.height / 2),
+    });
+  }, [card, active]);
+
+  // Steuerkreuz: links/rechts wechselt den Fokus, Enter/Leertaste überspringt.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const animating = phase === "intro" || phase === "draw" || phase === "outro";
+      if (animating && (event.key === "Enter" || event.key === " " || event.key === "Escape")) {
+        const target = event.target as HTMLElement | null;
+        if (target && target.tagName === "BUTTON") return;
+        event.preventDefault();
+        skipRef.current();
+        return;
+      }
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        const buttons = Array.from(
+          document.querySelectorAll<HTMLButtonElement>(".tvzug [data-zug-btn]"),
+        );
+        if (buttons.length < 2) return;
+        const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        const step = event.key === "ArrowRight" ? 1 : -1;
+        const nextIndex = (index + step + buttons.length) % buttons.length;
+        buttons[nextIndex]?.focus();
+        event.preventDefault();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase]);
+
+  const animating = phase === "intro" || phase === "draw" || phase === "outro";
+  const showTasks = phase === "result";
+  const activePerson = active >= 0 ? view.people[active] : null;
+  const activeTasks = activePerson
+    ? activePerson.tasks.filter((task) => task.scope === "SHARED").slice(0, 4)
+    : [];
+
+  const cardClass = [
+    "tvzug__card",
+    card === "hidden" ? "is-hidden" : "",
+    card === "enter" ? "is-enter" : "",
+    card === "flip" ? "is-flip" : "",
+    card === "fly" ? "is-fly" : "",
+    card === "landed" ? "is-landed" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <main
+      className="tvzug"
+      data-phase={phase}
+      data-reduced={reduced ? "true" : "false"}
+      aria-label={`Wochenzug am TV, KW ${view.weekNumber}`}
+      aria-live="polite"
+    >
+      <header className="tvzug__head">
+        <div>
+          <p className="tvzug__kicker">HausBoard · Wochenzug</p>
+          <h1 className="tvzug__week">
+            KW {view.weekNumber} · {view.weekRange}
+          </h1>
+        </div>
+        <div className="tvzug__tools">
+          {animating ? (
+            <button
+              type="button"
+              data-zug-btn
+              className="tvzug__btn"
+              onClick={skip}
+              autoFocus
+            >
+              Überspringen
+            </button>
+          ) : null}
+          {phase === "result" ? (
+            <button
+              type="button"
+              data-zug-btn
+              className="tvzug__btn"
+              onClick={() => startAnimation(viewRef.current)}
+            >
+              Nochmal ansehen
+            </button>
+          ) : null}
+          <p className={sound ? "tvzug__sound is-on" : "tvzug__sound"} aria-label={sound ? "Ton an" : "Ton aus"}>
+            <SpeakerIcon on={sound} />
+            {sound ? "Ton an" : "Ton aus"}
+          </p>
+        </div>
+      </header>
+
+      <section className="tvzug__room" aria-label="Verteilung">
+        {view.people.map((person, index) => {
+          const isLanded = phase === "result" || landed.includes(index);
+          const isActive = phase === "draw" && active === index;
+          return (
+            <article
+              key={person.personId}
+              ref={(element) => {
+                colRefs.current[index] = element;
+              }}
+              className={[
+                "tvzug__col",
+                isActive ? "is-active" : "",
+                isLanded ? "is-landed" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              data-col={index}
+              data-person={person.personId}
+              aria-label={`${person.name}${isLanded ? `, ${person.points} Punkte` : ""}`}
+            >
+              <h2 className="tvzug__name">{person.name}</h2>
+              {isLanded && view.drawId ? (
+                <>
+                  <p className="tvzug__points">
+                    {person.points} {person.points === 1 ? "Punkt" : "Punkte"}
+                  </p>
+                  {person.tasks.length > 0 ? (
+                    <ul className="tvzug__tasks">
+                      {person.tasks.map((task) => (
+                        <li
+                          key={task.taskId}
+                          className={task.scope === "PRIVATE" ? "tvzug__task is-private" : "tvzug__task"}
+                        >
+                          <span className="tvzug__tasktitle">{task.title}</span>
+                          <span className="tvzug__taskmeta">
+                            <strong>{task.points}</strong> Pkt.
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  <p className={person.hasDuty ? "tvzug__duty" : "tvzug__duty is-free"}>
+                    <small>{person.hasDuty ? "Gerät" : "Diese Woche"}</small>
+                    {person.duty}
+                  </p>
+                </>
+              ) : (
+                <p className="tvzug__wait">
+                  {isActive ? "Zieht eine Karte …" : phase === "leer" ? "Wartet auf den Zug" : "…"}
+                </p>
+              )}
+            </article>
+          );
+        })}
+
+        {animating && activePerson ? (
+          <div className="tvzug__stage" aria-hidden>
+            <div
+              ref={cardRef}
+              className={cardClass}
+              style={{ ["--fly-dx" as string]: `${fly.dx}px`, ["--fly-dy" as string]: `${fly.dy}px` }}
+            >
+              <div className="tvzug__cardinner">
+                <div className="tvzug__face tvzug__face--back">
+                  <p className="tvzug__cardbrand">HausBoard</p>
+                  <p className="tvzug__cardkw">Wochenzug · KW {view.weekNumber}</p>
+                </div>
+                <div className="tvzug__face tvzug__face--front">
+                  <p className="tvzug__cardname">{activePerson.name}</p>
+                  <p className="tvzug__cardpoints">
+                    {activePerson.points} {activePerson.points === 1 ? "Punkt" : "Punkte"}
+                  </p>
+                  <ul className="tvzug__cardtasks">
+                    {activeTasks.map((task) => (
+                      <li key={task.taskId}>{task.title}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
+        {phase === "leer" ? (
+          <p className="tvzug__hint">Noch kein Zug · Start am Handy in der Fernbedienung unter „Zug“</p>
+        ) : null}
+      </section>
+    </main>
+  );
+}

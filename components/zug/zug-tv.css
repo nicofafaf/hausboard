@@ -1,0 +1,444 @@
+/*
+ * Wochenzug am TV: dunkler Raum, drei Lichtsäulen in Messing und warmem Licht.
+ * Kein Neon, kein Glas, kein Konfetti. Text ab 28 px, Ziele ab 44 px,
+ * die Seite scrollt nie. Schritte 0,3 bis 0,8 s, gesamt under 8 s.
+ */
+
+body:has(.tvzug) {
+  overflow: hidden;
+  background: #0b0d10;
+}
+
+.tvzug {
+  --zug-bg: #0b0d10;
+  --zug-brass: #c9a227;
+  --zug-light: #f2efe9;
+  --zug-muted: #9aa3ad;
+  --zug-panel: #10141a;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+  overflow: hidden;
+  padding: 28px 40px 24px;
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(201, 162, 39, 0.1), transparent 70%),
+    var(--zug-bg);
+  color: var(--zug-light);
+  font-family: var(--font-body, sans-serif);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tvzug button {
+  font: inherit;
+}
+
+.tvzug :where(button):focus-visible {
+  outline: 4px solid var(--zug-brass);
+  outline-offset: 4px;
+}
+
+/* --- Kopf ---------------------------------------------------------------- */
+
+.tvzug__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+}
+
+.tvzug__kicker {
+  margin: 0;
+  color: var(--zug-brass);
+  font-size: 28px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.tvzug__week {
+  margin: 2px 0 0;
+  font-family: var(--font-head, serif);
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.tvzug__tools {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.tvzug__btn {
+  min-width: 44px;
+  min-height: 64px;
+  padding: 0 30px;
+  border: 1px solid var(--zug-brass);
+  border-radius: 999px;
+  background: rgba(201, 162, 39, 0.12);
+  color: var(--zug-light);
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.tvzug__btn:hover {
+  background: rgba(201, 162, 39, 0.22);
+}
+
+.tvzug__btn:focus-visible {
+  outline: 4px solid var(--zug-light);
+  outline-offset: 4px;
+}
+
+.tvzug__sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--zug-muted);
+  font-size: 28px;
+  white-space: nowrap;
+}
+
+.tvzug__sound.is-on {
+  color: var(--zug-light);
+}
+
+.tvzug__sound svg {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+}
+
+/* --- Raum und Lichtsäulen ------------------------------------------------- */
+
+.tvzug__room {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tvzug__col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 8px;
+  padding: 18px 22px 20px;
+  border-top: 2px solid rgba(201, 162, 39, 0.45);
+  border-radius: 6px 6px 0 0;
+  background:
+    linear-gradient(180deg, rgba(201, 162, 39, 0.2) 0%, rgba(242, 239, 233, 0.05) 42%, rgba(11, 13, 16, 0) 100%);
+  opacity: 0.72;
+  transition: opacity 0.5s ease, background 0.5s ease, border-color 0.5s ease;
+}
+
+.tvzug__col::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 4px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, rgba(201, 162, 39, 0.5), transparent);
+}
+
+.tvzug__col.is-active,
+.tvzug__col.is-landed,
+.tvzug[data-phase="result"] .tvzug__col {
+  opacity: 1;
+}
+
+.tvzug__col.is-active {
+  border-top-color: var(--zug-brass);
+  background:
+    linear-gradient(180deg, rgba(201, 162, 39, 0.34) 0%, rgba(242, 239, 233, 0.08) 46%, rgba(11, 13, 16, 0) 100%);
+}
+
+.tvzug__col:not(.is-active):not(.is-landed) .tvzug__name {
+  color: rgba(242, 239, 233, 0.82);
+}
+
+.tvzug__name {
+  margin: 0;
+  font-family: var(--font-head, serif);
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.05;
+  color: var(--zug-light);
+}
+
+.tvzug__points {
+  margin: 0;
+  color: var(--zug-brass);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.tvzug__wait {
+  margin: 10px 0 0;
+  color: var(--zug-muted);
+  font-size: 28px;
+}
+
+.tvzug__tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  min-height: 0;
+  list-style: none;
+}
+
+.tvzug__task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 6px 12px;
+  border-left: 3px solid rgba(201, 162, 39, 0.45);
+  background: rgba(16, 20, 26, 0.72);
+  border-radius: 0 6px 6px 0;
+}
+
+.tvzug__task.is-private {
+  border-left-color: rgba(242, 239, 233, 0.28);
+}
+
+.tvzug__tasktitle {
+  font-size: 28px;
+  line-height: 1.14;
+  overflow-wrap: anywhere;
+}
+
+.tvzug__taskmeta {
+  color: var(--zug-muted);
+  font-size: 28px;
+  white-space: nowrap;
+}
+
+.tvzug__taskmeta strong {
+  color: var(--zug-brass);
+  font-weight: 700;
+}
+
+.tvzug__duty {
+  margin: auto 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(242, 239, 233, 0.16);
+  color: var(--zug-light);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.tvzug__duty.is-free {
+  color: var(--zug-muted);
+  font-weight: 500;
+}
+
+.tvzug__duty small {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--zug-muted);
+  font-size: 28px;
+  font-weight: 400;
+}
+
+/* --- Karte in der Mitte --------------------------------------------------- */
+
+.tvzug__stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.tvzug__card {
+  position: relative;
+  width: 560px;
+  height: 620px;
+  max-height: 88%;
+  opacity: 0;
+  transform: translateY(36px) scale(0.92);
+  transition: transform 0.45s ease, opacity 0.45s ease;
+  perspective: 1600px;
+}
+
+.tvzug__card.is-enter,
+.tvzug__card.is-flip,
+.tvzug__card.is-landed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.tvzug__card.is-fly {
+  opacity: 0.2;
+  transform: translate(var(--fly-dx, 0px), var(--fly-dy, 0px)) scale(0.42);
+  transition: transform 0.65s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.65s ease;
+}
+
+.tvzug__card.is-hidden {
+  opacity: 0;
+}
+
+.tvzug__cardinner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tvzug__card.is-flip .tvzug__cardinner,
+.tvzug__card.is-fly .tvzug__cardinner,
+.tvzug__card.is-landed .tvzug__cardinner {
+  transform: rotateY(180deg);
+}
+
+.tvzug__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 44px 46px;
+  border: 2px solid var(--zug-brass);
+  border-radius: 20px;
+  background: var(--zug-panel);
+  backface-visibility: hidden;
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+}
+
+.tvzug__face--back {
+  align-items: center;
+  text-align: center;
+  background:
+    repeating-linear-gradient(
+      135deg,
+      rgba(201, 162, 39, 0.08) 0 18px,
+      rgba(201, 162, 39, 0) 18px 36px
+    ),
+    var(--zug-panel);
+}
+
+.tvzug__face--front {
+  transform: rotateY(180deg);
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.tvzug__cardbrand {
+  margin: 0;
+  color: var(--zug-brass);
+  font-family: var(--font-head, serif);
+  font-size: 52px;
+  letter-spacing: 0.06em;
+}
+
+.tvzug__cardkw {
+  margin: 0;
+  color: var(--zug-light);
+  font-size: 30px;
+}
+
+.tvzug__cardname {
+  margin: 0;
+  font-family: var(--font-head, serif);
+  font-size: 58px;
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.tvzug__cardpoints {
+  margin: 0;
+  color: var(--zug-brass);
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.tvzug__cardtasks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvzug__cardtasks li {
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(242, 239, 233, 0.12);
+  font-size: 30px;
+  line-height: 1.16;
+}
+
+.tvzug__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  margin: 0;
+  padding: 14px 28px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 999px;
+  background: var(--zug-panel);
+  color: var(--zug-light);
+  font-size: 30px;
+  text-align: center;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* --- Bewegung reduzieren: keine Übergänge, kein Flug ---------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tvzug *,
+  .tvzug *::before,
+  .tvzug *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media (max-width: 999px) {
+  .tvzug {
+    padding: 18px;
+    font-size: 20px;
+  }
+
+  .tvzug__room {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    overflow: auto;
+  }
+
+  .tvzug__col {
+    padding: 14px;
+  }
+
+  .tvzug__name {
+    font-size: 30px;
+  }
+
+  .tvzug__week {
+    font-size: 28px;
+  }
+
+  .tvzug__tasktitle,
+  .tvzug__taskmeta,
+  .tvzug__duty {
+    font-size: 20px;
+  }
+
+  .tvzug__card {
+    width: min(92vw, 460px);
+    height: 520px;
+  }
+}

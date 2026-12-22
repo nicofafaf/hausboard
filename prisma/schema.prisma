@@ -895,6 +895,43 @@ model TvScreenReport {
   updatedAt DateTime @default(now()) @updatedAt
 }
 
+/// Wochenzug: eine gezogene Verteilung je Woche und Lauf. Der erste Lauf hat
+/// run = 1, ein einmaliger Neustart run = 2. Alte Läufe bleiben stehen und
+/// werden nicht überschrieben.
+model WeekDraw {
+  id          String               @id @default(cuid())
+  weekKey     String
+  run         Int                  @default(1)
+  /// Fester Startwert für die Berechnung, z. B. "2026-W52#1".
+  seed        String
+  createdBy   String?
+  createdAt   DateTime             @default(now())
+  assignments WeekDrawAssignment[]
+
+  @@unique([weekKey, run])
+  @@index([weekKey])
+}
+
+/// Eine Zuteilung aus dem Wochenzug: welche Aufgabe gehört in diesem Lauf zu
+/// welcher Person. Titel und Punkte sind mitgeschrieben, damit alte Läufe
+/// lesbar bleiben, auch wenn sich der Katalog später ändert.
+model WeekDrawAssignment {
+  id        String   @id @default(cuid())
+  drawId    String
+  draw      WeekDraw @relation(fields: [drawId], references: [id], onDelete: Cascade)
+  taskId    String
+  personId  String
+  title     String
+  points    Int      @default(0)
+  /// SHARED | PRIVATE
+  scope     String   @default("SHARED")
+  sortOrder Int      @default(0)
+
+  @@unique([drawId, taskId, personId])
+  @@index([drawId])
+  @@index([taskId, personId])
+}
+
 model OnUseRequest {
   id                  String    @id @default(cuid())
   taskId              String

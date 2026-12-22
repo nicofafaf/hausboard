@@ -16,6 +16,7 @@ export const TV_STAGES = [
   "pause",
   "haus",
   "muell",
+  "zug",
 ] as const;
 export type TvStage = (typeof TV_STAGES)[number];
 
@@ -34,6 +35,7 @@ export const TV_STAGE_LABEL: Record<TvStage, string> = {
   pause: "Pause",
   haus: "Haus",
   muell: "Müll",
+  zug: "Wochenzug",
 };
 
 export function isTvStage(value: unknown): value is TvStage {

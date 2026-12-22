@@ -13,6 +13,7 @@ export const TV_REMOTE_AREAS = [
   { id: "muell", label: "Müll" },
   { id: "essen", label: "Essen" },
   { id: "spiele", label: "Spiele" },
+  { id: "zug", label: "Zug" },
 ] as const;
 
 export type TvRemoteArea = (typeof TV_REMOTE_AREAS)[number]["id"];

@@ -2,7 +2,7 @@ import DetailPage from "@/components/shell/DetailPage";
 import HouseBoard from "@/components/haushalt/HouseBoard";
 import { requirePerson } from "@/lib/auth";
 import { canSeeTasks } from "@/lib/access";
-import { todayKey } from "@/lib/date";
+import { todayKey, weekKeyOf } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildHouseView, isKnownFloor } from "@/lib/haushalt/house";
 import { groupOpenTasks } from "@/lib/haushalt/fairness";
@@ -12,6 +12,9 @@ import { residents } from "@/lib/haushalt/residents";
 import { loadSnapshot, settlePendingCompletions } from "@/lib/repo";
 import { effectiveSound } from "@/lib/sound/tones";
 import { navFor } from "@/lib/shell/nav";
+import WochenzugPanel from "@/components/zug/WochenzugPanel";
+import { buildZugView, drawAssigneeMap } from "@/lib/zug/view";
+import { readWeekDrawState } from "@/lib/zug/server";
 import "./haus.css";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +38,18 @@ export default async function HousePage({
   const snapshot = await loadSnapshot(dayKey);
   const canWork = canSeeTasks(viewer);
 
-  const tasks = buildTaskViews(snapshot).filter(
+  const drawState = await readWeekDrawState(weekKeyOf(dayKey));
+  const drawAssignees = drawAssigneeMap(drawState.record);
+  const zugView = canWork
+    ? buildZugView({
+        dayKey,
+        people: snapshot.people,
+        draw: drawState.record,
+        runsUsed: drawState.runsUsed,
+      })
+    : null;
+
+  const tasks = buildTaskViews(snapshot, drawAssignees).filter(
     (task) =>
       task.scope === "SHARED" ||
       task.ownerIds.includes(viewer.personId) ||
@@ -131,6 +145,7 @@ export default async function HousePage({
           }))}
           sentence={wahrheit.sentence}
           deviceRotation={deviceRotation}
+          zug={zugView ? <WochenzugPanel view={zugView} /> : null}
           canWork={canWork}
           sound={sound}
           floors={house.floors}

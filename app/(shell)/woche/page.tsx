@@ -28,6 +28,9 @@ import { rotationState } from "@/lib/haushalt/rotation";
 import { deviceRotationForWeek } from "@/lib/haushalt/deviceRotation";
 import DeviceRotation from "@/components/haushalt/DeviceRotation";
 import { residents } from "@/lib/haushalt/residents";
+import WochenzugPanel from "@/components/zug/WochenzugPanel";
+import { buildZugView, drawAssigneeMap } from "@/lib/zug/view";
+import { readWeekDrawState } from "@/lib/zug/server";
 
 export const dynamic = "force-dynamic";
 
@@ -44,15 +47,24 @@ export default async function WeekPage({
   const pushCount = await countPushSubscriptions(viewerId);
   await ensureWasteTerms({ today: dayKey });
   const snapshot = await loadSnapshot(dayKey);
-  const view = buildWeekView(snapshot);
+  const weekKey = weekKeyOf(dayKey);
+  const drawState = await readWeekDrawState(weekKey);
+  const drawAssignees = drawAssigneeMap(drawState.record);
+  const view = buildWeekView(snapshot, drawAssignees);
   const people = residents(snapshot.people);
+  const zugView = buildZugView({
+    dayKey,
+    people: snapshot.people,
+    draw: drawState.record,
+    runsUsed: drawState.runsUsed,
+  });
   const entries = await loadHistoryEntries({
     personId: null,
     from: addDays(startOfIsoWeek(dayKey), -27),
     viewerId,
     limit: 2000,
   });
-  const review = buildWeekReview(entries, people, buildTaskViews(snapshot), dayKey);
+  const review = buildWeekReview(entries, people, buildTaskViews(snapshot, drawAssignees), dayKey);
   const fourWeeks = buildFourWeeks(entries, people, dayKey);
   const balance = buildLoadBalance(entries, people, dayKey);
   const weekStart = startOfIsoWeek(dayKey);
@@ -122,6 +134,8 @@ export default async function WeekPage({
       </section>
 
       <DeviceRotation rotation={deviceRotation} />
+
+      <WochenzugPanel view={zugView} />
 
       {params.zutaten ? (
         <p className="notice wpack__notice" role="status">
@@ -309,6 +323,24 @@ export default async function WeekPage({
             name: person.name,
             count: person.count,
             share: person.share,
+          })),
+        },
+        zug: {
+          weekNumber: zugView.weekNumber,
+          drawId: zugView.drawId,
+          run: zugView.run,
+          people: zugView.people.map((person) => ({
+            personId: person.personId,
+            name: person.name,
+            points: person.points,
+            duty: person.duty,
+            hasDuty: person.hasDuty,
+            tasks: person.tasks.map((task) => ({
+              taskId: task.taskId,
+              title: task.title,
+              points: task.points,
+              scope: task.scope,
+            })),
           })),
         },
       }}

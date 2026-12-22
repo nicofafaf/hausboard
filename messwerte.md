@@ -1,80 +1,136 @@
-# Messwerte Runde „Private Punkte und feste Geräte-Rotation“
+# Messwerte Runde „Wochenzug mit Zieh-Animation“
 
 Datum: 22.12.2026
-Basis: `origin/freebuff/35a8464235276bd1605fe788` (TV-Fernbedienung), gemergt mit
-`origin/freebuff/c4ca4a130fccfe3ce7a132c6` (kaputte Stellen).
-Gemessen mit Playwright (Chromium Headless Shell) auf dem eigenen Branch mit
-lokaler Postgres-Datenbank (Port 5435) und Seed, angemeldet als Nico (`ADMIN`).
-Kein Live-Deploy.
+Basis: `origin/freebuff/runde-rotation` (Commit `773f6e3`), eigener Branch `freebuff/runde-wochenzug`.
+Gemessen mit Playwright (Chromium Headless Shell) auf dem lokalen Produktions-Build
+(`next start`, Port 3011) mit lokaler Postgres-Datenbank (embedded Postgres, Port 5436),
+Seed aus `data/tasks.json`, angemeldet als Nico (`ADMIN`) mit gekoppeltem Testhandy
+(`TvRemote`, Person Nico). Kein Live-Deploy, `main` unverändert.
 
-## 1. Punkte vorher / nachher je Aufgabentyp
+Rohwerte: `screenshots/runde-wochenzug/messwerte.json`.
 
-| Aufgabentyp | Anzahl | Punkte vorher | Punkte nachher | Regel |
-|---|---:|---:|---:|---|
-| Täglich gemeinsam | 5 | 0 | 1 | `DAILY_POINTS = 1` |
-| Täglich privat | 5 | 0 | 1 | `DAILY_POINTS = 1` |
-| Privat wöchentlich | 6 | 0 | 2 | `PRIVATE_POINTS = 2` |
-| Privat alle 2–3 Wochen | 2 | 0 | 2 | `PRIVATE_POINTS = 2` |
-| Gemeinsam wöchentlich (Rotation) | 9 | 1/3/5 | 1/3/5 (unverändert) | gespeicherter Wert |
-| Gemeinsam übrige Rhythmen | 17 | 1/3/5 | 1/3/5 (unverändert) | gespeicherter Wert |
+## 1. Ablauf am TV (KW 52, 2026-W52)
 
-Summe: 10 tägliche Aufgaben mit 1 Punkt, 8 private Nich-Tagesaufgaben mit 2
-Punkten, gemeinsame Aufgaben unverändert (1/3/5). Die Regel steht sichtbar in
-`lib/pointsRules.ts`, im Katalog (`data/tasks.json`), im Seed
-(`prisma/seed.ts`) und in der Migration `20261222140000_punkte_rotation`.
-Dieselbe Regel nutzt `awardedPoints` in `lib/rhythm.ts` und das Aufgabenformular
-(`lib/haushalt/taskInput.ts`).
+| Schritt | Dauer | Hinweis |
+|---|---:|---|
+| Klick „Ja, jetzt ziehen“ bis TV `intro` | 816 ms | TV fragt den Stand alle 500 ms ab |
+| `intro` bis `result` (3 Personen) | 6.714 ms | nur die Animation |
+| Gesamt vom Klick bis Ergebnis | 7.530 ms | Grenze etwa 25 s → deutlich darunter |
+| Karte tritt ein / dreht / fliegt / landet | 0,45 s / 0,60 s / 0,65 s / 0,30 s | jeder Schritt 0,3 bis 0,8 s |
+| „Überspringen“-Taste | 33 ms | jederzeit sichtbar, 64 px hoch |
+| OK auf der Fernbedienung | 816 ms | zwei HTTP-Befehle (Bereich `zug`, dann OK) |
+| „Bewegung reduzieren“ (`prefers-reduced-motion: reduce`) | 157 ms | direkt `result`, `data-reduced="true"`, keine Übergänge |
 
-Datenbank nach Seed (44 Aufgaben): 15 × 1 Punkt (10 täglich + 5 gemeinsame
-Kleinigkeiten), 8 × 2 Punkte (privat), 14 × 3 Punkte, 7 × 5 Punkte.
-Migration geprüft: aus 0/0-Altwerten werden 10 × 1 (täglich) und 8 × 2 (privat).
+Ablauf: dunkler Raum mit drei Lichtsäulen (Nico, Selina, Lukas). Jede Person zieht
+nacheinander eine Karte, die Karte dreht sich, zeigt Name, Punkte und ihre gemeinsamen
+Aufgaben und fliegt in die eigene Lichtsäule. Danach steht die Verteilung ruhig im Bild:
+pro Person alle Aufgaben mit Punkten, Gesamtpunkte und der Gerätedienst aus
+`deviceRotation` (Spülmaschine, Waschmaschine oder Frei).
 
-## 2. Feste Geräte-Rotation über 3 Wochen
+## 2. Ergebnis und Fairness (KW 52)
 
-Daten in `data/tasks.json` unter `deviceRotation`:
-`people = [nico, selina, lukas]`, `duties = [spülmaschine, waschmaschine]`,
-`cycleWeeks = 3`. Berechnung in `lib/haushalt/deviceRotation.ts` aus der
-ISO-Kalenderwoche: `(KW − 1) mod 3`.
+Lauf 1 und Lauf 2 (Neustart) liefern eine andere Verteilung, jeweils mit gleichem Seed
+je Woche und Lauf (`2026-W52#1`, `2026-W52#2`).
 
-| Woche | Spülmaschine | Waschmaschine | Frei |
-|---|---|---|---|
-| KW 1 | Nico | Selina | Lukas |
-| KW 2 | Selina | Lukas | Nico |
-| KW 3 | Lukas | Nico | Selina |
-| KW 4 (= KW 1) | Nico | Selina | Lukas |
+| Person | Punkte Lauf 1 | Punkte Lauf 2 | Aufgaben Lauf 2 (gemeinsam + privat) | Gerät |
+|---|---:|---:|---|---|
+| Nico | 15 | 15 | Große Küchenreinigung (5), Hobbyraum (3), Bad UG (1) + Bad komplett, Flur privat, Staubsaugen/Bett machen (je 2, privat) | Spülmaschine |
+| Selina | 15 | 15 | Garten / Stellplatz / Vorgarten (5), Gäste-WC EG & UG komplett (3), Waschküche (1) + Bad komplett, Flur privat, Staubsaugen/Bett machen (je 2, privat) | Waschmaschine |
+| Lukas | 15 | 15 | Flur & Treppenhaus (3), Gästezimmer (3), Große Wohnzimmerreinigung (3) + Ankleideraum, Bad komplett, Staubsaugen/Bett machen (je 2, privat) | Frei |
 
-Pro Person in drei Wochen: je einmal Spülmaschine, einmal Waschmaschine,
-einmal frei. Pro Woche genau drei verschiedene Personen, keine Doppelbelegung,
-keine Person außerhalb Nico/Selina/Lukas. Heute (KW 52, `(52−1) mod 3 = 0`):
-Spülmaschine Nico, Waschmaschine Selina, frei Lukas (siehe Screenshots).
+- Punkteabstand (größter minus kleinster Wert): **0** in beiden Läufen (je 15 Punkte).
+- Gemeinsame Wochenaufgaben: 9 Aufgaben, jede genau einmal vergeben; Punkte 5/5/3/3/3/3/3/1/1.
+- Private Wochenaufgaben: bleiben bei ihren Besitzern (Nico/Selina: Schlafzimmer, Bad, Flur;
+  Lukas: Zimmer, Bad, Ankleideraum).
+- Geräte-Rotation unverändert: Spülmaschine Nico, Waschmaschine Selina, Frei Lukas
+  (`deviceRotationForWeek`, 3-Wochen-Takt, `(52−1) mod 3 = 0`).
 
-## 3. Playwright-Messung
+Datenbank nach dem Playwright-Lauf:
 
-| Ansicht | Gerät | Rotationstext sichtbar | Kleinster Text im Block | Text < 28 px | Scrollen waagerecht | Scrollen senkrecht |
-|---|---|---|---|---|---:|---|
-| `/haus` | 390×844 | „Geräte-Rotation KW 52 · 3-Wochen-Takt SPÜLMASCHINE Nico WASCHMASCHINE Selina FREI Lukas“ | 16 px (Handy) | – | nein (390 = 390) | Seite rollt (Handy normal) |
-| `/woche` | 390×844 | gleich | 16 px (Handy) | – | nein (390 = 390) | Seite rollt (Handy normal) |
-| `/haus` | 1920×1080 | gleich | 28 px (2 Zeilen 28/32/36 px) | 0 | nein | Dokument 1080 = 1080; `.detail__main` scrollt weiter (2220 px > 906 px, bestehende Aufgabenliste) |
-| `/woche` (TV-Plan) | 1920×1080 | „Spülmaschine Nico Waschmaschine Selina Frei Lukas“ | 28 px (gesamte TV-Seite) | 0 | nein | nein; alle 4 TV-Seiten: `.wtv__stage` und Dokument ohne Scrollen |
+| Lauf | ID | Seed | Angelegt von | Zuteilungen | Datum |
+|---|---|---|---|---:|---|
+| 1 | `cmxys06b90024nj3n6qa6uswx` | `2026-W52#1` | nico | 18 | 2026-12-22T14:05:14.613Z |
+| 2 | `cmxys0dkr002nnj3nbbbj5og7` | `2026-W52#2` | nico | 18 | 2026-12-22T14:05:24.026Z |
 
-Klickziele im neuen Block: keine (reine Anzeige). Farben nur #0b0d10,
-#c9a227, #f2efe9, #9aa3ad; kein Neon, kein Glas, keine Emojis.
+Beide Läufe stehen in `WeekDraw`/`WeekDrawAssignment`, Lauf 1 bleibt unverändert, die
+Verteilungen unterscheiden sich. Ein dritter Lauf wird abgelehnt (409), ohne Bestätigung
+abgelehnt (400).
 
-## 4. Screenshots
+## 3. Reproduzierbarkeit und Konsistenz
 
-Unter `screenshots/runde-rotation/`:
+| Prüfung | Ergebnis |
+|---|---|
+| TV neu laden nach dem Zug | `data-phase="result"` sofort, gleiche `drawId`, gleiche Zuteilungen (`sameDrawId: true`, `sameAssignments: true`) |
+| Gleiche Woche, gleicher Lauf (Unit-Test) | `computeWeekDraw` zweimal identisch, Seed fest `2026-W52#1` |
+| `/woche` zeigt alle Aufgaben des gespeicherten Zugs | ja (`wocheHasAllTasks: true`) |
+| `/haus` zeigt alle Aufgaben des gespeicherten Zugs | ja (`hausHasAllTasks: true`) |
+| TV-Plan `/woche` Seite „Zug“ zeigt Punkte und alle Aufgaben | ja (`tvPlanHasAllTasks: true`) |
+| TV-Ergebnis zeigt alle Aufgaben | ja (`tvResultHasAllTasks: true`) |
+| Fernbedienung Bereichstaste „Zug“ | setzt `TvStage.stage = "zug"`, `focus = "zug"` |
 
-- `01-haus-390.png` – `/haus` am Handy
-- `02-haus-rotation-390.png` – `/haus`, Geräte-Rotation am Handy
-- `03-woche-390.png` – `/woche` am Handy
-- `04-woche-rotation-390.png` – `/woche`, Geräte-Rotation am Handy
-- `05-haus-1920.png` – `/haus` am TV
-- `06-woche-tv-1920.png` – TV-Wochenplan mit Geräte-Rotation
+## 4. Darstellung und Bedienbarkeit
+
+| Ansicht | Gerät | Kleinster Text | Text unter Grenze | Scrollen | Ziele |
+|---|---|---|---|---|---|
+| `/tv/zug` Ergebnis | 1920×1080 | 28 px | 0 unter 28 px | Dokument 1080 = 1080, `.tvzug` 1920×1080 = 1080, jede Säule 930 = 930 | „Nochmal ansehen“ 301×64 px; „Überspringen“ 64 px hoch |
+| `/tv/zug` leer | 1920×1080 | 28 px | 0 unter 28 px | keins | – |
+| `/tv/zug` reduziert | 1920×1080 | 28 px | 0 unter 28 px | keins | Ergebnis direkt sichtbar |
+| TV-Plan Seite „Zug“ | 1920×1080 | 28 px | 0 unter 28 px | Dokument 1080 = 1080, `.wtv__stage` 796 = 796, Säulen 700 = 700 | Fußtasten 44 px |
+| `/woche/zug` Ergebnis | 390×844 | 18 px | 0 unter 18 px | waagerecht 390 = 390, kein Überlauf | „Einmal neu ziehen“ 366×60 px |
+| `/woche/zug` + Fernbedienung | 390×844 | 18 px | 0 unter 18 px | waagerecht 390 = 390 | Tasten 60 px hoch (CSS `min-height: 60px`, gleiche Klasse wie gemessen) |
+
+Farben: `#0b0d10` Grund, `#c9a227` Messing, `#f2efe9` warmes Licht, `#9aa3ad` gedämpft.
+Kein Konfetti, kein Neon, kein Glas, keine Emojis. Ton nutzt `lib/sound/tones.ts`
+(`tvSwitch`, `done`), nur wenn Ton an ist, und zeigt sichtbar „Ton an“ bzw. „Ton aus“
+mit Lautsprecher-Symbol.
+
+## 5. Tests
+
+- `npx tsc --noEmit`: 0 Fehler.
+- `npm test`: 221 Testdateien, 1549 Tests grün (davon 10 neue in `lib/zug/wochenzug.test.ts`).
+- `npm run build`: 0, Routen `/tv/zug` und `/woche/zug` im Build enthalten.
+- Migration `20261222160000_wochenzug` in leerem Schema geprüft: legt `WeekDraw` und
+  `WeekDrawAssignment` an.
+
+Neue Tests in `lib/zug/wochenzug.test.ts`:
+1. Nur Wochenaufgaben (`weekly`, `weekly_rotation`) kommen in den Zug.
+2. Zwölf Wochen hintereinander: Punkteabstand ≤ 5 (mit Katalog exakt 0, je 15 Punkte
+   in Woche 1), jede gemeinsame Aufgabe genau einmal, private bei ihren Besitzern,
+   keine Wiederholung in den letzten zwei Wochen (`repeats = 0`).
+3. Gleiche Woche und gleicher Lauf ergeben immer dieselbe Verteilung.
+4. Wer in der Vorwoche viel hatte, bekommt diese Woche weniger (Punkteabstand bleibt ≤ 5).
+5. Geräte-Rotation bleibt unverändert, Gerätedienste sind keine Zugaufgaben.
+6. Gespeicherte Verteilung bestimmt `/woche` und `/haus` statt der alten Rotation.
+7. Speicherung: Lauf 1, einmaliger Neustart mit Lauf 2, alter Lauf bleibt, dritter Lauf 409.
+8. Start nur mit Bestätigung (400 ohne Bestätigung).
+9. Rechte: null, Gast, FAMILY, FRIEND, TV → 403; Bewohner → erlaubt.
+10. Anzeige aus gespeichertem Lauf mit Punkten und Gerätediensten.
+
+## 6. Screenshots
+
+Unter `screenshots/runde-wochenzug/`:
+
+- `01-tv-leer-1920.png` – TV vor dem Zug, drei Lichtsäulen warten
+- `02-handy-fernbedienung-zug-390.png` – Fernbedienung mit Bereichstaste „Zug“
+- `03-handy-bestaetigung-390.png` – klare Bestätigung vor dem Start
+- `04-tv-karte-zieht-1920.png` – Karte kommt verdeckt hoch
+- `05-tv-karte-dreht-1920.png` – Karte dreht sich
+- `06-tv-karte-fliegt-1920.png` – Karte zeigt Aufgaben und fliegt zur Person
+- `07-tv-zwischenschritt-1920.png` – Nico gelandet, Selina zieht gerade
+- `08-tv-ergebnis-1920.png` – ruhige Verteilung, Lauf 1
+- `09-handy-zug-ergebnis-390.png` – `/woche/zug` mit Ergebnis und „Einmal neu ziehen“
+- `10-handy-neustart-bestaetigung-390.png` – Bestätigung für den einmaligen Neustart
+- `11-handy-neustart-ergebnis-390.png` – Lauf 2, Neustart verbraucht
+- `12-tv-neustart-ergebnis-1920.png` – TV zeigt Lauf 2
+- `13-tv-bewegung-reduziert-1920.png` – mit „Bewegung reduzieren“ direkt das Ergebnis
+- `14-tv-plan-zug-1920.png` – TV-Plan `/woche`, Seite „Zug“
+- `15-handy-woche-mit-zug-390.png` – `/woche` mit Wochenzug-Block
+- `16-handy-haus-mit-zug-390.png` – `/haus` mit Wochenzug-Block
 - `messwerte.json` – Rohwerte der Playwright-Messung
 
-## 5. Offene Punkte
+## 7. Offene Punkte
 
-- `/haus` am TV: der neue Block ist mit 28 px lesbar und ohne Dokument-Scrollen
-  sichtbar; die bestehende Aufgabenliste in `.detail__main` scrollt weiterhin
-  (2220 px > 906 px). Das war schon vor dieser Runde so und wurde nicht umgebaut.
+- Die Fernbedienungs-Vorschau „Am TV“ bleibt auf `/tv/zug` leer, weil nur die Bühne
+  `/tv/buehne` ihren Bildschirm meldet; die Bereichstaste und der Zug selbst funktionieren.
+  Das war nicht Teil dieser Runde.
 - Kein Live-Deploy; live ist unverändert.

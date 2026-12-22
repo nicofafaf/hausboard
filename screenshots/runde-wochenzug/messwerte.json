@@ -1,0 +1,526 @@
+{
+  "remoteArea": {
+    "stage": "zug",
+    "focus": "zug"
+  },
+  "animation": {
+    "startToIntroMs": 816,
+    "introToResultMs": 6714,
+    "startToResultMs": 7530
+  },
+  "tvResult": {
+    "doc": {
+      "scrollH": 1080,
+      "innerH": 1080,
+      "scrollW": 1920,
+      "innerW": 1920
+    },
+    "root": {
+      "clientH": 1080,
+      "scrollH": 1080,
+      "clientW": 1920,
+      "scrollW": 1920
+    },
+    "smallestText": {
+      "text": "HausBoard · Wochenzug",
+      "size": 28
+    },
+    "textsUnder28": 0,
+    "buttons": [
+      {
+        "text": "Nochmal ansehen",
+        "w": 301,
+        "h": 64
+      }
+    ],
+    "cols": [
+      {
+        "person": "nico",
+        "clientH": 930,
+        "scrollH": 930,
+        "clientW": 596,
+        "scrollW": 596,
+        "text": "Nico | 15 Punkte | Flur & Treppenhaus | 3 Pkt. | Gäste-WC EG & UG komplett | 3 Pkt. | Hobbyraum | 3 Pkt. | Bad komplett | 2 Pkt. | Flur: aufräumen, Staubsaugen, Bodenwischen | 2 Pkt. | Staubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll | 2 Pkt. | Gerät | Spülmaschine"
+      },
+      {
+        "person": "selina",
+        "clientH": 930,
+        "scrollH": 930,
+        "clientW": 596,
+        "scrollW": 596,
+        "text": "Selina | 15 Punkte | Große Küchenreinigung | 5 Pkt. | Gästezimmer | 3 Pkt. | Waschküche | 1 Pkt. | Bad komplett | 2 Pkt. | Flur: aufräumen, Staubsaugen, Bodenwischen | 2 Pkt. | Staubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll | 2 Pkt. | Gerät | Waschmaschine"
+      },
+      {
+        "person": "lukas",
+        "clientH": 930,
+        "scrollH": 930,
+        "clientW": 596,
+        "scrollW": 596,
+        "text": "Lukas | 15 Punkte | Garten / Stellplatz / Vorgarten | 5 Pkt. | Große Wohnzimmerreinigung | 3 Pkt. | Bad UG | 1 Pkt. | Ankleideraum: Ordnung, Staubwischen, Boden | 2 Pkt. | Bad komplett | 2 Pkt. | Staubsaugen, Staubwischen, Bodenwischen, Bett machen, Ordnung, Müll, lüften | 2 Pkt. | Diese Woche | Frei"
+      }
+    ],
+    "phase": "result"
+  },
+  "viewRun1": {
+    "weekKey": "2026-W52",
+    "weekNumber": 52,
+    "weekRange": "21.12.2026 – 27.12.2026",
+    "drawId": "cmxys06b90024nj3n6qa6uswx",
+    "run": 1,
+    "runsUsed": 1,
+    "canRestart": true,
+    "createdAt": "2026-12-22T14:05:14.613Z",
+    "createdByName": "Nico",
+    "people": [
+      {
+        "personId": "nico",
+        "name": "Nico",
+        "points": 15,
+        "tasks": [
+          {
+            "taskId": "w-flur",
+            "title": "Flur & Treppenhaus",
+            "points": 3,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "w-gaestewc",
+            "title": "Gäste-WC EG & UG komplett",
+            "points": 3,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "w-hobbyraum",
+            "title": "Hobbyraum",
+            "points": 3,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "p-bad-sn-weekly",
+            "title": "Bad komplett",
+            "points": 2,
+            "scope": "PRIVATE"
+          },
+          {
+            "taskId": "p-flur-sn-weekly",
+            "title": "Flur: aufräumen, Staubsaugen, Bodenwischen",
+            "points": 2,
+            "scope": "PRIVATE"
+          },
+          {
+            "taskId": "p-schlafzimmer-sn-weekly",
+            "title": "Staubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll",
+            "points": 2,
+            "scope": "PRIVATE"
+          }
+        ],
+        "duty": "Spülmaschine",
+        "hasDuty": true
+      },
+      {
+        "personId": "selina",
+        "name": "Selina",
+        "points": 15,
+        "tasks": [
+          {
+            "taskId": "w-kueche",
+            "title": "Große Küchenreinigung",
+            "points": 5,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "g-gaestezimmer",
+            "title": "Gästezimmer",
+            "points": 3,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "w-waschkueche",
+            "title": "Waschküche",
+            "points": 1,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "p-bad-sn-weekly",
+            "title": "Bad komplett",
+            "points": 2,
+            "scope": "PRIVATE"
+          },
+          {
+            "taskId": "p-flur-sn-weekly",
+            "title": "Flur: aufräumen, Staubsaugen, Bodenwischen",
+            "points": 2,
+            "scope": "PRIVATE"
+          },
+          {
+            "taskId": "p-schlafzimmer-sn-weekly",
+            "title": "Staubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll",
+            "points": 2,
+            "scope": "PRIVATE"
+          }
+        ],
+        "duty": "Waschmaschine",
+        "hasDuty": true
+      },
+      {
+        "personId": "lukas",
+        "name": "Lukas",
+        "points": 15,
+        "tasks": [
+          {
+            "taskId": "w-garten",
+            "title": "Garten / Stellplatz / Vorgarten",
+            "points": 5,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "w-wohnzimmer",
+            "title": "Große Wohnzimmerreinigung",
+            "points": 3,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "w-bad-ug",
+            "title": "Bad UG",
+            "points": 1,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "p-lukas-ankleideraum",
+            "title": "Ankleideraum: Ordnung, Staubwischen, Boden",
+            "points": 2,
+            "scope": "PRIVATE"
+          },
+          {
+            "taskId": "p-lukas-bad-weekly",
+            "title": "Bad komplett",
+            "points": 2,
+            "scope": "PRIVATE"
+          },
+          {
+            "taskId": "p-lukas-weekly",
+            "title": "Staubsaugen, Staubwischen, Bodenwischen, Bett machen, Ordnung, Müll, lüften",
+            "points": 2,
+            "scope": "PRIVATE"
+          }
+        ],
+        "duty": "Frei",
+        "hasDuty": false
+      }
+    ],
+    "rotation": {
+      "weekKey": "2026-W52",
+      "weekNumber": 52,
+      "cycleIndex": 0,
+      "entries": [
+        {
+          "dutyId": "spuelmaschine",
+          "dutyName": "Spülmaschine",
+          "personId": "nico",
+          "personName": "Nico"
+        },
+        {
+          "dutyId": "waschmaschine",
+          "dutyName": "Waschmaschine",
+          "personId": "selina",
+          "personName": "Selina"
+        }
+      ],
+      "free": {
+        "personId": "lukas",
+        "personName": "Lukas"
+      }
+    },
+    "spread": 0
+  },
+  "reload": {
+    "afterReload": {
+      "phase": "result",
+      "text": "nico:15 Punkte,selina:15 Punkte,lukas:15 Punkte"
+    },
+    "sameDrawId": true,
+    "sameAssignments": true
+  },
+  "phoneResult": {
+    "doc": {
+      "scrollW": 390,
+      "innerW": 390,
+      "scrollH": 844,
+      "innerH": 844
+    },
+    "smallestText": {
+      "text": "HausBoard",
+      "size": 18
+    },
+    "textsUnder18": 0,
+    "buttons": [
+      {
+        "text": "Einmal neu ziehen",
+        "w": 366,
+        "h": 60
+      }
+    ]
+  },
+  "viewRun2": {
+    "weekKey": "2026-W52",
+    "weekNumber": 52,
+    "weekRange": "21.12.2026 – 27.12.2026",
+    "drawId": "cmxys0dkr002nnj3nbbbj5og7",
+    "run": 2,
+    "runsUsed": 2,
+    "canRestart": false,
+    "createdAt": "2026-12-22T14:05:24.026Z",
+    "createdByName": "Nico",
+    "people": [
+      {
+        "personId": "nico",
+        "name": "Nico",
+        "points": 15,
+        "tasks": [
+          {
+            "taskId": "w-kueche",
+            "title": "Große Küchenreinigung",
+            "points": 5,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "w-hobbyraum",
+            "title": "Hobbyraum",
+            "points": 3,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "w-bad-ug",
+            "title": "Bad UG",
+            "points": 1,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "p-bad-sn-weekly",
+            "title": "Bad komplett",
+            "points": 2,
+            "scope": "PRIVATE"
+          },
+          {
+            "taskId": "p-flur-sn-weekly",
+            "title": "Flur: aufräumen, Staubsaugen, Bodenwischen",
+            "points": 2,
+            "scope": "PRIVATE"
+          },
+          {
+            "taskId": "p-schlafzimmer-sn-weekly",
+            "title": "Staubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll",
+            "points": 2,
+            "scope": "PRIVATE"
+          }
+        ],
+        "duty": "Spülmaschine",
+        "hasDuty": true
+      },
+      {
+        "personId": "selina",
+        "name": "Selina",
+        "points": 15,
+        "tasks": [
+          {
+            "taskId": "w-garten",
+            "title": "Garten / Stellplatz / Vorgarten",
+            "points": 5,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "w-gaestewc",
+            "title": "Gäste-WC EG & UG komplett",
+            "points": 3,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "w-waschkueche",
+            "title": "Waschküche",
+            "points": 1,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "p-bad-sn-weekly",
+            "title": "Bad komplett",
+            "points": 2,
+            "scope": "PRIVATE"
+          },
+          {
+            "taskId": "p-flur-sn-weekly",
+            "title": "Flur: aufräumen, Staubsaugen, Bodenwischen",
+            "points": 2,
+            "scope": "PRIVATE"
+          },
+          {
+            "taskId": "p-schlafzimmer-sn-weekly",
+            "title": "Staubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll",
+            "points": 2,
+            "scope": "PRIVATE"
+          }
+        ],
+        "duty": "Waschmaschine",
+        "hasDuty": true
+      },
+      {
+        "personId": "lukas",
+        "name": "Lukas",
+        "points": 15,
+        "tasks": [
+          {
+            "taskId": "w-flur",
+            "title": "Flur & Treppenhaus",
+            "points": 3,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "g-gaestezimmer",
+            "title": "Gästezimmer",
+            "points": 3,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "w-wohnzimmer",
+            "title": "Große Wohnzimmerreinigung",
+            "points": 3,
+            "scope": "SHARED"
+          },
+          {
+            "taskId": "p-lukas-ankleideraum",
+            "title": "Ankleideraum: Ordnung, Staubwischen, Boden",
+            "points": 2,
+            "scope": "PRIVATE"
+          },
+          {
+            "taskId": "p-lukas-bad-weekly",
+            "title": "Bad komplett",
+            "points": 2,
+            "scope": "PRIVATE"
+          },
+          {
+            "taskId": "p-lukas-weekly",
+            "title": "Staubsaugen, Staubwischen, Bodenwischen, Bett machen, Ordnung, Müll, lüften",
+            "points": 2,
+            "scope": "PRIVATE"
+          }
+        ],
+        "duty": "Frei",
+        "hasDuty": false
+      }
+    ],
+    "rotation": {
+      "weekKey": "2026-W52",
+      "weekNumber": 52,
+      "cycleIndex": 0,
+      "entries": [
+        {
+          "dutyId": "spuelmaschine",
+          "dutyName": "Spülmaschine",
+          "personId": "nico",
+          "personName": "Nico"
+        },
+        {
+          "dutyId": "waschmaschine",
+          "dutyName": "Waschmaschine",
+          "personId": "selina",
+          "personName": "Selina"
+        }
+      ],
+      "free": {
+        "personId": "lukas",
+        "personName": "Lukas"
+      }
+    },
+    "spread": 0
+  },
+  "restart": {
+    "newDrawId": true,
+    "run1": 1,
+    "run2": 2,
+    "canRestartAfter": false
+  },
+  "phoneAfterRestart": {
+    "doc": {
+      "scrollW": 390,
+      "innerW": 390,
+      "scrollH": 844,
+      "innerH": 844
+    },
+    "smallestText": {
+      "text": "HausBoard",
+      "size": 18
+    },
+    "textsUnder18": 0,
+    "buttons": []
+  },
+  "remoteSkip": {
+    "areaStatus": 200,
+    "okStatus": 200,
+    "skipMs": 816
+  },
+  "buttonSkipMs": 33,
+  "reducedMotion": {
+    "ms": 157,
+    "phase": "result",
+    "reducedFlag": "true"
+  },
+  "tvPlan": {
+    "doc": {
+      "scrollH": 1080,
+      "innerH": 1080,
+      "scrollW": 1920,
+      "innerW": 1920
+    },
+    "wtv": {
+      "clientH": 1080,
+      "scrollH": 1080
+    },
+    "stage": {
+      "clientH": 796,
+      "scrollH": 796
+    },
+    "smallestText": {
+      "text": "HausBoard · Woche",
+      "size": 28
+    },
+    "textsUnder28": 0,
+    "cols": [
+      {
+        "person": "nico",
+        "clientH": 700,
+        "scrollH": 700,
+        "text": "Nico | 15 Punkte | Große Küchenreinigung | 5 Pkt. | Hobbyraum | 3 Pkt. | Bad UG | 1 Pkt. | Bad komplett | 2 Pkt. · privat | Flur: aufräumen, Staubsaugen, Bodenwischen | 2 Pkt. · privat | Staubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll | 2 Pkt. · privat | Spülmaschine"
+      },
+      {
+        "person": "selina",
+        "clientH": 700,
+        "scrollH": 700,
+        "text": "Selina | 15 Punkte | Garten / Stellplatz / Vorgarten | 5 Pkt. | Gäste-WC EG & UG komplett | 3 Pkt. | Waschküche | 1 Pkt. | Bad komplett | 2 Pkt. · privat | Flur: aufräumen, Staubsaugen, Bodenwischen | 2 Pkt. · privat | Staubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll | 2 Pkt. · privat | Waschmaschine"
+      },
+      {
+        "person": "lukas",
+        "clientH": 700,
+        "scrollH": 700,
+        "text": "Lukas | 15 Punkte | Flur & Treppenhaus | 3 Pkt. | Gästezimmer | 3 Pkt. | Große Wohnzimmerreinigung | 3 Pkt. | Ankleideraum: Ordnung, Staubwischen, Boden | 2 Pkt. · privat | Bad komplett | 2 Pkt. · privat | Staubsaugen, Staubwischen, Bodenwischen, Bett machen, Ordnung, Müll, lüften | 2 Pkt. · privat | Frei"
+      }
+    ]
+  },
+  "wochePanelText": "Wochenzug\n\nKW 52 · Lauf 2 · Nico 15 · Selina 15 · Lukas 15 Punkte\n\nZug öffnen\nNico\n15 Punkte\nGroße Küchenreinigung\n5 Pkt.\nHobbyraum\n3 Pkt.\nBad UG\n1 Pkt.\nBad komplett\n2 Pkt. · privat\nFlur: aufräumen, Staubsaugen, Bodenwischen\n2 Pkt. · privat\nStaubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll\n2 Pkt. · privat\n\nGerät: Spülmaschine\n\nSelina\n15 Punkte\nGarten / Stellplatz / Vorgarten\n5 Pkt.\nGäste-WC EG & UG komplett\n3 Pkt.\nWaschküche\n1 Pkt.\nBad komplett\n2 Pkt. · privat\nFlur: aufräumen, Staubsaugen, Bodenwischen\n2 Pkt. · privat\nStaubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll\n2 Pkt. · privat\n\nGerät: Waschmaschine\n\nLukas\n15 Punkte\nFlur & Treppenhaus\n3 Pkt.\nGästezimmer\n3 Pkt.\nGroße Wohnzimmerreinigung\n3 Pkt.\nAnkleideraum: Ordnung, Staubwischen, Boden\n2 Pkt. · privat\nBad komplett\n2 Pkt. · privat\nStaubsaugen, Staubwischen, Bodenwischen, Bett machen, Ordnung, Müll, lüften\n2 Pkt. · privat\n\nDiese Woche: Frei",
+  "hausPanelText": "Wochenzug\n\nKW 52 · Lauf 2 · Nico 15 · Selina 15 · Lukas 15 Punkte\n\nZug öffnen\nNico\n15 Punkte\nGroße Küchenreinigung\n5 Pkt.\nHobbyraum\n3 Pkt.\nBad UG\n1 Pkt.\nBad komplett\n2 Pkt. · privat\nFlur: aufräumen, Staubsaugen, Bodenwischen\n2 Pkt. · privat\nStaubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll\n2 Pkt. · privat\n\nGerät: Spülmaschine\n\nSelina\n15 Punkte\nGarten / Stellplatz / Vorgarten\n5 Pkt.\nGäste-WC EG & UG komplett\n3 Pkt.\nWaschküche\n1 Pkt.\nBad komplett\n2 Pkt. · privat\nFlur: aufräumen, Staubsaugen, Bodenwischen\n2 Pkt. · privat\nStaubsaugen, Staubwischen, Bodenwischen, Bett machen, lüften, Ordnung, Müll\n2 Pkt. · privat\n\nGerät: Waschmaschine\n\nLukas\n15 Punkte\nFlur & Treppenhaus\n3 Pkt.\nGästezimmer\n3 Pkt.\nGroße Wohnzimmerreinigung\n3 Pkt.\nAnkleideraum: Ordnung, Staubwischen, Boden\n2 Pkt. · privat\nBad komplett\n2 Pkt. · privat\nStaubsaugen, Staubwischen, Bodenwischen, Bett machen, Ordnung, Müll, lüften\n2 Pkt. · privat\n\nDiese Woche: Frei",
+  "apiGuards": {
+    "noConfirmStatus": 400,
+    "noConfirmBody": {
+      "error": "Bitte bestätige den Zug zuerst."
+    },
+    "thirdRunStatus": 409,
+    "thirdRunBody": {
+      "error": "Diese Woche wurde schon einmal neu gezogen."
+    }
+  },
+  "consistency": {
+    "wocheHasAllTasks": true,
+    "hausHasAllTasks": true,
+    "tvPlanHasAllTasks": true,
+    "tvResultHasAllTasks": true
+  }
+}

@@ -549,3 +549,34 @@ body:has(.tvr) {
     transition: none;
   }
 }
+
+/* --- Wochenzug in der Fernbedienung -------------------------------------- */
+
+.tvr__zug {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.32);
+  border-radius: 18px;
+  background: #10141a;
+}
+
+.tvr__zug .tvr__kicker {
+  margin: 0;
+}
+
+.tvr__zugtext {
+  margin: 0;
+  color: var(--tvr-light);
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.tvr__zugtext--strong {
+  font-weight: 700;
+}
+
+.tvr__zugconfirm {
+  display: grid;
+  gap: 10px;
+}

@@ -1,0 +1,188 @@
+/* Wochenzug-Kurzfassung auf /woche und /haus. Ruhig, Messing, warmes Licht. */
+.zugpanel {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  border-radius: 16px;
+  background: #10141a;
+  color: #f2efe9;
+  font-size: 18px;
+}
+
+.zugpanel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.zugpanel__title {
+  margin: 0;
+  font-family: var(--font-head, serif);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.zugpanel__meta {
+  margin: 2px 0 0;
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.zugpanel__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 999px;
+  color: #f2efe9;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.zugpanel__link:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 3px;
+}
+
+.zugpanel__people {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zugpanel__person {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  border-radius: 14px;
+  background: rgba(201, 162, 39, 0.05);
+}
+
+.zugpanel__personhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.zugpanel__name {
+  font-family: var(--font-head, serif);
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.zugpanel__points {
+  color: #c9a227;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.zugpanel__tasks {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zugpanel__task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 8px;
+  border-left: 3px solid rgba(201, 162, 39, 0.45);
+  background: rgba(11, 13, 16, 0.5);
+}
+
+.zugpanel__task.is-private {
+  border-left-color: rgba(242, 239, 233, 0.28);
+}
+
+.zugpanel__tasktitle {
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.zugpanel__taskmeta {
+  color: #9aa3ad;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.zugpanel__duty {
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px solid rgba(242, 239, 233, 0.14);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.zugpanel__duty.is-free {
+  color: #9aa3ad;
+  font-weight: 500;
+}
+
+.zugpanel__empty {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 17px;
+}
+
+@media (min-width: 1000px) {
+  .zugpanel {
+    gap: 14px;
+    padding: 18px 22px;
+    font-size: 28px;
+  }
+
+  .zugpanel__title {
+    font-size: 32px;
+  }
+
+  .zugpanel__meta,
+  .zugpanel__link,
+  .zugpanel__points,
+  .zugpanel__taskmeta,
+  .zugpanel__duty,
+  .zugpanel__empty {
+    font-size: 28px;
+  }
+
+  .zugpanel__link {
+    min-height: 56px;
+    padding: 0 24px;
+  }
+
+  .zugpanel__people {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .zugpanel__name {
+    font-size: 36px;
+  }
+
+  .zugpanel__tasktitle {
+    font-size: 28px;
+  }
+
+  .zugpanel__taskmeta {
+    display: none;
+  }
+
+  .zugpanel__task {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import CountUp from "@/components/shell/CountUp";
 import RoomList from "./RoomList";
@@ -59,6 +59,7 @@ export default function HouseBoard({
   zeroRows,
   sentence,
   deviceRotation,
+  zug,
   canWork,
   sound,
   floors,
@@ -72,6 +73,8 @@ export default function HouseBoard({
   zeroRows: BoardRow[];
   sentence: string;
   deviceRotation: DeviceRotationWeek;
+  /** Gespeicherter Wochenzug als fertiger Block (nur für Bewohner). */
+  zug?: ReactNode;
   canWork: boolean;
   sound: boolean;
   floors: HouseFloorView[];
@@ -276,6 +279,8 @@ export default function HouseBoard({
       </section>
 
       <DeviceRotation rotation={deviceRotation} />
+
+      {zug}
 
       <section className="haus__tasks" aria-labelledby="haus-tasks-title">
         <header className="haus__sectionhead">

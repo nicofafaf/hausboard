@@ -35,9 +35,23 @@ export interface WeekTvView {
     weeks: number;
     people: { personId: string; name: string; count: number; share: number }[];
   };
+  /** Der gespeicherte Wochenzug: pro Person Aufgaben, Punkte und Gerätedienst. */
+  zug: {
+    weekNumber: number;
+    drawId: string | null;
+    run: number;
+    people: {
+      personId: string;
+      name: string;
+      points: number;
+      duty: string;
+      hasDuty: boolean;
+      tasks: { taskId: string; title: string; points: number; scope: "SHARED" | "PRIVATE" }[];
+    }[];
+  } | null;
 }
 
-const PAGES = ["Woche", "Aufgaben", "Müll", "Last"] as const;
+const PAGES = ["Woche", "Zug", "Aufgaben", "Müll", "Last"] as const;
 
 export default function WeekTv({ view }: { view: WeekTvView }) {
   const [page, setPage] = useState(0);
@@ -122,6 +136,53 @@ export default function WeekTv({ view }: { view: WeekTvView }) {
           <>
             <div className="wtv__lead">
               <h2 className="wtv__title">
+                {view.zug?.drawId
+                  ? `Wochenzug KW ${view.zug.weekNumber}`
+                  : "Wochenzug"}
+              </h2>
+              {view.zug?.drawId ? (
+                <p className="wtv__meta">
+                  {view.zug.people.map((person) => `${person.name} ${person.points}`).join(" · ")} Punkte
+                </p>
+              ) : (
+                <p className="wtv__meta">Noch nicht gezogen · Start am Handy unter Zug</p>
+              )}
+            </div>
+            {view.zug?.drawId ? (
+              <div className="wtv__zug">
+                {view.zug.people.map((person) => (
+                  <article key={person.personId} className="wtv__zugcol" data-person={person.personId}>
+                    <header className="wtv__zughead">
+                      <span className="wtv__zugname">{person.name}</span>
+                      <span className="wtv__zugpoints">{person.points} Punkte</span>
+                    </header>
+                    <ul className="wtv__zugtasks">
+                      {person.tasks.map((task) => (
+                        <li
+                          key={task.taskId}
+                          className={task.scope === "PRIVATE" ? "wtv__zugtask is-private" : "wtv__zugtask"}
+                        >
+                          <span className="wtv__zugtasktitle">{task.title}</span>
+                          <span className="wtv__zugtaskmeta">
+                            {task.points} Pkt.{task.scope === "PRIVATE" ? " · privat" : ""}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className={person.hasDuty ? "wtv__zugduty" : "wtv__zugduty is-free"}>
+                      {person.duty}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            ) : null}
+          </>
+        ) : null}
+
+        {page === 2 ? (
+          <>
+            <div className="wtv__lead">
+              <h2 className="wtv__title">
                 {view.totalOpen} offen · {view.totalDone} erledigt
               </h2>
             </div>
@@ -139,7 +200,7 @@ export default function WeekTv({ view }: { view: WeekTvView }) {
           </>
         ) : null}
 
-        {page === 2 ? (
+        {page === 3 ? (
           <>
             <div className="wtv__lead">
               <h2 className="wtv__title">Müll diese Woche</h2>
@@ -161,7 +222,7 @@ export default function WeekTv({ view }: { view: WeekTvView }) {
           </>
         ) : null}
 
-        {page === 3 ? (
+        {page === 4 ? (
           <>
             <div className="wtv__lead">
               <h2 className="wtv__title">Gemeinsame Last</h2>

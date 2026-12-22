@@ -174,6 +174,11 @@ export default async function TvBuehnePage() {
       </Stage>
     ),
     haus: <TvHausStage house={tvHouse} />,
+    zug: (
+      <Stage kicker="Wochenzug" hint="Start am Handy unter Zug">
+        <h1 className="tvb__title">Wochenzug</h1>
+      </Stage>
+    ),
     muell: (
       <Stage kicker="Müll" hint={muellHint}>
         <div className="tvb__waste">
@@ -205,6 +210,7 @@ export default async function TvBuehnePage() {
     pause: { title: "Pause", hint: "Weiter mit Pause/Weiter" },
     haus: { title: "Haus", hint: hausHint },
     muell: { title: muellTitle, hint: muellHint },
+    zug: { title: "Wochenzug", hint: "Start am Handy unter Zug" },
   };
 
   const sound = viewer.kind === "family" ? effectiveSound(viewer.soundOn, viewer.role) : false;

@@ -105,8 +105,15 @@ function newestCompletionByTask(completions: CompletionRecord[]): Map<string, Co
   return map;
 }
 
-/** Alle Aufgaben mit Fälligkeit, Zuständigkeit und Erledigungsstand für den Snapshot-Tag. */
-export function buildTaskViews(snapshot: Snapshot): TaskView[] {
+/**
+ * Alle Aufgaben mit Fälligkeit, Zuständigkeit und Erledigungsstand für den
+ * Snapshot-Tag. `drawAssignees` sind die gemeinsamen Zuteilungen aus dem
+ * gespeicherten Wochenzug (Aufgabe → Person); sie schlagen die alte Rotation.
+ */
+export function buildTaskViews(
+  snapshot: Snapshot,
+  drawAssignees?: Record<string, string>,
+): TaskView[] {
   const areaById = new Map<string, AreaRecord>(snapshot.areas.map((area) => [area.id, area]));
   // Namen in Aufgaben-Zuständigkeit und Erledigungen kommen nur von Bewohnern.
   const personById = new Map<string, PersonRecord>(
@@ -152,7 +159,12 @@ export function buildTaskViews(snapshot: Snapshot): TaskView[] {
     const isRotation = task.scope === "SHARED" && task.rhythm.type === "weekly_rotation";
     // Feste Zuständigkeit (Übernahme/Tausch) schlägt die Rotation.
     const fixedAssignee = task.assigneeId ? (personById.get(task.assigneeId) ?? null) : null;
-    const assignee = fixedAssignee ?? (isRotation ? rotationAssignee : null);
+    // Der gespeicherte Wochenzug schlägt die alte Wochenrotation.
+    const drawAssignee =
+      task.scope === "SHARED" && drawAssignees && drawAssignees[task.id]
+        ? (personById.get(drawAssignees[task.id]) ?? null)
+        : null;
+    const assignee = fixedAssignee ?? drawAssignee ?? (isRotation ? rotationAssignee : null);
     // Wer abwesend ist, gibt gemeinsame Aufgaben frei – ohne Rückstand.
     const released =
       task.scope === "SHARED" && assignee !== null && isPausedOn(assignee.id, snapshot.pauses, snapshot.dayKey);
@@ -302,8 +314,12 @@ export interface TodayView {
   totalDone: number;
 }
 
-export function buildTodayView(snapshot: Snapshot, viewerId: string): TodayView {
-  const tasks = buildTaskViews(snapshot);
+export function buildTodayView(
+  snapshot: Snapshot,
+  viewerId: string,
+  drawAssignees?: Record<string, string>,
+): TodayView {
+  const tasks = buildTaskViews(snapshot, drawAssignees);
   const relevant = tasks.filter(isRelevantToday);
   // „Heute“ ist eine eigene Zahl, kommt aber aus derselben Wahrheit.
   const earned = new Map(
@@ -413,8 +429,11 @@ export interface WeekView {
 }
 
 /** Alle Gemeinschaftsaufgaben dieser Woche, gruppiert nach zuständiger Person. */
-export function buildWeekView(snapshot: Snapshot): WeekView {
-  const tasks = buildTaskViews(snapshot).filter(
+export function buildWeekView(
+  snapshot: Snapshot,
+  drawAssignees?: Record<string, string>,
+): WeekView {
+  const tasks = buildTaskViews(snapshot, drawAssignees).filter(
     (task) =>
       task.status !== "pending" &&
       (task.due || task.completedInPeriod || task.rhythm.type === "weekly_rotation"),

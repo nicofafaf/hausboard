@@ -1,0 +1,236 @@
+/*
+ * Wochenzug am Handy: dunkle Fläche, Messing und warmes Licht. Tasten
+ * mindestens 56 px hoch, Text ab 18 px. Kein Neon, kein Glas, keine Emojis.
+ */
+
+.zugp {
+  --zug-bg: #0b0d10;
+  --zug-brass: #c9a227;
+  --zug-light: #f2efe9;
+  --zug-muted: #9aa3ad;
+  --zug-panel: #10141a;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  max-width: 560px;
+  margin: 0 auto;
+  color: var(--zug-light);
+  font-size: 18px;
+  line-height: 1.32;
+}
+
+.zugp button {
+  font: inherit;
+}
+
+.zugp :where(button, a):focus-visible {
+  outline: 3px solid var(--zug-brass);
+  outline-offset: 3px;
+}
+
+.zugp__head {
+  display: grid;
+  gap: 2px;
+}
+
+.zugp__kicker {
+  margin: 0;
+  color: var(--zug-brass);
+  font-size: 18px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.zugp__title {
+  margin: 0;
+  font-family: var(--font-head, serif);
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.zugp__week {
+  margin: 0;
+  color: var(--zug-muted);
+  font-size: 18px;
+}
+
+.zugp__status {
+  margin: 0;
+  font-size: 18px;
+}
+
+.zugp__spread {
+  margin: 0;
+  color: var(--zug-brass);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.zugp__intro {
+  margin: 0;
+  color: var(--zug-light);
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.zugp__people {
+  display: grid;
+  gap: 12px;
+}
+
+.zugp__person {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: 16px;
+  background: var(--zug-panel);
+}
+
+.zugp__personhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.zugp__name {
+  margin: 0;
+  font-family: var(--font-head, serif);
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.zugp__points {
+  color: var(--zug-brass);
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.zugp__tasks {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zugp__task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 10px;
+  border-left: 3px solid rgba(201, 162, 39, 0.5);
+  border-radius: 0 8px 8px 0;
+  background: rgba(242, 239, 233, 0.03);
+}
+
+.zugp__task.is-private {
+  border-left-color: rgba(242, 239, 233, 0.3);
+}
+
+.zugp__tasktitle {
+  font-size: 18px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.zugp__taskmeta {
+  color: var(--zug-muted);
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.zugp__duty {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(242, 239, 233, 0.14);
+  color: var(--zug-light);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.zugp__duty.is-free {
+  color: var(--zug-muted);
+  font-weight: 500;
+}
+
+.zugp__control {
+  display: grid;
+  gap: 10px;
+}
+
+.zugp__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 0 22px;
+  border: 1px solid rgba(242, 239, 233, 0.26);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--zug-light);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.zugp__btn:active {
+  background: rgba(201, 162, 39, 0.16);
+}
+
+.zugp__btn:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.zugp__btn--primary {
+  border-color: var(--zug-brass);
+  background: rgba(201, 162, 39, 0.18);
+  font-weight: 700;
+}
+
+.zugp__confirm {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 2px solid var(--zug-brass);
+  border-radius: 16px;
+  background: var(--zug-panel);
+}
+
+.zugp__confirmtitle {
+  margin: 0;
+  font-family: var(--font-head, serif);
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.zugp__confirmtext {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.zugp__confirmrow {
+  display: grid;
+  gap: 10px;
+}
+
+.zugp__done {
+  margin: 0;
+  color: var(--zug-muted);
+  font-size: 18px;
+}
+
+.zugp__warn {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 12px;
+  color: var(--zug-light);
+  font-size: 18px;
+}
