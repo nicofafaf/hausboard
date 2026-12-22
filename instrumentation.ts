@@ -10,11 +10,12 @@ export async function register() {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);
   }
-  // VAPID-Schlüssel beim ersten Start erzeugen und in der Datenbank ablegen.
-  const { ensureVapidKeys } = await import("./lib/push/config");
-  await ensureVapidKeys().catch((error) => {
-    console.error("VAPID-Schlüssel nicht erzeugt", error);
-  });
+  // VAPID-Schlüssel kommen nur aus der Umgebung; fehlen sie, bleibt Push still.
+  const { getVapidConfig } = await import("./lib/push/config");
+  const vapid = await getVapidConfig();
+  if (!vapid) {
+    console.info("Push ist nicht eingerichtet (VAPID_PUBLIC_KEY und VAPID_PRIVATE_KEY fehlen).");
+  }
 
   const { startPushScheduler } = await import("./lib/push/scheduler");
   startPushScheduler();

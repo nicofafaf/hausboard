@@ -26,6 +26,7 @@ import { prisma } from "./db";
 import { deviceNameFromAgent } from "./security/device";
 import { isSecurityUnlocked } from "./security/phrase";
 import { destroyTvDevice } from "./tv/device";
+import { deletePushSubscriptionsForPerson } from "./push/abo";
 
 export type CodeIssueResult =
   | { ok: true; name: string; code: string; hint?: string }
@@ -71,7 +72,12 @@ export async function enterCodeAction(formData: FormData): Promise<void> {
 
 /** Abmelden – überall erreichbar, löscht die Sitzung in der Datenbank. */
 export async function logoutAction(): Promise<void> {
+  const viewer = await getViewer();
   await destroySession();
+  // Abo beim Abmelden löschen: nach dem Abmelden kommt nichts mehr aufs Gerät.
+  if (viewer?.kind === "family") {
+    await deletePushSubscriptionsForPerson(viewer.personId).catch(() => undefined);
+  }
   revalidatePath("/", "layout");
   // Eigene URL, damit der Client die alte Kopfzeile nicht weiterverwendet.
   redirect("/?abgemeldet=1");
@@ -81,6 +87,7 @@ export async function logoutAction(): Promise<void> {
 export async function logoutAllAction(): Promise<void> {
   const viewer = await getViewer();
   if (viewer?.kind === "family") {
+    await deletePushSubscriptionsForPerson(viewer.personId).catch(() => undefined);
     await destroyAllOwnSessions(viewer.personId);
   } else {
     await destroySession();

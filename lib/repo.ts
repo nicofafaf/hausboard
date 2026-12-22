@@ -1009,6 +1009,10 @@ export async function getPushPrefs(personId: string): Promise<PushPrefs> {
     shoppingDone: row?.shoppingDone ?? true,
     confirm: row?.confirm ?? true,
     review: row?.review ?? true,
+    dueToday: row?.dueToday ?? true,
+    weekDraw: row?.weekDraw ?? true,
+    tvFree: row?.tvFree ?? true,
+    budget: row?.budget ?? true,
   };
 }
 

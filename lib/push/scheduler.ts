@@ -1,4 +1,3 @@
-import * as webpush from "web-push";
 import { prisma } from "../db";
 import { addDays, startOfIsoWeek, weekKeyOf, weekdayIndex } from "../date";
 import { berlinTime } from "../haushalt/reminders";
@@ -15,9 +14,10 @@ import {
 import { todayGreeting } from "../tage/days";
 import { isHazardousWaste, wastePickupsOn } from "../haushalt/waste";
 import { ensureWeekPack } from "../wochenpack/store";
-import { getVapidConfig } from "./config";
+import { configureWebPush, getVapidConfig } from "./config";
 import { sendToAbo, type AboRow } from "./abo";
 import { deliverEveningPush, EVENING_RUN_KIND, EVENING_RUN_PERSON } from "./eveningSend";
+import { deliverTriggerPush } from "./triggerSend";
 import { buildPushDrafts, type PushDraft } from "./notifications";
 import { enabledKinds, isDueAt, normalizeMinute, type PushPrefs } from "./prefs";
 
@@ -42,7 +42,7 @@ async function prepareWebPush(): Promise<boolean> {
   const config = await getVapidConfig().catch(() => null);
   if (!config) return false;
   if (!vapidReady) {
-    webpush.setVapidDetails(config.subject, config.publicKey, config.privateKey);
+    configureWebPush(config);
     vapidReady = true;
   }
   return true;
@@ -52,31 +52,6 @@ async function prepareWebPush(): Promise<boolean> {
 async function sendTo(subscription: AboRow, payload: PushDraft): Promise<boolean> {
   const result = await sendToAbo(subscription, payload);
   return result.ok;
-}
-
-/** Testmeldung an genau dieses Gerät. Ergebnis wird ehrlich zurückgegeben. */
-export async function sendTestPush(subscriptionId: string): Promise<{
-  ok: boolean;
-  status?: number;
-  error?: string;
-}> {
-  if (!(await prepareWebPush())) return { ok: false, error: "VAPID-Schlüssel fehlen." };
-  const subscription = await prisma.pushSubscription.findUnique({ where: { id: subscriptionId } });
-  if (!subscription) return { ok: false, error: "Abo nicht gefunden." };
-
-  const dayKey = berlinTime().dayKey;
-  const ok = await sendTo(subscription, {
-    kind: "tasks",
-    title: "HausBoard",
-    body: "Testmeldung",
-    tag: `hb-test-${dayKey}`,
-    url: "/",
-  });
-  if (ok) return { ok: true };
-  const fresh = await prisma.pushSubscription
-    .findUnique({ where: { id: subscriptionId }, select: { lastError: true } })
-    .catch(() => null);
-  return { ok: false, error: fresh?.lastError ?? "Zustellung fehlgeschlagen." };
 }
 
 export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickResult> {
@@ -180,6 +155,10 @@ export async function deliverPush(nowDate: Date = new Date()): Promise<PushTickR
       shoppingDone: true,
       confirm: true,
       review: true,
+      dueToday: true,
+      weekDraw: true,
+      tvFree: true,
+      budget: true,
     };
     const dueNow = isDueAt(prefs.minute, minuteOfDay);
     if (!dueNow && !mondayPack) continue;
@@ -294,6 +273,7 @@ export function startPushScheduler(): void {
   const tick = () => {
     void deliverPush().catch(() => undefined);
     void deliverEveningPush().catch(() => undefined);
+    void deliverTriggerPush().catch(() => undefined);
   };
   tick();
   const timer = setInterval(tick, 60_000);

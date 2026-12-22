@@ -1,6 +1,5 @@
 import { getViewer } from "@/lib/auth";
-import { prisma } from "@/lib/db";
-import { parsePushSubscription } from "@/lib/push/subscription";
+import { deleteOwnAbo } from "@/lib/push/abo";
 
 export const dynamic = "force-dynamic";
 
@@ -23,8 +22,6 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "Ungültiger Endpunkt." }, { status: 400 });
   }
 
-  await prisma.pushSubscription.deleteMany({
-    where: { endpoint, personId: viewer.personId },
-  });
+  await deleteOwnAbo(endpoint, viewer.personId);
   return Response.json({ ok: true });
 }

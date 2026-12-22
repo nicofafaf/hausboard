@@ -11,7 +11,12 @@ export type PushKind =
   | "shopping"
   | "confirm"
   | "review"
-  | "days";
+  | "days"
+  | "due"
+  | "waste-day"
+  | "weekdraw"
+  | "tvfree"
+  | "budget";
 
 export interface PushPrefs {
   /** Minuten seit Mitternacht in Europe/Berlin. */
@@ -23,6 +28,11 @@ export interface PushPrefs {
   shoppingDone: boolean;
   confirm: boolean;
   review: boolean;
+  /** Fünf neue Auslöser (Runde 12). */
+  dueToday: boolean;
+  weekDraw: boolean;
+  tvFree: boolean;
+  budget: boolean;
 }
 
 export const PUSH_KINDS: {
@@ -50,6 +60,10 @@ export const DEFAULT_PUSH_PREFS: PushPrefs = {
   shoppingDone: true,
   confirm: true,
   review: true,
+  dueToday: true,
+  weekDraw: true,
+  tvFree: true,
+  budget: true,
 };
 
 /** Ungültige oder fehlende Werte fallen ruhig auf 19:00 zurück. */

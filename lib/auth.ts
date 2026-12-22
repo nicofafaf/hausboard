@@ -204,6 +204,7 @@ export async function destroySession(): Promise<void> {
 
 export async function destroySessionsForPerson(personId: string): Promise<void> {
   await prisma.session.deleteMany({ where: { personId } });
+  await prisma.pushSubscription.deleteMany({ where: { personId } }).catch(() => undefined);
 }
 
 /** „Alle Geräte abmelden“: alle Sitzungen löschen, auch diese hier. */

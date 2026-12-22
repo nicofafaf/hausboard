@@ -7,6 +7,7 @@ import DisplaySync from "@/components/settings/DisplaySync";
 import PasskeySettings from "@/components/settings/PasskeySettings";
 import DetailPage from "@/components/shell/DetailPage";
 import PushToggle from "@/components/ui/PushToggle";
+import PushTriggerForm from "@/components/settings/PushTriggerForm";
 import { logoutAction, logoutAllAction } from "@/lib/authActions";
 import { requireHouseholdPage } from "@/lib/auth";
 import { residents } from "@/lib/haushalt/residents";
@@ -20,6 +21,7 @@ import SecurityGate from "@/components/settings/SecurityGate";
 import { isSecurityUnlocked } from "@/lib/security/phrase";
 import { CALENDAR_TOKEN_KEY } from "@/lib/kalender/config";
 import { getVapidConfig } from "@/lib/push/config";
+import { DEFAULT_PUSH_PREFS } from "@/lib/push/prefs";
 import { getPushPrefs, getSetting, listPeople, listSpecialDays } from "@/lib/repo";
 import {
   BOX_SETTINGS_KEY,
@@ -69,8 +71,8 @@ export default async function SettingsPage({
   const people = residents(await listPeople());
   const avatarSeed =
     people.find((person) => person.id === viewer.personId)?.avatarSeed ?? null;
-  // Schlüssel liegen in der Datenbank und entstehen beim ersten Start.
-  const publicKey = (await getVapidConfig()).publicKey;
+  // Schlüssel kommen nur aus der Umgebung; ohne Werte bleibt Push still.
+  const publicKey = (await getVapidConfig())?.publicKey ?? null;
   const editable = viewer.role === "ADMIN";
 
   const [
@@ -118,6 +120,8 @@ export default async function SettingsPage({
   );
   const all = (field: "tasks" | "waste" | "mealPack" | "shoppingDone" | "confirm") =>
     prefs.length === 0 || prefs.every((entry) => entry[field]);
+  const viewerIndex = people.findIndex((person) => person.id === viewer.personId);
+  const viewerPrefs = prefs[viewerIndex] ?? DEFAULT_PUSH_PREFS;
 
   return (
     <DetailPage
@@ -329,9 +333,17 @@ export default async function SettingsPage({
           </div>
         </section>
 
+        <section className="panel settings-card" aria-labelledby="push-title">
+          <h2 className="panel__title" id="push-title">
+            Benachrichtigungen
+          </h2>
+          <PushToggle publicKey={publicKey} />
+          <PushTriggerForm prefs={viewerPrefs} />
+        </section>
+
         <section className="panel settings-card" aria-labelledby="notifications-title">
           <h2 className="panel__title" id="notifications-title">
-            Benachrichtigungen
+            Benachrichtigungen für alle
           </h2>
           <AutoSaveForm
             action={saveNotificationSettingsAction}
@@ -384,12 +396,6 @@ export default async function SettingsPage({
               </label>
             </fieldset>
           </AutoSaveForm>
-          {publicKey ? (
-            <details className="settings-details">
-              <summary>Dieses Gerät</summary>
-              <PushToggle publicKey={publicKey} />
-            </details>
-          ) : null}
         </section>
 
         <section className="panel settings-card" aria-labelledby="boxes-title">

@@ -49,6 +49,18 @@ export async function saveAbo(
   });
 }
 
+/** Abo nur für die eigene Person entfernen; fremde Endpunkte bleiben unberührt. */
+export async function deleteOwnAbo(endpoint: string, personId: string): Promise<number> {
+  const result = await prisma.pushSubscription.deleteMany({ where: { endpoint, personId } });
+  return result.count;
+}
+
+/** Bei Abmeldung: Geräte-Abos dieser Person entfernen. */
+export async function deletePushSubscriptionsForPerson(personId: string): Promise<number> {
+  const result = await prisma.pushSubscription.deleteMany({ where: { personId } });
+  return result.count;
+}
+
 export function isDeadStatus(status: number): boolean {
   return status === 404 || status === 410;
 }
@@ -100,11 +112,8 @@ export async function sendToAbo(subscription: AboRow, payload: PushDraft): Promi
   } catch (error) {
     const status = errorStatus(error);
     const text = errorText(error);
-    console.warn(
-      `Push nicht zugestellt (${status || "Netzwerk"}):`,
-      subscription.endpoint.slice(0, 60),
-      error instanceof Error ? error.message : error,
-    );
+    // Kein Endpunkt und kein Token in Logs: der Endpunkt ist ein Geheimnis.
+    console.warn(`Push nicht zugestellt (${status || "Netzwerk"}).`);
 
     if (isDeadStatus(status)) {
       await prisma.pushSubscription

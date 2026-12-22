@@ -18,7 +18,7 @@ vi.mock("../db", () => ({
   },
 }));
 
-import { FAIL_LIMIT, nextFailCount, saveAbo, sendToAbo, shouldDropAbo } from "./abo";
+import { FAIL_LIMIT, deleteOwnAbo, deletePushSubscriptionsForPerson, nextFailCount, saveAbo, sendToAbo, shouldDropAbo } from "./abo";
 
 const draft = {
   kind: "tasks" as const,
@@ -110,5 +110,34 @@ describe("Zustellen und aufräumen", () => {
     expect(nextFailCount(4)).toBe(5);
     expect(shouldDropAbo(4)).toBe(false);
     expect(shouldDropAbo(5)).toBe(true);
+  });
+});
+
+describe("Abo-Regeln bei Abmeldung und Logs", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("löscht beim Abmelden nur das eigene Abo", async () => {
+    mocks.deleteMany.mockResolvedValue({ count: 1 });
+    await deleteOwnAbo("https://push.example.invalid/abc", "nico");
+    expect(mocks.deleteMany).toHaveBeenCalledWith({
+      where: { endpoint: "https://push.example.invalid/abc", personId: "nico" },
+    });
+  });
+
+  it("löscht bei Abmeldung einer Person nur deren Geräte", async () => {
+    mocks.deleteMany.mockResolvedValue({ count: 2 });
+    await deletePushSubscriptionsForPerson("nico");
+    expect(mocks.deleteMany).toHaveBeenCalledWith({ where: { personId: "nico" } });
+  });
+
+  it("schreibt den Endpunkt nicht im Klartext ins Log", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    mocks.send.mockRejectedValue(pushError(500));
+    mocks.update.mockResolvedValue({});
+    await sendToAbo(abo(0), draft);
+    const logged = JSON.stringify(warn.mock.calls);
+    expect(logged).not.toContain("push.example.invalid");
+    expect(logged).not.toContain("https://");
+    warn.mockRestore();
   });
 });

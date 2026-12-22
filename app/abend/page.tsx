@@ -133,7 +133,7 @@ export default async function EveningPage() {
           </ul>
         )}
 
-        <EveningReminderStrip publicKey={vapid.publicKey} />
+        {vapid ? <EveningReminderStrip publicKey={vapid.publicKey} /> : null}
       </section>
     </DetailPage>
   );

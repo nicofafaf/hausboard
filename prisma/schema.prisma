@@ -352,6 +352,14 @@ model PushPref {
   confirm   Boolean  @default(true)
   /// Sonntags: „Wochenrückblick ist da“.
   review    Boolean  @default(true)
+  /// Morgens: eigene Aufgabe wird heute fällig (einmal je Aufgabe).
+  dueToday  Boolean  @default(true)
+  /// Wochenzug startet oder endet, mit den eigenen Aufgaben.
+  weekDraw  Boolean  @default(true)
+  /// TV läuft und die Fernbedienung ist frei (einmal pro Abend).
+  tvFree    Boolean  @default(true)
+  /// Essensbudget: Wochenziel gerissen oder unter 50 € gespart.
+  budget    Boolean  @default(true)
   updatedAt DateTime @updatedAt
 }
 

@@ -2,7 +2,15 @@
 
 import { useEffect, useState } from "react";
 
-type PushState = "loading" | "unconfigured" | "unsupported" | "ios" | "off" | "on" | "denied" | "error";
+type PushState =
+  | "loading"
+  | "unconfigured"
+  | "unsupported"
+  | "ios"
+  | "off"
+  | "on"
+  | "denied"
+  | "error";
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -19,14 +27,31 @@ function isIosDevice(): boolean {
   return /iPad|iPhone|iPod/.test(navigator.userAgent);
 }
 
+function isStandalone(): boolean {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
+  );
+}
+
 /**
- * Schaltet Web-Push für genau dieses Gerät. Die eigentliche Nachricht kommt
- * vom Server; hier wird nur das Abo angelegt oder entfernt.
+ * Schalter „Benachrichtigungen“ für genau dieses Gerät. Der Status zeigt
+ * ehrlich, ob das Gerät angemeldet ist; auf dem iPhone erklärt der Schalter,
+ * dass Push erst nach „Zum Home-Bildschirm hinzufügen“ und Erlauben geht.
  */
 export default function PushToggle({ publicKey }: { publicKey: string | null }) {
   const [state, setState] = useState<PushState>("loading");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+
+  const saveOnServer = async (subscription: PushSubscription): Promise<boolean> => {
+    const response = await fetch("/api/push/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(subscription.toJSON()),
+    });
+    return response.ok;
+  };
 
   useEffect(() => {
     if (!publicKey) {
@@ -41,11 +66,7 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
       setState("unsupported");
       return;
     }
-
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
-    if (isIosDevice() && !standalone) {
+    if (isIosDevice() && !isStandalone()) {
       setState("ios");
       return;
     }
@@ -59,8 +80,15 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
         if (cancelled) return;
         if (Notification.permission === "denied") {
           setState("denied");
+          return;
+        }
+        if (subscription) {
+          // Beim Öffnen erneuern: so steht das Gerät auch nach einem
+          // Server-Neustart wieder in der Abo-Liste dieser Person.
+          const saved = await saveOnServer(subscription).catch(() => false);
+          if (!cancelled) setState(saved ? "on" : "off");
         } else {
-          setState(subscription ? "on" : "off");
+          setState("off");
         }
       } catch {
         if (!cancelled) setState("error");
@@ -80,7 +108,7 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
         setState(permission === "denied" ? "denied" : "off");
-        setMessage("Ohne Benachrichtigungs-Erlaubnis kann HausBoard nicht erinnern.");
+        setMessage("Ohne Erlaubnis kann HausBoard dich nicht benachrichtigen.");
         return;
       }
 
@@ -91,30 +119,12 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
         applicationServerKey: urlBase64ToUint8Array(publicKey),
       });
 
-      const response = await fetch("/api/push/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(subscription.toJSON()),
-      });
-      if (!response.ok) {
+      const saved = await saveOnServer(subscription);
+      if (!saved) {
         await subscription.unsubscribe().catch(() => undefined);
         throw new Error("Das Gerät konnte nicht angemeldet werden.");
       }
       setState("on");
-
-      const saved = (await response.json().catch(() => null)) as { id?: string } | null;
-      const test = await fetch("/api/push/test", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: saved?.id }),
-      })
-        .then((result) => result.json().catch(() => null))
-        .catch(() => null);
-      setMessage(
-        test?.ok
-          ? "Testmeldung gesendet."
-          : `Testmeldung nicht zugestellt${test?.error ? `: ${test.error}` : "."}`,
-      );
     } catch (error) {
       setState("error");
       setMessage(error instanceof Error ? error.message : "Das hat nicht geklappt.");
@@ -139,7 +149,6 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
         await subscription.unsubscribe();
       }
       setState("off");
-      setMessage("Dieses Gerät bekommt keine Erinnerungen mehr.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Das hat nicht geklappt.");
     } finally {
@@ -147,60 +156,54 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
     }
   };
 
-  return (
-    <section className="panel push">
-      <p className="eyebrow">Benachrichtigungen</p>
-      <h2 className="panel__title">Erinnerungen auf diesem Gerät</h2>
-      <p className="panel__meta">Höchstens einmal pro Tag und Anlass. Ohne Aufgabentitel.</p>
+  const switchable = state === "off" || state === "on";
+  const line =
+    state === "loading"
+      ? "Prüfe dieses Gerät …"
+      : state === "unconfigured"
+        ? "Push ist auf dem Server noch nicht eingerichtet."
+        : state === "unsupported"
+          ? "Dieser Browser kann keine Push-Nachrichten empfangen."
+          : state === "ios"
+            ? "Auf dem iPhone geht Push erst, wenn du HausBoard zum Home-Bildschirm hinzufügst: Teilen, Zum Home-Bildschirm, Hinzufügen. Öffne die App dann über das neue Symbol und tippe auf Erlauben."
+            : state === "denied"
+              ? "Benachrichtigungen sind blockiert. Erlaube sie in den Browser-Einstellungen und lade die Seite neu."
+              : state === "on"
+                ? "Dieses Gerät ist angemeldet."
+                : state === "off"
+                  ? "Dieses Gerät ist nicht angemeldet."
+                  : "Das Gerät konnte nicht geprüft werden.";
 
+  return (
+    <div className="push">
       <div className="push__status" aria-live="polite">
-        {state === "loading" ? <p className="push__line">Prüfe dieses Gerät …</p> : null}
-        {state === "unconfigured" ? (
-          <p className="push__line">Push ist auf dem Server noch nicht eingerichtet.</p>
-        ) : null}
-        {state === "unsupported" ? (
-          <p className="push__line">
-            Dieser Browser kann keine Push-Nachrichten empfangen. Auf dem Handy funktioniert es
-            in der installierten HausBoard-App.
-          </p>
-        ) : null}
-        {state === "ios" ? (
-          <p className="push__line">Teilen → Zum Home-Bildschirm. Dann hier einschalten.</p>
-        ) : null}
-        {state === "denied" ? (
-          <p className="push__line">
-            Benachrichtigungen sind für diese Seite blockiert. Erlaube sie in den
-            Browser-Einstellungen und lade die Seite neu.
-          </p>
-        ) : null}
-        {state === "error" ? (
-          <p className="push__line">Das Gerät konnte nicht geprüft werden.</p>
-        ) : null}
-        {state === "on" ? (
-          <p className="push__line push__line--on">Dieses Gerät ist angemeldet.</p>
-        ) : null}
-        {state === "off" ? (
-          <p className="push__line">Dieses Gerät ist noch nicht angemeldet.</p>
-        ) : null}
+        <p className={`push__line${state === "on" ? " push__line--on" : ""}`} id="push-status">
+          {line}
+        </p>
         {message ? <p className="push__hint">{message}</p> : null}
       </div>
 
-      {state === "off" || state === "on" ? (
+      {state !== "loading" ? (
         <button
           type="button"
-          className={`btn ${state === "on" ? "btn--quiet" : ""}`}
+          role="switch"
+          aria-checked={state === "on"}
+          aria-describedby="push-status"
+          className={`push__switch${state === "on" ? " is-on" : ""}`}
           onClick={state === "on" ? disable : enable}
-          disabled={busy}
+          disabled={!switchable || busy}
         >
-          {busy
-            ? "Einen Moment …"
-            : state === "on"
-              ? "Dieses Gerät abmelden"
-              : "Benachrichtigungen einschalten"}
+          <span className="push__track" aria-hidden="true">
+            <span className="push__thumb" />
+          </span>
+          <span className="push__switchlabel">Benachrichtigungen</span>
+          <span className="push__switchstate">
+            {busy ? "Einen Moment …" : state === "on" ? "An" : "Aus"}
+          </span>
         </button>
       ) : null}
 
-      <p className="panel__hint">Gilt pro Gerät und Person.</p>
-    </section>
+      <p className="panel__hint">Gilt für dieses Gerät und deine Person.</p>
+    </div>
   );
 }

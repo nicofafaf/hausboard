@@ -1,11 +1,10 @@
 /**
- * VAPID-Konfiguration für Web-Push. Die Schlüssel liegen in der Datenbank
- * (`PushKey`) und werden beim ersten Start erzeugt – nichts in `.env`, nichts
- * nach außen.
+ * VAPID-Konfiguration für Web-Push. Die Schlüssel kommen ausschließlich aus
+ * der Umgebung (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT). Fehlen
+ * sie, bleibt Push still; es wird kein Schlüssel erzeugt oder gespeichert.
  */
 import * as webpush from "web-push";
-import { prisma } from "../db";
-import { DEFAULT_SUBJECT, PUSH_KEY_ID, ensureKeys, type StoredKey } from "./keys";
+import { DEFAULT_SUBJECT } from "./keys";
 
 export interface VapidConfig {
   publicKey: string;
@@ -13,20 +12,31 @@ export interface VapidConfig {
   subject: string;
 }
 
-/** Liest das Schlüsselpaar oder legt es beim ersten Aufruf an. */
-export async function getVapidConfig(): Promise<VapidConfig> {
-  const key: StoredKey = await ensureKeys(
-    {
-      find: () => prisma.pushKey.findUnique({ where: { id: PUSH_KEY_ID } }),
-      create: (fresh) => prisma.pushKey.create({ data: { id: PUSH_KEY_ID, ...fresh } }),
-    },
-    () => webpush.generateVAPIDKeys(),
-    DEFAULT_SUBJECT,
-  );
-  return { publicKey: key.publicKey, privateKey: key.privateKey, subject: key.subject };
+/** Reine Regel: liest das Schlüsselpaar aus der Umgebung, sonst null. */
+export function vapidFromEnv(
+  env: Record<string, string | undefined> = process.env,
+): VapidConfig | null {
+  const publicKey = env.VAPID_PUBLIC_KEY?.trim();
+  const privateKey = env.VAPID_PRIVATE_KEY?.trim();
+  if (!publicKey || !privateKey) return null;
+  const subject = env.VAPID_SUBJECT?.trim() || DEFAULT_SUBJECT;
+  return { publicKey, privateKey, subject };
 }
 
-/** Beim Start einmal aufrufen, damit der Schlüssel vor der ersten Nachricht da ist. */
-export async function ensureVapidKeys(): Promise<VapidConfig> {
+/** Schlüssel einmal an web-push übergeben. */
+export function configureWebPush(config: VapidConfig): boolean {
+  webpush.setVapidDetails(config.subject, config.publicKey, config.privateKey);
+  return true;
+}
+
+/** Liest das Schlüsselpaar aus der Umgebung; null = Push nicht eingerichtet. */
+export async function getVapidConfig(): Promise<VapidConfig | null> {
+  return vapidFromEnv();
+}
+
+/** Beim Start einmal prüfen; ohne Umgebungswerte bleibt Push aus. */
+export async function ensureVapidKeys(): Promise<VapidConfig | null> {
   return getVapidConfig();
 }
+
+export const VAPID_ENV_NAMES = ["VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"] as const;
