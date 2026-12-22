@@ -1,7 +1,5 @@
 import Link from "next/link";
-import TaskCard from "@/components/TaskCard";
 import DetailPage from "@/components/shell/DetailPage";
-import WeekStartBlock from "@/components/week/WeekStartBlock";
 import WeekTv from "@/components/week/WeekTv";
 import WeekViewSwitch from "@/components/week/WeekViewSwitch";
 import WeekMeals from "@/components/wochenpack/WeekMeals";
@@ -26,8 +24,7 @@ import "../../wochenpack.css";
 import { wastePickupsBetween } from "@/lib/haushalt/waste";
 import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
 import { requireHouseholdPage } from "@/lib/auth";
-import { now } from "@/lib/clock";
-import { loadWeekStartScreen } from "@/lib/weekStartData";
+import { rotationState } from "@/lib/haushalt/rotation";
 
 export const dynamic = "force-dynamic";
 
@@ -42,11 +39,10 @@ export default async function WeekPage({
   const dayKey = todayKey();
   const mealPack = await getWeekPack(weekKeyOf(dayKey));
   const pushCount = await countPushSubscriptions(viewerId);
-  const weekStartScreen = await loadWeekStartScreen(now());
   await ensureWasteTerms({ today: dayKey });
   const snapshot = await loadSnapshot(dayKey);
   const view = buildWeekView(snapshot);
-  const people = snapshot.people.filter((person) => person.active);
+  const people = snapshot.people.filter((person) => person.active && person.rotationOrder !== null);
   const entries = await loadHistoryEntries({
     personId: null,
     from: addDays(startOfIsoWeek(dayKey), -27),
@@ -74,6 +70,8 @@ export default async function WeekPage({
     await listWasteExceptions(),
   );
 
+  const rotation = rotationState(dayKey, snapshot.people, snapshot.pauses);
+
   const normal = (
     <DetailPage
       title="Woche"
@@ -81,16 +79,47 @@ export default async function WeekPage({
       nav={AREA_NAV}
       activeHref="/woche"
       back={{ href: "/" }}
-      action={<Link href="/rueckblick">Rückblick</Link>}
     >
-      <WeekReviewPanel review={review} weeks={fourWeeks} />
-
-      {weekStartScreen ? <WeekStartBlock view={weekStartScreen} /> : null}
+      <section className="weekwin">
+        <p className="eyebrow">Woche {ranking.weekKey}</p>
+        <h1 className="weekwin__name">{noWeekPoints ? "Noch keine Punkte" : winnerNames(ranking.winners)}</h1>
+        {noWeekPoints ? (
+          <p className="weekwin__meta">Diese Woche ist noch nichts erledigt.</p>
+        ) : (
+          <p className="weekwin__meta">
+            {ranking.winners[0]?.points ?? 0} Punkte · {ranking.winners[0]?.done ?? 0} erledigt
+            {ranking.tie ? " · Gleichstand" : ""}
+          </p>
+        )}
+        <p className="weekwin__rotation">
+          Diese Woche dran: {rotation.assignee?.name ?? "niemand"}
+          {rotation.assignee && rotation.nominal && rotation.assignee.id !== rotation.nominal.id
+            ? ` (vertritt ${rotation.nominal.name})`
+            : ""}
+        </p>
+        {noWeekPoints ? null : (
+          <ol className="weekrank">
+            {ranking.rows.map((row, index) => (
+              <li
+                key={row.personId}
+                className={row.points === ranking.winners[0]?.points && row.points > 0 ? "weekrank__row is-leading" : "weekrank__row"}
+              >
+                <span className="weekrank__place">{index + 1}</span>
+                <span className="weekrank__name">{row.name}</span>
+                <span className="weekrank__points">{row.points} Punkte</span>
+                <span className="weekrank__meta">
+                  {row.done} erledigt · {row.confirmed} bestätigt
+                  {row.jokers > 0 ? ` · ${row.jokers === 1 ? "1 Joker" : `${row.jokers} Joker`}` : ""}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
 
       {params.zutaten ? (
         <p className="notice wpack__notice" role="status">
-          {params.zutaten} Zutaten in die Einkaufsliste.{" "}
-          <Link href="/einkauf">Ansehen</Link>
+          {params.zutaten} Zutaten in die Einkaufsliste. <Link href="/einkauf">Ansehen</Link>
         </p>
       ) : null}
 
@@ -99,6 +128,49 @@ export default async function WeekPage({
           Kein Push eingerichtet. <Link href="/einstellungen">Einstellungen</Link>
         </p>
       ) : null}
+
+      <section className="weekplan" aria-labelledby="weekplan-title">
+        <header className="weekplan__head">
+          <h2 className="weekplan__title" id="weekplan-title">Wochenplan</h2>
+          <span className="weekplan__meta">
+            {view.totalOpen} offen · {view.totalDone} erledigt
+          </span>
+        </header>
+        {view.groups.map((group) => (
+          <section key={group.key} className="weekplan__group">
+            <header className="weekplan__grouphead">
+              <h3>{group.label}</h3>
+              <span>
+                {group.openCount} offen · {group.openPoints} Punkte offen · {group.doneCount} erledigt
+              </span>
+            </header>
+            {group.tasks.length === 0 ? (
+              <p className="empty">Keine Aufgaben in dieser Gruppe.</p>
+            ) : (
+              <ul className="weekplan__list">
+                {group.tasks.map((task) => (
+                  <li key={task.id}>
+                    <Link
+                      href={`/haus/${task.areaId}`}
+                      className={`weekplan__row${task.completedInPeriod ? " is-done" : ""}${task.overdue ? " is-overdue" : ""}`}
+                    >
+                      <span className="weekplan__mark" aria-hidden>
+                        {task.completedInPeriod ? "✓" : ""}
+                      </span>
+                      <span className="weekplan__rowtitle">{task.title}</span>
+                      <span className="weekplan__rowmeta">
+                        {task.areaName} · {task.points} {task.points === 1 ? "Punkt" : "Punkte"}
+                        {task.completedInPeriod ? " · erledigt" : task.overdue ? " · überfällig" : ""}
+                      </span>
+                      <span className="weekplan__arrow" aria-hidden>›</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+      </section>
 
       {mealPack?.lockedAt ? (
         <WeekMeals pack={mealPack} />
@@ -115,40 +187,6 @@ export default async function WeekPage({
           </p>
         </section>
       )}
-
-      <section className="weekwin">
-        <p className="eyebrow">Woche {ranking.weekKey}</p>
-        <h1 className="weekwin__name">{winnerNames(ranking.winners)}</h1>
-        {noWeekPoints ? null : (
-          <p className="weekwin__meta">
-            {ranking.winners[0]?.points ?? 0} Punkte · {ranking.winners[0]?.done ?? 0} erledigt
-            {ranking.tie ? " · Gleichstand" : ""}
-          </p>
-        )}
-        {noWeekPoints ? null : (
-          <ol className="weekrank">
-            {ranking.rows.map((row, index) => (
-              <li
-                key={row.personId}
-                className={row.points === ranking.winners[0]?.points && row.points > 0 ? "weekrank__row is-leading" : "weekrank__row"}
-              >
-                <span className="weekrank__place">{index + 1}</span>
-                <span className="weekrank__name">{row.name}</span>
-                <span className="weekrank__points">{row.points}</span>
-                <span className="weekrank__meta">
-                  {row.done} erledigt · {row.confirmed} bestätigt
-                  {row.jokers > 0 ? ` · ${row.jokers === 1 ? "1 Joker" : `${row.jokers} Joker`}` : ""}
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
-        <div className="weekwin__links">
-          <Link className="btn btn--quiet" href="/tv/rueckblick">
-            Am TV
-          </Link>
-        </div>
-      </section>
 
       {wasteWeek.length > 0 ? (
         <section className="panel waste-weekbar">
@@ -204,42 +242,11 @@ export default async function WeekPage({
         </section>
       ) : null}
 
-      {view.totalOpen + view.totalDone > 0 ? (
-      <details className="weektasks">
-        <summary>
-          Alle Aufgaben · {view.totalOpen} offen · {view.totalDone} erledigt
-        </summary>
-        <div className="columns">
-          {view.groups.map((group) => (
-          <section key={group.key} className="board">
-            <header className="board__head">
-              <h2>{group.label}</h2>
-              <p>
-                {group.openCount} offen · {group.openPoints} Punkte offen · {group.doneCount} erledigt
-              </p>
-            </header>
-            {group.tasks.length === 0 ? (
-              <p className="empty">Keine Gemeinschaftsaufgaben diese Woche.</p>
-            ) : (
-              <div className="cards">
-                {group.tasks.map((task) => (
-                  <TaskCard
-                    key={task.id}
-                    task={task}
-                    people={people}
-                    viewerId={viewerId}
-                    showArea
-                    showDetails={false}
-                    showWeek
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-          ))}
-        </div>
-      </details>
-      ) : null}
+      <WeekReviewPanel review={review} weeks={fourWeeks} />
+
+      <p className="weekplan__more">
+        <Link className="btn btn--quiet" href="/rueckblick">Rückblick öffnen</Link>
+      </p>
     </DetailPage>
   );
 

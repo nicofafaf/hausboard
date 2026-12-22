@@ -206,6 +206,21 @@ export async function completeTaskForPersonAction(
   };
 }
 
+/**
+ * Ein-Tipp-Abhaken aus der Haus-Liste: die Person ist die angemeldete Person.
+ * Eigene Aktion mit einfachen Text-Argumenten, damit der Aufruf aus dem
+ * Client ohne Formular sauber übertragen wird.
+ */
+export async function completeTaskQuickAction(
+  taskId: string,
+  personId: string,
+): Promise<CompleteResult> {
+  const formData = new FormData();
+  formData.set("taskId", taskId);
+  formData.set("personId", personId);
+  return completeTaskForPersonAction(null, formData);
+}
+
 /** Bestätigen: nur ein anderes Haushaltsmitglied, nie die meldende Person. */
 export async function confirmTaskAction(formData: FormData): Promise<void> {
   const viewer = await requireFamily();

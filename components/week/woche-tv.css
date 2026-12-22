@@ -290,3 +290,21 @@ body:has(.wtv) {
   color: rgba(242, 239, 233, 0.55);
   font-size: 28px;
 }
+
+/* Runde HH: kein Abschneiden von Titeln und Namen am TV. */
+.wtv__title,
+.wtv__name,
+.wtv__groupname,
+.wtv__rowlabel {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.16;
+}
+
+.wtv__meta {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.2;
+}

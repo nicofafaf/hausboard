@@ -4,6 +4,7 @@ import { requirePerson } from "@/lib/auth";
 import { canSeeTasks } from "@/lib/access";
 import { todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
+import { buildHouseView, isKnownFloor } from "@/lib/haushalt/house";
 import { openTaskRows, splitByPoints } from "@/lib/haushalt/fairness";
 import { buildWahrheit } from "@/lib/haushalt/wahrheit";
 import { loadSnapshot, settlePendingCompletions } from "@/lib/repo";
@@ -20,7 +21,12 @@ export const metadata = { title: "Haus · HausBoard" };
  * die offenen Aufgaben in der Reihenfolge, in der sie dran sind. Die Liste
  * scrollt, die Seite nicht.
  */
-export default async function HousePage() {
+export default async function HousePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ stock?: string }>;
+}) {
+  const params = await searchParams;
   const viewer = await requirePerson();
   const dayKey = todayKey();
   await settlePendingCompletions();
@@ -34,8 +40,11 @@ export default async function HousePage() {
       task.assigneeId === viewer.personId,
   );
   const { scored, zero } = splitByPoints(openTaskRows(tasks, dayKey));
+  const householdPeople = snapshot.people.filter(
+    (person) => person.active && person.rotationOrder !== null,
+  );
   const wahrheit = buildWahrheit({
-    people: snapshot.people,
+    people: householdPeople,
     completions: snapshot.completions,
     tasks,
     dayKey,
@@ -44,6 +53,11 @@ export default async function HousePage() {
     .filter((person) => person.active)
     .map((person) => ({ id: person.id, name: person.name, photo: person.photo ?? null }));
   const sound = effectiveSound(viewer.soundOn, viewer.role);
+  const house = buildHouseView(snapshot, canWork ? viewer.personId : "");
+  const activeFloor =
+    params.stock && isKnownFloor(params.stock)
+      ? params.stock
+      : (house.floors.find((floor) => floor.floor === "1") ?? house.floors[0])?.floor ?? "1";
 
   return (
     <DetailPage
@@ -62,9 +76,7 @@ export default async function HousePage() {
             points: person.points,
             expectation: person.expectation,
             isTop: person.personId === wahrheit.topId,
-            inRotation:
-              snapshot.people.find((entry) => entry.id === person.personId)?.rotationOrder !== null &&
-              snapshot.people.find((entry) => entry.id === person.personId)?.rotationOrder !== undefined,
+            inRotation: true,
           }))}
           rows={scored.map(({ task, rank }) => ({
             id: task.id,
@@ -89,6 +101,9 @@ export default async function HousePage() {
           sentence={wahrheit.sentence}
           canWork={canWork}
           sound={sound}
+          floors={house.floors}
+          activeFloor={activeFloor}
+          viewerId={viewer.personId}
         />
       </section>
     </DetailPage>

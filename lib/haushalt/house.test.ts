@@ -188,9 +188,14 @@ describe("Haus-Ansicht", () => {
     });
   });
 
-  it("verbirgt private Räume vor anderen, zeigt sie aber den Besitzern", () => {
+  it("zeigt private Räume allen als neutrale Kachel, Aufgaben nur den Besitzern", () => {
     const view = buildHouseView(snapshot(), "lukas");
-    expect(findHouseRoom(view, "bad_sn")).toBeNull();
+    expect(findHouseRoom(view, "bad_sn")).toMatchObject({
+      tasksVisible: false,
+      taskCount: 0,
+      openCount: 0,
+      tone: "private",
+    });
 
     const own = findHouseRoom(buildHouseView(snapshot(), "selina"), "bad_sn");
     expect(own).toMatchObject({ tasksVisible: true, taskCount: 1 });

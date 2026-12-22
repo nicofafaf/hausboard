@@ -120,10 +120,16 @@ function byUrgency(a: TaskView, b: TaskView): number {
 
 export function buildTvView(snapshot: Snapshot, scores: ScoreBoard): TvView {
   const tasks = buildTaskViews(snapshot);
-  // Gäste bekommen keine Spalte und keinen Ranglistenplatz. Sie stehen als
-  // Figur im Haus, nicht in der Punktezeile.
+  // Gäste bekommen keine Spalte und keinen Ranglistenplatz. Wer nicht in der
+  // Rotation steht (Biggi, Gregor: Familie ohne Aufgaben), bleibt ebenfalls
+  // draußen – so stehen am TV nur die drei Haushalts-Personen.
   const people = snapshot.people.filter(
-    (person) => person.active && person.role !== "GUEST" && person.role !== "TV",
+    (person) =>
+      person.active &&
+      person.role !== "GUEST" &&
+      person.role !== "TV" &&
+      person.rotationOrder !== null &&
+      person.rotationOrder !== undefined,
   );
 
   // Heute relevant: Pflichtaufgaben (nicht privat), fällig oder heute erledigt.

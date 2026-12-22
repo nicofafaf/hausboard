@@ -59,7 +59,7 @@ export default async function RoomPage({
       context={<p className="stage__day">{floorLabel(room.floor)}</p>}
       nav={navFor(viewer.role)}
       activeHref="/haus"
-      back={{ href: "/haus", label: "Haus" }}
+      back={{ href: "/haus", label: "Räume" }}
     >
       <div className="room-head">
         <h1 className="hero__title">{room.name}</h1>

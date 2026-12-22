@@ -112,21 +112,21 @@ const fullSnapshot = (): Snapshot =>
   });
 
 describe("TV-Haus: Aufbau", () => {
-  it("zeigt nur Etagen mit sichtbaren Räumen, in fester Reihenfolge", () => {
-    // Etagen 3 und 2 sind hier ganz privat und fallen am Fernseher weg.
-    expect(house.floors.map((floor) => floor.floor)).toEqual(["1", "0"]);
+  it("zeigt alle Etagen mit Räumen, in fester Reihenfolge", () => {
+    expect(house.floors.map((floor) => floor.floor)).toEqual(["2", "1", "0"]);
     expect(TV_FLOOR_ORDER[0]).toBe("3");
-    expect(house.floors.map((floor) => floor.short)).toEqual(["1", "0"]);
-    expect(house.floors.map((floor) => floor.label)).toEqual(["Erste Etage", "Unterste Etage"]);
+    expect(house.floors.map((floor) => floor.short)).toEqual(["2", "1", "0"]);
+    expect(house.floors.map((floor) => floor.label)).toEqual(["Zweite Etage", "Erste Etage", "Unterste Etage"]);
   });
 
-  it("deckt alle gemeinsamen Bereiche des Katalogs ab, private nicht", () => {
+  it("deckt alle Bereiche des Katalogs ab, private als neutrale Räume", () => {
     const full = buildTvHouse(fullSnapshot());
     const roomIds = full.floors.flatMap((floor) => floor.rooms.map((room) => room.areaId));
-    const shared = catalogAreas.filter((entry) => entry.type !== "private");
-    expect(roomIds).toHaveLength(shared.length);
+    expect(roomIds).toHaveLength(catalogAreas.length);
     expect(new Set(roomIds).size).toBe(roomIds.length);
-    expect(roomIds).not.toContain("bad_sn");
+    const bad = full.floors.flatMap((floor) => floor.rooms).find((room) => room.areaId === "bad_sn");
+    expect(bad).toMatchObject({ private: true, tone: "private", openCount: null, doneCount: null });
+    expect(full.privateRooms).toBeGreaterThan(0);
   });
 
   it("kennzeichnet Ein-Kachel-Räume als kompakt", () => {
@@ -140,17 +140,18 @@ describe("TV-Haus: Aufbau", () => {
   it("wählt eine Etage per Parameter und fällt sonst auf die oberste sichtbare", () => {
     const erste = pickTvFloor(house, "1");
     expect(erste.floor).toBe("1");
-    expect(pickTvFloor(house, "dachboden").floor).toBe("1");
-    expect(pickTvFloor(house, null).floor).toBe("1");
-    expect(floorPosition(house, erste)).toBe(0);
+    expect(pickTvFloor(house, "dachboden").floor).toBe("2");
+    expect(pickTvFloor(house, null).floor).toBe("2");
+    expect(floorPosition(house, erste)).toBe(1);
   });
 });
 
 describe("TV-Haus: Raumstatus", () => {
   it("zählt offene Aufgaben je Raum", () => {
-    const kueche = house.floors[0].rooms.find((room) => room.areaId === "kueche");
+    const floor1 = house.floors.find((floor) => floor.floor === "1")!;
+    const kueche = floor1.rooms.find((room) => room.areaId === "kueche");
     expect(kueche).toMatchObject({ tone: "open", openCount: 2, doneCount: 0, taskCount: 2 });
-    expect(house.floors[0].openCount).toBe(3);
+    expect(floor1.openCount).toBe(3);
     // Küche 2 + Bad UG 1 + Garten 1; privat zählt nicht mit.
     expect(house.taskCount).toBe(4);
   });
@@ -164,7 +165,7 @@ describe("TV-Haus: Raumstatus", () => {
         ],
       }),
     );
-    const kueche = view.floors[0].rooms.find((room) => room.areaId === "kueche");
+    const kueche = view.floors.find((floor) => floor.floor === "1")?.rooms.find((room) => room.areaId === "kueche");
     expect(kueche).toMatchObject({ tone: "done", openCount: 0, doneCount: 2 });
   });
 
@@ -174,15 +175,15 @@ describe("TV-Haus: Raumstatus", () => {
         completions: [completion("g-hecke", "nico", "2026-04-01", "2026-W14")],
       }),
     );
-    const garten = view.floors[0].rooms.find((room) => room.areaId === "garten");
+    const garten = view.floors.find((floor) => floor.floor === "1")?.rooms.find((room) => room.areaId === "garten");
     expect(garten?.tone).toBe("overdue");
     expect(garten?.openCount).toBe(1);
   });
 
-  it("lässt private Räume am Fernseher ganz weg", () => {
+  it("zeigt private Räume am Fernseher nur als neutrale Kachel", () => {
     const bad = house.floors.flatMap((floor) => floor.rooms).find((room) => room.areaId === "bad_sn");
-    expect(bad).toBeUndefined();
-    expect(house.privateRooms).toBe(0);
+    expect(bad).toMatchObject({ private: true, tone: "private", openCount: null, doneCount: null });
+    expect(house.privateRooms).toBe(1);
   });
 
   it("summiert das Team über alle Stockwerke, ohne private Bereiche", () => {

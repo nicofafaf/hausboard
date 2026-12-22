@@ -38,7 +38,7 @@ export default function DetailPage({
       <main className="detail__main">
         {showBack ? (
           <Link className="detail__back" href={back?.href ?? "/"}>
-            <span aria-hidden>‹</span> Zurück
+            <span aria-hidden>‹</span> {back?.label ?? "Zurück"}
           </Link>
         ) : null}
         <div className="detail">{children}</div>

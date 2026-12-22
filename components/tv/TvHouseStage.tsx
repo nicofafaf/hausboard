@@ -435,9 +435,16 @@ export default function TvHouseStage({
     <section className={`tvh${full ? " is-full" : ""}`} aria-label="Haushalt am Abend">
       <header className="tvh__head">
         <p className="tvh__date">{dateLabel}</p>
-        <p className="tvh__clock" aria-live="off">
-          {time ?? "\u00a0"}
-        </p>
+        <div className="tvh__headend">
+          {!full && !close && !week && review === null ? (
+            <button type="button" className="tvh__review" onClick={() => setReview(0)}>
+              Rückblick
+            </button>
+          ) : null}
+          <p className="tvh__clock" aria-live="off">
+            {time ?? "\u00a0"}
+          </p>
+        </div>
       </header>
 
       <p className="tvh__sentence">{live.sentence}</p>
@@ -486,12 +493,6 @@ export default function TvHouseStage({
           </ol>
         )}
       </div>
-
-      {!full && !close && !week && review === null ? (
-        <button type="button" className="tvh__review" onClick={() => setReview(0)}>
-          Rückblick
-        </button>
-      ) : null}
 
       {close && mounted
         ? createPortal(

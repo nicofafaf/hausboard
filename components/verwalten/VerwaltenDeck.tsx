@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import TaskManager, { type ManagerPerson, type ManagerTask } from "@/components/admin/TaskManager";
 import CountUp from "@/components/shell/CountUp";
 import PersonSheet from "./PersonSheet";
@@ -22,8 +22,9 @@ interface Props {
 const BLOCKS = ["Personen", "Räume", "Aufgaben", "Zugang"];
 
 /**
- * Vier Blöcke als Karussell: Wischen zeigt den nächsten. Kopf und Hauptaktion
- * jedes Blocks bleiben stehen, nur der Inhalt darunter rollt.
+ * Vier Bereiche als klare Tab-Leiste: ein Tipp zeigt genau einen Bereich,
+ * der aktive Tab ist sichtbar. Kein seitliches Karussell, kein versteckter
+ * Inhalt.
  */
 export default function VerwaltenDeck({
   people,
@@ -34,31 +35,33 @@ export default function VerwaltenDeck({
   access,
   sound,
 }: Props) {
-  const track = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
+  const [tab, setTab] = useState(0);
   const [personSheet, setPersonSheet] = useState<ManagePersonRow | "neu" | null>(null);
   const [roomSheet, setRoomSheet] = useState<ManageRoomRow | "neu" | null>(null);
   const [accessOpen, setAccessOpen] = useState(false);
 
   const activeTasks = tasks.filter((task) => !task.archived).length;
 
-  const onScroll = () => {
-    const node = track.current;
-    if (!node) return;
-    const width = node.clientWidth || 1;
-    setIndex(Math.max(0, Math.min(BLOCKS.length - 1, Math.round(node.scrollLeft / width))));
-  };
-
   return (
     <div className="vw">
-      <div
-        className="vw__track"
-        ref={track}
-        onScroll={onScroll}
-        role="group"
-        aria-label="Verwalten"
-      >
-        <section className="vw__block" aria-label="Personen">
+      <div className="vw__tabs" role="tablist" aria-label="Verwalten">
+        {BLOCKS.map((label, dot) => (
+          <button
+            key={label}
+            type="button"
+            role="tab"
+            id={`vw-tab-${dot}`}
+            aria-selected={dot === tab}
+            aria-controls={`vw-panel-${dot}`}
+            className={dot === tab ? "vw__tab is-active" : "vw__tab"}
+            onClick={() => setTab(dot)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="vw__track" role="tabpanel" id={`vw-panel-${tab}`} aria-labelledby={`vw-tab-${tab}`}>
+        <section className="vw__block" aria-label="Personen" hidden={tab !== 0}>
           <header className="vw__head">
             <div>
               <h2 className="vw__title">Personen</h2>
@@ -113,7 +116,7 @@ export default function VerwaltenDeck({
           </div>
         </section>
 
-        <section className="vw__block" aria-label="Räume">
+        <section className="vw__block" aria-label="Räume" hidden={tab !== 1}>
           <header className="vw__head">
             <div>
               <h2 className="vw__title">Räume</h2>
@@ -150,7 +153,7 @@ export default function VerwaltenDeck({
           </div>
         </section>
 
-        <section className="vw__block" aria-label="Aufgaben">
+        <section className="vw__block" aria-label="Aufgaben" hidden={tab !== 2}>
           <header className="vw__head">
             <div>
               <h2 className="vw__title">Aufgaben</h2>
@@ -174,7 +177,7 @@ export default function VerwaltenDeck({
           </div>
         </section>
 
-        <section className="vw__block" aria-label="Zugang">
+        <section className="vw__block" aria-label="Zugang" hidden={tab !== 3}>
           <header className="vw__head">
             <div>
               <h2 className="vw__title">Zugang</h2>
@@ -208,12 +211,6 @@ export default function VerwaltenDeck({
             ) : null}
           </div>
         </section>
-      </div>
-
-      <div className="vw__dots" aria-hidden>
-        {BLOCKS.map((label, dot) => (
-          <span key={label} className={`vw__dot${dot === index ? " is-on" : ""}`} />
-        ))}
       </div>
 
       {personSheet ? (

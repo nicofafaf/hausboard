@@ -224,17 +224,24 @@ export default function TvScreen({
     return () => clearInterval(interval);
   }, [pinnedIndex, ambient, paused, house.floors.length]);
 
-  // Fernbedienung und Wisch: weiter, zurück, Pause.
+  // Fernbedienung und Wisch: Pfeile wechseln die Etage, OK pausiert,
+  // Zurück setzt die Pause fort. Jede Taste gibt eine sichtbare Antwort.
   useEffect(() => {
     const step = (delta: number) => {
       setFloorIndex((current) => (current + delta + house.floors.length) % house.floors.length);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight" || event.key === "PageDown") step(1);
-      else if (event.key === "ArrowLeft" || event.key === "PageUp") step(-1);
-      else if (event.key === " " || event.key === "Enter") {
+      if (event.key === "ArrowRight" || event.key === "ArrowDown" || event.key === "PageDown" || event.key === "ChannelUp") {
+        event.preventDefault();
+        step(1);
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp" || event.key === "PageUp" || event.key === "ChannelDown") {
+        event.preventDefault();
+        step(-1);
+      } else if (event.key === " " || event.key === "Enter") {
         event.preventDefault();
         setPaused((value) => !value);
+      } else if (event.key === "Escape" || event.key === "Backspace") {
+        setPaused(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -332,11 +339,10 @@ export default function TvScreen({
           <p className="tv-date__meta">
             {weekLabel} · {team.open} offen
           </p>
-          <span className="tv-brand">HausBoard</span>
         </div>
         <button
           type="button"
-          className="tv-pause"
+          className={paused ? "tv-pause is-on" : "tv-pause"}
           onClick={() => setPaused((value) => !value)}
           aria-pressed={paused}
         >
@@ -412,16 +418,28 @@ export default function TvScreen({
                 {activeFloor.openCount} offen · {activeFloor.rooms.length}{" "}
                 {activeFloor.rooms.length === 1 ? "Raum" : "Räume"}
               </p>
-              <ol className="tvx-floors" aria-hidden="true">
-                {house.floors.map((floor) => (
-                  <li
-                    key={floor.floor}
-                    className={floor.floor === activeFloor.floor ? "is-active" : undefined}
-                  >
-                    {floor.short}
-                  </li>
-                ))}
-              </ol>
+              <div className="tvx-floorbar">
+                <span className="tvx-floorbar__label">
+                  Etage {floorIndex + 1} von {house.floors.length}
+                </span>
+                <div className="tvx-floors" role="group" aria-label="Etage wählen">
+                  {house.floors.map((floor, index) => {
+                    const current = floor.floor === activeFloor.floor;
+                    return (
+                      <button
+                        key={floor.floor}
+                        type="button"
+                        className={current ? "tvx-floorbtn is-active" : "tvx-floorbtn"}
+                        aria-current={current ? "true" : undefined}
+                        aria-label={`${floor.label}, ${floor.openCount} offen`}
+                        onClick={() => setFloorIndex(index)}
+                      >
+                        {floor.short}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </header>
 
@@ -594,6 +612,12 @@ export default function TvScreen({
       {dueHint ? <p className="tv-due">{dueHint}</p> : null}
       </div>
 
+      {paused ? (
+        <p className="tv-paused" role="status">
+          Pausiert · OK oder Weiter setzt fort
+        </p>
+      ) : null}
+
       <footer className="tv-footer">
         <div className="tv-team">
           <p className="tv-team__label">
@@ -603,6 +627,9 @@ export default function TvScreen({
             <div className="tv-team__fill" style={{ width: `${percent}%` }} />
           </div>
         </div>
+        <p className="tv-remote" aria-hidden="true">
+          ◀ ▶ Etage · OK Pause
+        </p>
         <div className="tv-points">
           {points.map((row) => (
             <div key={row.personId} className="tv-point">

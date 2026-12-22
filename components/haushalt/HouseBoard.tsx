@@ -1,19 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import CountUp from "@/components/shell/CountUp";
+import FloorPlan from "@/components/house/FloorPlan";
 import TaskSheet, { type SheetPerson, type SheetTask } from "./TaskSheet";
 import { openSinceLabel } from "@/lib/haushalt/fairness";
 import { shortTitle } from "@/lib/haushalt/shortTitles";
 import {
   FEEL_MS,
   addPoints,
-  barHeight,
   percentOf,
   shouldAnimate,
 } from "@/lib/haushalt/feel";
 import { armAudio } from "@/lib/sound/tones";
-import type { CompleteResult } from "@/lib/haushalt/actions";
+import {
+  completeTaskQuickAction,
+  type CompleteResult,
+} from "@/lib/haushalt/actions";
+import type { HouseFloorView } from "@/lib/haushalt/house";
 
 export interface BoardPerson {
   id: string;
@@ -39,9 +44,10 @@ interface Fly {
 }
 
 /**
- * Die Hausseite als ein Gefühl: Punkte zählen beim Öffnen einmal hoch, eine
- * erledigte Zeile fährt zusammen, ihre Punkte fliegen in den Balken der
- * Person, und der Balken wächst genau um diese Punkte – einmal.
+ * Das Haus auf dem Handy: oben die Punkte der Woche, darunter der Grundriss
+ * mit allen Räumen (ein Tipp öffnet den Raum) und die offenen Aufgaben.
+ * Jede Zeile lässt sich direkt mit einem Tipp erledigen oder öffnen, um eine
+ * andere Person einzutragen.
  */
 export default function HouseBoard({
   people,
@@ -50,6 +56,9 @@ export default function HouseBoard({
   sentence,
   canWork,
   sound,
+  floors,
+  activeFloor,
+  viewerId,
 }: {
   people: BoardPerson[];
   rows: BoardRow[];
@@ -57,7 +66,11 @@ export default function HouseBoard({
   sentence: string;
   canWork: boolean;
   sound: boolean;
+  floors: HouseFloorView[];
+  activeFloor: string;
+  viewerId: string;
 }) {
+  const router = useRouter();
   const [points, setPoints] = useState<Record<string, number>>(() =>
     Object.fromEntries(people.map((person) => [person.id, person.points])),
   );
@@ -65,9 +78,17 @@ export default function HouseBoard({
   const [zero, setZero] = useState(zeroRows);
   const [open, setOpen] = useState<BoardRow | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const [fly, setFly] = useState<Fly | null>(null);
   const [bumped, setBumped] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
+
+  // Neue Server-Daten nach dem Erledigen übernehmen.
+  useEffect(() => {
+    setList(rows);
+    setZero(zeroRows);
+  }, [rows, zeroRows]);
 
   useEffect(() => {
     armAudio();
@@ -76,7 +97,7 @@ export default function HouseBoard({
     };
   }, []);
 
-  const max = Math.max(1, ...people.map((person) => points[person.id] ?? 0));
+  const max = Math.max(1, ...people.map((person) => person.points ?? 0));
   const truth = (() => {
     const named = people.filter((person) => person.inRotation);
     const others = people.filter((person) => !person.inRotation);
@@ -95,12 +116,13 @@ export default function HouseBoard({
     timers.current.push(window.setTimeout(() => setBumped(null), 260));
   };
 
-  const done = (result: CompleteResult) => {
-    const row = open;
+  const done = (row: BoardRow, result: CompleteResult) => {
     setOpen(null);
-    if (!row || !result.personId) return;
+    if (!result.personId) return;
 
     const gained = result.points ?? row.points;
+    if (result.message) setMessage(result.message);
+
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const rowEl = document.querySelector(`[data-row="${row.id}"]`);
     const barEl = document.querySelector(`[data-bar="${result.personId}"]`);
@@ -124,6 +146,25 @@ export default function HouseBoard({
     timers.current.push(
       window.setTimeout(() => finish(row.id, result.personId as string, gained), FEEL_MS),
     );
+  };
+
+  const quickDone = async (row: BoardRow) => {
+    if (busy) return;
+    setBusy(row.id);
+    setMessage(null);
+    try {
+      const result = await completeTaskQuickAction(row.id, viewerId);
+      if (!result.ok) {
+        setMessage(result.message);
+        return;
+      }
+      done(row, result);
+      router.refresh();
+    } catch {
+      setMessage("Hat nicht geklappt. Bitte noch einmal tippen.");
+    } finally {
+      setBusy(null);
+    }
   };
 
   const rowContent = (row: BoardRow) => (
@@ -151,9 +192,25 @@ export default function HouseBoard({
       className={`hausrow${item.overdue ? " is-overdue" : ""}${leaving === item.id ? " is-leaving" : ""}`}
     >
       {canWork ? (
-        <button type="button" className="hausrow__main" onClick={() => setOpen(item)}>
-          {rowContent(item)}
-        </button>
+        <>
+          <button
+            type="button"
+            className="hausrow__main"
+            onClick={() => setOpen(item)}
+            aria-label={`${item.title} öffnen`}
+          >
+            {rowContent(item)}
+          </button>
+          <button
+            type="button"
+            className="hausrow__done"
+            onClick={() => void quickDone(item)}
+            disabled={busy === item.id}
+            aria-label={`${item.title} erledigt`}
+          >
+            {busy === item.id ? "…" : "Erledigt"}
+          </button>
+        </>
       ) : (
         <div className="hausrow__main">{rowContent(item)}</div>
       )}
@@ -162,22 +219,8 @@ export default function HouseBoard({
 
   return (
     <>
-      <section className="haus__truth" aria-label="Diese Woche">
+      <section className="haus__week" aria-label="Diese Woche">
         <p className="haus__truthline">Diese Woche: {truth} Punkte</p>
-        <div className="haus__bars">
-          {people.map((person) => (
-            <div key={person.id} className="haus__barcol">
-              <span
-                className={`haus__bar${person.isTop ? " is-top" : ""}${bumped === person.id ? " is-bump" : ""}`}
-                style={{ height: `${barHeight(points[person.id] ?? 0, max)}px` }}
-              />
-              <span className="haus__barname">{person.name}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="haus__fair" aria-label="Anteil diese Woche">
         <ul className="haus__fairlist">
           {people.map((person) => {
             const own = points[person.id] ?? 0;
@@ -188,10 +231,10 @@ export default function HouseBoard({
                 className={`haus__fairrow${bumped === person.id ? " is-bump" : ""}`}
               >
                 <div className="haus__fairhead">
-                  <span>{person.name}</span>
-                  <span>
+                  <span className="haus__fairname">{person.name}</span>
+                  <span className="haus__fairvalue">
                     <CountUp value={own} className="haus__fairpoints" /> von{" "}
-                    {Math.round(person.expectation)}
+                    {Math.round(person.expectation)} Punkten
                   </span>
                 </div>
                 <div className="haus__fairbar" aria-hidden>
@@ -208,7 +251,28 @@ export default function HouseBoard({
         <p className="haus__sentence">{sentence}</p>
       </section>
 
-      <div className="haus__list">
+      <section className="haus__rooms" id="raeume" aria-labelledby="haus-rooms-title">
+        <header className="haus__sectionhead">
+          <h2 className="haus__sectiontitle" id="haus-rooms-title">
+            Räume
+          </h2>
+          <span className="haus__sectionmeta">Tipp auf einen Raum öffnet seine Aufgaben</span>
+        </header>
+        <FloorPlan floors={floors} active={activeFloor} />
+      </section>
+
+      <section className="haus__list" aria-labelledby="haus-tasks-title">
+        <header className="haus__sectionhead">
+          <h2 className="haus__sectiontitle" id="haus-tasks-title">
+            Offene Aufgaben
+          </h2>
+          <span className="haus__sectionmeta">
+            {list.length + zero.length} {list.length + zero.length === 1 ? "Aufgabe" : "Aufgaben"}
+          </span>
+        </header>
+        <p className="haus__message" role="status" aria-live="polite">
+          {message ?? ""}
+        </p>
         {list.length > 0 ? (
           <ul className="haus__rows">{list.map(row)}</ul>
         ) : (
@@ -217,11 +281,11 @@ export default function HouseBoard({
 
         {zero.length > 0 ? (
           <section className="haus__zero" aria-label="Ohne Punkte">
-            <h2 className="haus__zerotitle">Ohne Punkte</h2>
+            <h3 className="haus__zerotitle">Ohne Punkte</h3>
             <ul className="haus__rows">{zero.map(row)}</ul>
           </section>
         ) : null}
-      </div>
+      </section>
 
       {fly ? (
         <span
@@ -245,9 +309,10 @@ export default function HouseBoard({
         <TaskSheet
           task={open}
           people={people.map((person) => ({ id: person.id, name: person.name, photo: null }))}
+          initialPersonId={viewerId}
           sound={sound}
           onClose={() => setOpen(null)}
-          onDone={done}
+          onDone={(result) => done(open, result)}
         />
       ) : null}
     </>

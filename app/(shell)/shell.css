@@ -7511,3 +7511,650 @@ body:has(.tvrev) {
     display: none;
   }
 }
+
+/* ================================================================== */
+/* Runde HH: Startseite – ein Held, vier Wege, eine Liste              */
+/* ================================================================== */
+
+.home {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 14px 16px calc(88px + env(safe-area-inset-bottom));
+  background: #0b0d10;
+  color: #f2efe9;
+}
+
+.home__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.home__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f2efe9;
+  white-space: nowrap;
+}
+
+.home__mark {
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  background: #c9a227;
+}
+
+.home__date {
+  flex: 1 1 auto;
+  margin: 0;
+  min-width: 0;
+  font-size: 14px;
+  color: #9aa3ad;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home__tvopen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(242, 239, 233, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.home__tvopen:active {
+  background: rgba(201, 162, 39, 0.14);
+}
+
+.home__hero {
+  position: relative;
+  display: grid;
+  min-height: 148px;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(201, 162, 39, 0.12), rgba(11, 13, 16, 0.2) 58%);
+}
+
+.home__plan {
+  position: absolute;
+  right: -22px;
+  top: 50%;
+  width: 190px;
+  height: 148px;
+  transform: translateY(-50%);
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.home__herotext {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: 100%;
+}
+
+.home__day {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #c9a227;
+}
+
+.home__heroitem {
+  display: grid;
+  gap: 4px;
+  min-height: 72px;
+  padding-right: 96px;
+  color: #f2efe9;
+  text-decoration: none;
+}
+
+.home__herotitle {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.12;
+  overflow-wrap: break-word;
+}
+
+.home__herohint {
+  font-size: 16px;
+  line-height: 1.3;
+  color: rgba(242, 239, 233, 0.7);
+  overflow-wrap: break-word;
+}
+
+.home__herocta {
+  margin-top: 2px;
+  font-size: 15px;
+  color: #c9a227;
+}
+
+.home__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.home__tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: baseline;
+  column-gap: 12px;
+  min-height: 92px;
+  padding: 14px 16px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  border-radius: 18px;
+  background: #10141a;
+  color: #f2efe9;
+  text-decoration: none;
+}
+
+.home__tile:active {
+  border-color: rgba(201, 162, 39, 0.6);
+  background: rgba(201, 162, 39, 0.1);
+}
+
+.home__tilevalue {
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-family: var(--font-head);
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1;
+  color: #f4e4af;
+  font-variant-numeric: tabular-nums;
+}
+
+.home__tilelabel {
+  align-self: end;
+  font-family: var(--font-head);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.home__tileunit {
+  align-self: start;
+  font-size: 14px;
+  line-height: 1.25;
+  color: #9aa3ad;
+}
+
+.home__today {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.home__sectiontitle {
+  margin: 2px 0 0;
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 233, 0.62);
+}
+
+.home__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid rgba(242, 239, 233, 0.09);
+  border-radius: 14px;
+  background: rgba(16, 20, 26, 0.72);
+  color: #f2efe9;
+  text-decoration: none;
+}
+
+.home__row:active {
+  border-color: rgba(201, 162, 39, 0.55);
+}
+
+.home__rowtitle {
+  grid-column: 1;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.home__rowmeta {
+  grid-column: 1;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #9aa3ad;
+}
+
+.home__rowarrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: #c9a227;
+  font-size: 24px;
+  line-height: 1;
+}
+
+@media (min-width: 1000px) {
+  .home {
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "rail head"
+      "rail hero"
+      "rail tiles"
+      "rail today";
+    gap: 16px 28px;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding: 24px 40px 24px 0;
+  }
+
+  .home .deskrail {
+    grid-area: rail;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+    padding: 4px 16px 8px 20px;
+    border-right: 1px solid rgba(242, 239, 233, 0.08);
+  }
+
+  .home .deskrail__caption {
+    margin: 0 0 10px;
+    font-family: var(--font-head);
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(242, 239, 233, 0.42);
+  }
+
+  .home .deskrail__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: rgba(242, 239, 233, 0.72);
+    font-size: 17px;
+    text-decoration: none;
+  }
+
+  .home .deskrail__item.is-active {
+    color: #f4e4af;
+    background: rgba(201, 162, 39, 0.12);
+    box-shadow: inset 2px 0 0 #c9a227;
+  }
+
+  .home .bottomnav {
+    display: none;
+  }
+
+  .home__head {
+    grid-area: head;
+  }
+
+  .home__brand {
+    font-size: 18px;
+  }
+
+  .home__date {
+    font-size: 16px;
+  }
+
+  .home__hero {
+    grid-area: hero;
+    min-height: 0;
+    padding: 28px 32px;
+  }
+
+  .home__plan {
+    right: 6%;
+    width: 360px;
+    height: 250px;
+    opacity: 0.35;
+  }
+
+  .home__heroitem {
+    padding-right: 340px;
+  }
+
+  .home__day {
+    font-size: 17px;
+  }
+
+  .home__herotitle {
+    font-size: clamp(32px, 3vw, 46px);
+  }
+
+  .home__herohint {
+    font-size: 19px;
+  }
+
+  .home__tiles {
+    grid-area: tiles;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .home__tile {
+    min-height: 128px;
+    padding: 20px 22px;
+  }
+
+  .home__tilevalue {
+    font-size: 54px;
+  }
+
+  .home__tilelabel {
+    font-size: 22px;
+  }
+
+  .home__tileunit {
+    font-size: 16px;
+  }
+
+  .home__today {
+    grid-area: today;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .home__sectiontitle {
+    font-size: 16px;
+  }
+
+  .home__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .home__row {
+    min-height: 68px;
+    padding: 12px 18px;
+  }
+
+  .home__rowtitle {
+    font-size: 19px;
+  }
+
+  .home__rowmeta {
+    font-size: 16px;
+  }
+}
+
+/* ================================================================== */
+/* Runde HH: Wochenplan – Rang, Plan, Essen, Müll, Last, Rückblick     */
+/* ================================================================== */
+
+.stage--detail .weekwin__rotation {
+  margin: 4px 0 0;
+  font-size: 16px;
+  color: #f4e4af;
+}
+
+.stage--detail .weekplan {
+  display: grid;
+  gap: 16px;
+}
+
+.stage--detail .weekplan__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.stage--detail .weekplan__title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #f2efe9;
+}
+
+.stage--detail .weekplan__meta {
+  font-size: 15px;
+  color: #9aa3ad;
+}
+
+.stage--detail .weekplan__group {
+  display: grid;
+  gap: 8px;
+}
+
+.stage--detail .weekplan__grouphead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(242, 239, 233, 0.09);
+}
+
+.stage--detail .weekplan__grouphead h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  color: #f2efe9;
+}
+
+.stage--detail .weekplan__grouphead span {
+  font-size: 14px;
+  color: #9aa3ad;
+}
+
+.stage--detail .weekplan__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage--detail .weekplan__row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 20px;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid rgba(242, 239, 233, 0.09);
+  border-radius: 14px;
+  background: rgba(16, 20, 26, 0.7);
+  color: #f2efe9;
+  text-decoration: none;
+}
+
+.stage--detail .weekplan__row:active {
+  border-color: rgba(201, 162, 39, 0.55);
+}
+
+.stage--detail .weekplan__row.is-overdue {
+  border-color: rgba(201, 162, 39, 0.38);
+}
+
+.stage--detail .weekplan__row.is-done {
+  opacity: 0.62;
+}
+
+.stage--detail .weekplan__mark {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(242, 239, 233, 0.24);
+  border-radius: 999px;
+  color: #c9a227;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.stage--detail .weekplan__rowtitle {
+  grid-column: 2;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.28;
+  overflow-wrap: break-word;
+}
+
+.stage--detail .weekplan__rowmeta {
+  grid-column: 2;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #9aa3ad;
+}
+
+.stage--detail .weekplan__arrow {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  color: #c9a227;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.stage--detail .weekplan__more {
+  display: flex;
+  justify-content: flex-start;
+  margin: 0;
+  padding-bottom: 12px;
+}
+
+@media (min-width: 1000px) {
+  .stage--detail .weekplan__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+/* Runde HH: Nachbesserungen nach Messung */
+.home__date {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.home__plan {
+  right: 0;
+  width: 168px;
+}
+
+.stage--detail .haus-plan__chip-meta {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.wtv__title,
+.wtv__name,
+.wtv__groupname,
+.wtv__rowlabel {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+@media (max-width: 480px) {
+  .home__brand {
+    display: none;
+  }
+
+  .home__date {
+    font-size: 13px;
+  }
+}
+
+/* Runde HH: Verlauf-Filter am Handy umbrechen, nicht abschneiden. */
+@media (max-width: 700px) {
+  .verlauf__filters {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .verlauf__filters .filters {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .verlauf__filters .picker {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .verlauf__filters .picker__chips {
+    flex-wrap: wrap !important;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: visible !important;
+  }
+}
+
+.home {
+  gap: 10px;
+}
+
+.home__hero {
+  min-height: 142px;
+}
+
+.home {
+  gap: 8px;
+  padding-top: 10px;
+}

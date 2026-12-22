@@ -370,8 +370,8 @@ export function buildHouseView(snapshot: Snapshot, viewerId: string): HouseView 
     for (const slot of def.rooms) {
       const area = areaById.get(slot.areaId);
       if (!area) continue;
-      // Private Bereiche erscheinen nur bei ihren Besitzern.
-      if (area.type === "PRIVATE" && !area.ownerIds.includes(viewerId)) continue;
+      // Alle Räume stehen im Haus. Private Bereiche zeigen ihre Aufgaben
+      // und Zahlen nur den Besitzern; für alle anderen sind sie „privat“.
       const ownerNames = area.ownerIds.map((id) => personById.get(id)?.name ?? id);
       const room = aggregateArea(area, tasksByArea.get(area.id) ?? [], viewerId, ownerNames);
       rooms.push({ ...room, col: slot.col, row: slot.row, w: slot.w, h: slot.h });

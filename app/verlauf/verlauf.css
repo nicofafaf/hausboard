@@ -441,3 +441,44 @@
     min-height: 44px;
   }
 }
+
+/* Runde HH: Filter am Handy umbrechen statt seitlich abschneiden. */
+@media (max-width: 640px) {
+  .verlauf__filters .picker {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+  }
+
+  .verlauf__filters .picker__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 100%;
+    overflow: visible;
+  }
+}
+
+/* Nachbesserung: Chips wirklich umbrechen (gegen spätere nowrap-Regel). */
+@media (max-width: 700px) {
+  .verlauf__filters,
+  .verlauf__filters .filters {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .verlauf__filters .picker {
+    flex-wrap: wrap !important;
+    max-width: 100%;
+  }
+
+  .verlauf__filters .picker__chips {
+    flex-wrap: wrap !important;
+    flex: 1 1 100%;
+    max-width: 100%;
+    overflow-x: visible !important;
+    white-space: normal;
+  }
+}

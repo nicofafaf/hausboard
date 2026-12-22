@@ -481,3 +481,124 @@
     transition: none;
   }
 }
+
+/* ================================================================== */
+/* Runde HH: Verwalten – vier sichtbare Tabs statt Karussell           */
+/* ================================================================== */
+
+.vw__tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.vw__tab {
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 12px;
+  background: transparent;
+  color: rgba(242, 239, 233, 0.72);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.15;
+  cursor: pointer;
+  overflow-wrap: break-word;
+}
+
+.vw__tab.is-active {
+  border-color: rgba(201, 162, 39, 0.8);
+  background: rgba(201, 162, 39, 0.16);
+  color: #f4e4af;
+}
+
+.vw__tab:focus-visible {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+}
+
+.vw .vw__track {
+  display: block;
+  overflow: visible;
+  scroll-snap-type: none;
+}
+
+.vw .vw__block {
+  display: grid;
+  min-width: 0;
+  scroll-snap-align: none;
+}
+
+.vw .vw__block[hidden] {
+  display: none;
+}
+
+.vw__dots {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .vw__tab {
+    font-size: 14px;
+    padding: 6px 4px;
+  }
+}
+
+/* Tabs oben, Inhalt darunter – die Tab-Leiste bleibt auto-hoch. */
+.vw {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+}
+
+.vw .vw__track {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.vw .vw__block {
+  height: 100%;
+}
+
+@media (max-width: 600px) {
+  .vw__tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .vw__tab {
+    font-size: 16px;
+    padding: 6px 10px;
+  }
+}
+
+/* Runde HH: Aufgabenliste im Tab nie breiter als der Schirm. */
+.vw .manage__task,
+.vw .manage__area,
+.vw .manage__group,
+.vw .manage__task-list,
+.vw .manage__area-list,
+.vw .manage__task-main {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.vw .manage__task {
+  width: 100%;
+}
+
+.vw .manage__task-actions {
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.vw .manage__task-actions .btn {
+  min-width: 0;
+  max-width: 100%;
+  padding-left: 12px;
+  padding-right: 12px;
+  white-space: normal;
+}

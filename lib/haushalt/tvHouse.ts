@@ -76,11 +76,10 @@ export function buildTvHouse(snapshot: Snapshot): TvHouse {
     for (const slot of def.rooms) {
       const area = areaById.get(slot.areaId);
       if (!area) continue;
-      // Private Bereiche erscheinen am Fernseher gar nicht.
-      if (area.type === "PRIVATE") continue;
-
-      const isPrivate = false;
-      const scoped = sharedTasksFor(tasks, area);
+      // Private Bereiche stehen als neutrale Kachel im Grundriss – ohne
+      // Zahlen und ohne Aufgaben, damit fremde Privatsphäre geschützt bleibt.
+      const isPrivate = area.type === "PRIVATE";
+      const scoped = isPrivate ? [] : sharedTasksFor(tasks, area);
       const open = scoped.filter((task) => task.due && !task.completedInPeriod);
       const done = scoped.filter((task) => task.completedInPeriod);
       const overdue = open.filter((task) => task.overdue);

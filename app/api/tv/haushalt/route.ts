@@ -1,4 +1,4 @@
-import { getViewer } from "@/lib/auth";
+import { getTvPageViewer } from "@/lib/auth";
 import { now } from "@/lib/clock";
 import { todayKey } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
@@ -35,7 +35,7 @@ async function loadLive(): Promise<LivePayload<TvHouseView>> {
  * wurde — für die Last-Messung.
  */
 export async function GET(request: Request) {
-  const viewer = await getViewer();
+  const viewer = await getTvPageViewer();
   if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
 
   const { payload, hit } = await liveHouseCache().get(loadLive);

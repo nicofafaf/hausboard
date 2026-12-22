@@ -41,12 +41,15 @@ export default function TaskSheet({
   task,
   people,
   sound = false,
+  initialPersonId,
   onClose,
   onDone,
 }: {
   task: SheetTask;
   people: SheetPerson[];
   sound?: boolean;
+  /** Vorausgewählt: die Person, die gerade angemeldet ist. */
+  initialPersonId?: string;
   onClose: () => void;
   onDone?: (result: CompleteResult) => void;
 }) {
@@ -54,7 +57,11 @@ export default function TaskSheet({
     completeTaskForPersonAction,
     null,
   );
-  const [personId, setPersonId] = useState(people[0]?.id ?? "");
+  const [personId, setPersonId] = useState(
+    (initialPersonId && people.some((person) => person.id === initialPersonId)
+      ? initialPersonId
+      : people[0]?.id) ?? "",
+  );
   const [mounted, setMounted] = useState(false);
   const [closing, setClosing] = useState(false);
   const handled = useRef(false);

@@ -1,11 +1,11 @@
-import { getViewer } from "@/lib/auth";
+import { getTvPageViewer } from "@/lib/auth";
 import { isTvCounts, isTvStage, readTvStage, setTvStage } from "@/lib/tv/buehne";
 
 export const dynamic = "force-dynamic";
 
 /** Der TV liest den Stand alle 250 ms. */
 export async function GET() {
-  const viewer = await getViewer();
+  const viewer = await getTvPageViewer();
   if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
   const state = await readTvStage();
   return Response.json(state, { headers: { "Cache-Control": "no-store" } });
@@ -13,7 +13,7 @@ export async function GET() {
 
 /** Das Handy setzt den Zustand. Gäste und der TV selbst dürfen das nicht. */
 export async function POST(request: Request) {
-  const viewer = await getViewer();
+  const viewer = await getTvPageViewer();
   if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
   if (viewer.kind !== "family" || viewer.role === "GUEST" || viewer.role === "TV") {
     return Response.json({ error: "Nur für die Familie" }, { status: 403 });

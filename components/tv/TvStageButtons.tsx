@@ -119,7 +119,7 @@ export default function TvStageButtons() {
     <>
       <button
         type="button"
-        className="start__tvopen"
+        className="home__tvopen"
         onClick={open}
         aria-haspopup="dialog"
       >
@@ -137,16 +137,8 @@ export default function TvStageButtons() {
           <rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5" />
           <path d="M8 21h8M12 17v4" />
         </svg>
-        <span>Am TV zeigen</span>
+        <span>TV steuern</span>
       </button>
-
-      {/* Handy: der Streifen bleibt an seinem Platz. */}
-      <section className="start__tv" aria-label="Am TV zeigen">
-        <span className="start__tvlabel">Am TV zeigen</span>
-        {stageRow("start__tvrow")}
-        <span className="start__tvlabel">Kachel groß</span>
-        {kachelRow("start__tvrow")}
-      </section>
 
       <dialog ref={dialog} className="tvpanel" aria-labelledby="tvpanel-title">
         <div className="tvpanel__inner">

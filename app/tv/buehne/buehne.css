@@ -983,3 +983,88 @@
     transform: translateX(50%);
   }
 }
+
+/* ================================================================== */
+/* Runde HH: Bühne Haushalt – kein Shell-Kopf, klare Zeilen            */
+/* ================================================================== */
+
+body:has(.tvb) .topbar,
+body:has(.tvb) .area-rail--shell,
+body:has(.tvb) .footer,
+body:has(.tvb) .install {
+  display: none;
+}
+
+body:has(.tvb) .shell {
+  max-width: none;
+  padding: 0;
+}
+
+.tvh__headend {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 30px);
+  flex: 0 0 auto;
+}
+
+.tvh__review {
+  position: static;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid rgba(201, 162, 39, 0.75);
+  border-radius: 999px;
+  background: transparent;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tvh__review:hover,
+.tvh__review:focus-visible {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.14);
+  outline: none;
+}
+
+.tvh__name {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.tvh__tasks {
+  display: flex;
+  flex-direction: column;
+  grid-template-rows: none;
+  overflow: hidden;
+}
+
+.tvh__task {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.tvh__tasktitle {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  line-height: 1.16;
+}
+
+@media (max-width: 999px) {
+  .tvh__headend {
+    gap: 10px;
+  }
+
+  .tvh__review {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 28px;
+  }
+
+  .tvh__clock {
+    font-size: 32px;
+  }
+}

@@ -7289,3 +7289,363 @@ h1, h2, h3, strong, b {
     border-radius: 12px;
   }
 }
+
+/* ================================================================== */
+/* Runde HH: TV-Haus klar lesbar, mit Fernbedienung bedienbar          */
+/* ================================================================== */
+
+.tv-root {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: clamp(8px, 1.1vmin, 16px);
+  padding: clamp(20px, 3vmin, 40px) clamp(24px, 3.4vmin, 56px);
+}
+
+.tv-header {
+  align-items: center;
+  gap: clamp(12px, 1.6vmin, 24px);
+}
+
+.tv-clock {
+  font-size: clamp(44px, 5.4vmin, 92px);
+  line-height: 0.95;
+}
+
+.tv-date {
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: clamp(12px, 1.6vmin, 24px);
+  text-align: left;
+}
+
+.tv-date__day,
+.tv-date__meta {
+  font-size: 28px;
+}
+
+.tv-brand {
+  display: none;
+}
+
+.tv-pause,
+.tv-logout__button {
+  min-height: 48px;
+  font-size: 28px;
+}
+
+.tv-logout {
+  opacity: 0.8;
+}
+
+.tv-pause.is-on {
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+}
+
+.tv-pause:focus-visible,
+.tv-logout__button:focus-visible,
+.tvx-floorbtn:focus-visible {
+  outline: 3px solid #f2efe9;
+  outline-offset: 3px;
+}
+
+.tvx-main {
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 470px);
+  gap: clamp(14px, 1.8vmin, 26px);
+}
+
+.tvx-house__eyebrow {
+  margin: 0 0 2px;
+  font-size: 28px;
+}
+
+.tvx-house__title {
+  font-size: clamp(38px, 4vw, 64px);
+  line-height: 1;
+}
+
+.tvx-house__head {
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.tvx-house__meta {
+  font-size: 28px;
+}
+
+.tvx-house__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.tvx-floorbar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.tvx-floorbar__label {
+  font-size: 28px;
+  line-height: 1.1;
+  color: rgba(242, 239, 233, 0.66);
+}
+
+.tvx-floors {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.tvx-floorbtn {
+  min-width: 56px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid rgba(242, 239, 233, 0.24);
+  border-radius: 12px;
+  background: transparent;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tvx-floorbtn.is-active {
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+  font-weight: 600;
+}
+
+.tvx-stage {
+  display: flex;
+  min-height: 0;
+}
+
+.tvx-floor {
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.tvx-plan {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(8px, 1vmin, 14px);
+  min-height: 0;
+}
+
+.tvx-roomtile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(6px, 1vmin, 14px) clamp(10px, 1.2vw, 18px);
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-left: 5px solid rgba(242, 239, 233, 0.3);
+  border-radius: clamp(10px, 1.2vmin, 16px);
+  background: rgba(19, 23, 28, 0.86);
+  overflow: hidden;
+}
+
+.tvx-roomtile__name {
+  font-family: var(--font-head);
+  font-size: 28px;
+  line-height: 1.12;
+  overflow-wrap: break-word;
+}
+
+.tvx-roomtile__meta {
+  font-size: 28px;
+  line-height: 1.1;
+  color: rgba(242, 239, 233, 0.64);
+  font-variant-numeric: tabular-nums;
+}
+
+.tvx-roomtile--open {
+  border-left-color: #f2efe9;
+}
+
+.tvx-roomtile--overdue {
+  border-left-color: #c9a227;
+  background: rgba(201, 162, 39, 0.1);
+}
+
+.tvx-roomtile--overdue .tvx-roomtile__meta {
+  color: #e3c463;
+}
+
+.tvx-roomtile--done {
+  border-left-color: #7f9a83;
+}
+
+.tvx-roomtile--private {
+  border-left-color: rgba(154, 163, 173, 0.45);
+  border-style: dashed;
+  border-left-style: solid;
+  background: transparent;
+}
+
+.tvx-roomtile--private .tvx-roomtile__name {
+  color: rgba(242, 239, 233, 0.72);
+}
+
+.tvx-roomtile--private .tvx-roomtile__meta {
+  color: #9aa3ad;
+}
+
+.tvx-rail {
+  gap: clamp(6px, 0.9vmin, 12px);
+}
+
+.tvx-person {
+  flex: 1 0 auto;
+  padding: clamp(7px, 1vmin, 13px) clamp(10px, 1vw, 16px);
+  gap: 4px;
+}
+
+.tv-footer {
+  align-items: center;
+  gap: clamp(12px, 1.6vmin, 24px);
+}
+
+.tv-points {
+  flex: 0 0 auto;
+}
+
+.tvx-person__head {
+  gap: 6px;
+}
+
+.tvx-person__head h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.tvx-person__head p,
+.tvx-person__task,
+.tvx-person__more,
+.tvx-person__points,
+.tvx-person__empty,
+.tvx-pool__label,
+.tvx-pool__item {
+  font-size: 28px;
+  line-height: 1.18;
+}
+
+.tvx-person__face {
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+}
+
+.tvx-person__tasks {
+  gap: 2px;
+  padding: 2px 0;
+}
+
+.tvx-person__task {
+  align-items: flex-start;
+}
+
+.tvx-person__title {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+}
+
+.tvx-person__points {
+  padding-top: 4px;
+}
+
+.tv-pool {
+  flex: 0 0 auto;
+}
+
+.tvx-pool__items {
+  gap: 2px;
+}
+
+.tvx-pool__item {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+}
+
+.tv-remote {
+  margin: 0;
+  align-self: center;
+  color: rgba(242, 239, 233, 0.66);
+  font-size: 28px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.tv-paused {
+  position: fixed;
+  left: 50%;
+  top: clamp(78px, 12vh, 140px);
+  z-index: 30;
+  margin: 0;
+  padding: 10px 26px;
+  transform: translateX(-50%);
+  border: 1px solid #c9a227;
+  border-radius: 999px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+/* 720p: Kopf flach, Personen bleiben sichtbar. */
+@media (max-height: 820px) and (min-width: 901px) {
+  .tv-root {
+    padding: 16px 26px;
+    gap: 8px;
+  }
+
+  .tv-clock {
+    font-size: 46px;
+  }
+
+  .tv-weekbar {
+    display: none;
+  }
+
+  .tvx-body,
+  .tvx-main {
+    overflow: hidden;
+  }
+
+  .tvx-main {
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 400px);
+  }
+
+  .tvx-rail {
+    display: flex;
+  }
+
+  .tvx-house__title {
+    font-size: 40px;
+  }
+
+  .tvx-floorbar {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+}
