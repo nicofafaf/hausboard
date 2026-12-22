@@ -5,6 +5,7 @@ import { getTvPageViewer } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import { effectiveSound } from "@/lib/sound/tones";
 import { loadZugView } from "@/lib/zug/server";
+import { canStartWeekDraw } from "@/lib/zug/store";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export default async function TvZugPage() {
   return (
     <>
       <TvPagePresence stage="zug" title="Wochenzug" hint="Start am Handy unter Zug" sync={false} />
-      <TvZug initial={view} sound={sound} />
+      <TvZug initial={view} sound={sound} canStart={canStartWeekDraw(viewer)} />
     </>
   );
 }

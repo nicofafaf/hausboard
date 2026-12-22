@@ -51,9 +51,12 @@ function SpeakerIcon({ on }: { on: boolean }) {
 export default function TvZug({
   initial,
   sound,
+  canStart,
 }: {
   initial: ZugView;
   sound: boolean;
+  /** Bewohner am TV: darf den Zug direkt mit „Jetzt ziehen“ starten. */
+  canStart: boolean;
 }) {
   const router = useRouter();
   const [view, setView] = useState<ZugView>(initial);
@@ -63,6 +66,8 @@ export default function TvZug({
   const [landed, setLanded] = useState<number[]>([]);
   const [fly, setFly] = useState<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
   const [reduced, setReduced] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
 
   const viewRef = useRef<ZugView>(initial);
   const phaseRef = useRef<Phase>("leer");
@@ -190,6 +195,33 @@ export default function TvZug({
   );
 
   startRef.current = startAnimation;
+
+  /** Große TV-Taste „Jetzt ziehen“: startet den Zug und zeigt die Animation. */
+  const startDraw = async () => {
+    if (starting) return;
+    setStarting(true);
+    setStartError(null);
+    try {
+      const res = await fetch("/api/tv/zug", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ confirm: true }),
+        cache: "no-store",
+      });
+      const data = (await res.json().catch(() => null)) as
+        | { view?: ZugView; error?: string }
+        | null;
+      if (!res.ok || !data?.view) {
+        setStartError(data?.error ?? "Das hat nicht geklappt. Bitte noch einmal.");
+        return;
+      }
+      startAnimation(data.view);
+    } catch {
+      setStartError("Keine Verbindung. Bitte noch einmal.");
+    } finally {
+      setStarting(false);
+    }
+  };
 
   // Erster Start: gespeichertes Ergebnis direkt zeigen, neues Ergebnis ziehen.
   useEffect(() => {
@@ -349,6 +381,29 @@ export default function TvZug({
           </h1>
         </div>
         <div className="tvzug__tools">
+          {phase === "leer" && view.drawId === null && canStart ? (
+            <button
+              type="button"
+              data-zug-btn
+              className="tvzug__btn tvzug__btn--primary"
+              onClick={() => void startDraw()}
+              disabled={starting}
+              autoFocus
+            >
+              {starting ? "Zieht …" : "Jetzt ziehen"}
+            </button>
+          ) : null}
+          {phase === "result" && canStart && view.canRestart ? (
+            <button
+              type="button"
+              data-zug-btn
+              className="tvzug__btn"
+              onClick={() => void startDraw()}
+              disabled={starting}
+            >
+              {starting ? "Zieht …" : "Einmal neu ziehen"}
+            </button>
+          ) : null}
           {animating ? (
             <button
               type="button"
@@ -462,7 +517,17 @@ export default function TvZug({
         ) : null}
 
         {phase === "leer" ? (
-          <p className="tvzug__hint">Noch kein Zug · Start am Handy in der Fernbedienung unter „Zug“</p>
+          <p className="tvzug__hint" role={startError ? "alert" : undefined}>
+            {startError
+              ? startError
+              : canStart
+                ? "Noch kein Zug · „Jetzt ziehen“ verteilt die Wochenaufgaben."
+                : "Noch kein Zug · Start am Handy in der Fernbedienung unter „Zug“"}
+          </p>
+        ) : startError ? (
+          <p className="tvzug__hint" role="alert">
+            {startError}
+          </p>
         ) : null}
       </section>
     </main>

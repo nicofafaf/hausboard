@@ -2099,6 +2099,13 @@ body:has(.stage) .footer {
   border-radius: 18px;
 }
 
+/* Fokus, den die TV-Fernbedienung am Bildrand gesetzt hat: Ring immer sichtbar. */
+.tv-fokus:focus {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 18px;
+}
+
 /* Fernseher: Inhalte mindestens 28 px, aus drei Metern lesbar. */
 @media (min-width: 1000px) {
   .stage__tagline,

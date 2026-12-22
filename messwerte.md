@@ -99,6 +99,7 @@ Alle Texte ohne SVG-Beschriftung, alle sichtbaren Tasten/Links/Eingaben gemessen
   der Wert ehrlich 0. Ausgaben werden am Handy eingetragen, der TV ist nur Anzeige.
 - Kein Push-Hinweis für den Wochenbonus, kein Export der Ausgaben.
 
+
 # Runde „TV-Fernbedienung Pro“ (Gesten am Handy, Fokus am TV)
 
 Datum: 22.12.2026
@@ -182,3 +183,104 @@ sichtbare Änderung am TV (Fokus im Dock).
 4. `04-handy-tv-laeuft-390.png` – Bereich „TV läuft“ auf der Startseite
 5. `05-handy-quer-844x390.png` – Fernbedienung quer
 6. `06-tv-scroll-1280.png` – Scrolltest `/tv/rueckblick` 1280×720
+
+
+---
+
+# Messwerte Runde „TV-Scroll und Wochenzug am Fernseher“
+
+Datum: 22.12.2026
+Basis: `origin/freebuff/runde-taler` (`a08de51`), Branch `freebuff/tv-scroll`.
+Kein Deploy, kein Merge.
+
+Gemessen mit Playwright (Chromium, `tmp/tv-scroll-mess.mjs`) gegen den lokalen
+Produktions-Build (`next start`, `127.0.0.1:3026`) und den Basis-Build
+(`a08de51` in getrenntem Worktree, `127.0.0.1:3027`) mit lokaler Postgres
+(`127.0.0.1:5462`, Datenbank `hausboard_tvscroll`). TV-Kontext: 1920×1080,
+User-Agent Sony BRAVIA (`BRAVIA 4K GB ATV3`), angemeldet als Nico (ADMIN).
+Rohwerte: `screenshots/fix-tv-scroll/messwerte-before.json` und
+`messwerte-after.json`; Bilder `01`–`12` (plus `02b`) im selben Ordner.
+Alle Screenshots wurden angesehen.
+
+## 1. Wochenzug auf `/woche/zug` (TV, 1920×1080)
+
+**Vorher (`a08de51`):** `/woche/zug` blieb auf der Handy-Bühnenansicht.
+
+| Schritt | Wert |
+|---|---|
+| Pfad nach dem Öffnen | `/woche/zug` |
+| `.detail__main` vor Pfeil runter | scrollTop 0, maxScroll 0 (bei 1280×720: maxScroll 21) |
+| Pfeil runter (2×) | scrollTop 0 → 0, aktives Element `BODY` |
+| OK (Enter) | kein Zug, `confirmVisible: false`, `WeekDraw` für 2026-W52: **0** |
+| „Jetzt ziehen?“-Karte offen (bei 1280×720) | `Abbrechen`-Taste unten abgeschnitten (`detail` maxScroll 21; Pfeil runter bleibt bei scrollTop 21 stehen) |
+| „Ja, jetzt ziehen“ per Pfeil runter + Enter | scrollTop 0, Fokus `BODY`, `WeekDraw`: **0** |
+
+**Nachher:** `/woche/zug` leitet am TV auf `/tv/zug`; „Jetzt ziehen“ ist eine
+große Messing-Taste (277×68 px, Schrift 32 px) und ist fokussiert.
+
+| Schritt | Wert |
+|---|---|
+| Pfad nach dem Öffnen | `/tv/zug` |
+| „Jetzt ziehen“ | `top 36, bottom 104, left 1450, right 1727`, vollständig im Bild, 32 px, Fokusring `4px solid rgb(242, 239, 233)` |
+| Pfeil runter | Fokus bleibt auf „Jetzt ziehen“ |
+| OK (Enter) | `POST /api/tv/zug` → **200**; Phase `draw`, Karte sichtbar; Ende `result` |
+| Zug gespeichert | `WeekDraw` für 2026-W52: **1**, Nico 15 · Selina 15 · Lukas 15 Punkte |
+| Desktop 1920 (Maus/Tastatur, Standard-UA) | bleibt `/woche/zug`, scrollTop 0 → 0, Fokus `BODY`, kein `tv-fokus` |
+| Handy 390×844 | bleibt `/woche/zug`, scrollTop 0 → 0, Fokus `BODY`, kein `tv-fokus` |
+
+Hinweis: Bei 1920×1080 ohne Browserleiste passt die Bestätigungskarte in der
+alten Ansicht knapp ins Bild; auf dem Gerät (kleinere sichtbare Höhe) und bei
+1280×720 wird sie unten abgeschnitten (Bild `02b`). Entscheidend ist in beiden
+Fällen: Pfeil runter und OK erreichten keine Taste, der Zug startete nicht.
+
+## 2. Vertikales Scrollen am TV (1920×1080)
+
+| Seite | Scroller | Ausgangslage | Pfeil runter | PageDown | Ende + Pfeil runter | Pfeil hoch |
+|---|---|---|---|---|---|---|
+| `/haus` | `.detail__main` | scrollTop 0, max 2173 | 0 → **648** (+648) | 648 → **1728** (+1080) | scrollTop bleibt **2173**; Fokus auf Button „Waschküche: Geräte-Außenflächen putzen“ (`.tv-fokus`, `3px solid rgb(201, 162, 39)`, Rect 130–200 px, im Bild) | 2173 → 1525 (−648) |
+| `/essen` | Fenster | 0, max 1224 | 0 → **648** | – | – | – |
+| `/essen/kisten/staffel` | Fenster | 0, max 95 | 0 → **95** (Ende) | – | – | – |
+| `/woche` | TV-Fläche (`WeekTv`) | 0, max 0, kein Bedienziel im Bild | bleibt 0 (Layout unverändert) | – | – | – |
+| `/bereich/spiele` | Fenster | 0, max 301 | Karte fokussiert: 0 → **301** (Seite scrollt, Karussell unverändert) | – | – | – |
+
+- Karussell-Schutz: Ereignis auf `stage__track`, das vorher `preventDefault()`
+  bekommen hat, wirkt nicht doppelt: scrollBefore 0, scrollAfter **0**, Fokus
+  `BODY`, kein `tv-fokus`. Auf `/bereich/spiele` bleibt die aktive Karte vorher
+  und nachher `familieparty` (Pfeil runter/rechts), wie im Basis-Build.
+- Fokus blieb in allen Messungen innerhalb des Bildes (`inView: true`).
+- Konsolenfehler und `pageerror`: **0** in allen Läufen (vorher und nachher).
+
+## 3. Prüfungen
+
+- `npx tsc --noEmit`: **0 Fehler**
+- `npm test`: **230 Testdateien, 1612 Tests grün** (10 neue in `lib/shell/tvScroll.test.ts`)
+- `npm run build`: **erfolgreich**
+- `node --check tmp/tv-scroll-mess.mjs`: ok
+
+## 4. Screenshots (`screenshots/fix-tv-scroll/`)
+
+1. `01-vorher-woche-zug-1920.png` – Handy-Bühne auf `/woche/zug` am TV
+2. `02-vorher-bestaetigung-1920.png` – „Jetzt ziehen?“-Karte (1920×1080)
+2b. `02b-vorher-bestaetigung-1280x720.png` – Karte unten abgeschnitten
+3. `03-vorher-bestaetigung-nach-pfeil-enter-1920.png` – nach Pfeil runter + Enter unverändert
+4. `03-nachher-tv-zug-taste-1920.png` – `/tv/zug` mit großer Taste „Jetzt ziehen“ und Fokusring
+5. `04-nachher-tv-zug-animation-1920.png` – Zieh-Animation läuft (`draw`)
+6. `05-nachher-tv-zug-ergebnis-1920.png` – Ergebnis nach OK
+7. `06-nachher-haus-nach-pfeil-runter-1920.png` – `/haus` nach einem Pfeil runter (648 px)
+8. `07-nachher-haus-ende-fokus-1920.png` – Ende, Seite bleibt stehen, Fokusring sichtbar
+9. `08-nachher-essen-nach-pfeil-runter-1920.png` – `/essen` gescrollt
+10. `09-nachher-woche-tv-1920.png` – `/woche` TV-Fläche unverändert
+11. `10-nachher-kistenstaffel-nach-pfeil-runter-1920.png` – Kistenstaffel gescrollt
+12. `11-desktop-1920-woche-zug-unveraendert.png` – Desktop bleibt Handy-Bühne
+13. `12-handy-390-woche-zug-unveraendert.png` – Handy 390 unverändert
+
+## 5. Offen
+
+- Die TV-Erkennung nutzt TV-Browser-Kennzeichen (Sony BRAVIA, Android TV,
+  Tizen, webOS …) oder Großbild ohne feinen Zeiger (≥ 1000 px). Ein Desktop
+  mit Maus/Tastatur bleibt bewusst außen vor.
+- `/woche` zeigt am TV die eigene TV-Fläche ohne Scrollbedarf; dort gibt es
+  keine langen Listen. `/haus`, `/essen`, `/woche/zug` und die Kistenstaffel
+  sind abgedeckt.
+- Die Wiedergabe am echten Sony-Gerät wurde in dieser Runde nicht wiederholt;
+  gemessen wurde per Playwright mit BRAVIA-Kennzeichen bei 1920×1080.

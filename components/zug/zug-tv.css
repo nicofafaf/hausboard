@@ -87,9 +87,30 @@ body:has(.tvzug) {
   background: rgba(201, 162, 39, 0.22);
 }
 
+.tvzug__btn:focus,
 .tvzug__btn:focus-visible {
   outline: 4px solid var(--zug-light);
   outline-offset: 4px;
+}
+
+.tvzug__btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Die große Taste „Jetzt ziehen“: Messing, dunkle Schrift, mindestens 68 px. */
+.tvzug button.tvzug__btn--primary {
+  min-height: 68px;
+  padding: 0 40px;
+  border-color: var(--zug-brass);
+  background: var(--zug-brass);
+  color: #0b0d10;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.tvzug button.tvzug__btn--primary:hover {
+  background: #d8b33a;
 }
 
 .tvzug__sound {

@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useRef, type ReactNode } from "react";
+import TvScroll from "./TvScroll";
 
 /** Ab diesem Weg in Pixeln zählt die Geste als Wisch. */
 const MIN_PX = 60;
@@ -59,6 +60,7 @@ export default function AreaSwipe({
         start.current = null;
       }}
     >
+      <TvScroll />
       {children}
     </div>
   );

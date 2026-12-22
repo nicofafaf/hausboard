@@ -1,0 +1,153 @@
+{
+  "mode": "before",
+  "base": "http://127.0.0.1:3027",
+  "weekKey": "2026-W52",
+  "date": "2026-12-22T17:40:21.706Z",
+  "runs": {
+    "before-woche-zug": {
+      "startPath": "/woche/zug",
+      "startDetail": {
+        "scrollTop": 0,
+        "maxScroll": 0,
+        "clientHeight": 906
+      },
+      "startButton": {
+        "text": "Wochenzug starten",
+        "top": 383,
+        "bottom": 443,
+        "inView": true
+      },
+      "afterArrowDown": {
+        "detail": {
+          "scrollTop": 0,
+          "maxScroll": 0,
+          "clientHeight": 906
+        },
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        },
+        "docScrollTop": 0
+      },
+      "afterArrowDown2": {
+        "detail": {
+          "scrollTop": 0,
+          "maxScroll": 0,
+          "clientHeight": 906
+        },
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        }
+      },
+      "afterEnter": {
+        "detail": {
+          "scrollTop": 0,
+          "maxScroll": 0,
+          "clientHeight": 906
+        },
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        },
+        "confirmVisible": false,
+        "draws": 0
+      },
+      "confirmOpen": {
+        "detail": {
+          "scrollTop": 0,
+          "maxScroll": 0,
+          "clientHeight": 906
+        },
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        },
+        "button": {
+          "text": "Ja, jetzt ziehen",
+          "top": 512,
+          "bottom": 572,
+          "inView": true
+        }
+      },
+      "confirmAfterDown": {
+        "detail": {
+          "scrollTop": 0,
+          "maxScroll": 0,
+          "clientHeight": 906
+        },
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        }
+      },
+      "confirmAfterEnter": {
+        "detail": {
+          "scrollTop": 0,
+          "maxScroll": 0,
+          "clientHeight": 906
+        },
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        },
+        "draws": 0
+      }
+    },
+    "tv-carousel-doppelschutz": {
+      "focused": "FamiliePartyFamilie PartyEine Stadt, 20 ",
+      "before": "familieparty",
+      "afterDown": "familieparty",
+      "afterRight": "familieparty",
+      "scrollAfterCardDown": 40,
+      "handled": {
+        "scrollBefore": 0,
+        "scrollAfter": 0,
+        "active": "BODY",
+        "tvFocus": false
+      }
+    },
+    "desktop-1920-unveraendert": {
+      "path": "/woche/zug",
+      "detail": {
+        "scrollTop": 0,
+        "maxScroll": 0,
+        "clientHeight": 906
+      },
+      "afterArrowDown": {
+        "path": "/woche/zug",
+        "detail": {
+          "scrollTop": 0,
+          "maxScroll": 0,
+          "clientHeight": 906
+        },
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        },
+        "hasTvFocus": false
+      }
+    },
+    "handy-390-unveraendert": {
+      "path": "/woche/zug",
+      "detail": {
+        "scrollTop": 0,
+        "maxScroll": 0,
+        "clientHeight": 673
+      },
+      "afterArrowDown": {
+        "detail": {
+          "scrollTop": 0,
+          "maxScroll": 0,
+          "clientHeight": 673
+        },
+        "active": {
+          "tag": "BODY",
+          "text": ""
+        },
+        "hasTvFocus": false
+      }
+    }
+  },
+  "consoleErrors": []
+}
