@@ -1,0 +1,257 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { Haus3dDevice, Haus3dRoom, Haus3dView } from "@/lib/haus3d/model";
+import { deviceStatusLine, roomMetaLine } from "@/lib/haus3d/model";
+import Haus3dStage from "./Haus3dStage";
+
+type Haus3dFloorLike = Haus3dView["floors"][number];
+
+function TvFallback({ floor }: { floor: Haus3dFloorLike }) {
+  return (
+    <div className="h3tv__fallback">
+      {floor.rooms.map((room) => (
+        <div key={room.placeholderId} className={`h3tv__fallbackrow is-${room.tone}`}>
+          <span>{room.short}</span>
+          <span>{roomMetaLine(room)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+type Item =
+  | { kind: "room"; room: Haus3dRoom; id: string }
+  | { kind: "device"; device: Haus3dDevice; id: string };
+
+/**
+ * Die TV-Ansicht des 3D-Hauses: eine Ebene groß im Bild, rechts getrennt die
+ * Räume und Geräte. Bedienung ohne Maus: Links/Rechts wechselt die Ebene,
+ * Oben/Unten wählt, OK öffnet die Auswahl, Zurück schließt sie. Kein Scrollen,
+ * Text ab 28 px, Tasten und Ziele mindestens 48 px hoch.
+ */
+export default function Haus3dTv({ view }: { view: Haus3dView }) {
+  const defaultIndex = Math.max(0, view.floors.findIndex((floor) => floor.floor === "1"));
+  const [floorIndex, setFloorIndex] = useState(defaultIndex);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [detailOpen, setDetailOpen] = useState(false);
+
+  const floor = view.floors[floorIndex] ?? view.floors[0];
+
+  const items: Item[] = useMemo(
+    () => [
+      ...floor.rooms.map((room) => ({ kind: "room" as const, room, id: room.placeholderId })),
+      ...floor.devices.map((device) => ({ kind: "device" as const, device, id: device.placeholderId })),
+    ],
+    [floor],
+  );
+  const selected = items[Math.min(selectedIndex, Math.max(0, items.length - 1))] ?? null;
+
+  const changeFloor = useCallback(
+    (delta: number) => {
+      const count = view.floors.length;
+      if (count === 0) return;
+      setFloorIndex((current) => ((current + delta) % count + count) % count);
+      setSelectedIndex(0);
+      setDetailOpen(false);
+    },
+    [view.floors.length],
+  );
+
+  const pickFloor = (index: number) => {
+    if (index === floorIndex) return;
+    setFloorIndex(index);
+    setSelectedIndex(0);
+    setDetailOpen(false);
+  };
+
+  const moveSelection = useCallback(
+    (delta: number) => {
+      const count = items.length;
+      if (count === 0) return;
+      setSelectedIndex((current) => (Math.min(current, count - 1) + delta + count) % count);
+    },
+    [items.length],
+  );
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        changeFloor(-1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        changeFloor(1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        moveSelection(-1);
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        moveSelection(1);
+      } else if (event.key === "Enter" || event.key === " " || event.key === "OK" || event.key === "Select") {
+        event.preventDefault();
+        setDetailOpen(true);
+      } else if (event.key === "Escape" || event.key === "Backspace" || event.key === "BrowserBack") {
+        event.preventDefault();
+        setDetailOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [changeFloor, moveSelection]);
+
+  const selectById = useCallback(
+    (id: string) => {
+      const index = items.findIndex((item) => item.id === id);
+      if (index < 0) return;
+      setSelectedIndex(index);
+      setDetailOpen(true);
+    },
+    [items],
+  );
+
+  const roomItems = items.filter((item): item is Extract<Item, { kind: "room" }> => item.kind === "room");
+  const deviceItems = items.filter(
+    (item): item is Extract<Item, { kind: "device" }> => item.kind === "device",
+  );
+
+  return (
+    <section className="h3tv" aria-label="Haus in 3D">
+      <header className="h3tv__head">
+        <div className="h3tv__headline">
+          <p className="h3tv__kicker">Haus 3D</p>
+          <h1 className="h3tv__title">
+            {floor.label} · {floor.name}
+          </h1>
+        </div>
+        <div className="h3tv__floors" role="group" aria-label="Ebene wählen">
+          {view.floors.map((entry, index) => {
+            const current = entry.floor === floor.floor;
+            return (
+              <button
+                key={entry.floor}
+                type="button"
+                className={current ? "h3tv__floor is-active" : "h3tv__floor"}
+                aria-pressed={current}
+                onClick={() => pickFloor(index)}
+              >
+                {entry.label}
+              </button>
+            );
+          })}
+        </div>
+        <p className="h3tv__summary">
+          {floor.openCount} offen · {floor.weekPoints} Punkte
+        </p>
+      </header>
+
+      <div className="h3tv__body">
+        <div className="h3tv__stage">
+          <Haus3dStage
+            floor={floor}
+            selectedId={selected?.id ?? null}
+            onSelect={selectById}
+            label={`${floor.name} als 3D-Modell`}
+            className="h3tv__canvas"
+            dpr={0.8}
+            fallback={<TvFallback floor={floor} />}
+          />
+        </div>
+
+        <aside className="h3tv__panel" aria-label="Räume und Geräte">
+          {detailOpen && selected ? (
+            <div className="h3tv__detail">
+              <p className="h3tv__kicker">{selected.kind === "room" ? "Raum" : "Gerät"}</p>
+              {selected.kind === "room" ? (
+                <>
+                  <h2 className="h3tv__detailname">{selected.room.name}</h2>
+                  <p className="h3tv__detailmeta">{roomMetaLine(selected.room)}</p>
+                  {selected.room.openPoints !== null && selected.room.openPoints > 0 ? (
+                    <p className="h3tv__detailmeta">
+                      {selected.room.openPoints} {selected.room.openPoints === 1 ? "Punkt" : "Punkte"} offen
+                    </p>
+                  ) : null}
+                  {!selected.room.tasksVisible ? (
+                    <p className="h3tv__detailmeta">Privater Bereich: am TV ohne Zahlen.</p>
+                  ) : selected.room.openTasks.length > 0 ? (
+                    <ul className="h3tv__tasklist">
+                      {selected.room.openTasks.slice(0, 4).map((task) => (
+                        <li key={task.id} className={task.overdue ? "is-overdue" : undefined}>
+                          {task.title}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="h3tv__detailmeta">Gerade nichts offen.</p>
+                  )}
+                  {selected.room.openTasks.length > 4 ? (
+                    <p className="h3tv__detailmeta">+{selected.room.openTasks.length - 4} weitere</p>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <h2 className="h3tv__detailname">{selected.device.label}</h2>
+                  <p className="h3tv__detailmeta">{deviceStatusLine(selected.device)}</p>
+                  <p className="h3tv__detailmeta">
+                    {selected.device.status.kind === "rotation"
+                      ? "Wochenrotation im Haushalt"
+                      : selected.device.status.kind === "tv"
+                        ? "Fernseher"
+                        : `Raum: ${selected.device.status.roomName}`}
+                  </p>
+                </>
+              )}
+              <p className="h3tv__backhint">Zurück schließt die Auswahl.</p>
+            </div>
+          ) : (
+            <div className="h3tv__overview">
+              <p className="h3tv__kicker">Räume</p>
+              <ul className="h3tv__list">
+                {roomItems.map((item, index) => {
+                  const on = selected?.id === item.id;
+                  return (
+                    <li
+                      key={item.id}
+                      className={on ? "h3tv__row is-selected" : "h3tv__row"}
+                      data-item={`room-${index}`}
+                    >
+                      <span className="h3tv__rowname">{item.room.short}</span>
+                      <span className="h3tv__rowmeta">{roomMetaLine(item.room)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+              {deviceItems.length > 0 ? (
+                <>
+                  <p className="h3tv__kicker h3tv__kicker--gap">Geräte</p>
+                  <ul className="h3tv__list">
+                    {deviceItems.map((item, index) => {
+                      const on = selected?.id === item.id;
+                      return (
+                        <li
+                          key={item.id}
+                          className={on ? "h3tv__row is-selected" : "h3tv__row"}
+                          data-item={`device-${index}`}
+                        >
+                          <span className="h3tv__rowname">{item.device.label}</span>
+                          <span className="h3tv__rowmeta">{deviceStatusLine(item.device)}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              ) : null}
+            </div>
+          )}
+        </aside>
+      </div>
+
+      <footer className="h3tv__foot">
+        <p>◀ ▶ Ebene · ▲ ▼ Auswahl · OK Öffnen · Zurück Schließen</p>
+        <p>
+          TV {view.tvOn ? "läuft" : "aus"} · Rotation {view.rotationName ?? "niemand"}
+        </p>
+      </footer>
+    </section>
+  );
+}

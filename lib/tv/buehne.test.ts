@@ -13,12 +13,13 @@ import {
 const NOW = Date.UTC(2026, 11, 12, 18, 0, 0);
 
 describe("TV-Bühne", () => {
-  it("kennt genau die vierzehn Zustände der Bühne", () => {
+  it("kennt genau die fünfzehn Zustände der Bühne", () => {
     expect(TV_STAGES).toEqual([
       "uebersicht",
       "heute",
       "essen",
       "haushalt",
+      "haus3d",
       "spiele",
       "pause",
       "haus",
@@ -37,6 +38,7 @@ describe("TV-Bühne", () => {
 
   it("führt jeden Bereich zu seiner TV-Seite und wieder zurück", () => {
     expect(tvStagePath("heute")).toBe("/tv/buehne");
+    expect(tvStagePath("haus3d")).toBe("/tv/buehne");
     expect(tvStagePath("uebersicht")).toBe("/tv/uebersicht");
     expect(tvStagePath("zug")).toBe("/tv/zug");
     expect(tvStagePath("kisten")).toBe("/tv/kisten");

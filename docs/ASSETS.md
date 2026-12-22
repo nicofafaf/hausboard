@@ -63,6 +63,14 @@ Der Partymodus zeigt am TV ein 2D-Brett ohne Figuren; dort gibt es nichts
 anzuwenden. Die Konsole zeigt Personen als Porträt (`AvatarPortrait`), also
 ohne 3D – dort wirkt die Auswahl über die Frisurform und die Haarfarbe.
 
+## Haus 3D: rein prozedural
+
+Der Bereich Haus 3D (`/haus/3d`, TV-Bühne `haus3d`) nutzt keine Dateien aus
+diesem Bestand. Räume, Möbel und Geräte entstehen im Code aus Quadern und
+Zylindern (`components/haus3d/HausScene.tsx`). Die festen Kennungen und die
+vorgesehenen Quellpfade für spätere Fotos oder GLBs stehen in
+[HAUS3D.md](HAUS3D.md); `public/3d/haus/` ist noch leer.
+
 ## Was als Nächstes fehlt
 
 1. **Kopf-Rig für die Frisuren.** Die eingebundenen Teile sitzen ohne Knochen

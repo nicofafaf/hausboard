@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CountUp from "@/components/shell/CountUp";
 import RoomList from "./RoomList";
@@ -358,6 +359,13 @@ export default function HouseBoard({
           </h2>
           <span className="haus__sectionmeta">Tipp öffnet die Aufgaben</span>
         </header>
+        <Link className="haus__3dlink" href="/haus/3d">
+          <span className="haus__3dlink-title">Haus in 3D ansehen</span>
+          <span className="haus__3dlink-meta">Vier Ebenen, Räume und Geräte mit echtem Status</span>
+          <span className="haus__3dlink-arrow" aria-hidden>
+            ›
+          </span>
+        </Link>
         <RoomList floors={floors} active={activeFloor} />
       </section>
 
