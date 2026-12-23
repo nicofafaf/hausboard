@@ -154,6 +154,39 @@
   line-height: 1.25;
 }
 
+.tvk__pairstate {
+  display: flex;
+  justify-content: center;
+  width: min(100%, 900px);
+}
+
+.tvk__pairstate .hb-state {
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 18px;
+  text-align: left;
+}
+
+.tvk__pairstate .hb-state__icon {
+  width: 44px;
+  height: 44px;
+}
+
+.tvk__pairstate .hb-state__title {
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.tvk__pairstate .hb-state__text {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tvk__pairstate .hb-state__action {
+  margin-top: 6px;
+}
+
 .tvk__dot {
   display: inline-block;
   width: 12px;

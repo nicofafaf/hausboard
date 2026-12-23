@@ -4,6 +4,7 @@ import Link from "next/link";
 import { familiepartySpectatorBetAction } from "@/lib/gameActions";
 import type { PublicFamiliePartyState, PublicRoom } from "@/lib/games/engine";
 import { useRoom } from "../spiele/useRoom";
+import { PrimaerKnopf } from "@/components/ui/hb";
 
 function secondsLeft(until: number | null, now: number): number {
   return until === null ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
@@ -155,7 +156,7 @@ function Stage({ fp, code, now }: { fp: PublicFamiliePartyState; code: string; n
                   ))}
                 </select>
               </label>
-              <button type="submit" className="btn">Wette setzen</button>
+              <PrimaerKnopf type="submit" >Wette setzen</PrimaerKnopf>
             </form>
           )}
         </>

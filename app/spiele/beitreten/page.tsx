@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import DetailPage from "@/components/shell/DetailPage";
-import { Erfolg, Fehler, Icon } from "@/components/ui/hb";
+import { Erfolg, Fehler, Icon, PrimaerKnopf } from "@/components/ui/hb";
 import { AREA_NAV, GUEST_NAV } from "@/lib/shell/nav";
 import JoinCodeForm from "@/components/spiele/JoinCodeForm";
 import Welcome from "@/components/ui/Welcome";
@@ -50,10 +50,18 @@ export default async function JoinByCodePage({
       <JoinCodeForm defaultCode={code} autoFocus={Boolean(code)} />
 
       {unknown ? (
-        <Fehler title="Code unbekannt." text="Prüfe die sechs Ziffern am TV." />
+        <Fehler
+          title="Code unbekannt."
+          text="Prüfe die sechs Ziffern am TV und versuche es nochmal."
+          action={<PrimaerKnopf href="/spiele/beitreten">Nochmal</PrimaerKnopf>}
+        />
       ) : null}
       {incomplete ? (
-        <Fehler title="Code unvollständig." text="Der Code braucht sechs Ziffern." />
+        <Fehler
+          title="Code unvollständig."
+          text="Der Code braucht sechs Ziffern. Gib alle Ziffern vom TV ein."
+          action={<PrimaerKnopf href="/spiele/beitreten">Nochmal</PrimaerKnopf>}
+        />
       ) : null}
       {finished ? (
         <Erfolg title="Diese Runde ist vorbei." text="Starte im Spiele-Hub eine neue Runde oder gib einen neuen Code ein." />

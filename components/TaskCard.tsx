@@ -1,4 +1,4 @@
-import { Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { Erfolg, Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import HandOverForm from "@/components/haushalt/HandOverForm";
 import TradeForm from "@/components/haushalt/TradeForm";
 import { shortTitle } from "@/lib/haushalt/shortTitles";
@@ -11,7 +11,8 @@ import {
 } from "@/lib/haushalt/actions";
 import { completeGuestTaskAction } from "@/lib/guest/actions";
 import type { TaskView } from "@/lib/haushalt/board";
-import { formatDate } from "@/lib/date";
+import { formatDate, todayKey } from "@/lib/date";
+import { talerForPoints } from "@/lib/taler/rules";
 import type { PersonRecord } from "@/lib/types";
 
 interface TaskCardProps {
@@ -50,6 +51,12 @@ export default function TaskCard({
   const done = task.completedInPeriod;
   // on_use gibt es nur nach Auslösen – vorher nur "Nach Bedarf auslösen".
   const canComplete = !task.isOnUse || Boolean(task.onUseRequestId);
+  const showSuccess =
+    done &&
+    !readOnly &&
+    !guestTake &&
+    task.status === "done" &&
+    task.lastCompletedOn === todayKey();
 
   return (
     <Karte
@@ -81,6 +88,18 @@ export default function TaskCard({
           <p className="task__rework">Nacharbeit: {task.rejectReason}</p>
         ) : null}
       </header>
+
+      {showSuccess ? (
+        <Erfolg
+          title="Erledigt."
+          text={
+            task.points > 0
+              ? `+${task.points} ${task.points === 1 ? "Punkt" : "Punkte"} · +${talerForPoints(task.points)} Taler gutgeschrieben.`
+              : "Für diese Aufgabe gibt es keine Punkte."
+          }
+          symbol="trophy"
+        />
+      ) : null}
 
       {compact ? null : (
         <ul className="tags">

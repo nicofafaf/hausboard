@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "@/components/ui/hb";
+import { Erfolg, Icon, Karte, Leer, PrimaerKnopf } from "@/components/ui/hb";
 import { pinSetAction } from "@/lib/gameActions";
 import type { PublicRoom } from "@/lib/games/engine";
 import type { LatLon } from "@/lib/welt/wo-liegt-was/logic";
@@ -141,14 +141,11 @@ export default function WoLiegtWasTv({
               alt={resolution ? `${place?.name ?? ""}: ${place?.altText ?? ""}` : pin.altText ?? "Gesuchter Ort"}
             />
           ) : (
-            <div
-              className="wr-tv__photo-placeholder"
-              role="img"
-              aria-label="Foto folgt: Für diesen Ort liegt noch kein geprüftes Bild vor."
-            >
-              <span>Foto folgt</span>
-              <small>Für diesen Ort liegt noch kein geprüftes Bild vor.</small>
-            </div>
+            <Leer
+              title="Foto folgt"
+              text="Für diesen Ort liegt noch kein geprüftes Bild vor."
+              symbol="globe"
+            />
           )}
           <figcaption>
             {hasPhoto
@@ -177,9 +174,9 @@ export default function WoLiegtWasTv({
             <input type="hidden" name="code" value={code} />
             <input type="hidden" name="lat" value={draft.lat} />
             <input type="hidden" name="lon" value={draft.lon} />
-            <button type="submit" className="wr-button">
+            <PrimaerKnopf type="submit" className="wr-button">
               Fahne setzen
-            </button>
+            </PrimaerKnopf>
           </form>
           <p className="wr-hint">
             Pfeiltasten bewegen · +/− zoomt · Enter setzt · Escape verwirft.{" "}
@@ -187,9 +184,13 @@ export default function WoLiegtWasTv({
           </p>
         </div>
       ) : (
-        <section className="wr-tv__result" aria-live="assertive">
+        <Karte as="section" className="wr-tv__result" aria-live="assertive">
           {answer?.goldNames.length ? (
-            <p className="wr-gold">Goldring! +2 Taler · {answer.goldNames.join(", ")}</p>
+            <Erfolg
+              title="Goldring! +2 Taler"
+              text={answer.goldNames.join(", ")}
+              symbol="trophy"
+            />
           ) : null}
           <p>{place?.resolution}</p>
           <ul className="wr-tv__rows">
@@ -214,7 +215,7 @@ export default function WoLiegtWasTv({
           ) : (
             <p className="wr-credit">Noch kein Bildnachweis. Foto folgt.</p>
           )}
-        </section>
+        </Karte>
       )}
     </div>
   );

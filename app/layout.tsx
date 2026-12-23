@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import { Inter, Inter_Tight } from "next/font/google";
 import "./globals.css";
 import "./fundament.css";
@@ -13,6 +14,7 @@ import "./(shell)/shell.css";
 import AppFrame from "@/components/shell/AppFrame";
 import { getViewer } from "@/lib/auth";
 import TextFloor from "@/components/shell/TextFloor";
+import ZustandProbe from "@/components/ui/ZustandProbe";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -71,6 +73,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const viewer = await getViewer();
   const role = viewer?.role ?? null;
+  const hasTvSession = (await cookies()).has("hausboard_tv");
 
   return (
     <html lang="de">
@@ -79,6 +82,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <AppFrame viewer={viewer} role={role}>
           {children}
         </AppFrame>
+        <ZustandProbe enabled={viewer !== null || hasTvSession} />
       </body>
     </html>
   );

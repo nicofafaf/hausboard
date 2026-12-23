@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FamilieParty · Figuren-Sockel 03 (Welle G)</title>
+    <style>
+      :root {
+        --ink: #0b0d10;
+        --brass: #c9a227;
+        --light: #f2efe9;
+        --muted: #9aa3ad;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        background: radial-gradient(90% 70% at 50% 10%, rgba(201, 162, 39, 0.16), transparent 65%), var(--ink);
+        color: var(--light);
+        font: 15px/1.5 "Inter", "Segoe UI", system-ui, sans-serif;
+        padding: 32px;
+      }
+      main { max-width: 760px; margin: 0 auto; }
+      .kicker { color: var(--brass); letter-spacing: 0.16em; text-transform: uppercase; font-size: 13px; }
+      h1 { margin: 4px 0 6px; font-size: 34px; font-weight: 600; }
+      p { color: var(--muted); margin: 0 0 18px; }
+      .card {
+        border: 1px solid rgba(201, 162, 39, 0.4);
+        border-radius: 16px;
+        padding: 20px;
+        background: rgba(242, 239, 233, 0.03);
+      }
+      dl { display: grid; grid-template-columns: 180px 1fr; gap: 8px 16px; margin: 0 0 18px; }
+      dt { color: var(--muted); }
+      dd { margin: 0; }
+      .swatches { display: flex; gap: 10px; margin: 0 0 18px; padding: 0; list-style: none; }
+      .swatches li { width: 72px; height: 28px; border-radius: 6px; border: 1px solid rgba(242, 239, 233, 0.25); }
+      a.button {
+        display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px;
+        border-radius: 12px; background: var(--brass); color: var(--ink);
+        font-weight: 700; text-decoration: none;
+      }
+      a.plain { color: var(--muted); display: inline-flex; align-items: center; min-height: 48px; margin-left: 14px; }
+      code { color: var(--light); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="kicker">FamilieParty · 3D-Generator · Welle G</p>
+      <h1>Figuren-Sockel 03</h1>
+      <p>Sockel 03 fuer eine Spielfigur, Messingring am Rand. Erzeugt von <code>scripts/generate-missing-3d.mjs</code>, ohne externe Dateien und ohne KI-Bilder.</p>
+      <div class="card">
+        <dl>
+          <dt>Datei</dt><dd><code>sockel-03.glb</code> · LOD <code>sockel-03-lod.glb</code></dd>
+          <dt>Maße L × H × B</dt><dd>1.10 × 1.50 × 1.10 cm</dd>
+          <dt>Ursprung</dt><dd>unten mittig, Unterkante y = 0.00</dd>
+          <dt>Dreiecke</dt><dd>12 (Box, 24 Ecken mit Normale)</dd>
+          <dt>Material</dt><dd>PBR-Metall 0.70 · Rauheit 0.40 · #c9a227</dd>
+        </dl>
+        <ul class="swatches" aria-label="Feste Palette">
+          <li style="background:#0b0d10" title="#0b0d10"></li>
+          <li style="background:#c9a227" title="#c9a227"></li>
+          <li style="background:#f2efe9" title="#f2efe9"></li>
+          <li style="background:#9aa3ad" title="#9aa3ad"></li>
+        </ul>
+        <a class="button" href="sockel-03.glb" download>GLB herunterladen</a>
+        <a class="plain" href="sockel-03-lod.glb" download>LOD-Fassung</a>
+      </div>
+    </main>
+  </body>
+</html>

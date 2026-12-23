@@ -241,15 +241,24 @@
   min-width: 0;
 }
 
+/* Feste zwei Zeilen: lange Gerichtnamen umbrechen lesbar, statt ein Wort
+ * abzuschneiden. Die Mindesthöhe hält die Zeilen in der Liste ruhig. */
 .kochrow__name {
+  display: -webkit-box;
+  min-width: 0;
+  width: 100%;
+  min-height: 2.4em;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
+  text-overflow: clip;
   font-family: var(--font-head);
   font-size: 16px;
   font-weight: 400;
-  line-height: 1.15;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  line-height: 1.2;
 }
 
 .kochrow__meta {

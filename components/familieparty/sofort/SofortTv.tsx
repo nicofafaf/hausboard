@@ -5,6 +5,7 @@ import { FAMILY_MINIGAME_ACTIVE_IDS, familyMinigameDescription, familyMinigameTi
 import type { FamilyMinigameId } from "@/lib/familieparty/minigames/types";
 import type { SofortPublic } from "@/lib/familieparty/sofort-types";
 import HeilbronnStage from "../HeilbronnStage";
+import { Fehler, Icon, Karte, Laden, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import styles from "./Sofort.module.css";
 
 type Choice = { code: string; token: string };
@@ -87,8 +88,7 @@ export default function SofortTv() {
     return (
       <main className={styles.tv}>
         <div className={styles.tvInner}>
-          <p className={styles.kicker}>Sofortspiel</p>
-          <h1>Raum öffnet …</h1>
+          <Laden label="Raum öffnet …" />
         </div>
       </main>
     );
@@ -105,10 +105,16 @@ export default function SofortTv() {
               <p className={styles.lead}>Ein Spiel, ein Durchgang, ein Sieger. Kein Brett, keine Taler.</p>
             </div>
           </header>
-          {error ? <p className={styles.error} role="alert">{error}</p> : null}
+          {error ? (
+            <Fehler
+              title="Das hat nicht geklappt."
+              text={error}
+              action={<PrimaerKnopf onClick={() => window.location.reload()}>Nochmal</PrimaerKnopf>}
+            />
+          ) : null}
           <div className={styles.gameGrid} aria-label="Spiel wählen">
             {SOFORT_GAMES.map((id) => (
-              <button
+              <SekundaerKnopf
                 key={id}
                 type="button"
                 className={styles.gameButton}
@@ -117,7 +123,7 @@ export default function SofortTv() {
               >
                 <strong>{familyMinigameTitle(id)}</strong>
                 <span>{familyMinigameDescription(id)}</span>
-              </button>
+              </SekundaerKnopf>
             ))}
           </div>
           <p className={styles.footnote}>
@@ -136,21 +142,27 @@ export default function SofortTv() {
             <p className={styles.kicker}>Sofortspiel · ein Durchgang</p>
             <h1>{room.title}</h1>
           </div>
-          <button type="button" className={styles.quiet} onClick={back}>
-            ← Zurück
-          </button>
+          <SekundaerKnopf type="button" className={styles.quiet} onClick={back}>
+            <Icon name="chevron-left" size={20} /> Zurück
+          </SekundaerKnopf>
         </header>
 
-        {error ? <p className={styles.error} role="alert">{error}</p> : null}
+        {error ? (
+          <Fehler
+            title="Das hat nicht geklappt."
+            text={error}
+            action={<PrimaerKnopf onClick={() => window.location.reload()}>Nochmal</PrimaerKnopf>}
+          />
+        ) : null}
 
         {room.status === "lobby" ? (
-          <section className={styles.lobby} aria-label="Beitritt">
-            <div className={styles.codeBox}>
+          <Karte as="section" className={styles.lobby} aria-label="Beitritt">
+            <Karte as="div" className={styles.codeBox}>
               <p>Mitspielen</p>
               <strong>{room.code}</strong>
               <small>/familieparty/spiel/sofort/{room.code}</small>
-            </div>
-            <div className={styles.lobbySide}>
+            </Karte>
+            <Karte as="div" className={styles.lobbySide}>
               <h2>Wer ist dabei?</h2>
               <ul className={styles.players}>
                 {room.players.map((player) => (
@@ -159,16 +171,16 @@ export default function SofortTv() {
                 {room.players.length === 0 ? <li className={styles.muted}>Noch niemand.</li> : null}
               </ul>
               <p className={styles.hint}>Mindestens zwei Handys. Kein Konto nötig, wenn du eingeloggt bist.</p>
-              <button
+              <PrimaerKnopf
                 type="button"
                 className={styles.primary}
                 onClick={() => void start()}
                 disabled={busy || room.players.length < 2}
               >
                 {room.players.length < 2 ? "Warte auf die zweite Person" : "Durchgang starten"}
-              </button>
-            </div>
-          </section>
+              </PrimaerKnopf>
+            </Karte>
+          </Karte>
         ) : null}
 
         {room.status !== "lobby" ? (
@@ -177,9 +189,9 @@ export default function SofortTv() {
 
         {room.status === "result" ? (
           <div className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={back}>
+            <PrimaerKnopf type="button" className={styles.primary} onClick={back}>
               Zurück zur Auswahl
-            </button>
+            </PrimaerKnopf>
           </div>
         ) : null}
       </div>
@@ -248,7 +260,7 @@ function SofortTvStage({ room }: { room: SofortPublic }) {
       ) : null}
 
       {room.status === "result" && room.result ? (
-        <div className={styles.result}>
+        <Karte as="div" className={styles.result}>
           <h2>{room.result.winnerNames.join(" & ") || "Kein Sieger"}</h2>
           {room.result.solution ? <p>{room.result.solution}</p> : null}
           <ol>
@@ -260,7 +272,7 @@ function SofortTvStage({ room }: { room: SofortPublic }) {
               </li>
             ))}
           </ol>
-        </div>
+        </Karte>
       ) : null}
     </section>
   );

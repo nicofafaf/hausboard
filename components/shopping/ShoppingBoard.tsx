@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Leer } from "@/components/ui/hb";
 import {
   clearDoneShoppingItemsAction,
   deleteShoppingItemAction,
@@ -246,7 +247,15 @@ export default function ShoppingBoard({
       )}
 
       {groups.open.length === 0 ? (
-        <p className="empty">Noch nichts auf der Liste.</p>
+        <Leer
+          title={groups.doneCount > 0 ? "Alles erledigt." : "Noch nichts auf der Liste."}
+          text={
+            groups.doneCount > 0
+              ? "Nichts mehr offen. Neue Dinge trägst du oben ein."
+              : "Trag oben ein, was fehlt. Danach kannst du es hier abhaken."
+          }
+          symbol="list"
+        />
       ) : (
         groups.open.map((group) => (
           <section key={group.category} className="shopnow__group">

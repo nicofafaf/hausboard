@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Zwei Hände über einem golden leuchtenden Knopf auf dunklem Tisch">
+  <title>Zwei Hände über einem golden leuchtenden Knopf auf dunklem Tisch</title>
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="44%" r="62%">
+      <stop offset="0%" stop-color="#c9a227" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#c9a227" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#c9a227" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="360" fill="#0b0d10"/>
+  <rect width="640" height="360" fill="url(#glow)"/>
+  
+  <circle cx="320" cy="214" r="128" fill="none" stroke="#c9a227" stroke-opacity="0.16" stroke-width="2"/>
+  <circle cx="320" cy="214" r="100" fill="none" stroke="#c9a227" stroke-opacity="0.32" stroke-width="2"/>
+  <circle cx="320" cy="214" r="74" fill="#c9a227"/>
+  <circle cx="320" cy="214" r="56" fill="none" stroke="#0b0d10" stroke-opacity="0.4" stroke-width="4"/>
+  <circle cx="320" cy="214" r="26" fill="#c9a227" stroke="#0b0d10" stroke-opacity="0.35" stroke-width="4"/>
+  <path d="M38 168 C86 150 122 160 156 184 L206 206 C222 214 222 236 204 241 L172 247 L198 261 C211 268 207 286 190 289 C170 293 146 288 120 277 L70 256 L44 258 Z" fill="#f2efe9" stroke="#0b0d10" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M602 168 C554 150 518 160 484 184 L434 206 C418 214 418 236 436 241 L468 247 L442 261 C429 268 433 286 450 289 C470 293 494 288 520 277 L570 256 L596 258 Z" fill="#9aa3ad" stroke="#0b0d10" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M244 128 Q272 108 300 106" fill="none" stroke="#c9a227" stroke-width="4" stroke-linecap="round"/>
+  <path d="M396 106 Q424 108 452 128" fill="none" stroke="#c9a227" stroke-width="4" stroke-linecap="round"/>
+  <path d="M222 152 Q244 130 272 122" fill="none" stroke="#c9a227" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+  <path d="M418 152 Q396 130 368 122" fill="none" stroke="#c9a227" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+  <path d="M80 316 H560" stroke="#c9a227" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round"/>
+</svg>

@@ -5,6 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CountUp from "@/components/shell/CountUp";
 import RoomList from "./RoomList";
+import {
+  Erfolg,
+  Fehler,
+  Icon,
+  Karte,
+  Leer,
+  PrimaerKnopf,
+  SekundaerKnopf,
+} from "@/components/ui/hb";
 import DeviceRotation from "./DeviceRotation";
 import type { DeviceRotationWeek } from "@/lib/haushalt/deviceRotation";
 import TaskSheet, { type SheetTask } from "./TaskSheet";
@@ -99,7 +108,9 @@ export default function HouseBoard({
   const [open, setOpen] = useState<BoardRow | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<
+    { kind: "success" | "error"; text: string; row?: BoardRow } | null
+  >(null);
   const [fly, setFly] = useState<Fly | null>(null);
   const [bumped, setBumped] = useState<string | null>(null);
   const timers = useRef<number[]>([]);
@@ -138,11 +149,11 @@ export default function HouseBoard({
     if (!result.personId) return;
 
     const gained = result.points ?? row.points;
-    const feedback =
+    const text =
       result.message ??
       `${row.title} erledigt${gained > 0 ? ` · +${gained} ${gained === 1 ? "Punkt" : "Punkte"}` : ""}`;
-    setMessage(feedback);
-    timers.current.push(window.setTimeout(() => setMessage(null), 4500));
+    setFeedback({ kind: "success", text });
+    timers.current.push(window.setTimeout(() => setFeedback(null), 4500));
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const rowEl = document.querySelector(`[data-row="${row.id}"]`);
@@ -172,17 +183,21 @@ export default function HouseBoard({
   const quickDone = async (row: BoardRow) => {
     if (busy) return;
     setBusy(row.id);
-    setMessage(null);
+    setFeedback(null);
     try {
       const result = await completeTaskQuickAction(row.id, viewerId);
       if (!result.ok) {
-        setMessage(result.message);
+        setFeedback({ kind: "error", text: result.message, row });
         return;
       }
       done(row, result);
       router.refresh();
     } catch {
-      setMessage("Hat nicht geklappt. Bitte noch einmal tippen.");
+      setFeedback({
+        kind: "error",
+        text: "Die Aufgabe wurde nicht gespeichert. Bitte noch einmal versuchen.",
+        row,
+      });
     } finally {
       setBusy(null);
     }
@@ -209,34 +224,36 @@ export default function HouseBoard({
   );
 
   const row = (item: BoardRow) => (
-    <li
-      key={item.id}
-      data-row={item.id}
-      className={`hausrow${item.overdue ? " is-overdue" : ""}${leaving === item.id ? " is-leaving" : ""}`}
-    >
-      {canWork ? (
-        <>
-          <button
-            type="button"
-            className="hausrow__main"
-            onClick={() => setOpen(item)}
-            aria-label={`${item.title} öffnen`}
-          >
-            {rowContent(item)}
-          </button>
-          <button
-            type="button"
-            className="hausrow__done"
-            onClick={() => void quickDone(item)}
-            disabled={busy === item.id}
-            aria-label={`${item.title} erledigt`}
-          >
-            {busy === item.id ? "…" : "Erledigt"}
-          </button>
-        </>
-      ) : (
-        <div className="hausrow__main">{rowContent(item)}</div>
-      )}
+    <li key={item.id} data-row={item.id} className="haus__rowitem">
+      <Karte
+        as="div"
+        className={`hausrow-card${item.overdue ? " is-overdue" : ""}${leaving === item.id ? " is-leaving" : ""}`}
+      >
+        {canWork ? (
+          <>
+            <button
+              type="button"
+              className="hausrow__main"
+              onClick={() => setOpen(item)}
+              aria-label={`${item.title} öffnen`}
+            >
+              {rowContent(item)}
+            </button>
+            <SekundaerKnopf
+              type="button"
+              className="hausrow__donebtn"
+              onClick={() => void quickDone(item)}
+              disabled={busy === item.id}
+              aria-label={`${item.title} erledigt`}
+            >
+              <Icon name="check" size={18} />
+              {busy === item.id ? "…" : "Erledigt"}
+            </SekundaerKnopf>
+          </>
+        ) : (
+          <div className="hausrow__main">{rowContent(item)}</div>
+        )}
+      </Karte>
     </li>
   );
 
@@ -303,12 +320,30 @@ export default function HouseBoard({
           </span>
         </header>
 
-        <p className="haus__message" role="status" aria-live="polite">
-          {message ?? ""}
-        </p>
+        {feedback ? (
+          feedback.kind === "success" ? (
+            <Erfolg title={feedback.text} symbol="trophy" />
+          ) : (
+            <Fehler
+              title={feedback.text}
+              action={
+                feedback.row ? (
+                  <PrimaerKnopf type="button" onClick={() => void quickDone(feedback.row!)}>
+                    Nochmal
+                  </PrimaerKnopf>
+                ) : undefined
+              }
+            />
+          )
+        ) : null}
 
         {totalTasks === 0 ? (
-          <p className="haus__empty">Nichts offen. Der Tag ist frei.</p>
+          <Leer
+            title="Nichts offen."
+            text="Der Tag ist frei. Nächster Schritt: Dein Tag oder die Woche ansehen."
+            symbol="sun"
+            action={<SekundaerKnopf href="/tag">Dein Tag</SekundaerKnopf>}
+          />
         ) : null}
 
         {today.length > 0 ? (
@@ -359,13 +394,19 @@ export default function HouseBoard({
           </h2>
           <span className="haus__sectionmeta">Tipp öffnet die Aufgaben</span>
         </header>
-        <Link className="haus__3dlink" href="/haus/3d">
-          <span className="haus__3dlink-title">Haus in 3D ansehen</span>
-          <span className="haus__3dlink-meta">Vier Ebenen, Räume und Geräte mit echtem Status</span>
-          <span className="haus__3dlink-arrow" aria-hidden>
-            ›
-          </span>
-        </Link>
+        <Karte as="div" className="haus__3dlink-card">
+          <Link className="haus__3dlink-inner" href="/haus/3d">
+            <span className="haus__3dlink-copy">
+              <span className="haus__3dlink-title">
+                <Icon name="house3d" size={20} /> Haus in 3D ansehen
+              </span>
+              <span className="haus__3dlink-meta">
+                Vier Ebenen, Räume und Geräte mit echtem Status
+              </span>
+            </span>
+            <Icon name="chevron-right" size={24} className="haus__3dlink-arrow" />
+          </Link>
+        </Karte>
         <RoomList floors={floors} active={activeFloor} />
       </section>
 

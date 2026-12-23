@@ -273,3 +273,100 @@ Pause bei Berührung. `prefers-reduced-motion: reduce` schaltet Animationen und
   Sichtprüfung bleibt Hinweis in `design-pq-check`, kein Fehler.
 - `/essen/sammlung` kürzt den langen Titel auf 390 px per Ellipsis
   (bestehendes Layout); Suche und Zähler stehen jetzt vollständig im Raster.
+
+## Seitenstand (Runde 24)
+
+**Welle T (Feinzustände) und Reste aus Runde 23 umgesetzt**
+
+- Jede Seite und jede TV-Bühne hat jetzt echte Zustände statt weißer Fläche
+  oder Textrest:
+  - **Laden**: `Laden` zeigt Spinner, Statuszeile und ein ruhiges Skelett aus
+    drei Balken (hb.css/tv-hb.css, reduced motion beachtet). Dazu globale
+    Lade- und Fehlergrenzen mit „Nochmal“ für Handy und TV:
+    `app/loading.tsx`, `app/error.tsx`, `app/global-error.tsx`,
+    `app/tv/loading.tsx`, `app/tv/error.tsx`.
+  - **Leer**: klare Ansage, was fehlt, plus nächster Schritt. Echte Stellen:
+    keine Aufgaben heute, keine Mülltermine, leerer Einkauf, kein Essen im
+    Wochenpack, TV ohne Kopplung (`TvPairPage`), leere Gruppen im Wochenplan,
+    kein Push eingerichtet.
+  - **Fehler**: Ursache und Knopf „Nochmal“. Echte Stellen: falscher
+    Beitritts-Code (`/spiele/beitreten?code=000000`), fehlgeschlagene
+    Serveraktionen (z. B. Aufgaben erledigen, Einkauf, Tag speichern) und die
+    Fehlergrenzen.
+  - **Erfolg**: kurze Bestätigung mit Taler-/Punkte-Rückmeldung
+    (`+P Punkte · +T Taler gutgeschrieben.`) bei erledigten Aufgaben,
+    Tag-Aufgaben und in der Aufgabenkarte; Erfolgszustand auch nach
+    gespeicherten Einstellungen (`/tage?ok=1`) und Zutaten in der
+    Einkaufsliste.
+- Zustandswechsler für Messung und Screenshots: `components/ui/ZustandProbe.tsx`
+  mit `?zustand=laden|leer|fehler|erfolg`, nur für angemeldete Nutzer oder mit
+  TV-Cookie `hausboard_tv`; blendet den Seiteninhalt aus und setzt den
+  hb-Zustand an Stelle der Seite (TV mit `.tvframe`-Klasse für die
+  TV-Größen).
+- TV-Bühnen laufen in `components/shell/AppFrame.tsx` als eigene Bühne
+  (`/tv`, `/tv/*`) ohne Handy-Hülle; damit erscheint auf TV-Seiten kein
+  „HausBoard“-Brand mehr über dem Rahmen.
+- Interne Spielbildschirme auf hb-Bausteine und die 40 Symbole umgestellt:
+  `FamiliePartyTv`, `FamiliePartyPad`, `FamiliePartySpectator`,
+  `SoloMinigame`, `RacePad`, `HeilbronnPads`, `JoinCodeForm`,
+  `RoomController`, `SofortTv`/`SofortPad`, `RoomTv`, `PackTv`, `WeekTv`,
+  `WeltTv`, `WoLiegtWasTv`. Eigene Gamepad-CSS bleibt nur für das Spielfeld
+  (Steuerkreuz, Wischfläche), nicht für Knöpfe und Karten.
+- Sonderkarten auf hb-Bausteine und Symbole umgestellt: `RoomList`,
+  `HouseBoard`, `Haus3dPhone`, `WorldDiorama`-Steuerknöpfe (samt CSS).
+- Fehlende Assets ergänzt:
+  - 13 fehlende FamilieParty-3D-Assets (Fluss, Ufer, Weg, Brücke Neckarsteg,
+    Brücke Wartberg, Sockel 01–08) als eigene GLB-, LOD- und
+    Generator-Dateien über `scripts/generate-missing-3d.mjs`; der Ordner
+    `public/assets/familieparty3d/` enthält jetzt 86 Dateien
+    (28 volle Modelle, 28 LODs, 28 Generatoren + README).
+  - Sechs eigene SVG-Spielcover (640 × 360 und 1280 × 720) für Quiz,
+    Reaktion und Wer bin ich in der festen Palette (`#0b0d10`, `#c9a227`,
+    `#f2efe9`, `#9aa3ad`); die alten KI-WebP-Cover sind gelöscht,
+    `lib/games/types.ts` zeigt auf die SVGs, `/spiele` und
+    `/bereich/spiele` zeigen echte Bilder. Keine Emojis, keine Fremdassets.
+- Lange Gerichtnamen: TV-Sammlung (`/tv/essen/sammlung`) zeigt den vollen
+  Namen mit festem Umbruch auf zwei Zeilen bei 28 px; `/essen/sammlung` bricht
+  Namen ebenfalls auf zwei Zeilen bei 16 px um, statt sie einzeilig
+  abzuschneiden.
+
+**Messung mit `scripts/design-t-check.mjs` (`tmp/r24-design-t.log`, `.json`)**
+
+- Handy 390 × 844: 61/61 Seiten OK, 244/244 Zustände (Laden, Leer, Fehler,
+  Erfolg je Seite); Überlappungen 0; kleinste Schrift 16 px; kleinste Ziele
+  93 × 48 px; waagerechtes und senkrechtes Scrollen: nein.
+- TV 1280 × 720: 19/19 Bühnen OK, 76/76 Zustände; Überlappungen 0; kleinste
+  Schrift 28 px; kleinste Ziele 158 × 56 px; waagerechtes Scrollen: nein.
+- Echte Einsatzstellen im Lauf geprüft: falscher Code
+  (`/spiele/beitreten?code=000000`), Erfolg Gespeichert (`/tage?ok=1`),
+  TV ohne Kopplung (`/tv/koppeln`). Zusätzlich im QA-Bestand angesehen:
+  leerer Einkauf (`/einkauf`) zeigt den Leer-Zustand; `/heute` und `/muell`
+  haben im Bestand offene Daten, ihr Leer-Zustand ist über die Probe und die
+  Komponenten abgedeckt.
+- `scripts/design-rs-check.mjs`: Handy 61/61 OK, TV 19/19 OK, Fehler 0
+  (`tmp/r24-design-rs.log`).
+- `scripts/design-pq-check.mjs`: 56/56 Konsolenseiten OK, 19/19 TV-Flächen OK,
+  40 Symbole/120 SVGs OK, alle Prüfungen bestanden (`tmp/r24-design-pq.log`);
+  die Wartezeit vor der Messung wurde von 420 ms auf 750 ms erhöht, damit die
+  240-ms-Eingangsanimation der hb-Karten abgeschlossen ist.
+- `scripts/tv-welle-i-check.mjs`: 32 Fälle, 0 Fehler, 0 Fehlschläge
+  (`tmp/r24-tv-check.log`), inklusive Pause bei Berührung und reduzierter
+  Bewegung.
+- `npm run assets:check`: 28 volle Dateien, 28 LOD-Dateien, alle Prüfungen
+  bestanden (`tmp/r24-assets.log`).
+- `npx tsc --noEmit`, `npm run build`, `npm test` grün (249 Testdateien,
+  1728 Tests; `tmp/r24-test.log`).
+- Screenshots in `screenshots/design-t/` (21 PNGs): je Zustand vorher/nachher
+  für Handy 390 × 844 (Laden, Leer, Fehler, Erfolg) und TV 1280 × 720
+  (Laden, Leer, Fehler, Erfolg, ohne Kopplung), dazu `/spiele` vorher/nachher
+  und der falsche Code am Handy. Die Nachher-Bilder wurden angesehen.
+
+**Weiter offen**
+
+- Die echten Leerzustände von `/heute` (keine Aufgaben) und `/muell` (keine
+  Mülltermine) sind im aktuellen QA-Datenbestand nicht erreichbar, weil dort
+  Aufgaben und Mülltermine vorhanden sind; Code, Probe und Tests decken sie ab.
+- Der `lowContrast`-Hinweis in `tv-welle-i-check` für „Ziehen · Gratis“ in
+  den Kisten (Textfarbe gleich Hintergrund) bleibt ein Hinweis ohne Fehler und
+  wurde in Runde 24 nicht angefasst.
+- Kein Deploy in dieser Runde.

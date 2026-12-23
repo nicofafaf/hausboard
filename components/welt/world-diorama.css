@@ -7,13 +7,13 @@
   --wm-gold: #c9a227;
   --wm-pending: #f2efe9;
   --wm-ready: #f2efe9;
-  --wm-line: rgba(247, 242, 230, 0.2);
+  --wm-line: rgba(242, 239, 233, 0.2);
   min-height: 100dvh;
   padding: clamp(14px, 2.4vw, 32px);
   color: var(--wm-ink);
   background:
-    radial-gradient(circle at 18% 8%, rgba(34, 95, 107, 0.5), transparent 34rem),
-    radial-gradient(circle at 90% 80%, rgba(111, 94, 39, 0.24), transparent 28rem),
+    radial-gradient(circle at 18% 8%, rgba(201, 162, 39, 0.5), transparent 34rem),
+    radial-gradient(circle at 90% 80%, rgba(154, 163, 173, 0.24), transparent 28rem),
     var(--wm-bg);
   overflow-x: clip;
 }
@@ -82,13 +82,13 @@
   max-width: none;
   aspect-ratio: 1;
   margin-inline: auto;
-  border: 1px solid rgba(255, 209, 102, 0.28);
+  border: 1px solid rgba(201, 162, 39, 0.28);
   border-radius: 50%;
   background:
     radial-gradient(circle at 50% 42%, rgba(255, 230, 166, 0.1), transparent 55%),
     #0b0d10;
   box-shadow:
-    inset 0 0 0 10px rgba(8, 27, 36, 0.65),
+    inset 0 0 0 10px rgba(11, 13, 16, 0.65),
     inset 0 0 60px rgba(0, 0, 0, 0.55),
     0 24px 50px rgba(0, 0, 0, 0.35);
   outline: none;
@@ -99,7 +99,7 @@
 
 .worldmap__stage:focus-visible {
   box-shadow:
-    inset 0 0 0 10px rgba(8, 27, 36, 0.65),
+    inset 0 0 0 10px rgba(11, 13, 16, 0.65),
     0 0 0 4px var(--wm-gold),
     0 24px 50px rgba(0, 0, 0, 0.35);
 }
@@ -187,7 +187,7 @@
 
 .worldmap__ticks path {
   fill: none;
-  stroke: rgba(255, 209, 102, 0.45);
+  stroke: rgba(201, 162, 39, 0.45);
   stroke-width: 3;
 }
 
@@ -201,7 +201,7 @@
 }
 
 .worldmap__leaders line {
-  stroke: rgba(247, 242, 230, 0.55);
+  stroke: rgba(242, 239, 233, 0.55);
   stroke-width: 0.18;
   stroke-dasharray: 0.8 0.7;
   vector-effect: non-scaling-stroke;
@@ -279,7 +279,7 @@
   width: 36px;
   height: 36px;
   border-color: #f2efe9;
-  box-shadow: 0 0 0 5px rgba(255, 209, 102, 0.35), 0 4px 14px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 5px rgba(201, 162, 39, 0.35), 0 4px 14px rgba(0, 0, 0, 0.55);
 }
 
 .worldmap__pin-label {
@@ -289,7 +289,7 @@
   max-width: 18ch;
   padding: 3px 7px;
   border-radius: 6px;
-  background: rgba(8, 27, 36, 0.92);
+  background: rgba(11, 13, 16, 0.92);
   color: var(--wm-ink);
   font-size: 11px;
   font-weight: 800;
@@ -334,7 +334,7 @@
   padding: 4px;
   border: 1px solid var(--wm-line);
   border-radius: 999px;
-  background: rgba(8, 27, 36, 0.9);
+  background: rgba(11, 13, 16, 0.9);
   transform: translateX(-50%);
   z-index: 3;
 }
@@ -375,7 +375,7 @@
   bottom: 62px;
   width: min(90%, 52ch);
   margin: 0;
-  color: rgba(247, 242, 230, 0.78);
+  color: rgba(242, 239, 233, 0.78);
   font-size: 11px;
   line-height: 1.3;
   text-align: center;
@@ -421,7 +421,7 @@
 
 .worldmap__search input:focus-visible {
   border-color: var(--wm-gold);
-  outline: 3px solid rgba(255, 209, 102, 0.35);
+  outline: 3px solid rgba(201, 162, 39, 0.35);
   outline-offset: 1px;
 }
 
@@ -516,7 +516,7 @@
 .worldmap__result em.is-ready,
 .worldmap__status.is-ready {
   background: var(--wm-ready);
-  color: #12161c;
+  color: #0b0d10;
 }
 
 .worldmap__detail {
@@ -564,7 +564,7 @@
 .worldmap__photo-placeholder {
   gap: 4px;
   padding: 18px;
-  border: 1px dashed rgba(255, 224, 163, 0.65);
+  border: 1px dashed rgba(201, 162, 39, 0.65);
   background:
     repeating-linear-gradient(135deg, rgba(242, 239, 233, 0.04) 0 8px, transparent 8px 16px),
     #9aa3ad;
@@ -592,7 +592,7 @@
   margin: 0 0 10px;
   padding: 8px 10px;
   border-left: 3px solid var(--wm-gold);
-  background: rgba(255, 209, 102, 0.08);
+  background: rgba(201, 162, 39, 0.08);
   color: var(--wm-muted);
   font-size: 12px;
   line-height: 1.4;
@@ -609,7 +609,7 @@
   grid-template-columns: 7.5rem minmax(0, 1fr);
   gap: 8px;
   padding-bottom: 6px;
-  border-bottom: 1px solid rgba(247, 242, 230, 0.1);
+  border-bottom: 1px solid rgba(242, 239, 233, 0.1);
 }
 
 .worldmap__facts dt {
@@ -804,4 +804,251 @@
   .worldmap__pin-shape {
     font-size: 16px;
   }
+}
+
+/* Runde 24: Weltkarte auf hb-Bausteine und feste Palette. */
+.worldmap {
+  --wm-panel: #0b0d10;
+  --wm-panel-2: rgba(242, 239, 233, 0.06);
+  --wm-muted: #9aa3ad;
+  --wm-pending: #9aa3ad;
+  --wm-ready: #c9a227;
+  --wm-line: rgba(242, 239, 233, 0.16);
+  background:
+    radial-gradient(circle at 18% 8%, rgba(201, 162, 39, 0.10), transparent 34rem),
+    radial-gradient(circle at 90% 80%, rgba(154, 163, 173, 0.08), transparent 28rem),
+    #0b0d10;
+}
+
+.worldmap__stage {
+  border-color: rgba(201, 162, 39, 0.28);
+}
+
+.worldmap__stage:focus-visible {
+  outline: 3px solid rgba(201, 162, 39, 0.55);
+  outline-offset: 3px;
+}
+
+.worldmap__pin-shape {
+  display: grid;
+  place-items: center;
+}
+
+.worldmap__pin-shape svg {
+  width: 16px;
+  height: 16px;
+}
+
+.worldmap__hud {
+  gap: 2px;
+  padding: 4px;
+  background: #0b0d10;
+}
+
+.worldmap__hud span {
+  min-width: 44px;
+  color: #c9a227;
+  font-size: 11px;
+}
+
+.worldmap__hud .worldmap__hudbtn.hb-iconbtn,
+.worldmap__hud .worldmap__hudbtn.hb-btn {
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-color: transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #f2efe9;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.worldmap__hud .worldmap__hudbtn.hb-btn--primary,
+.worldmap__hud .worldmap__hudbtn.hb-iconbtn--solid {
+  background: #c9a227;
+  color: #0b0d10;
+}
+
+.worldmap__hud .worldmap__hudbtn:hover,
+.worldmap__hud .worldmap__hudbtn:focus-visible {
+  border-color: #c9a227;
+  color: #c9a227;
+}
+
+.worldmap__hud .worldmap__hudbtn--left svg {
+  transform: scaleX(-1);
+}
+
+.worldmap__resultcard {
+  width: 100%;
+  padding: 0;
+  gap: 0;
+  border-radius: 10px;
+  animation: none;
+}
+
+.worldmap .worldmap__resultcard .worldmap__result {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background: transparent;
+  color: #f2efe9;
+}
+
+.worldmap__resultcard.is-selected {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.10);
+}
+
+.worldmap .worldmap__resultcard .worldmap__result:hover,
+.worldmap .worldmap__resultcard .worldmap__result:focus-visible {
+  border-color: #c9a227;
+  background: rgba(242, 239, 233, 0.05);
+  outline: none;
+}
+
+.worldmap__resultcard .worldmap__result small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.worldmap__resultcard .worldmap__result em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  padding: 3px 6px;
+  font-size: 11px;
+}
+
+.worldmap__resultcard .worldmap__result em.is-pending {
+  background: rgba(154, 163, 173, 0.2);
+  color: #f2efe9;
+}
+
+.worldmap__resultcard .worldmap__result em.is-ready {
+  background: rgba(201, 162, 39, 0.18);
+  color: #c9a227;
+}
+
+.worldmap__detailcard {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border-color: rgba(242, 239, 233, 0.16);
+  border-radius: 16px;
+  background: #0b0d10;
+  box-shadow: none;
+  animation: none;
+}
+
+.worldmap__detailcard .hb-state {
+  margin: 0;
+}
+
+.worldmap__photostate {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  min-height: 150px;
+  max-height: 230px;
+  margin: 12px 0;
+  padding: 18px;
+  border-style: dashed;
+  border-color: rgba(201, 162, 39, 0.65);
+  border-radius: 12px;
+  background: rgba(154, 163, 173, 0.10);
+  color: #9aa3ad;
+  text-align: center;
+  animation: none;
+}
+
+.worldmap__photostate svg {
+  color: #c9a227;
+}
+
+.worldmap__photostate strong {
+  font-size: 18px;
+  color: #f2efe9;
+}
+
+.worldmap__photostate span {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.worldmap__source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #c9a227;
+}
+
+.worldmap__note {
+  border-left-color: #c9a227;
+  background: rgba(201, 162, 39, 0.08);
+}
+
+.worldmap__facts div {
+  border-bottom-color: rgba(242, 239, 233, 0.1);
+}
+
+.worldmap__results .hb-state {
+  padding: 12px;
+}
+
+.worldmap__results .hb-state__title {
+  font-size: 16px;
+}
+
+.worldmap__results .hb-state__text {
+  font-size: 14px;
+}
+
+@media (max-width: 430px) {
+  .worldmap__hud .worldmap__hudbtn.hb-iconbtn,
+  .worldmap__hud .worldmap__hudbtn.hb-btn {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .worldmap--tv .worldmap__resultcard .worldmap__result em {
+    font-size: 16px;
+  }
+
+  .worldmap--tv .worldmap__detailcard .hb-state__title {
+    font-size: 32px;
+  }
+
+  .worldmap--tv .worldmap__detailcard .hb-state__text {
+    font-size: 28px;
+  }
+}
+
+/* Runde 24: hb-Kartenlayout sicher ueberschreiben. */
+.worldmap .worldmap__resultcard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.worldmap .worldmap__detailcard {
+  display: grid;
+}
+
+.worldmap .worldmap__photostate {
+  display: grid;
+  place-items: center;
 }

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="1280" height="720" role="img" aria-label="Drei leere Fragekarten mit goldenem Rand auf dunklem Tisch">
+  <title>Drei leere Fragekarten mit goldenem Rand auf dunklem Tisch</title>
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="44%" r="62%">
+      <stop offset="0%" stop-color="#c9a227" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#c9a227" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#c9a227" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="360" fill="#0b0d10"/>
+  <rect width="640" height="360" fill="url(#glow)"/>
+  
+  <g transform="rotate(-11 178 198)">
+    <rect x="96" y="98" width="164" height="210" rx="16" fill="#0b0d10" stroke="#c9a227" stroke-width="4"/>
+    <rect x="108" y="110" width="140" height="186" rx="10" fill="none" stroke="#c9a227" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M124 146 H204" stroke="#9aa3ad" stroke-opacity="0.6" stroke-width="6" stroke-linecap="round"/>
+    <path d="M124 170 H172" stroke="#9aa3ad" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="220" cy="270" r="8" fill="#c9a227"/>
+  </g>
+  <g transform="rotate(8 320 172)">
+    <rect x="236" y="74" width="168" height="214" rx="16" fill="#0b0d10" stroke="#c9a227" stroke-width="4"/>
+    <rect x="248" y="86" width="144" height="190" rx="10" fill="none" stroke="#c9a227" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M266 122 H386" stroke="#f2efe9" stroke-opacity="0.7" stroke-width="6" stroke-linecap="round"/>
+    <path d="M266 148 H342" stroke="#9aa3ad" stroke-opacity="0.5" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="378" cy="252" r="8" fill="#c9a227"/>
+  </g>
+  <g transform="rotate(-5 486 198)">
+    <rect x="404" y="100" width="164" height="210" rx="16" fill="#0b0d10" stroke="#c9a227" stroke-width="4"/>
+    <rect x="416" y="112" width="140" height="186" rx="10" fill="none" stroke="#c9a227" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M432 148 H512" stroke="#9aa3ad" stroke-opacity="0.6" stroke-width="6" stroke-linecap="round"/>
+    <path d="M432 172 H480" stroke="#9aa3ad" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="432" cy="270" r="8" fill="#c9a227"/>
+  </g>
+  <path d="M72 314 H568" stroke="#c9a227" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round"/>
+  <path d="M120 330 H520" stroke="#9aa3ad" stroke-opacity="0.25" stroke-width="2" stroke-linecap="round"/>
+</svg>

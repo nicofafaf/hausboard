@@ -4,7 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { CSSProperties } from "react";
 import type { HouseFloorView } from "@/lib/haushalt/house";
-import { roomState } from "@/lib/haushalt/roomState";
+import { roomState, type RoomStateKey } from "@/lib/haushalt/roomState";
+import { Icon, Karte, SekundaerKnopf, type IconName } from "@/components/ui/hb";
+
+const STATE_ICON: Record<RoomStateKey, IconName> = {
+  today: "sun",
+  open: "clock",
+  quiet: "check",
+  private: "user",
+};
 
 /**
  * Räume als ein Streifen Kacheln: erst die Etage, darunter alle Räume der
@@ -30,10 +38,10 @@ export default function RoomList({
         {floors.map((entry) => {
           const current = entry.floor === floor.floor;
           return (
-            <button
+            <SekundaerKnopf
               key={entry.floor}
               type="button"
-              className={current ? "rooms__floor is-active" : "rooms__floor"}
+              className={current ? "rooms__floorbtn is-active" : "rooms__floorbtn"}
               aria-pressed={current}
               onClick={() => router.replace(`/haus?stock=${entry.floor}`, { scroll: false })}
             >
@@ -41,7 +49,7 @@ export default function RoomList({
               <span className="rooms__floormeta">
                 {entry.openCount > 0 ? `${entry.openCount} offen` : "frei"}
               </span>
-            </button>
+            </SekundaerKnopf>
           );
         })}
       </div>
@@ -59,19 +67,19 @@ export default function RoomList({
           });
           return (
             <li key={room.areaId}>
-              <Link
-                href={`/haus/${room.areaId}`}
-                className={`rooms__room is-${state.key}`}
-                aria-label={`${room.name}: ${state.label}`}
-              >
-                <span className="rooms__name">{room.short}</span>
-                <span className="rooms__meta">
-                  {state.key === "today" || state.key === "open" ? (
-                    <span className="rooms__dot" aria-hidden />
-                  ) : null}
-                  {state.label}
-                </span>
-              </Link>
+              <Karte as="div" className={`rooms__tile is-${state.key}`}>
+                <Link
+                  href={`/haus/${room.areaId}`}
+                  className="rooms__tilelink"
+                  aria-label={`${room.name}: ${state.label}`}
+                >
+                  <span className="rooms__name">{room.short}</span>
+                  <span className="rooms__meta">
+                    <Icon name={STATE_ICON[state.key]} size={16} />
+                    {state.label}
+                  </span>
+                </Link>
+              </Karte>
             </li>
           );
         })}

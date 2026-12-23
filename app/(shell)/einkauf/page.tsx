@@ -18,7 +18,7 @@ import {
   addShoppingSuggestionAction,
 } from "@/lib/haushalt/shoppingActions";
 import { todayKey, weekKeyOf } from "@/lib/date";
-import { Icon, Fehler, Fortschritt, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { Icon, Fehler, Fortschritt, Karte, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 export const dynamic = "force-dynamic";
 
@@ -187,7 +187,24 @@ export default async function ShoppingPage({
       </details>
       ) : null}
 
-      <ShoppingBoard items={items} readOnly={!canWrite} />
+      {items.length === 0 ? (
+        <Karte as="section">
+          <Leer
+            title={canWrite ? "Die Einkaufsliste ist leer." : "Noch nichts auf der Liste."}
+            text={
+              canWrite
+                ? "Trag oben ein, was fehlt. Danach kannst du Dinge abhaken oder Vorschläge übernehmen."
+                : "Sobald jemand etwas einträgt, erscheint es hier."
+            }
+            symbol="list"
+            action={
+              canWrite ? undefined : <SekundaerKnopf href="/">Zur Übersicht</SekundaerKnopf>
+            }
+          />
+        </Karte>
+      ) : (
+        <ShoppingBoard items={items} readOnly={!canWrite} />
+      )}
     </DetailPage>
   );
 }

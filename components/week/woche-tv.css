@@ -287,7 +287,7 @@ body:has(.wtv) {
 }
 
 .wtv__step {
-  min-height: 44px;
+  min-height: 56px;
   padding: 0 20px;
   border: 1px solid rgba(242, 239, 233, 0.24);
   border-radius: 999px;
@@ -309,27 +309,26 @@ body:has(.wtv) {
   margin-left: auto;
 }
 
-.wtv__dot {
-  position: relative;
-  width: 44px;
-  height: 44px;
+.wtv__dot.hb-iconbtn {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
   padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.wtv__dot::after {
-  content: "";
-  position: absolute;
-  inset: 14px;
-  border: 1px solid rgba(242, 239, 233, 0.38);
+  border: 1px solid rgba(242, 239, 233, 0.24);
   border-radius: 999px;
+  background: transparent;
+  color: rgba(242, 239, 233, 0.65);
 }
 
-.wtv__dot.is-active::after {
+.wtv__dot.hb-iconbtn.is-active {
   border-color: #c9a227;
-  background: #c9a227;
+  color: #c9a227;
+}
+
+.wtv__dot.hb-iconbtn .hb-icon {
+  width: 22px;
+  height: 22px;
 }
 
 .wtv__hint {

@@ -768,6 +768,30 @@ a.hb-btn:focus-visible {
   }
 }
 
+.hb-state__skeleton {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: var(--ds-space-2);
+}
+
+.hb-state__skeleton span {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.09);
+  animation: hb-skeleton-pulse 1400ms ease-in-out infinite;
+}
+
+.hb-state__skeleton span:nth-child(1) { width: 100%; }
+.hb-state__skeleton span:nth-child(2) { width: 82%; }
+.hb-state__skeleton span:nth-child(3) { width: 64%; }
+
+@keyframes hb-skeleton-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
 /* ---------- Bereichswechsel (380 ms) ---------- */
 
 .hb-view-enter {
@@ -803,6 +827,7 @@ a.hb-btn:focus-visible {
 
   .hb-number__value,
   .hb-spinner,
+  .hb-state__skeleton span,
   .hb-card,
   .hb-dialog,
   .hb-dialog__backdrop,

@@ -7,7 +7,7 @@ import { weltStartAction } from "@/lib/weltActions";
 import WeltFigures from "./WeltFigures";
 import WeltShape from "./WeltShape";
 import { useWeltRoom } from "./useWeltRoom";
-import { Icon } from "@/components/ui/hb/Icon";
+import { Icon, Karte, Leer, SekundaerKnopf } from "@/components/ui/hb";
 
 function colorOf(id: string) {
   return WELT_COLORS.find((color) => color.id === id) ?? WELT_COLORS[0];
@@ -123,21 +123,21 @@ export default function WeltTv({
                 ? "Alle bereit. Jetzt am Handy starten."
                 : "Am Handy bereit machen. Start, sobald alle bereit sind – oder bewusst mit „Trotzdem starten“."}
             </p>
-            <div className="welt-code">
+            <Karte as="div" className="welt-code">
               <p className="welt-code__label">Raumcode</p>
               <p className="welt-code__digits" aria-label={`Raumcode ${room.code}`}>
                 {room.code.split("").join(" ")}
               </p>
               <p className="welt-code__path">/spiele/welt/beitreten</p>
-            </div>
+            </Karte>
 
             {canForceStart && !room.allReady && room.players.length >= 2 ? (
               <form action={weltStartAction} className="welt-force">
                 <input type="hidden" name="code" value={code} />
                 <input type="hidden" name="force" value="1" />
-                <button type="submit" className="welt-btn welt-btn--quiet">
+                <SekundaerKnopf type="submit" className="welt-btn welt-btn--quiet">
                   Trotzdem starten
-                </button>
+                </SekundaerKnopf>
                 <span className="welt-force__hint">
                   Nicht alle sind bereit – die Runde startet ohne sie.
                 </span>
@@ -149,7 +149,11 @@ export default function WeltTv({
             <h2 className="welt-h2">
               Dabei <span className="welt-muted">({room.players.length} von {room.seats})</span>
             </h2>
-            <WeltFigures players={room.players} />
+            {room.players.length === 0 ? (
+              <Leer title="Noch niemand dabei." text="Mindestens zwei Personen treten mit dem Code oben bei." symbol="user" />
+            ) : (
+              <WeltFigures players={room.players} />
+            )}
             {freeSeats > 0 ? (
               <p className="welt-figures__free">
                 {freeSeats} {freeSeats === 1 ? "Platz" : "Plätze"} frei · Code oben am TV
@@ -221,7 +225,7 @@ export default function WeltTv({
               ? `${room.reveal.ms} ms ab Reiz – gemessen am Server.`
               : "Keine gültige Antwort in dieser Runde."}
           </p>
-          <div className="welt-correct">
+          <Karte as="div" className="welt-correct">
             <WeltShape
               shape={room.reveal.correct.shape}
               size={56}
@@ -232,7 +236,7 @@ export default function WeltTv({
               {shapeName(room.reveal.correct.shape)} · {colorOf(room.reveal.correct.color).name} ·{" "}
               {room.reveal.correct.word}
             </span>
-          </div>
+          </Karte>
           <SeriesTable room={room} />
         </section>
       ) : null}

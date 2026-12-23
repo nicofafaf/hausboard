@@ -182,11 +182,28 @@ export default async function WastePage({
       ) : null}
 
       {view.configuredCount === 0 ? (
-        <Fehler
-          title={syncMessage ?? "Der Abfuhrplan ist noch nicht geladen."}
-          text="Die Seite holt ihn beim nächsten Aufruf."
-          action={<SekundaerKnopf href="/muell?neu=1"><Icon name="refresh" size={18} /> Nochmal versuchen</SekundaerKnopf>}
-        />
+        syncMessage ? (
+          <Fehler
+            title="Der Abfuhrplan ist nicht erreichbar."
+            text={syncMessage}
+            action={
+              <PrimaerKnopf href="/muell?neu=1">
+                <Icon name="refresh" size={18} /> Nochmal
+              </PrimaerKnopf>
+            }
+          />
+        ) : (
+          <Leer
+            title="Noch keine Mülltermine."
+            text="Trag deinen Abfuhrplan ein. Danach zeigt HausBoard, was wann raus muss."
+            symbol="trash"
+            action={
+              <PrimaerKnopf href="#muell-einstellen">
+                <Icon name="calendar" size={18} /> Termine eintragen
+              </PrimaerKnopf>
+            }
+          />
+        )
       ) : syncMessage ? (
         <Erfolg title={syncMessage} />
       ) : null}
@@ -271,6 +288,25 @@ export default async function WastePage({
             ))}
         </div>
       </Karte>
+
+      {view.configuredCount > 0 && days.length === 0 ? (
+        <Karte as="section">
+          <Leer
+            title="Keine kommenden Mülltermine."
+            text={
+              canWrite
+                ? "Für die nächsten Wochen ist nichts eingetragen. Prüfe den Abfuhrplan oder trag einen Termin nach."
+                : "Für die nächsten Wochen ist nichts eingetragen. Ein Admin kann Termine nachtragen."
+            }
+            symbol="trash"
+            action={
+              canWrite ? (
+                <PrimaerKnopf href="/muell#muell-einstellen">Termin nachtragen</PrimaerKnopf>
+              ) : undefined
+            }
+          />
+        </Karte>
+      ) : null}
 
       {days.length > 0 ? (
         <Karte as="section">

@@ -5,7 +5,6 @@
  * läuft lokal, und am Ende steht das Ergebnis mit Rekord, „Nochmal“ und
  * „Anderes Spiel“. Keine Punkte, keine Lobby, kein Raum.
  */
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { saveSoloRecordAction } from "@/lib/gameActions";
 import {
@@ -16,6 +15,7 @@ import {
   soloTv,
   startSoloRun,
 } from "@/lib/familieparty/solo";
+import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import HeilbronnStage from "./HeilbronnStage";
 import { MixPad, SteerPad } from "./HeilbronnPads";
 import type {
@@ -175,15 +175,15 @@ export function SoloMinigame({
             </>
           ) : null}
           <div className="solo__actions">
-            <button type="button" className="btn" onClick={start}>
+            <PrimaerKnopf type="button"  onClick={start}>
               Nochmal
-            </button>
-            <Link className="btn btn--quiet" href={backHref}>
+            </PrimaerKnopf>
+            <SekundaerKnopf href={backHref}>
               Anderes Spiel
-            </Link>
-            <Link className="btn btn--quiet" href={SOLO_PRACTICE_HREF}>
+            </SekundaerKnopf>
+            <SekundaerKnopf href={SOLO_PRACTICE_HREF}>
               Üben
-            </Link>
+            </SekundaerKnopf>
           </div>
         </section>
       ) : (
@@ -234,25 +234,25 @@ export function PhoneTask({
         {task.controls?.length ? (
           <div className="solo__buttons">
             {task.controls.includes("hold") ? (
-              <button type="button" className="btn solo__big" disabled={disabled} onClick={() => onInput({ kind: "hold" })}>
+              <PrimaerKnopf type="button" className="solo__big" disabled={disabled} onClick={() => onInput({ kind: "hold" })}>
                 HALTEN
-              </button>
+              </PrimaerKnopf>
             ) : null}
             {task.controls.includes("release") ? (
-              <button type="button" className="btn" disabled={disabled} onClick={() => onInput({ kind: "release" })}>
+              <PrimaerKnopf type="button"  disabled={disabled} onClick={() => onInput({ kind: "release" })}>
                 LOSLASSEN
-              </button>
+              </PrimaerKnopf>
             ) : null}
             {task.controls.includes("open") ? (
-              <button type="button" className="btn solo__big" disabled={disabled} onClick={() => onInput({ kind: "open" })}>
+              <PrimaerKnopf type="button" className="solo__big" disabled={disabled} onClick={() => onInput({ kind: "open" })}>
                 TOR ÖFFNEN
-              </button>
+              </PrimaerKnopf>
             ) : null}
           </div>
         ) : (
-          <button type="button" className="btn solo__big" disabled={disabled} onClick={() => onInput({ kind: "tap" })}>
+          <PrimaerKnopf type="button" className="solo__big" disabled={disabled} onClick={() => onInput({ kind: "tap" })}>
             {task.tapLabel ?? (task.phase === "task" ? "JETZT TIPPEN" : "Bereit")}
-          </button>
+          </PrimaerKnopf>
         )}
       </div>
     );
@@ -284,9 +284,9 @@ export function PhoneTask({
             aria-label="Deine Zahl"
             required
           />
-          <button type="submit" className="btn" disabled={disabled}>
+          <PrimaerKnopf type="submit"  disabled={disabled}>
             {task.confirmLabel ?? "Tippen"}
-          </button>
+          </PrimaerKnopf>
         </form>
         <p className="solo__hint">{task.status}</p>
       </div>
@@ -315,9 +315,9 @@ export function PhoneTask({
           disabled={disabled}
           aria-label={`Wert in ${unit}`}
         />
-        <button type="button" className="btn solo__big" disabled={disabled} onClick={() => onInput({ kind: "estimate", value: range })}>
+        <PrimaerKnopf type="button" className="solo__big" disabled={disabled} onClick={() => onInput({ kind: "estimate", value: range })}>
           {task.confirmLabel ?? "Bestätigen"}
-        </button>
+        </PrimaerKnopf>
         <p className="solo__hint">{task.status}</p>
       </div>
     );
@@ -328,17 +328,17 @@ export function PhoneTask({
       <div className="solo__task">
         <p className="solo__status">{task.detail ?? task.instruction}</p>
         <div className="solo__slider">
-          <button type="button" className="btn btn--quiet" disabled={disabled || slider <= (task.min ?? 0)} onClick={() => setSlider((value) => Math.max(task.min ?? 0, value - 1))} aria-label="Kleiner">
+          <SekundaerKnopf type="button"  disabled={disabled || slider <= (task.min ?? 0)} onClick={() => setSlider((value) => Math.max(task.min ?? 0, value - 1))} aria-label="Kleiner">
             −
-          </button>
+          </SekundaerKnopf>
           <output>{slider}</output>
-          <button type="button" className="btn btn--quiet" disabled={disabled || slider >= (task.max ?? 10)} onClick={() => setSlider((value) => Math.min(task.max ?? 10, value + 1))} aria-label="Größer">
+          <SekundaerKnopf type="button"  disabled={disabled || slider >= (task.max ?? 10)} onClick={() => setSlider((value) => Math.min(task.max ?? 10, value + 1))} aria-label="Größer">
             +
-          </button>
+          </SekundaerKnopf>
         </div>
-        <button type="button" className="btn" disabled={disabled} onClick={() => onInput({ kind: "slider", value: slider })}>
+        <PrimaerKnopf type="button"  disabled={disabled} onClick={() => onInput({ kind: "slider", value: slider })}>
           Hälfte setzen
-        </button>
+        </PrimaerKnopf>
         <p className="solo__hint">{task.status}</p>
       </div>
     );
@@ -358,36 +358,36 @@ export function PhoneTask({
             <li key={card.id}>
               <span className="solo__sortlabel">{card.label}</span>
               <span className="solo__sortbuttons">
-                <button
+                <SekundaerKnopf
                   type="button"
-                  className="btn btn--quiet"
+
                   disabled={disabled || task.submitted || index === 0}
                   onClick={() => move(index, "up")}
                   aria-label={`${card.label} nach oben`}
                 >
                   ↑
-                </button>
-                <button
+                </SekundaerKnopf>
+                <SekundaerKnopf
                   type="button"
-                  className="btn btn--quiet"
+
                   disabled={disabled || task.submitted || index === cards.length - 1}
                   onClick={() => move(index, "down")}
                   aria-label={`${card.label} nach unten`}
                 >
                   ↓
-                </button>
+                </SekundaerKnopf>
               </span>
             </li>
           ))}
         </ol>
-        <button
+        <PrimaerKnopf
           type="button"
-          className="btn solo__big"
+          className="solo__big"
           disabled={disabled || task.submitted}
           onClick={() => onInput({ kind: "submit" })}
         >
           {task.submitted ? "Abgegeben" : "Abgeben"}
-        </button>
+        </PrimaerKnopf>
         <p className="solo__hint">{task.status}</p>
       </div>
     );
@@ -404,16 +404,16 @@ export function PhoneTask({
           style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(5, task.columns ?? 3))}, minmax(0, 1fr))` }}
         >
           {options.map((option) => (
-            <button
+            <SekundaerKnopf
               key={option.id}
               type="button"
-              className="btn btn--quiet solo__cellbtn"
+              className="solo__cellbtn"
               disabled={disabled}
               onClick={() => onInput({ kind: "cell", value: option.id, index: Number(option.id) })}
             >
               {option.image ? <img src={option.image.src} alt={option.image.alt} loading="lazy" /> : null}
               <span>{option.label}</span>
-            </button>
+            </SekundaerKnopf>
           ))}
         </div>
       </div>
@@ -423,9 +423,9 @@ export function PhoneTask({
   return (
     <div className="solo__task">
       <p className="solo__status">{task.status}</p>
-      <button type="button" className="btn solo__big" disabled={disabled} onClick={() => onInput({ kind: "tap" })}>
+      <PrimaerKnopf type="button" className="solo__big" disabled={disabled} onClick={() => onInput({ kind: "tap" })}>
         Weiter
-      </button>
+      </PrimaerKnopf>
     </div>
   );
 }

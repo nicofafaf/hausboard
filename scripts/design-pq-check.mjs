@@ -723,7 +723,9 @@ async function checkPages(browser) {
       log(`FEHLER ${route} Ladefehler`);
       continue;
     }
-    await consolePage.waitForTimeout(420);
+    // Karten starten mit hb-card-open (240 ms); 420 ms lag im Rennen mit dem
+    // Streaming. 750 ms messen den Ruhezustand, nicht die Eingangsanimation.
+    await consolePage.waitForTimeout(750);
     const data = await measureMobile(consolePage);
     const ok =
       response?.status() === 200 &&

@@ -148,7 +148,12 @@ export default async function HeutePage({
           ) : null}
         </div>
         {mine.today.length === 0 ? (
-          <Leer title="Für heute ist nichts offen." symbol="sun" />
+          <Leer
+            title="Für heute ist nichts offen."
+            text="Deine Aufgaben sind erledigt oder heute nicht fällig. Schau in deine Wochenliste oder komm morgen wieder."
+            symbol="sun"
+            action={<SekundaerKnopf href="/meine">Meine Aufgaben ansehen</SekundaerKnopf>}
+          />
         ) : (
           <div className="cards">
             {mine.today.slice(0, 3).map((task) => (

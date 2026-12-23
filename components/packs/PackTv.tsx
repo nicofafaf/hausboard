@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Icon } from "@/components/ui/hb";
+import { Fehler, Icon, Laden, PrimaerKnopf } from "@/components/ui/hb";
 import type { PackSessionState } from "@/lib/packs/session";
 import type { PackCardView } from "@/lib/packs/cards";
 import { bandGlanz, bandSnap, bandTick } from "@/components/familieparty/klang-spiel";
@@ -117,9 +117,15 @@ export default function PackTv({
   if (!state) {
     return (
       <main className="packtv">
-        <p className="packtv__wait">
-          {gone ? "Dieser TV-Code ist nicht mehr offen." : "Warte auf das Handy …"}
-        </p>
+        {gone ? (
+          <Fehler
+            title="Dieser TV-Code ist nicht mehr offen."
+            text="Starte am Handy ein neues Pack und öffne den neuen Code."
+            action={<PrimaerKnopf href="/bereich/spiele">Zur Übersicht</PrimaerKnopf>}
+          />
+        ) : (
+          <Laden label="Warte auf das Handy …" />
+        )}
       </main>
     );
   }

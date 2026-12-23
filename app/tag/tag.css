@@ -214,6 +214,32 @@ body:has(.tagpage) .footer {
   line-height: 1.25;
 }
 
+.tagtasks__feedback .hb-state {
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.tagtasks__feedback .hb-state__icon {
+  width: 30px;
+  height: 30px;
+}
+
+.tagtasks__feedback .hb-state__title {
+  font-size: 16px;
+}
+
+.tagtasks__feedback .hb-state__text {
+  font-size: 16px;
+}
+
+.tagtasks__empty {
+  list-style: none;
+}
+
 .tagtasks__gain {
   color: #c9a227;
   font-weight: 600;

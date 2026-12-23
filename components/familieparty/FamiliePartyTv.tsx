@@ -38,7 +38,7 @@ import { useTvFocus } from "./useTvFocus";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 
-import { Icon } from "@/components/ui/hb";
+import { Icon, Karte, Laden, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 function totalKeys(keys: PublicFamiliePartyState["keys"][string] | undefined): number {
   return (keys?.haus ?? 0) + (keys?.golden ?? 0) + (keys?.rostig ?? 0);
@@ -186,7 +186,7 @@ function CityBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
                       .join(" / ")}
                   </span>
                 ) : shortcut && destination ? (
-                  <span className="fp-field__shortcut">Abkürzung → {destination}</span>
+                  <span className="fp-field__shortcut">Abkürzung <Icon name="chevron-right" size={14} /> {destination}</span>
                 ) : null}
                 {people.length > 0 ? (
                   <span className="fp-field__people" aria-label={`Hier: ${people.map((player) => player.name).join(", ")}`}>
@@ -205,7 +205,11 @@ function CityBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
                           title={player.name}
                         >
                           {player.name.slice(0, 1)}
-                          {leader ? <span className="fp-token__lantern" aria-label="Laterne">●</span> : null}
+                          {leader ? (
+                            <span className="fp-token__lantern" aria-label="Laterne">
+                              <Icon name="sun" size={12} variant="filled" />
+                            </span>
+                          ) : null}
                         </span>
                       );
                     })}
@@ -231,7 +235,9 @@ function TvJunction({
 }) {
   const junction = fp.junction;
   const [selected, setSelected] = useState(0);
-  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const sectionRef = useRef<HTMLElement>(null);
+  const targetButtons = () =>
+    Array.from(sectionRef.current?.querySelectorAll<HTMLButtonElement>(".fp-junction__target") ?? []);
   const options = junction?.options ?? [];
   const canChoose = Boolean(
     junction && (fp.tvPlayerId === junction.playerId || (!fp.tvPlayerId && hostId === junction.playerId)),
@@ -249,12 +255,12 @@ function TvJunction({
         const forward = event.key === "ArrowRight";
         setSelected((current) => {
           const next = (current + (forward ? 1 : -1) + options.length) % options.length;
-          buttons.current[next]?.focus();
+          targetButtons()[next]?.focus();
           return next;
         });
       } else if (event.key === "Enter") {
         event.preventDefault();
-        buttons.current[selected]?.click();
+        targetButtons()[selected]?.click();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -263,7 +269,7 @@ function TvJunction({
 
   if (!junction) return null;
   return (
-    <section className="fp-junction fp-junction--tv" aria-live="assertive" aria-label="Wegwahl am TV">
+    <section ref={sectionRef} className="fp-junction fp-junction--tv" aria-live="assertive" aria-label="Wegwahl am TV">
       <div className="fp-junction__head">
         <p className="fp-tv__kicker">Gabelung</p>
         <h2>{boardJunctionName(junction.nodeId)}</h2>
@@ -280,11 +286,8 @@ function TvJunction({
             <form key={option.to} action={familiepartyTvJunctionAction}>
               <input type="hidden" name="code" value={code} />
               <input type="hidden" name="to" value={option.to} />
-              <button
+              <SekundaerKnopf
                 type="submit"
-                ref={(node) => {
-                  buttons.current[index] = node;
-                }}
                 className={`fp-junction__target${selected === index ? " is-selected" : ""}`}
                 onClick={() => setSelected(index)}
                 disabled={!canChoose}
@@ -294,7 +297,7 @@ function TvJunction({
                   {route} · {option.cost > 0 ? `${option.cost} Taler` : "kostenlos"}
                 </span>
                 {folge ? <span className="fp-junction__meta">{folge}</span> : null}
-              </button>
+              </SekundaerKnopf>
             </form>
           );
         })}
@@ -303,7 +306,17 @@ function TvJunction({
   );
 }
 
-const DUEL_TV_SYMBOL: Record<string, string> = { kreis: "●", dreieck: "▲", stern: "*" };
+function DuelSymbol({ symbol }: { symbol: string }) {
+  if (symbol === "stern") {
+    return <Icon name="star" size={44} variant="filled" />;
+  }
+  return (
+    <span
+      className={`fp-duel-shape fp-duel-shape--${symbol === "dreieck" ? "dreieck" : "kreis"}`}
+      aria-hidden
+    />
+  );
+}
 
 function useTvClock(active: boolean): number {
   const [clock, setClock] = useState(() => Date.now());
@@ -366,10 +379,20 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
           <p className="fp-duel__phase-title">Bereit?</p>
           <div className="fp-duel__ready">
             <span className={duel.ready[duel.challengerId] ? "is-ready" : ""}>
-              {duel.ready[duel.challengerId] ? "●" : "○"} {duel.challengerName}
+              {duel.ready[duel.challengerId] ? (
+                <Icon name="check" size={20} variant="filled" />
+              ) : (
+                <span className="fp-duel__ready-dot" aria-hidden />
+              )}{" "}
+              {duel.challengerName}
             </span>
             <span className={duel.ready[duel.targetId] ? "is-ready" : ""}>
-              {duel.ready[duel.targetId] ? "●" : "○"} {duel.targetName}
+              {duel.ready[duel.targetId] ? (
+                <Icon name="check" size={20} variant="filled" />
+              ) : (
+                <span className="fp-duel__ready-dot" aria-hidden />
+              )}{" "}
+              {duel.targetName}
             </span>
           </div>
           <p className="fp-duel__clock">Noch {secondsLeft(duel.readyEndsAt, jetzt)} s</p>
@@ -397,7 +420,9 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
           {duel.currentGameId === "folge" ? (
             <div className="fp-duel__sequence" aria-label="Tippfolge">
               {duel.sequence.map((symbol, index) => (
-                <span key={index}>{DUEL_TV_SYMBOL[symbol] ?? "?"}</span>
+                <span key={index}>
+                  <DuelSymbol symbol={symbol} />
+                </span>
               ))}
             </div>
           ) : null}
@@ -424,14 +449,14 @@ function DuelStage({ fp, now }: { fp: PublicFamiliePartyState; now: number }) {
 
       {duel.phase === "entschieden" ? (
         <div className="fp-duel__phase fp-duel__phase--winner">
-          <div className="fp-duel__card">
+          <Karte as="div" className="fp-duel__card">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/assets/familieparty/cards/sonder-duell.svg" alt="" className="fp-duel__icon" />
             <div className="fp-duel__cardtext">
               <p className="fp-duel__cardtitle">Duellkarte</p>
               <p>Best of 3 · Einsatz {duel.stake} Taler. Der Sieger nimmt den Einsatz.</p>
             </div>
-          </div>
+          </Karte>
           <p className="fp-duel__winner">{duel.winnerName ?? "Jemand"}</p>
           <p className="fp-duel__message">{duel.message}</p>
         </div>
@@ -603,12 +628,13 @@ function ChoiceStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: numb
   const game = fp.minigame;
   const [selected, setSelected] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
-  const cardsRef = useRef<HTMLButtonElement[]>([]);
+  const choiceCards = () =>
+    Array.from(formRef.current?.querySelectorAll<HTMLButtonElement>(".fp-choice__card") ?? []);
   const choiceCount = game?.choices.length ?? 0;
 
   useEffect(() => {
     if (choiceCount === 0) return;
-    cardsRef.current[0]?.focus();
+    choiceCards()[0]?.focus();
   }, [choiceCount]);
 
   useEffect(() => {
@@ -619,12 +645,12 @@ function ChoiceStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: numb
         const step = event.key === "ArrowRight" ? 1 : -1;
         setSelected((current) => {
           const next = (current + step + choiceCount) % choiceCount;
-          cardsRef.current[next]?.focus();
+          choiceCards()[next]?.focus();
           return next;
         });
       } else if (event.key === "Enter") {
         event.preventDefault();
-        cardsRef.current[selected]?.click();
+        choiceCards()[selected]?.click();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -657,11 +683,8 @@ function ChoiceStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: numb
       <form ref={formRef} action={familiepartyChoiceAction} className="fp-choice__cards">
         <input type="hidden" name="code" value={code} />
         {game.choices.map((choice, index) => (
-          <button
+          <SekundaerKnopf
             key={choice.index}
-            ref={(node) => {
-              if (node) cardsRef.current[index] = node;
-            }}
             type="submit"
             name="index"
             value={choice.index}
@@ -673,7 +696,7 @@ function ChoiceStage({ fp, now, code }: { fp: PublicFamiliePartyState; now: numb
             <span className="fp-choice__reward">
               {choice.reward === "duell" ? "Duell" : "Punkte"}
             </span>
-          </button>
+          </SekundaerKnopf>
         ))}
       </form>
     </section>
@@ -1244,7 +1267,7 @@ export default function FamiliePartyTv({
   if (!fp) {
     return (
       <main className="game-tv fp-tv" ref={stageRef}>
-        <p className="game-tv__hint">FamilieParty wird geladen …</p>
+        <Laden label="FamilieParty wird geladen …" />
       </main>
     );
   }
@@ -1269,10 +1292,10 @@ export default function FamiliePartyTv({
           <div className="fp-lobby__intro">
             <p className="fp-lobby__kicker">Neckarsulm · Heilbronn · Schleuse Horkheim</p>
             <h1>Mitspielen</h1>
-            <div className="fp-lobby__codebox">
+            <Karte as="div" className="fp-lobby__codebox">
               <p className="fp-lobby__code">{room.code}</p>
               <JoinQr code={room.code} size={150} className="fp-lobby__qr" />
-            </div>
+            </Karte>
             <p className="fp-lobby__path">/spiele/familieparty/{room.code}</p>
             <p className="fp-lobby__meta">
               {fp.modeLabel} · {fp.durationMin} Minuten · {fp.totalRounds} Runden · bis{" "}
@@ -1299,9 +1322,9 @@ export default function FamiliePartyTv({
                   ))}
                 </select>
               </label>
-              <button type="submit" className="btn btn--quiet">
+              <SekundaerKnopf type="submit">
                 Tastatur übernehmen
-              </button>
+              </SekundaerKnopf>
             </form>
           </div>
           <CityBoard room={room} fp={fp} />
@@ -1464,7 +1487,7 @@ export default function FamiliePartyTv({
             <TvJunction fp={fp} code={code} hostId={room.hostId} />
           ) : null}
           {fp.zoll && fp.zoll.offen === null ? (
-            <section className="fp-zoll" aria-label="Zoll am Neckarsteg">
+            <Karte as="section" className="fp-zoll" aria-label="Zoll am Neckarsteg">
               <p className="fp-zoll__kicker">Wendepunkt · Neckarsteg-Zoll</p>
               <p className="fp-zoll__text">
                 <strong>{fp.zoll.name}</strong> entscheidet: Brücke für alle offen oder Zoll
@@ -1474,19 +1497,19 @@ export default function FamiliePartyTv({
                 <form action={familiepartyTvZollAction}>
                   <input type="hidden" name="code" value={room.code} />
                   <input type="hidden" name="offen" value="1" />
-                  <button type="submit" className="btn gamepad__primary fp-zoll__btn">
+                  <PrimaerKnopf type="submit" className="fp-zoll__btn">
                     Brücke öffnen · alle +1 Taler
-                  </button>
+                  </PrimaerKnopf>
                 </form>
                 <form action={familiepartyTvZollAction}>
                   <input type="hidden" name="code" value={room.code} />
                   <input type="hidden" name="offen" value="0" />
-                  <button type="submit" className="btn btn--quiet fp-zoll__btn">
+                  <SekundaerKnopf type="submit" className="fp-zoll__btn">
                     Zoll kassieren · {fp.zoll.name} +4, andere −1
-                  </button>
+                  </SekundaerKnopf>
                 </form>
               </div>
-            </section>
+            </Karte>
           ) : null}
 
           {skipHinweis ? (

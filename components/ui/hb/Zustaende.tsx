@@ -30,13 +30,18 @@ function StateFrame({
   );
 }
 
-/** Laden: ruhiger Spinner mit Statuszeile, nie ein leerer Bildschirm. */
+/** Laden: ruhiger Spinner mit Statuszeile und festem Skelett, nie ein leerer Bildschirm. */
 export function Laden({ label = "Lädt …" }: { label?: string }) {
   return (
     <div role="status" aria-live="polite" className="hb-state hb-state--loading">
       <span className="hb-spinner" aria-hidden="true" />
       <span className="hb-state__body">
         <span className="hb-state__title">{label}</span>
+        <span className="hb-state__skeleton" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
       </span>
     </div>
   );

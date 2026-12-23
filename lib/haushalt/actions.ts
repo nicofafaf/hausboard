@@ -165,6 +165,8 @@ export interface CompleteResult {
   personId?: string;
   personName?: string;
   points?: number;
+  /** Taler, die mit dieser Erledigung gutgeschrieben wurden (1 Punkt = 2 Taler). */
+  taler?: number;
 }
 
 /**
@@ -195,15 +197,17 @@ export async function completeTaskForPersonAction(
     // Das Blatt ist die Bestätigung: eine Person wählt, wer es gemacht hat.
     confirm: true,
   });
+  const taler = result.status === "PENDING" ? 0 : talerForPoints(result.points);
   return {
     ok: true,
     message:
       result.status === "PENDING"
         ? `Fertig gemeldet. ${person.name} bekommt die Punkte nach der Bestätigung.`
-        : `Erledigt. ${person.name} bekommt ${result.points} ${result.points === 1 ? "Punkt" : "Punkte"}.`,
+        : `Erledigt. ${person.name} bekommt ${result.points} ${result.points === 1 ? "Punkt" : "Punkte"} · +${taler} Taler.`,
     personId: person.id,
     personName: person.name,
     points: result.status === "PENDING" ? 0 : result.points,
+    taler,
   };
 }
 

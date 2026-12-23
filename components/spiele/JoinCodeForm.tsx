@@ -2,6 +2,8 @@
  * Ein sichtbarer Code-Eingang für den Spiele-Bereich und die Beitrittsseite.
  * Absenden ist ein normaler GET-Aufruf; die Prüfung bleibt serverseitig.
  */
+import { PrimaerKnopf } from "@/components/ui/hb";
+
 export default function JoinCodeForm({
   defaultCode = "",
   autoFocus = false,
@@ -27,9 +29,9 @@ export default function JoinCodeForm({
           aria-label="Code eingeben"
           required
         />
-        <button type="submit" className="btn">
+        <PrimaerKnopf type="submit" >
           Beitreten
-        </button>
+        </PrimaerKnopf>
       </div>
     </form>
   );

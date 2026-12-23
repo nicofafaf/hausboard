@@ -3476,7 +3476,8 @@
     flex-direction: column;
   }
 
-  .fp-practice-offer__buttons .btn {
+  .fp-practice-offer__buttons .btn,
+  .fp-practice-offer__buttons .hb-btn {
     flex: 1 1 auto;
     min-height: 48px;
   }
@@ -4076,7 +4077,8 @@
   color: var(--text);
 }
 
-.fp-race__seat .btn {
+.fp-race__seat .btn,
+.fp-race__seat .hb-btn {
   min-height: 34px;
   padding: 6px 12px;
   font-size: 16px;
@@ -7017,6 +7019,7 @@ nextjs-portal {
   }
 
   .fp-pad__next .btn,
+  .fp-pad__next .hb-btn,
   .fp-pad__next button {
     min-height: 56px;
     font-size: 20px;
@@ -7211,6 +7214,7 @@ nextjs-portal {
 [data-view="tv"] .fp-pad__race-surface--single,
 [data-view="tv"] .fp-race__seat label,
 [data-view="tv"] .fp-race__seat .btn,
+[data-view="tv"] .fp-race__seat .hb-btn,
 [data-view="tv"] .fp-game__photo figcaption,
 [data-view="tv"] .fp-pad__gridcell,
 [data-view="tv"] .fp-pad__zone,
@@ -7281,6 +7285,8 @@ nextjs-portal {
 [data-view="tv"] .fp-hud__pointer,
 [data-view="tv"] .fp-hud__stat small,
 [data-view="tv"] .fp-pad__next .btn,
+[data-view="tv"] .fp-pad__next .hb-btn,
+  .fp-pad__next .hb-btn,
 [data-view="tv"] .fp-pad__next button {
   font-size: 28px;
 }
@@ -7801,4 +7807,172 @@ body:has(.fp-tv) {
   .fp-ergebnis__zeile {
     font-size: 28px;
   }
+}
+
+
+/* Runde 24: hb-Bausteine in den internen Spielbildschirmen. */
+.fp-token__lantern {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.fp-choice__card.hb-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  padding: 18px;
+  border: 2px solid rgba(242, 239, 233, 0.22);
+  border-radius: 14px;
+  background: rgba(242, 239, 233, 0.05);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.fp-choice__card.hb-btn.is-selected,
+.fp-choice__card.hb-btn:focus-visible {
+  border-color: #c9a227;
+}
+
+.fp-junction__target.hb-btn {
+  display: grid;
+  justify-content: stretch;
+  align-content: center;
+  justify-items: start;
+  gap: 5px;
+  width: 100%;
+  height: auto;
+  padding: 12px 14px;
+  border: 2px solid rgba(200, 169, 126, 0.45);
+  border-radius: 14px;
+  background: rgba(14, 17, 21, 0.9);
+  color: var(--text);
+  font: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.fp-junction__target.hb-btn.is-selected,
+.fp-junction__target.hb-btn:focus-visible {
+  border-color: #c9a227;
+}
+
+.fp-duel__ready span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fp-duel__ready-dot {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.fp-duel__sequence span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fp-duel-shape {
+  display: inline-block;
+  flex: none;
+  background: currentColor;
+}
+
+.fp-duel-shape--kreis {
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 50%;
+}
+
+.fp-duel-shape--dreieck {
+  width: 0;
+  height: 0;
+  background: transparent;
+  border-left: 0.42em solid transparent;
+  border-right: 0.42em solid transparent;
+  border-bottom: 0.74em solid currentColor;
+}
+
+.fp-pad__slider-btn.hb-btn {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+}
+
+.fp-pad__sortbtn.hb-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+}
+
+.fp-pad__own.hb-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 10px 12px;
+}
+
+
+/* Runde 24: Spezialgroessen für Spielfeld- und Tap-Flächen auf hb-Knöpfen. */
+.hb-btn.hb-pad__steerbtn {
+  min-height: 96px;
+  padding: 0 12px;
+  border-radius: 16px;
+  font-size: 30px;
+}
+
+.hb-btn.fp-pad__bigtap {
+  width: 100%;
+  min-height: 124px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  font-family: var(--font-head);
+  font-size: clamp(24px, 8vw, 38px);
+  letter-spacing: 0.04em;
+}
+
+.hb-btn.fp-pad__race-surface {
+  display: grid;
+  width: 100%;
+  min-width: 88px;
+  min-height: 88px;
+  place-content: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-width: 2px;
+  border-radius: 16px;
+  font-size: 16px;
+  line-height: 1.1;
+  touch-action: manipulation;
+}
+
+.hb-btn.fp-pad__race-surface span {
+  font-size: 22px;
+}
+
+.hb-btn.fp-pad__race-surface strong {
+  font-size: 18px;
+  letter-spacing: 0.04em;
+}
+
+.hb-btn.fp-pad__race-surface--single {
+  min-height: 96px;
+  font-size: 20px;
+}
+
+.hb-btn.fp-pad__race-surface.is-next {
+  border-color: #c9a227;
+  box-shadow: inset 0 0 0 2px rgba(240, 169, 74, 0.24);
 }

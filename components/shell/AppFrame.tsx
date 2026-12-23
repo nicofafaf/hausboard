@@ -28,6 +28,8 @@ export default function AppFrame({
   // mit. Nur der Anmelde-Bildschirm und die TV-Ansicht behalten die Hülle.
   const isStage =
     viewer !== null ||
+    pathname === "/tv" ||
+    pathname.startsWith("/tv/") ||
     pathname === "/familieparty/spiel" ||
     pathname.startsWith("/familieparty/spiel/") ||
     pathname.startsWith("/dev/wochenpack") ||

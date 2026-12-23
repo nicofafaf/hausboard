@@ -1,0 +1,43 @@
+/* Runde 24: Zustandswechsler für die Messung der Feinzustände. */
+
+html[data-zustand] body > :not(.zustand-probe) {
+  display: none !important;
+}
+
+.zustand-probe {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100vw !important;
+  height: 100vh !important;
+  padding: 24px 16px;
+  overflow: hidden;
+  background: #0b0d10;
+  color: #f2efe9;
+}
+
+.zustand-probe__frame {
+  width: 100%;
+  max-width: 560px;
+}
+
+.zustand-probe .hb-state {
+  width: 100%;
+}
+
+.zustand-probe.tvframe {
+  padding: 72px 96px;
+  align-items: center;
+  justify-content: center;
+}
+
+.zustand-probe.tvframe .zustand-probe__frame {
+  max-width: 980px;
+}
+
+.zustand-probe.tvframe .hb-state__action {
+  gap: var(--ds-space-3);
+}

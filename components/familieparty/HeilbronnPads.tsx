@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FamilyMinigameInput, FamilyMinigamePhoneTask } from "@/lib/familieparty/minigames/types";
+import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 /**
  * Steuerung für Boot-Parcours und Labor-Mix. Beide Teile sind auch ohne
@@ -80,18 +81,18 @@ export function SteerPad({
       <p className="fp-pad__status" role="status" aria-live="polite">{task.detail}</p>
       <p className="fp-pad__status">{task.status}</p>
       <div className="hb-pad__steer">
-        <button type="button" className="btn gamepad__primary hb-pad__steerbtn" disabled={task.disabled} onClick={() => send("left")}>
+        <PrimaerKnopf type="button" className="hb-pad__steerbtn" disabled={task.disabled} onClick={() => send("left")}>
           ◀ LINKS
-        </button>
-        <button type="button" className="btn gamepad__primary hb-pad__steerbtn" disabled={task.disabled} onClick={() => send("right")}>
+        </PrimaerKnopf>
+        <PrimaerKnopf type="button" className="hb-pad__steerbtn" disabled={task.disabled} onClick={() => send("right")}>
           RECHTS ▶
-        </button>
+        </PrimaerKnopf>
       </div>
       <p className="gamepad__hint">{tilt}</p>
       {permission === "unknown" && typeof window !== "undefined" && "DeviceOrientationEvent" in window ? (
-        <button type="button" className="btn btn--quiet" onClick={askPermission}>
+        <SekundaerKnopf type="button"  onClick={askPermission}>
           Neigen erlauben
-        </button>
+        </SekundaerKnopf>
       ) : null}
     </div>
   );
@@ -148,14 +149,14 @@ export function MixPad({
           aria-label="Blau"
         />
       </label>
-      <button
+      <PrimaerKnopf
         type="button"
-        className="btn gamepad__primary fp-pad__bigtap"
+        className="fp-pad__bigtap"
         disabled={task.disabled}
         onClick={() => onSend({ kind: "mix", value: a, index: b })}
       >
         MISCHEN
-      </button>
+      </PrimaerKnopf>
       <p className="gamepad__hint">{task.status}</p>
     </div>
   );

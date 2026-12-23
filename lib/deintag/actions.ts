@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireHouseholdPage } from "../auth";
 import { todayKey } from "../date";
 import { publishChange } from "../events";
-import { completeTaskForPersonAction } from "../haushalt/actions";
+import { completeTaskForPersonAction, type CompleteResult } from "../haushalt/actions";
 import { sonntagRitualDay } from "./sonntag";
 import { ensureWeeklyTalerBonus, setMealBudgetCents } from "../taler/store";
 import { parseEuroToCents } from "../taler/woche";
@@ -54,12 +54,13 @@ export async function setSonntagBudgetAction(formData: FormData): Promise<void> 
  * angemeldete Person. Die Sitzung entscheidet über die Person, nicht das
  * Formular. Wie im Aufgaben-Blatt gilt der Tipp als Bestätigung.
  */
-export async function completeDeinTagTaskAction(formData: FormData): Promise<void> {
+export async function completeDeinTagTaskAction(formData: FormData): Promise<CompleteResult> {
   const viewer = await requireHouseholdPage();
   const taskId = String(formData.get("taskId") ?? "");
   const forwarded = new FormData();
   forwarded.set("taskId", taskId);
   forwarded.set("personId", viewer.personId);
-  await completeTaskForPersonAction(null, forwarded);
+  const result = await completeTaskForPersonAction(null, forwarded);
   refresh();
+  return result;
 }

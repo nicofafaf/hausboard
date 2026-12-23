@@ -1,11 +1,12 @@
 "use client";
 
-import { Aufgabenzeile, Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { Aufgabenzeile, Erfolg, Fehler, Icon, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { completeDeinTagTaskAction } from "@/lib/deintag/actions";
 import type { DeinTagTask } from "@/lib/deintag/tag";
+import { talerForPoints } from "@/lib/taler/rules";
 
 const VISIBLE_TASKS = 3;
 const FEEDBACK_MS = 900;
@@ -33,7 +34,7 @@ export default function TagTasks({
   const [tasks, setTasks] = useState(today);
   const [selectedId, setSelectedId] = useState<string | null>(today[0]?.id ?? null);
   const [held, setHeld] = useState<DeinTagTask | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ points: number; taler: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -70,9 +71,10 @@ export default function TagTasks({
     try {
       const formData = new FormData();
       formData.set("taskId", task.id);
-      await completeDeinTagTaskAction(formData);
+      const result = await completeDeinTagTaskAction(formData);
       setHeld(task);
-      setFeedback(`Erledigt · +${pointsText(task.points)}`);
+      const points = result.points ?? task.points;
+      setFeedback({ points, taler: result.taler ?? talerForPoints(points) });
       setTasks((current) => current.filter((entry) => entry.id !== task.id));
       await sleep(FEEDBACK_MS);
       setHeld(null);
@@ -83,17 +85,29 @@ export default function TagTasks({
       setHeld(null);
       setFeedback(null);
       setBusy(false);
-      setError("Hat nicht geklappt. Bitte noch einmal tippen.");
+      setError("Die Aufgabe wurde nicht gespeichert. Prüfe die Verbindung.");
     }
   };
 
   return (
     <div className="tagtasks">
-      <div className="tagtasks__feedback" role="status" aria-live="polite">
+      <div className="tagtasks__feedback" aria-live="polite">
         {feedback ? (
-          <span className="tagtasks__gain">{feedback}</span>
+          <Erfolg
+            title="Erledigt."
+            text={`+${pointsText(feedback.points)} · +${feedback.taler} Taler gutgeschrieben.`}
+            symbol="trophy"
+          />
         ) : error ? (
-          <span className="tagtasks__error">{error}</span>
+          <Fehler
+            title="Hat nicht geklappt."
+            text={error}
+            action={
+              <PrimaerKnopf type="button" onClick={() => void complete()}>
+                Nochmal
+              </PrimaerKnopf>
+            }
+          />
         ) : (
           <span className="tagtasks__hint">
             {displayed.length > 0
@@ -130,8 +144,17 @@ export default function TagTasks({
           );
         })}
         {displayed.length === 0 ? (
-          <li className="tagpage__quiet">
-            {doneCount > 0 ? "Alles erledigt für heute." : "Heute nichts offen."}
+          <li className="tagtasks__empty">
+            <Leer
+              title={doneCount > 0 ? "Alles erledigt für heute." : "Heute ist nichts offen."}
+              text={
+                doneCount > 0
+                  ? "Für heute ist alles geschafft. Morgen kommen neue Aufgaben."
+                  : "Für heute sind keine Aufgaben fällig. In der Woche siehst du, was als Nächstes kommt."
+              }
+              symbol="sun"
+              action={<SekundaerKnopf href="/woche">Woche ansehen</SekundaerKnopf>}
+            />
           </li>
         ) : null}
       </ul>

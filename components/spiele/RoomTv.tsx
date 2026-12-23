@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Icon } from "@/components/ui/hb";
+import { Icon, Karte, Leer } from "@/components/ui/hb";
 import type { PublicRoom } from "@/lib/games/engine";
 import { GAMES } from "@/lib/games/types";
 import { useRoom } from "./useRoom";
@@ -61,21 +61,25 @@ function RoomTvContent({ code, initial }: { code: string; initial: PublicRoom })
       ) : null}
 
       {room.phase === "lobby" ? (
-        <section className="game-tv__lobby">
+        <Karte as="section" className="game-tv__lobby">
           <h1 className="game-tv__title">Mitspielen</h1>
           <p className="game-tv__code">{room.code}</p>
           <p className="game-tv__path">/spiele/{room.game}/{room.code}</p>
           {room.game === "woliegtwas" ? <PinJoinQr code={room.code} /> : null}
-          <ul className="game-tv__players">
-            {room.players.map((player) => (
-              <li key={player.id}>{player.name}</li>
-            ))}
-          </ul>
-        </section>
+          {room.players.length === 0 ? (
+            <Leer title="Noch niemand dabei." text="Tritt mit dem Code oben am Handy bei." symbol="user" />
+          ) : (
+            <ul className="game-tv__players">
+              {room.players.map((player) => (
+                <li key={player.id}>{player.name}</li>
+              ))}
+            </ul>
+          )}
+        </Karte>
       ) : null}
 
       {room.game === "quiz" && room.quiz && room.phase !== "lobby" ? (
-        <section className="game-tv__quiz">
+        <Karte as="section" className="game-tv__quiz">
           <p className="game-tv__meta">
             Frage {room.quiz.index + 1} von {room.quiz.total} · {room.quiz.category}
           </p>
@@ -85,14 +89,15 @@ function RoomTvContent({ code, initial }: { code: string; initial: PublicRoom })
               const correct = room.quiz!.revealed && room.quiz!.correct === index;
               const count = room.quiz!.counts?.[index] ?? null;
               return (
-                <div
+                <Karte
                   key={answer}
+                  as="div"
                   className={correct ? "game-tv__answer game-tv__answer--correct" : "game-tv__answer"}
                 >
                   <span className="game-tv__letter">{LETTERS[index]}</span>
                   <span>{answer}</span>
                   {count !== null ? <span className="game-tv__count">{count}</span> : null}
-                </div>
+                </Karte>
               );
             })}
           </div>
@@ -111,7 +116,7 @@ function RoomTvContent({ code, initial }: { code: string; initial: PublicRoom })
               </li>
             ))}
           </ul>
-        </section>
+        </Karte>
       ) : null}
 
       {room.game === "reaktion" && room.reaktion && room.phase !== "lobby" ? (
@@ -169,7 +174,7 @@ function RoomTvContent({ code, initial }: { code: string; initial: PublicRoom })
         room.phase === "ergebnis" ? (
           <ResultTv room={room} />
         ) : (
-          <section className="game-tv__wer">
+          <Karte as="section" className="game-tv__wer">
             <p className="game-tv__meta">
               Begriff {room.round} von {room.totalRounds} · {room.wer.solvedCount} gelöst
             </p>
@@ -199,7 +204,7 @@ function RoomTvContent({ code, initial }: { code: string; initial: PublicRoom })
                 {room.wer.term?.explanation ?? ""}
               </p>
             ) : null}
-          </section>
+          </Karte>
         )
       ) : null}
     </main>
@@ -210,7 +215,7 @@ function ResultTv({ room }: { room: PublicRoom }) {
   const winner = room.ranking[0];
   if (room.game === "werbinich") {
     return (
-      <section className="game-tv__result">
+      <Karte as="section" className="game-tv__result">
         <p className="game-tv__meta">Auswertung</p>
         <h1 className="game-tv__winner">
           {room.wer?.solvedCount ?? 0} von {room.totalRounds} gelöst
@@ -218,11 +223,11 @@ function ResultTv({ room }: { room: PublicRoom }) {
         <p className="game-tv__hint">
           Gemeinsam gespielt – keine Punkte, kein Eintrag im Haushalt.
         </p>
-      </section>
+      </Karte>
     );
   }
   return (
-    <section className="game-tv__result">
+    <Karte as="section" className="game-tv__result">
       <p className="game-tv__meta">Auswertung</p>
       <h1 className="game-tv__winner">
         {winner ? `${winner.name} gewinnt` : "Runde vorbei"}
@@ -237,6 +242,6 @@ function ResultTv({ room }: { room: PublicRoom }) {
         ))}
       </ol>
       <p className="game-tv__hint">Nochmal am Handy drücken.</p>
-    </section>
+    </Karte>
   );
 }

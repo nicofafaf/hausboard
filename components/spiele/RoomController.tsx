@@ -15,6 +15,7 @@ import {
   werGuessAction,
   werNextAction,
 } from "@/lib/gameActions";
+import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import type { PublicRoom } from "@/lib/games/engine";
 import { GAMES } from "@/lib/games/types";
 import { useRoom } from "./useRoom";
@@ -55,9 +56,9 @@ export default function RoomController({
         <p className="notice">
           Du bist noch nicht in dieser Runde. Öffne den Raum erneut oder frag nach dem Code.
         </p>
-        <Link className="btn" href="/bereich/spiele">
+        <PrimaerKnopf href="/bereich/spiele">
           Zum Spiele-Hub
-        </Link>
+        </PrimaerKnopf>
       </section>
     );
   }
@@ -117,16 +118,16 @@ export default function RoomController({
           {isHost ? (
             <form action={startGameRoomAction} className="gamepad__startform">
               <input type="hidden" name="code" value={code} />
-              <button
+              <PrimaerKnopf
                 type="submit"
-                className="btn gamepad__primary"
+
                 disabled={
                   (room.game === "familieparty" || room.game === "woliegtwas") &&
                   room.players.length < 2
                 }
               >
                 Runde starten
-              </button>
+              </PrimaerKnopf>
               {room.game === "familieparty" && room.players.length < 2 ? (
                 <p className="gamepad__hint">FamilieParty braucht mindestens zwei Personen.</p>
               ) : null}
@@ -146,17 +147,17 @@ export default function RoomController({
           room.familieparty.minigame.practice?.result ? (
             <form action={familiepartyPracticeAction} className="gamepad__startform">
               <input type="hidden" name="code" value={code} />
-              <button type="submit" name="action" value="weiter" className="btn gamepad__primary">
+              <PrimaerKnopf type="submit" name="action" value="weiter" >
                 Übung beenden
-              </button>
+              </PrimaerKnopf>
             </form>
           ) : null}
           {isHost && room.game === "familieparty" && room.players.length >= 2 ? (
             <form action={familiepartyLobbyPracticeAction} className="gamepad__startform">
               <input type="hidden" name="code" value={code} />
-              <button type="submit" className="btn btn--quiet">
+              <SekundaerKnopf type="submit">
                 Übungskarte ausprobieren
-              </button>
+              </SekundaerKnopf>
               <p className="gamepad__hint">
                 Eine Karte aus dem Katalog ohne Taler, Rekord oder Wertung.
               </p>
@@ -165,9 +166,9 @@ export default function RoomController({
           {isHost && room.game === "familieparty" && room.players.length >= 2 ? (
             <form action={familiepartyLobbySchleuseAction} className="gamepad__startform">
               <input type="hidden" name="code" value={code} />
-              <button type="submit" className="btn btn--quiet">
+              <SekundaerKnopf type="submit">
                 Schleusen-Wärter üben
-              </button>
+              </SekundaerKnopf>
               <p className="gamepad__hint">
                 Das Flaggschiff an der echten Bühne: Proberunde, zählt nicht. Danach „Nochmal
                 üben“ oder zurück in die Lobby.
@@ -177,17 +178,15 @@ export default function RoomController({
           {isHost && room.game === "familieparty" && room.players.length >= 2 ? (
             <form action={familiepartyLobbyRaceAction} className="gamepad__startform">
               <input type="hidden" name="code" value={code} />
-              <button type="submit" className="btn btn--quiet">
+              <SekundaerKnopf type="submit">
                 Rennen üben
-              </button>
+              </SekundaerKnopf>
               <p className="gamepad__hint">
                 Hafenlauf zum Steuerung lernen: Pfeiltasten, Leertaste oder Enter. Zählt nicht.
               </p>
             </form>
           ) : null}
-          <Link className="btn btn--quiet" href={tvPath} target="_blank">
-            TV-Ansicht öffnen
-          </Link>
+          <a className="hb-btn hb-btn--secondary" href={tvPath} target="_blank" rel="noreferrer">TV-Ansicht öffnen</a>
         </div>
       ) : null}
 
@@ -326,7 +325,7 @@ function ReactionPad({
       <p className="gamepad__meta">Runde {room.round} von {room.totalRounds}</p>
       <form action={reactionPressAction}>
         <input type="hidden" name="code" value={code} />
-        <button
+        <PrimaerKnopf
           type="submit"
           disabled={room.phase === "runde"}
           className={[
@@ -338,7 +337,7 @@ function ReactionPad({
             .join(" ")}
         >
           {label}
-        </button>
+        </PrimaerKnopf>
       </form>
 
       <p className="gamepad__hint" role="status">
@@ -410,9 +409,9 @@ function WerPad({
                       autoComplete="off"
                       required
                     />
-                    <button type="submit" className="btn btn--quiet">
+                    <SekundaerKnopf type="submit">
                       Fragen
-                    </button>
+                    </SekundaerKnopf>
                   </form>
                   <form action={werGuessAction} className="gamepad__form">
                     <input type="hidden" name="code" value={code} />
@@ -423,9 +422,9 @@ function WerPad({
                       autoComplete="off"
                       required
                     />
-                    <button type="submit" className="btn">
+                    <PrimaerKnopf type="submit" >
                       Raten
-                    </button>
+                    </PrimaerKnopf>
                   </form>
                 </>
               )}
@@ -462,9 +461,9 @@ function WerPad({
           {isHost ? (
             <form action={werNextAction}>
               <input type="hidden" name="code" value={code} />
-              <button type="submit" className="btn">
+              <PrimaerKnopf type="submit" >
                 Nächster Begriff
-              </button>
+              </PrimaerKnopf>
             </form>
           ) : (
             <p className="gamepad__hint">Warte auf die Gastgeber-Person …</p>
@@ -508,16 +507,16 @@ function ResultPad({ room, isHost, code }: { room: PublicRoom; isHost: boolean; 
       {isHost ? (
         <form action={restartGameRoomAction}>
           <input type="hidden" name="code" value={code} />
-          <button type="submit" className="btn gamepad__primary">
+          <PrimaerKnopf type="submit" >
             Nochmal
-          </button>
+          </PrimaerKnopf>
         </form>
       ) : (
         <p className="gamepad__hint">Warte auf „Nochmal“ von der Gastgeber-Person …</p>
       )}
-      <Link className="btn btn--quiet" href="/bereich/spiele">
+      <SekundaerKnopf href="/bereich/spiele">
         Anderes Spiel
-      </Link>
+      </SekundaerKnopf>
     </div>
   );
 }

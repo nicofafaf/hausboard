@@ -601,3 +601,240 @@
     padding: 8px 10px;
   }
 }
+
+/* Runde 24: Haus 3D auf hb-Bausteine (Karte, Knoepfe, Symbole, Laden/Leer). */
+.h3d__floorbtn {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 10px;
+  text-align: left;
+}
+
+.h3d__floorbtn.is-active {
+  border-color: rgba(201, 162, 39, 0.72);
+  background: rgba(201, 162, 39, 0.14);
+  color: #f2efe9;
+}
+
+.h3d__floorbtn .h3d__floor-meta {
+  color: #9aa3ad;
+}
+
+.h3d__floorbtn.is-active .h3d__floor-meta {
+  color: #f2efe9;
+}
+
+.h3d__togglebtn {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 16px;
+}
+
+.h3d__togglebtn.is-active {
+  border-color: rgba(201, 162, 39, 0.72);
+  background: rgba(201, 162, 39, 0.14);
+  color: #f2efe9;
+}
+
+.h3d__autonote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.h3d__autonote svg {
+  flex: 0 0 auto;
+  color: #c9a227;
+}
+
+.h3d__stripcard {
+  display: grid;
+  align-content: stretch;
+  gap: 8px;
+  width: 100%;
+  min-height: 112px;
+  padding: 14px 12px;
+  border-left: 3px solid rgba(242, 239, 233, 0.16);
+  animation: none;
+}
+
+.h3d__stripcard.is-today {
+  border-color: rgba(201, 162, 39, 0.7);
+  border-left-color: #c9a227;
+  background: rgba(201, 162, 39, 0.10);
+}
+
+.h3d__stripcard.is-open {
+  border-left-color: rgba(201, 162, 39, 0.62);
+}
+
+.h3d__stripcard.is-quiet {
+  border-left-color: rgba(154, 163, 173, 0.36);
+}
+
+.h3d__stripcard.is-private {
+  border-left-color: rgba(154, 163, 173, 0.2);
+}
+
+.h3d__striplink {
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 84px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.h3d__stripmeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.h3d__stripmeta svg {
+  flex: 0 0 auto;
+}
+
+.h3d__detailcard {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  animation: none;
+}
+
+.h3d__cardlink {
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 16px;
+}
+
+.h3d__rowbtn {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 16px;
+}
+
+.h3d__rowbtn .h3d__rowmeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.h3d__rowbtn svg {
+  flex: 0 0 auto;
+}
+
+.h3d__rowbtn.is-open,
+.h3d__rowbtn.is-overdue,
+.h3d__rowbtn.is-today {
+  border-left: 3px solid rgba(201, 162, 39, 0.6);
+}
+
+.h3d__rowbtn.is-active {
+  border-color: rgba(201, 162, 39, 0.75);
+  background: rgba(201, 162, 39, 0.12);
+  color: #f2efe9;
+}
+
+.h3d__rowbtn--device {
+  border-left: 3px solid rgba(242, 239, 233, 0.16);
+}
+
+.h3d-fallback__btn {
+  display: grid !important;
+  align-content: space-between;
+  justify-items: start;
+  gap: 2px;
+  min-height: 56px;
+  padding: 6px 8px;
+  overflow: hidden;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.h3d-fallback__btn.is-active {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.14);
+  color: #f2efe9;
+}
+
+.h3d__detailcard .hb-state {
+  margin: 2px 0;
+}
+
+@media (min-width: 1000px) {
+  .h3d__floorbtn {
+    min-height: 72px;
+    padding: 8px 16px;
+    gap: 0;
+  }
+
+  .h3d__togglebtn {
+    min-height: 72px;
+    padding: 0 22px;
+    font-size: 28px;
+  }
+
+  .h3d__stripcard {
+    min-height: 132px;
+    padding: 16px 14px;
+    border-left-width: 4px;
+  }
+
+  .h3d__striplink {
+    min-height: 96px;
+  }
+
+  .h3d__detailcard {
+    gap: 8px;
+    padding: 16px 20px;
+  }
+
+  .h3d__cardlink,
+  .h3d__rowbtn,
+  .h3d-fallback__btn {
+    font-size: 28px;
+  }
+
+  .h3d__cardlink {
+    min-height: 60px;
+    padding: 0 22px;
+  }
+
+  .h3d__rowbtn {
+    gap: 2px;
+    min-height: 76px;
+    padding: 10px 16px;
+  }
+
+  .h3d-fallback__btn {
+    min-height: 72px;
+    padding: 8px 10px;
+  }
+}
+
+/* Runde 24: hb-Basis der Karten/Schaltflaechen sicher ueberschreiben. */
+.h3d .h3d__floorbtn,
+.h3d .h3d__rowbtn {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  text-align: left;
+}
+
+.h3d .h3d__stripcard {
+  display: grid;
+  align-content: stretch;
+}

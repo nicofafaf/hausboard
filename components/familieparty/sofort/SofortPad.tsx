@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { FamilyMinigameInput } from "@/lib/familieparty/minigames/types";
 import type { SofortPublic } from "@/lib/familieparty/sofort-types";
 import { PhoneTask } from "../SoloMinigame";
+import { Fehler, Karte, PrimaerKnopf } from "@/components/ui/hb";
 import styles from "./Sofort.module.css";
 
 export default function SofortPad({
@@ -58,10 +59,16 @@ export default function SofortPad({
         <p>{playerName}</p>
       </header>
 
-      {error ? <p className={styles.error} role="alert">{error}</p> : null}
+      {error ? (
+        <Fehler
+          title="Das hat nicht geklappt."
+          text={error}
+          action={<PrimaerKnopf onClick={() => window.location.reload()}>Nochmal</PrimaerKnopf>}
+        />
+      ) : null}
 
       {room.status === "lobby" ? (
-        <section className={styles.padPanel}>
+        <Karte as="section" className={styles.padPanel}>
           <h2>Du bist dabei.</h2>
           <p>Warte am TV auf den Start. Code {room.code}.</p>
           <ul className={styles.players}>
@@ -69,23 +76,23 @@ export default function SofortPad({
               <li key={player.id}>{player.name}</li>
             ))}
           </ul>
-        </section>
+        </Karte>
       ) : null}
 
       {countdown ? <p className={styles.padCount}>{countdown}</p> : null}
 
       {(room.status === "task" || room.status === "countdown") && !countdown ? (
-        <section className={styles.padPanel} aria-label="Deine Aufgabe">
+        <Karte as="section" className={styles.padPanel} aria-label="Deine Aufgabe">
           <PhoneTask task={room.phone} onInput={send} />
-        </section>
+        </Karte>
       ) : null}
 
       {room.status === "result" ? (
-        <section className={styles.padPanel}>
+        <Karte as="section" className={styles.padPanel}>
           <h2>{room.result?.winnerNames.join(" & ") || "Kein Sieger"}</h2>
           {own ? <p>Du: {own.label}</p> : null}
           <p>Zurück am TV wählen. Nichts wird gespeichert.</p>
-        </section>
+        </Karte>
       ) : null}
     </main>
   );

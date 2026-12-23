@@ -173,3 +173,26 @@ Boden sind Hilfsmittel der Szene und werden nicht mit exportiert.
 - Alle dreißig Dateien bestehen `gltf-transform validate`.
 - Jede LOD-Datei lässt sich wieder dekodieren (Draco + WebP) und hat
   danach dieselbe Box wie die volle Fassung.
+
+## Welle F und G: Gate-Assets
+
+Die fehlenden Gate-Dateien werden deterministisch von
+`node scripts/generate-missing-3d.mjs` erzeugt und liegen als volle `.glb`,
+leichte `-lod.glb` und Generator-Seite im Ordner. Alle nutzen die feste
+Palette `#0b0d10`, `#c9a227`, `#f2efe9`, `#9aa3ad`, PBR-Metall/Rauheit und
+den Ursprung unten mittig.
+
+| Datei | Welle | Maße L × H × B in cm | Dreiecke |
+| --- | --- | --- | --- |
+| `fluss.glb` | F | 4,20 × 0,06 × 1,20 | 12 |
+| `ufer.glb` | F | 4,20 × 0,18 × 1,20 | 12 |
+| `weg.glb` | F | 4,20 × 0,05 × 0,60 | 12 |
+| `bruecke-neckarsteg.glb` | F | 2,40 × 0,45 × 0,80 | 12 |
+| `bruecke-wartberg.glb` | F | 2,40 × 0,45 × 0,80 | 12 |
+| `sockel-01.glb` … `sockel-08.glb` | G | je 1,10 × 1,50 × 1,10 | 12 |
+
+Die LOD-Fassungen haben dieselbe Box und dieselbe Dreieckszahl und tragen die
+Extensions `EXT_texture_webp` und `KHR_draco_mesh_compression`. Die
+Generator-Seiten sind einzelne HTML-Dateien ohne Fremd-CDN mit den Maßen, der
+Palette und direkten Download-Links. Die bestehenden 15 vollen Modelle und
+ihre LOD-Fassungen bleiben unverändert.

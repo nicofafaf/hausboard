@@ -3,6 +3,7 @@
 import type { FamilyMinigamePhoneTask } from "@/lib/familieparty/minigames/types";
 import { familiepartyMinigameInputAction } from "@/lib/gameActions";
 import { useRaceSound } from "./useRaceSound";
+import { PrimaerKnopf } from "@/components/ui/hb";
 
 function Hidden({ code, kind, value }: { code: string; kind: string; value?: string }) {
   return (
@@ -71,27 +72,27 @@ export default function RacePad({
         <div className="fp-pad__race-surfaces">
           <form action={familiepartyMinigameInputAction}>
             <Hidden code={code} kind="tap" value="left" />
-            <button
+            <PrimaerKnopf
               type="submit"
-              className={`btn gamepad__primary fp-pad__race-surface${next === "left" ? " is-next" : ""}`}
+              className={`fp-pad__race-surface${next === "left" ? " is-next" : ""}`}
               disabled={task.disabled}
               aria-keyshortcuts="ArrowLeft"
             >
               <span aria-hidden>◀</span>
               <strong>LINKS</strong>
-            </button>
+            </PrimaerKnopf>
           </form>
           <form action={familiepartyMinigameInputAction}>
             <Hidden code={code} kind="tap" value="right" />
-            <button
+            <PrimaerKnopf
               type="submit"
-              className={`btn gamepad__primary fp-pad__race-surface${next === "right" ? " is-next" : ""}`}
+              className={`fp-pad__race-surface${next === "right" ? " is-next" : ""}`}
               disabled={task.disabled}
               aria-keyshortcuts="ArrowRight"
             >
               <span aria-hidden>▶</span>
               <strong>RECHTS</strong>
-            </button>
+            </PrimaerKnopf>
           </form>
         </div>
       ) : null}
@@ -100,25 +101,25 @@ export default function RacePad({
         <div className="fp-pad__race-surfaces">
           <form action={familiepartyMinigameInputAction}>
             <Hidden code={code} kind="hold" />
-            <button
+            <PrimaerKnopf
               type="submit"
-              className={`btn gamepad__primary fp-pad__race-surface${next === "hold" ? " is-next" : ""}`}
+              className={`fp-pad__race-surface${next === "hold" ? " is-next" : ""}`}
               disabled={task.disabled || next === "release"}
             >
               <span aria-hidden>●</span>
               <strong>HALTEN</strong>
-            </button>
+            </PrimaerKnopf>
           </form>
           <form action={familiepartyMinigameInputAction}>
             <Hidden code={code} kind="release" />
-            <button
+            <PrimaerKnopf
               type="submit"
-              className={`btn fp-pad__race-surface${next === "release" ? " is-next" : ""}`}
+              className={`fp-pad__race-surface${next === "release" ? " is-next" : ""}`}
               disabled={task.disabled || next === "hold"}
             >
               <span aria-hidden>■</span>
               <strong>LOSLASSEN</strong>
-            </button>
+            </PrimaerKnopf>
           </form>
         </div>
       ) : null}
@@ -126,15 +127,15 @@ export default function RacePad({
       {race.pattern === "rhythm" ? (
         <form action={familiepartyMinigameInputAction} className="fp-pad__race-single">
           <Hidden code={code} kind="tap" />
-          <button
+          <PrimaerKnopf
             type="submit"
-            className="btn gamepad__primary fp-pad__race-surface fp-pad__race-surface--single"
+            className="fp-pad__race-surface fp-pad__race-surface--single"
             disabled={task.disabled}
             aria-keyshortcuts="Space"
           >
             <span aria-hidden>●</span>
             <strong>JETZT TIPPEN</strong>
-          </button>
+          </PrimaerKnopf>
         </form>
       ) : null}
 

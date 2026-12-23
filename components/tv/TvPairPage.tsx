@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
-import { Icon, SekundaerKnopf } from "@/components/ui/hb";
+import { Fehler, Icon, Laden, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 type LoadState = "loading" | "ready" | "error" | "forbidden";
 
@@ -27,6 +27,7 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
   const [code, setCode] = useState<string | null>(null);
   const [pairedCount, setPairedCount] = useState(0);
   const loading = useRef(false);
+  const retryRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (!tvMode) return;
@@ -92,6 +93,10 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
     };
 
     void loadCode();
+    retryRef.current = () => {
+      setState("loading");
+      void loadCode();
+    };
     const id = window.setInterval(() => void pollStatus(), 2000);
     return () => {
       alive = false;
@@ -100,12 +105,7 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
     };
   }, [tvMode]);
 
-  const statusLine =
-    state === "forbidden"
-      ? "Nur im TV-Modus."
-      : state === "error"
-        ? "Kein Code verfügbar. Der TV muss im TV-Modus angemeldet sein."
-        : pairedText(pairedCount);
+  const statusLine = pairedText(pairedCount);
 
   return (
     <main className="tvk tvframe" aria-label="Handy als Fernbedienung">
@@ -123,29 +123,57 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
         <h1 className="tvk__title"><Icon name="link" size={44} variant="filled" /> Handy als Fernbedienung</h1>
         <p className="tvk__lead">Am Handy unter TV steuern eintippen.</p>
 
-        <div className="tvk__plate">
-          {state === "ready" && code ? (
-            <p className="tvk__code" aria-label={`Kopplungscode ${code}`}>
-              {readableCode(code)}
-            </p>
-          ) : state === "loading" ? (
-            <p className="tvk__code tvk__code--wait" aria-live="polite">
-              ··· ···
-            </p>
-          ) : (
-            <p className="tvk__code tvk__code--wait">— — — — — —</p>
-          )}
-          <p className="tvk__hint">Der Code gilt fünf Minuten.</p>
-        </div>
+        {state === "ready" ? (
+          <div className="tvk__plate">
+            {code ? (
+              <p className="tvk__code" aria-label={`Kopplungscode ${code}`}>
+                {readableCode(code)}
+              </p>
+            ) : (
+              <p className="tvk__code tvk__code--wait">— — — — — —</p>
+            )}
+            <p className="tvk__hint">Der Code gilt fünf Minuten.</p>
+          </div>
+        ) : null}
 
-        <p
-          className={`tvk__status${pairedCount > 0 ? " is-on" : ""}`}
-          role="status"
-          aria-live="polite"
-        >
-          <span className="tvk__dot" aria-hidden />
-          {statusLine}
-        </p>
+        {state === "loading" ? (
+          <div className="tvk__pairstate">
+            <Laden label="Code wird geladen …" />
+          </div>
+        ) : state === "error" ? (
+          <div className="tvk__pairstate">
+            <Fehler
+              title="Kein Code verfügbar."
+              text="Der TV ist gerade nicht im TV-Modus. Melde den Fernseher neu an und versuche es nochmal."
+              action={
+                <PrimaerKnopf type="button" onClick={() => retryRef.current()}>
+                  Nochmal
+                </PrimaerKnopf>
+              }
+            />
+          </div>
+        ) : state === "forbidden" ? (
+          <div className="tvk__pairstate">
+            <Leer
+              title="Nur im TV-Modus."
+              text="Öffne diese Seite am Fernseher mit dem TV-Konto."
+              symbol="tv"
+            />
+          </div>
+        ) : pairedCount === 0 ? (
+          <div className="tvk__pairstate">
+            <Leer
+              title="Noch kein Handy gekoppelt."
+              text="Öffne am Handy „TV steuern“ und tippe diesen Code ein."
+              symbol="link"
+            />
+          </div>
+        ) : (
+          <p className="tvk__status is-on" role="status" aria-live="polite">
+            <span className="tvk__dot" aria-hidden />
+            {statusLine}
+          </p>
+        )}
       </section>
     </main>
   );

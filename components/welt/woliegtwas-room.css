@@ -83,6 +83,17 @@
   background: #0b0d10;
 }
 
+.wr-tv__photo > .hb-state {
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 .wr-tv__photo img {
   width: 100%;
   height: 100%;
@@ -253,7 +264,9 @@
   margin-top: 14px;
 }
 
-.wr-tv__result {
+.wr-tv__result.hb-card {
+  display: grid;
+  gap: 8px;
   margin-top: 14px;
   padding: 16px;
   border: 1px solid rgba(243, 179, 76, 0.45);
@@ -385,7 +398,18 @@
   }
 
   .wr-tv__photo,
-  .wr-tv__photo img {
+  .wr-tv__photo > .hb-state {
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.wr-tv__photo img {
     min-height: 200px;
   }
 }

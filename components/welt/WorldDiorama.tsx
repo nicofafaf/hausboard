@@ -3,6 +3,14 @@
 import { useMemo, useRef, useState } from "react";
 import { WORLD_PINS, type WorldPlace } from "@/lib/welt/places";
 import { layoutPins, matchesPlace } from "@/lib/welt/map";
+import {
+  Icon,
+  Karte,
+  Leer,
+  SekundaerKnopf,
+  Symbolknopf,
+  type IconName,
+} from "@/components/ui/hb";
 import "./world-diorama.css";
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -18,6 +26,27 @@ const CATEGORY_LABEL: Record<string, string> = {
 
 function categoryLabel(place: WorldPlace): string {
   return CATEGORY_LABEL[place.category] ?? "Ort";
+}
+
+function categoryIcon(category: string): IconName {
+  switch (category) {
+    case "night":
+      return "moon";
+    case "culture":
+      return "book";
+    case "food":
+      return "plate";
+    case "outdoor":
+      return "sun";
+    case "transport":
+      return "settings";
+    case "seasonal":
+      return "crown";
+    case "personal":
+      return "user";
+    default:
+      return "home";
+  }
 }
 
 function BaseMap() {
@@ -37,7 +66,7 @@ function BaseMap() {
           <circle cx="500" cy="500" r="468" />
         </clipPath>
         <pattern id="worldmap-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path d="M40 0H0V40" fill="none" stroke="rgba(70,62,44,.12)" strokeWidth="1" />
+          <path d="M40 0H0V40" fill="none" stroke="rgba(154,163,173,.18)" strokeWidth="1" />
         </pattern>
       </defs>
 
@@ -103,8 +132,8 @@ function BaseMap() {
         <circle cx="500" cy="500" r="24" className="worldmap__center" />
       </g>
 
-      <circle cx="500" cy="500" r="468" fill="none" stroke="rgba(31,45,44,.55)" strokeWidth="8" />
-      <circle cx="500" cy="500" r="486" fill="none" stroke="rgba(255,209,102,.35)" strokeWidth="2" />
+      <circle cx="500" cy="500" r="468" fill="none" stroke="rgba(201,162,39,.4)" strokeWidth="8" />
+      <circle cx="500" cy="500" r="486" fill="none" stroke="rgba(201,162,39,.35)" strokeWidth="2" />
       <g className="worldmap__ticks">
         <path d="M500 10v28M500 962v28M10 500h28M962 500h28" />
         <path d="M147 147l20 20M833 833l20 20M853 147l-20 20M167 833l-20 20" />
@@ -143,7 +172,7 @@ function Pin({
       data-category={place.category}
     >
       <span className="worldmap__pin-shape" aria-hidden="true">
-        {place.category === "seasonal" ? "◆" : place.category === "transport" ? "▣" : "●"}
+        <Icon name={categoryIcon(place.category)} size={16} variant="filled" />
       </span>
       <span className="worldmap__pin-label">{place.name}</span>
       <span
@@ -345,19 +374,35 @@ export default function WorldDiorama({ view = "tv" }: { view?: "tv" | "phone" })
         </section>
 
         <div className="worldmap__hud">
-            <button type="button" onClick={() => rotate(-15)} aria-label="Karte nach links drehen">
-              ↶
-            </button>
-            <button type="button" onClick={() => changeZoom(-1)} aria-label="Herauszoomen">
+            <Symbolknopf
+              symbol="refresh"
+              label="Karte nach links drehen"
+              className="worldmap__hudbtn worldmap__hudbtn--left"
+              onClick={() => rotate(-15)}
+            />
+            <SekundaerKnopf
+              type="button"
+              className="worldmap__hudbtn worldmap__hudbtn--zoom"
+              aria-label="Herauszoomen"
+              onClick={() => changeZoom(-1)}
+            >
               −
-            </button>
+            </SekundaerKnopf>
             <span>{zoom <= 1 ? "Region" : "Stadt"}</span>
-            <button type="button" onClick={() => changeZoom(1)} aria-label="Hineinzoomen">
+            <SekundaerKnopf
+              type="button"
+              className="worldmap__hudbtn worldmap__hudbtn--zoom"
+              aria-label="Hineinzoomen"
+              onClick={() => changeZoom(1)}
+            >
               +
-            </button>
-            <button type="button" onClick={() => rotate(15)} aria-label="Karte nach rechts drehen">
-              ↷
-            </button>
+            </SekundaerKnopf>
+            <Symbolknopf
+              symbol="refresh"
+              label="Karte nach rechts drehen"
+              className="worldmap__hudbtn worldmap__hudbtn--right"
+              onClick={() => rotate(15)}
+            />
           </div>
         <p className="worldmap__stage-hint">
             Ziehen dreht · +/− zoomt · Schrägstrich sucht · Enter wählt
@@ -381,28 +426,43 @@ export default function WorldDiorama({ view = "tv" }: { view?: "tv" | "phone" })
             <p className="worldmap__result-count" aria-live="polite">
               {filtered.length} von {WORLD_PINS.length} Orten
             </p>
-            {filtered.map((place) => (
-              <button
-                key={place.id}
-                type="button"
-                className={`worldmap__result${place.id === selectedId ? " is-selected" : ""}`}
-                onClick={() => selectPlace(place)}
-                aria-pressed={place.id === selectedId}
-              >
-                <span>
-                  <strong>{place.name}</strong>
-                  <small>
-                    {categoryLabel(place)} · {place.area}
-                  </small>
-                </span>
-                <em className={place.photoPending ? "is-pending" : "is-ready"}>
-                  {place.photoPending ? "Foto folgt" : "Foto vorhanden"}
-                </em>
-              </button>
-            ))}
+            {filtered.length === 0 ? (
+              <Leer
+                title="Kein Ort gefunden."
+                text="Ändere den Suchbegriff oder leere die Suche."
+                symbol="search"
+              />
+            ) : (
+              filtered.map((place) => (
+                <Karte
+                  as="div"
+                  key={place.id}
+                  className={`worldmap__resultcard${place.id === selectedId ? " is-selected" : ""}`}
+                >
+                  <button
+                    type="button"
+                    className="worldmap__result"
+                    onClick={() => selectPlace(place)}
+                    aria-pressed={place.id === selectedId}
+                  >
+                    <span>
+                      <strong>{place.name}</strong>
+                      <small>
+                        <Icon name={categoryIcon(place.category)} size={14} />
+                        {categoryLabel(place)} · {place.area}
+                      </small>
+                    </span>
+                    <em className={place.photoPending ? "is-pending" : "is-ready"}>
+                      <Icon name={place.photoPending ? "clock" : "check"} size={14} />
+                      {place.photoPending ? "Foto folgt" : "Foto vorhanden"}
+                    </em>
+                  </button>
+                </Karte>
+              ))
+            )}
           </div>
 
-          <section className="worldmap__detail" aria-live="polite">
+          <Karte as="section" className="worldmap__detailcard" aria-live="polite">
             {selected ? (
               <>
                 <div className="worldmap__detail-head">
@@ -418,10 +478,11 @@ export default function WorldDiorama({ view = "tv" }: { view?: "tv" | "phone" })
                 </div>
 
                 {selected.photoPending ? (
-                  <div className="worldmap__photo-placeholder" role="img" aria-label="Foto folgt">
+                  <Karte as="div" className="worldmap__photostate" aria-label="Foto folgt">
+                    <Icon name="compass" size={28} />
                     <strong>Foto folgt</strong>
                     <span>Für diesen Ort liegt noch kein geprüftes Bild vor.</span>
-                  </div>
+                  </Karte>
                 ) : (
                   <img
                     className="worldmap__photo"
@@ -461,21 +522,24 @@ export default function WorldDiorama({ view = "tv" }: { view?: "tv" | "phone" })
                     target="_blank"
                     rel="noreferrer"
                   >
+                    <Icon name="link" size={14} />
                     Quelle: {selected.opening.source.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                   </a>
                 ) : null}
               </>
             ) : (
-              <div className="worldmap__empty">
-                <p className="worldmap__kicker">Noch nichts ausgewählt</p>
-                <h2>Pin antippen</h2>
-                <p>
-                  Jeder Pin zeigt Fakten, Öffnungszeiten und die gute und schlechte Zeit. Die
-                  Suche findet auch „Bockingen“ ohne Umlaut.
-                </p>
-              </div>
+              <Leer
+                title="Noch nichts ausgewählt."
+                text="Tippe einen Pin an. Jeder Pin zeigt Fakten, Öffnungszeiten und die gute und schlechte Zeit. Die Suche findet auch „Bockingen“ ohne Umlaut."
+                symbol="compass"
+                action={
+                  <SekundaerKnopf type="button" onClick={() => selectPlace(filtered[0] ?? WORLD_PINS[0])}>
+                    Ersten Ort öffnen
+                  </SekundaerKnopf>
+                }
+              />
             )}
-          </section>
+          </Karte>
         </aside>
       </div>
 

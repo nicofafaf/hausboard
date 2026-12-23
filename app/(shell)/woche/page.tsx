@@ -147,10 +147,11 @@ export default async function WeekPage({
       ) : null}
 
       {pushCount === 0 ? (
-        <Erfolg
+        <Leer
           title="Kein Push eingerichtet."
           text="Richte Push in den Einstellungen ein, wenn du erinnert werden willst."
           action={<SekundaerKnopf href="/einstellungen">Einstellungen</SekundaerKnopf>}
+          symbol="bell"
         />
       ) : null}
 
@@ -201,7 +202,20 @@ export default async function WeekPage({
               {mealPack ? "Pack festlegen" : "Wochenpack öffnen"}
             </Link>
           </div>
-          <Leer title={mealPack ? "Das Pack liegt bereit." : "Noch kein Pack gezogen."} symbol="box" />
+          <Leer
+            title={mealPack ? "Das Pack liegt bereit." : "Noch kein Essen im Wochenpack."}
+            text={
+              mealPack
+                ? "Leg das Pack fest, dann erscheinen hier die Gerichte für die Woche."
+                : "Zieh ein Wochenpack für diese Woche oder leg die Gerichte selbst fest."
+            }
+            symbol="plate"
+            action={
+              <PrimaerKnopf href="/woche/pack">
+                {mealPack ? "Pack festlegen" : "Wochenpack öffnen"}
+              </PrimaerKnopf>
+            }
+          />
         </Karte>
       )}
 

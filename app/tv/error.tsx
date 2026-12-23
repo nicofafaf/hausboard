@@ -1,0 +1,39 @@
+"use client";
+
+import TvFace from "@/components/tv/TvFace";
+import { Fehler, PrimaerKnopf } from "@/components/ui/hb";
+
+/** TV-Fehlergrenze: dieselbe ruhige Atmosphäre, Text ≥ 28 px, Ziel ≥ 56 px. */
+export default function TvError({
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  const detail =
+    "Die Bühne konnte nicht geladen werden. Prüfe die Verbindung und versuche es nochmal.";
+  return (
+    <main
+      className="tvframe"
+      aria-label="Fehler am TV"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <TvFace topic="buehne" />
+      <div style={{ position: "relative", zIndex: 1, width: "min(100%, 900px)" }}>
+        <Fehler
+          title="Das hat nicht geklappt."
+          text={detail}
+          action={
+            <PrimaerKnopf type="button" onClick={() => reset()}>
+              Nochmal
+            </PrimaerKnopf>
+          }
+        />
+      </div>
+    </main>
+  );
+}

@@ -82,7 +82,15 @@ export default function MuellKarte({
         <div className="muellkarte__empty">
           <Leer
             title={view.configured ? "Keine kommenden Termine." : "Keine Termine gepflegt."}
-            text={canEdit ? undefined : "Nur Admin kann Termine eintragen."}
+            text={
+              view.configured
+                ? canEdit
+                  ? "Für die nächsten Wochen ist nichts eingetragen. Trag einen Termin nach."
+                  : "Für die nächsten Wochen ist nichts eingetragen. Nur ein Admin kann Termine nachtragen."
+                : canEdit
+                  ? "Trag deinen Abfuhrplan ein. Danach erscheinen hier die nächsten Termine."
+                  : "Nur ein Admin kann Termine eintragen."
+            }
             symbol="trash"
             action={canEdit ? <SekundaerKnopf href="/verwalten?tab=muell">Termine nachtragen</SekundaerKnopf> : undefined}
           />

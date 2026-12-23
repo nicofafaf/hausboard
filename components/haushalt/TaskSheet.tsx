@@ -8,7 +8,7 @@ import { completeTaskForPersonAction, type CompleteResult } from "@/lib/haushalt
 import { openSinceLabel } from "@/lib/haushalt/fairness";
 import { SHEET_MS } from "@/lib/haushalt/feel";
 import { playTone } from "@/lib/sound/tones";
-import { Symbolknopf } from "@/components/ui/hb";
+import { Fehler, PrimaerKnopf, Symbolknopf } from "@/components/ui/hb";
 
 export interface SheetPerson {
   id: string;
@@ -66,6 +66,7 @@ export default function TaskSheet({
   const [mounted, setMounted] = useState(false);
   const [closing, setClosing] = useState(false);
   const handled = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
 
   useEffect(() => setMounted(true), []);
@@ -168,7 +169,7 @@ export default function TaskSheet({
           </div>
         </fieldset>
 
-        <form action={action} className="tasksheet__form">
+        <form ref={formRef} action={action} className="tasksheet__form">
           <input type="hidden" name="taskId" value={task.id} />
           <input type="hidden" name="personId" value={personId} />
           <button
@@ -181,9 +182,15 @@ export default function TaskSheet({
         </form>
 
         {state && !state.ok ? (
-          <p className="tasksheet__msg is-bad" role="status">
-            {state.message}
-          </p>
+          <Fehler
+            title="Das hat nicht geklappt."
+            text={state.message}
+            action={
+              <PrimaerKnopf type="button" onClick={() => formRef.current?.requestSubmit()}>
+                Nochmal
+              </PrimaerKnopf>
+            }
+          />
         ) : null}
       </div>
     </div>,

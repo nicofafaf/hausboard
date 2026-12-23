@@ -177,6 +177,14 @@
   gap: var(--ds-space-3);
 }
 
+.tvframe .hb-state__skeleton {
+  gap: 12px;
+}
+
+.tvframe .hb-state__skeleton span {
+  height: 14px;
+}
+
 /* --- Dialog -------------------------------------------------------------- */
 
 .tvframe .hb-dialog {

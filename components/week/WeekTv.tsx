@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Icon } from "@/components/ui/hb";
+import { Icon, Leer, SekundaerKnopf, Symbolknopf } from "@/components/ui/hb";
 import "./woche-tv.css";
 
 export interface WeekTvView {
@@ -207,7 +207,7 @@ export default function WeekTv({ view }: { view: WeekTvView }) {
               <h2 className="wtv__title">Müll diese Woche</h2>
             </div>
             {view.waste.length === 0 ? (
-              <p className="wtv__quiet">Keine Abholung diese Woche.</p>
+              <Leer title="Keine Abholung diese Woche." text="Der Abholplan ist für diese Woche leer." symbol="trash" />
             ) : (
               <ul className="wtv__rows">
                 {view.waste.map((entry) => (
@@ -246,35 +246,36 @@ export default function WeekTv({ view }: { view: WeekTvView }) {
       </section>
 
       <footer className="wtv__foot">
-        <button
+        <SekundaerKnopf
           type="button"
           className="wtv__step"
           onClick={() => setPage((current) => Math.max(0, current - 1))}
           disabled={page === 0}
         >
-          Zurück
-        </button>
+          <Icon name="chevron-left" size={28} /> Zurück
+        </SekundaerKnopf>
         <div className="wtv__dots" aria-label="Seiten">
           {PAGES.map((label, index) => (
-            <button
+            <Symbolknopf
               key={label}
-              type="button"
+              symbol="grid"
+              size="md"
+              label={`Seite ${index + 1}`}
               className={index === page ? "wtv__dot is-active" : "wtv__dot"}
-              aria-label={`Seite ${index + 1}`}
               aria-current={index === page}
               onClick={() => setPage(index)}
             />
           ))}
         </div>
         <p className="wtv__hint">Pfeiltasten wechseln</p>
-        <button
+        <SekundaerKnopf
           type="button"
           className="wtv__step"
           onClick={() => setPage((current) => Math.min(PAGES.length - 1, current + 1))}
           disabled={page === PAGES.length - 1}
         >
-          Weiter
-        </button>
+          Weiter <Icon name="chevron-right" size={28} />
+        </SekundaerKnopf>
       </footer>
     </main>
   );

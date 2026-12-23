@@ -52,8 +52,8 @@ export const GAMES: Record<GameId, GameMeta> = {
     duration: "ca. 6 Minuten",
     players: "ab 2 Spielern",
     cover: {
-      src: "/assets/games/quiz-1280.webp",
-      srcSet: "/assets/games/quiz-640.webp 640w, /assets/games/quiz-1280.webp 1280w",
+      src: "/assets/games/quiz-1280.svg",
+      srcSet: "/assets/games/quiz-640.svg 640w, /assets/games/quiz-1280.svg 1280w",
       alt: "Drei leere Fragekarten mit goldenem Rand auf dunklem Tisch",
     },
   },
@@ -71,8 +71,8 @@ export const GAMES: Record<GameId, GameMeta> = {
     duration: "ca. 4 Minuten",
     players: "ab 2 Spielern",
     cover: {
-      src: "/assets/games/reaktion-1280.webp",
-      srcSet: "/assets/games/reaktion-640.webp 640w, /assets/games/reaktion-1280.webp 1280w",
+      src: "/assets/games/reaktion-1280.svg",
+      srcSet: "/assets/games/reaktion-640.svg 640w, /assets/games/reaktion-1280.svg 1280w",
       alt: "Zwei Hände über einem golden leuchtenden Knopf auf dunklem Tisch",
     },
   },
@@ -90,8 +90,8 @@ export const GAMES: Record<GameId, GameMeta> = {
     duration: "ca. 8 Minuten",
     players: "ab 2 Spielern",
     cover: {
-      src: "/assets/games/werbinich-1280.webp",
-      srcSet: "/assets/games/werbinich-640.webp 640w, /assets/games/werbinich-1280.webp 1280w",
+      src: "/assets/games/werbinich-1280.svg",
+      srcSet: "/assets/games/werbinich-640.svg 640w, /assets/games/werbinich-1280.svg 1280w",
       alt: "Karte mit goldenem Fragezeichen und Notizzetteln im dunklen Raum",
     },
   },
