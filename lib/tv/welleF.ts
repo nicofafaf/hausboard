@@ -100,6 +100,12 @@ export const TV_COLOR_TARGETS: Record<string, TvColorTarget[]> = {
     { key: "yellow", label: "Kopf", selector: ".tvw__head", fallback: ".tvw" },
     { key: "blue", label: "Fuß", selector: ".tvw__foot", fallback: ".tvw__head" },
   ],
+  "/tv/familieparty": [
+    { key: "red", label: "Bühne", selector: ".tvgate__body", fallback: ".tvgate" },
+    { key: "green", label: "Titel", selector: ".tvgate__title", fallback: ".tvgate__body" },
+    { key: "yellow", label: "Hinweis", selector: ".tvgate__text", fallback: ".tvgate__body" },
+    { key: "blue", label: "Start", selector: ".tvgate__action", fallback: ".tvgate__body" },
+  ],
   "/tv/uebersicht": [
     { key: "red", label: "Heute", selector: ".tvu__heute", fallback: ".tvu" },
     { key: "green", label: "Kacheln", selector: ".tvu__kacheln", fallback: ".tvu" },

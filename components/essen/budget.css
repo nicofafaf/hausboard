@@ -53,6 +53,18 @@ body:has(.budgtrev) .bottomnav__item span {
   outline-offset: 3px;
 }
 
+/* Datumsfeld: Ring am Feld, damit er auch in den nativen Segmenten bleibt. */
+.budgt__field:has(input[type="date"]):focus-within {
+  outline: 3px solid #c9a227;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.budgt input[type="date"]:focus,
+.budgt input[type="date"]:focus-visible {
+  outline: none;
+}
+
 .budgt__top {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

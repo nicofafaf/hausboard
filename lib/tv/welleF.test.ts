@@ -24,6 +24,7 @@ const STUFEN = [
   "/tv/haus",
   "/tv/essen",
   "/tv/erinnerung",
+  "/tv/familieparty",
 ];
 
 describe("Welle F: Farbtasten", () => {
