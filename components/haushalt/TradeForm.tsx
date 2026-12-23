@@ -1,5 +1,6 @@
 "use client";
 
+import { SekundaerKnopf } from "@/components/ui/hb";
 import { requestHandoverAction } from "@/lib/haushalt/actions";
 
 /** „Kannst du übernehmen?“ – eine kurze Anfrage an eine andere Person. */
@@ -24,9 +25,9 @@ export default function TradeForm({
         </select>
       </label>
       <input type="hidden" name="taskId" value={taskId} />
-      <button type="submit" className="btn btn--quiet">
+      <SekundaerKnopf type="submit" >
         Anfragen
-      </button>
+      </SekundaerKnopf>
     </form>
   );
 }

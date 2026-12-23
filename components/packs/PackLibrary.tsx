@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -12,6 +11,7 @@ import {
   spieleKlang,
   type RissKlang,
 } from "@/components/familieparty/klang-spiel";
+import { Icon, Karte, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import PackFoil from "./PackFoil";
 import DishCard from "./DishCard";
 import DishSheet from "./DishSheet";
@@ -347,7 +347,7 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
   };
 
   if (!item) {
-    return <p className="packs__empty">Noch keine Gerichte im Katalog.</p>;
+    return <Leer title="Noch keine Gerichte im Katalog." text="Sobald Rezepte da sind, erscheinen die Packs." symbol="box" />;
   }
 
   const done = result ? revealed >= result.cards.length : false;
@@ -356,12 +356,12 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
     <div className={`packs${phase === "karten" ? " has-result" : ""}`} onKeyDown={onKeyDown}>
       <header className="packs__head">
         <div>
-          <p className="packs__eyebrow">Rezept-Kisten</p>
+          <p className="packs__eyebrow"><Icon name="box" size={16} /> Rezept-Kisten</p>
           <h2 className="packs__title">Vier Packs, sieben Karten</h2>
         </div>
-        <Link className="btn btn--quiet" href="/packs/sammlung">
-          Sammlung
-        </Link>
+        <SekundaerKnopf href="/packs/sammlung">
+          <Icon name="book" size={18} /> Sammlung
+        </SekundaerKnopf>
       </header>
 
       <div className="packs__row" role="list" aria-label="Pack-Reihe">
@@ -426,23 +426,25 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
                   : "Sieben Karten liegen bereit."}
           </p>
           {result && phase === "offen" ? (
-            <button type="button" className="btn packs__rip" onClick={() => setPhase("karten")}>
-              Sieben Karten ansehen
-            </button>
+            <PrimaerKnopf type="button" className="packs__rip" onClick={() => setPhase("karten")}>
+              <Icon name="grid" size={18} /> Sieben Karten ansehen
+            </PrimaerKnopf>
           ) : (
-            <button
+            <PrimaerKnopf
               type="button"
-              className="btn packs__rip"
+              className="packs__rip"
               onClick={runOpenButton}
               disabled={phase !== "zu" || busy}
               aria-label={`Pack ${item.name} aufreißen`}
             >
-              Aufreißen
-            </button>
+              <Icon name="box" size={18} /> Aufreißen
+            </PrimaerKnopf>
           )}
           <p className="packs__tv">
-            TV-Code <strong>{sessionCode ?? "····"}</strong> · am TV{" "}
-            <Link href={sessionCode ? `/packs/tv?code=${sessionCode}` : "/packs/tv"}>/packs/tv</Link>
+            <Icon name="tv" size={16} /> TV-Code <strong>{sessionCode ?? "····"}</strong> · am TV{" "}
+            <SekundaerKnopf href={sessionCode ? `/packs/tv?code=${sessionCode}` : "/packs/tv"}>
+              /packs/tv
+            </SekundaerKnopf>
           </p>
           <p className="packs__small">
             Kein Taler, kein Kauf. Zutaten landen in der Einkaufsliste.
@@ -451,7 +453,7 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
       </div>
 
       {result && phase === "karten" ? (
-        <section className={`reveal${done ? " is-done" : ""}`} aria-label="Gezogene Karten">
+        <Karte as="section" className={`reveal${done ? " is-done" : ""}`} aria-label="Gezogene Karten">
           <div className="reveal__head">
             <h3 className="reveal__title">
               {done ? "Alle sieben Karten" : `Karte ${revealed + 1} von 7`}
@@ -511,20 +513,20 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
                     : ""}
                 </p>
                 <div className="reveal__actions">
-                  <button type="button" className="btn" onClick={reset}>
-                    Noch ein Pack
-                  </button>
-                  <Link className="btn btn--quiet" href="/packs/sammlung">
-                    Zur Sammlung
-                  </Link>
-                  <Link className="btn btn--quiet" href="/einkauf">
-                    Einkaufsliste
-                  </Link>
+                  <PrimaerKnopf type="button" onClick={reset}>
+                    <Icon name="refresh" size={18} /> Noch ein Pack
+                  </PrimaerKnopf>
+                  <SekundaerKnopf href="/packs/sammlung">
+                    <Icon name="book" size={18} /> Zur Sammlung
+                  </SekundaerKnopf>
+                  <SekundaerKnopf href="/einkauf">
+                    <Icon name="list" size={18} /> Einkaufsliste
+                  </SekundaerKnopf>
                 </div>
               </div>
             </>
           )}
-        </section>
+        </Karte>
       ) : null}
 
       <div className="packs__tiers" aria-hidden>

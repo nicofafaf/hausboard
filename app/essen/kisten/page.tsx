@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import EssenShell from "@/components/essen/EssenShell";
 import KistenRegal from "@/components/essen/KistenRegal";
+import { Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { startOfIsoWeek, todayKey, weekKeyOf } from "@/lib/date";
 import { loadShelf } from "@/lib/wochenpack/shelf";
 
@@ -26,31 +26,37 @@ export default async function KistenPage() {
       }
       week={weekKey.split("-W")[1]}
       back={{ href: "/essen" }}
-      action={<Link href="/essen">Essen</Link>}
+      action={
+        <SekundaerKnopf href="/essen">
+          <Icon name="plate" size={18} /> Essen
+        </SekundaerKnopf>
+      }
     >
-      <section className="ess__note" aria-labelledby="kistenstaffel-teaser">
+      <Karte as="section" aria-labelledby="kistenstaffel-teaser">
         <p className="ess__kicker">Kistenstaffel</p>
         <h2 className="ess__blocktitle" id="kistenstaffel-teaser">
-          Sieben Kisten von Nachttisch bis Mythic.
+          <Icon name="chest" size={22} /> Sieben Kisten von Nachttisch bis Mythic.
         </h2>
         <p>
           Jede Kiste hat ihr eigenes Material, ihren Klang und ihren Zug. Die Chancen stehen offen auf der Karte.
           Die Mythic-Kiste öffnet sich nur mit einem Mythic-Schlüssel aus einer echten Wochenleistung.
         </p>
-        <Link className="ess__action" href="/essen/kisten/staffel">
-          Kistenstaffel öffnen
-        </Link>
-      </section>
+        <PrimaerKnopf href="/essen/kisten/staffel">
+          <Icon name="play" size={18} /> Kistenstaffel öffnen
+        </PrimaerKnopf>
+      </Karte>
       <KistenRegal boxes={boxes} balance={balance} freeSlots={freeSlots} />
       {hasPack ? (
-        <section className="ess__note">
-          <h2 className="ess__blocktitle">So ziehen die Kisten</h2>
+        <Karte as="section">
+          <h2 className="ess__blocktitle">
+            <Icon name="info" size={22} /> So ziehen die Kisten
+          </h2>
           <p>
             Jede Kiste zeigt ihre fünf Stufen mit Anteil. Züge verfallen Sonntag um 23:59 und bleiben danach im
             Rückblick. Taler werden ausgegeben, nie gesetzt; Züge gibt es nicht nachzukaufen.
           </p>
           <p className="ess__quiet">Woche ab {startsOn.slice(8, 10)}.{startsOn.slice(5, 7)}.</p>
-        </section>
+        </Karte>
       ) : null}
     </EssenShell>
   );

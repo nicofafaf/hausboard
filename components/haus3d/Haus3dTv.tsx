@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "@/components/ui/hb";
 import type { Haus3dDevice, Haus3dRoom, Haus3dView } from "@/lib/haus3d/model";
 import {
   deviceStatusLine,
@@ -179,7 +180,7 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
     <section className="h3tv" aria-label="Haus in 3D">
       <header className="h3tv__head">
         <div className="h3tv__headline">
-          <p className="h3tv__kicker">Haus 3D</p>
+          <p className="h3tv__kicker"><Icon name="house3d" size={26} variant="filled" /> Haus 3D</p>
           <h1 className="h3tv__title">
             {floor.label} · {floor.name}
           </h1>

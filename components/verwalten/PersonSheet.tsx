@@ -1,5 +1,6 @@
 "use client";
 
+import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { useState, useTransition, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -130,9 +131,9 @@ export default function PersonSheet({
                 </p>
               ) : null}
 
-              <button type="submit" className="vwbtn vwbtn--primary" disabled={pending}>
+              <PrimaerKnopf type="submit"  disabled={pending}>
                 Speichern
-              </button>
+              </PrimaerKnopf>
             </form>
           ) : (
             <div className="vwsheet__new">
@@ -147,32 +148,32 @@ export default function PersonSheet({
                   <p className="vwsheet__note">
                     Wirklich löschen? Punkte und Verlauf bleiben stehen.
                   </p>
-                  <button
+                  <SekundaerKnopf
                     type="button"
-                    className="vwbtn vwbtn--danger"
+                    
                     onClick={remove}
                     disabled={pending}
                   >
                     Ja, löschen
-                  </button>
-                  <button
+                  </SekundaerKnopf>
+                  <SekundaerKnopf
                     type="button"
-                    className="vwbtn"
+                    
                     onClick={() => setConfirming(false)}
                     disabled={pending}
                   >
                     Abbrechen
-                  </button>
+                  </SekundaerKnopf>
                 </div>
               ) : (
-                <button
+                <SekundaerKnopf
                   type="button"
-                  className="vwbtn vwbtn--danger"
+                  
                   onClick={() => setConfirming(true)}
                   disabled={pending}
                 >
                   Löschen
-                </button>
+                </SekundaerKnopf>
               )}
             </div>
           ) : null}

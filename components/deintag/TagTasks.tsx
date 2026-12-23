@@ -1,5 +1,7 @@
 "use client";
 
+import { Aufgabenzeile, Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { completeDeinTagTaskAction } from "@/lib/deintag/actions";
@@ -8,14 +10,6 @@ import type { DeinTagTask } from "@/lib/deintag/tag";
 const VISIBLE_TASKS = 3;
 const FEEDBACK_MS = 900;
 const sleep = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
-
-function CheckMark() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M5 12.5l4.5 4.5L19 7" />
-    </svg>
-  );
-}
 
 function pointsText(points: number): string {
   return points > 0 ? `${points} ${points === 1 ? "Punkt" : "Punkte"}` : "0 Punkte";
@@ -124,14 +118,13 @@ export default function TagTasks({
                 disabled={!canWork || busy || isHeld}
                 onClick={() => setSelectedId(task.id)}
               >
-                <span className="tagrow__box" aria-hidden>
-                  {isHeld ? <CheckMark /> : null}
-                </span>
-                <span className="tagrow__title">
-                  {task.title}
-                  {task.overdue ? <span className="tagrow__overdue">überfällig</span> : null}
-                </span>
-                <span className="tagrow__points">{pointsText(task.points)}</span>
+                <Aufgabenzeile
+                  title={task.title}
+                  meta={task.overdue ? "überfällig" : pointsText(task.points)}
+                  status={isHeld ? "erledigt" : task.overdue ? "ueberfaellig" : "offen"}
+                  points={task.points}
+                  action={isHeld ? <Icon name="check" size={18} variant="filled" /> : active ? <Icon name="chevron-right" size={18} /> : undefined}
+                />
               </button>
             </li>
           );
@@ -145,14 +138,15 @@ export default function TagTasks({
 
       {hiddenCount > 0 ? (
         <div className="tagpage__more">
-          <button
+          <SekundaerKnopf
             type="button"
             className="tagpage__moresum"
             aria-expanded={expanded}
             onClick={() => setExpanded((open) => !open)}
           >
+            <Icon name={expanded ? "chevron-left" : "chevron-right"} size={18} />
             {expanded ? "Weniger zeigen" : `Alle ${displayed.length} Aufgaben zeigen`}
-          </button>
+          </SekundaerKnopf>
           {expanded ? (
             <p className="tagpage__morehint">
               Tippe eine Zeile an, um sie unten rechts abzuhaken.
@@ -169,17 +163,18 @@ export default function TagTasks({
 
       <div className="tagdone">
         {selected && canWork ? (
-          <button
+          <PrimaerKnopf
             type="button"
             className="tagdone__btn"
             disabled={busy}
             onClick={() => void complete()}
           >
+            <Icon name="check" size={22} />
             <span className="tagdone__label">{busy ? "Wird erledigt…" : "Erledigt"}</span>
             <span className="tagdone__sub">
               {busy ? "einen Moment" : `+${pointsText(selected.points)}`}
             </span>
-          </button>
+          </PrimaerKnopf>
         ) : (
           <div className="tagdone__rest" role="status">
             <span>Fertig für heute</span>

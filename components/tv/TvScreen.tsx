@@ -636,7 +636,7 @@ export default function TvScreen({
           </div>
         </div>
         <p className="tv-remote" aria-hidden="true">
-          ◀ ▶ Etage · OK Pause
+          <Icon name="chevron-left" size={20} /> <Icon name="chevron-right" size={20} /> Etage · OK Pause
         </p>
         <div className="tv-points">
           {points.map((row) => (

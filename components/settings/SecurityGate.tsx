@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Fehler, Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import "./securityGate.css";
 
 /**
@@ -71,15 +72,11 @@ export default function SecurityGate({
                 autoFocus={!compact}
               />
             </label>
-            <button type="submit" className="btn" disabled={busy || phrase.length < 12}>
+            <PrimaerKnopf type="submit" disabled={busy || phrase.length < 12}>
               {busy ? "Prüfen …" : "Freigeben"}
-            </button>
+            </PrimaerKnopf>
           </form>
-          {error ? (
-            <p className="security-gate__error" role="alert">
-              {error}
-            </p>
-          ) : null}
+          {error ? <Fehler title="Sicherheitswort nicht angenommen." text={error} /> : null}
         </>
       ) : (
         <>
@@ -87,9 +84,9 @@ export default function SecurityGate({
             Für Admin-Aktionen fehlt noch ein Sicherheitswort. Setze es zuerst unter
             Einstellungen → Personen → Dein Zugang.
           </p>
-          <Link className="btn" href="/einstellungen">
-            Zu den Einstellungen
-          </Link>
+          <PrimaerKnopf href="/einstellungen">
+            <Icon name="settings" size={18} /> Zu den Einstellungen
+          </PrimaerKnopf>
         </>
       )}
     </div>
@@ -100,9 +97,9 @@ export default function SecurityGate({
   return (
     <div className="security-gate__backdrop" role="dialog" aria-modal="true" aria-labelledby="security-gate-title">
       {body}
-      <Link className="security-gate__back" href="/einstellungen">
+      <SekundaerKnopf href="/einstellungen" className="security-gate__back">
         Zurück zu den Einstellungen
-      </Link>
+      </SekundaerKnopf>
     </div>
   );
 }

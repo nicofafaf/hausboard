@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import FamiliePartySpectator from "@/components/familieparty/FamiliePartySpectator";
 import { getViewer } from "@/lib/auth";
@@ -6,6 +5,7 @@ import { joinFamiliePartySpectatorAction } from "@/lib/gameActions";
 import { publicRoom } from "@/lib/games/engine";
 import { getRoom } from "@/lib/games/runtime";
 import { creditPartyTaler } from "@/lib/familieparty/taler";
+import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 export const dynamic = "force-dynamic";
 
@@ -43,9 +43,9 @@ export default async function FamiliePartySpectatorPage({
           <p className="eyebrow">FamilieParty</p>
           <h1 className="hero__title">Du spielst mit</h1>
           <p className="hero__meta">Diese Ansicht ist für Zuschauer ohne eigenen Platz am Brett.</p>
-          <Link className="btn" href={`/spiele/familieparty/${room.code}`}>
+          <PrimaerKnopf href={`/spiele/familieparty/${room.code}`}>
             Zur Spielansicht
-          </Link>
+          </PrimaerKnopf>
         </section>
       </main>
     );
@@ -68,14 +68,14 @@ export default async function FamiliePartySpectatorPage({
             <span>Name am TV</span>
             <input name="name" maxLength={20} defaultValue="Zuschauer" aria-label="Name am TV" />
           </label>
-          <button type="submit" className="btn">
+          <PrimaerKnopf type="submit">
             Als Zuschauer beitreten
-          </button>
+          </PrimaerKnopf>
         </form>
         <p>
-          <Link className="btn btn--quiet" href={`/spiele/familieparty/${room.code}/tv`}>
+          <SekundaerKnopf href={`/spiele/familieparty/${room.code}/tv`}>
             Nur die TV-Bühne öffnen
-          </Link>
+          </SekundaerKnopf>
         </p>
       </main>
     );

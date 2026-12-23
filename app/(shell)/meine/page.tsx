@@ -1,3 +1,4 @@
+import { Icon, Karte, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import TaskCard from "@/components/TaskCard";
@@ -71,24 +72,20 @@ export default async function MyTasksPage() {
     >
       <section className="hero">
         <p className="eyebrow">Meine Aufgaben</p>
-        <h1 className="hero__title">
-          {view.openCount === 0 ? "Alles ruhig" : `${view.openCount} offen`}
-        </h1>
+        <h1 className="hero__title"><Icon name="user" size={28} /> {view.openCount === 0 ? "Alles ruhig" : `${view.openCount} offen`}</h1>
         <p className="hero__meta">
           {view.doneToday > 0 ? `${view.doneToday} heute erledigt` : "Heute noch nichts erledigt"}
           {jokers > 0 ? ` · ${jokers === 1 ? "1 Joker" : `${jokers} Joker`}` : ""}
         </p>
         {pending.length > 0 ? (
-          <Link className="review__label" href="/bestaetigen">
-            {pending.length === 1 ? "1 bestätigen" : `${pending.length} bestätigen`}
-          </Link>
+          <Link className="review__label" href="/bestaetigen"><Icon name="check" size={14} variant="small" /> {pending.length === 1 ? "1 bestätigen" : `${pending.length} bestätigen`}</Link>
         ) : null}
       </section>
 
       {handovers.length > 0 ? (
-        <section className="panel">
+        <Karte as="section">
           <div className="review__head">
-            <h2 className="panel__title">Anfragen an dich</h2>
+            <h2 className="panel__title"><Icon name="bell" size={20} /> Anfragen an dich</h2>
             <span className="review__label">{handovers.length}</span>
           </div>
           <ul className="confirm-list">
@@ -99,28 +96,28 @@ export default async function MyTasksPage() {
                   <form action={answerHandoverAction} className="inline">
                     <input type="hidden" name="handoverId" value={handover.id} />
                     <input type="hidden" name="answer" value="accept" />
-                    <button type="submit" className="btn">
+                    <PrimaerKnopf type="submit">
                       Übernehmen
-                    </button>
+                    </PrimaerKnopf>
                   </form>
                   <form action={answerHandoverAction} className="inline">
                     <input type="hidden" name="handoverId" value={handover.id} />
                     <input type="hidden" name="answer" value="decline" />
-                    <button type="submit" className="btn btn--quiet">
+                    <SekundaerKnopf type="submit">
                       Nein
-                    </button>
+                    </SekundaerKnopf>
                   </form>
                 </div>
               </li>
             ))}
           </ul>
-        </section>
+        </Karte>
       ) : null}
 
       {sections.map((section) => (
-        <section key={section.key} className="panel">
+        <Karte as="section" key={section.key}>
           <div className="review__head">
-            <h2 className="panel__title">{section.title}</h2>
+            <h2 className="panel__title"><Icon name={section.key === "overdue" ? "warn" : section.key === "waiting" ? "clock" : "check"} size={20} /> {section.title}</h2>
             <span className="review__label">{section.tasks.length}</span>
           </div>
           <div className="cards">
@@ -137,14 +134,14 @@ export default async function MyTasksPage() {
               />
             ))}
           </div>
-        </section>
+        </Karte>
       ))}
 
       {view.openCount === 0 && sections.length === 0 ? (
-        <p className="empty">Nichts offen. Schön.</p>
+        <Leer title="Nichts offen." text="Schön." symbol="check" />
       ) : null}
 
-      <details className="panel waste-more">
+      <details className="hb-card waste-more">
         <summary>{paused ? `Abwesend: ${ABSENCE_LABEL[pause?.kind ?? "AWAY"] ?? "unterwegs"}` : "Abwesenheit eintragen"}</summary>
         {paused ? (
           <form action={endAbsenceAction} className="absence">
@@ -152,9 +149,9 @@ export default async function MyTasksPage() {
             <p className="panel__meta">
               Deine gemeinsamen Aufgaben sind freigegeben. Privates bleibt liegen.
             </p>
-            <button type="submit" className="btn btn--quiet">
+            <SekundaerKnopf type="submit">
               Wieder da
-            </button>
+            </SekundaerKnopf>
           </form>
         ) : (
           <form action={setAbsenceAction} className="absence">
@@ -175,9 +172,9 @@ export default async function MyTasksPage() {
               <span>Bis</span>
               <input type="date" name="to" className="shop__input" />
             </label>
-            <button type="submit" className="btn">
+            <PrimaerKnopf type="submit">
               Eintragen
-            </button>
+            </PrimaerKnopf>
           </form>
         )}
       </details>

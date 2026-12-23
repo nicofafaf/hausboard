@@ -5,7 +5,7 @@ import Link from "next/link";
 import PackReel from "@/components/wochenpack/PackReel";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
-import { Icon } from "@/components/ui/hb";
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import {
   CHEST_BY_ID,
   KISTEN_ORDER,
@@ -532,9 +532,8 @@ export default function KistenStaffelTv({
 
       {phase === "result" && draw ? (
         <KistenResult key={draw.id} draw={draw} variant="tv">
-          <button
-            type="button"
-            className="kk-btn kk-btn--primary kk-btn--tv"
+          <PrimaerKnopf
+            className="kk-btn kk-btn--tv"
             disabled={busy || !canOpenChest(draw.chestId, overview.balance, overview.freeAlltagUsed, keys.available)}
             onClick={() => void startDraw(draw.chestId)}
           >
@@ -546,20 +545,19 @@ export default function KistenStaffelTv({
               if (overview.balance < again) return "Zu wenig Taler";
               return again === 0 ? "Nochmal · Gratis" : `Nochmal · ${again} Taler`;
             })()}
-          </button>
-          <button
-            type="button"
-            className="kk-btn kk-btn--quiet kk-btn--tv"
+          </PrimaerKnopf>
+          <SekundaerKnopf
+            className="kk-btn kk-btn--tv"
             onClick={() => {
               setError(null);
               setPhase("choose");
             }}
           >
             Kiste wählen
-          </button>
-          <Link className="kk-btn kk-btn--quiet kk-btn--tv" href="/tv/chronik">
+          </SekundaerKnopf>
+          <SekundaerKnopf className="kk-btn kk-btn--tv" href="/tv/chronik">
             Hauschronik
-          </Link>
+          </SekundaerKnopf>
         </KistenResult>
       ) : null}
     </main>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import DetailPage from "@/components/shell/DetailPage";
+import { Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import Welcome from "@/components/ui/Welcome";
 import { createGameAction } from "@/lib/gameActions";
 import { getViewer } from "@/lib/auth";
@@ -46,21 +47,21 @@ export default async function GameInfoPage({
             Gäste können mitspielen, aber keine Runde eröffnen. Frag nach dem Raumcode am TV.
           </p>
         ) : game === "familieparty" ? (
-          <Link className="btn" href="/familieparty">
-            Modus und Dauer wählen
-          </Link>
+          <PrimaerKnopf href="/familieparty">
+            <Icon name="gamepad" size={18} /> Modus und Dauer wählen
+          </PrimaerKnopf>
         ) : (
           <form action={createGameAction}>
             <input type="hidden" name="game" value={game} />
-            <button type="submit" className="btn">
-              Runde eröffnen
-            </button>
+            <PrimaerKnopf type="submit">
+              <Icon name="play" size={18} /> Runde eröffnen
+            </PrimaerKnopf>
           </form>
         )}
       </div>
 
-      <section className="panel">
-        <h2 className="panel__title">Ablauf</h2>
+      <Karte as="section">
+        <h2 className="panel__title"><Icon name="list" size={20} /> Ablauf</h2>
         <ol className="gameflow">
           <li>Eine Person eröffnet die Runde am Handy.</li>
           <li>Der Raumcode steht am TV, alle anderen öffnen ihn am Handy.</li>
@@ -72,7 +73,7 @@ export default async function GameInfoPage({
             <li key={rule}>{rule}</li>
           ))}
         </ul>
-      </section>
+      </Karte>
     </DetailPage>
   );
 }

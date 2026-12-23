@@ -1,6 +1,6 @@
 import Link from "next/link";
 import WeltTv from "@/components/welt/WeltTv";
-import { Icon } from "@/components/ui/hb/Icon";
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { getViewer } from "@/lib/auth";
 import { publicWelt } from "@/lib/spielewelt/engine";
 import { getWeltRoom } from "@/lib/spielewelt/runtime";
@@ -53,9 +53,9 @@ export default async function WeltPage({
 
         {viewer === null ? (
           <p className="welt-hint">
-            <Link className="welt-link" href="/">
-              Anmelden
-            </Link>{" "}
+            <SekundaerKnopf href="/" className="welt-link">
+          Anmelden
+        </SekundaerKnopf>{" "}
             – oder als Gast anmelden.
           </p>
         ) : guest ? (
@@ -64,18 +64,18 @@ export default async function WeltPage({
           </p>
         ) : (
           <form action={weltOpenAction}>
-            <button type="submit" className="welt-btn welt-btn--go">
+            <PrimaerKnopf type="submit" className="welt-btn welt-btn--go">
               Bühne öffnen
-            </button>
+            </PrimaerKnopf>
           </form>
         )}
 
         <p className="welt-hint">
           Mitspielen am Handy: <strong>/spiele/welt/beitreten</strong>
         </p>
-        <Link className="welt-link" href="/bereich/spiele">
+        <SekundaerKnopf href="/bereich/spiele" className="welt-link">
           Spiele-Hub
-        </Link>
+        </SekundaerKnopf>
       </section>
     </main>
   );

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import WeltPad from "@/components/welt/WeltPad";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
@@ -11,6 +10,7 @@ import {
   visitWeltPlayer,
 } from "@/lib/spielewelt/runtime";
 import { readWeltResume } from "@/lib/spielewelt/resume";
+import { PrimaerKnopf } from "@/components/ui/hb";
 
 export const dynamic = "force-dynamic";
 
@@ -40,9 +40,9 @@ export default async function WeltControllerPage({
             Aktivität.
           </p>
         </section>
-        <Link className="btn" href="/spiele/welt/beitreten">
+        <PrimaerKnopf href="/spiele/welt/beitreten">
           Neuen Code eingeben
-        </Link>
+        </PrimaerKnopf>
       </div>
     );
   }
@@ -87,9 +87,9 @@ export default async function WeltControllerPage({
             eine neue Runde.
           </p>
         </section>
-        <Link className="btn" href="/spiele/welt/beitreten">
+        <PrimaerKnopf href="/spiele/welt/beitreten">
           Mit Code beitreten
-        </Link>
+        </PrimaerKnopf>
       </div>
     );
   }

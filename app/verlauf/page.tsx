@@ -1,3 +1,4 @@
+import { Icon, Karte, Leer, SekundaerKnopf } from "@/components/ui/hb";
 import HistoryFilters from "@/components/HistoryFilters";
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
@@ -77,7 +78,7 @@ export default async function HistoryPage({
       action={<Link href="/woche">Woche</Link>}
     >
       <header className="verlauf__head">
-        <h1 className="verlauf__title">Wer hat was erledigt</h1>
+        <h1 className="verlauf__title"><Icon name="book" size={28} /> Wer hat was erledigt</h1>
         <p className="verlauf__meta">
           {completionsLabel(view.totalCount)} · {pointsLabel(view.totalPoints)} ·{" "}
           {view.periodLabel}
@@ -89,10 +90,10 @@ export default async function HistoryPage({
       </div>
 
       {parties.length > 0 ? (
-        <section className="verlauf__parties" aria-label="FamilieParty">
+        <Karte as="section" aria-label="FamilieParty">
           <div className="verlauf__parties-head">
-            <h2>FamilieParty</h2>
-            <a href="/familieparty">Zur Partie</a>
+            <h2><Icon name="trophy" size={20} /> FamilieParty</h2>
+            <SekundaerKnopf href="/familieparty">Zur Partie</SekundaerKnopf>
           </div>
           <ul>
             {parties.map((party) => (
@@ -111,14 +112,14 @@ export default async function HistoryPage({
               </li>
             ))}
           </ul>
-        </section>
+        </Karte>
       ) : null}
 
       {finishedDuels.length > 0 ? (
-        <section className="verlauf__duels" aria-label="Koch-Duelle">
+        <Karte as="section" aria-label="Koch-Duelle">
           <div className="verlauf__duels-head">
-            <h2>Koch-Duelle</h2>
-            <a href="/essen/duell">Zum Duell</a>
+            <h2><Icon name="plate" size={20} /> Koch-Duelle</h2>
+            <SekundaerKnopf href="/essen/duell">Zum Duell</SekundaerKnopf>
           </div>
           <ul>
             {finishedDuels.map((duel) => (
@@ -147,11 +148,11 @@ export default async function HistoryPage({
               </li>
             ))}
           </ul>
-        </section>
+        </Karte>
       ) : null}
 
       {view.days.length === 0 && finishedDuels.length === 0 && parties.length === 0 ? (
-        <p className="verlauf__empty">Keine Erledigungen in diesem Zeitraum.</p>
+        <Leer title="Keine Erledigungen in diesem Zeitraum." symbol="clock" />
       ) : view.days.length === 0 ? null : (
         <ol className="verlauf__days">
           {view.days.map((day) => (
@@ -173,9 +174,9 @@ export default async function HistoryPage({
                       {row.canUndo ? (
                         <form action={undoCompletionByIdAction} className="verlauf__undo">
                           <input type="hidden" name="completionId" value={row.id} />
-                          <button type="submit" className="verlauf__undo-btn">
-                            Rückgängig
-                          </button>
+                          <SekundaerKnopf type="submit" className="verlauf__undo-btn">
+                            <Icon name="refresh" size={16} /> Rückgängig
+                          </SekundaerKnopf>
                         </form>
                       ) : null}
                     </div>

@@ -1,6 +1,7 @@
 import { forbidden, notFound } from "next/navigation";
 import DetailPage from "@/components/shell/DetailPage";
 import TaskCard from "@/components/TaskCard";
+import { Icon, Karte, Leer } from "@/components/ui/hb";
 import { requirePerson } from "@/lib/auth";
 import { canGuestSeeFloor, canSeeTasks } from "@/lib/access";
 import { todayKey } from "@/lib/date";
@@ -57,35 +58,36 @@ export default async function RoomPage({
   return (
     <DetailPage
       title={room.name}
+      icon="home"
       context={<p className="stage__day">{floorLabel(room.floor)}</p>}
       nav={navFor(viewer.role)}
       activeHref="/haus"
       back={{ href: "/haus", label: "Räume" }}
     >
       <div className="room-head">
-        <h1 className="hero__title">{room.name}</h1>
+        <h1 className="hero__title"><Icon name="home" size={28} /> {room.name}</h1>
         <p className="room-head__stats">
           {stats.length > 0 ? stats.join(" · ") : "gerade nichts offen"}
         </p>
       </div>
 
-      <section className="panel">
+      <Karte as="section">
         <header className="review__head">
-          <h2 className="panel__title">Aufgaben</h2>
+          <h2 className="panel__title"><Icon name="list" size={20} /> Aufgaben</h2>
           <span className="review__label">
             {data.tasks.length === 1 ? "1 Aufgabe" : `${data.tasks.length} Aufgaben`}
           </span>
         </header>
 
         {!room.tasksVisible ? (
-          <p className="notice">
-            Privater Bereich: Aufgaben sehen nur{" "}
+          <p className="room-tasks__hint">
+            <Icon name="info" size={18} /> Privater Bereich: Aufgaben sehen nur{" "}
             {room.owners.length > 0 ? room.owners.join(" und ") : "die zugeordneten Personen"}.
           </p>
         ) : data.tasks.length === 0 ? (
-          <p className="empty">In diesem Bereich ist gerade nichts hinterlegt.</p>
+          <Leer title="Nichts hinterlegt." text="In diesem Bereich ist gerade nichts offen." symbol="list" />
         ) : (
-          <div className="cards">
+          <div className="room-tasks">
             {data.tasks.map((task) => (
               <TaskCard
                 key={task.id}
@@ -99,7 +101,7 @@ export default async function RoomPage({
             ))}
           </div>
         )}
-      </section>
+      </Karte>
     </DetailPage>
   );
 }

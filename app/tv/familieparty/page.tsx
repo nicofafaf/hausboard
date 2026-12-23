@@ -1,5 +1,6 @@
-import Link from "next/link";
-import { Icon } from "@/components/ui/hb";
+import { Icon, PrimaerKnopf } from "@/components/ui/hb";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
 import { runningRooms } from "@/lib/games/runtime";
 import { requireTvPage } from "@/lib/auth";
 import "./familieparty-tv.css";
@@ -12,10 +13,12 @@ export default async function TvFamiliePartyPage() {
   const running = runningRooms(Date.now(), "familieparty")[0] ?? null;
 
   return (
-    <main className="tvgate" aria-label="FamilieParty am TV">
-      <header className="tvgate__head">
+    <main className="tvgate tvframe" aria-label="FamilieParty am TV">
+      <TvFace topic="spiele" />
+      <header className="tvgate__head tvframe__head">
         <p className="tvgate__mark">FamilieParty</p>
         <p className="tvgate__hint">HausBoard</p>
+        <TvClock />
       </header>
       <section className="tvgate__body">
         <p className="tvgate__kicker">
@@ -29,12 +32,13 @@ export default async function TvFamiliePartyPage() {
             ? "Die Runde läuft. Öffnet die Bühne auf diesem Fernseher."
             : "Öffnet FamilieParty auf dem Handy. Die Runde erscheint hier, sobald sie läuft."}
         </p>
-        <Link
+        <PrimaerKnopf
           className="tvgate__action"
           href={running ? `/familieparty/spiel/tv?code=${running.code}` : "/familieparty"}
         >
+          <Icon name={running ? "play" : "gamepad"} size={28} variant="filled" />
           {running ? "Bühne öffnen" : "FamilieParty öffnen"}
-        </Link>
+        </PrimaerKnopf>
       </section>
       <footer className="tvgate__foot">FamilieParty · TV</footer>
     </main>

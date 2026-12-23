@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Icon, PrimaerKnopf } from "@/components/ui/hb";
 
 /** Kalender-Adresse kopieren, kein nackter Link. */
 export default function FeedAddress({ token }: { token: string }) {
@@ -27,14 +28,9 @@ export default function FeedAddress({ token }: { token: string }) {
   return (
     <div className="feedaddress">
       <p className="feedaddress__label">Kalender-Link</p>
-      <button
-        type="button"
-        className="btn"
-        onClick={copy}
-        aria-label="Kalender-Link kopieren"
-      >
-        {copied ? "Kopiert" : "Kopieren"}
-      </button>
+      <PrimaerKnopf type="button" onClick={copy} aria-label="Kalender-Link kopieren">
+        <Icon name={copied ? "check" : "link"} size={18} /> {copied ? "Kopiert" : "Kopieren"}
+      </PrimaerKnopf>
     </div>
   );
 }

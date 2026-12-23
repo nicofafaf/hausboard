@@ -1,5 +1,6 @@
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
+import { Icon, SekundaerKnopf } from "@/components/ui/hb";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
 import { familyMinigameTitle } from "@/lib/familieparty/minigames/framework";
@@ -22,13 +23,14 @@ export default async function SoloLibraryPage() {
   return (
     <DetailPage
       title="Einzelspiel"
+      icon="gamepad"
       nav={AREA_NAV}
       activeHref="/bereich/spiele"
       back={{ href: "/bereich/spiele", label: "Spiele" }}
     >
       <section className="hero">
         <p className="eyebrow">Bibliothek</p>
-        <h1 className="hero__title">Einzelspiel</h1>
+        <h1 className="hero__title"><Icon name="gamepad" size={28} /> Einzelspiel</h1>
       </section>
 
       <div className="solo-library">
@@ -49,9 +51,9 @@ export default async function SoloLibraryPage() {
       </div>
 
       <p className="solo-library__tv">
-        <Link className="btn btn--quiet" href="/familieparty">
-          Übung am TV
-        </Link>
+        <SekundaerKnopf href="/familieparty">
+          <Icon name="tv" size={18} /> Übung am TV
+        </SekundaerKnopf>
       </p>
     </DetailPage>
   );

@@ -1,3 +1,4 @@
+import { Icon, Karte, Leer } from "@/components/ui/hb";
 import DetailPage from "@/components/shell/DetailPage";
 import { requireHouseholdPage } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
@@ -122,18 +123,18 @@ export default async function MyHistoryPage() {
       back={{ href: "/heute", label: "Heute" }}
     >
       <header className="myverlauf__head">
-        <h1 className="myverlauf__title">Was ich gemacht habe</h1>
+        <h1 className="myverlauf__title"><Icon name="book" size={28} /> Was ich gemacht habe</h1>
         <p className="myverlauf__count">{timeline.length} Einträge</p>
       </header>
 
       {timeline.length === 0 ? (
-        <p className="empty">Noch nichts.</p>
+        <Leer title="Noch nichts." text="Was du erledigst, erscheint hier." symbol="book" />
       ) : (
-        <ol className="myverlauf__list">
+        <Karte as="section"><ol className="myverlauf__list">
           {timeline.map((event) => (
             <li key={event.id} className="myverlauf__row">
               <span className={`myverlauf__kind myverlauf__kind--${event.kind}`}>
-                {OWN_KIND_LABEL[event.kind]}
+                <Icon name={event.kind === "box" ? "box" : event.kind === "duel" ? "plate" : event.kind === "confirm" ? "check" : "book"} size={14} variant="small" /> {OWN_KIND_LABEL[event.kind]}
               </span>
               <span className="myverlauf__main">
                 <strong>{event.title}</strong>
@@ -145,7 +146,7 @@ export default async function MyHistoryPage() {
               </span>
             </li>
           ))}
-        </ol>
+        </ol></Karte>
       )}
     </DetailPage>
   );

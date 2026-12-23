@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { planWeekPackDayAction } from "@/lib/wochenpack/actions";
+import { Icon } from "@/components/ui/hb";
 
 export interface BandDay {
   index: number;
@@ -79,7 +80,7 @@ export default function EssenWeekBand({
   return (
     <section className="essband" aria-label="Woche Mo bis So">
       <div className="essband__head">
-        <h2 className="essband__title">Tagesband</h2>
+        <h2 className="essband__title"><Icon name="week" size={22} /> Tagesband</h2>
         {notice ?? note ?? (editable ? "Tag antippen, zweiten Tag antippen oder Karte ziehen." : null) ? (
           <p className="essband__hint">
             {notice ?? note ?? "Tag antippen, zweiten Tag antippen oder Karte ziehen."}

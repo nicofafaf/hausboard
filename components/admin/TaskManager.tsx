@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -275,26 +276,26 @@ export default function TaskManager({
   };
 
   return (
-    <section className="panel manage">
-      {compactAreas ? null : <h2 className="panel__title">Aufgaben &amp; Bereiche</h2>}
+    <Karte as="section" className="manage">
+      {compactAreas ? null : <h2 className="panel__title"><Icon name="list" size={20} /> Aufgaben &amp; Bereiche</h2>}
 
       {notice ? (
         <div className={notice.tone === "ok" ? "admin__notice" : "admin__notice admin__notice--bad"}>
           <p className="admin__notice-text">{notice.text}</p>
-          <button type="button" className="btn btn--quiet" onClick={() => setNotice(null)}>
+          <SekundaerKnopf type="button"  onClick={() => setNotice(null)}>
             Schließen
-          </button>
+          </SekundaerKnopf>
         </div>
       ) : null}
 
       <div className="manage__actions">
-        <button type="button" className="btn" onClick={openNewTask} disabled={pending || areas.length === 0}>
+        <PrimaerKnopf type="button"  onClick={openNewTask} disabled={pending || areas.length === 0}>
           + Aufgabe
-        </button>
+        </PrimaerKnopf>
         {compactAreas ? null : (
-          <button type="button" className="btn btn--quiet" onClick={openNewArea} disabled={pending}>
+          <SekundaerKnopf type="button"  onClick={openNewArea} disabled={pending}>
             + Bereich
-          </button>
+          </SekundaerKnopf>
         )}
       </div>
 
@@ -439,23 +440,23 @@ export default function TaskManager({
           ) : null}
 
           {taskForm.scope === "PRIVATE" && taskForm.rhythm === "daily" ? (
-            <p className="panel__hint">Tägliche und private Aufgaben geben keine Punkte.</p>
+            <p className="manage__hint">Tägliche und private Aufgaben geben keine Punkte.</p>
           ) : null}
 
           <div className="manage__actions">
-            <button type="submit" className="btn" disabled={pending}>
+            <PrimaerKnopf type="submit"  disabled={pending}>
               {editingTask ? "Speichern" : "Anlegen"}
-            </button>
-            <button
+            </PrimaerKnopf>
+            <SekundaerKnopf
               type="button"
-              className="btn btn--quiet"
+              
               onClick={() => {
                 setTaskOpen(false);
                 setEditingTask(null);
               }}
             >
               Abbrechen
-            </button>
+            </SekundaerKnopf>
           </div>
         </form>
       ) : null}
@@ -537,19 +538,19 @@ export default function TaskManager({
           ) : null}
 
           <div className="manage__actions">
-            <button type="submit" className="btn" disabled={pending}>
+            <PrimaerKnopf type="submit"  disabled={pending}>
               {editingArea ? "Speichern" : "Anlegen"}
-            </button>
-            <button
+            </PrimaerKnopf>
+            <SekundaerKnopf
               type="button"
-              className="btn btn--quiet"
+              
               onClick={() => {
                 setAreaOpen(false);
                 setEditingArea(null);
               }}
             >
               Abbrechen
-            </button>
+            </SekundaerKnopf>
           </div>
         </form>
       ) : null}
@@ -567,9 +568,9 @@ export default function TaskManager({
                   · {area.floor} · {area.type === "PRIVATE" ? "privat" : "gemeinsam"}
                 </span>
               </span>
-              <button type="button" className="btn btn--quiet" onClick={() => openEditArea(area)}>
+              <SekundaerKnopf type="button"  onClick={() => openEditArea(area)}>
                 Bearbeiten
-              </button>
+              </SekundaerKnopf>
             </li>
           ))}
         </ul>
@@ -603,29 +604,29 @@ export default function TaskManager({
                       </span>
                     </div>
                     <div className="manage__task-actions">
-                      <button
+                      <SekundaerKnopf
                         type="button"
-                        className="btn btn--quiet"
+                        
                         onClick={() => openEditTask(task)}
                       >
                         Bearbeiten
-                      </button>
-                      <button
+                      </SekundaerKnopf>
+                      <SekundaerKnopf
                         type="button"
-                        className="btn btn--quiet"
+                        
                         disabled={pending}
                         onClick={() => toggleArchive(task)}
                       >
                         Archivieren
-                      </button>
-                      <button
+                      </SekundaerKnopf>
+                      <SekundaerKnopf
                         type="button"
-                        className="btn btn--quiet"
+                        
                         disabled={pending}
                         onClick={() => removeTask(task)}
                       >
                         Löschen
-                      </button>
+                      </SekundaerKnopf>
                     </div>
                   </li>
                 ))}
@@ -647,19 +648,19 @@ export default function TaskManager({
                     {task.areaName} · {task.archived ? "archiviert" : ""}
                   </span>
                 </div>
-                <button
+                <SekundaerKnopf
                   type="button"
-                  className="btn btn--quiet"
+                  
                   disabled={pending}
                   onClick={() => toggleArchive(task)}
                 >
                   Wieder aktivieren
-                </button>
+                </SekundaerKnopf>
               </li>
             ))}
           </ul>
         </details>
       ) : null}
-    </section>
+    </Karte>
   );
 }

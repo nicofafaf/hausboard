@@ -8,6 +8,9 @@ import {
   type WeekStartScreen,
 } from "@/lib/haushalt/weekStartScreen";
 import { speak, stopSpeaking } from "@/lib/tv/speech";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
+import { Icon, SekundaerKnopf } from "@/components/ui/hb";
 
 const PAGE_TITLES = ["Nächste Woche", "Liegen geblieben", "Müll", "Tage"];
 
@@ -61,20 +64,22 @@ export default function TvWeekStart({
   }, [soundEnabled, soundAllowed, view.soundLine, view.monday, volume]);
 
   return (
-    <div className="tvws">
-      <header className="tvws__head">
+    <div className="tvws tvframe">
+      <TvFace topic="heute" />
+      <header className="tvws__head tvframe__head">
         <p className="tvws__brand">
-          <span>HausBoard</span>
+          <span><Icon name="sun" size={30} variant="filled" /> HausBoard</span>
           <strong>Wochenstart</strong>
         </p>
         <p className="tvws__when">{view.rangeLabel}</p>
         <p className="tvws__count">
           {page + 1} / {WEEK_START_PAGES}
         </p>
+        <TvClock />
         <form action={logoutTvAction}>
-          <button type="submit" className="tvws__logout">
+          <SekundaerKnopf type="submit" className="tvws__logout">
             Abmelden
-          </button>
+          </SekundaerKnopf>
         </form>
       </header>
 

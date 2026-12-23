@@ -1,3 +1,4 @@
+import { Icon, Karte, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import { AREA_NAV } from "@/lib/shell/nav";
@@ -36,7 +37,7 @@ export default async function ConfirmPage() {
     >
       <section className="hero">
         <p className="eyebrow">Bestätigen</p>
-        <h1 className="hero__title">
+        <h1 className="hero__title"><Icon name="check" size={28} />{" "}
           {rows.length === 0
             ? "Nichts offen"
             : rows.length === 1
@@ -51,12 +52,12 @@ export default async function ConfirmPage() {
       </section>
 
       {rows.length > 0 ? (
-        <section className="panel">
+        <Karte as="section">
           <ul className="confirm-list">
             {rows.map((row) => (
               <li key={row.id} className="confirm-row">
                 <div className="confirm-row__head">
-                  <h2 className="confirm-row__title">{row.taskTitle}</h2>
+                  <h2 className="confirm-row__title"><Icon name="clock" size={18} /> {row.taskTitle}</h2>
                   <span className="confirm-row__area">{row.areaName}</span>
                 </div>
                 <p className="confirm-row__meta">
@@ -67,9 +68,9 @@ export default async function ConfirmPage() {
                 <div className="confirm-row__actions">
                   <form action={confirmTaskAction} className="inline">
                     <input type="hidden" name="completionId" value={row.id} />
-                    <button type="submit" className="btn">
+                    <PrimaerKnopf type="submit">
                       Bestätigen
-                    </button>
+                    </PrimaerKnopf>
                   </form>
                   <details className="confirm-reject">
                     <summary>Zurückweisen</summary>
@@ -86,29 +87,33 @@ export default async function ConfirmPage() {
                           className="shop__input"
                         />
                       </label>
-                      <button type="submit" className="btn btn--quiet">
+                      <SekundaerKnopf type="submit">
                         Zurückgeben
-                      </button>
+                      </SekundaerKnopf>
                     </form>
                   </details>
                 </div>
               </li>
             ))}
           </ul>
-        </section>
+        </Karte>
+      ) : null}
+
+      {rows.length === 0 ? (
+        <Leer title="Nichts offen." text="Sobald jemand fertig meldet, steht es hier." symbol="check" />
       ) : null}
 
       {notices.length > 0 ? (
-        <section className="panel">
+        <Karte as="section">
           <div className="review__head">
-            <h2 className="panel__title">Kurz notiert</h2>
+            <h2 className="panel__title"><Icon name="info" size={20} /> Kurz notiert</h2>
           </div>
           <ul className="notice-list">
             {notices.map((notice) => (
               <li key={notice.id}>{notice.text}</li>
             ))}
           </ul>
-        </section>
+        </Karte>
       ) : null}
     </DetailPage>
   );

@@ -7,7 +7,7 @@ import { TV_KACHEL_LABEL } from "@/lib/tv/uebersicht";
 import { TV_EMPTY } from "@/lib/tv/welleF";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
-import { Icon, iconForTvTopic } from "@/components/ui/hb";
+import { Icon, Karte, iconForTvTopic } from "@/components/ui/hb";
 
 export interface UebersichtAufgabe {
   id: string;
@@ -196,12 +196,12 @@ export default function TvUebersicht({
       </section>
 
       <section className="tvu__kacheln" aria-label="Überblick">
-        <div className="tvu__kachel">
+        <Karte as="div" className="tvu__kachel">
           <p className="tvu__kicker"><Icon name="plate" size={24} /> Essen</p>
           <p className="tvu__wert">{daten.essen?.titel ?? "Noch kein Gericht"}</p>
           <p className="tvu__klein">{daten.essen?.hinweis ?? "Am Handy unter Essen öffnen."}</p>
-        </div>
-        <div className="tvu__kachel">
+        </Karte>
+        <Karte as="div" className="tvu__kachel">
           <p className="tvu__kicker"><Icon name="broom" size={24} /> Haushalt</p>
           {daten.haushalt.length > 0 ? (
             <ul className="tvu__mini">
@@ -215,12 +215,12 @@ export default function TvUebersicht({
           ) : (
             <p className="tvu__klein">Noch keine Personen eingetragen.</p>
           )}
-        </div>
-        <div className="tvu__kachel">
+        </Karte>
+        <Karte as="div" className="tvu__kachel">
           <p className="tvu__kicker"><Icon name="trash" size={24} /> Müll</p>
           <p className="tvu__wert">{daten.muell ?? "Keine Abholung geplant."}</p>
-        </div>
-        <div className="tvu__kachel">
+        </Karte>
+        <Karte as="div" className="tvu__kachel">
           <p className="tvu__kicker"><Icon name="gamepad" size={24} /> Spiele</p>
           {daten.spiele.length > 0 ? (
             <ul className="tvu__mini">
@@ -233,12 +233,12 @@ export default function TvUebersicht({
           ) : (
             <p className="tvu__klein">{TV_EMPTY.uebersichtSpiele}</p>
           )}
-        </div>
-        <div className="tvu__kachel tvu__kachel--uhr">
+        </Karte>
+        <Karte as="div" className="tvu__kachel tvu__kachel--uhr">
           <p className="tvu__kicker"><Icon name="clock" size={24} /> Jetzt</p>
           <p className="tvu__uhr">{uhr}</p>
           <p className="tvu__klein">{datum}</p>
-        </div>
+        </Karte>
       </section>
     </main>
   );

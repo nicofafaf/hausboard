@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon, Karte, SekundaerKnopf } from "@/components/ui/hb";
 import type { DailyCloseView, WeekStartView } from "@/lib/haushalt/reminders";
 
 interface Props {
@@ -65,7 +66,7 @@ function WeeklyCard({ view }: { view: WeekStartView }) {
   if (dismissed) return null;
 
   return (
-    <section className="reminder reminder--week" aria-label="Wochenstart" {...swipe}>
+    <Karte as="section" className="reminder reminder--week" aria-label="Wochenstart" {...swipe}>
       <p className="reminder__eyebrow">Wochenstart · {view.nextWeekLabel}</p>
       <h2 className="reminder__title">
         {view.assigneeName ? `${view.assigneeName} ist nächste Woche dran.` : "Nächste Woche ist niemand dran."}
@@ -125,12 +126,12 @@ function WeeklyCard({ view }: { view: WeekStartView }) {
       ) : null}
 
       <div className="reminder__foot">
-        <button type="button" className="btn btn--quiet" onClick={dismiss}>
-          Wegwischen
-        </button>
+        <SekundaerKnopf type="button" onClick={dismiss}>
+          <Icon name="close" size={18} /> Wegwischen
+        </SekundaerKnopf>
         <span className="reminder__hint">Oder zur Seite wischen · keine Punkte, kein Vorwurf.</span>
       </div>
-    </section>
+    </Karte>
   );
 }
 
@@ -140,7 +141,7 @@ function DailyCard({ view }: { view: DailyCloseView }) {
   if (dismissed) return null;
 
   return (
-    <section className="reminder reminder--day" aria-label="Tagesabschluss" {...swipe}>
+    <Karte as="section" className="reminder reminder--day" aria-label="Tagesabschluss" {...swipe}>
       <p className="reminder__eyebrow">Tagesabschluss · {view.total === 0 ? "alles erledigt" : `${view.total} offen`}</p>
       <h2 className="reminder__title">Was heute noch dran ist.</h2>
       <p className="reminder__lead">Nur der heutige Tag, freundlich gemeint. Keine Punkte, keine Abzüge.</p>
@@ -164,11 +165,11 @@ function DailyCard({ view }: { view: DailyCloseView }) {
       )}
 
       <div className="reminder__foot">
-        <button type="button" className="btn btn--quiet" onClick={dismiss}>
-          Wegwischen
-        </button>
+        <SekundaerKnopf type="button" onClick={dismiss}>
+          <Icon name="close" size={18} /> Wegwischen
+        </SekundaerKnopf>
         <span className="reminder__hint">Oder zur Seite wischen.</span>
       </div>
-    </section>
+    </Karte>
   );
 }

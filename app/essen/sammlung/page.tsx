@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import CookbookList from "@/components/kochbuch/CookbookList";
+import { Icon, Leer, Leiste, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { requirePerson } from "@/lib/auth";
 import { COOK_FILTERS, loadCookbook, type CookFilter } from "@/lib/kochbuch/cookbook";
 import "@/components/packs/dishsheet.css";
@@ -47,15 +47,38 @@ export default async function CookbookPage({
   });
   const emptyStock = view.stock.names.length === 0;
 
+  const filterItems = COOK_FILTERS.map((filter) => ({
+    id: filter.id,
+    label: `${filter.label} (${
+      filter.id === "kann" ? view.cookableCount : filter.id === "fehlt" ? view.missingCount : view.total
+    })`,
+    href: hrefFor({ group: view.group, filter: filter.id, query: view.query }),
+  }));
+
+  const tabItems = [
+    {
+      id: "alle",
+      label: `Alle (${view.total})`,
+      href: hrefFor({ filter: view.filter, query: view.query }),
+    },
+    ...view.categories.map((category) => ({
+      id: category.id,
+      label: `${category.label} (${category.count})`,
+      href: hrefFor({ group: category.id, filter: view.filter, query: view.query }),
+    })),
+  ];
+
   return (
     <main className="koch">
       <header className="koch__head">
-        <Link className="koch__back" href="/essen">
-          <span aria-hidden>‹</span> Essen
-        </Link>
+        <SekundaerKnopf href="/essen" className="koch__backbtn">
+          <Icon name="chevron-left" size={18} /> Essen
+        </SekundaerKnopf>
         <div className="koch__headtext">
           <p className="koch__kicker">Kochbuch</p>
-          <h1 className="koch__title">Was kann ich kochen?</h1>
+          <h1 className="koch__title">
+            <Icon name="book" size={24} /> Was kann ich kochen?
+          </h1>
         </div>
         <p className="koch__count">
           <strong>{view.cookableCount}</strong> von {view.total}
@@ -77,60 +100,57 @@ export default async function CookbookPage({
             maxLength={80}
             autoComplete="off"
           />
-          <button type="submit">Suchen</button>
-          {view.query ? <Link href={hrefFor({ group: view.group, filter: view.filter })}>Zurücksetzen</Link> : null}
+          <PrimaerKnopf type="submit">
+            <Icon name="search" size={18} /> Suchen
+          </PrimaerKnopf>
+          {view.query ? (
+            <SekundaerKnopf href={hrefFor({ group: view.group, filter: view.filter })}>
+              <Icon name="close" size={18} /> Zurücksetzen
+            </SekundaerKnopf>
+          ) : null}
         </div>
       </form>
 
-      <div className="koch__filters" role="group" aria-label="Filter">
-        {COOK_FILTERS.map((filter) => (
-          <Link
-            key={filter.id}
-            className={`koch__chip${view.filter === filter.id ? " is-active" : ""}`}
-            href={hrefFor({ group: view.group, filter: filter.id, query: view.query })}
-            aria-current={view.filter === filter.id ? "page" : undefined}
-          >
-            {filter.label}
-            <small>
-              {filter.id === "kann"
-                ? view.cookableCount
-                : filter.id === "fehlt"
-                  ? view.missingCount
-                  : view.total}
-            </small>
-          </Link>
-        ))}
-      </div>
+      <Leiste
+        ariaLabel="Filter"
+        className="koch__filters"
+        value={view.filter}
+        items={filterItems}
+      />
 
       <div className="koch__listwrap">
         {emptyStock ? (
-          <section className="koch__note">
-            <h2>Noch kein Bestand.</h2>
-            <p>
-              Trag ein, was im Haus ist. Dann zeigt das Kochbuch, was du sofort kochen kannst.
-            </p>
-            <Link className="koch__primary" href="/einkauf">
-              Zum Einkauf
-            </Link>
-          </section>
+          <Leer
+            title="Noch kein Bestand."
+            text="Trag ein, was im Haus ist. Dann zeigt das Kochbuch, was du sofort kochen kannst."
+            symbol="chest"
+            action={
+              <PrimaerKnopf href="/einkauf">
+                <Icon name="list" size={18} /> Zum Einkauf
+              </PrimaerKnopf>
+            }
+          />
         ) : view.rows.length === 0 ? (
-          <section className="koch__note">
-            <h2>Kein Gericht passt.</h2>
-            <p>
-              {view.query
+          <Leer
+            title="Kein Gericht passt."
+            text={
+              view.query
                 ? `Nichts gefunden für „${view.query}“.`
                 : view.filter === "kann"
                   ? "Für keins reicht der Bestand gerade. Zeig, was fehlt."
-                  : "In dieser Kategorie ist noch nichts."}
-            </p>
-            <Link className="koch__primary" href={hrefFor({ group: view.group, filter: "alles" })}>
-              Alles zeigen
-            </Link>
-          </section>
+                  : "In dieser Kategorie ist noch nichts."
+            }
+            symbol="search"
+            action={
+              <PrimaerKnopf href={hrefFor({ group: view.group, filter: "alles" })}>
+                <Icon name="grid" size={18} /> Alles zeigen
+              </PrimaerKnopf>
+            }
+          />
         ) : (
           <>
             <p className="koch__hint" role="status">
-              {view.shown} {view.shown === 1 ? "Gericht" : "Gerichte"}
+              <Icon name="plate" size={16} /> {view.shown} {view.shown === 1 ? "Gericht" : "Gerichte"}
               {view.group !== "alle"
                 ? ` in ${view.categories.find((entry) => entry.id === view.group)?.label ?? "dieser Gruppe"}`
                 : ""}
@@ -140,21 +160,29 @@ export default async function CookbookPage({
             {view.pages > 1 ? (
               <nav className="koch__pages" aria-label="Seiten">
                 {view.page > 1 ? (
-                  <Link href={hrefFor({ group: view.group, filter: view.filter, query: view.query, page: view.page - 1 })}>
-                    ‹ Zurück
-                  </Link>
+                  <SekundaerKnopf
+                    href={hrefFor({ group: view.group, filter: view.filter, query: view.query, page: view.page - 1 })}
+                  >
+                    <Icon name="chevron-left" size={18} /> Zurück
+                  </SekundaerKnopf>
                 ) : (
-                  <span>‹ Zurück</span>
+                  <span className="hb-btn hb-btn--secondary" aria-disabled="true">
+                    <Icon name="chevron-left" size={18} /> Zurück
+                  </span>
                 )}
                 <span>
                   Seite {view.page} von {view.pages}
                 </span>
                 {view.page < view.pages ? (
-                  <Link href={hrefFor({ group: view.group, filter: view.filter, query: view.query, page: view.page + 1 })}>
-                    Weiter ›
-                  </Link>
+                  <SekundaerKnopf
+                    href={hrefFor({ group: view.group, filter: view.filter, query: view.query, page: view.page + 1 })}
+                  >
+                    Weiter <Icon name="chevron-right" size={18} />
+                  </SekundaerKnopf>
                 ) : (
-                  <span>Weiter ›</span>
+                  <span className="hb-btn hb-btn--secondary" aria-disabled="true">
+                    Weiter <Icon name="chevron-right" size={18} />
+                  </span>
                 )}
               </nav>
             ) : null}
@@ -162,27 +190,7 @@ export default async function CookbookPage({
         )}
       </div>
 
-      <nav className="koch__tabs" aria-label="Kategorien">
-        <Link
-          className={`koch__tab${view.group === "alle" ? " is-active" : ""}`}
-          href={hrefFor({ filter: view.filter, query: view.query })}
-          aria-current={view.group === "alle" ? "page" : undefined}
-        >
-          Alle
-          <small>{view.total}</small>
-        </Link>
-        {view.categories.map((category) => (
-          <Link
-            key={category.id}
-            className={`koch__tab${view.group === category.id ? " is-active" : ""}`}
-            href={hrefFor({ group: category.id, filter: view.filter, query: view.query })}
-            aria-current={view.group === category.id ? "page" : undefined}
-          >
-            {category.label}
-            <small>{category.count}</small>
-          </Link>
-        ))}
-      </nav>
+      <Leiste ariaLabel="Kategorien" className="koch__tabs" value={view.group} items={tabItems} />
     </main>
   );
 }

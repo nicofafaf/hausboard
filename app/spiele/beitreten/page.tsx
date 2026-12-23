@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import DetailPage from "@/components/shell/DetailPage";
+import { Erfolg, Fehler, Icon } from "@/components/ui/hb";
 import { AREA_NAV, GUEST_NAV } from "@/lib/shell/nav";
 import JoinCodeForm from "@/components/spiele/JoinCodeForm";
 import Welcome from "@/components/ui/Welcome";
@@ -49,30 +50,19 @@ export default async function JoinByCodePage({
       <JoinCodeForm defaultCode={code} autoFocus={Boolean(code)} />
 
       {unknown ? (
-        <p className="notice" role="alert">
-          <strong>Code unbekannt.</strong> Prüfe die sechs Ziffern am TV.
-        </p>
+        <Fehler title="Code unbekannt." text="Prüfe die sechs Ziffern am TV." />
       ) : null}
       {incomplete ? (
-        <p className="notice" role="alert">
-          Der Code braucht sechs Ziffern.
-        </p>
+        <Fehler title="Code unvollständig." text="Der Code braucht sechs Ziffern." />
       ) : null}
       {finished ? (
-        <p className="notice" role="status">
-          Diese Runde ist vorbei. Starte im Spiele-Hub eine neue Runde oder gib einen neuen Code
-          ein.
-        </p>
+        <Erfolg title="Diese Runde ist vorbei." text="Starte im Spiele-Hub eine neue Runde oder gib einen neuen Code ein." />
       ) : null}
       {full ? (
-        <p className="notice" role="status">
-          Diese Runde ist voll. Frag am TV nach einer neuen Runde.
-        </p>
+        <Erfolg title="Diese Runde ist voll." text="Frag am TV nach einer neuen Runde." />
       ) : null}
       {running ? (
-        <p className="notice" role="status">
-          Diese Runde läuft schon. Du kannst erst in der nächsten Lobby mitspielen.
-        </p>
+        <Erfolg title="Diese Runde läuft schon." text="Du kannst erst in der nächsten Lobby mitspielen." />
       ) : null}
 
     </DetailPage>

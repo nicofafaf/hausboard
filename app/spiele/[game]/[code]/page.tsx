@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import DetailPage from "@/components/shell/DetailPage";
+import { Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { AREA_NAV } from "@/lib/shell/nav";
 import AvatarFigure from "@/components/avatar/AvatarFigure";
 import { avatarWithStyles, resolveStyles } from "@/lib/characters/assets";
@@ -45,9 +46,9 @@ export default async function RoomPage({
             Diesen Raum gibt es nicht mehr. Räume verschwinden nach zwei Stunden ohne Aktivität.
           </p>
         </section>
-        <Link className="btn" href="/bereich/spiele">
-          Zurück zum Spiele-Hub
-        </Link>
+        <SekundaerKnopf href="/bereich/spiele">
+          <Icon name="gamepad" size={18} /> Zurück zum Spiele-Hub
+        </SekundaerKnopf>
       </DetailPage>
     );
   }
@@ -79,9 +80,7 @@ export default async function RoomPage({
             aria-label="Name für die Runde"
             required
           />
-          <button type="submit" className="btn">
-            Mitspielen
-          </button>
+          <PrimaerKnopf type="submit">Mitspielen</PrimaerKnopf>
         </form>
       </DetailPage>
     );
@@ -132,9 +131,9 @@ export default async function RoomPage({
             dann eine neue Runde.
           </p>
         </section>
-        <Link className="btn" href="/bereich/spiele">
-          Zurück zum Spiele-Hub
-        </Link>
+        <SekundaerKnopf href="/bereich/spiele">
+          <Icon name="gamepad" size={18} /> Zurück zum Spiele-Hub
+        </SekundaerKnopf>
       </DetailPage>
     );
   }
@@ -151,9 +150,9 @@ export default async function RoomPage({
       back={{ href: "/bereich/spiele", label: "Spiele" }}
     >
       {current.phase === "lobby" ? (
-        <section className="panel avatar-room" aria-label="Figuren">
+        <Karte as="section" className="avatar-room" aria-label="Figuren">
           <div className="review__head">
-            <h2 className="panel__title">Figuren</h2>
+            <h2 className="panel__title"><Icon name="user" size={20} /> Figuren</h2>
             <span className="review__label">für diesen Abend</span>
           </div>
           <div className="avatar-room__me">
@@ -162,9 +161,9 @@ export default async function RoomPage({
               className="avatar-room__figure"
             />
             <div>
-              <Link className="btn" href={`/figur?code=${code}`}>
-                {me.avatarSeed ? "Figur ändern" : "Figur erstellen"}
-              </Link>
+              <PrimaerKnopf href={`/figur?code=${code}`}>
+              {me.avatarSeed ? "Figur ändern" : "Figur erstellen"}
+            </PrimaerKnopf>
             </div>
           </div>
 
@@ -184,9 +183,9 @@ export default async function RoomPage({
                     <form action={clearGuestAvatarAction}>
                       <input type="hidden" name="code" value={code} />
                       <input type="hidden" name="player" value={player.id} />
-                      <button type="submit" className="btn btn--quiet">
-                        Figur verwerfen
-                      </button>
+                      <SekundaerKnopf type="submit">
+                      Figur verwerfen
+                    </SekundaerKnopf>
                     </form>
                   ) : (
                     <span className="panel__meta">ohne Figur</span>
@@ -196,7 +195,7 @@ export default async function RoomPage({
             </ul>
           ) : null}
 
-        </section>
+        </Karte>
       ) : null}
 
       <RoomController

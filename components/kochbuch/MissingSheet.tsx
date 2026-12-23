@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { addMissingIngredientsAction, type MissingResult } from "@/lib/kochbuch/actions";
+import { Icon, PrimaerKnopf, Symbolknopf } from "@/components/ui/hb";
 
 /**
  * „Fehlt was“ antippen: genau die fehlenden Zutaten und ein Knopf, der sie in
@@ -52,9 +53,7 @@ export default function MissingSheet({
               {name}
             </h2>
           </div>
-          <button type="button" className="kochsheet__close" onClick={onClose} aria-label="Schließen">
-            ×
-          </button>
+          <Symbolknopf symbol="close" label="Schließen" onClick={onClose} className="kochsheet__close" />
         </header>
 
         <ul className="kochsheet__list">
@@ -65,9 +64,10 @@ export default function MissingSheet({
 
         <form action={action} className="kochsheet__form">
           <input type="hidden" name="recipeId" value={recipeId} />
-          <button type="submit" className="kochsheet__btn" disabled={pending}>
+          <PrimaerKnopf type="submit" disabled={pending}>
+            <Icon name="list" size={18} />
             {pending ? "Wird eingetragen …" : "Fehlende auf die Einkaufsliste"}
-          </button>
+          </PrimaerKnopf>
         </form>
 
         {state ? (

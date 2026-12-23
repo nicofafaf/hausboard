@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon, PrimaerKnopf } from "@/components/ui/hb";
+
 import { useState } from "react";
 import { saveWasteExceptionAction } from "@/lib/haushalt/wasteActions";
 import {
@@ -92,9 +94,9 @@ export default function WasteExceptionForm({ schedules }: { schedules: WasteSche
         </label>
       ) : null}
 
-      <button type="submit" className="btn waste-exception-form__submit">
-        Ausnahme speichern
-      </button>
+      <PrimaerKnopf type="submit" className="waste-exception-form__submit">
+        <Icon name="check" size={18} /> Ausnahme speichern
+      </PrimaerKnopf>
     </form>
   );
 }

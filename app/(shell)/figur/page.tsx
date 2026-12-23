@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import "./figur.css";
 import AvatarEditor from "@/components/avatar/AvatarEditor";
 import DetailPage from "@/components/shell/DetailPage";
+import { Erfolg, Fehler, Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { clearAvatarAction, saveAvatarAction, saveGuestAvatarAction } from "@/lib/avatarActions";
 import { getViewer } from "@/lib/auth";
 import { isHousehold } from "@/lib/access";
@@ -36,6 +37,7 @@ export default async function FigurPage({
       return (
         <DetailPage
           title="Figur"
+          icon="user"
           nav={navFor(viewer.role)}
           activeHref="/figur"
           back={{ href: "/bereich/spiele", label: "Spiele" }}
@@ -48,9 +50,9 @@ export default async function FigurPage({
             </p>
           </section>
           <p>
-            <Link className="btn" href="/bereich/spiele">
-              Zum Spiele-Hub
-            </Link>
+            <PrimaerKnopf href="/bereich/spiele">
+              <Icon name="gamepad" size={18} /> Zum Spiele-Hub
+            </PrimaerKnopf>
           </p>
         </DetailPage>
       );
@@ -59,6 +61,7 @@ export default async function FigurPage({
     return (
       <DetailPage
         title="Figur"
+        icon="user"
         context={<p className="stage__day">{me.name}</p>}
         nav={navFor(viewer.role)}
         activeHref="/figur"
@@ -96,25 +99,13 @@ export default async function FigurPage({
       activeHref="/figur"
       back={own ? { href: "/haus", label: "Haus" } : { href: "/verwaltung", label: "Einrichten" }}
     >
-      {params.gespeichert ? (
-        <p className="notice" role="status" aria-live="polite">
-          Figur gespeichert.
-        </p>
-      ) : null}
-      {params.geloescht ? (
-        <p className="notice" role="status" aria-live="polite">
-          Figur entfernt.
-        </p>
-      ) : null}
-      {params.fehler ? (
-        <p className="notice notice--warn" role="alert">
-          {params.fehler}
-        </p>
-      ) : null}
+      {params.gespeichert ? <Erfolg title="Figur gespeichert." /> : null}
+      {params.geloescht ? <Erfolg title="Figur entfernt." /> : null}
+      {params.fehler ? <Fehler title="Figur nicht gespeichert." text={params.fehler} /> : null}
 
       {!own ? (
-        <p className="notice" role="note">
-          Du bearbeitest die Figur von {person.name}.
+        <p className="figur-hinweis">
+          <Icon name="info" size={18} /> Du bearbeitest die Figur von {person.name}.
         </p>
       ) : null}
 
@@ -140,9 +131,9 @@ export default async function FigurPage({
       {person.avatarSeed ? (
         <form action={clearAvatarAction} className="figur-reset">
           <input type="hidden" name="person" value={person.id} />
-          <button type="submit" className="figur-reset__link">
-            Figur entfernen
-          </button>
+          <SekundaerKnopf type="submit">
+            <Icon name="trash" size={18} /> Figur entfernen
+          </SekundaerKnopf>
         </form>
       ) : null}
     </DetailPage>

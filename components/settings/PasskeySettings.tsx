@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import {
   deletePasskeyAction,
   resetSecurityPhraseAction,
@@ -131,9 +132,9 @@ export default function PasskeySettings({
                 </span>
                 <form action={deletePasskeyAction}>
                   <input type="hidden" name="id" value={passkey.id} />
-                  <button type="submit" className="btn btn--quiet zugang__smallbtn">
+                  <SekundaerKnopf type="submit"  className="zugang__smallbtn">
                     Löschen
-                  </button>
+                  </SekundaerKnopf>
                 </form>
               </li>
             ))}
@@ -152,14 +153,14 @@ export default function PasskeySettings({
               maxLength={40}
             />
           </label>
-          <button
+          <PrimaerKnopf
             type="button"
-            className="btn"
+            
             onClick={registerPasskey}
             disabled={busy}
           >
             {busy ? "Face ID fragt …" : "Face ID einrichten"}
-          </button>
+          </PrimaerKnopf>
         </div>
         {message ? (
           <p className="zugang__message" role="status">
@@ -186,9 +187,9 @@ export default function PasskeySettings({
                 </span>
                 <form action={signOutDeviceAction}>
                   <input type="hidden" name="id" value={device.id} />
-                  <button type="submit" className="btn btn--quiet zugang__smallbtn">
+                  <SekundaerKnopf type="submit"  className="zugang__smallbtn">
                     Abmelden
-                  </button>
+                  </SekundaerKnopf>
                 </form>
               </li>
             ))}
@@ -248,9 +249,9 @@ export default function PasskeySettings({
               required
             />
           </label>
-          <button type="submit" className="btn" disabled={phrasePending}>
+          <PrimaerKnopf type="submit"  disabled={phrasePending}>
             {phrasePending ? "Speichern …" : hasPhrase ? "Sicherheitswort ändern" : "Sicherheitswort setzen"}
-          </button>
+          </PrimaerKnopf>
         </form>
 
         {phraseState?.ok ? (
@@ -297,9 +298,9 @@ export default function PasskeySettings({
                 required
               />
             </label>
-            <button type="submit" className="btn btn--quiet" disabled={recoveryPending}>
+            <SekundaerKnopf type="submit"  disabled={recoveryPending}>
               {recoveryPending ? "Prüfen …" : "Zurücksetzen"}
-            </button>
+            </SekundaerKnopf>
           </form>
           {recoveryState?.ok ? (
             <div className="zugang__recovery" role="status">

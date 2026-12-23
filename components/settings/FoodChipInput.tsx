@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { Icon, SekundaerKnopf } from "@/components/ui/hb";
 
 /**
  * Chips mit Vorschlägen aus den vorhandenen Zutaten. Die Chips liegen als
@@ -86,7 +87,7 @@ export default function FoodChipInput({
                 aria-label={`${chip} entfernen`}
                 onClick={() => setChips((current) => current.filter((entry) => entry !== chip))}
               >
-                ×
+                <Icon name="close" size={14} />
               </button>
               <input type="hidden" name={kind} value={chip} />
             </span>
@@ -116,9 +117,9 @@ export default function FoodChipInput({
             }
           }}
         />
-        <button type="button" className="btn btn--quiet" onClick={() => add(query)}>
-          Hinzufügen
-        </button>
+        <SekundaerKnopf type="button" onClick={() => add(query)}>
+          <Icon name="plus" size={18} /> Hinzufügen
+        </SekundaerKnopf>
       </div>
       {suggestions.length > 0 ? (
         <div className="foodchips__suggestions" id={listId} role="listbox" aria-label="Vorschläge">

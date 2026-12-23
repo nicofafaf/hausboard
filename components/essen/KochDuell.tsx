@@ -2,6 +2,7 @@ import { drawDuelAction } from "@/lib/wochenpack/duelActions";
 import { duelResultText, type DuelCard } from "@/lib/wochenpack/duel";
 import type { CookDuelView } from "@/lib/wochenpack/duelStore";
 import { BOXES, STAGE_BY_ID } from "@/lib/wochenpack/stages";
+import { Icon, Karte, PrimaerKnopf } from "@/components/ui/hb";
 
 function SideCard({
   card,
@@ -20,27 +21,28 @@ function SideCard({
 }) {
   if (!card) {
     return (
-      <div className="kduell__card is-empty">
+      <Karte as="div" className="kduell__card is-empty">
         <span className="kduell__side">Karte {side.toUpperCase()}</span>
         <strong className="kduell__cardname">Noch keine Karte</strong>
-      </div>
+      </Karte>
     );
   }
   if (hidden) {
     return (
-      <div className={`kduell__card is-hidden${winner ? " is-winner" : ""}`}>
+      <Karte as="div" className={`kduell__card is-hidden${winner ? " is-winner" : ""}`}>
         <span className="kduell__side">Karte {side.toUpperCase()}</span>
         <div className="kduell__back" aria-label={`Karte von ${name} verdeckt`}>
-          <span className="kduell__backmark">HB</span>
+          <span className="kduell__backmark"><Icon name="plate" size={28} /></span>
           <strong>{drawn ? "Gezogen" : "Wartet"}</strong>
           <small>{drawn ? "Die Karte bleibt verdeckt." : "Noch nicht gezogen."}</small>
         </div>
-      </div>
+      </Karte>
     );
   }
   const stage = STAGE_BY_ID[card.stage];
   return (
-    <div
+    <Karte
+      as="div"
       className={`kduell__card is-open${winner ? " is-winner" : ""}`}
       style={{ "--stage": stage.color } as React.CSSProperties}
     >
@@ -48,9 +50,9 @@ function SideCard({
       <span className="kduell__stage">{stage.word}</span>
       <strong className="kduell__cardname">{card.name}</strong>
       <span className="kduell__time">
-        {card.timeMinutes === null ? "Zeit offen" : `${card.timeMinutes} Min.`}
+        <Icon name="clock" size={18} /> {card.timeMinutes === null ? "Zeit offen" : `${card.timeMinutes} Min.`}
       </span>
-    </div>
+    </Karte>
   );
 }
 
@@ -68,11 +70,13 @@ export default function KochDuell({
   if (!duel) {
     return (
       <section className={`kduell kduell--${mode} is-empty`} aria-label="Koch-Duell">
-        <div className="kduell__empty">
-          <p className="kduell__kicker">Koch-Duell</p>
-          <h2>Noch kein Duell.</h2>
+        <Karte className="kduell__empty">
+          <p className="kduell__kicker">
+            <Icon name="plate" size={20} /> Koch-Duell
+          </p>
+          <h2><Icon name="info" size={24} /> Noch kein Duell.</h2>
           <p>Zwei Familienmitglieder wählen eine Kiste und ziehen je eine Karte.</p>
-        </div>
+        </Karte>
       </section>
     );
   }
@@ -97,16 +101,16 @@ export default function KochDuell({
     >
       <header className="kduell__head">
         <div>
-          <p className="kduell__kicker">Koch-Duell</p>
+          <p className="kduell__kicker"><Icon name="plate" size={20} /> Koch-Duell</p>
           <h2 className="kduell__title">
             {duel.playerAName} gegen {duel.playerBName}
           </h2>
         </div>
-        <span className="kduell__box">{box?.label ?? "Kiste"}</span>
+        <span className="kduell__box"><Icon name="chest" size={20} /> {box?.label ?? "Kiste"}</span>
       </header>
 
       <div className="kduell__players">
-        <article className="kduell__player">
+        <Karte as="article" className="kduell__player">
           <div className="kduell__playertop">
             <span className="kduell__letter">A</span>
             <h3>{duel.playerAName}</h3>
@@ -123,9 +127,9 @@ export default function KochDuell({
             <form action={drawDuelAction} className="kduell__draw">
               <input type="hidden" name="duelId" value={duel.id} />
               <input type="hidden" name="playerId" value={duel.playerAId} />
-              <button type="submit" className="kduell__button">
-                Für {duel.playerAName} ziehen
-              </button>
+              <PrimaerKnopf type="submit">
+                <Icon name="play" size={18} /> Für {duel.playerAName} ziehen
+              </PrimaerKnopf>
             </form>
           ) : (
             <p className="kduell__hint">
@@ -140,13 +144,13 @@ export default function KochDuell({
                     : "Noch nicht gezogen."}
             </p>
           )}
-        </article>
+        </Karte>
 
         <div className="kduell__vs" aria-hidden>
           gegen
         </div>
 
-        <article className="kduell__player">
+        <Karte as="article" className="kduell__player">
           <div className="kduell__playertop">
             <span className="kduell__letter">B</span>
             <h3>{duel.playerBName}</h3>
@@ -163,9 +167,9 @@ export default function KochDuell({
             <form action={drawDuelAction} className="kduell__draw">
               <input type="hidden" name="duelId" value={duel.id} />
               <input type="hidden" name="playerId" value={duel.playerBId} />
-              <button type="submit" className="kduell__button">
-                Für {duel.playerBName} ziehen
-              </button>
+              <PrimaerKnopf type="submit">
+                <Icon name="play" size={18} /> Für {duel.playerBName} ziehen
+              </PrimaerKnopf>
             </form>
           ) : (
             <p className="kduell__hint">
@@ -180,18 +184,18 @@ export default function KochDuell({
                     : "Noch nicht gezogen."}
             </p>
           )}
-        </article>
+        </Karte>
       </div>
 
       {done ? (
-        <div className="kduell__result" role="status">
-          <p className="kduell__resultkicker">Ergebnis</p>
+        <Karte as="div" className="kduell__result" role="status">
+          <p className="kduell__resultkicker"><Icon name="trophy" size={20} /> Ergebnis</p>
           <strong>{result}</strong>
           <p>
             Höhere Stufe gewinnt. Bei gleicher Stufe entscheidet die kürzere
             Kochzeit. Kein Taler im Einsatz.
           </p>
-        </div>
+        </Karte>
       ) : (
         <p className="kduell__wait">
           {duel.status === "ready"

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import FamiliePartyMainMenu from "@/components/familieparty/FamiliePartyMainMenu";
 import AreaRail from "@/components/ui/AreaRail";
 import Welcome from "@/components/ui/Welcome";
@@ -39,9 +40,9 @@ export default async function FamiliePartyPage() {
               {meinRaum.code}
             </h2>
           </div>
-          <Link className="btn fp-menu__resume-action" href={`/spiele/familieparty/${meinRaum.code}`}>
-            Weiter spielen
-          </Link>
+          <PrimaerKnopf className="fp-menu__resume-action" href={`/spiele/familieparty/${meinRaum.code}`}>
+            <Icon name="play" size={18} /> Weiter spielen
+          </PrimaerKnopf>
         </section>
       ) : null}
 
@@ -64,9 +65,9 @@ export default async function FamiliePartyPage() {
           <input type="hidden" name="mode" value="family" />
           <input type="hidden" name="duration" value="20" />
           <input type="hidden" name="players" value="4" />
-          <button type="submit" className="btn">
-            Übungsrunde eröffnen
-          </button>
+          <PrimaerKnopf type="submit">
+            <Icon name="gamepad" size={18} /> Übungsrunde eröffnen
+          </PrimaerKnopf>
         </form>
       </section>
 
@@ -76,13 +77,13 @@ export default async function FamiliePartyPage() {
           <h2 id="fp-pin-title">Wo liegt was?</h2>
         </div>
         <div className="fp-menu__pin-actions">
-          <Link className="btn" href="/wo-liegt-was">
-            Einzelspiel
-          </Link>
+          <SekundaerKnopf href="/wo-liegt-was">
+            <Icon name="globe" size={18} /> Einzelspiel
+          </SekundaerKnopf>
           <form action={createWoLiegtWasRoomAction}>
-            <button type="submit" className="btn">
-              Partie als Raum
-            </button>
+            <SekundaerKnopf type="submit">
+              <Icon name="link" size={18} /> Partie als Raum
+            </SekundaerKnopf>
           </form>
         </div>
       </section>
@@ -92,9 +93,9 @@ export default async function FamiliePartyPage() {
         <section className="fp-menu__guest" id="fp-start" style={{ scrollMarginTop: 84 }}>
           <p className="fp-menu__kicker">Gastmodus</p>
           <h2>Mitspielen mit Code</h2>
-          <Link className="btn" href="/spiele/beitreten">
-            Mit Code beitreten
-          </Link>
+          <PrimaerKnopf href="/spiele/beitreten">
+            <Icon name="link" size={18} /> Mit Code beitreten
+          </PrimaerKnopf>
         </section>
       ) : (
         <form
@@ -228,10 +229,10 @@ export default async function FamiliePartyPage() {
           </div>
 
           <div className="fp-menu__start">
-            <button type="submit" className="btn fp-menu__startbutton">
-              FamilieParty starten
-            </button>
-            <Link href="/bereich/spiele">Zurück zur Konsole</Link>
+            <PrimaerKnopf type="submit" className="fp-menu__startbutton">
+              <Icon name="play" size={18} /> FamilieParty starten
+            </PrimaerKnopf>
+            <SekundaerKnopf href="/bereich/spiele"><Icon name="grid" size={18} /> Zurück zur Konsole</SekundaerKnopf>
           </div>
         </form>
       )}

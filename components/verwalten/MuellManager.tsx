@@ -1,3 +1,4 @@
+import { PrimaerKnopf } from "@/components/ui/hb";
 import {
   addMuellTerminAction,
   deleteMuellRhythmusAction,
@@ -70,9 +71,9 @@ export default function MuellManager({
             <span>Datum</span>
             <input className="vmm__input" type="date" name="date" defaultValue={today} required />
           </label>
-          <button className="vwbtn vwbtn--primary vmm__submit" type="submit">
+          <PrimaerKnopf  type="submit">
             Termin anlegen
-          </button>
+          </PrimaerKnopf>
         </form>
       </section>
 

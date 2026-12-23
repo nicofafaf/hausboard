@@ -34,6 +34,7 @@ export default async function Haus3dPage() {
   return (
     <DetailPage
       title="Haus 3D"
+      icon="house3d"
       context={<p className="stage__day">{view.openCount} offen</p>}
       nav={navFor(viewer.role)}
       activeHref="/haus"

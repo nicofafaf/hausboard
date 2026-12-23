@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Icon, Karte, Leer, SekundaerKnopf } from "@/components/ui/hb";
 import type { MuellKarteView } from "@/lib/muell/karte";
 import "./muell.css";
 
@@ -22,12 +22,13 @@ export default function MuellKarte({
   const following = compact ? view.following.slice(0, 2) : view.following;
   const hiddenCount = compact ? Math.max(0, view.following.length - following.length) : 0;
   return (
-    <section
+    <Karte
+      as="section"
       className={compact ? "muellkarte muellkarte--compact" : "muellkarte"}
       aria-label="Müll"
     >
       <header className="muellkarte__head">
-        <h2 className="muellkarte__title">Müll</h2>
+        <h2 className="muellkarte__title"><Icon name="trash" size={20} /> Müll</h2>
         {next ? <span className="muellkarte__when">{next.when}</span> : null}
       </header>
 
@@ -79,18 +80,14 @@ export default function MuellKarte({
         </>
       ) : (
         <div className="muellkarte__empty">
-          <p className="muellkarte__emptytext">
-            {view.configured ? "Keine kommenden Termine." : "Keine Termine gepflegt."}
-          </p>
-          {canEdit ? (
-            <Link className="muellkarte__button" href="/verwalten?tab=muell">
-              Termine nachtragen
-            </Link>
-          ) : (
-            <p className="muellkarte__emptyhint">Nur Admin kann Termine eintragen.</p>
-          )}
+          <Leer
+            title={view.configured ? "Keine kommenden Termine." : "Keine Termine gepflegt."}
+            text={canEdit ? undefined : "Nur Admin kann Termine eintragen."}
+            symbol="trash"
+            action={canEdit ? <SekundaerKnopf href="/verwalten?tab=muell">Termine nachtragen</SekundaerKnopf> : undefined}
+          />
         </div>
       )}
-    </section>
+    </Karte>
   );
 }

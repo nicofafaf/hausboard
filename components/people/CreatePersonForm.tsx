@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createPersonAction } from "@/lib/authActions";
+import { Fehler, Icon, Karte, PrimaerKnopf } from "@/components/ui/hb";
 
 export default function CreatePersonForm() {
   const [name, setName] = useState("");
@@ -26,8 +27,8 @@ export default function CreatePersonForm() {
   };
 
   return (
-    <section className="panel">
-      <h2 className="panel__title">Person anlegen</h2>
+    <Karte as="section">
+      <h2 className="panel__title"><Icon name="plus" size={20} /> Person anlegen</h2>
       <div className="people__create">
         <input
           className="shop__input"
@@ -38,21 +39,16 @@ export default function CreatePersonForm() {
           autoComplete="off"
           aria-label="Name"
         />
-        <button
-          type="button"
-          className="btn"
-          disabled={pending || name.trim().length < 2}
-          onClick={submit}
-        >
+        <PrimaerKnopf type="button" disabled={pending || name.trim().length < 2} onClick={submit}>
           Anlegen
-        </button>
+        </PrimaerKnopf>
       </div>
       {code ? (
         <p className="people__code" aria-label="Neuer Code">
           {code}
         </p>
       ) : null}
-      {error ? <p className="people__error">{error}</p> : null}
-    </section>
+      {error ? <Fehler title="Person nicht angelegt." text={error} /> : null}
+    </Karte>
   );
 }

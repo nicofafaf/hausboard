@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
-import { Icon } from "@/components/ui/hb";
+import { Icon, SekundaerKnopf } from "@/components/ui/hb";
 
 type LoadState = "loading" | "ready" | "error" | "forbidden";
 
@@ -112,9 +111,9 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
     <main className="tvk tvframe" aria-label="Handy als Fernbedienung">
       <TvFace topic="koppeln" />
       <header className="tvk__top tvframe__head">
-        <Link href="/tv/buehne" className="tvk__back">
-          Zurück
-        </Link>
+        <SekundaerKnopf href="/tv/buehne" className="tvk__back">
+          <Icon name="chevron-left" size={28} /> Zurück
+        </SekundaerKnopf>
         <p className="tvk__eyebrow"><Icon name="link" size={26} /> TV · Koppeln</p>
         <TvClock />
       </header>

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import Welcome from "@/components/ui/Welcome";
+import { SekundaerKnopf } from "@/components/ui/hb";
 import SofortPad from "@/components/familieparty/sofort/SofortPad";
 import { getViewer } from "@/lib/auth";
 import { getSofort, joinSofort, publicSofort } from "@/lib/familieparty/sofort";
@@ -18,7 +18,7 @@ export default async function SofortPadPage({ params }: { params: Promise<{ code
       <main style={{ padding: 24 }}>
         <h1>Sofortspiel beendet</h1>
         <p>Dieser Durchgang ist vorbei. Am TV startet ein neues Spiel.</p>
-        <Link className="btn" href="/familieparty">Zur FamilieParty</Link>
+        <SekundaerKnopf href="/familieparty">Zur FamilieParty</SekundaerKnopf>
       </main>
     );
   }
@@ -34,7 +34,7 @@ export default async function SofortPadPage({ params }: { params: Promise<{ code
       <main style={{ padding: 24 }}>
         <h1>Beitritt nicht möglich</h1>
         <p>{error instanceof Error ? error.message : "Der Durchgang läuft schon."}</p>
-        <Link className="btn" href="/familieparty">Zur FamilieParty</Link>
+        <SekundaerKnopf href="/familieparty">Zur FamilieParty</SekundaerKnopf>
       </main>
     );
   }

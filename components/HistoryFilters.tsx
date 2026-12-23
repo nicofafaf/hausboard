@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Leiste } from "@/components/ui/hb";
 import { HISTORY_RANGES, type HistoryRange } from "@/lib/haushalt/history";
 import type { PersonRecord } from "@/lib/types";
 
@@ -23,38 +23,33 @@ export default function HistoryFilters({
     <div className="filters">
       <div className="picker" role="group" aria-label="Person filtern">
         <span className="picker__label">Person: {personId ? people.find((entry) => entry.id === personId)?.name ?? "Alle" : "Alle"}</span>
-        <div className="picker__chips">
-          <Link
-            href={href(null, range)}
-            className={personId === null ? "chip chip--active" : "chip"}
-          >
-            Alle
-          </Link>
-          {people.map((person) => (
-            <Link
-              key={person.id}
-              href={href(person.id, range)}
-              className={person.id === personId ? "chip chip--active" : "chip"}
-            >
-              {person.name}
-            </Link>
-          ))}
-        </div>
+        <Leiste
+          ariaLabel="Person filtern"
+          value={personId ?? "all"}
+          items={[
+            { id: "all", label: "Alle", href: href(null, range), symbol: "user" },
+            ...people.map((person) => ({
+              id: person.id,
+              label: person.name,
+              href: href(person.id, range),
+              symbol: "user" as const,
+            })),
+          ]}
+        />
       </div>
 
       <div className="picker" role="group" aria-label="Zeitraum filtern">
         <span className="picker__label">Zeitraum: {HISTORY_RANGES.find((option) => option.value === range)?.label ?? ""}</span>
-        <div className="picker__chips">
-          {HISTORY_RANGES.map((option) => (
-            <Link
-              key={option.value}
-              href={href(personId, option.value)}
-              className={option.value === range ? "chip chip--active" : "chip"}
-            >
-              {option.label}
-            </Link>
-          ))}
-        </div>
+        <Leiste
+          ariaLabel="Zeitraum filtern"
+          value={range}
+          items={HISTORY_RANGES.map((option) => ({
+            id: option.value,
+            label: option.label,
+            href: href(personId, option.value),
+            symbol: "calendar" as const,
+          }))}
+        />
       </div>
     </div>
   );

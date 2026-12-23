@@ -1,4 +1,5 @@
 import DetailPage from "@/components/shell/DetailPage";
+import { Icon, Karte, Leer } from "@/components/ui/hb";
 import { requirePerson } from "@/lib/auth";
 import { getSetting } from "@/lib/repo";
 import { guestInfoLines, GUEST_INFO_KEY, parseGuestInfo } from "@/lib/guest/info";
@@ -17,19 +18,20 @@ export default async function GuestInfoPage() {
   return (
     <DetailPage
       title="Haus-Info"
+      icon="info"
       context={<p className="stage__day">{viewer.name}</p>}
       nav={navFor(viewer.role)}
       activeHref="/gast-info"
       back={{ href: "/", label: viewer.role === "GUEST" ? "Start" : "Heute" }}
     >
       <section className="hero">
-        <h1 className="hero__title">Haus-Info</h1>
+        <h1 className="hero__title"><Icon name="info" size={28} /> Haus-Info</h1>
       </section>
 
       {lines.length === 0 ? (
-        <p className="empty">Noch nichts hinterlegt.</p>
+        <Leer title="Noch nichts hinterlegt." text="Ein Admin kann die Haus-Info in den Einstellungen füllen." symbol="info" />
       ) : (
-        <section className="panel">
+        <Karte as="section">
           <ul className="guest-info">
             {lines.map((line) => (
               <li key={line.label} className="guest-info__line">
@@ -38,7 +40,7 @@ export default async function GuestInfoPage() {
               </li>
             ))}
           </ul>
-        </section>
+        </Karte>
       )}
     </DetailPage>
   );

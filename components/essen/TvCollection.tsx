@@ -6,6 +6,9 @@ import { useEffect } from "react";
 import { STAGE_BY_ID, STAGES } from "@/lib/wochenpack/stages";
 import { shortenDishName } from "@/lib/wochenpack/format";
 import type { CollectionView } from "@/lib/wochenpack/collection";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
+import { Icon, Karte } from "@/components/ui/hb";
 import "./collection.css";
 
 const FILTERS = ["alle", ...STAGES.map((stage) => stage.id)] as const;
@@ -33,14 +36,16 @@ export default function TvCollection({ view }: { view: CollectionView }) {
   }, [index, next, router]);
 
   return (
-    <main className="samtv" aria-label="Sammlung am TV">
-      <header className="samtv__head">
+    <main className="samtv tvframe" aria-label="Sammlung am TV">
+      <TvFace topic="essen" />
+      <header className="samtv__head tvframe__head">
         <div className="samtv__brand">
-          <span>Sammlung</span>
+          <span><Icon name="chest" size={32} variant="filled" /> Sammlung</span>
           <small>
             {view.seenRecipes} von {view.totalRecipes} gezogen
           </small>
         </div>
+        <TvClock />
         <nav className="samtv__filters" aria-label="Stufe">
           {FILTERS.map((filter) => {
             const active = view.stage === filter;
@@ -70,7 +75,8 @@ export default function TvCollection({ view }: { view: CollectionView }) {
         {view.cards.map((card) => {
           const stage = STAGE_BY_ID[card.stage];
           return (
-            <article
+            <Karte
+              as="article"
               key={card.recipeId}
               className={`samtv__card${card.seen ? " is-seen" : " is-unseen"}`}
               style={{ "--stage": stage.color } as React.CSSProperties}
@@ -80,7 +86,7 @@ export default function TvCollection({ view }: { view: CollectionView }) {
               <span className="samtv__time">
                 {card.timeMinutes === null ? "Zeit offen" : `${card.timeMinutes} Min.`}
               </span>
-            </article>
+            </Karte>
           );
         })}
       </div>

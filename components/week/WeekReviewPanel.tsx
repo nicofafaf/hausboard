@@ -1,5 +1,7 @@
 "use client";
 
+import { Aufgabenzeile, Fortschritt, Icon, Karte, SekundaerKnopf } from "@/components/ui/hb";
+
 import { useState } from "react";
 import type { ReviewWeek, WeekReview } from "@/lib/haushalt/weekReview";
 
@@ -28,9 +30,9 @@ export default function WeekReviewPanel({
   const max = Math.max(1, ...weeks.flatMap((week) => week.people.map((person) => person.points)));
 
   return (
-    <section className="panel wreview">
+    <Karte as="section" className="wreview">
       <div className="review__head">
-        <h2 className="panel__title">Letzte Woche</h2>
+        <h2 className="panel__title"><Icon name="book" size={20} /> Letzte Woche</h2>
         <span className="review__label">
           {review.from.slice(8, 10)}.{review.from.slice(5, 7)}.–{review.to.slice(8, 10)}.{review.to.slice(5, 7)}.
         </span>
@@ -59,21 +61,21 @@ export default function WeekReviewPanel({
         <ul className="wreview__oldest">
           {review.oldest.map((item) => (
             <li key={item.taskId}>
-              <span className="wreview__oldest-title">{item.title}</span>
-              <span className="wreview__oldest-since">{since(item.daysSince)}</span>
+              <Aufgabenzeile title={item.title} meta={since(item.daysSince)} status="offen" />
             </li>
           ))}
         </ul>
       ) : null}
 
-      <button
+      <SekundaerKnopf
         type="button"
-        className="btn btn--quiet wreview__toggle"
+        className="wreview__toggle"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
+        <Icon name={open ? "chevron-left" : "chevron-right"} size={18} />
         {open ? "Rückblick schließen" : "Rückblick ansehen"}
-      </button>
+      </SekundaerKnopf>
 
       {open ? (
         <div className="wreview__weeks">
@@ -86,16 +88,13 @@ export default function WeekReviewPanel({
               {week.people.map((person) => (
                 <div key={person.personId} className="wreview__barrow">
                   <span className="wreview__barname">{person.name}</span>
-                  <span className="wreview__bar">
-                    <span style={{ width: `${Math.round((person.points / max) * 100)}%` }} />
-                  </span>
-                  <span className="wreview__barpoints">{person.points}</span>
+                  <Fortschritt value={Math.round((person.points / max) * 100)} label={person.name} />
                 </div>
               ))}
             </div>
           ))}
         </div>
       ) : null}
-    </section>
+    </Karte>
   );
 }

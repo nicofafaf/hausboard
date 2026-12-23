@@ -3,6 +3,7 @@ import TvKeys from "@/components/tv/TvKeys";
 import TvPresencePing from "@/components/tv/TvPresencePing";
 import "./tv-welle-f.css";
 import "./tv-wave-i.css";
+import "./tv-hb.css";
 
 /**
  * Gemeinsame Tastensteuerung für alle TV-Ansichten unter /tv; jede Seite

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import BudgetPhone from "@/components/essen/BudgetPhone";
 import EssenShell from "@/components/essen/EssenShell";
+import { Icon, SekundaerKnopf } from "@/components/ui/hb";
 import "../essen-budget-fix.css";
 import { getViewer } from "@/lib/auth";
 import { todayKey, weekKeyOf } from "@/lib/date";
@@ -35,7 +36,9 @@ export default async function BudgetPage({
       back={{ href: "/essen" }}
       action={
         viewer && viewer.kind === "family" ? (
-          <a href="#budgt-form-title">Ausgabe</a>
+          <SekundaerKnopf href="#budgt-form-title">
+            <Icon name="plus" size={18} /> Ausgabe
+          </SekundaerKnopf>
         ) : undefined
       }
     >

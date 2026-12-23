@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Icon } from "@/components/ui/hb";
 import type { PackSessionState } from "@/lib/packs/session";
 import type { PackCardView } from "@/lib/packs/cards";
 import { bandGlanz, bandSnap, bandTick } from "@/components/familieparty/klang-spiel";
@@ -128,7 +129,7 @@ export default function PackTv({
       return (
         <main className="packtv" data-tier={current.tier} data-phase="karten">
           <header className="packtv__head">
-            <p className="packtv__kicker">Rezept-Kisten</p>
+            <p className="packtv__kicker"><Icon name="box" size={26} variant="filled" /> Rezept-Kisten</p>
             <h1 className="packtv__title">Alle sieben Karten</h1>
           </header>
           <ul className="packtv__fan">
@@ -148,7 +149,7 @@ export default function PackTv({
     return (
       <main className="packtv" data-tier={current.tier} data-phase="karten">
         <header className="packtv__head">
-          <p className="packtv__kicker">Rezept-Kisten</p>
+          <p className="packtv__kicker"><Icon name="box" size={26} variant="filled" /> Rezept-Kisten</p>
           <h1 className="packtv__title">Karte {cards.length} von 7</h1>
         </header>
         <RevealBand
@@ -178,7 +179,7 @@ export default function PackTv({
   return (
     <main className="packtv" data-tier={state.tier} data-phase={state.phase}>
       <header className="packtv__head">
-        <p className="packtv__kicker">Rezept-Kisten</p>
+        <p className="packtv__kicker"><Icon name="box" size={26} variant="filled" /> Rezept-Kisten</p>
         <h1 className="packtv__title">
           {state.phase === "offen" ? "Das Pack ist offen" : "Ziehen am Handy"}
         </h1>

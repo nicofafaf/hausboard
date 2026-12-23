@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   addMealExpenseAction,
   deleteMealExpenseAction,
@@ -11,7 +10,7 @@ import {
   type WeekTalerReview,
 } from "@/lib/taler/woche";
 import type { TalerWeekView } from "@/lib/taler/store";
-import { Icon } from "@/components/ui/hb/Icon";
+import { Erfolg, Fehler, Fortschritt, Icon, Karte, PrimaerKnopf, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
 
 function shortDate(dayKey: string): string {
   return `${dayKey.slice(8, 10)}.${dayKey.slice(5, 7)}.`;
@@ -55,7 +54,7 @@ export function MealBudgetCard({
   kicker?: string;
 }) {
   return (
-    <section className="budgt__card" aria-labelledby="budgt-card-title">
+    <Karte as="section" className="budgt__card" aria-labelledby="budgt-card-title">
       <p className="budgt__kicker">
         {kicker} · {shortDate(from)}–{shortDate(to)}
       </p>
@@ -68,19 +67,15 @@ export function MealBudgetCard({
         <span>Gespart: {formatEuro(summary.savedCents)}</span>
         <span>Ziel: mindestens {formatEuro(summary.goalCents)}</span>
       </div>
-      <div
+      <Fortschritt
         className="budgt__bar"
-        role="progressbar"
-        aria-label={`Gespart in ${weekKey}`}
-        aria-valuemin={0}
-        aria-valuemax={summary.goalCents}
-        aria-valuenow={summary.savedCents}
-        aria-valuetext={`${formatEuro(summary.savedCents)} von ${formatEuro(summary.goalCents)}`}
-      >
-        <span style={{ width: `${summary.goalPercent}%` }} />
-      </div>
+        value={summary.savedCents}
+        max={summary.goalCents}
+        label={`Gespart in ${weekKey}`}
+        tone="brass"
+      />
       <p className="budgt__hint">{cardHint(summary)}</p>
-    </section>
+    </Karte>
   );
 }
 
@@ -97,7 +92,7 @@ export function MealBudgetTeaser({
   to: string;
 }) {
   return (
-    <section className="budgt__teaser" aria-labelledby="budgt-teaser-title">
+    <Karte as="section" className="budgt__teaser" aria-labelledby="budgt-teaser-title">
       <div className="budgt__teaserhead">
         <div>
           <p className="budgt__kicker">Woche {weekKey.split("-W")[1]}</p>
@@ -107,30 +102,26 @@ export function MealBudgetTeaser({
         </div>
         <span className="budgt__teaseramount">{formatEuro(summary.spentCents)}</span>
       </div>
-      <div
+      <Fortschritt
         className="budgt__bar"
-        role="progressbar"
-        aria-label={`Gespart in ${weekKey}`}
-        aria-valuemin={0}
-        aria-valuemax={summary.goalCents}
-        aria-valuenow={summary.savedCents}
-        aria-valuetext={`${formatEuro(summary.savedCents)} von ${formatEuro(summary.goalCents)}`}
-      >
-        <span style={{ width: `${summary.goalPercent}%` }} />
-      </div>
+        value={summary.savedCents}
+        max={summary.goalCents}
+        label={`Gespart in ${weekKey}`}
+        tone="brass"
+      />
       <p className="budgt__hint">
         Gespart: {formatEuro(summary.savedCents)} von mindestens {formatEuro(summary.goalCents)}.{" "}
         {cardHint(summary)}
       </p>
       <div className="budgt__actions">
-        <Link className="budgt__primary" href="/essen/budget">
-          Budget öffnen
-        </Link>
-        <Link className="budgt__secondary" href="/essen/rueckblick">
-          Wochenrückblick
-        </Link>
+        <PrimaerKnopf href="/essen/budget">
+          <Icon name="budget" size={18} /> Budget öffnen
+        </PrimaerKnopf>
+        <SekundaerKnopf href="/essen/rueckblick">
+          <Icon name="book" size={18} /> Wochenrückblick
+        </SekundaerKnopf>
       </div>
-    </section>
+    </Karte>
   );
 }
 
@@ -149,7 +140,7 @@ export function WeekTalerTable({
   showCreditNote?: boolean;
 }) {
   return (
-    <section className="budgt__review" aria-labelledby={`rev-${review.weekKey}`}>
+    <Karte as="section" className="budgt__review" aria-labelledby={`rev-${review.weekKey}`}>
       <header className="budgt__reviewhead">
         <div>
           <p className="budgt__kicker">
@@ -160,9 +151,9 @@ export function WeekTalerTable({
           </h2>
         </div>
         {href && hrefLabel ? (
-          <Link className="budgt__secondary" href={href}>
-            {hrefLabel}
-          </Link>
+          <SekundaerKnopf href={href}>
+            <Icon name="calendar" size={18} /> {hrefLabel}
+          </SekundaerKnopf>
         ) : null}
       </header>
 
@@ -209,7 +200,7 @@ export function WeekTalerTable({
           <p className="budgt__housemeta">Gutschrift am Ende der Woche, einmalig gebucht.</p>
         ) : null}
       </div>
-    </section>
+    </Karte>
   );
 }
 
@@ -237,25 +228,17 @@ export default function BudgetPhone({
   return (
     <div className="budgt">
       <div className="budgt__top">
-        <Link className="budgt__back" href="/essen">
-          <span aria-hidden>‹</span> Essen
-        </Link>
+        <SekundaerKnopf href="/essen" className="budgt__backbtn">
+          <Icon name="chevron-left" size={18} /> Essen
+        </SekundaerKnopf>
         <h1 className="budgt__title"><Icon name="budget" size={24} /> Budget</h1>
-        <Link className="budgt__back" href="/essen/rueckblick">
-          Rückblick
-        </Link>
+        <SekundaerKnopf href="/essen/rueckblick" className="budgt__backbtn">
+          <Icon name="book" size={18} /> Rückblick
+        </SekundaerKnopf>
       </div>
 
-      {notice ? (
-        <p className="budgt__notice" role="status">
-          {notice}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="budgt__error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {notice ? <Erfolg title={notice} /> : null}
+      {error ? <Fehler title="Die Eingabe wurde nicht gespeichert." text={error} /> : null}
 
       <MealBudgetCard
         summary={summary}
@@ -264,7 +247,7 @@ export default function BudgetPhone({
         to={view.to}
       />
 
-      <section className="budgt__section" aria-labelledby="budgt-form-title">
+      <Karte as="section" className="budgt__section" aria-labelledby="budgt-form-title">
         <p className="budgt__kicker">Ausgabe eintragen</p>
         <h2 className="budgt__cardtitle" id="budgt-form-title">
           Was hat Essen gekostet?
@@ -302,13 +285,13 @@ export default function BudgetPhone({
               required
             />
           </label>
-          <button className="budgt__primary budgt__submit" type="submit">
-            Ausgabe eintragen
-          </button>
+          <PrimaerKnopf type="submit">
+            <Icon name="plus" size={18} /> Ausgabe eintragen
+          </PrimaerKnopf>
         </form>
-      </section>
+      </Karte>
 
-      <section className="budgt__section" aria-labelledby="budgt-list-title">
+      <Karte as="section" className="budgt__section" aria-labelledby="budgt-list-title">
         <p className="budgt__kicker">Diese Woche</p>
         <h2 className="budgt__cardtitle" id="budgt-list-title">
           Einträge
@@ -330,18 +313,18 @@ export default function BudgetPhone({
                   </span>
                   <form action={deleteMealExpenseAction}>
                     <input type="hidden" name="id" value={expense.id} />
-                    <button className="budgt__delete" type="submit">
-                      Entfernen
-                    </button>
+                    <SekundaerKnopf type="submit" className="budgt__deletebtn">
+                      <Icon name="trash" size={16} /> Entfernen
+                    </SekundaerKnopf>
                   </form>
                 </div>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </Karte>
 
-      <section className="budgt__section" aria-labelledby="budgt-limit-title">
+      <Karte as="section" className="budgt__section" aria-labelledby="budgt-limit-title">
         <p className="budgt__kicker">Wochenbudget</p>
         <h2 className="budgt__cardtitle" id="budgt-limit-title">
           Wovon wird gespart?
@@ -364,13 +347,13 @@ export default function BudgetPhone({
               required
             />
           </label>
-          <button className="budgt__primary budgt__submit" type="submit">
-            Budget speichern
-          </button>
+          <PrimaerKnopf type="submit">
+            <Icon name="check" size={18} /> Budget speichern
+          </PrimaerKnopf>
         </form>
-      </section>
+      </Karte>
 
-      <section className="budgt__section" aria-labelledby="budgt-credit-title">
+      <Karte as="section" className="budgt__section" aria-labelledby="budgt-credit-title">
         <p className="budgt__kicker">Taler aus Haushalt</p>
         <h2 className="budgt__cardtitle" id="budgt-credit-title">
           Wochenbonus
@@ -383,10 +366,11 @@ export default function BudgetPhone({
         <p className="budgt__hint">
           Taler gibt es nur für erledigte Haushaltaufgaben, nie für echtes Geld.
         </p>
-        <Link className="budgt__primary budgt__reviewlink" href="/essen/rueckblick">
-          Rückblick ansehen
-        </Link>
-      </section>
+        <Zahlenanzeige value={view.previous.totalCreditedTaler} label="Vorwoche gutgeschrieben" unit="Taler" />
+        <PrimaerKnopf href="/essen/rueckblick">
+          <Icon name="book" size={18} /> Rückblick ansehen
+        </PrimaerKnopf>
+      </Karte>
     </div>
   );
 }

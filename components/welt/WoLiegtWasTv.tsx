@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/ui/hb";
 import { pinSetAction } from "@/lib/gameActions";
 import type { PublicRoom } from "@/lib/games/engine";
 import type { LatLon } from "@/lib/welt/wo-liegt-was/logic";
@@ -119,7 +120,7 @@ export default function WoLiegtWasTv({
     <div className="wr-tv">
       <header className="wr-tv__head">
         <div>
-          <p className="wr-tv__kicker">Wo liegt was? · Raum {room.code}</p>
+          <p className="wr-tv__kicker"><Icon name="globe" size={28} variant="filled" /> Wo liegt was? · Raum {room.code}</p>
           <h1>{resolution ? place?.name ?? "Auflösung" : "Wo liegt dieser Ort?"}</h1>
         </div>
         <p className="wr-tv__progress">

@@ -35,7 +35,7 @@ import { weekdayIndex } from "@/lib/date";
 import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
 import { LOCKED_MESSAGE, WRONG_CODE_MESSAGE, getViewer } from "@/lib/auth";
 import { isHousehold } from "@/lib/access";
-import { Icon } from "@/components/ui/hb";
+import { Icon, Karte, Leer, SekundaerKnopf } from "@/components/ui/hb";
 
 export const dynamic = "force-dynamic";
 
@@ -139,20 +139,16 @@ export default async function HeutePage({
 
       <WasteTeaser view={waste} dayKey={dayKey} openPickups={staleWaste} />
 
-      <section className="panel">
+      <Karte as="section">
         <div className="review__head">
-          <h2 className="panel__title">Heute dran</h2>
-          <Link className="review__label" href="/meine">
-            alle meine Aufgaben
-          </Link>
+          <h2 className="panel__title"><Icon name="sun" size={20} /> Heute dran</h2>
+          <Link className="review__label" href="/meine"><Icon name="list" size={14} variant="small" /> alle meine Aufgaben</Link>
           {pendingRows.length > 0 ? (
-            <Link className="review__label" href="/bestaetigen">
-              {pendingRows.length === 1 ? "1 bestätigen" : `${pendingRows.length} bestätigen`}
-            </Link>
+            <Link className="review__label" href="/bestaetigen"><Icon name="check" size={14} variant="small" /> {pendingRows.length === 1 ? "1 bestätigen" : `${pendingRows.length} bestätigen`}</Link>
           ) : null}
         </div>
         {mine.today.length === 0 ? (
-          <p className="empty">Für heute ist nichts offen.</p>
+          <Leer title="Für heute ist nichts offen." symbol="sun" />
         ) : (
           <div className="cards">
             {mine.today.slice(0, 3).map((task) => (
@@ -170,16 +166,16 @@ export default async function HeutePage({
           </div>
         )}
         {mine.today.length > 3 ? (
-          <Link className="btn btn--quiet" href="/meine">
+          <SekundaerKnopf href="/meine">
             {mine.today.length - 3} weitere
-          </Link>
+          </SekundaerKnopf>
         ) : null}
-      </section>
+      </Karte>
 
       {view.poolFocus.length > 0 ? (
-        <section className="panel">
+        <Karte as="section">
           <div className="review__head">
-            <h2 className="panel__title">Gemeinsam</h2>
+            <h2 className="panel__title"><Icon name="user" size={20} /> Gemeinsam</h2>
             <span className="review__label">{view.poolOpenCount} offen</span>
           </div>
           <div className="cards">
@@ -196,20 +192,20 @@ export default async function HeutePage({
               />
             ))}
           </div>
-        </section>
+        </Karte>
       ) : null}
 
       {notices.length > 0 ? (
-        <section className="panel">
+        <Karte as="section">
           <div className="review__head">
-            <h2 className="panel__title">Kurz notiert</h2>
+            <h2 className="panel__title"><Icon name="info" size={20} /> Kurz notiert</h2>
           </div>
           <ul className="notice-list">
             {notices.slice(0, 1).map((notice) => (
               <li key={notice.id}>{notice.text}</li>
             ))}
           </ul>
-        </section>
+        </Karte>
       ) : null}
     </DetailPage>
   );

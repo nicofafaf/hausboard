@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Icon, Leiste, PrimaerKnopf, SekundaerKnopf, Symbolknopf } from "@/components/ui/hb";
 import {
   createQuickTaskAction,
   deleteQuickTemplateAction,
@@ -44,17 +45,17 @@ export default function QuickTaskPanel({
   return (
     <section className="quick" aria-label="Aufgabe schnell anlegen">
       <div className="quick__bar">
-        <button
+        <PrimaerKnopf
           type="button"
           className="quick__open"
           aria-expanded={open}
           onClick={() => setOpen((current) => !current)}
         >
-          <span aria-hidden>+</span> Aufgabe
-        </button>
-        <Link className="quick__history" href="/mein-verlauf">
-          Was ich gemacht habe
-        </Link>
+          <Icon name="plus" size={18} /> Aufgabe
+        </PrimaerKnopf>
+        <SekundaerKnopf href="/mein-verlauf" className="quick__history">
+          <Icon name="book" size={18} /> Was ich gemacht habe
+        </SekundaerKnopf>
       </div>
 
       {open ? (
@@ -64,14 +65,14 @@ export default function QuickTaskPanel({
               <p className="quick__label">Zuletzt</p>
               <div className="quick__chips">
                 {recent.map((template) => (
-                  <button
+                  <SekundaerKnopf
                     key={template.key}
                     type="button"
                     className="quick__chip"
                     onClick={() => applyTemplate(template)}
                   >
                     {template.title}
-                  </button>
+                  </SekundaerKnopf>
                 ))}
               </div>
             </div>
@@ -83,22 +84,21 @@ export default function QuickTaskPanel({
               <ul className="quick__saved">
                 {templates.map((template) => (
                   <li key={template.key}>
-                    <button
+                    <SekundaerKnopf
                       type="button"
                       className="quick__chip"
                       onClick={() => applyTemplate(template)}
                     >
                       {template.title}
-                    </button>
+                    </SekundaerKnopf>
                     <form action={deleteQuickTemplateAction}>
                       <input type="hidden" name="id" value={template.customId} />
-                      <button
+                      <Symbolknopf
                         type="submit"
+                        symbol="trash"
+                        label={`Vorlage ${template.title} löschen`}
                         className="quick__delete"
-                        aria-label={`Vorlage ${template.title} löschen`}
-                      >
-                        Löschen
-                      </button>
+                      />
                     </form>
                   </li>
                 ))}
@@ -173,12 +173,12 @@ export default function QuickTaskPanel({
               <span>Als Vorlage speichern</span>
             </label>
             <div className="quick__actions">
-              <button type="button" className="quick__cancel" onClick={() => setOpen(false)}>
+              <SekundaerKnopf type="button" className="quick__cancel" onClick={() => setOpen(false)}>
                 Abbrechen
-              </button>
-              <button type="submit" className="quick__submit">
-                Anlegen
-              </button>
+              </SekundaerKnopf>
+              <PrimaerKnopf type="submit" className="quick__submit">
+                <Icon name="check" size={18} /> Anlegen
+              </PrimaerKnopf>
             </div>
           </form>
         </div>

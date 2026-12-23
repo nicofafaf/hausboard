@@ -6,7 +6,7 @@ import type { ChronikEntryView } from "@/lib/mythic/chronik";
 import { MythicCrown } from "@/components/kisten/KistenTeile";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
-import { Icon } from "@/components/ui/hb";
+import { Icon, Karte } from "@/components/ui/hb";
 
 const POLL_MS = 3000;
 const VISIBLE = 5;
@@ -70,7 +70,7 @@ export default function ChronikTv({ initial }: { initial: ChronikEntryView[] }) 
       </header>
 
       {latest ? (
-        <section className="chrontv__hero" aria-label="Neuester mythischer Zug">
+        <Karte as="section" className="chrontv__hero" aria-label="Neuester mythischer Zug">
           <span className="chrontv__glow" aria-hidden />
           <MythicCrown size={96} />
           <p className="chrontv__kicker"><Icon name="crown" size={26} variant="filled" /> Mythic</p>
@@ -79,15 +79,15 @@ export default function ChronikTv({ initial }: { initial: ChronikEntryView[] }) 
           <p className="chrontv__meta">
             {dateLabel(latest.drawnAt)} · {latest.chestLabel}
           </p>
-        </section>
+        </Karte>
       ) : (
-        <section className="chrontv__empty">
+        <Karte as="section" className="chrontv__empty">
           <MythicCrown size={96} />
           <p className="chrontv__kicker"><Icon name="crown" size={26} variant="filled" /> Mythic</p>
           <p className="chrontv__emptytext">
             Noch kein mythisches Gericht. Ein Mythic-Schlüssel öffnet die Mythic-Kiste.
           </p>
-        </section>
+        </Karte>
       )}
 
       {rest.length > 0 ? (

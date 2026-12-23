@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Aufgabenzeile, Icon, Karte, SekundaerKnopf } from "@/components/ui/hb";
 import type { ZugView } from "@/lib/zug/view";
 import "./zug-panel.css";
 
@@ -9,11 +9,11 @@ import "./zug-panel.css";
  */
 export default function WochenzugPanel({ view }: { view: ZugView }) {
   return (
-    <section className="zugpanel" aria-labelledby="zugpanel-title">
+    <Karte as="section" className="zugpanel" aria-labelledby="zugpanel-title">
       <header className="zugpanel__head">
         <div>
           <h2 className="zugpanel__title" id="zugpanel-title">
-            Wochenzug
+            <Icon name="week" size={20} /> Wochenzug
           </h2>
           <p className="zugpanel__meta">
             KW {view.weekNumber}
@@ -24,15 +24,15 @@ export default function WochenzugPanel({ view }: { view: ZugView }) {
               : " · noch nicht gezogen"}
           </p>
         </div>
-        <Link className="zugpanel__link" href="/woche/zug">
-          Zug öffnen
-        </Link>
+        <SekundaerKnopf href="/woche/zug">
+          <Icon name="chevron-right" size={18} /> Zug öffnen
+        </SekundaerKnopf>
       </header>
 
       {view.drawId ? (
-        <ul className="zugpanel__people">
+        <div className="zugpanel__people">
           {view.people.map((person) => (
-            <li key={person.personId} className="zugpanel__person">
+            <div key={person.personId} className="zugpanel__person">
               <div className="zugpanel__personhead">
                 <span className="zugpanel__name">{person.name}</span>
                 <span className="zugpanel__points">
@@ -41,28 +41,26 @@ export default function WochenzugPanel({ view }: { view: ZugView }) {
               </div>
               <ul className="zugpanel__tasks">
                 {person.tasks.map((task) => (
-                  <li
-                    key={task.taskId}
-                    className={task.scope === "PRIVATE" ? "zugpanel__task is-private" : "zugpanel__task"}
-                  >
-                    <span className="zugpanel__tasktitle">{task.title}</span>
-                    <span className="zugpanel__taskmeta">
-                      {task.points} Pkt.{task.scope === "PRIVATE" ? " · privat" : ""}
-                    </span>
+                  <li key={task.taskId}>
+                    <Aufgabenzeile
+                      title={task.title}
+                      meta={`${task.points} Pkt.${task.scope === "PRIVATE" ? " · privat" : ""}`}
+                      status={task.scope === "PRIVATE" ? "offen" : "erledigt"}
+                    />
                   </li>
                 ))}
               </ul>
               <p className={person.hasDuty ? "zugpanel__duty" : "zugpanel__duty is-free"}>
                 {person.hasDuty ? "Gerät" : "Diese Woche"}: {person.duty}
               </p>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       ) : (
         <p className="zugpanel__empty">
           Noch kein Zug für diese Woche. Öffne den Zug, um die Aufgaben fair zu ziehen.
         </p>
       )}
-    </section>
+    </Karte>
   );
 }

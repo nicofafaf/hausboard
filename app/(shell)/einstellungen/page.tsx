@@ -6,6 +6,16 @@ import FoodChipInput from "@/components/settings/FoodChipInput";
 import DisplaySync from "@/components/settings/DisplaySync";
 import PasskeySettings from "@/components/settings/PasskeySettings";
 import DetailPage from "@/components/shell/DetailPage";
+import {
+  Erfolg,
+  Fehler,
+  Icon,
+  Karte,
+  Leiste,
+  Leer,
+  PrimaerKnopf,
+  SekundaerKnopf,
+} from "@/components/ui/hb";
 import PushToggle from "@/components/ui/PushToggle";
 import PushTriggerForm from "@/components/settings/PushTriggerForm";
 import { logoutAction, logoutAllAction } from "@/lib/authActions";
@@ -134,40 +144,31 @@ export default async function SettingsPage({
       action={<Link href="/verwaltung">Einrichten</Link>}
     >
       <div className="settings">
-        <nav className="settings-jump" aria-label="Sprungleiste Einstellungen">
-          <Link className="settings-jump__primary" href="/verwaltung">
-            Einrichten
-          </Link>
-          <a href="#settings-haushalt">Haushalt</a>
-          <a href="#settings-personen">Personen</a>
-          <a href="#settings-benachrichtigungen">Benachrichtigungen</a>
-          <a href="#settings-kisten">Kisten und Essen</a>
-          <a href="#settings-anzeige">Anzeige</a>
-          <a href="#settings-daten">Daten</a>
-        </nav>
-        {params.ok === "sicherung" ? (
-          <p className="notice" role="status">
-            Sicherung geschrieben.
-          </p>
-        ) : null}
-        {params.ok === "wiederhergestellt" ? (
-          <p className="notice" role="status">
-            Sicherung wiederhergestellt.
-          </p>
-        ) : null}
-        {params.ok === "gast" ? (
-          <p className="notice" role="status">
-            Haus-Info gespeichert.
-          </p>
-        ) : null}
+        <Leiste
+          ariaLabel="Sprungleiste Einstellungen"
+          className="settings-jump"
+          items={[
+            { id: "verwaltung", label: "Einrichten", href: "/verwaltung", symbol: "settings" },
+            { id: "haushalt", label: "Haushalt", href: "#settings-haushalt", symbol: "home" },
+            { id: "personen", label: "Personen", href: "#settings-personen", symbol: "user" },
+            { id: "push", label: "Benachrichtigungen", href: "#settings-benachrichtigungen", symbol: "bell" },
+            { id: "kisten", label: "Kisten und Essen", href: "#settings-kisten", symbol: "chest" },
+            { id: "anzeige", label: "Anzeige", href: "#settings-anzeige", symbol: "tv" },
+            { id: "daten", label: "Daten", href: "#settings-daten", symbol: "box" },
+          ]}
+        />
+        {params.ok === "sicherung" ? <Erfolg title="Sicherung geschrieben." /> : null}
+        {params.ok === "wiederhergestellt" ? <Erfolg title="Sicherung wiederhergestellt." /> : null}
+        {params.ok === "gast" ? <Erfolg title="Haus-Info gespeichert." /> : null}
         {params.fehler === "wiederherstellen" ? (
-          <p className="notice" role="alert">
-            Die Sicherung konnte nicht wiederhergestellt werden.
-          </p>
+          <Fehler
+            title="Sicherung nicht wiederhergestellt."
+            text="Die Sicherung konnte nicht wiederhergestellt werden."
+          />
         ) : null}
 
-        <section id="settings-haushalt" className="panel settings-card" aria-labelledby="household-title">
-          <h2 className="panel__title" id="household-title">
+        <Karte as="section" id="settings-haushalt" className="settings-card" aria-labelledby="household-title">
+          <h2 className="settings-title" id="household-title">
             Haushalt
           </h2>
           <AutoSaveForm
@@ -199,8 +200,8 @@ export default async function SettingsPage({
             </fieldset>
           </AutoSaveForm>
           <div className="settings-links">
-            <Link href="/muell">Müllplan</Link>
-            <Link href="/kalender">{token ? "Kalender-Adresse" : "Kalender-Adresse erzeugen"}</Link>
+            <Link href="/muell" className="settings-link"><Icon name="trash" size={18} /> Müllplan</Link>
+            <Link href="/kalender" className="settings-link"><Icon name="calendar" size={18} /> {token ? "Kalender-Adresse" : "Kalender-Adresse erzeugen"}</Link>
             {editable ? (
               <details className="settings-details">
                 <summary>Haus-Info für Gäste</summary>
@@ -215,17 +216,15 @@ export default async function SettingsPage({
                       />
                     </label>
                   ))}
-                  <button type="submit" className="btn btn--quiet">
-                    Speichern
-                  </button>
+                  <SekundaerKnopf type="submit">Speichern</SekundaerKnopf>
                 </form>
               </details>
             ) : null}
           </div>
-        </section>
+        </Karte>
 
-        <section id="settings-personen" className="panel settings-card" aria-labelledby="people-title">
-          <h2 className="panel__title" id="people-title">
+        <Karte as="section" id="settings-personen" className="settings-card" aria-labelledby="people-title">
+          <h2 className="settings-title" id="people-title">
             Personen
           </h2>
           <div className="settings-people">
@@ -296,9 +295,9 @@ export default async function SettingsPage({
                       }
                       placeholder="Zutat, z. B. Nüsse"
                     />
-                    <button type="submit" className="btn btn--quiet settings-person__save">
+                    <SekundaerKnopf type="submit" className="settings-person__save">
                       Allergien und Abneigungen speichern
-                    </button>
+                    </SekundaerKnopf>
                     <label className="settings-check">
                       <input
                         type="checkbox"
@@ -333,7 +332,7 @@ export default async function SettingsPage({
             phraseSetAt={phraseStatus.setAt?.toISOString() ?? null}
           />
           <div className="settings-links">
-            <Link href="/figur">Figur ändern</Link>
+            <Link href="/figur" className="settings-link"><Icon name="user" size={18} /> Figur ändern</Link>
             <details className="settings-details">
               <summary>Dein Code</summary>
               <CodeChangeForm
@@ -343,18 +342,18 @@ export default async function SettingsPage({
               />
             </details>
           </div>
-        </section>
+        </Karte>
 
-        <section id="settings-benachrichtigungen" className="panel settings-card" aria-labelledby="push-title">
-          <h2 className="panel__title" id="push-title">
+        <Karte as="section" id="settings-benachrichtigungen" className="settings-card" aria-labelledby="push-title">
+          <h2 className="settings-title" id="push-title">
             Benachrichtigungen
           </h2>
           <PushToggle publicKey={publicKey} />
           <PushTriggerForm prefs={viewerPrefs} />
-        </section>
+        </Karte>
 
-        <section className="panel settings-card" aria-labelledby="notifications-title">
-          <h2 className="panel__title" id="notifications-title">
+        <Karte as="section" className="settings-card" aria-labelledby="notifications-title">
+          <h2 className="settings-title" id="notifications-title">
             Benachrichtigungen für alle
           </h2>
           <AutoSaveForm
@@ -408,10 +407,10 @@ export default async function SettingsPage({
               </label>
             </fieldset>
           </AutoSaveForm>
-        </section>
+        </Karte>
 
-        <section id="settings-kisten" className="panel settings-card" aria-labelledby="boxes-title">
-          <h2 className="panel__title" id="boxes-title">
+        <Karte as="section" id="settings-kisten" className="settings-card" aria-labelledby="boxes-title">
+          <h2 className="settings-title" id="boxes-title">
             Kisten und Essen
           </h2>
           <AutoSaveForm
@@ -454,10 +453,10 @@ export default async function SettingsPage({
               </label>
             </fieldset>
           </AutoSaveForm>
-        </section>
+        </Karte>
 
-        <section id="settings-anzeige" className="panel settings-card" aria-labelledby="display-title">
-          <h2 className="panel__title" id="display-title">
+        <Karte as="section" id="settings-anzeige" className="settings-card" aria-labelledby="display-title">
+          <h2 className="settings-title" id="display-title">
             Anzeige
           </h2>
           <DisplaySync sound={display.sound} reduceMotion={display.reduceMotion} />
@@ -504,24 +503,18 @@ export default async function SettingsPage({
               </label>
             </fieldset>
           </AutoSaveForm>
-        </section>
+        </Karte>
 
-        <section id="settings-daten" className="panel settings-card" aria-labelledby="data-title">
-          <h2 className="panel__title" id="data-title">
+        <Karte as="section" id="settings-daten" className="settings-card" aria-labelledby="data-title">
+          <h2 className="settings-title" id="data-title">
             Daten
           </h2>
           {editable ? (
             <>
               <form action={runBackupAction} className="settings-actions">
-                <button type="submit" className="btn">
-                  Sicherung jetzt erstellen
-                </button>
-                <Link className="btn btn--quiet" href="/zuruecksetzen">
-                  Zurücksetzen
-                </Link>
-                <Link className="btn btn--quiet" href="/papierkorb">
-                  Papierkorb
-                </Link>
+                <PrimaerKnopf type="submit">Sicherung jetzt erstellen</PrimaerKnopf>
+                <SekundaerKnopf href="/zuruecksetzen">Zurücksetzen</SekundaerKnopf>
+                <SekundaerKnopf href="/papierkorb">Papierkorb</SekundaerKnopf>
               </form>
 
               {backups.length > 0 ? (
@@ -535,32 +528,26 @@ export default async function SettingsPage({
                       </div>
                       <form action={restoreBackupAction}>
                         <input type="hidden" name="name" value={entry.name} />
-                        <button type="submit" className="btn btn--quiet">
-                          Wiederherstellen
-                        </button>
+                        <SekundaerKnopf type="submit">Wiederherstellen</SekundaerKnopf>
                       </form>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="settings-empty">Noch keine Sicherung.</p>
+                <Leer title="Noch keine Sicherung." text="Erstelle oben eine Sicherung." symbol="box" />
               )}
             </>
           ) : null}
 
           <div className="settings-actions settings-actions--account">
             <form action={logoutAction}>
-              <button type="submit" className="btn btn--quiet">
-                Abmelden
-              </button>
+              <SekundaerKnopf type="submit">Abmelden</SekundaerKnopf>
             </form>
             <form action={logoutAllAction}>
-              <button type="submit" className="btn btn--quiet">
-                Alle Geräte abmelden
-              </button>
+              <SekundaerKnopf type="submit">Alle Geräte abmelden</SekundaerKnopf>
             </form>
           </div>
-        </section>
+        </Karte>
       </div>
     </DetailPage>
   );

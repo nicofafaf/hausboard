@@ -1,4 +1,5 @@
 import DetailPage from "@/components/shell/DetailPage";
+import { Icon, Karte, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import CalendarAddress from "@/components/settings/CalendarAddress";
 import { requirePerson } from "@/lib/auth";
 import { canSeeTasks } from "@/lib/access";
@@ -43,43 +44,37 @@ export default async function CalendarPage() {
     >
       <section className="hero">
         <p className="eyebrow">Kalender</p>
-        <h1 className="hero__title">Im Kalender</h1>
+        <h1 className="hero__title"><Icon name="calendar" size={28} /> Im Kalender</h1>
       </section>
 
       {household ? (
-      <section className="panel">
-        <h2 className="panel__title">Adresse</h2>
+      <Karte as="section">
+        <h2 className="panel__title"><Icon name="link" size={20} /> Adresse</h2>
         {token ? (
           <>
             <CalendarAddress token={token} />
             <div className="calendar__actions">
               <form action={createCalendarTokenAction}>
-                <button type="submit" className="btn btn--quiet">
-                  Neuer Link
-                </button>
+                <SekundaerKnopf type="submit">Neuer Link</SekundaerKnopf>
               </form>
               <form action={revokeCalendarTokenAction}>
-                <button type="submit" className="btn btn--quiet">
-                  Widerrufen
-                </button>
+                <SekundaerKnopf type="submit">Widerrufen</SekundaerKnopf>
               </form>
             </div>
           </>
         ) : (
           <div className="calendar__actions">
             <form action={createCalendarTokenAction}>
-              <button type="submit" className="btn">
-                Adresse erzeugen
-              </button>
+              <PrimaerKnopf type="submit">Adresse erzeugen</PrimaerKnopf>
             </form>
           </div>
         )}
-      </section>
+      </Karte>
       ) : null}
 
       {isAdmin ? (
-        <section className="panel">
-          <h2 className="panel__title">Familienparty</h2>
+        <Karte as="section">
+          <h2 className="panel__title"><Icon name="trophy" size={20} /> Familienparty</h2>
           <form action={addPartyEventAction} className="calendar__partyform">
             <label className="shop__field">
               <span>Titel</span>
@@ -89,9 +84,7 @@ export default async function CalendarPage() {
               <span>Datum</span>
               <input type="date" name="date" required className="shop__input" />
             </label>
-            <button type="submit" className="btn btn--quiet">
-              Eintragen
-            </button>
+            <SekundaerKnopf type="submit">Eintragen</SekundaerKnopf>
           </form>
 
           {parties.length > 0 ? (
@@ -102,22 +95,20 @@ export default async function CalendarPage() {
                   <span>{event.date}</span>
                   <form action={removePartyEventAction}>
                     <input type="hidden" name="id" value={event.id} />
-                    <button type="submit" className="btn btn--quiet">
-                      Entfernen
-                    </button>
+                    <SekundaerKnopf type="submit">Entfernen</SekundaerKnopf>
                   </form>
                 </li>
               ))}
             </ul>
           ) : null}
-        </section>
+        </Karte>
       ) : null}
 
-      {!household && parties.length === 0 ? <p className="empty">Keine Einträge.</p> : null}
+      {!household && parties.length === 0 ? <Leer title="Keine Einträge." symbol="calendar" /> : null}
 
       {viewer.role !== "ADMIN" && parties.length > 0 ? (
-        <section className="panel">
-          <h2 className="panel__title">Familienparty</h2>
+        <Karte as="section">
+          <h2 className="panel__title"><Icon name="trophy" size={20} /> Familienparty</h2>
           <ul className="calendar__party">
             {parties.map((event) => (
               <li key={event.id} className="calendar__partyrow">
@@ -126,7 +117,7 @@ export default async function CalendarPage() {
               </li>
             ))}
           </ul>
-        </section>
+        </Karte>
       ) : null}
     </DetailPage>
   );

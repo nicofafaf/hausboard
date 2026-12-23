@@ -5,6 +5,7 @@
 .koch {
   box-sizing: border-box;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   gap: 10px;
   height: 100dvh;
@@ -539,4 +540,45 @@
   .koch__chip {
     padding: 0 4px;
   }
+}
+
+/* Runde 23: hb-Leiste und hb-Knöpfe im Kochbuch. */
+.koch__head .koch__backbtn {
+  min-height: 48px;
+  white-space: nowrap;
+  align-self: start;
+}
+
+.koch__searchrow .hb-btn {
+  min-height: 48px;
+}
+
+.koch__filters.hb-bar,
+.koch__tabs.hb-bar {
+  width: 100%;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.koch__filters .hb-bar__item,
+.koch__tabs .hb-bar__item {
+  min-height: 48px;
+  white-space: nowrap;
+}
+
+.koch__pages .hb-btn {
+  min-height: 48px;
+}
+
+/* Runde 23: hb-Abstand in der Kochbuch-Leiste. */
+.koch__filters.hb-bar,
+.koch__tabs.hb-bar {
+  gap: 4px;
+  padding: 4px;
+}
+
+.koch__filters .hb-bar__item,
+.koch__tabs .hb-bar__item {
+  min-height: 48px;
+  padding: 0 10px;
 }

@@ -1,0 +1,639 @@
+/* Welle S (Runde 23): hb-Bausteine auf allen TV-Flächen.
+   Der gemeinsame tvframe-Rahmen bleibt; hier bekommen Karte, Knöpfe, Leiste,
+   Zahlenanzeige, Fortschritt, Aufgabenzeile, Dialog und Zustände TV-Größen
+   (Text >= 28 px, Ziele >= 56 px). Farben nur aus den Tokens. */
+
+.tvframe.hb-tv {
+  display: flex !important;
+  flex-direction: column;
+  gap: var(--tvf-gap) !important;
+}
+
+/* --- Karte --------------------------------------------------------------- */
+
+.tvframe .hb-card {
+  gap: var(--tvf-gap);
+  padding: var(--ds-space-5);
+  border: 1px solid rgba(242, 239, 233, 0.12);
+  border-radius: var(--tv-welle-f-radius);
+  background: rgba(18, 22, 28, 0.68);
+  box-shadow: none;
+  color: #f2efe9;
+}
+
+.tvframe .hb-icon {
+  vertical-align: -0.12em;
+}
+
+/* --- Knöpfe und Symbolknopf --------------------------------------------- */
+
+.tvframe .hb-btn {
+  min-height: 56px;
+  padding: 0 var(--ds-space-6);
+  border-radius: 999px;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.tvframe .hb-btn--primary {
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+}
+
+.tvframe .hb-btn--secondary {
+  border-color: rgba(242, 239, 233, 0.24);
+  background: transparent;
+  color: #f2efe9;
+}
+
+.tvframe .hb-iconbtn {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  border-radius: var(--ds-radius-md);
+}
+
+/* --- Leiste -------------------------------------------------------------- */
+
+.tvframe .hb-bar {
+  width: 100%;
+  max-width: none;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2);
+  border-color: rgba(242, 239, 233, 0.14);
+  border-radius: var(--ds-radius-lg);
+  background: rgba(18, 22, 28, 0.68);
+}
+
+.tvframe .hb-bar__item {
+  min-height: 56px;
+  min-width: 56px;
+  padding: 0 var(--ds-space-4);
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+/* --- Aufgabenzeile ------------------------------------------------------- */
+
+.tvframe .hb-taskrow {
+  min-height: 56px;
+  padding: var(--ds-space-2) var(--ds-space-4);
+  gap: var(--ds-space-3);
+  border-color: rgba(242, 239, 233, 0.14);
+  border-radius: var(--ds-radius-md);
+  background: rgba(18, 22, 28, 0.68);
+  box-shadow: none;
+}
+
+.tvframe .hb-taskrow__title {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tvframe .hb-taskrow__meta,
+.tvframe .hb-taskrow__points,
+.tvframe .hb-taskrow__status {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tvframe .hb-taskrow__mark {
+  width: 44px;
+  height: 44px;
+}
+
+/* --- Zahlenanzeige ------------------------------------------------------- */
+
+.tvframe .hb-number {
+  gap: 2px;
+}
+
+.tvframe .hb-number__label,
+.tvframe .hb-number__unit {
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.tvframe .hb-number__value {
+  font-size: 56px;
+  line-height: 1;
+}
+
+.tvframe .hb-number--section .hb-number__value {
+  font-size: 44px;
+}
+
+.tvframe .hb-number--tv .hb-number__value {
+  font-size: 56px;
+}
+
+/* --- Fortschritt --------------------------------------------------------- */
+
+.tvframe .hb-progress {
+  gap: var(--ds-space-2);
+}
+
+.tvframe .hb-progress__head {
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.tvframe .hb-progress__track {
+  height: 18px;
+  border-radius: var(--ds-radius-sm);
+  background: rgba(242, 239, 233, 0.14);
+}
+
+/* --- Zustände (Laden / Leer / Fehler / Erfolg) --------------------------- */
+
+.tvframe .hb-state {
+  align-items: center;
+  gap: var(--ds-space-4);
+  padding: var(--ds-space-5);
+  border-color: rgba(242, 239, 233, 0.14);
+  border-radius: var(--tv-welle-f-radius);
+  background: rgba(18, 22, 28, 0.68);
+  box-shadow: none;
+}
+
+.tvframe .hb-state__icon {
+  width: 56px;
+  height: 56px;
+}
+
+.tvframe .hb-state__title {
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+.tvframe .hb-state__text {
+  font-size: 28px;
+  line-height: 1.3;
+}
+
+.tvframe .hb-state__action {
+  gap: var(--ds-space-3);
+}
+
+/* --- Dialog -------------------------------------------------------------- */
+
+.tvframe .hb-dialog {
+  gap: var(--ds-space-4);
+  max-width: 720px;
+  padding: var(--ds-space-6);
+  border-color: rgba(242, 239, 233, 0.14);
+  border-radius: var(--tv-welle-f-radius);
+  background: #12161c;
+}
+
+.tvframe .hb-dialog__title {
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.tvframe .hb-dialog__body {
+  font-size: 28px;
+  line-height: 1.35;
+}
+
+/* --- Gemeinsamer Rahmen für die weiteren Bühnen -------------------------- */
+
+.tvframe.samtv,
+.tvframe.tvw,
+.tvframe.tvgate,
+.tvframe.tvrev {
+  display: grid !important;
+  gap: var(--tvf-gap) !important;
+}
+
+.tvframe.samtv {
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+}
+
+.tvframe.tvw {
+  grid-template-rows: var(--tvf-head-h) minmax(0, 1fr) auto !important;
+}
+
+.tvframe.tvrev {
+  grid-template-rows: var(--tvf-head-h) minmax(0, 1fr) auto !important;
+}
+
+.tvframe.tvgate {
+  grid-template-rows: var(--tvf-head-h) minmax(0, 1fr) auto !important;
+}
+
+/* Sammlung am TV: Kopf wie überall, Karten bleiben 7 × 3. */
+.tvframe.samtv .samtv__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  height: auto !important;
+  min-height: 0;
+  padding: 0 0 8px;
+  border-bottom: 1px solid rgba(242, 239, 233, 0.16);
+  box-sizing: border-box;
+}
+
+.tvframe.samtv .samtv__head .samtv__brand {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tvframe.samtv .samtv__head .samtv__brand > span {
+  font-family: var(--font-head);
+  font-size: 34px;
+  line-height: 1.05;
+}
+
+.tvframe.samtv .samtv__head .samtv__brand > small,
+.tvframe.samtv .samtv__head .tvclock {
+  font-size: 28px;
+  line-height: 1.05;
+}
+
+.tvframe.samtv .samtv__head .tvclock {
+  order: 1;
+  margin-left: auto;
+  color: #c9a227;
+}
+
+.tvframe.samtv .samtv__head .samtv__back {
+  order: 2;
+  min-height: 56px;
+  margin-left: 0 !important;
+}
+
+.tvframe.samtv .samtv__head .samtv__filters {
+  flex: 1 0 100%;
+  order: 3;
+  gap: 6px;
+}
+
+.tvframe.samtv .samtv__card {
+  border-radius: var(--ds-radius-md);
+  border-color: rgba(242, 239, 233, 0.12);
+  background: rgba(18, 22, 28, 0.68);
+  box-shadow: none;
+  animation: none;
+}
+
+.tvframe.samtv .samtv__foot {
+  min-height: 0;
+  line-height: 1.15;
+}
+
+/* Rückblick: Kopf mit Uhr, Folien als Karten. */
+.tvframe.tvrev .tvrev__head {
+  height: var(--tvf-head-h);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(242, 239, 233, 0.16);
+  box-sizing: border-box;
+}
+
+.tvframe.tvrev .tvrev__head .tvclock {
+  margin-left: auto;
+}
+
+.tvframe.tvrev .tvrev__slide {
+  padding: 18px 28px;
+  overflow: hidden;
+}
+
+.tvframe.tvrev .tvrev__slide.hb-card {
+  background: rgba(18, 22, 28, 0.68);
+}
+
+.tvframe.tvrev .tvrev__title {
+  font-size: 48px;
+  line-height: 1.1;
+}
+
+.tvframe.tvrev .tvrev__lead {
+  font-size: 30px;
+}
+
+.tvframe.tvrev .tvrev__person {
+  align-items: center;
+  padding: 4px 0;
+}
+
+.tvframe.tvrev .tvrev__zahl .hb-number__value {
+  font-size: 34px;
+}
+
+.tvframe.tvrev .tvrev__zahl .hb-number__unit {
+  font-size: 28px;
+}
+
+.tvframe.tvrev .tvrev__dots {
+  justify-content: center;
+}
+
+/* Erinnerung: Kopf und Karten im gemeinsamen Raster. */
+.tvframe.tvw .tvw__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(242, 239, 233, 0.16);
+}
+
+.tvframe.tvw .tvw__head .tvclock {
+  margin-left: auto;
+}
+
+.tvframe.tvw .tvw__panel.hb-card {
+  padding: 10px 18px;
+  overflow: hidden;
+}
+
+.tvframe.tvw .tvw__panel .tvw__panel-title {
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.tvframe.tvw .tvw__task,
+.tvframe.tvw .tvw__quiet,
+.tvframe.tvw .tvw__hint,
+.tvframe.tvw .tvw__sub,
+.tvframe.tvw .tvw__label,
+.tvframe.tvw .tvw__title {
+  line-height: 1.2;
+}
+
+.tvframe.tvw .tvw__body {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tvframe.tvw .tvw__foot {
+  line-height: 1.15;
+}
+
+/* FamilieParty-Start im gemeinsamen Rahmen. */
+.tvframe.tvgate .tvgate__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(242, 239, 233, 0.16);
+}
+
+.tvframe.tvgate .tvgate__head .tvclock {
+  margin-left: auto;
+}
+
+.tvframe.tvgate .tvgate__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 0;
+  overflow: hidden;
+  text-align: center;
+}
+
+.tvframe.tvgate .tvgate__title {
+  font-size: clamp(48px, 6vw, 84px);
+  line-height: 1.05;
+}
+
+.tvframe.tvgate .tvgate__text,
+.tvframe.tvgate .tvgate__kicker,
+.tvframe.tvgate .tvgate__foot {
+  font-size: 30px;
+  line-height: 1.3;
+}
+
+.tvframe.tvgate .tvgate__action.hb-btn {
+  min-height: 64px;
+  padding: 0 32px;
+  font-size: 30px;
+}
+
+/* Wochenpack am TV: Rahmen und Kopfzeile teilen sich das Raster. */
+.tvframe.ktv-essen {
+  padding-bottom: var(--tvf-foot-keys) !important;
+}
+
+.tvframe.ktv-essen > .tvframe__head {
+  flex: 0 0 auto;
+}
+
+.tvframe.ktv-essen > .tvframe__head .tvclock {
+  margin-left: auto;
+}
+
+.tvframe.ktv-essen .ktv__primary.hb-btn,
+.tvframe.ktv-essen .ktv__quiet.hb-btn {
+  min-height: 64px;
+  padding: 0 28px;
+  font-size: 30px;
+}
+
+/* Koch-Duell am TV: gleicher Kopf, Knöpfe und Karten in TV-Größe. */
+.tvframe.etv .kduell {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tvframe.etv .kduell__card,
+.tvframe.etv .kduell__back {
+  border-radius: var(--ds-radius-md);
+  background: rgba(18, 22, 28, 0.68);
+}
+
+/* /tv/essen/[box]: Kisten-Knopf und Fächer bleiben lesbar. */
+.tvframe.ktv-essen .ktv__fancard {
+  border-radius: var(--ds-radius-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvframe .hb-card,
+  .tvframe .hb-dialog,
+  .tvframe .hb-progress__fill {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Feinschliff der umgestellten Bühnen. */
+.tvframe.budtv .budtv__progress .hb-progress__head {
+  display: none;
+}
+
+.tvframe.budtv .budtv__progress .hb-progress__track {
+  height: 18px;
+}
+
+.tvframe.stv .stv__panel.hb-card {
+  display: grid;
+  align-content: center;
+  background: rgba(18, 22, 28, 0.68);
+}
+
+.tvframe.stv .stv__progress .hb-progress__head,
+.tvframe.budtv .budtv__progress .hb-progress__head {
+  display: none;
+}
+
+.tvframe.stv .stv__progress .hb-progress__track {
+  height: 20px;
+}
+
+.tvframe.stv .stv__number .hb-number__value {
+  font-size: 84px;
+  line-height: 1.05;
+}
+
+.tvframe.stv .stv__tileval .hb-number__value {
+  font-size: 44px;
+  line-height: 1.05;
+}
+
+.tvframe.stv .stv__nav .hb-btn {
+  min-width: 180px;
+}
+
+.tvframe.tvrev .tvrev__lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.tvframe.tvrev .tvrev__leadzahl .hb-number__value {
+  font-size: 40px;
+}
+
+.tvframe.tvrev .tvrev__leadzahl .hb-number__unit {
+  font-size: 28px;
+}
+
+.tvframe.tvrev .tvrev__leftrow.hb-taskrow {
+  padding: 4px 16px;
+  border-color: rgba(38, 44, 52, 0.9);
+  background: transparent;
+}
+
+.tvframe.tvrev .tvrev__leftrow .hb-taskrow__status {
+  display: none;
+}
+
+.tvframe.tvrev .tvrev__leftrow .hb-taskrow__side strong {
+  font-size: 34px;
+  color: #f2efe9;
+}
+
+.tvframe.chrontv .chrontv__hero.hb-card,
+.tvframe.chrontv .chrontv__empty.hb-card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  padding: 20px 40px;
+  background: rgba(18, 22, 28, 0.68);
+}
+
+.tvframe.mtv .mtv__next.hb-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.tvframe.mtv .mtv__following.hb-card,
+.tvframe.mtv .mtv__empty.hb-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.tvframe.tvw .tvw__hero.hb-card {
+  display: grid;
+  gap: 8px;
+  padding: 16px 24px;
+  background: transparent;
+}
+
+.tvframe.tvw .tvw__panel.hb-card {
+  background: rgba(18, 22, 28, 0.68);
+}
+
+.tvframe.ktv-essen .ktv__primary.hb-btn .hb-icon,
+.tvframe.ktv-essen .ktv__quiet.hb-btn .hb-icon {
+  margin-right: 6px;
+}
+
+.tvframe .kduell__empty .hb-state {
+  margin: 0 auto;
+}
+
+/* Wochenstart-Bildschirm im gemeinsamen Rahmen. */
+.tvframe.tvws {
+  display: grid !important;
+  grid-template-rows: var(--tvf-head-h) minmax(0, 1fr) !important;
+}
+
+.tvframe.tvws .tvws__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(242, 239, 233, 0.16);
+  box-sizing: border-box;
+}
+
+.tvframe.tvws .tvws__head .tvclock {
+  margin-left: auto;
+}
+
+.tvframe.tvws .tvws__head .tvws__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tvframe.tvws .tvws__head .tvws__brand > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tvframe.tvws .tvws__stage {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tvframe.tvws .tvws__logout.hb-btn {
+  min-height: 56px;
+  padding: 0 20px;
+  font-size: 28px;
+}
+
+
+/* Kistenstaffel: Schlüsselstand braucht Abstand zwischen Label, Zahl und Liste. */
+.tvframe.kkv .kkv__intro .kk-konto {
+  gap: var(--ds-space-2);
+}
+
+.tvframe.kkv .kkv__intro .kk-konto .hb-number {
+  gap: var(--ds-space-2);
+}
+
+.tvframe.kkv .kkv__intro .kk-konto .hb-number__label {
+  line-height: 1.25;
+}
+
+.tvframe.kkv .kkv__intro .kk-konto .hb-number__value {
+  line-height: 1.15;
+}

@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import EssenShell from "@/components/essen/EssenShell";
 import ShoppingBoard from "@/components/shopping/ShoppingBoard";
+import { Fortschritt, Icon, Karte, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { requirePerson } from "@/lib/auth";
 import { canWriteShopping } from "@/lib/access";
 import { listShoppingItems } from "@/lib/repo";
@@ -30,23 +30,34 @@ export default async function EssenEinkaufPage() {
       }
       week={weekKey.split("-W")[1]}
       back={{ href: "/essen" }}
-      action={<Link href="/einkauf">Einkauf</Link>}
+      action={
+        <SekundaerKnopf href="/einkauf">
+          <Icon name="list" size={18} /> Einkauf
+        </SekundaerKnopf>
+      }
     >
       {groups.totalCount === 0 ? (
-        <section className="ess__note">
-          <h2 className="ess__blocktitle">Die Liste ist leer.</h2>
-          <Link className="ess__action" href="/essen">
-            Zur Woche
-          </Link>
-        </section>
+        <Leer
+          title="Die Liste ist leer."
+          text="Der Einkauf ist gerade vollständig erledigt."
+          symbol="list"
+          action={
+            <PrimaerKnopf href="/essen">
+              <Icon name="plate" size={18} /> Zur Woche
+            </PrimaerKnopf>
+          }
+        />
       ) : (
         <>
-          <div className="essshop__summary">
+          <Karte as="section" className="essshop__summary">
             <p className="essshop__count">
               <strong>{groups.doneCount} von {groups.totalCount}</strong> abgehakt
             </p>
-            <p className="essshop__next">{next ? `Als Nächstes: ${next}` : "Alles erledigt."}</p>
-          </div>
+            <Fortschritt value={groups.doneCount} max={groups.totalCount} label="Einkaufsliste" tone="brass" />
+            <p className="essshop__next">
+              <Icon name="info" size={16} /> {next ? `Als Nächstes: ${next}` : "Alles erledigt."}
+            </p>
+          </Karte>
 
           {canWrite ? (
             <form action={addShoppingItemAction} className="essshop__add">
@@ -68,9 +79,9 @@ export default async function EssenEinkaufPage() {
                 aria-label="Menge"
               />
               <input type="hidden" name="category" value="Vorrat" />
-              <button type="submit" className="essshop__addbtn">
-                Hinzufügen
-              </button>
+              <PrimaerKnopf type="submit">
+                <Icon name="plus" size={18} /> Hinzufügen
+              </PrimaerKnopf>
             </form>
           ) : null}
 

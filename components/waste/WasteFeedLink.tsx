@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon, SekundaerKnopf } from "@/components/ui/hb";
+
 import { useEffect, useState } from "react";
 
 /**
@@ -28,7 +30,7 @@ export default function WasteFeedLink({ token }: { token: string }) {
           onFocus={(event) => event.currentTarget.select()}
         />
       </label>
-      <p className="panel__hint">
+      <p className="waste-feed-hint">
         Antippen markiert den Link zum Kopieren. Google Kalender: „Weitere Kalender“ → „Per URL
         hinzufügen“. Apple Kalender: „Abo“. Wer den Link hat, sieht die Abholtage – also nicht
         weitergeben.

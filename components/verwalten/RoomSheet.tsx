@@ -1,5 +1,6 @@
 "use client";
 
+import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { useState, useTransition, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -123,9 +124,9 @@ export default function RoomSheet({
               </p>
             ) : null}
 
-            <button type="submit" className="vwbtn vwbtn--primary" disabled={pending}>
+            <PrimaerKnopf type="submit"  disabled={pending}>
               {room ? "Speichern" : "Anlegen"}
-            </button>
+            </PrimaerKnopf>
           </form>
 
           {room ? (
@@ -135,32 +136,32 @@ export default function RoomSheet({
               ) : confirming ? (
                 <div className="vwsheet__confirm">
                   <p className="vwsheet__note">Wirklich löschen? Der Raum ist leer.</p>
-                  <button
+                  <SekundaerKnopf
                     type="button"
-                    className="vwbtn vwbtn--danger"
+                    
                     onClick={remove}
                     disabled={pending}
                   >
                     Ja, löschen
-                  </button>
-                  <button
+                  </SekundaerKnopf>
+                  <SekundaerKnopf
                     type="button"
-                    className="vwbtn"
+                    
                     onClick={() => setConfirming(false)}
                     disabled={pending}
                   >
                     Abbrechen
-                  </button>
+                  </SekundaerKnopf>
                 </div>
               ) : (
-                <button
+                <SekundaerKnopf
                   type="button"
-                  className="vwbtn vwbtn--danger"
+                  
                   onClick={() => setConfirming(true)}
                   disabled={pending}
                 >
                   Raum löschen
-                </button>
+                </SekundaerKnopf>
               )}
             </div>
           ) : null}

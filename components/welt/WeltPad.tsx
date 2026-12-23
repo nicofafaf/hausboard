@@ -13,6 +13,7 @@ import {
 } from "@/lib/weltActions";
 import WeltShape from "./WeltShape";
 import { useWeltRoom } from "./useWeltRoom";
+import { Fehler, Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 function colorOf(id: string) {
   return WELT_COLORS.find((color) => color.id === id) ?? WELT_COLORS[0];
@@ -191,17 +192,19 @@ export default function WeltPad({
           <form action={weltReadyAction}>
             <input type="hidden" name="code" value={code} />
             <input type="hidden" name="ready" value={me?.ready ? "0" : "1"} />
-            <button type="submit" className={me?.ready ? "welt-btn welt-btn--quiet" : "welt-btn"}>
-              {me?.ready ? "Doch nicht bereit" : "Ich bin bereit"}
-            </button>
+            {me?.ready ? (
+              <SekundaerKnopf type="submit">Doch nicht bereit</SekundaerKnopf>
+            ) : (
+              <PrimaerKnopf type="submit">Ich bin bereit</PrimaerKnopf>
+            )}
           </form>
 
           {isHost ? (
             <form action={weltStartAction}>
               <input type="hidden" name="code" value={code} />
-              <button type="submit" className="welt-btn welt-btn--go" disabled={!room.canStart}>
+              <PrimaerKnopf type="submit"  disabled={!room.canStart}>
                 {room.canStart ? "Runde starten" : "Warten, bis alle bereit sind"}
-              </button>
+              </PrimaerKnopf>
             </form>
           ) : (
             <p className="welt-hint">Gastgeber-Person startet, wenn alle bereit sind.</p>
@@ -213,9 +216,9 @@ export default function WeltPad({
             </p>
           ) : null}
 
-          <Link className="welt-link" href="/bereich/spiele">
+          <SekundaerKnopf href="/bereich/spiele">
             Zurück zum Spiele-Hub
-          </Link>
+          </SekundaerKnopf>
         </div>
       ) : null}
 
@@ -272,11 +275,7 @@ export default function WeltPad({
                 : "Getippt. Warte auf die anderen."
               : "Ein Tipp zählt – danach ist der Reiz für dich zu."}
           </p>
-          {error ? (
-            <p className="welt-notice" role="alert">
-              {error}
-            </p>
-          ) : null}
+          {error ? <Fehler title="Nicht geklappt." text={error} /> : null}
         </div>
       ) : null}
 
@@ -330,23 +329,23 @@ export default function WeltPad({
             <div className="welt-actions">
               <form action={weltNextAction}>
                 <input type="hidden" name="code" value={code} />
-                <button type="submit" className="welt-btn welt-btn--go">
+                <PrimaerKnopf type="submit" >
                   Nächste Runde (Punkte behalten)
-                </button>
+                </PrimaerKnopf>
               </form>
               <form action={weltEndSeriesAction}>
                 <input type="hidden" name="code" value={code} />
-                <button type="submit" className="welt-btn welt-btn--quiet">
+                <SekundaerKnopf type="submit" >
                   Siegerehrung
-                </button>
+                </SekundaerKnopf>
               </form>
             </div>
           ) : (
             <p className="welt-hint">Gastgeber-Person entscheidet: nächste Runde oder Siegerehrung.</p>
           )}
-          <Link className="welt-link" href="/bereich/spiele">
+          <SekundaerKnopf href="/bereich/spiele">
             Anderes Spiel
-          </Link>
+          </SekundaerKnopf>
         </div>
       ) : null}
 
@@ -365,23 +364,23 @@ export default function WeltPad({
             <div className="welt-actions">
               <form action={weltResetAction}>
                 <input type="hidden" name="code" value={code} />
-                <button type="submit" className="welt-btn">
+                <PrimaerKnopf type="submit" >
                   Nochmal (neue Serie)
-                </button>
+                </PrimaerKnopf>
               </form>
               <form action={weltNextAction}>
                 <input type="hidden" name="code" value={code} />
-                <button type="submit" className="welt-btn welt-btn--quiet">
+                <SekundaerKnopf type="submit" >
                   Neue Runde (Punkte behalten)
-                </button>
+                </SekundaerKnopf>
               </form>
             </div>
           ) : (
             <p className="welt-hint">Gastgeber-Person entscheidet über „nochmal“ oder weiter.</p>
           )}
-          <Link className="welt-link" href="/bereich/spiele">
+          <SekundaerKnopf href="/bereich/spiele">
             Anderes Spiel
-          </Link>
+          </SekundaerKnopf>
         </div>
       ) : null}
 

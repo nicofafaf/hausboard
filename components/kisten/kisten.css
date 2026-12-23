@@ -2388,3 +2388,62 @@ body:has(.kkv) .footer {
     gap: 6px 14px;
   }
 }
+
+/* Runde 23: hb-Leiste und hb-Knöpfe in der Kistenstaffel. */
+.kkp__chests.hb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  height: auto;
+  overflow: visible;
+  padding: 6px;
+  gap: 6px;
+  border: 1px solid var(--kk-line);
+  border-radius: 16px;
+  background: var(--kk-panel);
+}
+
+.kkp__chests .hb-bar__item {
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--kk-line);
+  background: var(--kk-panel);
+  color: var(--kk-light);
+}
+
+.kkp__chests .hb-bar__item.is-active {
+  border-color: var(--kk-brass);
+  background: rgba(201, 162, 39, 0.14);
+  color: #f2efe9;
+}
+
+.kkp .kkp__taler.hb-number {
+  justify-self: center;
+  align-items: center;
+  color: var(--kk-muted);
+  white-space: nowrap;
+}
+
+.kkp .kkp__draw.hb-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.kkp .kkp__chroniklink.hb-btn {
+  min-height: 48px;
+}
+
+.kkp .kkp__backbtn.hb-btn {
+  min-height: 48px;
+  padding: 0 12px;
+}
+
+.kkp .kkp__historyitem {
+  width: 100%;
+  border: 1px solid var(--kk-line);
+  border-radius: 12px;
+  background: var(--kk-panel);
+}

@@ -23,8 +23,8 @@
   gap: 10px;
 }
 
-.calendaraddress__actions .btn,
-.calendar__actions .btn {
+.calendaraddress__actions .hb-btn,
+.calendar__actions .hb-btn {
   min-height: 44px;
 }
 
@@ -57,7 +57,7 @@
   padding-top: 0;
 }
 
-.calendar__partyrow .btn {
+.calendar__partyrow .hb-btn {
   min-height: 44px;
 }
 

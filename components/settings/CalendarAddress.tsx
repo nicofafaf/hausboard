@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { useEffect, useState } from "react";
 
 /** Die Adresse und ein Knopf. Sonst nichts. */
@@ -29,12 +30,12 @@ export default function CalendarAddress({ token }: { token: string }) {
     <div className="calendaraddress">
       <p className="calendaraddress__url">{url || path}</p>
       <div className="calendaraddress__actions">
-        <button type="button" className="btn" onClick={copy}>
-          {copied ? "Kopiert" : "Kopieren"}
-        </button>
-        <a className="btn btn--quiet" href={webcal}>
-          Im Kalender öffnen
-        </a>
+        <PrimaerKnopf type="button" onClick={copy}>
+          <Icon name={copied ? "check" : "link"} size={18} /> {copied ? "Kopiert" : "Kopieren"}
+        </PrimaerKnopf>
+        <SekundaerKnopf href={webcal}>
+          <Icon name="calendar" size={18} /> Im Kalender öffnen
+        </SekundaerKnopf>
       </div>
     </div>
   );

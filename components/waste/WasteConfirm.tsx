@@ -1,3 +1,4 @@
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { formatClock } from "@/lib/date";
 import type { WastePickup } from "@/lib/haushalt/waste";
 import {
@@ -52,13 +53,13 @@ export default function WasteConfirm({
         <form action={undoWasteConfirmationAction} className="waste-confirm__undo">
           <input type="hidden" name="kind" value={pickup.kind} />
           <input type="hidden" name="date" value={pickup.date} />
-          <button
+          <SekundaerKnopf
             type="submit"
             className="waste-remove"
             aria-label={`${pickup.label}: letzte Bestätigung rückgängig machen`}
           >
-            Rückgängig
-          </button>
+            <Icon name="refresh" size={16} /> Rückgängig
+          </SekundaerKnopf>
         </form>
       ) : null}
 
@@ -68,26 +69,26 @@ export default function WasteConfirm({
             <form action={markWastePutOutAction}>
               <input type="hidden" name="kind" value={pickup.kind} />
               <input type="hidden" name="date" value={pickup.date} />
-              <button
+              <SekundaerKnopf
                 type="submit"
-                className="btn btn--quiet waste-confirm__button"
+                className="waste-confirm__button"
                 aria-label={`${pickup.label} rausgestellt`}
               >
-                Rausgestellt
-              </button>
+                <Icon name="check" size={18} /> Rausgestellt
+              </SekundaerKnopf>
             </form>
           ) : null}
           {canBringIn ? (
             <form action={markWasteBroughtInAction}>
               <input type="hidden" name="kind" value={pickup.kind} />
               <input type="hidden" name="date" value={pickup.date} />
-              <button
+              <PrimaerKnopf
                 type="submit"
-                className="btn waste-confirm__button"
+                className="waste-confirm__button"
                 aria-label={`${pickup.label} wieder reingeholt`}
               >
-                Wieder reingeholt
-              </button>
+                <Icon name="home" size={18} /> Wieder reingeholt
+              </PrimaerKnopf>
             </form>
           ) : null}
         </div>

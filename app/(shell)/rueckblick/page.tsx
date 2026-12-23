@@ -1,3 +1,4 @@
+import { Icon, Karte, Leer, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import { requireHouseholdPage } from "@/lib/auth";
@@ -42,38 +43,34 @@ export default async function ReviewPage() {
     >
       <section className="rev">
         <p className="eyebrow">Woche {summary.weekKey}</p>
-        <h1 className="rev__title">Wochenrückblick</h1>
+        <h1 className="rev__title"><Icon name="book" size={28} /> Wochenrückblick</h1>
         <p className="rev__range">{formatWeekRange(dayKey)}</p>
         <div className="weekwin__links">
-          <Link className="btn btn--quiet" href="/tv/rueckblick">
+          <SekundaerKnopf href="/tv/rueckblick">
             Am TV
-          </Link>
+          </SekundaerKnopf>
         </div>
       </section>
 
       <section className="revstats" aria-label="Zahlen der Woche">
         <div className="revstat">
-          <span className="revstat__value">{summary.totalPoints}</span>
-          <span className="revstat__label">Punkte</span>
+          <Zahlenanzeige value={summary.totalPoints} label="Punkte" />
         </div>
         <div className="revstat">
-          <span className="revstat__value">{summary.totalCount}</span>
-          <span className="revstat__label">erledigt</span>
+          <Zahlenanzeige value={summary.totalCount} label="erledigt" />
         </div>
         <div className="revstat">
-          <span className="revstat__value">{summary.jokers}</span>
-          <span className="revstat__label">Joker</span>
+          <Zahlenanzeige value={summary.jokers} label="Joker" />
         </div>
         <div className="revstat">
-          <span className="revstat__value">{summary.activeDays}</span>
-          <span className="revstat__label">aktive Tage</span>
+          <Zahlenanzeige value={summary.activeDays} label="aktive Tage" />
         </div>
       </section>
 
       {mealPacks.length > 0 ? (
-        <section className="panel">
+        <Karte as="section">
           <div className="review__head">
-            <h2 className="panel__title">Essen</h2>
+            <h2 className="panel__title"><Icon name="plate" size={20} /> Essen</h2>
             <span className="review__label">Züge bis Sonntag 23:59</span>
           </div>
           <ul className="revleft">
@@ -94,12 +91,12 @@ export default async function ReviewPage() {
               );
             })}
           </ul>
-        </section>
+        </Karte>
       ) : null}
 
-      <section className="panel">
+      <Karte as="section">
         <div className="review__head">
-          <h2 className="panel__title">Punkte je Person</h2>
+          <h2 className="panel__title"><Icon name="trophy" size={20} /> Punkte je Person</h2>
           <span className="review__label">{summary.weekKey}</span>
         </div>
         <ul className="revpeople">
@@ -111,11 +108,11 @@ export default async function ReviewPage() {
             </li>
           ))}
         </ul>
-      </section>
+      </Karte>
 
-      <section className="panel">
+      <Karte as="section">
         <div className="review__head">
-          <h2 className="panel__title">{summary.bestDay ? "Bester Tag" : "Tag"}</h2>
+          <h2 className="panel__title"><Icon name="star" size={20} /> {summary.bestDay ? "Bester Tag" : "Tag"}</h2>
           <span className="review__label">
             {summary.bestDay ? summary.bestDay.label : "keine Einträge"}
           </span>
@@ -125,15 +122,15 @@ export default async function ReviewPage() {
             ? `${summary.bestDay.count} ${summary.bestDay.count === 1 ? "Erledigung" : "Erledigungen"} an diesem Tag.`
             : "Noch kein Tag mit Einträgen."}
         </p>
-      </section>
+      </Karte>
 
-      <section className="panel">
+      <Karte as="section">
         <div className="review__head">
-          <h2 className="panel__title">Liegen geblieben</h2>
+          <h2 className="panel__title"><Icon name="clock" size={20} /> Liegen geblieben</h2>
           <span className="review__label">{summary.left.length}</span>
         </div>
         {summary.left.length === 0 ? (
-          <p className="empty">Nichts liegen geblieben.</p>
+          <Leer title="Nichts liegen geblieben." symbol="check" />
         ) : (
           <ul className="revleft">
             {summary.left.map((entry) => (
@@ -144,7 +141,7 @@ export default async function ReviewPage() {
             ))}
           </ul>
         )}
-      </section>
+      </Karte>
 
       <p className="rev__fazit">{summary.message}</p>
     </DetailPage>

@@ -38,6 +38,8 @@ import { useTvFocus } from "./useTvFocus";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 
+import { Icon } from "@/components/ui/hb";
+
 function totalKeys(keys: PublicFamiliePartyState["keys"][string] | undefined): number {
   return (keys?.haus ?? 0) + (keys?.golden ?? 0) + (keys?.rostig ?? 0);
 }
@@ -1389,7 +1391,7 @@ export default function FamiliePartyTv({
 
       <header className="fp-tv__head">
         <div>
-          <p className="fp-tv__kicker">{room.phase === "ergebnis" ? fp.modeLabel : danach}</p>
+          <p className="fp-tv__kicker"><Icon name="trophy" size={26} variant="filled" /> {room.phase === "ergebnis" ? fp.modeLabel : danach}</p>
           {room.phase !== "ergebnis" ? (
             <h1 className="fp-tv__title" aria-live="polite">
               {jetzt}

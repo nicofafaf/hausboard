@@ -34,13 +34,15 @@ export default async function MehrPage() {
           <ul className="mehr__list">
             {links.map((link) => (
               <li key={link.href}>
-                <Link className="mehr__link" href={link.href}>
-                  <span className="mehr__linkbody">
-                    <span className="mehr__label">{link.label}</span>
-                    <span className="mehr__hint">{link.hint}</span>
-                  </span>
-                  <Icon name={link.icon} size={22} />
-                </Link>
+                <Karte as="article" className="mehr__item">
+                  <Link className="mehr__link" href={link.href}>
+                    <span className="mehr__linkbody">
+                      <span className="mehr__label">{link.label}</span>
+                      <span className="mehr__hint">{link.hint}</span>
+                    </span>
+                    <Icon name={link.icon} size={22} />
+                  </Link>
+                </Karte>
               </li>
             ))}
           </ul>

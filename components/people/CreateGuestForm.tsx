@@ -1,5 +1,6 @@
 "use client";
 
+import { Fehler, Icon, Karte, PrimaerKnopf } from "@/components/ui/hb";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createGuestAction } from "@/lib/people/actions";
@@ -46,7 +47,7 @@ export default function CreateGuestForm() {
   };
 
   return (
-    <section className="panel guest-create">
+    <Karte as="section" className="guest-create">
       <button
         type="button"
         className="guest-create__toggle"
@@ -73,7 +74,7 @@ export default function CreateGuestForm() {
             <label className="person__field guest-create__file-field">
               <span>Foto</span>
               <span className="guest-create__file-row">
-                <span className="btn btn--quiet" aria-hidden>
+                <span className="hb-btn hb-btn--secondary" aria-hidden><Icon name="plus" size={18} /> 
                   Foto wählen
                 </span>
                 <span className="guest-create__file-name">
@@ -96,9 +97,9 @@ export default function CreateGuestForm() {
                 <option value="7">1 Woche</option>
               </select>
             </label>
-            <button type="submit" className="btn" disabled={pending}>
+            <PrimaerKnopf type="submit" disabled={pending}>
               Anlegen
-            </button>
+            </PrimaerKnopf>
           </form>
 
           {code ? (
@@ -109,9 +110,9 @@ export default function CreateGuestForm() {
               {ends ? <p className="panel__meta">Zugang bis {endLabel(ends)}</p> : null}
             </div>
           ) : null}
-          {error ? <p className="people__error">{error}</p> : null}
+          {error ? <Fehler title="Gast nicht angelegt." text={error} /> : null}
         </div>
       ) : null}
-    </section>
+    </Karte>
   );
 }

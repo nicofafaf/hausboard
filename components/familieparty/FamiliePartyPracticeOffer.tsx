@@ -8,6 +8,7 @@ import {
   readPracticeSeen,
 } from "@/lib/familieparty/practice";
 import { familiepartyPracticeAction } from "@/lib/gameActions";
+import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 /**
  * Angebot im normalen Minispiel-Ablauf. „Kenne ich“ setzt den Merker pro
@@ -67,22 +68,19 @@ export default function FamiliePartyPracticeOffer({
       </div>
       <form ref={formRef} action={familiepartyPracticeAction} className="fp-practice-offer__buttons">
         <input type="hidden" name="code" value={code} />
-        <button type="submit" name="decision" value="ueben" className="btn">
+        <button ref={knownRef} type="submit" name="decision" value="kenne" hidden />
+        <PrimaerKnopf type="submit" name="decision" value="ueben">
           Üben
-        </button>
-        <button
-          ref={knownRef}
+        </PrimaerKnopf>
+        <SekundaerKnopf
           type="submit"
-          name="decision"
-          value="kenne"
-          className="btn btn--quiet"
           onClick={() => {
             markPracticeSeen(window.localStorage, gameId, playerId);
             setVisible(false);
           }}
         >
           Kenne ich
-        </button>
+        </SekundaerKnopf>
       </form>
     </div>
   );

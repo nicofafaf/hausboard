@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import EssenShell from "@/components/essen/EssenShell";
+import { Icon, Karte, Leiste, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { loadMealBudgetCard, loadTalerWeek } from "@/lib/taler/store";
 import { todayKey, weekKeyOf } from "@/lib/date";
 import { loadShelf } from "@/lib/wochenpack/shelf";
@@ -22,38 +22,38 @@ export default async function EssenPage() {
   ]);
 
   const activeBox = active ? boxes.find((entry) => entry.box.id === active.boxId) : null;
-  const weekState = wochenpackState({
+  const weekStateText = wochenpackState({
     active: Boolean(active),
     locked: Boolean(active?.lockedAt),
     weekFull,
     revealedCount: weekCards.length,
     boxLabel: activeBox?.box.label ?? null,
   });
-  const budgetState = budgetCardState({
+  const budgetStateText = budgetCardState({
     spentLabel: euroLabel(budgetCard.spentCents),
     savedLabel: euroLabel(budgetCard.savedCents),
     hasBudget: budgetCard.hasBudget,
   });
-  const reviewState = rueckblickState(
+  const reviewStateText = rueckblickState(
     taler.current.people.map((person) => ({ name: person.name, points: person.points })),
   );
 
   const weekAction =
     !active || !weekFull ? (
-      <Link className="eh__btn" href="/essen/kisten">
-        {active ? "Weiterziehen" : "Kiste öffnen"}
-      </Link>
+      <PrimaerKnopf href="/essen/kisten">
+        <Icon name="chest" size={18} /> {active ? "Weiterziehen" : "Kiste öffnen"}
+      </PrimaerKnopf>
     ) : active.lockedAt ? (
-      <Link className="eh__btn" href="/essen/einkauf">
-        Zum Einkauf
-      </Link>
+      <SekundaerKnopf href="/essen/einkauf">
+        <Icon name="list" size={18} /> Zum Einkauf
+      </SekundaerKnopf>
     ) : (
       <form action={lockWeekPackAction}>
         <input type="hidden" name="weekKey" value={active.weekKey} />
         <input type="hidden" name="boxId" value={active.boxId} />
-        <button className="eh__btn" type="submit">
-          Woche festlegen
-        </button>
+        <PrimaerKnopf type="submit">
+          <Icon name="check" size={18} /> Woche festlegen
+        </PrimaerKnopf>
       </form>
     );
 
@@ -61,47 +61,52 @@ export default async function EssenPage() {
     <EssenShell title="Essen" week={weekKey.split("-W")[1]}>
       <div className="eh">
         <div className="eh__grid">
-          <article className="eh__card" aria-labelledby="eh-week-title">
+          <Karte as="article" aria-labelledby="eh-week-title">
             <p className="eh__kicker">Wochenpack</p>
             <h2 className="eh__title" id="eh-week-title">
-              Wochenpack
+              <Icon name="box" size={22} /> Wochenpack
             </h2>
-            <p className="eh__state">{weekState}</p>
+            <p className="eh__state">{weekStateText}</p>
             <div className="eh__action">{weekAction}</div>
-          </article>
+          </Karte>
 
-          <article className="eh__card" aria-labelledby="eh-budget-title">
+          <Karte as="article" aria-labelledby="eh-budget-title">
             <p className="eh__kicker">Budget</p>
             <h2 className="eh__title" id="eh-budget-title">
-              Budget
+              <Icon name="budget" size={22} /> Budget
             </h2>
-            <p className="eh__state">{budgetState}</p>
+            <p className="eh__state">{budgetStateText}</p>
             <div className="eh__action">
-              <Link className="eh__btn" href="/essen/budget">
-                Budget öffnen
-              </Link>
+              <SekundaerKnopf href="/essen/budget">
+                <Icon name="budget" size={18} /> Budget öffnen
+              </SekundaerKnopf>
             </div>
-          </article>
+          </Karte>
 
-          <article className="eh__card" aria-labelledby="eh-review-title">
+          <Karte as="article" aria-labelledby="eh-review-title">
             <p className="eh__kicker">Rückblick</p>
             <h2 className="eh__title" id="eh-review-title">
-              Rückblick
+              <Icon name="book" size={22} /> Rückblick
             </h2>
-            <p className="eh__state">{reviewState}</p>
+            <p className="eh__state">{reviewStateText}</p>
             <div className="eh__action">
-              <Link className="eh__btn" href="/essen/rueckblick">
-                Rückblick öffnen
-              </Link>
+              <SekundaerKnopf href="/essen/rueckblick">
+                <Icon name="book" size={18} /> Rückblick öffnen
+              </SekundaerKnopf>
             </div>
-          </article>
+          </Karte>
         </div>
 
-        <nav className="eh__more" aria-label="Weitere Essensseiten">
-          <Link href="/essen/kisten/staffel">Kistenstaffel</Link>
-          <Link href="/packs">Packs</Link>
-          <Link href="/essen/sammlung">Sammlung</Link>
-        </nav>
+        <Leiste
+          ariaLabel="Weitere Essensseiten"
+          className="eh__more"
+          value=""
+          items={[
+            { id: "staffel", label: "Kistenstaffel", href: "/essen/kisten/staffel", symbol: "chest" },
+            { id: "packs", label: "Packs", href: "/packs", symbol: "box" },
+            { id: "sammlung", label: "Sammlung", href: "/essen/sammlung", symbol: "book" },
+          ]}
+        />
       </div>
     </EssenShell>
   );

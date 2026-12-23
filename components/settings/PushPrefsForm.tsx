@@ -1,4 +1,5 @@
 import { savePushPrefsAction } from "@/lib/push/actions";
+import { SekundaerKnopf } from "@/components/ui/hb";
 import { PUSH_KINDS, formatMinute, type PushPrefs } from "@/lib/push/prefs";
 
 /** Vier Schalter, eine Uhrzeit, ein Speichern. Keine Erklärtexte. */
@@ -19,9 +20,7 @@ export default function PushPrefsForm({ prefs }: { prefs: PushPrefs }) {
         ))}
       </div>
 
-      <button type="submit" className="btn btn--quiet">
-        Speichern
-      </button>
+      <SekundaerKnopf type="submit">Speichern</SekundaerKnopf>
     </form>
   );
 }

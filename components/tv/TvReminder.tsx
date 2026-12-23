@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import type { DailyCloseView, WeekStartView } from "@/lib/haushalt/reminders";
 import { TV_EMPTY } from "@/lib/tv/welleF";
-import { Icon } from "@/components/ui/hb/Icon";
+import { Icon, Karte, Leer } from "@/components/ui/hb";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
 
 interface Props {
   kind: "wochenstart" | "tagesabschluss";
@@ -46,21 +48,21 @@ export default function TvReminder({ kind, time, dateLabel, weekly, daily, waste
   }, [router]);
 
   return (
-    <main className={`tvw tvw--${kind}`}>
-      <header className="tvw__head">
+    <main className={`tvw tvw--${kind} tvframe`}>
+      <TvFace topic="heute" />
+      <header className="tvw__head tvframe__head">
         <p className="tvw__eyebrow">
           <Icon name={kind === "wochenstart" ? "week" : "moon"} size={28} variant="filled" />
           {kind === "wochenstart" ? "Wochenstart" : "Tagesabschluss"}
         </p>
-        <p className="tvw__meta">
-          {dateLabel} · {time}
-        </p>
+        <p className="tvw__meta">{dateLabel} · {time}</p>
+        <TvClock />
       </header>
 
       {waste}
 
       {!waste && !weekly && !daily ? (
-        <p className="tvw__quiet">{TV_EMPTY.erinnerungLeer}</p>
+        <Leer title={TV_EMPTY.erinnerungLeer} symbol="bell" />
       ) : null}
 
       {kind === "wochenstart" && weekly ? <WeekStart view={weekly} /> : null}
@@ -74,7 +76,7 @@ export default function TvReminder({ kind, time, dateLabel, weekly, daily, waste
 function WeekStart({ view }: { view: WeekStartView }) {
   return (
     <div className="tvw__body tvw__body--week">
-      <section className="tvw__hero">
+      <Karte as="section" className="tvw__hero">
         <p className="tvw__label">Neue Woche · {view.nextWeekLabel}</p>
         <h1 className="tvw__title">
           {view.assigneeName ? (
@@ -89,9 +91,9 @@ function WeekStart({ view }: { view: WeekStartView }) {
           <p className="tvw__hint">Als pausiert markiert – die Rotation überspringt diese Person.</p>
         ) : null}
         <p className="tvw__sub">Wochenaufgaben der Rotation, ruhig verteilt. Keine Punkte, kein Vorwurf.</p>
-      </section>
+      </Karte>
 
-      <section className="tvw__panel tvw__panel--tasks">
+      <Karte as="section" className="tvw__panel tvw__panel--tasks">
         <h2 className="tvw__panel-title">Wochenaufgaben</h2>
         <ul className="tvw__tasks">
           {view.tasks.map((task) => (
@@ -109,9 +111,9 @@ function WeekStart({ view }: { view: WeekStartView }) {
             </li>
           ) : null}
         </ul>
-      </section>
+      </Karte>
 
-      <section className="tvw__panel tvw__panel--leftover">
+      <Karte as="section" className="tvw__panel tvw__panel--leftover">
         <h2 className="tvw__panel-title">Offen geblieben</h2>
         {view.rotationOpenCount === 0 && view.leftover.length === 0 ? (
           <p className="tvw__quiet">Nichts offen – die Woche ist sauber abgeschlossen.</p>
@@ -137,9 +139,9 @@ function WeekStart({ view }: { view: WeekStartView }) {
             ) : null}
           </>
         )}
-      </section>
+      </Karte>
 
-      <section className="tvw__panel tvw__panel--upcoming">
+      <Karte as="section" className="tvw__panel tvw__panel--upcoming">
         <h2 className="tvw__panel-title">Nächste Woche außerdem</h2>
         {view.upcoming.length === 0 ? (
           <p className="tvw__quiet">
@@ -162,7 +164,7 @@ function WeekStart({ view }: { view: WeekStartView }) {
             ) : null}
           </>
         )}
-      </section>
+      </Karte>
     </div>
   );
 }
@@ -170,18 +172,18 @@ function WeekStart({ view }: { view: WeekStartView }) {
 function DailyClose({ view }: { view: DailyCloseView }) {
   return (
     <div className="tvw__body tvw__body--daily">
-      <section className="tvw__hero">
+      <Karte as="section" className="tvw__hero">
         <p className="tvw__label">Feierabend</p>
         <h1 className="tvw__title">
           Was heute noch <span className="tvw__title-quiet">dran ist.</span>
         </h1>
         <p className="tvw__sub">Nur der heutige Tag. Keine Punkte, keine Abzüge.</p>
-      </section>
+      </Karte>
 
       {view.total === 0 ? (
         <p className="tvw__done">Heute ist alles erledigt. Danke.</p>
       ) : (
-        <section className="tvw__panel tvw__panel--wide">
+        <Karte as="section" className="tvw__panel tvw__panel--wide">
           <ul className="tvw__groups">
             {view.groups.map((group) => (
               <li key={group.personId ?? "gemeinsam"} className="tvw__group">
@@ -197,7 +199,7 @@ function DailyClose({ view }: { view: DailyCloseView }) {
               </li>
             ))}
           </ul>
-        </section>
+        </Karte>
       )}
     </div>
   );

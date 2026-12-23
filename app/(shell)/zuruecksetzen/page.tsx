@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Fehler, Icon, SekundaerKnopf } from "@/components/ui/hb";
 import DetailPage from "@/components/shell/DetailPage";
 import ResetCard from "@/components/reset/ResetCard";
 import SecurityGate from "@/components/settings/SecurityGate";
@@ -39,26 +39,10 @@ export default async function ResetPage({
     >
       <div className="settings resetpage">
         {!unlocked ? <SecurityGate hasPhrase={phraseStatus.hasPhrase} /> : null}
-        {params.fehler === "bestaetigung" ? (
-          <p className="notice" role="alert">
-            Bitte genau ZURÜCKSETZEN eintippen.
-          </p>
-        ) : null}
-        {params.fehler === "sicherung" ? (
-          <p className="notice" role="alert">
-            Die Sicherung vor dem Löschen hat nicht geklappt. Es wurde nichts gelöscht.
-          </p>
-        ) : null}
-        {params.fehler === "loeschen" ? (
-          <p className="notice" role="alert">
-            Das Löschen hat nicht geklappt. Die Sicherung liegt im Sicherungsordner.
-          </p>
-        ) : null}
-        {params.fehler === "bereich" ? (
-          <p className="notice" role="alert">
-            Unbekannter Bereich.
-          </p>
-        ) : null}
+        {params.fehler === "bestaetigung" ? <Fehler title="Bitte genau ZURÜCKSETZEN eintippen." /> : null}
+        {params.fehler === "sicherung" ? <Fehler title="Die Sicherung vor dem Löschen hat nicht geklappt." text="Es wurde nichts gelöscht." /> : null}
+        {params.fehler === "loeschen" ? <Fehler title="Das Löschen hat nicht geklappt." text="Die Sicherung liegt im Sicherungsordner." /> : null}
+        {params.fehler === "bereich" ? <Fehler title="Unbekannter Bereich." /> : null}
 
         <p className="resetpage__lead">
           Jede Aktion sichert vorher die Datenbank. Danach geht es zurück zur Startseite.
@@ -74,7 +58,7 @@ export default async function ResetPage({
         ))}
 
         <p className="resetpage__back">
-          <Link href="/einstellungen">Zurück zu den Einstellungen</Link>
+          <SekundaerKnopf href="/einstellungen"><Icon name="chevron-left" size={18} /> Zurück zu den Einstellungen</SekundaerKnopf>
         </p>
       </div>
     </DetailPage>

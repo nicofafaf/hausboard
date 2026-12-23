@@ -14,7 +14,7 @@ import {
   withVisibleGift,
 } from "@/lib/tage/days";
 import "./tage.css";
-import { Icon } from "@/components/ui/hb";
+import { Icon, Erfolg, Fehler, Karte, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 export const dynamic = "force-dynamic";
 
@@ -60,11 +60,11 @@ export default async function DaysPage({
         </p>
       </section>
 
-      {params.ok ? <p className="tage__notice">Gespeichert.</p> : null}
-      {params.fehler ? <p className="tage__error">Bitte Datum und Titel prüfen.</p> : null}
+      {params.ok ? <Erfolg title="Gespeichert." /> : null}
+      {params.fehler ? <Fehler title="Bitte Datum und Titel prüfen." /> : null}
 
       {upcoming.length === 0 ? (
-        <p className="tage-empty">Noch kein Tag eingetragen.</p>
+        <Leer title="Noch kein Tag eingetragen." text="Trage unten einen Haus-Tag ein." symbol="calendar" />
       ) : (
         <ol className="tage-list">
           {upcoming.map((entry) => {
@@ -102,9 +102,9 @@ export default async function DaysPage({
                 {canRemove ? (
                   <form action={deleteSpecialDayAction} className="tage-row__remove">
                     <input type="hidden" name="id" value={record.id} />
-                    <button type="submit" className="tage-row__remove-button">
-                      Entfernen
-                    </button>
+                    <SekundaerKnopf type="submit">
+                      <Icon name="trash" size={18} /> Entfernen
+                    </SekundaerKnopf>
                   </form>
                 ) : null}
               </li>
@@ -161,9 +161,9 @@ export default async function DaysPage({
               />
             </label>
           </div>
-          <button type="submit" className="btn">
+          <PrimaerKnopf type="submit">
             Tag speichern
-          </button>
+          </PrimaerKnopf>
         </form>
       </details>
     </DetailPage>

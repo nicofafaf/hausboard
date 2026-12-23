@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Icon, Karte } from "@/components/ui/hb";
 
 /** Eine ruhige Zeile. Verschwindet, wenn dieses Gerät schon Push bekommt. */
 export default function ReminderStrip({ text, href }: { text: string; href: string }) {
@@ -29,8 +30,9 @@ export default function ReminderStrip({ text, href }: { text: string; href: stri
   if (hidden) return null;
 
   return (
-    <Link className="reminderstrip" href={href}>
-      {text}
+    <Link className="reminderstrip hb-card" href={href}>
+      <Icon name="bell" size={20} />
+      <span>{text}</span>
     </Link>
   );
 }

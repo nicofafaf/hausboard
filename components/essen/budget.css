@@ -165,22 +165,15 @@ body:has(.budgtrev) .bottomnav__item span {
   font-size: 18px;
 }
 
-.budgt__bar {
-  position: relative;
-  height: 18px;
-  border-radius: 999px;
-  border: 1px solid rgba(201, 162, 39, 0.35);
-  background: rgba(242, 239, 233, 0.07);
-  overflow: hidden;
+.budgt__bar.hb-progress {
+  gap: var(--ds-space-2);
 }
 
-.budgt__bar span {
-  display: block;
-  height: 100%;
-  min-width: 0;
+.budgt__bar.hb-progress .hb-progress__track {
+  height: 18px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
   border-radius: 999px;
-  background: linear-gradient(90deg, #c9a227, #c9a227 60%, #c9a227);
-  transition: width 500ms ease;
+  background: rgba(242, 239, 233, 0.07);
 }
 
 .budgt__hint {
@@ -452,4 +445,25 @@ body:has(.budgtrev) .bottomnav__item span {
   .budgt__amount {
     font-size: 52px;
   }
+}
+
+/* Runde 23: hb-Bausteine im Budget. */
+.budgt__top .budgt__backbtn {
+  min-height: 48px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.budgt .budgt__deletebtn {
+  min-height: 48px;
+  padding: 0 12px;
+}
+
+.budgt .budgt__actions .hb-btn,
+.budgt .budgt__form .hb-btn {
+  min-height: 48px;
+}
+
+.budgt .budgt__section > .hb-number {
+  justify-self: start;
 }

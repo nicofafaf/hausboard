@@ -4,6 +4,7 @@ import { useState } from "react";
 import DishArt from "@/components/packs/DishArt";
 import DishSheet from "@/components/packs/DishSheet";
 import MissingSheet from "./MissingSheet";
+import { Icon, SekundaerKnopf } from "@/components/ui/hb";
 import { cardForRow, type CookbookRow } from "@/lib/kochbuch/cookbook";
 import { lookForCard, type PackCardView } from "@/lib/packs/cards";
 
@@ -46,15 +47,17 @@ export default function CookbookList({ rows }: { rows: CookbookRow[] }) {
               </button>
 
               {row.canCook ? (
-                <span className="kochrow__mark is-kann">Kann ich kochen</span>
+                <span className="kochrow__mark is-kann">
+                  <Icon name="check" size={16} /> Kann ich kochen
+                </span>
               ) : (
-                <button
+                <SekundaerKnopf
                   type="button"
                   className="kochrow__mark is-fehlt"
                   onClick={() => setMissingRow(row)}
                 >
-                  Fehlt was · {row.missing.length}
-                </button>
+                  <Icon name="warn" size={16} /> Fehlt was · {row.missing.length}
+                </SekundaerKnopf>
               )}
             </li>
           );

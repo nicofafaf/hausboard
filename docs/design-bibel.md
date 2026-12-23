@@ -212,3 +212,64 @@ Pause bei Berührung. `prefers-reduced-motion: reduce` schaltet Animationen und
   Sichtprüfung ist in `design-pq-check` als Hinweis geführt, nicht als Fehler.
 - Das alte `.tvframe`-Rahmen-CSS aus Runde 20 bleibt für alle TV-Bühnen
   gültig; neue Bausteine verschieben es nicht.
+
+## Seitenstand (Runde 23)
+
+**Wellen R (Handy) und S (TV) umgesetzt**
+
+- Alle 61 Konsolenseiten (390 × 844) auf die Bausteine aus `components/ui/hb/`
+  umgestellt: `Karte`, `Aufgabenzeile`, `PersonenChip`, `PrimaerKnopf`,
+  `SekundaerKnopf`, `Zahlenanzeige`, `Leiste`, `Fokusring`, `Dialog`,
+  `Fortschritt`, `Symbolknopf` sowie `Laden`/`Leer`/`Fehler`/`Erfolg`.
+  Insgesamt 140 Dateien unter `app/` und `components/` nutzen die hb-Bausteine.
+- Die 40 eigenen Symbole aus `components/ui/hb/Icon.tsx` werden überall
+  benutzt; keine Emojis, keine Fremd-Icons, keine Fremd-URLs (Scan: 0 Treffer).
+- Alte Karten-, Knopf- und Zeilen-Klassen der Konsolenflächen sind ersetzt; auch
+  die letzten `.btn`-Reste in `familieparty/spiel/sofort`, `AccountMenu`,
+  `InstallHint` und `FamiliePartyPracticeOffer` hängen jetzt an hb-Knöpfen.
+  Layout und Funktion bleiben erhalten; Essen- und Kochbuch-Raster mobil auf
+  `minmax(0, 1fr)` bzw. natürliches vertikales Scrollen begrenzt, die
+  Wischseite `/essen` bleibt fest hoch.
+- Alle 19 TV-Bühnen (1280 × 720) nutzen denselben `tvframe` plus hb-Bausteine
+  und Symbole: Übersicht, Haus, Essen (Kisten, Alltag, Duell, Sammlung), Zug,
+  Kisten, Chronik, Budget, Müll, Sonntag, Koppeln, Erinnerung, Rückblick,
+  FamilieParty und Pack. Die TV-Größen stehen zentral in `app/tv/tv-hb.css`
+  (Text ≥ 28 px, Ziele ≥ 56 px) und sind in `app/tv/layout.tsx` eingebunden;
+  Dock, Wischen und Pause bei Berührung bleiben unverändert.
+- Farben unverändert: `#0b0d10`, Messing `#c9a227`, warmes Licht `#f2efe9`,
+  Sekundärgrau `#9aa3ad`; kein Neon, kein Glas, keine Emojis; keine neuen
+  Abhängigkeiten, keine KI-Bilder.
+
+**Messung mit `scripts/design-rs-check.mjs` (`tmp/r23-design-rs.log`, `.json`)**
+
+- Handy 390 × 844: 61/61 Seiten OK; Überlappungen 0, Elemente außerhalb 0,
+  kleinste Schrift 16 px (0 unter 16), kleinste Ziele 48 × 48 px (0 unter 48),
+  waagerechtes Scrollen 0 Seiten.
+- TV 1280 × 720: 19/19 Bühnen OK; Überlappungen 0, Elemente außerhalb 0,
+  kleinster gemessener Text 28 px (0 unter 28), kleinste Ziele 56 × 56 px
+  (0 unter 56), waagerechtes Scrollen 0 Bühnen.
+- `scripts/tv-welle-i-check.mjs`: 32 Fälle, 0 Fehler, 0 Fehlschläge (inkl.
+  Pause bei Berührung und reduzierter Bewegung; `tmp/r23-tv-check.log`).
+- `scripts/design-pq-check.mjs`: Symbole (40 Karten, 120 SVGs), Bewegung,
+  56/56 Konsolenseiten und 19/19 TV-Flächen bestanden (`tmp/r23-design-pq.log`).
+- `npx tsc --noEmit`, `npm run build`, `npm test` grün (249 Testdateien,
+  1728 Tests; `tmp/r23-test.log`).
+- Screenshots vollständig pro Seite: `screenshots/design-r/` mit
+  `vorher-`/`nachher-` für alle 61 Handy-Seiten (Vorher aus Runde 22, `53f4467`)
+  und `screenshots/design-s/` mit `vorher-`/`nachher-` für alle 19 TV-Bühnen,
+  jeweils 390 × 844 bzw. 1280 × 720.
+
+**Weiter offen**
+
+- Die 3D-Assets unter `public/assets/familieparty3d/` fehlen weiterhin
+  (`npm run assets:check` endet mit Exit 1); `/spiele` zeigt auf den Karten
+  deshalb weiter die fehlenden Bilder statt neuer Platzhalter.
+- Interne Spielpad-/Spielbildschirme außerhalb der festen `/tv/*`-Bühnen
+  (u. a. `FamiliePartyTv`, `FamiliePartyPad`, Sofort-/Room-/Pack-/Week-/
+  Welt-/WoLiegtWas-Tv) sowie Sonderkarten (`RoomList`, `HouseBoard`,
+  `Haus3dPhone`, `WorldDiorama`-Steuerknöpfe) nutzen weiter eigene
+  Gamepad-/Sonder-CSS und `.btn`-Klassen; die festen TV-Bühnen sind umgestellt.
+- Die TV-Sammlung kürzt lange Gerichtnamen weiter per Zeilenbegrenzung; die
+  Sichtprüfung bleibt Hinweis in `design-pq-check`, kein Fehler.
+- `/essen/sammlung` kürzt den langen Titel auf 390 px per Ellipsis
+  (bestehendes Layout); Suche und Zähler stehen jetzt vollständig im Raster.

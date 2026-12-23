@@ -1,3 +1,4 @@
+import { Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import HandOverForm from "@/components/haushalt/HandOverForm";
 import TradeForm from "@/components/haushalt/TradeForm";
 import { shortTitle } from "@/lib/haushalt/shortTitles";
@@ -51,18 +52,17 @@ export default function TaskCard({
   const canComplete = !task.isOnUse || Boolean(task.onUseRequestId);
 
   return (
-    <article
+    <Karte
+      as="article"
       id={`aufgabe-${task.id}`}
       className={[
-        "task",
-        compact ? "task--compact" : "",
-        readOnly ? "task--readonly" : "",
-        guestTake ? "task--guest" : "",
-        done ? "task--done" : "",
-        task.overdue ? "task--overdue" : "",
+        "taskcard",
+        done ? "taskcard--done" : "",
+        task.overdue ? "taskcard--overdue" : "",
       ]
         .filter(Boolean)
         .join(" ")}
+      data-status={task.status}
     >
       <header>
         {showArea ? (
@@ -72,6 +72,7 @@ export default function TaskCard({
           </p>
         ) : null}
         <h3 className="task__title">
+          <Icon name={done ? "check" : task.overdue ? "warn" : "clock"} size={18} variant={done || task.overdue ? "filled" : "line"} />
           <span className="title-full">{task.title}</span>
           <span className="title-short">{shortTitle(task.id, task.title)}</span>
         </h3>
@@ -109,6 +110,7 @@ export default function TaskCard({
       <div className="task__actions">
         {compact ? (
           <span className="task__status">
+            <Icon name={done ? "check" : task.overdue ? "warn" : "clock"} size={14} variant="small" />{" "}
             {done ? "erledigt" : task.overdue ? "überfällig" : task.statusLabel}
             {task.points > 0 ? ` · ${task.points} Punkte` : ""}
             {task.assigneeName ? ` · ${task.assigneeName}` : ""}
@@ -124,9 +126,9 @@ export default function TaskCard({
               name="occurrenceKey"
               value={task.completedOccurrenceKey ?? task.occurrenceKey}
             />
-            <button type="submit" className="btn btn--quiet">
+            <SekundaerKnopf type="submit">
               Rückgängig
-            </button>
+            </SekundaerKnopf>
           </form>
         ) : task.status === "pending" ? (
           <span className="task__status">wartet auf Bestätigung</span>
@@ -134,27 +136,27 @@ export default function TaskCard({
           <form action={completeTaskAction} className="inline">
             <input type="hidden" name="taskId" value={task.id} />
             <input type="hidden" name="personId" value={viewerId} />
-            <button type="submit" className="btn">
+            <PrimaerKnopf type="submit">
               {task.scope === "SHARED" ? "Fertig melden" : "Erledigt"}
-            </button>
+            </PrimaerKnopf>
           </form>
         ) : null}
 
         {!guestTake && !done && task.status !== "pending" && task.scope === "SHARED" && !task.assigneeId ? (
           <form action={takeTaskAction} className="inline">
             <input type="hidden" name="taskId" value={task.id} />
-            <button type="submit" className="btn btn--quiet">
+            <SekundaerKnopf type="submit">
               Nehmen
-            </button>
+            </SekundaerKnopf>
           </form>
         ) : null}
 
         {!guestTake && !done && task.status !== "pending" && jokers > 0 ? (
           <form action={redeemJokerAction} className="inline">
             <input type="hidden" name="taskId" value={task.id} />
-            <button type="submit" className="btn btn--quiet">
+            <SekundaerKnopf type="submit">
               Joker
-            </button>
+            </SekundaerKnopf>
           </form>
         ) : null}
 
@@ -169,9 +171,9 @@ export default function TaskCard({
           <form action={triggerOnUseAction} className="inline">
             <input type="hidden" name="taskId" value={task.id} />
             <input type="hidden" name="personId" value={viewerId} />
-            <button type="submit" className="btn btn--ghost">
+            <SekundaerKnopf type="submit">
               Nach Bedarf auslösen
-            </button>
+            </SekundaerKnopf>
           </form>
         ) : null}
 
@@ -183,9 +185,9 @@ export default function TaskCard({
           ) : (
             <form action={completeGuestTaskAction} className="inline">
               <input type="hidden" name="taskId" value={task.id} />
-              <button type="submit" className="btn">
+              <PrimaerKnopf type="submit">
                 Übernehmen
-              </button>
+              </PrimaerKnopf>
             </form>
           )
         ) : null}
@@ -200,6 +202,6 @@ export default function TaskCard({
           />
         ) : null}
       </div>
-    </article>
+    </Karte>
   );
 }

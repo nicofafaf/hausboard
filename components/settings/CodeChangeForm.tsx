@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { changePersonCodeAction } from "@/lib/settings/codeChangeAction";
 import type { CodeChangeState } from "@/lib/settings/codeChange";
+import { Erfolg, Fehler, PrimaerKnopf } from "@/components/ui/hb";
 
 /**
  * Eigener Code: alter Code (nicht als Admin), neuer Code zweimal. Der Code
@@ -73,19 +74,15 @@ export default function CodeChangeForm({
         />
       </label>
 
-      <button type="submit" className="btn" disabled={pending}>
+      <PrimaerKnopf type="submit" disabled={pending}>
         {pending ? "Speichern …" : "Code speichern"}
-      </button>
+      </PrimaerKnopf>
 
       {state?.ok ? (
-        <p className="notice" role="status">
-          Neuer Code für {personName} gilt sofort.
-        </p>
+        <Erfolg title={`Neuer Code für ${personName} gilt sofort.`} />
       ) : null}
       {state && !state.ok ? (
-        <p className="notice notice--warn" role="alert">
-          {state.error}
-        </p>
+        <Fehler title="Code nicht geändert." text={state.error} />
       ) : null}
     </form>
   );

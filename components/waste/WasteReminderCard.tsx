@@ -1,3 +1,4 @@
+import { Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { formatLongDate } from "@/lib/date";
 import { claimWasteAction, confirmWasteDoneAction } from "@/lib/haushalt/wasteActions";
 import type { WasteReminderItem } from "@/lib/haushalt/wasteReminder";
@@ -33,16 +34,16 @@ export default function WasteReminderCard({
   const back = mode === "tv" ? "/tv/erinnerung" : "/muell";
 
   return (
-    <section className={`waste-remind waste-remind--${mode}`} aria-label="Müll-Erinnerung">
+    <Karte as="section" className={`waste-remind waste-remind--${mode}`} aria-label="Müll-Erinnerung">
       {items.map((item) => {
         const token = tokens?.[keyOf(item)] ?? null;
         const own = viewerId !== null && item.claimedByPersonId === viewerId;
         return (
-          <article key={keyOf(item)} className="waste-remind__item">
+          <Karte as="article" key={keyOf(item)} className="waste-remind__item">
             <p className="waste-remind__lead">
               {item.lead === "woche" ? "In einer Woche" : "Morgen"}
             </p>
-            <h2 className="waste-remind__title">{item.pickup.label}</h2>
+            <h2 className="waste-remind__title"><Icon name="trash" size={20} /> {item.pickup.label}</h2>
             <p className="waste-remind__when">
               {formatLongDate(item.pickup.date)}
               {item.hazardous ? " · Sammelstelle" : ""}
@@ -68,13 +69,13 @@ export default function WasteReminderCard({
                       <input type="hidden" name="personId" value={person.id} />
                       <input type="hidden" name="returnTo" value={back} />
                       {token ? <input type="hidden" name="token" value={token} /> : null}
-                      <button
+                      <SekundaerKnopf
                         type="submit"
                         className="waste-remind__person"
                         aria-pressed={item.claimedByPersonId === person.id}
                       >
                         {person.name}
-                      </button>
+                      </SekundaerKnopf>
                     </form>
                   ))}
                 </div>
@@ -84,9 +85,9 @@ export default function WasteReminderCard({
                   <input type="hidden" name="date" value={item.pickup.date} />
                   <input type="hidden" name="returnTo" value={back} />
                   {token ? <input type="hidden" name="token" value={token} /> : null}
-                  <button type="submit" className="btn btn--primary waste-remind__done-button">
-                    Erledigt
-                  </button>
+                  <PrimaerKnopf type="submit" className="waste-remind__done-button">
+                    <Icon name="check" size={18} /> Erledigt
+                  </PrimaerKnopf>
                 </form>
               </>
             )}
@@ -101,9 +102,9 @@ export default function WasteReminderCard({
                   : "Noch offen."}
               {viewerName && !item.claimedByName && own ? " Du bist dran." : ""}
             </p>
-          </article>
+          </Karte>
         );
       })}
-    </section>
+    </Karte>
   );
 }

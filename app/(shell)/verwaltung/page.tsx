@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import AdminPanel from "@/components/admin/AdminPanel";
 import TaskManager from "@/components/admin/TaskManager";
 import DetailPage from "@/components/shell/DetailPage";
+import { Icon, Karte, PrimaerKnopf } from "@/components/ui/hb";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
 import SecurityGate from "@/components/settings/SecurityGate";
 import { ADMIN_NAV, AREA_NAV } from "@/lib/shell/nav";
@@ -42,6 +43,7 @@ export default async function AdminPage() {
   return (
     <DetailPage
       title="Einrichten"
+      icon="settings"
       context={
         <p className="stage__day">
           {viewer.name} · {admin ? "Admin" : "Familie"}
@@ -56,17 +58,17 @@ export default async function AdminPage() {
         <SecurityGate compact hasPhrase={phraseStatus.hasPhrase} />
       ) : null}
       <section className="hero">
-        <h1 className="hero__title">Einrichten</h1>
+        <h1 className="hero__title"><Icon name="settings" size={28} /> Einrichten</h1>
       </section>
 
-      <section className="panel" id="dein-code">
-        <h2 className="panel__title">Dein Code</h2>
+      <Karte as="section" id="dein-code">
+        <h2 className="panel__title"><Icon name="settings" size={20} /> Dein Code</h2>
         <CodeChangeForm
           personId={viewer.personId}
           personName={viewer.name}
           requireOld={!admin}
         />
-      </section>
+      </Karte>
 
       <TaskManager
         areas={areas.map((area) => ({
@@ -96,14 +98,12 @@ export default async function AdminPage() {
       />
 
       {admin ? (
-        <section className="panel">
-          <h2 className="panel__title">Personen</h2>
+        <Karte as="section">
+          <h2 className="panel__title"><Icon name="user" size={20} /> Personen</h2>
           <div className="settings__row">
-            <a className="btn btn--quiet" href="/personen">
-              Rollen und Rechte
-            </a>
+            <PrimaerKnopf href="/personen">Rollen und Rechte</PrimaerKnopf>
           </div>
-        </section>
+        </Karte>
       ) : null}
 
       {admin ? (

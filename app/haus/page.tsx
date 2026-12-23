@@ -1,5 +1,6 @@
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
+import { Icon, SekundaerKnopf } from "@/components/ui/hb";
 import RoomList from "@/components/haushalt/RoomList";
 import { requirePerson } from "@/lib/auth";
 import { canSeeTasks } from "@/lib/access";
@@ -74,6 +75,7 @@ export default async function HousePage({
   return (
     <DetailPage
       title="Haus"
+      icon="home"
       context={<p className="stage__day">{startOpenLabel(figures)}</p>}
       nav={navFor(viewer.role)}
       activeHref="/haus"
@@ -87,12 +89,9 @@ export default async function HousePage({
               {weekPoints} {weekPoints === 1 ? "Punkt" : "Punkte"} diese Woche
             </p>
           </div>
-          <Link className="haus__taglink" href="/tag">
-            <span>Dein Tag</span>
-            <span className="haus__arrow" aria-hidden>
-              ›
-            </span>
-          </Link>
+          <SekundaerKnopf href="/tag" className="haus__taglink">
+            <Icon name="sun" size={18} /> Dein Tag <Icon name="chevron-right" size={18} />
+          </SekundaerKnopf>
         </div>
 
         <section className="haus__rooms" id="raeume" aria-labelledby="haus-rooms-title">
@@ -110,12 +109,9 @@ export default async function HousePage({
             <span className="haus__label">Geräte</span>
             {deviceLine}
           </p>
-          <Link className="haus__3dlink" href="/haus/3d">
-            <span>Haus in 3D</span>
-            <span className="haus__arrow" aria-hidden>
-              ›
-            </span>
-          </Link>
+          <SekundaerKnopf href="/haus/3d" className="haus__3dlink">
+            <Icon name="house3d" size={18} /> Haus in 3D <Icon name="chevron-right" size={18} />
+          </SekundaerKnopf>
         </div>
       </section>
     </DetailPage>

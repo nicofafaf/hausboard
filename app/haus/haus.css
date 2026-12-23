@@ -2068,3 +2068,19 @@
     height: 10px;
   }
 }
+
+/* Runde 23: Aufgaben im Raum als hb-Liste. */
+.room-tasks {
+  display: grid;
+  gap: 12px;
+}
+
+.room-tasks__hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.4;
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { logoutAction } from "@/lib/authActions";
+import { SekundaerKnopf } from "@/components/ui/hb";
 import type { Viewer } from "@/lib/access";
 
 /** Wer angemeldet ist, und Abmelden – auf jeder Ansicht erreichbar. */
@@ -31,9 +32,9 @@ export default function AccountMenu({ viewer }: { viewer: Viewer | null }) {
         </Link>
       ) : null}
       <form action={logoutAction} className="inline">
-        <button type="submit" className="btn btn--quiet">
+        <SekundaerKnopf type="submit">
           Abmelden
-        </button>
+        </SekundaerKnopf>
       </form>
     </div>
   );

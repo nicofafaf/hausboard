@@ -1,5 +1,6 @@
 import { savePushTriggersAction } from "@/lib/push/actions";
 import type { PushPrefs } from "@/lib/push/prefs";
+import { SekundaerKnopf } from "@/components/ui/hb";
 import { TRIGGER_DEFS } from "@/lib/push/triggers";
 
 /** Fünf Schalter: welcher Auslöser dich benachrichtigen darf. */
@@ -19,9 +20,7 @@ export default function PushTriggerForm({ prefs }: { prefs: PushPrefs }) {
           </label>
         ))}
       </div>
-      <button type="submit" className="btn btn--quiet">
-        Auswahl speichern
-      </button>
+      <SekundaerKnopf type="submit">Auswahl speichern</SekundaerKnopf>
     </form>
   );
 }

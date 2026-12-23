@@ -17,6 +17,9 @@ import { playStageTone, unlockStageTone } from "@/lib/wochenpack/tone";
 import DishCard from "./DishCard";
 import PackReel from "./PackReel";
 import { BoxArt } from "./WeekPackExperience";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 type Phase = "shelf" | "opening" | "reel" | "stop" | "card" | "fan";
 
@@ -188,15 +191,17 @@ export default function WeekPackTv({
   const dates = weekDates(pack.startsOn);
 
   return (
-    <main className={`ktv ktv--${phase}`}>
-      <header className="ktv__top">
-        <span className="ktv__brand">{box.label}</span>
+    <main className={`ktv ktv--${phase} ktv-essen tvframe`}>
+      <TvFace topic="essen" />
+      <header className="ktv__top tvframe__head">
+        <span className="ktv__brand"><Icon name="box" size={32} variant="filled" /> {box.label}</span>
         <span className="ktv__week">Woche {week}</span>
         <span className="ktv__count">
           {phase === "fan"
             ? `${pack.cards.length} / ${pack.cards.length}`
             : `${pack.revealedCount} / ${pack.cards.length}`}
         </span>
+        <TvClock />
       </header>
 
       {error ? <p className="ktv__error">{error}</p> : null}
@@ -220,9 +225,9 @@ export default function WeekPackTv({
           </div>
           <p className="ktv__hint">{phase === "shelf" ? "OK zum Öffnen" : "Kiste offen"}</p>
           {phase === "shelf" ? (
-            <button type="button" className="ktv__primary" onClick={openBox}>
-              Kiste öffnen
-            </button>
+            <PrimaerKnopf type="button" className="ktv__primary" onClick={openBox}>
+              <Icon name="chest" size={28} variant="filled" /> Kiste öffnen
+            </PrimaerKnopf>
           ) : null}
         </section>
       ) : null}
@@ -259,9 +264,9 @@ export default function WeekPackTv({
           <div className="ktv__reelfoot">
             <span>{pack.revealedCount} von {pack.cards.length} gezeigt</span>
             {auto ? (
-              <button type="button" className="ktv__quiet" onClick={() => setAuto(false)}>
+              <SekundaerKnopf type="button" className="ktv__quiet" onClick={() => setAuto(false)}>
                 Stopp, den Rest später
-              </button>
+              </SekundaerKnopf>
             ) : null}
           </div>
         </section>
@@ -294,27 +299,27 @@ export default function WeekPackTv({
               </div>
               <div className="ktv__actions">
                 {pack.revealedCount >= pack.cards.length ? (
-                  <button type="button" className="ktv__primary" onClick={() => setPhase("fan")}>
-                    Fächer
-                  </button>
+                  <PrimaerKnopf type="button" className="ktv__primary" onClick={() => setPhase("fan")}>
+                    <Icon name="grid" size={28} /> Fächer
+                  </PrimaerKnopf>
                 ) : (
-                  <button
+                  <PrimaerKnopf
                     type="button"
                     className="ktv__primary"
                     disabled={busy}
                     onClick={() => void startDraw()}
                   >
-                    {busy ? "Zieht …" : "Nächster Zug"}
-                  </button>
+                    <Icon name="box" size={28} variant="filled" /> {busy ? "Zieht …" : "Nächster Zug"}
+                  </PrimaerKnopf>
                 )}
                 {auto ? (
-                  <button type="button" className="ktv__quiet" onClick={() => setAuto(false)}>
+                  <SekundaerKnopf type="button" className="ktv__quiet" onClick={() => setAuto(false)}>
                     Stopp
-                  </button>
+                  </SekundaerKnopf>
                 ) : pack.revealedCount < pack.cards.length ? (
-                  <button type="button" className="ktv__quiet" onClick={runAll}>
+                  <SekundaerKnopf type="button" className="ktv__quiet" onClick={runAll}>
                     Alle {pack.cards.length}
-                  </button>
+                  </SekundaerKnopf>
                 ) : null}
               </div>
             </div>
@@ -360,9 +365,9 @@ export default function WeekPackTv({
               <form action={lockWeekPackAction}>
                 <input type="hidden" name="weekKey" value={pack.weekKey} />
                 <input type="hidden" name="boxId" value={boxId} />
-                <button type="submit" className="ktv__primary">
-                  Woche festlegen
-                </button>
+                <PrimaerKnopf type="submit" className="ktv__primary">
+                  <Icon name="check" size={28} /> Woche festlegen
+                </PrimaerKnopf>
               </form>
             )}
           </div>

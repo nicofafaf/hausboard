@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { weltJoinAction } from "@/lib/weltActions";
+import { Fehler } from "@/components/ui/hb";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
@@ -56,19 +57,13 @@ export default function WeltKeypad({
       ) : null}
 
       {error === "code" ? (
-        <p className="welt-notice" role="alert">
-          Diesen Raum gibt es nicht (mehr). Bitte am TV nachsehen.
-        </p>
+        <Fehler title="Raum nicht gefunden." text="Diesen Raum gibt es nicht (mehr). Bitte am TV nachsehen." />
       ) : null}
       {error === "voll" ? (
-        <p className="welt-notice" role="alert">
-          Die Bühne ist voll oder die Runde läuft schon.
-        </p>
+        <Fehler title="Bühne nicht frei." text="Die Bühne ist voll oder die Runde läuft schon." />
       ) : null}
       {error === "gesperrt" ? (
-        <p className="welt-notice" role="alert">
-          Zu viele Versuche. Bitte kurz warten und den Code am TV nachsehen.
-        </p>
+        <Fehler title="Kurz warten." text="Zu viele Versuche. Bitte kurz warten und den Code am TV nachsehen." />
       ) : null}
 
       <div className="welt-keypad" role="group" aria-label="Ziffern">

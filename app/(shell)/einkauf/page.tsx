@@ -18,7 +18,7 @@ import {
   addShoppingSuggestionAction,
 } from "@/lib/haushalt/shoppingActions";
 import { todayKey, weekKeyOf } from "@/lib/date";
-import { Icon } from "@/components/ui/hb";
+import { Icon, Fehler, Fortschritt, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 export const dynamic = "force-dynamic";
 
@@ -57,11 +57,7 @@ export default async function ShoppingPage({
         <h1 className="hero__title"><Icon name="list" size={28} /> Was fehlt?</h1>
       </section>
 
-      {params.fehler ? (
-        <p className="notice" role="status">
-          {params.fehler.slice(0, 160)}
-        </p>
-      ) : null}
+      {params.fehler ? <Fehler title="Das hat nicht geklappt." text={params.fehler.slice(0, 160)} /> : null}
 
       {canWrite ? (
       <form action={addShoppingItemAction} className="shopnow__add">
@@ -89,9 +85,9 @@ export default async function ShoppingPage({
             </option>
           ))}
         </select>
-        <button type="submit" className="shopnow__addbtn">
-          Hinzufügen
-        </button>
+        <PrimaerKnopf type="submit" className="shopnow__addbtn">
+          <Icon name="plus" size={18} /> Hinzufügen
+        </PrimaerKnopf>
       </form>
       ) : null}
 
@@ -126,9 +122,9 @@ export default async function ShoppingPage({
       ) : null}
 
       {cards.length > 0 ? (
-        <section className="panel">
+        <Karte as="section">
           <div className="review__head">
-            <h2 className="panel__title">Wochenplan</h2>
+            <h2 className="panel__title"><Icon name="plate" size={20} /> Wochenplan</h2>
             <span className="review__label">
               KW {weekKeyOf(todayKey()).split("-W")[1]}
             </span>
@@ -139,13 +135,19 @@ export default async function ShoppingPage({
               return (
                 <li key={card.id} className={progress.complete ? "mealcard is-done" : "mealcard"}>
                   <div className="mealcard__head">
-                    <span className="mealcard__title">{card.title}</span>
+                    <span className="mealcard__title"><Icon name="plate" size={18} /> {card.title}</span>
                     <span className="mealcard__state">
                       {progress.complete
                         ? "Zutaten gekauft"
                         : `${progress.bought} von ${progress.total} Zutaten`}
                     </span>
                   </div>
+                  <Fortschritt
+                    value={progress.bought}
+                    max={progress.total}
+                    label={progress.complete ? "Zutaten gekauft" : "Zutaten"}
+                    tone={progress.complete ? "success" : "brass"}
+                  />
                   {!progress.complete && progress.missing.length > 0 ? (
                     <p className="mealcard__missing">
                       Fehlt: {progress.missing.map((ingredient) => ingredient.name).join(", ")}
@@ -155,7 +157,7 @@ export default async function ShoppingPage({
               );
             })}
           </ul>
-        </section>
+        </Karte>
       ) : null}
 
       {canWrite ? (
@@ -178,9 +180,9 @@ export default async function ShoppingPage({
             required
             aria-label="Zutaten"
           />
-          <button type="submit" className="btn btn--quiet">
+          <SekundaerKnopf type="submit">
             Eintragen
-          </button>
+          </SekundaerKnopf>
         </form>
       </details>
       ) : null}

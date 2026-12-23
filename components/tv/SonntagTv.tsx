@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import CountUp from "@/components/shell/CountUp";
+
 import { useTvPageReport } from "@/components/tv/useTvPageReport";
 import { SONNTAG_STEPS, type SonntagAusblick } from "@/lib/deintag/sonntag";
 import { weekdayShort } from "@/lib/muell/karte";
@@ -9,7 +9,7 @@ import type { TalerWeekView } from "@/lib/taler/store";
 import { formatEuro } from "@/lib/taler/woche";
 import { TV_EMPTY } from "@/lib/tv/welleF";
 import TvFace from "@/components/tv/TvFace";
-import { Icon } from "@/components/ui/hb";
+import { Fortschritt, Icon, Karte, PrimaerKnopf, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
 import TvClock from "@/components/tv/TvClock";
 import "./sonntag-tv.css";
 
@@ -122,7 +122,7 @@ export default function SonntagTv({
 
       <div className="stv__scene" key={step}>
         {step === 0 ? (
-          <section className="stv__panel" aria-labelledby="stv-a-title">
+          <Karte as="section" className="stv__panel" aria-labelledby="stv-a-title">
             <p className="stv__kicker">
               Woche abschließen · KW {weekNumber(previous.weekKey)} · {shortDate(previous.from)}–
               {shortDate(previous.to)}
@@ -130,10 +130,10 @@ export default function SonntagTv({
             <h1 className="stv__title" id="stv-a-title">
               Woche abgeschlossen
             </h1>
-            <p className="stv__bignum">
-              <CountUp value={previous.totalCreditedTaler} className="stv__number" />
+            <div className="stv__bignum">
+              <Zahlenanzeige value={previous.totalCreditedTaler} size="tv" className="stv__number" />
               <span className="stv__unit">Taler gutgeschrieben</span>
-            </p>
+            </div>
             <p className="stv__line">
               {previous.bonusTaler > 0
                 ? `Dazu ${previous.bonusTaler} Taler gemeinsamer Bonus.`
@@ -154,11 +154,11 @@ export default function SonntagTv({
               ))}
             </ul>
             <p className="stv__note">{closeNotice}</p>
-          </section>
+          </Karte>
         ) : null}
 
         {step === 1 ? (
-          <section className="stv__panel" aria-labelledby="stv-b-title">
+          <Karte as="section" className="stv__panel" aria-labelledby="stv-b-title">
             <p className="stv__kicker">
               Wochenrückblick · KW {weekNumber(previous.weekKey)} · {shortDate(previous.from)}–
               {shortDate(previous.to)}
@@ -169,9 +169,9 @@ export default function SonntagTv({
             <div className="stv__tiles">
               <div className="stv__tile">
                 <span className="stv__tilelabel">Punkte</span>
-                <span className="stv__tilevalue">
-                  <CountUp value={previous.totalPoints} className="stv__tileval" />
-                </span>
+                <div className="stv__tilevalue">
+                  <Zahlenanzeige value={previous.totalPoints} size="section" className="stv__tileval" />
+                </div>
               </div>
               <div className="stv__tile">
                 <span className="stv__tilelabel">Ausgaben</span>
@@ -184,28 +184,25 @@ export default function SonntagTv({
                 </span>
               </div>
             </div>
-            <div
-              className="stv__bar"
-              role="progressbar"
-              aria-label="Gespart in der Woche"
-              aria-valuemin={0}
-              aria-valuemax={previous.goalCents}
-              aria-valuenow={previous.savedCents}
-              aria-valuetext={`${formatEuro(previous.savedCents)} von ${formatEuro(previous.goalCents)}`}
-            >
-              <span style={{ ["--stv-pct" as string]: `${barWidth}%` }} />
-            </div>
+            <Fortschritt
+              value={barWidth}
+              max={100}
+              label={`Gespart: ${formatEuro(previous.savedCents)} von ${formatEuro(previous.goalCents)}`}
+              showValue={false}
+              tone={barWidth >= 100 ? "success" : "brass"}
+              className="stv__progress"
+            />
             <p className="stv__line">
               Gespart: {formatEuro(previous.savedCents)} von mindestens {formatEuro(previous.goalCents)}.
               {previous.hasEntries
                 ? ""
                 : " Noch keine Ausgabe eingetragen – die Zahlen bleiben ehrlich 0."}
             </p>
-          </section>
+          </Karte>
         ) : null}
 
         {step === 2 ? (
-          <section className="stv__panel" aria-labelledby="stv-c-title">
+          <Karte as="section" className="stv__panel" aria-labelledby="stv-c-title">
             <p className="stv__kicker">Essensbudget · neue Woche ab Montag</p>
             <h1 className="stv__title" id="stv-c-title">
               Essensbudget
@@ -220,11 +217,11 @@ export default function SonntagTv({
                 : TV_EMPTY.sonntagBudget}
             </p>
             <p className="stv__note">Setze das Budget am Handy im Sonntagsritual.</p>
-          </section>
+          </Karte>
         ) : null}
 
         {step === 3 ? (
-          <section className="stv__panel" aria-labelledby="stv-d-title">
+          <Karte as="section" className="stv__panel" aria-labelledby="stv-d-title">
             <p className="stv__kicker">
               Ausblick · KW {ausblick.weekNumber} · {shortDate(ausblick.from)}–{shortDate(ausblick.to)}
             </p>
@@ -274,30 +271,28 @@ export default function SonntagTv({
                 )}
               </div>
             </div>
-          </section>
+          </Karte>
         ) : null}
       </div>
 
       <nav className="stv__nav" aria-label="Schritte im Sonntagsritual">
-        <button
-          type="button"
+        <SekundaerKnopf
           className="stv__btn"
           onClick={() => go(step - 1)}
           disabled={step === 0}
         >
-          Zurück
-        </button>
+          <Icon name="chevron-left" size={28} /> Zurück
+        </SekundaerKnopf>
         <span className="stv__counter">
           Schritt {step + 1} von {SONNTAG_STEPS.length} · {SONNTAG_STEPS[step].label}
         </span>
-        <button
-          type="button"
+        <PrimaerKnopf
           className="stv__btn stv__btn--main"
           onClick={() => go(step + 1)}
           disabled={step === SONNTAG_STEPS.length - 1}
         >
-          Weiter
-        </button>
+          Weiter <Icon name="chevron-right" size={28} />
+        </PrimaerKnopf>
       </nav>
 
       {!screenOn ? (

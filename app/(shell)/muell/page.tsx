@@ -39,7 +39,7 @@ import {
   wasteSyncMessage,
 } from "@/lib/haushalt/wasteSync";
 import { WASTE_SOURCE_LABEL } from "@/lib/haushalt/wasteSource";
-import { Icon } from "@/components/ui/hb";
+import { Icon, Erfolg, Fehler, Karte, Leer, PrimaerKnopf, SekundaerKnopf, Symbolknopf } from "@/components/ui/hb";
 
 export const dynamic = "force-dynamic";
 
@@ -158,43 +158,37 @@ export default async function WastePage({
         </p>
       </section>
 
-      {params.fehler ? (
-        <p className="notice" role="status">
-          {params.fehler.slice(0, 160)}
-        </p>
-      ) : null}
+      {params.fehler ? <Fehler title="Das hat nicht geklappt." text={params.fehler.slice(0, 160)} /> : null}
       {params.ok ? (
-        <p className="notice" role="status">
-          {params.ok === "rausgestellt"
-            ? "Rausgestellt bestätigt."
-            : params.ok === "reingeholt"
-              ? "Wieder reingeholt bestätigt."
-              : params.ok === "ausnahme"
-                ? "Ausnahme gespeichert."
-                : params.ok === "ausnahme-weg"
-                  ? "Ausnahme aufgehoben."
-                  : params.ok === "zurueck-reingeholt"
-                    ? "„Wieder reingeholt“ zurückgenommen."
-                    : params.ok === "zurueck-rausgestellt"
-                      ? "„Rausgestellt“ zurückgenommen."
-                      : params.ok === "zurueck-nichts"
-                        ? "Es war keine Bestätigung mehr da."
-                        : "Gespeichert."}
-        </p>
+        <Erfolg
+          title={
+            params.ok === "rausgestellt"
+              ? "Rausgestellt bestätigt."
+              : params.ok === "reingeholt"
+                ? "Wieder reingeholt bestätigt."
+                : params.ok === "ausnahme"
+                  ? "Ausnahme gespeichert."
+                  : params.ok === "ausnahme-weg"
+                    ? "Ausnahme aufgehoben."
+                    : params.ok === "zurueck-reingeholt"
+                      ? "„Wieder reingeholt“ zurückgenommen."
+                      : params.ok === "zurueck-rausgestellt"
+                        ? "„Rausgestellt“ zurückgenommen."
+                        : params.ok === "zurueck-nichts"
+                          ? "Es war keine Bestätigung mehr da."
+                          : "Gespeichert."
+          }
+        />
       ) : null}
 
       {view.configuredCount === 0 ? (
-        <p className="notice" role="status">
-          {syncMessage ??
-            "Der Abfuhrplan ist noch nicht geladen. Die Seite holt ihn beim nächsten Aufruf."}
-          <Link className="waste-retry" href="/muell?neu=1">
-            Nochmal versuchen
-          </Link>
-        </p>
+        <Fehler
+          title={syncMessage ?? "Der Abfuhrplan ist noch nicht geladen."}
+          text="Die Seite holt ihn beim nächsten Aufruf."
+          action={<SekundaerKnopf href="/muell?neu=1"><Icon name="refresh" size={18} /> Nochmal versuchen</SekundaerKnopf>}
+        />
       ) : syncMessage ? (
-        <p className="notice" role="status">
-          {syncMessage}
-        </p>
+        <Erfolg title={syncMessage} />
       ) : null}
 
       {reminderItems.length > 0 ? (
@@ -241,9 +235,9 @@ export default async function WastePage({
         </section>
       ) : null}
 
-      <section className="panel">
+      <Karte as="section">
         <div className="review__head">
-          <h2 className="panel__title">Müllarten</h2>
+          <h2 className="panel__title"><Icon name="trash" size={20} /> Müllarten</h2>
           <span className="review__label">nächster Termin</span>
         </div>
         <div className="waste-tiles">
@@ -276,12 +270,12 @@ export default async function WastePage({
               </article>
             ))}
         </div>
-      </section>
+      </Karte>
 
       {days.length > 0 ? (
-        <section className="panel">
+        <Karte as="section">
           <div className="review__head">
-            <h2 className="panel__title">Nächste Termine</h2>
+            <h2 className="panel__title"><Icon name="calendar" size={20} /> Nächste Termine</h2>
             <span className="review__label">die nächsten Wochen</span>
           </div>
           <ol className="waste-days">
@@ -302,13 +296,13 @@ export default async function WastePage({
               </li>
             ))}
           </ol>
-        </section>
+        </Karte>
       ) : null}
 
       {recent.length > 0 ? (
-        <section className="panel waste-recent">
+        <Karte as="section" className="waste-recent">
           <div className="review__head">
-            <h2 className="panel__title">Noch nicht reingeholt</h2>
+            <h2 className="panel__title"><Icon name="clock" size={20} /> Noch nicht reingeholt</h2>
             <span className="review__label">letzte 7 Tage</span>
           </div>
           <ul className="waste-recent__list">
@@ -326,11 +320,11 @@ export default async function WastePage({
               );
             })}
           </ul>
-        </section>
+        </Karte>
       ) : null}
 
       {canWrite ? (
-      <details className="waste-more" id="muell-einstellen">
+      <details className="hb-card waste-more" id="muell-einstellen">
         <summary>Termin verschoben oder ausgefallen?</summary>
         {visibleExceptions.length > 0 ? (
           <ul className="waste-exception__list">
@@ -346,9 +340,9 @@ export default async function WastePage({
                 <form action={deleteWasteExceptionAction}>
                   <input type="hidden" name="kind" value={exception.kind} />
                   <input type="hidden" name="date" value={exception.date} />
-                  <button type="submit" className="waste-remove">
-                    Aufheben
-                  </button>
+                  <SekundaerKnopf type="submit" className="waste-remove">
+                    <Icon name="close" size={18} /> Aufheben
+                  </SekundaerKnopf>
                 </form>
               </li>
             ))}
@@ -361,8 +355,8 @@ export default async function WastePage({
       <p className="waste-source">
         {fetchedOn ? `Geladen am ${formatDate(fetchedOn)} · ` : null}
         {WASTE_SOURCE_LABEL}
-        <Link className="waste-retry" href="/muell?neu=1">
-          Neu laden
+        <Link className="hb-btn hb-btn--secondary waste-retry" href="/muell?neu=1">
+          <Icon name="refresh" size={18} /> Neu laden
         </Link>
       </p>
     </DetailPage>

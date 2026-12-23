@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -105,13 +106,13 @@ export default function InstallHint({ inline = false }: { inline?: boolean } = {
         )}
       </div>
       {!ios && deferred ? (
-        <button type="button" className="btn" onClick={install}>
+        <PrimaerKnopf type="button" onClick={install}>
           Installieren
-        </button>
+        </PrimaerKnopf>
       ) : null}
-      <button type="button" className="btn btn--quiet" onClick={dismiss}>
+      <SekundaerKnopf type="button" onClick={dismiss}>
         {inline ? "Ausblenden" : "Später"}
-      </button>
+      </SekundaerKnopf>
     </aside>
   );
 }

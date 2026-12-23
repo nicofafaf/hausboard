@@ -1,9 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import AreaSwipe from "@/components/shell/AreaSwipe";
 import BottomNav from "@/components/shell/BottomNav";
 import { AREA_NAV } from "@/lib/shell/nav";
-import { Icon, type IconName } from "@/components/ui/hb/Icon";
+import { Icon, SekundaerKnopf, type IconName } from "@/components/ui/hb";
 
 export default function EssenShell({
   title,
@@ -27,9 +26,9 @@ export default function EssenShell({
     <AreaSwipe areas={AREA_NAV.map(({ href, label }) => ({ href, label }))}>
     <div className="ess__page">
       <header className="ess__head">
-        <Link className="ess__back" href={back.href}>
+        <SekundaerKnopf href={back.href} className="ess__backbtn">
           <Icon name="chevron-left" size={20} /> Zurück
-        </Link>
+        </SekundaerKnopf>
         <div className="ess__headtext">
           <p className="ess__kicker">Essen</p>
           <h1 className="ess__title"><Icon name={icon} size={24} /> {title}</h1>

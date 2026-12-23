@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Icon } from "@/components/ui/hb";
 import type { PublicRoom } from "@/lib/games/engine";
 import { GAMES } from "@/lib/games/types";
 import { useRoom } from "./useRoom";
@@ -48,7 +49,7 @@ function RoomTvContent({ code, initial }: { code: string; initial: PublicRoom })
   return (
     <main className="game-tv">
       <header className="game-tv__head">
-        <p className="game-tv__eyebrow">{GAMES[room.game].title}</p>
+        <p className="game-tv__eyebrow"><Icon name="gamepad" size={28} variant="filled" /> {GAMES[room.game].title}</p>
         <p className="game-tv__room">
           Raum <strong>{room.code}</strong>
           {seconds !== null ? <span className="game-tv__timer"> · {seconds}s</span> : null}

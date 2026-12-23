@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon, Karte, PrimaerKnopf } from "@/components/ui/hb";
+
 import { useState } from "react";
 import { RESET_CONFIRM_WORD, type ResetScopeDefinition } from "@/lib/reset/scopes";
 
@@ -17,9 +19,9 @@ export default function ResetCard({
   const ready = word.trim() === RESET_CONFIRM_WORD;
 
   return (
-    <section className="panel resetcard" aria-labelledby={`reset-${scope.id}`}>
+    <Karte as="section" className="resetcard" aria-labelledby={`reset-${scope.id}`}>
       <h2 className="panel__title" id={`reset-${scope.id}`}>
-        {scope.title}
+        <Icon name="warn" size={20} /> {scope.title}
       </h2>
       <p className="resetcard__deletes">{scope.deletes}</p>
       <p className="resetcard__counts">{counts}</p>
@@ -42,10 +44,10 @@ export default function ResetCard({
             required
           />
         </label>
-        <button type="submit" className="btn resetcard__button" disabled={!ready}>
-          {scope.button}
-        </button>
+        <PrimaerKnopf type="submit" className="resetcard__button" disabled={!ready}>
+          <Icon name="trash" size={18} /> {scope.button}
+        </PrimaerKnopf>
       </form>
-    </section>
+    </Karte>
   );
 }

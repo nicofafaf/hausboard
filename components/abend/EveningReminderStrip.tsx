@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon, Karte, PrimaerKnopf, SekundaerKnopf, Symbolknopf } from "@/components/ui/hb";
+
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -137,7 +139,7 @@ export default function EveningReminderStrip({ publicKey }: { publicKey: string 
                 : "Eine kurze Nachricht um 19:00, nur mit deinen offenen Aufgaben.";
 
   return (
-    <section className="abend__remind" aria-label="Abends erinnern">
+    <Karte as="section" className="abend__remind" aria-label="Abends erinnern">
       <div className="abend__remindtext">
         <p className="abend__remindtitle">Abends erinnern</p>
         <p className="abend__remindline" aria-live="polite">
@@ -147,19 +149,19 @@ export default function EveningReminderStrip({ publicKey }: { publicKey: string 
       </div>
 
       {state === "on" ? (
-        <button type="button" className="abend__remindbtn abend__remindbtn--quiet" onClick={disable} disabled={busy}>
+        <SekundaerKnopf type="button" className="abend__remindbtn" onClick={disable} disabled={busy}>
           Aus
-        </button>
+        </SekundaerKnopf>
       ) : null}
       {state === "off" ? (
-        <button type="button" className="abend__remindbtn" onClick={enable} disabled={busy}>
-          {busy ? "Einen Moment …" : "Einschalten"}
-        </button>
+        <PrimaerKnopf type="button" className="abend__remindbtn" onClick={enable} disabled={busy}>
+          <Icon name="bell" size={18} /> {busy ? "Einen Moment …" : "Einschalten"}
+        </PrimaerKnopf>
       ) : null}
       {state === "ios" ? (
-        <button type="button" className="abend__remindbtn" onClick={() => setSheet(true)}>
-          So geht&apos;s
-        </button>
+        <SekundaerKnopf type="button" className="abend__remindbtn" onClick={() => setSheet(true)}>
+          <Icon name="info" size={18} /> So geht&apos;s
+        </SekundaerKnopf>
       ) : null}
 
       {sheet
@@ -168,14 +170,13 @@ export default function EveningReminderStrip({ publicKey }: { publicKey: string 
               <div className="abend__sheetpanel">
                 <div className="abend__sheethead">
                   <h2 className="abend__sheettitle">Zum Startbildschirm</h2>
-                  <button
+                  <Symbolknopf
                     type="button"
+                    symbol="close"
+                    label="Schließen"
                     className="abend__sheetclose"
                     onClick={() => setSheet(false)}
-                    aria-label="Schließen"
-                  >
-                    ×
-                  </button>
+                  />
                 </div>
                 <ol className="abend__steps">
                   <li>In Safari unten auf „Teilen“ tippen.</li>
@@ -183,14 +184,14 @@ export default function EveningReminderStrip({ publicKey }: { publicKey: string 
                   <li>„Hinzufügen“ tippen.</li>
                   <li>HausBoard über das neue Symbol öffnen und hier einschalten.</li>
                 </ol>
-                <button type="button" className="abend__remindbtn" onClick={() => setSheet(false)}>
+                <PrimaerKnopf type="button" className="abend__remindbtn" onClick={() => setSheet(false)}>
                   Verstanden
-                </button>
+                </PrimaerKnopf>
               </div>
             </div>,
             document.body,
           )
         : null}
-    </section>
+    </Karte>
   );
 }

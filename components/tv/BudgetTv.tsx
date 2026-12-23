@@ -4,7 +4,7 @@ import type { TalerWeekView } from "@/lib/taler/store";
 import { TV_EMPTY } from "@/lib/tv/welleF";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
-import { Icon } from "@/components/ui/hb";
+import { Fortschritt, Icon, Karte } from "@/components/ui/hb";
 
 function shortDate(dayKey: string): string {
   return `${dayKey.slice(8, 10)}.${dayKey.slice(5, 7)}.`;
@@ -48,17 +48,14 @@ export default function BudgetTv({ view }: { view: TalerWeekView }) {
           <p className="budtv__saved">
             Gespart: {formatEuro(review.savedCents)} · Ziel mindestens {formatEuro(review.goalCents)}
           </p>
-          <div
-            className="budtv__bar"
-            role="progressbar"
-            aria-label="Gespart diese Woche"
-            aria-valuemin={0}
-            aria-valuemax={review.goalCents}
-            aria-valuenow={review.savedCents}
-            aria-valuetext={`${formatEuro(review.savedCents)} von ${formatEuro(review.goalCents)}`}
-          >
-            <span style={{ width: `${barWidth}%` }} />
-          </div>
+          <Fortschritt
+            value={barWidth}
+            max={100}
+            label={`Gespart: ${formatEuro(review.savedCents)} von ${formatEuro(review.goalCents)}`}
+            showValue={false}
+            tone={barWidth >= 100 ? "success" : "brass"}
+            className="budtv__progress"
+          />
           <p className="budtv__hint">{tvHint(review)}</p>
           <p className="budtv__hint">
             {review.hasBudget

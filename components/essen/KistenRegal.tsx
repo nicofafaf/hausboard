@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { buyWeekPackAction } from "@/lib/wochenpack/actions";
+import { Dialog, Icon, Karte, PrimaerKnopf, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
 import type { BoxDefinition, BoxId } from "@/lib/wochenpack/stages";
 import BoxBars from "./BoxBars";
-import { Icon } from "@/components/ui/hb/Icon";
 
 export interface ShelfBox {
   box: BoxDefinition;
@@ -35,9 +34,7 @@ export default function KistenRegal({
     <section className="essshelf" aria-label="Drei Kisten">
       <div className="essshelf__head" hidden={bare} style={bare ? { display: "none" } : undefined}>
         <h2 className="essshelf__title"><Icon name="chest" size={22} /> Kistenregal</h2>
-        <p className="essshelf__balance">
-          <strong>{balance}</strong> Taler im Haushalt
-        </p>
+        <Zahlenanzeige value={balance} label="Taler im Haushalt" unit="Taler" className="essshelf__balance" />
       </div>
       <div className="essshelf__grid">
         {boxes.map((entry) => {
@@ -54,7 +51,8 @@ export default function KistenRegal({
                   ? "Woche voll"
                   : "Noch verschlossen";
           return (
-            <article
+            <Karte
+              as="article"
               className={`essshelf__box${entry.active ? " is-active" : ""}${entry.open ? " is-open" : ""}`}
               key={box.id}
             >
@@ -67,68 +65,70 @@ export default function KistenRegal({
               <div className="essshelf__foot">
                 <span className="essshelf__state">{state}</span>
                 {entry.open ? (
-                  <Link className="essshelf__open" href={`/essen/kisten/${box.id}`}>
-                    Ansehen
-                  </Link>
+                  <SekundaerKnopf href={`/essen/kisten/${box.id}`}>
+                    <Icon name="chevron-right" size={18} /> Ansehen
+                  </SekundaerKnopf>
                 ) : box.id === "alltag" ? (
                   noSlot ? (
-                    <button type="button" className="essshelf__open" disabled>
+                    <SekundaerKnopf type="button" disabled>
                       Woche voll
-                    </button>
+                    </SekundaerKnopf>
                   ) : (
-                    <Link className="essshelf__open" href={`/essen/kisten/${box.id}`}>
-                      Öffnen
-                    </Link>
+                    <PrimaerKnopf href={`/essen/kisten/${box.id}`}>
+                      <Icon name="box" size={18} /> Öffnen
+                    </PrimaerKnopf>
                   )
                 ) : (
-                  <button
+                  <PrimaerKnopf
                     type="button"
-                    className="essshelf__open"
                     disabled={noSlot || balance < box.price}
                     onClick={() => setConfirm(box.id)}
                   >
+                    <Icon name="chest" size={18} />
                     {noSlot
                       ? "Woche voll"
                       : balance < box.price
                         ? "Zu wenig Taler"
                         : `Für ${box.price} Taler öffnen`}
-                  </button>
+                  </PrimaerKnopf>
                 )}
               </div>
-            </article>
+            </Karte>
           );
         })}
       </div>
 
       {chosen ? (
-        <div className="essmodal" role="dialog" aria-modal="true" aria-labelledby="essmodal-title">
-          <div className="essmodal__panel">
-            <p className="essmodal__kicker">{chosen.box.label}</p>
-            <h2 className="essmodal__title" id="essmodal-title">
-              Kiste vorbereiten?
-            </h2>
-            <p className="essmodal__text">
-              Im nächsten Schritt wählst du Zeit und Reste. Danach zieht die Kiste{" "}
-              {chosen.draws} {chosen.draws === 1 ? "Gericht" : "Gerichte"}.
-            </p>
-            <p className="essmodal__price">
-              {chosen.box.price === 0
-                ? `Gratis · ${chosen.draws} Züge`
-                : `${chosen.box.price} Taler · ${chosen.draws} Züge`}
-            </p>
-            <div className="essmodal__actions">
-              <button type="button" className="essmodal__quiet" onClick={() => setConfirm(null)}>
+        <Dialog
+          title="Kiste vorbereiten?"
+          overlay
+          onClose={() => setConfirm(null)}
+          actions={
+            <>
+              <SekundaerKnopf type="button" onClick={() => setConfirm(null)}>
                 Abbrechen
-              </button>
+              </SekundaerKnopf>
               <form action={buyWeekPackAction}>
                 <input type="hidden" name="boxId" value={chosen.box.id} />
-                <button type="submit" className="essmodal__primary">
-                  Weiter
-                </button>
+                <PrimaerKnopf type="submit">
+                  <Icon name="check" size={18} /> Weiter
+                </PrimaerKnopf>
               </form>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        >
+          <p className="essmodal__kicker">{chosen.box.label}</p>
+          <p className="essmodal__text">
+            Im nächsten Schritt wählst du Zeit und Reste. Danach zieht die Kiste{" "}
+            {chosen.draws} {chosen.draws === 1 ? "Gericht" : "Gerichte"}.
+          </p>
+          <p className="essmodal__price">
+            <Icon name="coin" size={18} />{" "}
+            {chosen.box.price === 0
+              ? `Gratis · ${chosen.draws} Züge`
+              : `${chosen.box.price} Taler · ${chosen.draws} Züge`}
+          </p>
+        </Dialog>
       ) : null}
     </section>
   );

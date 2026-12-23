@@ -8,6 +8,7 @@ import { completeTaskForPersonAction, type CompleteResult } from "@/lib/haushalt
 import { openSinceLabel } from "@/lib/haushalt/fairness";
 import { SHEET_MS } from "@/lib/haushalt/feel";
 import { playTone } from "@/lib/sound/tones";
+import { Symbolknopf } from "@/components/ui/hb";
 
 export interface SheetPerson {
   id: string;
@@ -128,9 +129,7 @@ export default function TaskSheet({
               {task.title}
             </h2>
           </div>
-          <button type="button" className="tasksheet__close" onClick={close} aria-label="Schließen">
-            ×
-          </button>
+          <Symbolknopf symbol="close" label="Schließen" onClick={close} />
         </header>
 
         <p className="tasksheet__meta">

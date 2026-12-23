@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
@@ -302,33 +303,33 @@ export default function AvatarEditor({
       </section>
 
       <div className="figur-actions">
-        <button
+        <SekundaerKnopf
           type="button"
-          className="btn btn--quiet figur-actions__secondary"
           onClick={() => go(-1)}
           disabled={step === 0}
+          className="figur-actions__secondary"
         >
           Zurück
-        </button>
-        <button
+        </SekundaerKnopf>
+        <SekundaerKnopf
           type="button"
-          className="btn btn--quiet figur-actions__secondary"
           onClick={random}
+          className="figur-actions__secondary"
         >
           Zufall
-        </button>
+        </SekundaerKnopf>
         {/* Ein einziger Knopf für Weiter und Fertig: beim Wechsel auf den
             letzten Schritt entsteht so kein Absende-Knopf unter dem Klick. */}
-        <button
+        <PrimaerKnopf
           type="button"
-          className="btn btn--primary figur-actions__next"
           onClick={() => {
             if (isLast) formRef.current?.requestSubmit();
             else go(1);
           }}
+          className="figur-actions__next"
         >
           {isLast ? "Fertig" : "Weiter"}
-        </button>
+        </PrimaerKnopf>
       </div>
 
       <p className="figur-actions__back">

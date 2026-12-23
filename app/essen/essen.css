@@ -1409,7 +1409,7 @@ button.ess__action {
   }
 
   .esspager {
-    max-height: calc(100dvh - 236px);
+    max-height: none;
   }
 
   .essshelf__box {
@@ -1462,5 +1462,103 @@ button.ess__action {
   .ess__dishname,
   .ess__dishmeta {
     font-size: 28px;
+  }
+}
+
+/* Runde 23: hb-Bausteine in den Essen-Kopf einpassen. */
+.ess__head .ess__backbtn {
+  margin: 0;
+  align-self: start;
+  min-height: 48px;
+  white-space: nowrap;
+}
+
+.ess__page .eh__action .hb-btn,
+.ess__page .eh__action form .hb-btn {
+  width: 100%;
+}
+
+.ess__page .eh__more.hb-bar {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  gap: 4px 10px;
+}
+
+.ess__page .eh__more .hb-bar__item {
+  min-height: 48px;
+  justify-content: flex-start;
+  padding: 0 8px;
+}
+
+.ess__main > .hb-card {
+  gap: var(--ds-space-3);
+}
+
+.ess__main .ess__blocktitle .hb-icon,
+.ess__main .eh__title .hb-icon {
+  vertical-align: -0.18em;
+  margin-right: 6px;
+  color: var(--ds-color-brass);
+}
+
+/* Runde 23: Karten und Leisten im Kistenregal. */
+.essshelf__foot .hb-btn {
+  min-height: 48px;
+}
+
+.essshelf__balance.hb-number {
+  align-items: flex-end;
+}
+
+.essshelf__title .hb-icon,
+.ess__blocktitle .hb-icon {
+  vertical-align: -0.18em;
+  margin-right: 6px;
+}
+
+.essshop__summary.hb-card .essshop__count {
+  margin: 0;
+}
+
+.essshop__add .hb-btn {
+  min-height: 48px;
+}
+
+
+/* Runde 23: Nur die Wischseite /essen bleibt fest hoch; alle anderen
+   Essen-Seiten mit hb-Karten duerfen ruhig vertikal scrollen. */
+@media (max-width: 700px) {
+  .ess__page {
+    height: auto;
+    min-height: 100dvh;
+    grid-template-rows: none;
+    overflow: visible;
+    padding-bottom: 96px;
+  }
+
+  .ess__main {
+    overflow: visible;
+    grid-template-rows: none;
+    align-content: start;
+  }
+
+  .ess__page:has(.esspager) {
+    height: 100dvh;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  .ess__page:has(.esspager) .ess__main {
+    overflow: hidden;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .esspager {
+    height: 100%;
+    max-height: none;
+    overflow: hidden;
   }
 }

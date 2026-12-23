@@ -1,3 +1,4 @@
+import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { handOverTaskAction } from "@/lib/haushalt/actions";
 
 /**
@@ -18,7 +19,7 @@ export default function HandOverForm({
 
   return (
     <details className="handover">
-      <summary className="btn btn--quiet">Weiterreichen</summary>
+      <summary className="hb-btn hb-btn--secondary">Weiterreichen</summary>
       <form action={handOverTaskAction} className="handover__form">
         <input type="hidden" name="taskId" value={taskId} />
         <label className="handover__label">
@@ -34,9 +35,9 @@ export default function HandOverForm({
             ))}
           </select>
         </label>
-        <button type="submit" className="btn">
+        <PrimaerKnopf type="submit" >
           Übernehmen
-        </button>
+        </PrimaerKnopf>
       </form>
     </details>
   );

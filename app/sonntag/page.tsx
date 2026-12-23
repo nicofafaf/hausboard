@@ -1,6 +1,6 @@
+import { Erfolg, Fehler, Fortschritt, Icon, Karte, Leer, PrimaerKnopf, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
 import type { Metadata } from "next";
 import Link from "next/link";
-import CountUp from "@/components/shell/CountUp";
 import { isAdmin } from "@/lib/access";
 import { requireHouseholdPage } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
@@ -39,18 +39,18 @@ function StepNav({
   return (
     <nav className="snt__nav" aria-label="Schritte">
       {prevHref && prevLabel ? (
-        <Link className="snt__ghost" href={prevHref}>
-          {prevLabel}
-        </Link>
+        <SekundaerKnopf href={prevHref}>
+          <Icon name="chevron-left" size={18} /> {prevLabel}
+        </SekundaerKnopf>
       ) : (
-        <Link className="snt__ghost" href="/">
-          Start
-        </Link>
+        <SekundaerKnopf href="/">
+          <Icon name="home" size={18} /> Start
+        </SekundaerKnopf>
       )}
       {nextHref && nextLabel ? (
-        <Link className="snt__primary" href={nextHref}>
-          {nextLabel}
-        </Link>
+        <PrimaerKnopf href={nextHref}>
+          {nextLabel} <Icon name="chevron-right" size={18} />
+        </PrimaerKnopf>
       ) : null}
     </nav>
   );
@@ -102,12 +102,12 @@ export default async function SonntagPage({
   return (
     <main className="snt" data-step={step}>
       <header className="snt__head">
-        <Link className="snt__back" href="/" aria-label="Zur Startseite">
-          <span aria-hidden>‹</span>
+        <Link className="snt__back hb-iconbtn" href="/" aria-label="Zur Startseite">
+          <Icon name="chevron-left" size={22} />
         </Link>
         <div className="snt__headtext">
           <p className="snt__kicker">Sonntagsritual</p>
-          <h1 className="snt__title">Schritt {step + 1} von {SONNTAG_STEPS.length}</h1>
+          <h1 className="snt__title"><Icon name="sun" size={24} /> Schritt {step + 1} von {SONNTAG_STEPS.length}</h1>
         </div>
       </header>
 
@@ -160,15 +160,13 @@ function StepAbschluss({
 }) {
   const previous = taler.previous;
   return (
-    <section className="snt__panel snt__fade" aria-labelledby="snt-a-title">
+    <Karte as="section" className="snt__fade" aria-labelledby="snt-a-title">
       <p className="snt__week">
         KW {weekNumber(previous.weekKey)} · {shortDate(previous.from)}–{shortDate(previous.to)}
       </p>
-      <h2 className="snt__heading" id="snt-a-title">
-        Woche abschließen
-      </h2>
+      <h2 className="snt__heading" id="snt-a-title"><Icon name="coin" size={24} /> Woche abschließen</h2>
       <p className="snt__bignum">
-        <CountUp value={previous.totalCreditedTaler} className="snt__number" />
+        <Zahlenanzeige value={previous.totalCreditedTaler} size="section" className="snt__number" />
         <span className="snt__unit">Taler gutgeschrieben</span>
       </p>
       <p className="snt__meta">
@@ -187,19 +185,17 @@ function StepAbschluss({
         ))}
       </ul>
       {notice ? (
-        <p className="snt__notice" role="status">
-          {notice}
-        </p>
+        <Erfolg title={notice} />
       ) : (
         <p className="snt__meta">Jede Woche und Person wird genau einmal gebucht.</p>
       )}
       <form action={finishWeekAction} className="snt__form">
-        <button className="snt__primary snt__primary--wide" type="submit">
-          Woche abschließen
-        </button>
+        <PrimaerKnopf type="submit" className="snt__primary--wide">
+          <Icon name="check" size={18} /> Woche abschließen
+        </PrimaerKnopf>
       </form>
       <StepNav nextHref="/sonntag?schritt=1" nextLabel="Zum Rückblick" />
-    </section>
+    </Karte>
   );
 }
 
@@ -213,13 +209,11 @@ function StepRueckblick({
   const review = taler.previous;
   const barWidth = Math.max(0, Math.min(100, review.goalPercent));
   return (
-    <section className="snt__panel snt__fade" aria-labelledby="snt-b-title">
+    <Karte as="section" className="snt__fade" aria-labelledby="snt-b-title">
       <p className="snt__week">
         Rückblick · KW {weekNumber(review.weekKey)} · {shortDate(review.from)}–{shortDate(review.to)}
       </p>
-      <h2 className="snt__heading" id="snt-b-title">
-        Wochenrückblick
-      </h2>
+      <h2 className="snt__heading" id="snt-b-title"><Icon name="book" size={24} /> Wochenrückblick</h2>
       {notice ? (
         <p className="snt__notice" role="status">
           {notice}
@@ -230,7 +224,7 @@ function StepRueckblick({
         <div className="snt__tile">
           <span className="snt__tilelabel">Punkte</span>
           <span className="snt__tilevalue">
-            <CountUp value={review.totalPoints} className="snt__tileval" />
+            <Zahlenanzeige value={review.totalPoints} size="section" className="snt__tileval" />
           </span>
         </div>
         <div className="snt__tile">
@@ -247,17 +241,11 @@ function StepRueckblick({
         </div>
       </div>
 
-      <div
-        className="snt__bar"
-        role="progressbar"
-        aria-label="Gespart in der Woche"
-        aria-valuemin={0}
-        aria-valuemax={review.goalCents}
-        aria-valuenow={review.savedCents}
-        aria-valuetext={`${formatEuro(review.savedCents)} von ${formatEuro(review.goalCents)}`}
-      >
-        <span style={{ ["--snt-pct" as string]: `${barWidth}%` }} />
-      </div>
+      <Fortschritt
+        value={barWidth}
+        label={`Gespart: ${formatEuro(review.savedCents)} von ${formatEuro(review.goalCents)}`}
+        tone={review.hasEntries ? "brass" : "muted"}
+      />
       <p className="snt__meta">
         {review.hasEntries
           ? `Gespart: ${formatEuro(review.savedCents)} von mindestens ${formatEuro(review.goalCents)}.`
@@ -285,7 +273,7 @@ function StepRueckblick({
         nextHref="/sonntag?schritt=2"
         nextLabel="Zum Budget"
       />
-    </section>
+    </Karte>
   );
 }
 
@@ -300,26 +288,16 @@ function StepBudget({
 }) {
   const current = taler.current;
   return (
-    <section className="snt__panel snt__fade" aria-labelledby="snt-c-title">
+    <Karte as="section" className="snt__fade" aria-labelledby="snt-c-title">
       <p className="snt__week">Neue Woche · ab Montag</p>
-      <h2 className="snt__heading" id="snt-c-title">
-        Essensbudget für die neue Woche
-      </h2>
+      <h2 className="snt__heading" id="snt-c-title"><Icon name="budget" size={24} /> Essensbudget für die neue Woche</h2>
       <p className="snt__meta">
         {current.hasBudget
           ? `Aktuell gesetzt: ${formatEuro(current.budgetCents)} pro Woche.`
           : "Noch kein Wochenbudget gesetzt. Ohne Budget bleibt „gespart“ ehrlich 0."}
       </p>
-      {notice ? (
-        <p className="snt__notice" role="status">
-          {notice}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="snt__notice snt__notice--error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {notice ? <Erfolg title={notice} /> : null}
+      {error ? <Fehler title={error} /> : null}
       <form action={setSonntagBudgetAction} className="snt__form">
         <label className="snt__field">
           <span>Wochenbudget in Euro</span>
@@ -335,9 +313,9 @@ function StepBudget({
             required
           />
         </label>
-        <button className="snt__primary snt__primary--wide" type="submit">
-          Budget speichern
-        </button>
+        <PrimaerKnopf type="submit" className="snt__primary--wide">
+          <Icon name="check" size={18} /> Budget speichern
+        </PrimaerKnopf>
       </form>
       <StepNav
         prevHref="/sonntag?schritt=1"
@@ -345,7 +323,7 @@ function StepBudget({
         nextHref="/sonntag?schritt=3"
         nextLabel="Weiter"
       />
-    </section>
+    </Karte>
   );
 }
 
@@ -359,13 +337,11 @@ function StepAusblick({
   notice: string | null;
 }) {
   return (
-    <section className="snt__panel snt__fade" aria-labelledby="snt-d-title">
+    <Karte as="section" className="snt__fade" aria-labelledby="snt-d-title">
       <p className="snt__week">
         Ausblick · KW {ausblick.weekNumber} · {shortDate(ausblick.from)}–{shortDate(ausblick.to)}
       </p>
-      <h2 className="snt__heading" id="snt-d-title">
-        Die neue Woche
-      </h2>
+      <h2 className="snt__heading" id="snt-d-title"><Icon name="calendar" size={24} /> Die neue Woche</h2>
       {notice ? (
         <p className="snt__notice" role="status">
           {notice}
@@ -409,12 +385,11 @@ function StepAusblick({
         </ul>
       ) : (
         <div className="snt__empty">
-          <p className="snt__meta">Keine Termine für die neue Woche gepflegt.</p>
-          {canEdit ? (
-            <Link className="snt__ghost" href="/verwalten?tab=muell">
-              Termine nachtragen
-            </Link>
-          ) : null}
+          <Leer
+            title="Keine Termine für die neue Woche gepflegt."
+            symbol="trash"
+            action={canEdit ? <SekundaerKnopf href="/verwalten?tab=muell">Termine nachtragen</SekundaerKnopf> : undefined}
+          />
         </div>
       )}
 
@@ -424,6 +399,6 @@ function StepAusblick({
         nextHref="/tag"
         nextLabel="Fertig"
       />
-    </section>
+    </Karte>
   );
 }

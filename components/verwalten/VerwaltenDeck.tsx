@@ -1,5 +1,6 @@
 "use client";
 
+import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { useState, type ReactNode } from "react";
 import TaskManager, { type ManagerPerson, type ManagerTask } from "@/components/admin/TaskManager";
 import CountUp from "@/components/shell/CountUp";
@@ -77,13 +78,13 @@ export default function VerwaltenDeck({
               <h2 className="vw__title">Personen</h2>
               <p className="vw__count">{people.length} im Haushalt</p>
             </div>
-            <button
+            <PrimaerKnopf
               type="button"
-              className="vwbtn vwbtn--primary"
+              
               onClick={() => setPersonSheet("neu")}
             >
               Person
-            </button>
+            </PrimaerKnopf>
           </header>
           <div className="vw__body">
             <ul className="vw__list">
@@ -132,9 +133,9 @@ export default function VerwaltenDeck({
               <h2 className="vw__title">Räume</h2>
               <p className="vw__count">{rooms.length} Räume</p>
             </div>
-            <button type="button" className="vwbtn vwbtn--primary" onClick={() => setRoomSheet("neu")}>
+            <PrimaerKnopf type="button"  onClick={() => setRoomSheet("neu")}>
               Raum
-            </button>
+            </PrimaerKnopf>
           </header>
           <div className="vw__body">
             <ul className="vw__list">
@@ -195,14 +196,14 @@ export default function VerwaltenDeck({
                 {access.filter((person) => person.hasCode).length} mit Code
               </p>
             </div>
-            <button
+            <PrimaerKnopf
               type="button"
-              className="vwbtn vwbtn--primary"
+              
               aria-expanded={accessOpen}
               onClick={() => setAccessOpen((open) => !open)}
             >
               Code ändern
-            </button>
+            </PrimaerKnopf>
           </header>
           <div className="vw__body">
             <p className="vw__sentence">{accessSentence(access)}</p>
@@ -214,9 +215,7 @@ export default function VerwaltenDeck({
                   Den eigenen Code ändert jede Person selbst: Einstellungen → Dein Code.
                   Codes werden hier nie angezeigt und nie geändert.
                 </p>
-                <a className="vwbtn" href="/einstellungen">
-                  Einstellungen
-                </a>
+                <SekundaerKnopf href="/einstellungen">Einstellungen</SekundaerKnopf>
               </div>
             ) : null}
           </div>

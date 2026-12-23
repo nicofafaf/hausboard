@@ -26,6 +26,7 @@ import {
   type TvHouseView,
 } from "@/lib/haushalt/tvEvening";
 import { playTone } from "@/lib/sound/tones";
+import { Icon, SekundaerKnopf } from "@/components/ui/hb";
 
 /** So oft fragt der TV die Zahlen und Aufgaben nach. */
 const POLL_MS = 1000;
@@ -436,14 +437,14 @@ export default function TvHouseStage({
     <section className={`tvh${full ? " is-full" : ""}`} aria-label="Haushalt am Abend">
       <header className="tvh__head">
         <div className="tvh__left">
-          <p className="tvh__kicker">Haushalt</p>
+          <p className="tvh__kicker"><Icon name="broom" size={26} variant="filled" /> Haushalt</p>
           <p className="tvh__date">{dateLabel}</p>
         </div>
         <div className="tvh__headend">
           {!full && !close && !week && review === null ? (
-            <button type="button" className="tvh__review" onClick={() => setReview(0)}>
-              Rückblick
-            </button>
+            <SekundaerKnopf type="button" className="tvh__review" onClick={() => setReview(0)}>
+              <Icon name="book" size={24} /> Rückblick
+            </SekundaerKnopf>
           ) : null}
           <p className="tvh__clock" aria-live="off">
             {time ?? "\u00a0"}

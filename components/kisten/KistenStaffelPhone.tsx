@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import PackReel from "@/components/wochenpack/PackReel";
 import {
@@ -31,6 +30,7 @@ import type { KistenDrawView, KistenOverview } from "@/lib/kisten/store";
 import type { MythicKeyOverview } from "@/lib/mythic/store";
 import { REEL_STOP_INDEX, STAGE_BY_ID, type ReelEntry } from "@/lib/wochenpack/stages";
 import ChestArt from "./ChestArt";
+import { Fehler, Icon, Leiste, PrimaerKnopf, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
 import { KistenProbability, KistenResult, KontoPanel, SoundButton } from "./KistenTeile";
 
 type Phase = "choose" | "opening" | "reel" | "stop" | "mythic" | "result";
@@ -292,43 +292,29 @@ export default function KistenStaffelPhone({
       data-rare={draw && isRareStage(draw.stage) ? "true" : "false"}
       aria-label="Kistenstaffel"
     >
-      <p className="kkp__brand">Kistenstaffel</p>
+      <p className="kkp__brand"><Icon name="chest" size={18} /> Kistenstaffel</p>
       <header className="kkp__top">
-        <Link className="kkp__back" href="/essen/kisten">
-          <span aria-hidden>‹</span> Kisten
-        </Link>
-        <div className="kkp__taler" aria-label={`${overview.balance} Taler im Haushalt`}>
-          <strong>{overview.balance}</strong>
-          <span>Taler</span>
-        </div>
+        <SekundaerKnopf href="/essen/kisten" className="kkp__backbtn">
+          <Icon name="chevron-left" size={18} /> Kisten
+        </SekundaerKnopf>
+        <Zahlenanzeige value={overview.balance} label="Taler im Haushalt" unit="Taler" className="kkp__taler" />
         <SoundButton on={soundOn} onToggle={() => setSoundOn((value) => !value)} variant="phone" />
       </header>
 
-      {error ? (
-        <p className="kkp__error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {error ? <Fehler title="Der Zug wurde nicht gespeichert." text={error} /> : null}
 
       {phase === "choose" ? (
         <>
-          <nav className="kkp__chests" aria-label="Kiste wählen">
-            {KISTEN_ORDER.map((id) => {
+          <Leiste
+            ariaLabel="Kiste wählen"
+            className="kkp__chests"
+            value={selected}
+            onSelect={(id) => setSelected(id as ChestId)}
+            items={KISTEN_ORDER.map((id) => {
               const chest = CHEST_BY_ID[id];
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  className={`kkp__chip${selected === id ? " is-active" : ""}`}
-                  aria-pressed={selected === id}
-                  onClick={() => setSelected(id)}
-                >
-                  <span className="kkp__chipno">{chest.order}</span>
-                  {chestShortLabel(chest.label)}
-                </button>
-              );
+              return { id, label: `${chest.order} ${chestShortLabel(chest.label)}` };
             })}
-          </nav>
+          />
 
           <KontoPanel keys={keys} variant="phone" />
 
@@ -365,12 +351,13 @@ export default function KistenStaffelPhone({
             ) : null}
           </section>
 
-          <button
+          <PrimaerKnopf
             type="button"
             className="kkp__draw"
             disabled={busy || !canAfford}
             onClick={() => void startDraw()}
           >
+            <Icon name={keyChest ? "crown" : "play"} size={20} />
             {keyChest
               ? keys.available > 0
                 ? "Mit Mythic-Schlüssel öffnen"
@@ -380,11 +367,11 @@ export default function KistenStaffelPhone({
                 : price === 0
                   ? "Ziehen · Gratis"
                   : `Ziehen · ${price} Taler`}
-          </button>
+          </PrimaerKnopf>
 
-          <Link className="kkp__chroniklink" href="/chronik">
-            Hauschronik ansehen
-          </Link>
+          <SekundaerKnopf href="/chronik" className="kkp__chroniklink">
+            <Icon name="book" size={18} /> Hauschronik ansehen
+          </SekundaerKnopf>
 
           {overview.history.length > 0 ? (
             <section className="kkp__history" aria-labelledby="kkp-history-title">
@@ -470,12 +457,13 @@ export default function KistenStaffelPhone({
       {phase === "result" && draw ? (
         <div className="kkp__resultwrap">
           <KistenResult key={draw.id} draw={draw} variant="phone">
-            <button
+            <PrimaerKnopf
               type="button"
-              className="kk-btn kk-btn--primary kk-btn--phone"
+              className="kk-btn--phone"
               disabled={busy || !canOpenChest(draw.chestId, overview.balance, overview.freeAlltagUsed, keys.available)}
               onClick={() => void startDraw(draw.chestId)}
             >
+              <Icon name="refresh" size={18} />
               {(() => {
                 if (chestRequiresKey(draw.chestId)) {
                   return keys.available > 0 ? "Nochmal · Mythic-Schlüssel" : "Kein Mythic-Schlüssel";
@@ -486,20 +474,20 @@ export default function KistenStaffelPhone({
                   ? `Nochmal · Gratis`
                   : `Nochmal ${chestShortLabel(CHEST_BY_ID[draw.chestId].label)} · ${again} Taler`;
               })()}
-            </button>
-            <button
+            </PrimaerKnopf>
+            <SekundaerKnopf
               type="button"
-              className="kk-btn kk-btn--quiet kk-btn--phone"
+              className="kk-btn--phone"
               onClick={() => {
                 setError(null);
                 setPhase("choose");
               }}
             >
-              Andere Kiste wählen
-            </button>
-            <Link className="kk-btn kk-btn--quiet kk-btn--phone" href="/chronik">
-              Zur Hauschronik
-            </Link>
+              <Icon name="chest" size={18} /> Andere Kiste wählen
+            </SekundaerKnopf>
+            <SekundaerKnopf href="/chronik" className="kk-btn--phone">
+              <Icon name="book" size={18} /> Zur Hauschronik
+            </SekundaerKnopf>
           </KistenResult>
         </div>
       ) : null}

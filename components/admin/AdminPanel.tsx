@@ -1,5 +1,6 @@
 "use client";
 
+import { Fehler, Erfolg, Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -102,27 +103,27 @@ export default function AdminPanel({ people }: AdminPanelProps) {
               </p>
             </>
           ) : null}
-          <button type="button" className="btn btn--quiet" onClick={() => setNotice(null)}>
+          <SekundaerKnopf type="button"  onClick={() => setNotice(null)}>
             Schließen
-          </button>
+          </SekundaerKnopf>
         </div>
       ) : null}
 
-      <section className="panel">
-        <h2 className="panel__title">Sicherung</h2>
+      <Karte as="section">
+        <h2 className="panel__title"><Icon name="box" size={20} /> Sicherung</h2>
         <p className="panel__meta">
           Aufgaben, Bereiche und Verlauf als JSON. Die tägliche Datei liegt in den
           Einstellungen.
         </p>
         <div className="admin__person-actions">
-          <a className="btn" href="/api/sicherung/json" download>
+          <a className="hb-btn hb-btn--primary" href="/api/sicherung/json" download>
             Als JSON herunterladen
           </a>
         </div>
-      </section>
+      </Karte>
 
-      <section className="panel" id="familien-codes">
-        <h2 className="panel__title">Personen &amp; Familien-Codes</h2>
+      <Karte as="section" id="familien-codes">
+        <h2 className="panel__title"><Icon name="user" size={20} /> Personen &amp; Familien-Codes</h2>
 
         <ul className="admin__people">
           {people.map((person) => (
@@ -136,38 +137,47 @@ export default function AdminPanel({ people }: AdminPanelProps) {
                 </span>
               </div>
               <div className="admin__person-actions">
-                <button
-                  type="button"
-                  className={person.adult ? "btn btn--quiet" : "btn"}
-                  disabled={pending}
-                  onClick={() => toggleAdult(person.id, person.name, !person.adult)}
-                >
-                  {person.adult ? "Abendzugang entziehen" : "18+ freigeben"}
-                </button>
+                {person.adult ? (
+                  <SekundaerKnopf
+                    type="button"
+                    disabled={pending}
+                    onClick={() => toggleAdult(person.id, person.name, !person.adult)}
+                  >
+                    Abendzugang entziehen
+                  </SekundaerKnopf>
+                ) : (
+                  <PrimaerKnopf
+                    type="button"
+                    disabled={pending}
+                    onClick={() => toggleAdult(person.id, person.name, !person.adult)}
+                  >
+                    18+ freigeben
+                  </PrimaerKnopf>
+                )}
                 <details className="admin__code-change">
-                  <summary className="btn btn--quiet">Code ändern</summary>
+                  <summary className="hb-btn hb-btn--secondary">Code ändern</summary>
                   <CodeChangeForm
                     personId={person.id}
                     personName={person.name}
                     requireOld={false}
                   />
                 </details>
-                <button
+                <SekundaerKnopf
                   type="button"
-                  className="btn btn--quiet"
+                  
                   disabled={pending}
                   onClick={() => signOutEverywhere(person.id, person.name)}
                 >
                   Überall abmelden
-                </button>
+                </SekundaerKnopf>
               </div>
             </li>
           ))}
         </ul>
-      </section>
+      </Karte>
 
-      <section className="panel">
-        <h2 className="panel__title">Person anlegen</h2>
+      <Karte as="section">
+        <h2 className="panel__title"><Icon name="plus" size={20} /> Person anlegen</h2>
         <p className="panel__meta">Name eintragen, der Startcode wird einmal angezeigt.</p>
         <div className="admin__form">
           <label className="admin__label" htmlFor="admin-name">
@@ -182,11 +192,11 @@ export default function AdminPanel({ people }: AdminPanelProps) {
             autoComplete="off"
             maxLength={40}
           />
-          <button type="button" className="btn" disabled={pending || name.trim().length < 2} onClick={addPerson}>
+          <PrimaerKnopf type="button"  disabled={pending || name.trim().length < 2} onClick={addPerson}>
             Anlegen
-          </button>
+          </PrimaerKnopf>
         </div>
-      </section>
+      </Karte>
 
     </div>
   );

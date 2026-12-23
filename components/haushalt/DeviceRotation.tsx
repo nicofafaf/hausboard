@@ -1,3 +1,4 @@
+import { Icon, Karte, PersonenChip } from "@/components/ui/hb";
 import type { DeviceRotationWeek } from "@/lib/haushalt/deviceRotation";
 import "./deviceRotation.css";
 
@@ -7,10 +8,10 @@ import "./deviceRotation.css";
  */
 export default function DeviceRotation({ rotation }: { rotation: DeviceRotationWeek }) {
   return (
-    <section className="devrot" aria-labelledby="devrot-title">
+    <Karte as="section" className="devrot" aria-labelledby="devrot-title">
       <header className="devrot__head">
         <h2 className="devrot__title" id="devrot-title">
-          Geräte-Rotation
+          <Icon name="broom" size={20} /> Geräte-Rotation
         </h2>
         <span className="devrot__meta">KW {rotation.weekNumber} · 3-Wochen-Takt</span>
       </header>
@@ -18,14 +19,14 @@ export default function DeviceRotation({ rotation }: { rotation: DeviceRotationW
         {rotation.entries.map((entry) => (
           <li key={entry.dutyId} className="devrot__item">
             <span className="devrot__duty">{entry.dutyName}</span>
-            <span className="devrot__person">{entry.personName}</span>
+            <PersonenChip name={entry.personName} />
           </li>
         ))}
         <li className="devrot__item devrot__item--free">
           <span className="devrot__duty">Frei</span>
-          <span className="devrot__person">{rotation.free.personName}</span>
+          <PersonenChip name={rotation.free.personName} role="frei" />
         </li>
       </ul>
-    </section>
+    </Karte>
   );
 }

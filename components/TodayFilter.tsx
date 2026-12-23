@@ -1,3 +1,4 @@
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import Link from "next/link";
 import type { TodayFilter } from "@/lib/haushalt/todayFilter";
 
@@ -29,9 +30,9 @@ export default function TodayFilterBar({
   totalCount,
 }: Props) {
   return (
-    <details className="panel filter" open={filter.active}>
+    <details className="hb-card filter" open={filter.active}>
       <summary className="filter__summary">
-        <span>Aufgaben finden</span>
+        <span><Icon name="search" size={18} /> Aufgaben finden</span>
         <span className="filter__meta">
           {filter.active ? `${visibleCount} von ${totalCount} sichtbar` : "Suche und Filter"}
         </span>
@@ -80,13 +81,13 @@ export default function TodayFilterBar({
           </select>
         </label>
         <div className="filter__actions">
-          <button type="submit" className="btn">
+          <PrimaerKnopf type="submit">
             Anwenden
-          </button>
+          </PrimaerKnopf>
           {filter.active ? (
-            <Link className="btn btn--quiet" href="/">
+            <SekundaerKnopf href="/">
               Zurücksetzen
-            </Link>
+            </SekundaerKnopf>
           ) : null}
         </div>
       </form>

@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon, SekundaerKnopf } from "@/components/ui/hb";
+
 import { useState } from "react";
 
 /** „Am TV zeigen“: setzt die Bühne aus Runde X auf Haushalt und schickt die Zählung mit. */
@@ -28,8 +30,8 @@ export default function EveningTvButton({
   };
 
   return (
-    <button type="button" className="btn abend__tv" onClick={() => void show()} disabled={busy}>
-      {sent ? "Steht am TV" : "Am TV zeigen"}
-    </button>
+    <SekundaerKnopf type="button" className="abend__tv" onClick={() => void show()} disabled={busy}>
+      <Icon name="tv" size={18} /> {sent ? "Steht am TV" : "Am TV zeigen"}
+    </SekundaerKnopf>
   );
 }

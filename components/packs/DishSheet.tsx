@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon, PrimaerKnopf, SekundaerKnopf, Symbolknopf } from "@/components/ui/hb";
+
 import { useActionState, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import DishArt from "./DishArt";
@@ -121,11 +123,11 @@ export default function DishSheet({
           <button
             ref={closeRef}
             type="button"
-            className="dishsheet__close"
+            className="hb-iconbtn dishsheet__close"
             onClick={onClose}
             aria-label="Schließen"
           >
-            ×
+            <Icon name="close" size={22} />
           </button>
         </header>
 
@@ -177,15 +179,17 @@ export default function DishSheet({
         <div className="dishsheet__actions">
           <form action={addAction}>
             <input type="hidden" name="recipeId" value={card.recipeId} />
-            <button type="submit" className="btn" disabled={addPending}>
+            <PrimaerKnopf type="submit" disabled={addPending}>
+              <Icon name="list" size={18} />
               {addPending ? "Wird eingetragen …" : "Zutaten in den Einkauf"}
-            </button>
+            </PrimaerKnopf>
           </form>
           <form action={replaceAction}>
             <input type="hidden" name="recipeId" value={card.recipeId} />
-            <button type="submit" className="btn btn--quiet" disabled={replacePending}>
+            <SekundaerKnopf type="submit" disabled={replacePending}>
+              <Icon name="refresh" size={18} />
               {replacePending ? "Wird ersetzt …" : "Als Wochengericht ersetzen"}
-            </button>
+            </SekundaerKnopf>
           </form>
         </div>
 

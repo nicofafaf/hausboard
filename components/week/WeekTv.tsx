@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Icon } from "@/components/ui/hb";
 import "./woche-tv.css";
 
 export interface WeekTvView {
@@ -85,7 +86,7 @@ export default function WeekTv({ view }: { view: WeekTvView }) {
     <main className="wtv" aria-label="Woche am TV">
       <header className="wtv__head">
         <div>
-          <p className="wtv__brand">HausBoard · Woche</p>
+          <p className="wtv__brand"><Icon name="week" size={28} variant="filled" /> HausBoard · Woche</p>
           <p className="wtv__range">{view.rangeLabel}</p>
         </div>
         <h1 className="wtv__page">{PAGES[page]}</h1>

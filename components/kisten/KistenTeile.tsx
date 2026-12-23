@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import DishArt from "@/components/packs/DishArt";
+import { Icon, Karte, PrimaerKnopf, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
 import { dishLook } from "@/lib/packs/teller";
 import {
   CHEST_BY_ID,
@@ -16,19 +16,7 @@ import type { MythicKeyOverview } from "@/lib/mythic/store";
 import { STAGE_BY_ID } from "@/lib/wochenpack/stages";
 
 export function SoundSymbol({ on }: { on: boolean }) {
-  return (
-    <svg className="kk-soundicon" viewBox="0 0 24 24" width="22" height="22" aria-hidden>
-      <path d="M4 9.5 H8 L13 5.5 V18.5 L8 14.5 H4 Z" fill="currentColor" />
-      {on ? (
-        <>
-          <path d="M16 9 Q18.5 12 16 15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M18.5 6.5 Q22.5 12 18.5 17.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </>
-      ) : (
-        <path d="M16 9.5 L21 14.5 M21 9.5 L16 14.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      )}
-    </svg>
-  );
+  return <Icon className="kk-soundicon" name={on ? "bell" : "close"} size={22} />;
 }
 
 export function SoundButton({
@@ -41,7 +29,7 @@ export function SoundButton({
   variant: "phone" | "tv";
 }) {
   return (
-    <button
+    <SekundaerKnopf
       type="button"
       className={`kk-sound kk-sound--${variant}`}
       aria-pressed={on}
@@ -49,7 +37,7 @@ export function SoundButton({
     >
       <SoundSymbol on={on} />
       <span>{on ? "Ton an" : "Ton aus"}</span>
-    </button>
+    </SekundaerKnopf>
   );
 }
 
@@ -91,11 +79,12 @@ export function KontoPanel({
   variant: "phone" | "tv";
 }) {
   return (
-    <section className={`kk-konto kk-konto--${variant}`} aria-label="Mythic-Schlüsselstand">
+    <Karte as="section" className={`kk-konto kk-konto--${variant}`} aria-label="Mythic-Schlüsselstand">
       <p className="kk-konto__count">
-        Mythic-Schlüssel: <strong>{keys.available}</strong>
+        Mythic-Schlüssel
         {keys.used > 0 ? <span> · {keys.used} verbraucht</span> : null}
       </p>
+      <Zahlenanzeige value={keys.available} label="Verfügbar" unit="Schlüssel" />
       <ul className="kk-konto__list">
         <li>
           <span className="kk-konto__label">Woche {keys.weekShare.weekKey}</span>
@@ -108,33 +97,13 @@ export function KontoPanel({
           <span className="kk-konto__state is-offen">{keys.weekTrophy.sentence}</span>
         </li>
       </ul>
-    </section>
+    </Karte>
   );
 }
 
 /** Krone für das mythische Gericht: ruhiges Messing, keine Emojis. */
 export function MythicCrown({ size = 44 }: { size?: number }) {
-  return (
-    <svg
-      className="kk-crown"
-      viewBox="0 0 64 44"
-      width={size}
-      height={Math.round((size * 44) / 64)}
-      aria-hidden
-    >
-      <path
-        d="M6 34 L10 12 L22 23 L32 7 L42 23 L54 12 L58 34 Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinejoin="round"
-      />
-      <path d="M8 39 H56" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="10" cy="11" r="2.4" fill="currentColor" />
-      <circle cx="32" cy="6" r="2.6" fill="currentColor" />
-      <circle cx="54" cy="11" r="2.4" fill="currentColor" />
-    </svg>
-  );
+  return <Icon className="kk-crown" name="crown" size={size} variant="line" />;
 }
 
 function formatEuro(cents: number | null): string {
@@ -209,7 +178,8 @@ export function KistenResult({
   };
 
   return (
-    <article
+    <Karte
+      as="article"
       className={`kk-result kk-result--${variant} kk-result--${draw.chestId}${highlight ? " is-highlight" : ""}`}
       data-material={chest.material}
       data-chest={draw.chestId}
@@ -281,18 +251,7 @@ export function KistenResult({
                     onClick={() => toggle(ingredient.name)}
                   >
                     <span className="kk-check__box" aria-hidden>
-                      {has ? (
-                        <svg viewBox="0 0 20 20" width="20" height="20">
-                          <path
-                            d="M4 10.5 L8.2 14.5 L16 5.8"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.6"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      ) : null}
+                      {has ? <Icon name="check" size={18} /> : null}
                     </span>
                     <span className="kk-check__name">{ingredient.name}</span>
                     {ingredient.quantity ? (
@@ -326,19 +285,20 @@ export function KistenResult({
               Tipp: Setze die fehlenden Zutaten auf die Einkaufsliste.
             </p>
             <div className="kk-missing__actions">
-              <button
+              <PrimaerKnopf
                 type="button"
-                className={`kk-btn kk-btn--primary kk-btn--${variant}`}
+                className={`kk-btn--${variant}`}
                 onClick={() => void addToShopping()}
                 disabled={busy}
               >
+                <Icon name="list" size={18} />
                 {busy
                   ? "Wird eingetragen …"
                   : `Fehlende Zutaten auf die Einkaufsliste (${missingNames.length})`}
-              </button>
-              <Link className={`kk-btn kk-btn--quiet kk-btn--${variant}`} href="/einkauf">
-                Zur Einkaufsliste
-              </Link>
+              </PrimaerKnopf>
+              <SekundaerKnopf className={`kk-btn--${variant}`} href="/einkauf">
+                <Icon name="list" size={18} /> Zur Einkaufsliste
+              </SekundaerKnopf>
             </div>
           </>
         )}
@@ -350,6 +310,6 @@ export function KistenResult({
       </section>
 
       {children ? <div className="kk-result__actions">{children}</div> : null}
-    </article>
+    </Karte>
   );
 }

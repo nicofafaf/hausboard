@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Icon, Karte, Leer, SekundaerKnopf } from "@/components/ui/hb";
 import WasteConfirm from "@/components/waste/WasteConfirm";
 import { diffDays, formatDate, weekdayShort, type DayKey } from "@/lib/date";
 import { pickupWhen, type WastePickup, type WasteView } from "@/lib/haushalt/waste";
@@ -38,9 +38,9 @@ export default function WasteTeaser({
         : pickupWhen(next.date, dayKey);
 
   return (
-    <section className="panel waste-teaser">
+    <Karte as="section" className="waste-teaser">
       <div className="review__head">
-        <h2 className="panel__title">Müll</h2>
+        <h2 className="panel__title"><Icon name="trash" size={20} /> Müll</h2>
         <span className="review__label">nächster Termin</span>
       </div>
       {nextPickups.length > 0 ? (
@@ -60,9 +60,9 @@ export default function WasteTeaser({
             {nextPickups.map((pickup) => (
               <WasteConfirm key={pickup.kind} pickup={pickup} showKind={nextPickups.length > 1} />
             ))}
-            <Link className="btn btn--quiet" href="/muell">
-              Müllplan öffnen
-            </Link>
+            <SekundaerKnopf href="/muell">
+              <Icon name="trash" size={18} /> Müllplan öffnen
+            </SekundaerKnopf>
           </div>
           {laterThisWeek.length > 0 ? (
             <ul className="waste-teaser__later">
@@ -78,11 +78,12 @@ export default function WasteTeaser({
           ) : null}
         </div>
       ) : (
-        <p className="panel__meta empty">
-          {view.configuredCount === 0
+        <Leer
+          title={view.configuredCount === 0
             ? "Der Abfuhrplan ist gerade nicht erreichbar."
             : "Kein kommender Termin."}
-        </p>
+          symbol="trash"
+        />
       )}
       {openPickups.length > 0 ? (
         <p className="waste-teaser__open">
@@ -97,6 +98,6 @@ export default function WasteTeaser({
             .join(", ")}
         </p>
       ) : null}
-    </section>
+    </Karte>
   );
 }

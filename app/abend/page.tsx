@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Icon, Karte, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { shortTitle } from "@/lib/haushalt/shortTitles";
 import DetailPage from "@/components/shell/DetailPage";
 import EveningReminderStrip from "@/components/abend/EveningReminderStrip";
@@ -72,7 +72,7 @@ export default async function EveningPage() {
       back={{ href: "/" }}
       showBack={false}
     >
-      <section className="abend" aria-label="Heute Abend">
+      <Karte as="section" className="abend" aria-label="Heute Abend">
         {closed ? null : <p className="abend__sentence">{evening.sentence}</p>}
 
         {closed ? (
@@ -81,25 +81,17 @@ export default async function EveningPage() {
               {evening.openCount === 0 ? "Heute geschafft." : "Das Nötige ist weg."}
             </p>
             <p className="abend__closeline">{closeLine}</p>
-            <Link className="btn" href="/haus">
-              Noch etwas eintragen
-            </Link>
+            <PrimaerKnopf href="/haus"><Icon name="plus" size={18} /> Noch etwas eintragen</PrimaerKnopf>
           </div>
         ) : evening.openCount === 0 ? (
           <div className="abend__empty">
-            <p className="abend__points">
-              {evening.points > 0 ? `${evening.points} Punkte sind geschafft.` : "Keine Punkte offen."}
-            </p>
+            <Leer title={evening.points > 0 ? `${evening.points} Punkte sind geschafft.` : "Keine Punkte offen."} symbol="moon" />
             <div className="abend__actions">
               <EveningTvButton
                 counts={{ open: evening.openCount, mustToday: evening.mustCount }}
               />
-              <Link className="btn btn--quiet" href="/woche">
-                Morgen planen
-              </Link>
-              <Link className="btn btn--quiet" href="/">
-                Zurück
-              </Link>
+              <SekundaerKnopf href="/woche"><Icon name="week" size={18} /> Morgen planen</SekundaerKnopf>
+              <SekundaerKnopf href="/"><Icon name="chevron-left" size={18} /> Zurück</SekundaerKnopf>
             </div>
           </div>
         ) : (
@@ -109,6 +101,7 @@ export default async function EveningPage() {
                 <details className="abendrow__more">
                 <summary className="abendrow__main">
                 <span className="abendrow__title">
+                  <Icon name={row.overdue ? "warn" : "moon"} size={18} />
                   <span className="title-full">{row.title}</span>
                   <span className="title-short">{shortTitle(row.id, row.title)}</span>
                 </span>
@@ -134,7 +127,7 @@ export default async function EveningPage() {
         )}
 
         {vapid ? <EveningReminderStrip publicKey={vapid.publicKey} /> : null}
-      </section>
+      </Karte>
     </DetailPage>
   );
 }

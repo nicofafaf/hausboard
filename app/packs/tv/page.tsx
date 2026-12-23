@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import PackTv from "@/components/packs/PackTv";
 import { loadPackLibrary } from "@/lib/packs/store";
 import type { PackCardView } from "@/lib/packs/cards";
@@ -21,7 +22,7 @@ export default async function PackTvPage({
       <main className="packtv">
         <header className="packtv__head">
           <p className="packtv__kicker">Rezept-Kisten</p>
-          <h1 className="packtv__title">TV-Code eingeben</h1>
+          <h1 className="packtv__title"><Icon name="tv" size={28} /> TV-Code eingeben</h1>
         </header>
         <form className="packtv__form" method="get">
           <label>
@@ -35,12 +36,14 @@ export default async function PackTvPage({
               aria-label="Vierstelliger TV-Code"
             />
           </label>
-          <button type="submit" className="btn">
-            Verbinden
-          </button>
+          <PrimaerKnopf type="submit">
+            <Icon name="link" size={18} /> Verbinden
+          </PrimaerKnopf>
         </form>
         <p className="packtv__hint">
-          <Link href="/packs">Zur Pack-Seite</Link>
+          <SekundaerKnopf href="/packs">
+            <Icon name="box" size={18} /> Zur Pack-Seite
+          </SekundaerKnopf>
         </p>
       </main>
     );

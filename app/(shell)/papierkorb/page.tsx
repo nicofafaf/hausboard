@@ -1,3 +1,4 @@
+import { Icon, Karte, Leer, SekundaerKnopf } from "@/components/ui/hb";
 import DetailPage from "@/components/shell/DetailPage";
 import { requireAdmin } from "@/lib/auth";
 import { ROLE_LABEL, type Role } from "@/lib/access";
@@ -33,7 +34,7 @@ export default async function TrashPage() {
       back={{ href: "/einstellungen", label: "Einstellungen" }}
     >
       <section className="hero">
-        <h1 className="hero__title">Papierkorb</h1>
+        <h1 className="hero__title"><Icon name="trash" size={28} /> Papierkorb</h1>
       </section>
 
       <p className="paper__lead">
@@ -42,14 +43,14 @@ export default async function TrashPage() {
       </p>
 
       {count === 0 ? (
-        <section className="panel">
-          <p className="paper__empty">Nichts drin. Alles ist da, wo es hingehört.</p>
-        </section>
+        <Karte as="section">
+          <Leer title="Nichts drin." text="Alles ist da, wo es hingehört." symbol="trash" />
+        </Karte>
       ) : null}
 
       {trash.tasks.length > 0 ? (
-        <section className="panel">
-          <h2 className="panel__title">Aufgaben</h2>
+        <Karte as="section">
+          <h2 className="panel__title"><Icon name="check" size={20} /> Aufgaben</h2>
           <ul className="paper__list">
             {trash.tasks.map((task) => (
               <li key={task.id} className="paper__row">
@@ -66,19 +67,19 @@ export default async function TrashPage() {
                 <form action={restoreFromTrashAction}>
                   <input type="hidden" name="kind" value="task" />
                   <input type="hidden" name="id" value={task.id} />
-                  <button type="submit" className="btn btn--quiet">
+                  <SekundaerKnopf type="submit">
                     Zurückholen
-                  </button>
+                  </SekundaerKnopf>
                 </form>
               </li>
             ))}
           </ul>
-        </section>
+        </Karte>
       ) : null}
 
       {trash.shopping.length > 0 ? (
-        <section className="panel">
-          <h2 className="panel__title">Einkauf</h2>
+        <Karte as="section">
+          <h2 className="panel__title"><Icon name="list" size={20} /> Einkauf</h2>
           <ul className="paper__list">
             {trash.shopping.map((item) => (
               <li key={item.id} className="paper__row">
@@ -98,19 +99,19 @@ export default async function TrashPage() {
                 <form action={restoreFromTrashAction}>
                   <input type="hidden" name="kind" value="shopping" />
                   <input type="hidden" name="id" value={item.id} />
-                  <button type="submit" className="btn btn--quiet">
+                  <SekundaerKnopf type="submit">
                     Zurückholen
-                  </button>
+                  </SekundaerKnopf>
                 </form>
               </li>
             ))}
           </ul>
-        </section>
+        </Karte>
       ) : null}
 
       {trash.people.length > 0 ? (
-        <section className="panel">
-          <h2 className="panel__title">Personen</h2>
+        <Karte as="section">
+          <h2 className="panel__title"><Icon name="user" size={20} /> Personen</h2>
           <ul className="paper__list">
             {trash.people.map((person) => (
               <li key={person.id} className="paper__row">
@@ -128,9 +129,9 @@ export default async function TrashPage() {
                 <form action={restoreFromTrashAction}>
                   <input type="hidden" name="kind" value="person" />
                   <input type="hidden" name="id" value={person.id} />
-                  <button type="submit" className="btn btn--quiet">
+                  <SekundaerKnopf type="submit">
                     Zurückholen
-                  </button>
+                  </SekundaerKnopf>
                 </form>
               </li>
             ))}
@@ -139,7 +140,7 @@ export default async function TrashPage() {
             Nach 30 Tagen verschwindet die Person aus dem Papierkorb; ihr Verlauf
             bleibt lesbar und der alte Code verfällt. Zurückholen gilt sofort.
           </p>
-        </section>
+        </Karte>
       ) : null}
     </DetailPage>
   );

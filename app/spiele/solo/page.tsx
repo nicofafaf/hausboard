@@ -1,6 +1,7 @@
 import Link from "next/link";
 import MemoryGame from "@/components/spiele/MemoryGame";
 import Welcome from "@/components/ui/Welcome";
+import { Icon, SekundaerKnopf } from "@/components/ui/hb";
 import { getViewer } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export default async function SoloGamePage() {
       <MemoryGame />
 
       <p className="panel__hint">
-        <Link className="btn btn--quiet" href="/bereich/spiele">Zurück zum Spiele-Hub</Link>
+        <SekundaerKnopf href="/bereich/spiele"><Icon name="gamepad" size={18} /> Zurück zum Spiele-Hub</SekundaerKnopf>
       </p>
     </div>
   );

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Icon, Karte, Leer, SekundaerKnopf } from "@/components/ui/hb";
 import type { Metadata } from "next";
 import EssenShell from "@/components/essen/EssenShell";
 import { requireFamily } from "@/lib/auth";
@@ -42,26 +42,26 @@ export default async function ChronikPage() {
     >
       <section className="chronikpage" aria-label="Hauschronik">
         {entries.length === 0 ? (
-          <p className="chronik__empty">
-            Noch kein mythisches Gericht gezogen. Die Mythic-Kiste öffnet sich mit einem Mythic-Schlüssel.
-          </p>
+          <Leer title="Noch kein mythisches Gericht gezogen." text="Die Mythic-Kiste öffnet sich mit einem Mythic-Schlüssel." symbol="crown" />
         ) : (
           <ol className="chronik__list">
             {entries.map((entry) => (
-              <li className="chronik__entry" key={entry.id}>
+              <li key={entry.id}>
+                <Karte as="article" className="chronik__entry">
                 <p className="chronik__when">
                   <time dateTime={entry.drawnAt}>{dateLabel(entry.drawnAt)}</time>
                 </p>
                 <p className="chronik__who">Gezogen von {entry.personName}</p>
                 <h2 className="chronik__dish">{entry.recipeName}</h2>
                 <p className="chronik__meta">{entry.chestLabel} · Mythisch · eigene Krone</p>
+                </Karte>
               </li>
             ))}
           </ol>
         )}
-        <Link className="chronik__tvlink" href="/tv/chronik">
-          Große Ansicht am TV
-        </Link>
+        <SekundaerKnopf href="/tv/chronik" className="chronik__tvlink">
+          <Icon name="tv" size={18} /> Große Ansicht am TV
+        </SekundaerKnopf>
       </section>
     </EssenShell>
   );

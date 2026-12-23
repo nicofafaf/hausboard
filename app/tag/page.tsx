@@ -1,3 +1,4 @@
+import { Icon, Karte, Zahlenanzeige } from "@/components/ui/hb";
 import type { Metadata } from "next";
 import Link from "next/link";
 import MuellKarte from "@/components/muell/MuellKarte";
@@ -49,14 +50,14 @@ export default async function DeinTagPage() {
   return (
     <main className="tagpage">
       <header className="tagpage__head">
-        <Link className="tagpage__back" href="/" aria-label="Zur Startseite">
-          <span aria-hidden>‹</span>
+        <Link className="tagpage__back hb-iconbtn" href="/" aria-label="Zur Startseite">
+          <Icon name="chevron-left" size={22} />
         </Link>
         <div className="tagpage__hello">
           <p className="tagpage__date">
             {weekdayLong(dayKey)}, {shortDate(dayKey)}
           </p>
-          <h1 className="tagpage__name">Hallo {view.firstName}</h1>
+          <h1 className="tagpage__name"><Icon name="sun" size={28} /> Hallo {view.firstName}</h1>
         </div>
       </header>
 
@@ -66,22 +67,16 @@ export default async function DeinTagPage() {
             <strong>Sonntagsritual</strong>
             <span>Woche abschließen und Rückblick</span>
           </span>
-          <span className="tagpage__sundayarrow" aria-hidden>
-            ›
-          </span>
+          <Icon name="chevron-right" size={20} />
         </Link>
       ) : null}
 
       <ul className="tagpage__stats" aria-label="Dein Stand">
         <li className="tagpage__stat">
-          <span className="tagpage__statval">{view.weekPoints}</span>
-          <span className="tagpage__statlabel">
-            {view.weekPoints === 1 ? "Punkt diese Woche" : "Punkte diese Woche"}
-          </span>
+          <Zahlenanzeige value={view.weekPoints} label={view.weekPoints === 1 ? "Punkt diese Woche" : "Punkte diese Woche"} />
         </li>
         <li className="tagpage__stat">
-          <span className="tagpage__statval">{view.talerBalance}</span>
-          <span className="tagpage__statlabel">Taler</span>
+          <Zahlenanzeige value={view.talerBalance} label="Taler" />
         </li>
         <li className="tagpage__stat">
           <span className="tagpage__statval tagpage__statval--duty">{view.duty}</span>
@@ -90,11 +85,9 @@ export default async function DeinTagPage() {
       </ul>
 
       <div className="tagpage__body">
-        <section className="tagpage__today" aria-labelledby="tag-today-title">
+        <Karte as="section" className="tagpage__today" aria-labelledby="tag-today-title">
           <header className="tagpage__sectionhead">
-            <h2 className="tagpage__sectiontitle" id="tag-today-title">
-              Heute
-            </h2>
+            <h2 className="tagpage__sectiontitle" id="tag-today-title"><Icon name="sun" size={20} /> Heute</h2>
             <span className="tagpage__sectionmeta">
               {view.today.length === 0
                 ? view.doneToday.length > 0
@@ -104,7 +97,7 @@ export default async function DeinTagPage() {
             </span>
           </header>
           <TagTasks today={view.today} doneToday={view.doneToday} canWork={canWork} />
-        </section>
+        </Karte>
 
         <aside className="tagpage__side" aria-label="Müll">
           <MuellKarte view={view.muell} canEdit={canEdit} compact />

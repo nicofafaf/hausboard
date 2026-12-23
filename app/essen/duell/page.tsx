@@ -1,9 +1,9 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import EssenShell from "@/components/essen/EssenShell";
 import KochDuell from "@/components/essen/KochDuell";
 import AutoRefresh from "@/components/ui/AutoRefresh";
+import { Fehler, Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { prisma } from "@/lib/db";
 import { getViewer } from "@/lib/auth";
 import { isHousehold } from "@/lib/access";
@@ -55,12 +55,14 @@ export default async function DuellPage({
       sentence="Zwei Personen, eine Kiste. Jeder zieht verdeckt, erst danach wird verglichen."
       week={weekKeyOf(todayKey()).split("-W")[1]}
       back={{ href: "/essen" }}
-      action={<Link href="/essen">Essen</Link>}
+      action={
+        <SekundaerKnopf href="/essen">
+          <Icon name="plate" size={18} /> Essen
+        </SekundaerKnopf>
+      }
     >
       {params.fehler ? (
-        <p className="ess__notice" role="status">
-          {params.fehler}
-        </p>
+        <Fehler title="Das Duell hat nicht geklappt." text={params.fehler} />
       ) : null}
 
       <KochDuell
@@ -73,21 +75,21 @@ export default async function DuellPage({
 
       {family ? (
         open ? (
-          <section className="kduell__next">
+          <Karte as="section" className="kduell__next">
             <h2>Das Duell läuft.</h2>
             <p>
               Beide Karten bleiben verdeckt, bis die zweite Person gezogen hat.
               Jede Person zieht auf ihrem eigenen Gerät.
             </p>
-          </section>
+          </Karte>
         ) : people.length < 2 ? (
-          <section className="kduell__next">
+          <Karte as="section" className="kduell__next">
             <h2>Es braucht zwei Personen.</h2>
             <p>Im Haushalt sind gerade weniger als zwei Familienmitglieder aktiv.</p>
-          </section>
+          </Karte>
         ) : (
-          <section className="kduell__next" id="neu">
-            <p className="kduell__kicker">Neues Duell</p>
+          <Karte as="section" className="kduell__next" id="neu">
+            <p className="kduell__kicker"><Icon name="plate" size={18} /> Neues Duell</p>
             <h2>Wer zieht mit?</h2>
             <form action={startDuelAction} className="kduell__form">
               <label>
@@ -126,15 +128,15 @@ export default async function DuellPage({
                   ))}
                 </select>
               </label>
-              <button type="submit" className="kduell__button">
-                Duell starten
-              </button>
+              <PrimaerKnopf type="submit">
+                <Icon name="play" size={18} /> Duell starten
+              </PrimaerKnopf>
             </form>
             <p className="kduell__small">
               Die Kiste kostet hier keine Taler. Es gibt keinen Einsatz und keinen
               Verlust. Gäste und Nur-TV schauen nur zu.
             </p>
-          </section>
+          </Karte>
         )
       ) : (
         <p className="kduell__watch">
@@ -144,8 +146,8 @@ export default async function DuellPage({
       )}
 
       {finished.length > 0 ? (
-        <section className="kduell__history" aria-label="Letzte Koch-Duelle">
-          <h2>Letzte Duelle</h2>
+        <Karte as="section" className="kduell__history" aria-label="Letzte Koch-Duelle">
+          <h2><Icon name="book" size={22} /> Letzte Duelle</h2>
           <ul>
             {finished.map((entry) => (
               <li key={entry.id}>
@@ -166,8 +168,10 @@ export default async function DuellPage({
               </li>
             ))}
           </ul>
-          <Link href="/essen/sammlung">In der Sammlung ansehen</Link>
-        </section>
+          <SekundaerKnopf href="/essen/sammlung">
+            <Icon name="book" size={18} /> In der Sammlung ansehen
+          </SekundaerKnopf>
+        </Karte>
       ) : null}
     </EssenShell>
   );
