@@ -6,6 +6,7 @@ import { getTvPageViewer } from "@/lib/auth";
 import BoxBars from "@/components/essen/BoxBars";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
+import { Icon } from "@/components/ui/hb";
 import "../../wochenpack.css";
 import "../../essen/essen.css";
 import "./essen-tv.css";
@@ -37,13 +38,13 @@ export default async function EssenTvPage() {
     <main className="ktv ktv--shelf etv tvframe">
       <TvFace topic="essen" />
       <header className="ktv__top tvframe__head">
-        <span className="ktv__brand">Essen</span>
+        <span className="ktv__brand"><Icon name="plate" size={32} variant="filled" /> Essen</span>
         <span className="ktv__week">Woche {weekKey.split("-W")[1]}</span>
         <span className="ktv__count">{balance} Taler</span>
         <TvClock />
       </header>
       <section className="etv__stage">
-        <h1 className="etv__title">Kiste wählen</h1>
+        <h1 className="etv__title"><Icon name="chest" size={34} variant="filled" /> Kiste wählen</h1>
         <div className="etv__lead">
           <p className="etv__hint">Mit den Pfeiltasten wählen, mit OK ziehen.</p>
           <div className="etv__facts">
@@ -60,13 +61,13 @@ export default async function EssenTvPage() {
           </div>
           <div className="etv__links">
             <Link className="etv__collection" href="/tv/kisten">
-              Kistenstaffel
+              <Icon name="chest" size={24} /> Kistenstaffel
             </Link>
             <Link className="etv__collection" href="/tv/essen/duell">
-              Koch-Duell
+              <Icon name="plate" size={24} /> Koch-Duell
             </Link>
             <Link className="etv__collection" href="/tv/essen/sammlung">
-              Sammlung ansehen
+              <Icon name="book" size={24} /> Sammlung ansehen
             </Link>
           </div>
         </div>

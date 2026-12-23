@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/access";
 import { navFor, type NavItem } from "@/lib/shell/nav";
+import { Icon } from "@/components/ui/hb/Icon";
 
 function itemsFor(role: Role | null): NavItem[] {
   return navFor(role);
@@ -49,6 +50,7 @@ export function NavLinks({ role }: { role: Role | null }) {
             className={active ? "nav__link nav__link--active" : "nav__link"}
             aria-current={active ? "page" : undefined}
           >
+            <Icon name={link.icon} size={18} />
             {link.label}
           </Link>
         );

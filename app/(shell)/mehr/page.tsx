@@ -1,7 +1,7 @@
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import InstallHint from "@/components/ui/InstallHint";
-import { Karte, SekundaerKnopf } from "@/components/ui/hb";
+import { Icon, Karte, SekundaerKnopf } from "@/components/ui/hb";
 import { requireHouseholdPage } from "@/lib/auth";
 import { logoutAction } from "@/lib/authActions";
 import { mehrLinks } from "@/lib/shell/mehr";
@@ -19,6 +19,7 @@ export default async function MehrPage() {
   return (
     <DetailPage
       title="Mehr"
+      icon="grid"
       context={<p className="stage__day">{viewer.name}</p>}
       nav={navFor(viewer.role)}
       activeHref="/mehr"
@@ -28,14 +29,17 @@ export default async function MehrPage() {
         <section className="mehr__col" aria-labelledby="mehr-links-title">
           <p className="mehr__kicker">Wege</p>
           <h1 className="mehr__title" id="mehr-links-title">
-            Mehr
+            <Icon name="grid" size={26} /> Mehr
           </h1>
           <ul className="mehr__list">
             {links.map((link) => (
               <li key={link.href}>
                 <Link className="mehr__link" href={link.href}>
-                  <span className="mehr__label">{link.label}</span>
-                  <span className="mehr__hint">{link.hint}</span>
+                  <span className="mehr__linkbody">
+                    <span className="mehr__label">{link.label}</span>
+                    <span className="mehr__hint">{link.hint}</span>
+                  </span>
+                  <Icon name={link.icon} size={22} />
                 </Link>
               </li>
             ))}

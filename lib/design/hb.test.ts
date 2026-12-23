@@ -5,7 +5,7 @@ import { Aufgabenzeile } from "../../components/ui/hb/Aufgabenzeile";
 import { Fortschritt } from "../../components/ui/hb/Fortschritt";
 import { Karte } from "../../components/ui/hb/Karte";
 import { PersonenChip } from "../../components/ui/hb/PersonenChip";
-import { Symbol, SYMBOL_NAMES } from "../../components/ui/hb/Symbol";
+import { Icon, ICON_LABELS, ICON_NAMES, iconForHref, iconForTvTopic, Symbol, SYMBOL_NAMES } from "../../components/ui/hb/Icon";
 import { Symbolknopf } from "../../components/ui/hb/Symbolknopf";
 import { Zahlenanzeige } from "../../components/ui/hb/Zahlenanzeige";
 import { Erfolg, Fehler, Laden, Leer } from "../../components/ui/hb/Zustaende";
@@ -66,15 +66,45 @@ describe("Komponenten-Bibliothek", () => {
     expect(success).toContain("Gespeichert.");
   });
 
-  it("zeichnet zwanzig eigene Linien-Symbole ohne Emoji", () => {
-    expect(SYMBOL_NAMES).toHaveLength(20);
-    expect(new Set(SYMBOL_NAMES).size).toBe(20);
-    for (const name of SYMBOL_NAMES) {
-      const svg = renderToStaticMarkup(createElement(Symbol, { name }));
-      expect(svg).toContain('viewBox="0 0 24 24"');
-      expect(svg).toContain('stroke-width="2"');
-      expect(svg).toContain('aria-hidden="true"');
-      expect(svg).not.toMatch(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+  it("zeichnet vierzig eigene Symbole in drei Varianten ohne Fremdquelle", () => {
+    expect(ICON_NAMES).toHaveLength(40);
+    expect(SYMBOL_NAMES).toHaveLength(40);
+    expect(new Set(ICON_NAMES).size).toBe(40);
+    expect(new Set(SYMBOL_NAMES).size).toBe(40);
+    for (const name of ICON_NAMES) {
+      expect(ICON_LABELS[name]).toBeTruthy();
+      for (const variant of ["line", "filled", "small"] as const) {
+        const svg = renderToStaticMarkup(createElement(Icon, { name, variant }));
+        expect(svg).toContain('viewBox="0 0 24 24"');
+        expect(svg).toContain('stroke-width="2"');
+        expect(svg).toContain(`data-icon="${name}"`);
+        expect(svg).toContain(`data-variant="${variant}"`);
+        expect(svg).toContain('aria-hidden="true"');
+        expect(svg).not.toContain("http");
+        expect(svg).not.toMatch(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u);
+      }
+      const small = renderToStaticMarkup(createElement(Icon, { name, variant: "small" }));
+      expect(small).toContain('width="14"');
+      expect(small).toContain('height="14"');
     }
+    expect(renderToStaticMarkup(createElement(Symbol, { name: "home" }))).toContain("hb-icon--line");
+  });
+
+  it("ordnet jedem TV-Thema und Navigationsziel ein gültiges Symbol zu", () => {
+    for (const topic of ["heute", "haushalt", "haus", "haus3d", "muell", "essen", "spiele", "zug", "kisten", "chronik", "budget", "sonntag", "koppeln", "uebersicht"]) {
+      expect(ICON_NAMES).toContain(iconForTvTopic(topic));
+    }
+    for (const href of ["/", "/heute", "/tage", "/woche", "/essen", "/haus", "/muell", "/einkauf", "/bereich/spiele", "/fernbedienung", "/einstellungen", "/mehr", "/weltkarte", "/chronik", "/kisten"]) {
+      expect(ICON_NAMES).toContain(iconForHref(href));
+    }
+  });
+
+  it("klappt eine erledigte Aufgabenzeile ruhig zusammen", () => {
+    const row = renderToStaticMarkup(
+      createElement(Aufgabenzeile, { title: "Küche", status: "erledigt", points: 2, collapsible: true, collapsed: true }),
+    );
+    expect(row).toContain('class="hb-taskrow-wrap"');
+    expect(row).toContain('data-collapsed="true"');
+    expect(row).toContain("hb-taskrow--erledigt");
   });
 });

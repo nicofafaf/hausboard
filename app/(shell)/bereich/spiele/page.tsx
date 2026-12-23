@@ -33,6 +33,7 @@ export default async function GamesAreaPage() {
     <div className="stagepage">
       <Stage
         title="Spiele"
+        icon="gamepad"
         context={<JoinCodeForm />}
         cards={cards}
         nav={guest ? GUEST_NAV : AREA_NAV}

@@ -28,12 +28,13 @@ describe("Design-Tokens", () => {
     expect(Object.values(designTokens.radii)).toEqual([8, 12, 16, 24]);
   });
 
-  it("nutzt die fünf Bewegungsdauern und zwei ruhige Kurven", () => {
+  it("nutzt die sechs Bewegungsdauern und zwei ruhige Kurven", () => {
     expect(designTokens.motion.durations).toEqual({
       focus: 120,
       press: 90,
       card: 240,
       section: 380,
+      stage: 380,
       number: 500,
     });
     expect(Object.keys(designTokens.motion.easing)).toEqual(["standard", "out"]);
@@ -45,6 +46,7 @@ describe("Design-Tokens", () => {
     expect(css).toContain("--ds-color-brass: #c9a227;");
     expect(css).toContain("--ds-type-tv-title: 56px;");
     expect(css).toContain("--ds-dur-focus: 120ms;");
+    expect(css).toContain("--ds-dur-stage: 380ms;");
     expect(css).toContain("--ds-ease-out: cubic-bezier(0.22, 1, 0.36, 1);");
   });
 });

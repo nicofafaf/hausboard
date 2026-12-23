@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/ui/hb";
 import { runningRooms } from "@/lib/games/runtime";
 import { requireTvPage } from "@/lib/auth";
 import "./familieparty-tv.css";
@@ -20,7 +21,7 @@ export default async function TvFamiliePartyPage() {
         <p className="tvgate__kicker">
           {running ? `Partie läuft · Code ${running.code}` : "Keine Partie"}
         </p>
-        <h1 className="tvgate__title">
+        <h1 className="tvgate__title"><Icon name="trophy" size={44} variant="filled" /> 
           {running ? "Bühne bereit." : "Startet am Handy."}
         </h1>
         <p className="tvgate__text">

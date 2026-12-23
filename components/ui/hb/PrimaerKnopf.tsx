@@ -4,6 +4,7 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 export type KnopfProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> & {
   href?: string;
   type?: "button" | "submit" | "reset";
+  "data-demo-trigger"?: string;
   children: ReactNode;
 };
 

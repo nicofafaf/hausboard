@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NavItem } from "@/lib/shell/nav";
+import type { IconName } from "@/components/ui/hb/Icon";
 import type { StageCard } from "@/lib/shell/stage";
 import AreaSwipe from "./AreaSwipe";
 import { StageBar, StageHead } from "./StageChrome";
@@ -40,6 +41,7 @@ function isControl(target: EventTarget | null): boolean {
 export default function Stage({
   title,
   context,
+  icon,
   cards,
   nav,
   activeHref = "/",
@@ -51,6 +53,7 @@ export default function Stage({
   title: string;
   /** Kopfmitte: Code-Eingang bei den Spielen, Datum bei Heute. */
   context?: ReactNode;
+  icon?: IconName;
   cards: StageCard[];
   nav: NavItem[];
   activeHref?: string;
@@ -111,7 +114,7 @@ export default function Stage({
       className={`stage${notice ? " stage--notice" : ""}`}
       aria-labelledby="stage-title"
     >
-      <StageHead title={title} context={context} />
+      <StageHead title={title} context={context} icon={icon} />
 
       {notice ? (
         <div className="stage__notice" role="status">

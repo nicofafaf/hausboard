@@ -6,6 +6,7 @@ import type { ChronikEntryView } from "@/lib/mythic/chronik";
 import { MythicCrown } from "@/components/kisten/KistenTeile";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
+import { Icon } from "@/components/ui/hb";
 
 const POLL_MS = 3000;
 const VISIBLE = 5;
@@ -56,7 +57,7 @@ export default function ChronikTv({ initial }: { initial: ChronikEntryView[] }) 
     <main className="chrontv tvframe" aria-label="Hauschronik am TV">
       <TvFace topic="chronik" />
       <header className="chrontv__top tvframe__head">
-        <span className="chrontv__brand">Hauschronik</span>
+        <span className="chrontv__brand"><Icon name="book" size={34} variant="filled" /> Hauschronik</span>
         <span className="chrontv__count">
           {entries.length === 0
             ? "Noch kein mythischer Zug"
@@ -72,7 +73,7 @@ export default function ChronikTv({ initial }: { initial: ChronikEntryView[] }) 
         <section className="chrontv__hero" aria-label="Neuester mythischer Zug">
           <span className="chrontv__glow" aria-hidden />
           <MythicCrown size={96} />
-          <p className="chrontv__kicker">Mythic</p>
+          <p className="chrontv__kicker"><Icon name="crown" size={26} variant="filled" /> Mythic</p>
           <h1 className="chrontv__dish">{latest.recipeName}</h1>
           <p className="chrontv__who">Gezogen von {latest.personName}</p>
           <p className="chrontv__meta">
@@ -82,7 +83,7 @@ export default function ChronikTv({ initial }: { initial: ChronikEntryView[] }) 
       ) : (
         <section className="chrontv__empty">
           <MythicCrown size={96} />
-          <p className="chrontv__kicker">Mythic</p>
+          <p className="chrontv__kicker"><Icon name="crown" size={26} variant="filled" /> Mythic</p>
           <p className="chrontv__emptytext">
             Noch kein mythisches Gericht. Ein Mythic-Schlüssel öffnet die Mythic-Kiste.
           </p>

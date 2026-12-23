@@ -6,6 +6,7 @@ import { useTvPageReport } from "@/components/tv/useTvPageReport";
 import { TV_EMPTY } from "@/lib/tv/welleF";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
+import { Icon } from "@/components/ui/hb";
 import "./muell-tv.css";
 
 /**
@@ -27,7 +28,7 @@ export default function MuellTv({ view }: { view: MuellKarteView }) {
       <TvFace topic="muell" />
       <header className="mtv__top tvframe__head">
         <span className="mtv__brand">HausBoard</span>
-        <span className="mtv__label">Müll</span>
+        <span className="mtv__label"><Icon name="trash" size={28} variant="filled" /> Müll</span>
         <TvClock />
         <Link className="mtv__back" href="/tv/buehne">
           Zurück
@@ -40,7 +41,7 @@ export default function MuellTv({ view }: { view: MuellKarteView }) {
             className={`mtv__next waste-tone--${next.kinds[0]?.tone ?? "rest"}`}
             aria-labelledby="mtv-next-title"
           >
-            <p className="mtv__kicker">Nächster Termin</p>
+            <p className="mtv__kicker"><Icon name="trash" size={24} /> Nächster Termin</p>
             <p className="mtv__when">{next.when}</p>
             <h1 className="mtv__weekday" id="mtv-next-title">
               {next.weekday}
@@ -83,7 +84,7 @@ export default function MuellTv({ view }: { view: MuellKarteView }) {
         </div>
       ) : (
         <section className="mtv__empty" aria-labelledby="mtv-empty-title">
-          <p className="mtv__kicker">Müll</p>
+          <p className="mtv__kicker"><Icon name="trash" size={26} variant="filled" /> Müll</p>
           <h1 className="mtv__emptytitle" id="mtv-empty-title">
             {view.configured ? "Keine kommenden Termine" : "Keine Termine gepflegt"}
           </h1>

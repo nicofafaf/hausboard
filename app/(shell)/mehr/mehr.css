@@ -48,7 +48,9 @@
 
 .mehr__link {
   display: grid;
-  gap: 3px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
   min-height: 64px;
   padding: 10px 12px;
   border: 1px solid rgba(242, 239, 233, 0.16);
@@ -56,6 +58,16 @@
   background: rgba(242, 239, 233, 0.04);
   color: #f2efe9;
   text-decoration: none;
+}
+
+.mehr__linkbody {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mehr__link > svg {
+  color: var(--ds-color-brass);
 }
 
 .mehr__label {

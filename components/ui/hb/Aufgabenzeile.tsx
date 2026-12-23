@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Symbol } from "./Symbol";
+import { Icon } from "./Icon";
 
 export type AufgabenStatus = "offen" | "erledigt" | "ueberfaellig";
 
@@ -9,7 +9,7 @@ const STATUS_LABEL: Record<AufgabenStatus, string> = {
   ueberfaellig: "Überfällig",
 };
 
-const STATUS_SYMBOL = {
+const STATUS_ICON = {
   offen: "clock",
   erledigt: "check",
   ueberfaellig: "warn",
@@ -24,6 +24,8 @@ export function Aufgabenzeile({
   action,
   id,
   className,
+  collapsible = false,
+  collapsed = false,
 }: {
   title: string;
   meta?: string;
@@ -32,15 +34,18 @@ export function Aufgabenzeile({
   action?: ReactNode;
   id?: string;
   className?: string;
+  /** Klappt die Zeile beim Erledigen ruhig in 240 ms zu. */
+  collapsible?: boolean;
+  collapsed?: boolean;
 }) {
-  return (
+  const row = (
     <div
       id={id}
       className={["hb-taskrow", `hb-taskrow--${status}`, className].filter(Boolean).join(" ")}
       data-status={status}
     >
       <span className="hb-taskrow__mark" aria-hidden="true">
-        <Symbol name={STATUS_SYMBOL[status]} size={18} />
+        <Icon name={STATUS_ICON[status]} size={18} variant={status === "erledigt" ? "filled" : "line"} />
       </span>
       <span className="hb-taskrow__body">
         <span className="hb-taskrow__title">{title}</span>
@@ -55,6 +60,17 @@ export function Aufgabenzeile({
         <span className="hb-taskrow__status">{STATUS_LABEL[status]}</span>
         {action ? <span className="hb-taskrow__action">{action}</span> : null}
       </span>
+    </div>
+  );
+
+  if (!collapsible) return row;
+  return (
+    <div
+      className="hb-taskrow-wrap"
+      data-collapsed={collapsed ? "true" : "false"}
+      aria-hidden={collapsed ? "true" : undefined}
+    >
+      {row}
     </div>
   );
 }

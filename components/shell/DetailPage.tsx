@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { NavItem } from "@/lib/shell/nav";
 import AreaSwipe from "./AreaSwipe";
 import { StageBar, StageHead } from "./StageChrome";
+import type { IconName } from "@/components/ui/hb/Icon";
 
 /**
  * Eine Detailseite in der Sprache der Bühne: gleicher Kopf, gleiche Leiste,
@@ -13,6 +14,7 @@ import { StageBar, StageHead } from "./StageChrome";
 export default function DetailPage({
   title,
   context,
+  icon,
   nav,
   activeHref,
   back,
@@ -22,6 +24,7 @@ export default function DetailPage({
 }: {
   title: string;
   context?: ReactNode;
+  icon?: IconName;
   nav: NavItem[];
   activeHref: string;
   back?: { href: string; label?: string };
@@ -34,14 +37,14 @@ export default function DetailPage({
   return (
     <AreaSwipe areas={nav.map(({ href, label }) => ({ href, label }))}>
     <section className="stage stage--detail" aria-labelledby="stage-title">
-      <StageHead title={title} context={context} />
+      <StageHead title={title} context={context} icon={icon} />
       <main className="detail__main">
         {showBack ? (
           <Link className="detail__back" href={back?.href ?? "/"}>
             <span aria-hidden>‹</span> {back?.label ?? "Zurück"}
           </Link>
         ) : null}
-        <div className="detail">{children}</div>
+        <div className="detail hb-view-enter">{children}</div>
       </main>
       {action ? <div className="pageaction">{action}</div> : null}
       <StageBar nav={nav} activeHref={activeHref} />

@@ -7,6 +7,7 @@ import { weltStartAction } from "@/lib/weltActions";
 import WeltFigures from "./WeltFigures";
 import WeltShape from "./WeltShape";
 import { useWeltRoom } from "./useWeltRoom";
+import { Icon } from "@/components/ui/hb/Icon";
 
 function colorOf(id: string) {
   return WELT_COLORS.find((color) => color.id === id) ?? WELT_COLORS[0];
@@ -116,7 +117,7 @@ export default function WeltTv({
         <section className="welt-stage welt-stage--lobby">
           <div className="welt-lobby__left">
             <p className="welt-eyebrow">Heute Abend · Serie</p>
-            <h1 className="welt-title">Spielewelt</h1>
+            <h1 className="welt-title"><Icon name="globe" size={32} /> Spielewelt</h1>
             <p className="welt-lead">
               {room.allReady && room.players.length >= 2
                 ? "Alle bereit. Jetzt am Handy starten."
@@ -210,7 +211,7 @@ export default function WeltTv({
           <p className="welt-eyebrow">
             Runde {room.match} · Reiz {room.round}
           </p>
-          <h1 className="welt-title">
+          <h1 className="welt-title"><Icon name="globe" size={32} /> 
             {room.reveal.winnerNames.length > 0
               ? room.reveal.winnerNames.join(" & ")
               : "Niemand war richtig"}
@@ -239,7 +240,7 @@ export default function WeltTv({
       {room.phase === "ergebnis" ? (
         <section className="welt-stage welt-stage--final" aria-live="polite">
           <p className="welt-eyebrow">Runde {room.match} vorbei</p>
-          <h1 className="welt-title">
+          <h1 className="welt-title"><Icon name="globe" size={32} /> 
             {room.series.matchWinners.length > 0
               ? `${room.series.matchWinners[0]} gewinnt die Runde`
               : room.series.matchTied

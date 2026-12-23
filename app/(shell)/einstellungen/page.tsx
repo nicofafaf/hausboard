@@ -126,6 +126,7 @@ export default async function SettingsPage({
   return (
     <DetailPage
       title="Einstellungen"
+      icon="settings"
       context={<p className="stage__day">{viewer.name}</p>}
       nav={AREA_NAV}
       activeHref="/einstellungen"

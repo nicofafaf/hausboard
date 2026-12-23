@@ -39,6 +39,7 @@ import {
   wasteSyncMessage,
 } from "@/lib/haushalt/wasteSync";
 import { WASTE_SOURCE_LABEL } from "@/lib/haushalt/wasteSource";
+import { Icon } from "@/components/ui/hb";
 
 export const dynamic = "force-dynamic";
 
@@ -136,6 +137,7 @@ export default async function WastePage({
   return (
     <DetailPage
       title="Müll"
+      icon="trash"
       context={
         <p className="stage__day">
           {view.nextDate ? `Nächster Termin: ${formatDate(view.nextDate)}` : "Müllplan"}
@@ -148,7 +150,7 @@ export default async function WastePage({
     >
       <section className="hero">
         <p className="eyebrow">Müllplan</p>
-        <h1 className="hero__title">Was muss wann raus?</h1>
+        <h1 className="hero__title"><Icon name="trash" size={28} /> Was muss wann raus?</h1>
         <p className="hero__meta">
           {view.configuredCount > 0
             ? `${address} · ${termCount} Termine vom ${WASTE_SOURCE_LABEL}`

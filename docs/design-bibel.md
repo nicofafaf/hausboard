@@ -1,6 +1,6 @@
 # HausBoard Design-Bibel
 
-Stand: Runde 21 (Wellen N + O), 23. Dezember 2026
+Stand: Runde 22 (Wellen P + Q), 23. Dezember 2026
 
 Diese Bibel ist die kurze, verbindliche Grundlage für alle Oberflächen von
 HausBoard. Die Werte selbst stehen an genau einer Stelle:
@@ -17,7 +17,7 @@ still.
 
 Der TV-Rahmen aus Runde 20 (`.tvframe`, vierzehn Bühnen, eigenes Messing-Symbol
 je Thema) bleibt die Grundlage. Er wird nicht ersetzt, sondern von den neuen
-Tokens und Bausteinen umschlossen.
+Tokens, Bausteinen und der gemeinsamen Symbolfamilie aus Runde 22 umschlossen.
 
 ## Regeln
 
@@ -36,16 +36,19 @@ Tokens und Bausteinen umschlossen.
    `--ds-shadow-2`), eine Fokus-Aura (`--ds-shadow-focus`), weiche
    Messing-Wäsche und feine Lichtkanten. Kein Neon, kein Glas.
 6. **Fokus und Ziele.** Fokusring immer 3 px Messing mit 4 px Abstand. Klickziele
-   mindestens 44 × 44 px, am TV 56 × 56 px.
-7. **Bewegung.** Fünf Dauern: Fokus 120 ms, Drücken 90 ms, Karte 240 ms,
-   Bereich 380 ms, Zahl 500 ms. Zwei Kurven: Standard und Auslauf. Keine
-   Sprünge; bei `prefers-reduced-motion: reduce` steht alles still.
+   mindestens 48 × 48 px, am TV 56 × 56 px.
+7. **Bewegung.** Sechs Dauern: Fokus 120 ms, Drücken 90 ms, Karte 240 ms,
+   Bereich 380 ms, Bühne 380 ms, Zahl 500 ms. Zwei Kurven: Standard und
+   Auslauf. Keine Sprünge; bei `prefers-reduced-motion: reduce` steht alles still.
 8. **Ein Baustein, ein Aussehen.** Karte, Aufgabenzeile, Personen-Chip,
-   Knöpfe, Zahlenanzeige, Leiste, Fokusring, Dialog, Fortschritt, Symbolknopf
-   und die vier Zustände kommen aus `components/ui/hb/`. Seiten dürfen sie
-   nicht einzeln nachbauen oder überschreiben.
-9. **Symbole.** Eigene Linienzeichnungen im 24er-Raster, 2 px Strich, runde
-   Enden, `currentColor`. Keine Emojis, keine fremden Bilder, keine KI-Bilder.
+   Knöpfe, Zahlenanzeige, Leiste, Fokusring, Dialog, Fortschritt, Symbolknopf,
+   `Icon` und die vier Zustände kommen aus `components/ui/hb/`. Seiten dürfen
+   sie nicht einzeln nachbauen oder überschreiben.
+9. **Symbole.** 40 eigene Zeichnungen im 24er-Raster, 2 px Strich, runde
+   Enden, `currentColor`, Messing auf Dunkel. Drei Varianten: Linie (Standard),
+   gefüllt (aktiv/Fokus am TV) und klein (14 px im Text). Keine Emojis, keine
+   fremden Bilder, keine KI-Bilder. Neue Symbole nur über `Icon` und
+   `ICON_NAMES`.
 10. **Sprache.** Deutsch, Du-Form, kurz und ruhig. Keine technischen Meldungen
     auf dem Bildschirm; Fehler sagen die Ursache und bieten einen Rückweg.
 11. **TV-Rahmen.** `app/tv/tv-wave-i.css` bleibt für alle TV-Bühnen gültig.
@@ -65,7 +68,7 @@ Tokens und Bausteinen umschlossen.
 | Radien | `designTokens.radii` | `--ds-radius-sm … xl` | 8 / 12 / 16 / 24 px |
 | Schatten | `designTokens.shadows` | `--ds-shadow-1/2/focus` | leise Tiefe, Fokus-Aura |
 | Licht | `designTokens.light` | `--ds-light-*` | Messing-Wäsche, Kante, Erfolg/Warnung-Wäsche |
-| Bewegung | `designTokens.motion` | `--ds-dur-*`, `--ds-ease-*` | 120 / 90 / 240 / 380 / 500 ms, 2 Kurven |
+| Bewegung | `designTokens.motion` | `--ds-dur-*`, `--ds-ease-*` | 120 / 90 / 240 / 380 (Bereich) / 380 (Bühne, `--ds-dur-stage`) / 500 ms, 2 Kurven |
 
 Die alten Namen `--ds-bg`, `--surface`, `--line`, `--text`, `--accent`,
 `--ds-space-*`, `--ds-radius-*`, `--ds-dur-fast/mid/slow` und `--ds-ease*`
@@ -82,28 +85,34 @@ Alle Komponenten liegen in `components/ui/hb/`, das CSS in
 
 | Code-Name | CSS-Klasse | Aufgabe | Eingesetzt in |
 | --- | --- | --- | --- |
-| `Karte` | `.hb-card` | Ruhige Fläche für Inhalt, Lichtkante, Schatten | Styleguide, `/personen`, `/mehr` |
-| `Aufgabenzeile` | `.hb-taskrow` | Titel, Nebenzeile, Status, Punkte, Aktion | Styleguide |
+| `Karte` | `.hb-card` | Ruhige Fläche für Inhalt, Lichtkante, Schatten; öffnet mit 240 ms | Styleguide, `/personen`, `/mehr` |
+| `Aufgabenzeile` | `.hb-taskrow` | Titel, Nebenzeile, Status, Punkte, Aktion; `collapsible`/`collapsed` klappt in 240 ms ruhig zu | Styleguide, Erfolg |
 | `PersonenChip` | `.hb-person` | Bild oder Buchstabe, Name, Rolle, inaktiv | Styleguide, `/personen` |
-| `PrimaerKnopf` | `.hb-btn.hb-btn--primary` | Die eine klare Aktion (Button oder Link) | Styleguide, `/personen`, Dialog |
+| `PrimaerKnopf` | `.hb-btn.hb-btn--primary` | Die eine klare Aktion (Button oder Link), gibt beim Drücken 90 ms nach | Styleguide, `/personen`, Dialog |
 | `SekundaerKnopf` | `.hb-btn.hb-btn--secondary` | Ruhige zweite Aktion | Styleguide, `/personen`, `/mehr`, Zustände |
-| `Zahlenanzeige` | `.hb-number` | Zahl mit Label/Einheit, 500-ms-Einzug | Styleguide |
+| `Zahlenanzeige` | `.hb-number` | Zahl mit Label/Einheit, zählt in 500 ms per rAF hoch | Styleguide, Erfolg |
 | `Leiste` | `.hb-bar` | Segment-Leiste für Reiter, Filter, Bereiche | Styleguide |
-| `Fokusring` | `.hb-focusring` | Sichtbarer Messing-Ring für Tastatur/Fernbedienung | Styleguide |
-| `Dialog` | `.hb-dialog` | Rückfrage oder Bestätigung, inline oder Overlay | Styleguide |
+| `Fokusring` | `.hb-focusring` | Sichtbarer Messing-Ring für Tastatur/Fernbedienung, 120 ms | Styleguide |
+| `Dialog` | `.hb-dialog` | Rückfrage oder Bestätigung, inline oder Overlay, öffnet in 240 ms | Styleguide |
 | `Fortschritt` | `.hb-progress` | Balken mit Wert und Label, Farbe nie allein | Styleguide |
 | `Symbolknopf` | `.hb-iconbtn` | Quadratisches Ziel mit Symbol und lesbarem Namen | Styleguide, Dialog |
-| `Laden` | `.hb-state.hb-state--loading` | Spinner plus Statuszeile | Styleguide |
+| `Laden` | `.hb-state.hb-state--loading` | Spinner plus Statuszeile, weiche Kurve statt linear | Styleguide |
 | `Leer` | `.hb-state.hb-state--empty` | Sagt, was fehlt, mit Aktion | Styleguide, `/personen` |
 | `Fehler` | `.hb-state.hb-state--error` | Ursache und Rückweg, `role="alert"` | Styleguide, `/personen` |
-| `Erfolg` | `.hb-state.hb-state--success` | Kurze Bestätigung mit Haken | Styleguide, `/personen` |
+| `Erfolg` | `.hb-state.hb-state--success` | Kurze Bestätigung mit Haken, 240 ms | Styleguide, `/personen` |
+| `Icon` | `.hb-icon`, `.hb-icon--line/filled/small` | Zentrales Symbol mit Namensliste und Typen; 40 Symbole, drei Varianten | Navigation, Konsole, TV-Bühnen, Spiele, Welt, Kisten, Taler, Chronik, Budget, Müll, Styleguide |
 
-Zusätzlich: `Symbol` (`components/ui/hb/Symbol.tsx`) liefert die 20
-Linien-Symbole; `SYMBOL_NAMES` ist die Quelle für die Symbolliste.
+Zusätzlich: `Icon` (`components/ui/hb/Icon.tsx`) ist die Quelle für alle
+Symbole (`ICON_NAMES`, `IconName`, `ICON_LABELS`, `iconForTvTopic`,
+`iconForHref`). `Symbol` (`components/ui/hb/Symbol.tsx`) bleibt als
+Kompatibilitäts-Re-Export für ältere Aufrufe; `SYMBOL_NAMES` wird aus
+`ICON_NAMES` gespeist.
 
 ## Symbolliste
 
-`Symbol name="…"`, alle 24er-Raster, 2 px Strich, runde Enden:
+`Icon name="…"`, alle 24er-Raster, 2 px Strich, runde Enden, drei Varianten:
+`line` (Standard), `filled` (aktiv/Fokus am TV), `small` (14 px im Text).
+Alle 40 stehen in `/dev/styleguide#symbole` mit Name und Code.
 
 | Name | Bedeutung |
 | --- | --- |
@@ -113,83 +122,93 @@ Linien-Symbole; `SYMBOL_NAMES` ist die Quelle für die Symbolliste.
 | `chevron-left` | Zurück |
 | `chevron-right` | Weiter |
 | `clock` | Zeit / offen |
-| `trash` | Löschen |
+| `trash` | Löschen / Müll |
 | `edit` | Bearbeiten |
-| `home` | Heute / Zuhause |
-| `list` | Liste / Mehr |
+| `home` | Zuhause |
+| `list` | Liste / Einkauf |
 | `play` | Start / Abspielen |
-| `pause` | Anhalten / Pause bei Berührung |
+| `pause` | Anhalten / Pause |
 | `warn` | Warnung / Fehler |
-| `info` | Hinweis / Leer |
+| `info` | Hinweis |
 | `user` | Person |
 | `settings` | Einstellungen |
-| `refresh` | Neu versuchen / Aktualisieren |
-| `calendar` | Kalender / Woche |
+| `refresh` | Aktualisieren |
+| `calendar` | Kalender / Tag |
 | `search` | Suchen |
-| `star` | Belohnung / Favorit |
+| `star` | Favorit / Belohnung |
+| `sun` | Heute / Tag |
+| `week` | Woche / Wochenzug |
+| `plate` | Essen |
+| `house3d` | Haus / Haus 3D |
+| `tv` | TV / Fernbedienung |
+| `gamepad` | Spiele |
+| `globe` | Welt / Weltkarte |
+| `chest` | Kisten |
+| `coin` | Taler |
+| `book` | Chronik / Rückblick |
+| `budget` | Budget |
+| `moon` | Abend |
+| `crown` | Mythic / Erfolg |
+| `box` | Pack / Box |
+| `bell` | Erinnerung |
+| `link` | Koppeln |
+| `grid` | Übersicht |
+| `broom` | Haushalt / Pflegen |
+| `trophy` | Punkte / Spielstand |
+| `compass` | Übersicht / Orientierung |
 
 ## Bewegungsliste
 
+Einzige Quelle: `designTokens.motion` in `app/design/tokens.ts`. Die alten
+Namen `--motion-fast/mid/slow`, `--ease-standard/out` zeigen auf dieselben
+Werte; TV nutzt `--ds-dur-stage` (380 ms) und die Auslauf-Kurve.
+
 | Name | Dauer | Kurve | Wofür |
 | --- | --- | --- | --- |
-| Fokus | 120 ms | Standard `cubic-bezier(0.4, 0, 0.2, 1)` | Fokusring, Hover, Farbwechsel |
-| Drücken | 90 ms | Standard | Knopf gibt beim Tippen minimal nach |
-| Karte | 240 ms | Auslauf `cubic-bezier(0.22, 1, 0.36, 1)` | Karte, Balken, Fortschritt |
-| Bereich | 380 ms | Auslauf | Bühnenwechsel, Seiten- und Bereichseinblendung (Runde 20) |
-| Zahl | 500 ms | Auslauf | Zahlenanzeige zählt ruhig ein |
+| Fokus | 120 ms | Standard `cubic-bezier(0.4, 0, 0.2, 1)` | Fokusring, Hover, Farbwechsel (auch box-shadow am Fokus) |
+| Drücken | 90 ms | Standard | Knopf gibt beim Tippen minimal nach (`:active`) |
+| Karte | 240 ms | Auslauf `cubic-bezier(0.22, 1, 0.36, 1)` | Karte öffnen (`hb-card-open`), Dialog/Backdrop (`hb-dialog-open`), Erfolg, Aufgabenzeile klappt zu |
+| Bereich | 380 ms | Auslauf | Bereichswechsel/Seiteneinblendung (`hb-view-in`), Styleguide `#ablaeufe` |
+| Bühne | 380 ms | Auslauf | TV-Bühnenwechsel (`tvf-fade`), am TV langsam und mit Pause bei Berührung |
+| Zahl | 500 ms | Auslauf (rAF) | Zahlenanzeige zählt ruhig hoch, z. B. Taler 12 → 15 |
 
-`prefers-reduced-motion: reduce` schaltet Animationen und Übergänge ab; die
-Pause bei Berührung auf der TV-Bühne bleibt erhalten.
+Tatsächlich umgesetzt: Karte öffnen, Dialog, Bereichswechsel, Zahl zählt hoch,
+Erfolg (Taler hochzählen und Aufgabenzeile klappen), TV-Bühnenwechsel mit
+Pause bei Berührung. `prefers-reduced-motion: reduce` schaltet Animationen und
+Übergänge ab; Zahlen springen sofort, die TV-Pause bleibt erhalten.
 
-## Seitenstand (Runde 21)
+## Seitenstand (Runde 22)
 
-**Auf die Bibliothek umgestellt**
+**Symbolfamilie und Bewegung umgesetzt**
 
-- `/dev/styleguide` (`app/(shell)/dev/styleguide/page.tsx`) – nur Admin,
-  Schaufenster aller Tokens, Komponenten, Zustände, Symbole und Bewegungen.
-- `/personen` (`app/(shell)/personen/page.tsx`) – `Karte`, `PersonenChip`,
-  `PrimaerKnopf`, `SekundaerKnopf`, `Leer`, `Erfolg`, `Fehler`; die
-  Detailformulare pro Person sind noch alte Einzellösungen.
-- `/mehr` (`app/(shell)/mehr/page.tsx`) – `Karte`, `SekundaerKnopf`; die
-  Wegeliste ist noch altes Markup.
+- `components/ui/hb/Icon.tsx`: 40 eigene Symbole, 24er-Raster, 2 px Strich,
+  runde Enden, Varianten `line`/`filled`/`small`, feste Namensliste und Typen.
+- Symbole in Konsole (`BottomNav`, `DesktopRail`, `AreaRail`, `AppNav`,
+  `DetailPage`/`Stage`, Hero-Überschriften, `/mehr`, `/personen`,
+  `/einstellungen`, Start, Tag, Woche, Essen, Haus, Müll), allen `/tv/*`-Bühnen
+  (Dock, Titel, Zustände, Kisten, Taler, Chronik, Budget, Müll, Zug, Sonntag,
+  Rückblick, Erinnerung, Familieparty, Essen/Sammlung/Duell, Wochenpack),
+  Spielen/Welt, Kisten, Budget und Chronik.
+- `/dev/styleguide`: alle 40 Symbole × 3 Varianten mit Name und Code unter
+  `#symbole`, sechs Bewegungskacheln und echte Abläufe zum Auslösen unter
+  `#ablaeufe` (Karte, Dialog, Bereichswechsel, Zahl, Erfolg).
+- Geprüft mit `scripts/design-pq-check.mjs`: 56 Konsolenseiten bei 390 × 844
+  (kein horizontales Scrollen, Text ≥ 16 px, Ziele ≥ 48 px, 0 Elemente
+  außerhalb) und 19 TV-Flächen bei 1280 × 720 (Text ≥ 28 px, Ziele ≥ 56 px,
+  0 Überlappungen, 0 Elemente außerhalb). Dazu `scripts/tv-welle-i-check.mjs`
+  mit 32 Fällen, 0 Fehlern, Pause bei Berührung und reduzierter Bewegung.
+- Screenshots in `screenshots/design-p/`: vorher/nachher für Konsolenseiten
+  und TV-Bühnen sowie die Symbolsektion des Styleguides.
 
-**Teilweise umgestellt**
+**Weiter offen**
 
-- `/fernbedienung` (`components/tv/TvRemote.tsx`) nutzt die alten
-  `hb-btn`/`hb-card`/`hb-chip`-Klassen; sie zeigen jetzt auf die neuen
-  Bausteinwerte, sind aber noch kein React-Baustein.
-
-**Noch alte Einzel-Lösungen** (eigene CSS-Klassen, nicht auf `components/ui/hb`)
-
-- Konsole `(shell)`: `/heute`, `/woche`, `/woche/pack`, `/woche/zug`,
-  `/verlauf`, `/mein-verlauf`, `/einkauf`, `/muell`, `/kalender`, `/tage`,
-  `/haushalt`, `/haus`, `/haus/[area]`, `/bereich/*`, `/figur`, `/meine`,
-  `/personen` (Formulare), `/einstellungen`, `/verwaltung`, `/verwalten`,
-  `/bestaetigen`, `/rueckblick`, `/papierkorb`, `/gast-info`, `/zuruecksetzen`,
-  `/mehr` (Wegeliste).
-- TV: alle Flächen unter `/tv/*` (`/tv`, `/tv/buehne` mit Haushalt, Haus 3D,
-  Spiele, Essen, `/tv/haus`, `/tv/muell`, `/tv/essen`, `/tv/zug`, `/tv/kisten`,
-  `/tv/chronik`, `/tv/budget`, `/tv/sonntag`, `/tv/koppeln`, `/tv/uebersicht`,
-  `/tv/pack`, `/tv/rueckblick`, `/tv/erinnerung`, `/tv/familieparty`,
-  `/tv/essen/*`). Sie behalten bewusst den gemeinsamen `.tvframe`-Rahmen und
-  ihre eigene, in Runde 20 gemessene CSS-Schicht.
-- Spiele und Welt: `/spiele`, `/spiele/[game]`, `/spiele/[game]/[code]`,
-  `/spiele/[game]/[code]/tv`, `/spiele/beitreten`, `/spiele/solo`,
-  `/spiele/welt`, `/spiele/welt/[code]`, `/spiele/welt/beitreten`,
-  `/spiele/familieparty/[code]/zuschauer`, `/familieparty`,
-  `/familieparty/spiel`, `/familieparty/spiel/sofort`, `/familieparty/spiel/tv`,
-  `/weltkarte`, `/wo-liegt-was`.
-- Weitere: `/essen`, `/essen/budget`, `/essen/duell`, `/essen/einkauf`,
-  `/essen/kisten`, `/essen/kisten/[box]`, `/essen/kisten/staffel`,
-  `/essen/rueckblick`, `/essen/sammlung`, `/haus/3d`, `/chronik`, `/sonntag`,
-  `/packs`, `/packs/sammlung`, `/packs/tv`, `/tag`, `/abend`, `/pflegen`,
-  `/bereich/pflegen`, `/fernbedienung` (Altmarkup), `/dev/*` (außer
-  `/dev/styleguide`), `/dev/familieparty`, `/dev/teller/*`, `/dev/wochenpack`,
-  `/dev/schleuse-horkheim/pad` und die Startseite `/`.
-- Große alte Bausteine: `components/TaskCard.tsx`, `components/shell/Stage.tsx`,
-  `components/shell/DetailPage.tsx`, `components/ui/ScoreStrip.tsx`,
-  `components/week/*`, `components/waste/*`, `components/familieparty/*`.
-
-Die Umstellung dieser Flächen ist die nächste Etappe: zuerst die Konsole
-(`/heute`, `/meine`, `/einkauf`, `/muell`, `/woche`), danach die TV-Bühnen
-gemeinsam mit dem Runde-20-Rahmen, zuletzt Spiele und Welt.
+- Viele Konsolen- und TV-Flächen nutzen weiterhin ihre eigenen CSS-Klassen
+  statt der React-Bausteine aus `components/ui/hb/`; die Symbole und die
+  Mindestziele sind dort jetzt gesetzt, die Bausteine stehen noch aus.
+- `/spiele` zeigt auf den Karten Platzhalter, weil die 3D-Assets unter
+  `public/assets/familieparty3d/` im Checkout fehlen (`npm run assets:check`
+  meldet das; nicht durch Runde 22 verursacht).
+- Die TV-Sammlung kürzt lange Gerichtnamen per Zeilenbegrenzung; die
+  Sichtprüfung ist in `design-pq-check` als Hinweis geführt, nicht als Fehler.
+- Das alte `.tvframe`-Rahmen-CSS aus Runde 20 bleibt für alle TV-Bühnen
+  gültig; neue Bausteine verschieben es nicht.

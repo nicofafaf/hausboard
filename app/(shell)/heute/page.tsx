@@ -35,6 +35,7 @@ import { weekdayIndex } from "@/lib/date";
 import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
 import { LOCKED_MESSAGE, WRONG_CODE_MESSAGE, getViewer } from "@/lib/auth";
 import { isHousehold } from "@/lib/access";
+import { Icon } from "@/components/ui/hb";
 
 export const dynamic = "force-dynamic";
 
@@ -109,6 +110,7 @@ export default async function HeutePage({
   return (
     <DetailPage
       title="Heute"
+      icon="sun"
       context={<p className="stage__day">{formatLongDate(dayKey)}</p>}
       nav={AREA_NAV}
       activeHref="/"
@@ -121,7 +123,7 @@ export default async function HeutePage({
         <p className="eyebrow">
           {view.weekKey} · {view.rangeLabel}
         </p>
-        <h1 className="hero__title">Heute</h1>
+        <h1 className="hero__title"><Icon name="sun" size={28} /> Heute</h1>
         <p className="hero__meta">
           {mine.openCount} offen · {mine.doneToday} erledigt
           {view.rotationAssigneeName ? ` · Rotation: ${view.rotationAssigneeName}` : ""}

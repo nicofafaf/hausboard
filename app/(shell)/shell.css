@@ -2276,7 +2276,7 @@ body:has(.stage) .footer {
   }
 
   .stage__head {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "brand clock"
       "context context";
@@ -2284,8 +2284,20 @@ body:has(.stage) .footer {
   }
 
   .stage__brand {
+    min-width: 0;
+    overflow: hidden;
     font-size: 16px;
     letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .stage__brand .hb-icon {
+    display: none;
+  }
+
+  .stage__clock {
+    justify-self: end;
+    white-space: nowrap;
   }
 
   .stage__mark {
@@ -8793,5 +8805,53 @@ body:has(.tvrev) {
 
   .ess .bottomnav__item span {
     font-size: 28px;
+  }
+}
+
+/* Runde 22 (Welle P/Q): Am Handy sind alle Ziele mindestens 48 x 48 px. */
+@media (max-width: 899px) {
+  button:not(:disabled),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea,
+  summary,
+  a[href],
+  [role="button"] {
+    min-height: 48px !important;
+    min-width: 48px !important;
+  }
+
+  .detail__back,
+  .ess__back,
+  .koch__back {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .btn,
+  .chip,
+  .settings-jump a,
+  .settings-jump__primary,
+  .security-gate__back,
+  .quick__history,
+  .home__tvopen,
+  .welt-link,
+  .ess__action,
+  .essshelf__open,
+  .eh__btn,
+  .hb-bar__item,
+  .hb-btn,
+  .hb-iconbtn {
+    min-height: 48px !important;
+  }
+
+  .hb-bar__item {
+    min-width: 48px !important;
+  }
+
+  .welt-link,
+  .settings-jump a {
+    display: inline-flex;
+    align-items: center;
   }
 }

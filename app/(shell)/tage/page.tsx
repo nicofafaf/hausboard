@@ -14,6 +14,7 @@ import {
   withVisibleGift,
 } from "@/lib/tage/days";
 import "./tage.css";
+import { Icon } from "@/components/ui/hb";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,7 @@ export default async function DaysPage({
   return (
     <DetailPage
       title="Tage"
+      icon="calendar"
       context={
         <p className="stage__day">
           {upcoming.length === 0
@@ -52,7 +54,7 @@ export default async function DaysPage({
     >
       <section className="hero">
         <p className="eyebrow">Tage</p>
-        <h1 className="hero__title">Was bald kommt</h1>
+        <h1 className="hero__title"><Icon name="calendar" size={28} /> Was bald kommt</h1>
         <p className="hero__meta">
           Geburtstage, Jahrestage und Haus-Tage. Was vorbei ist, fällt weg.
         </p>

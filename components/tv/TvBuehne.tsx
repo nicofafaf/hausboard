@@ -7,6 +7,7 @@ import { TV_STAGE_LABEL, tvStagePath, type TvStage } from "@/lib/tv/buehne";
 import { TV_REMOTE_AREAS, tvOnline } from "@/lib/tv/remote";
 import { armAudio, playTone } from "@/lib/sound/tones";
 import TvFace, { type TvTopic } from "@/components/tv/TvFace";
+import { Icon, iconForTvTopic } from "@/components/ui/hb";
 
 /** So oft liest der TV den Stand aus der Datenbank (Bühne und Fernbedienung). */
 const POLL_MS = 40;
@@ -486,7 +487,7 @@ export default function TvBuehne({
         <div className="tvb__scene" key={stageKey}>
           {taskOpen ? (
             <section className="tvb__view">
-              <p className="tvb__kicker">Aufgabe</p>
+              <p className="tvb__kicker"><Icon name="check" size={26} variant="filled" /> Aufgabe</p>
               <div className="tvb__main">
                 <h1 className="tvb__title">{remote.taskTitle}</h1>
               </div>
@@ -510,6 +511,7 @@ export default function TvBuehne({
                 className={focused ? "tvb__dockitem is-focus" : "tvb__dockitem"}
                 aria-current={focused ? "true" : undefined}
               >
+                <Icon name={iconForTvTopic(area.id)} size={24} variant={focused ? "filled" : "line"} />
                 {area.label}
               </span>
             );

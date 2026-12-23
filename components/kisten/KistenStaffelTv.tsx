@@ -5,6 +5,7 @@ import Link from "next/link";
 import PackReel from "@/components/wochenpack/PackReel";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
+import { Icon } from "@/components/ui/hb";
 import {
   CHEST_BY_ID,
   KISTEN_ORDER,
@@ -385,8 +386,8 @@ export default function KistenStaffelTv({
     >
       <TvFace topic="kisten" />
       <header className="kkv__top tvframe__head">
-        <span className="kkv__brand">Kistenstaffel</span>
-        <span className="kkv__taler">{overview.balance} Taler</span>
+        <span className="kkv__brand"><Icon name="chest" size={32} variant="filled" /> Kistenstaffel</span>
+        <span className="kkv__taler"><Icon name="coin" size={24} /> {overview.balance} Taler</span>
         <span className="kkv__taler kkv__keys">Mythic-Schlüssel: {keys.available}</span>
         <TvClock />
         <SoundButton on={soundOn} onToggle={() => setSoundOn((value) => !value)} variant="tv" />
@@ -436,7 +437,7 @@ export default function KistenStaffelTv({
             </div>
             <div className="kkv__intro">
               <p className="kkv__kicker">
-                Stufe {selectedChest.order} von {KISTEN_ORDER.length} · {selectedChest.materialWord}
+                <Icon name="chest" size={22} /> Stufe {selectedChest.order} von {KISTEN_ORDER.length} · {selectedChest.materialWord}
               </p>
               <h1 className="kkv__name">{selectedChest.label}</h1>
               <p className="kkv__character">{selectedChest.character}</p>
@@ -467,7 +468,7 @@ export default function KistenStaffelTv({
                         : `Ziehen · ${chestPrice(selected, overview.freeAlltagUsed)} Taler`}
                 </button>
                 <Link className="kkv__chronik" href="/tv/chronik">
-                  Hauschronik
+                  <Icon name="book" size={24} /> Hauschronik
                 </Link>
               </div>
             </div>

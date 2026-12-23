@@ -390,6 +390,16 @@
   font-size: 28px;
 }
 
+.kduell--tv .kduell__empty h2 {
+  font-size: 44px;
+  line-height: 1.1;
+}
+
+.kduell--tv .kduell__empty p {
+  font-size: 28px;
+  line-height: 1.3;
+}
+
 .kduell--tv .kduell__title {
   font-size: 44px;
 }

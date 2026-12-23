@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { forbidden } from "next/navigation";
 import TvHausStage from "@/components/tv/TvHausStage";
 import TvFace from "@/components/tv/TvFace";
 import Welcome from "@/components/ui/Welcome";
+import { Icon, iconForTvTopic } from "@/components/ui/hb";
+import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
 import { buildTvHouse } from "@/lib/haushalt/tvHouse";
@@ -17,6 +20,7 @@ export const metadata: Metadata = { title: "Haus · TV · HausBoard" };
 export default async function TvHausPage() {
   const viewer = await getTvPageViewer();
   if (!viewer) return <Welcome message={null} tv />;
+  if (!canSeeTv(viewer)) forbidden();
 
   const snapshot = await loadSnapshot(todayKey());
   const house = buildTvHouse(snapshot);
@@ -34,6 +38,11 @@ export default async function TvHausPage() {
             className={area.id === "haus" ? "tvb__dockitem is-focus" : "tvb__dockitem"}
             aria-current={area.id === "haus" ? "true" : undefined}
           >
+            <Icon
+              name={iconForTvTopic(area.id)}
+              size={24}
+              variant={area.id === "haus" ? "filled" : "line"}
+            />
             {area.label}
           </span>
         ))}

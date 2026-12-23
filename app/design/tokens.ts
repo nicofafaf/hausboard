@@ -66,6 +66,7 @@ export const designTokens = {
       press: 90,
       card: 240,
       section: 380,
+      stage: 380,
       number: 500,
     },
     easing: {

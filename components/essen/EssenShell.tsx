@@ -3,11 +3,13 @@ import type { ReactNode } from "react";
 import AreaSwipe from "@/components/shell/AreaSwipe";
 import BottomNav from "@/components/shell/BottomNav";
 import { AREA_NAV } from "@/lib/shell/nav";
+import { Icon, type IconName } from "@/components/ui/hb/Icon";
 
 export default function EssenShell({
   title,
   sentence,
   week,
+  icon = "plate",
   back = { href: "/" },
   action,
   children,
@@ -15,6 +17,7 @@ export default function EssenShell({
   title: string;
   sentence?: string;
   week: string;
+  icon?: IconName;
   back?: { href: string };
   /** Der eine Hauptknopf der Seite. */
   action?: ReactNode;
@@ -25,11 +28,11 @@ export default function EssenShell({
     <div className="ess__page">
       <header className="ess__head">
         <Link className="ess__back" href={back.href}>
-          <span aria-hidden>‹</span> Zurück
+          <Icon name="chevron-left" size={20} /> Zurück
         </Link>
         <div className="ess__headtext">
           <p className="ess__kicker">Essen</p>
-          <h1 className="ess__title">{title}</h1>
+          <h1 className="ess__title"><Icon name={icon} size={24} /> {title}</h1>
           {sentence ? <p className="ess__sentence">{sentence}</p> : null}
         </div>
         <span className="ess__week">Woche {week}</span>

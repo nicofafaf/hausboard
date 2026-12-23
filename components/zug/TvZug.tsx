@@ -7,6 +7,7 @@ import { isTvStage, tvStagePath } from "@/lib/tv/buehne";
 import type { ZugView } from "@/lib/zug/view";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
+import { Icon } from "@/components/ui/hb";
 import "./zug-tv.css";
 
 /** Schritte der Zieh-Animation in Millisekunden (alle 0,3 bis 0,8 s). */
@@ -378,7 +379,7 @@ export default function TvZug({
       <TvFace topic="zug" />
       <header className="tvzug__head tvframe__head">
         <div>
-          <p className="tvzug__kicker">HausBoard · Wochenzug</p>
+          <p className="tvzug__kicker"><Icon name="week" size={26} variant="filled" /> HausBoard · Wochenzug</p>
           <h1 className="tvzug__week">
             KW {view.weekNumber} · {view.weekRange}
           </h1>

@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "@/components/ui/hb";
 
 import { useEffect, useState } from "react";
 import type { WeekSummary } from "@/lib/haushalt/weekSummary";
@@ -30,7 +31,7 @@ export default function ReviewTv({ summary }: { summary: WeekSummary }) {
   return (
     <div className="tvrev">
       <header className="tvrev__head">
-        <span className="tvrev__brand">HausBoard</span>
+        <span className="tvrev__brand"><Icon name="book" size={30} variant="filled" /> HausBoard</span>
         <span className="tvrev__week">Woche {summary.weekKey}</span>
       </header>
 

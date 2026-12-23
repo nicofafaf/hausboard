@@ -3,6 +3,7 @@ import DetailPage from "@/components/shell/DetailPage";
 import {
   Erfolg,
   Fehler,
+  Icon,
   Karte,
   Leer,
   PersonenChip,
@@ -103,6 +104,7 @@ export default async function PeoplePage({
   return (
     <DetailPage
       title="Personen"
+      icon="user"
       nav={ADMIN_NAV}
       activeHref="/personen"
       back={{ href: "/verwaltung" }}
@@ -110,7 +112,7 @@ export default async function PeoplePage({
     >
       {!unlocked ? <SecurityGate hasPhrase={phraseStatus.hasPhrase} /> : null}
       <section className="hero">
-        <h1 className="hero__title">Personen</h1>
+        <h1 className="hero__title"><Icon name="user" size={28} /> Personen</h1>
       </section>
 
       {params.ok ? (

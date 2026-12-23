@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NavIcon } from "@/components/shell/BottomNav";
+import { Icon } from "@/components/ui/hb/Icon";
 import type { NavItem } from "@/lib/shell/nav";
 
 function isActive(pathname: string, href: string): boolean {
@@ -33,7 +33,7 @@ export default function DesktopRail({ items }: { items: NavItem[] }) {
             className={active ? "deskrail__item is-active" : "deskrail__item"}
             aria-current={active ? "page" : undefined}
           >
-            <NavIcon name={item.href} />
+            <Icon name={item.icon} />
             <span>{item.label}</span>
           </Link>
         );

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import WeltTv from "@/components/welt/WeltTv";
+import { Icon } from "@/components/ui/hb/Icon";
 import { getViewer } from "@/lib/auth";
 import { publicWelt } from "@/lib/spielewelt/engine";
 import { getWeltRoom } from "@/lib/spielewelt/runtime";
@@ -41,6 +42,7 @@ export default async function WeltPage({
       <section className="welt-stage welt-stage--center">
         <p className="welt-eyebrow">{code.length === 4 ? "Bühne geschlossen" : "Bühne"}</p>
         <h1 className="welt-title">
+          <Icon name="globe" size={32} />
           {code.length === 4 ? "Diese Runde gibt es nicht mehr." : "Spielewelt"}
         </h1>
         <p className="welt-lead">

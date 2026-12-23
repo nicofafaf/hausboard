@@ -1,4 +1,16 @@
-export { Symbol, SYMBOL_NAMES, type SymbolName } from "./Symbol";
+export {
+  Icon,
+  ICON_NAMES,
+  ICON_LABELS,
+  iconForHref,
+  iconForTvTopic,
+  Symbol,
+  SYMBOL_NAMES,
+  type IconName,
+  type IconProps,
+  type IconVariant,
+  type SymbolName,
+} from "./Icon";
 export { Karte } from "./Karte";
 export { Aufgabenzeile, type AufgabenStatus } from "./Aufgabenzeile";
 export { PersonenChip } from "./PersonenChip";

@@ -15,6 +15,7 @@ export default async function StyleguidePage() {
   return (
     <DetailPage
       title="Styleguide"
+      icon="grid"
       context={<p className="stage__day">Design-Bibel · nur Admin</p>}
       nav={ADMIN_NAV}
       activeHref="/dev/styleguide"

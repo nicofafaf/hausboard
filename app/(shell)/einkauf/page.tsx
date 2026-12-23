@@ -18,6 +18,7 @@ import {
   addShoppingSuggestionAction,
 } from "@/lib/haushalt/shoppingActions";
 import { todayKey, weekKeyOf } from "@/lib/date";
+import { Icon } from "@/components/ui/hb";
 
 export const dynamic = "force-dynamic";
 
@@ -46,13 +47,14 @@ export default async function ShoppingPage({
   return (
     <DetailPage
       title="Einkauf"
+      icon="list"
       nav={navFor(viewer.role)}
       activeHref="/einkauf"
       back={{ href: "/", label: "Heute" }}
     >
       <section className="hero">
         <p className="eyebrow">Einkauf</p>
-        <h1 className="hero__title">Was fehlt?</h1>
+        <h1 className="hero__title"><Icon name="list" size={28} /> Was fehlt?</h1>
       </section>
 
       {params.fehler ? (

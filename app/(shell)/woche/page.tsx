@@ -91,6 +91,7 @@ export default async function WeekPage({
   const normal = (
     <DetailPage
       title="Woche"
+      icon="week"
       context={<p className="stage__day">{view.rangeLabel}</p>}
       nav={AREA_NAV}
       activeHref="/woche"

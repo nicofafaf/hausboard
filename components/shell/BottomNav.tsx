@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { moreNav, primaryNav, type NavItem } from "@/lib/shell/nav";
 import InstallHint from "@/components/ui/InstallHint";
+import { Icon, iconForHref, type IconName } from "@/components/ui/hb/Icon";
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -21,64 +22,9 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Ein Strichbild je Ziel. Kein Bildpaket, nur Pfade. */
+/** Kompatibler Symbol-Helfer; alle Pfade kommen aus `Icon`. */
 export function NavIcon({ name }: { name: string }) {
-  const common = {
-    width: 24,
-    height: 24,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.6,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true,
-  };
-  if (name === "/") {
-    return (
-      <svg {...common}>
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
-      </svg>
-    );
-  }
-  if (name === "/essen") {
-    return (
-      <svg {...common}>
-        <path d="M4 10h16v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
-        <path d="M3 10h18M8 10V7a4 4 0 0 1 8 0v3M2 13h2M20 13h2" />
-      </svg>
-    );
-  }
-  if (name === "/haus") {
-    return (
-      <svg {...common}>
-        <path d="M3 11l9-7 9 7" />
-        <path d="M5 10v10h14V10M10 20v-6h4v6" />
-      </svg>
-    );
-  }
-  if (name === "/fernbedienung") {
-    return (
-      <svg {...common}>
-        <rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5" />
-        <path d="M8 21h8M12 17v4" />
-      </svg>
-    );
-  }
-  if (name === "/bereich/spiele") {
-    return (
-      <svg {...common}>
-        <rect x="2.5" y="7" width="19" height="11" rx="4" />
-        <path d="M7 10v4M5 12h4M16 11h.01M18.5 14h.01" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common}>
-      <path d="M4 7h16M4 12h16M4 17h16" />
-    </svg>
-  );
+  return <Icon name={iconForHref(name)} />;
 }
 
 /**
@@ -139,7 +85,7 @@ export default function BottomNav({
               className={active ? "bottomnav__item is-active" : "bottomnav__item"}
               aria-current={active ? "page" : undefined}
             >
-              <NavIcon name={item.href} />
+              <Icon name={(item.icon ?? iconForHref(item.href)) as IconName} />
               <span>{item.label}</span>
             </Link>
           );
@@ -153,7 +99,7 @@ export default function BottomNav({
             aria-controls="mehr-band"
             onClick={() => setOpen(true)}
           >
-            <NavIcon name="more" />
+            <Icon name="grid" />
             <span>Mehr</span>
           </button>
         ) : null}
@@ -197,7 +143,7 @@ export default function BottomNav({
                 tabIndex={open ? 0 : -1}
                 onClick={close}
               >
-                ×
+                <Icon name="close" />
               </button>
             </div>
             <nav className="moreband__list" aria-label="Weitere Bereiche">
@@ -213,9 +159,10 @@ export default function BottomNav({
                     tabIndex={open ? 0 : -1}
                     onClick={() => setOpen(false)}
                   >
+                    <Icon name={item.icon} />
                     <span>{item.label}</span>
                     <span className="moreband__arrow" aria-hidden>
-                      ›
+                      <Icon name="chevron-right" size={20} />
                     </span>
                   </Link>
                 );

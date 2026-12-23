@@ -18,6 +18,7 @@ export default async function KistenPage() {
   return (
     <EssenShell
       title="Kisten"
+      icon="chest"
       sentence={
         hasPack
           ? "Drei Kisten, je sieben Züge. Die Alltagskiste ist gratis, die anderen kosten Taler aus Aufgaben und Partie."

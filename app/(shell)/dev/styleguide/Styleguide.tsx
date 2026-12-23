@@ -16,8 +16,9 @@ import {
   PersonenChip,
   PrimaerKnopf,
   SekundaerKnopf,
-  Symbol,
-  SYMBOL_NAMES,
+  Icon,
+  ICON_LABELS,
+  ICON_NAMES,
   Symbolknopf,
   Zahlenanzeige,
 } from "@/components/ui/hb";
@@ -153,6 +154,15 @@ const MOTIONS: {
     sample: "Bereich",
   },
   {
+    key: "stage",
+    label: "Bühne",
+    cssVar: "--ds-dur-stage",
+    easing: "out",
+    easingVar: "--ds-ease-out",
+    text: "TV-Bühne blendet langsam über",
+    sample: "Bühne",
+  },
+  {
     key: "number",
     label: "Zahl",
     cssVar: "--ds-dur-number",
@@ -211,6 +221,14 @@ export default function Styleguide() {
   const [tab, setTab] = useState("heute");
   const [motionTick, setMotionTick] = useState(0);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [demoDialogOpen, setDemoDialogOpen] = useState(false);
+  const [cardKey, setCardKey] = useState(0);
+  const [area, setArea] = useState("a");
+  const [numberKey, setNumberKey] = useState(0);
+  const [taler, setTaler] = useState(12);
+  const [talerStart, setTalerStart] = useState(0);
+  const [taskDone, setTaskDone] = useState(false);
+  const [taskKey, setTaskKey] = useState(0);
 
   return (
     <div className="sg">
@@ -236,6 +254,7 @@ export default function Styleguide() {
             { id: "farben", label: "Farben", href: "#farben" },
             { id: "schrift", label: "Schrift", href: "#schrift" },
             { id: "bewegung", label: "Bewegung", href: "#bewegung" },
+            { id: "ablaeufe", label: "Abläufe", href: "#ablaeufe" },
             { id: "komponenten", label: "Komponenten", href: "#komponenten" },
             { id: "zustaende", label: "Zustände", href: "#zustaende" },
             { id: "symbole", label: "Symbole", href: "#symbole" },
@@ -369,7 +388,7 @@ export default function Styleguide() {
       <Section
         id="bewegung"
         title="Bewegung"
-        intro="Fünf Dauern und zwei Kurven. Ruhig, kurz und ohne Sprung; bei reduzierter Bewegung steht alles still."
+        intro="Sechs Dauern und zwei weiche Kurven aus den Tokens. Ruhig, kurz und ohne Sprung; bei reduzierter Bewegung steht alles still."
       >
         <div className="sg-motions">
           {MOTIONS.map((motion) => {
@@ -404,7 +423,7 @@ export default function Styleguide() {
                     className="sg-motion__go"
                     onClick={() => setMotionTick((value) => value + 1)}
                   >
-                    <Symbol name="play" size={16} />
+                    <Icon name="play" size={16} />
                     Abspielen
                   </SekundaerKnopf>
                 </div>
@@ -415,9 +434,172 @@ export default function Styleguide() {
       </Section>
 
       <Section
+        id="ablaeufe"
+        title="Abläufe"
+        intro="Bewegung ist eingebaut, nicht nur ein Token: Karte, Dialog, Bereichswechsel, Zahl und Erfolg laufen hier echt."
+      >
+        <div className="sg-grid sg-grid--motiondemos">
+          <article className="sg-item">
+            <ItemHead name="Karte öffnen" className="Karte · .hb-card · 240 ms" />
+            <div className="sg-preview sg-stack">
+              <div data-demo="card">
+                <Karte key={cardKey} className="sg-demo-card">
+                  <p className="sg-preview__kicker">Karte</p>
+                  <p className="sg-preview__title">Öffnet in 240 ms</p>
+                  <p className="sg-text">Weich aus dem Licht, ohne Sprung.</p>
+                </Karte>
+              </div>
+              <SekundaerKnopf
+                data-demo-trigger="card"
+                onClick={() => setCardKey((value) => value + 1)}
+              >
+                <Icon name="refresh" size={18} /> Karte öffnen
+              </SekundaerKnopf>
+            </div>
+          </article>
+
+          <article className="sg-item">
+            <ItemHead name="Dialog" className="Dialog · .hb-dialog · 240 ms" />
+            <div className="sg-preview sg-stack">
+              <p className="sg-text">Der Dialog öffnet als Overlay mit derselben ruhigen Bewegung.</p>
+              <SekundaerKnopf data-demo-trigger="dialog" onClick={() => setDemoDialogOpen(true)}>
+                <Icon name="info" size={18} /> Dialog öffnen
+              </SekundaerKnopf>
+              <Dialog
+                overlay
+                open={demoDialogOpen}
+                onClose={() => setDemoDialogOpen(false)}
+                title="Wirklich löschen?"
+                actions={
+                  <>
+                    <SekundaerKnopf onClick={() => setDemoDialogOpen(false)}>Abbrechen</SekundaerKnopf>
+                    <PrimaerKnopf onClick={() => setDemoDialogOpen(false)}>Löschen</PrimaerKnopf>
+                  </>
+                }
+              >
+                Diese Rückfrage öffnet in 240 ms und schließt ohne Nachschwingen.
+              </Dialog>
+            </div>
+          </article>
+
+          <article className="sg-item">
+            <ItemHead name="Bereichswechsel" className="Leiste · .hb-view-enter · 380 ms" />
+            <div className="sg-preview sg-stack">
+              <Leiste
+                ariaLabel="Bereichswechsel"
+                value={area}
+                onSelect={setArea}
+                items={[
+                  { id: "a", label: "Bereich A", symbol: "sun" },
+                  { id: "b", label: "Bereich B", symbol: "moon" },
+                ]}
+              />
+              <div
+                className="hb-view-enter sg-demo-area"
+                data-demo="section"
+                key={area}
+                aria-live="polite"
+              >
+                <p className="sg-preview__title">
+                  <Icon name={area === "a" ? "sun" : "moon"} size={20} variant="filled" />
+                  {area === "a" ? " Bereich A" : " Bereich B"}
+                </p>
+                <p className="sg-text">Der Bereich blendet in 380 ms weich über.</p>
+              </div>
+            </div>
+          </article>
+
+          <article className="sg-item">
+            <ItemHead name="Zahl zählt hoch" className="Zahlenanzeige · .hb-number · 500 ms" />
+            <div className="sg-preview sg-stack">
+              <div data-demo="number">
+                <Zahlenanzeige
+                  key={numberKey}
+                  label="Taler"
+                  value={taler}
+                  startFrom={talerStart}
+                  unit="Taler"
+                  size="section"
+                  animateKey={numberKey}
+                />
+              </div>
+              <SekundaerKnopf
+                data-demo-trigger="number"
+                onClick={() => {
+                  setTalerStart(0);
+                  setNumberKey((value) => value + 1);
+                }}
+              >
+                <Icon name="play" size={18} /> Zahl neu zählen
+              </SekundaerKnopf>
+            </div>
+          </article>
+
+          <article className="sg-item sg-item--wide">
+            <ItemHead name="Erfolg" className="Erfolg · Taler hochzählen + Aufgabenzeile zuklappen" />
+            <div className="sg-preview sg-stack">
+              <div data-demo="success">
+                <Aufgabenzeile
+                  key={taskKey}
+                  title="Küche aufräumen"
+                  meta="Küche · diese Woche · Nico"
+                  status={taskDone ? "erledigt" : "offen"}
+                  points={2}
+                  collapsible
+                  collapsed={taskDone}
+                />
+              </div>
+              <div className="sg-row sg-row--between">
+                <div data-demo="success-number">
+                  <Zahlenanzeige
+                    key={`${taskKey}-${taler}`}
+                    label="Erfolg"
+                    value={taler}
+                    startFrom={talerStart}
+                    unit="Taler"
+                    size="mobile"
+                    animateKey={`${taskKey}-${taler}`}
+                  />
+                </div>
+                {taskDone ? (
+                  <Erfolg title="Erledigt." text="+3 Taler gutgeschrieben." symbol="trophy" />
+                ) : null}
+              </div>
+              <div className="sg-row">
+                {!taskDone ? (
+                  <PrimaerKnopf
+                    data-demo-trigger="success"
+                    onClick={() => {
+                      setTalerStart(12);
+                      setTaler(15);
+                      setTaskDone(true);
+                    }}
+                  >
+                    <Icon name="check" size={18} /> Aufgabe erledigen
+                  </PrimaerKnopf>
+                ) : (
+                  <SekundaerKnopf
+                    data-demo-trigger="success-reset"
+                    onClick={() => {
+                      setTalerStart(15);
+                      setTaler(12);
+                      setTaskDone(false);
+                      setTaskKey((value) => value + 1);
+                    }}
+                  >
+                    <Icon name="refresh" size={18} /> Zurücksetzen
+                  </SekundaerKnopf>
+                )}
+              </div>
+            </div>
+          </article>
+        </div>
+      </Section>
+
+      <Section
         id="komponenten"
         title="Komponenten"
-        intro="Elf Bausteine, ein Aussehen. Jeder trägt seinen Code-Namen direkt daneben."
+        intro="Zwölf Bausteine, ein Aussehen. Jeder trägt seinen Code-Namen direkt daneben."
       >
         <div className="sg-grid">
           <article className="sg-item">
@@ -609,13 +791,28 @@ export default function Styleguide() {
       <Section
         id="symbole"
         title="Symbole"
-        intro="Eigene Linienzeichnungen im 24er-Raster, 2 px Strich, runde Enden. Keine Emojis, keine fremden Bilder."
+        intro="Vierzig eigene Zeichnungen im 24er-Raster, 2 px Strich, runde Enden. Drei Varianten: Linie, gefüllt für Aktiv/Fokus am TV und klein mit 14 px im Text. Keine Emojis, keine fremden Bilder."
       >
         <div className="sg-symbols">
-          {SYMBOL_NAMES.map((name) => (
-            <article className="sg-symbol" key={name}>
-              <Symbol name={name} size={28} />
-              <code className="sg-code">Symbol name=&quot;{name}&quot;</code>
+          {ICON_NAMES.map((name) => (
+            <article className="sg-symbol" key={name} data-symbol={name}>
+              <div className="sg-symbol__variants">
+                <span className="sg-symbol__variant" data-variant="line" title="Linie">
+                  <Icon name={name} variant="line" size={28} />
+                  <span className="sg-symbol__label">Linie</span>
+                </span>
+                <span className="sg-symbol__variant" data-variant="filled" title="Gefüllt">
+                  <Icon name={name} variant="filled" size={28} />
+                  <span className="sg-symbol__label">Gefüllt</span>
+                </span>
+                <span className="sg-symbol__variant" data-variant="small" title="Klein 14 px">
+                  <Icon name={name} variant="small" />
+                  <span className="sg-symbol__label">Klein</span>
+                </span>
+              </div>
+              <strong className="sg-symbol__name">{name}</strong>
+              <span className="sg-symbol__meaning">{ICON_LABELS[name]}</span>
+              <code className="sg-code">Icon name=&quot;{name}&quot;</code>
             </article>
           ))}
         </div>

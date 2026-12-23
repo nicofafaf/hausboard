@@ -3,16 +3,26 @@ import type { ReactNode } from "react";
 import type { NavItem } from "@/lib/shell/nav";
 import BottomNav from "./BottomNav";
 import StageClock from "./StageClock";
+import { Icon, type IconName } from "@/components/ui/hb/Icon";
 
 /**
  * Kopf und Leiste der Bühne – dieselben Markup-Klassen für Bühne und
  * Detailseiten. Kein zweiter Stil, nur ein gemeinsamer Rahmen.
  */
-export function StageHead({ title, context }: { title: string; context?: ReactNode }) {
+export function StageHead({
+  title,
+  context,
+  icon,
+}: {
+  title: string;
+  context?: ReactNode;
+  icon?: IconName;
+}) {
   return (
     <header className="stage__head">
       <p className="stage__brand" id="stage-title">
         <span className="stage__mark" aria-hidden />
+        {icon ? <Icon name={icon} size={20} /> : null}
         HausBoard <span aria-hidden>·</span> {title}
       </p>
       <div className="stage__context">{context}</div>

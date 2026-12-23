@@ -11,7 +11,9 @@
   --tvf-head-h: clamp(76px, 9vh, 96px);
   --tvf-foot-keys: 88px;
   --tvf-foot-dock: clamp(220px, 21vh, 236px);
-  --tvf-motion: 380ms;
+  --tvf-motion: var(--ds-dur-stage);
+  --tvf-ease: var(--ds-ease-out);
+  --tvf-ease-state: var(--ds-ease-standard);
 }
 
 /* --- Der gemeinsame Rahmen ------------------------------------------------ */
@@ -231,19 +233,19 @@ body:has(.tvb) .tvkeys {
 }
 
 .tvframe {
-  animation: tvf-fade var(--tvf-motion) ease-out both;
+  animation: tvf-fade var(--tvf-motion) var(--tvf-ease) both;
 }
 
 .tvframe :is(.tvb__scene, .stv__scene, .tvu__grossinhalt, .tvb__view) {
-  animation: tvf-fade var(--tvf-motion) ease-out both;
+  animation: tvf-fade var(--tvf-motion) var(--tvf-ease) both;
 }
 
 .tvframe :is(.tvb__dockitem, .tvb__pair, .tvkeys__item, .mtv__back, .budtv__back, .chrontv__back, .tvk__back, .tvb__docklink, .stv__btn, .kkv__chest, .kkv__draw, .etv__box, .etv__collection, .tvzug__btn) {
   transition:
-    background-color var(--tvf-motion) ease,
-    border-color var(--tvf-motion) ease,
-    color var(--tvf-motion) ease,
-    opacity var(--tvf-motion) ease;
+    background-color var(--tvf-motion) var(--tvf-ease-state),
+    border-color var(--tvf-motion) var(--tvf-ease-state),
+    color var(--tvf-motion) var(--tvf-ease-state),
+    opacity var(--tvf-motion) var(--tvf-ease-state);
 }
 
 /* Pause bei Berührung: die Bühne hält an, bis die Hand weitergeht. */
@@ -251,7 +253,8 @@ body:has(.tvb) .tvkeys {
   animation-play-state: paused;
 }
 
-.tvframe[data-touch-paused="true"] .tvb__scene * {
+.tvframe[data-touch-paused="true"] .tvb__scene *,
+.tvframe[data-touch-paused="true"] * {
   animation-play-state: paused !important;
 }
 
@@ -1482,4 +1485,31 @@ body:has(.tvb) .tvkeys {
   .tvframe.tvu .tvu__kachel .tvu__klein {
     line-height: 1.14;
   }
+}
+
+/* Welle P: Symbole in Dock, Titel und Zuständen. */
+.tvframe .hb-icon {
+  vertical-align: -0.12em;
+}
+
+.tvframe .tvb__dockitem .hb-icon,
+.tvframe .tvb__kicker .hb-icon,
+.tvframe .tvu__kicker .hb-icon,
+.tvframe .budtv__kicker .hb-icon,
+.tvframe .mtv__kicker .hb-icon,
+.tvframe .kkv__kicker .hb-icon,
+.tvframe .ktv__brand .hb-icon,
+.tvframe .kkv__brand .hb-icon,
+.tvframe .chrontv__brand .hb-icon,
+.tvframe .budtv__brand .hb-icon,
+.tvframe .mtv__label .hb-icon,
+.tvframe .tvzug__kicker .hb-icon,
+.tvframe .tvk__eyebrow .hb-icon,
+.tvframe .tvk__title .hb-icon,
+.tvframe .etv__title .hb-icon,
+.tvframe .tv-date__day .hb-icon,
+.tvframe .stv__brand .hb-icon,
+.tvframe .kkv__chronik .hb-icon,
+.tvframe .etv__collection .hb-icon {
+  margin-right: 8px;
 }

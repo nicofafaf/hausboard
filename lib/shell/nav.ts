@@ -1,11 +1,14 @@
 /** Die Navigation als reine Daten – Server und Bühne nutzen dieselbe Liste. */
 import type { Role } from "@/lib/access";
+import type { IconName } from "@/components/ui/hb/Icon";
 
 export interface NavItem {
   href: string;
   label: string;
   /** "more": liegt im Band hinter „Mehr", nicht in der unteren Leiste. */
   group?: "more";
+  /** Eigenes Symbol aus der HausBoard-Symbolfamilie. */
+  icon: IconName;
 }
 
 /**
@@ -13,29 +16,29 @@ export interface NavItem {
  * Alles Tägliche ist damit in einem Tipp erreichbar; der Rest liegt im Band.
  */
 const HOUSEHOLD_PRIMARY: NavItem[] = [
-  { href: "/", label: "Heute" },
-  { href: "/essen", label: "Essen" },
-  { href: "/haus", label: "Haus" },
-  { href: "/fernbedienung", label: "TV" },
-  { href: "/bereich/spiele", label: "Spiele" },
+  { href: "/", label: "Heute", icon: "sun" },
+  { href: "/essen", label: "Essen", icon: "plate" },
+  { href: "/haus", label: "Haus", icon: "home" },
+  { href: "/fernbedienung", label: "TV", icon: "tv" },
+  { href: "/bereich/spiele", label: "Spiele", icon: "gamepad" },
 ];
 
 const HOUSEHOLD_MORE: NavItem[] = [
-  { href: "/woche", label: "Woche", group: "more" },
-  { href: "/verlauf", label: "Verlauf", group: "more" },
-  { href: "/einkauf", label: "Einkauf", group: "more" },
-  { href: "/muell", label: "Müll", group: "more" },
-  { href: "/verwaltung", label: "Einrichten", group: "more" },
+  { href: "/woche", label: "Woche", group: "more", icon: "week" },
+  { href: "/verlauf", label: "Verlauf", group: "more", icon: "book" },
+  { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
+  { href: "/muell", label: "Müll", group: "more", icon: "trash" },
+  { href: "/verwaltung", label: "Einrichten", group: "more", icon: "settings" },
 ];
 
 // Der Admin richtet alles an einer Stelle ein: Personen, Räume, Aufgaben,
 // Zugang. „Personen“ und „Einrichten“ stehen deshalb nicht mehr daneben.
 const ADMIN_MORE: NavItem[] = [
-  { href: "/woche", label: "Woche", group: "more" },
-  { href: "/verlauf", label: "Verlauf", group: "more" },
-  { href: "/einkauf", label: "Einkauf", group: "more" },
-  { href: "/muell", label: "Müll", group: "more" },
-  { href: "/verwalten", label: "Verwalten", group: "more" },
+  { href: "/woche", label: "Woche", group: "more", icon: "week" },
+  { href: "/verlauf", label: "Verlauf", group: "more", icon: "book" },
+  { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
+  { href: "/muell", label: "Müll", group: "more", icon: "trash" },
+  { href: "/verwalten", label: "Verwalten", group: "more", icon: "settings" },
 ];
 
 /** Familie: dieselben fünf Ziele, ohne Personen (nur Admin). */
@@ -45,26 +48,26 @@ export const ADMIN_NAV: NavItem[] = [...HOUSEHOLD_PRIMARY, ...ADMIN_MORE];
 
 /** Freunde und Gäste: gemeinsame Bereiche, Termine, Einkauf lesen, Spiele. */
 export const FRIEND_NAV: NavItem[] = [
-  { href: "/", label: "Heute" },
-  { href: "/haus", label: "Haus" },
-  { href: "/fernbedienung", label: "TV" },
-  { href: "/bereich/spiele", label: "Spiele" },
-  { href: "/einkauf", label: "Einkauf", group: "more" },
-  { href: "/muell", label: "Müll", group: "more" },
-  { href: "/kalender", label: "Tage", group: "more" },
-  { href: "/packs", label: "Packs", group: "more" },
-  { href: "/gast-info", label: "Haus-Info", group: "more" },
+  { href: "/", label: "Heute", icon: "sun" },
+  { href: "/haus", label: "Haus", icon: "home" },
+  { href: "/fernbedienung", label: "TV", icon: "tv" },
+  { href: "/bereich/spiele", label: "Spiele", icon: "gamepad" },
+  { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
+  { href: "/muell", label: "Müll", group: "more", icon: "trash" },
+  { href: "/kalender", label: "Tage", group: "more", icon: "calendar" },
+  { href: "/packs", label: "Packs", group: "more", icon: "box" },
+  { href: "/gast-info", label: "Haus-Info", group: "more", icon: "info" },
 ];
 
 export const GUEST_NAV: NavItem[] = [
-  { href: "/", label: "Start" },
-  { href: "/haus", label: "Haus" },
-  { href: "/fernbedienung", label: "TV" },
-  { href: "/bereich/spiele", label: "Spiele" },
-  { href: "/einkauf", label: "Einkauf", group: "more" },
-  { href: "/muell", label: "Müll", group: "more" },
-  { href: "/kalender", label: "Tage", group: "more" },
-  { href: "/gast-info", label: "Haus-Info", group: "more" },
+  { href: "/", label: "Start", icon: "sun" },
+  { href: "/haus", label: "Haus", icon: "home" },
+  { href: "/fernbedienung", label: "TV", icon: "tv" },
+  { href: "/bereich/spiele", label: "Spiele", icon: "gamepad" },
+  { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
+  { href: "/muell", label: "Müll", group: "more", icon: "trash" },
+  { href: "/kalender", label: "Tage", group: "more", icon: "calendar" },
+  { href: "/gast-info", label: "Haus-Info", group: "more", icon: "info" },
 ];
 
 export function navFor(role: Role | string | null): NavItem[] {

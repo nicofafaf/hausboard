@@ -11,6 +11,7 @@ import {
   type WeekTalerReview,
 } from "@/lib/taler/woche";
 import type { TalerWeekView } from "@/lib/taler/store";
+import { Icon } from "@/components/ui/hb/Icon";
 
 function shortDate(dayKey: string): string {
   return `${dayKey.slice(8, 10)}.${dayKey.slice(5, 7)}.`;
@@ -239,7 +240,7 @@ export default function BudgetPhone({
         <Link className="budgt__back" href="/essen">
           <span aria-hidden>‹</span> Essen
         </Link>
-        <h1 className="budgt__title">Budget</h1>
+        <h1 className="budgt__title"><Icon name="budget" size={24} /> Budget</h1>
         <Link className="budgt__back" href="/essen/rueckblick">
           Rückblick
         </Link>

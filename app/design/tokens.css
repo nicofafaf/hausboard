@@ -51,6 +51,7 @@
   --ds-dur-press: 90ms;
   --ds-dur-card: 240ms;
   --ds-dur-section: 380ms;
+  --ds-dur-stage: 380ms;
   --ds-dur-number: 500ms;
   --ds-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ds-ease-out: cubic-bezier(0.22, 1, 0.36, 1);

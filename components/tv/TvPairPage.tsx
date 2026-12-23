@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
+import { Icon } from "@/components/ui/hb";
 
 type LoadState = "loading" | "ready" | "error" | "forbidden";
 
@@ -114,13 +115,13 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
         <Link href="/tv/buehne" className="tvk__back">
           Zurück
         </Link>
-        <p className="tvk__eyebrow">TV · Koppeln</p>
+        <p className="tvk__eyebrow"><Icon name="link" size={26} /> TV · Koppeln</p>
         <TvClock />
       </header>
 
       <section className="tvk__stage">
         <p className="tvk__kicker">Fernbedienung</p>
-        <h1 className="tvk__title">Handy als Fernbedienung</h1>
+        <h1 className="tvk__title"><Icon name="link" size={44} variant="filled" /> Handy als Fernbedienung</h1>
         <p className="tvk__lead">Am Handy unter TV steuern eintippen.</p>
 
         <div className="tvk__plate">

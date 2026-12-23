@@ -6,6 +6,7 @@ import TvHausStage from "@/components/tv/TvHausStage";
 import TvHouseStage from "@/components/tv/TvHouseStage";
 import TvPauseClock from "@/components/tv/TvPauseClock";
 import TvClock from "@/components/tv/TvClock";
+import { Icon, iconForTvTopic } from "@/components/ui/hb";
 import { now } from "@/lib/clock";
 import Welcome from "@/components/ui/Welcome";
 import { getTvPageViewer } from "@/lib/auth";
@@ -42,7 +43,7 @@ function Stage({
   return (
     <section className="tvb__view">
       <div className="tvf-stagehead">
-        <p className="tvb__kicker">{kicker}</p>
+        <p className="tvb__kicker"><Icon name={iconForTvTopic(kicker)} size={26} variant="filled" /> {kicker}</p>
         <TvClock />
       </div>
       <div className="tvb__main">{children}</div>

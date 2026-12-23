@@ -7,6 +7,7 @@ import { TV_KACHEL_LABEL } from "@/lib/tv/uebersicht";
 import { TV_EMPTY } from "@/lib/tv/welleF";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
+import { Icon, iconForTvTopic } from "@/components/ui/hb";
 
 export interface UebersichtAufgabe {
   id: string;
@@ -156,7 +157,7 @@ export default function TvUebersicht({
       <main className="tvu tvu--gross tvframe" data-kachel={kachel}>
         <TvFace topic="uebersicht" />
         <header className="tvframe__head tvu__head">
-          <p className="tvu__kicker">{TV_KACHEL_LABEL[kachel]}</p>
+          <p className="tvu__kicker"><Icon name={iconForTvTopic(kachel)} size={30} variant="filled" /> {TV_KACHEL_LABEL[kachel]}</p>
           <TvClock />
         </header>
         <div className="tvu__grossinhalt" key={kachel}>
@@ -170,11 +171,11 @@ export default function TvUebersicht({
     <main className="tvu tvframe" data-kachel="uebersicht">
       <TvFace topic="uebersicht" />
       <header className="tvframe__head tvu__head">
-        <p className="tvu__kicker">HausBoard · Übersicht</p>
+        <p className="tvu__kicker"><Icon name="compass" size={30} variant="filled" /> HausBoard · Übersicht</p>
         <TvClock />
       </header>
       <section className="tvu__heute" aria-label="Heute">
-        <p className="tvu__kicker">Heute</p>
+        <p className="tvu__kicker"><Icon name="sun" size={26} /> Heute</p>
         <h1 className="tvu__titel">Offene Aufgaben</h1>
         <ul className="tvu__aufgaben">
           {daten.aufgaben.slice(0, 3).map((aufgabe) => (
@@ -196,12 +197,12 @@ export default function TvUebersicht({
 
       <section className="tvu__kacheln" aria-label="Überblick">
         <div className="tvu__kachel">
-          <p className="tvu__kicker">Essen</p>
+          <p className="tvu__kicker"><Icon name="plate" size={24} /> Essen</p>
           <p className="tvu__wert">{daten.essen?.titel ?? "Noch kein Gericht"}</p>
           <p className="tvu__klein">{daten.essen?.hinweis ?? "Am Handy unter Essen öffnen."}</p>
         </div>
         <div className="tvu__kachel">
-          <p className="tvu__kicker">Haushalt</p>
+          <p className="tvu__kicker"><Icon name="broom" size={24} /> Haushalt</p>
           {daten.haushalt.length > 0 ? (
             <ul className="tvu__mini">
               {daten.haushalt.map((row) => (
@@ -216,11 +217,11 @@ export default function TvUebersicht({
           )}
         </div>
         <div className="tvu__kachel">
-          <p className="tvu__kicker">Müll</p>
+          <p className="tvu__kicker"><Icon name="trash" size={24} /> Müll</p>
           <p className="tvu__wert">{daten.muell ?? "Keine Abholung geplant."}</p>
         </div>
         <div className="tvu__kachel">
-          <p className="tvu__kicker">Spiele</p>
+          <p className="tvu__kicker"><Icon name="gamepad" size={24} /> Spiele</p>
           {daten.spiele.length > 0 ? (
             <ul className="tvu__mini">
               {daten.spiele.map((spiel) => (
@@ -234,7 +235,7 @@ export default function TvUebersicht({
           )}
         </div>
         <div className="tvu__kachel tvu__kachel--uhr">
-          <p className="tvu__kicker">Jetzt</p>
+          <p className="tvu__kicker"><Icon name="clock" size={24} /> Jetzt</p>
           <p className="tvu__uhr">{uhr}</p>
           <p className="tvu__klein">{datum}</p>
         </div>

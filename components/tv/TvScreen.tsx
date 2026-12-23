@@ -12,6 +12,7 @@ import TvAnnouncement from "@/components/tv/TvAnnouncement";
 import TvDayGreeting from "@/components/tv/TvDayGreeting";
 import TvWeekStart from "@/components/tv/TvWeekStart";
 import TvFace from "@/components/tv/TvFace";
+import { Icon } from "@/components/ui/hb";
 import { logoutTvAction } from "@/lib/authActions";
 import type { TvAmbientTask, TvColumn, TvGuest, TvTask, TvWeekItem } from "@/lib/tv";
 import type { TvAnnouncement as TvAnnouncementView } from "@/lib/tv/announcements";
@@ -339,7 +340,7 @@ export default function TvScreen({
       <header className="tv-header tvframe__head">
         <p className="tv-clock">{time}</p>
         <div className="tv-date">
-          <p className="tv-date__day">{dateLabel}</p>
+          <p className="tv-date__day"><Icon name="sun" size={28} variant="filled" /> {dateLabel}</p>
           <p className="tv-date__meta">
             {weekLabel} · {team.open} offen
           </p>

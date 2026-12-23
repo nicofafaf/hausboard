@@ -9,6 +9,7 @@ import type { TalerWeekView } from "@/lib/taler/store";
 import { formatEuro } from "@/lib/taler/woche";
 import { TV_EMPTY } from "@/lib/tv/welleF";
 import TvFace from "@/components/tv/TvFace";
+import { Icon } from "@/components/ui/hb";
 import TvClock from "@/components/tv/TvClock";
 import "./sonntag-tv.css";
 
@@ -101,7 +102,7 @@ export default function SonntagTv({
     >
       <TvFace topic="sonntag" />
       <header className="stv__top tvframe__head">
-        <span className="stv__brand">HausBoard</span>
+        <span className="stv__brand"><Icon name="sun" size={30} variant="filled" /> HausBoard</span>
         <span className="stv__label">Sonntagsritual</span>
         <ol className="stv__dots" aria-label="Fortschritt">
           {SONNTAG_STEPS.map((entry, index) => (

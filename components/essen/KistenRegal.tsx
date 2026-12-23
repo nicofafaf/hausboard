@@ -5,6 +5,7 @@ import { useState } from "react";
 import { buyWeekPackAction } from "@/lib/wochenpack/actions";
 import type { BoxDefinition, BoxId } from "@/lib/wochenpack/stages";
 import BoxBars from "./BoxBars";
+import { Icon } from "@/components/ui/hb/Icon";
 
 export interface ShelfBox {
   box: BoxDefinition;
@@ -33,7 +34,7 @@ export default function KistenRegal({
   return (
     <section className="essshelf" aria-label="Drei Kisten">
       <div className="essshelf__head" hidden={bare} style={bare ? { display: "none" } : undefined}>
-        <h2 className="essshelf__title">Kistenregal</h2>
+        <h2 className="essshelf__title"><Icon name="chest" size={22} /> Kistenregal</h2>
         <p className="essshelf__balance">
           <strong>{balance}</strong> Taler im Haushalt
         </p>

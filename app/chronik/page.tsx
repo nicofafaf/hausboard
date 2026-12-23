@@ -35,6 +35,7 @@ export default async function ChronikPage() {
   return (
     <EssenShell
       title="Hauschronik"
+      icon="book"
       sentence="Jedes mythische Gericht bleibt hier stehen: Datum, wer gezogen hat, welches Gericht und welche Kiste."
       week={weekKey.split("-W")[1]}
       back={{ href: "/essen/kisten/staffel" }}

@@ -1227,8 +1227,27 @@
 }
 
 /* TV: 1280×720, kein Scrollen, Text ab 28 px. */
+body:has(.ktv) {
+  overflow: hidden;
+}
+
+body:has(.ktv) .shell {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+body:has(.ktv) .topbar,
+body:has(.ktv) .footer {
+  display: none;
+}
+
 .ktv {
   --stage: #c9a227;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
   display: flex;
   flex-direction: column;
   width: 100vw;

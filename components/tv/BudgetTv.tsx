@@ -4,6 +4,7 @@ import type { TalerWeekView } from "@/lib/taler/store";
 import { TV_EMPTY } from "@/lib/tv/welleF";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
+import { Icon } from "@/components/ui/hb";
 
 function shortDate(dayKey: string): string {
   return `${dayKey.slice(8, 10)}.${dayKey.slice(5, 7)}.`;
@@ -27,7 +28,7 @@ export default function BudgetTv({ view }: { view: TalerWeekView }) {
     <main className="budtv tvframe" aria-label="Essensbudget und Wochenrückblick am TV">
       <TvFace topic="budget" />
       <header className="budtv__top tvframe__head">
-        <span className="budtv__brand">HausBoard</span>
+        <span className="budtv__brand"><Icon name="budget" size={32} variant="filled" /> HausBoard</span>
         <span className="budtv__week">
           Woche {view.weekKey} · {shortDate(view.from)}–{shortDate(view.to)}
         </span>
@@ -39,7 +40,7 @@ export default function BudgetTv({ view }: { view: TalerWeekView }) {
 
       <div className="budtv__grid">
         <section className="budtv__panel budtv__panel--budget" aria-labelledby="budtv-budget-title">
-          <p className="budtv__kicker">Essensbudget</p>
+          <p className="budtv__kicker"><Icon name="coin" size={24} /> Essensbudget</p>
           <h1 className="budtv__title" id="budtv-budget-title">
             Diese Woche ausgegeben
           </h1>
@@ -67,7 +68,7 @@ export default function BudgetTv({ view }: { view: TalerWeekView }) {
         </section>
 
         <section className="budtv__panel budtv__panel--review" aria-labelledby="budtv-review-title">
-          <p className="budtv__kicker">Wochenrückblick</p>
+          <p className="budtv__kicker"><Icon name="book" size={24} /> Wochenrückblick</p>
           <h2 className="budtv__title" id="budtv-review-title">
             Punkte und Taler
           </h2>

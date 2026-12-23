@@ -1,4 +1,5 @@
 import { forbidden, redirect } from "next/navigation";
+import { Icon } from "@/components/ui/hb";
 import type { Metadata } from "next";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
@@ -22,7 +23,7 @@ export default async function DuellTvPage() {
   return (
     <main className="ktv ktv--shelf etv">
       <header className="ktv__top">
-        <span className="ktv__brand">Essen</span>
+        <span className="ktv__brand"><Icon name="plate" size={32} variant="filled" /> Essen</span>
         <span className="ktv__week">Koch-Duell</span>
         <span className="ktv__count">Zuschauen</span>
       </header>

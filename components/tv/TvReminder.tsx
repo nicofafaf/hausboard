@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import type { DailyCloseView, WeekStartView } from "@/lib/haushalt/reminders";
 import { TV_EMPTY } from "@/lib/tv/welleF";
+import { Icon } from "@/components/ui/hb/Icon";
 
 interface Props {
   kind: "wochenstart" | "tagesabschluss";
@@ -48,6 +49,7 @@ export default function TvReminder({ kind, time, dateLabel, weekly, daily, waste
     <main className={`tvw tvw--${kind}`}>
       <header className="tvw__head">
         <p className="tvw__eyebrow">
+          <Icon name={kind === "wochenstart" ? "week" : "moon"} size={28} variant="filled" />
           {kind === "wochenstart" ? "Wochenstart" : "Tagesabschluss"}
         </p>
         <p className="tvw__meta">

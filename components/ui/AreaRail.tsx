@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/access";
 import { navFor } from "@/lib/shell/nav";
+import { Icon } from "@/components/ui/hb/Icon";
 
 function isActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -40,6 +41,7 @@ export default function AreaRail({
               className={active ? "area-rail__item is-active" : "area-rail__item"}
               aria-current={active ? "page" : undefined}
             >
+              <Icon name={item.icon} size={18} />
               {item.label}
             </Link>
           );

@@ -5,6 +5,7 @@ import TvHouse from "@/components/tv/TvHouse";
 import type { TvHouse as TvHouseView } from "@/lib/haushalt/tvHouse";
 import { TV_EMPTY } from "@/lib/tv/welleF";
 import TvClock from "@/components/tv/TvClock";
+import { Icon } from "@/components/ui/hb";
 
 /** So lange steht eine Etage am TV, dann kommt die nächste. */
 const FLOOR_MS = 15_000;
@@ -32,11 +33,11 @@ export default function TvHausStage({ house }: { house: TvHouseView }) {
     return (
       <section className="tvb__view">
         <div className="tvf-stagehead">
-          <p className="tvb__kicker">Haus</p>
+          <p className="tvb__kicker"><Icon name="home" size={26} variant="filled" /> Haus</p>
           <TvClock />
         </div>
         <div className="tvb__main">
-          <h1 className="tvb__title">Keine Räume</h1>
+          <h1 className="tvb__title"><Icon name="home" size={44} variant="filled" /> Keine Räume</h1>
         </div>
         <p className="tvb__hint">{TV_EMPTY.haus}</p>
       </section>
@@ -46,7 +47,7 @@ export default function TvHausStage({ house }: { house: TvHouseView }) {
   return (
     <section className="tvb__view tvhaus" aria-label={`Haus, ${floor.label}`}>
       <div className="tvf-stagehead">
-        <p className="tvb__kicker">Haus · {floor.label}</p>
+        <p className="tvb__kicker"><Icon name="home" size={26} variant="filled" /> Haus · {floor.label}</p>
         <TvClock />
       </div>
       <div className="tvb__main tvhaus__main">
