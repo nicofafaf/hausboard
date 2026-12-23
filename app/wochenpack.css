@@ -884,7 +884,7 @@
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   font-size: clamp(25px, 7.4vw, 31px);
   font-weight: 600;
-  line-height: 0.99;
+  line-height: 1.12;
   letter-spacing: -0.025em;
   overflow-wrap: break-word;
   -webkit-box-orient: vertical;
@@ -946,12 +946,13 @@
 }
 
 .dishcard--tv .dishcard__name {
-  margin-top: 18px;
+  margin: 8px 0 4px;
   font-size: 42px;
+  line-height: 1.12;
   overflow-wrap: normal;
   word-break: normal;
   hyphens: manual;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
 }
 
 .dishcard--tv .dishcard__meta {
@@ -1465,13 +1466,13 @@ body:has(.ktv) .footer {
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   font-size: 52px;
   font-weight: 600;
-  line-height: 0.98;
+  line-height: 1.14;
   letter-spacing: -0.03em;
   overflow-wrap: normal;
   word-break: normal;
   hyphens: manual;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
 }
 
 .ktv__meta,

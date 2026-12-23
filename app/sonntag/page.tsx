@@ -387,6 +387,7 @@ function StepAusblick({
         <div className="snt__empty">
           <Leer
             title="Keine Termine für die neue Woche gepflegt."
+            text={canEdit ? "Trag die Abfuhrtermine nach, dann erscheinen sie hier." : "Ein Admin kann die Termine nachtragen."}
             symbol="trash"
             action={canEdit ? <SekundaerKnopf href="/verwalten?tab=muell">Termine nachtragen</SekundaerKnopf> : undefined}
           />

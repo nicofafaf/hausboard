@@ -3562,6 +3562,17 @@ body:has(.gate--tv) {
   }
 }
 
+.memory__hint {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.memory__meta .hb-btn {
+  min-height: 44px;
+}
+
 .memory__card:not(.memory__card--open):not(.memory__card--matched) {
   /* Sichtbar genug (6,5:1 auf der Karte), sonst wirkt die Rückseite leer. */
   color: #9aa3ad;

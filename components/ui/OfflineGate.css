@@ -1,0 +1,54 @@
+/* Runde 25: Netz-weg-Zustand über der ganzen App. */
+
+.offline-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  overflow: hidden;
+  background: #0b0d10;
+  color: #f2efe9;
+}
+
+.offline-gate__frame {
+  width: 100%;
+  max-width: 560px;
+}
+
+.offline-gate .hb-state {
+  width: 100%;
+}
+
+.offline-gate.tvframe {
+  padding: 72px 96px;
+}
+
+.offline-gate.tvframe .offline-gate__frame {
+  max-width: 980px;
+}
+
+.offline-gate.tvframe .hb-state {
+  padding: 36px;
+  gap: 28px;
+}
+
+.offline-gate.tvframe .hb-state__icon {
+  width: 76px;
+  height: 76px;
+}
+
+.offline-gate.tvframe .hb-state__title {
+  font-size: 44px;
+}
+
+.offline-gate.tvframe .hb-state__text {
+  font-size: 32px;
+}
+
+.offline-gate.tvframe .hb-btn {
+  min-height: 64px;
+  padding: 0 32px;
+  font-size: 28px;
+}

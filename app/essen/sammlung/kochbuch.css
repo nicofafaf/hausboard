@@ -525,6 +525,39 @@
 
 /* Handy 390: Text 16 px, Ziele 44 px. */
 @media (max-width: 720px) {
+  .koch__head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "back . count"
+      "text text text";
+    row-gap: 8px;
+  }
+
+  .koch__head .koch__backbtn {
+    grid-area: back;
+  }
+
+  .koch__headtext {
+    grid-area: text;
+  }
+
+  .koch__count {
+    grid-area: count;
+    justify-self: end;
+    align-self: center;
+  }
+
+  .koch__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(22px, 6.2vw, 30px);
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
   .koch__back,
   .koch__count,
   .koch__searchlabel,

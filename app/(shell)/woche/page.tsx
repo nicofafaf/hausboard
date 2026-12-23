@@ -171,7 +171,11 @@ export default async function WeekPage({
               </span>
             </header>
             {group.tasks.length === 0 ? (
-              <Leer title="Keine Aufgaben in dieser Gruppe." symbol="list" />
+              <Leer
+                title="Keine Aufgaben in dieser Gruppe."
+                text="In dieser Gruppe ist für den Zeitraum nichts geplant."
+                symbol="list"
+              />
             ) : (
               <ul className="weekplan__list">
                 {group.tasks.map((task) => (

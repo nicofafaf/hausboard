@@ -41,7 +41,7 @@ a.hb-btn:focus-visible {
   background: var(--ds-color-surface);
   box-shadow: var(--ds-shadow-1);
   color: var(--ds-color-light);
-  animation: hb-card-open var(--ds-dur-card) var(--ds-ease-out) both;
+  animation: hb-card-open var(--ds-dur-card) var(--ds-ease-out) backwards;
 }
 
 @keyframes hb-card-open {

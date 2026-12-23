@@ -278,7 +278,7 @@ export default function WeekPackTv({
             <DishCard key={card.id} card={card} peopleCount={peopleCount} variant="tv" />
             <div className="ktv__cardinfo">
               <p className="ktv__eyebrow">{STAGE_BY_ID[card.stage].word}</p>
-              <h1>{shortenDishName(card.recipe.name, 60, 18)}</h1>
+              <h1>{shortenDishName(card.recipe.name, 60)}</h1>
               <p className="ktv__meta">
                 {card.recipe.timeMinutes ? `${card.recipe.timeMinutes} Minuten` : "Zeit offen"}
                 {" · "}

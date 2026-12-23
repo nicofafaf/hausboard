@@ -424,7 +424,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
     event.preventDefault();
     const code = normalizePairCode(codeInput);
     if (code.length !== 6) {
-      setPairError("Bitte alle sechs Ziffern eintippen.");
+      setPairError("Bitte alle sechs Ziffern eintippen. Der Code steht am Fernseher.");
       return;
     }
     setPairBusy(true);
@@ -436,16 +436,27 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         body: JSON.stringify({ code }),
         cache: "no-store",
       });
-      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      const data = (await res.json().catch(() => null)) as {
+        error?: string;
+        reason?: string;
+      } | null;
       if (!res.ok) {
-        setPairError(data?.error ?? "Der Code passt nicht. Bitte noch einmal.");
+        if (data?.reason === "invalid") {
+          setPairError("Der Code passt nicht. Prüfe den Code am Fernseher und versuche es noch einmal.");
+        } else if (data?.reason === "expired") {
+          setPairError("Der Code ist abgelaufen. Der Fernseher zeigt gleich einen neuen. Tippe den neuen Code ein.");
+        } else if (data?.reason === "locked") {
+          setPairError("Gäste dürfen den TV gerade nicht steuern. Melde dich an oder frage jemanden im Haushalt.");
+        } else {
+          setPairError(data?.error ?? "Der Code konnte nicht geprüft werden. Versuche es noch einmal.");
+        }
         return;
       }
       setCodeInput("      ");
       setActiveDigit(0);
       await refresh();
     } catch {
-      setPairError("Keine Verbindung. Bitte gleich noch einmal.");
+      setPairError("Keine Verbindung. Prüfe dein Netz und versuche es noch einmal.");
     } finally {
       setPairBusy(false);
     }

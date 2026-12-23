@@ -5,7 +5,7 @@ import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
 import { Fehler, Icon, Laden, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
-type LoadState = "loading" | "ready" | "error" | "forbidden";
+type LoadState = "loading" | "ready" | "error" | "offline" | "forbidden";
 
 function readableCode(code: string): string {
   return code.length === 6 ? `${code.slice(0, 3)} ${code.slice(3)}` : code;
@@ -68,7 +68,7 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
           setState("error");
         }
       } catch {
-        if (alive) setState("error");
+        if (alive) setState(navigator.onLine === false ? "offline" : "error");
       } finally {
         loading.current = false;
       }
@@ -140,11 +140,23 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
           <div className="tvk__pairstate">
             <Laden label="Code wird geladen …" />
           </div>
+        ) : state === "offline" ? (
+          <div className="tvk__pairstate">
+            <Fehler
+              title="Keine Verbindung."
+              text="Der Fernseher erreicht den Server gerade nicht. Prüfe das Netz des Fernsehers und versuche es noch einmal."
+              action={
+                <PrimaerKnopf type="button" onClick={() => retryRef.current()}>
+                  Nochmal
+                </PrimaerKnopf>
+              }
+            />
+          </div>
         ) : state === "error" ? (
           <div className="tvk__pairstate">
             <Fehler
               title="Kein Code verfügbar."
-              text="Der TV ist gerade nicht im TV-Modus. Melde den Fernseher neu an und versuche es nochmal."
+              text="Der Fernseher konnte gerade keinen Code erzeugen. Versuche es noch einmal."
               action={
                 <PrimaerKnopf type="button" onClick={() => retryRef.current()}>
                   Nochmal

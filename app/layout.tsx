@@ -15,6 +15,7 @@ import AppFrame from "@/components/shell/AppFrame";
 import { getViewer } from "@/lib/auth";
 import TextFloor from "@/components/shell/TextFloor";
 import ZustandProbe from "@/components/ui/ZustandProbe";
+import OfflineGate from "@/components/ui/OfflineGate";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -83,6 +84,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </AppFrame>
         <ZustandProbe enabled={viewer !== null || hasTvSession} />
+        <OfflineGate />
       </body>
     </html>
   );

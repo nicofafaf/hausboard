@@ -134,7 +134,6 @@ export default function TagTasks({
               >
                 <Aufgabenzeile
                   title={task.title}
-                  meta={task.overdue ? "überfällig" : pointsText(task.points)}
                   status={isHeld ? "erledigt" : task.overdue ? "ueberfaellig" : "offen"}
                   points={task.points}
                   action={isHeld ? <Icon name="check" size={18} variant="filled" /> : active ? <Icon name="chevron-right" size={18} /> : undefined}

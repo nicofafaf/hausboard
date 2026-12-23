@@ -305,7 +305,9 @@ async function main() {
     let response;
     try {
       response = await mobilePage.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded", timeout: 18000 });
-      await mobilePage.waitForTimeout(450);
+      // Runde 25: 800 ms statt 450 ms, damit Einblend-/Kartenanimation (240 ms)
+      // auch unter Last sicher beendet sind (sonst 47,3 px = 48 px × scale 0,985).
+      await mobilePage.waitForTimeout(800);
     } catch (error) {
       failures.push(`${route}: Ladefehler ${String(error).slice(0, 80)}`);
       log(`FEHL ${route.padEnd(32)} Ladefehler`);

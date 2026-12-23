@@ -380,7 +380,7 @@ export function klangTestStarten(): void {
       "padding:10px 12px",
       "border:1px solid " + rand,
       "border-radius:8px",
-      "background:#151a1f",
+      "background:#12161c",
       "color:#f2efe9",
       "font:inherit",
       "font-size:16px",

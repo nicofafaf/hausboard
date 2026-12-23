@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import EssenShell from "@/components/essen/EssenShell";
 import KistenRegal from "@/components/essen/KistenRegal";
-import { Icon, Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { Icon, Karte, PrimaerKnopf } from "@/components/ui/hb";
 import { startOfIsoWeek, todayKey, weekKeyOf } from "@/lib/date";
 import { loadShelf } from "@/lib/wochenpack/shelf";
 
@@ -26,11 +26,6 @@ export default async function KistenPage() {
       }
       week={weekKey.split("-W")[1]}
       back={{ href: "/essen" }}
-      action={
-        <SekundaerKnopf href="/essen">
-          <Icon name="plate" size={18} /> Essen
-        </SekundaerKnopf>
-      }
     >
       <Karte as="section" aria-labelledby="kistenstaffel-teaser">
         <p className="ess__kicker">Kistenstaffel</p>

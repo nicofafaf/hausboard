@@ -55,11 +55,6 @@ export default async function DuellPage({
       sentence="Zwei Personen, eine Kiste. Jeder zieht verdeckt, erst danach wird verglichen."
       week={weekKeyOf(todayKey()).split("-W")[1]}
       back={{ href: "/essen" }}
-      action={
-        <SekundaerKnopf href="/essen">
-          <Icon name="plate" size={18} /> Essen
-        </SekundaerKnopf>
-      }
     >
       {params.fehler ? (
         <Fehler title="Das Duell hat nicht geklappt." text={params.fehler} />

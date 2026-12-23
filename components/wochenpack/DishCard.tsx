@@ -58,7 +58,7 @@ export default function DishCard({
             <b>{stage.word}</b>
           </div>
           <h2 className="dishcard__name">
-            {variant === "tv" ? shortenDishName(card.recipe.name, 40, 14) : card.recipe.name}
+            {variant === "tv" ? shortenDishName(card.recipe.name, 46) : card.recipe.name}
           </h2>
           <p className="dishcard__meta">
             <span>{timeLabel(card.recipe.timeMinutes)}</span>

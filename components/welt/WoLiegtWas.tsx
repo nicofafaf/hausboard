@@ -354,7 +354,7 @@ export default function WoLiegtWas({
             {hasPhoto
               ? resolution && view === "tv"
                 ? place.name
-                : "Foto startet als Detail und zieht sich auf die Totale."
+                : "Ausschnitt aus dem gesuchten Ort."
               : "Foto folgt · kein geprüftes Bild, keine Behauptung."}
           </figcaption>
         </figure>

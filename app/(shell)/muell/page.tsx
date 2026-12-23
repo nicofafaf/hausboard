@@ -220,7 +220,7 @@ export default async function WastePage({
 
       {view.nextPickups.length > 0 && view.nextDate ? (
         <section
-          className={`panel waste-next waste-tone--${view.nextPickups[0].tone}${
+          className={`hb-card waste-next waste-tone--${view.nextPickups[0].tone}${
             view.nextPickups[0].daysUntil <= 1 ? " is-soon" : ""
           }`}
         >

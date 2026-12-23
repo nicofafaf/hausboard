@@ -221,7 +221,7 @@ button.ess__action {
 .essband__hint {
   margin: 0;
   font-size: 16px;
-  color: rgba(242, 239, 233, 0.48);
+  color: rgba(242, 239, 233, 0.62);
 }
 
 .essband__row {
@@ -383,7 +383,7 @@ button.ess__action {
   font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(242, 239, 233, 0.48);
+  color: rgba(242, 239, 233, 0.62);
 }
 
 .essshelf__name {

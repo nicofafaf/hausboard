@@ -151,7 +151,7 @@ export default function WoLiegtWasTv({
             {hasPhoto
               ? resolution
                 ? place?.name
-                : "Foto startet als Detail und zieht sich auf die Totale."
+                : "Ausschnitt aus dem gesuchten Ort."
               : "Foto folgt · kein geprüftes Bild, keine Behauptung."}
           </figcaption>
         </figure>

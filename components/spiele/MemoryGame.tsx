@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Erfolg, Laden, SekundaerKnopf } from "@/components/ui/hb";
 
 const PAIRS = [
   { key: "korb", icon: "■", label: "Wäschekorb" },
@@ -87,20 +88,39 @@ export default function MemoryGame() {
   return (
     <section className="memory" aria-label="Memory">
       <div className="memory__head">
-        <p className="memory__status" role="status">
-          {done ? `Alle Paare gefunden – in ${moves} Zügen.` : message}
-        </p>
+        {done ? (
+          <span />
+        ) : (
+          <p className="memory__status" role="status">
+            {message}
+          </p>
+        )}
         <div className="memory__meta">
           <span>{matched.length} / {PAIRS.length} Paare</span>
           <span>{moves} Züge</span>
-          <button type="button" className="btn btn--quiet" onClick={reset}>
-            Neu mischen
-          </button>
+          {done ? null : (
+            <SekundaerKnopf type="button" onClick={reset}>
+              Neu mischen
+            </SekundaerKnopf>
+          )}
         </div>
       </div>
 
+      {done ? (
+        <Erfolg
+          title="Alle Paare gefunden."
+          text={`In ${moves} Zügen. Keine Punkte, kein Eintrag im Verlauf.`}
+          symbol="trophy"
+          action={
+            <SekundaerKnopf type="button" onClick={reset}>
+              Neu mischen
+            </SekundaerKnopf>
+          }
+        />
+      ) : null}
+
       {deck === null ? (
-        <p className="empty">Karten werden gemischt …</p>
+        <Laden label="Karten werden gemischt …" />
       ) : (
         <div className={done ? "memory__grid memory__grid--done" : "memory__grid"}>
           {deck.map((card) => {
@@ -127,7 +147,7 @@ export default function MemoryGame() {
         </div>
       )}
 
-      <p className="panel__hint">
+      <p className="memory__hint">
         Memory für zwischendurch: keine Punkte, kein Eintrag im Verlauf, nichts wird gespeichert.
       </p>
     </section>

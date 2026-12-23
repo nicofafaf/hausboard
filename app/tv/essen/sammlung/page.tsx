@@ -11,14 +11,17 @@ export const metadata: Metadata = { title: "Sammlung am TV · HausBoard" };
 export default async function CollectionTvPage({
   searchParams,
 }: {
-  searchParams: Promise<{ stufe?: string }>;
+  searchParams: Promise<{ stufe?: string; seite?: string }>;
 }) {
   const viewer = await getTvPageViewer();
   if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
   const params = await searchParams;
+  const requested = Math.trunc(Number(params.seite ?? "1"));
+  const page = Number.isFinite(requested) && requested > 0 ? requested : 1;
   const view = await loadCollection({
     stage: params.stufe,
+    page,
     pageSize: TV_COLLECTION_PAGE_SIZE,
   });
   return <TvCollection view={view} />;

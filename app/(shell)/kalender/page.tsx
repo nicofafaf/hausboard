@@ -104,7 +104,13 @@ export default async function CalendarPage() {
         </Karte>
       ) : null}
 
-      {!household && parties.length === 0 ? <Leer title="Keine Einträge." symbol="calendar" /> : null}
+      {!household && parties.length === 0 ? (
+        <Leer
+          title="Keine Einträge."
+          text="Für diese Ansicht sind keine Termine eingetragen. Sobald ein Termin oder eine Familienparty geplant ist, erscheint er hier."
+          symbol="calendar"
+        />
+      ) : null}
 
       {viewer.role !== "ADMIN" && parties.length > 0 ? (
         <Karte as="section">

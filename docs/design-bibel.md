@@ -370,3 +370,33 @@ Pause bei Berührung. `prefers-reduced-motion: reduce` schaltet Animationen und
   den Kisten (Textfarbe gleich Hintergrund) bleibt ein Hinweis ohne Fehler und
   wurde in Runde 24 nicht angefasst.
 - Kein Deploy in dieser Runde.
+
+## Seitenstand (Runde 25)
+
+**Welle U – Abnahme von Teil 1 (Wellen N–U)**
+
+- Ehrliche Abnahme aller 61 Handy-Routen (390 × 844), 19 TV-Routen
+  (1280 × 720), Zustände, Kopplung und Netz weg; vollständiges Protokoll mit
+  Seitenlisten, Messwerten und Geräteprüfliste in `docs/abnahme-teil-1.md`.
+  Urteil: **nicht fertig** (TV-Sammlung kürzt lange Gerichtnamen weiter,
+  verborgene Dialog-/Spiel-CSS nicht flächendeckend geprüft, echte Geräte
+  fehlen).
+- Behoben: `.hb-card` öffnet mit `animation-fill-mode: backwards`, damit
+  `position: fixed` auf `/tag` wieder am Fenster klebt; doppelte feste
+  Aktionen auf `/essen/duell` und `/essen/kisten` entfernt; mobiler
+  Kochbuch-Kopf ohne Ellipsis; Gerichtnamen ohne Wort-Hartkürzung und mit
+  freien Unterlängen (`/essen/kisten/alltag`, `/tv/essen/alltag`); Memory
+  `/spiele/solo` auf hb-Knopf, `Laden` und `Erfolg`; `.panel` auf `/muell`
+  durch `hb-card` ersetzt; Off-Palette `#d9b342` und `#151a1f` sowie
+  Kontrastwerte 0,48 → 0,62 bereinigt; Design-Hinweis als Bildunterschrift
+  auf `/wo-liegt-was` ersetzt; Sicherheits-Gate zeigt nur noch einen Weg zu den
+  Einstellungen; Leerzustände mit nächstem Schritt ergänzt.
+- Neu: globales `components/ui/OfflineGate.tsx` (Netz-weg-Zustand mit Ursache,
+  nächstem Schritt und TV-Größen); TV-Sammlung liest `?seite=` und blättert
+  mit ↑/↓, Fuß zeigt `Seite x / y`.
+- Korrektur zu Runde 24: Die TV-Sammlung zeigt den vollen Gerichtnamen
+  **nicht** – bei durchschnittlich 45,1 Zeichen und 7×3-Raster bleiben Namen
+  nach zwei Zeilen gekürzt; das ist als offener Punkt geführt.
+- Belege: `screenshots/abnahme-1/` (8 Bereichsübersichten, Vorher/Nachher der
+  behobenen Stellen) und `tmp/r25-abnahme.log` (Skripte mit Datum).
+- Kein Deploy in dieser Runde.

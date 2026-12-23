@@ -152,7 +152,11 @@ export default async function HistoryPage({
       ) : null}
 
       {view.days.length === 0 && finishedDuels.length === 0 && parties.length === 0 ? (
-        <Leer title="Keine Erledigungen in diesem Zeitraum." symbol="clock" />
+        <Leer
+          title="Keine Erledigungen in diesem Zeitraum."
+          text="Hier wurde noch nichts abgehakt. Wähle einen anderen Zeitraum oder erledige eine Aufgabe – dann erscheint sie hier."
+          symbol="clock"
+        />
       ) : view.days.length === 0 ? null : (
         <ol className="verlauf__days">
           {view.days.map((day) => (

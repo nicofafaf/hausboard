@@ -97,9 +97,11 @@ export default function SecurityGate({
   return (
     <div className="security-gate__backdrop" role="dialog" aria-modal="true" aria-labelledby="security-gate-title">
       {body}
-      <SekundaerKnopf href="/einstellungen" className="security-gate__back">
-        Zurück zu den Einstellungen
-      </SekundaerKnopf>
+      {hasPhrase ? (
+        <SekundaerKnopf href="/einstellungen" className="security-gate__back">
+          Zurück zu den Einstellungen
+        </SekundaerKnopf>
+      ) : null}
     </div>
   );
 }

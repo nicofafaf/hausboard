@@ -138,7 +138,12 @@ export default async function MyTasksPage() {
       ))}
 
       {view.openCount === 0 && sections.length === 0 ? (
-        <Leer title="Nichts offen." text="Schön." symbol="check" />
+        <Leer
+          title="Nichts offen."
+          text="Für dich ist gerade nichts zu tun. In der Woche siehst du, was als Nächstes ansteht."
+          symbol="check"
+          action={<SekundaerKnopf href="/woche">Zur Woche</SekundaerKnopf>}
+        />
       ) : null}
 
       <details className="hb-card waste-more">

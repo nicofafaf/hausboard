@@ -475,6 +475,15 @@
 }
 
 @media (max-width: 720px) {
+  .ess__page:has(.kduell) {
+    gap: 4px;
+    padding-top: 4px;
+  }
+
+  .ess__page:has(.kduell) .ess__main {
+    gap: 4px;
+  }
+
   .kduell {
     gap: 12px;
     padding: 14px;

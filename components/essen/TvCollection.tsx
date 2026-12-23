@@ -18,21 +18,32 @@ export default function TvCollection({ view }: { view: CollectionView }) {
   const next = FILTERS[(index + 1) % FILTERS.length];
 
   useEffect(() => {
+    const go = (stage: string, page: number) => {
+      const query = new URLSearchParams();
+      if (stage !== "alle") query.set("stufe", stage);
+      if (page > 1) query.set("seite", String(page));
+      const suffix = query.toString();
+      router.push(`/tv/essen/sammlung${suffix ? `?${suffix}` : ""}`);
+    };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Enter" || event.key === " " || event.key === "ArrowRight") {
         event.preventDefault();
-        const params = next === "alle" ? "" : `?stufe=${next}`;
-        router.push(`/tv/essen/sammlung${params}`);
+        go(next, 1);
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
         const previous = FILTERS[(index - 1 + FILTERS.length) % FILTERS.length];
-        const params = previous === "alle" ? "" : `?stufe=${previous}`;
-        router.push(`/tv/essen/sammlung${params}`);
+        go(previous, 1);
+      } else if (event.key === "ArrowDown" || event.key === "PageDown") {
+        event.preventDefault();
+        if (view.page < view.pages) go(view.stage, view.page + 1);
+      } else if (event.key === "ArrowUp" || event.key === "PageUp") {
+        event.preventDefault();
+        if (view.page > 1) go(view.stage, view.page - 1);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [index, next, router]);
+  }, [index, next, router, view.page, view.pages, view.stage]);
 
   return (
     <main className="samtv tvframe" aria-label="Sammlung am TV">
@@ -91,9 +102,9 @@ export default function TvCollection({ view }: { view: CollectionView }) {
       </div>
 
       <footer className="samtv__foot">
-        <span>OK: Filter · Pfeiltasten blättern</span>
+        <span>OK: Filter · ↑↓ blättern</span>
         <span>
-          Seite 1 · {view.cards.length} Gerichte
+          Seite {view.page} / {view.pages} · {view.cards.length} Gerichte
         </span>
       </footer>
     </main>
