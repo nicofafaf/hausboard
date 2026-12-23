@@ -22,7 +22,8 @@
     "abfall:import": "node scripts/abfall-import.mjs",
     "abfall:holen": "node scripts/abfall-holen.mjs",
     "postinstall": "prisma generate",
-    "partiefahrt": "tsx scripts/partiefahrt.ts"
+    "partiefahrt": "tsx scripts/partiefahrt.ts",
+    "design:tokens": "tsx scripts/design-tokens.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.0.0",

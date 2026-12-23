@@ -1,5 +1,14 @@
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
+import {
+  Erfolg,
+  Fehler,
+  Karte,
+  Leer,
+  PersonenChip,
+  PrimaerKnopf,
+  SekundaerKnopf,
+} from "@/components/ui/hb";
 import CreateGuestForm from "@/components/people/CreateGuestForm";
 import CreatePersonForm from "@/components/people/CreatePersonForm";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
@@ -105,22 +114,29 @@ export default async function PeoplePage({
       </section>
 
       {params.ok ? (
-        <p className="people__notice">
-          {params.ok === "gegangen"
-            ? "Gast ist gegangen."
-            : params.ok === "tag"
-              ? "Tag gespeichert."
-              : "Gespeichert."}
-        </p>
+        <Erfolg
+          title={
+            params.ok === "gegangen"
+              ? "Gast ist gegangen."
+              : params.ok === "tag"
+                ? "Tag gespeichert."
+                : "Gespeichert."
+          }
+        />
       ) : null}
-      {params.fehler ? <p className="people__error">{params.fehler}</p> : null}
+      {params.fehler ? (
+        <Fehler title="Das hat nicht geklappt." text={params.fehler} />
+      ) : null}
 
       <div id="person-anlegen">
         <CreatePersonForm />
       </div>
       <CreateGuestForm />
 
-      <section className="panel">
+      <Karte as="section" aria-label="Personen">
+        {people.length === 0 ? (
+          <Leer title="Noch keine Personen." text="Lege oben eine Person an." symbol="user" />
+        ) : (
         <ul className="people">
           {people.map((person) => {
             const role = person.role as Role;
@@ -131,15 +147,8 @@ export default async function PeoplePage({
             return (
               <li key={person.id}>
                 <details className="person">
-                  <summary className="person__head">
-                    <span className="person__avatar" aria-hidden>
-                      {person.photo ? (
-                        <img src={person.photo} alt="" />
-                      ) : (
-                        person.name.slice(0, 1).toUpperCase()
-                      )}
-                    </span>
-                    <span className="person__name">{person.name}</span>
+                  <summary className="person__head person__head--chip">
+                    <PersonenChip name={person.name} photo={person.photo} inactive={expired} />
                     <span className="person__role">
                       {ROLE_LABEL[role] ?? role}
                       {expired ? " · abgelaufen" : ""}
@@ -187,9 +196,7 @@ export default async function PeoplePage({
                       </label>
                     </div>
 
-                    <button type="submit" className="btn">
-                      Speichern
-                    </button>
+                    <PrimaerKnopf type="submit">Speichern</PrimaerKnopf>
                   </form>
 
                   <div className="person__days">
@@ -301,9 +308,7 @@ export default async function PeoplePage({
                           maxLength={200}
                         />
                       </label>
-                      <button type="submit" className="btn btn--quiet">
-                        Tag speichern
-                      </button>
+                      <SekundaerKnopf type="submit">Tag speichern</SekundaerKnopf>
                     </form>
                   </div>
 
@@ -329,16 +334,12 @@ export default async function PeoplePage({
                       </span>
                       <form action={extendGuestAction}>
                         <input type="hidden" name="personId" value={person.id} />
-                        <button type="submit" className="btn btn--quiet">
-                          Verlängern
-                        </button>
+                        <SekundaerKnopf type="submit">Verlängern</SekundaerKnopf>
                       </form>
                       {!expired ? (
                         <form action={endGuestAction}>
                           <input type="hidden" name="personId" value={person.id} />
-                          <button type="submit" className="btn btn--quiet">
-                            Gast ist gegangen
-                          </button>
+                          <SekundaerKnopf type="submit">Gast ist gegangen</SekundaerKnopf>
                         </form>
                       ) : null}
                     </div>
@@ -348,9 +349,7 @@ export default async function PeoplePage({
                     <summary>Löschen</summary>
                     <form action={deletePersonAction}>
                       <input type="hidden" name="personId" value={person.id} />
-                      <button type="submit" className="btn btn--quiet">
-                        Wirklich löschen
-                      </button>
+                      <SekundaerKnopf type="submit">Wirklich löschen</SekundaerKnopf>
                     </form>
                   </details>
                 </details>
@@ -358,7 +357,8 @@ export default async function PeoplePage({
             );
           })}
         </ul>
-      </section>
+        )}
+      </Karte>
     </DetailPage>
   );
 }

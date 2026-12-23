@@ -4,6 +4,8 @@ import "./globals.css";
 import "./fundament.css";
 import "./familieparty.css";
 import "./design-system.css";
+import "./design/tokens.css";
+import "@/components/ui/hb/hb.css";
 // Die Bühnen-Styles gelten für jede angemeldete Route – auch für "/", das
 // außerhalb der (shell)-Gruppe liegt. Ein Import im Root-Layout verhindert,
 // dass eine Seite ohne ihre CSS-Datei ausgeliefert wird.

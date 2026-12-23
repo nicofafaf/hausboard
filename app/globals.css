@@ -15,7 +15,8 @@
   --color-hb-muted: #9aa3ad;
   --color-hb-border: #1e252e;
   --color-hb-accent: #c9a227;
-  --color-hb-success: #9aa3ad;
+  --color-hb-success: #7bbf9a;
+  --color-hb-warning: #d98c5f;
 
   /* Konkrete Familiennamen: next/font registriert "Inter" und "Inter Tight".
      Eine var()-Kette auf :root würde nicht auflösen (Variablen liegen am body). */
@@ -24,14 +25,16 @@
 }
 
 :root {
-  --bg: #0b0d10;
-  --surface: #12161c;
-  --surface-2: #12161c;
-  --line: #1e252e;
-  --text: #f2efe9;
-  --muted: #9aa3ad;
-  --accent: #c9a227;
-  --success: #9aa3ad;
+  /* Farb-Aliase zeigen auf app/design/tokens.css (Quelle: app/design/tokens.ts). */
+  --bg: var(--ds-color-bg);
+  --surface: var(--ds-color-surface);
+  --surface-2: var(--ds-color-surface);
+  --line: var(--ds-color-line);
+  --text: var(--ds-color-light);
+  --muted: var(--ds-color-muted);
+  --accent: var(--ds-color-brass);
+  --success: var(--ds-color-success);
+  --warning: var(--ds-color-warning);
   --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
     Arial, sans-serif;
   --font-head: "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif;

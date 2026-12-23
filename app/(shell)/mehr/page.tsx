@@ -1,6 +1,7 @@
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import InstallHint from "@/components/ui/InstallHint";
+import { Karte, SekundaerKnopf } from "@/components/ui/hb";
 import { requireHouseholdPage } from "@/lib/auth";
 import { logoutAction } from "@/lib/authActions";
 import { mehrLinks } from "@/lib/shell/mehr";
@@ -42,7 +43,7 @@ export default async function MehrPage() {
         </section>
 
         <div className="mehr__col">
-          <section className="mehr__section" aria-labelledby="mehr-install-title">
+          <Karte as="section" aria-labelledby="mehr-install-title">
             <h2 className="mehr__subtitle" id="mehr-install-title">
               Installation
             </h2>
@@ -50,18 +51,18 @@ export default async function MehrPage() {
               Im Browser-Menü „Installieren“ oder „Zum Home-Bildschirm“ wählen.
             </p>
             <InstallHint inline />
-          </section>
+          </Karte>
 
-          <section className="mehr__section" aria-labelledby="mehr-logout-title">
+          <Karte as="section" aria-labelledby="mehr-logout-title">
             <h2 className="mehr__subtitle" id="mehr-logout-title">
               Abmelden
             </h2>
             <form action={logoutAction} className="mehr__logout">
-              <button type="submit" className="btn mehr__btn">
+              <SekundaerKnopf type="submit" className="mehr__btn">
                 Abmelden
-              </button>
+              </SekundaerKnopf>
             </form>
-          </section>
+          </Karte>
         </div>
       </div>
     </DetailPage>
