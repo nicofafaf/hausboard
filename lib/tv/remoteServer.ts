@@ -41,6 +41,7 @@ import {
   type TvScreenReport,
 } from "./remote";
 import { setTvStage } from "./buehne";
+import { pairPresenceFor, type TvPairPresence } from "./pairing";
 
 /** Einstellung: dürfen Gäste den TV steuern? Vorgabe nein. */
 export const GUEST_CONTROL_KEY = "tv.guestControl";
@@ -110,7 +111,7 @@ export interface IssuedPairCode {
 }
 
 /**
- * Erzeugt einen neuen sechsstelligen Code für dieses TV-Gerät. Ein älterer,
+ * Erzeugt einen neuen fünfstelligen Code für dieses TV-Gerät. Ein älterer,
  * noch nicht benutzter Code verfällt sofort. Gespeichert wird nur der Hash.
  */
 export async function issuePairCode(tvId: string, now: number = Date.now()): Promise<IssuedPairCode> {
@@ -139,6 +140,26 @@ export async function hasActivePairCode(tvId: string, now: number = Date.now()):
 /** Wie viele Handys gerade mit dem TV gekoppelt sind (nicht abgelaufen)? */
 export async function countPairedRemotes(now: number = Date.now()): Promise<number> {
   return prisma.tvRemote.count({ where: { expiresAt: { gt: new Date(now) } } });
+}
+
+/**
+ * Was der TV rund um die Kopplung zeigt – ohne den Code zu verraten:
+ * gekoppelt, wartet auf einen Code, Code abgelaufen oder kein Code.
+ */
+export async function readTvPairPresence(now: number = Date.now()): Promise<TvPairPresence> {
+  const [pairedCount, activeCodes, expiredCodes] = await Promise.all([
+    countPairedRemotes(now),
+    prisma.tvPairCode.count({
+      where: { usedAt: null, expiresAt: { gt: new Date(now) } },
+    }),
+    prisma.tvPairCode.count({
+      where: {
+        usedAt: null,
+        expiresAt: { gte: new Date(now - 10 * 60 * 1000), lte: new Date(now) },
+      },
+    }),
+  ]);
+  return pairPresenceFor({ pairedCount, activeCodes, expiredCodes });
 }
 
 export type PairResult =
@@ -441,6 +462,7 @@ export async function readRemotePoll(identity: RemoteIdentity, now: number = Dat
       access,
       guestControl,
       paired: false,
+      tvPair: await readTvPairPresence(now),
       state: null,
       preview: null,
       controllerName: null,
@@ -459,6 +481,7 @@ export async function readRemotePoll(identity: RemoteIdentity, now: number = Dat
     access,
     guestControl,
     paired: true,
+    tvPair: "paired",
     state: stateView(remote.state),
     preview,
     controllerName:

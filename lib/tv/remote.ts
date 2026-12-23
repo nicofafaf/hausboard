@@ -65,17 +65,17 @@ export const TV_REMOTE_COOKIE_OPTIONS = {
 };
 export const TV_REMOTE_COOKIE_MAX_AGE = Math.floor(TV_REMOTE_MS / 1000);
 
-/** Der TV zeigt sechs Ziffern; sie gelten fünf Minuten und genau einmal. */
-export const PAIR_CODE_LENGTH = 6;
+/** Der TV zeigt fünf Ziffern – dieselbe Länge wie der Anmelde-Code am Handy. */
+export const PAIR_CODE_LENGTH = 5;
 export const PAIR_CODE_TTL_MS = 5 * 60 * 1000;
 
-/** Nur Ziffern, höchstens sechs – Leerzeichen und Striche fallen weg. */
+/** Nur Ziffern, höchstens fünf – Leerzeichen und Striche fallen weg. */
 export function normalizePairCode(raw: string): string {
   return String(raw ?? "").replace(/\D/g, "").slice(0, PAIR_CODE_LENGTH);
 }
 
 export function isPairCode(value: string): boolean {
-  return /^\d{6}$/.test(value);
+  return /^\d{5}$/.test(value);
 }
 
 export function pairCodeExpiresAt(now: number = Date.now()): number {
@@ -429,6 +429,8 @@ export interface RemotePoll {
   access: RemoteAccess;
   guestControl: boolean;
   paired: boolean;
+  /** Was der TV rund um die Kopplung gerade zeigt (nur für das Handy). */
+  tvPair?: "code" | "paired" | "expired" | "no-code";
   state: RemoteStateView | null;
   preview: RemotePreview | null;
   controllerName: string | null;

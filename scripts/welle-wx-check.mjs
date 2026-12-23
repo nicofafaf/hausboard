@@ -96,7 +96,8 @@ async function readCodeDigits(page) {
 
 async function fillPairCode(page, code) {
   const inputs = page.locator(".tvr__digit");
-  for (let i = 0; i < 6; i += 1) {
+  const count = await inputs.count();
+  for (let i = 0; i < count; i += 1) {
     await inputs.nth(i).fill(code[i] ?? "");
   }
 }
@@ -324,12 +325,16 @@ async function main() {
     const phonePage = await phoneCtx.newPage();
     await phonePage.goto(BASE + "/fernbedienung", { waitUntil: "domcontentloaded" });
     await phonePage.waitForSelector(".tvr--pair .tvr__pairstage", { timeout: 12000 });
-    const stepCount = await phonePage.locator(".tvr__stepper .tvr__step").count();
-    const step1Title = (await phonePage.locator(".tvr__cardtitle").innerText()).trim();
+    const pairFieldCount = await phonePage.locator(".tvr__digit").count();
+    const pairStatusCount = await phonePage.locator(".tvr__statechip").count();
+    const presenceInitial = (await phonePage.locator(".tvr__statechip").innerText()).trim();
     check(
-      "Kopplung Handy: drei Schritte sichtbar, Schritt 1 zeigt den Weg zum Code",
-      stepCount === 3 && step1Title === "Code am Fernseher zeigen",
-      `${stepCount} Schritte, Titel „${step1Title}“`,
+      "Kopplung Handy: fünf Ziffern-Felder wie am TV, Status nur an einer Stelle",
+      pairFieldCount === 5 &&
+        pairStatusCount === 1 &&
+        presenceInitial.includes("kein Code") &&
+        (await phonePage.locator(".tvr__pairhint").count()) === 1,
+      `${pairFieldCount} Felder, Status „${presenceInitial}“, Hinweise ${await phonePage.locator(".tvr__pairhint").count()}`,
     );
     await shot(phonePage, SHOTS_W, "08-handy-koppeln-schritt1.png");
     const phoneTargets1 = await measureTargets(phonePage, 44);
@@ -339,9 +344,7 @@ async function main() {
       `${phoneTargets1.total} Ziele, zu klein: ${phoneTargets1.bad.length}`,
     );
 
-    await phonePage.getByRole("button", { name: "Ich sehe den Code", exact: true }).click();
-    await phonePage.waitForSelector("#tvr-code");
-    await fillPairCode(phonePage, "123456");
+    await fillPairCode(phonePage, "12345");
     await phonePage.getByRole("button", { name: "Koppeln", exact: true }).click();
     await phonePage
       .locator(".tvr__paircard .tvr__warn")
@@ -358,7 +361,7 @@ async function main() {
 
     // Netz weg: die Kopplungsanfrage scheitert, als wäre kein Netz da.
     await phonePage.route("**/api/tv/remote/pair", (route) => route.abort("failed"));
-    await fillPairCode(phonePage, "654321");
+    await fillPairCode(phonePage, "54321");
     await phonePage.getByRole("button", { name: "Koppeln", exact: true }).click();
     await phonePage
       .locator(".tvr__paircard .tvr__warn")
@@ -379,7 +382,7 @@ async function main() {
     await tvPage.goto(BASE + "/tv/koppeln", { waitUntil: "domcontentloaded" });
     await tvPage.waitForSelector('.tvk[data-pair-state="code"] .tvk__code', { timeout: 12000 });
     const codeText = (await tvPage.locator(".tvk__code").innerText()).replace(/\D/g, "");
-    check("Kopplung TV: zeigt einen sechsstelligen Code", /^\d{6}$/.test(codeText), `${codeText.length} Ziffern`);
+    check("Kopplung TV: zeigt einen fünfstelligen Code", /^\d{5}$/.test(codeText), `${codeText.length} Ziffern`);
     const tvStepCount = await tvPage.locator(".tvk__step").count();
     check(
       "Kopplung TV: drei Schritte, Schritt 1 aktiv, „Noch kein Handy gekoppelt.“",
@@ -424,7 +427,7 @@ async function main() {
     await tvPage2.goto(BASE + "/tv/koppeln", { waitUntil: "domcontentloaded" });
     await tvPage2.waitForSelector('.tvk[data-pair-state="code"] .tvk__code', { timeout: 12000 });
     const freshCode = (await tvPage2.locator(".tvk__code").innerText()).replace(/\D/g, "");
-    const wrongCode = freshCode === "000000" ? "111111" : "000000";
+    const wrongCode = freshCode === "00000" ? "11111" : "00000";
     await fillPairCode(phonePage, wrongCode);
     await phonePage.getByRole("button", { name: "Koppeln", exact: true }).click();
     await phonePage
@@ -444,7 +447,7 @@ async function main() {
     await phonePage.getByRole("button", { name: "Koppeln", exact: true }).click();
     await phonePage.waitForSelector(".tvr__pairdone", { timeout: 8000 });
     const doneTitle = (await phonePage.locator(".tvr__pairdone .tvr__cardtitle").innerText()).trim();
-    check("Kopplung Handy: Schritt 3 „Fertig“ nach gültigem Code", doneTitle === "Fertig", doneTitle);
+    check("Kopplung Handy: „Fertig“ nach gültigem Code", doneTitle === "Fertig", doneTitle);
     await shot(phonePage, SHOTS_W, "14-handy-koppeln-fertig.png");
 
     await tvPage2.waitForSelector('.tvk[data-pair-state="done"] .tvk__done', { timeout: 10000 });
@@ -459,7 +462,6 @@ async function main() {
     const createdRemotes = await prisma.tvRemote.findMany({ where: { createdAt: { gte: startedAt } }, select: { id: true } });
     createdRemoteIds.push(...createdRemotes.map((entry) => entry.id));
     metrics.pairing = {
-      steps: stepCount,
       noCode: noCodeText,
       offline: offlineText,
       expired: expiredText,

@@ -1,6 +1,8 @@
 import { forbidden } from "next/navigation";
 import TvScreen from "@/components/tv/TvScreen";
+import TvGate from "@/components/tv/TvGate";
 import Welcome from "@/components/ui/Welcome";
+import { countPairedRemotes } from "@/lib/tv/remoteServer";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import { now } from "@/lib/clock";
@@ -44,6 +46,11 @@ export default async function TvPage({
   const viewer = await getTvPageViewer();
   if (!viewer) return <Welcome message={null} tv pair />;
   if (!canSeeTv(viewer)) forbidden();
+  // Ein frischer Fernseher zeigt zuerst den Kopplungscode – groß und ruhig.
+  // Sobald ein Handy gekoppelt ist, übernimmt die normale Hausübersicht.
+  if (viewer.role === "TV" && viewer.personId.startsWith("tv:") && (await countPairedRemotes()) === 0) {
+    return <TvGate />;
+  }
 
   const dayKey = todayKey();
   // Bewusst kein stilles Auto-Bestätigen am TV: Paket 31 fragt stattdessen

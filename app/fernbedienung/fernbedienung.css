@@ -1928,3 +1928,246 @@ body:has(.tvr) {
     height: 64px;
   }
 }
+
+/* Runde 29: Ruhige, kurze Kopplung am Handy. Ein Status, ein Hinweis,
+   fünf Ziffern wie am TV, ein großer Knopf, kein leerer Raum. */
+
+.tvr--pair .tvr__head {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.tvr__headmid {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: var(--ds-space-2);
+  min-width: 0;
+}
+
+.tvr__title {
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1199px) {
+  .tvr__headmid .tvr__brand {
+    display: none;
+  }
+
+  .tvr--pair .tvr__headmid {
+    padding-left: var(--ds-space-2);
+  }
+}
+
+.tvr--pair .tvr__pairstage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: stretch;
+  gap: 14px;
+  width: 100%;
+  max-width: 560px;
+  min-height: calc(100dvh - 150px);
+  margin: 0 auto;
+  padding: 0;
+}
+
+.tvr--pair .tvr__paircard {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  width: 100%;
+  padding: 20px 18px 22px;
+  border-radius: 20px;
+  text-align: left;
+}
+
+.tvr--pair .tvr__pairstatus {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.tvr--pair .tvr__statechip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: left;
+  pointer-events: none;
+}
+
+.tvr--pair .tvr__statechip .tvr__dot {
+  width: 8px;
+  height: 8px;
+}
+
+.tvr--pair .tvr__statechip.hb-chip--active {
+  border-color: var(--ds-brass);
+  background: rgba(201, 162, 39, 0.12);
+  color: var(--ds-light);
+}
+
+.tvr--pair .tvr__statechip.hb-chip--active .tvr__dot {
+  background: var(--ds-brass);
+}
+
+.tvr--pair .tvr__headline {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.12;
+  color: var(--ds-light);
+}
+
+.tvr--pair .tvr__pairform {
+  display: grid;
+  gap: 16px;
+}
+
+.tvr--pair .tvr__codefield {
+  display: grid;
+  gap: 8px;
+}
+
+.tvr--pair .tvr__label {
+  padding: 0;
+  color: var(--ds-muted);
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.tvr--pair .tvr__digits {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.tvr--pair .tvr__digit {
+  width: 100%;
+  min-width: 0;
+  height: 64px;
+  padding: 0;
+  border: 1px solid var(--ds-line);
+  border-radius: 14px;
+  background: var(--ds-bg);
+  color: var(--ds-light);
+  font-family: var(--font-head);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--ds-brass);
+}
+
+.tvr--pair .tvr__digit.is-active {
+  border: 2px solid var(--ds-brass);
+  background: rgba(201, 162, 39, 0.08);
+}
+
+.tvr--pair .tvr__pairhint {
+  margin: 0;
+  color: var(--ds-muted);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.tvr--pair .tvr__pairbtn {
+  width: 100%;
+  min-height: 60px !important;
+  border-radius: 16px;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.tvr--pair .tvr__warn {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.tvr--pair .tvr__pairdone {
+  justify-items: center;
+  gap: 14px;
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.tvr--pair .tvr__pairdone .tvr__donecheck {
+  width: 72px;
+  height: 72px;
+}
+
+.tvr--pair .tvr__pairdone .tvr__cardtitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.tvr--pair .tvr__pairdone .tvr__text {
+  margin: 0;
+  color: var(--ds-light);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+@media (min-width: 1200px) {
+  .tvr__title {
+    font-size: 32px;
+  }
+
+  .tvr--pair .tvr__pairstage {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+    align-content: center;
+    min-height: calc(100dvh - 160px);
+    max-width: none;
+    gap: 20px;
+  }
+
+  .tvr--pair .tvr__paircard {
+    gap: 20px;
+    padding: 28px;
+  }
+
+  .tvr--pair .tvr__headline {
+    font-size: 44px;
+  }
+
+  .tvr--pair .tvr__statechip {
+    min-height: 48px;
+    padding: 8px 16px;
+    font-size: 28px;
+  }
+
+  .tvr--pair .tvr__label,
+  .tvr--pair .tvr__pairhint {
+    font-size: 28px;
+  }
+
+  .tvr--pair .tvr__digit {
+    height: 104px;
+    border-radius: 18px;
+    font-size: 52px;
+  }
+
+  .tvr--pair .tvr__pairbtn {
+    min-height: 72px;
+    font-size: 32px;
+  }
+
+  .tvr--pair .tvr__warn {
+    padding: 16px;
+    font-size: 28px;
+  }
+}

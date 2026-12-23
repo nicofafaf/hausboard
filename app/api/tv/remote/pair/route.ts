@@ -11,7 +11,7 @@ import {
 export const dynamic = "force-dynamic";
 
 /**
- * Der TV holt sich einen frischen sechsstelligen Code, den er anzeigt.
+ * Der TV holt sich einen frischen fünfstelligen Code, den er anzeigt.
  * Mit ?status=1 fragt er nur, ob ein Handy gekoppelt ist und ob sein Code
  * noch gilt – ohne einen neuen Code auszugeben.
  */
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
       );
     }
     return Response.json(
-      { error: "Der Code passt nicht. Bitte noch einmal.", reason: "invalid" },
+      { error: "Der Code passt nicht. Nochmal?", reason: "invalid" },
       { status: 400 },
     );
   }

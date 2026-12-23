@@ -9,7 +9,7 @@ import { PAIR_STEPS, pairTvState } from "@/lib/tv/pairing";
 type LoadState = "loading" | "ready" | "error" | "offline" | "forbidden";
 
 function readableCode(code: string): string {
-  return code.length === 6 ? `${code.slice(0, 3)} ${code.slice(3)}` : code;
+  return code.length === 5 ? `${code.slice(0, 2)} ${code.slice(2)}` : code;
 }
 
 function pairedText(count: number): string {

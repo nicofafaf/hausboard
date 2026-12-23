@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   PAIR_ERROR_TEXT,
+  PAIR_PRESENCE_TEXT,
   PAIR_STEPS,
   pairErrorForResponse,
   pairPhoneStep,
+  pairPresenceFor,
   pairStepNumber,
   pairTvState,
 } from "./pairing";
@@ -31,10 +33,23 @@ describe("TV-Kopplung als geführter Moment", () => {
   });
 
   it("sagt bei falschem und abgelaufenem Code freundlich Bescheid", () => {
+    expect(PAIR_ERROR_TEXT.empty).toBe("Tippe alle fünf Ziffern ein.");
+    expect(PAIR_ERROR_TEXT.empty).not.toMatch(/sechs|Bitte/i);
     expect(PAIR_ERROR_TEXT.invalid).toBe("Der Code passt nicht. Nochmal?");
     expect(PAIR_ERROR_TEXT.expired).toMatch(/abgelaufen/i);
     expect(PAIR_ERROR_TEXT["no-code"]).toMatch(/kein Code/i);
     expect(PAIR_ERROR_TEXT.offline).toMatch(/Keine Verbindung/i);
+  });
+
+  it("sagt am Handy, ob der TV wartet, gekoppelt ist oder keinen gültigen Code hat", () => {
+    expect(pairPresenceFor({ pairedCount: 1, activeCodes: 1, expiredCodes: 0 })).toBe("paired");
+    expect(pairPresenceFor({ pairedCount: 0, activeCodes: 1, expiredCodes: 0 })).toBe("code");
+    expect(pairPresenceFor({ pairedCount: 0, activeCodes: 0, expiredCodes: 2 })).toBe("expired");
+    expect(pairPresenceFor({ pairedCount: 0, activeCodes: 0, expiredCodes: 0 })).toBe("no-code");
+    expect(PAIR_PRESENCE_TEXT.code).toContain("wartet");
+    expect(PAIR_PRESENCE_TEXT.paired).toContain("gekoppelt");
+    expect(PAIR_PRESENCE_TEXT.expired).toContain("abgelaufen");
+    expect(PAIR_PRESENCE_TEXT["no-code"]).toContain("kein Code");
   });
 
   it("zeigt am TV den richtigen Zustand", () => {

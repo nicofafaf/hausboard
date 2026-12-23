@@ -18,8 +18,13 @@ import {
   tvViewerFor,
 } from "./deviceToken";
 
-/** Ein Klick am Fernseher: Sitzung anlegen, Cookie setzen. */
-export async function createTvDevice(): Promise<boolean> {
+/**
+ * Ein frischer Fernseher bekommt beim ersten Öffnen von /tv leise eine
+ * TV-Sitzung (180 Tage). Das ist derselbe Gerätezugang, den früher der Knopf
+ * „Dieses Gerät koppeln“ angelegt hat – jetzt automatisch, damit der TV
+ * sofort einen Kopplungscode zeigen kann.
+ */
+export async function createTvDevice(): Promise<FamilyViewer> {
   const store = await cookies();
 
   // Schon gekoppelt: keine zweite Sitzung, kein neues Token.
@@ -28,7 +33,8 @@ export async function createTvDevice(): Promise<boolean> {
     const session = await prisma.session.findUnique({
       where: { tokenHash: tokenHash(existing) },
     });
-    if (session && tvViewerFor(session)) return false;
+    const viewer = session ? tvViewerFor(session) : null;
+    if (viewer) return viewer;
   }
 
   const token = randomBytes(32).toString("base64url");
@@ -36,7 +42,7 @@ export async function createTvDevice(): Promise<boolean> {
   const headerList = await headers();
   const userAgent = headerList.get("user-agent") ?? undefined;
 
-  await prisma.session.create({
+  const session = await prisma.session.create({
     data: {
       tokenHash: tokenHash(token),
       personId: null,
@@ -53,7 +59,7 @@ export async function createTvDevice(): Promise<boolean> {
     ...TV_COOKIE_OPTIONS,
     maxAge: TV_COOKIE_MAX_AGE,
   });
-  return true;
+  return tvViewerFor(session)!;
 }
 
 /** Gekoppelter Fernseher? Pro Request nur einmal gefragt. */

@@ -75,14 +75,15 @@ describe("Kopplung", () => {
     });
   });
 
-  it("nimmt nur sechs Ziffern an", () => {
-    expect(PAIR_CODE_LENGTH).toBe(6);
-    expect(normalizePairCode(" 12 34-56 ")).toBe("123456");
-    expect(normalizePairCode("123456789")).toBe("123456");
+  it("nimmt nur fünf Ziffern an – dieselbe Länge wie der Anmelde-Code", () => {
+    expect(PAIR_CODE_LENGTH).toBe(5);
+    expect(normalizePairCode(" 12 34-5 ")).toBe("12345");
+    expect(normalizePairCode("123456789")).toBe("12345");
     expect(normalizePairCode("abc")).toBe("");
-    expect(isPairCode("123456")).toBe(true);
-    expect(isPairCode("12345")).toBe(false);
-    expect(isPairCode("12a456")).toBe(false);
+    expect(isPairCode("12345")).toBe(true);
+    expect(isPairCode("123456")).toBe(false);
+    expect(isPairCode("1234")).toBe(false);
+    expect(isPairCode("12a45")).toBe(false);
   });
 
   it("lässt einen Code genau fünf Minuten und nur einmal gelten", () => {

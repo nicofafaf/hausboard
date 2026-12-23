@@ -331,3 +331,24 @@ Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`. Kein Deploy, kein SSH.
 | `npm test` | **bestanden:** 257 Testdateien, 1757 Tests grün (neu: `lib/login/people.test.ts`, `lib/login/messages.test.ts`, `lib/onboarding/profile.test.ts`, `lib/tv/pairing.test.ts`) | `tmp/r28-final-test.log` |
 
 **Belege:** `screenshots/welle-w/` (16 Bilder) und `screenshots/welle-x/` (9 Bilder plus `ladezeit.json`); die Bilder wurden angesehen. **Offen:** kein Deploy/SSH (Merge durch den Nutzer, Migration `20261223120000_profil_start` mit `prisma migrate deploy`), Prüfung an echtem Handy/TV und echte WLAN-Messung auf dem Zielgerät; bestehende Personen sehen den ersten Start nach der nächsten Anmeldung einmal.
+
+## Runde 29 – Erster Eindruck am TV und Fernbedienung
+
+Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`. Kein Deploy, kein SSH.
+
+**Neu:** TV-Gate `components/tv/TvGate.tsx` + `components/tv/tvstart.css` im HausBoard-Design (Grund `#0b0d10`, Marke `#c9a227`, Text `#f2efe9`, Sekundär `#9aa3ad`, Code 188 px, Text ≥ 28 px, Ziele ≥ 56 px, kein Scrollen, keine Emojis/Glas/Neon); `app/api/tv/gate/route.ts` erstellt für einen frischen TV die Gerätesitzung und liefert direkt einen fünfstelligen Kopplungscode, `app/tv/page.tsx` zeigt `TvGate` bis zum ersten gekoppelten Handy, danach die normale TV-Übersicht; Anmelden am TV bleibt als leiser zweiter Weg im Gate (5 Slots, Ziffernfeld, Fernbedienungsnavigation, warmer Fehler). `/fernbedienung` (`TvRemote`) auf eine Karte aufgeräumt: ein Status-Chip, ein Hinweis, fünf Ziffernfelder, großer Koppeln-Knopf (315 × 59 px), warme Fehler; Status am Handy über `RemotePoll.tvPair` / `readTvPairPresence()` mit „wartet“, „abgelaufen“, „kein Code“, „gekoppelt“. Einheitliche Länge **5 Ziffern** (`PAIR_CODE_LENGTH = 5`) in TV-Anmeldung, Kopplungscode, Handy-Eingabe und Texten (`TvPairPage` 2+3).
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-29-check.mjs` | **bestanden:** Szenarien TV-Gate, Code am TV, falscher/abgelaufener Code, kein Code, Netz weg, gekoppelt/Zuhause, TV-Anmeldung; TV 1920×1080 & 1280×720 minText 28 px, minTarget 56 px, kein Scrollen; Handy 5 Felder, 1 Status, 1 Hinweis, Knopf 315 × 59 px, 0 Ziele unter 44 px | `tmp/r29-check.log`, `tmp/r29-check.json` |
+| `scripts/welle-wx-check.mjs` | **bestanden** | `tmp/r29-welle-wx.log` |
+| `scripts/design-t-check.mjs` | **bestanden:** Handy 61/61 · 244/244 Zustände · TV 19/19 · 76/76 Zustände · Fehler 0 | `tmp/r29-design-t.log` |
+| `scripts/design-rs-check.mjs` | **bestanden:** Handy 61/61 · TV 19/19 · Fehler 0 | `tmp/r29-design-rs.log` |
+| `scripts/design-pq-check.mjs` | **bestanden:** Konsolenseiten 56/56 · TV-Flächen 19/19 | `tmp/r29-design-pq.log` |
+| `scripts/tv-welle-i-check.mjs` | **bestanden:** 42 Fälle, 0 Fehler, 0 Fehlschläge | `tmp/r29-tv-welle-i.log` |
+| `npm run assets:check` | bestanden (3D-Assets unverändert) | `tmp/r29-assets.log` |
+| `npx tsc --noEmit` | 0 Fehler | `tmp/r29-tsc.log` |
+| `npm run build` | Exit 0 | `tmp/r29-build-final.log` |
+| `npm test` | 257 Testdateien, 1758 Tests grün | `tmp/r29-test.log` |
+
+Screenshots: `screenshots/runde-29/` (TV 1920×1080 und 1280×720, Handy 390×844, alle Zustände) sowie `00-vorher-nachher.png`/`.md` (Foto-Befund hellblau/neongelb gegen neues Bild); die Bilder wurden angesehen. **Offen:** kein Deploy/SSH (Merge durch den Nutzer), Prüfung an echtem Sony/Handy; die normale TV-Übersicht meldet sich (wie bisher) nicht an die Fernbedienung.

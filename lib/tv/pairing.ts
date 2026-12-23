@@ -20,13 +20,34 @@ export function pairPhoneStep({ paired }: { paired: boolean }): PairStepNumber {
 export type PairErrorKey = "empty" | "invalid" | "expired" | "no-code" | "offline" | "locked";
 
 export const PAIR_ERROR_TEXT: Record<PairErrorKey, string> = {
-  empty: "Bitte alle sechs Ziffern eintippen. Der Code steht am Fernseher.",
+  empty: "Tippe alle fünf Ziffern ein.",
   invalid: "Der Code passt nicht. Nochmal?",
   expired: "Der Code ist abgelaufen. Der TV zeigt gleich einen neuen.",
   "no-code": "Am TV ist gerade kein Code. Frag jemanden am Fernseher oder warte einen Moment.",
   offline: "Keine Verbindung. Prüfe dein Netz und versuche es nochmal.",
   locked: "Gäste dürfen den TV gerade nicht steuern. Ein Bewohner kann es erlauben.",
 };
+
+export type TvPairPresence = "code" | "paired" | "expired" | "no-code";
+
+/** Was das Handy über den TV sagen kann, ohne den Code selbst zu kennen. */
+export const PAIR_PRESENCE_TEXT: Record<TvPairPresence, string> = {
+  code: "Der TV wartet auf deinen Code.",
+  paired: "Der TV ist gekoppelt.",
+  expired: "Der Code am TV ist abgelaufen.",
+  "no-code": "Am TV ist gerade kein Code.",
+};
+
+export function pairPresenceFor(input: {
+  pairedCount: number;
+  activeCodes: number;
+  expiredCodes: number;
+}): TvPairPresence {
+  if (input.pairedCount > 0) return "paired";
+  if (input.activeCodes > 0) return "code";
+  if (input.expiredCodes > 0) return "expired";
+  return "no-code";
+}
 
 /** Serverantwort oder Netzfehler in den passenden Zustand übersetzen. */
 export function pairErrorForResponse(status: number, reason?: string | null): PairErrorKey {
