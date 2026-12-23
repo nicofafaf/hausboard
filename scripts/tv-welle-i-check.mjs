@@ -5,6 +5,10 @@ import { chromium } from "playwright";
 /**
  * Welle I + J: TV-Raster und Atmosphäre prüfen (Playwright).
  *
+ * Runde 26: 21 Bühnen (16 bisherige inkl. der fünf TvBuehne-Stufen, dazu
+ * /tv/essen/alltag, /tv/essen/duell, /tv/essen/sammlung, /tv/rueckblick,
+ * /tv/familieparty) × 2 Auflösungen = 42 Fälle.
+ *
  * Prüft je Bühne bei 1280x720 und 1920x1080:
  *   - 0 Textüberlappungen, 0 abgeschnittene Elemente, 0 Elemente außerhalb
  *   - kein Scrollen, Text >= 28 px, Ziele >= 56 px
@@ -46,12 +50,17 @@ const CASES = [
   { label: 'haus', route: '/tv/haus', stage: 'haus', face: 'haus' },
   { label: 'muell', route: '/tv/muell', stage: 'muell', face: 'muell' },
   { label: 'essen', route: '/tv/essen', stage: 'essen', face: 'essen' },
+  { label: 'essen-alltag', route: '/tv/essen/alltag', stage: 'essen', face: 'essen' },
+  { label: 'essen-duell', route: '/tv/essen/duell', stage: 'essen', face: 'essen' },
+  { label: 'essen-sammlung', route: '/tv/essen/sammlung', stage: 'essen', face: 'essen' },
   { label: 'zug', route: '/tv/zug', stage: 'zug', face: 'zug' },
   { label: 'kisten', route: '/tv/kisten', stage: 'kisten', face: 'kisten' },
   { label: 'chronik', route: '/tv/chronik', stage: 'chronik', face: 'chronik' },
+  { label: 'rueckblick', route: '/tv/rueckblick', stage: 'chronik', face: 'chronik' },
   { label: 'budget', route: '/tv/budget', stage: 'budget', face: 'budget' },
   { label: 'sonntag', route: '/tv/sonntag', stage: 'sonntag', face: 'sonntag' },
   { label: 'koppeln', route: '/tv/koppeln', stage: 'heute', face: 'koppeln' },
+  { label: 'familieparty', route: '/tv/familieparty', stage: 'spiele', face: 'spiele' },
   { label: 'uebersicht', route: '/tv/uebersicht', stage: 'uebersicht', face: 'uebersicht' },
 ];
 
@@ -295,12 +304,16 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
       if (data.clipped.length) reasons.push(`clipped (${data.clipped.length})`);
       if (data.offscreen.length) reasons.push(`offscreen (${data.offscreen.length})`);
       if (data.scrollNeeded) reasons.push('scroll');
-      if (!data.keys?.ok) reasons.push('keys');
+      // Runde 26: WeekPackTv (/tv/essen/alltag) und die Sammlung haben keine
+      // Farbtasten-Leiste; fehlt sie, ist das kein Fehler. Ist sie da, gelten
+      // die bisherigen Regeln (vollständig im Bild, nicht über dem Dock).
+      const keysOk = data.keys ? data.keys.ok : true;
+      if (!keysOk) reasons.push('keys');
       if (data.keysDock === true) reasons.push('keysDock');
       if (!faceOk) reasons.push('face');
       if (!motionOk) reasons.push(`motion(${data.motion?.ms ?? '-'}ms)`);
       if (reasons.length) out.failures.push({ key, reasons });
-      console.log(`${LABEL} ${key} path=${data.path} minText=${data.minText?.px} below28=${data.below28.length} minTarget=${data.minTarget ? `${data.minTarget.w}x${data.minTarget.h}` : '-'} below56=${data.below56.length} overlaps=${data.overlapCount} clipped=${data.clipped.length} offscreen=${data.offscreen.length} scroll=${data.scrollNeeded} keysOk=${data.keys?.ok} keysDock=${data.keysDock} face=${face?.topic ?? '-'}/${face?.icon ?? '-'} faceOk=${faceOk} motion=${data.motion?.ms ?? '-'}ms/${data.motion?.name ?? '-'} motionOk=${motionOk}`);
+      console.log(`${LABEL} ${key} path=${data.path} minText=${data.minText?.px} below28=${data.below28.length} minTarget=${data.minTarget ? `${data.minTarget.w}x${data.minTarget.h}` : '-'} below56=${data.below56.length} overlaps=${data.overlapCount} clipped=${data.clipped.length} offscreen=${data.offscreen.length} scroll=${data.scrollNeeded} keysOk=${data.keys ? data.keys.ok : '—'} keysDock=${data.keysDock} face=${face?.topic ?? '-'}/${face?.icon ?? '-'} faceOk=${faceOk} motion=${data.motion?.ms ?? '-'}ms/${data.motion?.name ?? '-'} motionOk=${motionOk}`);
       if (data.below28.length) console.log('  below28', JSON.stringify(data.below28.slice(0, 3)));
       if (data.below56.length) console.log('  below56', JSON.stringify(data.below56.slice(0, 3)));
       if (data.overlaps.length) console.log('  overlaps', JSON.stringify(data.overlaps.slice(0, 4)));

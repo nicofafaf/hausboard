@@ -120,7 +120,7 @@
 .kicker {
   margin: 0;
   color: var(--brass-soft);
-  font-size: 12px;
+  font-size: var(--ds-type-mobile-small);
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -142,7 +142,7 @@
   max-width: 64ch;
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--ds-type-mobile-body);
   line-height: 1.45;
 }
 
@@ -187,14 +187,14 @@
 
 .bigButton small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--ds-type-mobile-small);
   line-height: 1.3;
 }
 
 .startFoot {
   margin: 0;
   color: rgba(242, 239, 233, 0.5);
-  font-size: 11px;
+  font-size: var(--ds-type-mobile-small);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -231,7 +231,7 @@
 .panelStep {
   flex: 0 0 auto;
   color: var(--brass-soft);
-  font-size: 11px;
+  font-size: var(--ds-type-mobile-small);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -240,7 +240,7 @@
   max-width: 72ch;
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--ds-type-mobile-body);
   line-height: 1.45;
 }
 
@@ -284,7 +284,7 @@
 
 .mode small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--ds-type-mobile-small);
   line-height: 1.3;
 }
 
@@ -297,7 +297,7 @@
 .choiceLabel {
   margin: 0 0 6px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--ds-type-mobile-small);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -317,7 +317,7 @@
   background: rgba(7, 16, 18, 0.6);
   color: var(--muted);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--ds-type-mobile-body);
   cursor: pointer;
 }
 
@@ -352,7 +352,7 @@
   padding: 0 18px;
   border-radius: 2px;
   font: inherit;
-  font-size: 15px;
+  font-size: var(--ds-type-mobile-body);
   cursor: pointer;
   text-decoration: none;
 }
@@ -428,14 +428,14 @@
 
 .seat strong {
   overflow: hidden;
-  font-size: 14px;
+  font-size: var(--ds-type-mobile-body);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .seat small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--ds-type-mobile-small);
 }
 
 .error {
@@ -444,7 +444,7 @@
   border-left: 2px solid var(--brass);
   background: rgba(201, 162, 39, 0.08);
   color: var(--cream);
-  font-size: 13px;
+  font-size: var(--ds-type-mobile-body);
 }
 
 .roomCode {
@@ -478,7 +478,7 @@
 
 .roomPlayers span {
   overflow: hidden;
-  font-size: 13px;
+  font-size: var(--ds-type-mobile-body);
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -486,7 +486,7 @@
 
 .roomPlayers small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--ds-type-mobile-small);
   text-transform: uppercase;
 }
 
@@ -528,7 +528,7 @@
 
 .setting small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--ds-type-mobile-small);
 }
 
 .toggle {
@@ -539,7 +539,7 @@
   background: transparent;
   color: var(--cream);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--ds-type-mobile-body);
   cursor: pointer;
 }
 
@@ -551,7 +551,7 @@
 
 .settingValue {
   color: var(--brass-soft);
-  font-size: 13px;
+  font-size: var(--ds-type-mobile-body);
   text-transform: uppercase;
 }
 
@@ -608,7 +608,7 @@
   border-left: 2px solid var(--brass);
   background: rgba(7, 16, 18, 0.9);
   color: var(--cream);
-  font-size: 12px;
+  font-size: var(--ds-type-mobile-small);
   line-height: 1.3;
 }
 
@@ -625,7 +625,7 @@
   max-width: calc(100vw - 140px);
   margin: 0;
   color: rgba(242, 239, 233, 0.45);
-  font-size: 10px;
+  font-size: var(--ds-type-mobile-small);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -677,8 +677,59 @@
     font-size: 28px;
   }
 
-  .roomTag {
-    font-size: 16px;
+  .back,
+  .liveBack,
+  .roomTag,
+  .hint,
+  .chromeButton small {
+    font-size: 28px;
+    line-height: 1.2;
+  }
+
+  .back,
+  .liveBack {
+    min-height: 56px;
+    padding: 0 20px;
+  }
+
+  .quietButton,
+  .primaryButton,
+  .chip,
+  .toggle {
+    min-height: 56px;
+  }
+
+  .roomPlayers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .roomPlayers li {
+    min-height: 56px;
+    flex-wrap: wrap;
+  }
+
+  .roomPlayers span {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  .chromeButton {
+    min-width: 56px;
+    min-height: 56px;
+    width: auto;
+    height: auto;
+    padding: 4px 8px;
+  }
+
+  .seat {
+    min-height: 56px;
+  }
+
+  .seatAvatar {
+    width: 44px;
+    height: 44px;
+    font-size: 28px;
   }
 }
 
@@ -696,7 +747,7 @@
   }
 
   .lead {
-    font-size: 12px;
+    font-size: var(--ds-type-mobile-small);
   }
 
   .startGrid {
@@ -715,7 +766,7 @@
   }
 
   .bigButton small {
-    font-size: 10px;
+    font-size: var(--ds-type-mobile-small);
   }
 
   .panel {
@@ -738,11 +789,11 @@
   }
 
   .mode strong {
-    font-size: 15px;
+    font-size: var(--ds-type-mobile-body);
   }
 
   .mode small {
-    font-size: 10px;
+    font-size: var(--ds-type-mobile-small);
   }
 
   .choices {
@@ -768,7 +819,7 @@
   .primaryButton {
     min-height: 44px;
     padding: 0 11px;
-    font-size: 12px;
+    font-size: var(--ds-type-mobile-small);
   }
 
   .roomPlayers {
@@ -781,11 +832,11 @@
   }
 
   .roomPlayers span {
-    font-size: 11px;
+    font-size: var(--ds-type-mobile-small);
   }
 
   .roomPlayers small {
-    font-size: 9px;
+    font-size: var(--ds-type-mobile-small);
   }
 
   .setting {
@@ -795,7 +846,7 @@
   .toggle {
     min-width: 78px;
     min-height: 44px;
-    font-size: 12px;
+    font-size: var(--ds-type-mobile-small);
   }
 
   .chromeButton {
@@ -830,21 +881,21 @@
   }
 
   .panelStep {
-    font-size: 9px;
+    font-size: var(--ds-type-mobile-small);
   }
 
   .seatAvatar {
     width: 28px;
     height: 28px;
-    font-size: 14px;
+    font-size: var(--ds-type-mobile-body);
   }
 
   .seat strong {
-    font-size: 12px;
+    font-size: var(--ds-type-mobile-small);
   }
 
   .seat small {
-    font-size: 9px;
+    font-size: var(--ds-type-mobile-small);
   }
 
   .roomCode {

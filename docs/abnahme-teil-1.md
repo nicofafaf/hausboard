@@ -1,20 +1,22 @@
-# Abnahme Teil 1 – Design-Ausbau Wellen N–U (Runde 25, Welle U)
+# Abnahme Teil 1 – Design-Ausbau Wellen N–U (Runde 25/26)
 
 - **Datum:** 23.12.2026
 - **Gegenstand:** Design-Ausbau Teil 1, Wellen N–U (Artifact `01a2a22c-12c9-7419-9df8-4f29c75c1f89`)
-- **Code-Stand:** `c4dc1b3` (Runde 24) + Runde 25 auf Branch `freebuff/stand-2026-12-22`
+- **Code-Stand:** `c4dc1b3` (Runde 24) + Runde 25 + Runde 26 auf Branch `freebuff/stand-2026-12-22` (Runde 26 baut auf `ac3e6b8` auf)
 - **Prüfumgebung:** Produktions-Build (`.next/standalone`) auf `http://127.0.0.1:3012`, Chromium 1255 per Playwright, Handy 390 × 844, TV 1280 × 720 (TV-Checks zusätzlich 1920 × 1080), QA-Datenbestand. **Kein echtes Handy, kein echter Fernseher.**
-- **Belege:** `tmp/r25-abnahme.log` (Skripte mit Datum), `tmp/r25-after.log`, `tmp/r25-pair.log`, `screenshots/abnahme-1/`
+- **Belege:** Runde 25: `tmp/r25-abnahme.log`, `tmp/r25-after.log`, `tmp/r25-pair.log`, `screenshots/abnahme-1/` · Runde 26: `tmp/r26-abnahme.log`, `tmp/r26-screens.log`, `tmp/r26-leer.log`, `tmp/r26-sammlung-check.mjs`, `screenshots/abnahme-2/
 
-## Urteil
+## Urteil (Stand Runde 26)
 
-**Nicht fertig.**
+**Im Code fertig; offen ist nur die Prüfung an echten Geräten.**
 
-Der Code-Stand ist stabil, alle automatischen Prüfungen sind grün und die im Code lösbaren Befunde sind behoben. Für „fertig“ fehlen aber drei Dinge, die nicht schöngeredet werden:
+Runde 26 hat die drei im Code lösbaren Befunde aus Runde 25 behoben und neu belegt:
 
-1. **TV-Sammlung (`/tv/essen/sammlung`):** Gerichtnamen werden nach zwei Zeilen abgeschnitten. Die Datenbank hat 2742 Gerichte mit durchschnittlich 45,1 und bis zu 85 Zeichen; ins 7×3-Raster bei 28 px passen nur rund 18 Zeichen pro Karte. Die Aussage aus Runde 24, dort stehe der volle Name, stimmt nicht. Das ist ohne Umbau des Rasters (weniger Karten pro Seite) nicht lösbar und bleibt offen.
-2. **Nicht alle Flächen sind im Standardlauf sichtbar:** Bestimmte Dialoge, Pack- und Spielschirme (u. a. `packs.css`, `dishsheet.css`, `quickTask.css`, `world-diorama.css`, `familieparty*`, `securityGate.css`) enthalten weiter kleine CSS-Schriftwerte (< 14/16 px). Ob sie im geöffneten Zustand sichtbar werden, ist nicht für alle geprüft.
-3. **Echte Geräte fehlen:** Lesbarkeit aus drei Metern, Wischen und Dock am echten TV, Notch/Safe-Area und Daumenbedienung am echten Handy sowie echtes Funk-Offline sind nur im Browser emuliert, nicht am Gerät geprüft (Prüfliste unten).
+1. **TV-Sammlung (`/tv/essen/sammlung`):** 4×2-Raster mit 8 Karten je Seite, 343 Seiten für 2742 Gerichte, Name vollständig bei 28 px, Stufe und Zeit darunter, Blättern über `?seite=` und ↑↓/PageUp/PageDown, kein Abschneiden, kein Scrollen.
+2. **Verborgene Dialog- und Spielschirme:** rohe kleine Schriftwerte in `packs.css`, `dishsheet.css`, `quickTask.css`, `world-diorama.css` und `familieparty*` sind durch Tokens ersetzt; die Schirme wurden mit Playwright geöffnet und gemessen.
+3. **Abdeckung und Leerzustände:** `tv-welle-i-check.mjs` prüft alle 19 Bühnen (21 Fälle inkl. 5 neuer Bühnenfälle, × 2 Auflösungen = 42 Fälle). Die fünf Leerzustände sind über die isolierte QA-Datenbank `hausboard_leer` erreichbar und im Browser belegt.
+
+**Offen bleibt nur die Prüfung an echten Geräten** (echter TV aus 3 m, echtes Handy mit Notch/Safe-Area, echtes Funk-Offline); siehe Prüfliste unten.
 
 ## Stand je Welle N–U (je ein Satz)
 
@@ -184,7 +186,7 @@ Quelle: `tmp/r25-after.log`, `tmp/r25-pair.log`, `tmp/r25-gate-after.log`; Bilde
 | `/tv/essen` | OK |
 | `/tv/essen/alltag` | Befund behoben: Gerichtname in Karte und Überschrift vollständig, Unterlängen frei |
 | `/tv/essen/duell` | OK |
-| `/tv/essen/sammlung` | Befund teilweise behoben: Unterlängen und Seitenwechsel korrigiert; lange Namen bleiben gekürzt (offen) |
+| `/tv/essen/sammlung` | Befund behoben (Runde 26): 4×2-Raster, 8 Karten je Seite, vollständige Namen bei 28 px, Stufe/Zeit darunter, 343 Seiten, kein Abschneiden, kein Scrollen |
 | `/tv/zug` | OK |
 | `/tv/kisten` | OK |
 | `/tv/chronik` | OK |
@@ -197,15 +199,63 @@ Quelle: `tmp/r25-after.log`, `tmp/r25-pair.log`, `tmp/r25-gate-after.log`; Bilde
 | `/tv/familieparty` | OK |
 | `/tv/pack` | OK (Weiterleitung → `/tv/essen`) |
 
-## Offene Punkte
+## Runde 26 – Nachtrag 23.12.2026
 
-1. **`/tv/essen/sammlung` – lange Gerichtnamen bleiben nach zwei Zeilen gekürzt.** Im 7×3-Raster mit 28 px sind etwa 18 Zeichen pro Karte lesbar; 2742 Gerichte haben im Schnitt 45,1 Zeichen (maximal 85, z. B. „Koshari aus Reis, Linsen, kleinen Nudeln, Kichererbsen, Tomatensauce und Röstzwiebeln“). Die Karten zeigen deshalb weiter Ellipsen wie „Adas Polo – Rei…“; `design-pq-check` meldet dort 8 abgeschnittene Textboxen als Hinweis (vorher 36, nach der Korrektur der Stufe/Zeit). Ein vollständiger Name braucht eine andere Aufteilung (z. B. 4 Spalten × 2 Reihen mit 8 Karten je Seite). Das ist eine Designentscheidung, keine Runde-25-Korrektur. Die Seitenanzeige und das Blättern sind jetzt korrekt.
-2. **Sehr lange Namen in `/tv/essen/alltag` und `/essen/kisten/alltag`:** Die Wort-Hartkürzung ist entfernt; Namen über 46 Zeichen (TV-Karte) bzw. 60 Zeichen (TV-Überschrift) werden an der Wortgrenze mit Ellipsis gekürzt. Auf dem Handy sind zwei Zeilen fest; sehr lange Namen bleiben dort gekürzt. Vollständige Namen für alle 2742 Gerichte sind mit dem bestehenden Kartenlayout nicht möglich.
-3. **Kleine CSS-Schriftwerte in versteckten Modulen:** `app/packs/packs.css`, `app/essen/sammlung/kochbuch.css` (DishSheet), `components/*quickTask*`, `components/welt/world-diorama.css` und `familieparty*` enthalten weiter rohe px/rem-Werte unter 14/16 px. Am Handy zieht `components/shell/TextFloor.tsx` jedes Element mit Text unter 16 px nach dem Laden auf 16 px; die Standardläufe messen auf allen 61/19 Seiten 16 px bzw. 28 px. Geöffnete Dialoge/Spielschirme (Pack-Reiß-Overlay, DishSheet, QuickTask, FamilieParty-Spielschirme) wurden nicht flächendeckend durchgeklickt; das muss am Gerät bzw. in einer eigenen Spielrunde geprüft werden. (`securityGate.css` ist in Runde 25 bereinigt.)
-4. **Abdeckungslücke im bestehenden TV-Skript:** `scripts/tv-welle-i-check.mjs` prüft 32 Fälle = 16 Bühnen × 2 Auflösungen. Nicht enthalten sind `/tv/essen/alltag`, `/tv/essen/duell`, `/tv/essen/sammlung`, `/tv/rueckblick`, `/tv/familieparty` sowie die Weiterleitungen; diese fünf hat diese Abnahme mit `design-pq-check` (19/19) und eigenen Messungen/Screenshots geprüft. Eine Erweiterung des Skripts auf alle 19 Bühnen steht aus.
-5. **Kontrast-Hinweise:** `tv-welle-i-check` meldet weiter `lowContrast kkv__draw` in den Kisten; das ist ein Fehlalarm durch einen Gradient-Hintergrund (Text `#0b0d10` auf Messing). In der TV-Sammlung hat die Fußzeile `rgba(242,239,233,0.48)` auf `#0b0d10` etwa 4,47:1; bei 28 px greift die Großtext-Schwelle 3:1, sie ist trotzdem bewusst als Hinweis notiert.
-6. **Echte Leerzustände im QA-Bestand nicht erreichbar:** `/heute` (keine Aufgaben), `/muell` (keine Termine), `/meine` (nichts offen), `/kalender` (Gast ohne Einträge) und `/woche` (leere Gruppe) sind im QA-Bestand nicht oder nur als Gast erreichbar. Texte und Aktionen sind im Code ergänzt; die echte Anzeige mit leeren Daten ist am Gerät/datenleer zu prüfen.
-7. **Design-Bibel:** Der Satz aus Runde 24 „TV-Sammlung zeigt den vollen Namen mit festem Umbruch auf zwei Zeilen“ war nicht korrekt und ist in der Runde-25-Ergänzung klargestellt.
+### Änderungen
+
+1. **TV-Sammlung `/tv/essen/sammlung`:** `TV_COLLECTION_PAGE_SIZE = 8` (vorher 21), `components/essen/collection.css` auf 4×2-Raster umgebaut, Karte kompakter, Name ohne Clamp/Ellipsis (28 px, `overflow-wrap: break-word`, `hyphens: auto`), Stufe und Zeit als eigene Zeile mit 10-px-Abstand in `.samtv__meta`; `TvCollection.tsx` zeigt Stufe+Zeit darunter; `lib/wochenpack/collection.test.ts` sichert 8 Karten, 343 Seiten und die letzte Seite mit 6 Karten. Blättern bleibt über `?seite=` und ↑↓/PageUp/PageDown; Fußzeile „Seite x / y · N Gerichte“.
+2. **Lange Namen `/tv/essen/alltag` und `/essen/kisten/alltag`:** `shortenDishName`-Aufrufe aus `DishCard.tsx`, `WeekPackTv.tsx` und `PackReel.tsx` entfernt; `.dishcard__name`, `.ktv__cardinfo h1`, `.ktv__fancard strong` und `.reel__name` ohne Clamp/Ellipsis. TV-Karte 430×540 (bei ≤ 740 px Höhe 400×500), Name 34 px, Überschrift 44 px; Fächer 7 Spalten; Handykarte „Spaghettieis-Dessert im Glas“ ohne Abschneiden.
+3. **Verborgene Dialog-/Spielschirme:** 170 rohe kleine Schriftwerte in `app/packs/packs.css`, `components/packs/dishsheet.css`, `components/haushalt/quickTask.css`, `components/welt/world-diorama.css`, `app/familieparty.css`, `components/familieparty/**/*.css` durch Tokens (`--ds-type-mobile-*`/`--ds-type-tv-*`) ersetzt; QuickTask-Checkbox 44×44 px; FamilieParty-TV-Lobby (`.fp-stage`-Overrides) und Weltkarte-TV auf 28 px/56 px. `lib/design/smallFont.test.ts` prüft die genannten Dateien auf rohe Werte < 16 px (inkl. `clamp()`-Untergrenzen); die einzige Ausnahme ist der Alt-Text-Trick `font-size: 0` in `FamiliePartyMainMenu.module.css`.
+4. **TV-Prüfskript:** `scripts/tv-welle-i-check.mjs` um die fünf fehlenden Bühnen `/tv/essen/alltag`, `/tv/essen/duell`, `/tv/essen/sammlung`, `/tv/rueckblick`, `/tv/familieparty` erweitert. Weiterleitungen `/tv/pack` → `/tv/essen` und `/tv/erinnerung` → `/tv?ambient=1` (außerhalb des Erinnerungsfensters) werden als Fälle geführt. Insgesamt 21 Bühnenfälle × 2 Auflösungen = 42 Fälle; die Tastenleisten-Regel ist nur gelockert, wenn die Bühne keine `.tvkeys` hat.
+5. **QA-Leerstand:** neues Skript `scripts/qa-leerstand.mjs`. Es prüft, dass `DATABASE_URL` auf `127.0.0.1`/`localhost` zeigt, legt nur die isolierte Datenbank `hausboard_leer` an (kein Eingriff in QA- oder Prod-Daten), spielt das Schema per `prisma db push` ein, legt Nico (ADMIN) und Freund (FRIEND) plus Sitzungen an, setzt einen frischen Müll-Abgleich und leert Partytemine/Aufgaben. Storage-States: `tmp/qa-leer-admin.json`, `tmp/qa-leer-freund.json`.
+
+### Messwerte Runde 26
+
+Alle Läufe vom 23.12.2026, Protokoll in `tmp/r26-abnahme.log`.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/design-t-check.mjs` | **bestanden:** Handy 61/61 Seiten OK · 244/244 Zustände · TV 19/19 Bühnen OK · 76/76 Zustände · Fehler 0 (Exit 0) | `tmp/r26-abnahme.log` |
+| `scripts/design-rs-check.mjs` | **bestanden:** Handy 61/61 OK · TV 19/19 OK · Fehler 0 (Exit 0) | `tmp/r26-abnahme.log`, `tmp/r26-design-rs.log` |
+| `scripts/design-pq-check.mjs` | **bestanden:** Konsolenseiten 56/56 OK · TV-Flächen 19/19 OK (davon `/tv/essen/sammlung` jetzt `clipped=0`, `unter28=0`, `überlappung=0`) · 40 Symbole/120 SVGs OK · Bewegung/TV-Wechsel OK (Exit 0) | `tmp/r26-abnahme.log`, `tmp/r26-design-pq.json` |
+| `scripts/tv-welle-i-check.mjs` | **bestanden:** `DONE abnahme cases 42 errors 0 failures 0` (Exit 0); 19 Bühnen + 2 Weiterleitungen × 2 Auflösungen, Touch-Pause und Reduced-Motion OK; Hinweis `lowContrast kkv__draw` = Fehlalarm, `samtv__stage` 4,32:1 bei 28 px (Großtext-Schwelle 3:1) | `tmp/r26-abnahme.log`, `tmp/r26-tv-welle-i.json` |
+| `npm run assets:check` | **bestanden:** 28 volle Assets + 28 LOD, Maße und Dreiecke OK (Exit 0) | `tmp/r26-abnahme.log` |
+| `npx tsc --noEmit` | **bestanden:** Exit 0, keine Fehler | `tmp/r26-abnahme.log` |
+| `npm run build` | **bestanden:** Exit 0, „Compiled successfully“, Typprüfung OK (Log `tmp/r26-build-final.log`) | `tmp/r26-build-final.log` |
+| `npm test` | **bestanden:** 251 Testdateien, 1732 Tests, alle grün (Exit 0) | `tmp/r26-abnahme.log` |
+
+### Eigene Messungen Runde 26 (Playwright)
+
+Quelle: `tmp/r26-screens.log`, `tmp/r26-sammlung-check.mjs`, `tmp/r26-alltagprobe.mjs`, `tmp/r26-leer.log`; Bilder in `screenshots/abnahme-2/`.
+
+- **TV-Sammlung `/tv/essen/sammlung`:** bei 1280×720 und 1920×1080 je Seite **8 Karten**, 0 Kartenüberläufe, kein horizontales/vertikales Scrollen (`scrollX=false`, `scrollY=false`); Seite 1 zeigt „Seite 1 / 343 · 8 Gerichte“, Seite 145 „Seite 145 / 343 · 8 Gerichte“; längster Name (85 Zeichen, „Koshari aus Reis, Linsen, kleinen Nudeln, Kichererbsen, Tomatensauce und Röstzwiebeln“) vollständig in der Karte; Stufe/Zeit mit 10 px Abstand („Alltag 35 Min.“); ↑↓ blättert (`?seite=2`), ← wechselt Filter (`?stufe=gold`).
+- **TV-Alltag `/tv/essen/alltag`:** DOM-Injektion mit 46, 60 und 85 Zeichen auf 1280×720: Name/Überschrift vollständig innerhalb der Karte bzw. des Info-Bereichs, kein Scrollen, 85-Zeichen-Überschrift bis y=645 bei 720 px Höhe. Kein Ellipsis mehr in Karte oder Überschrift.
+- **Handy `/essen/kisten/alltag`:** 390×844, Name „Spaghettieis-Dessert im Glas“ 28,86 px, kein Abschneiden, Karte 358×417 px.
+- **Dialoge/Schirme (390×844):** `.dishsheet` auf `/packs` (nach „Sieben Karten ansehen“ + RevealBand) und `/essen/sammlung` (Kochbuch): min 16 px, 0 unter 16 px, 0 unter 44 px Zielen, 3 Ziele, 0 geclippt, kein Scrollen. QuickTask auf `/heute` (`.quick__box`): min 16 px, 0 unter 16 px, 9 Ziele alle ≥ 44 px, 0 geclippt. `/weltkarte?view=handy`: min 16 px, 0 unter 16 px, 26 Ziele ≥ 44 px, 0 geclippt (Seite scrollt absichtlich). `/familieparty` (Menü), `/familieparty/spiel` (Modus, Charaktere, Lobby mit Code): min 16 px, 0 unten, 10/17/5 Ziele ≥ 44 px, 0 geclippt, kein Scrollen.
+- **TV-Flächen:** `/weltkarte` (1280×720): min 28 px, 0 unter 28 px, 0 unter 56 px Zielen, 26 Ziele; `.worldmap__stage` meldet Overflow, das ist die absichtlich beschnittene Kartenfläche (kein UI-Text), die Seite scrollt (keine dedizierte TV-Bühne). `/familieparty/spiel/tv?code=…`: min 28 px, 0 unter 28 px, 0 unter 56 px Zielen, 4 Ziele, 0 geclippt, kein Scrollen.
+- **Screenshots angesehen:** TV-Sammlung Seite 1 und Seite 145, TV-Alltag 85 Zeichen, Handy Kisten-Alltag, Dialog Packs, QuickTask, Weltkarte TV, FamilieParty-TV-Lobby, Leerzustände `/heute`, `/muell`, `/meine`, `/woche`.
+
+### QA-Leerzustände (isolierte Datenbank `hausboard_leer`)
+
+Aufruf: `DATABASE_URL='…/hausboard?schema=public' SESSION_SECRET='…' node scripts/qa-leerstand.mjs`; Server auf Port 3013 mit `DATABASE_URL=…/hausboard_leer?schema=public`.
+
+| Seite | Konto | Erwarteter Text | Belegt |
+| --- | --- | --- | --- |
+| `/heute` | Nico (ADMIN) | „Für heute ist nichts offen.“ + „Meine Aufgaben ansehen“ (48 px) | ja, `leer-heute.png` |
+| `/muell` | Nico (ADMIN) | „Noch keine Mülltermine.“ + „Termine eintragen“ (48 px) | ja, `leer-muell.png` |
+| `/meine` | Nico (ADMIN) | „Nichts offen.“ + „Zur Woche“ (48 px) | ja, `leer-meine.png` |
+| `/woche` | Nico (ADMIN) | „Keine Aufgaben in dieser Gruppe.“ | ja, `leer-woche.png` |
+| `/kalender` | Freund (FRIEND, ohne Haushaltsrechte) | „Keine Einträge.“ | ja, `leer-kalender.png` |
+
+Hinweis: Ein GUEST-Konto wird von der Shell auf `/bereich/spiele` umgeleitet und sieht `/kalender` nicht; deshalb nutzt der QA-Leerstand ein FRIEND-Konto. Die normale QA-Datenbank (`hausboard`) und Produktionsdaten bleiben unverändert.
+
+## Offene Punkte (Stand Runde 26)
+
+Innerhalb der Reichweite liegen keine offenen Punkte mehr. Offen bleibt nur, was in dieser Umgebung nicht prüfbar ist:
+
+1. **Echter Fernseher (1280 × 720, 3 m Abstand, echte Fernbedienung/Gesten):** Lesbarkeit aus 3 m (mindestens 28 px), kein Scrollen, Wischen/Dock, Pause bei Berührung, 380-ms-Übergang, Sichtprüfung der Farben/Unterlängen auf dem echten Panel, Netzausfall bei `/tv/koppeln`.
+2. **Echtes Handy (390 × 844, Notch/Safe-Area, Daumen):** Safe-Area unten (BottomNav, fester `pageaction`, `/tag`-Knopf), Flugmodus/Netz weg auf `/heute`, echte Touch-Ziele und Lesbarkeit am Gerät.
+3. **Kontrast-Hinweis `lowContrast kkv__draw`:** weiterhin ein Fehlalarm durch den Verlaufshintergrund (Text `#0b0d10` auf Messing); kein offener Punkt.
 
 ## Prüfliste für echtes TV und echtes Handy
 
@@ -231,3 +281,12 @@ Quelle: `tmp/r25-after.log`, `tmp/r25-pair.log`, `tmp/r25-gate-after.log`; Bilde
 - Bereichsübersichten: `uebersicht-heute.png`, `uebersicht-woche.png`, `uebersicht-einkauf-muell.png`, `uebersicht-haus.png`, `uebersicht-essen.png`, `uebersicht-spiele.png`, `uebersicht-mehr.png`, `uebersicht-tv.png`.
 - Vorher/Nachher je behobener Stelle: `vorher-*.png` / `nachher-*.png` für Tag, Essen-Duell, Essen-Kisten, Essen-Sammlung, Essen-Kisten-Alltag, Spiele-Solo, Müll, Verlauf, Wo-liegt-was, Sicherheits-Gate, Zurücksetzen, Offline, TV-Essen-Alltag, TV-Essen-Sammlung, TV-Koppeln; zusätzlich `nachher-tv-essen-sammlung-seite2.png`, `nachher-tv-offline.png`, `nachher-fernbedienung-falscher-code.png`.
 - Die Nachher-Bilder wurden angesehen; die Übersichten zeigen den Stand nach Runde 25.
+
+## Belege in `screenshots/abnahme-2/` (Runde 26)
+
+- TV-Sammlung: `r26-tv-sammlung-1280-p1.png`, `r26-tv-sammlung-1280-seite145.png`, `r26-tv-sammlung-1920-seite145.png`.
+- TV-Alltag / Handy Kisten-Alltag: `r26-tv-alltag.png`, `r26-tv-alltag-46.png`, `r26-tv-alltag-60.png`, `r26-tv-alltag-85.png`, `r26-handy-kisten-alltag.png`.
+- Verborgene Schirme: `r26-dialog-packs.png`, `r26-dialog-kochbuch.png`, `r26-quicktask.png`, `r26-weltkarte-tv.png`, `r26-weltkarte-handy.png`, `r26-familieparty-menu.png`, `r26-familieparty-spiel.png`, `r26-familieparty-charaktere.png`, `r26-familieparty-lobby.png`, `r26-familieparty-tv-lobby.png`.
+- Leerzustände: `leer-heute.png`, `leer-muell.png`, `leer-meine.png`, `leer-woche.png`, `leer-kalender.png`.
+- Die Bilder wurden angesehen; die Leerzustände wurden nach dem Scrollen zur Meldung aufgenommen.
+

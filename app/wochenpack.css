@@ -620,17 +620,20 @@
 }
 
 .reel__name {
-  display: -webkit-box;
-  overflow: hidden;
-  overflow-wrap: normal;
+  display: block;
+  overflow: visible;
+  overflow-wrap: break-word;
   word-break: normal;
-  hyphens: manual;
+  hyphens: auto;
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   font-size: 16px;
   font-weight: 600;
-  line-height: 1.02;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  line-height: 1.05;
+}
+
+.reel--tv .reel__cell {
+  gap: 4px;
+  padding: 12px 10px 10px;
 }
 
 .reel__time {
@@ -757,18 +760,21 @@
 
 .dishcard {
   position: relative;
-  width: min(100%, 320px);
-  height: min(45dvh, 390px);
+  width: min(100%, 340px);
+  height: auto;
   perspective: 1200px;
 }
 
 .dishcard--tv {
-  width: 390px;
-  height: 500px;
+  width: 430px;
+  height: 540px;
 }
 
+/* Beide Seiten liegen in derselben Rasterzelle. So wächst die Handykarte mit
+ * einem langen Gerichtnamen, statt ihn abzuschneiden. */
 .dishcard__inner {
   position: relative;
+  display: grid;
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
@@ -780,8 +786,8 @@
 }
 
 .dishcard__face {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  grid-area: 1 / 1;
   overflow: hidden;
   border-radius: 10px;
   backface-visibility: hidden;
@@ -830,6 +836,7 @@
 .dishcard__front {
   display: flex;
   flex-direction: column;
+  min-height: min(45dvh, 390px);
   padding: 20px 20px 18px;
   border: 1px solid color-mix(in srgb, var(--stage) 62%, #c9a227 25%);
   background:
@@ -878,8 +885,8 @@
 }
 
 .dishcard__name {
-  display: -webkit-box;
-  overflow: hidden;
+  display: block;
+  overflow: visible;
   margin: 14px 0 10px;
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   font-size: clamp(25px, 7.4vw, 31px);
@@ -887,8 +894,8 @@
   line-height: 1.12;
   letter-spacing: -0.025em;
   overflow-wrap: break-word;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  word-break: normal;
+  hyphens: auto;
 }
 
 .dishcard__meta {
@@ -933,11 +940,12 @@
 }
 
 .dishcard--tv {
-  height: 470px;
+  height: 540px;
 }
 
 .dishcard--tv .dishcard__front {
-  padding: 26px;
+  min-height: 0;
+  padding: 24px;
 }
 
 .dishcard--tv .dishcard__stage b,
@@ -947,12 +955,11 @@
 
 .dishcard--tv .dishcard__name {
   margin: 8px 0 4px;
-  font-size: 42px;
-  line-height: 1.12;
-  overflow-wrap: normal;
+  font-size: 34px;
+  line-height: 1.08;
+  overflow-wrap: break-word;
   word-break: normal;
-  hyphens: manual;
-  -webkit-line-clamp: 3;
+  hyphens: auto;
 }
 
 .dishcard--tv .dishcard__meta {
@@ -1103,16 +1110,16 @@
 }
 
 .fan__name {
-  display: -webkit-box;
-  overflow: hidden;
+  display: block;
+  overflow: visible;
   margin-top: 3px;
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.02;
   overflow-wrap: break-word;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  word-break: normal;
+  hyphens: auto;
 }
 
 .fan__time {
@@ -1460,19 +1467,17 @@ body:has(.ktv) .footer {
 }
 
 .ktv__cardinfo h1 {
-  display: -webkit-box;
-  overflow: hidden;
-  margin: 4px 0 12px;
+  display: block;
+  overflow: visible;
+  margin: 4px 0 10px;
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  font-size: 52px;
+  font-size: 44px;
   font-weight: 600;
-  line-height: 1.14;
+  line-height: 1.1;
   letter-spacing: -0.03em;
-  overflow-wrap: normal;
+  overflow-wrap: break-word;
   word-break: normal;
-  hyphens: manual;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  hyphens: auto;
 }
 
 .ktv__meta,
@@ -1549,16 +1554,17 @@ body:has(.ktv) .footer {
 
 .ktv__fan {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .ktv__fancard {
   display: flex;
   min-height: 176px;
+  min-width: 0;
   flex-direction: column;
-  gap: 6px;
-  padding: 16px 12px;
+  gap: 4px;
+  padding: 10px 6px;
   border: 1px solid color-mix(in srgb, var(--stage) 52%, #c9a227 24%);
   border-top: 4px solid var(--stage);
   border-radius: 8px;
@@ -1583,23 +1589,23 @@ body:has(.ktv) .footer {
   font-size: 28px;
   font-style: normal;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  line-height: 1.02;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
+  overflow-wrap: break-word;
 }
 
 .ktv__fancard strong {
-  display: -webkit-box;
-  overflow: hidden;
+  display: block;
+  overflow: visible;
   margin-top: 4px;
   font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   font-size: 28px;
   font-weight: 600;
   line-height: 1.02;
-  overflow-wrap: normal;
+  overflow-wrap: break-word;
   word-break: normal;
-  hyphens: manual;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  hyphens: auto;
 }
 
 .ktv__fancard small {
@@ -1661,8 +1667,8 @@ body:has(.ktv) .footer {
   }
 
   .dishcard--tv {
-    width: 350px;
-    height: 430px;
+    width: 400px;
+    height: 500px;
   }
 }
 
@@ -1998,7 +2004,6 @@ body:has(.ktv) .footer {
 
   .fan__name {
     margin-top: 2px;
-    -webkit-line-clamp: 2;
   }
 
   .fan__time {

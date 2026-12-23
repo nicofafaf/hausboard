@@ -259,7 +259,7 @@
 
 .photo figcaption {
   color: #9aa3ad;
-  font-size: 11px;
+  font-size: var(--ds-type-mobile-small);
 }
 
 .cells {
@@ -321,7 +321,7 @@
   border-top: 1px solid rgba(242, 239, 233, 0.12);
   padding-top: 7px;
   color: #9aa3ad;
-  font-size: 14px;
+  font-size: var(--ds-type-mobile-body);
 }
 
 .tvPlayers strong {

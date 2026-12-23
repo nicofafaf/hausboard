@@ -91,11 +91,13 @@ export default function TvCollection({ view }: { view: CollectionView }) {
               className={`samtv__card${card.seen ? " is-seen" : " is-unseen"}`}
               style={{ "--stage": stage.color } as React.CSSProperties}
             >
-              <span className="samtv__stage">{stage.word}</span>
               <strong className="samtv__name">{card.name}</strong>
-              <span className="samtv__time">
-                {card.timeMinutes === null ? "Zeit offen" : `${card.timeMinutes} Min.`}
-              </span>
+              <div className="samtv__meta">
+                <span className="samtv__stage">{stage.word}</span>
+                <span className="samtv__time">
+                  {card.timeMinutes === null ? "Zeit offen" : `${card.timeMinutes} Min.`}
+                </span>
+              </div>
             </Karte>
           );
         })}

@@ -772,7 +772,7 @@
   .scene { min-height: min(66vh, 560px); padding: 8px 14px 6px; }
   .title { font-size: 26px; }
   .clock { font-size: 36px; }
-  .kicker { font-size: 14px; }
+  .kicker { font-size: var(--ds-type-mobile-body); }
   .pegel strong { font-size: 36px; }
   .pegel small { font-size: 24px; }
   .name { font-size: 26px; }

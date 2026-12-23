@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { STAGE_BY_ID } from "@/lib/wochenpack/stages";
-import { shortenDishName } from "@/lib/wochenpack/format";
 import type { WeekPackCardView } from "@/lib/wochenpack/store";
 
 function timeLabel(minutes: number | null): string {
@@ -57,9 +56,7 @@ export default function DishCard({
             <span className="dishcard__rule" />
             <b>{stage.word}</b>
           </div>
-          <h2 className="dishcard__name">
-            {variant === "tv" ? shortenDishName(card.recipe.name, 46) : card.recipe.name}
-          </h2>
+          <h2 className="dishcard__name">{card.recipe.name}</h2>
           <p className="dishcard__meta">
             <span>{timeLabel(card.recipe.timeMinutes)}</span>
             <span>

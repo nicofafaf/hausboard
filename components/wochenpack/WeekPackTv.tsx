@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { weekdayShort } from "@/lib/date";
 import { weekDates } from "@/lib/wochenpack/recipes";
-import { shortenDishName } from "@/lib/wochenpack/format";
 import { lockWeekPackAction } from "@/lib/wochenpack/actions";
 import {
   BOXES,
@@ -278,7 +277,7 @@ export default function WeekPackTv({
             <DishCard key={card.id} card={card} peopleCount={peopleCount} variant="tv" />
             <div className="ktv__cardinfo">
               <p className="ktv__eyebrow">{STAGE_BY_ID[card.stage].word}</p>
-              <h1>{shortenDishName(card.recipe.name, 60)}</h1>
+              <h1>{card.recipe.name}</h1>
               <p className="ktv__meta">
                 {card.recipe.timeMinutes ? `${card.recipe.timeMinutes} Minuten` : "Zeit offen"}
                 {" · "}
@@ -351,7 +350,7 @@ export default function WeekPackTv({
                   >
                     <span>{weekdayShort(dates[entry.dayIndex])}</span>
                     <em>{stage.word}</em>
-                    <strong>{shortenDishName(entry.recipe.name, 36, 12)}</strong>
+                    <strong>{entry.recipe.name}</strong>
                     <small>{entry.recipe.timeMinutes ? `${entry.recipe.timeMinutes} Min.` : "—"}</small>
                   </button>
                 );

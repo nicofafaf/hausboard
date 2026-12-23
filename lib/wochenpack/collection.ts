@@ -3,7 +3,7 @@ import { prisma } from "../db";
 import { classifyStage, STAGE_ORDER, type StageId } from "./stages";
 
 export const COLLECTION_PAGE_SIZE = 36;
-export const TV_COLLECTION_PAGE_SIZE = 21;
+export const TV_COLLECTION_PAGE_SIZE = 8;
 
 export type CollectionStageFilter = StageId | "alle";
 

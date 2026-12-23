@@ -32,7 +32,7 @@
   display: inline-flex;
   align-items: center;
   color: #f2efe9;
-  font-size: 15px;
+  font-size: var(--ds-type-mobile-body);
   text-decoration: none;
 }
 
@@ -54,7 +54,7 @@
 .quick__label {
   margin: 0;
   color: rgba(242, 239, 233, 0.55);
-  font-size: 12px;
+  font-size: var(--ds-type-mobile-small);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -89,7 +89,7 @@
   background: rgba(242, 239, 233, 0.05);
   color: #f2efe9;
   font: inherit;
-  font-size: 15px;
+  font-size: var(--ds-type-mobile-body);
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
@@ -102,7 +102,7 @@
   background: none;
   color: rgba(242, 239, 233, 0.55);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--ds-type-mobile-body);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -125,7 +125,7 @@
 
 .quick__field > span {
   color: rgba(242, 239, 233, 0.66);
-  font-size: 13px;
+  font-size: var(--ds-type-mobile-body);
 }
 
 .quick__field input,
@@ -148,12 +148,13 @@
   gap: 9px;
   min-height: 44px;
   color: rgba(242, 239, 233, 0.75);
-  font-size: 14px;
+  font-size: var(--ds-type-mobile-body);
 }
 
 .quick__save input {
-  width: 22px;
-  height: 22px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   accent-color: #c9a227;
 }
 
@@ -172,7 +173,7 @@
   background: none;
   color: #f2efe9;
   font: inherit;
-  font-size: 15px;
+  font-size: var(--ds-type-mobile-body);
   cursor: pointer;
 }
 

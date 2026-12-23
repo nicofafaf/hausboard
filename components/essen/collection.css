@@ -1,4 +1,4 @@
-/* Sammlung am TV: 7 × 3, kein Scrollen, Stufe als feine Linie. */
+/* Sammlung am TV: 4 × 2, kein Scrollen, Stufe als feine Linie. */
 body:has(.samtv) {
   overflow: hidden;
 }
@@ -15,14 +15,19 @@ body:has(.samtv) .footer {
   display: none;
 }
 
+.samtv.tvframe {
+  padding: 12px 28px 10px !important;
+  gap: 6px !important;
+}
+
 .samtv {
   position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   height: 100dvh;
-  padding: 16px 24px 12px;
+  padding: 10px 20px 8px;
   overflow: hidden;
   background:
     radial-gradient(70% 44% at 50% 0%, rgba(201, 162, 39, 0.09), transparent 70%),
@@ -34,14 +39,15 @@ body:has(.samtv) .footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  min-height: 50px;
+  gap: 4px 10px;
+  min-height: 0;
 }
 
 .samtv__brand {
-  display: grid;
-  gap: 0;
-  min-width: 190px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
 }
 
 .samtv__brand > span {
@@ -51,11 +57,14 @@ body:has(.samtv) .footer {
   font-family: var(--font-head);
   font-size: 34px;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .samtv__brand > small {
   font-size: 28px;
-  color: rgba(242, 239, 233, 0.55);
+  line-height: 1;
+  color: #9aa3ad;
+  white-space: nowrap;
 }
 
 .samtv__filters {
@@ -63,7 +72,7 @@ body:has(.samtv) .footer {
   flex: 1 0 100%;
   order: 3;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -73,10 +82,10 @@ body:has(.samtv) .footer {
   gap: 6px;
   flex: 0 0 auto;
   min-height: 56px;
-  padding: 0 7px;
+  padding: 0 8px;
   border: 1px solid rgba(242, 239, 233, 0.12);
   border-radius: 999px;
-  color: rgba(242, 239, 233, 0.62);
+  color: rgba(242, 239, 233, 0.72);
   font-size: 28px;
   line-height: 1;
   white-space: nowrap;
@@ -105,23 +114,29 @@ body:has(.samtv) .footer {
   display: inline-flex;
   order: 2;
   align-items: center;
-  margin-left: 0;
-  padding: 0 10px;
+  margin-left: auto;
+  padding: 0 12px;
   border: 1px solid rgba(242, 239, 233, 0.14);
   border-radius: 999px;
   color: #f2efe9;
   font-size: 28px;
+  line-height: 1;
   text-decoration: none;
   white-space: nowrap;
 }
 
 .samtv__grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   flex: 1;
   min-height: 0;
+}
+
+.tvframe.samtv .samtv__grid .samtv__card {
+  padding: 8px 12px 8px !important;
+  gap: 0 !important;
 }
 
 .samtv__card {
@@ -130,12 +145,12 @@ body:has(.samtv) .footer {
   gap: 0;
   min-width: 0;
   min-height: 0;
-  padding: 4px 6px;
+  padding: 8px 12px 8px;
   border: 1px solid rgba(242, 239, 233, 0.12);
   border-top: 4px solid var(--stage, #c9a227);
   border-radius: 12px;
   background: #12161c;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .samtv__card.is-unseen {
@@ -145,10 +160,19 @@ body:has(.samtv) .footer {
   background: rgba(20, 24, 29, 0.48);
 }
 
+.samtv__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-top: 4px;
+  min-width: 0;
+}
+
 .samtv__stage {
   flex: 0 0 auto;
   font-size: 28px;
-  line-height: 1.12;
+  line-height: 1.05;
   letter-spacing: 0.02em;
   color: var(--stage, #c9a227);
   white-space: nowrap;
@@ -157,45 +181,36 @@ body:has(.samtv) .footer {
 }
 
 .samtv__card.is-unseen .samtv__stage {
-  color: rgba(242, 239, 233, 0.4);
+  color: rgba(242, 239, 233, 0.62);
 }
 
-/* Feste zwei Zeilen: lange Gerichtnamen umbrechen, statt mitten im Wort zu
- * kürzen. Die Mindesthöhe hält die Karten in allen Reihen gleich hoch. */
+/* Der Gerichtname wird auf 4 × 2 groß und vollständig gezeigt: kein Clamp,
+ * kein Ellipsis. Sehr lange Namen umbrechen an der Wortgrenze. */
 .samtv__name {
-  display: -webkit-box;
-  flex: 0 0 auto;
+  display: block;
+  flex: 0 1 auto;
   min-width: 0;
-  min-height: 2.24em;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow: visible;
   overflow-wrap: break-word;
   word-break: normal;
   hyphens: auto;
   text-overflow: clip;
   font-family: var(--font-head);
   font-size: 28px;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  line-height: 1.07;
+  letter-spacing: -0.01em;
 }
 
 .samtv__card.is-unseen .samtv__name {
-  color: rgba(242, 239, 233, 0.5);
+  color: rgba(242, 239, 233, 0.62);
 }
 
 .samtv__time {
   flex: 0 0 auto;
-  margin-top: auto;
+  margin-top: 0;
   font-size: 28px;
-  line-height: 1.12;
-  color: rgba(242, 239, 233, 0.45);
-}
-
-@media (min-width: 1600px) {
-  .samtv__name {
-    -webkit-line-clamp: 2;
-  }
+  line-height: 1.05;
+  color: rgba(242, 239, 233, 0.62);
 }
 
 .samtv__foot {
@@ -203,8 +218,9 @@ body:has(.samtv) .footer {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 40px;
+  min-height: 32px;
   font-size: 28px;
-  color: rgba(242, 239, 233, 0.48);
+  line-height: 1.05;
+  color: #9aa3ad;
 }
 

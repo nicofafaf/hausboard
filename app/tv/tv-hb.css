@@ -232,7 +232,7 @@
   grid-template-rows: var(--tvf-head-h) minmax(0, 1fr) auto !important;
 }
 
-/* Sammlung am TV: Kopf wie überall, Karten bleiben 7 × 3. */
+/* Sammlung am TV: Kopf wie überall, Karten 4 × 2 (Runde 26). */
 .tvframe.samtv .samtv__head {
   display: flex;
   flex-wrap: wrap;

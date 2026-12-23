@@ -29,7 +29,7 @@
 .kicker {
   margin: 0;
   color: var(--brass);
-  font-size: 13px;
+  font-size: var(--ds-type-mobile-body);
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -83,7 +83,7 @@
   border-radius: 6px;
   background: rgba(11, 13, 16, 0.85);
   color: var(--warm);
-  font-size: 15px;
+  font-size: var(--ds-type-mobile-body);
   font-variant-numeric: tabular-nums;
 }
 
@@ -196,12 +196,12 @@
 .holdHint {
   margin: 0;
   text-align: center;
-  font-size: 14px;
+  font-size: var(--ds-type-mobile-body);
   color: rgba(242, 239, 233, 0.55);
 }
 
 .error {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--ds-type-mobile-body);
   color: #c9a227;
 }
