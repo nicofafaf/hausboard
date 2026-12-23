@@ -199,7 +199,7 @@ export default function TvUebersicht({
         <Karte as="div" className="tvu__kachel">
           <p className="tvu__kicker"><Icon name="plate" size={24} /> Essen</p>
           <p className="tvu__wert">{daten.essen?.titel ?? "Noch kein Gericht"}</p>
-          <p className="tvu__klein">{daten.essen?.hinweis ?? "Am Handy unter Essen öffnen."}</p>
+          <p className="tvu__klein">{daten.essen?.hinweis ?? "Am Handy eintragen."}</p>
         </Karte>
         <Karte as="div" className="tvu__kachel">
           <p className="tvu__kicker"><Icon name="broom" size={24} /> Haushalt</p>
@@ -218,7 +218,7 @@ export default function TvUebersicht({
         </Karte>
         <Karte as="div" className="tvu__kachel">
           <p className="tvu__kicker"><Icon name="trash" size={24} /> Müll</p>
-          <p className="tvu__wert">{daten.muell ?? "Keine Abholung geplant."}</p>
+          <p className="tvu__wert">{daten.muell ?? "Nichts geplant."}</p>
         </Karte>
         <Karte as="div" className="tvu__kachel">
           <p className="tvu__kicker"><Icon name="gamepad" size={24} /> Spiele</p>

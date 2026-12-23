@@ -131,7 +131,7 @@ export default function TvColorKeys() {
 
   return (
     <aside className="tvkeys" aria-label="Farbtasten der Fernbedienung">
-      <span className="tvkeys__lead">Farbtasten springen direkt:</span>
+      <span className="tvkeys__lead">Farbtasten:</span>
       <span className="tvkeys__list">
         {targets.map((target) => (
           <span

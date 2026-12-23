@@ -13,7 +13,7 @@ import { chromium } from "playwright";
  *   - 0 Textüberlappungen, 0 abgeschnittene Elemente, 0 Elemente außerhalb
  *   - kein Scrollen, Text >= 28 px, Ziele >= 56 px
  *   - Farbtastenleiste vollständig im Bild, nicht mit dem Dock überlappend
- *   - eigenes TvFace (SVG, 3 px Strich, Messing, Radial-Schein, Rahmenlinie)
+ *   - TvFace als reiner warmer Hintergrund: kein Wasserzeichen, kein Icon, Rahmenlinie aus
  *   - 380-ms-Überblendung, Pause bei Berührung, reduzierte Bewegung
  *
  * Aufruf (Server muss laufen, TV-Gerät ist gekoppelt):
@@ -220,7 +220,8 @@ const measure = (page) =>
         radial: bg.includes('radial-gradient'),
         frame: Boolean(frame),
         frameBorder: frame ? getComputedStyle(frame).borderTopWidth : null,
-        covers: r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight,
+        // Welle 1: Der Hintergrund füllt den Inhaltsbereich über der Fußzeile.
+        covers: r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight - 140,
         l: Math.round(r.left),
         t: Math.round(r.top),
         r: Math.round(r.right),
@@ -293,7 +294,7 @@ for (const [w, h] of [[1280, 720], [1920, 1080]]) {
       data.shot = file;
       out.cases[key] = data;
       const face = data.face;
-      const faceOk = Boolean(face && face.topic === c.face && face.icon && face.paths > 0 && face.stroke === '3px' && face.color === 'rgb(201, 162, 39)' && face.radial && face.frame && face.covers && face.iconW >= 300);
+      const faceOk = Boolean(face && face.topic === c.face && face.covers && face.radial && !face.icon && !face.frame && face.bg.includes('201, 162, 39'));
       const motionOk = Boolean(data.motion && data.motion.ms === 380 && data.motion.name !== 'none' && (data.motion.sceneMs === null || data.motion.sceneMs === 380));
       data.faceOk = faceOk;
       data.motionOk = motionOk;

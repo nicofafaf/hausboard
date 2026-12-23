@@ -287,19 +287,21 @@ Jede Welle ist einzeln lieferbar und live stellbar: Branch → Prüfungen → Me
 
 **Summe:** ca. 100–110 berührte Dateien (83 CSS, ca. 25 TSX) + 7 gelöschte/aufgelöste CSS-Dateien. Reihenfolge nach Risiko: TV zuerst (dort sitzen die gemeldeten Fehler), Basis dann, Spiele zuletzt.
 
-### Welle 0 – Klarheit schaffen (klein, sofort)
+### Welle 0 – Klarheit schaffen (klein, sofort) · umgesetzt in Runde 32
+
+**Ergebnis Runde 32 (23.12.2026, ohne Gerätezugriff):** Die live ausgelieferte Seite `https://hausnsu.de/` sendet `cache-control: private, no-cache, no-store, max-age=0, must-revalidate`; `public/sw.js` hat keinen Cache-Zweig (`fetch`-Listener leer, `cache-control: public, max-age=0`, `last-modified: 15.12.2026`). Alle CSS-Stände seit dem ersten Commit (09.12.2026) tragen in `shell.css`/`globals.css` nur die feste Palette; die einzigen alten Blau-/Türkis-/Neon-Werte am Stand `d51677a` liegen in `app/familieparty.css`, `app/spiele/welt/welt.css`, `components/familieparty/schleuse/*.module.css` und `components/kisten/kisten.css` – also auf Spiel-/FamilieParty-Flächen, nicht im TV-Rahmen. Die blaue Optik auf Nicos TV ist damit weder im aktuellen Build noch in der Live-CSS belegbar. Zwei mögliche Ursachen bleiben: ein alter Build/Browser-Cache vor Runde 21 (Tokens) oder eine offene Spiel-/FamilieParty-Fläche mit Navy/Türkis/Neon. Klärung am Sony: Build-Kennung im TV-Browser mit dem Server vergleichen, Cache leeren, Screenshot; nicht per SSH erreichbar.
 - Am Sony: TV-Browser-Cache leeren, Build-Kennung mit dem Server vergleichen, Screenshot machen. Ergebnis in `docs/abnahme-teil-1.md`. Falls der TV noch den alten Look zeigt, ist das ein Deploy-/Cache-Thema, kein CSS-Thema.
 - `scripts/runde-31-check.mjs` festlegen: Farb-Scan (Hex + rgb, Palette aus `tokens.ts`), Text-Überlappung, Text-vs-Fußzeile, minText/minTarget, Scrollfreiheit für 61 Handy- und 19 TV-Routen mit 5 Zuständen.
 - **Abnahme:** Skript läuft auf `d51677a`, Zahlen stimmen mit Abschnitt 1 überein.
 
-### Welle 1 – TV-Rahmen und Koppeln (zuerst bauen)
+### Welle 1 – TV-Rahmen und Koppeln (zuerst bauen) · umgesetzt in Runde 32
 - `components/tv/TvFace.tsx`: Hintergrundsymbol und `z-index: -1` entfernen; Thema-Symbol nur als 40-px-Kopf-Icon.
 - `app/tv/tv-wave-i.css` + `tv-welle-f.css` + `tv-hb.css` → **eine** `app/tv/tv-frame.css`: Grid mit Kopf, Inhalt, Fuß; Fußzeile enthält die Farbtasten-Hinweise (ersetzt `position: fixed`); Farbtasten-Ziele im Fuß, 56 px hoch.
 - `components/tv/TvColorKeys.tsx`: als Fußzeilen-Bestandteil rendern (keine feste Leiste, kein `z-index: 200`).
 - `app/tv/koppeln/koppeln-tv.css` + `components/tv/TvPairPage.tsx`: Aufbau wie Leitbild `tv-koppeln.html` (Titel, ein Satz, Code-Platte, Schritte, Status); alle Zustände (Code, wartet, leer „Nur im TV-Modus“, Fehler, Netz weg, fertig) im selben Grid; keine feste Reserve mehr nötig.
 - **Abnahme:** `/tv/koppeln` in allen Zuständen: 0 Überlappung mit Fußzeile, 0 Wasserzeichen, minText 28 px, Ziele ≥ 56 px, kein Scrollen bei 1280 × 720 und 1920 × 1080. `tv-welle-i-check` und `runde-29-check` grün (Fernbedienungslogik unverändert).
 
-### Welle 2 – TV-Übersicht, Bühne, Haus 3D
+### Welle 2 – TV-Übersicht, Bühne, Haus 3D · umgesetzt in Runde 32
 - `app/tv/page.tsx`/`TvScreen`, `components/tv/TvUebersicht.tsx`, `uebersicht.css`, `app/tv/buehne/*`, `TvBuehne.tsx`, `TvHausStage`, `haus3d-tv.css`: Aufbau wie Leitbild (`tv-uebersicht.html`, `tv-haus-3d.html`).
 - Übersicht: eine große Heute-Karte + drei ruhige Karten (Essen, Müll, Personen) + Fußzeile mit Farbtasten und Status.
 - Bühne: Dock in den Fußbereich integrieren (kein `fixed`, kein `bottom: 166px`-Hack); Farbtasten-Zeile und Dock teilen sich eine Fußzeile oder zwei feste Grid-Zeilen mit fester Höhe.
@@ -340,10 +342,11 @@ Jede Welle ist einzeln lieferbar und live stellbar: Branch → Prüfungen → Me
 
 ## 5. Offen und Abnahmeprotokoll
 
-- **Kein Produktivcode in dieser Runde:** Der Plan und die Leitbilder sind beschlossen, die Wellen 1–7 noch nicht gebaut. Nichts deployt, kein SSH.
+- **Stand Runde 32:** Wellen 0–2 sind gebaut und gemessen (Belege in `docs/abnahme-teil-1.md`, `screenshots/runde-32/`). `/tv/haus` bleibt aus Rücksicht auf `welle-wx-check.mjs` die begehbare Etagenansicht (`.tvhaus .tvx-floorbtn`, Raumkacheln); das Haus 3D ist der erste Moment auf `/tv` (8 s bzw. erste Eingabe) und die Bühne `haus3d` auf `/tv/buehne`. Nichts deployt, kein SSH. Als Nächstes: Welle 3 (gemeinsame Basis).
 - **Widerspruch TV-Befund vs. Build:** Blau/Neon ist am Stand `d51677a` und in der live geladenen CSS nicht nachweisbar. Vor Welle 1 klärt Welle 0 am echten Sony, welche Version der TV lädt und ob der Browser-Cache alt ist. Bis dahin gilt: Die belegten Mängel sind Wasserzeichen, feste Leisten, 4.661 Literale und alte Schichten.
 - **Echte Geräte:** Alle Prototyp-Messungen sind Playwright (Chromium 159) auf 1920 × 1080, 1280 × 720 und 390 × 844. Der Sony aus 3 m und das echte Handy bleiben die Abnahme durch Nico.
 - **Runde 30:** Fernbedienungs-Verbindung wird nicht angefasst; Welle 1 ändert an `TvPairPage` nur Layout/Klassen, nicht an Fetch/Pairing. Beim Merge mit Runde 30 muss `tv-welle-i-check` und `runde-29-check` erneut laufen.
 - **Inhaltliche Lücke im Haus-3D-Leitbild:** Im Schnittmodell sind nur Räume der obersten Ebene beschriftet; die übrigen Aufgaben stehen in der Liste rechts. In Welle 2 wird entschieden, ob zusätzlich eine Etagenwahl (wie heute `/tv/haus`) die Räume je Ebene zeigt.
-- **Messskript im Repo:** `scripts/runde-31-check.mjs` ist noch nicht eingecheckt; die Leitbild-Messung liegt als `screenshots/runde-31/messung.json` bei (erzeugt mit Playwright aus `plans/prototypen/`).
+- **Messskript im Repo:** `scripts/runde-32-check.mjs` ist eingecheckt (Farb-Scan, 16 Fälle inkl. Koppelzustände, /tv-Einstieg und Handy; Messung in `screenshots/runde-32/messung.json`). `scripts/tv-welle-i-check.mjs` prüft TvFace jetzt auf „kein Wasserzeichen“ statt auf Symbol/Rahmen.
+- **Offene Altlasten in den angefassten Bereichen:** `tv-wave-i.css`, `tv-welle-f.css` und `tv-hb.css` bleiben liegen und werden von `tv-frame.css` überschrieben; ihr Abriss gehört in Welle 3/7. `app/tv/buehne/haus3d-tv.css` ist nur importiert und farblich unverändert.
 

@@ -12,11 +12,14 @@ import TvAnnouncement from "@/components/tv/TvAnnouncement";
 import TvDayGreeting from "@/components/tv/TvDayGreeting";
 import TvWeekStart from "@/components/tv/TvWeekStart";
 import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
+import Haus3dTv from "@/components/haus3d/Haus3dTv";
 import { Icon } from "@/components/ui/hb";
 import { logoutTvAction } from "@/lib/authActions";
 import type { TvAmbientTask, TvColumn, TvGuest, TvTask, TvWeekItem } from "@/lib/tv";
 import type { TvAnnouncement as TvAnnouncementView } from "@/lib/tv/announcements";
 import type { TvHouse as TvHouseView } from "@/lib/haushalt/tvHouse";
+import type { Haus3dView } from "@/lib/haus3d/model";
 import type { ReminderKind } from "@/lib/haushalt/reminders";
 import type { WeekStartScreen } from "@/lib/haushalt/weekStartScreen";
 import { isTvStage, tvStagePath } from "@/lib/tv/buehne";
@@ -57,6 +60,10 @@ interface TvScreenProps {
   /** Sonntag 18:00 bis Montag 06:00: eigener Wochenstart-Bildschirm. */
   weekStart?: WeekStartScreen | null;
   weekStartSound?: { enabled: boolean; allowed: boolean; volume: number };
+  /** Welle 2: Haus 3D als erster Moment beim Öffnen, danach die Infos. */
+  haus3d?: Haus3dView | null;
+  /** Welle 2: Gericht von heute für die Übersicht. */
+  dish?: { name: string; group: string } | null;
 }
 
 /** Ambient nach 10 Minuten ohne Änderung, stiller Fallback-Refresh jede Minute. */
@@ -128,6 +135,8 @@ export default function TvScreen({
   dayGreetingAllowed = false,
   weekStart = null,
   weekStartSound = { enabled: false, allowed: false, volume: 0.6 },
+  haus3d = null,
+  dish = null,
 }: TvScreenProps) {
   const router = useRouter();
   const [time, setTime] = useState(initialTime);
@@ -136,6 +145,20 @@ export default function TvScreen({
   const [screenOn, setScreenOn] = useState(true);
   const lastStageStamp = useRef<number | null>(null);
   const lastRemoteSeq = useRef<number | null>(null);
+  // Welle 2: Beim Öffnen zuerst das Haus in 3D. Nach acht Sekunden oder bei
+  // der ersten Eingabe kommen die Infos (Übersicht).
+  const [intro, setIntro] = useState(Boolean(haus3d));
+  useEffect(() => {
+    if (!intro) return;
+    const dismiss = () => setIntro(false);
+    const timer = window.setTimeout(dismiss, 8000);
+    const events: (keyof WindowEventMap)[] = ["keydown", "pointerdown", "touchstart", "wheel"];
+    for (const event of events) window.addEventListener(event, dismiss, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      for (const event of events) window.removeEventListener(event, dismiss);
+    };
+  }, [intro]);
   const touchStart = useRef<number | null>(null);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const railRef = useRef<HTMLElement | null>(null);
@@ -285,6 +308,8 @@ export default function TvScreen({
             lastRemoteSeq.current = remote.seq;
             setScreenOn(remote.screenOn !== false);
             setPaused(remote.paused === true);
+            // Eine Fernbedienungs-Eingabe beendet den Haus-3D-Einstieg.
+            setIntro(false);
           }
         }
         // Jede Fernbedienungs-Eingabe, die einen Bereich öffnet, setzt die
@@ -460,329 +485,167 @@ export default function TvScreen({
   }
 
   const percent = team.total > 0 ? Math.round((team.done / team.total) * 100) : 0;
-  const weekPoints = new Map(points.map((row) => [row.personId, row.week]));
+  const openTasks = columns
+    .flatMap((column) =>
+      column.tasks
+        .filter((task) => !task.done)
+        .map((task) => ({ task, person: column.name })),
+    )
+    .slice(0, 3);
+  const maxOpen = Math.max(1, ...columns.map((column) => column.openCount));
+  const dueCount = columns.reduce(
+    (sum, column) => sum + column.tasks.filter((task) => !task.done && task.overdue).length,
+    0,
+  );
+
+  if (intro && haus3d) {
+    return (
+      <div className="tv-root tvframe tvo tvo--intro">
+        <TvFace topic="heute" />
+        <header className="tv-header tvframe__head tvo__head">
+          <p className="tvo__brand">
+            <span className="tvo__diamond" aria-hidden="true" /> HausBoard{" "}
+            <small>· Haus · 3D</small>
+          </p>
+          <TvClock />
+        </header>
+        <section className="tvo__introbody" aria-label="Haus in 3D">
+          <Haus3dTv view={haus3d} />
+        </section>
+      </div>
+    );
+  }
 
   return (
-    <div className="tv-root tvframe">
+    <div className="tv-root tvframe tvo">
       <TvFace topic="heute" />
-      <header className="tv-header tvframe__head">
-        <p className="tv-clock">{time}</p>
-        <div className="tv-date">
-          <p className="tv-date__day"><Icon name="sun" size={28} variant="filled" /> {dateLabel}</p>
-          <p className="tv-date__meta">
-            {weekLabel} · {team.open} offen
-          </p>
+      <header className="tv-header tvframe__head tvo__head">
+        <p className="tvo__brand">
+          <span className="tvo__diamond" aria-hidden="true" /> HausBoard{" "}
+          <small>· Übersicht</small>
+        </p>
+        <div className="tvo__headmeta">
+          <p className="tvo__date">{dateLabel}</p>
+          <TvClock />
+          {paused ? (
+            <span className="tvo__paused" role="status">
+              Pausiert
+            </span>
+          ) : null}
+          <button
+            type="button"
+            className={paused ? "tv-pause is-on" : "tv-pause"}
+            onClick={() => {
+              setPaused((value) => !value);
+              void fetch("/api/tv/key", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ command: { kind: "pause" } }),
+                cache: "no-store",
+              }).catch(() => undefined);
+            }}
+            aria-pressed={paused}
+          >
+            {paused ? "Weiter" : "Pause"}
+          </button>
+          <TvLogout />
+          <Link href="/tv/budget" className="tv-logout__button tv-budgetlink">
+            Budget
+          </Link>
         </div>
-        <button
-          type="button"
-          className={paused ? "tv-pause is-on" : "tv-pause"}
-          onClick={() => {
-            setPaused((value) => !value);
-            void fetch("/api/tv/key", {
-              method: "POST",
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify({ command: { kind: "pause" } }),
-              cache: "no-store",
-            }).catch(() => undefined);
-          }}
-          aria-pressed={paused}
-        >
-          {paused ? "Weiter" : "Pause"}
-        </button>
-        <TvLogout />
-        <Link href="/tv/budget" className="tv-logout__button tv-budgetlink">
-          Budget
-        </Link>
-        {daysHint.length > 0 ? (
-          <div className="tv-days" aria-label="Bald">
-            {daysHint.map((line) => (
-              <span key={line} className="tv-days__item">
-                {line}
-              </span>
-            ))}
-          </div>
-        ) : null}
       </header>
 
-      <div className="tv-weekbar">
-        <span className="tv-weekbar__label">Diese Woche</span>
-        {wasteLine ? (
-          <span className="tv-weekbar__item tv-weekbar__item--waste">{wasteLine}</span>
-        ) : null}
-        {openWasteLine ? (
-          <span className="tv-weekbar__item tv-weekbar__item--waste-open">
-            {openWasteLine}
-          </span>
-        ) : null}
-        {weekItems.length === 0 && !wasteLine ? (
-          <span className="tv-weekbar__item tv-weekbar__item--quiet">{TV_EMPTY.weekbar}</span>
-        ) : (
-          weekItems.map((item) => (
-            <span key={item.id} className="tv-weekbar__item">
-              {item.title}
-              <span className="tv-weekbar__owner"> – {item.ownerName}</span>
-            </span>
-          ))
-        )}
-      </div>
-
-      <div className="tvx-body">
-      <main
-        className="tvx-main"
-        onTouchStart={(event) => {
-          touchStart.current = event.touches[0]?.clientX ?? null;
-        }}
-        onTouchEnd={(event) => {
-          const start = touchStart.current;
-          touchStart.current = null;
-          if (start === null) return;
-          const end = event.changedTouches[0]?.clientX ?? start;
-          const delta = end - start;
-          if (Math.abs(delta) < 40) return;
-          setFloorIndex((current) =>
-            (current + (delta < 0 ? 1 : -1) + house.floors.length) % house.floors.length,
-          );
-        }}
-      >
-        <section className="tvx-house" aria-label={`Haus, ${activeFloor.label}`}>
-          <header className="tvx-house__head">
-            <div>
-              <p className="tvx-house__eyebrow">Haus</p>
-              <h1 className="tvx-house__title">{activeFloor.label}</h1>
-            </div>
-            <div className="tvx-house__side">
-              {pendingCount > 0 ? (
-                <p className="tv-pending">
-                  {pendingCount === 1
-                    ? "1 wartet auf Bestätigung"
-                    : `${pendingCount} warten auf Bestätigung`}
-                </p>
-              ) : null}
-              <p className="tvx-house__meta">
-                {activeFloor.openCount} offen · {activeFloor.rooms.length}{" "}
-                {activeFloor.rooms.length === 1 ? "Raum" : "Räume"}
-              </p>
-              <div className="tvx-floorbar">
-                <span className="tvx-floorbar__label">
-                  Etage {floorIndex + 1} von {house.floors.length}
-                </span>
-                <div className="tvx-floors" role="group" aria-label="Etage wählen">
-                  {house.floors.map((floor, index) => {
-                    const current = floor.floor === activeFloor.floor;
-                    return (
-                      <button
-                        key={floor.floor}
-                        type="button"
-                        className={current ? "tvx-floorbtn is-active" : "tvx-floorbtn"}
-                        aria-current={current ? "true" : undefined}
-                        aria-label={`${floor.label}, ${floor.openCount} offen`}
-                        onClick={() => setFloorIndex(index)}
-                      >
-                        {floor.short}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </header>
-
-          <div className="tvx-stage">
-            {house.floors.map((floor) => (
-              <TvHouse
-                key={floor.floor}
-                floor={floor}
-                active={floor.floor === activeFloor.floor}
-              />
-            ))}
-
-            {/* Wer in diesem Stockwerk etwas zu tun hat, steht dort als Figur. */}
-            {(() => {
-              const names = new Set(
-                activeFloor.rooms.flatMap((room) => [room.name, room.short]),
-              );
-              const seeded = columns.filter((column) => Boolean(column.avatarSeed));
-              // Erst wer in diesem Stockwerk etwas zu tun hat, sonst die
-              // Figuren dieses Haushalts. Gäste stehen immer mit im Bild.
-              const onFloor = seeded.filter((column) =>
-                column.tasks.some((task) => names.has(task.areaName)),
-              );
-              const people = [...guests, ...(onFloor.length > 0 ? onFloor : seeded)].slice(0, 5);
-              if (people.length === 0) return null;
-              return (
-                <Avatar3dStage
-                  className="tvx-people3d"
-                  layout="row"
-                  figures={people.map((person, index) => ({
-                    id: person.personId,
-                    seed: person.avatarSeed ?? "",
-                    styles: resolveStyles(
-                      {
-                        body: person.bodyStyle,
-                        hair: person.hairStyle,
-                        beard: person.beardStyle,
-                        brows: person.browsStyle,
-                      },
-                      person.avatarSeed,
-                    ),
-                    clip: "idle" as const,
-                    place: index,
-                  }))}
-                  label={`Figuren im ${activeFloor.label}`}
-                  fallback={
-                    <div className="tvx-people3d__svg">
-                      {people.map((person) => (
-                        <span key={person.personId} className="tvx-people3d__person">
-                          <AvatarPortrait
-                            avatar={avatarWithStyles(
-                              person.avatarSeed,
-                              resolveStyles(
-                                {
-                                  body: person.bodyStyle,
-                                  hair: person.hairStyle,
-                                  beard: person.beardStyle,
-                                  brows: person.browsStyle,
-                                },
-                                person.avatarSeed,
-                              ),
-                            )}
-                          />
-                          <span>{person.name}</span>
-                        </span>
-                      ))}
-                    </div>
-                  }
-                />
-              );
-            })()}
-          </div>
-        </section>
-
-        <aside
-          className="tvx-rail"
-          aria-label="Wer was macht"
-          ref={railRef}
-          data-rail-tier={railTier}
-        >
-          {columns.map((column) => {
-            const total = column.openCount + column.doneCount;
-            const visible = column.tasks.slice(0, railStep.rows);
-            const hidden = column.tasks.length - visible.length;
-            const columnPercent = total > 0 ? Math.round((column.doneCount / total) * 100) : 0;
-
-            return (
-              <article key={column.personId} className="tvx-person">
-                <header className="tvx-person__head">
-                  <h2>
-                    <span className="tvx-person__face" aria-hidden="true">
-                      {column.avatarSeed ? (
-                        <AvatarPortrait seed={column.avatarSeed} />
-                      ) : (
-                        <span className="tvx-person__initial">
-                          {column.name.slice(0, 1).toUpperCase()}
-                        </span>
-                      )}
-                    </span>
-                    {column.name}
-                  </h2>
-                  <p>
-                    {column.openCount} offen · {column.doneCount} erledigt
+      <div className="tvo__body">
+        <article className="tvo__hero" aria-label="Heute">
+          <p className="tvo__eyebrow">Heute</p>
+          <h1 className="tvo__title">
+            {team.open === 0
+              ? "Für heute ist alles erledigt."
+              : `${team.open} ${team.open === 1 ? "Aufgabe" : "Aufgaben"} für heute.`}
+          </h1>
+          <p className="tvo__sub">
+            {weekLabel} · heute {team.done} von {team.total} erledigt
+            {dueCount > 0 ? ` · ${dueCount} heute fällig` : ""}
+          </p>
+          <ul className="tvo__tasks">
+            {openTasks.map(({ task, person }) => (
+              <li
+                key={task.id}
+                className={task.overdue ? "tvo__task tvo__task--due" : "tvo__task"}
+              >
+                <span className="tvo__mark" aria-hidden="true" />
+                <div className="tvo__taskbody">
+                  <p className="tvo__tasktitle">{task.title}</p>
+                  <p className="tvo__taskmeta">
+                    {person} · {task.areaName}
                   </p>
-                </header>
-                <div className="tvx-person__bar" role="presentation">
-                  <div className="tvx-person__fill" style={{ width: `${columnPercent}%` }} />
                 </div>
-
-                {column.tasks.length === 0 ? (
-                  <p className="tvx-person__empty">Diese Woche ist nichts eingetragen. Neue Aufgaben trägst du am Handy ein.</p>
-                ) : visible.length === 0 ? null : (
-                  <ul className="tvx-person__tasks">
-                    {visible.map((task) => (
-                      <li
-                        key={task.id}
-                        className={[
-                          "tvx-person__task",
-                          task.done ? "tvx-person__task--done" : "",
-                          task.overdue && !task.done ? "tvx-person__task--overdue" : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" ")}
-                      >
-                        <span className="tvx-person__mark" aria-hidden="true">
-                          {task.done ? "●" : "○"}
-                        </span>
-                        <span className="tvx-person__title">{task.title}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {hidden > 0 ? <p className="tvx-person__more">+{hidden} weitere</p> : null}
-
-                <p className="tvx-person__points">
-                  {weekPoints.get(column.personId) ?? 0} Punkte diese Woche
-                </p>
-              </article>
-            );
-          })}
-
-          {railStep.pool !== "none" ? (
-            <div className="tvx-pool">
-              <span className="tvx-pool__label">Gemeinsam · {poolOpenCount} offen</span>
-              {railStep.pool === "items" ? (
-                <div className="tvx-pool__items">
-                  {pool.slice(0, POOL_ITEMS).map((task) => (
-                    <span
-                      key={task.id}
-                      className={
-                        task.done ? "tvx-pool__item tvx-pool__item--done" : "tvx-pool__item"
-                      }
-                    >
-                      {task.title}
-                    </span>
-                  ))}
-                  {pool.length > POOL_ITEMS ? (
-                    <span className="tvx-pool__item tvx-pool__item--quiet">
-                      +{pool.length - POOL_ITEMS} weitere
-                    </span>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
+                {task.overdue ? <span className="tvo__tag">heute fällig</span> : null}
+              </li>
+            ))}
+          </ul>
+          {openTasks.length === 0 ? (
+            <p className="tvo__sub">{TV_EMPTY.weekbar}</p>
           ) : null}
-        </aside>
-      </main>
+        </article>
 
-      {dueHint ? <p className="tv-due">{dueHint}</p> : null}
+        <aside className="tvo__side tvx-rail" aria-label="Essen, Müll, offen je Person">
+          <article className="tvo__card">
+            <p className="tvo__label">Essen · heute</p>
+            <h2 className="tvo__value">{dish?.name ?? "Noch kein Gericht"}</h2>
+            <p className="tvo__meta">{dish?.group ?? "Am Handy unter Essen öffnen."}</p>
+          </article>
+          <article className="tvo__card">
+            <p className="tvo__label">Müll</p>
+            <h2 className="tvo__value">{wasteLine ?? "Keine Abholung geplant."}</h2>
+            <p className="tvo__meta">{openWasteLine ?? "Nächster Termin wie geplant."}</p>
+          </article>
+          <article className="tvo__card">
+            <p className="tvo__label">Offen je Person</p>
+            {columns.length > 0 ? (
+              <ul className="tvo__people">
+                {columns.map((column) => (
+                  <li key={column.personId} className="tvo__person">
+                    <span className="tvo__personname">{column.name}</span>
+                    <span className="tvo__personbar" aria-hidden="true">
+                      <span
+                        style={{
+                          width: `${Math.round((column.openCount / maxOpen) * 100)}%`,
+                        }}
+                      />
+                    </span>
+                    <span className="tvo__personn">{column.openCount}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="tvo__meta">Noch keine Personen eingetragen.</p>
+            )}
+          </article>
+        </aside>
       </div>
+
+      <footer className="tv-footer tvo__foot">
+        <p>
+          heute {team.done} von {team.total} erledigt
+        </p>
+        <div className="tvo__bar" role="presentation">
+          <span style={{ width: `${percent}%` }} />
+        </div>
+        <div className="tvo__points tv-points">
+          {points.map((row) => (
+            <span key={row.personId}>
+              {row.name} <strong>{row.week}</strong>
+            </span>
+          ))}
+        </div>
+      </footer>
 
       {paused ? (
         <p className="tv-paused" role="status">
           Pausiert · OK oder Weiter setzt fort
         </p>
       ) : null}
-
-      <footer className="tv-footer">
-        <div className="tv-team">
-          <p className="tv-team__label">
-            heute {team.done} von {team.total} erledigt
-          </p>
-          <div className="tv-team__bar" role="presentation">
-            <div className="tv-team__fill" style={{ width: `${percent}%` }} />
-          </div>
-        </div>
-        <p className="tv-remote" aria-hidden="true">
-          <Icon name="chevron-left" size={20} /> <Icon name="chevron-right" size={20} /> Etage · OK Pause
-        </p>
-        <div className="tv-points">
-          {points.map((row) => (
-            <div key={row.personId} className="tv-point">
-              <span className="tv-point__name">{row.name}</span>
-              <span className="tv-point__value">{row.week} Punkte</span>
-            </div>
-          ))}
-        </div>
-      </footer>
 
       {/* Nur in der normalen Ansicht: kein Overlay über Partie oder Brett. */}
       <TvAnnouncement

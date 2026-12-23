@@ -25,6 +25,8 @@ import { buildScoreBoard } from "@/lib/haushalt/scores";
 import { residents } from "@/lib/haushalt/residents";
 import { buildTvGuests, buildTvView } from "@/lib/tv";
 import { buildTvHouse } from "@/lib/haushalt/tvHouse";
+import { buildHaus3dView } from "@/lib/haus3d/model";
+import { loadStartData } from "@/lib/shell/start-data";
 import { buildWasteView, staleWastePickups, wasteLabelText } from "@/lib/haushalt/waste";
 import {
   buildAnnouncementCandidates,
@@ -66,6 +68,14 @@ export default async function TvPage({
   const scores = buildScoreBoard(activePeople, await loadScoreEntries(), dayKey);
   const view = buildTvView(snapshot, scores);
   const house = buildTvHouse(snapshot);
+  const haus3d = buildHaus3dView(snapshot, { viewerId: "", tvOn: true });
+  const { mealPack } = await loadStartData(viewer);
+  const dayIndex = (new Date(`${dayKey}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const revealedMeals = mealPack
+    ? mealPack.cards.filter((card) => card.drawIndex < mealPack.revealedCount)
+    : [];
+  const dishCard = revealedMeals.find((card) => card.dayIndex === dayIndex) ?? revealedMeals[0] ?? null;
+  const dish = dishCard ? { name: dishCard.recipe.name, group: dishCard.recipe.group } : null;
   const wasteConfirmations = await listWasteConfirmations(
     addDays(dayKey, -7),
     addDays(dayKey, 1),
@@ -154,6 +164,8 @@ export default async function TvPage({
       dayGreetingAllowed={greetingAllowed}
       weekStart={weekStart}
       weekStartSound={weekStartSound}
+      haus3d={haus3d}
+      dish={dish}
     />
   );
 }

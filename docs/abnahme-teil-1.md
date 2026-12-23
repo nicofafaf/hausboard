@@ -389,3 +389,26 @@ Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`. Kein Deploy, kein SSH. Bas
 | `npm test` | 257 Testdateien, 1760 Tests grün (neu 2 Tests) | `tmp/r30-test.log` |
 
 Screenshots: `screenshots/runde-30/` (17 Bilder: Handy 390×844, TV 1920×1080, Paare im selben Moment plus gemeinsame Vergleichsbilder `01`–`04`/`06`, `05-handy-tv-aus.png`, `04b-tv-heute-nach-rechts.png`); alle angesehen. **Offen:** kein Deploy/SSH (Merge durch den Nutzer), Prüfung an echtem Sony/Handy; die temporären Steuerhinweise überlagern auf der Bühne kurz die Kopfzeile (nur 4 s sichtbar).
+
+## Runde 32 – Wellen 0, 1 und 2: TV-Rahmen, Koppeln, Übersicht und Haus 3D
+
+Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`, auf Runde 30 (`c8195a5`) aufgesetzt. Kein Deploy, kein SSH. Runde 30 bleibt intakt: „Nico steuert“ und der Pause-Zustand („Pausiert“ als Chip im Kopf) sind weiter sichtbar.
+
+**Welle 0 – Klarheit:** Live `https://hausnsu.de/` liefert `cache-control: private, no-cache, no-store, max-age=0, must-revalidate`; `public/sw.js` hat keinen Cache-Zweig (`cache-control: public, max-age=0`, `last-modified: 15.12.2026`). Alle CSS-Stände seit 09.12.2026 tragen nur die feste Palette; die letzten alten Blau-/Türkis-/Neon-Werte am Stand `d51677a` stehen in `app/familieparty.css`, `app/spiele/welt/welt.css`, `components/familieparty/schleuse/*.module.css` und `components/kisten/kisten.css` (Spiel-/FamilieParty-Flächen, nicht TV). Ergebnis: Die blaue Optik ist weder im aktuellen Build noch in der Live-CSS belegbar; sie kommt entweder aus einem alten Build/Browser-Cache vor Runde 21 oder von einer offenen Spiel-/FamilieParty-Fläche. Am Sony zu klären: Build-Kennung, Cache leeren, Foto.
+
+**Welle 1 – TV-Rahmen und Koppeln:** Neuer Rahmen `app/tv/tv-frame.css`: `.tv-shell` ist ein Grid aus Inhalt und Farbtasten-Fußzeile; die Fußzeile `.tvkeys` ist `position: static` (nicht mehr `fixed`, kein `z-index: 200`), 76 px (1920×1080) bzw. 68 px (1280×720) hoch. `TvFace` ist nur noch ein warmer Hintergrund (kein SVG, kein Rahmen, kein Wasserzeichen). `TvPairPage`/`koppeln-tv.css` neu aufgebaut wie Leitbild `tv-koppeln.html`: Marke + Uhr im Kopf, Titel, ein Satz, Code-Platte mit großem Messing-Code (1920: 208 px, 1280: 116 px), drei Schritte, Status; „Nur im TV-Modus“, „Wartet auf dein Handy“, „Fehler: kein Code“ / „Keine Verbindung“ stehen im selben Grid, ohne Überlappung. `TvColorKeys` heißt im Fuß „Farbtasten:“.
+
+**Welle 2 – Übersicht, Bühne, Haus 3D:** `/tv` zeigt beim Öffnen zuerst das Haus 3D (HausBoard-Kopf + `Haus3dTv`, 8 s oder erste Eingabe), danach die Infos: große Heute-Karte (offene Aufgaben mit Person/Raum, „heute fällig“), drei Karten (Essen, Müll, offen je Person), Fußzeile mit Fortschritt und Punkten. `/tv/buehne`: Dock `.tvb__dock` steht als eigene Grid-Zeile im Rahmen (`position: static`), genau wie die kurzen Hinweise „Nico steuert“/Lautstärke; die Bühne `haus3d` zeigt Modell links, Räume/Geräte rechts. `/tv/uebersicht`: warme Karten, Essen-/Müll-Texte gekürzt, bei 720p kein Beschnitt. `/tv/haus`: Etagenansicht mit den neuen Farben und demselben Grid-Fuß; das Haus 3D bleibt auf `/tv` und `/tv/buehne` (die bestehende Prüfung `welle-wx-check` verlangt auf `/tv/haus` die Etagenansicht). 
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-32-check.mjs` | **bestanden:** 16 Fälle; TV 1920×1080 & 1280×720: minText 28 px, minZiele ≥ 56 px (kleinste 84×56), 0 Textüberlappungen, 0 Elemente außerhalb, 0 abgeschnitten, kein Scrollen; Koppeln: Code 208 px / „Wartet auf dein Handy“, „Nur im TV-Modus“, „Fehler: kein Code“; `/tv` Start Haus 3D dann Infos; `/tv/buehne` Haus 3D, `/tv/haus`, `/tv/uebersicht`; Handy 390×844 `/fernbedienung`: minText 16 px, minZiel 76×48 px, 0 Überlappungen, kein waagerechtes Scrollen. Farb-Scan der 11 angefassten Dateien: 0 fremde Hex-Werte, 0 alte Blau-/Türkis-/Neon-Werte, 0 `position: fixed`, 0 Wasserzeichen | `screenshots/runde-32/messung.json` |
+| `scripts/tv-welle-i-check.mjs` | **bestanden:** 42 Fälle (21 TV-Flächen × 2 Auflösungen), 0 Fehler, 0 Fehlschläge; Pause bei Berührung und reduzierte Bewegung grün | `tmp/r32-welle-i.log`, `tmp/r32-welle-i.json` |
+| `scripts/design-pq-check.mjs` | **bestanden:** Konsolenseiten 56/56, TV-Flächen 19/19 | `tmp/r32-design-pq.log` |
+| `scripts/welle-wx-check.mjs` | **bestanden:** alle Welle-W/X-Prüfungen inkl. Kopplung am TV und Haus 3D | `tmp/r32-welle-wx.log` |
+| `scripts/runde-30-check.mjs` | **bestanden:** Kopplung, TV-Übersicht, Tippen/Pause („Pausiert“ als Chip im Kopf), „Nico steuert“ sichtbar; Runde 30 bleibt intakt | `tmp/r32-check30.log` |
+| `npx tsc --noEmit` | 0 Fehler | – |
+| `npm test` | 257 Testdateien, 1760 Tests grün (Runde-30-Tests aus `c8195a5` enthalten) | – |
+| `npm run build` | Exit 0 | – |
+
+Screenshots: `screenshots/runde-32/` (15 Bilder: TV 1920×1080 und 1280×720, Handy 390×844; Start-Haus-3D, Infos, Koppeln-Code, Nur im TV-Modus, Fehler, Bühne Haus 3D, Heute, `/tv/haus`, `/tv/uebersicht`, Fernbedienung), alle angesehen. **Offen:** Welle 3 (gemeinsame Basis, Altdateien `tv-wave-i.css`/`tv-welle-f.css`/`tv-hb.css` ablösen), Prüfung am echten Sony/Handy durch Nico, kein Deploy/SSH.

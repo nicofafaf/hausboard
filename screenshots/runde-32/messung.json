@@ -1,0 +1,1100 @@
+{
+  "scanned": {
+    "files": 11,
+    "hexForeign": [],
+    "oldBlueNeon": [],
+    "fixed": [],
+    "watermark": []
+  },
+  "cases": {
+    "tv-start-haus3d-1920": {
+      "path": "/tv",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "· Haus · 3D",
+        "px": 28,
+        "cls": "",
+        "rects": [
+          {
+            "x": 259,
+            "y": 30.34375,
+            "width": 155.328125,
+            "height": 34,
+            "top": 30.34375,
+            "right": 414.328125,
+            "bottom": 64.34375,
+            "left": 259
+          }
+        ],
+        "color": "rgb(154, 163, 173)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "UG",
+        "w": 84,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 76,
+        "t": 1004,
+        "b": 1080,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": null,
+      "keysDockOverlap": null,
+      "badColors": [],
+      "face": {
+        "topic": "heute",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": null,
+      "code": null,
+      "h3tv": true,
+      "tvo": false,
+      "title": "HausBoard",
+      "shot": "screenshots/runde-32/runde-32-01-tv-start-haus3d-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "tv-infos-1920": {
+      "path": "/tv",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "· Übersicht",
+        "px": 28,
+        "cls": "",
+        "rects": [
+          {
+            "x": 259,
+            "y": 34.34375,
+            "width": 157.328125,
+            "height": 34,
+            "top": 34.34375,
+            "right": 416.328125,
+            "bottom": 68.34375,
+            "left": 259
+          }
+        ],
+        "color": "rgb(154, 163, 173)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Pause",
+        "w": 115,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 76,
+        "t": 1004,
+        "b": 1080,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": null,
+      "keysDockOverlap": null,
+      "badColors": [],
+      "face": {
+        "topic": "heute",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": null,
+      "code": null,
+      "h3tv": false,
+      "tvo": true,
+      "title": "HausBoard",
+      "shot": "screenshots/runde-32/runde-32-02-tv-infos-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "tv-start-haus3d-1280": {
+      "path": "/tv",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "· Haus · 3D",
+        "px": 28,
+        "cls": "",
+        "rects": [
+          {
+            "x": 238.515625,
+            "y": 20.171875,
+            "width": 155.328125,
+            "height": 34,
+            "top": 20.171875,
+            "right": 393.84375,
+            "bottom": 54.171875,
+            "left": 238.515625
+          }
+        ],
+        "color": "rgb(154, 163, 173)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "UG",
+        "w": 84,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 68,
+        "t": 652,
+        "b": 720,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": null,
+      "keysDockOverlap": null,
+      "badColors": [],
+      "face": {
+        "topic": "heute",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": null,
+      "code": null,
+      "h3tv": true,
+      "tvo": false,
+      "title": "HausBoard",
+      "shot": "screenshots/runde-32/runde-32-01-tv-start-haus3d-1280x720.png",
+      "ok": true,
+      "reasons": []
+    },
+    "tv-infos-1280": {
+      "path": "/tv",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "· Übersicht",
+        "px": 28,
+        "cls": "",
+        "rects": [
+          {
+            "x": 238.515625,
+            "y": 26.421875,
+            "width": 157.328125,
+            "height": 34,
+            "top": 26.421875,
+            "right": 395.84375,
+            "bottom": 60.421875,
+            "left": 238.515625
+          }
+        ],
+        "color": "rgb(154, 163, 173)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Pause",
+        "w": 115,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 68,
+        "t": 652,
+        "b": 720,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": null,
+      "keysDockOverlap": null,
+      "badColors": [],
+      "face": {
+        "topic": "heute",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": null,
+      "code": null,
+      "h3tv": false,
+      "tvo": true,
+      "title": "HausBoard",
+      "shot": "screenshots/runde-32/runde-32-02-tv-infos-1280x720.png",
+      "ok": true,
+      "reasons": []
+    },
+    "koppeln-code-1920": {
+      "path": "/tv/koppeln",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Zurück",
+        "px": 28,
+        "cls": "hb-btn hb-btn--secondary tvk__back",
+        "rects": [
+          {
+            "x": 131,
+            "y": 34.34375,
+            "width": 99,
+            "height": 34,
+            "top": 34.34375,
+            "right": 230,
+            "bottom": 68.34375,
+            "left": 131
+          }
+        ],
+        "color": "rgb(242, 239, 233)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 199,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 76,
+        "t": 1004,
+        "b": 1080,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": null,
+      "keysDockOverlap": null,
+      "badColors": [],
+      "face": {
+        "topic": "koppeln",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": {
+        "state": "code",
+        "status": "Wartet auf dein Handy"
+      },
+      "code": {
+        "text": "02 879",
+        "px": 208,
+        "color": "rgb(201, 162, 39)"
+      },
+      "h3tv": false,
+      "tvo": false,
+      "title": "Koppeln · TV · HausBoard",
+      "shot": "screenshots/runde-32/runde-32-03-tv-koppeln-code-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "koppeln-code-1280": {
+      "path": "/tv/koppeln",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Zurück",
+        "px": 28,
+        "cls": "hb-btn hb-btn--secondary tvk__back",
+        "rects": [
+          {
+            "x": 110.515625,
+            "y": 26.421875,
+            "width": 99,
+            "height": 34,
+            "top": 26.421875,
+            "right": 209.515625,
+            "bottom": 60.421875,
+            "left": 110.515625
+          }
+        ],
+        "color": "rgb(242, 239, 233)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 199,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 68,
+        "t": 652,
+        "b": 720,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": null,
+      "keysDockOverlap": null,
+      "badColors": [],
+      "face": {
+        "topic": "koppeln",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": {
+        "state": "code",
+        "status": "Wartet auf dein Handy"
+      },
+      "code": {
+        "text": "35 748",
+        "px": 115.2,
+        "color": "rgb(201, 162, 39)"
+      },
+      "h3tv": false,
+      "tvo": false,
+      "title": "Koppeln · TV · HausBoard",
+      "shot": "screenshots/runde-32/runde-32-03-tv-koppeln-code-1280x720.png",
+      "ok": true,
+      "reasons": []
+    },
+    "koppeln-nur-tv-modus-1920": {
+      "path": "/tv/koppeln",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Zurück",
+        "px": 28,
+        "cls": "hb-btn hb-btn--secondary tvk__back",
+        "rects": [
+          {
+            "x": 131,
+            "y": 34.34375,
+            "width": 99,
+            "height": 34,
+            "top": 34.34375,
+            "right": 230,
+            "bottom": 68.34375,
+            "left": 131
+          }
+        ],
+        "color": "rgb(242, 239, 233)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 199,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 76,
+        "t": 1004,
+        "b": 1080,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": null,
+      "keysDockOverlap": null,
+      "badColors": [],
+      "face": {
+        "topic": "koppeln",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": {
+        "state": "forbidden",
+        "status": "Nur im TV-Modus"
+      },
+      "code": null,
+      "h3tv": false,
+      "tvo": false,
+      "title": "Koppeln · TV · HausBoard",
+      "shot": "screenshots/runde-32/runde-32-04-tv-koppeln-nur-tv-modus-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "koppeln-fehler-1920": {
+      "path": "/tv/koppeln",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Zurück",
+        "px": 28,
+        "cls": "hb-btn hb-btn--secondary tvk__back",
+        "rects": [
+          {
+            "x": 131,
+            "y": 34.34375,
+            "width": 99,
+            "height": 34,
+            "top": 34.34375,
+            "right": 230,
+            "bottom": 68.34375,
+            "left": 131
+          }
+        ],
+        "color": "rgb(242, 239, 233)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 199,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 76,
+        "t": 1004,
+        "b": 1080,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": null,
+      "keysDockOverlap": null,
+      "badColors": [],
+      "face": {
+        "topic": "koppeln",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": {
+        "state": "no-code",
+        "status": "Fehler: kein Code"
+      },
+      "code": null,
+      "h3tv": false,
+      "tvo": false,
+      "title": "Koppeln · TV · HausBoard",
+      "shot": "screenshots/runde-32/runde-32-05-tv-koppeln-fehler-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "buehne-haus3d-1920": {
+      "path": "/tv/buehne",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Haus 3D",
+        "px": 28,
+        "cls": "h3tv__kicker",
+        "rects": [
+          {
+            "x": 90,
+            "y": 21.75,
+            "width": 168.328125,
+            "height": 34,
+            "top": 21.75,
+            "right": 258.328125,
+            "bottom": 55.75,
+            "left": 90
+          }
+        ],
+        "color": "rgb(201, 162, 39)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "UG",
+        "w": 84,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 76,
+        "t": 1004,
+        "b": 1080,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": {
+        "t": 835,
+        "b": 961,
+        "position": "static"
+      },
+      "keysDockOverlap": false,
+      "badColors": [],
+      "face": {
+        "topic": "haus3d",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": null,
+      "code": null,
+      "h3tv": true,
+      "tvo": false,
+      "title": "HausBoard",
+      "shot": "screenshots/runde-32/runde-32-06-tv-buehne-haus3d-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "buehne-haus3d-1280": {
+      "path": "/tv/buehne",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Haus 3D",
+        "px": 28,
+        "cls": "h3tv__kicker",
+        "rects": [
+          {
+            "x": 69.515625,
+            "y": 13.828125,
+            "width": 168.328125,
+            "height": 34,
+            "top": 13.828125,
+            "right": 237.84375,
+            "bottom": 47.828125,
+            "left": 69.515625
+          }
+        ],
+        "color": "rgb(201, 162, 39)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "UG",
+        "w": 84,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 68,
+        "t": 652,
+        "b": 720,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": {
+        "t": 497,
+        "b": 623,
+        "position": "static"
+      },
+      "keysDockOverlap": false,
+      "badColors": [],
+      "face": {
+        "topic": "haus3d",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": null,
+      "code": null,
+      "h3tv": true,
+      "tvo": false,
+      "title": "HausBoard",
+      "shot": "screenshots/runde-32/runde-32-06-tv-buehne-haus3d-1280x720.png",
+      "ok": true,
+      "reasons": []
+    },
+    "buehne-heute-1920": {
+      "path": "/tv/buehne",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Heute",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "rects": [
+          {
+            "x": 112.171875,
+            "y": 29.953125,
+            "width": 119.8125,
+            "height": 34,
+            "top": 29.953125,
+            "right": 231.984375,
+            "bottom": 63.953125,
+            "left": 112.171875
+          }
+        ],
+        "color": "rgb(201, 162, 39)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Handy koppeln",
+        "w": 137,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 76,
+        "t": 1004,
+        "b": 1080,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": {
+        "t": 835,
+        "b": 961,
+        "position": "static"
+      },
+      "keysDockOverlap": false,
+      "badColors": [],
+      "face": {
+        "topic": "buehne",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": null,
+      "code": null,
+      "h3tv": false,
+      "tvo": false,
+      "title": "HausBoard",
+      "shot": "screenshots/runde-32/runde-32-07-tv-buehne-heute-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "haus-1920": {
+      "path": "/tv/haus",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Haus ·",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "rects": [
+          {
+            "x": 98,
+            "y": 29.953125,
+            "width": 156.28125,
+            "height": 34,
+            "top": 29.953125,
+            "right": 254.28125,
+            "bottom": 63.953125,
+            "left": 98
+          }
+        ],
+        "color": "rgb(201, 162, 39)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "3",
+        "w": 84,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 76,
+        "t": 1004,
+        "b": 1080,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": {
+        "t": 835,
+        "b": 961,
+        "position": "static"
+      },
+      "keysDockOverlap": false,
+      "badColors": [],
+      "face": {
+        "topic": "haus",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": null,
+      "code": null,
+      "h3tv": false,
+      "tvo": false,
+      "title": "Haus · TV · HausBoard",
+      "shot": "screenshots/runde-32/runde-32-08-tv-haus-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "haus-1280": {
+      "path": "/tv/haus",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Haus ·",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "rects": [
+          {
+            "x": 77.515625,
+            "y": 19.78125,
+            "width": 156.28125,
+            "height": 34,
+            "top": 19.78125,
+            "right": 233.796875,
+            "bottom": 53.78125,
+            "left": 77.515625
+          }
+        ],
+        "color": "rgb(201, 162, 39)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "3",
+        "w": 84,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 68,
+        "t": 652,
+        "b": 720,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": {
+        "t": 497,
+        "b": 623,
+        "position": "static"
+      },
+      "keysDockOverlap": false,
+      "badColors": [],
+      "face": {
+        "topic": "haus",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": null,
+      "code": null,
+      "h3tv": false,
+      "tvo": false,
+      "title": "Haus · TV · HausBoard",
+      "shot": "screenshots/runde-32/runde-32-08-tv-haus-1280x720.png",
+      "ok": true,
+      "reasons": []
+    },
+    "uebersicht-route-1920": {
+      "path": "/tv/uebersicht",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "HausBoard · Übersicht",
+        "px": 28,
+        "cls": "tvu__kicker",
+        "rects": [
+          {
+            "x": 102,
+            "y": 43.953125,
+            "width": 443.25,
+            "height": 34,
+            "top": 43.953125,
+            "right": 545.25,
+            "bottom": 77.953125,
+            "left": 102
+          }
+        ],
+        "color": "rgb(201, 162, 39)"
+      },
+      "belowMin": [],
+      "minTarget": null,
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 76,
+        "t": 1004,
+        "b": 1080,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": null,
+      "keysDockOverlap": null,
+      "badColors": [],
+      "face": {
+        "topic": "uebersicht",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": null,
+      "code": null,
+      "h3tv": false,
+      "tvo": false,
+      "title": "HausBoard",
+      "shot": "screenshots/runde-32/runde-32-09-tv-uebersicht-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "uebersicht-route-1280": {
+      "path": "/tv/uebersicht",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "HausBoard · Übersicht",
+        "px": 28,
+        "cls": "tvu__kicker",
+        "rects": [
+          {
+            "x": 81.515625,
+            "y": 26.546875,
+            "width": 443.25,
+            "height": 34,
+            "top": 26.546875,
+            "right": 524.765625,
+            "bottom": 60.546875,
+            "left": 81.515625
+          }
+        ],
+        "color": "rgb(201, 162, 39)"
+      },
+      "belowMin": [],
+      "minTarget": null,
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": {
+        "h": 68,
+        "t": 652,
+        "b": 720,
+        "items": 4,
+        "ok": true,
+        "position": "static"
+      },
+      "dock": null,
+      "keysDockOverlap": null,
+      "badColors": [],
+      "face": {
+        "topic": "uebersicht",
+        "svg": 0,
+        "frame": false
+      },
+      "pair": null,
+      "code": null,
+      "h3tv": false,
+      "tvo": false,
+      "title": "HausBoard",
+      "shot": "screenshots/runde-32/runde-32-09-tv-uebersicht-1280x720.png",
+      "ok": true,
+      "reasons": []
+    },
+    "handy-fernbedienung-390": {
+      "path": "/fernbedienung",
+      "bg": "rgb(11, 13, 16)",
+      "doc": {
+        "sh": 844,
+        "ch": 844,
+        "sw": 390,
+        "cw": 390
+      },
+      "scroll": false,
+      "scrollX": false,
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Start",
+        "px": 16,
+        "cls": "tvr__back hb-btn hb-btn--secondary",
+        "rects": [
+          {
+            "x": 33,
+            "y": 29.40625,
+            "width": 42,
+            "height": 20,
+            "top": 29.40625,
+            "right": 75,
+            "bottom": 49.40625,
+            "left": 33
+          }
+        ],
+        "color": "rgb(242, 239, 233)"
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Start",
+        "w": 76,
+        "h": 48
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "keys": null,
+      "dock": null,
+      "keysDockOverlap": null,
+      "badColors": [],
+      "face": null,
+      "pair": null,
+      "code": null,
+      "h3tv": false,
+      "tvo": false,
+      "title": "TV · HausBoard",
+      "shot": "screenshots/runde-32/runde-32-10-handy-fernbedienung-390x844.png",
+      "ok": true,
+      "reasons": []
+    }
+  },
+  "failures": [],
+  "touchPause": null,
+  "summary": {
+    "cases": 16,
+    "failed": 0,
+    "colorScan": {
+      "hexForeign": 0,
+      "oldBlueNeon": 0,
+      "fixed": 0,
+      "watermark": 0
+    }
+  }
+}
