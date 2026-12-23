@@ -8,10 +8,9 @@ import { navFor } from "@/lib/shell/nav";
 import "./mehr.css";
 
 export const dynamic = "force-dynamic";
-
 export const metadata = { title: "Mehr · HausBoard" };
 
-/** Mehr: Konto, Installation, Gäste und Abmelden – nur was es wirklich gibt. */
+/** Mehr: zwei ruhige Spalten – links die Wege, rechts Installation und Abmelden. */
 export default async function MehrPage() {
   const viewer = await requireHouseholdPage();
   const links = mehrLinks(viewer.role);
@@ -24,43 +23,47 @@ export default async function MehrPage() {
       activeHref="/mehr"
       back={{ href: "/" }}
     >
-      <section className="mehr" aria-labelledby="mehr-links-title">
-        <h1 className="mehr__title" id="mehr-links-title">
-          Mehr
-        </h1>
-        <ul className="mehr__list">
-          {links.map((link) => (
-            <li key={link.href}>
-              <Link className="mehr__link" href={link.href}>
-                <span className="mehr__label">{link.label}</span>
-                <span className="mehr__hint">{link.hint}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="mehr">
+        <section className="mehr__col" aria-labelledby="mehr-links-title">
+          <p className="mehr__kicker">Wege</p>
+          <h1 className="mehr__title" id="mehr-links-title">
+            Mehr
+          </h1>
+          <ul className="mehr__list">
+            {links.map((link) => (
+              <li key={link.href}>
+                <Link className="mehr__link" href={link.href}>
+                  <span className="mehr__label">{link.label}</span>
+                  <span className="mehr__hint">{link.hint}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section className="mehr__section" aria-labelledby="mehr-install-title">
-        <h2 className="mehr__subtitle" id="mehr-install-title">
-          Installation
-        </h2>
-        <p className="mehr__hint">
-          Im Browser-Menü „Installieren“ oder „Zum Home-Bildschirm“ wählen. Wenn der Browser
-          es anbietet, erscheint hier der Installationsknopf.
-        </p>
-        <InstallHint inline />
-      </section>
+        <div className="mehr__col">
+          <section className="mehr__section" aria-labelledby="mehr-install-title">
+            <h2 className="mehr__subtitle" id="mehr-install-title">
+              Installation
+            </h2>
+            <p className="mehr__hint">
+              Im Browser-Menü „Installieren“ oder „Zum Home-Bildschirm“ wählen.
+            </p>
+            <InstallHint inline />
+          </section>
 
-      <section className="mehr__section" aria-labelledby="mehr-logout-title">
-        <h2 className="mehr__subtitle" id="mehr-logout-title">
-          Abmelden
-        </h2>
-        <form action={logoutAction} className="mehr__logout">
-          <button type="submit" className="btn">
-            Abmelden
-          </button>
-        </form>
-      </section>
+          <section className="mehr__section" aria-labelledby="mehr-logout-title">
+            <h2 className="mehr__subtitle" id="mehr-logout-title">
+              Abmelden
+            </h2>
+            <form action={logoutAction} className="mehr__logout">
+              <button type="submit" className="btn mehr__btn">
+                Abmelden
+              </button>
+            </form>
+          </section>
+        </div>
+      </div>
     </DetailPage>
   );
 }

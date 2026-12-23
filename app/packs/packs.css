@@ -1905,3 +1905,219 @@ body:has(.packtv) .footer {
     height: 180px;
   }
 }
+
+/* Welle E – Packs: Mindestgröße 44 px am Handy, 56 px am TV, nichts abgeschnitten. */
+@media (max-width: 759px) {
+  .packs {
+    gap: 10px;
+    padding-bottom: 4px;
+  }
+
+  .packs__title {
+    font-size: 22px;
+    line-height: 1.1;
+  }
+
+  .packs__head .btn {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .packs__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .packcard {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    min-height: 132px;
+    padding: 10px 12px;
+    gap: 3px;
+  }
+
+  .packcard__mark,
+  .packcard__finish,
+  .packcard__progress,
+  .packcard__serial {
+    font-size: 16px;
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .packcard__mark {
+    top: 8px;
+    right: 8px;
+  }
+
+  .packcard__name {
+    padding-right: 28px;
+    font-size: 20px;
+    line-height: 1.1;
+  }
+
+  .packcard__bar {
+    margin: 4px 0 2px;
+  }
+
+  .pack {
+    --pack-size: 220px;
+  }
+
+  .packs__stage {
+    gap: 10px;
+  }
+
+  .packs__hint,
+  .packs__tv,
+  .packs__small {
+    min-height: 0;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .packs__rip {
+    min-height: 48px;
+    font-size: 18px;
+  }
+
+  .packs__tv a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1000px) {
+  body:has(.packs) .pageaction .btn {
+    min-height: 56px;
+    font-size: 28px;
+  }
+
+  .packs {
+    gap: 12px;
+  }
+
+  .packs__eyebrow {
+    display: block;
+    font-size: 28px;
+    line-height: 1.1;
+  }
+
+  .packs__title {
+    margin: 2px 0 0;
+    font-size: 36px;
+    line-height: 1.1;
+  }
+
+  .packs__head .btn {
+    min-height: 56px;
+    font-size: 28px;
+  }
+
+  .packs__row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .packcard {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    min-height: 150px;
+    padding: 10px 14px;
+    gap: 2px;
+  }
+
+  .packcard__mark,
+  .packcard__finish,
+  .packcard__progress,
+  .packcard__serial {
+    font-size: 28px;
+    line-height: 1.1;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .packcard__mark {
+    top: 8px;
+    right: 10px;
+  }
+
+  .packcard__name {
+    padding-right: 42px;
+    font-size: 32px;
+    line-height: 1.1;
+  }
+
+  .packcard__bar {
+    margin: 4px 0 2px;
+  }
+
+  .pack {
+    --pack-size: 380px;
+  }
+
+  .packs__stage {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    gap: 18px;
+  }
+
+  .packs__hint,
+  .packs__tv,
+  .packs__small {
+    min-height: 0;
+    font-size: 28px;
+    line-height: 1.2;
+  }
+
+  .packs__rip {
+    min-height: 64px;
+    font-size: 28px;
+  }
+
+  .packs__tv a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 56px;
+    font-size: 28px;
+  }
+}
+
+@media (min-width: 1000px) {
+  body:has(.packs) .pageaction {
+    display: none;
+  }
+
+  body:has(.packs) .detail__main {
+    padding-bottom: 0;
+  }
+
+  .packs .btn,
+  .packs .packs__rip {
+    min-height: 64px;
+    font-size: 28px !important;
+  }
+
+  .packs .pack {
+    --pack-size: 340px;
+  }
+}
+
+/* „Sammlung" steht schon oben im Kopf: die feste Leiste würde die Folie verdecken. */
+body:has(.packs) .pageaction {
+  display: none;
+}
+
+body:has(.packs) .detail__main {
+  padding-bottom: 0;
+}

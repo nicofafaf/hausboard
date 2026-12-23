@@ -9,7 +9,8 @@ import type { PackTier } from "@/lib/packs/tiers";
  * Alles ist SVG und CSS im Repo: Crimp-Siegel, Emblem je Tier, Guilloche,
  * Doppelrand, Sicherheitsmuster, Seriennummer und sieben Marken. Kein Bild,
  * keine fremde Datei. Die Schriftgrößen stehen in Nutzeinheiten des
- * viewBox 300 × 400; am TV (380 px breit) sind 23 Einheiten 29 px.
+ * viewBox 300 × 400; 28 Einheiten sind am Handy (220 px) 20,5 px und
+ * am TV (340 px) 31,7 px.
  */
 
 export type FoilPhase = "zu" | "riss" | "offen" | "karten";
@@ -280,7 +281,7 @@ export default function PackFoil({
         {/* Tiername, Linie, Zeile. */}
         <text
           x="150"
-          y="268"
+          y="264"
           textAnchor="middle"
           fill="#c9a227"
           fontFamily="var(--font-head, Georgia, serif)"
@@ -289,8 +290,8 @@ export default function PackFoil({
         >
           {TIER_WORD[tier]}
         </text>
-        <line x1="105" y1="280" x2="195" y2="280" stroke="#c9a227" strokeWidth="0.8" opacity="0.7" />
-        <text x="150" y="300" textAnchor="middle" fill="#f2efe9" fontSize="23" opacity="0.8">
+        <line x1="105" y1="276" x2="195" y2="276" stroke="#c9a227" strokeWidth="0.8" opacity="0.7" />
+        <text x="150" y="302" textAnchor="middle" fill="#f2efe9" fontSize="28" opacity="0.8">
           Sieben Karten
         </text>
 
@@ -301,13 +302,13 @@ export default function PackFoil({
           textAnchor="middle"
           fill="#f2efe9"
           fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-          fontSize="23"
+          fontSize="28"
           letterSpacing="0.6"
           opacity="0.62"
         >
           {serial}
         </text>
-        <text x="150" y="352" textAnchor="middle" fill="#f2efe9" fontSize="23" opacity="0.5">
+        <text x="150" y="356" textAnchor="middle" fill="#f2efe9" fontSize="28" opacity="0.5">
           {dateLabel}
         </text>
         <g>

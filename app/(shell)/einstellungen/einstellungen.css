@@ -532,3 +532,113 @@
     font-size: 20px;
   }
 }
+
+/* Welle E – Einstellungen: Ziele >= 44 px, am TV 28 px und zwei Spalten. */
+.foodchips__chip {
+  min-height: 44px;
+}
+
+.foodchips__chip button {
+  width: 44px;
+  height: 44px;
+}
+
+.foodchips__entry input,
+.foodchips__entry .btn,
+.foodchips__suggestions button {
+  min-height: 44px;
+}
+
+.settings-field input[type="range"] {
+  min-height: 44px;
+}
+
+@media (min-width: 1000px) {
+  .detail:has(.settings) {
+    max-width: 1500px;
+  }
+
+  .settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px 20px;
+    font-size: 28px;
+    line-height: 1.2;
+  }
+
+  .settings .settings-card {
+    min-width: 0;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .settings :where(p, span, label, strong, a, button, summary, legend, code, small, input, select, textarea, li, dt, dd, th, td, option) {
+    font-size: 28px !important;
+    line-height: 1.2;
+  }
+
+  .settings h2,
+  .settings h3,
+  .settings h4 {
+    font-size: 34px !important;
+    line-height: 1.1;
+  }
+
+  .settings :where(input:not([type="checkbox"]):not([type="radio"]), select, button, summary, a) {
+    min-height: 56px;
+  }
+
+  .settings input[type="checkbox"],
+  .settings input[type="radio"] {
+    width: 28px;
+    height: 28px;
+    min-height: 28px;
+  }
+
+  .settings input[type="range"] {
+    min-height: 44px;
+  }
+
+  .settings .settings-person {
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .settings .settings-fieldset {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 8px 12px;
+  }
+
+  .settings .settings-form--household .settings-fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings .foodchips__chip {
+    min-height: 56px;
+  }
+
+  .settings .settings-backups {
+    gap: 6px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .settings input[type="checkbox"],
+  .settings input[type="radio"] {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+  }
+
+  .settings .settings-person {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings .settings-form--household .settings-fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

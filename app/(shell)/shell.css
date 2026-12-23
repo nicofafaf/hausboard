@@ -8760,3 +8760,25 @@ body:has(.tvrev) {
     display: none;
   }
 }
+
+/* Welle E: TV-Fassung der Detail- und Essen-Seiten. Text 28 px, Ziele 56 px. */
+@media (min-width: 1000px) {
+  .stage--detail .stage__brand,
+  .stage--detail .detail__back {
+    font-size: 28px;
+  }
+
+  .stage--detail .detail__back {
+    min-height: 56px;
+  }
+
+  .stage--detail .bottomnav__item,
+  .ess .bottomnav__item {
+    min-height: 64px;
+    font-size: 28px;
+  }
+
+  .ess .bottomnav__item span {
+    font-size: 28px;
+  }
+}

@@ -1942,3 +1942,327 @@ body:has(.kkv) .footer {
     transform: scale(1.04);
   }
 }
+
+/* Welle E – Kistenstaffel: Chips nicht abschneiden, TV-Fassung 28 px. */
+.kkp .chestart text {
+  display: none;
+}
+
+.kkp__chests {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  height: auto;
+  overflow: visible;
+  padding: 0;
+  margin: 0;
+}
+
+.kkp__chip {
+  width: 100%;
+  min-height: 56px;
+  justify-content: flex-start;
+  padding: 4px 10px;
+  font-size: 18px;
+  line-height: 1.1;
+  white-space: normal;
+  text-align: left;
+}
+
+.kkp__chipno {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  font-size: 18px;
+}
+
+@media (min-width: 1000px) {
+  body:has(.kkp) .ess__page {
+    max-width: 1360px;
+    height: auto;
+    min-height: 100dvh;
+    padding: 14px 28px calc(88px + env(safe-area-inset-bottom));
+  }
+
+  body:has(.kkp) .bottomnav__item {
+    min-height: 64px;
+  }
+
+  body:has(.kkp) .bottomnav__item span {
+    font-size: 28px;
+  }
+
+  .kkp {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas:
+      "top top"
+      "chests chests"
+      "picked chances"
+      "picked draw"
+      "konto chronik"
+      "konto foot";
+    gap: 10px 18px;
+    padding-bottom: 0;
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  .kkp__brand {
+    display: none;
+  }
+
+  .kkp__top {
+    grid-area: top;
+    min-height: 56px;
+  }
+
+  .kkp__back {
+    min-height: 56px;
+    padding: 0 12px;
+    font-size: 28px;
+  }
+
+  .kkp__taler {
+    font-size: 28px;
+  }
+
+  .kkp__taler strong {
+    font-size: 32px;
+  }
+
+  .kk-sound--phone {
+    min-height: 56px;
+    padding: 0 12px;
+    font-size: 28px;
+  }
+
+  .kkp__chests {
+    grid-area: chests;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .kkp__chip {
+    justify-content: center;
+    padding: 4px 6px;
+    font-size: 28px;
+    text-align: center;
+  }
+
+  .kkp__chipno {
+    width: 34px;
+    height: 34px;
+    font-size: 28px;
+  }
+
+  .kkp__picked {
+    grid-area: picked;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 12px;
+    align-content: start;
+  }
+
+  .kkp__intro {
+    gap: 4px;
+  }
+
+  .kkp__kicker,
+  .kkp__character,
+  .kkp__price span,
+  .kkp__h2,
+  .kkp__footnote,
+  .kkp__chroniklink,
+  .kkp__chance-note,
+  .kkp__skip,
+  .kkp__stagehint,
+  .kkp__historyname,
+  .kkp__historymeta {
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  .kkp__name {
+    font-size: 36px;
+    line-height: 1.05;
+  }
+
+  .kkp__price strong {
+    font-size: 30px;
+  }
+
+  .kkp__chances {
+    grid-area: chances;
+    gap: 4px;
+    padding: 10px 12px;
+  }
+
+  .kkp .kk-prob {
+    gap: 3px;
+  }
+
+  .kkp .kk-prob__row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .kkp .kk-prob__word,
+  .kkp .kk-prob__value {
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  .kkp__draw {
+    grid-area: draw;
+    min-height: 64px;
+    padding: 8px 16px;
+    border-radius: 14px;
+    font-size: 28px;
+  }
+
+  .kkp__chroniklink {
+    grid-area: chronik;
+    min-height: 56px;
+    font-size: 28px;
+  }
+
+  .kkp__footnote {
+    grid-area: foot;
+    margin: 0;
+  }
+
+  .kk-konto {
+    grid-area: konto;
+    gap: 2px;
+    padding: 10px 12px;
+    font-size: 28px;
+  }
+
+  .kk-konto__count,
+  .kk-konto__label,
+  .kk-konto__state {
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  .kk-konto__list {
+    gap: 2px;
+  }
+
+  .kk-konto__list li {
+    gap: 0;
+  }
+
+  .kkp__history {
+    grid-column: 1 / -1;
+  }
+
+  .kkp__error {
+    grid-column: 1 / -1;
+    font-size: 28px;
+  }
+
+  .kkp__stage,
+  .kkp__resultwrap {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1000px) {
+  .kk-konto strong,
+  .kk-konto__count strong {
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  .kkp {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas:
+      "top top top"
+      "chests chests chests"
+      "picked chances konto"
+      "picked draw konto"
+      "picked chronik foot";
+  }
+
+  .kkp__picked {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .kkp__picked .kkp__artwrap {
+    width: 104px;
+  }
+
+  .kkp__chroniklink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 6px 10px;
+    text-align: center;
+  }
+
+  .kkp__footnote {
+    align-self: start;
+  }
+}
+
+@media (min-width: 1000px) and (max-width: 1400px) {
+  body:has(.kkp) .ess__page {
+    padding-top: 10px;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  .kkp {
+    gap: 8px 14px;
+    line-height: 1.1;
+  }
+
+  .kkp__name {
+    font-size: 32px;
+  }
+
+  .kkp__picked {
+    padding: 8px 10px;
+  }
+
+  .kkp__chances {
+    padding: 8px 10px;
+  }
+
+  .kk-konto {
+    padding: 8px 10px;
+  }
+
+  .kkp__footnote {
+    margin-top: 2px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .kkp__chests {
+    gap: 6px;
+  }
+
+  .kkp__chip {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    min-height: 62px;
+    padding: 3px 4px;
+    line-height: 1.05;
+  }
+
+  .kkp__chipno {
+    width: 28px;
+    height: 28px;
+    font-size: 28px;
+    line-height: 1;
+  }
+}
+
+@media (min-width: 1000px) and (max-width: 1400px) {
+  .kkp {
+    gap: 6px 14px;
+  }
+}

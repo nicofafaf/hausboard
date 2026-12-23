@@ -614,3 +614,76 @@
     padding: 6px 2px;
   }
 }
+
+/* Welle E – Verwalten: 16 px am Handy, 28 px am TV, Ziele 48/56 px. */
+@media (max-width: 600px) {
+  .vw__tab,
+  .vw__tabs--five .vw__tab {
+    min-height: 48px;
+    padding: 6px 8px;
+    font-size: 16px;
+    line-height: 1.15;
+  }
+}
+
+@media (min-width: 1000px) {
+  .vw__tabs {
+    gap: 8px;
+  }
+
+  .vw__tab {
+    min-height: 56px;
+    padding: 6px 10px;
+    font-size: 28px;
+    line-height: 1.1;
+  }
+
+  .vw__title {
+    font-size: 34px;
+  }
+
+  .vw__count,
+  .vwrow__name,
+  .vwrow__meta,
+  .vw__sentence,
+  .vw__note,
+  .vwbtn,
+  .vw__body--manage .manage__actions .btn:first-child {
+    font-size: 28px;
+    line-height: 1.2;
+  }
+
+  .vw__sentence {
+    font-size: 30px;
+  }
+
+  .vw__head {
+    padding-bottom: 8px;
+  }
+
+  .vwrow {
+    min-height: 72px;
+    gap: 14px;
+    padding: 8px 2px;
+  }
+
+  .vwrow__avatar {
+    width: 52px;
+    height: 52px;
+    font-size: 28px;
+  }
+
+  .vwrow__chev {
+    font-size: 28px;
+  }
+
+  .vwbtn {
+    min-height: 56px;
+    padding: 0 18px;
+  }
+
+  .vw .manage__actions .btn {
+    min-height: 56px;
+    font-size: 28px;
+  }
+}
