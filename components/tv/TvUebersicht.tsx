@@ -154,7 +154,7 @@ export default function TvUebersicht({
 
   if (kachel) {
     return (
-      <main className="tvu tvu--gross tvframe" data-kachel={kachel}>
+      <main className="tvu tvu--gross tvframe tv-uebersicht" data-kachel={kachel}>
         <TvFace topic="uebersicht" />
         <header className="tvframe__head tvu__head">
           <p className="tvu__kicker"><Icon name={iconForTvTopic(kachel)} size={30} variant="filled" /> {TV_KACHEL_LABEL[kachel]}</p>

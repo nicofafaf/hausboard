@@ -1,23 +1,6 @@
 /* Hauschronik am TV: dunkler Grund, Messing, warmes Licht. Text >= 28 px,
    Ziele >= 44 px, kein Scrollen. */
 
-body:has(.chrontv) {
-  overflow: hidden;
-  background: #0b0d10;
-}
-
-body:has(.chrontv) .shell {
-  width: auto;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-
-body:has(.chrontv) .topbar,
-body:has(.chrontv) .footer {
-  display: none;
-}
-
 .chrontv {
   position: fixed;
   inset: 0;

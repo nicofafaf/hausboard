@@ -2013,7 +2013,6 @@ body:has(.stage) .footer {
   border-top: 1px solid rgba(38, 44, 52, 0.9);
 }
 
-
 .area-rail {
   position: relative;
   z-index: 6;
@@ -2466,7 +2465,6 @@ body:has(.stage) .footer {
   .stage__track {
     align-content: center;
   }
-
 
   .stage-shop__name {
     font-size: 16px;
@@ -5216,9 +5214,6 @@ body:has(.stage) .footer {
 }
 
 /* Der TV-Rückblick bleibt genau ein Bildschirm. */
-body:has(.tvrev) {
-  overflow: hidden;
-}
 
 .tvrev {
   height: 100dvh;

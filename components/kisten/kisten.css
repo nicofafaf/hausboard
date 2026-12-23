@@ -910,23 +910,6 @@ body:has(.kkp) .bottomnav__item span {
 
 /* --- TV --------------------------------------------------------------------- */
 
-body:has(.kkv) {
-  overflow: hidden;
-  background: #0b0d10;
-}
-
-body:has(.kkv) .shell {
-  width: auto;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-
-body:has(.kkv) .topbar,
-body:has(.kkv) .footer {
-  display: none;
-}
-
 .kkv {
   position: fixed;
   inset: 0;

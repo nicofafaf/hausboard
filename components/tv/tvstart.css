@@ -1,23 +1,12 @@
 /* Runde 29: Der erste Bildschirm am TV. Nur #0b0d10, #c9a227, #f2efe9, #9aa3ad.
    Ruhige große Fläche, Text >= 28 px, Ziele >= 56 px, kein Scrollen. */
 
-body:has(.tvstart) {
-  overflow: hidden;
-  background: #0b0d10;
-}
-
-body:has(.tvstart) :is(.topbar, .footer, .area-rail--shell, .install) {
-  display: none !important;
-}
-
-body:has(.tvstart) .shell {
-  max-width: none;
-  padding: 0;
-}
-
 .tvstart {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 20;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -119,7 +108,7 @@ body:has(.tvstart) .shell {
   font-family: var(--font-head, Georgia, serif);
   font-size: clamp(108px, 10vw, 188px);
   font-weight: 400;
-  line-height: 1.02;
+  line-height: 1.12;
   letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

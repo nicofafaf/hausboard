@@ -5,26 +5,32 @@
    Farben nur #0b0d10, #12161c, #1e252e, #c9a227, #f2efe9, #9aa3ad.
    Text >= 28 px, Ziele >= 56 px, kein Scrollen. */
 
-:root {
-  --tvf-pad-x: clamp(28px, 3.4vw, 64px);
-  --tvf-pad-top: clamp(14px, 2.2vh, 28px);
-  --tvf-pad-bottom: clamp(12px, 2vh, 24px);
-  --tvf-gap: clamp(8px, 1.4vh, 18px);
-  --tvf-head-h: clamp(64px, 8vh, 84px);
-}
+
 
 /* --- Außenrahmen: Inhalt oben, Farbtasten unten -------------------------- */
 
 .tv-shell {
   position: relative;
   width: 100%;
+  height: 100vh;
   height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   overflow: hidden;
-  background: #0b0d10;
-  color: #f2efe9;
+  background: var(--tv-bg, #0b0d10);
+  color: var(--tv-light, #f2efe9);
+}
+
+/* Alte Browser ohne dvh und ohne Elternteil-Selektor: der Rahmen hält Schrift und
+   Grund und ist auf schmalen Geräten wieder scrollbar. */
+@media (max-width: 900px) {
+  .tv-shell {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: auto;
+  }
 }
 
 .tv-shell__main {
@@ -37,6 +43,10 @@
 /* Jede TV-Fläche füllt nur den Inhaltsbereich, nicht den ganzen Schirm. */
 body .tv-shell .tvframe {
   position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
   inset: 0 !important;
   width: auto !important;
   height: auto !important;
@@ -356,10 +366,6 @@ body .tv-shell .tvb__view {
   gap: clamp(8px, 1.6vh, 18px);
   min-height: 0;
   overflow: hidden;
-}
-
-body .tv-shell .tvb__view:has(.h3tv) {
-  display: block;
 }
 
 body .tv-shell .tvb__view > .h3tv {

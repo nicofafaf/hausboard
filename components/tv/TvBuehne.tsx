@@ -473,7 +473,7 @@ export default function TvBuehne({
 
   return (
     <main
-      className={off ? "tvb tvb--off" : "tvb tvframe tvframe--dock"}
+      className={off ? "tvb tvb--off tv-buehne" : "tvb tvframe tvframe--dock tv-buehne"}
       data-stage={off ? "aus" : paused ? "pause" : taskOpen ? "aufgabe" : stage}
       data-screen={off ? "off" : "on"}
       data-touch-paused={touchPaused ? "true" : "false"}

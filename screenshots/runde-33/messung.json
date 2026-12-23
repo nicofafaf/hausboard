@@ -1,0 +1,2061 @@
+{
+  "scanned": {
+    "files": 17,
+    "forbidden": [],
+    "oldBlueNeon": [],
+    "foreignHex": [],
+    "fixedInFrame": [],
+    "imported": {
+      "app/globals.css": [],
+      "app/(shell)/shell.css": [],
+      "app/wochenpack.css": [],
+      "app/essen/essen.css": [],
+      "app/essen/duell/duell.css": [],
+      "components/kisten/kisten.css": []
+    }
+  },
+  "parser": {
+    "files": 415,
+    "stats": {
+      "has": 1006,
+      "mix": 647,
+      "oklch": 0,
+      "container": 0
+    }
+  },
+  "cases": {
+    "old-heute-1920": {
+      "path": "/tv",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "· Haus · 3D",
+        "px": 28,
+        "cls": "",
+        "rects": [
+          {
+            "x": 259,
+            "y": 30.34375,
+            "width": 155.328125,
+            "height": 34,
+            "top": 30.34375,
+            "right": 414.328125,
+            "bottom": 64.34375,
+            "left": 259
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "UG",
+        "w": 84,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tv-root tvframe tvo tvo--intro tv-uebersicht",
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "shot": "screenshots/runde-33/runde-33-heute-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-buehne-1920": {
+      "path": "/tv/buehne",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Heute",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "rects": [
+          {
+            "x": 112.171875,
+            "y": 29.953125,
+            "width": 119.8125,
+            "height": 34,
+            "top": 29.953125,
+            "right": 231.984375,
+            "bottom": 63.953125,
+            "left": 112.171875
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Handy koppeln",
+        "w": 137,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvb tvframe tvframe--dock tv-buehne",
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-haushalt-1920": {
+      "path": "/tv/buehne",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Haushalt",
+        "px": 28,
+        "cls": "tvh__kicker",
+        "rects": [
+          {
+            "x": 90,
+            "y": 24.75,
+            "width": 195.375,
+            "height": 34,
+            "top": 24.75,
+            "right": 285.375,
+            "bottom": 58.75,
+            "left": 90
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Rückblick",
+        "w": 231,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvb tvframe tvframe--dock tv-buehne",
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-haus3d-1920": {
+      "path": "/tv/buehne",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Haus 3D",
+        "px": 28,
+        "cls": "h3tv__kicker",
+        "rects": [
+          {
+            "x": 90,
+            "y": 21.75,
+            "width": 168.328125,
+            "height": 34,
+            "top": 21.75,
+            "right": 258.328125,
+            "bottom": 55.75,
+            "left": 90
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "UG",
+        "w": 84,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvb tvframe tvframe--dock tv-buehne",
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "shot": "screenshots/runde-33/runde-33-haus3d-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-spiele-1920": {
+      "path": "/tv/buehne",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Spiele",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "rects": [
+          {
+            "x": 112.171875,
+            "y": 29.953125,
+            "width": 126.96875,
+            "height": 34,
+            "top": 29.953125,
+            "right": 239.140625,
+            "bottom": 63.953125,
+            "left": 112.171875
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Handy koppeln",
+        "w": 137,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvb tvframe tvframe--dock tv-buehne",
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-essen-buehne-1920": {
+      "path": "/tv/buehne",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Essen",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "rects": [
+          {
+            "x": 112.171875,
+            "y": 29.953125,
+            "width": 118.8125,
+            "height": 34,
+            "top": 29.953125,
+            "right": 230.984375,
+            "bottom": 63.953125,
+            "left": 112.171875
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Handy koppeln",
+        "w": 137,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvb tvframe tvframe--dock tv-buehne",
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-haus-1920": {
+      "path": "/tv/haus",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Haus ·",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "rects": [
+          {
+            "x": 98,
+            "y": 29.953125,
+            "width": 156.28125,
+            "height": 34,
+            "top": 29.953125,
+            "right": 254.28125,
+            "bottom": 63.953125,
+            "left": 98
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "3",
+        "w": 84,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvb__view tvhaus tv-haus",
+      "shellClasses": "tv-shell tv-route",
+      "title": "Haus · TV · HausBoard",
+      "shot": "screenshots/runde-33/runde-33-haus-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-muell-1920": {
+      "path": "/tv/muell",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Müll",
+        "px": 28,
+        "cls": "mtv__label",
+        "rects": [
+          {
+            "x": 318.609375,
+            "y": 43.84375,
+            "width": 100,
+            "height": 34,
+            "top": 43.84375,
+            "right": 418.609375,
+            "bottom": 77.84375,
+            "left": 318.609375
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 146,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Müllkarte · TV · HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-essen-1920": {
+      "path": "/tv/essen",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Woche",
+        "px": 28,
+        "cls": "ktv__week",
+        "rects": [
+          {
+            "x": 267.40625,
+            "y": 43.84375,
+            "width": 103,
+            "height": 34,
+            "top": 43.84375,
+            "right": 370.40625,
+            "bottom": 77.84375,
+            "left": 267.40625
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Kistenstaffel",
+        "w": 252,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Kisten am TV · HausBoard",
+      "shot": "screenshots/runde-33/runde-33-essen-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-essen-alltag-1920": {
+      "path": "/tv/essen/alltag",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Woche",
+        "px": 28,
+        "cls": "ktv__week",
+        "rects": [
+          {
+            "x": 432.21875,
+            "y": 30.34375,
+            "width": 103,
+            "height": 34,
+            "top": 30.34375,
+            "right": 535.21875,
+            "bottom": 64.34375,
+            "left": 432.21875
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Kiste öffnen",
+        "w": 285,
+        "h": 64
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-essen-duell-1920": {
+      "path": "/tv/essen/duell",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Koch-Duell",
+        "px": 28,
+        "cls": "ktv__week",
+        "rects": [
+          {
+            "x": 267.40625,
+            "y": 43.84375,
+            "width": 154,
+            "height": 34,
+            "top": 43.84375,
+            "right": 421.40625,
+            "bottom": 77.84375,
+            "left": 267.40625
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": null,
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Koch-Duell am TV · HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-essen-sammlung-1920": {
+      "path": "/tv/essen/sammlung",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "7",
+        "px": 28,
+        "cls": "",
+        "rects": [
+          {
+            "x": 276,
+            "y": 38.96875,
+            "width": 15,
+            "height": 34,
+            "top": 38.96875,
+            "right": 291,
+            "bottom": 72.96875,
+            "left": 276
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Kisten ›",
+        "w": 127,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Sammlung am TV · HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-zug-1920": {
+      "path": "/tv/zug",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Ton aus",
+        "px": 28,
+        "cls": "tvzug__sound",
+        "rects": [
+          {
+            "x": 1598.1875,
+            "y": 44.25,
+            "width": 104,
+            "height": 34,
+            "top": 44.25,
+            "right": 1702.1875,
+            "bottom": 78.25,
+            "left": 1598.1875
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": null,
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Wochenzug · TV · HausBoard",
+      "shot": "screenshots/runde-33/runde-33-zug-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-kisten-1920": {
+      "path": "/tv/kisten",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Ton aus",
+        "px": 28,
+        "cls": "",
+        "rects": [
+          {
+            "x": 1719,
+            "y": 43.9375,
+            "width": 104,
+            "height": 34,
+            "top": 43.9375,
+            "right": 1823,
+            "bottom": 77.9375,
+            "left": 1719
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Ton aus",
+        "w": 200,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Kistenstaffel · TV · HausBoard",
+      "shot": "screenshots/runde-33/runde-33-kisten-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-chronik-1920": {
+      "path": "/tv/chronik",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Noch kein mythischer Zug",
+        "px": 28,
+        "cls": "chrontv__count",
+        "rects": [
+          {
+            "x": 1056.1875,
+            "y": 43.84375,
+            "width": 347,
+            "height": 34,
+            "top": 43.84375,
+            "right": 1403.1875,
+            "bottom": 77.84375,
+            "left": 1056.1875
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Zur Kistenstaffel",
+        "w": 275,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Hauschronik · TV · HausBoard",
+      "shot": "screenshots/runde-33/runde-33-chronik-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-rueckblick-1920": {
+      "path": "/tv/rueckblick",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "HausBoard",
+        "px": 28,
+        "cls": "brand-lockup__word",
+        "rects": [
+          {
+            "x": 106.59375,
+            "y": 38.953125,
+            "width": 165.96875,
+            "height": 34,
+            "top": 38.953125,
+            "right": 272.5625,
+            "bottom": 72.953125,
+            "left": 106.59375
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Bild 1",
+        "w": 56,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Wochenrückblick · HausBoard TV",
+      "ok": true,
+      "reasons": []
+    },
+    "old-budget-1920": {
+      "path": "/tv/budget",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Woche",
+        "px": 28,
+        "cls": "budtv__week",
+        "rects": [
+          {
+            "x": 1114.1875,
+            "y": 43.84375,
+            "width": 100,
+            "height": 34,
+            "top": 43.84375,
+            "right": 1214.1875,
+            "bottom": 77.84375,
+            "left": 1114.1875
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 142,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Budget und Rückblick · TV · HausBoard",
+      "shot": "screenshots/runde-33/runde-33-budget-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-sonntag-1920": {
+      "path": "/tv/sonntag",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "HausBoard",
+        "px": 28,
+        "cls": "brand-lockup__word",
+        "rects": [
+          {
+            "x": 103.796875,
+            "y": 41.625,
+            "width": 138.96875,
+            "height": 34,
+            "top": 41.625,
+            "right": 242.765625,
+            "bottom": 75.625,
+            "left": 103.796875
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Weiter",
+        "w": 191,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Sonntagsritual · TV · HausBoard",
+      "shot": "screenshots/runde-33/runde-33-sonntag-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-koppeln-1920": {
+      "path": "/tv/koppeln",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Zurück",
+        "px": 28,
+        "cls": "hb-btn hb-btn--secondary tvk__back",
+        "rects": [
+          {
+            "x": 131,
+            "y": 34.34375,
+            "width": 99,
+            "height": 34,
+            "top": 34.34375,
+            "right": 230,
+            "bottom": 68.34375,
+            "left": 131
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 199,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvk tvframe tv-koppeln",
+      "shellClasses": "tv-shell tv-route",
+      "title": "Koppeln · TV · HausBoard",
+      "shot": "screenshots/runde-33/runde-33-koppeln-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-familieparty-1920": {
+      "path": "/tv/familieparty",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "FamilieParty",
+        "px": 28,
+        "cls": "tvgate__mark",
+        "rects": [
+          {
+            "x": 64,
+            "y": 43.953125,
+            "width": 255.046875,
+            "height": 34,
+            "top": 43.953125,
+            "right": 319.046875,
+            "bottom": 77.953125,
+            "left": 64
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "FamilieParty öffnen",
+        "w": 400,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "shot": "screenshots/runde-33/runde-33-familieparty-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-uebersicht-1920": {
+      "path": "/tv/uebersicht",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "HausBoard · Übersicht",
+        "px": 28,
+        "cls": "tvu__kicker",
+        "rects": [
+          {
+            "x": 102,
+            "y": 43.953125,
+            "width": 443.25,
+            "height": 34,
+            "top": 43.953125,
+            "right": 545.25,
+            "bottom": 77.953125,
+            "left": 102
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": null,
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "shot": "screenshots/runde-33/runde-33-uebersicht-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-heute-infos-1920": {
+      "path": "/tv",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "· Übersicht",
+        "px": 28,
+        "cls": "",
+        "rects": [
+          {
+            "x": 259,
+            "y": 34.34375,
+            "width": 157.328125,
+            "height": 34,
+            "top": 34.34375,
+            "right": 416.328125,
+            "bottom": 68.34375,
+            "left": 259
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Pause",
+        "w": 115,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tv-root tvframe tvo tv-uebersicht",
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "shot": "screenshots/runde-33/runde-33-heute-infos-1920x1080.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-heute-1280": {
+      "path": "/tv",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "· Haus · 3D",
+        "px": 28,
+        "cls": "",
+        "rects": [
+          {
+            "x": 238.515625,
+            "y": 20.171875,
+            "width": 155.328125,
+            "height": 34,
+            "top": 20.171875,
+            "right": 393.84375,
+            "bottom": 54.171875,
+            "left": 238.515625
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "UG",
+        "w": 84,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tv-root tvframe tvo tvo--intro tv-uebersicht",
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "shot": "screenshots/runde-33/runde-33-heute-1280x720.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-buehne-1280": {
+      "path": "/tv/buehne",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Heute",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "rects": [
+          {
+            "x": 91.6875,
+            "y": 19.78125,
+            "width": 119.8125,
+            "height": 34,
+            "top": 19.78125,
+            "right": 211.5,
+            "bottom": 53.78125,
+            "left": 91.6875
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Handy koppeln",
+        "w": 137,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvb tvframe tvframe--dock tv-buehne",
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-haushalt-1280": {
+      "path": "/tv/buehne",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Haushalt",
+        "px": 28,
+        "cls": "tvh__kicker",
+        "rects": [
+          {
+            "x": 69.515625,
+            "y": 16.828125,
+            "width": 195.375,
+            "height": 34,
+            "top": 16.828125,
+            "right": 264.890625,
+            "bottom": 50.828125,
+            "left": 69.515625
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Rückblick",
+        "w": 231,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvb tvframe tvframe--dock tv-buehne",
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-haus3d-1280": {
+      "path": "/tv/buehne",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Haus 3D",
+        "px": 28,
+        "cls": "h3tv__kicker",
+        "rects": [
+          {
+            "x": 69.515625,
+            "y": 13.828125,
+            "width": 168.328125,
+            "height": 34,
+            "top": 13.828125,
+            "right": 237.84375,
+            "bottom": 47.828125,
+            "left": 69.515625
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "UG",
+        "w": 84,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvb tvframe tvframe--dock tv-buehne",
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "shot": "screenshots/runde-33/runde-33-haus3d-1280x720.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-spiele-1280": {
+      "path": "/tv/buehne",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Spiele",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "rects": [
+          {
+            "x": 91.6875,
+            "y": 19.78125,
+            "width": 126.96875,
+            "height": 34,
+            "top": 19.78125,
+            "right": 218.65625,
+            "bottom": 53.78125,
+            "left": 91.6875
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Handy koppeln",
+        "w": 137,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvb tvframe tvframe--dock tv-buehne",
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-essen-buehne-1280": {
+      "path": "/tv/buehne",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Essen",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "rects": [
+          {
+            "x": 91.6875,
+            "y": 19.78125,
+            "width": 118.8125,
+            "height": 34,
+            "top": 19.78125,
+            "right": 210.5,
+            "bottom": 53.78125,
+            "left": 91.6875
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Handy koppeln",
+        "w": 137,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvb tvframe tvframe--dock tv-buehne",
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-haus-1280": {
+      "path": "/tv/haus",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Haus ·",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "rects": [
+          {
+            "x": 77.515625,
+            "y": 19.78125,
+            "width": 156.28125,
+            "height": 34,
+            "top": 19.78125,
+            "right": 233.796875,
+            "bottom": 53.78125,
+            "left": 77.515625
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "3",
+        "w": 84,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvb__view tvhaus tv-haus",
+      "shellClasses": "tv-shell tv-route",
+      "title": "Haus · TV · HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-muell-1280": {
+      "path": "/tv/muell",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Müll",
+        "px": 28,
+        "cls": "mtv__label",
+        "rects": [
+          {
+            "x": 263.984375,
+            "y": 25.921875,
+            "width": 100,
+            "height": 34,
+            "top": 25.921875,
+            "right": 363.984375,
+            "bottom": 59.921875,
+            "left": 263.984375
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 146,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Müllkarte · TV · HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-essen-1280": {
+      "path": "/tv/essen",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Woche",
+        "px": 28,
+        "cls": "ktv__week",
+        "rects": [
+          {
+            "x": 216.984375,
+            "y": 25.921875,
+            "width": 103,
+            "height": 34,
+            "top": 25.921875,
+            "right": 319.984375,
+            "bottom": 59.921875,
+            "left": 216.984375
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Kistenstaffel",
+        "w": 252,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Kisten am TV · HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-essen-alltag-1280": {
+      "path": "/tv/essen/alltag",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Woche",
+        "px": 28,
+        "cls": "ktv__week",
+        "rects": [
+          {
+            "x": 354.328125,
+            "y": 20.1875,
+            "width": 103,
+            "height": 34,
+            "top": 20.1875,
+            "right": 457.328125,
+            "bottom": 54.1875,
+            "left": 354.328125
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Kiste öffnen",
+        "w": 285,
+        "h": 64
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-essen-duell-1280": {
+      "path": "/tv/essen/duell",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Koch-Duell",
+        "px": 28,
+        "cls": "ktv__week",
+        "rects": [
+          {
+            "x": 216.984375,
+            "y": 25.921875,
+            "width": 154,
+            "height": 34,
+            "top": 25.921875,
+            "right": 370.984375,
+            "bottom": 59.921875,
+            "left": 216.984375
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": null,
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Koch-Duell am TV · HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-essen-sammlung-1280": {
+      "path": "/tv/essen/sammlung",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "7",
+        "px": 28,
+        "cls": "",
+        "rects": [
+          {
+            "x": 255.515625,
+            "y": 31.046875,
+            "width": 15,
+            "height": 34,
+            "top": 31.046875,
+            "right": 270.515625,
+            "bottom": 65.046875,
+            "left": 255.515625
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Kisten ›",
+        "w": 127,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Sammlung am TV · HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-zug-1280": {
+      "path": "/tv/zug",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Ton aus",
+        "px": 28,
+        "cls": "tvzug__sound",
+        "rects": [
+          {
+            "x": 990.125,
+            "y": 26.328125,
+            "width": 104,
+            "height": 34,
+            "top": 26.328125,
+            "right": 1094.125,
+            "bottom": 60.328125,
+            "left": 990.125
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": null,
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Wochenzug · TV · HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-kisten-1280": {
+      "path": "/tv/kisten",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Ton aus",
+        "px": 28,
+        "cls": "",
+        "rects": [
+          {
+            "x": 1099.484375,
+            "y": 32.390625,
+            "width": 104,
+            "height": 34,
+            "top": 32.390625,
+            "right": 1203.484375,
+            "bottom": 66.390625,
+            "left": 1099.484375
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Ton aus",
+        "w": 200,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Kistenstaffel · TV · HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-chronik-1280": {
+      "path": "/tv/chronik",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Noch kein mythischer Zug",
+        "px": 28,
+        "cls": "chrontv__count",
+        "rects": [
+          {
+            "x": 455.1875,
+            "y": 25.921875,
+            "width": 347,
+            "height": 34,
+            "top": 25.921875,
+            "right": 802.1875,
+            "bottom": 59.921875,
+            "left": 455.1875
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Zur Kistenstaffel",
+        "w": 275,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Hauschronik · TV · HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-rueckblick-1280": {
+      "path": "/tv/rueckblick",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "HausBoard",
+        "px": 28,
+        "cls": "brand-lockup__word",
+        "rects": [
+          {
+            "x": 86.109375,
+            "y": 21.03125,
+            "width": 165.96875,
+            "height": 34,
+            "top": 21.03125,
+            "right": 252.078125,
+            "bottom": 55.03125,
+            "left": 86.109375
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Bild 1",
+        "w": 56,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Wochenrückblick · HausBoard TV",
+      "ok": true,
+      "reasons": []
+    },
+    "old-budget-1280": {
+      "path": "/tv/budget",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Woche",
+        "px": 28,
+        "cls": "budtv__week",
+        "rects": [
+          {
+            "x": 513.1875,
+            "y": 25.921875,
+            "width": 100,
+            "height": 34,
+            "top": 25.921875,
+            "right": 613.1875,
+            "bottom": 59.921875,
+            "left": 513.1875
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 142,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Budget und Rückblick · TV · HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-sonntag-1280": {
+      "path": "/tv/sonntag",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "HausBoard",
+        "px": 28,
+        "cls": "brand-lockup__word",
+        "rects": [
+          {
+            "x": 83.3125,
+            "y": 23.703125,
+            "width": 138.96875,
+            "height": 34,
+            "top": 23.703125,
+            "right": 222.28125,
+            "bottom": 57.703125,
+            "left": 83.3125
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Weiter",
+        "w": 191,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "Sonntagsritual · TV · HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-koppeln-1280": {
+      "path": "/tv/koppeln",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "Zurück",
+        "px": 28,
+        "cls": "hb-btn hb-btn--secondary tvk__back",
+        "rects": [
+          {
+            "x": 110.515625,
+            "y": 26.421875,
+            "width": 99,
+            "height": 34,
+            "top": 26.421875,
+            "right": 209.515625,
+            "bottom": 60.421875,
+            "left": 110.515625
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 199,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": "tvk tvframe tv-koppeln",
+      "shellClasses": "tv-shell tv-route",
+      "title": "Koppeln · TV · HausBoard",
+      "shot": "screenshots/runde-33/runde-33-koppeln-1280x720.png",
+      "ok": true,
+      "reasons": []
+    },
+    "old-familieparty-1280": {
+      "path": "/tv/familieparty",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "FamilieParty",
+        "px": 28,
+        "cls": "tvgate__mark",
+        "rects": [
+          {
+            "x": 43.515625,
+            "y": 26.03125,
+            "width": 255.046875,
+            "height": 34,
+            "top": 26.03125,
+            "right": 298.5625,
+            "bottom": 60.03125,
+            "left": 43.515625
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": {
+        "t": "FamilieParty öffnen",
+        "w": 400,
+        "h": 56
+      },
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "ok": true,
+      "reasons": []
+    },
+    "old-uebersicht-1280": {
+      "path": "/tv/uebersicht",
+      "shellBg": "rgb(11, 13, 16)",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "badBackgrounds": [],
+      "minText": {
+        "el": "ref: <Node>",
+        "t": "HausBoard · Übersicht",
+        "px": 28,
+        "cls": "tvu__kicker",
+        "rects": [
+          {
+            "x": 81.515625,
+            "y": 26.546875,
+            "width": 443.25,
+            "height": 34,
+            "top": 26.546875,
+            "right": 524.765625,
+            "bottom": 60.546875,
+            "left": 81.515625
+          }
+        ]
+      },
+      "belowMin": [],
+      "minTarget": null,
+      "belowTarget": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "offscreen": [],
+      "scroll": false,
+      "scrollX": false,
+      "frameFixed": [],
+      "fixedInside": [],
+      "routeClass": true,
+      "rootRouteClass": null,
+      "shellClasses": "tv-shell tv-route",
+      "title": "HausBoard",
+      "ok": true,
+      "reasons": []
+    }
+  },
+  "phone": {
+    "path": "/fernbedienung",
+    "shellBg": null,
+    "bodyBg": "rgb(11, 13, 16)",
+    "bgDark": false,
+    "badBackgrounds": [],
+    "minText": {
+      "el": "ref: <Node>",
+      "t": "Start",
+      "px": 16,
+      "cls": "tvr__back hb-btn hb-btn--secondary",
+      "rects": [
+        {
+          "x": 33,
+          "y": 29.40625,
+          "width": 42,
+          "height": 20,
+          "top": 29.40625,
+          "right": 75,
+          "bottom": 49.40625,
+          "left": 33
+        }
+      ]
+    },
+    "belowMin": [],
+    "minTarget": {
+      "t": "Start",
+      "w": 76,
+      "h": 48
+    },
+    "belowTarget": [],
+    "overlapCount": 0,
+    "overlaps": [],
+    "clipped": [],
+    "offscreen": [],
+    "scroll": false,
+    "scrollX": false,
+    "frameFixed": [],
+    "fixedInside": [],
+    "routeClass": false,
+    "rootRouteClass": null,
+    "shellClasses": "",
+    "title": "TV · HausBoard",
+    "shot": "screenshots/runde-33/runde-33-handy-fernbedienung-390x844.png",
+    "ok": true,
+    "reasons": []
+  },
+  "failures": [],
+  "summary": {
+    "cssFiles": 17,
+    "forbidden": 0,
+    "oldBlueNeon": 0,
+    "fixedInFrame": 0,
+    "importedBad": [],
+    "parserStripped": {
+      "has": 1006,
+      "mix": 647,
+      "oklch": 0,
+      "container": 0
+    },
+    "cases": 43,
+    "failed": 0
+  }
+}

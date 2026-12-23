@@ -428,7 +428,7 @@ export default function TvScreen({
 
   if (!screenOn) {
     return (
-      <div className="tv-root tv-root--off" data-stage="aus" role="status">
+      <div className="tv-root tv-root--off tv-uebersicht" data-stage="aus" role="status">
         <p className="tv-off__title">Bildschirm aus</p>
         <p className="tv-off__hint">Tippe am Handy auf „TV an“.</p>
       </div>
@@ -448,7 +448,7 @@ export default function TvScreen({
 
   if (ambient) {
     return (
-      <div className="tv-root tv-root--ambient">
+      <div className="tv-root tv-root--ambient tv-uebersicht">
         <TvLogout fixed />
         <div className="tvx-ghost" aria-hidden>
           <div className="tvx-ghost__inner">
@@ -500,7 +500,7 @@ export default function TvScreen({
 
   if (intro && haus3d) {
     return (
-      <div className="tv-root tvframe tvo tvo--intro">
+      <div className="tv-root tvframe tvo tvo--intro tv-uebersicht">
         <TvFace topic="heute" />
         <header className="tv-header tvframe__head tvo__head">
           <p className="tvo__brand">
@@ -517,9 +517,9 @@ export default function TvScreen({
   }
 
   return (
-    <div className="tv-root tvframe tvo">
+    <div className="tv-root tvframe tvo tv-uebersicht">
       <TvFace topic="heute" />
-      <header className="tv-header tvframe__head tvo__head">
+      <header className={daysHint.length > 0 ? "tv-header tvframe__head tvo__head tv-header--days" : "tv-header tvframe__head tvo__head"}>
         <p className="tvo__brand">
           <span className="tvo__diamond" aria-hidden="true" /> HausBoard{" "}
           <small>· Übersicht</small>
@@ -556,7 +556,7 @@ export default function TvScreen({
       </header>
 
       <div className="tvo__body">
-        <article className="tvo__hero" aria-label="Heute">
+        <article className="tvo__hero tv-card" aria-label="Heute">
           <p className="tvo__eyebrow">Heute</p>
           <h1 className="tvo__title">
             {team.open === 0
@@ -590,17 +590,17 @@ export default function TvScreen({
         </article>
 
         <aside className="tvo__side tvx-rail" aria-label="Essen, Müll, offen je Person">
-          <article className="tvo__card">
+          <article className="tvo__card tv-card">
             <p className="tvo__label">Essen · heute</p>
             <h2 className="tvo__value">{dish?.name ?? "Noch kein Gericht"}</h2>
             <p className="tvo__meta">{dish?.group ?? "Am Handy unter Essen öffnen."}</p>
           </article>
-          <article className="tvo__card">
+          <article className="tvo__card tv-card">
             <p className="tvo__label">Müll</p>
             <h2 className="tvo__value">{wasteLine ?? "Keine Abholung geplant."}</h2>
             <p className="tvo__meta">{openWasteLine ?? "Nächster Termin wie geplant."}</p>
           </article>
-          <article className="tvo__card">
+          <article className="tvo__card tv-card">
             <p className="tvo__label">Offen je Person</p>
             {columns.length > 0 ? (
               <ul className="tvo__people">

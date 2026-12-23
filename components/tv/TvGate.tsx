@@ -193,7 +193,7 @@ export default function TvGate() {
   const canShowLoginLink = gate !== "done";
 
   return (
-    <main className="tvstart" aria-label="HausBoard am TV" data-pair-state={gate}>
+    <main className="tvstart tv-start" aria-label="HausBoard am TV" data-pair-state={gate}>
       <TvFace topic="koppeln" />
       <header className="tvstart__head">
         <span className="tvstart__brand"><BrandLockup markSize={36} /></span>

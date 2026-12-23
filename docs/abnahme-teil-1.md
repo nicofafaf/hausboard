@@ -412,3 +412,29 @@ Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`, auf Runde 30 (`c8195a5`) a
 | `npm run build` | Exit 0 | – |
 
 Screenshots: `screenshots/runde-32/` (15 Bilder: TV 1920×1080 und 1280×720, Handy 390×844; Start-Haus-3D, Infos, Koppeln-Code, Nur im TV-Modus, Fehler, Bühne Haus 3D, Heute, `/tv/haus`, `/tv/uebersicht`, Fernbedienung), alle angesehen. **Offen:** Welle 3 (gemeinsame Basis, Altdateien `tv-wave-i.css`/`tv-welle-f.css`/`tv-hb.css` ablösen), Prüfung am echten Sony/Handy durch Nico, kein Deploy/SSH.
+
+
+## Runde 33 – Welle 3 (TV-Basis) und alte TV-Browser
+
+Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`, Basis `40780d1`. Kein Deploy, kein SSH.
+
+**Ursache der alten TV-Optik:** Der Sony-Browser (Amazon Silk, altes Chromium) kennt `:has()` nicht. 36 CSS-Dateien im Projekt nutzten es; im TV-Bereich fielen dadurch z. B. `body:has(.tvstart)` und die TV-Regeln in `globals.css`/`shell.css` aus, dadurch blieben alte Regeln sichtbar. Farben im TV-CSS waren schon vorher nur die Palette (0 alte Blau-/Türkis-/Neon-Werte). `color-mix()` kam im TV-Bereich in `wochenpack.css` (17×) und `duell.css` (1×) vor, `oklch()` und `@container` nirgends.
+
+**Welle 3 – gemeinsame TV-Basis:** Neu `app/tv/tv-base.css` (Tokens `--tv-*`/`--tvf-*`, `.tv-card`, `.tv-btn`/`.tv-btn--primary`, `.tv-chip`) als erste TV-CSS im Layout. Route-Klassen am Wurzel-Element, serverseitig: `.tv-shell.tv-route` (Layout), `tv-start` (`TvGate`), `tv-koppeln` (`TvPairPage`), `tv-buehne` (`TvBuehne`), `tv-haus` (`TvHausStage`), `tv-uebersicht` (`TvScreen`, `TvUebersicht`). `.tv-shell` trägt selbst Grund `#0b0d10` und Schrift `#f2efe9`, `position: absolute` + `top/right/bottom/left` am Rahmen, `100vh`-Rückfall vor `100dvh`, mobil (≤ 900 px) Scrollfreigabe; deshalb braucht der TV-Rahmen kein `body:has()`. `.tvstart` ist absolut im Rahmen statt `fixed`. Alter CSS-Ballast entfernt: alle `body:has()`-Regeln aus TV-Dateien und TV-Importen (`essen-tv`, `budget-tv`, `chronik-tv`, `sonntag-tv`, `familieparty-tv`, `tvstart`, `buehne`, `wochenpack` `.ktv`, `kisten` `.kkv`, TV-Blöcke in `globals.css`/`shell.css`), alte feste Farbtasten-Leiste und tote Wasserzeichen-Regeln aus `tv-welle-f.css` (−157 Zeilen) und `tv-wave-i.css` (−82 Zeilen), `color-mix()` in `wochenpack.css`/`duell.css` durch feste Palettenwerte ersetzt. Beim Nachmessen zeigte der TvGate-Code eine 6-px-Überlappung mit dem Hinweis; `.tvstart__code` hat jetzt `line-height: 1.12` (0 Überlappungen). TV-CSS behält `tv-wave-i.css` (1435), `tv-hb.css` (647), `tv-welle-f.css` (269) für die Bühnen in Welle 4; der Rest ist gelöscht.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `grep -rn ":has(\|color-mix(\|oklch(\|@container" app/tv components/tv app/design/tokens.css` | **0 Treffer** (17 CSS-Dateien) | – |
+| `scripts/runde-33-check.mjs` – Scan | 17 TV-CSS-Dateien: 0 verbotene Konstrukte, 0 alte Blau-/Neon-Werte, 0 fremde Hex-Werte, 0 `position: fixed` im Rahmen; TV-Importe: 0 TV-`:has()`/Mischfunktionen | `screenshots/runde-33/messung.json` |
+| `scripts/runde-33-check.mjs` – CSS-Parser-Test | Parser entfernt wie alter Chromium **1006 `:has`-Regeln, 647 `color-mix`-Deklarationen** aus 415 ausgelieferten CSS-Antworten; **43 TV-Fälle** (21 Flächen × 2 Auflösungen + Infos nach Haus 3D) alle grün: Grund `rgb(11, 13, 16)` (dunkel), 0 helle Blau-/Neon-Hintergründe, 0 `fixed`-Rahmen (auch 0 `fixed` überhaupt in der Hülle), minText 28 px, kleinste Ziele 84×56 px, 0 Textüberlappungen, 0 abgeschnitten, 0 außerhalb, kein Scrollen | `screenshots/runde-33/messung.json` |
+| Handy 390×844 (`/fernbedienung`) | grün: minText 16 px, kleinste Ziele 76×48 px, 0 Überlappungen, kein waagerechtes Scrollen | `screenshots/runde-33/messung.json` |
+| `scripts/runde-32-check.mjs` | **bestanden:** 16/16 Fälle, Farb-Scan 0/0/0/0 | `tmp/r33-r32check.log` |
+| `scripts/tv-welle-i-check.mjs` | **bestanden:** 42/42 Fälle, 0 Fehler | `tmp/r33-wellei.log` |
+| `scripts/design-pq-check.mjs` | **bestanden:** Konsolenseiten 56/56, TV-Flächen 19/19 | `tmp/r33-design-pq.log` |
+| `scripts/runde-30-check.mjs` | **bestanden** (Fernbedienung/Pause unverändert) | `tmp/r33-check30.log` |
+| `scripts/welle-wx-check.mjs` | **bestanden** | `tmp/r33-welle-wx.log` |
+| `npx tsc --noEmit` | 0 Fehler | – |
+| `npm run build` | Exit 0 | `tmp/r33-build.log` |
+| `npm test` | 257 Testdateien, 1760 Tests grün | – |
+
+Screenshots: `screenshots/runde-33/` (17 PNG: 12 TV-Flächen bei 1920×1080, 3 bei 1280×720, `/tv`-Infos nach Haus 3D, Handy-Fernbedienung 390×844; TV-Bilder mit dem gefilterten CSS für alte Browser aufgenommen). Angesehen: `/tv`-Start, `/tv`-Infos, Koppeln, `/tv/haus`, `/tv/kisten`, Haus 3D, Handy-Fernbedienung. **Offen:** Prüfung am echten Sony durch Nico (kein SSH/Gerät); Welle 4 (Handy-Fernbedienung und restliche TV-Bühnen: `essen`, `duell`, `kisten`, `chronik`, `budget`, `muell`, `sonntag`, `woche`, `zug`, `familieparty`, `wochenpack`); allgemeine Welle-3-Auflösung von `globals.css`/`fundament.css`/`shell.css` für Konsolenseiten (dort noch `:has()`/`color-mix()` außerhalb TV).

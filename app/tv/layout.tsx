@@ -2,6 +2,7 @@ import TvColorKeys from "@/components/tv/TvColorKeys";
 import TvKeys from "@/components/tv/TvKeys";
 import TvPresencePing from "@/components/tv/TvPresencePing";
 import TvControllerNotice from "@/components/tv/TvControllerNotice";
+import "./tv-base.css";
 import "./tv-welle-f.css";
 import "./tv-wave-i.css";
 import "./tv-hb.css";
@@ -18,7 +19,7 @@ import "./tv-frame.css";
  */
 export default function TvLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="tv-shell">
+    <div className="tv-shell tv-route">
       <TvKeys />
       <div className="tv-shell__main">
         {children}

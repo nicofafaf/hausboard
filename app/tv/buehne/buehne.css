@@ -1009,18 +1009,6 @@
 /* Runde HH: Bühne Haushalt – kein Shell-Kopf, klare Zeilen            */
 /* ================================================================== */
 
-body:has(.tvb) .topbar,
-body:has(.tvb) .area-rail--shell,
-body:has(.tvb) .footer,
-body:has(.tvb) .install {
-  display: none;
-}
-
-body:has(.tvb) .shell {
-  max-width: none;
-  padding: 0;
-}
-
 .tvh__headend {
   display: flex;
   align-items: center;

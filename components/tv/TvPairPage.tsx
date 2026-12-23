@@ -133,7 +133,7 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
 
   return (
     <main
-      className="tvk tvframe"
+      className="tvk tvframe tv-koppeln"
       aria-label="Handy als Fernbedienung"
       data-pair-state={tvState}
     >

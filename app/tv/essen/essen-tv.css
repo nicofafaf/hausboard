@@ -1,20 +1,5 @@
 /* TV-Vollbild: der Konsolen-Rahmen (370 px Rand, 1180 px breit) schob die
    Kistenreihe über den Bildschirm und schnitt die dritte Kiste ab. */
-body:has(.ktv.etv) {
-  overflow: hidden;
-}
-
-body:has(.ktv.etv) .shell {
-  width: auto;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-
-body:has(.ktv.etv) .topbar,
-body:has(.ktv.etv) .footer {
-  display: none;
-}
 
 .etv {
   padding: 10px 32px 10px;

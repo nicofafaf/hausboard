@@ -1,0 +1,88 @@
+/* Welle 3: Gemeinsame Basis fuer alle TV-Flaechen.
+   Tokens, Karten und Knoepfe an einer Stelle. Farben nur #0b0d10, #12161c,
+   #1e252e, #c9a227, #f2efe9, #9aa3ad. Kein Neon, kein Glas.
+   Keine Funktionen oder Selektoren, die alte TV-Browser (Amazon Silk mit
+   altem Chromium) nicht kennen: kein Elternteil-Selektor, keine
+   Farbmischfunktion, keine OKLCH-Farbe, keine Container-Abfrage. */
+
+:root {
+  --tv-bg: var(--ds-color-bg, #0b0d10);
+  --tv-surface: var(--ds-color-surface, #12161c);
+  --tv-line: var(--ds-color-line, #1e252e);
+  --tv-brass: var(--ds-color-brass, #c9a227);
+  --tv-light: var(--ds-color-light, #f2efe9);
+  --tv-muted: var(--ds-color-muted, #9aa3ad);
+  --tv-hairline: rgba(242, 239, 233, 0.12);
+  --tv-radius: 24px;
+  --tv-radius-sm: 16px;
+  --tv-motion: 380ms;
+  --tv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tvf-pad-x: clamp(28px, 3.4vw, 64px);
+  --tvf-pad-top: clamp(14px, 2.2vh, 28px);
+  --tvf-pad-bottom: clamp(12px, 2vh, 24px);
+  --tvf-gap: clamp(8px, 1.4vh, 18px);
+  --tvf-head-h: clamp(64px, 8vh, 84px);
+  --tvf-foot-keys: 88px;
+  --tvf-foot-dock: clamp(220px, 21vh, 236px);
+  --tvf-motion: var(--ds-dur-stage, 380ms);
+  --tvf-ease: var(--ds-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  --tvf-ease-state: var(--ds-ease-standard, cubic-bezier(0.4, 0, 0.2, 1));
+  --tv-welle-f-motion: 380ms;
+  --tv-welle-f-focus: #c9a227;
+  --tv-welle-f-radius: 20px;
+}
+
+/* Karte: eine Flaeche, eine Kante, kein Schatten, kein Glas. */
+.tv-card {
+  border: 1px solid var(--tv-hairline);
+  border-radius: var(--tv-radius);
+  background: var(--tv-surface);
+  color: var(--tv-light);
+  box-shadow: none;
+}
+
+/* Knoepfe: 56 px hoch, 28 px Schrift, Messing fuer die Hauptaktion. */
+.tv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 1px solid var(--tv-hairline);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tv-light);
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.tv-btn--primary {
+  border-color: var(--tv-brass);
+  background: var(--tv-brass);
+  color: var(--tv-bg);
+  font-weight: 650;
+}
+
+.tv-btn:focus-visible {
+  outline: 3px solid var(--tv-brass);
+  outline-offset: 4px;
+}
+
+.tv-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 1px solid var(--tv-hairline);
+  border-radius: 999px;
+  color: var(--tv-muted);
+  font-size: 28px;
+  line-height: 1.1;
+  white-space: nowrap;
+}

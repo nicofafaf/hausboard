@@ -2,23 +2,6 @@
    getrennt, weiches Einblenden, Messing-Fortschritt. Text >= 28 px,
    Ziele >= 44 px, kein Scrollen, kein Neon. */
 
-body:has(.stv) {
-  overflow: hidden;
-  background: #0b0d10;
-}
-
-body:has(.stv) .shell {
-  width: auto;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-
-body:has(.stv) .topbar,
-body:has(.stv) .footer {
-  display: none;
-}
-
 .stv {
   position: fixed;
   inset: 0;

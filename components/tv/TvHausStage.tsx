@@ -150,7 +150,7 @@ export default function TvHausStage({ house }: { house: TvHouseView }) {
 
   return (
     <section
-      className="tvb__view tvhaus"
+      className="tvb__view tvhaus tv-haus"
       aria-label={`Haus, ${floor.label}`}
       data-selected-room={selectedRoom?.areaId ?? ""}
     >

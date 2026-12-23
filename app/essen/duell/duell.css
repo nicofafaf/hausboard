@@ -155,7 +155,7 @@
   width: fit-content;
   padding: 3px 7px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--stage, #c9a227) 18%, transparent);
+  background: rgba(201, 162, 39, 0.18);
   color: var(--stage, #c9a227);
   font-size: 16px;
   letter-spacing: 0.08em;

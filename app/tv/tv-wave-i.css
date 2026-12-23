@@ -4,17 +4,7 @@
    über dem Kopf, nichts läuft in den Fuß. Farben nur #0b0d10, #12161c,
    #1e252e, #c9a227, #f2efe9, #9aa3ad. Text >= 28 px, Ziele >= 56 px. */
 
-:root {
-  --tvf-pad-x: clamp(28px, 3.4vw, 64px);
-  --tvf-pad-top: clamp(14px, 2.2vh, 28px);
-  --tvf-gap: clamp(8px, 1.4vh, 18px);
-  --tvf-head-h: clamp(76px, 9vh, 96px);
-  --tvf-foot-keys: 88px;
-  --tvf-foot-dock: clamp(220px, 21vh, 236px);
-  --tvf-motion: var(--ds-dur-stage);
-  --tvf-ease: var(--ds-ease-out);
-  --tvf-ease-state: var(--ds-ease-standard);
-}
+
 
 /* --- Der gemeinsame Rahmen ------------------------------------------------ */
 
@@ -118,26 +108,6 @@
     radial-gradient(52% 46% at 50% 47%, #1e252e 0%, #12161c 46%, #0b0d10 84%);
 }
 
-.tvface__frame {
-  position: absolute;
-  inset: clamp(10px, 1.2vw, 18px);
-  border: 1px solid rgba(201, 162, 39, 0.26);
-  border-radius: clamp(20px, 2.4vw, 32px);
-}
-
-.tvface__icon {
-  position: absolute;
-  left: 50%;
-  top: 47%;
-  width: clamp(320px, 44vmin, 500px);
-  height: auto;
-  transform: translate(-50%, -50%);
-  color: #c9a227;
-  opacity: 0.2;
-  stroke-width: 3;
-}
-
-/* Etwas mehr Licht hinter dichten Karten, damit das Gesicht ruhig durchscheint. */
 :is(.etv__box, .mtv__next, .mtv__following, .mtv__empty, .chrontv__hero, .chrontv__empty, .budtv__panel, .stv__panel, .kkv__chest, .kkv__picked, .tvzug__col, .tvu__kachel, .tvb__view) {
   background: rgba(18, 22, 28, 0.68) !important;
 }
@@ -169,56 +139,6 @@
 .tvframe :is(.mtv__top, .budtv__top, .chrontv__top, .stv__top, .ktv__top, .kkv__top, .tvk__top, .tvzug__head) {
   padding: 0 0 8px;
   border-bottom: 1px solid rgba(242, 239, 233, 0.16);
-}
-
-/* Farbtasten-Leiste: kompakt in einer Zeile, sicher innerhalb 1280x720. */
-.tvkeys {
-  bottom: 6px;
-  gap: 10px;
-  padding: 5px 14px;
-  max-width: calc(100vw - 24px);
-}
-
-.tvkeys__lead {
-  font-size: 28px;
-}
-
-.tvkeys__list {
-  gap: 4px 8px;
-}
-
-.tvkeys__item {
-  gap: 5px;
-  padding: 3px 8px;
-}
-
-@media (max-width: 1366px) {
-  .tvkeys {
-    gap: 6px;
-    padding: 4px 10px;
-  }
-
-  .tvkeys__lead {
-    font-size: 28px;
-  }
-
-  .tvkeys__list {
-    gap: 4px 5px;
-  }
-
-  .tvkeys__item {
-    gap: 4px;
-    padding: 2px 6px;
-  }
-}
-
-/* Bühne: Farbleiste sitzt im Fuß über dem Dock, mit klarem Abstand. */
-body:has(.tvb) .tvkeys {
-  bottom: 166px;
-}
-
-.tvb__dock {
-  bottom: 10px;
 }
 
 /* --- Ruhe und 380-ms-Überblendung --------------------------------------- */

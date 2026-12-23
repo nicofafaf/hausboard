@@ -575,10 +575,10 @@
   gap: 6px;
   overflow: hidden;
   padding: 17px 14px 13px;
-  border: 1px solid color-mix(in srgb, var(--stage) 64%, #f2efe9 8%);
+  border: 1px solid #c9a227;
   border-radius: 8px;
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--stage) 13%, #12161c), #0b0d10 70%),
+    linear-gradient(180deg, rgba(201, 162, 39, 0.13), #0b0d10 70%),
     #12161c;
   color: #f2efe9;
   box-shadow:
@@ -607,8 +607,8 @@
 
 .reel__cell.is-target {
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--stage) 76%, #f2efe9 10%),
-    0 0 24px color-mix(in srgb, var(--stage) 34%, transparent);
+    inset 0 0 0 2px rgba(201, 162, 39, 0.76),
+    0 0 24px rgba(201, 162, 39, 0.34);
 }
 
 .reel__stage {
@@ -715,7 +715,7 @@
   pointer-events: none;
   background: radial-gradient(
     42% 58% at 50% 50%,
-    color-mix(in srgb, var(--stage) 18%, transparent),
+    rgba(201, 162, 39, 0.18),
     transparent 74%
   );
   animation: kpack-flash 300ms ease-out both;
@@ -729,7 +729,7 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--stage) 80%, #f2efe9);
+  background: rgba(201, 162, 39, 0.80);
   box-shadow: 0 0 8px var(--stage);
   animation: kpack-spark 520ms ease-out both;
   animation-delay: calc(var(--p) * 8ms);
@@ -838,7 +838,7 @@
   flex-direction: column;
   min-height: min(45dvh, 390px);
   padding: 20px 20px 18px;
-  border: 1px solid color-mix(in srgb, var(--stage) 62%, #c9a227 25%);
+  border: 1px solid #c9a227;
   background:
     radial-gradient(circle at 24% 8%, rgba(242, 239, 233, 0.55), transparent 34%),
     repeating-linear-gradient(112deg, rgba(11, 13, 16, 0.02) 0 1px, transparent 1px 4px),
@@ -860,7 +860,7 @@
   left: 16px;
   height: 3px;
   background: linear-gradient(90deg, transparent, var(--stage), transparent);
-  box-shadow: 0 0 16px color-mix(in srgb, var(--stage) 60%, transparent);
+  box-shadow: 0 0 16px rgba(201, 162, 39, 0.60);
 }
 
 .dishcard__stage {
@@ -877,7 +877,7 @@
 }
 
 .dishcard__stage b {
-  color: color-mix(in srgb, var(--stage) 82%, #0b0d10 18%);
+  color: #c9a227;
   font-size: 16px;
   font-weight: 900;
   letter-spacing: 0.14em;
@@ -923,7 +923,7 @@
 
 .dishcard__tags span {
   padding: 3px 8px;
-  border: 1px solid color-mix(in srgb, var(--stage) 46%, #c9a227 20%);
+  border: 1px solid #c9a227;
   border-radius: 999px;
   color: #c9a227;
   font-size: 16px;
@@ -1059,7 +1059,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 11px 10px 9px;
-  border: 1px solid color-mix(in srgb, var(--stage) 52%, #c9a227 24%);
+  border: 1px solid #c9a227;
   border-top: 3px solid var(--stage);
   border-radius: 7px;
   background:
@@ -1102,7 +1102,7 @@
 }
 
 .fan__stage {
-  color: color-mix(in srgb, var(--stage) 80%, #0b0d10 20%);
+  color: #c9a227;
   font-size: 16px;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -1235,21 +1235,6 @@
 }
 
 /* TV: 1280×720, kein Scrollen, Text ab 28 px. */
-body:has(.ktv) {
-  overflow: hidden;
-}
-
-body:has(.ktv) .shell {
-  width: auto;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-
-body:has(.ktv) .topbar,
-body:has(.ktv) .footer {
-  display: none;
-}
 
 .ktv {
   --stage: #c9a227;
@@ -1565,7 +1550,7 @@ body:has(.ktv) .footer {
   flex-direction: column;
   gap: 4px;
   padding: 10px 6px;
-  border: 1px solid color-mix(in srgb, var(--stage) 52%, #c9a227 24%);
+  border: 1px solid #c9a227;
   border-top: 4px solid var(--stage);
   border-radius: 8px;
   background:
@@ -1585,7 +1570,7 @@ body:has(.ktv) .footer {
 }
 
 .ktv__fancard em {
-  color: color-mix(in srgb, var(--stage) 82%, #0b0d10 18%);
+  color: #c9a227;
   font-size: 28px;
   font-style: normal;
   font-weight: 800;
@@ -1886,9 +1871,9 @@ body:has(.ktv) .footer {
   min-height: 30px;
   align-items: center;
   padding: 0 10px;
-  border: 1px solid color-mix(in srgb, var(--stage) 70%, #f2efe9 20%);
+  border: 1px solid #c9a227;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--stage) 24%, #0b0d10);
+  background: rgba(201, 162, 39, 0.24);
   color: #f2efe9;
   font-size: 16px;
   font-weight: 900;
@@ -1916,7 +1901,7 @@ body:has(.ktv) .footer {
 
 @keyframes dishglow {
   0% { filter: brightness(1); }
-  16% { filter: brightness(1.16) drop-shadow(0 0 18px color-mix(in srgb, var(--stage) 55%, transparent)); }
+  16% { filter: brightness(1.16) drop-shadow(0 0 18px rgba(201, 162, 39, 0.55)); }
   100% { filter: brightness(1); }
 }
 
