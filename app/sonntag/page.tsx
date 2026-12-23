@@ -4,7 +4,8 @@ import Link from "next/link";
 import { isAdmin } from "@/lib/access";
 import { requireHouseholdPage } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
-import { finishWeekAction, setSonntagBudgetAction } from "@/lib/deintag/actions";
+import SonntagAbschlussForm from "@/components/deintag/SonntagAbschlussForm";
+import SonntagBudgetForm from "@/components/deintag/SonntagBudgetForm";
 import {
   SONNTAG_STEPS,
   buildSonntagAusblick,
@@ -16,6 +17,9 @@ import { MUELL_ARTEN, shortDate, weekdayShort } from "@/lib/muell/karte";
 import { loadMuellAdminData } from "@/lib/muell/store";
 import { loadTalerWeek, type TalerWeekView } from "@/lib/taler/store";
 import { formatEuro } from "@/lib/taler/woche";
+import { payoutMoment, sundayMoment } from "@/lib/moments/moments";
+import { effectiveSound } from "@/lib/sound/tones";
+import SonntagOverlay from "@/components/moments/SonntagOverlay";
 import "./sonntag.css";
 
 export const dynamic = "force-dynamic";
@@ -98,6 +102,27 @@ export default async function SonntagPage({
         : `${params.gebucht} Taler gutgeschrieben – jede Woche zählt nur einmal.`;
   const budgetNotice = params.budget === "1" ? "Budget für die neue Woche gespeichert." : null;
   const error = params.fehler ? params.fehler.slice(0, 160) : null;
+  const sound = effectiveSound(viewer.soundOn, viewer.role);
+  const payout =
+    params.gebucht !== undefined
+      ? payoutMoment({
+          weekKey: previous.weekKey,
+          totalCreditedTaler: previous.totalCreditedTaler,
+          totalPoints: previous.totalPoints,
+          bonusTaler: previous.bonusTaler,
+          bonusSentence: previous.bonusSentence,
+          creditedNow: Number(params.gebucht) || 0,
+        })
+      : null;
+  const sunday =
+    step === 3 && params.budget === "1"
+      ? sundayMoment({
+          weekKey: previous.weekKey,
+          totalCreditedTaler: previous.totalCreditedTaler,
+          budgetCents: taler.current.budgetCents || previous.budgetCents,
+          bonusTaler: previous.bonusTaler,
+        })
+      : null;
 
   return (
     <main className="snt" data-step={step}>
@@ -147,6 +172,12 @@ export default async function SonntagPage({
         <p className="snt__points">Gesamt {taler.balance} Taler</p>
         <p className="snt__rule">1 Punkt = 2 Taler · Taler nur aus Haushalt</p>
       </footer>
+      {payout ? (
+        <SonntagOverlay moment={payout} sound={sound} closeHref="/sonntag?schritt=1" />
+      ) : null}
+      {sunday ? (
+        <SonntagOverlay moment={sunday} sound={sound} closeHref="/tag" />
+      ) : null}
     </main>
   );
 }
@@ -165,10 +196,10 @@ function StepAbschluss({
         KW {weekNumber(previous.weekKey)} · {shortDate(previous.from)}–{shortDate(previous.to)}
       </p>
       <h2 className="snt__heading" id="snt-a-title"><Icon name="coin" size={24} /> Woche abschließen</h2>
-      <p className="snt__bignum">
+      <div className="snt__bignum">
         <Zahlenanzeige value={previous.totalCreditedTaler} size="section" className="snt__number" />
         <span className="snt__unit">Taler gutgeschrieben</span>
-      </p>
+      </div>
       <p className="snt__meta">
         {previous.bonusTaler > 0
           ? `Dazu ${previous.bonusTaler} Taler gemeinsamer Bonus.`
@@ -189,11 +220,7 @@ function StepAbschluss({
       ) : (
         <p className="snt__meta">Jede Woche und Person wird genau einmal gebucht.</p>
       )}
-      <form action={finishWeekAction} className="snt__form">
-        <PrimaerKnopf type="submit" className="snt__primary--wide">
-          <Icon name="check" size={18} /> Woche abschließen
-        </PrimaerKnopf>
-      </form>
+      <SonntagAbschlussForm />
       <StepNav nextHref="/sonntag?schritt=1" nextLabel="Zum Rückblick" />
     </Karte>
   );
@@ -298,25 +325,11 @@ function StepBudget({
       </p>
       {notice ? <Erfolg title={notice} /> : null}
       {error ? <Fehler title={error} /> : null}
-      <form action={setSonntagBudgetAction} className="snt__form">
-        <label className="snt__field">
-          <span>Wochenbudget in Euro</span>
-          <input
-            className="snt__input"
-            name="budget"
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="150"
-            defaultValue={
-              current.hasBudget ? String(current.budgetCents / 100).replace(".", ",") : ""
-            }
-            required
-          />
-        </label>
-        <PrimaerKnopf type="submit" className="snt__primary--wide">
-          <Icon name="check" size={18} /> Budget speichern
-        </PrimaerKnopf>
-      </form>
+      <SonntagBudgetForm
+        defaultValue={
+          current.hasBudget ? String(current.budgetCents / 100).replace(".", ",") : ""
+        }
+      />
       <StepNav
         prevHref="/sonntag?schritt=1"
         prevLabel="Rückblick"

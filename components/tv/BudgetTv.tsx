@@ -5,6 +5,7 @@ import { TV_EMPTY } from "@/lib/tv/welleF";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
 import { Fortschritt, Icon, Karte } from "@/components/ui/hb";
+import { BrandLockup } from "@/components/brand";
 
 function shortDate(dayKey: string): string {
   return `${dayKey.slice(8, 10)}.${dayKey.slice(5, 7)}.`;
@@ -28,7 +29,7 @@ export default function BudgetTv({ view }: { view: TalerWeekView }) {
     <main className="budtv tvframe" aria-label="Essensbudget und Wochenrückblick am TV">
       <TvFace topic="budget" />
       <header className="budtv__top tvframe__head">
-        <span className="budtv__brand"><Icon name="budget" size={32} variant="filled" /> HausBoard</span>
+        <span className="budtv__brand"><BrandLockup markSize={32} /></span>
         <span className="budtv__week">
           Woche {view.weekKey} · {shortDate(view.from)}–{shortDate(view.to)}
         </span>

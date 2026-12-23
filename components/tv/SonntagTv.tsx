@@ -11,6 +11,9 @@ import { TV_EMPTY } from "@/lib/tv/welleF";
 import TvFace from "@/components/tv/TvFace";
 import { Fortschritt, Icon, Karte, PrimaerKnopf, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
 import TvClock from "@/components/tv/TvClock";
+import { BrandLockup } from "@/components/brand";
+import MomentOverlay from "@/components/moments/MomentOverlay";
+import { sundayMoment } from "@/lib/moments/moments";
 import "./sonntag-tv.css";
 
 function weekNumber(weekKey: string): string {
@@ -34,6 +37,7 @@ export default function SonntagTv({
   ausblick: SonntagAusblick;
 }) {
   const [step, setStep] = useState(0);
+  const [abschluss, setAbschluss] = useState(false);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const previous = taler.previous;
   const current = taler.current;
@@ -102,7 +106,7 @@ export default function SonntagTv({
     >
       <TvFace topic="sonntag" />
       <header className="stv__top tvframe__head">
-        <span className="stv__brand"><Icon name="sun" size={30} variant="filled" /> HausBoard</span>
+        <span className="stv__brand"><BrandLockup markSize={30} /></span>
         <span className="stv__label">Sonntagsritual</span>
         <ol className="stv__dots" aria-label="Fortschritt">
           {SONNTAG_STEPS.map((entry, index) => (
@@ -288,12 +292,35 @@ export default function SonntagTv({
         </span>
         <PrimaerKnopf
           className="stv__btn stv__btn--main"
-          onClick={() => go(step + 1)}
-          disabled={step === SONNTAG_STEPS.length - 1}
+          onClick={() => {
+            if (step === SONNTAG_STEPS.length - 1) setAbschluss(true);
+            else go(step + 1);
+          }}
         >
-          Weiter <Icon name="chevron-right" size={28} />
+          {step === SONNTAG_STEPS.length - 1 ? (
+            <>
+              Abschluss <Icon name="check" size={28} />
+            </>
+          ) : (
+            <>
+              Weiter <Icon name="chevron-right" size={28} />
+            </>
+          )}
         </PrimaerKnopf>
       </nav>
+
+      {abschluss ? (
+        <MomentOverlay
+          moment={sundayMoment({
+            weekKey: previous.weekKey,
+            totalCreditedTaler: previous.totalCreditedTaler,
+            budgetCents: current.budgetCents || previous.budgetCents,
+            bonusTaler: previous.bonusTaler,
+          })}
+          onClose={() => setAbschluss(false)}
+          variant="tv"
+        />
+      ) : null}
 
       {!screenOn ? (
         <div className="stv__off" role="status">

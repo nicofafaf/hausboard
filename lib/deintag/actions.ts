@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requireHouseholdPage } from "../auth";
 import { todayKey } from "../date";
 import { publishChange } from "../events";
@@ -27,26 +26,48 @@ function refresh() {
  * Regel ab. `ensureWeeklyTalerBonus` bucht jede Woche und Person genau einmal
  * über den eindeutigen `ref`; ein zweiter Aufruf bucht nichts doppelt.
  */
-export async function finishWeekAction(): Promise<void> {
+export interface SonntagAbschlussResult {
+  ok: boolean;
+  href?: string;
+  error?: string;
+}
+
+export async function finishWeekAction(
+  _prev: SonntagAbschlussResult | null,
+  _formData: FormData,
+): Promise<SonntagAbschlussResult> {
   await requireHouseholdPage();
-  const result = await ensureWeeklyTalerBonus(sonntagRitualDay(todayKey()));
-  refresh();
-  redirect(`/sonntag?schritt=1&gebucht=${result.creditedNow.total}`);
+  try {
+    const result = await ensureWeeklyTalerBonus(sonntagRitualDay(todayKey()));
+    refresh();
+    return { ok: true, href: `/sonntag?schritt=1&gebucht=${result.creditedNow.total}` };
+  } catch {
+    return {
+      ok: false,
+      error: "Die Woche konnte nicht abgeschlossen werden. Prüfe die Verbindung und versuche es nochmal.",
+    };
+  }
+}
+
+export interface SonntagBudgetResult {
+  ok: boolean;
+  error?: string;
 }
 
 /** Schritt (c): Essensbudget für die neue Woche setzen (bestehende Einstellung). */
-export async function setSonntagBudgetAction(formData: FormData): Promise<void> {
+export async function setSonntagBudgetAction(
+  _prev: SonntagBudgetResult | null,
+  formData: FormData,
+): Promise<SonntagBudgetResult> {
   await requireHouseholdPage();
   const raw = String(formData.get("budget") ?? "");
   const cents = parseEuroToCents(raw);
   if (cents === null) {
-    redirect(
-      `/sonntag?schritt=2&fehler=${encodeURIComponent("Bitte ein gültiges Budget eingeben, z. B. 150.")}`,
-    );
+    return { ok: false, error: "Bitte ein gültiges Budget eingeben, z. B. 150." };
   }
   await setMealBudgetCents(cents);
   refresh();
-  redirect("/sonntag?schritt=3&budget=1");
+  return { ok: true };
 }
 
 /**

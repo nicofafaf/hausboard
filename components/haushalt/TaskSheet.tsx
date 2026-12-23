@@ -7,8 +7,10 @@ import { useRouter } from "next/navigation";
 import { completeTaskForPersonAction, type CompleteResult } from "@/lib/haushalt/actions";
 import { openSinceLabel } from "@/lib/haushalt/fairness";
 import { SHEET_MS } from "@/lib/haushalt/feel";
-import { playTone } from "@/lib/sound/tones";
+import { armAudio, playTone } from "@/lib/sound/tones";
 import { Fehler, PrimaerKnopf, Symbolknopf } from "@/components/ui/hb";
+import MomentOverlay from "@/components/moments/MomentOverlay";
+import { taskMoment, type MomentData } from "@/lib/moments/moments";
 
 export interface SheetPerson {
   id: string;
@@ -65,6 +67,7 @@ export default function TaskSheet({
   );
   const [mounted, setMounted] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [moment, setMoment] = useState<MomentData | null>(null);
   const handled = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
@@ -72,6 +75,7 @@ export default function TaskSheet({
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
+    armAudio();
     playTone("sheetOpen", sound);
   }, [sound]);
 
@@ -88,17 +92,29 @@ export default function TaskSheet({
   useEffect(() => {
     if (!state?.ok || handled.current) return;
     handled.current = true;
-    playTone("done", sound);
     router.refresh();
-    onDone?.(state);
-  }, [state, sound, router, onDone]);
+    setMoment(
+      taskMoment({
+        title: task.title,
+        points: state.points ?? task.points,
+        taler: state.taler ?? 0,
+        pending: (state.points ?? 0) <= 0 && state.message.startsWith("Fertig gemeldet"),
+      }),
+    );
+  }, [state, task.title, task.points, router]);
 
   useEffect(() => {
     if (state && !state.ok) playTone("error", sound);
   }, [state, sound]);
 
+  function finishMoment() {
+    const result = state;
+    setMoment(null);
+    if (result) onDone?.(result);
+  }
+
   function close() {
-    if (closing) return;
+    if (closing || moment) return;
     playTone("sheetClose", sound);
     if (reduceMotion()) {
       onClose();
@@ -193,6 +209,9 @@ export default function TaskSheet({
           />
         ) : null}
       </div>
+      {moment ? (
+        <MomentOverlay moment={moment} onClose={finishMoment} sound={sound} variant="auto" />
+      ) : null}
     </div>,
     document.body,
   );

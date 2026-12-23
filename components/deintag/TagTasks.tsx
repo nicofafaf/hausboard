@@ -1,16 +1,17 @@
 "use client";
 
-import { Aufgabenzeile, Erfolg, Fehler, Icon, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { Aufgabenzeile, Fehler, Icon, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import MomentOverlay from "@/components/moments/MomentOverlay";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { completeDeinTagTaskAction } from "@/lib/deintag/actions";
 import type { DeinTagTask } from "@/lib/deintag/tag";
+import { taskMoment, type MomentData } from "@/lib/moments/moments";
+import { armAudio } from "@/lib/sound/tones";
 import { talerForPoints } from "@/lib/taler/rules";
 
 const VISIBLE_TASKS = 3;
-const FEEDBACK_MS = 900;
-const sleep = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
 function pointsText(points: number): string {
   return points > 0 ? `${points} ${points === 1 ? "Punkt" : "Punkte"}` : "0 Punkte";
@@ -25,20 +26,21 @@ export default function TagTasks({
   today,
   doneToday,
   canWork,
+  sound = false,
 }: {
   today: DeinTagTask[];
   doneToday: DeinTagTask[];
   canWork: boolean;
+  sound?: boolean;
 }) {
   const router = useRouter();
   const [tasks, setTasks] = useState(today);
   const [selectedId, setSelectedId] = useState<string | null>(today[0]?.id ?? null);
   const [held, setHeld] = useState<DeinTagTask | null>(null);
-  const [feedback, setFeedback] = useState<{ points: number; taler: number } | null>(null);
+  const [moment, setMoment] = useState<MomentData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const timer = useRef<number | null>(null);
 
   // Serverstand übernehmen; die gerade abgehakte Zeile bleibt bis zum Ende
   // der Rückmeldung an ihrem Platz, damit nichts springt.
@@ -49,12 +51,9 @@ export default function TagTasks({
     );
   }, [today]);
 
-  useEffect(
-    () => () => {
-      if (timer.current !== null) window.clearTimeout(timer.current);
-    },
-    [],
-  );
+  useEffect(() => {
+    armAudio();
+  }, []);
 
   const displayed = held ? [held, ...tasks.filter((task) => task.id !== held.id)] : tasks;
   const selected =
@@ -72,33 +71,37 @@ export default function TagTasks({
       const formData = new FormData();
       formData.set("taskId", task.id);
       const result = await completeDeinTagTaskAction(formData);
-      setHeld(task);
+      if (!result.ok) throw new Error(result.message);
       const points = result.points ?? task.points;
-      setFeedback({ points, taler: result.taler ?? talerForPoints(points) });
+      const taler = result.taler ?? talerForPoints(points);
+      setHeld(task);
       setTasks((current) => current.filter((entry) => entry.id !== task.id));
-      await sleep(FEEDBACK_MS);
-      setHeld(null);
-      setFeedback(null);
-      setBusy(false);
-      router.refresh();
+      setMoment(
+        taskMoment({
+          title: task.title,
+          points,
+          taler,
+          pending: points <= 0 && result.message.startsWith("Fertig gemeldet"),
+        }),
+      );
     } catch {
       setHeld(null);
-      setFeedback(null);
       setBusy(false);
       setError("Die Aufgabe wurde nicht gespeichert. Prüfe die Verbindung.");
     }
   };
 
+  const finishMoment = () => {
+    setMoment(null);
+    setHeld(null);
+    setBusy(false);
+    router.refresh();
+  };
+
   return (
     <div className="tagtasks">
       <div className="tagtasks__feedback" aria-live="polite">
-        {feedback ? (
-          <Erfolg
-            title="Erledigt."
-            text={`+${pointsText(feedback.points)} · +${feedback.taler} Taler gutgeschrieben.`}
-            symbol="trophy"
-          />
-        ) : error ? (
+        {error ? (
           <Fehler
             title="Hat nicht geklappt."
             text={error}
@@ -181,6 +184,10 @@ export default function TagTasks({
         <p className="tagpage__donecount">
           {doneCount === 1 ? "1 Aufgabe heute erledigt" : `${doneCount} Aufgaben heute erledigt`}
         </p>
+      ) : null}
+
+      {moment ? (
+        <MomentOverlay moment={moment} onClose={finishMoment} sound={sound} variant="auto" />
       ) : null}
 
       <div className="tagdone">

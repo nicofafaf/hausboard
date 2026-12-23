@@ -290,3 +290,23 @@ Innerhalb der Reichweite liegen keine offenen Punkte mehr. Offen bleibt nur, was
 - Leerzustände: `leer-heute.png`, `leer-muell.png`, `leer-meine.png`, `leer-woche.png`, `leer-kalender.png`.
 - Die Bilder wurden angesehen; die Leerzustände wurden nach dem Scrollen zur Meldung aufgenommen.
 
+
+## Runde 27 – Welle V (Marke und Auftritt) + Welle Y (Große Momente)
+
+Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`. Kein Deploy, kein SSH.
+
+**Neu:** handgezeichnetes HausBoard-Zeichen (Ring/Haus/H) als SVG in `public/brand/` und React unter `components/brand/`; App-Symbole 192/512/maskable 512, Apple-Touch 180, Favicon-Set und ICO, Splash-Bilder und OG-Bild 1200×630 aus `scripts/brand-assets.ts`; Titel/Favicon/Adressleiste/OG in `app/layout.tsx`; ruhiges Marken-Ladebild ohne Spinner in `app/loading.tsx`, `app/tv/loading.tsx` und `hb/Laden`; einmalige Begrüßung `FirstVisitWelcome`; gemeinsamer `MomentOverlay` für Erledigen (`/tag`, `TaskSheet`), Taler-Auszahlung und Sonntag (`/sonntag`, TV-Abschluss), Wochenpokal (Kistenkonto, `/tv/kisten?moment=pokal`); `AUDIO_CREDITS.md`. Nebenbefund: Hydration in `/sonntag` durch ungültige `<p>`-Verschachtelung behoben; Abschluss- und Budget-Formular geben ihr Ergebnis als Server-Action zurück und wechseln anschließend per `window.location.assign` zu Schritt 2 bzw. 4 (kein Verlass auf einen Action-Redirect); `/tv/budget` bei 1280×720 ohne Beschnitt/Überlappung.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/welle-vy-check.mjs` | **bestanden:** 50 Prüfungen OK, 0 Fehler; 17 Assets 200, Manifest, Titel, Theme-Farbe, Favicon, OG, Begrüßung genau einmal, Ladebild ohne Spinner; Erledigen: Zahl 1 → 1, TV +1 Punkt (34 → 35); Auszahlung: Moment + „Zum Rückblick“; Sonntag: Budget 160,00 €, „Fertig“ → `/tag`, TV sieht Budget; TV-Overlay minText 28 px, Button 834×56 px, Panel 900×681 px; Wochenpokal leer auf Handy und TV; `prefers-reduced-motion`: Overlay ohne Animation/Übergang | `tmp/r27-welle-vy.log`, `tmp/r27-welle-vy.json` |
+| `scripts/design-t-check.mjs` | **bestanden:** Handy 61/61 Seiten · 244/244 Zustände · TV 19/19 Bühnen · 76/76 Zustände · Fehler 0 | `tmp/r27-t-final.log` |
+| `scripts/design-rs-check.mjs` | **bestanden:** Handy 61/61 OK · TV 19/19 OK · Fehler 0 | `tmp/r27-rs.log` |
+| `scripts/design-pq-check.mjs` | **bestanden:** Konsolenseiten 56/56 OK · TV-Flächen 19/19 OK | `tmp/r27-pq.log` |
+| `scripts/tv-welle-i-check.mjs` | **bestanden:** 42 Fälle, 0 Fehler, 0 Fehlschläge; `/tv/budget` 1280×720 minText 28 px, minTarget 142×56 px, overlaps 0, clipped 0 | `tmp/r27-tv.log` |
+| `npm run assets:check` | **bestanden** (3D-Assets unverändert) | `tmp/r27-assets.log` |
+| `npx tsc --noEmit` | **bestanden:** 0 Fehler | `tmp/r27-final-tsc.log` |
+| `npm run build` | **bestanden:** Exit 0 | `tmp/r27-final-build.log` |
+| `npm test` | **bestanden:** 253 Testdateien, 1742 Tests grün (neu: `lib/brand/marke.test.ts`, `lib/moments/moments.test.ts`) | `tmp/r27-test.log` |
+
+**Belege:** `screenshots/welle-v/` (Begrüßung, Ladebilder, Vollmarke, OG, App-Symbole, echtes TV-Ladebild) und `screenshots/welle-y/` (Erledigen, Auszahlung, Sonntag Handy/TV, TV-Budget, Wochenpokal Handy/TV, 1920×1080); die Bilder wurden angesehen. **Offen:** kein Deploy/SSH (Merge durch den Nutzer), Prüfung an echtem Handy/TV, Wochenpokal absichtlich ohne Datenquelle leer.

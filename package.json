@@ -9,6 +9,7 @@
     "start": "next start -H 0.0.0.0 -p 3000",
     "test": "vitest run",
     "assets:check": "node scripts/asset-check.mjs",
+    "brand:assets": "tsx scripts/brand-assets.ts",
     "welt:pruefen": "node scripts/pruefe-weltkarte.mjs",
     "test:watch": "vitest",
     "db:generate": "prisma generate",

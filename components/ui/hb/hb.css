@@ -752,19 +752,28 @@ a.hb-btn:focus-visible {
   }
 }
 
-.hb-spinner {
+.hb-loader {
   flex: none;
-  width: 28px;
-  height: 28px;
-  border: 3px solid var(--ds-color-line);
-  border-top-color: var(--ds-color-brass);
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border-radius: var(--ds-radius-xl);
-  animation: hb-spin 900ms var(--ds-ease-standard) infinite;
+  background: radial-gradient(circle, var(--ds-light-wash) 0%, transparent 70%);
 }
 
-@keyframes hb-spin {
+.hb-loader .brand-mark {
+  animation: hb-loader-in var(--ds-dur-number) var(--ds-ease-out) both;
+}
+
+@keyframes hb-loader-in {
+  from {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
   to {
-    transform: rotate(360deg);
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
@@ -826,7 +835,7 @@ a.hb-btn:focus-visible {
   }
 
   .hb-number__value,
-  .hb-spinner,
+  .hb-loader .brand-mark,
   .hb-state__skeleton span,
   .hb-card,
   .hb-dialog,

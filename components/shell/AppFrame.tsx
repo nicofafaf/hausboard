@@ -9,6 +9,7 @@ import AccountMenu from "@/components/ui/AccountMenu";
 import LiveRefresher from "@/components/ui/LiveRefresher";
 import HouseLight from "@/components/ui/HouseLight";
 import EscapeToConsole from "@/components/shell/EscapeToConsole";
+import { BrandLockup } from "@/components/brand";
 
 /**
  * Die HausBoard-Hülle bleibt für die Konsole. Die Spielbühne bekommt nur
@@ -45,9 +46,8 @@ export default function AppFrame({
       <EscapeToConsole />
       <div className="shell">
         <header className="topbar">
-          <Link href="/" className="brand">
-            <span className="brand__mark" aria-hidden />
-            HausBoard
+          <Link href="/" className="brand" aria-label="HausBoard – Startseite">
+            <BrandLockup markSize={24} label="HausBoard" />
           </Link>
           <div className="topbar__end">
             <NavLinks role={role} />

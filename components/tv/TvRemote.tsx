@@ -26,6 +26,7 @@ import { TV_AUTO_OPEN_KEY, readAutoOpen, writeAutoOpenValue } from "@/lib/tv/pre
 import { armAudio, playTone } from "@/lib/sound/tones";
 import type { ZugView } from "@/lib/zug/view";
 import TvMirror from "@/components/tv/TvMirror";
+import { BrandLockup } from "@/components/brand";
 
 const POLL_MS = 400;
 const ZUG_POLL_MS = 1500;
@@ -607,7 +608,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
           Start
         </Link>
         <div className="tvr__headmid">
-          <span className="tvr__brand">HausBoard</span>
+          <span className="tvr__brand"><BrandLockup markSize={22} /></span>
           <span className="tvr__title">TV steuern</span>
         </div>
         <p

@@ -4,6 +4,7 @@ import type { NavItem } from "@/lib/shell/nav";
 import BottomNav from "./BottomNav";
 import StageClock from "./StageClock";
 import { Icon, type IconName } from "@/components/ui/hb/Icon";
+import { BrandMark } from "@/components/brand";
 
 /**
  * Kopf und Leiste der Bühne – dieselben Markup-Klassen für Bühne und
@@ -21,7 +22,7 @@ export function StageHead({
   return (
     <header className="stage__head">
       <p className="stage__brand" id="stage-title">
-        <span className="stage__mark" aria-hidden />
+        <BrandMark size={20} variant="brass" />
         {icon ? <Icon name={icon} size={20} /> : null}
         HausBoard <span aria-hidden>·</span> {title}
       </p>

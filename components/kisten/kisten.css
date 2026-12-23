@@ -2447,3 +2447,36 @@ body:has(.kkv) .footer {
   border-radius: 12px;
   background: var(--kk-panel);
 }
+
+/* Welle Y: Wochenpokal im Konto als ruhiger Weg zum eigenen Moment. */
+.kk-konto__pokalitem {
+  padding: 0;
+}
+
+.kk-konto__pokal {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kk-konto__pokal:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-shadow-focus);
+  border-radius: var(--ds-radius-sm);
+}
+
+.kk-konto--tv .kk-konto__pokal {
+  min-height: 56px;
+}
+
+.kk-konto--tv .kk-konto__pokal .kk-konto__state {
+  font-size: 28px;
+}

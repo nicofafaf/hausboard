@@ -1,3 +1,4 @@
+import { BrandLockup } from "@/components/brand";
 import CodeEntry from "./CodeEntry";
 import { pairTvAction } from "@/lib/tv/deviceActions";
 
@@ -15,7 +16,7 @@ export default function Welcome({
   return (
     <div className={tv ? "page gate gate--kulisse gate--tv" : "page gate gate--kulisse"}>
       <section className="gate__card">
-        <p className="eyebrow">HausBoard</p>
+        <p className="eyebrow gate__brand"><BrandLockup markSize={tv ? 36 : 24} /></p>
         <h1 className="gate__title">Wer ist da?</h1>
         <CodeEntry message={message} />
         {pair ? (

@@ -14,6 +14,8 @@ import {
 import type { KistenDrawView } from "@/lib/kisten/store";
 import type { MythicKeyOverview } from "@/lib/mythic/store";
 import { STAGE_BY_ID } from "@/lib/wochenpack/stages";
+import MomentOverlay from "@/components/moments/MomentOverlay";
+import { weekTrophyMoment } from "@/lib/moments/moments";
 
 export function SoundSymbol({ on }: { on: boolean }) {
   return <Icon className="kk-soundicon" name={on ? "bell" : "close"} size={22} />;
@@ -78,6 +80,7 @@ export function KontoPanel({
   keys: MythicKeyOverview;
   variant: "phone" | "tv";
 }) {
+  const [trophyOpen, setTrophyOpen] = useState(false);
   return (
     <Karte as="section" className={`kk-konto kk-konto--${variant}`} aria-label="Mythic-Schlüsselstand">
       <p className="kk-konto__count">
@@ -92,11 +95,25 @@ export function KontoPanel({
             {keys.weekShare.sentence}
           </span>
         </li>
-        <li>
-          <span className="kk-konto__label">Wochenpokal</span>
-          <span className="kk-konto__state is-offen">{keys.weekTrophy.sentence}</span>
+        <li className="kk-konto__pokalitem">
+          <button
+            type="button"
+            className="kk-konto__pokal"
+            aria-haspopup="dialog"
+            onClick={() => setTrophyOpen(true)}
+          >
+            <span className="kk-konto__label">Wochenpokal</span>
+            <span className="kk-konto__state is-offen">{keys.weekTrophy.sentence}</span>
+          </button>
         </li>
       </ul>
+      {trophyOpen ? (
+        <MomentOverlay
+          moment={weekTrophyMoment(null)}
+          onClose={() => setTrophyOpen(false)}
+          variant={variant === "tv" ? "tv" : "phone"}
+        />
+      ) : null}
     </Karte>
   );
 }

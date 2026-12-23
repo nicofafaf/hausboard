@@ -1,0 +1,297 @@
+/* Welle V – Marke und Auftritt. Farben und Zeiten nur aus den Tokens. */
+
+.brand-mark {
+  display: block;
+  flex: none;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-width: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.brand-lockup__word {
+  font-family: var(--font-head, "Inter Tight", var(--font-inter-tight, sans-serif));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+
+.brand-lockup--light .brand-lockup__word {
+  color: var(--ds-color-light);
+}
+
+.brand-lockup--muted .brand-lockup__word {
+  color: var(--ds-color-muted);
+}
+
+.brand-lockup--dark .brand-lockup__word {
+  color: var(--ds-color-bg);
+}
+
+/* Topbar in der Konsole: Zeichen ersetzt die alte Raute, Wort bleibt in der Zeile. */
+.brand .brand-lockup {
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand .brand-mark {
+  width: 24px;
+  height: 24px;
+}
+
+/* Anmeldung: Wortmarke bleibt lesbar, am TV ≥ 28 px. */
+.gate__brand {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0 0 var(--ds-space-3);
+}
+
+.gate__brand .brand-lockup__word {
+  font-size: var(--ds-type-mobile-card);
+  letter-spacing: -0.01em;
+}
+
+.gate--tv .gate__brand .brand-lockup__word {
+  font-size: var(--ds-type-tv-small);
+}
+
+/* TV-Bühnenkopf: Wortmarke erbt die vorhandene Zeilengröße (≥ 28 px). */
+.stage__brand .brand-lockup,
+.stv__brand .brand-lockup,
+.btv__brand .brand-lockup,
+.rtv__brand .brand-lockup,
+.tvremote__brand .brand-lockup {
+  gap: 0.35em;
+}
+
+/* --- Ladebild ------------------------------------------------------------ */
+
+.brand-loader-page {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--ds-color-bg);
+  color: var(--ds-color-light);
+}
+
+.brand-loader-page--tv {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  padding: var(--ds-space-5);
+}
+
+.brand-loader {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--ds-space-4);
+  padding: var(--ds-space-5);
+  text-align: center;
+}
+
+.brand-loader__halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ds-light-wash) 0%, transparent 68%);
+  opacity: 0;
+  animation: brand-loader-halo var(--ds-dur-number) var(--ds-ease-out) forwards;
+  pointer-events: none;
+}
+
+.brand-loader__mark {
+  animation: brand-loader-in var(--ds-dur-number) var(--ds-ease-out) both;
+}
+
+.brand-loader__word {
+  font-family: var(--font-head, "Inter Tight", var(--font-inter-tight, sans-serif));
+  font-size: var(--ds-type-mobile-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ds-color-light);
+}
+
+.brand-loader__line {
+  width: 56px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ds-color-brass);
+  opacity: 0.7;
+}
+
+.brand-loader__label {
+  font-size: var(--ds-type-mobile-body);
+  color: var(--ds-color-muted);
+}
+
+.brand-loader--tv {
+  gap: var(--ds-space-5);
+  padding: var(--ds-space-7);
+}
+
+.brand-loader--tv .brand-loader__halo {
+  width: 560px;
+  height: 560px;
+}
+
+.brand-loader--tv .brand-loader__word {
+  font-size: var(--ds-type-tv-title);
+}
+
+.brand-loader--tv .brand-loader__line {
+  width: 96px;
+  height: 3px;
+}
+
+.brand-loader--tv .brand-loader__label {
+  font-size: var(--ds-type-tv-small);
+}
+
+@keyframes brand-loader-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes brand-loader-halo {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* --- Begrüßung beim ersten Öffnen --------------------------------------- */
+
+html[data-welcome="open"] #hb-app {
+  display: none;
+}
+
+.firstvisit {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: var(--ds-space-5);
+  background: var(--ds-color-bg);
+  color: var(--ds-color-light);
+  animation: firstvisit-in var(--ds-dur-section) var(--ds-ease-out) both;
+}
+
+.firstvisit__halo {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  width: min(78vw, 360px);
+  height: min(78vw, 360px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--ds-light-wash) 0%, transparent 68%);
+  pointer-events: none;
+}
+
+.firstvisit__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--ds-space-5);
+  width: min(100%, 440px);
+  text-align: center;
+}
+
+.firstvisit .brand-lockup {
+  gap: var(--ds-space-2);
+  min-height: 44px;
+}
+
+.firstvisit .brand-lockup__word {
+  font-size: var(--ds-type-mobile-title);
+}
+
+.firstvisit__title {
+  margin: 0;
+  font-family: var(--font-head, "Inter Tight", var(--font-inter-tight, sans-serif));
+  font-size: var(--ds-type-mobile-title);
+  line-height: 1.2;
+  color: var(--ds-color-light);
+}
+
+.firstvisit__text {
+  margin: 0;
+  font-size: var(--ds-type-mobile-body);
+  line-height: 1.55;
+  color: var(--ds-color-muted);
+}
+
+.firstvisit__action {
+  min-height: 48px;
+  min-width: 180px;
+  padding: 0 var(--ds-space-5);
+  border: 0;
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-brass);
+  color: var(--ds-color-bg);
+  font-family: inherit;
+  font-size: var(--ds-type-mobile-card);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.firstvisit__action:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-shadow-focus);
+}
+
+.firstvisit__action:active {
+  transform: translateY(1px);
+}
+
+@keyframes firstvisit-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-loader__mark,
+  .brand-loader__halo,
+  .firstvisit {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .brand-loader__halo {
+    transform: translate(-50%, -50%);
+  }
+}

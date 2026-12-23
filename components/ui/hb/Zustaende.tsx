@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BrandMark } from "@/components/brand/BrandMark";
 import { Symbol, type SymbolName } from "./Symbol";
 
 function StateFrame({
@@ -30,11 +31,13 @@ function StateFrame({
   );
 }
 
-/** Laden: ruhiger Spinner mit Statuszeile und festem Skelett, nie ein leerer Bildschirm. */
+/** Laden: ruhiges Markenzeichen mit Statuszeile und festem Skelett, nie ein leerer Bildschirm. */
 export function Laden({ label = "Lädt …" }: { label?: string }) {
   return (
     <div role="status" aria-live="polite" className="hb-state hb-state--loading">
-      <span className="hb-spinner" aria-hidden="true" />
+      <span className="hb-loader" aria-hidden="true">
+        <BrandMark size={32} variant="brass" />
+      </span>
       <span className="hb-state__body">
         <span className="hb-state__title">{label}</span>
         <span className="hb-state__skeleton" aria-hidden="true">

@@ -1118,8 +1118,8 @@ body:has(.tvb) .tvkeys {
 
 @media (min-width: 1000px) and (max-height: 820px) {
   .tvframe.budtv .budtv__panel {
-    padding: 8px 14px !important;
-    gap: 3px !important;
+    padding: 6px 14px !important;
+    gap: 2px !important;
   }
 
   .tvframe.budtv .budtv__title {
@@ -1143,12 +1143,12 @@ body:has(.tvb) .tvkeys {
   }
 
   .tvframe.budtv .budtv__rows {
-    gap: 4px;
+    gap: 3px;
     margin-top: 0;
   }
 
   .tvframe.budtv .budtv__row {
-    padding: 2px 10px;
+    padding: 1px 10px;
   }
 
   .tvframe.budtv .budtv__name,
@@ -1161,8 +1161,8 @@ body:has(.tvb) .tvkeys {
   }
 
   .tvframe.budtv .budtv__house {
-    padding: 4px 10px;
-    gap: 1px;
+    padding: 2px 10px;
+    gap: 0;
   }
 
   .tvframe.budtv .budtv__houseline span,

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" fill="none" role="img" aria-label="HausBoard">
+  <title>HausBoard</title>
+  
+  <g transform="translate(28 28) scale(0.359375)">
+    <circle cx="256" cy="256" r="190" fill="none" stroke="#c9a227" stroke-width="34"/>
+    <path d="M112 252 L256 128 L400 252" fill="none" stroke="#c9a227" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M158 236 V384 H354 V236" fill="none" stroke="#c9a227" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M224 384 V300 M288 384 V300 M224 342 H288" fill="none" stroke="#c9a227" stroke-width="32" stroke-linecap="round"/>
+  </g>
+  <text x="236" y="144" font-family="'Inter Tight', 'Inter', 'Helvetica Neue', 'DejaVu Sans', Arial, sans-serif" font-size="84" font-weight="700" letter-spacing="-1" fill="#f2efe9">HausBoard</text>
+  <line x1="240" y1="170" x2="830" y2="170" stroke="#c9a227" stroke-opacity="0.55" stroke-width="3"/>
+  <text x="242" y="202" font-family="'Inter Tight', 'Inter', 'Helvetica Neue', 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="3" fill="#9aa3ad">HAUS · AUFGABEN · TALER</text>
+</svg>

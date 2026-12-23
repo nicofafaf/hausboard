@@ -13,6 +13,7 @@ import { shortDate, weekdayLong } from "@/lib/muell/karte";
 import { loadMuellKarte } from "@/lib/muell/store";
 import { drawAssigneeMap } from "@/lib/zug/view";
 import { readWeekDrawState } from "@/lib/zug/server";
+import { effectiveSound } from "@/lib/sound/tones";
 import "./tag.css";
 
 export const dynamic = "force-dynamic";
@@ -46,6 +47,7 @@ export default async function DeinTagPage() {
   });
   const canEdit = isAdmin(viewer);
   const canWork = canSeeTasks(viewer);
+  const sound = effectiveSound(viewer.soundOn, viewer.role);
 
   return (
     <main className="tagpage">
@@ -96,7 +98,7 @@ export default async function DeinTagPage() {
                 : `${view.today.length} offen`}
             </span>
           </header>
-          <TagTasks today={view.today} doneToday={view.doneToday} canWork={canWork} />
+          <TagTasks today={view.today} doneToday={view.doneToday} canWork={canWork} sound={sound} />
         </Karte>
 
         <aside className="tagpage__side" aria-label="Müll">

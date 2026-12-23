@@ -34,6 +34,9 @@ import type { MythicKeyOverview } from "@/lib/mythic/store";
 import { REEL_STOP_INDEX, STAGE_BY_ID, type ReelEntry } from "@/lib/wochenpack/stages";
 import ChestArt from "./ChestArt";
 import { KistenProbability, KistenResult, KontoPanel, SoundButton } from "./KistenTeile";
+import { BrandMark } from "@/components/brand";
+import MomentOverlay from "@/components/moments/MomentOverlay";
+import { weekTrophyMoment } from "@/lib/moments/moments";
 
 type Phase = "choose" | "opening" | "reel" | "stop" | "mythic" | "result";
 
@@ -88,6 +91,7 @@ export default function KistenStaffelTv({
   const [soundOn, setSoundOn] = useState(soundEnabled);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [trophyOpen, setTrophyOpen] = useState(false);
 
   const soundRef = useRef(soundOn);
   soundRef.current = soundOn;
@@ -108,6 +112,21 @@ export default function KistenStaffelTv({
       skipResolvers.current.clear();
     };
   }, []);
+
+  // Eigener Wochenpokal-Moment am TV: /tv/kisten?moment=pokal (bleibt ohne Datenquelle leer).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("moment") === "pokal") setTrophyOpen(true);
+  }, []);
+
+  const closeTrophy = () => {
+    setTrophyOpen(false);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("moment")) {
+      url.searchParams.delete("moment");
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    }
+  };
 
   const waitSkippable = useCallback((ms: number) => {
     return new Promise<void>((resolve) => {
@@ -386,7 +405,7 @@ export default function KistenStaffelTv({
     >
       <TvFace topic="kisten" />
       <header className="kkv__top tvframe__head">
-        <span className="kkv__brand"><Icon name="chest" size={32} variant="filled" /> Kistenstaffel</span>
+        <span className="kkv__brand"><BrandMark size={32} variant="brass" /> Kistenstaffel</span>
         <span className="kkv__taler"><Icon name="coin" size={24} /> {overview.balance} Taler</span>
         <span className="kkv__taler kkv__keys">Mythic-Schlüssel: {keys.available}</span>
         <TvClock />
@@ -559,6 +578,14 @@ export default function KistenStaffelTv({
             Hauschronik
           </SekundaerKnopf>
         </KistenResult>
+      ) : null}
+
+      {trophyOpen ? (
+        <MomentOverlay
+          moment={weekTrophyMoment(null)}
+          onClose={closeTrophy}
+          variant="tv"
+        />
       ) : null}
     </main>
   );

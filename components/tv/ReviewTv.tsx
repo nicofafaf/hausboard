@@ -2,6 +2,7 @@
 import { Icon, Karte, Aufgabenzeile, Zahlenanzeige } from "@/components/ui/hb";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
+import { BrandLockup } from "@/components/brand";
 
 import { useEffect, useState } from "react";
 import type { WeekSummary } from "@/lib/haushalt/weekSummary";
@@ -34,7 +35,7 @@ export default function ReviewTv({ summary }: { summary: WeekSummary }) {
     <main className="tvrev tvframe" aria-label="Wochenrückblick am TV">
       <TvFace topic="chronik" />
       <header className="tvrev__head tvframe__head">
-        <span className="tvrev__brand"><Icon name="book" size={30} variant="filled" /> HausBoard</span>
+        <span className="tvrev__brand"><BrandLockup markSize={30} /></span>
         <span className="tvrev__week">Woche {summary.weekKey}</span>
         <TvClock />
       </header>

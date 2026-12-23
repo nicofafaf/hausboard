@@ -7,6 +7,8 @@ import "./familieparty.css";
 import "./design-system.css";
 import "./design/tokens.css";
 import "@/components/ui/hb/hb.css";
+import "@/components/brand/brand.css";
+import "@/components/moments/moment.css";
 // Die Bühnen-Styles gelten für jede angemeldete Route – auch für "/", das
 // außerhalb der (shell)-Gruppe liegt. Ein Import im Root-Layout verhindert,
 // dass eine Seite ohne ihre CSS-Datei ausgeliefert wird.
@@ -16,6 +18,7 @@ import { getViewer } from "@/lib/auth";
 import TextFloor from "@/components/shell/TextFloor";
 import ZustandProbe from "@/components/ui/ZustandProbe";
 import OfflineGate from "@/components/ui/OfflineGate";
+import FirstVisitWelcome from "@/components/brand/FirstVisitWelcome";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -29,8 +32,20 @@ const interTight = Inter_Tight({
   display: "swap",
 });
 
+const siteUrl = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000");
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+})();
+
 export const metadata: Metadata = {
-  title: "HausBoard",
+  metadataBase: siteUrl,
+  title: {
+    default: "HausBoard",
+    template: "%s",
+  },
   description: "Digitaler Haushaltsplan für Nico, Selina und Lukas",
   applicationName: "HausBoard",
   manifest: "/manifest.webmanifest",
@@ -59,10 +74,35 @@ export const metadata: Metadata = {
   other: { "apple-mobile-web-app-capable": "yes" },
   icons: {
     icon: [
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/favicon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/brand/hausboard-mark.svg", type: "image/svg+xml" },
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
+    shortcut: [{ url: "/favicon.ico", type: "image/x-icon" }],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  openGraph: {
+    type: "website",
+    locale: "de_DE",
+    siteName: "HausBoard",
+    title: "HausBoard",
+    description: "Aufgaben, Taler und Woche – ruhig an einem Ort.",
+    url: "/",
+    images: [
+      {
+        url: "/og/hausboard-og.png",
+        width: 1200,
+        height: 630,
+        alt: "HausBoard – Messingzeichen mit Haus und H auf dunklem Grund",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "HausBoard",
+    description: "Aufgaben, Taler und Woche – ruhig an einem Ort.",
+    images: ["/og/hausboard-og.png"],
   },
 };
 
@@ -80,9 +120,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="de">
       <body className={`${inter.variable} ${interTight.variable}`}>
         <TextFloor />
-        <AppFrame viewer={viewer} role={role}>
-          {children}
-        </AppFrame>
+        <div id="hb-app">
+          <AppFrame viewer={viewer} role={role}>
+            {children}
+          </AppFrame>
+        </div>
+        <FirstVisitWelcome />
         <ZustandProbe enabled={viewer !== null || hasTvSession} />
         <OfflineGate />
       </body>
