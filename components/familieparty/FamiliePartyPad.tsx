@@ -1210,6 +1210,10 @@ export default function FamiliePartyPad({
   duellPing = true,
 }: Props) {
   const fp = room.familieparty;
+  useEffect(() => {
+    document.body.classList.toggle("r-fp-minigame", Boolean(fp?.minigame));
+    return () => document.body.classList.remove("r-fp-minigame");
+  }, [fp?.minigame]);
   const finalClock = useClock(
     room.phase === "finale" && fp?.finale?.status === "lauf",
   );

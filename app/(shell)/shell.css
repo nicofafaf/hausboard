@@ -458,12 +458,12 @@
 /* ---------- Bereichshülle: Kopf, Bühne, Reihe, Fuß ---------- */
 
 /* Die Hülle nutzt die Fläche: Bereichsseiten bekommen die volle Breite. */
-body:has(.areapage) .shell {
+body.r-areapage .shell {
   max-width: none;
 }
 
 /* Die Bereichsseite endet mit ihrer einen Hauptaktion – kein Fuß darunter. */
-body:has(.areapage) .footer {
+body.r-areapage .footer {
   display: none;
 }
 
@@ -1160,19 +1160,19 @@ body:has(.areapage) .footer {
 /* Spiele-Bühne: fünf Karten, die mittlere im warmen Licht             */
 /* ------------------------------------------------------------------ */
 
-body:has(.stage) {
+body.r-stage {
   margin: 0;
   background: #0b0d10;
 }
 
 /* Die Bühne bringt ihre eigene Navigation mit: keine fremde Hülle darüber. */
-body:has(.stage) .shell {
+body.r-stage .shell {
   max-width: none;
   padding: 0;
 }
 
-body:has(.stage) .topbar,
-body:has(.stage) .footer {
+body.r-stage .topbar,
+body.r-stage .footer {
   display: none;
 }
 
@@ -1958,7 +1958,7 @@ body:has(.stage) .footer {
   border-color: var(--stage-tone);
   box-shadow:
     0 0 0 1px var(--stage-tone),
-    0 0 64px -8px color-mix(in srgb, var(--stage-tone) 55%, transparent),
+    0 0 64px -8px rgba(201, 162, 39, 0.35),
     0 44px 90px -42px #0b0d10;
 }
 
@@ -6102,13 +6102,13 @@ body:has(.stage) .footer {
   padding-bottom: calc(84px + env(safe-area-inset-bottom));
 }
 
-.stage--detail:has(.pageaction) .detail__main {
+.stage--detail--action .detail__main {
   padding-bottom: 84px;
 }
 
 /* Neben dem einen Hauptknopf bleibt „Aufgabe" ruhig: gleiche Funktion,
    weniger Gewicht. */
-.stage--detail:has(.pageaction) .quick__open {
+.stage--detail--action .quick__open {
   border-color: rgba(201, 162, 39, 0.55);
   background: transparent;
   color: #f2efe9;
@@ -6123,7 +6123,7 @@ body:has(.stage) .footer {
   padding-bottom: calc(84px + env(safe-area-inset-bottom));
 }
 
-.ess__page:has(.pageaction) .ess__main {
+.ess__page--action .ess__main {
   padding-bottom: 84px;
 }
 
@@ -6467,7 +6467,7 @@ body:has(.stage) .footer {
 }
 
 /* Ab 19:00 kommt die fünfte Kachel: drei Spalten, weiter zwei Reihen. */
-.start__grid:has(.start__tile--abend) {
+.start__grid--abend {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -7447,7 +7447,7 @@ body:has(.stage) .footer {
   /* Vier Kacheln, abends fünf: zwei Spalten, gleiche Höhe. */
   .start__grid,
   .start__top .start__grid,
-  .start__grid:has(.start__tile--abend) {
+  .start__grid--abend {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: none;
     grid-auto-rows: minmax(0, 1fr);

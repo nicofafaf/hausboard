@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
+import { applyRouteTags } from "@/lib/routeTags";
 import { usePathname } from "next/navigation";
 import type { Role, Viewer } from "@/lib/access";
 import { NavLinks } from "@/components/ui/AppNav";
@@ -25,6 +27,9 @@ export default function AppFrame({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() ?? "/";
+  useEffect(() => {
+    applyRouteTags(pathname);
+  }, [pathname]);
   // Jede angemeldete Seite ist eine Bühne und bringt Kopf und Leiste selbst
   // mit. Nur der Anmelde-Bildschirm und die TV-Ansicht behalten die Hülle.
   const isStage =

@@ -24,7 +24,7 @@ export default function EssenShell({
 }) {
   return (
     <AreaSwipe areas={AREA_NAV.map(({ href, label }) => ({ href, label }))}>
-    <div className="ess__page">
+    <div className={action ? "ess__page ess__page--action" : "ess__page"}>
       <header className="ess__head">
         <SekundaerKnopf href={back.href} className="ess__backbtn">
           <Icon name="chevron-left" size={20} /> Zurück

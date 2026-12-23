@@ -490,7 +490,7 @@ export default function TvBuehne({
       {!off ? (
         <div className="tvb__scene" key={stageKey}>
           {taskOpen ? (
-            <section className="tvb__view">
+            <section className="tvb__view tv-card">
               <p className="tvb__kicker"><Icon name="check" size={26} variant="filled" /> Aufgabe</p>
               <div className="tvb__main">
                 <h1 className="tvb__title">{remote.taskTitle}</h1>
@@ -506,7 +506,7 @@ export default function TvBuehne({
       ) : null}
 
       {!off ? (
-        <nav className="tvb__dock" aria-label="Bereiche">
+        <nav className="tvb__dock tv-card" aria-label="Bereiche">
           {TV_REMOTE_AREAS.map((area) => {
             const focused = area.id === remote.focus;
             return (

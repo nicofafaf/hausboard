@@ -317,7 +317,7 @@ Jede Welle ist einzeln lieferbar und live stellbar: Branch → Prüfungen → Me
 - `app/layout.tsx`: neue Importliste (globals, tokens, design-system, hb, base, home, stage, tv-frame je nach Route). `backdrop-filter` auf Topbar/Install/Menü entfernen.
 - **Abnahme:** Alle 80 Flächen sehen ohne Altlasten gleich aus oder besser; 0 `backdrop-filter` im globalen Paket; globale CSS-Zeilen von 26.548 auf < 3.500; Farb-Scan: 0 Altfarben; bestehende Checks grün. Diese Welle ist unsichtbarer Kern – Screenshots als Vorher/Nachher für `/`, `/tag`, `/woche`, `/tv/koppeln`.
 
-### Welle 4 – Restliche TV-Bühnen
+### Welle 4 – Restliche TV-Bühnen · umgesetzt in Runde 34
 - Seiten-CSS und Komponenten: `essen-tv.css`, `essen.css` (TV-Teil), `duell.css`, `kisten.css`, `chronik-tv.css`, `budget-tv.css`, `muell-tv.css`, `sonntag-tv.css`, `woche-tv.css`, `zug-tv.css`, `familieparty-tv.css`, `wochenpack.css` (TV-Teil), `TvWeekStart`, `TvReminder`, `ReviewTv`.
 - Jede Bühne nutzt `tv-frame.css` + Tokens; Verläufe und `!important` entfallen; Kisten-Neongelb raus.
 - **Abnahme:** 19/19 TV-Bühnen × 5 Zustände: 0 Überlappung, minText ≥ 28 px, Ziele ≥ 56 px, kein Scrollen; `design-t-check` und `design-rs-check` grün; Farb-Scan 0 Altfarben in allen TV-Dateien.
@@ -353,3 +353,26 @@ Jede Welle ist einzeln lieferbar und live stellbar: Branch → Prüfungen → Me
 - **Messskript im Repo:** `scripts/runde-32-check.mjs` ist eingecheckt (Farb-Scan, 16 Fälle inkl. Koppelzustände, /tv-Einstieg und Handy; Messung in `screenshots/runde-32/messung.json`). `scripts/tv-welle-i-check.mjs` prüft TvFace jetzt auf „kein Wasserzeichen“ statt auf Symbol/Rahmen.
 - **Offene Altlasten nach Runde 33:** `tv-wave-i.css` (Bühnenstile für Welle 4), `tv-hb.css` (hb-Bausteine in TV-Größen) und Reste in `tv-welle-f.css` (Fokusring, Mindestziele) werden noch gebraucht. Konsolenseiten (nicht TV) haben weiterhin `:has()` und `color-mix()` in `globals.css`, `shell.css` und einigen Seiten-CSS; das gehört zur allgemeinen Welle 3/4.
 
+
+
+## Runde 34 – Welle 4: Handy-Fernbedienung, restliche TV-Bühnen, Konsolen-CSS
+
+- **Handy-Fernbedienung `/fernbedienung`** nach Leitbild neu gebaut: `app/fernbedienung/fernbedienung.css` von 2192 auf ~830 Zeilen ersetzt (kein `:has()`, kein `color-mix()`, keine Altklassen). Oben Zustand (Start, Titel, Status-Pille „TV zeigt …“, Rat), Karte „Am Fernseher“ mit Bereich, Meta und Uhr, ruhige Steuerfläche (Zurück/Home/Pause/Bild aus, Messing-Steuerkreuz 78 px, OK rund), darunter die Bereiche als 3-spaltiges Raster, „Mehr“ als aufklappbare Karte. `TvRemote.tsx` von `hb-*`-Klassen entkoppelt, `TvMirror`-Titel „Am Fernseher“; alle Verträge (`.tvr--pair .tvr__pairstage`, 5 `.tvr__digit`, 1 `.tvr__statechip`, 1 `.tvr__pairhint`, `.tvr__paircard .tvr__warn`, „Koppeln“/„Weiter“/„Fernbedienung öffnen“, `[data-tv-advice]`, `[data-tv-status]`) bleiben. Handy 390×844: Text ≥ 16 px, Ziele ≥ 48 px (kleinstes 75×48), Grund `rgb(11, 13, 16)`, 0 Überlappungen, kein waagerechtes Scrollen.
+- **Restliche TV-Bühnen auf `tv-base.css`:** Welle-4-Schicht in `app/tv/tv-frame.css` (Karten, Knöpfe, Chips, Kopfzeilen, Fokus, 56-px-Ziele, reduzierte Bewegung) nutzt `.tv-card`/`.tv-btn`/`.tv-chip` und `--tv-*`; `TvUebersicht`, `TvBuehne`, `TvHausStage`, `/tv/buehne` und `/tv/haus` tragen `tv-card`. Gemeinsame Regeln aus `tv-welle-f.css` sind in `app/tv/tv-base.css` übernommen; **`tv-welle-f.css` (269 Zeilen) gelöscht**. `tv-wave-i.css` von 1435 auf 1369 Zeilen bereinigt (alter fester `.tvframe`-Block, `.tvface`-Duplikat, toter `.budtv__bar`, alte Kartenfarbe). `tv-hb.css` bleibt (647 Zeilen; jede Regel wird von hb-Bausteinen in TV-Seiten genutzt, 0 tote Selektoren). TV-CSS weiter ohne `:has()`, `color-mix()`, `oklch()`, `@container`.
+- **Konsolen-CSS:** `body:has()` in allen 22 CSS-Dateien durch Routenklassen auf `<body>` ersetzt (`lib/routeTags.ts`, Inline-Skript `components/shell/RouteTags.tsx` vor dem Inhalt, Abgleich in `AppFrame` bei Seitenwechsel). Nicht-`body`-`:has()` auf Klassen umgestellt (`ess__page--action`, `stage--detail--action`, `body.r-duell`, `body.r-hausd`, `body.r-abend`, `body.r-verwalten`, `body.r-einstellungen`, `body.r-fptv`, `.fp-mode input:checked + .fp-mode__body`, `.fp-duration input:checked + span`, `.start__grid--abend`, `gamepad`/`body.r-fp-minigame` via Effekt in `FamiliePartyPad`, `.fp-tv` ohne Endbonus-`:has()`); Feld-`:has(input[type=…])` durch `:focus-within` am Feld ersetzt. Alle `color-mix()` in `globals.css`, `shell.css`, `hb.css`, `packs.css`, `familieparty.css` und beiden FamilieParty-Modulen durch feste Paletten-/Statuswerte ersetzt. **0 `:has()`, 0 `color-mix()`, 0 `oklch()`, 0 `@container` in allen 85 CSS-Dateien; 0 `body:has()`.**
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-34-check.mjs` – Scan (85 CSS-Dateien) | **0** `:has()`, **0** `color-mix()`, **0** `oklch()`, **0** `@container`, **0** `body:has()`, **0** alte Blau-/Neon-Werte in TV + Fernbedienung, **0** `position: fixed` im TV-Rahmen; `tv-welle-f.css` 0 Zeilen (gelöscht), `tv-wave-i.css` 1369, `tv-hb.css` 648 | `screenshots/runde-34/messung.json` |
+| `scripts/runde-34-check.mjs` – Alt-Browser-Parser | Parser entfernt **0** `:has`/`color-mix`/`oklch`/`@container` (nichts mehr zu entfernen); **41 Fälle** grün: Handy 390×844 + 20 TV-Flächen × 1920×1080 und 1280×720; alle TV-Fälle: Grund `rgb(11, 13, 16)`, 0 Blau-/Neon-Hintergründe, 0 `fixed`-Rahmen, minText 28 px, kleinste Ziele ≥ 56 px (kleinstes 56×56), 0 Überlappungen, 0 abgeschnitten, 0 außerhalb, kein Scrollen; Handy: minText 16 px, kleinstes Ziel 75×48 px, 0 Überlappungen, 0 abgeschnitten, kein waagerechtes Scrollen | `screenshots/runde-34/messung.json` |
+| `scripts/runde-32-check.mjs` | **bestanden:** 16/16 Fälle, Farb-Scan 0/0/0/0 | `tmp/r32.log` |
+| `scripts/runde-33-check.mjs` | **bestanden:** 43/43 Fälle, 0 Fehler | `tmp/r33.log` |
+| `scripts/runde-30-check.mjs` | **bestanden** (Koppeln, Pause, „Weiter“, Cookies) | `tmp/r30c.log` |
+| `scripts/welle-wx-check.mjs` | **bestanden** | `tmp/wx.log` |
+| `scripts/tv-welle-i-check.mjs` | **bestanden:** 42/42 Fälle, 0 Fehler (nach sauberem Kopplungs-State) | `tmp/tvi.log` |
+| `scripts/design-pq-check.mjs` | **bestanden:** Konsolenseiten 56/56, TV-Flächen 19/19 | `tmp/pq.log` |
+| `npx tsc --noEmit` | 0 Fehler | – |
+| `npm run build` | Exit 0 | `tmp/r34-build4.log` |
+| `npm test` | 257 Testdateien, 1760 Tests grün | `tmp/test34.log` |
+
+Screenshots: `screenshots/runde-34/` (Handy-Fernbedienung 390×844 in Kopplungs- und verbundenem Zustand; 17 TV-Flächen bei 1920×1080, 7 bei 1280×720; alle mit dem Alt-Browser-Parser). Angesehen: Handy verbunden + Koppeln, `/tv/buehne`, `/tv/budget`, `/tv/haus`. **Offen:** Prüfung am echten Sony/Handy durch Nico; Welle 5 (restliche Handy-Seiten: Start, Tag, Haus, Essen, Spiele, Mehr); `tv-wave-i.css`/`tv-hb.css` können erst ganz verschwinden, wenn die letzten Bühnenkomponenten auf eigene Welle-4-Bausteine umgezogen sind; allgemeine Altfarben außerhalb TV/Fernbedienung (Spiele/FamilieParty-Module) folgen in Welle 6.

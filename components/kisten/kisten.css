@@ -241,18 +241,18 @@
 /* Die Essensseite kappt sonst ihren Hauptbereich für den Pager. Die
    Kistenstaffel braucht normales Scrollen, damit Ergebnis und Checkliste
    erreichbar bleiben. Ihr eigener Kopf ersetzt den doppelten Seitenkopf. */
-body:has(.kkp) .ess__main,
-body:has(.kkp) .ess__page,
-body:has(.kkp) .ess {
+body.r-kkp .ess__main,
+body.r-kkp .ess__page,
+body.r-kkp .ess {
   overflow: visible;
 }
 
-body:has(.kkp) .ess__head {
+body.r-kkp .ess__head {
   display: none;
 }
 
 /* Auch die feste Navigationsleiste hält die 18-px-Grenze auf dieser Seite. */
-body:has(.kkp) .bottomnav__item span {
+body.r-kkp .bottomnav__item span {
   font-size: 18px;
 }
 
@@ -265,14 +265,14 @@ body:has(.kkp) .bottomnav__item span {
 }
 
 @media (max-width: 700px) {
-  body:has(.kkp) .ess__page {
+  body.r-kkp .ess__page {
     height: auto;
     min-height: 100dvh;
     grid-template-rows: auto;
     padding-bottom: 0;
   }
 
-  body:has(.kkp) .ess__main {
+  body.r-kkp .ess__main {
     height: auto;
     overflow: visible;
   }
@@ -2082,18 +2082,18 @@ body:has(.kkp) .bottomnav__item span {
 }
 
 @media (min-width: 1000px) {
-  body:has(.kkp) .ess__page {
+  body.r-kkp .ess__page {
     max-width: 1360px;
     height: auto;
     min-height: 100dvh;
     padding: 14px 28px calc(88px + env(safe-area-inset-bottom));
   }
 
-  body:has(.kkp) .bottomnav__item {
+  body.r-kkp .bottomnav__item {
     min-height: 64px;
   }
 
-  body:has(.kkp) .bottomnav__item span {
+  body.r-kkp .bottomnav__item span {
     font-size: 28px;
   }
 
@@ -2313,7 +2313,7 @@ body:has(.kkp) .bottomnav__item span {
 }
 
 @media (min-width: 1000px) and (max-width: 1400px) {
-  body:has(.kkp) .ess__page {
+  body.r-kkp .ess__page {
     padding-top: 10px;
     padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }

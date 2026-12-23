@@ -473,13 +473,13 @@
 }
 
 /* --- Haus: Wahrheit, Anteil, offene Aufgaben (Runde Z) ------------------ */
-.detail__main:has(.haus) {
+body.r-hausd .detail__main {
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.detail__main:has(.haus) .detail {
+body.r-hausd .detail__main .detail {
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -1295,12 +1295,12 @@
 }
 
 /* Runde HH: Die ganze Haus-Seite rollt als eine Seite (kein innerer Käfig). */
-.detail__main:has(.haus) {
+body.r-hausd .detail__main {
   display: block;
   overflow-y: auto;
 }
 
-.detail__main:has(.haus) .detail {
+body.r-hausd .detail__main .detail {
   min-height: 0;
 }
 
@@ -1681,12 +1681,12 @@
 /* Welle D: Haus als Räume-Streifen, keine langen Listen               */
 /* ================================================================== */
 
-.detail__main:has(.haus--d) {
+body.r-hausd .detail__main {
   display: block;
   overflow-y: auto;
 }
 
-.stage--detail:has(.haus--d) .detail {
+body.r-hausd .stage--detail .detail {
   max-width: 1760px;
   min-height: 0;
 }
@@ -1947,33 +1947,33 @@
 
 @media (min-width: 1000px) {
   /* TV-Fassung: Rahmen, Kopf und Leiste mindestens 28 px. */
-  body:has(.haus--d) .stage__brand,
-  body:has(.haus--d) .stage__day,
-  body:has(.haus--d) .stage__clock {
+  body.r-hausd .stage__brand,
+  body.r-hausd .stage__day,
+  body.r-hausd .stage__clock {
     font-size: 28px;
   }
 
-  body:has(.haus--d) .stage__brand {
+  body.r-hausd .stage__brand {
     letter-spacing: 0.1em;
   }
 
-  body:has(.haus--d) .bottomnav {
+  body.r-hausd .bottomnav {
     height: calc(94px + env(safe-area-inset-bottom));
   }
 
-  body:has(.haus--d) .bottomnav__item {
+  body.r-hausd .bottomnav__item {
     gap: 2px;
     min-height: 60px;
     font-size: 28px;
     line-height: 1.05;
   }
 
-  body:has(.haus--d) .bottomnav__item svg {
+  body.r-hausd .bottomnav__item svg {
     width: 30px;
     height: 30px;
   }
 
-  body:has(.haus--d) .stage {
+  body.r-hausd .stage {
     gap: 12px;
     padding: 16px 32px calc(108px + env(safe-area-inset-bottom));
   }

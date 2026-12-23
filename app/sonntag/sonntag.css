@@ -2,17 +2,17 @@
    Weiches Einblenden, Messing-Fortschritt, keine Konfetti, keine Emojis,
    kein Neon, keine Glas-Effekte. Text >= 16 px, Tasten >= 48 px. */
 
-body:has(.snt) {
+body.r-snt {
   background: #0b0d10;
 }
 
-body:has(.snt) .shell {
+body.r-snt .shell {
   max-width: none;
   padding: 0;
 }
 
-body:has(.snt) .topbar,
-body:has(.snt) .footer {
+body.r-snt .topbar,
+body.r-snt .footer {
   display: none;
 }
 

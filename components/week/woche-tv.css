@@ -1,5 +1,5 @@
 /* /woche am TV: vier ruhige Seiten, kein Scrollen. */
-body:has(.wtv) {
+body.r-wtv {
   overflow: hidden;
 }
 

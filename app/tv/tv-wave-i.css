@@ -6,54 +6,7 @@
 
 
 
-/* --- Der gemeinsame Rahmen ------------------------------------------------ */
-
-.tvframe {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 20 !important;
-  box-sizing: border-box !important;
-  width: auto !important;
-  max-width: none !important;
-  height: auto !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: var(--tvf-pad-top) var(--tvf-pad-x) var(--tvf-foot-keys) !important;
-  gap: var(--tvf-gap) !important;
-  overflow: hidden !important;
-  background: transparent !important;
-  color: #f2efe9;
-  isolation: isolate;
-}
-
-.tvframe--dock {
-  padding-bottom: var(--tvf-foot-dock) !important;
-}
-
-/* Bühnen-Szene: der Rahmen hält schon den Fuß frei. */
-.tvframe--dock > .tvb__scene {
-  padding: 0 !important;
-  min-height: 0;
-  overflow: hidden;
-}
-
-/* Der Kopf steht im Rasterfluss, nie absolut über dem Inhalt. */
-.tvframe > .tvframe__head {
-  position: relative !important;
-  inset: auto !important;
-  top: auto !important;
-  left: auto !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: clamp(12px, 1.6vw, 24px) !important;
-  height: var(--tvf-head-h);
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 0 8px !important;
-  border-bottom: 1px solid rgba(242, 239, 233, 0.16);
-  background: transparent !important;
-  box-sizing: border-box;
-}
+/* --- Der gemeinsame Rahmen: Basis in tv-frame.css ----------------------- */
 
 /* Titel links, Uhr rechts: die Uhr bleibt in jeder Kopfzeile lesbar. */
 .tvframe > .tvframe__head > :is(.tvh__headend, .tvzug__tools) {
@@ -97,20 +50,6 @@
 }
 
 /* --- Atmosphäre: Radial-Schein, Rahmenlinie, Thema-Symbol ---------------- */
-
-.tvface {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-  background:
-    radial-gradient(52% 46% at 50% 47%, #1e252e 0%, #12161c 46%, #0b0d10 84%);
-}
-
-:is(.etv__box, .mtv__next, .mtv__following, .mtv__empty, .chrontv__hero, .chrontv__empty, .budtv__panel, .stv__panel, .kkv__chest, .kkv__picked, .tvzug__col, .tvu__kachel, .tvb__view) {
-  background: rgba(18, 22, 28, 0.68) !important;
-}
 
 /* --- Gemeinsame Kopf- und Fußdetails ------------------------------------ */
 
@@ -394,9 +333,6 @@
   line-height: 1.12;
 }
 
-.budtv__bar {
-  height: 18px;
-}
 
 .budtv__hint {
   line-height: 1.12;
@@ -447,9 +383,6 @@
     line-height: 1.08;
   }
 
-  .budtv__bar {
-    height: 14px;
-  }
 
   .budtv__hint {
     line-height: 1.08;

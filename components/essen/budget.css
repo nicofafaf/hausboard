@@ -2,34 +2,34 @@
    #f2efe9, Sekundärgrau #9aa3ad, Hintergrund #0b0d10. Text >= 18 px,
    Tasten >= 56 px. */
 
-body:has(.budgt) .ess__head,
-body:has(.budgtrev) .ess__head {
+body.r-budgt .ess__head,
+body.r-budgtrev .ess__head {
   display: none;
 }
 
-body:has(.budgt) .ess__main,
-body:has(.budgt) .ess__page,
-body:has(.budgt) .ess,
-body:has(.budgtrev) .ess__main,
-body:has(.budgtrev) .ess__page,
-body:has(.budgtrev) .ess {
+body.r-budgt .ess__main,
+body.r-budgt .ess__page,
+body.r-budgt .ess,
+body.r-budgtrev .ess__main,
+body.r-budgtrev .ess__page,
+body.r-budgtrev .ess {
   overflow: visible;
 }
 
-body:has(.budgt) .ess__page,
-body:has(.budgtrev) .ess__page {
+body.r-budgt .ess__page,
+body.r-budgtrev .ess__page {
   height: auto;
   min-height: 100dvh;
   grid-template-rows: auto;
 }
 
-body:has(.budgt) .ess__main,
-body:has(.budgtrev) .ess__main {
+body.r-budgt .ess__main,
+body.r-budgtrev .ess__main {
   height: auto;
 }
 
-body:has(.budgt) .bottomnav__item span,
-body:has(.budgtrev) .bottomnav__item span {
+body.r-budgt .bottomnav__item span,
+body.r-budgtrev .bottomnav__item span {
   font-size: 18px;
 }
 
@@ -54,7 +54,7 @@ body:has(.budgtrev) .bottomnav__item span {
 }
 
 /* Datumsfeld: Ring am Feld, damit er auch in den nativen Segmenten bleibt. */
-.budgt__field:has(input[type="date"]):focus-within {
+.budgt__field:focus-within {
   outline: 3px solid #c9a227;
   outline-offset: 2px;
   border-radius: 8px;

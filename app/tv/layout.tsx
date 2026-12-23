@@ -3,7 +3,6 @@ import TvKeys from "@/components/tv/TvKeys";
 import TvPresencePing from "@/components/tv/TvPresencePing";
 import TvControllerNotice from "@/components/tv/TvControllerNotice";
 import "./tv-base.css";
-import "./tv-welle-f.css";
 import "./tv-wave-i.css";
 import "./tv-hb.css";
 import "./tv-controller.css";

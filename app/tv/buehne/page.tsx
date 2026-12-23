@@ -41,7 +41,7 @@ function Stage({
   children: ReactNode;
 }) {
   return (
-    <section className="tvb__view">
+    <section className="tvb__view tv-card">
       <div className="tvf-stagehead">
         <p className="tvb__kicker"><Icon name={iconForTvTopic(kicker)} size={26} variant="filled" /> {kicker}</p>
         <TvClock />

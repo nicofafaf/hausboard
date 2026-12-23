@@ -438,3 +438,25 @@ Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`, Basis `40780d1`. Kein Depl
 | `npm test` | 257 Testdateien, 1760 Tests grün | – |
 
 Screenshots: `screenshots/runde-33/` (17 PNG: 12 TV-Flächen bei 1920×1080, 3 bei 1280×720, `/tv`-Infos nach Haus 3D, Handy-Fernbedienung 390×844; TV-Bilder mit dem gefilterten CSS für alte Browser aufgenommen). Angesehen: `/tv`-Start, `/tv`-Infos, Koppeln, `/tv/haus`, `/tv/kisten`, Haus 3D, Handy-Fernbedienung. **Offen:** Prüfung am echten Sony durch Nico (kein SSH/Gerät); Welle 4 (Handy-Fernbedienung und restliche TV-Bühnen: `essen`, `duell`, `kisten`, `chronik`, `budget`, `muell`, `sonntag`, `woche`, `zug`, `familieparty`, `wochenpack`); allgemeine Welle-3-Auflösung von `globals.css`/`fundament.css`/`shell.css` für Konsolenseiten (dort noch `:has()`/`color-mix()` außerhalb TV).
+
+
+## Runde 34 – Welle 4: Handy-Fernbedienung und restliche TV-Bühnen
+
+Die Handy-Fernbedienung ist nach `plans/prototypen/handy-fernbedienung.html` neu gebaut: dunkler Grund `#0b0d10`, Messing `#c9a227`, warmes Licht `#f2efe9`, Sekundärgrau `#9aa3ad`; oben Zustand und Rat, Karte „Am Fernseher“ mit Bereich/Meta/Uhr, ruhige Steuerfläche mit 56-px-Tasten und 78-px-Steuerkreuz (OK rund in Messing), darunter die Bereiche, „Mehr“ aufklappbar. `app/fernbedienung/fernbedienung.css` wurde komplett ersetzt (2192 → ~830 Zeilen), `TvRemote.tsx` nutzt keine `hb-*`-Klassen mehr; Kopplung, Pause/Weiter, Bild aus, Zug, Schalter und Offline-Zustände bleiben unverändert. Foto: `screenshots/runde-34/runde-34-handy-fernbedienung-verbunden-390x844.png`.
+
+Die übrigen TV-Bühnen nutzen die gemeinsame Basis (`tv-base.css`: `.tv-card`, `.tv-btn`, `.tv-chip`, `--tv-*`); die Welle-4-Schicht in `tv-frame.css` vereinheitlicht Karten, Knöpfe, Chips, Kopfzeilen und Fokus. `tv-welle-f.css` (269 Zeilen) ist gelöscht, die gemeinsamen Regeln stehen in `tv-base.css`; `tv-wave-i.css` schrumpfte von 1435 auf 1369 Zeilen. `tv-hb.css` bleibt für die hb-Bausteine in TV-Seiten. Alle TV-CSS bleibt frei von `:has()`, `color-mix()`, `oklch()` und `@container`.
+
+Konsolenseitig ist kein `body:has()` mehr im ausgelieferten CSS: Routenklassen setzt `lib/routeTags.ts` per Inline-Skript vor dem Inhalt und `AppFrame` bei jedem Wechsel; die übrigen `:has()`-Regeln (Essen, Haus, Abend, Verwalten, Einstellungen, FamilieParty, Spiele) wurden auf Klassen, Nachbarselektoren und `body.r-*` umgestellt, alle `color-mix()`-Werte durch feste Paletten-/Statusfarben ersetzt.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-34-check.mjs` | **41/41 grün** (Handy 390×844 + 20 TV-Flächen × 1920×1080/1280×720), Alt-Browser-Parser: 0 zu entfernende Regeln; Scan: 0 `:has()`/`color-mix()`/`oklch()`/`@container`, 0 `body:has()`, 0 Blau/Neon, 0 `fixed` im Rahmen; Handy minText 16, Ziel 75×48; TV minText 28, Ziel ≥ 56, 0 Überlappung/abgeschnitten/außerhalb/Scroll | `screenshots/runde-34/messung.json` |
+| `scripts/runde-32-check.mjs` | 16/16 bestanden | `tmp/r32.log` |
+| `scripts/runde-33-check.mjs` | 43/43 bestanden | `tmp/r33.log` |
+| `scripts/tv-welle-i-check.mjs` | 42/42 bestanden | `tmp/tvi.log` |
+| `scripts/design-pq-check.mjs` | 56/56 + 19/19 bestanden | `tmp/pq.log` |
+| `scripts/runde-30-check.mjs` | bestanden | `tmp/r30c.log` |
+| `scripts/welle-wx-check.mjs` | bestanden | `tmp/wx.log` |
+| `npx tsc --noEmit` / `npm run build` / `npm test` | 0 Fehler / Exit 0 / 1760 Tests grün | – |
+
+**Offen:** Prüfung am echten Sony und echten Handy (kein SSH/Gerät); Welle 5 (Start, Tag, Haus, Essen, Spiele, Mehr am Handy); letzte Altregeln in `tv-wave-i.css`/`tv-hb.css` und Altfarben in Spiele-/FamilieParty-Modulen (Welle 6).

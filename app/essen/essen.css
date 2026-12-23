@@ -1,17 +1,17 @@
 /* Essen: eigener Bereich in derselben Sprache wie die Bühne. */
 
-body:has(.ess) {
+body.r-essen {
   margin: 0;
   background: #0b0d10;
 }
 
-body:has(.ess) .shell {
+body.r-essen .shell {
   max-width: none;
   padding: 0;
 }
 
-body:has(.ess) .topbar,
-body:has(.ess) .footer {
+body.r-essen .topbar,
+body.r-essen .footer {
   display: none;
 }
 
@@ -1148,12 +1148,6 @@ button.ess__action {
   }
 }
 
-/* Runde AZ: der Punkt zeigt, welche Seite im Blick ist. */
-.esspager:has(#essen-seite-2:target) .esspager__dot:nth-child(2) span,
-.esspager:has(#essen-seite-3:target) .esspager__dot:nth-child(3) span {
-  width: 30px;
-  background: #c9a227;
-}
 
 /* Runde AZ: die Fläche nimmt genau die Höhe, die ihr der Kopf lässt. */
 @media (max-width: 700px) {
@@ -1544,14 +1538,14 @@ button.ess__action {
     align-content: start;
   }
 
-  .ess__page:has(.esspager) {
+  .ess__page--pager {
     height: 100dvh;
     grid-template-rows: auto minmax(0, 1fr) auto auto;
     overflow: hidden;
     padding-bottom: 0;
   }
 
-  .ess__page:has(.esspager) .ess__main {
+  .ess__page--pager .ess__main {
     overflow: hidden;
     grid-template-rows: minmax(0, 1fr);
   }

@@ -631,7 +631,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   return (
     <main className={`tvr tvr--${viewState}${isTv ? " is-tv" : ""}`}>
       <header className="tvr__head">
-        <Link href="/" className="tvr__back hb-btn hb-btn--secondary">
+        <Link href="/" className="tvr__back ">
           Start
         </Link>
         <div className="tvr__headmid">
@@ -673,10 +673,10 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
               Steuere den Fernseher mit diesem Gerät, sobald ein Bewohner die Steuerung freigibt.
             </p>
           </section>
-          <section className="tvr__paircard hb-card" aria-labelledby="tvr-locked">
+          <section className="tvr__paircard" aria-labelledby="tvr-locked">
             <div className="tvr__pairstatus">
               <span className="tvr__statuslabel">Status</span>
-              <span className="tvr__statechip hb-chip hb-chip--active">Gäste gesperrt</span>
+              <span className="tvr__statechip">Gäste gesperrt</span>
             </div>
             <h2 className="tvr__cardtitle" id="tvr-locked">
               Gäste gesperrt
@@ -695,7 +695,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
       ) : !showRemote ? (
         <div className="tvr__pairstage" data-pair-phase={pairPhase}>
           {pairPhase === "done" ? (
-            <section className="tvr__paircard hb-card tvr__pairdone" aria-labelledby="tvr-donetitle">
+            <section className="tvr__paircard tvr__pairdone" aria-labelledby="tvr-donetitle">
               <div className="tvr__donecheck" aria-hidden="true">
                 <Icon name="check" size={44} variant="filled" />
               </div>
@@ -707,7 +707,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
               </p>
               <button
                 type="button"
-                className="hb-btn hb-btn--primary tvr__pairbtn"
+                className="tvr__pairbtn"
                 onClick={() => {
                   setPairOpened(true);
                   void refresh();
@@ -717,13 +717,13 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
               </button>
             </section>
           ) : (
-            <section className="tvr__paircard hb-card" aria-labelledby="tvr-pairtitle">
+            <section className="tvr__paircard" aria-labelledby="tvr-pairtitle">
               <div className="tvr__pairstatus">
                 <span
                   className={
                     presence === "code"
-                      ? "tvr__statechip hb-chip hb-chip--active"
-                      : "tvr__statechip hb-chip"
+                      ? "tvr__statechip"
+                      : "tvr__statechip"
                   }
                   data-pair-presence={presence}
                   role="status"
@@ -773,7 +773,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                   </div>
                   <p className="tvr__pairhint">{pairHintFor(presence)}</p>
                 </fieldset>
-                <button type="submit" className="hb-btn hb-btn--primary tvr__pairbtn" disabled={pairBusy}>
+                <button type="submit" className="tvr__pairbtn" disabled={pairBusy}>
                   {pairBusy ? "Koppelt …" : "Koppeln"}
                 </button>
               </form>
@@ -801,19 +801,19 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
             <p className="tvr__pcontroller">Gerade steuert: {controllerName}</p>
           ) : null}
 
-          <div className="tvr__dock hb-card">
+          <div className="tvr__dock">
             <div className="tvr__dockmain">
               <div className="tvr__sides tvr__sides--left">
                 <button
                   type="button"
-                  className="hb-btn hb-btn--secondary tvr__side"
+                  className="tvr__side"
                   onClick={() => void send({ kind: "back" })}
                 >
                   Zurück
                 </button>
                 <button
                   type="button"
-                  className="hb-btn hb-btn--secondary tvr__side"
+                  className="tvr__side"
                   onClick={() => void send({ kind: "home" })}
                 >
                   Home
@@ -824,7 +824,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                 <div className="tvr__padgrid">
                   <button
                     type="button"
-                    className="hb-btn hb-btn--secondary tvr__key tvr__key--up"
+                    className="tvr__key tvr__key--up"
                     aria-label="Nach oben"
                     onClick={() => void send({ kind: "dpad", dir: "up" })}
                   >
@@ -832,7 +832,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                   </button>
                   <button
                     type="button"
-                    className="hb-btn hb-btn--secondary tvr__key tvr__key--left"
+                    className="tvr__key tvr__key--left"
                     aria-label="Nach links"
                     onClick={() => void send({ kind: "dpad", dir: "left" })}
                   >
@@ -840,7 +840,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                   </button>
                   <button
                     type="button"
-                    className="hb-btn tvr__key tvr__key--ok"
+                    className="tvr__key tvr__key--ok"
                     aria-label="OK"
                     onClick={() => void send({ kind: "ok" })}
                   >
@@ -848,7 +848,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                   </button>
                   <button
                     type="button"
-                    className="hb-btn hb-btn--secondary tvr__key tvr__key--right"
+                    className="tvr__key tvr__key--right"
                     aria-label="Nach rechts"
                     onClick={() => void send({ kind: "dpad", dir: "right" })}
                   >
@@ -856,7 +856,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                   </button>
                   <button
                     type="button"
-                    className="hb-btn hb-btn--secondary tvr__key tvr__key--down"
+                    className="tvr__key tvr__key--down"
                     aria-label="Nach unten"
                     onClick={() => void send({ kind: "dpad", dir: "down" })}
                   >
@@ -868,7 +868,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
               <div className="tvr__sides tvr__sides--right">
                 <button
                   type="button"
-                  className="hb-btn hb-btn--secondary tvr__side"
+                  className="tvr__side"
                   aria-pressed={paused}
                   onClick={() => void send({ kind: "pause" })}
                 >
@@ -876,7 +876,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                 </button>
                 <button
                   type="button"
-                  className="hb-btn hb-btn--secondary tvr__side"
+                  className="tvr__side"
                   aria-pressed={!screenOn}
                   onClick={() => void send({ kind: "power" })}
                 >
@@ -894,7 +894,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                     <button
                       key={area.id}
                       type="button"
-                      className={active ? "hb-chip hb-chip--active tvr__area is-active" : "hb-chip tvr__area"}
+                      className={active ? "tvr__area is-active" : "tvr__area"}
                       aria-pressed={active}
                       data-active={active ? "true" : undefined}
                       onClick={() => void send({ kind: "area", area: area.id })}
@@ -918,7 +918,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                         <button
                           key={page.id}
                           type="button"
-                          className={active ? "hb-chip hb-chip--active tvr__area is-active" : "hb-chip tvr__area"}
+                          className={active ? "tvr__area is-active" : "tvr__area"}
                           aria-pressed={active}
                           onClick={() => void send({ kind: "page", page: page.id })}
                         >
@@ -934,7 +934,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                   <div className="tvr__volrow">
                     <button
                       type="button"
-                      className="hb-btn hb-btn--secondary tvr__wide"
+                      className="tvr__wide"
                       aria-label="Leiser"
                       onClick={() => void send({ kind: "volume", delta: -1 })}
                     >
@@ -945,7 +945,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                     </p>
                     <button
                       type="button"
-                      className="hb-btn hb-btn--secondary tvr__wide"
+                      className="tvr__wide"
                       aria-label="Lauter"
                       onClick={() => void send({ kind: "volume", delta: 1 })}
                     >
@@ -1003,7 +1003,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                               </p>
                               <button
                                 type="button"
-                                className="hb-btn tvr__wide tvr__wide--main"
+                                className="tvr__wide tvr__wide--main"
                                 disabled={zugBusy}
                                 onClick={() => void startZug()}
                               >
@@ -1011,7 +1011,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                               </button>
                               <button
                                 type="button"
-                                className="hb-btn hb-btn--secondary tvr__wide"
+                                className="tvr__wide"
                                 disabled={zugBusy}
                                 onClick={() => setZugConfirm(null)}
                               >
@@ -1021,7 +1021,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                           ) : !zug.drawId ? (
                             <button
                               type="button"
-                              className="hb-btn tvr__wide tvr__wide--main"
+                              className="tvr__wide tvr__wide--main"
                               onClick={() => setZugConfirm("start")}
                             >
                               Wochenzug starten
@@ -1029,7 +1029,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                           ) : zug.canRestart ? (
                             <button
                               type="button"
-                              className="hb-btn hb-btn--secondary tvr__wide"
+                              className="tvr__wide"
                               onClick={() => setZugConfirm("restart")}
                             >
                               Einmal neu ziehen

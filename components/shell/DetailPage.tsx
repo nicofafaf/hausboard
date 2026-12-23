@@ -36,7 +36,7 @@ export default function DetailPage({
 }) {
   return (
     <AreaSwipe areas={nav.map(({ href, label }) => ({ href, label }))}>
-    <section className="stage stage--detail" aria-labelledby="stage-title">
+    <section className={action ? "stage stage--detail stage--detail--action" : "stage stage--detail"} aria-labelledby="stage-title">
       <StageHead title={title} context={context} icon={icon} />
       <main className="detail__main">
         {showBack ? (

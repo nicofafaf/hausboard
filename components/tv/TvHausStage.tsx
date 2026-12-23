@@ -133,7 +133,7 @@ export default function TvHausStage({ house }: { house: TvHouseView }) {
 
   if (!floor) {
     return (
-      <section className="tvb__view">
+      <section className="tvb__view tv-card">
         <div className="tvf-stagehead">
           <p className="tvb__kicker"><Icon name="home" size={26} variant="filled" /> Haus</p>
           <TvClock />

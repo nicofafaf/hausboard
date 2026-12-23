@@ -1,13 +1,13 @@
 /* --- Verwalten (Runde AC): vier Blöcke als Karussell ---------------------- */
 /* Die Seite rollt nicht: Kopf und Leiste bleiben, der Blockinhalt rollt. */
 
-.detail__main:has(.vw) {
+body.r-verwalten .detail__main {
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.detail__main:has(.vw) .detail {
+body.r-verwalten .detail__main .detail {
   flex: 1 1 auto;
   min-height: 0;
 }

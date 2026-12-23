@@ -2,17 +2,17 @@
    Farben: #0b0d10, Messing #c9a227, warmes Licht #f2efe9, Sekundärgrau #9aa3ad.
    Text >= 16 px am Handy, >= 28 px an der TV-Fassung. */
 
-body:has(.tagpage) {
+body.r-tag {
   background: #0b0d10;
 }
 
-body:has(.tagpage) .shell {
+body.r-tag .shell {
   max-width: none;
   padding: 0;
 }
 
-body:has(.tagpage) .topbar,
-body:has(.tagpage) .footer {
+body.r-tag .topbar,
+body.r-tag .footer {
   display: none;
 }
 

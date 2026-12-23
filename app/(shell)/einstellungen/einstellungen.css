@@ -568,7 +568,7 @@
 }
 
 @media (min-width: 1000px) {
-  .detail:has(.settings) {
+  body.r-einstellungen .detail {
     max-width: 1500px;
   }
 
@@ -668,7 +668,7 @@
 }
 
 /* Zeitfelder: Ring am Feld, damit er auch in den nativen Segmenten bleibt. */
-.settings-field:has(input[type="time"]):focus-within {
+.settings-field:focus-within {
   outline: 3px solid #c9a227;
   outline-offset: 2px;
   border-radius: 8px;

@@ -1452,10 +1452,10 @@
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--tier) 55%, #0b0d10);
+  border: 1px solid rgba(201, 162, 39, 0.55);
   border-radius: 12px;
   background:
-    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--tier) 16%, transparent), transparent 60%),
+    radial-gradient(120% 80% at 50% 0%, rgba(201, 162, 39, 0.16), transparent 60%),
     linear-gradient(180deg, #0b0d10, #0b0d10);
   box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(242, 239, 233, 0.08);
   color: #f2efe9;
@@ -1655,7 +1655,7 @@
 .band__slot.is-target .dishcard {
   box-shadow:
     0 0 0 1px var(--tier),
-    0 0 40px color-mix(in srgb, var(--tier) 45%, transparent),
+    0 0 40px rgba(201, 162, 39, 0.45),
     0 18px 36px rgba(0, 0, 0, 0.55);
 }
 
@@ -1768,13 +1768,13 @@
 /* --- TV: dasselbe Band, groß, Text ab 28 px --------------------------- */
 
 /* Die TV-Bühne ist das ganze Bild: keine App-Leiste darüber. */
-body:has(.packtv) .shell {
+body.r-packtv .shell {
   max-width: none;
   padding: 0;
 }
 
-body:has(.packtv) .topbar,
-body:has(.packtv) .footer {
+body.r-packtv .topbar,
+body.r-packtv .footer {
   display: none;
 }
 
@@ -1988,7 +1988,7 @@ body:has(.packtv) .footer {
 }
 
 @media (min-width: 1000px) {
-  body:has(.packs) .pageaction .btn {
+  body.r-packs .pageaction .btn {
     min-height: 56px;
     font-size: 28px;
   }
@@ -2087,11 +2087,11 @@ body:has(.packtv) .footer {
 }
 
 @media (min-width: 1000px) {
-  body:has(.packs) .pageaction {
+  body.r-packs .pageaction {
     display: none;
   }
 
-  body:has(.packs) .detail__main {
+  body.r-packs .detail__main {
     padding-bottom: 0;
   }
 
@@ -2107,17 +2107,17 @@ body:has(.packtv) .footer {
 }
 
 /* „Sammlung" steht schon oben im Kopf: die feste Leiste würde die Folie verdecken. */
-body:has(.packs) .pageaction {
+body.r-packs .pageaction {
   display: none;
 }
 
 /* Welle F: Packs bleiben am Handy und bei 1280×720 ohne inneres Scrollen. */
 @media (min-width: 1000px) and (max-height: 800px) {
-  body:has(.packs) .detail__back {
+  body.r-packs .detail__back {
     display: none;
   }
 
-  body:has(.packs) .detail__main {
+  body.r-packs .detail__main {
     padding-top: 0 !important;
   }
 
@@ -2272,11 +2272,11 @@ body:has(.packs) .pageaction {
 
 /* Letzte Stufe für 1280×720: ruhiger Abstand, Folie 300 px, Kopfkarten flach. */
 @media (min-width: 1000px) and (max-height: 800px) {
-  body:has(.packs) .detail__back {
+  body.r-packs .detail__back {
     display: none;
   }
 
-  body:has(.packs) .detail__main {
+  body.r-packs .detail__main {
     padding-top: 0 !important;
     padding-bottom: 0 !important;
   }
@@ -2299,6 +2299,6 @@ body:has(.packs) .pageaction {
 }
 
 
-body:has(.packs) .detail__main {
+body.r-packs .detail__main {
   padding-bottom: 0 !important;
 }

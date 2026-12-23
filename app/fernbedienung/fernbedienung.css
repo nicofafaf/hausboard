@@ -1,768 +1,258 @@
 /*
- * TV-Fernbedienung (Welle B): eigene TV-Fassung ab 1200 px, schlanke
- * Handy-Fassung darunter. Farben, Abstände, Radien und Fokus kommen aus
- * app/design-system.css. Kein Neon, kein Glas, keine Emojis.
+ * Handy-Fernbedienung (Runde 34, Welle 4) nach dem Leitbild:
+ * Schwarz #0b0d10, Messing #c9a227, warmes Licht #f2efe9, Sekundärgrau #9aa3ad.
+ * Ruhige Flächen, große Tasten, klarer Rhythmus. Kein Blau, kein Neon, kein Glas.
+ * Nur Klassen, feste Farben und Tokens; keine Elternselektoren oder Farbmischungen.
  */
 
-body:has(.tvr) {
-  background: var(--ds-bg);
-}
-
 .tvr {
+  --tr-bg: #0b0d10;
+  --tr-surface: #12161c;
+  --tr-surface-2: #161b22;
+  --tr-line: rgba(242, 239, 233, 0.09);
+  --tr-line-strong: rgba(242, 239, 233, 0.18);
+  --tr-brass: #c9a227;
+  --tr-brass-bright: #d8b23a;
+  --tr-brass-deep: #a9861d;
+  --tr-brass-line: rgba(201, 162, 39, 0.36);
+  --tr-brass-soft: rgba(201, 162, 39, 0.1);
+  --tr-light: #f2efe9;
+  --tr-muted: #9aa3ad;
+  --tr-dim: rgba(154, 163, 173, 0.72);
+  --tr-warn: #d98c5f;
+  --tr-ok: #7bbf9a;
+  --tr-head: "Inter Tight", var(--font-head, "Inter Tight"), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --tr-shadow: inset 0 1px 0 rgba(242, 239, 233, 0.05), 0 18px 40px -28px #000;
+  box-sizing: border-box;
   display: grid;
   align-content: start;
-  gap: var(--ds-space-4);
+  gap: 14px;
   width: 100%;
-  max-width: 560px;
+  max-width: 480px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: var(--ds-space-4) var(--ds-space-4) calc(var(--ds-space-5) + env(safe-area-inset-bottom));
-  background: var(--ds-bg);
-  color: var(--ds-light);
-  font-family: var(--font-body);
+  padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(110% 34% at 50% -6%, rgba(201, 162, 39, 0.1), transparent 64%),
+    var(--tr-bg);
+  color: var(--tr-light);
+  font-family: var(--font-body, "Inter", ui-sans-serif, system-ui, sans-serif);
   font-size: 18px;
   line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tvr *,
+.tvr *::before,
+.tvr *::after {
+  box-sizing: border-box;
 }
 
 .tvr button,
 .tvr input {
   font: inherit;
+  color: inherit;
 }
+
+.tvr button,
+.tvr a,
+.tvr summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tvr :focus-visible {
+  outline: 3px solid var(--tr-brass);
+  outline-offset: 3px;
+}
+
+/* ---------- Kopf: zurück, Titel, Zustand ------------------------------- */
 
 .tvr__head {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--ds-space-3);
+  gap: 10px 12px;
+  min-height: 48px;
 }
 
 .tvr__back {
+  grid-column: 1;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
   min-height: 48px;
-  padding: 0 var(--ds-space-4);
-  border-radius: var(--ds-radius-pill);
+  padding: 0 18px;
+  border: 1px solid var(--tr-line-strong);
+  border-radius: 999px;
+  background: rgba(242, 239, 233, 0.035);
+  color: var(--tr-light);
   font-size: 16px;
+  line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.tvr__back:hover {
+  border-color: var(--tr-brass-line);
+  background: var(--tr-brass-soft);
 }
 
 .tvr__headmid {
-  display: none;
-  align-items: baseline;
-  gap: var(--ds-space-3);
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   min-width: 0;
 }
 
 .tvr__brand {
-  color: var(--ds-muted);
-  font-size: 32px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  display: none;
+  color: var(--tr-muted);
+  font-size: 16px;
 }
 
 .tvr__title {
-  color: var(--ds-light);
-  font-family: var(--font-head);
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1;
+  color: var(--tr-light);
+  font-family: var(--tr-head);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
 .tvr__status {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: start;
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+  gap: 10px;
+  min-height: 40px;
+  max-width: 100%;
   margin: 0;
-  max-width: 180px;
-  color: var(--ds-muted);
+  padding: 8px 14px;
+  border: 1px solid var(--tr-line-strong);
+  border-radius: 999px;
+  background: rgba(18, 22, 28, 0.72);
+  color: var(--tr-muted);
   font-size: 16px;
   line-height: 1.15;
-  text-align: right;
+  text-align: left;
+}
+
+.tvr__status.is-on {
+  border-color: var(--tr-brass-line);
+  background: var(--tr-brass-soft);
+  color: var(--tr-light);
 }
 
 .tvr__dot {
   flex: 0 0 auto;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--ds-muted);
-}
-
-.tvr__status.is-on {
-  color: var(--ds-light);
+  background: var(--tr-muted);
 }
 
 .tvr__status.is-on .tvr__dot {
-  background: var(--ds-brass);
+  background: var(--tr-brass);
+  box-shadow: 0 0 0 4px rgba(201, 162, 39, 0.16);
+  animation: trbreathe 4.8s ease-in-out infinite;
 }
 
-.tvr__kicker {
+@keyframes trbreathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.tvr__advice {
   margin: 0;
-  color: var(--ds-brass);
-  font-size: 18px;
-  line-height: 1.2;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-/* --- Kopplung: Handy (schlank, drei Schritte) ---------------------------- */
-
-.tvr__pairstage {
-  display: grid;
-  gap: var(--ds-space-4);
-}
-
-.tvr__intro {
-  display: grid;
-  gap: var(--ds-space-2);
-}
-
-.tvr__screenicon,
-.tvr__eyebrow,
-.tvr__lead {
-  display: none;
-}
-
-.tvr__headline {
-  margin: 0;
-  font-family: var(--font-head);
-  font-size: 28px;
-  line-height: 1.1;
-}
-
-.tvr__steps {
-  display: grid;
-  gap: var(--ds-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tvr__steps li {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-3);
-  min-height: 44px;
-  color: var(--ds-light);
-  font-size: 17px;
-  line-height: 1.3;
-}
-
-.tvr__stepnum {
-  display: grid;
-  place-items: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--ds-brass);
-  border-radius: 50%;
-  color: var(--ds-brass);
-  font-family: var(--font-head);
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.tvr__paircard {
-  display: grid;
-  gap: var(--ds-space-3);
-  padding: var(--ds-space-4);
-  border-radius: var(--ds-radius-lg);
-}
-
-.tvr__pairstatus {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-space-3);
-}
-
-.tvr__statuslabel {
-  color: var(--ds-muted);
-  font-size: 16px;
-}
-
-.tvr__statechip {
-  min-height: 44px;
-  padding: 0 var(--ds-space-3);
-  font-size: 16px;
-  pointer-events: none;
-}
-
-.tvr__cardtitle {
-  margin: 0;
-  font-family: var(--font-head);
-  font-size: 24px;
-  line-height: 1.15;
-}
-
-.tvr__text {
-  margin: 0;
-  color: var(--ds-light);
-  font-size: 17px;
-  line-height: 1.4;
-}
-
-.tvr__pairform {
-  display: grid;
-  gap: var(--ds-space-4);
-}
-
-.tvr__codefield {
-  display: grid;
-  gap: var(--ds-space-2);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.tvr__label {
-  padding: 0;
-  color: var(--ds-muted);
-  font-size: 16px;
-}
-
-.tvr__digits {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--ds-space-1);
-}
-
-.tvr__digit {
-  width: 100%;
-  min-width: 0;
-  height: 64px;
-  padding: 0;
-  border: 1px solid var(--ds-line);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-bg);
-  color: var(--ds-light);
-  font-family: var(--font-head);
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  caret-color: var(--ds-brass);
-  transition: border-color var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease);
-}
-
-.tvr__digit:hover {
-  border-color: var(--ds-muted);
-}
-
-.tvr__digit.is-active {
-  border: 2px solid var(--ds-brass);
-  background: rgba(201, 162, 39, 0.08);
-}
-
-.tvr__pairbtn {
-  width: 100%;
-  min-height: 56px;
-  border-radius: var(--ds-radius-md);
-  font-size: 18px;
-}
-
-.tvr__pairhint {
-  margin: 0;
-  color: var(--ds-muted);
-  font-size: 16px;
-  line-height: 1.3;
-}
-
-.tvr__warn {
-  margin: 0;
-  padding: var(--ds-space-3) var(--ds-space-4);
-  border: 1px solid var(--ds-brass-line);
-  border-radius: var(--ds-radius-md);
-  background: rgba(201, 162, 39, 0.08);
-  color: var(--ds-light);
+  padding: 12px 16px;
+  border-left: 2px solid var(--tr-brass);
+  border-radius: 0 14px 14px 0;
+  background: var(--tr-brass-soft);
+  color: var(--tr-light);
   font-size: 16px;
   line-height: 1.35;
 }
 
-/* --- Gekoppelt: Vorschau, TV-Bild, Dock (Handy) -------------------------- */
-
-.tvr__preview {
-  display: grid;
-  gap: var(--ds-space-2);
-  min-height: 132px;
-  padding: var(--ds-space-4);
-  border: 1px solid var(--ds-brass-line);
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-surface);
-}
-
-.tvr__ptitle {
-  margin: 0;
-  font-family: var(--font-head);
-  font-size: 26px;
-  line-height: 1.1;
-  color: var(--ds-light);
-  overflow-wrap: anywhere;
-}
-
-.tvr__phint {
-  margin: 0;
-  color: var(--ds-muted);
-  font-size: 17px;
-  line-height: 1.3;
-}
-
-.tvr__pcontroller {
-  margin: 0;
-  color: var(--ds-brass);
-  font-size: 17px;
-}
+/* ---------- Am Fernseher: Zustand, Bereich, Uhr ------------------------ */
 
 .tvr__tvtop {
-  display: grid;
-  gap: var(--ds-space-2);
-}
-
-.tvr__dock {
-  display: contents;
-}
-
-.tvr__dockcol {
-  display: contents;
-}
-
-.tvr__pad {
-  display: grid;
-  gap: var(--ds-space-2);
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.tvr__padgrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(64px, auto));
-  gap: var(--ds-space-2);
-}
-
-.tvr__key {
-  display: grid;
-  place-items: center;
-  min-height: 64px;
-  border: 1px solid var(--ds-line);
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-surface);
-  color: var(--ds-light);
-  font-size: 24px;
-  line-height: 1;
-  cursor: pointer;
-  transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
-}
-
-.tvr__key--up {
-  grid-area: 1 / 2;
-}
-
-.tvr__key--left {
-  grid-area: 2 / 1;
-}
-
-.tvr__key--ok {
-  grid-area: 2 / 2;
-  min-height: 72px;
-  border-color: var(--ds-brass);
-  background: var(--ds-brass);
-  color: var(--ds-bg);
-  font-family: var(--font-head);
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-
-.tvr__key--right {
-  grid-area: 2 / 3;
-}
-
-.tvr__key--down {
-  grid-area: 3 / 2;
-}
-
-.tvr__key:active,
-.tvr__wide:active,
-.tvr__area:active,
-.tvr__task:active,
-.tvr__switch:active {
-  transform: scale(0.97);
-  border-color: var(--ds-brass);
-  background: rgba(201, 162, 39, 0.2);
-}
-
-.tvr__navrow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ds-space-2);
-}
-
-.tvr__wide {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
-  padding: var(--ds-space-2) var(--ds-space-3);
-  border: 1px solid var(--ds-line);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-surface);
-  color: var(--ds-light);
-  font-size: 18px;
-  line-height: 1.15;
-  text-align: center;
-  cursor: pointer;
-  transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
-}
-
-.tvr__wide--main {
-  border-color: var(--ds-brass-line);
-  font-family: var(--font-head);
-  font-size: 21px;
-}
-
-.tvr__areas,
-.tvr__tasks,
-.tvr__transport,
-.tvr__prefs {
-  display: grid;
-  gap: var(--ds-space-2);
-}
-
-.tvr__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--ds-space-2);
-}
-
-.tvr__grid--pages {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.tvr__kicker--sub {
-  margin-top: var(--ds-space-1);
-}
-
-.tvr__area {
-  min-height: 56px;
-  padding: var(--ds-space-2) var(--ds-space-1);
-  border: 1px solid var(--ds-line);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-surface);
-  color: var(--ds-light);
-  font-size: 18px;
-  line-height: 1.1;
-  cursor: pointer;
-  transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
-}
-
-.tvr__area.is-active {
-  border-color: var(--ds-brass);
-  background: rgba(201, 162, 39, 0.16);
-  color: var(--ds-light);
-}
-
-.tvr__tasklist {
-  display: grid;
-  gap: var(--ds-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tvr__task {
-  display: grid;
-  gap: var(--ds-space-1);
-  width: 100%;
-  min-height: 60px;
-  padding: var(--ds-space-3) var(--ds-space-4);
-  border: 1px solid var(--ds-line);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-surface);
-  color: var(--ds-light);
-  text-align: left;
-  cursor: pointer;
-  transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
-}
-
-.tvr__tasktitle {
-  font-size: 18px;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.tvr__taskmeta {
-  color: var(--ds-muted);
-  font-size: 16px;
-  line-height: 1.2;
-}
-
-.tvr__volrow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
-  align-items: center;
-  gap: var(--ds-space-2);
-}
-
-.tvr__vol {
-  display: grid;
-  place-items: center;
-  min-height: 56px;
-  margin: 0;
-  border: 1px solid var(--ds-brass-line);
-  border-radius: var(--ds-radius-md);
-  color: var(--ds-brass);
-  font-family: var(--font-head);
-  font-size: 24px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.tvr__switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-space-3);
-  min-height: 60px;
-  padding: var(--ds-space-3) var(--ds-space-4);
-  border: 1px solid var(--ds-line);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-surface);
-  color: var(--ds-light);
-  font-size: 18px;
-  text-align: left;
-  cursor: pointer;
-  transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
-}
-
-.tvr__switch.is-on {
-  border-color: var(--ds-brass);
-  background: rgba(201, 162, 39, 0.14);
-}
-
-.tvr__switchshort {
-  display: none;
-}
-
-.tvr__switchstate {
-  flex: 0 0 auto;
-  min-width: 56px;
-  padding: 0 var(--ds-space-2);
-  border: 1px solid var(--ds-hairline);
-  border-radius: var(--ds-radius-pill);
-  color: var(--ds-muted);
-  font-size: 16px;
-  text-align: center;
-}
-
-.tvr__switch.is-on .tvr__switchstate {
-  border-color: var(--ds-brass);
-  color: var(--ds-light);
-}
-
-.tvr__admin {
-  display: grid;
-  gap: var(--ds-space-2);
-  margin-top: var(--ds-space-2);
-  padding-top: var(--ds-space-4);
-  border-top: 1px solid var(--ds-hairline);
-}
-
-.tvr__texthint {
-  margin: 0;
-  color: var(--ds-muted);
-  font-size: 16px;
-  line-height: 1.35;
-}
-
-.tvr__warn--foot {
-  margin: 0;
-}
-
-/* --- Wochenzug ------------------------------------------------------------ */
-
-.tvr__zug {
-  display: grid;
-  gap: var(--ds-space-3);
-  padding: var(--ds-space-4);
-  border: 1px solid var(--ds-brass-line);
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-surface);
-}
-
-.tvr__zugtext {
-  margin: 0;
-  color: var(--ds-light);
-  font-size: 18px;
-  line-height: 1.35;
-}
-
-.tvr__zugtext--strong {
-  font-weight: 700;
-}
-
-.tvr__zugconfirm {
-  display: grid;
-  gap: var(--ds-space-2);
-}
-
-/* --- Touch-Fläche (nur Handy) -------------------------------------------- */
-
-.tvr__trackbed,
-.tvr__prefs {
-  display: grid;
-  gap: var(--ds-space-2);
-}
-
-.tvr__trackhead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--ds-space-3);
-}
-
-.tvr__where {
-  margin: 0;
-  color: var(--ds-muted);
-  font-size: 16px;
-  line-height: 1.2;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-.tvr__track {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 176px;
-  border: 1px solid var(--ds-brass-line);
-  border-radius: var(--ds-radius-xl);
-  background: var(--ds-surface);
-  color: rgba(242, 239, 233, 0.26);
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  overflow: hidden;
-  cursor: pointer;
-  transition: border-color var(--ds-dur-mid) var(--ds-ease), background-color var(--ds-dur-mid) var(--ds-ease);
-}
-
-.tvr__track > svg {
-  position: absolute;
-  top: var(--ds-space-3);
-}
-
-.tvr__trackring {
-  position: absolute;
-  inset: var(--ds-space-4);
-  border: 1px solid rgba(242, 239, 233, 0.1);
-  border-radius: var(--ds-radius-lg);
-  pointer-events: none;
-}
-
-.tvr__trackmid {
-  width: 64px;
-  height: 64px;
-  border: 1px solid var(--ds-brass-line);
-  border-radius: 50%;
-  background: rgba(201, 162, 39, 0.08);
-  transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-mid) var(--ds-ease);
-}
-
-.tvr__track.is-up,
-.tvr__track.is-down,
-.tvr__track.is-left,
-.tvr__track.is-right,
-.tvr__track.is-ok,
-.tvr__track.is-back {
-  border-color: var(--ds-brass);
-  background: rgba(201, 162, 39, 0.14);
-}
-
-.tvr__track.is-ok .tvr__trackmid,
-.tvr__track.is-back .tvr__trackmid {
-  transform: scale(0.92);
-  background: rgba(201, 162, 39, 0.32);
-}
-
-.tvr__flash {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  min-width: 64px;
-  min-height: 44px;
-  padding: 0 var(--ds-space-4);
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-brass);
-  color: var(--ds-bg);
-  font-family: var(--font-head);
-  font-size: 22px;
-  font-weight: 700;
-  opacity: 0;
-  transform: scale(0.92);
-  pointer-events: none;
-  transition: opacity var(--ds-dur-fast) var(--ds-ease), transform var(--ds-dur-fast) var(--ds-ease);
-}
-
-.tvr__flash > * {
   display: block;
 }
 
-.tvr__track[class*=" is-"] .tvr__flash {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* --- TV-Bild: 16:9-Abbild der TV-Bühne ----------------------------------- */
-
 .tvm {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ds-space-2);
+  gap: 12px;
+  margin: 0;
+  padding: 16px 16px 18px;
+  border: 1px solid var(--tr-brass-line);
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 140% at 8% 0%, rgba(201, 162, 39, 0.14), transparent 58%),
+    linear-gradient(165deg, var(--tr-surface-2) 0%, var(--tr-surface) 54%, #101318 100%);
+  box-shadow: var(--tr-shadow);
 }
 
 .tvm__head {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--ds-space-1) var(--ds-space-3);
+  gap: 12px;
+  min-width: 0;
+}
+
+.tvr__kicker {
+  margin: 0;
+  color: var(--tr-muted);
+  font-family: var(--font-body, "Inter", ui-sans-serif, system-ui, sans-serif);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .tvm__meta {
   margin: 0;
-  color: var(--ds-muted);
+  color: var(--tr-brass);
   font-size: 16px;
   line-height: 1.2;
-  text-align: right;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: right;
 }
 
 .tvm__frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--ds-brass-line);
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-bg);
+  aspect-ratio: 4 / 3;
   overflow: hidden;
+  border: 1px solid var(--tr-line);
+  border-radius: 16px;
+  background: #0b0d10;
+  color: var(--tr-light);
+  cursor: pointer;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  cursor: pointer;
-  transition: border-color var(--ds-dur-mid) var(--ds-ease);
-  container-type: inline-size;
+  font-size: 16px;
+  box-shadow: inset 0 1px 0 rgba(242, 239, 233, 0.04);
 }
 
-.tvm__frame[class*=" is-"] {
-  border-color: var(--ds-brass);
+.tvm__frame:focus-visible {
+  outline: 3px solid var(--tr-brass);
+  outline-offset: 2px;
 }
 
 .tvm__screen {
@@ -770,601 +260,292 @@ body:has(.tvr) {
   inset: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 2%;
-  padding: 4.5% 5% 3.5%;
-  background: radial-gradient(120% 90% at 50% 20%, var(--ds-surface) 0%, var(--ds-bg) 70%);
+  gap: 4px;
+  padding: 10px 12px;
+  background:
+    radial-gradient(90% 90% at 50% 20%, rgba(201, 162, 39, 0.09), transparent 70%),
+    linear-gradient(170deg, #141920 0%, #0b0d10 100%);
+  pointer-events: none;
 }
 
 .tvm__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ds-space-2);
+  gap: 8px;
+  min-width: 0;
 }
 
 .tvm__label {
-  color: var(--ds-brass);
-  font-size: clamp(10px, 2.9vw, 15px);
+  color: var(--tr-muted);
+  font-size: 16px;
   line-height: 1.1;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .tvm__badge {
-  padding: var(--ds-space-1) var(--ds-space-2);
-  border: 1px solid var(--ds-brass);
-  border-radius: var(--ds-radius-pill);
-  color: var(--ds-light);
-  font-size: clamp(10px, 2.7vw, 14px);
-  line-height: 1.2;
+  flex: none;
+  padding: 2px 10px;
+  border: 1px solid var(--tr-brass-line);
+  border-radius: 999px;
+  background: var(--tr-brass-soft);
+  color: var(--tr-brass);
+  font-size: 16px;
+  line-height: 1.15;
 }
 
 .tvm__main {
   display: grid;
   align-content: center;
-  gap: var(--ds-space-1);
+  gap: 4px;
   min-height: 0;
-  padding: 0 2%;
+  overflow: hidden;
 }
 
 .tvm__title {
   margin: 0;
-  color: var(--ds-light);
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: clamp(20px, 6.2vw, 34px);
+  color: var(--tr-light);
+  font-family: var(--tr-head);
+  font-size: 22px;
+  font-weight: 500;
   line-height: 1.08;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  letter-spacing: -0.01em;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tvm__title.is-off {
-  color: var(--ds-muted);
+  color: var(--tr-muted);
 }
 
 .tvm__hint {
   margin: 0;
-  color: var(--ds-muted);
-  font-size: clamp(11px, 3vw, 16px);
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-  white-space: nowrap;
+  color: var(--tr-muted);
+  font-size: 16px;
+  line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tvm__dock {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  align-items: center;
-  justify-items: center;
-  gap: var(--ds-space-1);
-  padding: 0 1%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  padding-right: 50px;
 }
 
 .tvm__dockitem {
-  max-width: 100%;
-  padding: var(--ds-space-1);
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 1px 6px;
   border: 1px solid transparent;
-  border-radius: var(--ds-radius-pill);
-  color: rgba(242, 239, 233, 0.66);
-  font-size: clamp(10px, 2.6vw, 13px);
+  border-radius: 7px;
+  color: var(--tr-dim);
+  font-size: 16px;
   line-height: 1.1;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .tvm__dockitem.is-focus {
-  border-color: var(--ds-brass);
-  background: rgba(201, 162, 39, 0.16);
-  color: var(--ds-light);
-}
-
-/* Welle D: In schmalen TV-Bildern (z. B. 1280×720) ist die Miniatur-Leiste
-   nicht lesbar. Sie verschwindet dort sauber; nur der Inhalt bleibt Ziel. */
-@container (max-width: 720px) {
-  .tvm__dock {
-    display: none;
-  }
-
-  .tvm__screen {
-    grid-template-rows: auto minmax(0, 1fr);
-  }
+  border-color: var(--tr-brass-line);
+  background: var(--tr-brass-soft);
+  color: var(--tr-light);
 }
 
 .tvm__offline {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ds-space-3);
-  background: var(--ds-bg);
-  color: var(--ds-muted);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px;
+  background: #0b0d10;
+  text-align: center;
 }
 
 .tvm__offlineDot {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: var(--ds-muted);
+  background: var(--tr-warn);
 }
 
 .tvm__offlineText {
   margin: 0;
-  color: var(--ds-light);
-  font-family: var(--font-head);
-  font-size: clamp(18px, 5.2vw, 26px);
-  line-height: 1.1;
+  max-width: 26ch;
+  color: var(--tr-muted);
+  font-size: 16px;
+  line-height: 1.3;
 }
 
-.tvm__marker {
+.tvm__help {
   position: absolute;
-  z-index: 2;
-  transform: translate(-50%, -50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 var(--ds-space-3);
-  border: 2px solid var(--ds-brass);
-  border-radius: var(--ds-radius-pill);
-  background: rgba(11, 13, 16, 0.86);
-  color: var(--ds-light);
-  font-family: var(--font-head);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1;
-  pointer-events: none;
-  animation: tvm-marker 340ms ease-out both;
-}
-
-.tvm__arrow {
-  position: absolute;
-  right: 3%;
-  bottom: 24%;
-  z-index: 2;
+  right: 10px;
+  bottom: 10px;
+  z-index: 4;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--ds-brass);
+  padding: 0;
+  border: 1px solid var(--tr-line-strong);
   border-radius: 50%;
-  background: rgba(11, 13, 16, 0.86);
-  color: var(--ds-brass);
+  background: rgba(18, 22, 28, 0.92);
+  color: var(--tr-light);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tvm__help:hover {
+  border-color: var(--tr-brass-line);
+  color: var(--tr-brass);
+}
+
+.tvm__gesture {
+  position: absolute;
+  left: 10px;
+  right: 62px;
+  bottom: 10px;
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--tr-brass-line);
+  border-radius: 14px;
+  background: rgba(11, 13, 16, 0.94);
+}
+
+.tvm__gestureline {
+  margin: 0;
+  color: var(--tr-light);
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.tvm__gestureicons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvm__gestureicons li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--tr-muted);
+  font-size: 16px;
+  line-height: 1.1;
+}
+
+.tvm__gestureicons svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tvm__marker {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  padding: 4px 10px;
+  border: 1px solid var(--tr-brass);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.92);
+  color: var(--tr-light);
+  font-size: 16px;
+  line-height: 1.1;
+  white-space: nowrap;
   pointer-events: none;
 }
 
-@keyframes tvm-marker {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.82);
-  }
-  30% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  100% {
-    opacity: 0.9;
-    transform: translate(-50%, -50%) scale(1);
-  }
+.tvm__arrow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  color: var(--tr-brass);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
-/* --- Ab 1200 px: eigene TV-Fassung -------------------------------------- */
-
-@media (min-width: 1200px) {
-  .tvr {
-    max-width: none;
-    align-content: start;
-    gap: var(--ds-space-4);
-    padding: var(--ds-space-4) var(--ds-space-6) calc(var(--ds-space-4) + env(safe-area-inset-bottom));
-    font-size: 32px;
-    line-height: 1.15;
-  }
-
-  .tvr__head {
-    grid-template-columns: auto 1fr auto;
-    gap: var(--ds-space-5);
-    min-height: 48px;
-  }
-
-  .tvr__back {
-    min-height: 48px;
-    padding: 0 var(--ds-space-4);
-    border-radius: var(--ds-radius-md);
-    font-size: 32px;
-  }
-
-  .tvr__headmid {
-    display: flex;
-  }
-
-  .tvr__status {
-    max-width: none;
-    gap: var(--ds-space-3);
-    font-size: 32px;
-    white-space: nowrap;
-  }
-
-  .tvr__dot {
-    width: 14px;
-    height: 14px;
-  }
-
-  /* Kopplung: zwei ruhige Spalten statt schmaler Handykarte. */
-  .tvr__pairstage {
-    grid-template-columns: minmax(0, 1.05fr) minmax(500px, 0.95fr);
-    align-items: center;
-    gap: var(--ds-space-7);
-    width: 100%;
-    max-width: 1440px;
-    min-height: calc(100dvh - 150px);
-    margin: 0 auto;
-  }
-
-  .tvr__intro {
-    align-content: center;
-    justify-items: start;
-    gap: var(--ds-space-4);
-  }
-
-  .tvr__screenicon {
-    display: grid;
-    place-items: center;
-    width: 112px;
-    height: 112px;
-    border: 1px solid var(--ds-line);
-    border-radius: var(--ds-radius-xl);
-    background: var(--ds-surface);
-    color: var(--ds-brass);
-  }
-
-  .tvr__screenicon svg {
-    width: 68px;
-    height: 68px;
-  }
-
-  .tvr__eyebrow {
-    display: block;
-    margin: 0;
-    color: var(--ds-brass);
-    font-size: 32px;
-    line-height: 1.1;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .tvr__headline {
-    font-size: clamp(56px, 5vw, 80px);
-    line-height: 1;
-  }
-
-  .tvr__lead {
-    display: block;
-    margin: 0;
-    max-width: 23ch;
-    color: var(--ds-light);
-    font-size: 32px;
-    line-height: 1.25;
-  }
-
-  .tvr__steps {
-    display: none;
-  }
-
-  .tvr__paircard {
-    gap: var(--ds-space-5);
-    padding: var(--ds-space-6);
-    border-radius: var(--ds-radius-xl);
-    box-shadow: var(--ds-shadow-2);
-  }
-
-  .tvr__statuslabel,
-  .tvr__label {
-    font-size: 32px;
-  }
-
-  .tvr__statechip {
-    min-height: 48px;
-    padding: 0 var(--ds-space-4);
-    font-size: 32px;
-  }
-
-  .tvr__cardtitle {
-    font-size: 44px;
-  }
-
-  .tvr__text {
-    font-size: 32px;
-    line-height: 1.25;
-  }
-
-  .tvr__pairform {
-    gap: var(--ds-space-5);
-  }
-
-  .tvr__codefield {
-    gap: var(--ds-space-3);
-  }
-
-  .tvr__digits {
-    gap: var(--ds-space-3);
-  }
-
-  .tvr__digit {
-    height: 112px;
-    border-radius: var(--ds-radius-lg);
-    font-size: 56px;
-  }
-
-  .tvr__digit.is-active {
-    border-width: 3px;
-  }
-
-  .tvr__pairbtn {
-    min-height: 72px;
-    border-radius: var(--ds-radius-lg);
-    font-size: 36px;
-  }
-
-  .tvr__pairhint {
-    font-size: 32px;
-  }
-
-  .tvr__warn {
-    padding: var(--ds-space-4);
-    font-size: 32px;
-    line-height: 1.2;
-  }
-
-  /* Gekoppelt: TV-Bild oben, Dock darunter. */
-  .tvr--paired {
-    padding-top: var(--ds-space-4);
-    padding-bottom: var(--ds-space-2);
-    gap: var(--ds-space-4);
-  }
-
-  .tvr--paired .tvr__preview,
-  .tvr--paired .tvr__trackbed,
-  .tvr--paired .tvr__texthint {
-    display: none;
-  }
-
-  .tvr--paired .tvr__tvtop {
-    display: grid;
-    justify-items: center;
-  }
-
-  .tvr--paired .tvm {
-    width: min(100%, calc((100dvh - 500px) * 16 / 9));
-    min-width: 320px;
-  }
-
-  .tvr__kicker {
-    font-size: 32px;
-    line-height: 1.1;
-    letter-spacing: 0.06em;
-  }
-
-  .tvr__dock {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr) minmax(300px, 360px);
-    align-items: start;
-    gap: var(--ds-space-4);
-    width: 100%;
-    max-width: 1680px;
-    margin: 0 auto;
-  }
-
-  .tvr__dockcol {
-    display: grid;
-    align-content: start;
-    gap: var(--ds-space-2);
-    min-width: 0;
-  }
-
-  .tvr__pad {
-    gap: var(--ds-space-2);
-  }
-
-  .tvr__padgrid {
-    grid-template-rows: repeat(3, 56px);
-    gap: var(--ds-space-2);
-  }
-
-  .tvr__key,
-  .tvr__key--ok {
-    min-height: 56px;
-    border-radius: var(--ds-radius-md);
-    font-size: 32px;
-  }
-
-  .tvr__navrow {
-    gap: var(--ds-space-2);
-  }
-
-  .tvr__wide {
-    min-height: 44px;
-    padding: 0 var(--ds-space-2);
-    border-radius: var(--ds-radius-md);
-    font-size: 32px;
-    line-height: 1.05;
-  }
-
-  .tvr__wide--main {
-    font-size: 32px;
-  }
-
-  .tvr__areas,
-  .tvr__tasks,
-  .tvr__prefs {
-    gap: var(--ds-space-2);
-  }
-
-  .tvr__transport {
-    gap: var(--ds-space-1);
-  }
-
-  .tvr__grid {
-    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
-    gap: var(--ds-space-2);
-  }
-
-  .tvr__grid--pages {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tvr__area {
-    min-height: 48px;
-    padding: var(--ds-space-1) var(--ds-space-2);
-    border-radius: var(--ds-radius-md);
-    font-size: 32px;
-    line-height: 1.05;
-  }
-
-  .tvr__kicker--sub {
-    margin-top: 0;
-  }
-
-  .tvr__transport .tvr__kicker,
-  .tvr__tasks .tvr__kicker {
-    display: none;
-  }
-
-  .tvr__volrow {
-    grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
-    gap: var(--ds-space-1);
-  }
-
-  .tvr__vol {
-    min-height: 44px;
-    font-size: 32px;
-    line-height: 1.05;
-  }
-
-  .tvr__tasklist {
-    gap: var(--ds-space-1);
-    max-height: 44px;
-    overflow-y: auto;
-    padding-right: var(--ds-space-1);
-  }
-
-  .tvr__task {
-    min-height: 44px;
-    padding: 0 var(--ds-space-2);
-    border-radius: var(--ds-radius-md);
-  }
-
-  .tvr__tasktitle {
-    font-size: 32px;
-    line-height: 1.05;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .tvr__taskmeta {
-    display: none;
-  }
-
-  .tvr__switch {
-    min-height: 48px;
-    padding: 0 var(--ds-space-2);
-    border-radius: var(--ds-radius-md);
-    font-size: 32px;
-    line-height: 1.05;
-  }
-
-  .tvr__switchlong {
-    display: none;
-  }
-
-  .tvr__switchshort {
-    display: inline;
-  }
-
-  .tvr__switchstate {
-    min-width: 48px;
-    padding: 0 var(--ds-space-2);
-    font-size: 32px;
-    line-height: 1.05;
-  }
-
-  .tvr__admin {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .tvr__zug {
-    gap: var(--ds-space-2);
-    padding: var(--ds-space-3);
-    border-radius: var(--ds-radius-md);
-  }
-
-  .tvr__zugtext {
-    font-size: 32px;
-  }
-
-  /* TV-Bild bleibt ein 16:9-Abbild, aber alle sichtbaren Texte sind TV-groß. */
-  .tvr--paired .tvm {
-    gap: var(--ds-space-2);
-  }
-
-  .tvr--paired .tvm__head {
-    gap: var(--ds-space-3);
-  }
-
-  .tvr--paired .tvm__meta,
-  .tvr--paired .tvm__label,
-  .tvr--paired .tvm__badge,
-  .tvr--paired .tvm__hint,
-  .tvr--paired .tvm__dockitem,
-  .tvr--paired .tvm__offlineText,
-  .tvr--paired .tvm__title {
-    font-size: 32px;
-    line-height: 1.05;
-  }
-
-  .tvr--paired .tvm__title {
-    -webkit-line-clamp: 1;
-  }
-
-  .tvr--paired .tvm__offlineText {
-    font-size: 32px;
-  }
-
-  .tvr--paired .tvm__marker {
-    font-size: 32px;
-  }
+.tvm__arrow svg {
+  width: 46px;
+  height: 46px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .tvr__key,
-  .tvr__wide,
-  .tvr__area,
-  .tvr__task,
-  .tvr__switch,
-  .tvr__track,
-  .tvr__trackmid,
-  .tvr__flash,
-  .tvm__frame {
-    transition: none;
-  }
-
-  .tvm__marker {
-    animation: none;
-  }
+.tvr__pcontroller {
+  margin: 0;
+  color: var(--tr-muted);
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: center;
 }
 
-/* --- Welle C: ruhiger Dock, Gesten-Overlay, Handy ohne Scrollen ----------- */
+/* ---------- Steuerfläche: Tasten, Steuerkreuz, Bereiche ---------------- */
+
+.tvr__dock {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--tr-line);
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 120% at 0% 0%, rgba(242, 239, 233, 0.04), transparent 46%),
+    linear-gradient(165deg, var(--tr-surface-2) 0%, var(--tr-surface) 52%, #101318 100%);
+  box-shadow: var(--tr-shadow);
+}
+
+.tvr__dockmain {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.tvr__sides {
+  display: contents;
+}
+
+.tvr__side {
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 56px;
+  padding: 6px 6px;
+  border: 1px solid var(--tr-line);
+  border-radius: 16px;
+  background: var(--tr-surface);
+  color: var(--tr-light);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: var(--tr-shadow);
+  transition: border-color 120ms ease, background 120ms ease, transform 90ms ease;
+}
+
+.tvr__side:hover {
+  border-color: var(--tr-brass-line);
+  background: rgba(201, 162, 39, 0.07);
+}
+
+.tvr__side:active {
+  transform: scale(0.97);
+}
 
 .tvr__long {
   display: none;
@@ -1374,146 +555,188 @@ body:has(.tvr) {
   display: inline;
 }
 
-.tvr--paired {
-  gap: var(--ds-space-3);
-  padding: var(--ds-space-4) var(--ds-space-4) calc(var(--ds-space-4) + env(safe-area-inset-bottom));
-}
-
-.tvr--paired .tvr__tvtop {
-  display: grid;
-  justify-items: center;
-}
-
-.tvr--paired .tvm {
-  width: 100%;
-  min-width: 0;
-}
-
-.tvr__pcontroller {
-  margin: 0;
-  color: var(--ds-brass);
-  font-size: 16px;
-  line-height: 1.25;
-  text-align: center;
-}
-
-.tvr__dock {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ds-space-3);
-  width: 100%;
-  max-width: 1680px;
-  margin: 0 auto;
-  padding: var(--ds-space-3);
-  border-radius: var(--ds-radius-lg);
-}
-
-.tvr__dockmain {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+.tvr__pad {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: var(--ds-space-2);
+  justify-content: center;
+  padding: 14px 0 6px;
 }
 
-.tvr__sides {
+.tvr__pad::before {
+  content: "";
+  position: absolute;
+  inset: 6px 16% 0;
+  border: 1px dashed rgba(242, 239, 233, 0.07);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.tvr__padgrid {
+  position: relative;
   display: grid;
-  gap: var(--ds-space-2);
-  width: 100%;
-  min-width: 0;
+  grid-template-columns: repeat(3, 78px);
+  grid-template-rows: repeat(3, 78px);
+  gap: 8px;
+  justify-content: center;
+  align-content: center;
 }
 
-.tvr .tvr__side {
-  width: 100%;
-  min-height: 56px;
-  padding: 0 var(--ds-space-1);
-  border-radius: var(--ds-radius-md);
-  font-size: 16px;
-  line-height: 1.1;
-  white-space: normal;
-}
-
-.tvr .tvr__pad {
-  display: grid;
-  gap: 0;
-  touch-action: none;
-}
-
-.tvr .tvr__padgrid {
-  display: grid;
-  grid-template-columns: repeat(3, 52px);
-  grid-template-rows: repeat(3, 52px);
-  gap: var(--ds-space-1);
-}
-
-.tvr .tvr__key,
-.tvr .tvr__key--ok {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  min-height: 52px;
+.tvr__key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
   padding: 0;
-  border-radius: var(--ds-radius-md);
-  font-size: 22px;
-  line-height: 1;
+  border: 1px solid var(--tr-line);
+  border-radius: 20px;
+  background: rgba(242, 239, 233, 0.035);
+  color: var(--tr-light);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, transform 90ms ease;
 }
 
-.tvr .tvr__key svg {
-  width: 26px;
-  height: 26px;
+.tvr__key svg {
+  width: 28px;
+  height: 28px;
 }
 
-.tvr .tvr__key--ok {
-  border-color: var(--ds-brass);
-  background: var(--ds-brass);
-  color: var(--ds-bg);
-  font-family: var(--font-head);
-  font-weight: 700;
-  letter-spacing: 0.04em;
+.tvr__key:hover {
+  border-color: var(--tr-brass-line);
+  background: var(--tr-brass-soft);
 }
 
-.tvr .tvr__areas {
-  display: block;
-  min-width: 0;
+.tvr__key:active {
+  transform: scale(0.96);
+}
+
+.tvr__key--up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.tvr__key--left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.tvr__key--right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.tvr__key--down {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.tvr__key--ok {
+  grid-column: 2;
+  grid-row: 2;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--tr-brass-bright), var(--tr-brass) 55%, var(--tr-brass-deep));
+  color: var(--tr-bg);
+  font-family: var(--tr-head);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  box-shadow:
+    inset 0 1px 0 rgba(242, 239, 233, 0.4),
+    0 14px 30px -14px rgba(201, 162, 39, 0.65);
+}
+
+.tvr__key--ok:hover {
+  border-color: transparent;
+  background: linear-gradient(160deg, var(--tr-brass-bright), var(--tr-brass) 55%, var(--tr-brass-deep));
+  filter: brightness(1.06);
+}
+
+.tvr__areas {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tr-line);
 }
 
 .tvr__arearow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ds-space-2);
-  padding-bottom: var(--ds-space-1);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .tvr .tvr__area {
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0 var(--ds-space-3);
-  border-radius: var(--ds-radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 56px;
+  padding: 6px 8px;
+  border: 1px solid var(--tr-line);
+  border-radius: 16px;
+  background: var(--tr-surface);
+  color: var(--tr-light);
   font-size: 16px;
+  font-weight: 500;
   line-height: 1.1;
-  white-space: nowrap;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: var(--tr-shadow);
+  transition: border-color 120ms ease, background 120ms ease, transform 90ms ease;
 }
 
+.tvr .tvr__area:hover {
+  border-color: var(--tr-brass-line);
+  background: rgba(201, 162, 39, 0.07);
+}
+
+.tvr .tvr__area:active {
+  transform: scale(0.98);
+}
+
+.tvr .tvr__area.is-active {
+  border-color: var(--tr-brass-line);
+  background: var(--tr-brass-soft);
+  color: var(--tr-light);
+}
+
+.tvr .tvr__area.is-active::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tr-brass);
+}
+
+/* ---------- Mehr: weitere Ansichten, Ton, Aufgaben, Zug, Schalter ------- */
+
 .tvr__more {
-  display: grid;
-  gap: 0;
-  padding-top: var(--ds-space-1);
-  border-top: 1px solid var(--ds-line);
+  padding-top: 12px;
+  border-top: 1px solid var(--tr-line);
 }
 
 .tvr__moresum {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
-  padding: 0 var(--ds-space-1);
-  border-radius: var(--ds-radius-md);
-  color: var(--ds-muted);
-  font-size: 16px;
-  line-height: 1.2;
-  cursor: pointer;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--tr-line);
+  border-radius: 16px;
+  background: var(--tr-surface);
+  color: var(--tr-light);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.1;
   list-style: none;
+  cursor: pointer;
+  box-shadow: var(--tr-shadow);
 }
 
 .tvr__moresum::-webkit-details-marker {
@@ -1521,672 +744,675 @@ body:has(.tvr) {
 }
 
 .tvr__moresum::after {
-  content: "+";
-  color: var(--ds-brass);
-  font-family: var(--font-head);
-  font-size: 22px;
-  line-height: 1;
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  border-right: 2px solid var(--tr-brass);
+  border-bottom: 2px solid var(--tr-brass);
+  transform: rotate(45deg);
+  transition: transform 140ms ease;
+}
+
+.tvr__more[open] .tvr__moresum {
+  border-color: var(--tr-brass-line);
 }
 
 .tvr__more[open] .tvr__moresum::after {
-  content: "−";
+  margin-top: 4px;
+  transform: rotate(-135deg);
 }
 
 .tvr__morebody {
   display: grid;
-  gap: var(--ds-space-3);
-  padding: var(--ds-space-3) 0 var(--ds-space-1);
+  gap: 12px;
+  padding-top: 12px;
 }
 
-.tvr__pages {
+.tvr__pages,
+.tvr__transport,
+.tvr__tasks,
+.tvr__zug,
+.tvr__prefs,
+.tvr__admin {
   display: grid;
-  gap: var(--ds-space-2);
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--tr-line);
+  border-radius: 18px;
+  background: rgba(18, 22, 28, 0.72);
 }
 
-/* Gesten-Overlay über dem TV-Bild: ruhig, ohne Textwand, einmal je Gerät. */
-.tvm__help {
-  position: absolute;
-  top: var(--ds-space-2);
-  right: var(--ds-space-2);
-  z-index: 4;
+.tvr__prefs:empty,
+.tvr__admin:empty {
+  display: none;
+}
+
+.tvr__grid {
   display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 1px solid var(--ds-brass-line);
-  border-radius: var(--ds-radius-pill);
-  background: rgba(11, 13, 16, 0.9);
-  color: var(--ds-light);
-  font-family: var(--font-head);
-  font-size: 22px;
-  line-height: 1;
-  cursor: pointer;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.tvm__gesture {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: var(--ds-space-3);
-  padding: var(--ds-space-4);
-  border-radius: inherit;
-  background: rgba(11, 13, 16, 0.93);
-  color: var(--ds-light);
-  text-align: center;
-  pointer-events: none;
+.tvr__grid--pages {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.tvm__gestureline {
-  margin: 0;
-  color: var(--ds-light);
-  font-size: 18px;
-  font-weight: 650;
-  line-height: 1.3;
+.tvr__transport {
+  gap: 12px;
 }
 
-.tvm__gestureicons {
+.tvr__volrow {
   display: flex;
-  align-items: flex-start;
-  gap: var(--ds-space-5);
+  align-items: center;
+  gap: 10px;
+}
+
+.tvr__vol {
+  flex: 1;
+  margin: 0;
+  color: var(--tr-brass);
+  font-family: var(--tr-head);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tvr__wide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 44px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 1px solid var(--tr-line-strong);
+  border-radius: 16px;
+  background: var(--tr-surface);
+  color: var(--tr-light);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, transform 90ms ease;
+}
+
+.tvr__wide:hover {
+  border-color: var(--tr-brass-line);
+  background: rgba(201, 162, 39, 0.07);
+}
+
+.tvr__wide:active {
+  transform: scale(0.98);
+}
+
+.tvr__wide--main {
+  border-color: transparent;
+  background: linear-gradient(160deg, var(--tr-brass-bright), var(--tr-brass) 55%, var(--tr-brass-deep));
+  color: var(--tr-bg);
+  font-weight: 600;
+}
+
+.tvr__wide--main:hover {
+  border-color: transparent;
+  background: linear-gradient(160deg, var(--tr-brass-bright), var(--tr-brass) 55%, var(--tr-brass-deep));
+  filter: brightness(1.05);
+}
+
+.tvr__wide:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tvr__tasks,
+.tvr__zug {
+  gap: 12px;
+}
+
+.tvr__tasklist {
+  display: grid;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.tvm__gestureicons li {
-  display: grid;
-  justify-items: center;
-  gap: var(--ds-space-1);
-  color: var(--ds-muted);
-  font-size: 16px;
-  line-height: 1.2;
-}
-
-.tvm__gestureicons svg {
-  width: 28px;
-  height: 28px;
-  color: var(--ds-brass);
-}
-
-@media (min-width: 1200px) {
-  .tvr--paired {
-    gap: var(--ds-space-4);
-    padding: var(--ds-space-4) var(--ds-space-4) var(--ds-space-2);
-  }
-
-  .tvr--paired .tvm {
-    width: min(100%, calc((100dvh - 496px) * 16 / 9));
-    min-width: 360px;
-  }
-
-  .tvr__pcontroller {
-    font-size: 32px;
-    line-height: 1.05;
-  }
-
-  .tvr__dock {
-    gap: var(--ds-space-2);
-    padding: var(--ds-space-3);
-    border-radius: var(--ds-radius-lg);
-  }
-
-  .tvr__dockmain {
-    gap: var(--ds-space-6);
-  }
-
-  .tvr__sides {
-    max-width: 260px;
-    gap: var(--ds-space-3);
-  }
-
-  .tvr__sides--left {
-    justify-self: end;
-  }
-
-  .tvr__sides--right {
-    justify-self: start;
-  }
-
-  .tvr .tvr__side {
-    min-height: 60px;
-    padding: 0 var(--ds-space-4);
-    border-radius: var(--ds-radius-md);
-    font-size: 32px;
-    line-height: 1.05;
-  }
-
-  .tvr__long {
-    display: inline;
-  }
-
-  .tvr__short {
-    display: none;
-  }
-
-  .tvr .tvr__padgrid {
-    grid-template-columns: repeat(3, 48px);
-    grid-template-rows: repeat(3, 48px);
-    gap: var(--ds-space-1);
-  }
-
-  .tvr .tvr__key,
-  .tvr .tvr__key--ok {
-    width: 48px;
-    height: 48px;
-    min-height: 48px;
-    border-radius: var(--ds-radius-md);
-    font-size: 32px;
-  }
-
-  .tvr .tvr__key svg {
-    width: 28px;
-    height: 28px;
-  }
-
-  .tvr__arearow {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    gap: var(--ds-space-1);
-    padding-bottom: 0;
-  }
-
-  .tvr .tvr__area {
-    min-height: 44px;
-    padding: 0 var(--ds-space-1);
-    border-radius: var(--ds-radius-pill);
-    font-size: 32px;
-    line-height: 1;
-    letter-spacing: -0.01em;
-  }
-
-  .tvr__more {
-    padding-top: var(--ds-space-1);
-  }
-
-  .tvr__moresum {
-    min-height: 44px;
-    padding: 0 var(--ds-space-2);
-    border-radius: var(--ds-radius-md);
-    font-size: 32px;
-    line-height: 1.05;
-  }
-
-  .tvr__moresum::after {
-    font-size: 32px;
-  }
-
-  .tvr__morebody {
-    gap: var(--ds-space-4);
-    padding: var(--ds-space-4) 0 0;
-  }
-
-  .tvr__pages {
-    gap: var(--ds-space-3);
-  }
-
-  .tvr__pages .tvr__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--ds-space-3);
-  }
-
-  .tvr__pages .tvr__kicker,
-  .tvr__transport .tvr__kicker,
-  .tvr__tasks .tvr__kicker {
-    display: block;
-    font-size: 32px;
-  }
-
-  .tvr .tvr__wide {
-    min-height: 48px;
-    padding: 0 var(--ds-space-3);
-    font-size: 32px;
-  }
-}
-
-/* Welle W: Geführte TV-Kopplung in drei Schritten mit großen Flächen. */
-.tvr__stepper {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--ds-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tvr__stepper .tvr__step {
+.tvr__task {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 2px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid var(--tr-line);
+  border-radius: 16px;
+  background: var(--tr-surface);
+  color: var(--tr-light);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.tvr__task:hover {
+  border-color: var(--tr-brass-line);
+  background: rgba(201, 162, 39, 0.07);
+}
+
+.tvr__tasktitle {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.tvr__taskmeta {
+  color: var(--tr-muted);
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.tvr__zugtext {
+  margin: 0;
+  color: var(--tr-muted);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.tvr__zugtext--strong {
+  color: var(--tr-light);
+  font-weight: 500;
+}
+
+.tvr__zugconfirm {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--tr-brass-line);
+  border-radius: 16px;
+  background: var(--tr-brass-soft);
+}
+
+.tvr__zugconfirm .tvr__wide {
+  width: 100%;
+  flex: none;
+}
+
+.tvr__switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid var(--tr-line);
+  border-radius: 16px;
+  background: var(--tr-surface);
+  color: var(--tr-light);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, transform 90ms ease;
+}
+
+.tvr__switch:hover {
+  border-color: var(--tr-brass-line);
+}
+
+.tvr__switch:active {
+  transform: scale(0.99);
+}
+
+.tvr__switch.is-on {
+  border-color: var(--tr-brass-line);
+  background: var(--tr-brass-soft);
+}
+
+.tvr__switchlabel {
+  display: grid;
+  gap: 2px;
   min-width: 0;
-  padding: 10px 8px;
-  border: 1px solid var(--ds-line);
-  border-top: 3px solid var(--ds-line);
-  border-radius: var(--ds-radius-md);
-  color: var(--ds-muted);
-  font-size: 14px;
+}
+
+.tvr__switchlong {
+  display: none;
+}
+
+.tvr__switchshort {
+  display: inline;
+  font-size: 17px;
+  font-weight: 500;
   line-height: 1.2;
 }
 
-.tvr__stepper .tvr__step.is-active {
-  border-color: var(--ds-brass-line);
-  border-top-color: var(--ds-brass);
-  background: var(--ds-light-wash);
-  color: var(--ds-light);
-  font-weight: 600;
-}
-
-.tvr__stepper .tvr__step.is-done {
-  border-top-color: var(--ds-brass-line);
-  color: var(--ds-light);
-}
-
-.tvr__stepper .tvr__stepnum {
-  flex: 0 0 auto;
-  width: 28px;
-  height: 44px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
+.tvr__switchstate {
+  flex: none;
+  min-width: 56px;
+  padding: 6px 12px;
+  border: 1px solid var(--tr-line-strong);
+  border-radius: 999px;
+  color: var(--tr-muted);
   font-size: 16px;
+  line-height: 1.1;
+  text-align: center;
 }
 
-.tvr__stepper .tvr__step.is-active .tvr__stepnum {
-  color: var(--ds-brass);
+.tvr__switch.is-on .tvr__switchstate {
+  border-color: var(--tr-brass-line);
+  background: rgba(201, 162, 39, 0.16);
+  color: var(--tr-brass);
 }
 
-.tvr__steplabel {
+.tvr__texthint {
   margin: 0;
-  color: var(--ds-brass);
-  font-size: 14px;
+  color: var(--tr-muted);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.tvr__warn,
+.tvr__warn--foot {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(217, 140, 95, 0.42);
+  border-radius: 14px;
+  background: rgba(217, 140, 95, 0.09);
+  color: var(--tr-warn);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+/* ---------- Koppeln und gesperrt --------------------------------------- */
+
+.tvr__pairstage {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.tvr__intro {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 14px 8px 4px;
+  text-align: center;
+}
+
+.tvr__screenicon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: var(--tr-brass);
+}
+
+.tvr__screenicon svg {
+  width: 56px;
+  height: 56px;
+}
+
+.tvr__eyebrow {
+  margin: 0;
+  color: var(--tr-brass);
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.tvr__tvdemo {
+.tvr__headline {
+  margin: 0;
+  color: var(--tr-light);
+  font-family: var(--tr-head);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.tvr__lead {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--tr-muted);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.tvr__paircard {
   display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 18px 12px;
-  border: 1px solid var(--ds-light-hairline);
-  border-radius: var(--ds-radius-lg);
-  background: var(--ds-bg);
-  color: var(--ds-brass);
+  gap: 14px;
+  padding: 20px 18px;
+  border: 1px solid var(--tr-brass-line);
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 130% at 8% 0%, rgba(201, 162, 39, 0.13), transparent 58%),
+    linear-gradient(165deg, var(--tr-surface-2) 0%, var(--tr-surface) 54%, #101318 100%);
+  box-shadow: var(--tr-shadow);
 }
 
-.tvr__tvdemo svg {
-  width: 72px;
-  height: 72px;
-}
-
-.tvr__tvcode {
-  color: var(--ds-brass);
-  font-family: var(--font-head);
-  font-size: 26px;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-}
-
-.tvr__steprow {
+.tvr__pairstatus {
   display: flex;
-  gap: var(--ds-space-3);
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.tvr__stepback {
-  min-height: 48px;
-  padding: 0 16px;
-  border-radius: var(--ds-radius-md);
+.tvr__statuslabel {
+  color: var(--tr-muted);
   font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tvr__statechip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--tr-line-strong);
+  border-radius: 999px;
+  background: rgba(18, 22, 28, 0.72);
+  color: var(--tr-light);
+  font-size: 16px;
+  line-height: 1.15;
+}
+
+.tvr__statechip[data-pair-presence="code"] {
+  border-color: var(--tr-brass-line);
+  background: var(--tr-brass-soft);
+}
+
+.tvr__statechip[data-pair-presence="code"] .tvr__dot {
+  background: var(--tr-brass);
+}
+
+.tvr__statechip[data-pair-presence="expired"] {
+  border-color: rgba(217, 140, 95, 0.42);
+  background: rgba(217, 140, 95, 0.09);
+  color: var(--tr-warn);
+}
+
+.tvr__statechip[data-pair-presence="expired"] .tvr__dot {
+  background: var(--tr-warn);
+}
+
+.tvr__cardtitle {
+  margin: 0;
+  color: var(--tr-light);
+  font-family: var(--tr-head);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+.tvr__text {
+  margin: 0;
+  color: var(--tr-muted);
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.tvr__pairform {
+  display: grid;
+  gap: 14px;
+}
+
+.tvr__codefield {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tvr__label {
+  display: block;
+  padding: 0;
+  margin-bottom: 2px;
+  color: var(--tr-muted);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tvr__digits {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tvr__digit {
+  width: 100%;
+  min-width: 44px;
+  min-height: 64px;
+  padding: 0;
+  border: 1.5px solid var(--tr-line-strong);
+  border-radius: 14px;
+  background: #0b0d10;
+  color: var(--tr-light);
+  font-family: var(--tr-head);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  caret-color: var(--tr-brass);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.tvr__digit:hover {
+  border-color: var(--tr-brass-line);
+}
+
+.tvr__digit:focus,
+.tvr__digit.is-active {
+  border-color: var(--tr-brass);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--tr-brass-soft);
+}
+
+.tvr__pairhint {
+  margin: 0;
+  color: var(--tr-muted);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.tvr .tvr__pairbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(160deg, var(--tr-brass-bright), var(--tr-brass) 55%, var(--tr-brass-deep));
+  color: var(--tr-bg);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(242, 239, 233, 0.35),
+    0 14px 30px -16px rgba(201, 162, 39, 0.6);
+  transition: filter 120ms ease, transform 90ms ease;
+}
+
+.tvr .tvr__pairbtn:hover {
+  filter: brightness(1.05);
+}
+
+.tvr .tvr__pairbtn:active {
+  transform: scale(0.99);
+}
+
+.tvr .tvr__pairbtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tvr__pairdone {
+  justify-items: center;
+  gap: 12px;
+  padding: 28px 20px 24px;
+  text-align: center;
 }
 
 .tvr__donecheck {
   display: grid;
   place-items: center;
-  width: 84px;
-  height: 84px;
-  border: 1px solid var(--ds-brass-line);
-  border-radius: 50%;
-  background: var(--ds-light-wash);
-  color: var(--ds-brass);
-}
-
-.tvr__pairdone {
-  justify-items: center;
-  text-align: center;
-}
-
-@media (min-width: 1200px) {
-  .tvr__pairstage {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    grid-template-areas:
-      "intro stepper"
-      "intro card";
-    align-content: center;
-    align-items: start;
-    gap: var(--ds-space-4) var(--ds-space-7);
-  }
-
-  .tvr__pairstage .tvr__intro {
-    grid-area: intro;
-    align-self: center;
-  }
-
-  .tvr__pairstage .tvr__stepper {
-    grid-area: stepper;
-  }
-
-  .tvr__pairstage .tvr__paircard {
-    grid-area: card;
-  }
-
-  .tvr__stepper .tvr__step {
-    padding: 12px 16px;
-    font-size: 28px;
-    gap: 8px;
-  }
-
-  .tvr__stepper .tvr__stepnum {
-    width: 40px;
-    height: 44px;
-    font-size: 28px;
-  }
-
-  .tvr__steplabel {
-    font-size: 28px;
-  }
-
-  .tvr__tvdemo svg {
-    width: 120px;
-    height: 120px;
-  }
-
-  .tvr__tvcode {
-    font-size: 48px;
-  }
-
-  .tvr__stepback {
-    min-height: 72px;
-    padding: 0 28px;
-    font-size: 32px;
-  }
-
-  .tvr__donecheck {
-    width: 112px;
-    height: 112px;
-  }
-
-  .tvr__donecheck svg {
-    width: 64px;
-    height: 64px;
-  }
-}
-
-/* Runde 29: Ruhige, kurze Kopplung am Handy. Ein Status, ein Hinweis,
-   fünf Ziffern wie am TV, ein großer Knopf, kein leerer Raum. */
-
-.tvr--pair .tvr__head {
-  grid-template-columns: auto minmax(0, 1fr);
-}
-
-.tvr__headmid {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-start;
-  gap: var(--ds-space-2);
-  min-width: 0;
-}
-
-.tvr__title {
-  font-size: 20px;
-  white-space: nowrap;
-}
-
-@media (max-width: 1199px) {
-  .tvr__headmid .tvr__brand {
-    display: none;
-  }
-
-  .tvr--pair .tvr__headmid {
-    padding-left: var(--ds-space-2);
-  }
-}
-
-.tvr--pair .tvr__pairstage {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  justify-items: stretch;
-  gap: 14px;
-  width: 100%;
-  max-width: 560px;
-  min-height: calc(100dvh - 150px);
-  margin: 0 auto;
-  padding: 0;
-}
-
-.tvr--pair .tvr__paircard {
-  display: grid;
-  align-content: start;
-  gap: 16px;
-  width: 100%;
-  padding: 20px 18px 22px;
-  border-radius: 20px;
-  text-align: left;
-}
-
-.tvr--pair .tvr__pairstatus {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.tvr--pair .tvr__statechip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  width: auto;
-  min-height: 44px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 15px;
-  line-height: 1.25;
-  text-align: left;
-  pointer-events: none;
-}
-
-.tvr--pair .tvr__statechip .tvr__dot {
-  width: 8px;
-  height: 8px;
-}
-
-.tvr--pair .tvr__statechip.hb-chip--active {
-  border-color: var(--ds-brass);
-  background: rgba(201, 162, 39, 0.12);
-  color: var(--ds-light);
-}
-
-.tvr--pair .tvr__statechip.hb-chip--active .tvr__dot {
-  background: var(--ds-brass);
-}
-
-.tvr--pair .tvr__headline {
-  margin: 0;
-  font-family: var(--font-head);
-  font-size: 28px;
-  font-weight: 650;
-  line-height: 1.12;
-  color: var(--ds-light);
-}
-
-.tvr--pair .tvr__pairform {
-  display: grid;
-  gap: 16px;
-}
-
-.tvr--pair .tvr__codefield {
-  display: grid;
-  gap: 8px;
-}
-
-.tvr--pair .tvr__label {
-  padding: 0;
-  color: var(--ds-muted);
-  font-size: 15px;
-  line-height: 1.2;
-}
-
-.tvr--pair .tvr__digits {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-}
-
-.tvr--pair .tvr__digit {
-  width: 100%;
-  min-width: 0;
-  height: 64px;
-  padding: 0;
-  border: 1px solid var(--ds-line);
-  border-radius: 14px;
-  background: var(--ds-bg);
-  color: var(--ds-light);
-  font-family: var(--font-head);
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  caret-color: var(--ds-brass);
-}
-
-.tvr--pair .tvr__digit.is-active {
-  border: 2px solid var(--ds-brass);
-  background: rgba(201, 162, 39, 0.08);
-}
-
-.tvr--pair .tvr__pairhint {
-  margin: 0;
-  color: var(--ds-muted);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.tvr--pair .tvr__pairbtn {
-  width: 100%;
-  min-height: 60px !important;
-  border-radius: 16px;
-  font-family: var(--font-head);
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.tvr--pair .tvr__warn {
-  margin: 0;
-  padding: 12px 14px;
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.tvr--pair .tvr__pairdone {
-  justify-items: center;
-  gap: 14px;
-  padding: 28px 20px;
-  text-align: center;
-}
-
-.tvr--pair .tvr__pairdone .tvr__donecheck {
   width: 72px;
   height: 72px;
+  border: 1px solid var(--tr-brass-line);
+  border-radius: 50%;
+  background: var(--tr-brass-soft);
+  color: var(--tr-brass);
 }
 
-.tvr--pair .tvr__pairdone .tvr__cardtitle {
-  margin: 0;
-  font-family: var(--font-head);
-  font-size: 30px;
-  line-height: 1.1;
+.tvr__pairdone .tvr__text {
+  max-width: 32ch;
 }
 
-.tvr--pair .tvr__pairdone .tvr__text {
-  margin: 0;
-  color: var(--ds-light);
-  font-size: 17px;
-  line-height: 1.4;
+/* ---------- Große Fassung ab 1200 px (TV-Fernbedienung) ---------------- */
+
+.tvr.is-tv {
+  max-width: 1040px;
+  gap: 18px;
+  padding: 32px 40px 40px;
+  font-size: 20px;
 }
 
-@media (min-width: 1200px) {
-  .tvr__title {
-    font-size: 32px;
-  }
-
-  .tvr--pair .tvr__pairstage {
-    grid-template-columns: minmax(0, 560px);
-    justify-content: center;
-    align-content: center;
-    min-height: calc(100dvh - 160px);
-    max-width: none;
-    gap: 20px;
-  }
-
-  .tvr--pair .tvr__paircard {
-    gap: 20px;
-    padding: 28px;
-  }
-
-  .tvr--pair .tvr__headline {
-    font-size: 44px;
-  }
-
-  .tvr--pair .tvr__statechip {
-    min-height: 48px;
-    padding: 8px 16px;
-    font-size: 28px;
-  }
-
-  .tvr--pair .tvr__label,
-  .tvr--pair .tvr__pairhint {
-    font-size: 28px;
-  }
-
-  .tvr--pair .tvr__digit {
-    height: 104px;
-    border-radius: 18px;
-    font-size: 52px;
-  }
-
-  .tvr--pair .tvr__pairbtn {
-    min-height: 72px;
-    font-size: 32px;
-  }
-
-  .tvr--pair .tvr__warn {
-    padding: 16px;
-    font-size: 28px;
-  }
+.tvr.is-tv .tvr__head {
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
-/* Runde 30: ein Satz, was zu tun ist, direkt unter dem Kopf. */
-.tvr__advice {
-  width: 100%;
-  max-width: 560px;
-  margin: 8px auto 0;
-  padding: 0 4px;
-  color: var(--ds-muted);
-  font-size: 15px;
-  line-height: 1.35;
-  text-align: center;
+.tvr.is-tv .tvr__status {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  font-size: 18px;
 }
 
-@media (min-width: 1200px) {
-  .tvr__advice {
-    max-width: 760px;
-    font-size: 18px;
+.tvr.is-tv .tvr__brand {
+  display: inline-flex;
+}
+
+.tvr.is-tv .tvr__title {
+  font-size: 34px;
+}
+
+.tvr.is-tv .tvm__frame {
+  aspect-ratio: 16 / 9;
+}
+
+.tvr.is-tv .tvr__long,
+.tvr.is-tv .tvr__switchlong {
+  display: inline;
+}
+
+.tvr.is-tv .tvr__short,
+.tvr.is-tv .tvr__switchshort {
+  display: none;
+}
+
+.tvr.is-tv .tvr__advice,
+.tvr.is-tv .tvr__side,
+.tvr.is-tv .tvr__area,
+.tvr.is-tv .tvr__taskmeta,
+.tvr.is-tv .tvr__text,
+.tvr.is-tv .tvr__pairhint,
+.tvr.is-tv .tvr__zugtext,
+.tvr.is-tv .tvr__texthint,
+.tvr.is-tv .tvr__statechip,
+.tvr.is-tv .tvr__statuslabel,
+.tvr.is-tv .tvr__label,
+.tvr.is-tv .tvr__kicker,
+.tvr.is-tv .tvm__meta {
+  font-size: 20px;
+}
+
+.tvr.is-tv .tvr__dockmain {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 20px;
+}
+
+.tvr.is-tv .tvr__sides {
+  display: grid;
+  gap: 12px;
+}
+
+.tvr.is-tv .tvr__side {
+  grid-row: auto;
+  min-height: 64px;
+  font-size: 20px;
+}
+
+.tvr.is-tv .tvr__pad {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0 12px;
+}
+
+.tvr.is-tv .tvr__padgrid {
+  grid-template-columns: repeat(3, 96px);
+  grid-template-rows: repeat(3, 96px);
+  gap: 10px;
+}
+
+.tvr.is-tv .tvr__key {
+  border-radius: 24px;
+}
+
+.tvr.is-tv .tvr__key--ok {
+  border-radius: 50%;
+  font-size: 22px;
+}
+
+.tvr.is-tv .tvr__arearow {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tvr.is-tv .tvr__area {
+  min-height: 64px;
+  font-size: 20px;
+}
+
+.tvr.is-tv .tvr__wide,
+.tvr.is-tv .tvr__pairbtn,
+.tvr.is-tv .tvr__switch {
+  min-height: 64px;
+  font-size: 20px;
+}
+
+/* ---------- Ruhiger bei reduzierter Bewegung --------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tvr *,
+  .tvr *::before,
+  .tvr *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .tvr__status.is-on .tvr__dot {
+    animation: none;
   }
 }

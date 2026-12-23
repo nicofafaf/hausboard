@@ -411,21 +411,21 @@
   box-sizing: border-box;
 }
 
-body:has(.welt-tv) .topbar,
-body:has(.welt-tv) .footer,
-body:has(.welt-page) .topbar,
-body:has(.welt-page) .footer {
+body.r-welttv .topbar,
+body.r-welttv .footer,
+body.r-weltpage .topbar,
+body.r-weltpage .footer {
   display: none;
 }
 
-body:has(.welt-tv) .shell,
-body:has(.welt-page) .shell {
+body.r-welttv .shell,
+body.r-weltpage .shell {
   padding: 0;
   max-width: none;
 }
 
-body:has(.welt-tv) main:not(.welt-tv),
-body:has(.welt-page) main:not(.welt-page) {
+body.r-welttv main:not(.welt-tv),
+body.r-weltpage main:not(.welt-page) {
   padding: 0;
 }
 

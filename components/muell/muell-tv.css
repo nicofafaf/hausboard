@@ -1,20 +1,20 @@
 /* Müllkarte am TV (/tv/muell): dunkler Raum, Messing, warmes Licht.
    Text >= 28 px, Ziele >= 44 px, kein Scrollen. */
 
-body:has(.mtv) {
+body.r-mtv {
   overflow: hidden;
   background: #0b0d10;
 }
 
-body:has(.mtv) .shell {
+body.r-mtv .shell {
   width: auto;
   max-width: none;
   margin: 0;
   padding: 0;
 }
 
-body:has(.mtv) .topbar,
-body:has(.mtv) .footer {
+body.r-mtv .topbar,
+body.r-mtv .footer {
   display: none;
 }
 

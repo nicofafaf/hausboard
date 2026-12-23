@@ -1,17 +1,17 @@
 /* Sammlung am TV: 4 × 2, kein Scrollen, Stufe als feine Linie. */
-body:has(.samtv) {
+body.r-samtv {
   overflow: hidden;
 }
 
-body:has(.samtv) .shell {
+body.r-samtv .shell {
   width: auto;
   max-width: none;
   margin: 0;
   padding: 0;
 }
 
-body:has(.samtv) .topbar,
-body:has(.samtv) .footer {
+body.r-samtv .topbar,
+body.r-samtv .footer {
   display: none;
 }
 

@@ -2,21 +2,21 @@
    Tasten >= 56 px. Die Hülle der Essensseite wird hier auf dieselben Maße
    gehoben wie die Kistenstaffel. */
 
-body:has(.chronikpage) .ess__back,
-body:has(.chronikpage) .ess__kicker,
-body:has(.chronikpage) .ess__week,
-body:has(.chronikpage) .ess__sentence,
-body:has(.chronikpage) .ess__action,
-body:has(.chronikpage) .bottomnav__item span {
+body.r-chronik .ess__back,
+body.r-chronik .ess__kicker,
+body.r-chronik .ess__week,
+body.r-chronik .ess__sentence,
+body.r-chronik .ess__action,
+body.r-chronik .bottomnav__item span {
   font-size: 18px;
 }
 
-body:has(.chronikpage) .ess__back,
-body:has(.chronikpage) .ess__action {
+body.r-chronik .ess__back,
+body.r-chronik .ess__action {
   min-height: 56px;
 }
 
-body:has(.chronikpage) .bottomnav__item {
+body.r-chronik .bottomnav__item {
   min-height: 56px;
 }
 

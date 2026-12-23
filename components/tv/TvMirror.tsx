@@ -386,7 +386,7 @@ export default function TvMirror({
   return (
     <section className="tvm" aria-label="TV-Bild">
       <div className="tvm__head">
-        <h2 className="tvr__kicker">TV-Bild</h2>
+        <h2 className="tvr__kicker">Am Fernseher</h2>
         <p className="tvm__meta">
           {online ? title : "Kein Bild"} · {clock}
         </p>

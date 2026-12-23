@@ -38,7 +38,7 @@ export default async function TvHausPage() {
       <div className="tvb__scene">
         <TvHausStage house={house} />
       </div>
-      <nav className="tvb__dock" aria-label="Bereiche">
+      <nav className="tvb__dock tv-card" aria-label="Bereiche">
         {TV_REMOTE_AREAS.map((area) => (
           <span
             key={area.id}

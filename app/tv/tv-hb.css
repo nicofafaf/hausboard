@@ -16,7 +16,7 @@
   padding: var(--ds-space-5);
   border: 1px solid rgba(242, 239, 233, 0.12);
   border-radius: var(--tv-welle-f-radius);
-  background: rgba(18, 22, 28, 0.68);
+  background: var(--tv-surface);
   box-shadow: none;
   color: #f2efe9;
 }
@@ -64,7 +64,7 @@
   padding: var(--ds-space-2);
   border-color: rgba(242, 239, 233, 0.14);
   border-radius: var(--ds-radius-lg);
-  background: rgba(18, 22, 28, 0.68);
+  background: var(--tv-surface);
 }
 
 .tvframe .hb-bar__item {
@@ -83,7 +83,7 @@
   gap: var(--ds-space-3);
   border-color: rgba(242, 239, 233, 0.14);
   border-radius: var(--ds-radius-md);
-  background: rgba(18, 22, 28, 0.68);
+  background: var(--tv-surface);
   box-shadow: none;
 }
 
@@ -154,7 +154,7 @@
   padding: var(--ds-space-5);
   border-color: rgba(242, 239, 233, 0.14);
   border-radius: var(--tv-welle-f-radius);
-  background: rgba(18, 22, 28, 0.68);
+  background: var(--tv-surface);
   box-shadow: none;
 }
 
@@ -286,7 +286,7 @@
 .tvframe.samtv .samtv__card {
   border-radius: var(--ds-radius-md);
   border-color: rgba(242, 239, 233, 0.12);
-  background: rgba(18, 22, 28, 0.68);
+  background: var(--tv-surface);
   box-shadow: none;
   animation: none;
 }
@@ -317,7 +317,7 @@
 }
 
 .tvframe.tvrev .tvrev__slide.hb-card {
-  background: rgba(18, 22, 28, 0.68);
+  background: var(--tv-surface);
 }
 
 .tvframe.tvrev .tvrev__title {
@@ -458,7 +458,7 @@
 .tvframe.etv .kduell__card,
 .tvframe.etv .kduell__back {
   border-radius: var(--ds-radius-md);
-  background: rgba(18, 22, 28, 0.68);
+  background: var(--tv-surface);
 }
 
 /* /tv/essen/[box]: Kisten-Knopf und Fächer bleiben lesbar. */
@@ -487,7 +487,7 @@
 .tvframe.stv .stv__panel.hb-card {
   display: grid;
   align-content: center;
-  background: rgba(18, 22, 28, 0.68);
+  background: var(--tv-surface);
 }
 
 .tvframe.stv .stv__progress .hb-progress__head,
@@ -550,7 +550,7 @@
   align-content: center;
   gap: 8px;
   padding: 20px 40px;
-  background: rgba(18, 22, 28, 0.68);
+  background: var(--tv-surface);
 }
 
 .tvframe.mtv .mtv__next.hb-card {
@@ -574,7 +574,7 @@
 }
 
 .tvframe.tvw .tvw__panel.hb-card {
-  background: rgba(18, 22, 28, 0.68);
+  background: var(--tv-surface);
 }
 
 .tvframe.ktv-essen .ktv__primary.hb-btn .hb-icon,

@@ -4,7 +4,7 @@
  * die Seite scrollt nie. Schritte 0,3 bis 0,8 s, gesamt under 8 s.
  */
 
-body:has(.tvzug) {
+body.r-tvzug {
   overflow: hidden;
   background: #0b0d10;
 }

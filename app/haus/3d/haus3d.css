@@ -415,43 +415,43 @@
 
 @media (min-width: 1000px) {
   /* TV-Fassung: Rahmen, Kopf und Leiste mindestens 28 px. */
-  body:has(.h3d) .stage__brand,
-  body:has(.h3d) .stage__day,
-  body:has(.h3d) .stage__clock {
+  body.r-h3d .stage__brand,
+  body.r-h3d .stage__day,
+  body.r-h3d .stage__clock {
     font-size: 28px;
   }
 
-  body:has(.h3d) .detail__back {
+  body.r-h3d .detail__back {
     min-height: 56px;
     font-size: 28px;
   }
 
-  body:has(.h3d) .bottomnav {
+  body.r-h3d .bottomnav {
     height: calc(94px + env(safe-area-inset-bottom));
   }
 
-  body:has(.h3d) .bottomnav__item {
+  body.r-h3d .bottomnav__item {
     gap: 2px;
     min-height: 60px;
     font-size: 28px;
     line-height: 1.05;
   }
 
-  body:has(.h3d) .bottomnav__item svg {
+  body.r-h3d .bottomnav__item svg {
     width: 30px;
     height: 30px;
   }
 
-  body:has(.h3d) .stage {
+  body.r-h3d .stage {
     gap: 12px;
     padding: 16px 32px calc(108px + env(safe-area-inset-bottom));
   }
 
-  body:has(.h3d) .detail__main {
+  body.r-h3d .detail__main {
     padding-bottom: 8px;
   }
 
-  body:has(.h3d) .detail {
+  body.r-h3d .detail {
     max-width: 1680px;
     gap: 14px;
   }

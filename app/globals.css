@@ -5862,7 +5862,7 @@ h1, h2, h3, strong, b {
 }
 
 .figur-dots__dot.is-done {
-  background: color-mix(in srgb, var(--accent) 55%, var(--line));
+  background: rgba(201, 162, 39, 0.55);
 }
 
 .figur-dots__dot.is-active {

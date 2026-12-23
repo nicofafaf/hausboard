@@ -1,8 +1,8 @@
 /* Welle F: Budget und Rückblick bleiben bei 1280×720 ohne Scrollen. */
 
 @media (min-width: 1000px) and (max-height: 800px) {
-  body:has(.budgt) .ess__page,
-  body:has(.budgtrev) .ess__page {
+  body.r-budgt .ess__page,
+  body.r-budgtrev .ess__page {
     padding-top: 8px;
     padding-bottom: calc(64px + env(safe-area-inset-bottom));
   }

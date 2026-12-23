@@ -2,7 +2,7 @@
 
 /* --- Start /essen: drei klare Karten ----------------------------------- */
 
-body:has(.eh) .ess__page {
+body.r-eh .ess__page {
   height: auto;
   min-height: 100dvh;
   grid-template-rows: auto 1fr;
@@ -12,23 +12,23 @@ body:has(.eh) .ess__page {
   overflow: visible;
 }
 
-body:has(.eh) .ess__head {
+body.r-eh .ess__head {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
 }
 
-body:has(.eh) .ess__title {
+body.r-eh .ess__title {
   font-size: 32px;
   line-height: 1.05;
 }
 
-body:has(.eh) .ess__week {
+body.r-eh .ess__week {
   padding-top: 0;
   font-size: 16px;
 }
 
-body:has(.eh) .ess__main {
+body.r-eh .ess__main {
   gap: 0;
   overflow: visible;
 }
@@ -126,22 +126,22 @@ body:has(.eh) .ess__main {
 }
 
 @media (min-width: 1000px) {
-  body:has(.eh) .ess__page {
+  body.r-eh .ess__page {
     gap: 20px;
     padding: 24px 40px calc(104px + env(safe-area-inset-bottom));
   }
 
-  body:has(.eh) .ess__back {
+  body.r-eh .ess__back {
     min-height: 56px;
     font-size: 28px;
   }
 
-  body:has(.eh) .ess__title {
+  body.r-eh .ess__title {
     font-size: 56px;
   }
 
-  body:has(.eh) .ess__week,
-  body:has(.eh) .ess__kicker {
+  body.r-eh .ess__week,
+  body.r-eh .ess__kicker {
     font-size: 28px;
   }
 
@@ -190,8 +190,8 @@ body:has(.eh) .ess__main {
 /* --- Budget und Rückblick am TV ---------------------------------------- */
 
 @media (min-width: 1000px) {
-  body:has(.budgt) .ess__page,
-  body:has(.budgtrev) .ess__page {
+  body.r-budgt .ess__page,
+  body.r-budgtrev .ess__page {
     max-width: 1360px;
     height: auto;
     min-height: 100dvh;
@@ -200,20 +200,20 @@ body:has(.eh) .ess__main {
     overflow: visible;
   }
 
-  body:has(.budgt) .ess__main,
-  body:has(.budgtrev) .ess__main {
+  body.r-budgt .ess__main,
+  body.r-budgtrev .ess__main {
     height: auto;
     overflow: visible;
   }
 
-  body:has(.budgt) .bottomnav__item,
-  body:has(.budgtrev) .bottomnav__item {
+  body.r-budgt .bottomnav__item,
+  body.r-budgtrev .bottomnav__item {
     min-height: 64px;
     font-size: 28px;
   }
 
-  body:has(.budgt) .bottomnav__item span,
-  body:has(.budgtrev) .bottomnav__item span {
+  body.r-budgt .bottomnav__item span,
+  body.r-budgtrev .bottomnav__item span {
     font-size: 28px;
   }
 
@@ -432,11 +432,11 @@ body:has(.eh) .ess__main {
 /* Welle E: Auf Desktopseiten übernimmt der Inhalt den Hauptknopf, die feste
    Leiste liegt sonst über den Karten. */
 @media (min-width: 1000px) {
-  body:has(.budgt) .pageaction {
+  body.r-budgt .pageaction {
     display: none;
   }
 
-  body:has(.budgt) .ess__page:has(.pageaction) .ess__main {
+  body.r-budgt .ess__page--action .ess__main {
     padding-bottom: 0;
   }
 }

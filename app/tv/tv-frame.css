@@ -42,6 +42,9 @@
 
 /* Jede TV-Fläche füllt nur den Inhaltsbereich, nicht den ganzen Schirm. */
 body .tv-shell .tvframe {
+  z-index: 20;
+  isolation: isolate;
+  color: var(--tv-light, #f2efe9);
   position: absolute !important;
   top: 0 !important;
   right: 0 !important;
@@ -820,6 +823,108 @@ body .tv-shell .tvhaus .tvb__hint {
   body .tv-shell *,
   body .tv-shell *::before,
   body .tv-shell *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ====================================================================== */
+/* Welle 4 (Runde 34): restliche TV-Bühnen auf der gemeinsamen Basis     */
+/* (tv-base.css): EINE Karte, EIN Knopf, EIN Chip. Feste Tokens, kein     */
+/* Blau, kein Neon, kein Glas. Nur Klassen und feste Tokens.               */
+/* ====================================================================== */
+
+/* Kartenflächen: flach, eine Kante, warmer Text. */
+body .tv-shell :is(
+  .chrontv__hero, .chrontv__empty,
+  .budtv__panel,
+  .mtv__next, .mtv__following, .mtv__empty,
+  .stv__panel,
+  .tvu__heute, .tvu__kachel,
+  .tvzug__col,
+  .kkv__picked,
+  .etv__box,
+  .tvw__hero, .tvw__panel,
+  .tvb__view, .tvb__dock,
+  .tvrev__slide,
+  .tvhaus__main,
+  .samtv__card
+) {
+  border: 1px solid var(--tv-hairline) !important;
+  border-radius: var(--tv-radius) !important;
+  background: var(--tv-surface) !important;
+  box-shadow: none !important;
+  color: var(--tv-light) !important;
+}
+
+/* Knöpfe: 56 px hoch, 28 px Schrift, ruhige Kante, Messing nur für Hauptaktion. */
+body .tv-shell :is(
+  .tvb__dockitem, .tvb__docklink,
+  .tvx-floorbtn,
+  .tvzug__btn,
+  .kkv__chest, .kkv__draw,
+  .stv__btn,
+  .mtv__back, .chrontv__back, .budtv__back,
+  .etv__box, .etv__collection,
+  .tv-logout__button,
+  .kkv__top button,
+  .tvw__btn
+) {
+  border: 1px solid var(--tv-hairline) !important;
+  border-radius: 18px !important;
+  background: var(--tv-surface) !important;
+  color: var(--tv-light) !important;
+  font-size: 28px !important;
+  min-height: 56px !important;
+  box-shadow: none !important;
+}
+
+body .tv-shell .tvb__dockitem.tv-ambient {
+  border-radius: 999px !important;
+}
+
+body .tv-shell :is(.tvb__dockitem.is-focus, .tvb__dockitem.is-active, .tvb__dockitem[aria-current="true"]) {
+  border-color: var(--tv-brass) !important;
+  background: rgba(201, 162, 39, 0.14) !important;
+  color: var(--tv-light) !important;
+}
+
+body .tv-shell .tvb__pair {
+  border: 1px solid var(--tv-brass) !important;
+  border-radius: 18px !important;
+  background: var(--tv-brass) !important;
+  color: var(--tv-bg) !important;
+  font-size: 28px !important;
+  font-weight: 600 !important;
+  min-height: 56px !important;
+  box-shadow: none !important;
+}
+
+/* Chips und Reihen: Messing nur als Rand, nie als Fläche. */
+body .tv-shell :is(.tvb__dockitem, .tvb__docklink, .tvb__who, .tvb__vol, .kkv__taler, .tvkeys__item) {
+  border-color: var(--tv-hairline) !important;
+}
+
+body .tv-shell :is(.tvb__scene, .tvb__view, .tvu__grossinhalt, .stv__scene, .tvrev__slide, .chrontv__hero, .chrontv__empty, .mtv__grid, .budtv__grid, .tvw__body, .tvhaus__body, .kkv__stage, .kkv__scene) {
+  animation-duration: var(--tv-motion);
+  transition-duration: var(--tv-motion);
+}
+
+/* Alte Kopfzeilen: nur warmes Licht und Sekundärgrau. */
+body .tv-shell :is(.chrontv__top, .budtv__top, .mtv__top, .stv__top, .ktv__top, .kkv__top, .tvzug__head, .tvw__head) {
+  border-color: var(--tv-hairline) !important;
+}
+
+body .tv-shell :is(.chrontv__brand, .budtv__brand, .mtv__brand, .stv__brand, .ktv__brand, .kkv__brand, .tvzug__kicker, .tvw__eyebrow) {
+  color: var(--tv-light);
+}
+
+body .tv-shell :is(.chrontv__count, .budtv__week, .ktv__week, .ktv__count, .tvclock) {
+  color: var(--tv-brass);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .tv-shell :is(.tvb__scene, .tvb__view, .tvu__grossinhalt, .stv__scene, .tvrev__slide, .chrontv__hero, .chrontv__empty, .mtv__grid, .budtv__grid, .tvw__body, .tvhaus__body, .kkv__stage, .kkv__scene) {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

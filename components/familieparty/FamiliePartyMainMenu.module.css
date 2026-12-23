@@ -18,7 +18,7 @@
   min-width: 0;
   height: clamp(150px, 19vw, 300px);
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--fp-brass) 34%, transparent);
+  border: 1px solid rgba(201, 162, 39, 0.34);
   border-radius: clamp(16px, 2.6vw, 28px);
   background: var(--fp-ink);
 }
@@ -33,16 +33,16 @@
     repeating-linear-gradient(
       135deg,
       transparent 0 22px,
-      color-mix(in srgb, var(--fp-brass) 11%, transparent) 22px 23px
+      rgba(201, 162, 39, 0.11) 22px 23px
     ),
     repeating-linear-gradient(
       45deg,
       transparent 0 44px,
-      color-mix(in srgb, var(--fp-teal) 38%, transparent) 44px 45px
+      rgba(154, 163, 173, 0.38) 44px 45px
     ),
     radial-gradient(
       120% 90% at 12% 8%,
-      color-mix(in srgb, var(--fp-teal) 78%, var(--fp-ink)) 0%,
+      #1e252e 0%,
       var(--fp-ink) 72%
     );
 }
@@ -69,14 +69,14 @@
   background:
     linear-gradient(
       100deg,
-      color-mix(in srgb, var(--fp-ink) 92%, transparent) 0%,
-      color-mix(in srgb, var(--fp-ink) 58%, transparent) 46%,
+      rgba(11, 13, 16, 0.92) 0%,
+      rgba(11, 13, 16, 0.58) 46%,
       transparent 78%
     ),
     linear-gradient(
       to top,
-      color-mix(in srgb, var(--fp-ink) 88%, transparent) 0%,
-      color-mix(in srgb, var(--fp-ink) 24%, transparent) 46%,
+      rgba(11, 13, 16, 0.88) 0%,
+      rgba(11, 13, 16, 0.24) 46%,
       transparent 76%
     );
 }
@@ -155,13 +155,13 @@
   min-width: 0;
   min-height: 48px;
   padding: clamp(10px, 1.5vw, 16px) clamp(12px, 1.6vw, 18px);
-  border: 1px solid color-mix(in srgb, var(--fp-brass) 26%, transparent);
+  border: 1px solid rgba(201, 162, 39, 0.26);
   border-radius: clamp(12px, 1.8vw, 18px);
   background:
     linear-gradient(
       120deg,
-      color-mix(in srgb, var(--fp-ink-card) 96%, transparent),
-      color-mix(in srgb, var(--fp-ink-raised) 92%, transparent)
+      rgba(18, 22, 28, 0.96),
+      rgba(22, 27, 34, 0.92)
     );
   color: var(--fp-cream);
   text-decoration: none;
@@ -172,8 +172,8 @@
 }
 
 .link:hover {
-  border-color: color-mix(in srgb, var(--fp-brass) 62%, transparent);
-  background: color-mix(in srgb, var(--fp-ink-card) 88%, var(--fp-teal-deep));
+  border-color: rgba(201, 162, 39, 0.62);
+  background: rgba(18, 22, 28, 0.88);
 }
 
 /* Fokusring: 3 px, deutlich auf dunklem Grund, nie nur über Farbe. */

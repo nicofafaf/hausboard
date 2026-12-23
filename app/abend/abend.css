@@ -1,11 +1,11 @@
 /* --- Abend (Runde AA): Satz oben, offene Liste darunter, Hülle ruhig ---- */
-.detail__main:has(.abend) {
+body.r-abend .detail__main {
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.detail__main:has(.abend) .detail {
+body.r-abend .detail__main .detail {
   flex: 1 1 auto;
   min-height: 0;
 }
