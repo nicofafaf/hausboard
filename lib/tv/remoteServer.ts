@@ -136,6 +136,11 @@ export async function hasActivePairCode(tvId: string, now: number = Date.now()):
   return count > 0;
 }
 
+/** Wie viele Handys gerade mit dem TV gekoppelt sind (nicht abgelaufen)? */
+export async function countPairedRemotes(now: number = Date.now()): Promise<number> {
+  return prisma.tvRemote.count({ where: { expiresAt: { gt: new Date(now) } } });
+}
+
 export type PairResult =
   | { ok: true }
   | { ok: false; reason: "locked" | "invalid" | "expired" };

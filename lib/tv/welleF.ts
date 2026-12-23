@@ -44,7 +44,13 @@ export const TV_COLOR_TARGETS: Record<string, TvColorTarget[]> = {
     { key: "red", label: "Inhalt", selector: ".tvb__main", fallback: ".tvb__view" },
     { key: "green", label: "Bereiche", selector: ".tvb__dock", fallback: ".tvb__view" },
     { key: "yellow", label: "Hinweis", selector: ".tvb__hint", fallback: ".tvb__view" },
-    { key: "blue", label: "Koppeln", selector: ".tvb__pair", fallback: ".tvb__dockitem" },
+    { key: "blue", label: "Koppeln", selector: ".tvb__docklink", fallback: ".tvb__dockitem" },
+  ],
+  "/tv/koppeln": [
+    { key: "red", label: "Code", selector: ".tvk__code", fallback: ".tvk__plate" },
+    { key: "green", label: "Hinweis", selector: ".tvk__lead", fallback: ".tvk__stage" },
+    { key: "yellow", label: "Status", selector: ".tvk__status", fallback: ".tvk__stage" },
+    { key: "blue", label: "Zurück", selector: ".tvk__back", fallback: ".tvk__top" },
   ],
   "/tv/zug": [
     { key: "red", label: "Ziehen", selector: ".tvzug__btn--primary", fallback: ".tvzug__btn" },

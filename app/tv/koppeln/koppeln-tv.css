@@ -1,0 +1,208 @@
+/* Kopplungsseite am TV: ruhiger HausBoard-Stil.
+   Flächen #0b0d10 und #12161c, Messing #c9a227, warmes Licht #f2efe9,
+   Rest #9aa3ad. Text >= 28 px, Ziele >= 56 px, kein Scrollen. */
+
+.tvk {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(12px, 2vh, 24px);
+  padding: clamp(24px, 4.4vmin, 48px) clamp(28px, 5vw, 72px) clamp(120px, 15vh, 150px);
+  overflow: hidden;
+  background:
+    radial-gradient(
+      54% 48% at 50% 46%,
+      rgba(242, 239, 233, 0.1),
+      rgba(242, 239, 233, 0.03) 54%,
+      transparent 76%
+    ),
+    #0b0d10;
+  color: #f2efe9;
+  font-family: var(--font-body, system-ui, sans-serif);
+  text-align: center;
+}
+
+.tvk__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(242, 239, 233, 0.16);
+}
+
+.tvk__eyebrow {
+  margin: 0;
+  color: #c9a227;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.tvk__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 22px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 999px;
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1;
+  text-decoration: none;
+  transition: border-color 380ms ease, background 380ms ease;
+}
+
+.tvk__back:hover,
+.tvk__back:focus-visible {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.14);
+}
+
+.tvk__stage {
+  display: grid;
+  grid-template-rows: repeat(5, auto);
+  align-content: center;
+  justify-items: center;
+  gap: clamp(8px, 1.4vh, 18px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tvk__kicker {
+  margin: 0;
+  color: #c9a227;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.tvk__title {
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: clamp(48px, 5.6vw, 96px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.tvk__lead {
+  margin: 0;
+  max-width: 30ch;
+  color: #9aa3ad;
+  font-size: clamp(28px, 2.2vw, 38px);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.tvk__plate {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(4px, 0.8vh, 10px);
+  width: min(100%, 960px);
+  margin: clamp(4px, 1vh, 12px) 0;
+  gap: clamp(10px, 1.4vh, 16px);
+  padding: clamp(14px, 2.6vh, 30px) clamp(20px, 3vw, 44px);
+  border: 1px solid rgba(201, 162, 39, 0.42);
+  border-radius: clamp(20px, 2.4vw, 32px);
+  background: #12161c;
+}
+
+.tvk__code {
+  margin: 0;
+  color: #c9a227;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: clamp(92px, 9.6vw, 184px);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 0 36px rgba(201, 162, 39, 0.16);
+}
+
+.tvk__code--wait {
+  opacity: 0.55;
+  letter-spacing: 0.12em;
+}
+
+.tvk__hint {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tvk__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 6px 18px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 999px;
+  color: #9aa3ad;
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.tvk__dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #9aa3ad;
+}
+
+.tvk__status.is-on {
+  border-color: rgba(201, 162, 39, 0.4);
+  color: #f2efe9;
+}
+
+.tvk__status.is-on .tvk__dot {
+  background: #c9a227;
+}
+
+/* Schmaler TV (1280x720): Code und Abstände bleiben ganz im Bild. */
+@media (max-height: 820px) and (min-width: 1000px) {
+  .tvk {
+    padding-top: 16px;
+    padding-bottom: 104px;
+    gap: 8px;
+  }
+
+  .tvk__top {
+    min-height: 56px;
+  }
+
+  .tvk__stage {
+    gap: 6px;
+  }
+
+  .tvk__title {
+    font-size: clamp(44px, 4.8vw, 68px);
+  }
+
+  .tvk__plate {
+    padding: 10px 32px;
+    margin: 2px 0;
+  }
+
+  .tvk__code {
+    font-size: clamp(84px, 10vw, 132px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvk__back {
+    transition: none;
+  }
+}

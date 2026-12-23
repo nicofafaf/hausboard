@@ -1,18 +1,39 @@
 import { headers } from "next/headers";
 import { getTvPageViewer, getViewer } from "@/lib/auth";
 import type { RemoteIdentity } from "@/lib/tv/remote";
-import { issuePairCode, pairRemoteDevice } from "@/lib/tv/remoteServer";
+import {
+  countPairedRemotes,
+  hasActivePairCode,
+  issuePairCode,
+  pairRemoteDevice,
+} from "@/lib/tv/remoteServer";
 
 export const dynamic = "force-dynamic";
 
-/** Der TV holt sich einen frischen sechsstelligen Code, den er anzeigt. */
-export async function GET() {
+/**
+ * Der TV holt sich einen frischen sechsstelligen Code, den er anzeigt.
+ * Mit ?status=1 fragt er nur, ob ein Handy gekoppelt ist und ob sein Code
+ * noch gilt – ohne einen neuen Code auszugeben.
+ */
+export async function GET(request: Request) {
   const viewer = await getTvPageViewer();
   if (!viewer || viewer.role !== "TV") {
     return Response.json({ error: "Nur der TV darf den Code lesen" }, { status: 403 });
   }
+  const statusOnly = new URL(request.url).searchParams.get("status") === "1";
+  const pairedCount = await countPairedRemotes();
+  if (statusOnly) {
+    const pairCodeActive = await hasActivePairCode(viewer.personId);
+    return Response.json(
+      { paired: pairedCount > 0, pairedCount, pairCodeActive },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
   const issued = await issuePairCode(viewer.personId);
-  return Response.json(issued, { headers: { "Cache-Control": "no-store" } });
+  return Response.json(
+    { ...issued, paired: pairedCount > 0, pairedCount },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 /** Das Handy tippt den Code ein und ist danach dauerhaft gekoppelt. */

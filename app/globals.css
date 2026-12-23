@@ -7460,13 +7460,13 @@ h1, h2, h3, strong, b {
 .tvx-roomtile__name {
   font-family: var(--font-head);
   font-size: 28px;
-  line-height: 1.12;
+  line-height: 1.22;
   overflow-wrap: break-word;
 }
 
 .tvx-roomtile__meta {
   font-size: 28px;
-  line-height: 1.1;
+  line-height: 1.22;
   color: rgba(242, 239, 233, 0.64);
   font-variant-numeric: tabular-nums;
 }

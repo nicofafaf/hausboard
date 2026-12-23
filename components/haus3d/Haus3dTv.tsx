@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Haus3dDevice, Haus3dRoom, Haus3dView } from "@/lib/haus3d/model";
 import {
   deviceStatusLine,
@@ -41,6 +41,8 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
   const [floorIndex, setFloorIndex] = useState(defaultIndex);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [detailOpen, setDetailOpen] = useState(false);
+  const overviewRef = useRef<HTMLDivElement | null>(null);
+  const [overviewRows, setOverviewRows] = useState<number | null>(null);
 
   const floor = view.floors[floorIndex] ?? view.floors[0];
 
@@ -120,6 +122,55 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
 
   const roomItems = items.filter((item): item is Extract<Item, { kind: "room" }> => item.kind === "room");
   const deviceItems = items.filter(
+    (item): item is Extract<Item, { kind: "device" }> => item.kind === "device",
+  );
+
+  // Runde 19: Auf 1280x720 passen nicht alle Zeilen in die Seitenspalte.
+  // Statt abzuschneiden zeigt die Übersicht ein Fenster um die Auswahl,
+  // darunter ruhig „+N weitere“. Die Pfeiltasten wandern weiter durch alle.
+  useEffect(() => {
+    if (detailOpen) return;
+    const el = overviewRef.current;
+    if (!el) return;
+    const measure = () => {
+      const row = el.querySelector<HTMLElement>(".h3tv__row");
+      const kicker = el.querySelector<HTMLElement>(".h3tv__kicker");
+      if (!row || !kicker) return;
+      const gap = parseFloat(getComputedStyle(el).rowGap) || 0;
+      const rowH = row.getBoundingClientRect().height;
+      const kickerH = kicker.getBoundingClientRect().height;
+      const total = items.length;
+      const headings = 2;
+      const reserve = 1;
+      const fit = Math.floor(
+        (el.clientHeight - headings * (kickerH + gap) - reserve * (rowH + gap)) / (rowH + gap),
+      );
+      setOverviewRows(fit >= total ? null : Math.max(1, fit));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [items, detailOpen]);
+
+  const windowed = overviewRows !== null && items.length > overviewRows;
+  const windowStart = windowed
+    ? Math.max(
+        0,
+        Math.min(
+          items.length - overviewRows,
+          selectedIndex - Math.floor(overviewRows / 2),
+        ),
+      )
+    : 0;
+  const overviewItems = windowed
+    ? items.slice(windowStart, windowStart + overviewRows)
+    : items;
+  const hiddenItems = items.length - overviewItems.length;
+  const visibleRooms = overviewItems.filter(
+    (item): item is Extract<Item, { kind: "room" }> => item.kind === "room",
+  );
+  const visibleDevices = overviewItems.filter(
     (item): item is Extract<Item, { kind: "device" }> => item.kind === "device",
   );
 
@@ -212,30 +263,36 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
               <p className="h3tv__backhint">Zurück schließt die Auswahl.</p>
             </div>
           ) : (
-            <div className="h3tv__overview">
-              <p className="h3tv__kicker">Räume</p>
-              <ul className="h3tv__list">
-                {roomItems.map((item, index) => {
-                  const on = selected?.id === item.id;
-                  return (
-                    <li
-                      key={item.id}
-                      className={on ? "h3tv__row is-selected" : "h3tv__row"}
-                      data-item={`room-${index}`}
-                    >
-                      <span className="h3tv__rowname">{item.room.short}</span>
-                      <span className="h3tv__rowmeta">{roomMetaLine(item.room)}</span>
-                      <span className="h3tv__rowshort">{roomMetaShort(item.room)}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-              {deviceItems.length > 0 ? (
+            <div className="h3tv__overview" ref={overviewRef}>
+              {visibleRooms.length > 0 ? (
+                <>
+                  <p className="h3tv__kicker">Räume</p>
+                  <ul className="h3tv__list">
+                    {visibleRooms.map((item) => {
+                      const on = selected?.id === item.id;
+                      const index = roomItems.indexOf(item);
+                      return (
+                        <li
+                          key={item.id}
+                          className={on ? "h3tv__row is-selected" : "h3tv__row"}
+                          data-item={`room-${index}`}
+                        >
+                          <span className="h3tv__rowname">{item.room.short}</span>
+                          <span className="h3tv__rowmeta">{roomMetaLine(item.room)}</span>
+                          <span className="h3tv__rowshort">{roomMetaShort(item.room)}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              ) : null}
+              {visibleDevices.length > 0 ? (
                 <>
                   <p className="h3tv__kicker h3tv__kicker--gap">Geräte</p>
                   <ul className="h3tv__list">
-                    {deviceItems.map((item, index) => {
+                    {visibleDevices.map((item) => {
                       const on = selected?.id === item.id;
+                      const index = deviceItems.indexOf(item);
                       return (
                         <li
                           key={item.id}
@@ -250,6 +307,9 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
                     })}
                   </ul>
                 </>
+              ) : null}
+              {hiddenItems > 0 ? (
+                <p className="h3tv__more">+{hiddenItems} weitere</p>
               ) : null}
             </div>
           )}

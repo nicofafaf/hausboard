@@ -10,7 +10,7 @@ import {
 } from "@/lib/tv/welleF";
 
 const TV_ROOT_SELECTOR =
-  ".tv-root, .tvb, .tvzug, .tvu, .chrontv, .budtv, .tvrev, .kkv, .etv, .tvfp, .mtv, .stv, .tvw, .tvhaus, .tvgate";
+  ".tv-root, .tvb, .tvzug, .tvu, .chrontv, .budtv, .tvrev, .kkv, .etv, .tvfp, .mtv, .stv, .tvw, .tvhaus, .tvk, .tvgate";
 
 function isVisible(element: Element): element is HTMLElement {
   if (!(element instanceof HTMLElement)) return false;

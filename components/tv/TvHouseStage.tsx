@@ -410,9 +410,13 @@ export default function TvHouseStage({
       if (!first) return;
       const rowHeight = first.getBoundingClientRect().height;
       if (rowHeight <= 0) return;
-      // Die Liste endet über dem Dock, nicht am Bildschirmrand.
+      // Die Liste endet über Leiste und Dock, nicht am Bildschirmrand.
       const dock = document.querySelector(".tvb__dock");
-      const bottom = dock ? dock.getBoundingClientRect().top : window.innerHeight;
+      const keys = document.querySelector(".tvkeys");
+      const bottom = Math.min(
+        dock ? dock.getBoundingClientRect().top : window.innerHeight,
+        keys ? keys.getBoundingClientRect().top : window.innerHeight - 220,
+      );
       const top = list.getBoundingClientRect().top;
       const available = bottom - 16 - top;
       const next = fitRows(available, rowHeight, tasks.length);

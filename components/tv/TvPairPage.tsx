@@ -1,0 +1,148 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+
+type LoadState = "loading" | "ready" | "error" | "forbidden";
+
+function readableCode(code: string): string {
+  return code.length === 6 ? `${code.slice(0, 3)} ${code.slice(3)}` : code;
+}
+
+function pairedText(count: number): string {
+  if (count === 1) return "Ein Handy ist gekoppelt.";
+  if (count > 1) return `${count} Handys sind gekoppelt.`;
+  return "Noch kein Handy gekoppelt.";
+}
+
+/**
+ * Kopplungsseite am TV: großer Code, ein Satz Anleitung, dezenter Status.
+ * Der Code kommt von /api/tv/remote/pair und wird nach Ablauf oder Kopplung
+ * leise erneuert. Sobald ein Handy gekoppelt ist, bleibt nur der Status.
+ */
+export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
+  const [state, setState] = useState<LoadState>(tvMode ? "loading" : "forbidden");
+  const [code, setCode] = useState<string | null>(null);
+  const [pairedCount, setPairedCount] = useState(0);
+  const loading = useRef(false);
+
+  useEffect(() => {
+    if (!tvMode) return;
+    let alive = true;
+    let codeTimer: number | null = null;
+
+    const loadCode = async () => {
+      if (loading.current) return;
+      loading.current = true;
+      try {
+        const res = await fetch("/api/tv/remote/pair", { cache: "no-store" });
+        if (!alive) return;
+        if (res.status === 403) {
+          setState("forbidden");
+          return;
+        }
+        if (!res.ok) {
+          setState("error");
+          return;
+        }
+        const data = (await res.json()) as {
+          code?: string;
+          expiresAt?: number;
+          pairedCount?: number;
+        };
+        if (!alive) return;
+        if (data.code) {
+          setCode(data.code);
+          setState("ready");
+          if (typeof data.pairedCount === "number") setPairedCount(data.pairedCount);
+          if (codeTimer) window.clearTimeout(codeTimer);
+          const wait = Math.max(
+            5_000,
+            (data.expiresAt ?? Date.now() + 300_000) - Date.now() - 15_000,
+          );
+          codeTimer = window.setTimeout(() => void loadCode(), wait);
+        } else {
+          setState("error");
+        }
+      } catch {
+        if (alive) setState("error");
+      } finally {
+        loading.current = false;
+      }
+    };
+
+    const pollStatus = async () => {
+      try {
+        const res = await fetch("/api/tv/remote/pair?status=1", { cache: "no-store" });
+        if (!res.ok || !alive) return;
+        const data = (await res.json()) as {
+          paired?: boolean;
+          pairedCount?: number;
+          pairCodeActive?: boolean;
+        };
+        if (!alive) return;
+        if (typeof data.pairedCount === "number") setPairedCount(data.pairedCount);
+        // Code benutzt oder abgelaufen: sofort einen frischen holen.
+        if (data.pairCodeActive === false) void loadCode();
+      } catch {
+        // Kein Netz: nächster Versuch in 2 s.
+      }
+    };
+
+    void loadCode();
+    const id = window.setInterval(() => void pollStatus(), 2000);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+      if (codeTimer) window.clearTimeout(codeTimer);
+    };
+  }, [tvMode]);
+
+  const statusLine =
+    state === "forbidden"
+      ? "Nur im TV-Modus."
+      : state === "error"
+        ? "Kein Code verfügbar. Der TV muss im TV-Modus angemeldet sein."
+        : pairedText(pairedCount);
+
+  return (
+    <main className="tvk" aria-label="Handy als Fernbedienung">
+      <header className="tvk__top">
+        <Link href="/tv/buehne" className="tvk__back">
+          Zurück
+        </Link>
+        <p className="tvk__eyebrow">TV · Koppeln</p>
+      </header>
+
+      <section className="tvk__stage">
+        <p className="tvk__kicker">Fernbedienung</p>
+        <h1 className="tvk__title">Handy als Fernbedienung</h1>
+        <p className="tvk__lead">Am Handy unter TV steuern eintippen.</p>
+
+        <div className="tvk__plate">
+          {state === "ready" && code ? (
+            <p className="tvk__code" aria-label={`Kopplungscode ${code}`}>
+              {readableCode(code)}
+            </p>
+          ) : state === "loading" ? (
+            <p className="tvk__code tvk__code--wait" aria-live="polite">
+              ··· ···
+            </p>
+          ) : (
+            <p className="tvk__code tvk__code--wait">— — — — — —</p>
+          )}
+          <p className="tvk__hint">Der Code gilt fünf Minuten.</p>
+        </div>
+
+        <p
+          className={`tvk__status${pairedCount > 0 ? " is-on" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="tvk__dot" aria-hidden />
+          {statusLine}
+        </p>
+      </section>
+    </main>
+  );
+}

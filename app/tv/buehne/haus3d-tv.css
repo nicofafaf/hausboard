@@ -132,6 +132,13 @@
   margin-top: clamp(2px, 0.8vh, 10px);
 }
 
+.h3tv__more {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+  color: #9aa3ad;
+}
+
 .h3tv__list {
   display: grid;
   gap: clamp(1px, 0.4vh, 4px);
@@ -336,7 +343,7 @@
 
   .h3tv__row {
     padding: 0 8px;
-    line-height: 1.06;
+    line-height: 1.12;
   }
 
   .h3tv__kicker--gap {

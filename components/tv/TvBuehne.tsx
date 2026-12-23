@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TV_STAGE_LABEL, tvStagePath, type TvStage } from "@/lib/tv/buehne";
 import { TV_REMOTE_AREAS, tvOnline } from "@/lib/tv/remote";
@@ -108,6 +109,8 @@ export default function TvBuehne({
   const [volumeHud, setVolumeHud] = useState<number | null>(null);
   const volumeTimer = useRef<number | null>(null);
   const [pairCode, setPairCode] = useState<string | null>(null);
+  const [paired, setPaired] = useState(false);
+  const pairedRef = useRef(false);
   const pairLoading = useRef(false);
   const loadPairCodeRef = useRef<() => void>(() => undefined);
   const lastInput = useRef<number>(Date.now());
@@ -153,10 +156,18 @@ export default function TvBuehne({
           updatedAt?: number;
           remote?: Partial<RemoteView>;
           pairCodeActive?: boolean;
+          paired?: boolean;
         };
         if (!alive) return;
+        // Sobald ein Handy gekoppelt ist, verschwindet der Code-Hinweis.
+        if (typeof data.paired === "boolean" && data.paired !== pairedRef.current) {
+          pairedRef.current = data.paired;
+          setPaired(data.paired);
+          if (data.paired) setPairCode(null);
+          else loadPairCodeRef.current();
+        }
         // Der Code wurde benutzt oder ist abgelaufen: sofort einen neuen holen.
-        if (data.pairCodeActive === false) loadPairCodeRef.current();
+        if (data.pairCodeActive === false && !pairedRef.current) loadPairCodeRef.current();
         // Jede Eingabe vom Handy bringt einen neuen Zeitstempel: übernehmen
         // und die Ruhezeit neu starten.
         if (typeof data.updatedAt === "number" && data.updatedAt !== lastStamp.current) {
@@ -289,8 +300,8 @@ export default function TvBuehne({
     return () => window.clearInterval(id);
   }, [sound]);
 
-  // Kopplungscode für Handys: einmal holen, nach jedem Koppeln oder kurz vor
-  // Ablauf erneuern.
+  // Kopplungscode für Handys: nur zeigen, solange kein Handy gekoppelt ist;
+  // nach jedem Koppeln oder kurz vor Ablauf erneuern.
   useEffect(() => {
     if (!tvPairing) return;
     let alive = true;
@@ -300,12 +311,38 @@ export default function TvBuehne({
       pairLoading.current = true;
       let ok = false;
       try {
+        const statusRes = await fetch("/api/tv/remote/pair?status=1", { cache: "no-store" });
+        if (statusRes.ok) {
+          const status = (await statusRes.json()) as { paired?: boolean };
+          if (!alive) return;
+          const isPaired = status.paired === true;
+          pairedRef.current = isPaired;
+          setPaired(isPaired);
+          if (isPaired) {
+            setPairCode(null);
+            ok = true;
+          }
+        }
+        if (!alive || pairedRef.current) {
+          // Gekoppelt: nichts anzeigen, nur leise nach dem Stand fragen.
+          return;
+        }
         const res = await fetch("/api/tv/remote/pair", { cache: "no-store" });
         if (res.ok) {
-          const data = (await res.json()) as { code?: string; expiresAt?: number };
+          const data = (await res.json()) as {
+            code?: string;
+            expiresAt?: number;
+            paired?: boolean;
+          };
           if (alive && data.code) {
             ok = true;
-            setPairCode(data.code);
+            if (data.paired === true) {
+              pairedRef.current = true;
+              setPaired(true);
+              setPairCode(null);
+            } else {
+              setPairCode(data.code);
+            }
             if (timer) window.clearTimeout(timer);
             const wait = Math.max(
               5_000,
@@ -441,10 +478,17 @@ export default function TvBuehne({
               </span>
             );
           })}
-          {tvPairing && pairCode ? (
-            <p className="tvb__pair" aria-label={`Kopplungscode ${pairCode}`}>
-              Koppeln <span className="tvb__paircode">{pairCode}</span>
-            </p>
+          {tvPairing ? (
+            <Link
+              href="/tv/koppeln"
+              className="tvb__dockitem tvb__docklink tvb__pair"
+              aria-label={
+                !paired && pairCode ? `Koppeln, Kopplungscode ${pairCode}` : "Handy koppeln"
+              }
+            >
+              Koppeln
+              {!paired && pairCode ? <span className="tvb__paircode">{pairCode}</span> : null}
+            </Link>
           ) : null}
         </nav>
       ) : null}
