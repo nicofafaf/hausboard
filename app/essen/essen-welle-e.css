@@ -196,7 +196,7 @@ body:has(.eh) .ess__main {
     height: auto;
     min-height: 100dvh;
     gap: 10px;
-    padding: 14px 28px calc(88px + env(safe-area-inset-bottom));
+    padding: 14px 28px calc(72px + env(safe-area-inset-bottom));
     overflow: visible;
   }
 

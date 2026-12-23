@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { TvKachel } from "@/lib/tv/uebersicht";
 import { TV_KACHEL_LABEL } from "@/lib/tv/uebersicht";
+import { TV_EMPTY } from "@/lib/tv/welleF";
 
 export interface UebersichtAufgabe {
   id: string;
@@ -103,7 +104,7 @@ export default function TvUebersicht({
           <p className="tvu__klein">{daten.essen.hinweis}</p>
         </>
       ) : (
-        <p className="tvu__gross">Noch kein Gericht</p>
+        <p className="tvu__gross">{TV_EMPTY.uebersichtEssen}</p>
       );
     }
     if (art === "haushalt") {
@@ -121,18 +122,22 @@ export default function TvUebersicht({
         </>
       );
     }
-    if (art === "muell") return <p className="tvu__gross">{daten.muell ?? "Keine Abholung geplant"}</p>;
+    if (art === "muell") return <p className="tvu__gross">{daten.muell ?? TV_EMPTY.uebersichtMuell}</p>;
     if (art === "spiele") {
       return (
         <>
           <p className="tvu__kicker">Zuletzt gespielt</p>
-          <ul className="tvu__liste">
-            {daten.spiele.map((spiel) => (
-              <li key={spiel}>
-                <span>{spiel}</span>
-              </li>
-            ))}
-          </ul>
+          {daten.spiele.length > 0 ? (
+            <ul className="tvu__liste">
+              {daten.spiele.map((spiel) => (
+                <li key={spiel}>
+                  <span>{spiel}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="tvu__klein">{TV_EMPTY.uebersichtSpiele}</p>
+          )}
         </>
       );
     }
@@ -170,40 +175,48 @@ export default function TvUebersicht({
             </li>
           ))}
         </ul>
-        {daten.aufgaben.length === 0 ? <p className="tvu__klein">Alles erledigt.</p> : null}
+        {daten.aufgaben.length === 0 ? <p className="tvu__klein">{TV_EMPTY.uebersichtAufgaben}</p> : null}
         {daten.weitere > 0 ? <p className="tvu__mehr">+{daten.weitere} weitere</p> : null}
       </section>
 
       <section className="tvu__kacheln" aria-label="Überblick">
         <div className="tvu__kachel">
           <p className="tvu__kicker">Essen</p>
-          <p className="tvu__wert">{daten.essen?.titel ?? "Noch offen"}</p>
-          <p className="tvu__klein">{daten.essen?.hinweis ?? "Wochenpack"}</p>
+          <p className="tvu__wert">{daten.essen?.titel ?? "Wochenpack"}</p>
+          <p className="tvu__klein">{daten.essen?.hinweis ?? TV_EMPTY.uebersichtEssen}</p>
         </div>
         <div className="tvu__kachel">
           <p className="tvu__kicker">Haushalt</p>
-          <ul className="tvu__mini">
-            {daten.haushalt.map((row) => (
-              <li key={row.name}>
-                <span>{row.name}</span>
-                <strong>{row.offen}</strong>
-              </li>
-            ))}
-          </ul>
+          {daten.haushalt.length > 0 ? (
+            <ul className="tvu__mini">
+              {daten.haushalt.map((row) => (
+                <li key={row.name}>
+                  <span>{row.name}</span>
+                  <strong>{row.offen}</strong>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="tvu__klein">Noch keine Personen eingetragen. Lege sie am Handy unter Verwalten an.</p>
+          )}
         </div>
         <div className="tvu__kachel">
           <p className="tvu__kicker">Müll</p>
-          <p className="tvu__wert">{daten.muell ?? "Keine Abholung"}</p>
+          <p className="tvu__wert">{daten.muell ?? TV_EMPTY.uebersichtMuell}</p>
         </div>
         <div className="tvu__kachel">
           <p className="tvu__kicker">Spiele</p>
-          <ul className="tvu__mini">
-            {daten.spiele.map((spiel) => (
-              <li key={spiel}>
-                <span>{spiel}</span>
-              </li>
-            ))}
-          </ul>
+          {daten.spiele.length > 0 ? (
+            <ul className="tvu__mini">
+              {daten.spiele.map((spiel) => (
+                <li key={spiel}>
+                  <span>{spiel}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="tvu__klein">{TV_EMPTY.uebersichtSpiele}</p>
+          )}
         </div>
         <div className="tvu__kachel tvu__kachel--uhr">
           <p className="tvu__kicker">Jetzt</p>

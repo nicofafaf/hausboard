@@ -1,0 +1,161 @@
+/* Welle F: Budget und Rückblick bleiben bei 1280×720 ohne Scrollen. */
+
+@media (min-width: 1000px) and (max-height: 800px) {
+  body:has(.budgt) .ess__page,
+  body:has(.budgtrev) .ess__page {
+    padding-top: 8px;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .budgt,
+  .budgtrev {
+    gap: 6px 12px;
+    line-height: 1.05;
+  }
+
+  .budgt__top {
+    min-height: 48px;
+  }
+
+  .budgt__back {
+    min-height: 56px;
+    padding: 0 12px;
+  }
+
+  .budgt__review {
+    padding-bottom: 6px;
+  }
+
+  .budgt__card,
+  .budgt__section,
+  .budgt__review {
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 14px;
+  }
+
+  .budgt__title {
+    font-size: 28px;
+    line-height: 1.05;
+  }
+
+  .budgt__cardtitle {
+    font-size: 28px;
+    line-height: 1.05;
+  }
+
+  .budgt__kicker {
+    line-height: 1.05;
+  }
+
+  .budgt__hint,
+  .budgt__line {
+    line-height: 1.08;
+  }
+
+  .budgt__amount {
+    font-size: 44px;
+    line-height: 0.95;
+  }
+
+  /* Ausgabe: Betrag und Datum nebeneinander, Zweck neben dem Knopf. */
+  .budgt__form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 4px 8px;
+  }
+
+  .budgt__field {
+    gap: 2px;
+  }
+
+  .budgt__field {
+    min-width: 0;
+  }
+
+  .budgt__input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 56px;
+    padding: 0 8px;
+  }
+
+  .budgt__submit {
+    min-height: 56px;
+    padding: 0 10px;
+  }
+
+  .budgt__form--inline {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .budgt__form--inline .budgt__field {
+    display: contents;
+  }
+
+  .budgt__form--inline .budgt__field > span {
+    grid-column: 1 / -1;
+    line-height: 1.02;
+  }
+
+  .budgt__form--inline .budgt__submit {
+    padding: 0 8px;
+    grid-column: 2;
+  }
+
+  .budgt__goalhead {
+    gap: 0 10px;
+    line-height: 1.05;
+  }
+
+  .budgt__bar {
+    height: 10px;
+  }
+
+  .budgt__list {
+    gap: 2px;
+  }
+
+  .budgt__item {
+    padding: 4px 8px;
+  }
+
+  .budgt__reviewhead {
+    gap: 4px;
+  }
+
+  .budgt__rows {
+    gap: 2px;
+  }
+
+  .budgt__row {
+    gap: 0 8px;
+    padding: 3px 8px;
+  }
+
+  .budgt__house {
+    gap: 1px;
+    padding: 5px 8px;
+  }
+
+  .budgt__housemeta {
+    line-height: 1.05;
+  }
+
+  /* Drei Spalten: links Karte + Budget, Mitte Ausgabe + Einträge, rechts Bonus. */
+  .budgt {
+    gap: 4px 10px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-areas:
+      "top top top"
+      "card form bonus"
+      "limit list bonus";
+  }
+
+  .budgtrev {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+  }
+}

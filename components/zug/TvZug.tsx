@@ -521,8 +521,8 @@ export default function TvZug({
             {startError
               ? startError
               : canStart
-                ? "Noch kein Zug · „Jetzt ziehen“ verteilt die Wochenaufgaben."
-                : "Noch kein Zug · Start am Handy in der Fernbedienung unter „Zug“"}
+                ? "Noch kein Zug. Tippe auf „Jetzt ziehen“, um die Wochenaufgaben zu verteilen."
+                : "Noch kein Zug. Starte ihn am Handy in der Fernbedienung unter „Zug“."}
           </p>
         ) : startError ? (
           <p className="tvzug__hint" role="alert">

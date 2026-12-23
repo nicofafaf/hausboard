@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import EssenShell from "@/components/essen/EssenShell";
+import "../essen-budget-fix.css";
 import { MealBudgetCard, WeekTalerTable } from "@/components/essen/BudgetPhone";
 import { todayKey, weekKeyOf } from "@/lib/date";
 import { loadTalerWeek } from "@/lib/taler/store";

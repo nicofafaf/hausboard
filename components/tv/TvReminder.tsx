@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import type { DailyCloseView, WeekStartView } from "@/lib/haushalt/reminders";
+import { TV_EMPTY } from "@/lib/tv/welleF";
 
 interface Props {
   kind: "wochenstart" | "tagesabschluss";
@@ -56,6 +57,10 @@ export default function TvReminder({ kind, time, dateLabel, weekly, daily, waste
 
       {waste}
 
+      {!waste && !weekly && !daily ? (
+        <p className="tvw__quiet">{TV_EMPTY.erinnerungLeer}</p>
+      ) : null}
+
       {kind === "wochenstart" && weekly ? <WeekStart view={weekly} /> : null}
       {kind === "tagesabschluss" && daily ? <DailyClose view={daily} /> : null}
 
@@ -96,7 +101,11 @@ function WeekStart({ view }: { view: WeekStartView }) {
               </span>
             </li>
           ))}
-          {view.tasks.length === 0 ? <li className="tvw__quiet">Keine Wochenaufgaben hinterlegt.</li> : null}
+          {view.tasks.length === 0 ? (
+            <li className="tvw__quiet">
+              Keine Wochenaufgaben hinterlegt. Lege sie am Handy unter Verwalten an.
+            </li>
+          ) : null}
         </ul>
       </section>
 
@@ -131,7 +140,9 @@ function WeekStart({ view }: { view: WeekStartView }) {
       <section className="tvw__panel tvw__panel--upcoming">
         <h2 className="tvw__panel-title">Nächste Woche außerdem</h2>
         {view.upcoming.length === 0 ? (
-          <p className="tvw__quiet">Keine Monats-, Halbjahres- oder Jahresaufgabe fällig.</p>
+          <p className="tvw__quiet">
+            Keine Monats-, Halbjahres- oder Jahresaufgabe fällig. Trage neue Aufgaben am Handy ein.
+          </p>
         ) : (
           <>
             <ul className="tvw__tasks">

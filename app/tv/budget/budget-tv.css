@@ -93,6 +93,53 @@ body:has(.budtv) .footer {
   overflow: hidden;
 }
 
+/* Welle F: bei 1280×720 bleibt der ganze Inhalt in den zwei Tafeln. */
+@media (min-width: 1000px) and (max-height: 800px) {
+  .budtv {
+    gap: 12px;
+    padding: 18px 40px 72px;
+  }
+
+  .budtv__grid {
+    gap: 16px;
+  }
+
+  .budtv__panel {
+    gap: 5px;
+    padding: 12px 18px;
+  }
+
+  .budtv__title {
+    font-size: 34px;
+  }
+
+  .budtv__amount {
+    font-size: 56px;
+  }
+
+  .budtv__saved {
+    line-height: 1.12;
+  }
+
+  .budtv__bar {
+    height: 18px;
+  }
+
+  .budtv__hint {
+    line-height: 1.12;
+  }
+
+  .budtv__house {
+    gap: 2px;
+    padding: 7px 12px;
+  }
+
+  .budtv__foot {
+    gap: 8px;
+    line-height: 1.12;
+  }
+}
+
 .budtv__kicker {
   margin: 0;
   color: #c9a227;
@@ -234,5 +281,56 @@ body:has(.budtv) .footer {
 
   .budtv__row {
     padding: 8px 12px;
+  }
+}
+
+/* Letzte Stufe für 1280×720: beide Tafeln passen ohne Beschnitt. */
+@media (min-width: 1000px) and (max-height: 800px) {
+  .budtv {
+    gap: 12px;
+    padding: 18px 40px 76px;
+  }
+
+  .budtv__grid {
+    gap: 16px;
+  }
+
+  .budtv__panel {
+    gap: 6px;
+    padding: 14px 20px;
+  }
+
+  .budtv__title {
+    font-size: 34px;
+  }
+
+  .budtv__amount {
+    margin-top: 0;
+    font-size: 64px;
+  }
+
+  .budtv__saved,
+  .budtv__hint,
+  .budtv__foot {
+    line-height: 1.1;
+  }
+
+  .budtv__bar {
+    height: 18px;
+  }
+
+  .budtv__house {
+    gap: 2px;
+    padding: 6px 12px;
+  }
+
+  .budtv__rows {
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .budtv__row {
+    gap: 8px;
+    padding: 6px 10px;
   }
 }

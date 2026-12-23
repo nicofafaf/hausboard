@@ -7,6 +7,7 @@ import { SONNTAG_STEPS, type SonntagAusblick } from "@/lib/deintag/sonntag";
 import { weekdayShort } from "@/lib/muell/karte";
 import type { TalerWeekView } from "@/lib/taler/store";
 import { formatEuro } from "@/lib/taler/woche";
+import { TV_EMPTY } from "@/lib/tv/welleF";
 import "./sonntag-tv.css";
 
 function weekNumber(weekKey: string): string {
@@ -133,6 +134,9 @@ export default function SonntagTv({
                 ? `Dazu ${previous.bonusTaler} Taler gemeinsamer Bonus.`
                 : "Kein gemeinsamer Bonus – nicht alle drei hatten ihren Anteil."}
             </p>
+            {previous.people.length === 0 ? (
+              <p className="stv__note">Noch keine Personen eingetragen. Lege sie am Handy unter Verwalten an.</p>
+            ) : null}
             <ul className="stv__people">
               {previous.people.map((person) => (
                 <li key={person.personId} className="stv__person">
@@ -208,9 +212,9 @@ export default function SonntagTv({
             <p className="stv__line">
               {current.hasBudget
                 ? "Für die neue Woche gesetzt. Gespart ist, was am Ende übrig bleibt."
-                : "Noch kein Budget gesetzt. Ohne Budget bleibt „gespart“ ehrlich 0."}
+                : TV_EMPTY.sonntagBudget}
             </p>
-            <p className="stv__note">Budget am Handy im Sonntagsritual setzen.</p>
+            <p className="stv__note">Setze das Budget am Handy im Sonntagsritual.</p>
           </section>
         ) : null}
 
@@ -261,7 +265,7 @@ export default function SonntagTv({
                     ))}
                   </ul>
                 ) : (
-                  <p className="stv__note">Keine Termine für die neue Woche gepflegt.</p>
+                  <p className="stv__note">{TV_EMPTY.sonntagMuell}</p>
                 )}
               </div>
             </div>

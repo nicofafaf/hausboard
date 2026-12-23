@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { avatarWithStyles, resolveStyles } from "@/lib/characters/assets";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
+import { TV_EMPTY } from "@/lib/tv/welleF";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import TvHouse from "@/components/tv/TvHouse";
 import TvAnnouncement from "@/components/tv/TvAnnouncement";
@@ -321,7 +322,7 @@ export default function TvScreen({
               ))}
             </ul>
           ) : (
-            <p className="tv-ambient__reason">Alles erledigt für heute.</p>
+            <p className="tv-ambient__reason">{TV_EMPTY.ambient}</p>
           )}
         </section>
       </div>
@@ -375,7 +376,7 @@ export default function TvScreen({
           </span>
         ) : null}
         {weekItems.length === 0 && !wasteLine ? (
-          <span className="tv-weekbar__item tv-weekbar__item--quiet">nichts fällig</span>
+          <span className="tv-weekbar__item tv-weekbar__item--quiet">{TV_EMPTY.weekbar}</span>
         ) : (
           weekItems.map((item) => (
             <span key={item.id} className="tv-weekbar__item">
@@ -554,7 +555,7 @@ export default function TvScreen({
                 </div>
 
                 {column.tasks.length === 0 ? (
-                  <p className="tvx-person__empty">Diese Woche nicht dran</p>
+                  <p className="tvx-person__empty">Diese Woche ist nichts eingetragen. Neue Aufgaben trägst du am Handy ein.</p>
                 ) : visible.length === 0 ? null : (
                   <ul className="tvx-person__tasks">
                     {visible.map((task) => (

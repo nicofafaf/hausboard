@@ -51,7 +51,7 @@ export default async function EssenTvPage() {
             <span>
               {weekCards.length > 0
                 ? `Geschätzt ${euroLabel(cost.cents)} · ${euroLabel(cost.perPersonCents)} pro Person`
-                : "Kosten: noch offen"}
+                : "Noch kein Gericht aufgedeckt. Öffne am Handy unter Essen ein Wochenpack."}
             </span>
           </div>
           <div className="etv__links">

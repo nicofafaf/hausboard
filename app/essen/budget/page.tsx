@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import BudgetPhone from "@/components/essen/BudgetPhone";
 import EssenShell from "@/components/essen/EssenShell";
+import "../essen-budget-fix.css";
 import { getViewer } from "@/lib/auth";
 import { todayKey, weekKeyOf } from "@/lib/date";
 import { loadTalerWeek } from "@/lib/taler/store";

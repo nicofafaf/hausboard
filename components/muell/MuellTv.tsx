@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { muellKindsText, type MuellKarteView } from "@/lib/muell/karte";
 import { useTvPageReport } from "@/components/tv/useTvPageReport";
+import { TV_EMPTY } from "@/lib/tv/welleF";
 import "./muell-tv.css";
 
 /**
@@ -16,7 +17,7 @@ export default function MuellTv({ view }: { view: MuellKarteView }) {
     : view.configured
       ? "Keine kommenden Termine"
       : "Keine Termine gepflegt";
-  const hint = next ? "Nächster Termin" : "Termine im Verwalten nachtragen";
+  const hint = next ? "Nächster Termin" : "Trage die Termine am Handy unter Müll nach.";
   const { screenOn } = useTvPageReport("tvmuell", title, hint);
 
   return (
@@ -72,7 +73,7 @@ export default function MuellTv({ view }: { view: MuellKarteView }) {
                 ))}
               </ul>
             ) : (
-              <p className="mtv__quiet">Keine weiteren Termine.</p>
+              <p className="mtv__quiet">Keine weiteren Termine eingetragen. Pflege sie am Handy unter Müll.</p>
             )}
           </section>
         </div>
@@ -82,7 +83,7 @@ export default function MuellTv({ view }: { view: MuellKarteView }) {
           <h1 className="mtv__emptytitle" id="mtv-empty-title">
             {view.configured ? "Keine kommenden Termine" : "Keine Termine gepflegt"}
           </h1>
-          <p className="mtv__emptyhint">Termine im Verwalten nachtragen.</p>
+          <p className="mtv__emptyhint">{TV_EMPTY.buehneMuell}</p>
         </section>
       )}
 

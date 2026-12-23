@@ -1056,6 +1056,128 @@ body:has(.kkv) .footer {
   min-width: 0;
 }
 
+/* Das Konto gehört nur aufs Handy in ein eigenes Raster; am TV bleibt die
+   Auswahl eine Spalte. */
+.kkv .kk-konto {
+  grid-area: auto;
+}
+
+/* Welle F: Kistenstaffel bleibt bei 1280×720 ohne Innen-Scrollen. */
+@media (min-width: 1000px) and (max-height: 800px) {
+  .kkv {
+    gap: 8px;
+    padding: 14px 28px 72px;
+  }
+
+  .kkv__top {
+    gap: 14px;
+    min-height: 56px;
+    padding-bottom: 4px;
+  }
+
+  .kkv__chests {
+    gap: 6px;
+  }
+
+  .kkv__chest {
+    min-height: 0;
+    gap: 0;
+    padding: 5px 7px;
+    line-height: 1.04;
+  }
+
+  .kkv__chest strong,
+  .kkv__chestno,
+  .kkv__chestprice {
+    line-height: 1.04;
+  }
+
+  .kkv__picked {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 16px;
+    padding: 0 4px;
+    align-items: center;
+  }
+
+  .kkv__artwrap .chestart {
+    width: min(180px, 100%);
+    max-height: 240px;
+  }
+
+  .kkv__intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "kicker prob"
+      "name prob"
+      "char konto"
+      "price konto"
+      "actions actions";
+    align-content: start;
+    gap: 4px 20px;
+  }
+
+  .kkv__kicker {
+    grid-area: kicker;
+    line-height: 1.05;
+  }
+
+  .kkv__name {
+    grid-area: name;
+    font-size: 48px;
+    line-height: 1;
+  }
+
+  .kkv__character {
+    grid-area: char;
+    line-height: 1.08;
+  }
+
+  .kkv__price {
+    grid-area: price;
+    gap: 2px 14px;
+    line-height: 1.05;
+  }
+
+  .kkv__intro .kk-prob {
+    grid-area: prob;
+    gap: 2px;
+  }
+
+  .kkv__intro .kk-prob__row {
+    grid-template-columns: 150px minmax(0, 1fr) 112px;
+    gap: 8px;
+    min-height: 30px;
+    line-height: 1.05;
+  }
+
+  .kkv__intro .kk-konto {
+    grid-area: konto;
+    gap: 2px;
+    padding: 4px 10px;
+    border-radius: 12px;
+  }
+
+  .kkv__intro .kk-konto__list {
+    display: none;
+  }
+
+  .kkv__actions {
+    grid-area: actions;
+    gap: 10px;
+  }
+
+  .kkv__draw,
+  .kkv__chronik {
+    min-height: 56px;
+    padding: 0 16px;
+    font-size: 28px;
+  }
+
+  .kkv__hint {
+    line-height: 1.1;
+  }
+}
+
 .kkv__kicker {
   margin: 0;
   font-size: 28px;

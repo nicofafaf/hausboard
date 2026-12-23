@@ -25,10 +25,10 @@ function cardHint(summary: {
   goalCents: number;
 }): string {
   if (!summary.hasEntries) {
-    return "Noch keine Ausgabe eingetragen. Die Karte zeigt ehrlich 0 an.";
+    return "Noch keine Ausgabe eingetragen. Trage die erste oben ein.";
   }
   if (!summary.hasBudget) {
-    return "Wochenbudget festlegen, dann rechnet die Karte das Gesparte.";
+    return "Noch kein Wochenbudget. Trage es unten ein, dann rechnet die Karte.";
   }
   if (summary.spentCents >= summary.budgetCents) {
     return "Das Wochenbudget ist aufgebraucht. Nichts gespart.";
@@ -195,19 +195,17 @@ export function WeekTalerTable({
         </div>
         <p className="budgt__housemeta">
           {review.completed
-            ? `Gutgeschrieben: ${review.totalCreditedTaler} Taler${review.bonusTaler > 0 ? ` + ${review.bonusTaler} Taler gemeinsamer Bonus` : " · kein gemeinsamer Bonus"}.`
-            : `Rechnerisch ${review.totalTaler} Taler, Gutschrift am Montag. ${review.bonusGranted ? `Gemeinsamer Bonus ${review.bonusTaler} Taler, wenn alle drei ihren Anteil halten.` : "Gemeinsamer Bonus noch offen."}`}
+            ? `Gutgeschrieben: ${review.totalCreditedTaler} Taler${review.bonusTaler > 0 ? ` + ${review.bonusTaler} Taler Bonus` : " · kein Bonus"}.`
+            : `Rechnerisch ${review.totalTaler} Taler, Gutschrift am Montag.${review.bonusGranted ? ` Bonus ${review.bonusTaler} Taler, wenn alle drei mitmachen.` : " Bonus offen."}`}
         </p>
         <p className="budgt__housemeta">{review.bonusSentence}</p>
         <p className="budgt__housemeta">
-          Ausgegeben: {formatEuro(review.totalSpentCents)} · Gespart: {formatEuro(review.savedCents)} von mindestens{" "}
+          Ausgegeben {formatEuro(review.totalSpentCents)} · Gespart {formatEuro(review.savedCents)} von {" "}
           {formatEuro(review.goalCents)}
-          {review.hasBudget ? ` (Wochenbudget ${formatEuro(review.budgetCents)})` : " (kein Wochenbudget gesetzt)"}
+          {review.hasBudget ? ` · Budget ${formatEuro(review.budgetCents)}` : " · kein Budget"}
         </p>
         {showCreditNote && !review.completed ? (
-          <p className="budgt__housemeta">
-            Die Gutschrift für diese Woche entsteht am Ende der Woche und wird einmalig gebucht.
-          </p>
+          <p className="budgt__housemeta">Gutschrift am Ende der Woche, einmalig gebucht.</p>
         ) : null}
       </div>
     </section>
@@ -349,8 +347,8 @@ export default function BudgetPhone({
         </h2>
         <p className="budgt__hint">
           {view.current.hasBudget
-            ? `Gesetzt: ${formatEuro(view.current.budgetCents)} für diese Woche. Gespart ist, was am Ende übrig bleibt.`
-            : "Noch kein Wochenbudget gesetzt. Ohne Budget bleibt „gespart“ ehrlich 0."}
+            ? `Gesetzt: ${formatEuro(view.current.budgetCents)}. Gespart ist, was übrig bleibt.`
+            : "Noch kein Wochenbudget gesetzt. Trage es hier ein."}
         </p>
         <form action={setMealBudgetAction} className="budgt__form budgt__form--inline">
           <label className="budgt__field">
@@ -378,14 +376,14 @@ export default function BudgetPhone({
         </h2>
         <p className="budgt__hint">
           {view.previous.completed
-            ? `Vorwoche ${view.previous.weekKey}: ${view.previous.totalCreditedTaler} Taler gutgeschrieben${view.previous.bonusTaler > 0 ? `, dazu ${view.previous.bonusTaler} Taler gemeinsamer Bonus.` : ", kein gemeinsamer Bonus."}`
-            : "Noch keine abgeschlossene Woche gebucht."}
+            ? `Vorwoche: ${view.previous.totalCreditedTaler} Taler gutgeschrieben${view.previous.bonusTaler > 0 ? `, dazu ${view.previous.bonusTaler} Taler Bonus.` : ", kein Bonus."}`
+            : "Noch keine abgeschlossene Woche. Die erste Gutschrift kommt am Ende der Woche."}
         </p>
         <p className="budgt__hint">
-          Taler gibt es nur für erledigte Aufgaben im Haushalt, nie für echtes Geld. 1 Punkt = 2 Taler.
+          Taler gibt es nur für erledigte Haushaltaufgaben, nie für echtes Geld.
         </p>
         <Link className="budgt__primary budgt__reviewlink" href="/essen/rueckblick">
-          Wochenrückblick ansehen
+          Rückblick ansehen
         </Link>
       </section>
     </div>

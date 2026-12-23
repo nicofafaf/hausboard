@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { formatEuro, type WeekTalerReview } from "@/lib/taler/woche";
 import type { TalerWeekView } from "@/lib/taler/store";
+import { TV_EMPTY } from "@/lib/tv/welleF";
 
 function shortDate(dayKey: string): string {
   return `${dayKey.slice(8, 10)}.${dayKey.slice(5, 7)}.`;
 }
 
 function tvHint(review: WeekTalerReview): string {
-  if (!review.hasEntries) return "Noch keine Ausgabe eingetragen. Stand ehrlich 0.";
-  if (!review.hasBudget) return "Kein Wochenbudget gesetzt. Gespart bleibt 0.";
+  if (!review.hasEntries) return TV_EMPTY.budgetEntries;
+  if (!review.hasBudget) return TV_EMPTY.sonntagBudget;
   if (review.savedCents >= review.goalCents) return "Ziel erreicht: mindestens 50 Euro gespart.";
   if (review.totalSpentCents >= review.budgetCents) return "Wochenbudget aufgebraucht.";
   return `Noch ${formatEuro(review.goalCents - review.savedCents)} bis zum Ziel.`;
@@ -88,7 +89,7 @@ export default function BudgetTv({ view }: { view: TalerWeekView }) {
             <p className="budtv__hint">
               {previous.completed
                 ? `Vorwoche ${previous.weekKey}: ${previous.totalCreditedTaler} Taler gutgeschrieben${previous.bonusTaler > 0 ? `, gemeinsamer Bonus +${previous.bonusTaler} Taler` : ", kein gemeinsamer Bonus"}.`
-                : "Noch keine Vorwoche gutgeschrieben."}
+                : "Noch keine Vorwoche gutgeschrieben. Die Gutschrift kommt am Ende der Woche."}
             </p>
             <p className="budtv__hint">{review.bonusSentence}</p>
           </div>

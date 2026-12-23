@@ -22,6 +22,7 @@ import { loadStartData } from "@/lib/shell/start-data";
 import { startHero, weekdayName } from "@/lib/shell/start";
 import { effectiveSound } from "@/lib/sound/tones";
 import { readTvStage, type TvStage } from "@/lib/tv/buehne";
+import { TV_EMPTY } from "@/lib/tv/welleF";
 import { readCloseMark } from "@/lib/tv/closeMark";
 import "./haus3d-tv.css";
 
@@ -99,7 +100,7 @@ export default async function TvBuehnePage() {
   const hausHint =
     tvHouse.floors.length > 0
       ? `${tvHouse.floors.length} Etagen · ${tvHouse.openCount} offen`
-      : "Noch keine Räume";
+      : TV_EMPTY.haus;
 
   // Müll: die nächsten Abholtage aus dem echten Plan.
   const wasteConfirmations = await listWasteConfirmations(
@@ -122,7 +123,7 @@ export default async function TvBuehnePage() {
     : "Kein Müllplan";
   const muellHint = wasteNext
     ? `${wasteLabelText(waste.nextPickups)} · ${weekdayName(wasteNext.date)}`
-    : "Noch nichts eingetragen";
+    : TV_EMPTY.buehneMuell;
 
   // Spiele: laufende Partie und wer dran ist.
   const running = runningRooms()[0] ?? null;
@@ -131,7 +132,7 @@ export default async function TvBuehnePage() {
     room && room.game === "familieparty" ? (room.players[room.turnIndex]?.name ?? null) : null;
   const spieleHint = running
     ? `Runde ${running.round} von ${running.totalRounds}${turn ? ` · ${turn} ist dran` : ""}`
-    : "Alle Spiele bereit";
+    : TV_EMPTY.buehneSpiele;
 
   const views: Record<TvStage, ReactNode> = {
     uebersicht: (
@@ -147,7 +148,7 @@ export default async function TvBuehnePage() {
     essen: (
       <Stage
         kicker="Essen"
-        hint={dish ? `${weekdayName(dayKey)} · ${dish.recipe.group}` : "Noch kein Gericht aufgedeckt"}
+        hint={dish ? `${weekdayName(dayKey)} · ${dish.recipe.group}` : TV_EMPTY.buehneEssen}
       >
         {dish && look ? (
           <div className="tvb__dish">
@@ -223,7 +224,7 @@ export default async function TvBuehnePage() {
     heute: { title: hero.title, hint: hero.hint },
     essen: {
       title: dish?.recipe.name ?? "Wochenpack",
-      hint: dish ? `${weekdayName(dayKey)} · ${dish.recipe.group}` : "Noch kein Gericht aufgedeckt",
+      hint: dish ? `${weekdayName(dayKey)} · ${dish.recipe.group}` : TV_EMPTY.buehneEssen,
     },
     haushalt: { title: "Haushalt", hint: house.sentence },
     haus3d: { title: "Haus 3D", hint: hausHint },

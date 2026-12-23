@@ -133,6 +133,17 @@ export default async function SettingsPage({
       action={<Link href="/verwaltung">Einrichten</Link>}
     >
       <div className="settings">
+        <nav className="settings-jump" aria-label="Sprungleiste Einstellungen">
+          <Link className="settings-jump__primary" href="/verwaltung">
+            Einrichten
+          </Link>
+          <a href="#settings-haushalt">Haushalt</a>
+          <a href="#settings-personen">Personen</a>
+          <a href="#settings-benachrichtigungen">Benachrichtigungen</a>
+          <a href="#settings-kisten">Kisten und Essen</a>
+          <a href="#settings-anzeige">Anzeige</a>
+          <a href="#settings-daten">Daten</a>
+        </nav>
         {params.ok === "sicherung" ? (
           <p className="notice" role="status">
             Sicherung geschrieben.
@@ -154,7 +165,7 @@ export default async function SettingsPage({
           </p>
         ) : null}
 
-        <section className="panel settings-card" aria-labelledby="household-title">
+        <section id="settings-haushalt" className="panel settings-card" aria-labelledby="household-title">
           <h2 className="panel__title" id="household-title">
             Haushalt
           </h2>
@@ -212,7 +223,7 @@ export default async function SettingsPage({
           </div>
         </section>
 
-        <section className="panel settings-card" aria-labelledby="people-title">
+        <section id="settings-personen" className="panel settings-card" aria-labelledby="people-title">
           <h2 className="panel__title" id="people-title">
             Personen
           </h2>
@@ -333,7 +344,7 @@ export default async function SettingsPage({
           </div>
         </section>
 
-        <section className="panel settings-card" aria-labelledby="push-title">
+        <section id="settings-benachrichtigungen" className="panel settings-card" aria-labelledby="push-title">
           <h2 className="panel__title" id="push-title">
             Benachrichtigungen
           </h2>
@@ -398,7 +409,7 @@ export default async function SettingsPage({
           </AutoSaveForm>
         </section>
 
-        <section className="panel settings-card" aria-labelledby="boxes-title">
+        <section id="settings-kisten" className="panel settings-card" aria-labelledby="boxes-title">
           <h2 className="panel__title" id="boxes-title">
             Kisten und Essen
           </h2>
@@ -444,7 +455,7 @@ export default async function SettingsPage({
           </AutoSaveForm>
         </section>
 
-        <section className="panel settings-card" aria-labelledby="display-title">
+        <section id="settings-anzeige" className="panel settings-card" aria-labelledby="display-title">
           <h2 className="panel__title" id="display-title">
             Anzeige
           </h2>
@@ -494,7 +505,7 @@ export default async function SettingsPage({
           </AutoSaveForm>
         </section>
 
-        <section className="panel settings-card" aria-labelledby="data-title">
+        <section id="settings-daten" className="panel settings-card" aria-labelledby="data-title">
           <h2 className="panel__title" id="data-title">
             Daten
           </h2>
