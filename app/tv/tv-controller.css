@@ -1,0 +1,78 @@
+/* Runde 30: sichtbare Steuerung und Bildschirm-aus auf allen TV-Seiten. */
+
+.tvctrl {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px 26px;
+  border: 1px solid #c9a227;
+  border-radius: 999px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: tvctrl-in 180ms ease-out both;
+}
+
+@keyframes tvctrl-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.tv-root--off {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+  background: #0b0d10;
+  color: #f2efe9;
+}
+
+.tv-root--off .tv-off__title {
+  margin: 0;
+  color: #c9a227;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: clamp(56px, 7vw, 96px);
+  line-height: 1.05;
+}
+
+.tv-root--off .tv-off__hint {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 36px;
+  line-height: 1.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvctrl {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Auch der Hinweis auf der Bühne hält die Mindesthöhe für TV-Text ein. */
+.tvb__who {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+}

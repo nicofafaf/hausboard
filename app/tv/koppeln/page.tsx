@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import TvPairPage from "@/components/tv/TvPairPage";
+import TvPagePresence from "@/components/tv/TvPagePresence";
 import Welcome from "@/components/ui/Welcome";
 import { getTvPageViewer } from "@/lib/auth";
 import "./koppeln-tv.css";
@@ -12,5 +13,10 @@ export const metadata: Metadata = { title: "Koppeln · TV · HausBoard" };
 export default async function TvKoppelnPage() {
   const viewer = await getTvPageViewer();
   if (!viewer) return <Welcome message={null} tv />;
-  return <TvPairPage tvMode={viewer.role === "TV"} />;
+  return (
+    <>
+      <TvPagePresence stage="heute" title="Handy koppeln" hint="Code am Fernseher eingeben" />
+      <TvPairPage tvMode={viewer.role === "TV"} />
+    </>
+  );
 }

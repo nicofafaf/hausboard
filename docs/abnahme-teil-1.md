@@ -365,3 +365,27 @@ Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`, Basis `d51677a`. Kein Prod
 | Farb-/CSS-Zählung (Python-Scan über `app/`, `components/`) | 83 CSS, 66.269 Zeilen, 4.661 Literale, 3.506 `var()`, 477 Verläufe, 7 Glas, 66 `fixed`, 159 `z-index`, 243 `!important`; 0 fremde Hex-Werte; 40 alte Blau-/Neon-rgb in 8 Dateien | in `plans/design-sanierung.md` Abschnitt 1 |
 
 **Offen:** Wellen 1–7 sind noch nicht gebaut (Empfehlung: Welle 1 TV-Rahmen + `/tv/koppeln` zuerst). Klärung am echten Sony steht aus: der am TV gesehene blaue/neon-gelbe Look ist am Stand `d51677a` und in der live geladenen CSS nicht nachweisbar (0 alte Blau-Hex, live CSS farbgleich) – Welle 0 prüft Build-Version und TV-Browser-Cache. Kein Deploy/SSH; echte Geräteprüfung (Sony aus 3 m, echtes Handy) durch Nico; Runde 30 (Fernbedienungs-Verbindung) bleibt unberührt.
+
+## Runde 30 – Die Fernbedienung erreicht den TV wirklich
+
+Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`. Kein Deploy, kein SSH. Basis `d51677a`.
+
+**Ursache:** Die normale TV-Übersicht `components/tv/TvScreen.tsx` meldete sich weder an die Fernbedienung noch hörte sie auf `/api/tv/buehne`; mehrere TV-Seiten (`/tv/haus`, `/tv/essen`, `/tv/essen/duell`, `/tv/essen/sammlung`, `/tv/essen/[box]`, `/tv/familieparty`, `/tv/rueckblick`, `/tv/erinnerung`, `/tv/koppeln`) hatten kein `<TvPagePresence>`.
+
+**Neu:** `TvScreen` sendet alle 1 s `/api/tv/remote/report` (Stufe `heute`/`pause`/`aus`, Titel „Haus · <Etage>“) und pollt `/api/tv/buehne` alle 400 ms; `remote.seq` übernimmt `paused`/`screenOn`, eine neue `TvStage.updatedAt` führt per `tvStagePath()` auf die passende TV-Seite, OK auf der Übersicht pausiert wie die OK-Taste am Fernseher, Bildschirm aus zeigt eine dunkle „Bildschirm aus“-Ansicht. `/api/tv/key` erlaubt `pause` und `keepController`; `executeLocalTvCommand` lässt den Steuerungsnamen dabei stehen. `<TvPagePresence>` auf allen fehlenden TV-Seiten eingebunden, Meldetakt 1000 ms. Neues `components/tv/TvControllerNotice.tsx` + `app/tv/tv-controller.css` im TV-Layout: „<Name> steuert“ 4 s, 28 px, 56 px hoch, `#0b0d10`/`#c9a227`/`#f2efe9`, unter `prefers-reduced-motion` ohne Animation; `.tvb__who` ebenfalls mindestens 56 px. `areaStep()` in `lib/tv/remote.ts`: horizontale Wische im `TvMirror` senden Bereichsbefehle (links weiter, rechts zurück, mit Umlauf); Offline-Texte „Kein Bild · <Uhrzeit>“ und „Prüfe dein Netz oder schalte den Fernseher ein.“ `TvRemote`: Status „TV aus / keine Verbindung“ / „TV zeigt <Bereich>“ / „TV zeigt Pause“ / „Bildschirm aus“, ein Ratssatz `.tvr__advice` je Zustand, `pairHintFor()` in `lib/tv/pairing.ts` für jeden Kopplungszustand. Kopplung bleibt 180 Tage (TV- und Handy-Cookie) und über Neuladen erhalten.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-30-check.mjs` | **bestanden:** Handy koppelt; `/tv` meldet sich („TV zeigt Heute“, Spiegel „Haus · Oberste Etage“, kein „TV antwortet nicht“); Neuladen von Handy und TV bleibt gekoppelt (Kekse je 180 Tage); `/tv/haus` → „TV zeigt Haus“, `/tv/essen` → „TV zeigt Essen“; Tippen pausiert den TV („TV zeigt Pause“, Rat „Weiter“, „Nico steuert“ 28 px / 56 px, `reduced-motion` ohne Animation); Wischen links → `/tv/buehne` Haushalt („TV zeigt Haushalt“, „Nico steuert“ 30 px / 56 px), rechts zurück zu Heute; Handy 0 Ziele unter 44 px; TV aus → „TV aus / keine Verbindung“ + Satz „Prüfe dein Netz oder schalte den Fernseher ein.“; Code abgelaufen → Chip, Satz und Fehler warm | `tmp/r30-check.log`, `tmp/r30-check.json` |
+| `scripts/runde-29-check.mjs` | **bestanden** | `tmp/r30-runde-29.log` |
+| `scripts/welle-wx-check.mjs` | **bestanden** | `tmp/r30-welle-wx.log` |
+| `scripts/design-t-check.mjs` | **bestanden:** Handy 61/61 · 244/244 Zustände · TV 19/19 · 76/76 Zustände · Fehler 0 (zweiter Lauf; erster Lauf hatte bei `/tv/pack` zwei Zustände im Weiterleitungsfenster verpasst) | `tmp/r30-design-t.log` |
+| `scripts/design-rs-check.mjs` | **bestanden:** Handy 61/61 · TV 19/19 · Fehler 0 | `tmp/r30-design-rs.log` |
+| `scripts/design-pq-check.mjs` | **bestanden:** Konsolenseiten 56/56 · TV-Flächen 19/19 | `tmp/r30-design-pq.log` |
+| `scripts/tv-welle-i-check.mjs` | **bestanden:** 42 Fälle, 0 Fehler, 0 Fehlschläge | `tmp/r30-tv-welle-i.log` |
+| `npm run assets:check` | bestanden | `tmp/r30-assets.log` |
+| `npx tsc --noEmit` | 0 Fehler | `tmp/r30-tsc.log` |
+| `npm run build` | Exit 0 | `tmp/r30-build5.log` |
+| `npm test` | 257 Testdateien, 1760 Tests grün (neu 2 Tests) | `tmp/r30-test.log` |
+
+Screenshots: `screenshots/runde-30/` (17 Bilder: Handy 390×844, TV 1920×1080, Paare im selben Moment plus gemeinsame Vergleichsbilder `01`–`04`/`06`, `05-handy-tv-aus.png`, `04b-tv-heute-nach-rechts.png`); alle angesehen. **Offen:** kein Deploy/SSH (Merge durch den Nutzer), Prüfung an echtem Sony/Handy; die temporären Steuerhinweise überlagern auf der Bühne kurz die Kopfzeile (nur 4 s sichtbar).

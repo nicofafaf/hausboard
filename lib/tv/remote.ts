@@ -51,6 +51,15 @@ export function areaLabel(area: TvRemoteArea): string {
   return TV_REMOTE_AREAS.find((entry) => entry.id === area)?.label ?? area;
 }
 
+/** Wischen am Handy: linker Wisch geht zum nächsten Bereich, rechter zurück. */
+export function areaStep(area: TvRemoteArea, dir: "left" | "right"): TvRemoteArea {
+  const index = TV_REMOTE_AREAS.findIndex((entry) => entry.id === area);
+  const start = index < 0 ? 0 : index;
+  const delta = dir === "left" ? 1 : -1;
+  const count = TV_REMOTE_AREAS.length;
+  return TV_REMOTE_AREAS[(start + delta + count) % count].id;
+}
+
 // --- Kopplung ---------------------------------------------------------------
 
 /** 180 Tage, wie die TV-Kopplung selbst. */

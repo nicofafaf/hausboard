@@ -19,6 +19,7 @@ import type { TvAnnouncement as TvAnnouncementView } from "@/lib/tv/announcement
 import type { TvHouse as TvHouseView } from "@/lib/haushalt/tvHouse";
 import type { ReminderKind } from "@/lib/haushalt/reminders";
 import type { WeekStartScreen } from "@/lib/haushalt/weekStartScreen";
+import { isTvStage, tvStagePath } from "@/lib/tv/buehne";
 
 interface TvScreenProps {
   initialTime: string;
@@ -132,6 +133,9 @@ export default function TvScreen({
   const [time, setTime] = useState(initialTime);
   const [ambient, setAmbient] = useState(initialAmbient);
   const [paused, setPaused] = useState(false);
+  const [screenOn, setScreenOn] = useState(true);
+  const lastStageStamp = useRef<number | null>(null);
+  const lastRemoteSeq = useRef<number | null>(null);
   const touchStart = useRef<number | null>(null);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const railRef = useRef<HTMLElement | null>(null);
@@ -252,6 +256,121 @@ export default function TvScreen({
     return () => window.removeEventListener("keydown", onKey);
   }, [house.floors.length]);
 
+  // Runde 30: Die Hausübersicht meldet sich als TV-Bildschirm und hört auf
+  // die Fernbedienung – ohne Handy-Sitzung, nur mit dem TV-Gerät.
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch("/api/tv/buehne", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          stage?: string;
+          updatedAt?: number;
+          remote?: {
+            seq?: number;
+            paused?: boolean;
+            screenOn?: boolean;
+          };
+        };
+        if (!alive) return;
+        const remote = data.remote;
+        if (remote && typeof remote.seq === "number") {
+          if (lastRemoteSeq.current === null) {
+            lastRemoteSeq.current = remote.seq;
+            if (remote.screenOn === false) setScreenOn(false);
+            if (remote.paused === true) setPaused(true);
+          } else if (remote.seq !== lastRemoteSeq.current) {
+            lastRemoteSeq.current = remote.seq;
+            setScreenOn(remote.screenOn !== false);
+            setPaused(remote.paused === true);
+          }
+        }
+        // Jede Fernbedienungs-Eingabe, die einen Bereich öffnet, setzt die
+        // TvStage neu (auch bei gleichem Namen). Dann wandert der TV dorthin.
+        if (typeof data.updatedAt === "number") {
+          if (lastStageStamp.current === null) {
+            lastStageStamp.current = data.updatedAt;
+          } else if (data.updatedAt !== lastStageStamp.current) {
+            lastStageStamp.current = data.updatedAt;
+            if (isTvStage(data.stage)) {
+              if (data.stage === "heute") {
+                // OK am TV pausiert die Hausübersicht – wie die OK-Taste am Fernseher.
+                setPaused((value) => {
+                  const next = !value;
+                  void fetch("/api/tv/key", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({
+                      command: { kind: "pause" },
+                      keepController: true,
+                    }),
+                    cache: "no-store",
+                  }).catch(() => undefined);
+                  return next;
+                });
+              } else {
+                router.push(tvStagePath(data.stage));
+              }
+            }
+          }
+        }
+      } catch {
+        // Netz weg: nächster Versuch.
+      }
+    };
+    void tick();
+    const id = window.setInterval(() => void tick(), 400);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, [router]);
+
+  const reportStage = !screenOn ? "aus" : paused ? "pause" : "heute";
+  const reportTitle = !screenOn
+    ? "Bildschirm aus"
+    : paused
+      ? "Pause"
+      : activeFloor
+        ? `Haus · ${activeFloor.label}`
+        : "Hausübersicht";
+  const reportHint = !screenOn
+    ? "TV an weckt den Bildschirm"
+    : paused
+      ? "Weiter mit Pause/Weiter"
+      : activeFloor
+        ? `${activeFloor.openCount} offen · ${house.floors.length} Etagen`
+        : "Hausübersicht";
+  useEffect(() => {
+    const send = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        await fetch("/api/tv/remote/report", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            report: {
+              stage: reportStage,
+              title: reportTitle,
+              hint: reportHint,
+              volume: 6,
+              paused: screenOn && paused,
+              screenOn,
+            },
+          }),
+          cache: "no-store",
+        });
+      } catch {
+        // Kein Netz: nächster Herzschlag.
+      }
+    };
+    void send();
+    const id = window.setInterval(() => void send(), 1000);
+    return () => window.clearInterval(id);
+  }, [reportStage, reportTitle, reportHint, paused, screenOn]);
+
   // Live über den bestehenden SSE-Kanal: Änderung aktualisiert und weckt.
   useEffect(() => {
     let source: EventSource | null = null;
@@ -281,6 +400,15 @@ export default function TvScreen({
     const interval = setInterval(() => router.refresh(), FALLBACK_MS);
     return () => clearInterval(interval);
   }, [router]);
+
+  if (!screenOn) {
+    return (
+      <div className="tv-root tv-root--off" data-stage="aus" role="status">
+        <p className="tv-off__title">Bildschirm aus</p>
+        <p className="tv-off__hint">Tippe am Handy auf „TV an“.</p>
+      </div>
+    );
+  }
 
   if (weekStart) {
     return (
@@ -348,7 +476,15 @@ export default function TvScreen({
         <button
           type="button"
           className={paused ? "tv-pause is-on" : "tv-pause"}
-          onClick={() => setPaused((value) => !value)}
+          onClick={() => {
+            setPaused((value) => !value);
+            void fetch("/api/tv/key", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ command: { kind: "pause" } }),
+              cache: "no-store",
+            }).catch(() => undefined);
+          }}
           aria-pressed={paused}
         >
           {paused ? "Weiter" : "Pause"}

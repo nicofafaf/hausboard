@@ -1,6 +1,7 @@
 import { Icon, PrimaerKnopf } from "@/components/ui/hb";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
+import TvPagePresence from "@/components/tv/TvPagePresence";
 import { runningRooms } from "@/lib/games/runtime";
 import { requireTvPage } from "@/lib/auth";
 import "./familieparty-tv.css";
@@ -13,7 +14,13 @@ export default async function TvFamiliePartyPage() {
   const running = runningRooms(Date.now(), "familieparty")[0] ?? null;
 
   return (
-    <main className="tvgate tvframe" aria-label="FamilieParty am TV">
+    <>
+      <TvPagePresence
+        stage="spiele"
+        title="FamilieParty"
+        hint={running ? "Partie läuft" : "Startet am Handy"}
+      />
+      <main className="tvgate tvframe" aria-label="FamilieParty am TV">
       <TvFace topic="spiele" />
       <header className="tvgate__head tvframe__head">
         <p className="tvgate__mark">FamilieParty</p>
@@ -41,6 +48,7 @@ export default async function TvFamiliePartyPage() {
         </PrimaerKnopf>
       </section>
       <footer className="tvgate__foot">FamilieParty · TV</footer>
-    </main>
+      </main>
+    </>
   );
 }

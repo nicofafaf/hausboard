@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import TvReminder from "@/components/tv/TvReminder";
+import TvPagePresence from "@/components/tv/TvPagePresence";
 import { requireTvPage } from "@/lib/auth";
 import WasteReminderCard from "@/components/waste/WasteReminderCard";
 import { now } from "@/lib/clock";
@@ -56,7 +57,9 @@ export default async function TvReminderPage() {
   );
 
   return (
-    <TvReminder
+    <>
+      <TvPagePresence stage="heute" title="Erinnerung" hint="Ruhiger Blick auf den Tag" />
+      <TvReminder
       kind={window.kind}
       time={formatClock(current)}
       dateLabel={formatLongDate(window.dayKey)}
@@ -67,6 +70,7 @@ export default async function TvReminderPage() {
           <WasteReminderCard items={wasteItems} people={people} mode="tv" tokens={tokens} />
         ) : null
       }
-    />
+      />
+    </>
   );
 }

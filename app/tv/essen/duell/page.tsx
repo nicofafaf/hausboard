@@ -2,6 +2,7 @@ import { forbidden, redirect } from "next/navigation";
 import { Icon } from "@/components/ui/hb";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
+import TvPagePresence from "@/components/tv/TvPagePresence";
 import type { Metadata } from "next";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
@@ -23,7 +24,9 @@ export default async function DuellTvPage() {
   const duel = await latestDuel();
 
   return (
-    <main className="ktv ktv--shelf etv tvframe">
+    <>
+      <TvPagePresence stage="essen" title="Koch-Duell" hint="Zuschauen" />
+      <main className="ktv ktv--shelf etv tvframe">
       <TvFace topic="essen" />
       <header className="ktv__top tvframe__head">
         <span className="ktv__brand"><Icon name="plate" size={32} variant="filled" /> Essen</span>
@@ -33,6 +36,7 @@ export default async function DuellTvPage() {
       </header>
       <KochDuell duel={duel} viewerId={null} canDraw={false} mode="tv" />
       <AutoRefresh enabled={Boolean(duel && duel.status !== "done")} ms={2000} />
-    </main>
+      </main>
+    </>
   );
 }

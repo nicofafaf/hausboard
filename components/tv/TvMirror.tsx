@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   TV_REMOTE_AREAS,
   areaLabel,
+  areaStep,
   isRemoteArea,
   type DpadDirection,
   type TvRemoteCommand,
@@ -316,6 +317,18 @@ export default function TvMirror({
 
     const gesture = classifySwipe(dx, dy, duration);
     if (!gesture) return;
+    if (
+      gesture.kind === "dpad" &&
+      (gesture.dir === "left" || gesture.dir === "right")
+    ) {
+      // Wischen wechselt am TV den Bereich – wie ein Tipp auf die Docktaste.
+      if (!enabled) return;
+      dismissHint();
+      showFlash(gesture.dir);
+      const currentArea = view.area && isRemoteArea(view.area) ? view.area : "heute";
+      send({ kind: "area", area: areaStep(currentArea, gesture.dir) });
+      return;
+    }
     if (gesture.kind === "ok") {
       // Tippen: nächstes bedienbares Ziel im 16:9-Bild.
       if (!rect || rect.width <= 0 || rect.height <= 0) return;
@@ -375,13 +388,14 @@ export default function TvMirror({
       <div className="tvm__head">
         <h2 className="tvr__kicker">TV-Bild</h2>
         <p className="tvm__meta">
-          {online ? title : "TV nicht verbunden"} · {clock}
+          {online ? title : "Kein Bild"} · {clock}
         </p>
       </div>
       <div
         ref={frameRef}
         className={flash ? `tvm__frame is-${flash}` : "tvm__frame"}
         data-tvm
+        data-online={online ? "true" : "false"}
         data-stage={online ? view.stage : "offline"}
         data-active={activeArea ?? ""}
         role={focusable ? "application" : undefined}
@@ -398,7 +412,7 @@ export default function TvMirror({
         {!online ? (
           <div className="tvm__offline" role="status">
             <span className="tvm__offlineDot" aria-hidden />
-            <p className="tvm__offlineText">TV nicht verbunden</p>
+            <p className="tvm__offlineText">Prüfe dein Netz oder schalte den Fernseher ein.</p>
           </div>
         ) : (
           <div className="tvm__screen" aria-hidden>

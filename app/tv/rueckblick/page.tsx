@@ -1,4 +1,5 @@
 import ReviewTv from "@/components/tv/ReviewTv";
+import TvPagePresence from "@/components/tv/TvPagePresence";
 import { requireTvPage } from "@/lib/auth";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
@@ -21,5 +22,14 @@ export default async function TvReviewPage() {
     completions: snapshot.completions,
     jokers: await listJokersBetween(startOfIsoWeek(dayKey), endOfIsoWeek(dayKey)),
   });
-  return <ReviewTv summary={summary} />;
+  return (
+    <>
+      <TvPagePresence
+        stage="chronik"
+        title="Wochenrückblick"
+        hint="Was diese Woche geschafft wurde"
+      />
+      <ReviewTv summary={summary} />
+    </>
+  );
 }

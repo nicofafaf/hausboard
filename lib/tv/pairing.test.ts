@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   PAIR_ERROR_TEXT,
   PAIR_PRESENCE_TEXT,
+  pairHintFor,
   PAIR_STEPS,
   pairErrorForResponse,
   pairPhoneStep,
@@ -50,6 +51,15 @@ describe("TV-Kopplung als geführter Moment", () => {
     expect(PAIR_PRESENCE_TEXT.paired).toContain("gekoppelt");
     expect(PAIR_PRESENCE_TEXT.expired).toContain("abgelaufen");
     expect(PAIR_PRESENCE_TEXT["no-code"]).toContain("kein Code");
+  });
+
+  it("sagt bei jedem Kopplungszustand einen klaren nächsten Schritt", () => {
+    expect(pairHintFor("code")).toBe("Der Code steht am Fernseher. Er gilt fünf Minuten.");
+    expect(pairHintFor("expired")).toMatch(/neuer Code/i);
+    expect(pairHintFor("no-code")).toMatch(/Kopplung/i);
+    for (const presence of ["code", "expired", "no-code"] as const) {
+      expect(pairHintFor(presence)).not.toMatch(/Bitte|sechs/i);
+    }
   });
 
   it("zeigt am TV den richtigen Zustand", () => {

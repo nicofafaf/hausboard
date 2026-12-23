@@ -38,6 +38,18 @@ export const PAIR_PRESENCE_TEXT: Record<TvPairPresence, string> = {
   "no-code": "Am TV ist gerade kein Code.",
 };
 
+const PAIR_HINT_TEXT: Record<TvPairPresence, string> = {
+  code: "Der Code steht am Fernseher. Er gilt fünf Minuten.",
+  paired: "Das Handy ist mit dem Fernseher gekoppelt.",
+  expired: "Am TV erscheint gleich ein neuer Code. Tippe ihn dann hier ein.",
+  "no-code": "Öffne am Fernseher die Kopplung oder warte einen Moment.",
+};
+
+/** Ein Satz, der in jedem Kopplungszustand sagt, was als Nächstes zu tun ist. */
+export function pairHintFor(presence: TvPairPresence): string {
+  return PAIR_HINT_TEXT[presence];
+}
+
 export function pairPresenceFor(input: {
   pairedCount: number;
   activeCodes: number;

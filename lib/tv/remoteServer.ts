@@ -336,10 +336,16 @@ async function writeRemoteState(
 export async function executeLocalTvCommand(
   command: TvRemoteCommand,
   now: number = Date.now(),
+  options: { keepController?: boolean } = {},
 ): Promise<RemoteStateView> {
   const current = await readRemoteState();
   const result = applyRemoteCommand(current.state, command);
-  await writeRemoteState(result.state, null, new Date(now));
+  const keepName = options.keepController ? current.controllerName : null;
+  const keepAt =
+    options.keepController && current.controllerAt !== null
+      ? new Date(current.controllerAt)
+      : new Date(now);
+  await writeRemoteState(result.state, keepName, keepAt);
   if (result.stage) await setTvStage(result.stage, null);
   return stateView(result.state);
 }

@@ -6,6 +6,7 @@ import { getTvPageViewer } from "@/lib/auth";
 import BoxBars from "@/components/essen/BoxBars";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
+import TvPagePresence from "@/components/tv/TvPagePresence";
 import { Icon } from "@/components/ui/hb";
 import "../../wochenpack.css";
 import "../../essen/essen.css";
@@ -35,7 +36,9 @@ export default async function EssenTvPage() {
     Math.max(1, peopleCount),
   );
   return (
-    <main className="ktv ktv--shelf etv tvframe">
+    <>
+      <TvPagePresence stage="essen" title="Essen" hint="Kiste wählen · mit OK ziehen" />
+      <main className="ktv ktv--shelf etv tvframe">
       <TvFace topic="essen" />
       <header className="ktv__top tvframe__head">
         <span className="ktv__brand"><Icon name="plate" size={32} variant="filled" /> Essen</span>
@@ -93,6 +96,7 @@ export default async function EssenTvPage() {
           ))}
         </div>
       </section>
-    </main>
+      </main>
+    </>
   );
 }

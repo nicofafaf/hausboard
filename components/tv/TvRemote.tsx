@@ -28,6 +28,7 @@ import {
   PAIR_ERROR_TEXT,
   PAIR_PRESENCE_TEXT,
   pairErrorForResponse,
+  pairHintFor,
   type PairErrorKey,
   type TvPairPresence,
 } from "@/lib/tv/pairing";
@@ -83,7 +84,7 @@ type Flash = DpadDirection | "ok" | "back" | null;
 
 /** Wo der TV gerade steht: Bereich, Pause, Aufgabe oder aus. */
 function whereText(stage: string | undefined, focus: string): string {
-  if (stage === "aus") return "TV aus";
+  if (stage === "aus") return "Bildschirm aus";
   if (stage === "pause") return "Pause";
   if (stage === "aufgabe") return "Aufgabe";
   if (stage && isRemoteArea(stage)) return areaLabel(stage);
@@ -95,13 +96,25 @@ function statusText(
   preview: RemotePoll["preview"],
   allowed: boolean,
   paired: boolean,
+  where: string,
 ): string {
-  if (connection === "lost") return "Keine Verbindung – neuer Versuch läuft";
+  if (connection === "lost") return "Keine Verbindung";
   if (!allowed) return "Gäste gesperrt";
   if (!paired) return "Nicht gekoppelt";
-  if (!preview) return "Warte auf den TV";
-  if (!preview.online) return "TV antwortet nicht – neuer Versuch läuft";
-  return "Verbunden";
+  if (!preview || !preview.online) return "TV aus / keine Verbindung";
+  return `TV zeigt ${where}`;
+}
+
+/** Ein Satz, der im verbundenen Zustand sagt, was am Handy zu tun ist. */
+function adviceText(
+  preview: RemotePoll["preview"],
+  screenOn: boolean,
+  paused: boolean,
+): string {
+  if (!preview || !preview.online) return "";
+  if (!screenOn) return "Tippe auf „TV an“, um das Bild zu wecken.";
+  if (paused) return "Tippe auf „Weiter“, um fortzusetzen.";
+  return "Wische über das Bild oder tippe ein Ziel an.";
 }
 
 /** Bildschirm-Symbol für die linke Spalte der TV-Fassung. */
@@ -588,14 +601,15 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   };
 
   const preview = poll.preview;
-  const status = statusText(connection, preview, poll.allowed, poll.paired);
-  const online = connection === "ok" && Boolean(preview?.online);
   const focus = state?.focus ?? "heute";
   const previewArea = preview?.stage && isRemoteArea(preview.stage) ? preview.stage : null;
   const activeArea = previewArea ?? focus;
   const where = whereText(preview?.stage, focus);
+  const status = statusText(connection, preview, poll.allowed, poll.paired, where);
+  const online = connection === "ok" && Boolean(preview?.online);
   const paused = state?.paused ?? preview?.paused ?? false;
   const screenOn = state?.screenOn ?? preview?.screenOn ?? true;
+  const advice = adviceText(preview, screenOn, paused);
   const volume = state?.volume ?? preview?.volume ?? 6;
   const controllerName =
     poll.controllerName && now > 0 ? poll.controllerName : null;
@@ -629,12 +643,21 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
             className={online ? "tvr__status is-on" : "tvr__status"}
             role="status"
             aria-live="polite"
+            data-tv-status
           >
             <span className="tvr__dot" aria-hidden />
             {status}
           </p>
         ) : null}
       </header>
+
+      {showRemote && (advice || connection === "lost") ? (
+        <p className="tvr__advice" data-tv-advice>
+          {connection === "lost" && !advice
+            ? "Prüfe dein Netz. Die Verbindung kommt von selbst zurück."
+            : advice}
+        </p>
+      ) : null}
 
       {!poll.allowed ? (
         <div className="tvr__pairstage">
@@ -748,9 +771,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                       />
                     ))}
                   </div>
-                  <p className="tvr__pairhint">
-                    Der Code steht am Fernseher. Er gilt fünf Minuten.
-                  </p>
+                  <p className="tvr__pairhint">{pairHintFor(presence)}</p>
                 </fieldset>
                 <button type="submit" className="hb-btn hb-btn--primary tvr__pairbtn" disabled={pairBusy}>
                   {pairBusy ? "Koppelt …" : "Koppeln"}

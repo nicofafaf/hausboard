@@ -1,6 +1,7 @@
 import { forbidden, notFound, redirect } from "next/navigation";
 import WeekPackTv from "@/components/wochenpack/WeekPackTv";
 import LiveRefresher from "@/components/ui/LiveRefresher";
+import TvPagePresence from "@/components/tv/TvPagePresence";
 import { prisma } from "@/lib/db";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
@@ -52,6 +53,7 @@ export default async function EssenTvBoxPage({ params }: { params: Promise<{ box
 
   return (
     <>
+      <TvPagePresence stage="essen" title="Wochenpack" hint={found.label} />
       <WeekPackTv
         pack={pack}
         locked={Boolean(pack.lockedAt)}

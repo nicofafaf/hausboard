@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import TvCollection from "@/components/essen/TvCollection";
+import TvPagePresence from "@/components/tv/TvPagePresence";
 import { TV_COLLECTION_PAGE_SIZE, loadCollection } from "@/lib/wochenpack/collection";
 
 export const dynamic = "force-dynamic";
@@ -24,5 +25,10 @@ export default async function CollectionTvPage({
     page,
     pageSize: TV_COLLECTION_PAGE_SIZE,
   });
-  return <TvCollection view={view} />;
+  return (
+    <>
+      <TvPagePresence stage="essen" title="Sammlung" hint="Gerichte aus der Kiste" />
+      <TvCollection view={view} />
+    </>
+  );
 }

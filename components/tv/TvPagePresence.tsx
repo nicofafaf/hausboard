@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { isTvStage, tvStagePath } from "@/lib/tv/buehne";
 
-const REPORT_MS = 2000;
+const REPORT_MS = 1000;
 const SYNC_MS = 400;
 
 /**

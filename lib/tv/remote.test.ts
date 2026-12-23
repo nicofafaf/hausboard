@@ -12,6 +12,7 @@ import {
   TV_REMOTE_DAYS,
   applyRemoteCommand,
   areaLabel,
+  areaStep,
   canControlTv,
   canToggleGuestControl,
   controllerActive,
@@ -312,6 +313,13 @@ describe("Zustandssync mit dem TV", () => {
     expect(tvOnline(NOW + 5000, NOW)).toBe(false);
     expect(tvOnline(null, NOW)).toBe(false);
     expect(tvOnline(new Date(NOW - 1000), NOW)).toBe(true);
+  });
+
+  it("wechselt per Wischen zum Nachbarbereich und läuft an den Enden um", () => {
+    expect(areaStep("heute", "left")).toBe("haushalt");
+    expect(areaStep("haushalt", "right")).toBe("heute");
+    expect(areaStep("heute", "right")).toBe("budget");
+    expect(areaStep("budget", "left")).toBe("heute");
   });
 
   it("zeigt „wer steuert“ nur kurz an", () => {

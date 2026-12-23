@@ -2171,3 +2171,22 @@ body:has(.tvr) {
     font-size: 28px;
   }
 }
+
+/* Runde 30: ein Satz, was zu tun ist, direkt unter dem Kopf. */
+.tvr__advice {
+  width: 100%;
+  max-width: 560px;
+  margin: 8px auto 0;
+  padding: 0 4px;
+  color: var(--ds-muted);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+@media (min-width: 1200px) {
+  .tvr__advice {
+    max-width: 760px;
+    font-size: 18px;
+  }
+}
