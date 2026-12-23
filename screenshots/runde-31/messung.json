@@ -1,0 +1,125 @@
+[
+  {
+    "name": "01-tv-uebersicht-1920x1080",
+    "minFont": 28,
+    "minFontText": "HausBoard",
+    "belowFont": [],
+    "minTarget": null,
+    "belowTarget": [],
+    "overlaps": [],
+    "outside": [],
+    "scrollX": false,
+    "scrollY": false,
+    "bodyBg": "rgb(11, 13, 16)",
+    "docSize": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "name": "02-tv-koppeln-1920x1080",
+    "minFont": 28,
+    "minFontText": "HausBoard",
+    "belowFont": [],
+    "minTarget": null,
+    "belowTarget": [],
+    "overlaps": [],
+    "outside": [],
+    "scrollX": false,
+    "scrollY": false,
+    "bodyBg": "rgb(11, 13, 16)",
+    "docSize": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "name": "03-tv-haus-3d-1920x1080",
+    "minFont": 28,
+    "minFontText": "HausBoard",
+    "belowFont": [],
+    "minTarget": null,
+    "belowTarget": [],
+    "overlaps": [],
+    "outside": [],
+    "scrollX": false,
+    "scrollY": false,
+    "bodyBg": "rgb(11, 13, 16)",
+    "docSize": [
+      1920,
+      1080
+    ]
+  },
+  {
+    "name": "04-handy-fernbedienung-390x844",
+    "minFont": 14,
+    "minFontText": "Nico · Handy",
+    "belowFont": [],
+    "minTarget": {
+      "label": "Übersicht",
+      "w": 171,
+      "h": 54
+    },
+    "belowTarget": [],
+    "overlaps": [],
+    "outside": [],
+    "scrollX": false,
+    "scrollY": false,
+    "bodyBg": "rgb(11, 13, 16)",
+    "docSize": [
+      390,
+      844
+    ]
+  },
+  {
+    "name": "05-tv-uebersicht-1280x720",
+    "minFont": 28,
+    "minFontText": "HausBoard",
+    "belowFont": [],
+    "minTarget": null,
+    "belowTarget": [],
+    "overlaps": [],
+    "outside": [],
+    "scrollX": false,
+    "scrollY": false,
+    "bodyBg": "rgb(11, 13, 16)",
+    "docSize": [
+      1280,
+      720
+    ]
+  },
+  {
+    "name": "06-tv-koppeln-1280x720",
+    "minFont": 28,
+    "minFontText": "HausBoard",
+    "belowFont": [],
+    "minTarget": null,
+    "belowTarget": [],
+    "overlaps": [],
+    "outside": [],
+    "scrollX": false,
+    "scrollY": false,
+    "bodyBg": "rgb(11, 13, 16)",
+    "docSize": [
+      1280,
+      720
+    ]
+  },
+  {
+    "name": "07-tv-haus-3d-1280x720",
+    "minFont": 28,
+    "minFontText": "HausBoard",
+    "belowFont": [],
+    "minTarget": null,
+    "belowTarget": [],
+    "overlaps": [],
+    "outside": [],
+    "scrollX": false,
+    "scrollY": false,
+    "bodyBg": "rgb(11, 13, 16)",
+    "docSize": [
+      1280,
+      720
+    ]
+  }
+]

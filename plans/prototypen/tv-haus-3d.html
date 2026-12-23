@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TV · Haus in 3D · HausBoard Leitbild</title>
+    <link rel="stylesheet" href="leitbild.css" />
+  </head>
+  <body>
+    <main class="tv" aria-label="Haus in drei Dimensionen">
+      <header class="tvhead">
+        <p class="brand"><span class="diamond" aria-hidden="true"></span> HausBoard <small>· Haus · 3D</small></p>
+        <div class="tvhead__right">
+          <p class="tvhead__date">Mittwoch, 23. Dezember</p>
+          <p class="clock">21:02</p>
+        </div>
+      </header>
+
+      <section class="h-main">
+        <div class="card card--lit h-stage">
+          <svg class="h-geo" id="geo" viewBox="0 0 940 740" role="img" aria-label="Haus als Schnittmodell mit vier Ebenen. Warm beleuchtet sind die Küche im Erdgeschoss und das Bad Selina und Nico im ersten Obergeschoss."></svg>
+          <div class="h-legend">
+            <span class="h-legend__item"><span class="h-legend__swatch" aria-hidden="true"></span> Offene Aufgabe</span>
+            <span class="h-legend__item"><span class="h-legend__swatch h-legend__swatch--off" aria-hidden="true"></span> Alles erledigt</span>
+          </div>
+        </div>
+
+        <aside class="card h-side">
+          <div class="h-side__head">
+            <p class="eyebrow eyebrow--brass">Vier Ebenen</p>
+            <h1 class="h-side__title">Das Haus auf einen Blick.</h1>
+          </div>
+
+          <ul class="h-rooms">
+            <li class="h-room">
+              <span class="h-room__dot" aria-hidden="true"></span>
+              <div class="h-room__body">
+                <p class="h-room__title">Arbeitsflächen abwischen, Spüle sauber hinterlassen</p>
+                <p class="h-room__meta">Küche · Nico · EG</p>
+              </div>
+            </li>
+            <li class="h-room">
+              <span class="h-room__dot" aria-hidden="true"></span>
+              <div class="h-room__body">
+                <p class="h-room__title">Kissen aufschütteln, Decken falten, Rumliegendes wegräumen</p>
+                <p class="h-room__meta">Wohnzimmer · Selina · EG</p>
+              </div>
+            </li>
+            <li class="h-room">
+              <span class="h-room__dot" aria-hidden="true"></span>
+              <div class="h-room__body">
+                <p class="h-room__title">Schuhe und Jacken ordentlich, grober Schmutz weg</p>
+                <p class="h-room__meta">Flur · Lukas · EG</p>
+              </div>
+            </li>
+            <li class="h-room">
+              <span class="h-room__dot" aria-hidden="true"></span>
+              <div class="h-room__body">
+                <p class="h-room__title">Lüften, aufräumen, Waschbecken kurz auswischen</p>
+                <p class="h-room__meta">Bad Selina &amp; Nico · 1. OG</p>
+              </div>
+            </li>
+          </ul>
+
+          <div class="h-side__foot">
+            <span>18 Räume · 4 offen</span>
+            <span class="tvstatus"><span class="tvstatus__dot" aria-hidden="true"></span> TV läuft</span>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="tvfoot">
+        <div class="keys" aria-label="Farbtasten der Fernbedienung">
+          <span class="keys__lead">Farbtasten:</span>
+          <span class="keys__list">
+            <span class="key"><span class="key__dot" aria-hidden="true"></span> Heute</span>
+            <span class="key"><span class="key__dot" aria-hidden="true"></span> Haushalt</span>
+            <span class="key"><span class="key__dot" aria-hidden="true"></span> Müll</span>
+            <span class="key"><span class="key__dot" aria-hidden="true"></span> Essen</span>
+          </span>
+        </div>
+        <p class="tvstatus"><span class="tvstatus__dot" aria-hidden="true"></span> TV gekoppelt · 2 Handys</p>
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        const svg = document.getElementById("geo");
+        const NS = "http://www.w3.org/2000/svg";
+        const U = 74;
+        const KU = U * Math.cos(Math.PI / 6);
+        const KV = U * 0.5;
+        const dx = 7;
+        const dy = 3.6;
+        const thick = 0.45;
+        const step = 1.35;
+        const topZ = 3 * step + thick;
+        const viewW = 940;
+        const viewH = 740;
+        const ox = (viewW - (dx + dy) * KU) / 2 + dy * KU + 8;
+        const oy = (viewH - ((dx + dy) * KV + topZ * U)) / 2 + topZ * U;
+        const P = (x, y, z) => [ox + (x - y) * KU, oy + (x + y) * KV - z * U];
+        const pts = (arr) => arr.map((p) => p.join(",")).join(" ");
+        const el = (tag, attrs) => {
+          const n = document.createElementNS(NS, tag);
+          for (const k in attrs) if (attrs[k] !== undefined) n.setAttribute(k, attrs[k]);
+          return n;
+        };
+
+        // Jede Ebene zeigt ihren Hauptraum auf der sichtbaren vorderen Hälfte.
+        const floors = [
+          { name: "UG", lit: false, right: "Waschküche", left: "Hobbyraum" },
+          { name: "EG", lit: true, right: "Küche", left: "Wohnzimmer" },
+          { name: "1. OG", lit: true, right: "Bad S & N", left: "Schlafzimmer" },
+          { name: "2. OG", lit: false, right: "Ankleideraum", left: "Zimmer Lukas" },
+        ];
+
+        const defs = el("defs", {});
+        defs.innerHTML = `
+          <linearGradient id="slabTop" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#1b2129"/><stop offset="0.55" stop-color="#141920"/><stop offset="1" stop-color="#111419"/>
+          </linearGradient>
+          <linearGradient id="slabRight" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#12161c"/><stop offset="1" stop-color="#0b0e12"/>
+          </linearGradient>
+          <linearGradient id="slabLeft" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0d1015"/><stop offset="1" stop-color="#090b0e"/>
+          </linearGradient>
+          <linearGradient id="roomLit" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e2b950" stop-opacity="0.5"/>
+            <stop offset="0.55" stop-color="#c9a227" stop-opacity="0.22"/>
+            <stop offset="1" stop-color="#c9a227" stop-opacity="0.08"/>
+          </linearGradient>
+          <linearGradient id="roomOff" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f2efe9" stop-opacity="0.075"/>
+            <stop offset="1" stop-color="#f2efe9" stop-opacity="0.025"/>
+          </linearGradient>
+          <linearGradient id="winLit" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f2efe9" stop-opacity="0.96"/>
+            <stop offset="0.45" stop-color="#e2b950" stop-opacity="0.94"/>
+            <stop offset="1" stop-color="#c9a227" stop-opacity="0.82"/>
+          </linearGradient>
+          <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="12"/>
+          </filter>
+          <filter id="glowSoft" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="26"/>
+          </filter>
+          <filter id="ground" x="-30%" y="-80%" width="160%" height="260%">
+            <feGaussianBlur stdDeviation="16"/>
+          </filter>
+        `;
+        svg.appendChild(defs);
+
+        // Bodenschatten und warmer Schein hinter dem Haus
+        svg.appendChild(
+          el("ellipse", {
+            cx: ox + ((dx - dy) / 2) * KU,
+            cy: oy + ((dx + dy) / 2) * KV + 26,
+            rx: 300,
+            ry: 48,
+            fill: "#000",
+            opacity: "0.74",
+            filter: "url(#ground)",
+          })
+        );
+        svg.appendChild(
+          el("ellipse", {
+            cx: ox + ((dx - dy) / 2) * KU - 24,
+            cy: oy + ((dx + dy) / 2) * KV - 1.4 * U,
+            rx: 300,
+            ry: 140,
+            fill: "#c9a227",
+            opacity: "0.11",
+            filter: "url(#glowSoft)",
+          })
+        );
+
+        floors.forEach((floor, f) => {
+          const z0 = f * step;
+          const z1 = z0 + thick;
+          const g = el("g", {});
+
+          // Seitenflächen (vorn rechts und vorn links)
+          const B = P(dx, 0, z1), C = P(dx, dy, z1), D = P(0, dy, z1);
+          const Bb = P(dx, 0, z0), Cb = P(dx, dy, z0), Db = P(0, dy, z0);
+          g.appendChild(el("polygon", { points: pts([B, C, Cb, Bb]), fill: "url(#slabRight)", stroke: "rgba(242,239,233,0.07)", "stroke-width": "1" }));
+          g.appendChild(el("polygon", { points: pts([C, D, Db, Cb]), fill: "url(#slabLeft)", stroke: "rgba(242,239,233,0.05)", "stroke-width": "1" }));
+
+          // Deckfläche
+          const A = P(0, 0, z1);
+          g.appendChild(el("polygon", { points: pts([A, B, C, D]), fill: "url(#slabTop)", stroke: "rgba(242,239,233,0.14)", "stroke-width": "1.2" }));
+
+          // Warme Fenster in den sichtbaren Seitenflächen
+          const windowsRight = [[0.7, 1.15], [2.1, 2.55]];
+          windowsRight.forEach(([wy0, wy1], i) => {
+            const lit = floor.lit && i === 1;
+            const w0 = P(dx + 0.012, wy0, z0 + 0.1), w1 = P(dx + 0.012, wy1, z0 + 0.1);
+            const w2 = P(dx + 0.012, wy1, z0 + 0.37), w3 = P(dx + 0.012, wy0, z0 + 0.37);
+            g.appendChild(
+              el("polygon", {
+                points: pts([w0, w1, w2, w3]),
+                fill: lit ? "url(#winLit)" : "rgba(242,239,233,0.07)",
+                filter: lit ? "url(#glow)" : undefined,
+              })
+            );
+            g.appendChild(
+              el("polygon", {
+                points: pts([w0, w1, w2, w3]),
+                fill: lit ? "url(#winLit)" : "rgba(242,239,233,0.07)",
+                stroke: "rgba(11,13,16,0.55)",
+                "stroke-width": "1",
+              })
+            );
+          });
+          const litFront = floor.lit;
+          const wx0 = 4.55, wx1 = 5.75;
+          const f0 = P(wx0, dy + 0.012, z0 + 0.1), f1 = P(wx1, dy + 0.012, z0 + 0.1);
+          const f2 = P(wx1, dy + 0.012, z0 + 0.37), f3 = P(wx0, dy + 0.012, z0 + 0.37);
+          g.appendChild(
+            el("polygon", {
+              points: pts([f0, f1, f2, f3]),
+              fill: litFront ? "url(#winLit)" : "rgba(242,239,233,0.06)",
+              filter: litFront ? "url(#glow)" : undefined,
+            })
+          );
+          g.appendChild(
+            el("polygon", {
+              points: pts([f0, f1, f2, f3]),
+              fill: litFront ? "url(#winLit)" : "rgba(242,239,233,0.06)",
+              stroke: "rgba(11,13,16,0.55)",
+              "stroke-width": "1",
+            })
+          );
+
+          // Räume: links (meist verdeckt) und rechts (sichtbar)
+          const rooms = [
+            { x0: 0.3, y0: 0.3, x1: 3.1, y1: dy - 0.3, label: floor.left, lit: false, draw: f === 3 },
+            { x0: 3.45, y0: 0.3, x1: dx - 0.28, y1: dy - 0.3, label: floor.right, lit: floor.lit, draw: true },
+          ];
+          rooms.forEach((room) => {
+            if (!room.draw) return;
+            const c = [P(room.x0, room.y0, z1), P(room.x1, room.y0, z1), P(room.x1, room.y1, z1), P(room.x0, room.y1, z1)];
+            if (room.lit) {
+              g.appendChild(el("polygon", { points: pts(c), fill: "#c9a227", opacity: "0.55", filter: "url(#glow)" }));
+            }
+            g.appendChild(
+              el("polygon", {
+                points: pts(c),
+                fill: room.lit ? "url(#roomLit)" : "url(#roomOff)",
+                stroke: room.lit ? "rgba(201,162,39,0.92)" : "rgba(242,239,233,0.13)",
+                "stroke-width": room.lit ? "1.8" : "1",
+              })
+            );
+            // Nur die oberste Ebene ist frei sichtbar; darunter leuchten die Flächen,
+            // die Namen stehen in der Liste rechts.
+            if (f !== 3) return;
+            const center = P((room.x0 + room.x1) / 2, (room.y0 + room.y1) / 2, z1);
+            const t = el("text", {
+              x: center[0],
+              y: center[1] + 15,
+              "text-anchor": "middle",
+              "font-family": "Inter, sans-serif",
+              "font-size": "44",
+              "font-weight": room.lit ? "600" : "400",
+              fill: room.lit ? "#f2efe9" : "rgba(154,163,173,0.82)",
+            });
+            t.textContent = room.label;
+            g.appendChild(t);
+          });
+
+          // Ebenen-Beschriftung rechts mit feiner Messinglinie
+          const edge = P(dx, 0, z1);
+          const ly = edge[1] - thick * U * 0.5;
+          g.appendChild(el("line", { x1: edge[0] + 18, y1: ly, x2: edge[0] + 40, y2: ly, stroke: "rgba(201,162,39,0.62)", "stroke-width": "1.5" }));
+          const fl = el("text", {
+            x: edge[0] + 50,
+            y: ly + 15,
+            "font-family": "Inter, sans-serif",
+            "font-size": "44",
+            "font-weight": "600",
+            "letter-spacing": "0.06em",
+            fill: floor.lit ? "#f2efe9" : "#9aa3ad",
+          });
+          fl.textContent = floor.name;
+          g.appendChild(fl);
+
+          svg.appendChild(g);
+        });
+      })();
+    </script>
+  </body>
+</html>

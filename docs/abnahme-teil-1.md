@@ -352,3 +352,16 @@ Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`. Kein Deploy, kein SSH.
 | `npm test` | 257 Testdateien, 1758 Tests grün | `tmp/r29-test.log` |
 
 Screenshots: `screenshots/runde-29/` (TV 1920×1080 und 1280×720, Handy 390×844, alle Zustände) sowie `00-vorher-nachher.png`/`.md` (Foto-Befund hellblau/neongelb gegen neues Bild); die Bilder wurden angesehen. **Offen:** kein Deploy/SSH (Merge durch den Nutzer), Prüfung an echtem Sony/Handy; die normale TV-Übersicht meldet sich (wie bisher) nicht an die Fernbedienung.
+
+## Runde 31 – Design-Grundsanierung: Plan und Leitbilder
+
+Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`, Basis `d51677a`. Kein Produktivcode umgebaut, kein Deploy, kein SSH.
+
+**Neu:** Plan `plans/design-sanierung.md` (Bestandsaufnahme mit Zahlen, Art Direction, Wellen 0–7 mit Abnahmekriterien), vier HTML/CSS-Leitbilder in `plans/prototypen/` (TV-Übersicht, TV-Koppeln, TV-Haus 3D, Handy-Fernbedienung; echte Daten aus `data/tasks.json`, Wochenpack und `data/abfall-neckarsulm.json`, Schrift Inter/Inter Tight OFL), Screenshots in `screenshots/runde-31/` (1920 × 1080, 1280 × 720, 390 × 844) mit Rohmessung `messung.json`. Befund: 83 CSS-Dateien, 66.269 Zeilen, 4.661 Farb-Literale, 3.506 `var()`, 477 Verläufe, 7 `backdrop-filter`, 66 `fixed`, 159 `z-index`, 243 `!important`; 0 fremde Hex-Werte, 40 alte Blau-/Türkis-/Neon-rgb in 8 Dateien (breit 79 in 12). Belegte Überlagerungen: `TvFace`-Wasserzeichen auf allen TV-Bühnen, feste `.tvkeys`-Leiste über dem Inhalt von `/tv/koppeln` („Nur im TV-Modus“), doppelte feste Leisten auf `/tv/buehne`, 90 `!important` in `tv-wave-i.css`. Prototyp-Messung: alle 7 Läufe 0 Überlappungen, 0 Elemente außerhalb, kein Scrollen; TV kleinste Schrift 28 px, Handy kleinste Ziele 54 px hoch, kleinste Schrift 14 px.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `tmp/pw/runde31.mjs` (Playwright, Chromium 159) | **bestanden:** 4 Leitbilder bei 1920 × 1080 / 390 × 844 plus 3 TV bei 1280 × 720; 0 Textüberlappungen, 0 Elemente außerhalb, kein Scrollen; TV minText 28 px, Handy minText 14 px, minZiel 171 × 54 px; Grund `rgb(11, 13, 16)` | `screenshots/runde-31/messung.json` |
+| Farb-/CSS-Zählung (Python-Scan über `app/`, `components/`) | 83 CSS, 66.269 Zeilen, 4.661 Literale, 3.506 `var()`, 477 Verläufe, 7 Glas, 66 `fixed`, 159 `z-index`, 243 `!important`; 0 fremde Hex-Werte; 40 alte Blau-/Neon-rgb in 8 Dateien | in `plans/design-sanierung.md` Abschnitt 1 |
+
+**Offen:** Wellen 1–7 sind noch nicht gebaut (Empfehlung: Welle 1 TV-Rahmen + `/tv/koppeln` zuerst). Klärung am echten Sony steht aus: der am TV gesehene blaue/neon-gelbe Look ist am Stand `d51677a` und in der live geladenen CSS nicht nachweisbar (0 alte Blau-Hex, live CSS farbgleich) – Welle 0 prüft Build-Version und TV-Browser-Cache. Kein Deploy/SSH; echte Geräteprüfung (Sony aus 3 m, echtes Handy) durch Nico; Runde 30 (Fernbedienungs-Verbindung) bleibt unberührt.

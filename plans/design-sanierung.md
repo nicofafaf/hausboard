@@ -1,0 +1,349 @@
+# Runde 31 – Design-Grundsanierung: Plan und Leitbilder
+
+Datum 23.12.2026 · Branch `freebuff/stand-2026-12-22` · Basis `d51677a` (Runde 29) · kein Deploy, kein SSH.
+Kein Produktivcode umgebaut. Neu sind nur dieser Plan, `plans/prototypen/` und `screenshots/runde-31/`.
+
+## 0. Ehrlicher Befund zuerst
+
+Nico hat am Sony-TV Dunkelblau, Knallgelb und ein riesiges Funk-Symbol auf `/tv/koppeln` gesehen.
+Was der Stand `d51677a` **und** die live ausgelieferte CSS von `hausnsu.de` tatsächlich enthalten:
+
+- **0 alte Blau-Hex-Werte.** Alle Hex-Werte in CSS sind aus der Palette (`#0b0d10`, `#12161c`, `#1e252e`, `#c9a227`, `#f2efe9`, `#9aa3ad`, `#7bbf9a`, `#d98c5f`). Auch in TSX/SVG: 0 fremde Hex-Werte.
+- **40 alte Blau-/Türkis-/Neon-rgb-Werte in 8 CSS-Dateien** (breit gezählt inkl. Grün/Türkis und warmem Licht: 79 in 12 Dateien). Sie sitzen fast alle in Spiel-/Welt-/FamilieParty-CSS, nicht auf `/` oder `/tv/koppeln`.
+- Die live geladene CSS (`/_next/static/css/*.css`) ist farbgleich mit dem Repo. Ein dunkelblauer Grund mit knallgelben „Dein Tag“-Knöpfen oder ein Neon-„TV · KOPPELN 21:02“ ist mit diesem Stand **nicht reproduzierbar**. Mögliche Ursachen: älterer Build am TV, TV-Browser-Cache oder ein anderes Geräteprofil. Das wird in Welle 0 am echten Sony geprüft (Build-Kennung und Cache leeren), bevor jemand blind CSS sucht.
+- **Was in jedem Fall stimmt:** Das Design ist „aufgesetzt statt abgelöst“. Die Tokens gibt es, aber darüber liegen weiter alte Schichten:
+  - `TvFace` zeichnet auf **jeder** TV-Bühne ein festes, bis zu 500 px großes Symbol mit `opacity: 0.2` hinter den Inhalt (`z-index: -1`). Auf `/tv/koppeln` ist das das „Funk-Symbol als Wasserzeichen hinter dem Text“.
+  - `.tvkeys` ist eine feste Leiste unten (`position: fixed`, `z-index: 200`). Seiten halten sich mit Padding-Hacks Platz frei; `/tv/koppeln` hat dafür `padding-bottom: clamp(120px, 15vh, 150px)`. Im Zustand „Nur im TV-Modus“ (`Leer`) ragt der Inhalt über diese Reserve und schiebt sich unter die Farbtasten-Zeile.
+  - 66 feste Elemente, 159 `z-index`-Werte, 243 `!important` (davon 90 in `tv-wave-i.css`), 477 Verläufe, 7 `backdrop-filter` (Glas) und 89 Pseudo-Elemente liegen über und neben den Tokens.
+  - 4.661 Farbwerte stehen als Literal im CSS, nur 3.506 `var()`-Aufrufe stehen davor. 40 % der CSS (26.548 Zeilen) wird auf **jeder** Seite geladen.
+
+Kurz: Die Farben sind schon die richtigen. Die **Bauweise** ist der Schrott – und sie erzeugt genau die beschriebenen Überlagerungen.
+
+## 1. Bestandsaufnahme mit Zahlen
+
+### 1.1 Seiten und Zustände
+
+| Art | Anzahl | Zustände je Seite | Summe Zustände |
+| --- | --- | --- | --- |
+| Geprüfte Handy-Seiten (390 × 844) laut `scripts/design-t-check.mjs` | 61 | normal + Laden + Leer + Fehler + Erfolg (`?zustand=…`) | 305 |
+| Geprüfte TV-Bühnen (1280 × 720 / 1920 × 1080) | 19 | normal + Laden + Leer + Fehler + Erfolg | 95 |
+| **Summe geprüfte Flächen** | **80** | 5 | **400** |
+| Weitere Routen mit `page.tsx` (dynamische Detailrouten, `/dev/*`, `/willkommen`, `/spiele/[game]`, `/essen/kisten/[box]`, `/tv/essen/[box]`, `/bereich/*`, `/fernbedienung`) | 26 | dynamisch bzw. Rollen/Login | nicht in der 400er-Zählung |
+| Sonderzustände TV | TV-Gate ungekoppelt (`/tv` mit `TvGate`), TV-Anmeldung, Koppeln ohne Code/abgelaufen/falsch | je 1 eigener Screen | in Runde 29 belegt |
+
+Alle 80 Flächen tragen zusätzlich das globale Paket aus 9 CSS-Dateien (Tabelle 1.3). Jede TV-Fläche trägt zusätzlich `TvFace` (Wasserzeichen), `.tvkeys` (feste Leiste) und `tv-frame`-Overrides.
+
+### 1.2 CSS-Zahlen (Stand `d51677a`, ohne Kommentare gezählt)
+
+| Kennzahl | Gesamt | Davon global auf jeder Seite geladen |
+| --- | --- | --- |
+| CSS-Dateien | 83 | 9 |
+| Zeilen | 66.269 | 26.548 (40 %) |
+| Farb-Literale (Hex + rgb) | 4.661 in 4.118 Deklarationen | 1.635 |
+| davon `var(--…)`-Aufrufe | 3.506 | 1.778 |
+| alte Blau-/Türkis-/Neon-rgb (eng) | 40 in 8 Dateien | 0 (nur Erfolgsgrün/Warmlicht, kein Altblau) |
+| Verläufe (linear/radial/conic) | 477 | 138 |
+| `backdrop-filter` (Glas) | 7 | 5 |
+| `position: fixed` | 66 | 26 |
+| `z-index` | 159 | 60 |
+| `!important` | 243 | 73 |
+| `::before`/`::after` | 89 | – |
+| fremde Hex-Werte (nicht Palette) | 0 | 0 |
+
+**Stellen, die NICHT die Tokens nutzen:** 4.661 Farb-Literale (davon 1.635 immer global) stehen direkt im CSS statt als Token. Zusätzlich 26 Inline-Style-Farben in TSX; die 333 SVG-`fill`/`stroke`-Hex in TSX sind dagegen alle Palettenwerte.
+
+### 1.3 Die schwersten Altlasten (Dateien)
+
+| Datei | Zeilen | Farb-Literale | alte Blau/Neon-rgb | Verläufe | Glas | fixed | `!important` | Urteil |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `app/(shell)/shell.css` | 8.848 | 602 | 0 | 37 | 1 | 5 | 31 | **ablösen** (Start/Home dreifach überschrieben, `min-height:48px !important` global) |
+| `app/familieparty.css` | 7.948 | 658 | 15 | 57 | 1 | 8 | 14 | **ablösen** (Türkis/Navy/Neon-Gelb) |
+| `app/globals.css` | 7.649 | 320 | 0 | 30 | 3 | 8 | 16 | **teilen**: Tailwind-Theme + Tokens behalten, Rest löschen |
+| `components/kisten/kisten.css` | 2.475 | 158 | 4 | 46 | 0 | 1 | 3 | **ablösen** (Neon-Gelb `rgba(230,197,90,…)`) |
+| `app/packs/packs.css` | 2.305 | 225 | 0 | 62 | 0 | 1 | 8 | **ablösen** (62 Verläufe) |
+| `app/haus/haus.css` | 2.296 | 210 | 0 | 8 | 0 | 3 | 0 | **ablösen** |
+| `app/wochenpack.css` | 2.166 | 234 | 0 | 43 | 0 | 1 | 3 | **ablösen** |
+| `app/tv/tv-wave-i.css` | 1.516 | 15 | 0 | 1 | 0 | 2 | **90** | **ersetzen** durch `tv-frame.css` (Wasserzeichen raus, keine `!important`-Kaskade) |
+| `app/spiele/welt/welt.css` | 1.094 | 59 | 8 | 7 | 0 | 1 | 0 | **ablösen** (Violett `rgba(27,17,64,…)`) |
+| `components/familieparty/schleuse/SchleuseStage.module.css` | 791 | 171 | 6 | 57 | 1 | 0 | 0 | **ablösen** (Türkis/Mint) |
+| `app/fundament.css` | 396 | 27 | 0 | 9 | 0 | 1 | 4 | **auflösen** in Basisschicht + Tokens |
+| `app/tv/tv-welle-f.css` | 193 | 0 | 0 | 0 | 0 | 1 | 0 | **auflösen** in `tv-frame.css` |
+| `app/tv/tv-hb.css` | 648 | 8 | 0 | 0 | 0 | 0 | 15 | **auflösen** in `tv-frame.css` |
+| `components/tv/TvFace.tsx` | – | – | – | – | – | – | – | **Wasserzeichen entfernen** (Symbol nur noch als kleines Kopf-Icon) |
+| `components/tv/TvColorKeys.tsx` | – | – | – | – | – | – | – | **in den Rahmen einbauen** (Fußzeile im Grid statt `fixed`) |
+
+Weitere alte Werte in: `components/familieparty/stage/FamiliePartyStage.module.css` (3), `components/welt/wo-liegt-was.css` (2), `components/welt/woliegtwas-room.css` (1), `app/mein-verlauf/mein-verlauf.css` (1).
+
+### 1.4 Wo sich etwas überlagert
+
+| Stelle | Überlagerung | Ursache | Lösung im Zielbild |
+| --- | --- | --- | --- |
+| Alle TV-Bühnen | Großes Symbol (bis 500 px) hinter Texten | `.tvface__icon` fest, `opacity: 0.2`, `z-index: -1` | Wasserzeichen streichen; Symbol nur als 40-px-Kopf-Icon |
+| `/tv/koppeln` (Leer-Zustand „Nur im TV-Modus“) | `.tvk__pairstate` schiebt sich unter die Farbtasten-Zeile | `.tvkeys` fest (z-index 200) + feste 6-Zeilen-Bühne + nur Padding-Reserve | Farbtasten als eigene Grid-Zeile im gemeinsamen Rahmen; Inhalt scrollt nie, Zeile reserviert |
+| `/tv` Bühne/Dock | Dock und Farbtasten liegen als zwei feste Leisten übereinander | `body:has(.tvb) .tvkeys { bottom: 166px }` + festes Dock | ein Fußbereich im Rahmen: Farbtasten-Zeile, darunter (nur wo nötig) Dock; kein `fixed` |
+| `/tv/uebersicht`, `/tv/essen`, `/tv/budget` … | Ältere `!important`-Overrides (90 in `tv-wave-i.css`) schlagen Seiten-CSS | Kaskade per `!important` statt einer Rahmen-CSS | ein Rahmen `tv-frame.css` ohne `!important`; Seiten liefern nur Inhalts-CSS |
+| Handy-Start `/` | `.home` wurde dreifach definiert (Welle HH, Haustelefon, Welle D) | `shell.css` 8.848 Zeilen, letzte Regel gewinnt | eine `home.css` aus Tokens, ~300 Zeilen |
+| Globale Overlays | `backdrop-filter` (Glas) auf Topbar/Install/Menüs | alte Glas-Schicht | deckende Fläche `#0b0d10`/`#12161c`, keine Weichzeichnung |
+| TV-Fußzeile | Farbtasten-Zeile 28 px + 56 px Ziele braucht ~72 px; Seiten reservieren mal 104, mal 150 px | uneinheitliche Rahmenhöhe | Rahmen definiert `--tv-foot: 88px` fest, alle Bühnen teilen ihn |
+
+### 1.5 Was bleibt, was rausfliegt
+
+**Bleibt (Quelle der Wahrheit):**
+- `app/design/tokens.ts` + `app/design/tokens.css` (Farben, Typo, Abstände, Radien, Licht, Bewegung).
+- `app/design-system.css` als schmale Basisschicht (Fokus, Knöpfe, Karte, Chip); wird von Alt-Overrides befreit.
+- `components/ui/hb/*` (Bausteine, `hb.css`, 40 eigene Symbole in `Icon.tsx`) – Karten/Knöpfe/Leisten bleiben.
+- Eigene Assets: `public/brand/*`, `public/kulissen/*`, `public/icons/*`; Schrift Inter/Inter Tight (OFL, bereits über `next/font`).
+- Inhalte, Logik, Datenflüsse: **nichts** an Funktion, API, Datenbank oder Fernbedienung (Runde 30 bleibt unberührt).
+
+**Fliegt raus (nach Wellen, nichts vorher löschen):**
+- `app/fundament.css` (in Basisschicht + Tokens aufgelöst).
+- `app/globals.css` Altteil (nur Tailwind-Theme + Basis bleibt).
+- `app/(shell)/shell.css` Altteil (in `base.css`, `home.css`, `stage.css` aufgelöst).
+- `app/familieparty.css` (in `spiele/familieparty.css` + Tokens neu geschrieben).
+- `app/tv/tv-wave-i.css`, `app/tv/tv-welle-f.css`, `app/tv/tv-hb.css` → **eine** `app/tv/tv-frame.css`.
+- Doppelte/überholte Schichten: `app/essen/essen-welle-e.css`, `app/essen/essen-budget-fix.css`, `components/tv/sonntag-tv.css` (in Seiten-CSS aufgehen), `components/tv/TvFace.tsx` Hintergrundsymbol, `TvColorKeys.tsx` als feste Leiste.
+- Alle 477 Verläufe außer den zwei erlaubten Lichtscheinen (Bühne, Handy-Kopf) und allen `backdrop-filter`.
+- Alle 40 alten Blau-/Türkis-/Neon-Werte.
+
+### 1.6 Seitenstand je Route (Mittelwerte inkl. globalem Paket)
+
+Spalten: eigene CSS-Dateien (nicht global) · Farb-Literale inkl. global · Nicht-Palette-rgb (breit, inkl. Erfolgsgrün; Altblau nur wo > 43). Jede Route hat 5 Zustände. Alle Werte aus `tmp/r31-routen.json` (Skript im Anhang); dynamische Routen und über Komponenten importierte CSS sind der kleinsten passenden Route zugeordnet.
+
+| Route | Eigene CSS | Farb-Literale | Nicht-Palette-rgb |
+| --- | --- | --- | --- |
+| `/` | entry.css | 1649 | 43 |
+| `/heute` | — | 1635 | 43 |
+| `/meine` | — | 1635 | 43 |
+| `/tage` | tage.css | 1657 | 43 |
+| `/woche` | wochenpack.css | 1869 | 43 |
+| `/woche/pack` | — | 1635 | 43 |
+| `/woche/zug` | — | 1635 | 43 |
+| `/einkauf` | — | 1635 | 43 |
+| `/muell` | — | 1635 | 43 |
+| `/verlauf` | verlauf.css | 1669 | 43 |
+| `/mein-verlauf` | mein-verlauf.css | 1650 | 45 |
+| `/chronik` | chronik.css, essen.css, wochenpack.css | 1989 | 43 |
+| `/kalender` | kalender.css | 1638 | 43 |
+| `/figur` | figur.css | 1660 | 43 |
+| `/einstellungen` | einstellungen.css, codechange.css | 1675 | 43 |
+| `/verwaltung` | codechange.css | 1645 | 43 |
+| `/verwalten` | verwalten.css | 1688 | 43 |
+| `/personen` | — | 1635 | 43 |
+| `/mehr` | mehr.css | 1644 | 43 |
+| `/gast-info` | — | 1635 | 43 |
+| `/zuruecksetzen` | zuruecksetzen.css | 1645 | 43 |
+| `/bestaetigen` | — | 1635 | 43 |
+| `/rueckblick` | — | 1635 | 43 |
+| `/papierkorb` | papierkorb.css | 1639 | 43 |
+| `/haus` | haus.css, entry.css | 1859 | 43 |
+| `/haus/3d` | haus3d.css | 1731 | 43 |
+| `/haus/wohnzimmer` | (Weiterleitung) | 0 | 0 |
+| `/bereich/charaktere` | — | 1635 | 43 |
+| `/bereich/einkauf` | — | 1635 | 43 |
+| `/bereich/einstellungen` | — | 1635 | 43 |
+| `/bereich/haushalt` | — | 1635 | 43 |
+| `/bereich/muell` | — | 1635 | 43 |
+| `/bereich/spiele` | — | 1635 | 43 |
+| `/bereich/spiele/einzelspiel` | — | 1635 | 43 |
+| `/bereich/verwaltung` | — | 1635 | 43 |
+| `/bereich/pflegen` | — | 1635 | 43 |
+| `/spiele` | — | 1635 | 43 |
+| `/spiele/solo` | — | 1635 | 43 |
+| `/spiele/beitreten` | — | 1635 | 43 |
+| `/spiele/welt` | welt.css | 1694 | 51 |
+| `/spiele/welt/beitreten` | welt.css | 1694 | 51 |
+| `/weltkarte` | — | 1635 | 43 |
+| `/wo-liegt-was` | — | 1635 | 43 |
+| `/familieparty` | — | 1635 | 43 |
+| `/abend` | abend.css | 1663 | 43 |
+| `/tag` | tag.css | 1696 | 43 |
+| `/sonntag` | sonntag.css | 1694 | 43 |
+| `/pflegen` | — | 1635 | 43 |
+| `/essen` | essen-welle-e.css, essen.css, budget.css | 1807 | 43 |
+| `/essen/kisten` | essen-welle-e.css, essen.css, budget.css | 1807 | 43 |
+| `/essen/kisten/alltag` | (dynamisch) | 0 | 0 |
+| `/essen/budget` | essen-budget-fix.css, essen-welle-e.css, essen.css, budget.css | 1807 | 43 |
+| `/essen/duell` | duell.css, essen-welle-e.css, essen.css, budget.css | 1856 | 43 |
+| `/essen/einkauf` | essen-welle-e.css, essen.css, budget.css | 1807 | 43 |
+| `/essen/rueckblick` | essen-budget-fix.css, essen-welle-e.css, essen.css, budget.css | 1807 | 43 |
+| `/essen/sammlung` | essen-welle-e.css, essen.css, kochbuch.css, budget.css, dishsheet.css | 1899 | 43 |
+| `/packs` | packs.css, dishsheet.css | 1883 | 43 |
+| `/packs/sammlung` | packs.css, dishsheet.css | 1883 | 43 |
+| `/packs/tv` | packs.css, dishsheet.css | 1883 | 43 |
+| `/fernbedienung` | fernbedienung.css | 1653 | 43 |
+| `/dev/styleguide` | styleguide.css | 1636 | 43 |
+| `/tv` | tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1702 | 43 |
+| `/tv/buehne` | buehne.css, haus3d-tv.css, tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1830 | 43 |
+| `/tv/uebersicht` | tv-hb.css, tv-wave-i.css, tv-welle-f.css, uebersicht.css | 1716 | 43 |
+| `/tv/haus` | buehne.css, tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1790 | 43 |
+| `/tv/essen` | essen.css, essen-tv.css, tv-hb.css, tv-wave-i.css, tv-welle-f.css, wochenpack.css | 2053 | 43 |
+| `/tv/essen/alltag` | (dynamisch) | 0 | 0 |
+| `/tv/essen/duell` | duell.css, essen.css, essen-tv.css, tv-hb.css, tv-wave-i.css, tv-welle-f.css, wochenpack.css | 2102 | 43 |
+| `/tv/essen/sammlung` | tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1702 | 43 |
+| `/tv/zug` | tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1702 | 43 |
+| `/tv/kisten` | tv-hb.css, tv-wave-i.css, tv-welle-f.css, wochenpack.css, kisten.css | 2094 | 47 |
+| `/tv/chronik` | chronik-tv.css, tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1727 | 43 |
+| `/tv/budget` | budget-tv.css, tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1730 | 43 |
+| `/tv/muell` | tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1702 | 43 |
+| `/tv/sonntag` | tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1702 | 43 |
+| `/tv/koppeln` | koppeln-tv.css, tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1737 | 43 |
+| `/tv/erinnerung` | tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1702 | 43 |
+| `/tv/rueckblick` | tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1702 | 43 |
+| `/tv/familieparty` | familieparty-tv.css, tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1711 | 43 |
+| `/tv/pack` | tv-hb.css, tv-wave-i.css, tv-welle-f.css | 1702 | 43 |
+
+Hinzu kommen pro Route die Schichten aus 1.4: auf allen TV-Routen Wasserzeichen + feste Farbtasten-Leiste + `!important`-Kaskade; auf allen Handy-Routen die dreifach überschriebene `.home`-Schicht, Glas-Topbar, 138 globale Verläufe.
+
+## 2. Art Direction
+
+**Leitsatz:** Wohnzimmer-Display, das man aus 3 m ansieht, plus Handy als ruhiger Begleiter. Warmes Licht auf schwarzem Grund, Messing nur als Akzent. Kein Blau, kein Neon, kein Glas, keine Emojis, kein Wasserzeichen hinter Text.
+
+**Farben (fest, unverändert):** Grund `#0b0d10`, erhöhte Fläche `#12161c`, Kante `#1e252e`, Messing `#c9a227`, warmes Licht `#f2efe9`, Sekundär `#9aa3ad`. Funktion nur bei Bedarf: Erfolg `#7bbf9a`, Warnung `#d98c5f`.
+
+**Typo-Skala**
+- TV: Uhr 52 px, Titel 44–56 px, Inhalt 30–34 px, kleinste Stufe 28 px. Nie darunter. Inter Tight für Titel, Uhr und Zahlen; Inter für Text und Labels.
+- Handy: Titel 28 px, Karte 18–26 px, Text 16 px, Nebentext 14 px. Nie darunter.
+- Mikro-Label: Großbuchstaben, 0,14–0,18 em Laufweite, Sekundärgrau. Nur eine kurze Zeile pro Karte.
+- Zahlen: tabellarisch, Inter Tight, Messing nur wenn die Zahl eine Belohnung oder offene Menge ist.
+
+**Flächen und Tiefe**
+- Zwei Ebenen: Grund `#0b0d10` und Karte `#12161c` mit leicht hellerem oberen Rand (`inset 0 1px 0 rgba(242,239,233,.06)`).
+- Tiefe kommt aus Schatten nach unten (weich, fast schwarz) und einem Lichtschein oben links auf der Karte – nicht aus Rahmen, nicht aus Glas.
+- Ecken: Karten 24–28 px, Knöpfe und Chips rund oder 16–18 px. Keine Doppelrahmen.
+- Ein warmer Lichtschein pro Bildschirm (Bühne oder Kopf), nie hinter Text.
+
+**Messing-Dosierung**
+- Höchstens drei messingfarbene Stellen pro Bildschirm: eine klare Aktion (OK, Code), die aktive/überfällige Stelle, eine dünne Linie (Eyebrow-Strich, aktive Task-Marke).
+- Messing ist nie Flächenfarbe für ganze Kartenhintergründe, nie Textfarbe für Fließtext, nie Neon.
+- Status läuft über Symbol + Text + Form, nie über Farbe allein.
+
+**Bewegung**
+- Drei Zeiten: 120 ms für Fokus/Hover, 240 ms für Karte/Dialog, 380 ms für Bühnen- und Seitenwechsel. Zahlen rollen in 500 ms.
+- Einblenden von unten (10 px) mit Auslauf-Kurve, gestaffelt 80 ms. Kein Springen, kein Pulsieren außer einem langsamen Atem-Punkt (4,8 s) für „TV läuft/gekoppelt“.
+- `prefers-reduced-motion: reduce`: alles steht still.
+
+**TV-Gefühl**
+- Ruhe und große Zeilen. Höchstens zwei Hauptblöcke nebeneinander, 48 px Sicherheitsrand, feste Kopf- und Fußzeile im Grid (nie `fixed`).
+- Farbtasten stehen als leise Hinweiszeile im Fuß; darunter liegt nie Inhalt. Der Kopplungscode ist der Held: fünf Ziffern, 150–228 px, Messing, ein Satz Anleitung.
+- Ein Blick aus 3 m beantwortet: Was ist jetzt dran? Was steht an? Ist alles verbunden?
+
+**Handy-Gefühl**
+- Ein ruhiger Begleiter, alles im Daumenbereich. Eine Karte oben sagt, was der TV gerade zeigt; darunter das Steuerkreuz mit großem OK; darunter vier klare Tasten und die Bereiche.
+- Ziele mindestens 48 px, Abstand mindestens 8 px, keine langen Erklärtexte. Status einmal, Hinweis einmal.
+
+## 3. Leitbilder (echte Prototypen)
+
+Ort: `plans/prototypen/` (Start: `index.html`), gemeinsame Sprache: `plans/prototypen/leitbild.css`. Schrift: Inter und Inter Tight als OFL-TTF in `plans/prototypen/fonts/` (gleiche Familien wie `next/font` im Produkt). Keine KI-Bilder; alle Symbole sind eigenes SVG/CSS.
+
+| Leitbild | Datei | Daten | Screenshot |
+| --- | --- | --- | --- |
+| TV-Übersicht | `plans/prototypen/tv-uebersicht.html` | Aufgaben, Personen, Räume aus `data/tasks.json`; Gericht „Hähnchen-Curry mit Brokkoli“ aus dem Wochenpack; nächster Termin „Bioabfall, Di 29.12.“ aus `data/abfall-neckarsulm.json` | `screenshots/runde-31/01-tv-uebersicht-1920x1080.png`, `05-…-1280x720.png` |
+| TV-Koppeln | `plans/prototypen/tv-koppeln.html` | 5-stelliger Code `42 718` (Länge wie `PAIR_CODE_LENGTH`), 21:02, Gültigkeit 4:37 | `screenshots/runde-31/02-tv-koppeln-1920x1080.png`, `06-…-1280x720.png` |
+| TV-Haus 3D | `plans/prototypen/tv-haus-3d.html` | vier Ebenen (UG/EG/1. OG/2. OG), leuchtende Räume = offene Aufgaben (Küche, Bad S & N) | `screenshots/runde-31/03-tv-haus-3d-1920x1080.png`, `07-…-1280x720.png` |
+| Handy-Fernbedienung | `plans/prototypen/handy-fernbedienung.html` | Nico, TV „Übersicht“, 3 Aufgaben offen, Bioabfall in 6 Tagen, 21:02 | `screenshots/runde-31/04-handy-fernbedienung-390x844.png` |
+
+**Was die Leitbilder konkret anders machen als heute**
+- Kein `TvFace`-Wasserzeichen hinter Text; nur ein Messing-Diamant in der Marke. Kein Raster, kein blauer Verlauf. Hintergrund ist `#0b0d10` mit einem weichen warmen Schein.
+- Der Kopplungscode liegt auf einer eigenen Fläche mit Messing-Kante; Text, Code und Ziffern überlappen nicht (Abstand als Grid-Lücke, nicht als Augenmaß).
+- Farbtasten-Zeile ist eine **eigene Fußzeile im Grid**. Sie schiebt sich nie über Inhalt; „Nur im TV-Modus“ hätte hier Platz im Inhaltsbereich.
+- TV-Text ist durchgehend 28 px oder größer; das Haus-3D-Konzept nutzt Licht als Information (leuchtende Räume) und nennt die Räume zusätzlich als Text in der Seitenliste.
+
+**Messung der Prototypen** (Playwright, Chromium 159, 23.12.2026; Rohwerte in `screenshots/runde-31/messung.json`)
+
+| Prototyp | Größe | Kleinste Schrift | Kleinste Ziele | Text-Überlappungen | Außerhalb | Scrollen | Grundfarbe |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| TV-Übersicht | 1920 × 1080 | 28 px | keine Ziele (Hinweiszeile) | 0 | 0 | nein | `rgb(11, 13, 16)` |
+| TV-Koppeln | 1920 × 1080 | 28 px | keine Ziele | 0 | 0 | nein | `rgb(11, 13, 16)` |
+| TV-Haus 3D | 1920 × 1080 | 28 px (SVG-Texte 44 px skaliert) | keine Ziele | 0 | 0 | nein | `rgb(11, 13, 16)` |
+| Handy-Fernbedienung | 390 × 844 | 14 px | 171 × 54 px | 0 | 0 | nein | `rgb(11, 13, 16)` |
+| TV-Übersicht / Koppeln / Haus 3D | 1280 × 720 | 28 / 28 / 28 px | keine Ziele | 0 / 0 / 0 | 0 / 0 / 0 | nein | `rgb(11, 13, 16)` |
+
+Alle sieben Bilder wurden vom Ersteller angesehen. Gemessene TV-Schrift in den Prototypen: 28 px kleinste Stufe, nie darunter; kleinste Handy-Ziele 54 px hoch.
+
+**Design-Entscheidung für die Umsetzung:** Die Leitbilder sind eigenständige HTML-Dateien und ersetzen **nicht** die App. Die Werte (Abstände, Radien, Farben, Schriftgrößen) werden in Welle 1–2 als Tokens/Bausteine in `app/tv/tv-frame.css` und die Seiten-CSS übernommen; die Messkriterien gelten unverändert.
+
+## 4. Umbauplan in Wellen
+
+Jede Welle ist einzeln lieferbar und live stellbar: Branch → Prüfungen → Merge → TV/Handy ansehen. Keine Welle beginnt, bevor die vorherige grün ist. Kein Wellenumbau fasst Fernbedienungs-Verbindung (`lib/tv/*`, `app/api/tv/remote/*`, Runde 30) an; `koppeln` wird nur optisch und im Layout berührt.
+
+**Gemeinsame Abnahme je Welle (alle Punkte, sonst nicht liefern):**
+1. **Altfarben-Scan:** 0 alte Blau-/Türkis-/Neon-rgb und 0 fremde Hex-Werte in den betroffenen Seiten-CSS und im globalen Paket; neuer Wert nur aus Tokens (`var(--ds-…)`) oder zentralem Token.
+2. **Keine Überlagerung:** 0 Textüberlappungen; kein Text unter Bild, Wasserzeichen oder fester Leiste (Prüfung Text vs. sichtbare Flächen/Fußzeile).
+3. **TV (1280 × 720 und 1920 × 1080):** kleinste Schrift ≥ 28 px, kleinste Ziele ≥ 56 px, kein horizontales/vertikales Scrollen, 0 Elemente außerhalb.
+4. **Handy (390 × 844):** kleinste Ziele ≥ 44 px (Ziel: 48 px), kein horizontales Scrollen, 0 Überlappungen, Schrift ≥ 14 px.
+5. **Bestehende Checks grün:** `npx tsc --noEmit`, `npm test`, `npm run build`, `node scripts/design-t-check.mjs`, `node scripts/design-rs-check.mjs`, `node scripts/design-pq-check.mjs`, `node scripts/tv-welle-i-check.mjs`; `npm run assets:check` bei berührten Assets.
+6. **Sichtprüfung:** Screenshots 1920 × 1080, 1280 × 720, 390 × 844 nach `screenshots/runde-31/welle-N/`; Ersteller schaut sie an.
+
+| Welle | Inhalt | Sichtbar wird | Dateien (ca.) |
+| --- | --- | --- | --- |
+| **0** | Build/Cache am Sony prüfen, Messwerkzeug festzurren | gleiche Optik, aber Klarheit: welche Version zeigt der TV? | 1 Messskript, 0 Produktdateien |
+| **1** | TV-Rahmen + `/tv/koppeln` | **zuerst bauen:** Koppeln mit großem Code, ohne Wasserzeichen, Farbtasten im Fuß | 8 |
+| **2** | TV-Übersicht, Bühne/Dock, Haus 3D | TV-Startseite und Haus 3D im Leitbild-Look, ein Fußbereich | 12 |
+| **3** | Gemeinsame Basis | Alle Seiten tragen nur noch Tokens: keine Glas-Topbar, keine 138 globalen Verläufe | 10 |
+| **4** | Restliche TV-Bühnen (Essen, Kisten, Chronik, Budget, Müll, Sonntag, Zug, Erinnerung, Rückblick, FamilieParty, Pack) | Alle 19 TV-Bühnen ruhig, 28 px, 56 px Ziele, kein Scrollen | 18 |
+| **5** | Handy-Kern (Start, Tag, Woche, Essen, Müll, Haus, Fernbedienung, Chronik, Verlauf) | Startseite und wichtigste Handy-Seiten im Leitbild-Look | 20 |
+| **6** | Spiele, FamilieParty, Welt, Kisten | Alte Türkis-, Violett- und Neon-Werte sind weg; Spielfelder bleiben eigenständig, aber in der Palette | 17 |
+| **7** | Restliche Nebenseiten + Abriss | Letzte Altdateien gelöscht, Gesamtmessung „0 Altfarben, 0 Überlagerungen“ | 22 + Löschungen |
+
+**Summe:** ca. 100–110 berührte Dateien (83 CSS, ca. 25 TSX) + 7 gelöschte/aufgelöste CSS-Dateien. Reihenfolge nach Risiko: TV zuerst (dort sitzen die gemeldeten Fehler), Basis dann, Spiele zuletzt.
+
+### Welle 0 – Klarheit schaffen (klein, sofort)
+- Am Sony: TV-Browser-Cache leeren, Build-Kennung mit dem Server vergleichen, Screenshot machen. Ergebnis in `docs/abnahme-teil-1.md`. Falls der TV noch den alten Look zeigt, ist das ein Deploy-/Cache-Thema, kein CSS-Thema.
+- `scripts/runde-31-check.mjs` festlegen: Farb-Scan (Hex + rgb, Palette aus `tokens.ts`), Text-Überlappung, Text-vs-Fußzeile, minText/minTarget, Scrollfreiheit für 61 Handy- und 19 TV-Routen mit 5 Zuständen.
+- **Abnahme:** Skript läuft auf `d51677a`, Zahlen stimmen mit Abschnitt 1 überein.
+
+### Welle 1 – TV-Rahmen und Koppeln (zuerst bauen)
+- `components/tv/TvFace.tsx`: Hintergrundsymbol und `z-index: -1` entfernen; Thema-Symbol nur als 40-px-Kopf-Icon.
+- `app/tv/tv-wave-i.css` + `tv-welle-f.css` + `tv-hb.css` → **eine** `app/tv/tv-frame.css`: Grid mit Kopf, Inhalt, Fuß; Fußzeile enthält die Farbtasten-Hinweise (ersetzt `position: fixed`); Farbtasten-Ziele im Fuß, 56 px hoch.
+- `components/tv/TvColorKeys.tsx`: als Fußzeilen-Bestandteil rendern (keine feste Leiste, kein `z-index: 200`).
+- `app/tv/koppeln/koppeln-tv.css` + `components/tv/TvPairPage.tsx`: Aufbau wie Leitbild `tv-koppeln.html` (Titel, ein Satz, Code-Platte, Schritte, Status); alle Zustände (Code, wartet, leer „Nur im TV-Modus“, Fehler, Netz weg, fertig) im selben Grid; keine feste Reserve mehr nötig.
+- **Abnahme:** `/tv/koppeln` in allen Zuständen: 0 Überlappung mit Fußzeile, 0 Wasserzeichen, minText 28 px, Ziele ≥ 56 px, kein Scrollen bei 1280 × 720 und 1920 × 1080. `tv-welle-i-check` und `runde-29-check` grün (Fernbedienungslogik unverändert).
+
+### Welle 2 – TV-Übersicht, Bühne, Haus 3D
+- `app/tv/page.tsx`/`TvScreen`, `components/tv/TvUebersicht.tsx`, `uebersicht.css`, `app/tv/buehne/*`, `TvBuehne.tsx`, `TvHausStage`, `haus3d-tv.css`: Aufbau wie Leitbild (`tv-uebersicht.html`, `tv-haus-3d.html`).
+- Übersicht: eine große Heute-Karte + drei ruhige Karten (Essen, Müll, Personen) + Fußzeile mit Farbtasten und Status.
+- Bühne: Dock in den Fußbereich integrieren (kein `fixed`, kein `bottom: 166px`-Hack); Farbtasten-Zeile und Dock teilen sich eine Fußzeile oder zwei feste Grid-Zeilen mit fester Höhe.
+- Haus 3D: leuchtende Räume als Information, Raum- und Aufgabennamen in der Seitenliste; keine Schrift auf verdeckten Flächen.
+- **Abnahme:** `/tv`, `/tv/buehne`, `/tv/uebersicht`, `/tv/haus` mit allen 5 Zuständen: 0 Überlappung, 28 px, 56 px Ziele, kein Scrollen; `tv-welle-i-check` (Pause bei Berührung, Pfeiltasten) grün.
+
+### Welle 3 – Gemeinsame Basis (der eigentliche Schnitt)
+- `app/globals.css`: nur Tailwind-Theme + `:root`-Aliase + Grundtypografie; alle Seiten-Altregeln (Waste, History, TV-Grundgerüst) raus (wandern in ihre Seiten-CSS oder entfallen).
+- `app/fundament.css` auflösen: Typo-/Bewegungsskala nach `tokens.css`, Tiefe/Akzentregeln nach `design-system.css`.
+- `app/(shell)/shell.css` auflösen: Basis-Shell (Topbar, Navigation, Karten, BottomNav) nach `app/base.css` (Tokens, ohne Glas, ohne 138 Verläufe); Startseite nach `app/home.css`; Detail-/Stagen-Rahmen nach `app/stage.css`. Die dreifachen `.home`-Blöcke werden **einer**.
+- `app/layout.tsx`: neue Importliste (globals, tokens, design-system, hb, base, home, stage, tv-frame je nach Route). `backdrop-filter` auf Topbar/Install/Menü entfernen.
+- **Abnahme:** Alle 80 Flächen sehen ohne Altlasten gleich aus oder besser; 0 `backdrop-filter` im globalen Paket; globale CSS-Zeilen von 26.548 auf < 3.500; Farb-Scan: 0 Altfarben; bestehende Checks grün. Diese Welle ist unsichtbarer Kern – Screenshots als Vorher/Nachher für `/`, `/tag`, `/woche`, `/tv/koppeln`.
+
+### Welle 4 – Restliche TV-Bühnen
+- Seiten-CSS und Komponenten: `essen-tv.css`, `essen.css` (TV-Teil), `duell.css`, `kisten.css`, `chronik-tv.css`, `budget-tv.css`, `muell-tv.css`, `sonntag-tv.css`, `woche-tv.css`, `zug-tv.css`, `familieparty-tv.css`, `wochenpack.css` (TV-Teil), `TvWeekStart`, `TvReminder`, `ReviewTv`.
+- Jede Bühne nutzt `tv-frame.css` + Tokens; Verläufe und `!important` entfallen; Kisten-Neongelb raus.
+- **Abnahme:** 19/19 TV-Bühnen × 5 Zustände: 0 Überlappung, minText ≥ 28 px, Ziele ≥ 56 px, kein Scrollen; `design-t-check` und `design-rs-check` grün; Farb-Scan 0 Altfarben in allen TV-Dateien.
+
+### Welle 5 – Handy-Kern
+- `components/deintag/entry.css`, `app/tag/tag.css`, `app/haus/haus.css`, `app/essen/essen.css` + `essen-welle-e.css` + `essen-budget-fix.css` + `duell.css` + `kochbuch.css` + `budget.css` + `collection.css` + `dishsheet.css`, `components/muell/*`, `app/wochenpack.css`, `app/chronik/chronik.css`, `app/verlauf/verlauf.css`, `app/mein-verlauf/mein-verlauf.css`, `app/fernbedienung/fernbedienung.css`, `app/packs/packs.css` (Handy-Teil).
+- Die überholten Zusatzschichten (`essen-welle-e.css`, `essen-budget-fix.css`, `sonntag-tv.css`) gehen in die jeweilige Seiten-CSS auf und werden gelöscht.
+- Fernbedienung wie Leitbild `handy-fernbedienung.html`: eine Statuskarte, großes Steuerkreuz, eine Reihe klarer Tasten, Bereiche; **keine Verbindungslogik ändern**.
+- **Abnahme:** 61/61 Handy-Seiten × 5 Zustände: Ziele ≥ 44 px (48 px Ziel), 0 Überlappung, Schrift ≥ 14 px, kein waagerechtes Scrollen; `design-rs`/`design-t` grün.
+
+### Welle 6 – Spiele, FamilieParty, Welt, Kisten
+- `app/familieparty.css` in `app/spiele/familieparty.css` + `components/familieparty/**` neu aus Tokens; alle Türkis-/Mint-/Navy-Werte (`rgba(94,156,139,…)`, `rgba(27,42,91,…)`, `rgba(143,227,214,…)`) ersetzen durch Grund/Messing/Sekundär; Spielfeld-Sonderfarben nur wenn sie Information tragen (Team A/B), sonst Palette.
+- `app/spiele/welt/welt.css` (Violett `rgba(27,17,64,…)` raus; `--welt-cyan/lime/magenta` werden zu Sekundär/Messing und heißen sachlich), `components/welt/*`, `components/kisten/kisten.css`, `app/spiele/welt/welt.css`, `components/familieparty/tvstage/FlagshipStage.module.css`, `sofort/*`.
+- **Abnahme:** Farb-Scan 0 Altfarben in allen Spiele-/Welt-/FamilieParty-Dateien; TV- und Handy-Ziele/Schrift wie oben; `npm run assets:check`, `welt:pruefen` und Spieletests grün; Screenshots der wichtigsten Spielbildschirme (TV + Handy).
+
+### Welle 7 – Restliche Nebenseiten und Abriss
+- `einstellungen.css`, `verwalten.css`, `tage.css`, `kalender.css`, `figur.css`, `mehr.css`, `zuruecksetzen.css`, `papierkorb.css`, `abend.css`, `sonntag.css`, `willkommen.css`, `dev.css`, `styleguide.css`, `brand.css`, `moment.css`, `tvstart.css`, `kisten.css`-Reste, `settings/*`.
+- Danach löschen: `app/fundament.css`, `app/tv/tv-wave-i.css`, `app/tv/tv-welle-f.css`, `app/tv/tv-hb.css`, `app/familieparty.css`, `app/essen/essen-welle-e.css`, `app/essen/essen-budget-fix.css`, `components/tv/sonntag-tv.css`; toter CSS-Code in `globals.css`/`shell.css` ist bereits in Welle 3 entfallen.
+- **Abschlussmessung:** vollständiger Farb-Scan über `app/` und `components/` (Hex + rgb): 0 Altfarben, 0 fremde Hex-Werte; 0 `backdrop-filter`; 0 `position: fixed` in TV-Rahmen; `!important` in TV-CSS = 0; Text-Überlappung 0 auf allen 80 Flächen × 5 Zuständen; `npx tsc --noEmit`, `npm run build`, `npm test`, `design-t`, `design-rs`, `design-pq`, `tv-welle-i` grün; Screenshot-Serie in `screenshots/runde-31/abschluss/`.
+
+**Abbruchkriterien:** Wenn eine Welle einen bestehenden Check rot macht oder eine TV-Fläche überläuft, wird sie nicht geliefert. Sie wird zurückgenommen oder innerhalb derselben Welle behoben; kein „später nachziehen“.
+
+**Aufwand grob:** Wellen 1–2 je 1 Sitzung, Welle 3 1–2 Sitzungen, Wellen 4–7 je 1–2 Sitzungen. Wellen 4–7 können nach Welle 3 parallel in eigenen Branches vorbereitet werden, aber nur nacheinander auf `main`.
+
+## 5. Offen und Abnahmeprotokoll
+
+- **Kein Produktivcode in dieser Runde:** Der Plan und die Leitbilder sind beschlossen, die Wellen 1–7 noch nicht gebaut. Nichts deployt, kein SSH.
+- **Widerspruch TV-Befund vs. Build:** Blau/Neon ist am Stand `d51677a` und in der live geladenen CSS nicht nachweisbar. Vor Welle 1 klärt Welle 0 am echten Sony, welche Version der TV lädt und ob der Browser-Cache alt ist. Bis dahin gilt: Die belegten Mängel sind Wasserzeichen, feste Leisten, 4.661 Literale und alte Schichten.
+- **Echte Geräte:** Alle Prototyp-Messungen sind Playwright (Chromium 159) auf 1920 × 1080, 1280 × 720 und 390 × 844. Der Sony aus 3 m und das echte Handy bleiben die Abnahme durch Nico.
+- **Runde 30:** Fernbedienungs-Verbindung wird nicht angefasst; Welle 1 ändert an `TvPairPage` nur Layout/Klassen, nicht an Fetch/Pairing. Beim Merge mit Runde 30 muss `tv-welle-i-check` und `runde-29-check` erneut laufen.
+- **Inhaltliche Lücke im Haus-3D-Leitbild:** Im Schnittmodell sind nur Räume der obersten Ebene beschriftet; die übrigen Aufgaben stehen in der Liste rechts. In Welle 2 wird entschieden, ob zusätzlich eine Etagenwahl (wie heute `/tv/haus`) die Räume je Ebene zeigt.
+- **Messskript im Repo:** `scripts/runde-31-check.mjs` ist noch nicht eingecheckt; die Leitbild-Messung liegt als `screenshots/runde-31/messung.json` bei (erzeugt mit Playwright aus `plans/prototypen/`).
+
