@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
 import { Fehler, Icon, Laden, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { PAIR_STEPS, pairTvState } from "@/lib/tv/pairing";
 
 type LoadState = "loading" | "ready" | "error" | "offline" | "forbidden";
 
@@ -106,9 +107,17 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
   }, [tvMode]);
 
   const statusLine = pairedText(pairedCount);
+  const tvState = pairTvState({
+    loading: state === "loading",
+    error: state === "error",
+    offline: state === "offline",
+    paired: pairedCount > 0,
+    hasCode: Boolean(code),
+    forbidden: state === "forbidden",
+  });
 
   return (
-    <main className="tvk tvframe" aria-label="Handy als Fernbedienung">
+    <main className="tvk tvframe" aria-label="Handy als Fernbedienung" data-pair-state={tvState}>
       <TvFace topic="koppeln" />
       <header className="tvk__top tvframe__head">
         <SekundaerKnopf href="/tv/buehne" className="tvk__back">
@@ -121,9 +130,28 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
       <section className="tvk__stage">
         <p className="tvk__kicker">Fernbedienung</p>
         <h1 className="tvk__title"><Icon name="link" size={44} variant="filled" /> Handy als Fernbedienung</h1>
-        <p className="tvk__lead">Am Handy unter TV steuern eintippen.</p>
+        <ol className="tvk__steps" aria-label="Kopplung in drei Schritten">
+          {PAIR_STEPS.map((entry) => {
+            const active =
+              (tvState === "code" && entry.number === 1) ||
+              (tvState === "done" && entry.number === 3);
+            const done = tvState === "done" && entry.number < 3;
+            return (
+              <li
+                key={entry.id}
+                className={
+                  active ? "tvk__step is-active" : done ? "tvk__step is-done" : "tvk__step"
+                }
+                aria-current={active ? "step" : undefined}
+              >
+                <span className="tvk__stepnum" aria-hidden="true">{entry.number}</span>
+                <span className="tvk__steplabel">{entry.label}</span>
+              </li>
+            );
+          })}
+        </ol>
 
-        {state === "ready" ? (
+        {state === "ready" && pairedCount === 0 ? (
           <div className="tvk__plate">
             {code ? (
               <p className="tvk__code" aria-label={`Kopplungscode ${code}`}>
@@ -132,7 +160,7 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
             ) : (
               <p className="tvk__code tvk__code--wait">— — — — — —</p>
             )}
-            <p className="tvk__hint">Der Code gilt fünf Minuten.</p>
+            <p className="tvk__hint">Der Code gilt fünf Minuten. Tippe ihn am Handy unter „TV steuern“ ein.</p>
           </div>
         ) : null}
 
@@ -181,10 +209,16 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
             />
           </div>
         ) : (
-          <p className="tvk__status is-on" role="status" aria-live="polite">
-            <span className="tvk__dot" aria-hidden />
-            {statusLine}
-          </p>
+          <>
+            <p className="tvk__done" role="status" aria-live="polite">
+              <Icon name="check" size={48} variant="filled" /> Fertig
+            </p>
+            <p className="tvk__status is-on" role="status" aria-live="polite">
+              <span className="tvk__dot" aria-hidden />
+              {statusLine}
+            </p>
+            <p className="tvk__hint">Das Handy kann den Fernseher jetzt steuern.</p>
+          </>
         )}
       </section>
     </main>

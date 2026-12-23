@@ -310,3 +310,24 @@ Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`. Kein Deploy, kein SSH.
 | `npm test` | **bestanden:** 253 Testdateien, 1742 Tests grün (neu: `lib/brand/marke.test.ts`, `lib/moments/moments.test.ts`) | `tmp/r27-test.log` |
 
 **Belege:** `screenshots/welle-v/` (Begrüßung, Ladebilder, Vollmarke, OG, App-Symbole, echtes TV-Ladebild) und `screenshots/welle-y/` (Erledigen, Auszahlung, Sonntag Handy/TV, TV-Budget, Wochenpokal Handy/TV, 1920×1080); die Bilder wurden angesehen. **Offen:** kein Deploy/SSH (Merge durch den Nutzer), Prüfung an echtem Handy/TV, Wochenpokal absichtlich ohne Datenquelle leer.
+
+## Runde 28 – Welle W (Anmeldung und erster Start) + Welle X (Das Haus als Schau-Stück)
+
+Datum 23.12.2026, Branch `freebuff/stand-2026-12-22`. Kein Deploy, kein SSH.
+
+**Neu:** Anmeldung für Handy/Web als `LoginFlow` (Personenauswahl mit `AvatarPortrait`, großes Code-Feld, warme Fehler wie „Der Code passt nicht. Nochmal?“, direkter Übergang per `window.location.assign`; `enterCodeAction` liefert ein Ergebnis); erster Start einmalig über `Person.profileDoneAt` (Migration `20261223120000_profil_start`) und `/willkommen` mit `OnboardingFlow` (Name → Gesicht → Farbe, ein Schritt pro Bildschirm, `saveProfileAction`); TV-Kopplung als geführter Drei-Schritt-Moment in `TvPairPage` und `TvRemote` mit `lib/tv/pairing.ts` und allen Zuständen (leer, falsch, abgelaufen, kein Code, Netz weg, gesperrt), Code bleibt sechsstellig, fünf Minuten gültig und einmalig; `HausScene` mit warmen Materialien und Licht aus `HAUS3D_PALETTE`, langsamer Kamerafahrt zum ausgewählten, angehobenen und messingumrandeten Raum, eigener Raumbeschriftungsebene über dem Canvas (keine Portale im 3D-Baum), LOD (DPR 1–1,1, weniger Segmente am Handy); `/tv/haus` mit Etagentasten und antippbaren Raumkacheln, Bedienung per Pfeilen, OK und Zurück; TV-Etagenbühne Haus 3D mit eigener Tastenführung (Konflikt mit der Dock-Tastensteuerung in `TvBuehne` behoben). Nebenbefund: `pairRemoteDevice` unterscheidet „abgelaufen“ (kürzlich abgelaufen) und „kein Code“ sauber, damit alte Codes aus früheren Sitzungen den Zustand „kein Code“ nicht verdecken.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/welle-wx-check.mjs` | **bestanden:** alle Prüfungen OK, 0 Fehler; Anmeldung 4 Gesichter (min. 152×146 px), falscher Code warm, `/willkommen`; Profil gespeichert, zweites Gerät sieht „Wella“ und wird von `/willkommen` nach `/` geführt; Kopplung: 3 Schritte, „kein Code“, „Keine Verbindung. Prüfe dein Netz und versuche es nochmal.“, „Der Code ist abgelaufen. Der TV zeigt gleich einen neuen.“, „Der Code passt nicht. Nochmal?“, Handy „Fertig“, TV „Ein Handy ist gekoppelt.“; TV-Kopplung minText 28 px, Ziele ≥ 56 px, kein Scrollen; Haus 3D Handy: 6 Raumnamen, Tipp wählt „Flur / Haustür“, Kamerafahrt, Etagentaste 1 → 0, reduziert still; `/tv/haus`: Pfeil rechts Etage, Pfeil unten Raum „Schlafzimmer Selina & Nico“, Zurück schließt Auswahl, Zurück führt zu `/tv/buehne`; TV-Bühne Haus 3D: Pfeil rechts Etage, OK öffnet „Bad Selina & Nico“, Modell-Label „Bad S&N“, minText 28 px, Ziele ≥ 56 px, kein Scrollen, Zurück schließt | `tmp/r28-final-wx.log`, `tmp/r28-welle-wx.json` |
+| Ladezeit Haus 3D am Handy | **1677 ms** im gedrosselten WLAN (390×844, 4 Mbit/s down, 1 Mbit/s up, 40 ms Latenz, CDP, Software-GL), 1076 ms lokal; Ziel < 3000 ms erfüllt; LOD niedrig | `screenshots/welle-x/ladezeit.json` |
+| `scripts/design-t-check.mjs` | **bestanden:** Handy 61/61 Seiten · 244/244 Zustände · TV 19/19 Bühnen · 76/76 Zustände · Fehler 0 | `tmp/r28-final-design-t.log` |
+| `scripts/design-rs-check.mjs` | **bestanden:** Handy 61/61 OK · TV 19/19 OK · Fehler 0 | `tmp/r28-final-design-rs.log` |
+| `scripts/design-pq-check.mjs` | **bestanden:** Konsolenseiten 56/56 OK · TV-Flächen 19/19 OK | `tmp/r28-final-design-pq.log` |
+| `scripts/tv-welle-i-check.mjs` | **bestanden:** 42 Fälle, 0 Fehler, 0 Fehlschläge | `tmp/r28-final-tv-welle-i.log` |
+| `npm run assets:check` | **bestanden** (3D-Assets unverändert) | `tmp/r28-final-assets.log` |
+| `npx tsc --noEmit` | **bestanden:** 0 Fehler | `tmp/r28-final-tsc.log` |
+| `npm run build` | **bestanden:** Exit 0 | `tmp/r28-final-build.log` |
+| `npm test` | **bestanden:** 257 Testdateien, 1757 Tests grün (neu: `lib/login/people.test.ts`, `lib/login/messages.test.ts`, `lib/onboarding/profile.test.ts`, `lib/tv/pairing.test.ts`) | `tmp/r28-final-test.log` |
+
+**Belege:** `screenshots/welle-w/` (16 Bilder) und `screenshots/welle-x/` (9 Bilder plus `ladezeit.json`); die Bilder wurden angesehen. **Offen:** kein Deploy/SSH (Merge durch den Nutzer, Migration `20261223120000_profil_start` mit `prisma migrate deploy`), Prüfung an echtem Handy/TV und echte WLAN-Messung auf dem Zielgerät; bestehende Personen sehen den ersten Start nach der nächsten Anmeldung einmal.

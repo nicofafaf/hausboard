@@ -1,0 +1,19 @@
+{
+  "gemessenAm": "2026-12-23T18:40:02.615Z",
+  "geraet": "Handy 390×844, Chromium headless (Software-GL)",
+  "netz": "WLAN gedrosselt: 4 Mbit/s down, 1 Mbit/s up, 40 ms Latenz (CDP)",
+  "zielMs": 3000,
+  "dauerMs": 1677,
+  "erfuellt": true,
+  "dauerLokalMs": 1076,
+  "lod": "niedrige Detailstufe am Handy: DPR 1–1,1, weniger Segmente, alle Raumnamen als eigene Fläche",
+  "info": {
+    "mode": "3d",
+    "ready": "true",
+    "labels": 6,
+    "canvas": {
+      "w": 354,
+      "h": 348
+    }
+  }
+}

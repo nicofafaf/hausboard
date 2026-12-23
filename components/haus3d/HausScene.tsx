@@ -1,60 +1,65 @@
 "use client";
 
 /**
- * Das Haus als kleines 3D-Modell: eine Ebene zugleich, alle Räume als offene
+ * Das Haus als Schau-Stück: eine Ebene zugleich, alle Räume als offene
  * Baukörper, Geräte als eigene Platzhalter. Alles ist hier aus Grundkörpern
  * gebaut (keine GLB- oder Bilddateien) und lässt sich später über die feste
  * Kennung (`room.*` / `dev.*`) gegen ein echtes Modell tauschen.
  *
- * Ruhig animiert: das warme Licht atmet langsam (6 s), Statuszeichen atmen im
- * selben Takt, der Fernseher leuchtet nur, wenn er läuft. Keine Dauerrotation,
- * keine Schatten, wenig Dreiecke – damit es auch am Handy flüssig bleibt.
+ * Welle X: warme Materialien und Licht aus den Tokens, klare Raumbeschriftung,
+ * ein ausgewählter Raum hebt sich sichtbar ab und die Kamera fährt langsam
+ * dorthin. LOD: kleine Geräte zeichnen weniger Segmente, die Szene nutzt DPR 1.
+ * Bei `prefers-reduced-motion` steht das Modell still.
  */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { Haus3dDevice, Haus3dFloor, Haus3dRoom } from "@/lib/haus3d/model";
+import { HAUS3D_PALETTE } from "@/lib/haus3d/model";
 
 const CELL = 1.55;
 const GAP = 0.1;
 const WALL_H = 0.36;
 
+function tokenHex(value: string): number {
+  return parseInt(value.replace("#", ""), 16);
+}
+
 const C = {
-  base: 0x161b21,
-  baseEdge: 0x2a3038,
-  ground: 0x0d1014,
-  wall: 0x333b45,
-  wallTop: 0x414a55,
-  wood: 0x7d6142,
-  woodDark: 0x5a4630,
-  linen: 0xc9c2b5,
-  white: 0xb9b7b1,
-  stone: 0x4c545e,
-  stoneDark: 0x2f363f,
-  dark: 0x20262e,
-  brass: 0xc9a227,
-  warm: 0xf2efe9,
-  green: 0x4d6652,
-  greenDeep: 0x3a4e3f,
-  water: 0x3b515c,
-  screenOff: 0x0f1318,
+  base: 0x1c1713,
+  baseEdge: 0x44372a,
+  ground: tokenHex(HAUS3D_PALETTE.grund),
+  wall: 0x5c4b39,
+  wallTop: 0x8a6f4d,
+  wood: 0x8f6238,
+  woodDark: 0x5c3f25,
+  linen: 0xd8cdb8,
+  white: 0xd6cec0,
+  stone: 0x6c6255,
+  stoneDark: 0x3d362d,
+  dark: 0x1c1915,
+  brass: tokenHex(HAUS3D_PALETTE.messing),
+  warm: tokenHex(HAUS3D_PALETTE.licht),
+  muted: tokenHex(HAUS3D_PALETTE.grau),
+  green: 0x516b4d,
+  greenDeep: 0x364b38,
+  water: 0x3f6068,
+  screenOff: 0x0e1115,
 } as const;
 
 const FLOOR_TINT: Record<string, number> = {
-  kueche: 0x54483a,
-  wohnen: 0x4c443c,
-  schlafen: 0x3f4551,
-  bad: 0x3e4a52,
-  flur: 0x353c46,
-  nebenraum: 0x3c444f,
-  aussen: 0x36493c,
+  kueche: 0x6a5740,
+  wohnen: 0x5c4e3e,
+  schlafen: 0x514b47,
+  bad: 0x4a565a,
+  flur: 0x4a4036,
+  nebenraum: 0x4f463a,
+  aussen: 0x40533b,
 };
 
-function lambert(color: number, options: { rough?: number; metal?: number; emissive?: number; emissiveIntensity?: number } = {}) {
-  // Lambert statt PBR: deutlich günstiger zu rechnen (auch ohne GPU) und für
-  // das matte Architekturmodell völlig ausreichend.
-  void options.rough;
-  void options.metal;
+type HausLod = "low" | "high";
+
+function lambertColor(color: number, options: { emissive?: number; emissiveIntensity?: number } = {}) {
   return (
     <meshLambertMaterial
       color={color}
@@ -75,12 +80,12 @@ function Box({
   position: [number, number, number];
   color: number;
   rotation?: [number, number, number];
-  options?: { rough?: number; metal?: number; emissive?: number; emissiveIntensity?: number };
+  options?: { emissive?: number; emissiveIntensity?: number };
 }) {
   return (
     <mesh position={position} rotation={rotation}>
       <boxGeometry args={size} />
-      {lambert(color, options)}
+      {lambertColor(color, options)}
     </mesh>
   );
 }
@@ -90,7 +95,7 @@ function Cylinder({
   height,
   position,
   color,
-  segments = 16,
+  segments = 12,
   rotation,
   options,
 }: {
@@ -100,18 +105,18 @@ function Cylinder({
   color: number;
   segments?: number;
   rotation?: [number, number, number];
-  options?: { rough?: number; metal?: number; emissive?: number; emissiveIntensity?: number };
+  options?: { emissive?: number; emissiveIntensity?: number };
 }) {
   return (
     <mesh position={position} rotation={rotation}>
       <cylinderGeometry args={[radius, radius, height, segments]} />
-      {lambert(color, options)}
+      {lambertColor(color, options)}
     </mesh>
   );
 }
 
-/** Einfache Möbel je Raumtyp – nur so viel, dass der Raum lesbar ist. */
-function RoomFurniture({ room, w, d }: { room: Haus3dRoom; w: number; d: number }) {
+/** Einfache Möbel je Raumtyp – warm und nur so viel, dass der Raum lesbar ist. */
+function RoomFurniture({ room, w, d, segments }: { room: Haus3dRoom; w: number; d: number; segments: number }) {
   const sx = w - GAP;
   const sz = d - GAP;
   switch (room.archetype) {
@@ -128,7 +133,7 @@ function RoomFurniture({ room, w, d }: { room: Haus3dRoom; w: number; d: number 
         <>
           <Box size={[sx * 0.44, 0.14, 0.26]} position={[-sx * 0.16, 0.1, sz * 0.16]} color={C.linen} />
           <Box size={[sx * 0.44, 0.12, 0.08]} position={[-sx * 0.16, 0.2, sz * 0.16 - 0.12]} color={C.linen} />
-          <Box size={[sx * 0.3, 0.03, sz * 0.34]} position={[0, 0.07, 0]} color={C.stoneDark} options={{ rough: 0.95 }} />
+          <Box size={[sx * 0.3, 0.03, sz * 0.34]} position={[0, 0.07, 0]} color={C.stoneDark} />
           <Box size={[sx * 0.22, 0.12, 0.16]} position={[-sx * 0.22, 0.1, -sz * 0.24]} color={C.woodDark} />
         </>
       );
@@ -146,7 +151,7 @@ function RoomFurniture({ room, w, d }: { room: Haus3dRoom; w: number; d: number 
         <>
           <Box size={[sx * 0.36, 0.16, 0.24]} position={[-sx * 0.16, 0.14, -sz * 0.22]} color={C.linen} />
           <Box size={[sx * 0.3, 0.02, 0.18]} position={[-sx * 0.16, 0.22, -sz * 0.22]} color={C.water} />
-          <Cylinder radius={0.07} height={0.06} position={[sx * 0.22, 0.3, -sz * 0.28]} color={C.white} />
+          <Cylinder radius={0.07} height={0.06} position={[sx * 0.22, 0.3, -sz * 0.28]} color={C.white} segments={segments} />
           <Box size={[0.24, 0.24, 0.02]} position={[sx * 0.22, 0.44, -sz / 2 + 0.06]} color={C.stone} />
         </>
       );
@@ -161,11 +166,11 @@ function RoomFurniture({ room, w, d }: { room: Haus3dRoom; w: number; d: number 
       return (
         <>
           <Box size={[sx * 0.3, 0.05, sz * 0.42]} position={[-sx * 0.22, 0.09, 0]} color={C.wood} />
-          <Cylinder radius={0.14} height={0.035} position={[-sx * 0.22, 0.27, 0]} color={C.woodDark} />
-          <Cylinder radius={0.03} height={0.16} position={[-sx * 0.22, 0.18, 0]} color={C.woodDark} />
+          <Cylinder radius={0.14} height={0.035} position={[-sx * 0.22, 0.27, 0]} color={C.woodDark} segments={segments} />
+          <Cylinder radius={0.03} height={0.16} position={[-sx * 0.22, 0.18, 0]} color={C.woodDark} segments={8} />
           <Box size={[0.12, 0.14, 0.12]} position={[-sx * 0.36, 0.14, sz * 0.24]} color={C.green} />
           <Box size={[0.12, 0.18, 0.12]} position={[sx * 0.12, 0.16, -sz * 0.26]} color={C.greenDeep} />
-          <Cylinder radius={0.07} height={0.3} position={[sx * 0.34, 0.22, sz * 0.22]} color={C.greenDeep} />
+          <Cylinder radius={0.07} height={0.3} position={[sx * 0.34, 0.22, sz * 0.22]} color={C.greenDeep} segments={segments} />
         </>
       );
     default:
@@ -183,15 +188,16 @@ function DeviceMesh({
   room,
   selected,
   animate,
+  lod,
   onSelect,
 }: {
   device: Haus3dDevice;
   room: Haus3dRoom;
   selected: boolean;
   animate: boolean;
+  lod: HausLod;
   onSelect?: (id: string) => void;
 }) {
-  // Lokale Lage im Raum: u/v von links oben nach rechts unten.
   const x = (device.u - 0.5) * (room.w * CELL - 0.6);
   const z = (device.v - 0.5) * (room.h * CELL - 0.6);
   const phase = (device.id.charCodeAt(0) % 7) * 0.37;
@@ -223,6 +229,8 @@ function DeviceMesh({
     }
   });
 
+  const segments = lod === "low" ? 8 : 14;
+
   const body = () => {
     switch (device.type) {
       case "spuelmaschine":
@@ -243,6 +251,7 @@ function DeviceMesh({
               position={[0, 0.24, 0.2]}
               rotation={[Math.PI / 2, 0, 0]}
               color={C.stoneDark}
+              segments={segments}
             />
             <Cylinder
               radius={0.085}
@@ -250,6 +259,7 @@ function DeviceMesh({
               position={[0, 0.24, 0.202]}
               rotation={[Math.PI / 2, 0, 0]}
               color={C.water}
+              segments={segments}
             />
             <Box size={[0.3, 0.05, 0.02]} position={[0, 0.42, 0.196]} color={C.stoneDark} />
           </>
@@ -259,10 +269,10 @@ function DeviceMesh({
           <>
             <Box size={[0.52, 0.34, 0.36]} position={[0, 0.19, 0]} color={C.stoneDark} />
             <Box size={[0.52, 0.04, 0.38]} position={[0, 0.38, 0]} color={C.stone} />
-            <Cylinder radius={0.052} height={0.016} position={[-0.13, 0.406, -0.07]} color={C.dark} />
-            <Cylinder radius={0.052} height={0.016} position={[0.13, 0.406, -0.07]} color={C.dark} />
-            <Cylinder radius={0.046} height={0.016} position={[-0.13, 0.406, 0.09]} color={C.dark} />
-            <Cylinder radius={0.046} height={0.016} position={[0.13, 0.406, 0.09]} color={C.dark} />
+            <Cylinder radius={0.052} height={0.016} position={[-0.13, 0.406, -0.07]} color={C.dark} segments={segments} />
+            <Cylinder radius={0.052} height={0.016} position={[0.13, 0.406, -0.07]} color={C.dark} segments={segments} />
+            <Cylinder radius={0.046} height={0.016} position={[-0.13, 0.406, 0.09]} color={C.dark} segments={segments} />
+            <Cylinder radius={0.046} height={0.016} position={[0.13, 0.406, 0.09]} color={C.dark} segments={segments} />
             <Box size={[0.4, 0.18, 0.02]} position={[0, 0.2, 0.185]} color={C.dark} />
           </>
         );
@@ -295,14 +305,14 @@ function DeviceMesh({
           <>
             <Box size={[0.34, 0.22, 0.34]} position={[0, 0.14, 0]} color={C.linen} />
             <Box size={[0.26, 0.04, 0.26]} position={[0, 0.255, 0]} color={C.water} />
-            <Cylinder radius={0.05} height={0.28} position={[0.2, 0.17, -0.14]} color={C.stone} />
+            <Cylinder radius={0.05} height={0.28} position={[0.2, 0.17, -0.14]} color={C.stone} segments={segments} />
           </>
         );
       case "terrasse":
         return (
           <>
-            <Cylinder radius={0.17} height={0.035} position={[0, 0.26, 0]} color={C.wood} />
-            <Cylinder radius={0.03} height={0.18} position={[0, 0.16, 0]} color={C.woodDark} />
+            <Cylinder radius={0.17} height={0.035} position={[0, 0.26, 0]} color={C.wood} segments={segments} />
+            <Cylinder radius={0.03} height={0.18} position={[0, 0.16, 0]} color={C.woodDark} segments={8} />
             <Box size={[0.14, 0.14, 0.14]} position={[-0.24, 0.14, 0.02]} color={C.woodDark} />
             <Box size={[0.14, 0.14, 0.14]} position={[0.24, 0.14, 0.02]} color={C.woodDark} />
             <Box size={[0.16, 0.2, 0.16]} position={[0.12, 0.17, -0.24]} color={C.green} />
@@ -325,7 +335,7 @@ function DeviceMesh({
       {/* Statuszeichen: kleiner Messingpunkt atmet, wenn das Gerät etwas tut. */}
       {device.type !== "tv" ? (
         <mesh position={[0, device.type === "kuehlschrank" ? 0.7 : 0.5, 0.1]}>
-          <sphereGeometry args={[0.032, 12, 10]} />
+          <sphereGeometry args={[0.032, lod === "low" ? 8 : 12, lod === "low" ? 6 : 10]} />
           <meshLambertMaterial
             ref={lightMat}
             color={active ? C.brass : C.stone}
@@ -336,7 +346,7 @@ function DeviceMesh({
       ) : null}
       {/* Auswahlring am Boden, nur sichtbar, wenn das Gerät gewählt ist. */}
       <mesh position={[0, 0.035, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.3, 0.35, 32]} />
+        <ringGeometry args={[0.3, 0.35, lod === "low" ? 20 : 32]} />
         <meshBasicMaterial ref={ringMat} color={C.brass} transparent opacity={selected ? 0.7 : 0} />
       </mesh>
     </group>
@@ -347,11 +357,13 @@ function RoomBlock({
   room,
   selected,
   animate,
+  lod,
   onSelect,
 }: {
   room: Haus3dRoom;
   selected: boolean;
   animate: boolean;
+  lod: HausLod;
   onSelect?: (id: string) => void;
 }) {
   const w = room.w * CELL;
@@ -359,32 +371,42 @@ function RoomBlock({
   const sx = w - GAP;
   const sz = d - GAP;
   const markMat = useRef<THREE.MeshBasicMaterial>(null);
+  const liftRef = useRef<THREE.Group>(null);
+  const lift = useRef(0);
   const interior = room.archetype === "aussen";
   const open = room.tasksVisible && (room.openCount ?? 0) > 0;
+  const segments = lod === "low" ? 8 : 14;
 
-  useFrame(({ clock }) => {
-    if (!animate) return;
+  useFrame(({ clock }, delta) => {
+    const goal = selected ? 0.11 : 0;
+    if (liftRef.current) {
+      if (animate) {
+        lift.current = THREE.MathUtils.damp(lift.current, goal, 5, delta);
+      } else {
+        lift.current = goal;
+      }
+      liftRef.current.position.y = lift.current;
+    }
+    if (!animate || !markMat.current || !open) return;
     const t = clock.getElapsedTime();
     const wave = 0.5 + 0.5 * Math.sin(t * ((Math.PI * 2) / 6) + 1.1);
-    if (markMat.current && open) {
-      markMat.current.opacity = (room.tone === "overdue" ? 0.75 : 0.42) + wave * 0.16;
-    }
+    markMat.current.opacity = (room.tone === "overdue" ? 0.75 : 0.42) + wave * 0.16;
   });
 
   return (
     <group
+      ref={liftRef}
       position={[0, 0, 0]}
       onClick={(event) => {
         event.stopPropagation();
         onSelect?.(room.placeholderId);
       }}
     >
-      {/* Bodenplatte des Raums */}
+      {/* Bodenplatte des Raums: warmes Material je Raumtyp */}
       <Box
         size={[sx, 0.08, sz]}
         position={[0, 0.04, 0]}
-        color={FLOOR_TINT[room.archetype] ?? 0x3c444f}
-        options={{ rough: 0.9 }}
+        color={FLOOR_TINT[room.archetype] ?? 0x4f463a}
       />
       {/* Rückwände: Nord und West, niedrig geschnitten wie ein Architekturmodell */}
       {!interior ? (
@@ -406,7 +428,7 @@ function RoomBlock({
           />
         </>
       ) : null}
-      <RoomFurniture room={room} w={w} d={d} />
+      <RoomFurniture room={room} w={w} d={d} segments={segments} />
       {/* Offene Aufgaben: schmale Messingkante vorn; überfällig etwas heller. */}
       {open ? (
         <mesh position={[0, 0.09, sz / 2 - 0.015]}>
@@ -419,33 +441,38 @@ function RoomBlock({
           />
         </mesh>
       ) : null}
-      {/* Auswahlrahmen um den Raum */}
+      {/* Auswahl: warmes Messingfeld, kräftiger Rahmen und ein weiches Licht. */}
       {selected ? (
         <>
+          <mesh position={[0, 0.086, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[sx - 0.05, sz - 0.05]} />
+            <meshBasicMaterial color={C.brass} transparent opacity={0.15} depthWrite={false} />
+          </mesh>
           <Box
-            size={[sx + 0.08, 0.035, 0.045]}
-            position={[0, 0.095, -sz / 2 - 0.02]}
+            size={[sx + 0.1, 0.05, 0.06]}
+            position={[0, 0.105, -sz / 2 - 0.02]}
             color={C.brass}
-            options={{ emissive: C.brass, emissiveIntensity: 0.6, rough: 0.45, metal: 0.4 }}
+            options={{ emissive: C.brass, emissiveIntensity: 0.55 }}
           />
           <Box
-            size={[sx + 0.08, 0.035, 0.045]}
-            position={[0, 0.095, sz / 2 + 0.02]}
+            size={[sx + 0.1, 0.05, 0.06]}
+            position={[0, 0.105, sz / 2 + 0.02]}
             color={C.brass}
-            options={{ emissive: C.brass, emissiveIntensity: 0.6, rough: 0.45, metal: 0.4 }}
+            options={{ emissive: C.brass, emissiveIntensity: 0.55 }}
           />
           <Box
-            size={[0.045, 0.035, sz + 0.08]}
-            position={[-sx / 2 - 0.02, 0.095, 0]}
+            size={[0.06, 0.05, sz + 0.1]}
+            position={[-sx / 2 - 0.02, 0.105, 0]}
             color={C.brass}
-            options={{ emissive: C.brass, emissiveIntensity: 0.6, rough: 0.45, metal: 0.4 }}
+            options={{ emissive: C.brass, emissiveIntensity: 0.55 }}
           />
           <Box
-            size={[0.045, 0.035, sz + 0.08]}
-            position={[sx / 2 + 0.02, 0.095, 0]}
+            size={[0.06, 0.05, sz + 0.1]}
+            position={[sx / 2 + 0.02, 0.105, 0]}
             color={C.brass}
-            options={{ emissive: C.brass, emissiveIntensity: 0.6, rough: 0.45, metal: 0.4 }}
+            options={{ emissive: C.brass, emissiveIntensity: 0.55 }}
           />
+          <pointLight position={[0, 1.15, 0]} intensity={0.5} distance={2.6} decay={2} color={C.brass} />
         </>
       ) : null}
       {/* Vordere Kante als dezente Linie bei Räumen ohne offene Arbeit */}
@@ -460,19 +487,122 @@ function RoomBlock({
   );
 }
 
-function FitCamera({ cols, rows }: { cols: number; rows: number }) {
+type LabelMode = "all" | "selected" | "none";
+
+/**
+ * Kamera: ruhige orthographische Ansicht. Ohne Auswahl atmet sie minimal,
+ * mit Auswahl fährt sie langsam auf den Raum zu (Ziel und Zoom weich genähert).
+ */
+function CameraRig({
+  cols,
+  rows,
+  floor,
+  selectedId,
+  animate,
+}: {
+  cols: number;
+  rows: number;
+  floor: Haus3dFloor;
+  selectedId: string | null;
+  animate: boolean;
+}) {
   const { camera, size } = useThree();
-  useEffect(() => {
-    const cam = camera as THREE.OrthographicCamera;
+  const look = useRef(new THREE.Vector3(0, 0.3, 0));
+  const zoom = useRef(0);
+  const primed = useRef(false);
+
+  const goal = useMemo(() => {
     const width = cols * CELL;
     const depth = rows * CELL;
-    const spanX = (width + depth) * 0.72 + 1.4;
-    const spanY = (width + depth) * 0.44 + 2.1;
-    cam.position.set(9, 9, 9);
-    cam.lookAt(0, 0.28, 0);
-    cam.zoom = Math.max(20, Math.min(size.width / spanX, size.height / spanY) * 1.1);
+    const spanX = (width + depth) * 0.72 + 1.6;
+    // Breite, kurze Flächen (TV-Bühne) dürfen das Modell größer zeigen;
+    // schmale Handyflächen bleiben über spanX begrenzt.
+    const spanY = (width + depth) * 0.39 + 1.8;
+    const fitZoom = Math.max(20, Math.min(size.width / spanX, size.height / spanY) * 1.1);
+
+    let room: Haus3dRoom | undefined = floor.rooms.find(
+      (entry) => entry.placeholderId === selectedId,
+    );
+    if (!room && selectedId) {
+      const device = floor.devices.find((entry) => entry.placeholderId === selectedId);
+      if (device) room = floor.rooms.find((entry) => entry.areaId === device.areaId);
+    }
+
+    if (!room) {
+      return { x: 0, z: 0, zoom: fitZoom, selected: false };
+    }
+
+    const cx = cols / 2;
+    const cz = rows / 2;
+    const x = (room.col + room.w / 2 - cx) * CELL;
+    const z = (room.row + room.h / 2 - cz) * CELL;
+    const rw = room.w * CELL;
+    const rd = room.h * CELL;
+    const roomFit =
+      Math.min(size.width / ((rw + rd) * 0.85 + 2.3), size.height / ((rw + rd) * 0.52 + 2.5)) * 1.06;
+    const targetZoom = Math.min(fitZoom * 2.15, Math.max(fitZoom * 1.25, roomFit));
+    return { x, z, zoom: targetZoom, selected: true };
+  }, [cols, rows, floor, selectedId, size.width, size.height]);
+
+  useFrame(({ clock }, delta) => {
+    const cam = camera as THREE.OrthographicCamera;
+    const goalVector = new THREE.Vector3(goal.x, 0.34, goal.z);
+    if (!primed.current) {
+      primed.current = true;
+      look.current.copy(goalVector);
+      zoom.current = goal.zoom;
+    }
+    if (!animate) {
+      look.current.copy(goalVector);
+      zoom.current = goal.zoom;
+    } else {
+      const k = 1 - Math.exp(-Math.min(delta, 0.1) * 1.7);
+      look.current.lerp(goalVector, k);
+      zoom.current = THREE.MathUtils.damp(zoom.current, goal.zoom, 1.7, Math.min(delta, 0.1));
+    }
+    const t = clock.getElapsedTime();
+    const drift = animate ? Math.sin(t * 0.12) * 0.08 : 0;
+    cam.position.set(look.current.x + 9 + drift, 9 + (goal.selected ? 0.35 : 0), look.current.z + 9 - drift * 0.6);
+    cam.zoom = zoom.current;
+    cam.lookAt(look.current);
     cam.updateProjectionMatrix();
-  }, [camera, size.width, size.height, cols, rows]);
+  });
+
+  return null;
+}
+
+type LabelPosition = [number, number, number];
+
+/**
+ * Projiziert die Raumnamen einmal pro Frame auf Bildschirmpunkte. Die Namen
+ * liegen als eigene, ruhige Flächen über der Szene – ohne Portal in den
+ * 3D-Baum, damit Etagenwechsel und React sauber aufräumen können.
+ */
+function LabelProjector({
+  positionsRef,
+  labelEls,
+}: {
+  positionsRef: RefObject<LabelPosition[]>;
+  labelEls: RefObject<Array<HTMLSpanElement | null>>;
+}) {
+  const { camera, size } = useThree();
+  const vector = useRef(new THREE.Vector3());
+
+  useFrame(() => {
+    const positions = positionsRef.current ?? [];
+    const els = labelEls.current;
+    if (!els) return;
+    for (let index = 0; index < positions.length; index += 1) {
+      const el = els[index];
+      if (!el) continue;
+      const [x, y, z] = positions[index];
+      vector.current.set(x, y, z).project(camera);
+      const px = (vector.current.x * 0.5 + 0.5) * size.width;
+      const py = (-vector.current.y * 0.5 + 0.5) * size.height;
+      el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) translate(-50%, -50%)`;
+    }
+  });
+
   return null;
 }
 
@@ -481,11 +611,13 @@ function FloorScene({
   selectedId,
   onSelect,
   animate,
+  lod,
 }: {
   floor: Haus3dFloor;
   selectedId: string | null;
   onSelect?: (id: string) => void;
   animate: boolean;
+  lod: HausLod;
 }) {
   const sun = useRef<THREE.DirectionalLight>(null);
 
@@ -498,29 +630,30 @@ function FloorScene({
     if (!animate || !sun.current) return;
     const t = clock.getElapsedTime();
     // Das warme Licht atmet langsam (6 s): nur die Schräge leicht heller/dunkler.
-    sun.current.intensity = 1.32 + Math.sin(t * ((Math.PI * 2) / 6)) * 0.2;
+    sun.current.intensity = 1.28 + Math.sin(t * ((Math.PI * 2) / 6)) * 0.18;
   });
 
   return (
     <>
-      <ambientLight intensity={0.86} color={C.warm} />
-      <directionalLight ref={sun} position={[5, 8, 4]} intensity={1.32} color={C.warm} />
-      <FitCamera cols={cols} rows={rows} />
+      <hemisphereLight args={[C.warm, C.ground, 0.4]} />
+      <ambientLight intensity={0.62} color={C.warm} />
+      <directionalLight ref={sun} position={[6, 9, 5]} intensity={1.28} color={C.warm} />
+      <directionalLight position={[-5, 4, -6]} intensity={0.38} color={C.brass} />
+      <CameraRig cols={cols} rows={rows} floor={floor} selectedId={selectedId} animate={animate} />
       {/* Grundfläche unter der Ebene */}
       <mesh position={[0, -0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[cols * CELL + 2.4, rows * CELL + 2.4]} />
+        <planeGeometry args={[cols * CELL + 2.6, rows * CELL + 2.6]} />
         <meshLambertMaterial color={C.ground} />
       </mesh>
-      {/* Sockel der Ebene */}
+      {/* Sockel der Ebene mit warmer Messingkante */}
       <Box
         size={[cols * CELL + 0.24, 0.05, rows * CELL + 0.24]}
         position={[0, -0.015, 0]}
         color={C.base}
-        options={{ rough: 0.95 }}
       />
       <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[cols * CELL, rows * CELL]} />
-        <meshBasicMaterial color={C.baseEdge} transparent opacity={0.18} />
+        <meshBasicMaterial color={C.baseEdge} transparent opacity={0.22} />
       </mesh>
 
       {floor.rooms.map((room) => {
@@ -532,6 +665,7 @@ function FloorScene({
               room={room}
               selected={selectedId === room.placeholderId}
               animate={animate}
+              lod={lod}
               onSelect={onSelect}
             />
             {floor.devices
@@ -543,12 +677,14 @@ function FloorScene({
                   room={{ ...room, col: 0, row: 0 }}
                   selected={selectedId === device.placeholderId}
                   animate={animate}
+                  lod={lod}
                   onSelect={onSelect}
                 />
               ))}
           </group>
         );
       })}
+
     </>
   );
 }
@@ -561,6 +697,12 @@ export interface HausSceneProps {
   animate?: boolean;
   dpr?: number | [number, number];
   antialias?: boolean;
+  /** Beschriftung: alle Räume (Handy), nur die Auswahl (TV) oder keine. */
+  labels?: LabelMode;
+  /** Detailstufe: kleine Geräte zeichnen weniger Segmente. */
+  lod?: HausLod;
+  /** Meldet, sobald die Szene gezeichnet und benutzbar ist. */
+  onReady?: () => void;
 }
 
 export default function HausScene({
@@ -568,21 +710,83 @@ export default function HausScene({
   selectedId = null,
   onSelect,
   animate = true,
-  dpr = [1, 1.4],
+  dpr = [1, 1.2],
   antialias = false,
+  labels = "all",
+  lod = "low",
+  onReady,
 }: HausSceneProps) {
+  const labelData = useMemo(() => {
+    if (labels === "none") return [];
+    const cols = Math.max(1, ...floor.rooms.map((room) => room.col + room.w));
+    const rows = Math.max(1, ...floor.rooms.map((room) => room.row + room.h));
+    const cx = cols / 2;
+    const cz = rows / 2;
+    return floor.rooms
+      .filter((room) => labels === "all" || room.placeholderId === selectedId)
+      .map((room) => ({
+        id: room.placeholderId,
+        short: room.short,
+        selected: room.placeholderId === selectedId,
+        position: [
+          (room.col + room.w / 2 - cx) * CELL,
+          WALL_H + 0.46,
+          (room.row + room.h / 2 - cz) * CELL,
+        ] as LabelPosition,
+      }));
+  }, [floor.rooms, labels, selectedId]);
+
+  const labelPositions = useRef<LabelPosition[]>([]);
+  labelPositions.current = labelData.map((entry) => entry.position);
+  const labelEls = useRef<Array<HTMLSpanElement | null>>([]);
+
+  useEffect(() => {
+    if (!onReady) return;
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => onReady());
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [onReady]);
+
   return (
-    <Canvas
-      orthographic
-      camera={{ position: [9, 9, 9], zoom: 60, near: 0.1, far: 60 }}
-      dpr={dpr}
-      gl={{ antialias, alpha: true, powerPreference: "low-power" }}
-      onCreated={({ gl }) => {
-        gl.setClearColor(0x000000, 0);
-      }}
-      style={{ width: "100%", height: "100%" }}
-    >
-      <FloorScene floor={floor} selectedId={selectedId} onSelect={onSelect} animate={animate} />
-    </Canvas>
+    <div className="h3d-canvas-wrap">
+      <Canvas
+        orthographic
+        camera={{ position: [9, 9, 9], zoom: 60, near: 0.1, far: 80 }}
+        dpr={dpr}
+        gl={{ antialias, alpha: true, powerPreference: "low-power" }}
+        onCreated={({ gl }) => {
+          gl.setClearColor(0x000000, 0);
+        }}
+        style={{ width: "100%", height: "100%" }}
+      >
+        <FloorScene
+          floor={floor}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          animate={animate}
+          lod={lod}
+        />
+        <LabelProjector positionsRef={labelPositions} labelEls={labelEls} />
+      </Canvas>
+      <div className="h3d-labels">
+        {labelData.map((label, index) => (
+          <span
+            key={label.id}
+            ref={(el) => {
+              labelEls.current[index] = el;
+            }}
+            className={label.selected ? "h3d-roomlabel is-selected" : "h3d-roomlabel"}
+            data-room-label={label.id}
+          >
+            {label.short}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

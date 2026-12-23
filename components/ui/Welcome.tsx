@@ -1,9 +1,14 @@
 import { BrandLockup } from "@/components/brand";
+import LoginFlow from "@/components/auth/LoginFlow";
 import CodeEntry from "./CodeEntry";
+import { loadLoginPeople } from "@/lib/login/load";
 import { pairTvAction } from "@/lib/tv/deviceActions";
 
-/** Neutraler Begrüßungszustand ohne Code: keine Namen, kein Login-Formular. */
-export default function Welcome({
+/**
+ * Anmeldung: am Handy mit Personenauswahl und Gesichtern, am TV mit großem
+ * Code-Feld und Kopplungs-Knopf. Keine Code-Hashes, keine privaten Felder.
+ */
+export default async function Welcome({
   message,
   tv = false,
   pair = false,
@@ -13,10 +18,15 @@ export default function Welcome({
   /** Am Fernseher: einmal koppeln, danach kein PIN mehr. */
   pair?: boolean;
 }) {
+  if (!tv) {
+    const people = await loadLoginPeople().catch(() => []);
+    return <LoginFlow people={people} message={message} />;
+  }
+
   return (
-    <div className={tv ? "page gate gate--kulisse gate--tv" : "page gate gate--kulisse"}>
+    <div className="page gate gate--kulisse gate--tv">
       <section className="gate__card">
-        <p className="eyebrow gate__brand"><BrandLockup markSize={tv ? 36 : 24} /></p>
+        <p className="eyebrow gate__brand"><BrandLockup markSize={36} /></p>
         <h1 className="gate__title">Wer ist da?</h1>
         <CodeEntry message={message} />
         {pair ? (

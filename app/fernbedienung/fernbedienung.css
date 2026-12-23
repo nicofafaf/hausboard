@@ -1748,3 +1748,183 @@ body:has(.tvr) {
     font-size: 32px;
   }
 }
+
+/* Welle W: Geführte TV-Kopplung in drei Schritten mit großen Flächen. */
+.tvr__stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvr__stepper .tvr__step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1px solid var(--ds-line);
+  border-top: 3px solid var(--ds-line);
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-muted);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.tvr__stepper .tvr__step.is-active {
+  border-color: var(--ds-brass-line);
+  border-top-color: var(--ds-brass);
+  background: var(--ds-light-wash);
+  color: var(--ds-light);
+  font-weight: 600;
+}
+
+.tvr__stepper .tvr__step.is-done {
+  border-top-color: var(--ds-brass-line);
+  color: var(--ds-light);
+}
+
+.tvr__stepper .tvr__stepnum {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+}
+
+.tvr__stepper .tvr__step.is-active .tvr__stepnum {
+  color: var(--ds-brass);
+}
+
+.tvr__steplabel {
+  margin: 0;
+  color: var(--ds-brass);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tvr__tvdemo {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 12px;
+  border: 1px solid var(--ds-light-hairline);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg);
+  color: var(--ds-brass);
+}
+
+.tvr__tvdemo svg {
+  width: 72px;
+  height: 72px;
+}
+
+.tvr__tvcode {
+  color: var(--ds-brass);
+  font-family: var(--font-head);
+  font-size: 26px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.tvr__steprow {
+  display: flex;
+  gap: var(--ds-space-3);
+}
+
+.tvr__stepback {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: var(--ds-radius-md);
+  font-size: 16px;
+}
+
+.tvr__donecheck {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 1px solid var(--ds-brass-line);
+  border-radius: 50%;
+  background: var(--ds-light-wash);
+  color: var(--ds-brass);
+}
+
+.tvr__pairdone {
+  justify-items: center;
+  text-align: center;
+}
+
+@media (min-width: 1200px) {
+  .tvr__pairstage {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-areas:
+      "intro stepper"
+      "intro card";
+    align-content: center;
+    align-items: start;
+    gap: var(--ds-space-4) var(--ds-space-7);
+  }
+
+  .tvr__pairstage .tvr__intro {
+    grid-area: intro;
+    align-self: center;
+  }
+
+  .tvr__pairstage .tvr__stepper {
+    grid-area: stepper;
+  }
+
+  .tvr__pairstage .tvr__paircard {
+    grid-area: card;
+  }
+
+  .tvr__stepper .tvr__step {
+    padding: 12px 16px;
+    font-size: 28px;
+    gap: 8px;
+  }
+
+  .tvr__stepper .tvr__stepnum {
+    width: 40px;
+    height: 44px;
+    font-size: 28px;
+  }
+
+  .tvr__steplabel {
+    font-size: 28px;
+  }
+
+  .tvr__tvdemo svg {
+    width: 120px;
+    height: 120px;
+  }
+
+  .tvr__tvcode {
+    font-size: 48px;
+  }
+
+  .tvr__stepback {
+    min-height: 72px;
+    padding: 0 28px;
+    font-size: 32px;
+  }
+
+  .tvr__donecheck {
+    width: 112px;
+    height: 112px;
+  }
+
+  .tvr__donecheck svg {
+    width: 64px;
+    height: 64px;
+  }
+}

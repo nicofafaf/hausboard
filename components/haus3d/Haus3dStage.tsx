@@ -6,7 +6,7 @@
  * Reduzierte Bewegung lässt das Modell stehen, statt es zu verstecken.
  */
 import dynamic from "next/dynamic";
-import { Component, useEffect, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Haus3dFloor } from "@/lib/haus3d/model";
 import type { HausSceneProps } from "./HausScene";
 
@@ -39,6 +39,8 @@ export interface Haus3dStageProps {
   /** Auflösungsfaktor der Szene (TV etwas niedriger, damit es flüssig bleibt). */
   dpr?: number | [number, number];
   antialias?: boolean;
+  /** Beschriftung: alle Räume am Handy, nur die Auswahl am TV. */
+  labels?: "all" | "selected" | "none";
 }
 
 export default function Haus3dStage({
@@ -50,8 +52,12 @@ export default function Haus3dStage({
   label,
   dpr,
   antialias,
+  labels = "all",
 }: Haus3dStageProps) {
-  const [state, setState] = useState({ mounted: false, webgl: false, reduced: false, failed: false });
+  const [state, setState] = useState({ mounted: false, webgl: false, reduced: false, failed: false, ready: false });
+  const markReady = useCallback(() => {
+    setState((previous) => (previous.ready ? previous : { ...previous, ready: true }));
+  }, []);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -65,29 +71,41 @@ export default function Haus3dStage({
     const apply = () =>
       setState((previous) => ({ ...previous, mounted: true, webgl, reduced: query.matches }));
     apply();
-    query.addEventListener("change", apply);
-    return () => query.removeEventListener("change", apply);
+    const listener = (event: MediaQueryListEvent) =>
+      setState((previous) => ({ ...previous, reduced: event.matches }));
+    query.addEventListener("change", listener);
+    return () => query.removeEventListener("change", listener);
   }, []);
 
   if (!state.mounted || !state.webgl || state.failed) {
     return (
-      <div className={className} role={label ? "img" : undefined} aria-label={label}>
+      <div className={className} role={label ? "img" : undefined} aria-label={label} data-3d-ready="false">
         {fallback}
       </div>
     );
   }
 
+  // LOD: kleine Flächen zeichnen mit wenig Segmenten und DPR 1, TV mit DPR 1.
+  const lowDetail = typeof window !== "undefined" && window.innerWidth < 720;
   const props: HausSceneProps = {
     floor,
     selectedId: selectedId ?? null,
     onSelect,
     animate: !state.reduced,
-    ...(dpr ? { dpr } : {}),
+    labels,
+    lod: lowDetail ? "low" : "high",
+    onReady: markReady,
+    ...(dpr ? { dpr } : lowDetail ? { dpr: [1, 1.1] } : {}),
     ...(antialias !== undefined ? { antialias } : {}),
   };
 
   return (
-    <div className={className} role={label ? "img" : undefined} aria-label={label}>
+    <div
+      className={className}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      data-3d-ready={state.ready ? "true" : "false"}
+    >
       <SceneBoundary>{<Scene {...props} />}</SceneBoundary>
     </div>
   );

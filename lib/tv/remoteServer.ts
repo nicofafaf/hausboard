@@ -143,7 +143,7 @@ export async function countPairedRemotes(now: number = Date.now()): Promise<numb
 
 export type PairResult =
   | { ok: true }
-  | { ok: false; reason: "locked" | "invalid" | "expired" };
+  | { ok: false; reason: "locked" | "invalid" | "expired" | "no-code" };
 
 /** Prüft den Code vom TV und legt das dauerhafte Gerät für dieses Handy an. */
 export async function pairRemoteDevice(
@@ -167,10 +167,18 @@ export async function pairRemoteDevice(
   const hash = tokenHash(code);
   const match = candidates.find((entry: { codeHash: string }) => entry.codeHash === hash);
   if (!match) {
-    // Gab es überhaupt einen gültigen Code? Dann war die Eingabe falsch,
-    // sonst ist der Code abgelaufen.
-    const anyFresh = candidates.length > 0;
-    return { ok: false, reason: anyFresh ? "invalid" : "expired" };
+    // Gab es überhaupt einen gültigen Code? Dann war die Eingabe falsch.
+    if (candidates.length > 0) return { ok: false, reason: "invalid" };
+    // Kein gültiger Code: war kürzlich einer abgelaufen oder wurde noch
+    // keiner gezeigt? Alte Codes aus früheren Sitzungen zählen nicht, sonst
+    // gäbe es den Zustand „kein Code“ nie.
+    const recentlyExpired = await prisma.tvPairCode.count({
+      where: {
+        usedAt: null,
+        expiresAt: { gte: new Date(now - 10 * 60 * 1000), lte: new Date(now) },
+      },
+    });
+    return { ok: false, reason: recentlyExpired > 0 ? "expired" : "no-code" };
   }
 
   // Genau einmal: Wer den Code zuerst einlöst, bekommt das Gerät. Ein

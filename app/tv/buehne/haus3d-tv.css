@@ -350,3 +350,45 @@
     margin-top: 2px;
   }
 }
+
+/* Welle X: klare Raumbeschriftung im TV-Modell, nur die Auswahl. */
+.h3tv__canvas .h3d-label-anchor {
+  pointer-events: none !important;
+}
+
+.h3tv__canvas .h3d-roomlabel {
+  display: inline-block;
+  padding: 5px 14px;
+  border: 1px solid #c9a227;
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.9);
+  color: #f2efe9;
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* Welle X: dieselbe Beschriftungsebene wie am Handy, auch auf der TV-Bühne. */
+.h3tv__canvas .h3d-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.h3tv__canvas .h3d-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.h3tv__canvas .h3d-labels .h3d-roomlabel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}

@@ -176,7 +176,12 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
   );
 
   return (
-    <div className="h3d" data-mode={mode ?? "loading"}>
+    <div
+      className="h3d"
+      data-mode={mode ?? "loading"}
+      data-floor={floor.floor}
+      data-selected-room={selectedId ?? ""}
+    >
       <div className="h3d__bar">
         <div className="h3d__floors" role="group" aria-label="Ebene wählen">
           {view.floors.map((entry, index) => {

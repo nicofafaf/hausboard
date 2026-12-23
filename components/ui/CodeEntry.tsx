@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { enterCodeAction } from "@/lib/authActions";
+import { LOGIN_ERRORS } from "@/lib/login/messages";
 import "./passkey.css";
 
 const DIGITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
@@ -17,13 +18,50 @@ export default function CodeEntry({ message }: { message: string | null }) {
   const [remember, setRemember] = useState(true);
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [passkeyMessage, setPasskeyMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(message);
+  const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    setError(message);
+  }, [message]);
+
+  const submit = () => {
+    if (pending) return;
+    if (code.length < 4) {
+      setError(LOGIN_ERRORS.wrong);
+      return;
+    }
+    const form = new FormData();
+    form.set("code", code);
+    form.set("remember", remember ? "on" : "");
+    startTransition(async () => {
+      let result;
+      try {
+        result = await enterCodeAction(null, form);
+      } catch {
+        result = {
+          ok: false as const,
+          error: typeof navigator !== "undefined" && navigator.onLine === false
+            ? LOGIN_ERRORS.offline
+            : LOGIN_ERRORS.generic,
+        };
+      }
+      if (result.ok) {
+        window.location.assign(result.href);
+      } else {
+        setError(result.error);
+        setCode("");
+      }
+    });
+  };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (/^\d$/.test(event.key)) {
         event.preventDefault();
+        setError(null);
         setCode((current) => (current.length >= SLOTS ? current : current + event.key));
         return;
       }
@@ -34,14 +72,17 @@ export default function CodeEntry({ message }: { message: string | null }) {
       }
       if (event.key === "Enter") {
         event.preventDefault();
-        if (code.length >= 4) formRef.current?.requestSubmit();
+        if (code.length >= 4) submit();
         return;
       }
-      if (event.key === "Escape") setCode("");
+      if (event.key === "Escape") {
+        setCode("");
+        setError(null);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [code.length]);
+  });
 
   const press = (digit: string) =>
     setCode((current) => (current.length >= SLOTS ? current : current + digit));
@@ -110,7 +151,14 @@ export default function CodeEntry({ message }: { message: string | null }) {
 
       <p className="gate-login__or">oder mit PIN</p>
 
-      <form ref={formRef} action={enterCodeAction} className="code">
+      <form
+        ref={formRef}
+        className="code"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+      >
         <input type="hidden" name="code" value={code} />
         <div className="code__display" aria-live="polite" aria-label={`${code.length} von 5 Ziffern`}>
           {Array.from({ length: SLOTS }, (_, index) => (
@@ -123,8 +171,8 @@ export default function CodeEntry({ message }: { message: string | null }) {
           ))}
         </div>
 
-        <p className={message ? "code__message code__message--warn" : "code__message"} role="status">
-          {message ?? "Code eingeben"}
+        <p className={error ? "code__message code__message--warn" : "code__message"} role="status">
+          {error ?? "Code eingeben"}
         </p>
 
         <label className="gate-login__remember">

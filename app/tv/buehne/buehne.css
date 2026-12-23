@@ -1226,7 +1226,7 @@ body:has(.tvb) .shell {
   display: none;
 }
 
-/* Haus mit Etagen: der Grundriss füllt die Bühne. */
+/* Haus mit Etagen: Etagentasten oben, der Grundriss füllt den Rest. */
 .tvhaus__main {
   position: relative;
   display: grid;
@@ -1234,6 +1234,38 @@ body:has(.tvb) .shell {
   width: 100%;
   min-height: 0;
   overflow: hidden;
+}
+
+.tvhaus__console {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(6px, 1vh, 12px);
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tvhaus__floors {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tvhaus .tvx-floorbtn {
+  min-width: 84px;
+  min-height: 56px;
+  padding: 0 18px;
+  border-radius: 14px;
+  font-family: var(--font-head);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.tvhaus .tvx-floorbtn:focus-visible {
+  outline: 3px solid #f2efe9;
+  outline-offset: 3px;
 }
 
 .tvhaus .tvx-floor {
@@ -1247,6 +1279,46 @@ body:has(.tvb) .shell {
   width: 100%;
   height: 100%;
   min-height: 0;
+}
+
+.tvhaus button.tvx-roomtile {
+  align-items: stretch;
+  justify-content: center;
+  color: #f2efe9;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  transition: border-color 240ms ease, background 240ms ease;
+}
+
+.tvhaus button.tvx-roomtile:hover {
+  border-color: rgba(201, 162, 39, 0.55);
+}
+
+.tvhaus button.tvx-roomtile:focus-visible {
+  outline: 3px solid #f2efe9;
+  outline-offset: 2px;
+  border-color: #c9a227;
+}
+
+.tvhaus .tvx-roomtile.is-selected {
+  border-color: #c9a227;
+  border-left-color: #c9a227;
+  background:
+    radial-gradient(120% 120% at 0% 0%, rgba(201, 162, 39, 0.26), transparent 72%),
+    rgba(19, 23, 28, 0.94);
+  box-shadow: inset 0 0 0 2px rgba(201, 162, 39, 0.55);
+}
+
+.tvhaus .tvx-roomtile.is-selected .tvx-roomtile__meta {
+  color: #f2efe9;
+}
+
+.tvhaus__hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tvhaus .tvb__main {

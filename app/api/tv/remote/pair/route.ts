@@ -65,6 +65,15 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+    if (result.reason === "no-code") {
+      return Response.json(
+        {
+          error: "Am TV ist gerade kein Code. Frag jemanden am Fernseher oder warte einen Moment.",
+          reason: "no-code",
+        },
+        { status: 400 },
+      );
+    }
     return Response.json(
       { error: "Der Code passt nicht. Bitte noch einmal.", reason: "invalid" },
       { status: 400 },

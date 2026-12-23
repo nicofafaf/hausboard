@@ -7,6 +7,7 @@ import TvLiveBanner from "@/components/tv/TvLiveBanner";
 import GuestHome from "@/components/guest/GuestHome";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
+import { loginMessageForError } from "@/lib/login/messages";
 import { todayKey, weekdayShort } from "@/lib/date";
 import { navFor, primaryNav } from "@/lib/shell/nav";
 import { loadStartData } from "@/lib/shell/start-data";
@@ -24,9 +25,16 @@ export const dynamic = "force-dynamic";
  * hat genau eine Zustandszeile und genau eine Aktion. Heute steht vorn und
  * trägt das Licht; der wichtigste Punkt ist in zwei Sekunden lesbar.
  */
-export default async function TodayStartPage() {
+export default async function TodayStartPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ fehler?: string }>;
+}) {
   const viewer = await getViewer();
-  if (!viewer) return <Welcome message={null} />;
+  if (!viewer) {
+    const params = await searchParams;
+    return <Welcome message={loginMessageForError(params.fehler)} />;
+  }
   if (viewer.kind === "guest") redirect("/bereich/spiele");
   if (viewer.role === "TV") redirect("/tv");
   if (viewer.role === "GUEST") return <GuestHome name={viewer.name} photo={viewer.photo} />;

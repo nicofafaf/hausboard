@@ -248,6 +248,10 @@ export default function TvBuehne({
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      // Die 3D-Hausbühne hat ihr eigenes Steuerkreuz (Etage, Raum, OK,
+      // Zurück). Ihre Tasten dürfen nicht zusätzlich die Dock-Auswahl
+      // auslösen und die Bühne wechseln.
+      if (document.querySelector(".h3tv")) return;
       const target = event.target as HTMLElement | null;
       if (
         target?.tagName === "INPUT" ||

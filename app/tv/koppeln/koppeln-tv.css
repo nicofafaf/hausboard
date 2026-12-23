@@ -65,7 +65,7 @@
 
 .tvk__stage {
   display: grid;
-  grid-template-rows: repeat(5, auto);
+  grid-template-rows: repeat(6, auto);
   align-content: center;
   justify-items: center;
   gap: clamp(8px, 1.4vh, 18px);
@@ -100,6 +100,72 @@
   font-size: clamp(28px, 2.2vw, 38px);
   line-height: 1.25;
   text-wrap: balance;
+}
+
+.tvk__steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(10px, 1.4vw, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvk__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px;
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 999px;
+  color: #9aa3ad;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.tvk__step.is-active {
+  border-color: rgba(201, 162, 39, 0.72);
+  background: rgba(201, 162, 39, 0.14);
+  color: #f2efe9;
+}
+
+.tvk__step.is-done {
+  border-color: rgba(201, 162, 39, 0.42);
+  color: #f2efe9;
+}
+
+.tvk__stepnum {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+
+.tvk__step.is-active .tvk__stepnum {
+  border-color: #c9a227;
+  background: #c9a227;
+  color: #0b0d10;
+  font-weight: 700;
+}
+
+.tvk__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: #f2efe9;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: clamp(48px, 5vw, 80px);
+  line-height: 1.05;
+}
+
+.tvk__done svg {
+  color: #c9a227;
 }
 
 .tvk__plate {

@@ -22,6 +22,10 @@ import {
 } from "./auth";
 import { generateCode, hashCode, isWellFormedCode, normalizeCode, verifyCode } from "./codes";
 import { isGuestExpired, normalizeRole } from "./access";
+import { LOGIN_ERRORS } from "./login/messages";
+import { needsOnboarding } from "./login/people";
+import { parseAvatarSeed, encodeAvatar } from "./avatar";
+import { applyProfileAvatar, validateProfileName } from "./onboarding/profile";
 import { prisma } from "./db";
 import { deviceNameFromAgent } from "./security/device";
 import { isSecurityUnlocked } from "./security/phrase";
@@ -36,38 +40,98 @@ function todayIso(): string {
   return new Date().toISOString();
 }
 
-/** Familien-Code oder Gast-Code eingeben. */
-export async function enterCodeAction(formData: FormData): Promise<void> {
+export type LoginResult =
+  | { ok: true; href: string; name: string }
+  | { ok: false; error: string };
+
+/**
+ * Familien-Code oder Gast-Code eingeben. Die Oberfläche bekommt ein Ergebnis
+ * und wechselt nach Erfolg direkt in den Start (kein Formular-Redirect).
+ * Server prüft weiter Code, Sperre, Ablauf und Rolle.
+ */
+export async function enterCodeAction(
+  _prev: LoginResult | null,
+  formData: FormData,
+): Promise<LoginResult> {
   const raw = formData.get("code");
   const code = normalizeCode(typeof raw === "string" ? raw : "");
   const ip = await clientIp();
   const headerList = await headers();
   const userAgent = headerList.get("user-agent") ?? undefined;
 
-  if (isIpLocked(ip)) redirect("/?fehler=gesperrt");
-  if (!isWellFormedCode(code)) redirect("/?fehler=code");
+  if (isIpLocked(ip)) return { ok: false, error: LOGIN_ERRORS.locked };
+  if (!isWellFormedCode(code)) return { ok: false, error: LOGIN_ERRORS.wrong };
 
-  const people = await prisma.person.findMany({
-    where: { active: true, codeHash: { not: null } },
-  });
-  // Wenige Personen: jede Code-Prüfung ist ein scrypt-Vergleich, kein Index.
-  const match = people.find((person) => verifyCode(code, person.codeHash));
-  if (match) {
-    if (isGuestExpired(match.role, match.expiresAt)) redirect("/?fehler=code");
-    clearAttempts(ip);
-    await createFamilySession(match.id, normalizeRole(match.role), {
-      remember: formData.get("remember") === "on",
-      deviceName: deviceNameFromAgent(userAgent),
-      userAgent,
+  try {
+    const selectedRaw = formData.get("personId");
+    const selectedId = typeof selectedRaw === "string" ? selectedRaw.trim().slice(0, 80) : "";
+    const people = await prisma.person.findMany({
+      where: {
+        active: true,
+        deletedAt: null,
+        codeHash: { not: null },
+        ...(selectedId ? { id: selectedId } : {}),
+      },
     });
-    revalidatePath("/", "layout");
-    // Eigene URL statt "/": sonst kann der Client-Router den bereits
-    // gerenderten Begrüßungsbaum für dieselbe Adresse weiterverwenden.
-    redirect("/?neu=1");
+    // Wenige Personen: jede Code-Prüfung ist ein scrypt-Vergleich, kein Index.
+    const match = people.find((person) => verifyCode(code, person.codeHash));
+    if (match && !isGuestExpired(match.role, match.expiresAt)) {
+      clearAttempts(ip);
+      await createFamilySession(match.id, normalizeRole(match.role), {
+        remember: formData.get("remember") === "on",
+        deviceName: deviceNameFromAgent(userAgent),
+        userAgent,
+      });
+      revalidatePath("/", "layout");
+      const href = needsOnboarding(match.role, match.profileDoneAt)
+        ? "/willkommen"
+        : "/?neu=1";
+      return { ok: true, href, name: match.name };
+    }
+  } catch {
+    return { ok: false, error: LOGIN_ERRORS.generic };
   }
 
   const state = noteFailure(ip);
-  redirect(state.lockedUntil > Date.now() ? "/?fehler=gesperrt" : "/?fehler=code");
+  return {
+    ok: false,
+    error: state.lockedUntil > Date.now() ? LOGIN_ERRORS.locked : LOGIN_ERRORS.wrong,
+  };
+}
+
+export type ProfileSaveResult =
+  | { ok: true; href: string }
+  | { ok: false; error: string };
+
+/** Profil beim ersten Start: Name, Gesicht und Farbe in einem Zug speichern. */
+export async function saveProfileAction(
+  _prev: ProfileSaveResult | null,
+  formData: FormData,
+): Promise<ProfileSaveResult> {
+  const viewer = await getViewer();
+  if (!viewer || viewer.kind !== "family" || viewer.role === "TV") {
+    return { ok: false, error: "Bitte melde dich zuerst an." };
+  }
+  const nameResult = validateProfileName(String(formData.get("name") ?? viewer.name));
+  if (!nameResult.ok || !nameResult.name) {
+    return { ok: false, error: nameResult.error ?? "Bitte gib deinen Namen ein." };
+  }
+  const face = Number(formData.get("face"));
+  const colorId = String(formData.get("color") ?? "");
+  try {
+    const person = await prisma.person.findUnique({ where: { id: viewer.personId } });
+    if (!person) return { ok: false, error: "Dein Profil wurde nicht gefunden. Melde dich neu an." };
+    const base = parseAvatarSeed(person.avatarSeed);
+    const seed = encodeAvatar(applyProfileAvatar(base, face, colorId));
+    await prisma.person.update({
+      where: { id: person.id },
+      data: { name: nameResult.name, avatarSeed: seed, profileDoneAt: new Date() },
+    });
+    revalidatePath("/", "layout");
+    return { ok: true, href: "/?neu=1" };
+  } catch {
+    return { ok: false, error: "Das Profil wurde nicht gespeichert. Versuche es nochmal." };
+  }
 }
 
 /** Abmelden – überall erreichbar, löscht die Sitzung in der Datenbank. */

@@ -58,6 +58,8 @@ model Person {
 
   /// Figur als kompakter Seed (lib/avatar.ts) – nie ein Bild.
   avatarSeed String?
+  /// Erster Start abgeschlossen (Name, Gesicht, Farbe).
+  profileDoneAt DateTime?
 
   /// Gewählte 3D-Teile (lib/characters/assets.ts): je ein Asset-Bezeichner.
   /// Leer heißt: die Vorgabe aus dem Seed gilt.

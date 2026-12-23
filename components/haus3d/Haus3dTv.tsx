@@ -216,6 +216,7 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
             label={`${floor.name} als 3D-Modell`}
             className="h3tv__canvas"
             dpr={1}
+            labels="selected"
             fallback={<TvFallback floor={floor} />}
           />
         </div>

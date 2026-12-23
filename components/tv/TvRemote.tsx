@@ -23,10 +23,17 @@ import {
   type RemoteGesture,
 } from "@/lib/tv/remoteGesture";
 import { TV_AUTO_OPEN_KEY, readAutoOpen, writeAutoOpenValue } from "@/lib/tv/presence";
+import {
+  PAIR_ERROR_TEXT,
+  PAIR_STEPS,
+  pairErrorForResponse,
+  type PairErrorKey,
+} from "@/lib/tv/pairing";
 import { armAudio, playTone } from "@/lib/sound/tones";
 import type { ZugView } from "@/lib/zug/view";
 import TvMirror from "@/components/tv/TvMirror";
 import { BrandLockup } from "@/components/brand";
+import { Icon } from "@/components/ui/hb";
 
 const POLL_MS = 400;
 const ZUG_POLL_MS = 1500;
@@ -163,6 +170,8 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const digitRefs = useRef<Array<HTMLInputElement | null>>([]);
   const [pairBusy, setPairBusy] = useState(false);
   const [pairError, setPairError] = useState<string | null>(null);
+  const [pairPhase, setPairPhase] = useState<"code" | "confirm" | "done">("code");
+  const [pairOpened, setPairOpened] = useState(false);
   const [guestBusy, setGuestBusy] = useState(false);
   const [zug, setZug] = useState<ZugView | null>(null);
   const [zugConfirm, setZugConfirm] = useState<"start" | "restart" | null>(null);
@@ -425,7 +434,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
     event.preventDefault();
     const code = normalizePairCode(codeInput);
     if (code.length !== 6) {
-      setPairError("Bitte alle sechs Ziffern eintippen. Der Code steht am Fernseher.");
+      setPairError(PAIR_ERROR_TEXT.empty);
       return;
     }
     setPairBusy(true);
@@ -442,22 +451,18 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         reason?: string;
       } | null;
       if (!res.ok) {
-        if (data?.reason === "invalid") {
-          setPairError("Der Code passt nicht. Prüfe den Code am Fernseher und versuche es noch einmal.");
-        } else if (data?.reason === "expired") {
-          setPairError("Der Code ist abgelaufen. Der Fernseher zeigt gleich einen neuen. Tippe den neuen Code ein.");
-        } else if (data?.reason === "locked") {
-          setPairError("Gäste dürfen den TV gerade nicht steuern. Melde dich an oder frage jemanden im Haushalt.");
-        } else {
-          setPairError(data?.error ?? "Der Code konnte nicht geprüft werden. Versuche es noch einmal.");
-        }
+        const key: PairErrorKey = pairErrorForResponse(res.status, data?.reason);
+        setPairError(PAIR_ERROR_TEXT[key]);
+        setCodeInput("      ");
+        setActiveDigit(0);
         return;
       }
       setCodeInput("      ");
       setActiveDigit(0);
-      await refresh();
+      // Erst der dritte Schritt „Fertig“; die Fernbedienung öffnet sich danach.
+      setPairPhase("done");
     } catch {
-      setPairError("Keine Verbindung. Prüfe dein Netz und versuche es noch einmal.");
+      setPairError(PAIR_ERROR_TEXT.offline);
     } finally {
       setPairBusy(false);
     }
@@ -598,7 +603,10 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
     timeZone: "Europe/Berlin",
   });
 
-  const viewState = !poll.allowed ? "locked" : !poll.paired ? "pair" : "paired";
+  // Schritt 3 „Fertig“ bleibt stehen, bis der Mensch „Fernbedienung öffnen“
+  // tippt – auch wenn die Kopplung im Hintergrund schon erkannt ist.
+  const showRemote = poll.paired && !(pairPhase === "done" && !pairOpened);
+  const viewState = !poll.allowed ? "locked" : !showRemote ? "pair" : "paired";
   const codeValues = codeChars(codeInput);
 
   return (
@@ -654,95 +662,161 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
             ) : null}
           </section>
         </div>
-      ) : !poll.paired ? (
-        <div className="tvr__pairstage">
+      ) : !showRemote ? (
+        <div className="tvr__pairstage" data-pair-phase={pairPhase}>
           <section className="tvr__intro" aria-labelledby="tvr-introtitle">
             <span className="tvr__screenicon" aria-hidden>
               <ScreenIcon />
             </span>
             <p className="tvr__eyebrow">TV-Fernbedienung</p>
             <h1 className="tvr__headline" id="tvr-introtitle">
-              TV steuern
+              Handy mit TV verbinden
             </h1>
-            <p className="tvr__lead">
-              Steuere den Fernseher mit diesem Gerät, sobald der sechsstellige Code eingegeben ist.
-            </p>
-            <ol className="tvr__steps" aria-label="Kopplung in drei Schritten">
-              <li>
-                <span className="tvr__stepnum" aria-hidden>
-                  1
-                </span>
-                <span>Öffne den Code am Fernseher.</span>
-              </li>
-              <li>
-                <span className="tvr__stepnum" aria-hidden>
-                  2
-                </span>
-                <span>Gib die sechs Ziffern ein.</span>
-              </li>
-              <li>
-                <span className="tvr__stepnum" aria-hidden>
-                  3
-                </span>
-                <span>Tippe auf Koppeln.</span>
-              </li>
-            </ol>
           </section>
 
-          <section className="tvr__paircard hb-card" aria-labelledby="tvr-pairtitle">
-            <div className="tvr__pairstatus">
-              <span className="tvr__statuslabel">Status</span>
-              <span className="tvr__statechip hb-chip">Nicht gekoppelt</span>
-            </div>
-            <h2 className="tvr__cardtitle" id="tvr-pairtitle">
-              Mit dem TV koppeln
-            </h2>
-            <form className="tvr__pairform" onSubmit={(event) => void pair(event)} onPaste={onCodePaste}>
-              <fieldset className="tvr__codefield">
-                <legend className="tvr__label">Code am Fernseher</legend>
-                <div className="tvr__digits" role="group" aria-label="Sechsstelliger Code">
-                  {[0, 1, 2, 3, 4, 5].map((index) => (
-                    <input
-                      key={index}
-                      ref={(el) => {
-                        digitRefs.current[index] = el;
-                      }}
-                      id={index === 0 ? "tvr-code" : undefined}
-                      className={index === activeDigit ? "tvr__digit is-active" : "tvr__digit"}
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      autoComplete={index === 0 ? "one-time-code" : "off"}
-                      maxLength={1}
-                      aria-label={`Ziffer ${index + 1}`}
-                      aria-describedby={pairError ? "tvr-pairerror" : undefined}
-                      value={codeValues[index].trim()}
-                      onChange={(event) => onDigitChange(index, event.target.value)}
-                      onFocus={(event) => {
-                        setActiveDigit(index);
-                        event.currentTarget.select();
-                      }}
-                      onKeyDown={(event) => onDigitKeyDown(index, event)}
-                    />
-                  ))}
-                </div>
-              </fieldset>
-              <button type="submit" className="hb-btn hb-btn--primary tvr__pairbtn" disabled={pairBusy}>
-                {pairBusy ? "Koppelt …" : "Koppeln"}
+          <ol className="tvr__stepper" aria-label="Kopplung in drei Schritten">
+            {PAIR_STEPS.map((entry) => {
+              const current =
+                (pairPhase === "code" && entry.number === 1) ||
+                (pairPhase === "confirm" && entry.number === 2) ||
+                (pairPhase === "done" && entry.number === 3);
+              const done =
+                (pairPhase === "confirm" && entry.number === 1) ||
+                (pairPhase === "done" && entry.number < 3);
+              return (
+                <li
+                  key={entry.id}
+                  className={
+                    current ? "tvr__step is-active" : done ? "tvr__step is-done" : "tvr__step"
+                  }
+                  aria-current={current ? "step" : undefined}
+                >
+                  <span className="tvr__stepnum" aria-hidden="true">{entry.number}</span>
+                  <span>{entry.label}</span>
+                </li>
+              );
+            })}
+          </ol>
+
+          {pairPhase === "code" ? (
+            <section className="tvr__paircard hb-card" aria-labelledby="tvr-steptitle">
+              <p className="tvr__steplabel">Schritt 1 von 3</p>
+              <h2 className="tvr__cardtitle" id="tvr-steptitle">
+                Code am Fernseher zeigen
+              </h2>
+              <div className="tvr__tvdemo" aria-hidden="true">
+                <ScreenIcon />
+                <span className="tvr__tvcode">— — — — — —</span>
+              </div>
+              <p className="tvr__text">
+                Schalte den Fernseher ein. Dort steht unter „TV · Koppeln“ ein sechsstelliger Code.
+                Er gilt fünf Minuten und nur einmal.
+              </p>
+              <button
+                type="button"
+                className="hb-btn hb-btn--primary tvr__pairbtn"
+                onClick={() => {
+                  setPairError(null);
+                  setPairPhase("confirm");
+                }}
+              >
+                Ich sehe den Code
               </button>
-            </form>
-            <p className="tvr__pairhint">Der Code steht am Fernseher.</p>
-            {pairError ? (
-              <p className="tvr__warn" id="tvr-pairerror" role="alert">
-                {pairError}
+              <p className="tvr__pairhint">Der Code steht am Fernseher.</p>
+            </section>
+          ) : pairPhase === "confirm" ? (
+            <section className="tvr__paircard hb-card" aria-labelledby="tvr-pairtitle">
+              <p className="tvr__steplabel">Schritt 2 von 3</p>
+              <h2 className="tvr__cardtitle" id="tvr-pairtitle">
+                Am Handy bestätigen
+              </h2>
+              <form className="tvr__pairform" onSubmit={(event) => void pair(event)} onPaste={onCodePaste}>
+                <fieldset className="tvr__codefield">
+                  <legend className="tvr__label">Code am Fernseher</legend>
+                  <div className="tvr__digits" role="group" aria-label="Sechsstelliger Code">
+                    {[0, 1, 2, 3, 4, 5].map((index) => (
+                      <input
+                        key={index}
+                        ref={(el) => {
+                          digitRefs.current[index] = el;
+                        }}
+                        id={index === 0 ? "tvr-code" : undefined}
+                        className={index === activeDigit ? "tvr__digit is-active" : "tvr__digit"}
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        autoComplete={index === 0 ? "one-time-code" : "off"}
+                        maxLength={1}
+                        aria-label={`Ziffer ${index + 1}`}
+                        aria-describedby={pairError ? "tvr-pairerror" : undefined}
+                        value={codeValues[index].trim()}
+                        onChange={(event) => {
+                          setPairError(null);
+                          onDigitChange(index, event.target.value);
+                        }}
+                        onFocus={(event) => {
+                          setActiveDigit(index);
+                          event.currentTarget.select();
+                        }}
+                        onKeyDown={(event) => onDigitKeyDown(index, event)}
+                      />
+                    ))}
+                  </div>
+                </fieldset>
+                <button type="submit" className="hb-btn hb-btn--primary tvr__pairbtn" disabled={pairBusy}>
+                  {pairBusy ? "Einen Moment …" : "Koppeln"}
+                </button>
+              </form>
+              <div className="tvr__steprow">
+                <button
+                  type="button"
+                  className="hb-btn hb-btn--secondary tvr__stepback"
+                  onClick={() => {
+                    setPairError(null);
+                    setCodeInput("      ");
+                    setActiveDigit(0);
+                    setPairPhase("code");
+                  }}
+                >
+                  Zurück
+                </button>
+              </div>
+              <p className="tvr__pairhint">Der Code steht am Fernseher.</p>
+              {pairError ? (
+                <p className="tvr__warn" id="tvr-pairerror" role="alert">
+                  {pairError}
+                </p>
+              ) : null}
+              {connection === "lost" ? (
+                <p className="tvr__warn" role="alert">
+                  Keine Verbindung. Neuer Versuch läuft automatisch.
+                </p>
+              ) : null}
+            </section>
+          ) : (
+            <section className="tvr__paircard hb-card tvr__pairdone" aria-labelledby="tvr-donetitle">
+              <p className="tvr__steplabel">Schritt 3 von 3</p>
+              <div className="tvr__donecheck" aria-hidden="true">
+                <Icon name="check" size={44} variant="filled" />
+              </div>
+              <h2 className="tvr__cardtitle" id="tvr-donetitle">
+                Fertig
+              </h2>
+              <p className="tvr__text">
+                Das Handy ist mit dem Fernseher verbunden. Du kannst ihn jetzt steuern.
               </p>
-            ) : null}
-            {connection === "lost" ? (
-              <p className="tvr__warn" role="alert">
-                Keine Verbindung. Neuer Versuch läuft automatisch.
-              </p>
-            ) : null}
-          </section>
+              <button
+                type="button"
+                className="hb-btn hb-btn--primary tvr__pairbtn"
+                onClick={() => {
+                  setPairOpened(true);
+                  void refresh();
+                }}
+              >
+                Fernbedienung öffnen
+              </button>
+            </section>
+          )}
         </div>
       ) : (
         <>
