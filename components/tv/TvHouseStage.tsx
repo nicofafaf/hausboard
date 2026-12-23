@@ -435,7 +435,10 @@ export default function TvHouseStage({
   return (
     <section className={`tvh${full ? " is-full" : ""}`} aria-label="Haushalt am Abend">
       <header className="tvh__head">
-        <p className="tvh__date">{dateLabel}</p>
+        <div className="tvh__left">
+          <p className="tvh__kicker">Haushalt</p>
+          <p className="tvh__date">{dateLabel}</p>
+        </div>
         <div className="tvh__headend">
           {!full && !close && !week && review === null ? (
             <button type="button" className="tvh__review" onClick={() => setReview(0)}>

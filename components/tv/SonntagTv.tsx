@@ -8,6 +8,8 @@ import { weekdayShort } from "@/lib/muell/karte";
 import type { TalerWeekView } from "@/lib/taler/store";
 import { formatEuro } from "@/lib/taler/woche";
 import { TV_EMPTY } from "@/lib/tv/welleF";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
 import "./sonntag-tv.css";
 
 function weekNumber(weekKey: string): string {
@@ -88,7 +90,7 @@ export default function SonntagTv({
 
   return (
     <main
-      className="stv"
+      className="stv tvframe"
       aria-label="Sonntagsritual am TV"
       data-step={step}
       onPointerDown={onPointerDown}
@@ -97,7 +99,8 @@ export default function SonntagTv({
         swipe.current = null;
       }}
     >
-      <header className="stv__top">
+      <TvFace topic="sonntag" />
+      <header className="stv__top tvframe__head">
         <span className="stv__brand">HausBoard</span>
         <span className="stv__label">Sonntagsritual</span>
         <ol className="stv__dots" aria-label="Fortschritt">
@@ -113,6 +116,7 @@ export default function SonntagTv({
             </li>
           ))}
         </ol>
+        <TvClock />
       </header>
 
       <div className="stv__scene" key={step}>

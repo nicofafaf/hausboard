@@ -10,6 +10,7 @@ import {
   visibleRoomTasks,
 } from "@/lib/haus3d/model";
 import Haus3dStage from "./Haus3dStage";
+import TvClock from "@/components/tv/TvClock";
 
 type Haus3dFloorLike = Haus3dView["floors"][number];
 
@@ -202,6 +203,7 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
         <p className="h3tv__summary">
           {floor.openCount} offen · {floor.weekPoints} Punkte
         </p>
+        <TvClock />
       </header>
 
       <div className="h3tv__body">

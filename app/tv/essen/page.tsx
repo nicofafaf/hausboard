@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import BoxBars from "@/components/essen/BoxBars";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
 import "../../wochenpack.css";
 import "../../essen/essen.css";
 import "./essen-tv.css";
@@ -32,11 +34,13 @@ export default async function EssenTvPage() {
     Math.max(1, peopleCount),
   );
   return (
-    <main className="ktv ktv--shelf etv">
-      <header className="ktv__top">
+    <main className="ktv ktv--shelf etv tvframe">
+      <TvFace topic="essen" />
+      <header className="ktv__top tvframe__head">
         <span className="ktv__brand">Essen</span>
         <span className="ktv__week">Woche {weekKey.split("-W")[1]}</span>
         <span className="ktv__count">{balance} Taler</span>
+        <TvClock />
       </header>
       <section className="etv__stage">
         <h1 className="etv__title">Kiste wählen</h1>

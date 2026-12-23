@@ -5,6 +5,7 @@ import TvBuehne from "@/components/tv/TvBuehne";
 import TvHausStage from "@/components/tv/TvHausStage";
 import TvHouseStage from "@/components/tv/TvHouseStage";
 import TvPauseClock from "@/components/tv/TvPauseClock";
+import TvClock from "@/components/tv/TvClock";
 import { now } from "@/lib/clock";
 import Welcome from "@/components/ui/Welcome";
 import { getTvPageViewer } from "@/lib/auth";
@@ -40,7 +41,10 @@ function Stage({
 }) {
   return (
     <section className="tvb__view">
-      <p className="tvb__kicker">{kicker}</p>
+      <div className="tvf-stagehead">
+        <p className="tvb__kicker">{kicker}</p>
+        <TvClock />
+      </div>
       <div className="tvb__main">{children}</div>
       <p className="tvb__hint">{hint ?? "\u00a0"}</p>
     </section>

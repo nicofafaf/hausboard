@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import TvHouse from "@/components/tv/TvHouse";
 import type { TvHouse as TvHouseView } from "@/lib/haushalt/tvHouse";
 import { TV_EMPTY } from "@/lib/tv/welleF";
+import TvClock from "@/components/tv/TvClock";
 
 /** So lange steht eine Etage am TV, dann kommt die nächste. */
 const FLOOR_MS = 15_000;
@@ -30,7 +31,10 @@ export default function TvHausStage({ house }: { house: TvHouseView }) {
   if (!floor) {
     return (
       <section className="tvb__view">
-        <p className="tvb__kicker">Haus</p>
+        <div className="tvf-stagehead">
+          <p className="tvb__kicker">Haus</p>
+          <TvClock />
+        </div>
         <div className="tvb__main">
           <h1 className="tvb__title">Keine Räume</h1>
         </div>
@@ -41,7 +45,10 @@ export default function TvHausStage({ house }: { house: TvHouseView }) {
 
   return (
     <section className="tvb__view tvhaus" aria-label={`Haus, ${floor.label}`}>
-      <p className="tvb__kicker">Haus · {floor.label}</p>
+      <div className="tvf-stagehead">
+        <p className="tvb__kicker">Haus · {floor.label}</p>
+        <TvClock />
+      </div>
       <div className="tvb__main tvhaus__main">
         <TvHouse floor={floor} active />
       </div>

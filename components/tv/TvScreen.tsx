@@ -11,6 +11,7 @@ import TvHouse from "@/components/tv/TvHouse";
 import TvAnnouncement from "@/components/tv/TvAnnouncement";
 import TvDayGreeting from "@/components/tv/TvDayGreeting";
 import TvWeekStart from "@/components/tv/TvWeekStart";
+import TvFace from "@/components/tv/TvFace";
 import { logoutTvAction } from "@/lib/authActions";
 import type { TvAmbientTask, TvColumn, TvGuest, TvTask, TvWeekItem } from "@/lib/tv";
 import type { TvAnnouncement as TvAnnouncementView } from "@/lib/tv/announcements";
@@ -333,8 +334,9 @@ export default function TvScreen({
   const weekPoints = new Map(points.map((row) => [row.personId, row.week]));
 
   return (
-    <div className="tv-root">
-      <header className="tv-header">
+    <div className="tv-root tvframe">
+      <TvFace topic="heute" />
+      <header className="tv-header tvframe__head">
         <p className="tv-clock">{time}</p>
         <div className="tv-date">
           <p className="tv-date__day">{dateLabel}</p>

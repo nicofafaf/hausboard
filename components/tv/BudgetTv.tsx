@@ -2,6 +2,8 @@ import Link from "next/link";
 import { formatEuro, type WeekTalerReview } from "@/lib/taler/woche";
 import type { TalerWeekView } from "@/lib/taler/store";
 import { TV_EMPTY } from "@/lib/tv/welleF";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
 
 function shortDate(dayKey: string): string {
   return `${dayKey.slice(8, 10)}.${dayKey.slice(5, 7)}.`;
@@ -22,12 +24,14 @@ export default function BudgetTv({ view }: { view: TalerWeekView }) {
   const barWidth = Math.max(0, Math.min(100, review.goalPercent));
 
   return (
-    <main className="budtv" aria-label="Essensbudget und Wochenrückblick am TV">
-      <header className="budtv__top">
+    <main className="budtv tvframe" aria-label="Essensbudget und Wochenrückblick am TV">
+      <TvFace topic="budget" />
+      <header className="budtv__top tvframe__head">
         <span className="budtv__brand">HausBoard</span>
         <span className="budtv__week">
           Woche {view.weekKey} · {shortDate(view.from)}–{shortDate(view.to)}
         </span>
+        <TvClock />
         <Link className="budtv__back" href="/tv">
           Zurück
         </Link>

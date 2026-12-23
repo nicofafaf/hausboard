@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import type { TvKachel } from "@/lib/tv/uebersicht";
 import { TV_KACHEL_LABEL } from "@/lib/tv/uebersicht";
 import { TV_EMPTY } from "@/lib/tv/welleF";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
 
 export interface UebersichtAufgabe {
   id: string;
@@ -136,7 +138,7 @@ export default function TvUebersicht({
               ))}
             </ul>
           ) : (
-            <p className="tvu__klein">{TV_EMPTY.uebersichtSpiele}</p>
+            <p className="tvu__klein">Noch keine Partie gespielt.</p>
           )}
         </>
       );
@@ -151,8 +153,12 @@ export default function TvUebersicht({
 
   if (kachel) {
     return (
-      <main className="tvu tvu--gross" data-kachel={kachel}>
-        <p className="tvu__kicker">{TV_KACHEL_LABEL[kachel]}</p>
+      <main className="tvu tvu--gross tvframe" data-kachel={kachel}>
+        <TvFace topic="uebersicht" />
+        <header className="tvframe__head tvu__head">
+          <p className="tvu__kicker">{TV_KACHEL_LABEL[kachel]}</p>
+          <TvClock />
+        </header>
         <div className="tvu__grossinhalt" key={kachel}>
           {kachelInhalt(kachel)}
         </div>
@@ -161,12 +167,17 @@ export default function TvUebersicht({
   }
 
   return (
-    <main className="tvu" data-kachel="uebersicht">
+    <main className="tvu tvframe" data-kachel="uebersicht">
+      <TvFace topic="uebersicht" />
+      <header className="tvframe__head tvu__head">
+        <p className="tvu__kicker">HausBoard · Übersicht</p>
+        <TvClock />
+      </header>
       <section className="tvu__heute" aria-label="Heute">
         <p className="tvu__kicker">Heute</p>
         <h1 className="tvu__titel">Offene Aufgaben</h1>
         <ul className="tvu__aufgaben">
-          {daten.aufgaben.map((aufgabe) => (
+          {daten.aufgaben.slice(0, 3).map((aufgabe) => (
             <li key={aufgabe.id} className={aufgabe.ueberfaellig ? "is-spaet" : ""}>
               <span className="tvu__aufgabe">{aufgabe.titel}</span>
               <span className="tvu__wer">
@@ -176,14 +187,18 @@ export default function TvUebersicht({
           ))}
         </ul>
         {daten.aufgaben.length === 0 ? <p className="tvu__klein">{TV_EMPTY.uebersichtAufgaben}</p> : null}
-        {daten.weitere > 0 ? <p className="tvu__mehr">+{daten.weitere} weitere</p> : null}
+        {daten.weitere + Math.max(0, daten.aufgaben.length - 3) > 0 ? (
+          <p className="tvu__mehr">
+            +{daten.weitere + Math.max(0, daten.aufgaben.length - 3)} weitere
+          </p>
+        ) : null}
       </section>
 
       <section className="tvu__kacheln" aria-label="Überblick">
         <div className="tvu__kachel">
           <p className="tvu__kicker">Essen</p>
-          <p className="tvu__wert">{daten.essen?.titel ?? "Wochenpack"}</p>
-          <p className="tvu__klein">{daten.essen?.hinweis ?? TV_EMPTY.uebersichtEssen}</p>
+          <p className="tvu__wert">{daten.essen?.titel ?? "Noch kein Gericht"}</p>
+          <p className="tvu__klein">{daten.essen?.hinweis ?? "Am Handy unter Essen öffnen."}</p>
         </div>
         <div className="tvu__kachel">
           <p className="tvu__kicker">Haushalt</p>
@@ -197,12 +212,12 @@ export default function TvUebersicht({
               ))}
             </ul>
           ) : (
-            <p className="tvu__klein">Noch keine Personen eingetragen. Lege sie am Handy unter Verwalten an.</p>
+            <p className="tvu__klein">Noch keine Personen eingetragen.</p>
           )}
         </div>
         <div className="tvu__kachel">
           <p className="tvu__kicker">Müll</p>
-          <p className="tvu__wert">{daten.muell ?? TV_EMPTY.uebersichtMuell}</p>
+          <p className="tvu__wert">{daten.muell ?? "Keine Abholung geplant."}</p>
         </div>
         <div className="tvu__kachel">
           <p className="tvu__kicker">Spiele</p>

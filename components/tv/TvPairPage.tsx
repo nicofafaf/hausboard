@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
 
 type LoadState = "loading" | "ready" | "error" | "forbidden";
 
@@ -106,12 +108,14 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
         : pairedText(pairedCount);
 
   return (
-    <main className="tvk" aria-label="Handy als Fernbedienung">
-      <header className="tvk__top">
+    <main className="tvk tvframe" aria-label="Handy als Fernbedienung">
+      <TvFace topic="koppeln" />
+      <header className="tvk__top tvframe__head">
         <Link href="/tv/buehne" className="tvk__back">
           Zurück
         </Link>
         <p className="tvk__eyebrow">TV · Koppeln</p>
+        <TvClock />
       </header>
 
       <section className="tvk__stage">

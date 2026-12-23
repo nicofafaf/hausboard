@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { armAudio, playTone } from "@/lib/sound/tones";
 import { isTvStage, tvStagePath } from "@/lib/tv/buehne";
 import type { ZugView } from "@/lib/zug/view";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
 import "./zug-tv.css";
 
 /** Schritte der Zieh-Animation in Millisekunden (alle 0,3 bis 0,8 s). */
@@ -367,13 +369,14 @@ export default function TvZug({
 
   return (
     <main
-      className="tvzug"
+      className="tvzug tvframe"
       data-phase={phase}
       data-reduced={reduced ? "true" : "false"}
       aria-label={`Wochenzug am TV, KW ${view.weekNumber}`}
       aria-live="polite"
     >
-      <header className="tvzug__head">
+      <TvFace topic="zug" />
+      <header className="tvzug__head tvframe__head">
         <div>
           <p className="tvzug__kicker">HausBoard · Wochenzug</p>
           <h1 className="tvzug__week">
@@ -429,6 +432,7 @@ export default function TvZug({
             <SpeakerIcon on={sound} />
             {sound ? "Ton an" : "Ton aus"}
           </p>
+          <TvClock />
         </div>
       </header>
 

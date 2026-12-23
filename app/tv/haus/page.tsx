@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import TvHausStage from "@/components/tv/TvHausStage";
+import TvFace from "@/components/tv/TvFace";
 import Welcome from "@/components/ui/Welcome";
 import { getTvPageViewer } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
@@ -21,7 +22,8 @@ export default async function TvHausPage() {
   const house = buildTvHouse(snapshot);
 
   return (
-    <main className="tvb tvhaus-page" data-stage="haus" aria-label="Haus am TV">
+    <main className="tvb tvhaus-page tvframe tvframe--dock" data-stage="haus" aria-label="Haus am TV">
+      <TvFace topic="haus" />
       <div className="tvb__scene">
         <TvHausStage house={house} />
       </div>

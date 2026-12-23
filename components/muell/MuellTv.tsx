@@ -4,6 +4,8 @@ import Link from "next/link";
 import { muellKindsText, type MuellKarteView } from "@/lib/muell/karte";
 import { useTvPageReport } from "@/components/tv/useTvPageReport";
 import { TV_EMPTY } from "@/lib/tv/welleF";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
 import "./muell-tv.css";
 
 /**
@@ -21,10 +23,12 @@ export default function MuellTv({ view }: { view: MuellKarteView }) {
   const { screenOn } = useTvPageReport("tvmuell", title, hint);
 
   return (
-    <main className="mtv" aria-label="Müllkarte am TV">
-      <header className="mtv__top">
+    <main className="mtv tvframe" aria-label="Müllkarte am TV">
+      <TvFace topic="muell" />
+      <header className="mtv__top tvframe__head">
         <span className="mtv__brand">HausBoard</span>
         <span className="mtv__label">Müll</span>
+        <TvClock />
         <Link className="mtv__back" href="/tv/buehne">
           Zurück
         </Link>

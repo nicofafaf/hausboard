@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import PackReel from "@/components/wochenpack/PackReel";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
 import {
   CHEST_BY_ID,
   KISTEN_ORDER,
@@ -46,6 +48,21 @@ function reducedMotion(): boolean {
 
 function chestShortLabel(label: string): string {
   return label.replace(/-?kiste$/i, "").trim();
+}
+
+/** Weiche Trennstellen für die schmale TV-Kartenreihe (nur Darstellung). */
+const CHEST_TV_LABELS: Record<string, string> = {
+  Nachttischkiste: "Nachttisch\u00ADkiste",
+  Alltagskiste: "Alltags\u00ADkiste",
+  Feierabendkiste: "Feier\u00ADabend\u00ADkiste",
+  Festtagskiste: "Festtags\u00ADkiste",
+  "Goldene Kiste": "Goldene Kiste",
+  "Regenbogen-Kiste": "Regenbo\u00ADgen-Kiste",
+  "Mythic-Kiste": "Mythic-Kiste",
+};
+
+function chestTvLabel(label: string): string {
+  return CHEST_TV_LABELS[label] ?? label;
 }
 
 const MYTHIC_TIMING = {
@@ -360,16 +377,18 @@ export default function KistenStaffelTv({
 
   return (
     <main
-      className={`kkv kkv--${phase}`}
+      className={`kkv kkv--${phase} tvframe`}
       data-phase={phase}
       data-chest={animating || phase === "result" || phase === "mythic" ? activeChestRef.current : selected}
       data-rare={draw && isRareStage(draw.stage) ? "true" : "false"}
       aria-label="Kistenstaffel am TV"
     >
-      <header className="kkv__top">
+      <TvFace topic="kisten" />
+      <header className="kkv__top tvframe__head">
         <span className="kkv__brand">Kistenstaffel</span>
         <span className="kkv__taler">{overview.balance} Taler</span>
         <span className="kkv__taler kkv__keys">Mythic-Schlüssel: {keys.available}</span>
+        <TvClock />
         <SoundButton on={soundOn} onToggle={() => setSoundOn((value) => !value)} variant="tv" />
       </header>
 
@@ -394,7 +413,7 @@ export default function KistenStaffelTv({
                   onClick={() => setSelected(id)}
                 >
                   <span className="kkv__chestno">Stufe {chest.order}</span>
-                  <strong>{chest.label}</strong>
+                  <strong>{chestTvLabel(chest.label)}</strong>
                   <span className="kkv__chestprice">
                     {id === "mythic"
                       ? keys.available > 0

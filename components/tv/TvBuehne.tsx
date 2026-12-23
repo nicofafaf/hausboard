@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { TV_STAGE_LABEL, tvStagePath, type TvStage } from "@/lib/tv/buehne";
 import { TV_REMOTE_AREAS, tvOnline } from "@/lib/tv/remote";
 import { armAudio, playTone } from "@/lib/sound/tones";
+import TvFace, { type TvTopic } from "@/components/tv/TvFace";
 
 /** So oft liest der TV den Stand aus der Datenbank (Bühne und Fernbedienung). */
 const POLL_MS = 40;
@@ -110,6 +111,7 @@ export default function TvBuehne({
   const volumeTimer = useRef<number | null>(null);
   const [pairCode, setPairCode] = useState<string | null>(null);
   const [paired, setPaired] = useState(false);
+  const [touchPaused, setTouchPaused] = useState(false);
   const pairedRef = useRef(false);
   const pairLoading = useRef(false);
   const loadPairCodeRef = useRef<() => void>(() => undefined);
@@ -438,14 +440,48 @@ export default function TvBuehne({
   }, []);
 
   const stageKey = taskOpen ? `task:${remote.taskId}` : paused ? "pause" : stage;
+  const faceTopic: TvTopic = paused
+    ? "pause"
+    : taskOpen
+      ? "buehne"
+      : stage === "heute"
+        ? "buehne"
+        : stage === "haushalt" || stage === "haus3d" || stage === "spiele" || stage === "essen"
+          ? stage
+          : stage === "muell"
+            ? "muell"
+            : stage === "zug"
+              ? "zug"
+              : stage === "kisten"
+                ? "kisten"
+                : stage === "chronik"
+                  ? "chronik"
+                  : stage === "budget"
+                    ? "budget"
+                    : stage === "haus"
+                      ? "haus"
+                      : stage === "tvmuell"
+                        ? "muell"
+                        : stage === "tvsonntag"
+                          ? "sonntag"
+                          : "uebersicht";
 
   return (
     <main
-      className={off ? "tvb tvb--off" : "tvb"}
+      className={off ? "tvb tvb--off" : "tvb tvframe tvframe--dock"}
       data-stage={off ? "aus" : paused ? "pause" : taskOpen ? "aufgabe" : stage}
       data-screen={off ? "off" : "on"}
+      data-touch-paused={touchPaused ? "true" : "false"}
+      onPointerDown={() => {
+        lastInput.current = Date.now();
+        setTouchPaused(true);
+      }}
+      onPointerUp={() => setTouchPaused(false)}
+      onPointerCancel={() => setTouchPaused(false)}
+      onPointerLeave={() => setTouchPaused(false)}
       aria-label={off ? "TV aus" : `${TV_STAGE_LABEL[stage]} am TV`}
     >
+      {!off ? <TvFace topic={faceTopic} /> : null}
       {!off ? (
         <div className="tvb__scene" key={stageKey}>
           {taskOpen ? (

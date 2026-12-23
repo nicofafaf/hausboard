@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ChronikEntryView } from "@/lib/mythic/chronik";
 import { MythicCrown } from "@/components/kisten/KistenTeile";
+import TvFace from "@/components/tv/TvFace";
+import TvClock from "@/components/tv/TvClock";
 
 const POLL_MS = 3000;
 const VISIBLE = 5;
@@ -51,14 +53,16 @@ export default function ChronikTv({ initial }: { initial: ChronikEntryView[] }) 
   const rest = entries.slice(1, VISIBLE);
 
   return (
-    <main className="chrontv" aria-label="Hauschronik am TV">
-      <header className="chrontv__top">
+    <main className="chrontv tvframe" aria-label="Hauschronik am TV">
+      <TvFace topic="chronik" />
+      <header className="chrontv__top tvframe__head">
         <span className="chrontv__brand">Hauschronik</span>
         <span className="chrontv__count">
           {entries.length === 0
             ? "Noch kein mythischer Zug"
             : `${entries.length} ${entries.length === 1 ? "Eintrag" : "Einträge"}`}
         </span>
+        <TvClock />
         <Link className="chrontv__back" href="/tv/kisten">
           Zur Kistenstaffel
         </Link>

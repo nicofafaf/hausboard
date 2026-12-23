@@ -2,6 +2,7 @@ import TvColorKeys from "@/components/tv/TvColorKeys";
 import TvKeys from "@/components/tv/TvKeys";
 import TvPresencePing from "@/components/tv/TvPresencePing";
 import "./tv-welle-f.css";
+import "./tv-wave-i.css";
 
 /**
  * Gemeinsame Tastensteuerung für alle TV-Ansichten unter /tv; jede Seite
