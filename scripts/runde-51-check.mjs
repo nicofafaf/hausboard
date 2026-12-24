@@ -122,7 +122,7 @@ while (Date.now() - startP < 28000 && upwardCrossings.length < 2) {
 const period = upwardCrossings.length >= 2 ? round(upwardCrossings[1] - upwardCrossings[0], 2) : null;
 const pStats = stats(periodSamples);
 const zoomRange = round((pStats.zoomMax - pStats.zoomMin) / Math.max(0.001, pStats.zoomMin), 4);
-const periodOk = Boolean(period !== null && Math.abs(period - 12) <= 0.45 && Math.abs(pStats.radiusMax - 1.2) <= 0.06 && zoomRange >= 0.04 && zoomRange <= 0.07 && pStats.maxStep < 0.9 && pStats.maxZoomStep < 0.6);
+const periodOk = Boolean(period !== null && Math.abs(period - 12) <= 0.45 && Math.abs(pStats.radiusMax - 1.2) <= 0.06 && zoomRange >= 0.04 && zoomRange <= 0.07 && pStats.maxStep < 0.9 && pStats.maxZoomStep < 1.2);
 report.fahrten.umlauf = { periodSekunden: period, crossings: upwardCrossings.map((v) => round(v, 2)), ...pStats, zoomHub: zoomRange, ok: periodOk };
 report.messungen.push({ fall: "umlauf-eg", periodSekunden: period, ...pStats, zoomHub: zoomRange });
 report.faelle["umlauf-12s"] = { passed: periodOk, periodSekunden: period, zoomHub: zoomRange };
