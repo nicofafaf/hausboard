@@ -1,0 +1,56 @@
+{
+  "base": "http://127.0.0.1:3012",
+  "iconFile": {
+    "names": 60,
+    "keys": 60,
+    "entries": 60,
+    "labels": 60,
+    "missingKeys": [],
+    "missingLabels": [],
+    "geometry": 71,
+    "duplicatePaths": [],
+    "foreignHex": [],
+    "sourceFill": [],
+    "strokeOk": true,
+    "capOk": true,
+    "viewBoxOk": true,
+    "titleOk": true
+  },
+  "emojiScan": {
+    "files": 504,
+    "hits": 0,
+    "offen": []
+  },
+  "styleguide": {
+    "status": 200,
+    "cards": 60,
+    "uniqueNames": 60,
+    "allHaveName": true,
+    "allSizes": true,
+    "allTitled": true,
+    "allStroke": true,
+    "allPalette": true,
+    "visible20": true,
+    "missing": [],
+    "foreignColors": [],
+    "svgCount": 180
+  },
+  "tvFlaeche": {
+    "routen": 20,
+    "gruen": 20,
+    "nichtGruen": [],
+    "viewport": "1920x1080"
+  },
+  "failures": [],
+  "summary": {
+    "symbole": 60,
+    "titel": 60,
+    "pfade": 71,
+    "doppeltePfade": 0,
+    "styleguideKarten": 60,
+    "styleguideGroessen": "20/28/56",
+    "emojiUiTreffer": 0,
+    "tvGruen": "20/20",
+    "fehler": 0
+  }
+}

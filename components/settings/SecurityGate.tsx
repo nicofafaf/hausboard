@@ -82,7 +82,7 @@ export default function SecurityGate({
         <>
           <p className="security-gate__lead">
             Für Admin-Aktionen fehlt noch ein Sicherheitswort. Setze es zuerst unter
-            Einstellungen → Personen → Dein Zugang.
+            Einstellungen <Icon name="chevron-right" size={16} /> Personen <Icon name="chevron-right" size={16} /> Dein Zugang.
           </p>
           <PrimaerKnopf href="/einstellungen">
             <Icon name="settings" size={18} /> Zu den Einstellungen

@@ -182,7 +182,7 @@ export default function WeltPad({
                 <span className="welt-roster__state">
                   {player.presence === "weg" ? "weg" : player.ready ? "bereit" : "wartet"}
                   <span aria-hidden>
-                    {player.presence === "weg" ? " –" : player.ready ? " ●" : " …"}
+                    <Icon name={player.presence === "weg" ? "minus" : player.ready ? "check" : "clock"} size={16} />
                   </span>
                 </span>
               </li>

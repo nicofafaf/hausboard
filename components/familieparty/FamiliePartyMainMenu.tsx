@@ -14,6 +14,7 @@
  * eigenen Hex-Wert.
  */
 import Link from "next/link";
+import { Icon } from "@/components/ui/hb";
 import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { FP_PALETTE, FP_PHOTOS, FP_STROKE } from "@/lib/familieparty/design";
 import styles from "./FamiliePartyMainMenu.module.css";
@@ -151,7 +152,7 @@ export default function FamiliePartyMainMenu() {
                   <strong className={styles.label}>{entry.label}</strong>
                 </span>
                 <span className={styles.arrow} aria-hidden="true">
-                  →
+                  <Icon name="chevron-right" size={28} />
                 </span>
               </Link>
             </li>

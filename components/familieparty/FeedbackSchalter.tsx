@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { Icon } from "@/components/ui/hb";
 
 /**
  * Zwei Schalter für alle: „Ton" und „Bewegung".
@@ -40,7 +41,7 @@ export default memo(function FeedbackSchalter({
         onClick={() => setTon(!ton)}
       >
         <span className="fp-schalter__zeichen" aria-hidden>
-          {ton ? "●" : "○"}
+          <Icon name={ton ? "check" : "close"} size={18} />
         </span>
         <span className="fp-schalter__text">Ton {ton ? "an" : "aus"}</span>
       </button>
@@ -51,7 +52,7 @@ export default memo(function FeedbackSchalter({
         onClick={() => setBewegung(!bewegung)}
       >
         <span className="fp-schalter__zeichen" aria-hidden>
-          {bewegung ? "→" : "⊘"}
+          <Icon name={bewegung ? "play" : "pause"} size={18} />
         </span>
         <span className="fp-schalter__text">Bewegung {bewegung ? "an" : "aus"}</span>
       </button>

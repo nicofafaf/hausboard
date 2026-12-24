@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Icon } from "@/components/ui/hb";
 import { useEffect, useRef, useState } from "react";
 import type { PublicRoom } from "@/lib/games/engine";
 import { FP_PHOTOS } from "@/lib/familieparty/design";
@@ -223,13 +224,13 @@ export default function FamiliePartyStage({
         <span className={styles.mark}>FamilieParty</span>
         {scene !== "start" && !live ? (
           <button type="button" className={styles.back} onClick={() => go("start")}>
-            ← Menü
+            <Icon name="chevron-left" size={22} /> Menü
           </button>
         ) : null}
       </div>
       {live ? (
         <button type="button" className={styles.liveBack} onClick={() => go("start")}>
-          ← Menü
+          <Icon name="chevron-left" size={22} /> Menü
         </button>
       ) : null}
 
@@ -301,7 +302,7 @@ export default function FamiliePartyStage({
             aria-pressed={sound.on}
             aria-label={sound.on ? "Ton ausschalten" : "Ton einschalten"}
           >
-            <span aria-hidden>{sound.on ? "●" : "○"}</span>
+            <span aria-hidden><Icon name={sound.on ? "check" : "close"} size={18} /></span>
             <small>{sound.on ? "Ton" : "Stumm"}</small>
           </button>
         ) : null}

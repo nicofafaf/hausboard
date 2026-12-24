@@ -1,6 +1,6 @@
 "use client";
 
-import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { useState, useTransition, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -69,7 +69,7 @@ export default function RoomSheet({
         <div className="vwsheet__head">
           <h2 className="vwsheet__title">{room ? room.name : "Raum anlegen"}</h2>
           <button type="button" className="vwsheet__close" onClick={onClose} aria-label="Schließen">
-            ×
+            <Icon name="close" size={24} />
           </button>
         </div>
 

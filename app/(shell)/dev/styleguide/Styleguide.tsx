@@ -791,24 +791,18 @@ export default function Styleguide() {
       <Section
         id="symbole"
         title="Symbole"
-        intro="Vierzig eigene Zeichnungen im 24er-Raster, 2 px Strich, runde Enden. Drei Varianten: Linie, gefüllt für Aktiv/Fokus am TV und klein mit 14 px im Text. Keine Emojis, keine fremden Bilder."
+        intro="Sechzig eigene Zeichnungen im 24er-Raster, 1,75 px Strich, runde Enden, keine Flächen. Gezeigt in 20, 28 und 56 px. Keine Emojis, keine fremden Bilder."
       >
         <div className="sg-symbols">
           {ICON_NAMES.map((name) => (
             <article className="sg-symbol" key={name} data-symbol={name}>
               <div className="sg-symbol__variants">
-                <span className="sg-symbol__variant" data-variant="line" title="Linie">
-                  <Icon name={name} variant="line" size={28} />
-                  <span className="sg-symbol__label">Linie</span>
-                </span>
-                <span className="sg-symbol__variant" data-variant="filled" title="Gefüllt">
-                  <Icon name={name} variant="filled" size={28} />
-                  <span className="sg-symbol__label">Gefüllt</span>
-                </span>
-                <span className="sg-symbol__variant" data-variant="small" title="Klein 14 px">
-                  <Icon name={name} variant="small" />
-                  <span className="sg-symbol__label">Klein</span>
-                </span>
+                {[20, 28, 56].map((size) => (
+                  <span className="sg-symbol__variant" key={size} data-size={size} title={`${size} px`}>
+                    <Icon name={name} variant="line" size={size} />
+                    <span className="sg-symbol__label">{size} px</span>
+                  </span>
+                ))}
               </div>
               <strong className="sg-symbol__name">{name}</strong>
               <span className="sg-symbol__meaning">{ICON_LABELS[name]}</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { useState, type ReactNode } from "react";
 import TaskManager, { type ManagerPerson, type ManagerTask } from "@/components/admin/TaskManager";
 import CountUp from "@/components/shell/CountUp";
@@ -212,7 +212,7 @@ export default function VerwaltenDeck({
             {accessOpen ? (
               <div className="vw__access">
                 <p className="vw__note">
-                  Den eigenen Code ändert jede Person selbst: Einstellungen → Dein Code.
+                  Den eigenen Code ändert jede Person selbst: Einstellungen <Icon name="chevron-right" size={16} /> Dein Code.
                   Codes werden hier nie angezeigt und nie geändert.
                 </p>
                 <SekundaerKnopf href="/einstellungen">Einstellungen</SekundaerKnopf>

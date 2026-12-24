@@ -321,7 +321,7 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
       </div>
 
       <footer className="h3tv__foot">
-        <p>◀ ▶ Ebene · ▲ ▼ Auswahl · OK Öffnen · Zurück Schließen</p>
+        <p><Icon name="chevron-left" size={18} /> <Icon name="chevron-right" size={18} /> Ebene · ▲ ▼ Auswahl · OK Öffnen · Zurück Schließen</p>
         <p>
           TV {view.tvOn ? "läuft" : "aus"} · Rotation {view.rotationName ?? "niemand"}
         </p>

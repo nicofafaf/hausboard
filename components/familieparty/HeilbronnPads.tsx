@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FamilyMinigameInput, FamilyMinigamePhoneTask } from "@/lib/familieparty/minigames/types";
-import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 /**
  * Steuerung für Boot-Parcours und Labor-Mix. Beide Teile sind auch ohne
@@ -82,10 +82,10 @@ export function SteerPad({
       <p className="fp-pad__status">{task.status}</p>
       <div className="hb-pad__steer">
         <PrimaerKnopf type="button" className="hb-pad__steerbtn" disabled={task.disabled} onClick={() => send("left")}>
-          ◀ LINKS
+          <Icon name="chevron-left" size={20} /> LINKS
         </PrimaerKnopf>
         <PrimaerKnopf type="button" className="hb-pad__steerbtn" disabled={task.disabled} onClick={() => send("right")}>
-          RECHTS ▶
+          RECHTS <Icon name="chevron-right" size={20} />
         </PrimaerKnopf>
       </div>
       <p className="gamepad__hint">{tilt}</p>

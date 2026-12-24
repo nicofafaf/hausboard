@@ -31,7 +31,7 @@ export default function WasteFeedLink({ token }: { token: string }) {
         />
       </label>
       <p className="waste-feed-hint">
-        Antippen markiert den Link zum Kopieren. Google Kalender: „Weitere Kalender“ → „Per URL
+        Antippen markiert den Link zum Kopieren. Google Kalender: „Weitere Kalender“ <Icon name="chevron-right" size={16} /> „Per URL
         hinzufügen“. Apple Kalender: „Abo“. Wer den Link hat, sieht die Abholtage – also nicht
         weitergeben.
       </p>

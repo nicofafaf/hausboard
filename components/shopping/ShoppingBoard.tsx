@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Leer } from "@/components/ui/hb";
+import { Icon, Leer } from "@/components/ui/hb";
 import {
   clearDoneShoppingItemsAction,
   deleteShoppingItemAction,
@@ -120,7 +120,7 @@ function ShoppingRow({
         onClick={() => onToggle(item)}
       >
         <span className="shopnow__check" aria-hidden>
-          {item.done ? "■" : ""}
+          {item.done ? <Icon name="check" size={18} /> : null}
         </span>
         <span className="shopnow__text">
           <span className="shopnow__name">{item.name}</span>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { usePathname } from "next/navigation";
-import { PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -97,7 +97,7 @@ export default function InstallHint({ inline = false }: { inline?: boolean } = {
         <p className="install__title">HausBoard aufs Handy</p>
         {ios ? (
           <p className="install__meta">
-            Teilen-Symbol antippen → „Zum Home-Bildschirm". Danach startet HausBoard wie eine App.
+            <Icon name="share" size={18} /> Teilen antippen <Icon name="chevron-right" size={16} /> „Zum Home-Bildschirm". Danach startet HausBoard wie eine App.
           </p>
         ) : (
           <p className="install__meta">

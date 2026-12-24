@@ -1066,7 +1066,7 @@ function PlayerBar({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
               aria-current={turn ? "true" : undefined}
             >
               <span className="fp-hud__pointer" aria-hidden>
-                {turn ? "▶" : ""}
+                {turn ? <Icon name="chevron-right" size={18} /> : null}
               </span>
               <span className="fp-hud__name">{row.name}</span>
               <span className="fp-hud__stats">

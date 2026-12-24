@@ -3,7 +3,7 @@
 import type { FamilyMinigamePhoneTask } from "@/lib/familieparty/minigames/types";
 import { familiepartyMinigameInputAction } from "@/lib/gameActions";
 import { useRaceSound } from "./useRaceSound";
-import { PrimaerKnopf } from "@/components/ui/hb";
+import { Icon, PrimaerKnopf } from "@/components/ui/hb";
 
 function Hidden({ code, kind, value }: { code: string; kind: string; value?: string }) {
   return (
@@ -62,7 +62,7 @@ export default function RacePad({
       <ol className="fp-pad__race-pips" aria-label="Deine Checkpoints">
         {pips.map((pip) => (
           <li key={pip} className={pip <= race.checkpoint ? "is-done" : ""}>
-            <span aria-hidden>{pip <= race.checkpoint ? "●" : "○"}</span>
+            <span aria-hidden><Icon name={pip <= race.checkpoint ? "check" : "lock"} size={18} /></span>
             <span className="fp-sr">Checkpoint {pip}</span>
           </li>
         ))}
@@ -78,7 +78,7 @@ export default function RacePad({
               disabled={task.disabled}
               aria-keyshortcuts="ArrowLeft"
             >
-              <span aria-hidden>◀</span>
+              <span aria-hidden><Icon name="chevron-left" size={22} /></span>
               <strong>LINKS</strong>
             </PrimaerKnopf>
           </form>
@@ -90,7 +90,7 @@ export default function RacePad({
               disabled={task.disabled}
               aria-keyshortcuts="ArrowRight"
             >
-              <span aria-hidden>▶</span>
+              <span aria-hidden><Icon name="chevron-right" size={22} /></span>
               <strong>RECHTS</strong>
             </PrimaerKnopf>
           </form>
@@ -106,7 +106,7 @@ export default function RacePad({
               className={`fp-pad__race-surface${next === "hold" ? " is-next" : ""}`}
               disabled={task.disabled || next === "release"}
             >
-              <span aria-hidden>●</span>
+              <span aria-hidden><Icon name="pause" size={22} /></span>
               <strong>HALTEN</strong>
             </PrimaerKnopf>
           </form>
@@ -117,7 +117,7 @@ export default function RacePad({
               className={`fp-pad__race-surface${next === "release" ? " is-next" : ""}`}
               disabled={task.disabled || next === "hold"}
             >
-              <span aria-hidden>■</span>
+              <span aria-hidden><Icon name="play" size={22} /></span>
               <strong>LOSLASSEN</strong>
             </PrimaerKnopf>
           </form>
@@ -133,7 +133,7 @@ export default function RacePad({
             disabled={task.disabled}
             aria-keyshortcuts="Space"
           >
-            <span aria-hidden>●</span>
+            <span aria-hidden><Icon name="play" size={22} /></span>
             <strong>JETZT TIPPEN</strong>
           </PrimaerKnopf>
         </form>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import { Icon } from "@/components/ui/hb";
 import type { PublicFamiliePartyState } from "@/lib/games/engine";
 import { zahlungsAnteil, zaehlwert } from "@/lib/familieparty/zug-sequenz";
 import { useZugLauf } from "./useZugLauf";
@@ -115,7 +116,7 @@ export default function ZugSequenz({
                 aria-hidden
                 style={{ animationDelay: `${index * 70}ms` }}
               >
-                ●
+                <Icon name="coin" size={18} />
               </span>
             ))
           : null}

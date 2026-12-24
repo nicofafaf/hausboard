@@ -7,8 +7,8 @@
  *   QA_CHROME=/pfad/zu/chrome node scripts/design-pq-check.mjs
  *
  * Prüft:
- *   1. Symbolfamilie im Styleguide: 40 Symbole, drei Varianten, 24er-Box,
- *      2 px Strich, 14 px klein, keine Fremd-URLs.
+ *   1. Symbolfamilie im Styleguide: 60 Symbole, 24er-Box, 1,75 px Strich,
+ *      20/28/56 px, keine Fremd-URLs.
  *   2. Bewegung als echte Animation: Fokus, Drücken, Karte, Dialog,
  *      Bereichswechsel, TV-Bühnenwechsel, Zahl, Erfolg (Taler + Aufgabenzeile).
  *      Je Fall wird Ist/Soll in ms mit Toleranz ausgegeben.
@@ -158,10 +158,9 @@ async function checkStyleguide(browser) {
       boxW: Math.round(svg.getBoundingClientRect().width),
     }));
     const boxOk = allSvgs.every((svg) => svg.getAttribute("viewBox") === "0 0 24 24");
-    const strokeOk = allSvgs.every((svg) => svg.getAttribute("stroke-width") === "2");
-    const smallOk = sizes
-      .filter((entry) => entry.variant === "small")
-      .every((entry) => entry.attrW === "14" && entry.attrH === "14");
+    const strokeOk = allSvgs.every((svg) => svg.getAttribute("stroke-width") === "1.75");
+    const sizeSet = [...new Set(sizes.map((entry) => Number(entry.attrW)))].sort((a, b) => a - b);
+    const smallOk = sizes.every((entry) => ["20", "28", "56"].includes(entry.attrW) && entry.attrH === entry.attrW && entry.boxW >= 18);
     const variantSet = [...new Set(variants)].sort();
     const external = allSvgs
       .map((svg) => svg.outerHTML)
@@ -177,20 +176,21 @@ async function checkStyleguide(browser) {
       boxOk,
       strokeOk,
       smallOk,
-      smallCount: sizes.filter((entry) => entry.variant === "small").length,
+      sizeSet,
+      smallCount: sizes.length,
       externalCount: external.length,
     };
   });
   report.symbols = symbols;
   log(
-    `Symbole: ${symbols.cards} Karten, ${symbols.uniqueNames} eindeutige Namen, ${symbols.svgCount} SVGs, Varianten ${symbols.variantSet.join("/")}, 24er-Box ${symbols.boxOk ? "OK" : "FEHLER"}, Strich 2 px ${symbols.strokeOk ? "OK" : "FEHLER"}, klein 14 px ${symbols.smallOk ? "OK" : "FEHLER"}, Fremd-URLs ${symbols.externalCount}`,
+    `Symbole: ${symbols.cards} Karten, ${symbols.uniqueNames} eindeutige Namen, ${symbols.svgCount} SVGs, Varianten ${symbols.variantSet.join("/")}, 24er-Box ${symbols.boxOk ? "OK" : "FEHLER"}, Strich 1,75 px ${symbols.strokeOk ? "OK" : "FEHLER"}, Größen ${symbols.sizeSet.join("/")} ${symbols.smallOk ? "OK" : "FEHLER"}, Fremd-URLs ${symbols.externalCount}`,
   );
-  if (symbols.cards !== 40 || symbols.uniqueNames !== 40) fail("Symbole", `erwartet 40, gefunden ${symbols.cards}/${symbols.uniqueNames}`);
-  if (symbols.svgCount !== 120) fail("Symbole", `erwartet 120 SVGs (40 x 3), gefunden ${symbols.svgCount}`);
-  if (symbols.variantSet.join(",") !== "filled,line,small") fail("Symbole", `Varianten ${symbols.variantSet.join(",")}`);
+  if (symbols.cards !== 60 || symbols.uniqueNames !== 60) fail("Symbole", `erwartet 60, gefunden ${symbols.cards}/${symbols.uniqueNames}`);
+  if (symbols.svgCount !== 180) fail("Symbole", `erwartet 180 SVGs (60 x 3), gefunden ${symbols.svgCount}`);
+  if (symbols.variantSet.join(",") !== "line") fail("Symbole", `Varianten ${symbols.variantSet.join(",")}`);
   if (!symbols.boxOk) fail("Symbole", "viewBox nicht 0 0 24 24");
-  if (!symbols.strokeOk) fail("Symbole", "stroke-width nicht 2");
-  if (!symbols.smallOk) fail("Symbole", "kleine Variante nicht 14 px");
+  if (!symbols.strokeOk) fail("Symbole", "stroke-width nicht 1,75");
+  if (!symbols.smallOk || symbols.sizeSet.join(",") !== "20,28,56") fail("Symbole", "Größen nicht 20/28/56 px");
   if (symbols.externalCount > 0) fail("Symbole", `${symbols.externalCount} Fremd-URLs/Bilder gefunden`);
   if (pageErrors.length > 0) fail("Symbole", `Seitenfehler: ${pageErrors[0]}`);
 

@@ -6,6 +6,7 @@
  * scheitert, stehen dieselben Figuren als SVG-Porträts da – nie ein leerer
  * Kasten. Die Namen bleiben als eigene Zeile unter der Bühne lesbar.
  */
+import { Icon } from "@/components/ui/hb";
 import Avatar3dStage from "@/components/avatar3d/Avatar3dStage";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 
@@ -59,7 +60,7 @@ export default function WeltFigures({ players }: { players: WeltFigurePlayer[] }
             <span className="welt-figures__state">
               {player.presence === "weg" ? "weg" : player.ready ? "bereit" : "wartet"}
               <span aria-hidden>
-                {player.presence === "weg" ? " –" : player.ready ? " ●" : " …"}
+                <Icon name={player.presence === "weg" ? "minus" : player.ready ? "check" : "clock"} size={16} />
               </span>
             </span>
           </li>

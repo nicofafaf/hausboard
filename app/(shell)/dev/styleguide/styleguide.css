@@ -603,17 +603,24 @@
 
 .sg-symbol__variants {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: center;
   gap: var(--ds-space-2);
+  min-height: 84px;
 }
 
 .sg-symbol__variant {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--ds-space-1);
   min-width: 44px;
+  color: var(--ds-color-light);
+}
+
+.sg-symbol__variant[data-size="20"] .hb-icon,
+.sg-symbol__variant[data-size="28"] .hb-icon {
   color: var(--ds-color-brass);
 }
 

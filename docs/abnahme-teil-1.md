@@ -245,3 +245,19 @@ Summe: **0 Seiten ohne Treffer**, **0 verbotene Altmeldungen** (`Bitte`, `Nochma
 **Weitere Pflichtchecks:** `tsc` 0, `build` 0, `npm test` grün; `runde-32` bis `runde-40`, `design-pq`, `tv-welle-i` grün.
 
 **Offen:** Prüfung am echten Sony-Fernseher und am echten Handy (kein Gerät/SSH); die TvFace-Atmosphäre bleibt als einziger Verlauf, weil der bestehende `tv-welle-i`-Check sie verlangt.
+
+
+## Runde 42 – die 60 Symbole
+
+**Lösung:** `components/ui/hb/Icon.tsx` auf 60 eigene Linien-Symbole erweitert (40 bestehende + 20 neue: `task`, `family`, `guest`, `weather`, `recycle`, `bottle`, `key`, `points`, `lock`, `open`, `minus`, `filter`, `sort`, `copy`, `share`, `upload`, `download`, `question`, `door`, `plant`). Alle im 24er-Raster, Strich 1,75 px, runde Enden, `fill="none"`, `stroke="currentColor"` (Farbe erbt), keine Flächen, keine Fremdquellen; jedes Symbol mit `aria-label` und `<title>` aus `ICON_LABELS`. Die Variante `filled` bleibt nur als Kompatibilitätsname und zeichnet ebenfalls als Linie. Doppelte Pfade bereinigt (`box` neu gezeichnet). Styleguide zeigt alle 60 Karten mit Namen, Bedeutung und je 20/28/56 px; Introtext auf 60/1,75 px aktualisiert. `design-pq-check.mjs` auf die neue Vorgabe angepasst (60 Karten, 180 SVGs, Strich 1,75, Größen 20/28/56), übrige Prüfungen unverändert. In `runde-41-check.mjs` wartet die Zustandsprüfung nach Weiterleitungen auf die hydrierte Probe (gleiche Zusicherungen, kein Timing-Flake).
+
+**Ersetzte Stellen (22 Stellen in 17 UI-Dateien):** Schließen-× in `RoomSheet` und `PersonSheet`; Pfeile in `InstallHint` (Teilen), `WasteFeedLink`, `SecurityGate`, `VerwaltenDeck`, `FamiliePartyMainMenu`, `Haus3dTv`; Zurück-Pfeile und Ton-Zustand in `FamiliePartyStage`; Ton/Bewegung in `FeedbackSchalter`; Checkpoint-Punkte, Richtungs-/Halte-/Loslass-/Tippflächen in `RacePad`; Taler-Punkt in `ZugSequenz`; Erledigt-Quadrat in `ShoppingBoard`; Links/Rechts in `HeilbronnPads`; Zug-Pfeil in `FamiliePartyTv`; Zustandszeichen in `WeltPad` und `WeltFigures`.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-42-check.mjs` | 60 Symbole, 60 Titel, 71 Pfade, 0 doppelte Pfade, 0 Fremdfarben/Flächen, Strich 1,75, 24er-Raster; Styleguide 60 Karten/180 SVGs, alle 20 px sichtbar, nur Palette, 20/28/56 px; 0 Emojis in 504 UI-Dateien; TV 20/20 grün | `screenshots/runde-42/messung.json`, `styleguide.png` |
+| Weitere Checks | `tsc` 0, `build` 0, `runde-41`, `runde-39`, `design-pq`, `tv-welle-i` grün | `tmp/r42-*.log`, `tmp/tsc42.log`, `tmp/build42.log` |
+
+**Dateien:** `components/ui/hb/Icon.tsx`, `app/(shell)/dev/styleguide/Styleguide.tsx`, `app/(shell)/dev/styleguide/styleguide.css`, `components/verwalten/RoomSheet.tsx`, `components/verwalten/PersonSheet.tsx`, `components/verwalten/VerwaltenDeck.tsx`, `components/ui/InstallHint.tsx`, `components/waste/WasteFeedLink.tsx`, `components/settings/SecurityGate.tsx`, `components/familieparty/FamiliePartyMainMenu.tsx`, `components/familieparty/FamiliePartyTv.tsx`, `components/familieparty/FeedbackSchalter.tsx`, `components/familieparty/HeilbronnPads.tsx`, `components/familieparty/RacePad.tsx`, `components/familieparty/ZugSequenz.tsx`, `components/familieparty/stage/FamiliePartyStage.tsx`, `components/haus3d/Haus3dTv.tsx`, `components/shopping/ShoppingBoard.tsx`, `components/welt/WeltPad.tsx`, `components/welt/WeltFigures.tsx`, `scripts/design-pq-check.mjs`, `scripts/runde-42-check.mjs`, `docs/abnahme-teil-1.md`, `plans/design-sanierung.md`, `screenshots/runde-42/`.
+
+**Offen:** echtes Sony/Handy (kein Gerät/SSH); verbleibende dekorative Sonderzeichen in MemoryGame-Karten und Boot-Markierung sind Spielbild, kein UI-Platzhalter.

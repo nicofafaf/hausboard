@@ -519,3 +519,15 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 | Weitere Checks | `tsc` 0, `build` 0, `npm test`, `runde-32`–`runde-40`, `design-pq`, `tv-welle-i` grün | `tmp/r41-*.log` |
 
 **Offen:** echtes Sony-Gerät/Handy (kein Gerät/SSH); TvFace-Atmosphäre als einziger Verlauf wegen bestehendem `tv-welle-i`-Check.
+
+
+## Runde 42 – die 60 Symbole
+
+**Lösung:** Icon-Familie auf 60 eigene SVGs erweitert (24×24, Strich 1,75, runde Enden, `fill="none"`, `currentColor`, keine Flächen, Titel je Symbol). Styleguide zeigt 60 Karten in 20/28/56 px mit Namen; 22 Text-/Platzhalter-Stellen in 17 UI-Dateien durch `Icon` ersetzt; Doppelte Pfade bereinigt. `design-pq-check.mjs` auf die neue Symbolvorgabe angepasst, `scripts/runde-42-check.mjs` neu.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-42-check.mjs` | 60/60 Symbole/Titel, 0 doppelte Pfade, 0 Fremdfarben/Flächen, 180 Styleguide-SVGs, 0 Emojis, TV 20/20 grün | `screenshots/runde-42/messung.json` |
+| Weitere Checks | `tsc` 0, `build` 0, `runde-41`, `runde-39`, `design-pq`, `tv-welle-i` grün | `tmp/r42-*.log` |
+
+**Offen:** echtes Sony/Handy (kein Gerät/SSH).

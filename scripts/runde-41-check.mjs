@@ -282,7 +282,15 @@ for (const vp of VIEWPORTS) {
     for (const kind of ["laden", "leer", "fehler"]) {
       const sep = r.route.includes("?") ? "&" : "?";
       const resp = await page.goto(`${BASE}${r.route}${sep}zustand=${kind}`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      await sleep(250);
+      // Nach Weiterleitungen (z. B. /tv/pack -> /tv/essen) auf die hydrierte Probe warten.
+      await page
+        .waitForFunction(
+          (expected) => document.querySelector("[data-zustand-kind]")?.getAttribute("data-zustand-kind") === expected,
+          kind,
+          { timeout: 3000 },
+        )
+        .catch(() => {});
+      await sleep(100);
       const data = await page.evaluate(() => {
         const probe = document.querySelector(`[data-zustand-kind]`);
         if (!probe) return { found: false, kind: null, minFont: 0, minTargetH: 0, minTargetW: 0, targetCount: 0, live: 0, text: "" };
