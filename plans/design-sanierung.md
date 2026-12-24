@@ -590,3 +590,15 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 | Weitere Checks | `tsc`, `build`, `runde-43`, `runde-44`, `runde-45`, `runde-46` grün | `tmp/r47-*.log` |
 
 **Offen:** echtes Handy/TV, Klangeindruck auf Lautsprechern, Reduced Motion nur emuliert.
+
+
+## Runde 48 – Abnahme, ehrlich und gemessen
+
+**Lösung:** `scripts/runde-48-check.mjs` misst 21 Seiten × 3 Größen (390×844, 1280×720, 1920×1080) gegen den Produktions-Build, 5 echte Bedienfälle mit Antippen/Tastatur, die 13 Töne, 120-ms-Sperre, Schalter-Reload und Reduced Motion. `docs/abnahme-teil-1.md` ist neu geschrieben mit Seitentabelle, Fällen, Klang, offener Liste und `screenshots/runde-48/` (handy-.png,handy-tag.png,handy-familieparty-brett.png,laptop-haus.png,laptop-woche.png,laptop-einstellungen.png,tv-tv-buehne.png,tv-tv-haus.png,tv-tv-familieparty.png,fall-a-aufgabe-390.png,fall-b-kiste-390.png,fall-c-familieparty-tv.png,fall-d-tv-buehne-tastatur.png,fall-e-ton-aus-390.png PNGs, `messung.json`).
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-48-check.mjs` | 63 Messungen, 21 Seiten; Verstöße: Status 3, Überlauf X 2, Cut 3, Schrift 10, Ziele 4, Kontrast 6, Altfarben 14, Emoji 0, Konsole 3, TV-Scrollen 0; Fälle 4/5; Klang 13/13, Sperre, Reload, Reduced Motion grün | `screenshots/runde-48/messung.json`, `tmp/r48.log` |
+| Weitere Checks | `tsc` 0, `build` 0, `runde-43` bis `runde-47` je 0 | `tmp/tsc48.log`, `tmp/build48.log`, `tmp/r48-r*.log` |
+
+**Offen:** FamilieParty-Runde allein nicht startbar (Lobby 1/4, Fall c); `/dev/artbibel` 404; `/dev/marke` Überlauf/Kontrast; 14-px-Texte, Rest-Altfarben, kleine Ziele; Kisten-Ton im UI; echtes TV/Handy/iPhone und Lautsprecher ungeprüft.
