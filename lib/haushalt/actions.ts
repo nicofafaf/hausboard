@@ -7,6 +7,7 @@ import { forbidden } from "next/navigation";
 import { todayKey } from "../date";
 import { canUndo } from "./history";
 import { publishChange } from "../events";
+import type { HausReaktionMeldung } from "../haus3d/reaktion";
 import { awardedPoints, occurrenceKeyFor } from "../rhythm";
 import { assigneeForWeek } from "./rotation";
 import {
@@ -50,8 +51,8 @@ function readField(formData: FormData, key: string): string {
   return value;
 }
 
-function refreshAll() {
-  publishChange();
+function refreshAll(reaktion?: HausReaktionMeldung) {
+  publishChange(reaktion);
   // Runde AM: Die gemeinsame TV-Auswertung ist nach einer Änderung veraltet.
   clearLiveCache();
   revalidatePath("/", "layout");
@@ -133,7 +134,13 @@ async function completeTaskCore(input: {
     });
   }
 
-  refreshAll();
+  // Runde 55: die Person, die erledigt hat, nickt einmal; der Raum leuchtet kurz.
+  refreshAll({
+    art: "erledigt",
+    areaId: task.areaId,
+    personId: input.personId,
+    taskId: input.taskId,
+  });
   return { status: needsConfirmation ? "PENDING" : "CONFIRMED", points };
 }
 

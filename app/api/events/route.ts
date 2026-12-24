@@ -22,7 +22,9 @@ export async function GET() {
       };
 
       send({ type: "hello", at: Date.now() });
-      unsubscribe = subscribe(() => send({ type: "change", at: Date.now() }));
+      unsubscribe = subscribe((reaktion) =>
+        send({ type: "change", at: Date.now(), ...(reaktion ? { reaction: reaktion } : {}) }),
+      );
       heartbeat = setInterval(() => send({ type: "ping", at: Date.now() }), 25_000);
     },
     cancel() {

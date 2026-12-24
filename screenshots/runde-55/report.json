@@ -1,0 +1,567 @@
+{
+  "generatedAt": "2026-12-24T12:18:21.780Z",
+  "base": "http://127.0.0.1:3012",
+  "faelle": {
+    "leerlauf-ohne-aktion": {
+      "passed": true,
+      "proben": 20,
+      "lichtAenderung": 0,
+      "flashMax": 0,
+      "nickenMax": 0,
+      "kopfMax": 0,
+      "reaktionIso": true
+    },
+    "angelegt-kopf-und-licht": {
+      "passed": true,
+      "taskId": "schnell-r55-reaktion-a-1798114701833",
+      "art": "angelegt",
+      "proben": 53,
+      "basisHelligkeit": 0.95,
+      "licht": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 396,
+        "maxFlash": 0.3994,
+        "messing": true,
+        "peakHelligkeit": 1.3494,
+        "danachHelligkeit": 0.95,
+        "danachFlash": 0
+      },
+      "figur": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 396,
+        "max": 0.699,
+        "danachNicken": 0,
+        "danachKopf": 0,
+        "nickenMax": 0,
+        "kopfMax": 0.699
+      },
+      "reaktionen": 1,
+      "letzteReaktion": {
+        "id": "1798114706104-angelegt-kueche-nico-schnell-r55-reaktion-a-1798114701833",
+        "art": "angelegt",
+        "areaId": "kueche",
+        "personId": "nico",
+        "start": 4307.9,
+        "dauerMs": 600,
+        "status": "fertig",
+        "reduziert": false,
+        "anzahl": 1,
+        "abgeschlossen": true,
+        "ende": 5106.5
+      }
+    },
+    "zweimal-angelegt": {
+      "passed": true,
+      "taskId": "schnell-r55-reaktion-b-1798114701833",
+      "art": "angelegt",
+      "proben": 57,
+      "basisHelligkeit": 0.95,
+      "licht": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 326,
+        "maxFlash": 0.3993,
+        "messing": true,
+        "peakHelligkeit": 1.3493,
+        "danachHelligkeit": 0.95,
+        "danachFlash": 0
+      },
+      "figur": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 326,
+        "max": 0.6991,
+        "danachNicken": 0,
+        "danachKopf": 0,
+        "nickenMax": 0,
+        "kopfMax": 0.6991
+      },
+      "reaktionen": 1,
+      "letzteReaktion": {
+        "id": "1798114711250-angelegt-kueche-nico-schnell-r55-reaktion-b-1798114701833",
+        "art": "angelegt",
+        "areaId": "kueche",
+        "personId": "nico",
+        "start": 9353,
+        "dauerMs": 600,
+        "status": "fertig",
+        "reduziert": false,
+        "anzahl": 2,
+        "abgeschlossen": true,
+        "ende": 10109.4
+      }
+    },
+    "erledigt-nicken-licht-ton": {
+      "passed": true,
+      "art": "erledigt",
+      "proben": 58,
+      "basisHelligkeit": 0.95,
+      "licht": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 519,
+        "maxFlash": 0.3944,
+        "messing": true,
+        "peakHelligkeit": 1.3444,
+        "danachHelligkeit": 0.95,
+        "danachFlash": 0
+      },
+      "figur": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 519,
+        "max": 0.2185,
+        "danachNicken": 0,
+        "danachKopf": 0,
+        "nickenMax": 0.2185,
+        "kopfMax": 0
+      },
+      "reaktionen": 1,
+      "letzteReaktion": {
+        "id": "1798114716066-erledigt-kueche-nico-schnell-r55-reaktion-a-1798114701833",
+        "art": "erledigt",
+        "areaId": "kueche",
+        "personId": "nico",
+        "start": 14252.3,
+        "dauerMs": 600,
+        "status": "fertig",
+        "reduziert": false,
+        "anzahl": 3,
+        "abgeschlossen": true,
+        "ende": 14929.2
+      },
+      "toene": [
+        "aufgabe"
+      ]
+    },
+    "zweimal-erledigt": {
+      "passed": true,
+      "art": "erledigt",
+      "proben": 55,
+      "basisHelligkeit": 0.95,
+      "licht": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 433,
+        "maxFlash": 0.3951,
+        "messing": true,
+        "peakHelligkeit": 1.3451,
+        "danachHelligkeit": 0.95,
+        "danachFlash": 0
+      },
+      "figur": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 433,
+        "max": 0.2197,
+        "danachNicken": 0,
+        "danachKopf": 0,
+        "nickenMax": 0.2197,
+        "kopfMax": 0
+      },
+      "reaktionen": 1,
+      "letzteReaktion": {
+        "id": "1798114721437-erledigt-kueche-nico-schnell-r55-reaktion-b-1798114701833",
+        "art": "erledigt",
+        "areaId": "kueche",
+        "personId": "nico",
+        "start": 19624.1,
+        "dauerMs": 600,
+        "status": "fertig",
+        "reduziert": false,
+        "anzahl": 4,
+        "abgeschlossen": true,
+        "ende": 20402.9
+      },
+      "eineSekundeSpaeter": {
+        "helligkeit": 0.95,
+        "flash": 0,
+        "nicken": 0,
+        "kopf": 0
+      },
+      "reaktionGesamt": 4
+    },
+    "tv-buehne-1920x1080": {
+      "passed": true,
+      "overflow": {
+        "sw": 1920,
+        "sh": 1080,
+        "iw": 1920,
+        "ih": 1080
+      },
+      "reaktionSichtbar": true
+    },
+    "reduziert-figur-still-licht-einmal": {
+      "passed": true,
+      "taskId": "schnell-r55-reaktion-c-1798114701833",
+      "maxFigurAbweichung": 0,
+      "licht": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 440,
+        "maxFlash": 0.3807,
+        "messing": true,
+        "peakHelligkeit": 1.3307,
+        "danachHelligkeit": 0.95,
+        "danachFlash": 0
+      },
+      "figur": {
+        "vorhanden": false,
+        "segmente": 0,
+        "dauerMs": null,
+        "max": 0,
+        "danachNicken": 0,
+        "danachKopf": 0,
+        "nickenMax": 0,
+        "kopfMax": 0
+      },
+      "reaktion": {
+        "id": "1798114729959-angelegt-kueche-nico-schnell-r55-reaktion-c-1798114701833",
+        "art": "angelegt",
+        "areaId": "kueche",
+        "personId": "nico",
+        "start": 2897.9,
+        "dauerMs": 600,
+        "status": "fertig",
+        "reduziert": true,
+        "anzahl": 1,
+        "abgeschlossen": true,
+        "ende": 3725.8
+      },
+      "proben": 52
+    },
+    "fps-handy-30": {
+      "passed": true,
+      "handyFpsMedian": 44,
+      "proben": [
+        {
+          "frames": 86,
+          "fps": 47.3,
+          "medianMs": 16.7
+        },
+        {
+          "frames": 80,
+          "fps": 44,
+          "medianMs": 16.7
+        },
+        {
+          "frames": 79,
+          "fps": 43.1,
+          "medianMs": 16.7
+        }
+      ],
+      "viewport": "390x844",
+      "ok": true
+    }
+  },
+  "messungen": [
+    {
+      "fall": "leerlauf",
+      "proben": 20,
+      "lichtAenderung": 0,
+      "flashMax": 0,
+      "nickenMax": 0,
+      "kopfMax": 0,
+      "reaktionIso": true
+    },
+    {
+      "fall": "angelegt",
+      "art": "angelegt",
+      "proben": 53,
+      "basisHelligkeit": 0.95,
+      "licht": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 396,
+        "maxFlash": 0.3994,
+        "messing": true,
+        "peakHelligkeit": 1.3494,
+        "danachHelligkeit": 0.95,
+        "danachFlash": 0
+      },
+      "figur": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 396,
+        "max": 0.699,
+        "danachNicken": 0,
+        "danachKopf": 0,
+        "nickenMax": 0,
+        "kopfMax": 0.699
+      },
+      "reaktionen": 1,
+      "letzteReaktion": {
+        "id": "1798114706104-angelegt-kueche-nico-schnell-r55-reaktion-a-1798114701833",
+        "art": "angelegt",
+        "areaId": "kueche",
+        "personId": "nico",
+        "start": 4307.9,
+        "dauerMs": 600,
+        "status": "fertig",
+        "reduziert": false,
+        "anzahl": 1,
+        "abgeschlossen": true,
+        "ende": 5106.5
+      }
+    },
+    {
+      "fall": "angelegt-zweimal",
+      "art": "angelegt",
+      "proben": 57,
+      "basisHelligkeit": 0.95,
+      "licht": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 326,
+        "maxFlash": 0.3993,
+        "messing": true,
+        "peakHelligkeit": 1.3493,
+        "danachHelligkeit": 0.95,
+        "danachFlash": 0
+      },
+      "figur": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 326,
+        "max": 0.6991,
+        "danachNicken": 0,
+        "danachKopf": 0,
+        "nickenMax": 0,
+        "kopfMax": 0.6991
+      },
+      "reaktionen": 1,
+      "letzteReaktion": {
+        "id": "1798114711250-angelegt-kueche-nico-schnell-r55-reaktion-b-1798114701833",
+        "art": "angelegt",
+        "areaId": "kueche",
+        "personId": "nico",
+        "start": 9353,
+        "dauerMs": 600,
+        "status": "fertig",
+        "reduziert": false,
+        "anzahl": 2,
+        "abgeschlossen": true,
+        "ende": 10109.4
+      }
+    },
+    {
+      "fall": "erledigt",
+      "art": "erledigt",
+      "proben": 58,
+      "basisHelligkeit": 0.95,
+      "licht": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 519,
+        "maxFlash": 0.3944,
+        "messing": true,
+        "peakHelligkeit": 1.3444,
+        "danachHelligkeit": 0.95,
+        "danachFlash": 0
+      },
+      "figur": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 519,
+        "max": 0.2185,
+        "danachNicken": 0,
+        "danachKopf": 0,
+        "nickenMax": 0.2185,
+        "kopfMax": 0
+      },
+      "reaktionen": 1,
+      "letzteReaktion": {
+        "id": "1798114716066-erledigt-kueche-nico-schnell-r55-reaktion-a-1798114701833",
+        "art": "erledigt",
+        "areaId": "kueche",
+        "personId": "nico",
+        "start": 14252.3,
+        "dauerMs": 600,
+        "status": "fertig",
+        "reduziert": false,
+        "anzahl": 3,
+        "abgeschlossen": true,
+        "ende": 14929.2
+      },
+      "toene": [
+        "aufgabe"
+      ]
+    },
+    {
+      "fall": "erledigt-zweimal",
+      "art": "erledigt",
+      "proben": 55,
+      "basisHelligkeit": 0.95,
+      "licht": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 433,
+        "maxFlash": 0.3951,
+        "messing": true,
+        "peakHelligkeit": 1.3451,
+        "danachHelligkeit": 0.95,
+        "danachFlash": 0
+      },
+      "figur": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 433,
+        "max": 0.2197,
+        "danachNicken": 0,
+        "danachKopf": 0,
+        "nickenMax": 0.2197,
+        "kopfMax": 0
+      },
+      "reaktionen": 1,
+      "letzteReaktion": {
+        "id": "1798114721437-erledigt-kueche-nico-schnell-r55-reaktion-b-1798114701833",
+        "art": "erledigt",
+        "areaId": "kueche",
+        "personId": "nico",
+        "start": 19624.1,
+        "dauerMs": 600,
+        "status": "fertig",
+        "reduziert": false,
+        "anzahl": 4,
+        "abgeschlossen": true,
+        "ende": 20402.9
+      },
+      "eineSekundeSpaeter": {
+        "helligkeit": 0.95,
+        "flash": 0,
+        "nicken": 0,
+        "kopf": 0
+      }
+    },
+    {
+      "fall": "tv-buehne",
+      "overflow": {
+        "sw": 1920,
+        "sh": 1080,
+        "iw": 1920,
+        "ih": 1080
+      },
+      "reaktionSichtbar": true
+    },
+    {
+      "fall": "reduziert",
+      "taskId": "schnell-r55-reaktion-c-1798114701833",
+      "maxFigurAbweichung": 0,
+      "licht": {
+        "vorhanden": true,
+        "segmente": 1,
+        "dauerMs": 440,
+        "maxFlash": 0.3807,
+        "messing": true,
+        "peakHelligkeit": 1.3307,
+        "danachHelligkeit": 0.95,
+        "danachFlash": 0
+      },
+      "figur": {
+        "vorhanden": false,
+        "segmente": 0,
+        "dauerMs": null,
+        "max": 0,
+        "danachNicken": 0,
+        "danachKopf": 0,
+        "nickenMax": 0,
+        "kopfMax": 0
+      },
+      "reaktion": {
+        "id": "1798114729959-angelegt-kueche-nico-schnell-r55-reaktion-c-1798114701833",
+        "art": "angelegt",
+        "areaId": "kueche",
+        "personId": "nico",
+        "start": 2897.9,
+        "dauerMs": 600,
+        "status": "fertig",
+        "reduziert": true,
+        "anzahl": 1,
+        "abgeschlossen": true,
+        "ende": 3725.8
+      },
+      "proben": 52
+    },
+    {
+      "fall": "fps-handy",
+      "handyFpsMedian": 44,
+      "proben": [
+        {
+          "frames": 86,
+          "fps": 47.3,
+          "medianMs": 16.7
+        },
+        {
+          "frames": 80,
+          "fps": 44,
+          "medianMs": 16.7
+        },
+        {
+          "frames": 79,
+          "fps": 43.1,
+          "medianMs": 16.7
+        }
+      ],
+      "viewport": "390x844",
+      "ok": true
+    }
+  ],
+  "screenshots": [
+    "tv-reaktion-angelegt.png",
+    "tv-buehne-1920x1080.png",
+    "haus3d-handy.png"
+  ],
+  "failures": [],
+  "baselineTv": {
+    "leuchte": {
+      "name": "Küche",
+      "areaId": "kueche",
+      "floor": "1",
+      "stufe": 2,
+      "offen": 5,
+      "heute": false,
+      "ziel": 0.95,
+      "helligkeit": 0.95,
+      "basis": 0.95,
+      "flash": 0,
+      "messing": false,
+      "farbe": "#f2efe9",
+      "blendMs": 400,
+      "reduziert": false
+    },
+    "figur": {
+      "id": "nico",
+      "name": "Nico",
+      "zyklusS": 8.4,
+      "phase": 0,
+      "versatzS": 0,
+      "versatzProzent": 0,
+      "amplitudePct": 1.326,
+      "koerperHoehe": 1.1314,
+      "bewegt": true,
+      "reduziert": false,
+      "an": true,
+      "x": -2.03698,
+      "y": 0.00159,
+      "z": -0.465,
+      "basisX": -2.046,
+      "basisZ": -0.465,
+      "atem": 0.0243,
+      "gewicht": 0.902,
+      "blinzeln": 0,
+      "nicken": 0,
+      "kopfReaktion": 0,
+      "reaktionAktiv": false
+    }
+  },
+  "cleanup": {
+    "entfernteTestAufgaben": [
+      "R55 Reaktion A 1798114701833",
+      "R55 Reaktion B 1798114701833",
+      "R55 Reaktion C 1798114701833"
+    ]
+  },
+  "ok": true
+}

@@ -12,7 +12,7 @@
  * Bei `prefers-reduced-motion` steht das Modell still.
  */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
   Group,
   MathUtils,
@@ -40,6 +40,13 @@ import {
   type Bauteil,
   type HausFigurDef,
 } from "@/lib/haus/licht";
+import {
+  offeneHausReaktionen,
+  REAKTION_DAUER_MS,
+  REAKTION_EVENT,
+  verbraucheHausReaktion,
+  type HausReaktion,
+} from "@/lib/haus3d/reaktion";
 
 const CELL = 1.55;
 const GAP = 0.1;
@@ -605,18 +612,40 @@ function RoomHaushaltFx({
   );
 }
 
+interface AktiveReaktion {
+  seq: number;
+  id: string;
+  art: "erledigt" | "angelegt";
+  areaId: string;
+  personId: string | null;
+  start: number;
+}
+
+interface FigurReaktion extends AktiveReaktion {
+  zielX?: number;
+  zielZ?: number;
+}
+
+/* Runde 55: ruhige, einmalige Reaktion. Der Kopf nickt oder dreht sich einmal
+   in Richtung Raum; die Dauer bleibt sicher unter 600 ms. */
+const FIGUR_REAKTION_MS = REAKTION_DAUER_MS - 40;
+const FIGUR_NICKEN = 0.22;
+const FIGUR_KOPF_MAX = 0.7;
+
 function RoomBlock({
   room,
   selected,
   animate,
   lod,
   onSelect,
+  reaktion,
 }: {
   room: Haus3dRoom;
   selected: boolean;
   animate: boolean;
   lod: HausLod;
   onSelect?: (id: string) => void;
+  reaktion?: AktiveReaktion | null;
 }) {
   const w = room.w * CELL;
   const d = room.h * CELL;
@@ -652,21 +681,44 @@ function RoomBlock({
     } else {
       hell.current = leuchte.helligkeit;
     }
-    if (lampMat.current) lampMat.current.opacity = 0.3 + hell.current * 0.7;
-    if (haloMat.current) haloMat.current.opacity = 0.05 + hell.current * 0.24;
-    if (glowMat.current) glowMat.current.opacity = 0.03 + hell.current * 0.3;
+    // Runde 55: kurze Messingspitze, genau einmal, danach exakt der normale Wert.
+    let flash = 0;
+    if (reaktion && reaktion.areaId === room.areaId) {
+      const elapsed = performance.now() - reaktion.start;
+      if (elapsed >= 0 && elapsed < REAKTION_DAUER_MS) {
+        flash = Math.sin(Math.PI * (elapsed / REAKTION_DAUER_MS)) * 0.4;
+      }
+    }
+    const aktuell = hell.current + flash;
+    const spampe = Math.max(0, Math.min(1, aktuell));
+    if (lampMat.current) {
+      lampMat.current.opacity = 0.3 + spampe * 0.7;
+      lampMat.current.color.set(flash > 0 ? "#c9a227" : leuchte.farbe);
+    }
+    if (haloMat.current) {
+      haloMat.current.opacity = 0.05 + aktuell * 0.24;
+      haloMat.current.color.set(flash > 0 ? "#c9a227" : leuchte.farbe);
+    }
+    if (glowMat.current) {
+      glowMat.current.opacity = 0.03 + aktuell * 0.3;
+      glowMat.current.color.set(flash > 0 ? "#c9a227" : leuchte.farbe);
+    }
     if (typeof window !== "undefined") {
       const target = window as unknown as { __haus3dLeuchten?: Record<string, unknown> };
       const registry = (target.__haus3dLeuchten ??= {});
       registry[room.placeholderId] = {
         name: room.name,
+        areaId: room.areaId,
         floor: room.floor,
         stufe: leuchte.stufe,
         offen: leuchte.offen,
         heute: leuchte.heute,
         ziel: leuchte.helligkeit,
-        helligkeit: +hell.current.toFixed(4),
-        farbe: leuchte.farbe,
+        helligkeit: +aktuell.toFixed(4),
+        basis: +hell.current.toFixed(4),
+        flash: +flash.toFixed(4),
+        messing: flash > 0,
+        farbe: flash > 0 ? "#c9a227" : leuchte.farbe,
         blendMs: HAUS_LEUCHTE.blendMs,
         reduziert: !animate,
       };
@@ -873,10 +925,12 @@ function FigurMesh({
   figur,
   target,
   animate,
+  reaktion,
 }: {
   figur: HausFigurDef;
   target: [number, number, number];
   animate: boolean;
+  reaktion?: FigurReaktion | null;
 }) {
   const root = useRef<Group>(null);
   const torso = useRef<Group>(null);
@@ -939,11 +993,33 @@ function FigurMesh({
       torso.current.scale.y = 1 + atem * FIGUR_IDLE.atemHub;
       torso.current.rotation.z = gewicht * FIGUR_IDLE.lehneHub;
     }
+    // Runde 55: einmalige Reaktion, nur wenn diese Figur gemeint ist und
+    // Bewegung erlaubt ist. Reduced motion lässt die Figur exakt still.
+    let nicken = 0;
+    let kopfReaktion = 0;
+    if (animate && reaktion && reaktion.personId === figur.id) {
+      const elapsed = performance.now() - reaktion.start;
+      if (elapsed >= 0 && elapsed < FIGUR_REAKTION_MS) {
+        const p = elapsed / FIGUR_REAKTION_MS;
+        const hub = Math.sin(Math.PI * p);
+        if (reaktion.art === "erledigt") {
+          nicken = hub * FIGUR_NICKEN;
+        } else {
+          const dx = (reaktion.zielX ?? pos.current.x) - pos.current.x;
+          const dz = (reaktion.zielZ ?? pos.current.z) - pos.current.z;
+          let ziel = Math.atan2(dx, dz) - Math.PI / 4;
+          ziel = Math.atan2(Math.sin(ziel), Math.cos(ziel));
+          ziel = Math.max(-FIGUR_KOPF_MAX, Math.min(FIGUR_KOPF_MAX, ziel));
+          kopfReaktion = hub * ziel;
+        }
+      }
+    }
     if (head.current) {
       // Leichte Kopfdrehung zur Kamera (isometrische Ansicht von +x/+z).
       head.current.rotation.y =
-        Math.PI / 4 + (moving ? Math.sin(angle + 0.5) * FIGUR_IDLE.kopfHub : 0);
-      head.current.rotation.x = moving ? Math.sin(angle - 0.4) * FIGUR_IDLE.kopfNicken : 0;
+        Math.PI / 4 + (moving ? Math.sin(angle + 0.5) * FIGUR_IDLE.kopfHub : 0) + kopfReaktion;
+      head.current.rotation.x =
+        (moving ? Math.sin(angle - 0.4) * FIGUR_IDLE.kopfNicken : 0) + nicken;
     }
     if (eyeL.current) eyeL.current.scale.y = 1 - blinzeln * 0.9;
     if (eyeR.current) eyeR.current.scale.y = 1 - blinzeln * 0.9;
@@ -973,6 +1049,9 @@ function FigurMesh({
         atem: +atem.toFixed(4),
         gewicht: +gewicht.toFixed(4),
         blinzeln: +blinzeln.toFixed(4),
+        nicken: +nicken.toFixed(4),
+        kopfReaktion: +kopfReaktion.toFixed(4),
+        reaktionAktiv: nicken !== 0 || kopfReaktion !== 0,
       };
     }
   });
@@ -1294,17 +1373,22 @@ function FloorScene({
   onSelect,
   animate,
   lod,
+  reaktion,
 }: {
   floor: Haus3dFloor;
   selectedId: string | null;
   onSelect?: (id: string) => void;
   animate: boolean;
   lod: HausLod;
+  reaktion: AktiveReaktion | null;
 }) {
   const cols = Math.max(1, ...floor.rooms.map((room) => room.col + room.w));
   const rows = Math.max(1, ...floor.rooms.map((room) => room.row + room.h));
   const cx = cols / 2;
   const cz = rows / 2;
+  const zielRaum = reaktion ? floor.rooms.find((room) => room.areaId === reaktion.areaId) : undefined;
+  const zielX = zielRaum ? (zielRaum.col + zielRaum.w / 2 - cx) * CELL : undefined;
+  const zielZ = zielRaum ? (zielRaum.row + zielRaum.h / 2 - cz) * CELL : undefined;
 
   const selectedRoom = selectedId
     ? floor.rooms.find((room) => room.placeholderId === selectedId) ??
@@ -1376,6 +1460,7 @@ function FloorScene({
               animate={animate}
               lod={lod}
               onSelect={onSelect}
+              reaktion={reaktion}
             />
             {floor.devices
               .filter((device) => device.areaId === room.areaId)
@@ -1412,7 +1497,15 @@ function FloorScene({
         const v = selectedRoom ? sv : figur.v;
         const x = (room.col + room.w * u - cx) * CELL;
         const z = (room.row + room.h * v - cz) * CELL;
-        return <FigurMesh key={figur.id} figur={figur} target={[x, 0, z]} animate={animate} />;
+        return (
+          <FigurMesh
+            key={figur.id}
+            figur={figur}
+            target={[x, 0, z]}
+            animate={animate}
+            reaktion={reaktion ? { ...reaktion, zielX, zielZ } : null}
+          />
+        );
       })}
     </>
   );
@@ -1469,6 +1562,71 @@ export default function HausScene({
   labelPositions.current = labelData.map((entry) => entry.position);
   const labelEls = useRef<Array<HTMLSpanElement | null>>([]);
 
+  // Runde 55: Reaktion nur einmal annehmen, für die aktuelle Ebene vormerken
+  // und nach 600 ms wieder vollständig auf den Ausgangszustand zurückfallen.
+  const [reaktion, setReaktion] = useState<AktiveReaktion | null>(null);
+  const gesehen = useRef<Set<string>>(new Set());
+  const seq = useRef(0);
+
+  useEffect(() => {
+    const uebernehmen = (meldung: HausReaktion): boolean => {
+      if (gesehen.current.has(meldung.id)) return false;
+      if (!floor.rooms.some((room) => room.areaId === meldung.areaId)) return false;
+      gesehen.current.add(meldung.id);
+      verbraucheHausReaktion(meldung.id);
+      seq.current += 1;
+      const start = performance.now();
+      setReaktion({
+        seq: seq.current,
+        id: meldung.id,
+        art: meldung.art,
+        areaId: meldung.areaId,
+        personId: meldung.personId,
+        start,
+      });
+      if (typeof window !== "undefined") {
+        (window as unknown as { __haus3dReaktion?: Record<string, unknown> }).__haus3dReaktion = {
+          id: meldung.id,
+          art: meldung.art,
+          areaId: meldung.areaId,
+          personId: meldung.personId,
+          start: +start.toFixed(2),
+          dauerMs: REAKTION_DAUER_MS,
+          status: "laeuft",
+          reduziert: !animate,
+          anzahl: seq.current,
+        };
+      }
+      return true;
+    };
+
+    for (const meldung of offeneHausReaktionen()) uebernehmen(meldung);
+
+    const onReaktion = (event: Event) => {
+      const meldung = (event as CustomEvent<HausReaktion>).detail;
+      if (meldung && typeof meldung.id === "string") uebernehmen(meldung);
+    };
+    window.addEventListener(REAKTION_EVENT, onReaktion);
+    return () => window.removeEventListener(REAKTION_EVENT, onReaktion);
+  }, [floor, animate]);
+
+  useEffect(() => {
+    if (!reaktion) return;
+    const rest = Math.max(0, REAKTION_DAUER_MS + 60 - (performance.now() - reaktion.start));
+    const timer = window.setTimeout(() => {
+      setReaktion((current) => (current && current.seq === reaktion.seq ? null : current));
+      if (typeof window !== "undefined") {
+        const debug = (window as unknown as { __haus3dReaktion?: Record<string, unknown> }).__haus3dReaktion;
+        if (debug && debug.id === reaktion.id) {
+          debug.status = "fertig";
+          debug.abgeschlossen = true;
+          debug.ende = +performance.now().toFixed(2);
+        }
+      }
+    }, rest + 10);
+    return () => window.clearTimeout(timer);
+  }, [reaktion]);
+
   useEffect(() => {
     if (!onReady) return;
     let second = 0;
@@ -1508,6 +1666,7 @@ export default function HausScene({
           onSelect={onSelect}
           animate={animate}
           lod={lod}
+          reaktion={reaktion}
         />
         <LabelProjector positionsRef={labelPositions} labelEls={labelEls} />
       </Canvas>

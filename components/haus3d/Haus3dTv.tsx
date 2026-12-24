@@ -11,6 +11,7 @@ import {
   visibleRoomTasks,
 } from "@/lib/haus3d/model";
 import Haus3dStage from "./Haus3dStage";
+import { REAKTION_EVENT, type HausReaktion } from "@/lib/haus3d/reaktion";
 import TvClock from "@/components/tv/TvClock";
 
 type Haus3dFloorLike = Haus3dView["floors"][number];
@@ -47,6 +48,24 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
   const [overviewRows, setOverviewRows] = useState<number | null>(null);
 
   const floor = view.floors[floorIndex] ?? view.floors[0];
+
+  // Runde 55: Der Raum der Reaktion liegt vielleicht auf einer anderen Ebene.
+  useEffect(() => {
+    const onReaktion = (event: Event) => {
+      const meldung = (event as CustomEvent<HausReaktion>).detail;
+      if (!meldung?.areaId) return;
+      const index = view.floors.findIndex((entry) =>
+        entry.rooms.some((room) => room.areaId === meldung.areaId),
+      );
+      if (index >= 0 && index !== floorIndex) {
+        setFloorIndex(index);
+        setSelectedIndex(0);
+        setDetailOpen(false);
+      }
+    };
+    window.addEventListener(REAKTION_EVENT, onReaktion);
+    return () => window.removeEventListener(REAKTION_EVENT, onReaktion);
+  }, [view.floors, floorIndex]);
 
   const items: Item[] = useMemo(
     () => [

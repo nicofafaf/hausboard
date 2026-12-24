@@ -14,6 +14,7 @@ import "@/components/moments/moment.css";
 // dass eine Seite ohne ihre CSS-Datei ausgeliefert wird.
 import "./(shell)/shell.css";
 import AppFrame from "@/components/shell/AppFrame";
+import HausReaktionBridge from "@/components/haus3d/HausReaktionBridge";
 import RouteTags from "@/components/shell/RouteTags";
 import { getViewer } from "@/lib/auth";
 import TextFloor from "@/components/shell/TextFloor";
@@ -121,6 +122,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="de">
       <body className={`${inter.variable} ${interTight.variable}`}>
+        <HausReaktionBridge />
         <RouteTags />
         <TextFloor />
         <div id="hb-app">

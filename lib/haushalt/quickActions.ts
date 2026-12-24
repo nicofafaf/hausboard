@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { requireFamily } from "../auth";
 import { prisma } from "../db";
 import { createTaskRecord } from "../repo";
+import { publishChange } from "../events";
 import { parseTaskForm, slugify } from "./taskInput";
 
 function returnPath(formData: FormData): string {
@@ -74,6 +75,13 @@ export async function createQuickTaskAction(formData: FormData): Promise<void> {
     });
   }
 
+  // Runde 55: neue Aufgabe -> Figur dreht den Kopf kurz zum Raum.
+  publishChange({
+    art: "angelegt",
+    areaId: parsed.value.areaId,
+    personId: viewer.personId,
+    taskId: id,
+  });
   revalidatePath("/heute");
   revalidatePath("/haus");
   revalidatePath("/mein-verlauf");

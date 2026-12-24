@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requireFamily } from "../auth";
 import { publishChange } from "../events";
+import type { HausReaktionMeldung } from "../haus3d/reaktion";
 import { roomDeleteBlocked } from "../verwalten/model";
 import {
   createAreaRecord,
@@ -26,8 +27,8 @@ import type { RhythmSpec } from "../rhythm";
 
 export type ManageResult = { ok: true } | { ok: false; error: string };
 
-function refresh() {
-  publishChange();
+function refresh(reaktion?: HausReaktionMeldung) {
+  publishChange(reaktion);
   revalidatePath("/", "layout");
   revalidatePath("/verwaltung");
   revalidatePath("/verwalten");
@@ -88,7 +89,13 @@ export async function createTaskAction(values: TaskFormValues): Promise<ManageRe
 
   const id = await uniqueId("task", parsed.value.title);
   await createTaskRecord(id, parsed.value);
-  refresh();
+  // Runde 55: die Figur, der die neue Aufgabe gehört, dreht den Kopf zum Raum.
+  refresh({
+    art: "angelegt",
+    areaId: parsed.value.areaId,
+    personId: parsed.value.ownerIds[0] ?? viewer.personId,
+    taskId: id,
+  });
   return { ok: true };
 }
 

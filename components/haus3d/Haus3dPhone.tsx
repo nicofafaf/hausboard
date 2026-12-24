@@ -24,6 +24,7 @@ import {
   type IconName,
 } from "@/components/ui/hb";
 import Haus3dStage from "./Haus3dStage";
+import { REAKTION_EVENT, type HausReaktion } from "@/lib/haus3d/reaktion";
 
 const STATE_ICON: Record<RoomStateKey, IconName> = {
   today: "sun",
@@ -120,6 +121,23 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
   const [autoNote, setAutoNote] = useState(false);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const floor = view.floors[floorIndex] ?? view.floors[0];
+
+  // Runde 55: Bei einer Reaktion in einem Raum auf anderer Ebene dorthin wechseln.
+  useEffect(() => {
+    const onReaktion = (event: Event) => {
+      const meldung = (event as CustomEvent<HausReaktion>).detail;
+      if (!meldung?.areaId) return;
+      const index = view.floors.findIndex((entry) =>
+        entry.rooms.some((room) => room.areaId === meldung.areaId),
+      );
+      if (index >= 0 && index !== floorIndex) {
+        setFloorIndex(index);
+        setSelectedId(null);
+      }
+    };
+    window.addEventListener(REAKTION_EVENT, onReaktion);
+    return () => window.removeEventListener(REAKTION_EVENT, onReaktion);
+  }, [view.floors, floorIndex]);
 
   useEffect(() => {
     let stored: string | null = null;
