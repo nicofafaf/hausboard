@@ -1,5 +1,5 @@
 /*
- * Runde 61: Big-Picture-Bühne auf der Startseite.
+ * Runde 61/62: Big-Picture-Bühne für Start und Bereichsseiten.
  * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad.
  * Kein :has(), kein color-mix(), kein Blur, kein Glas.
  * Zustand hängt an Klassen (is-active, is-current), nicht an :has().

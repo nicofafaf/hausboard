@@ -4,7 +4,6 @@ import Welcome from "@/components/ui/Welcome";
 import BigPicture from "@/components/start/BigPicture";
 import { getViewer } from "@/lib/auth";
 import { loginMessageForError } from "@/lib/login/messages";
-import "./start-buehne.css";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +11,8 @@ export const dynamic = "force-dynamic";
  * Start „/“ als Big-Picture-Bühne (Runde 61): oben die fünf Bereiche, darunter
  * zwei Kartenreihen mit den 14 Kartenmotiven, im Hintergrund die Kunst der
  * aktiven Karte, unten die Fußzeile. Auftakt ist das Standbild des Hauses
- * (Keyart `start`/`heute`); 3D lädt diese Seite nicht, damit die Kartenreihen
- * sofort stehen.
+ * (Keyart `start`); 3D lädt diese Seite nicht, damit die Kartenreihen sofort
+ * stehen. Die Bausteine liegen in components/buehne (seit Runde 62).
  */
 export default async function TodayStartPage({
   searchParams,

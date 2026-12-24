@@ -1,78 +1,73 @@
-import Link from "next/link";
-import DetailPage from "@/components/shell/DetailPage";
-import InstallHint from "@/components/ui/InstallHint";
-import { BrandLockup } from "@/components/brand";
-import { Icon, Karte, SekundaerKnopf } from "@/components/ui/hb";
+import Buehne, { type BuehneReihe } from "@/components/buehne/Buehne";
 import { requireHouseholdPage } from "@/lib/auth";
-import { logoutAction } from "@/lib/authActions";
-import { mehrLinks } from "@/lib/shell/mehr";
-import { navFor } from "@/lib/shell/nav";
-import "./mehr.css";
-import "../../handy-welle5.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mehr · HausBoard" };
 
-/** Mehr: zwei ruhige Spalten – links die Wege, rechts Installation und Abmelden. */
+/** Kein eigenes Keyart für „Mehr“; Platzhalter ist das Kartenmotiv `mehr`. */
+const BG = "/art/karten/mehr-v1.svg";
+
+const REIHEN: BuehneReihe[] = [
+  {
+    titel: "Mehr",
+    karten: [
+      {
+        slug: "woche",
+        titel: "Woche",
+        hinweis: "Der Plan",
+        href: "/woche",
+        art: "/art/karten/woche-v1.svg",
+        bg: BG,
+      },
+      {
+        slug: "verlauf",
+        titel: "Verlauf",
+        hinweis: "Erledigt",
+        href: "/verlauf",
+        art: "/art/karten/verlauf-v1.svg",
+        bg: BG,
+      },
+      {
+        slug: "einkauf",
+        titel: "Einkauf",
+        hinweis: "Einkaufsliste",
+        href: "/einkauf",
+        art: "/art/karten/einkauf-v1.svg",
+        bg: BG,
+      },
+      {
+        slug: "muell",
+        titel: "Müll",
+        hinweis: "Termine",
+        href: "/muell",
+        art: "/art/karten/muell-v1.svg",
+        bg: BG,
+      },
+      {
+        slug: "verwalten",
+        titel: "Verwalten",
+        hinweis: "Einrichten",
+        href: "/verwalten",
+        art: "/art/karten/personen-v1.svg",
+        bg: BG,
+      },
+      {
+        slug: "einstellungen",
+        titel: "Einstellungen",
+        hinweis: "Ton und Kisten",
+        href: "/einstellungen",
+        art: "/art/karten/mehr-v1.svg",
+        bg: BG,
+      },
+    ],
+  },
+];
+
+/**
+ * Mehr als Big-Picture-Bühne (Runde 62): Leiste mit sechs Punkten (fünf
+ * Bereiche plus Mehr), Kartenreihe, Hintergrundkunst 22 %, Fußzeile.
+ */
 export default async function MehrPage() {
-  const viewer = await requireHouseholdPage();
-  const links = mehrLinks(viewer.role);
-
-  return (
-    <DetailPage
-      title="Mehr"
-      icon="grid"
-      context={<p className="stage__day">{viewer.name}</p>}
-      nav={navFor(viewer.role)}
-      activeHref="/mehr"
-      back={{ href: "/" }}
-    >
-      <div className="mehr">
-        <section className="mehr__col" aria-label="Wege">
-          <ul className="mehr__list">
-            {links.map((link) => (
-              <li key={link.href}>
-                <Karte as="article" className="mehr__item">
-                  <Link className="mehr__link" href={link.href}>
-                    <span className="mehr__linkbody">
-                      <span className="mehr__label">{link.label}</span>
-                      <span className="mehr__hint">{link.hint}</span>
-                    </span>
-                    <Icon name={link.icon} size={22} />
-                  </Link>
-                </Karte>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <div className="mehr__col">
-          <Karte as="section" aria-labelledby="mehr-install-title">
-            <h2 className="mehr__subtitle" id="mehr-install-title">
-              Installation
-            </h2>
-            <p className="mehr__hint">
-              Im Browser-Menü „Installieren“ oder „Zum Home-Bildschirm“ wählen.
-            </p>
-            <InstallHint inline />
-          </Karte>
-
-          <Karte as="section" aria-labelledby="mehr-logout-title">
-            <h2 className="mehr__subtitle" id="mehr-logout-title">
-              Abmelden
-            </h2>
-            <form action={logoutAction} className="mehr__logout">
-              <SekundaerKnopf type="submit" className="mehr__btn">
-                Abmelden
-              </SekundaerKnopf>
-            </form>
-          </Karte>
-        </div>
-        <footer className="mehr__footer" aria-label="Marke">
-          <BrandLockup markSize={30} wordHeight={21} wordVariant="light" />
-          <p className="mehr__footertext">HausBoard · Ein ruhiger Ort für euer Zuhause.</p>
-        </footer>
-      </div>
-    </DetailPage>
-  );
+  await requireHouseholdPage();
+  return <Buehne bereich="mehr" reihen={REIHEN} />;
 }
