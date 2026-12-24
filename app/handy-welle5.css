@@ -155,6 +155,35 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Runde 52: Ruhige Zeile nach 2 s, was heute im Haus zu tun ist. */
+.start__taskline {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 448px;
+  min-height: 44px;
+  margin: 8px auto 0;
+  padding: 0 20px;
+  color: var(--h5-light);
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.start__taskline.is-visible {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start__taskline {
+    transition: none;
+  }
+}
+
 .start__house--empty {
   display: grid;
   flex: 0 0 auto;
@@ -2078,6 +2107,13 @@ body.r-mehr .stage--detail .bottomnav {
 
   .start__house {
     border-radius: 0 0 30px 30px;
+  }
+
+  .start__taskline {
+    min-height: 56px;
+    max-width: 520px;
+    font-size: 28px;
+    line-height: 1.3;
   }
 
   body.r-hausd .stage--detail,

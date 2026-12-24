@@ -1,0 +1,1133 @@
+{
+  "generatedAt": "2026-12-24T11:15:58.944Z",
+  "base": "http://127.0.0.1:3012",
+  "faelle": {
+    "leuchten-je-raum": {
+      "passed": true,
+      "stockwerke": 4,
+      "raeume": 16,
+      "offen": 9,
+      "hell": 5,
+      "warm": 4,
+      "grund": 7,
+      "maxSchwankung": 0,
+      "blendMs": 400,
+      "ok": true
+    },
+    "start-leuchten-und-zeile": {
+      "passed": true,
+      "frueh": {
+        "text": "Küche und Wohnzimmer haben heute etwas, dazu 7 weitere Räume.",
+        "opacity": "0",
+        "attr": "false"
+      },
+      "spaet": {
+        "text": "Küche und Wohnzimmer haben heute etwas, dazu 7 weitere Räume.",
+        "opacity": "0.910734",
+        "fontSize": "16px",
+        "attr": "true",
+        "width": 390,
+        "height": 44
+      },
+      "erscheinungMs": 2631,
+      "leuchten": 6,
+      "sichtbarLeuchtend": 6,
+      "helligkeitMax": 0.95,
+      "overflow": {
+        "sw": 390,
+        "iw": 390
+      },
+      "lineOk": true,
+      "lightsOk": true,
+      "noOverflow": true
+    },
+    "start-gross-text": {
+      "passed": true,
+      "text": "Küche und Wohnzimmer haben heute etwas, dazu 7 weitere Räume.",
+      "fontSize": "28px",
+      "opacity": "0.9108",
+      "height": 73,
+      "width": 520
+    },
+    "reduced-motion": {
+      "passed": true,
+      "raeume": 6,
+      "maxAbweichung": 0
+    },
+    "letzte-aufgabe-aus-und-wieder-an": {
+      "passed": true,
+      "raum": "Treppenhaus",
+      "vorher": {
+        "offen": 1,
+        "helligkeit": 0.55,
+        "farbe": "#c9a227"
+      },
+      "nachher": {
+        "offen": 0,
+        "helligkeit": 0.16,
+        "farbe": "#9aa3ad"
+      },
+      "wiederAn": {
+        "offen": 1,
+        "helligkeit": 0.55,
+        "farbe": "#c9a227"
+      },
+      "blendMs": 400
+    },
+    "tv-buehne-leuchten": {
+      "passed": true,
+      "raeume": 6,
+      "mismatches": [],
+      "scroll": {
+        "sh": 1080,
+        "ih": 1080
+      }
+    },
+    "tv-haus-ohne-scrollen": {
+      "passed": true,
+      "canvas": 0,
+      "scroll": {
+        "sw": 1920,
+        "sh": 1080,
+        "iw": 1920,
+        "ih": 1080
+      }
+    }
+  },
+  "leuchten": {
+    "handy": {
+      "room.hobbyraum": {
+        "name": "Hobbyraum",
+        "floor": "0",
+        "stufe": 1,
+        "offen": 1,
+        "heute": false,
+        "ziel": 0.55,
+        "helligkeit": 0.55,
+        "farbe": "#c9a227",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 1,
+          "helligkeit": 0.55,
+          "farbe": "#c9a227"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.waschkueche": {
+        "name": "Waschküche",
+        "floor": "0",
+        "stufe": 2,
+        "offen": 2,
+        "heute": false,
+        "ziel": 0.95,
+        "helligkeit": 0.95,
+        "farbe": "#f2efe9",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 2,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.bad_ug": {
+        "name": "Bad UG",
+        "floor": "0",
+        "stufe": 0,
+        "offen": 0,
+        "heute": false,
+        "ziel": 0.16,
+        "helligkeit": 0.16,
+        "farbe": "#9aa3ad",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 0,
+          "helligkeit": 0.16,
+          "farbe": "#9aa3ad"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.gaeste_wc_ug": {
+        "name": "Gäste-WC UG",
+        "floor": "0",
+        "stufe": 0,
+        "offen": 0,
+        "heute": false,
+        "ziel": 0.16,
+        "helligkeit": 0.16,
+        "farbe": "#9aa3ad",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 0,
+          "helligkeit": 0.16,
+          "farbe": "#9aa3ad"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.wohnzimmer": {
+        "name": "Wohnzimmer",
+        "floor": "1",
+        "stufe": 2,
+        "offen": 4,
+        "heute": false,
+        "ziel": 0.95,
+        "helligkeit": 0.95,
+        "farbe": "#f2efe9",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 2,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.kueche": {
+        "name": "Küche",
+        "floor": "1",
+        "stufe": 2,
+        "offen": 5,
+        "heute": false,
+        "ziel": 0.95,
+        "helligkeit": 0.95,
+        "farbe": "#f2efe9",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 2,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.flur": {
+        "name": "Flur / Haustür",
+        "floor": "1",
+        "stufe": 2,
+        "offen": 3,
+        "heute": false,
+        "ziel": 0.95,
+        "helligkeit": 0.95,
+        "farbe": "#f2efe9",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 2,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.treppenhaus": {
+        "name": "Treppenhaus",
+        "floor": "1",
+        "stufe": 1,
+        "offen": 1,
+        "heute": false,
+        "ziel": 0.55,
+        "helligkeit": 0.55,
+        "farbe": "#c9a227",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 1,
+          "helligkeit": 0.55,
+          "farbe": "#c9a227"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.gaeste_wc_eg": {
+        "name": "Gäste-WC EG",
+        "floor": "1",
+        "stufe": 1,
+        "offen": 1,
+        "heute": false,
+        "ziel": 0.55,
+        "helligkeit": 0.55,
+        "farbe": "#c9a227",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 1,
+          "helligkeit": 0.55,
+          "farbe": "#c9a227"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.garten": {
+        "name": "Terrasse / Garten",
+        "floor": "1",
+        "stufe": 2,
+        "offen": 2,
+        "heute": false,
+        "ziel": 0.95,
+        "helligkeit": 0.95,
+        "farbe": "#f2efe9",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 2,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.schlafzimmer_sn": {
+        "name": "Schlafzimmer Selina & Nico",
+        "floor": "2",
+        "stufe": 1,
+        "offen": 1,
+        "heute": false,
+        "ziel": 0.55,
+        "helligkeit": 0.55,
+        "farbe": "#c9a227",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 1,
+          "helligkeit": 0.55,
+          "farbe": "#c9a227"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.bad_sn": {
+        "name": "Bad Selina & Nico",
+        "floor": "2",
+        "stufe": 0,
+        "offen": 0,
+        "heute": false,
+        "ziel": 0.16,
+        "helligkeit": 0.16,
+        "farbe": "#9aa3ad",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 0,
+          "helligkeit": 0.16,
+          "farbe": "#9aa3ad"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.gaestezimmer": {
+        "name": "Gästezimmer",
+        "floor": "2",
+        "stufe": 0,
+        "offen": 0,
+        "heute": false,
+        "ziel": 0.16,
+        "helligkeit": 0.16,
+        "farbe": "#9aa3ad",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 0,
+          "helligkeit": 0.16,
+          "farbe": "#9aa3ad"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.zimmer_lukas": {
+        "name": "Zimmer Lukas",
+        "floor": "3",
+        "stufe": 0,
+        "offen": 0,
+        "heute": false,
+        "ziel": 0.16,
+        "helligkeit": 0.16,
+        "farbe": "#9aa3ad",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 0,
+          "helligkeit": 0.16,
+          "farbe": "#9aa3ad"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.ankleideraum_lukas": {
+        "name": "Ankleideraum Lukas",
+        "floor": "3",
+        "stufe": 0,
+        "offen": 0,
+        "heute": false,
+        "ziel": 0.16,
+        "helligkeit": 0.16,
+        "farbe": "#9aa3ad",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 0,
+          "helligkeit": 0.16,
+          "farbe": "#9aa3ad"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "room.bad_lukas": {
+        "name": "Bad Lukas",
+        "floor": "3",
+        "stufe": 0,
+        "offen": 0,
+        "heute": false,
+        "ziel": 0.16,
+        "helligkeit": 0.16,
+        "farbe": "#9aa3ad",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 0,
+          "helligkeit": 0.16,
+          "farbe": "#9aa3ad"
+        },
+        "paletteOk": true,
+        "ok": true
+      }
+    },
+    "jeStockwerk": {
+      "UG": {
+        "floor": "0",
+        "raeume": 4,
+        "werte": {
+          "Hobbyraum": {
+            "offen": 1,
+            "helligkeit": 0.55,
+            "farbe": "#c9a227",
+            "stufe": 1,
+            "ok": true
+          },
+          "Waschküche": {
+            "offen": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9",
+            "stufe": 2,
+            "ok": true
+          },
+          "Bad UG": {
+            "offen": 0,
+            "helligkeit": 0.16,
+            "farbe": "#9aa3ad",
+            "stufe": 0,
+            "ok": true
+          },
+          "Gäste-WC UG": {
+            "offen": 0,
+            "helligkeit": 0.16,
+            "farbe": "#9aa3ad",
+            "stufe": 0,
+            "ok": true
+          }
+        }
+      },
+      "EG": {
+        "floor": "1",
+        "raeume": 6,
+        "werte": {
+          "Wohnzimmer": {
+            "offen": 4,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9",
+            "stufe": 2,
+            "ok": true
+          },
+          "Küche": {
+            "offen": 5,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9",
+            "stufe": 2,
+            "ok": true
+          },
+          "Flur / Haustür": {
+            "offen": 3,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9",
+            "stufe": 2,
+            "ok": true
+          },
+          "Treppenhaus": {
+            "offen": 1,
+            "helligkeit": 0.55,
+            "farbe": "#c9a227",
+            "stufe": 1,
+            "ok": true
+          },
+          "Gäste-WC EG": {
+            "offen": 1,
+            "helligkeit": 0.55,
+            "farbe": "#c9a227",
+            "stufe": 1,
+            "ok": true
+          },
+          "Terrasse / Garten": {
+            "offen": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9",
+            "stufe": 2,
+            "ok": true
+          }
+        }
+      },
+      "1. OG": {
+        "floor": "2",
+        "raeume": 3,
+        "werte": {
+          "Schlafzimmer Selina & Nico": {
+            "offen": 1,
+            "helligkeit": 0.55,
+            "farbe": "#c9a227",
+            "stufe": 1,
+            "ok": true
+          },
+          "Bad Selina & Nico": {
+            "offen": 0,
+            "helligkeit": 0.16,
+            "farbe": "#9aa3ad",
+            "stufe": 0,
+            "ok": true
+          },
+          "Gästezimmer": {
+            "offen": 0,
+            "helligkeit": 0.16,
+            "farbe": "#9aa3ad",
+            "stufe": 0,
+            "ok": true
+          }
+        }
+      },
+      "DG": {
+        "floor": "3",
+        "raeume": 3,
+        "werte": {
+          "Zimmer Lukas": {
+            "offen": 0,
+            "helligkeit": 0.16,
+            "farbe": "#9aa3ad",
+            "stufe": 0,
+            "ok": true
+          },
+          "Ankleideraum Lukas": {
+            "offen": 0,
+            "helligkeit": 0.16,
+            "farbe": "#9aa3ad",
+            "stufe": 0,
+            "ok": true
+          },
+          "Bad Lukas": {
+            "offen": 0,
+            "helligkeit": 0.16,
+            "farbe": "#9aa3ad",
+            "stufe": 0,
+            "ok": true
+          }
+        }
+      }
+    }
+  },
+  "messungen": [
+    {
+      "fall": "start-zeile",
+      "frueh": {
+        "text": "Küche und Wohnzimmer haben heute etwas, dazu 7 weitere Räume.",
+        "opacity": "0",
+        "attr": "false"
+      },
+      "spaet": {
+        "text": "Küche und Wohnzimmer haben heute etwas, dazu 7 weitere Räume.",
+        "opacity": "0.910734",
+        "fontSize": "16px",
+        "attr": "true",
+        "width": 390,
+        "height": 44
+      },
+      "erscheinungMs": 2631,
+      "leuchten": 6,
+      "sichtbarLeuchtend": 6,
+      "helligkeitMax": 0.95,
+      "overflow": {
+        "sw": 390,
+        "iw": 390
+      },
+      "lineOk": true,
+      "lightsOk": true,
+      "noOverflow": true
+    },
+    {
+      "fall": "letzte-aufgabe",
+      "raum": "Treppenhaus",
+      "vorherAlle": {
+        "room.wohnzimmer": {
+          "name": "Wohnzimmer",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 4,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.kueche": {
+          "name": "Küche",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 5,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.flur": {
+          "name": "Flur / Haustür",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 3,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.treppenhaus": {
+          "name": "Treppenhaus",
+          "floor": "1",
+          "stufe": 1,
+          "offen": 1,
+          "heute": false,
+          "ziel": 0.55,
+          "helligkeit": 0.55,
+          "farbe": "#c9a227",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 1,
+            "helligkeit": 0.55,
+            "farbe": "#c9a227"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.gaeste_wc_eg": {
+          "name": "Gäste-WC EG",
+          "floor": "1",
+          "stufe": 1,
+          "offen": 1,
+          "heute": false,
+          "ziel": 0.55,
+          "helligkeit": 0.55,
+          "farbe": "#c9a227",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 1,
+            "helligkeit": 0.55,
+            "farbe": "#c9a227"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.garten": {
+          "name": "Terrasse / Garten",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 2,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        }
+      },
+      "nachherAlle": {
+        "room.wohnzimmer": {
+          "name": "Wohnzimmer",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 4,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.kueche": {
+          "name": "Küche",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 5,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.flur": {
+          "name": "Flur / Haustür",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 3,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.treppenhaus": {
+          "name": "Treppenhaus",
+          "floor": "1",
+          "stufe": 0,
+          "offen": 0,
+          "heute": false,
+          "ziel": 0.16,
+          "helligkeit": 0.16,
+          "farbe": "#9aa3ad",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 0,
+            "helligkeit": 0.16,
+            "farbe": "#9aa3ad"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.gaeste_wc_eg": {
+          "name": "Gäste-WC EG",
+          "floor": "1",
+          "stufe": 1,
+          "offen": 1,
+          "heute": false,
+          "ziel": 0.55,
+          "helligkeit": 0.55,
+          "farbe": "#c9a227",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 1,
+            "helligkeit": 0.55,
+            "farbe": "#c9a227"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.garten": {
+          "name": "Terrasse / Garten",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 2,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        }
+      },
+      "wiederAnAlle": {
+        "room.wohnzimmer": {
+          "name": "Wohnzimmer",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 4,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.kueche": {
+          "name": "Küche",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 5,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.flur": {
+          "name": "Flur / Haustür",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 3,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.treppenhaus": {
+          "name": "Treppenhaus",
+          "floor": "1",
+          "stufe": 1,
+          "offen": 1,
+          "heute": false,
+          "ziel": 0.55,
+          "helligkeit": 0.55,
+          "farbe": "#c9a227",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 1,
+            "helligkeit": 0.55,
+            "farbe": "#c9a227"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.gaeste_wc_eg": {
+          "name": "Gäste-WC EG",
+          "floor": "1",
+          "stufe": 1,
+          "offen": 1,
+          "heute": false,
+          "ziel": 0.55,
+          "helligkeit": 0.55,
+          "farbe": "#c9a227",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 1,
+            "helligkeit": 0.55,
+            "farbe": "#c9a227"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.garten": {
+          "name": "Terrasse / Garten",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 2,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        }
+      },
+      "vorher": {
+        "name": "Treppenhaus",
+        "floor": "1",
+        "stufe": 1,
+        "offen": 1,
+        "heute": false,
+        "ziel": 0.55,
+        "helligkeit": 0.55,
+        "farbe": "#c9a227",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 1,
+          "helligkeit": 0.55,
+          "farbe": "#c9a227"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "nachher": {
+        "name": "Treppenhaus",
+        "floor": "1",
+        "stufe": 0,
+        "offen": 0,
+        "heute": false,
+        "ziel": 0.16,
+        "helligkeit": 0.16,
+        "farbe": "#9aa3ad",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 0,
+          "helligkeit": 0.16,
+          "farbe": "#9aa3ad"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "wiederAn": {
+        "name": "Treppenhaus",
+        "floor": "1",
+        "stufe": 1,
+        "offen": 1,
+        "heute": false,
+        "ziel": 0.55,
+        "helligkeit": 0.55,
+        "farbe": "#c9a227",
+        "blendMs": 400,
+        "reduziert": false,
+        "erwartet": {
+          "stufe": 1,
+          "helligkeit": 0.55,
+          "farbe": "#c9a227"
+        },
+        "paletteOk": true,
+        "ok": true
+      },
+      "blendMs": 400
+    },
+    {
+      "fall": "tv",
+      "tvRooms": {
+        "room.wohnzimmer": {
+          "name": "Wohnzimmer",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 4,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.kueche": {
+          "name": "Küche",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 5,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.flur": {
+          "name": "Flur / Haustür",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 3,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.treppenhaus": {
+          "name": "Treppenhaus",
+          "floor": "1",
+          "stufe": 1,
+          "offen": 1,
+          "heute": false,
+          "ziel": 0.55,
+          "helligkeit": 0.55,
+          "farbe": "#c9a227",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 1,
+            "helligkeit": 0.55,
+            "farbe": "#c9a227"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.gaeste_wc_eg": {
+          "name": "Gäste-WC EG",
+          "floor": "1",
+          "stufe": 1,
+          "offen": 1,
+          "heute": false,
+          "ziel": 0.55,
+          "helligkeit": 0.55,
+          "farbe": "#c9a227",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 1,
+            "helligkeit": 0.55,
+            "farbe": "#c9a227"
+          },
+          "paletteOk": true,
+          "ok": true
+        },
+        "room.garten": {
+          "name": "Terrasse / Garten",
+          "floor": "1",
+          "stufe": 2,
+          "offen": 2,
+          "heute": false,
+          "ziel": 0.95,
+          "helligkeit": 0.95,
+          "farbe": "#f2efe9",
+          "blendMs": 400,
+          "reduziert": false,
+          "erwartet": {
+            "stufe": 2,
+            "helligkeit": 0.95,
+            "farbe": "#f2efe9"
+          },
+          "paletteOk": true,
+          "ok": true
+        }
+      },
+      "tvOverflow": {
+        "sw": 1920,
+        "sh": 1080,
+        "iw": 1920,
+        "ih": 1080
+      },
+      "mismatches": [],
+      "haus": {
+        "sw": 1920,
+        "sh": 1080,
+        "iw": 1920,
+        "ih": 1080,
+        "canvas": 0
+      },
+      "tvErrors": []
+    }
+  ],
+  "screenshots": [
+    "haus3d-EG-leuchten.png",
+    "start-handy.png",
+    "start-gross.png",
+    "haus3d-reduced.png",
+    "haus3d-treppe-erledigt.png",
+    "haus3d-treppe-wieder-an.png",
+    "tv-buehne-leuchten.png",
+    "tv-haus.png"
+  ],
+  "failures": [],
+  "summary": {
+    "faelle": 7,
+    "bestanden": 7,
+    "fehler": 0,
+    "screenshots": 8
+  }
+}

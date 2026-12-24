@@ -55,14 +55,24 @@ function FigureIcon({ lead }: { lead: boolean }) {
   );
 }
 
+function joinRoomNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  if (names.length === 2) return `${names[0]} und ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")} und ${names[names.length - 1]}`;
+}
+
 export default function StartHouse({
   floor,
   figures,
+  taskRooms = [],
 }: {
   floor: Haus3dFloor;
   figures: StartFigure[];
+  /** Runde 52: Räume mit offenen Aufgaben, für die ruhige Zeile nach 2 s. */
+  taskRooms?: string[];
 }) {
   const [showScene, setShowScene] = useState(false);
+  const [showTaskline, setShowTaskline] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,9 +107,25 @@ export default function StartHouse({
     };
   }, []);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowTaskline(true), 2000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const pointsText = figures
     .map((figure) => `${figure.name} ${figure.points} Punkte`)
     .join(", ");
+  let taskLine = "Heute ist alles ruhig.";
+  if (taskRooms.length === 1) {
+    taskLine = `${taskRooms[0]} hat heute etwas.`;
+  } else if (taskRooms.length === 2) {
+    taskLine = `${joinRoomNames(taskRooms)} haben heute etwas.`;
+  } else if (taskRooms.length > 2) {
+    const weitere = taskRooms.length - 2;
+    taskLine = `${joinRoomNames(taskRooms.slice(0, 2))} haben heute etwas, dazu ${
+      weitere === 1 ? "ein weiterer Raum" : `${weitere} weitere Räume`
+    }.`;
+  }
 
   return (
     <>
@@ -146,6 +172,13 @@ export default function StartHouse({
           </span>
         ) : null}
       </Link>
+      <p
+        className={showTaskline ? "start__taskline is-visible" : "start__taskline"}
+        role="status"
+        data-start-taskline={showTaskline ? "true" : "false"}
+      >
+        {taskLine}
+      </p>
       {figures.length > 0 ? (
         <p className="start__livetext" role="status" aria-live="polite">
           Punkte: {pointsText}.

@@ -75,6 +75,20 @@ export default async function TodayStartPage({
   });
   const groundFloor =
     haus3d.floors.find((floor) => floor.floor === "1") ?? haus3d.floors[0];
+  const taskRooms = Array.from(
+    new Set(
+      haus3d.floors
+        .flatMap((floor) => floor.rooms)
+        .filter((room) => room.tasksVisible && (room.openCount ?? 0) > 0)
+        .sort(
+          (a, b) =>
+            Number(b.tone === "overdue" || b.openTasks.some((task) => task.overdue)) -
+              Number(a.tone === "overdue" || a.openTasks.some((task) => task.overdue)) ||
+            (b.openCount ?? 0) - (a.openCount ?? 0),
+        )
+        .map((room) => room.name),
+    ),
+  );
   const family = wahrheit.people.map((person) => ({
     id: person.personId,
     name: person.name.split(/\s+/)[0] || person.name,
@@ -117,7 +131,7 @@ export default async function TodayStartPage({
         <TvLiveBanner autoOpen />
 
         {groundFloor ? (
-          <StartHouse floor={groundFloor} figures={family} />
+          <StartHouse floor={groundFloor} figures={family} taskRooms={taskRooms} />
         ) : (
           <div className="start__house start__house--empty" aria-label="Haus">
             <p className="startrow__text">Kein Grundriss vorhanden.</p>

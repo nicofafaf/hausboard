@@ -24,6 +24,7 @@ import {
 } from "three";
 import type { Haus3dDevice, Haus3dFloor, Haus3dRoom } from "@/lib/haus3d/model";
 import { HAUS3D_PALETTE } from "@/lib/haus3d/model";
+import { HAUS_LEUCHTE, raumLeuchte } from "@/lib/haus3d/leuchte";
 import {
   HAUS_BAUTEILE,
   HAUS_FIGUREN,
@@ -411,27 +412,55 @@ function RoomBlock({
   const d = room.h * CELL;
   const sx = w - GAP;
   const sz = d - GAP;
-  const markMat = useRef<MeshBasicMaterial>(null);
+  const lampMat = useRef<MeshBasicMaterial>(null);
+  const haloMat = useRef<MeshBasicMaterial>(null);
+  const glowMat = useRef<MeshBasicMaterial>(null);
   const liftRef = useRef<Group>(null);
   const lift = useRef(0);
   const interior = room.archetype === "aussen";
   const open = room.tasksVisible && (room.openCount ?? 0) > 0;
+  const leuchte = raumLeuchte(room);
+  const hell = useRef(leuchte.helligkeit);
   const segments = lod === "low" ? 8 : 14;
 
-  useFrame(({ clock }, delta) => {
+  useFrame((_, delta) => {
     const goal = selected ? 0.11 : 0;
+    const dt = Math.min(delta, 0.1);
     if (liftRef.current) {
       if (animate) {
-        lift.current = MathUtils.damp(lift.current, goal, 5, delta);
+        lift.current = MathUtils.damp(lift.current, goal, 5, dt);
       } else {
         lift.current = goal;
       }
       liftRef.current.position.y = lift.current;
     }
-    if (!animate || !markMat.current || !open) return;
-    const t = clock.getElapsedTime();
-    const wave = 0.5 + 0.5 * Math.sin(t * ((Math.PI * 2) / 6) + 1.1);
-    markMat.current.opacity = (room.tone === "overdue" ? 0.75 : 0.42) + wave * 0.16;
+    // Runde 52: ruhige Blende (höchstens 400 ms). Keine Dauer-Animation,
+    // bei reduzierter Bewegung springt der Wert direkt auf das Ziel.
+    if (animate) {
+      const diff = leuchte.helligkeit - hell.current;
+      hell.current = Math.abs(diff) < 0.002 ? leuchte.helligkeit : MathUtils.damp(hell.current, leuchte.helligkeit, 16, dt);
+    } else {
+      hell.current = leuchte.helligkeit;
+    }
+    if (lampMat.current) lampMat.current.opacity = 0.3 + hell.current * 0.7;
+    if (haloMat.current) haloMat.current.opacity = 0.05 + hell.current * 0.24;
+    if (glowMat.current) glowMat.current.opacity = 0.03 + hell.current * 0.3;
+    if (typeof window !== "undefined") {
+      const target = window as unknown as { __haus3dLeuchten?: Record<string, unknown> };
+      const registry = (target.__haus3dLeuchten ??= {});
+      registry[room.placeholderId] = {
+        name: room.name,
+        floor: room.floor,
+        stufe: leuchte.stufe,
+        offen: leuchte.offen,
+        heute: leuchte.heute,
+        ziel: leuchte.helligkeit,
+        helligkeit: +hell.current.toFixed(4),
+        farbe: leuchte.farbe,
+        blendMs: HAUS_LEUCHTE.blendMs,
+        reduziert: !animate,
+      };
+    }
   });
 
   return (
@@ -511,15 +540,47 @@ function RoomBlock({
         </>
       ) : null}
       <RoomFurniture room={room} w={w} d={d} segments={segments} />
-      {/* Offene Aufgaben: schmale Messingkante vorn; überfällig etwas heller. */}
+      {/* Runde 52: Raumleuchte. Grundlicht bei 0 Aufgaben, warm bei einer,
+          hell und warm bei mehreren oder heute fälligen Aufgaben. */}
+      <mesh position={[0, WALL_H + 0.22, 0]}>
+        <sphereGeometry args={[lod === "low" ? 0.06 : 0.075, lod === "low" ? 8 : 12, lod === "low" ? 6 : 8]} />
+        <meshBasicMaterial
+          ref={lampMat}
+          color={leuchte.farbe}
+          transparent
+          opacity={0.3 + leuchte.helligkeit * 0.7}
+        />
+      </mesh>
+      {/* Weicher Hof um die Leuchte, ohne zusätzliches Licht in der Szene:
+          so bleibt die Framerate am Handy hoch. */}
+      <mesh position={[0, WALL_H + 0.22, 0]}>
+        <sphereGeometry args={[lod === "low" ? 0.11 : 0.135, lod === "low" ? 8 : 12, lod === "low" ? 6 : 8]} />
+        <meshBasicMaterial
+          ref={haloMat}
+          color={leuchte.farbe}
+          transparent
+          opacity={0.1 + leuchte.helligkeit * 0.24}
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh position={[0, 0.092, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[sx * 0.86, sz * 0.86]} />
+        <meshBasicMaterial
+          ref={glowMat}
+          color={leuchte.farbe}
+          transparent
+          opacity={0.03 + leuchte.helligkeit * 0.3}
+          depthWrite={false}
+        />
+      </mesh>
+      {/* Offene Aufgaben: schmale, ruhige Messingkante vorn; ohne Pulsieren. */}
       {open ? (
         <mesh position={[0, 0.09, sz / 2 - 0.015]}>
           <boxGeometry args={[sx * 0.84, 0.045, 0.03]} />
           <meshBasicMaterial
-            ref={markMat}
             color={C.brass}
             transparent
-            opacity={room.tone === "overdue" ? 0.85 : 0.5}
+            opacity={room.tone === "overdue" ? 0.8 : 0.55}
           />
         </mesh>
       ) : null}
