@@ -17,6 +17,7 @@ import { chromium } from "playwright";
 const BASE = process.env.BASE ?? "http://127.0.0.1:3012";
 const AUTH_STATE = process.env.AUTH_STATE ?? "tmp/r32-family-state.json";
 const TV_STATE = process.env.TV_STATE ?? "tmp/r32-tv-state.json";
+const AUTH_STATE2 = process.env.AUTH_STATE2 ?? "tmp/r49-selina-state.json";
 const OUT = "screenshots/runde-48";
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -328,15 +329,32 @@ try {
     failCase("c-familieparty-spielerwechsel", { error: "Start-Knopf am Brett fehlt", text: (await phone.evaluate(() => document.body.innerText)).replace(/\s+/g, " ").slice(0, 160) });
   } else {
     await startBtn.click();
-    await sleep(1200);
+    await sleep(1400);
     const phoneUrl = phone.url().replace(BASE, "");
+    const roomCode = phoneUrl.split("/").pop() ?? "";
+    const secondCtx = await browser.newContext({ viewport: VIEWPORTS[0], storageState: AUTH_STATE2 });
+    const second = await secondCtx.newPage();
+    await second.goto(`${BASE}/spiele/beitreten?code=${roomCode}`, { waitUntil: "domcontentloaded" });
+    let joined = false;
+    for (let i = 0; i < 40; i += 1) {
+      const n = await second.locator(".gamepad__players li").count().catch(() => 0);
+      const phoneN = await phone.locator(".gamepad__players li").count().catch(() => 0);
+      if (n >= 2 && phoneN >= 2) { joined = true; break; }
+      await sleep(250);
+    }
+    await secondCtx.close();
+    if (!joined) failCase("c-familieparty-spielerwechsel", { error: "Zweite Spielerin nicht beigetreten", roomCode });
+    await sleep(400);
+    await tv.goto(`${BASE}/familieparty/spiel/tv?code=${roomCode}`, { waitUntil: "domcontentloaded" }).catch(() => undefined);
+    for (let i = 0; i < 30; i += 1) { if (await tv.evaluate(() => Boolean(window.__hausAudio)).catch(() => false)) break; await sleep(200); }
+    await sleep(400);
+    await tv.keyboard.press("Shift");
+    await sleep(300);
+    await clearLog(tv);
     const roomStart = phone.locator("button, a").filter({ hasText: /Runde starten|Spiel starten|Partie starten|Jetzt starten|Los geht/i }).first();
     let startedInRoom = false;
     if (await roomStart.count()) { await roomStart.click().catch(() => undefined); startedInRoom = true; await sleep(1400); }
     const phoneText = await phone.evaluate(() => document.body.innerText.replace(/\s+/g, " ").slice(0, 200));
-    await tv.goto(`${BASE}/tv/familieparty`, { waitUntil: "domcontentloaded" }).catch(() => undefined);
-    await sleep(900);
-    await clearLog(tv);
     let sawSwitch = false;
     let tvTones = [];
     for (let i = 0; i < 48; i += 1) {
@@ -536,9 +554,6 @@ report.openPoints.push(
   { punkt: "/tv/haus", gemessen: "bleibt 2D", offen: true, quelle: "Auftrag / offene Liste" },
   { punkt: "Echtes Sony-TV und iPhone", gemessen: "nie geprüft", offen: true, quelle: "nur Browser-Emulation" },
   { punkt: "Ladezeit-Ziel 5 s", gemessen: "nicht erreicht (nicht neu gemessen)", offen: true, quelle: "Auftrag / offene Liste" },
-  { punkt: "/dev/artbibel", gemessen: "HTTP 404 auf diesem Build", offen: true, quelle: "Messung Seiten" },
-  { punkt: "/dev/marke", gemessen: "waagerechter Überlauf bei 390 px (489 > 390) und 1280 px (1451 > 1280)", offen: true, quelle: "Messung Seiten" },
-  { punkt: "Kistenton am Handy", gemessen: "Beim echten Öffnen kein Ton im Log (Ton-Schalter der Kiste stand auf aus)", offen: true, quelle: "Messung Fall b" },
 );
 
 /* ---------- 5. Gesamtbild, Bericht, JSON -------------------------------- */

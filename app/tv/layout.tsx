@@ -8,6 +8,7 @@ import "./tv-hb.css";
 import "./tv-controller.css";
 import "./buehne/haus3d-tv.css";
 import "./tv-frame.css";
+import "./tv-handy.css";
 
 /**
  * Gemeinsame Tastensteuerung für alle TV-Ansichten unter /tv; jede Seite
@@ -18,14 +19,26 @@ import "./tv-frame.css";
  */
 export default function TvLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="tv-shell tv-route">
-      <TvKeys />
-      <div className="tv-shell__main">
-        {children}
-        <TvControllerNotice />
+    <>
+      <div className="tv-leinwand">
+        <div className="tv-shell tv-route">
+          <TvKeys />
+          <div className="tv-shell__main">
+            {children}
+            <TvControllerNotice />
+          </div>
+          <TvColorKeys />
+          <TvPresencePing />
+        </div>
       </div>
-      <TvColorKeys />
-      <TvPresencePing />
-    </div>
+      <div className="tv-handy-hinweis" role="note" aria-label="Hinweis für das Handy">
+        <p className="tv-handy-hinweis__kicker">HausBoard · TV</p>
+        <p className="tv-handy-hinweis__titel">Am Fernseher öffnen</p>
+        <p className="tv-handy-hinweis__text">
+          Die TV-Ansicht ist für den großen Bildschirm gebaut. Steuere sie am Handy über die
+          Fernbedienung, statt sie im kleinen Fenster zu öffnen.
+        </p>
+      </div>
+    </>
   );
 }

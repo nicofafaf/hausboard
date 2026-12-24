@@ -1,0 +1,32 @@
+/* Runde 50: Am Handy statt abgeschnittener TV-Bühne eine ruhige Hinweisfläche. */
+.tv-handy-hinweis { display: none; }
+
+@media (max-width: 700px) {
+  .tv-leinwand { display: none !important; }
+  .tv-handy-hinweis {
+    box-sizing: border-box;
+    display: grid;
+    align-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 100vh;
+    padding: 24px 20px;
+    background: #0b0d10;
+    color: #f2efe9;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+  .tv-handy-hinweis p { margin: 0; max-width: 34ch; }
+  .tv-handy-hinweis__kicker {
+    color: #c9a227;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tv-handy-hinweis__titel {
+    color: #f2efe9;
+    font-size: 28px;
+    line-height: 1.15;
+  }
+  .tv-handy-hinweis__text { color: #9aa3ad; font-size: 18px; }
+}

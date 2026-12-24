@@ -1425,7 +1425,7 @@ select {
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: clamp(14px, 2.4vmin, 30px);
+  border-radius: clamp(16px, 2.4vmin, 30px);
   padding: clamp(6px, 1vmin, 12px) clamp(12px, 2vmin, 26px);
   background: var(--surface);
   font-size: var(--type-text);
@@ -1688,7 +1688,7 @@ select {
   margin: 0 0 clamp(4px, 1vmin, 14px);
   color: var(--accent);
   font-family: var(--font-body);
-  font-size: clamp(14px, 1.5vmin, 24px);
+  font-size: clamp(16px, 1.5vmin, 24px);
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -3427,7 +3427,7 @@ body {
 .memory {
   display: grid;
   gap: 14px;
-  padding: clamp(14px, 2vw, 24px);
+  padding: clamp(16px, 2vw, 24px);
   border: 1px solid var(--line);
   border-radius: 22px;
   background: var(--surface);
@@ -4113,7 +4113,7 @@ body {
   display: flex;
   align-items: center;
   gap: clamp(10px, 1.6vmin, 20px);
-  padding: clamp(14px, 2.1vmin, 30px);
+  padding: clamp(16px, 2.1vmin, 30px);
   border: 1px solid var(--line);
   border-radius: clamp(12px, 1.6vmin, 20px);
   background: var(--surface);
@@ -4248,9 +4248,9 @@ body {
 }
 
 .game-tv__term {
-  padding: clamp(14px, 2.4vmin, 34px);
+  padding: clamp(16px, 2.4vmin, 34px);
   border: 1px solid var(--accent);
-  border-radius: clamp(14px, 2vmin, 26px);
+  border-radius: clamp(16px, 2vmin, 26px);
   background: rgba(201, 162, 39, 0.07);
 }
 
@@ -4550,7 +4550,7 @@ body {
   min-height: 0;
   padding: clamp(12px, 1.8vmin, 24px);
   border: 1px solid var(--line);
-  border-radius: clamp(14px, 1.8vmin, 24px);
+  border-radius: clamp(16px, 1.8vmin, 24px);
   background: rgba(242, 239, 233, 0.06);
   overflow: hidden;
 }
@@ -5602,7 +5602,7 @@ h1, h2, h3, strong, b {
 .waste-remind {
   display: grid;
   gap: clamp(10px, 1.4vmin, 18px);
-  padding: clamp(14px, 1.8vmin, 24px);
+  padding: clamp(16px, 1.8vmin, 24px);
   border: 1px solid var(--line);
   border-left: 3px solid var(--waste, var(--accent));
   border-radius: clamp(12px, 1.4vmin, 20px);
@@ -6573,7 +6573,7 @@ h1, h2, h3, strong, b {
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
-  gap: clamp(14px, 1.8vmin, 24px);
+  gap: clamp(16px, 1.8vmin, 24px);
   padding: clamp(20px, 2.4vmin, 32px) clamp(24px, 3vmin, 44px);
   border-top: 2px solid #c9a227;
   border-radius: clamp(12px, 1.4vmin, 20px);
@@ -7302,7 +7302,7 @@ h1, h2, h3, strong, b {
 
 .tvx-main {
   grid-template-columns: minmax(0, 1fr) clamp(340px, 27vw, 470px);
-  gap: clamp(14px, 1.8vmin, 26px);
+  gap: clamp(16px, 1.8vmin, 26px);
 }
 
 .tvx-house__eyebrow {
@@ -7615,7 +7615,7 @@ h1, h2, h3, strong, b {
 }
 .hb-ton__text { display: grid; gap: 3px; min-width: 0; flex: 1 1 190px; }
 .hb-ton__title { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.2; color: #f2efe9; }
-.hb-ton__hint { margin: 0; font-size: 14px; line-height: 1.35; color: #9aa3ad; }
+.hb-ton__hint { margin: 0; font-size: 16px; line-height: 1.35; color: #9aa3ad; }
 .hb-ton__switch {
   display: inline-flex;
   flex: 0 0 auto;
@@ -7642,3 +7642,8 @@ h1, h2, h3, strong, b {
 @media (prefers-reduced-motion: reduce) {
   .hb-ton__knob, .hb-ton__switch { transition: none !important; }
 }
+
+/* Runde 50: Ziele der Einstellungen sicher über 44 px, auch bei Rundung. */
+.foodchips__entry input,
+.foodchips__entry button,
+.settings-check input { min-height: 48px; }

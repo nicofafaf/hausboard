@@ -83,7 +83,7 @@ body.r-essen .footer {
 .ess__sentence {
   margin: 0;
   max-width: 64ch;
-  font-size: clamp(15px, 1.15vw, 19px);
+  font-size: clamp(16px, 1.15vw, 19px);
   line-height: 1.4;
   color: rgba(242, 239, 233, 0.72);
 }

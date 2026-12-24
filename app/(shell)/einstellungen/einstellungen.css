@@ -2,7 +2,7 @@
 
 .settings {
   display: grid;
-  gap: clamp(14px, 1.8vh, 24px);
+  gap: clamp(16px, 1.8vh, 24px);
 }
 
 .settings-jump {
@@ -12,7 +12,7 @@
 .settings-card {
   display: grid;
   gap: 14px;
-  padding: clamp(14px, 1.4vw, 22px);
+  padding: clamp(16px, 1.4vw, 22px);
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--surface);
@@ -560,11 +560,11 @@
 .foodchips__entry input,
 .foodchips__entry .hb-btn,
 .foodchips__suggestions button {
-  min-height: 44px;
+  min-height: 48px;
 }
 
 .settings-field input[type="range"] {
-  min-height: 44px;
+  min-height: 48px;
 }
 
 @media (min-width: 1000px) {
@@ -610,7 +610,7 @@
   }
 
   .settings input[type="range"] {
-    min-height: 44px;
+    min-height: 56px;
   }
 
   .settings .settings-person {
@@ -700,4 +700,22 @@ body.r-einstellungen .stage__brand {
   font-size: 16px;
   letter-spacing: 0.02em;
   text-transform: none;
+}
+
+/* Runde 50: alle Bedienziele der Einstellungen sicher über 44 px (auch bei Einblend-Skalierung). */
+.settings button,
+.settings input,
+.settings select,
+.zugang__smallbtn {
+  min-height: 48px;
+}
+.settings input[type="checkbox"] {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+}
+.fp-switch input {
+  flex-basis: 48px;
+  width: 48px;
+  height: 48px;
 }

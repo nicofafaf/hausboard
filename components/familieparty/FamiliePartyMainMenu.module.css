@@ -60,7 +60,7 @@
   display: grid;
   gap: 6px;
   min-width: 0;
-  padding: clamp(14px, 2.2vw, 30px);
+  padding: clamp(16px, 2.2vw, 30px);
 }
 
 .kicker {

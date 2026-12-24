@@ -134,7 +134,7 @@
 /* Die Zustandszeile: eine Tatsache aus dem Haus, keine Zierde. */
 .console__fact {
   margin: 0;
-  font-size: clamp(14px, 1.15vw, 22px);
+  font-size: clamp(16px, 1.15vw, 22px);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #c9a227;
@@ -306,7 +306,7 @@
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(20, 24, 29, 0.6);
+  background: rgba(11, 13, 16, 0.6);
   color: rgba(242, 239, 233, 0.6);
   font-size: clamp(12px, 0.95vw, 16px);
   cursor: pointer;
@@ -472,7 +472,7 @@ body.r-areapage .footer {
   gap: clamp(8px, 0.9vw, 12px);
   max-width: 1680px;
   margin: 0 auto;
-  padding: clamp(10px, 1.2vw, 18px) clamp(14px, 2.2vw, 44px) clamp(12px, 1.4vw, 18px);
+  padding: clamp(10px, 1.2vw, 18px) clamp(16px, 2.2vw, 44px) clamp(12px, 1.4vw, 18px);
 }
 
 .areapage__head {
@@ -521,9 +521,9 @@ body.r-areapage .footer {
   display: grid;
   gap: 10px;
   padding: clamp(10px, 1.1vw, 16px);
-  border-radius: clamp(14px, 1.2vw, 22px);
+  border-radius: clamp(16px, 1.2vw, 22px);
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(20, 24, 29, 0.95), rgba(14, 17, 21, 0.95));
+  background: linear-gradient(180deg, rgba(11, 13, 16, 0.95), rgba(14, 17, 21, 0.95));
 }
 
 .areapage__row {
@@ -631,7 +631,7 @@ body.r-areapage .footer {
 
 .cardrow__title {
   font-family: var(--font-head);
-  font-size: clamp(14px, 1vw, 18px);
+  font-size: clamp(16px, 1vw, 18px);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
@@ -740,7 +740,7 @@ body.r-areapage .footer {
 }
 
 .haushalt__task-title {
-  font-size: clamp(14px, 1vw, 17px);
+  font-size: clamp(16px, 1vw, 17px);
   line-height: 1.25;
 }
 
@@ -865,7 +865,7 @@ body.r-areapage .footer {
 
 .waste__line-labels {
   font-family: var(--font-head);
-  font-size: clamp(14px, 1vw, 18px);
+  font-size: clamp(16px, 1vw, 18px);
 }
 
 .waste__line-when {
@@ -1183,7 +1183,7 @@ body.r-stage .footer {
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: clamp(8px, 1.2vh, 16px);
   min-height: 100dvh;
-  padding: clamp(14px, 2.2vh, 26px) clamp(14px, 3vw, 54px) clamp(10px, 1.8vh, 22px);
+  padding: clamp(16px, 2.2vh, 26px) clamp(16px, 3vw, 54px) clamp(10px, 1.8vh, 22px);
   background:
     radial-gradient(62% 52% at 50% 44%, rgba(201, 162, 39, 0.17), transparent 72%),
     radial-gradient(120% 80% at 50% 118%, rgba(201, 162, 39, 0.08), transparent 62%),
@@ -1227,7 +1227,7 @@ body.r-stage .footer {
 .stage__day {
   margin: 0;
   font-family: var(--font-head);
-  font-size: clamp(15px, 1.2vw, 22px);
+  font-size: clamp(16px, 1.2vw, 22px);
   letter-spacing: 0.01em;
   color: rgba(242, 239, 233, 0.9);
   white-space: nowrap;
@@ -1243,7 +1243,7 @@ body.r-stage .footer {
   align-items: center;
   gap: 10px;
   font-family: var(--font-head);
-  font-size: clamp(15px, 1.15vw, 22px);
+  font-size: clamp(16px, 1.15vw, 22px);
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1329,7 +1329,7 @@ body.r-stage .footer {
   border-radius: 12px;
   background: rgba(11, 13, 16, 0.85);
   color: #f2efe9;
-  font-size: clamp(14px, 1.1vw, 18px);
+  font-size: clamp(16px, 1.1vw, 18px);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -1406,7 +1406,7 @@ body.r-stage .footer {
   overflow: hidden;
   border-radius: clamp(16px, 1.4vw, 26px);
   border: 1px solid rgba(201, 162, 39, 0.26);
-  background: #12161c;
+  background: #0b0d10;
   box-shadow: 0 30px 70px -34px rgba(0, 0, 0, 0.95);
   transition:
     border-color 280ms ease,
@@ -1520,7 +1520,7 @@ body.r-stage .footer {
   align-items: flex-start;
   justify-content: flex-end;
   gap: 8px;
-  padding: clamp(14px, 1.6vw, 26px);
+  padding: clamp(16px, 1.6vw, 26px);
 }
 
 .stage__status {
@@ -1601,7 +1601,7 @@ body.r-stage .footer {
   background: linear-gradient(180deg, #c9a227, #c9a227);
   color: #0b0d10;
   font-family: var(--font-head);
-  font-size: clamp(15px, 1.2vw, 22px);
+  font-size: clamp(16px, 1.2vw, 22px);
   font-weight: 600;
   box-shadow: 0 12px 26px -16px rgba(201, 162, 39, 0.9);
 }
@@ -1641,7 +1641,7 @@ body.r-stage .footer {
   background: rgba(201, 162, 39, 0.12);
   color: #f2efe9;
   font-family: var(--font-head);
-  font-size: clamp(15px, 1.2vw, 22px);
+  font-size: clamp(16px, 1.2vw, 22px);
   font-weight: 600;
 }
 
@@ -1753,7 +1753,7 @@ body.r-stage .footer {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: clamp(14px, 1.05vw, 18px);
+  font-size: clamp(16px, 1.05vw, 18px);
   color: #f2efe9;
 }
 
@@ -1822,7 +1822,7 @@ body.r-stage .footer {
   height: 40px;
   border-radius: 999px;
   border: 1px solid rgba(201, 162, 39, 0.35);
-  background: #12161c;
+  background: #0b0d10;
 }
 
 .stage__person-name {
@@ -2062,7 +2062,7 @@ body.r-stage .footer {
   padding: 0 20px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(20, 24, 29, 0.72);
+  background: rgba(11, 13, 16, 0.72);
   color: var(--muted);
   font-size: 16px;
   letter-spacing: 0.01em;
@@ -2530,7 +2530,7 @@ body.r-stage .footer {
   gap: 12px;
   max-width: 1180px;
   margin: 0 auto;
-  padding: clamp(18px, 3vh, 36px) clamp(14px, 3vw, 44px) clamp(40px, 8vh, 80px);
+  padding: clamp(18px, 3vh, 36px) clamp(16px, 3vw, 44px) clamp(40px, 8vh, 80px);
   border-top: 1px solid rgba(38, 44, 52, 0.9);
 }
 
@@ -5010,7 +5010,7 @@ body.r-stage .footer {
   padding: 6px 8px 6px 16px;
   border-radius: 999px;
   border: 1px solid rgba(201, 162, 39, 0.55);
-  background: #12161c;
+  background: #0b0d10;
   color: #f2efe9;
   font-size: 16px;
   box-shadow: 0 16px 40px -18px #0b0d10;
@@ -5716,7 +5716,7 @@ body.r-stage .footer {
   border: 1px solid rgba(201, 162, 39, 0.28);
   border-left: 3px solid #c9a227;
   border-radius: 6px;
-  background: linear-gradient(100deg, rgba(201, 162, 39, 0.07), rgba(20, 24, 29, 0.5) 45%);
+  background: linear-gradient(100deg, rgba(201, 162, 39, 0.07), rgba(11, 13, 16, 0.5) 45%);
 }
 
 .wsblock__head {
@@ -7191,7 +7191,7 @@ body.r-stage .footer {
 .tvpanel__label {
   margin: 0;
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -7209,7 +7209,7 @@ body.r-stage .footer {
   padding: 8px 14px;
   border: 1px solid rgba(201, 162, 39, 0.32);
   border-radius: 12px;
-  background: #12161c;
+  background: #0b0d10;
   color: #f2efe9;
   font-size: 18px;
   line-height: 1.2;
@@ -7377,7 +7377,7 @@ body.r-stage .footer {
     border-color: rgba(201, 162, 39, 0.3);
     background:
       radial-gradient(120% 100% at 8% 0%, rgba(242, 239, 233, 0.1), transparent 58%),
-      linear-gradient(160deg, #12161c 0%, #0b0d10 62%);
+      linear-gradient(160deg, #0b0d10 0%, #0b0d10 62%);
     box-shadow: inset 0 1px 0 rgba(242, 239, 233, 0.06);
   }
 
@@ -7531,7 +7531,7 @@ body.r-stage .footer {
   }
 
   .strip__cardmeta {
-    font-size: 15px;
+    font-size: 16px;
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
@@ -7591,7 +7591,7 @@ body.r-stage .footer {
   flex: 1 1 auto;
   margin: 0;
   min-width: 0;
-  font-size: 14px;
+  font-size: 16px;
   color: #9aa3ad;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -7610,7 +7610,7 @@ body.r-stage .footer {
   background: transparent;
   color: #f2efe9;
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -7652,7 +7652,7 @@ body.r-stage .footer {
 .home__day {
   margin: 0;
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -7685,7 +7685,7 @@ body.r-stage .footer {
 
 .home__herocta {
   margin-top: 2px;
-  font-size: 15px;
+  font-size: 16px;
   color: #c9a227;
 }
 
@@ -7705,7 +7705,7 @@ body.r-stage .footer {
   padding: 14px 16px;
   border: 1px solid rgba(242, 239, 233, 0.1);
   border-radius: 18px;
-  background: #12161c;
+  background: #0b0d10;
   color: #f2efe9;
   text-decoration: none;
 }
@@ -7736,7 +7736,7 @@ body.r-stage .footer {
 
 .home__tileunit {
   align-self: start;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.25;
   color: #9aa3ad;
 }
@@ -7751,7 +7751,7 @@ body.r-stage .footer {
 .home__sectiontitle {
   margin: 2px 0 0;
   font-family: var(--font-head);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -7796,7 +7796,7 @@ body.r-stage .footer {
 
 .home__rowmeta {
   grid-column: 1;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.3;
   color: #9aa3ad;
 }
@@ -7994,7 +7994,7 @@ body.r-stage .footer {
 }
 
 .stage--detail .weekplan__meta {
-  font-size: 15px;
+  font-size: 16px;
   color: #9aa3ad;
 }
 
@@ -8022,7 +8022,7 @@ body.r-stage .footer {
 }
 
 .stage--detail .weekplan__grouphead span {
-  font-size: 14px;
+  font-size: 16px;
   color: #9aa3ad;
 }
 
@@ -8071,7 +8071,7 @@ body.r-stage .footer {
   border: 1px solid rgba(242, 239, 233, 0.24);
   border-radius: 999px;
   color: #c9a227;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1;
 }
 
@@ -8085,7 +8085,7 @@ body.r-stage .footer {
 
 .stage--detail .weekplan__rowmeta {
   grid-column: 2;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.3;
   color: #9aa3ad;
 }
@@ -8226,7 +8226,7 @@ body.r-stage .footer {
   overflow: hidden;
   border: 1px solid rgba(201, 162, 39, 0.34);
   border-radius: 22px;
-  background: linear-gradient(150deg, rgba(201, 162, 39, 0.14), #12161c 58%);
+  background: linear-gradient(150deg, rgba(201, 162, 39, 0.14), #0b0d10 58%);
   color: #f2efe9;
   text-decoration: none;
 }
@@ -8296,7 +8296,7 @@ body.r-stage .footer {
 .home__sectiontitle {
   margin: 0;
   font-family: var(--font-head);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -8304,7 +8304,7 @@ body.r-stage .footer {
 }
 
 .home__sectionmeta {
-  font-size: 14px;
+  font-size: 16px;
   color: #9aa3ad;
 }
 
@@ -8317,7 +8317,7 @@ body.r-stage .footer {
   padding: 12px 14px;
   border: 1px solid rgba(242, 239, 233, 0.08);
   border-radius: 16px;
-  background: #12161c;
+  background: #0b0d10;
 }
 
 .home__rowtitle {
@@ -8326,7 +8326,7 @@ body.r-stage .footer {
 }
 
 .home__rowmeta {
-  font-size: 14px;
+  font-size: 16px;
   color: #9aa3ad;
 }
 
@@ -8335,7 +8335,7 @@ body.r-stage .footer {
   padding: 18px 16px;
   border: 1px solid rgba(242, 239, 233, 0.08);
   border-radius: 16px;
-  background: #12161c;
+  background: #0b0d10;
   font-size: 16px;
   color: #9aa3ad;
 }
@@ -8493,7 +8493,7 @@ body.r-stage .footer {
   margin-top: 12px;
   padding: 12px;
   border-radius: 14px;
-  background: #12161c;
+  background: #0b0d10;
   box-shadow: none;
   backdrop-filter: none;
 }
@@ -8574,7 +8574,7 @@ body.r-stage .footer {
   padding: 16px;
   border: 1px solid rgba(242, 239, 233, 0.1);
   border-radius: 20px;
-  background: #12161c;
+  background: #0b0d10;
   color: #f2efe9;
 }
 
@@ -8582,7 +8582,7 @@ body.r-stage .footer {
   border-color: rgba(201, 162, 39, 0.55);
   background:
     radial-gradient(90% 100% at 0% 0%, rgba(201, 162, 39, 0.18), transparent 72%),
-    #12161c;
+    #0b0d10;
 }
 
 .homeblock__title {

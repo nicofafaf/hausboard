@@ -306,3 +306,13 @@
     background: #f2efe9;
   }
 }
+
+/* Runde 50: kein waagerechter Überlauf, Druck-Hinweis sicher auf Papier. */
+.marke__sizes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.marke__size { min-width: 0; }
+.marke__sizerow { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.marke__sizerow > * { min-width: 0; max-width: 100%; }
+.marke__sizerow svg { max-width: 100%; height: auto; }
+.marke__card.marke__card--paper p { color: #0b0d10; }
+
+.marke__stage svg { max-width: 100%; height: auto; }

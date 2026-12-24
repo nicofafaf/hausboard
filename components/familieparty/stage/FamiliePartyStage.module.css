@@ -48,7 +48,7 @@
 
 .topline {
   position: absolute;
-  top: clamp(14px, 2.6vh, 30px);
+  top: clamp(16px, 2.6vh, 30px);
   left: clamp(16px, 3vw, 44px);
   right: clamp(16px, 3vw, 44px);
   z-index: 7;

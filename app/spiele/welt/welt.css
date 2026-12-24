@@ -87,7 +87,7 @@
 
 .welt-tv__latency {
   margin: 0;
-  font-size: clamp(14px, 1.5vmin, 20px);
+  font-size: clamp(16px, 1.5vmin, 20px);
   color: var(--welt-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -135,7 +135,7 @@
 
 .welt-eyebrow {
   margin: 0 0 8px;
-  font-size: clamp(14px, 1.5vmin, 20px);
+  font-size: clamp(16px, 1.5vmin, 20px);
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -166,7 +166,7 @@
 
 .welt-hint {
   color: var(--welt-muted);
-  font-size: clamp(15px, 1.6vmin, 21px);
+  font-size: clamp(16px, 1.6vmin, 21px);
   line-height: 1.45;
   margin: 14px 0 0;
 }
@@ -191,7 +191,7 @@
 
 .welt-code__label {
   margin: 0;
-  font-size: clamp(14px, 1.5vmin, 20px);
+  font-size: clamp(16px, 1.5vmin, 20px);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--welt-muted);
@@ -229,7 +229,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: clamp(10px, 1.3vmin, 16px) clamp(14px, 1.8vmin, 22px);
+  padding: clamp(10px, 1.3vmin, 16px) clamp(16px, 1.8vmin, 22px);
   border-radius: 14px;
   border: 1px solid rgba(242, 239, 233, 0.12);
   background: rgba(11, 13, 16, 0.6);
@@ -835,7 +835,7 @@ body.r-weltpage main:not(.welt-page) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: clamp(15px, 1.7vmin, 22px);
+  font-size: clamp(16px, 1.7vmin, 22px);
   font-weight: 700;
 }
 
@@ -963,7 +963,7 @@ body.r-weltpage main:not(.welt-page) {
   width: 100%;
   display: grid;
   gap: 4px;
-  font-size: clamp(14px, 1.7vmin, 22px);
+  font-size: clamp(16px, 1.7vmin, 22px);
 }
 
 .welt-series li {

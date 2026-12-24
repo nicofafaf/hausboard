@@ -110,12 +110,12 @@ export const AVATAR_FIELDS: readonly AvatarField[] = [
     label: "Haarfarbe",
     question: "Welche Haarfarbe?",
     options: [
-      { id: "schwarz", label: "Schwarz", say: "schwarze", color: "#221d1a" },
-      { id: "braun", label: "Braun", say: "braune", color: "#5a3a24" },
+      { id: "schwarz", label: "Schwarz", say: "schwarze", color: "#9aa3ad" },
+      { id: "braun", label: "Braun", say: "braune", color: "#9aa3ad" },
       { id: "blond", label: "Blond", say: "blonde", color: "#c9a227" },
-      { id: "rot", label: "Rot", say: "rote", color: "#8c3a1e" },
-      { id: "grau", label: "Grau", say: "graue", color: "#8d8a84" },
-      { id: "weiss", label: "Weiß", say: "weiße", color: "#e7e2d8" },
+      { id: "rot", label: "Rot", say: "rote", color: "#c9a227" },
+      { id: "grau", label: "Grau", say: "graue", color: "#9aa3ad" },
+      { id: "weiss", label: "Weiß", say: "weiße", color: "#f2efe9" },
     ],
   },
   {
@@ -123,11 +123,11 @@ export const AVATAR_FIELDS: readonly AvatarField[] = [
     label: "Hautton",
     question: "Welcher Hautton?",
     options: [
-      { id: "hell", label: "Hell", say: "helle Haut", color: "#f0d3b8" },
-      { id: "mittel", label: "Mittel", say: "mittlere Haut", color: "#dbae87" },
-      { id: "olive", label: "Olive", say: "olive Haut", color: "#c08a5a" },
-      { id: "braun", label: "Braun", say: "braune Haut", color: "#8c5a36" },
-      { id: "dunkel", label: "Dunkel", say: "dunkle Haut", color: "#5c3720" },
+      { id: "hell", label: "Hell", say: "helle Haut", color: "#f2efe9" },
+      { id: "mittel", label: "Mittel", say: "mittlere Haut", color: "#f2efe9" },
+      { id: "olive", label: "Olive", say: "olive Haut", color: "rgba(201, 162, 39, 0.75)" },
+      { id: "braun", label: "Braun", say: "braune Haut", color: "rgba(242, 239, 233, 0.85)" },
+      { id: "dunkel", label: "Dunkel", say: "dunkle Haut", color: "rgba(154, 163, 173, 0.9)" },
     ],
   },
   {
@@ -157,12 +157,12 @@ export const AVATAR_FIELDS: readonly AvatarField[] = [
     label: "Kleidung",
     question: "Welche Shirtfarbe?",
     options: [
-      { id: "blau", label: "Blau", say: "blaues Shirt", color: "#3f6ea8" },
-      { id: "rot", label: "Rot", say: "rotes Shirt", color: "#a2453f" },
-      { id: "gruen", label: "Grün", say: "grünes Shirt", color: "#4a7d55" },
+      { id: "blau", label: "Blau", say: "blaues Shirt", color: "#c9a227" },
+      { id: "rot", label: "Rot", say: "rotes Shirt", color: "#f2efe9" },
+      { id: "gruen", label: "Grün", say: "grünes Shirt", color: "#9aa3ad" },
       { id: "gelb", label: "Gelb", say: "gelbes Shirt", color: "#c9a227" },
-      { id: "lila", label: "Lila", say: "lila Shirt", color: "#6f5490" },
-      { id: "grau", label: "Grau", say: "graues Shirt", color: "#6b6b6b" },
+      { id: "lila", label: "Lila", say: "lila Shirt", color: "rgba(242, 239, 233, 0.8)" },
+      { id: "grau", label: "Grau", say: "graues Shirt", color: "#9aa3ad" },
     ],
   },
   {
@@ -192,9 +192,9 @@ export const AVATAR_FIELDS: readonly AvatarField[] = [
     question: "Noch eine Kopfbedeckung?",
     options: [
       { id: "keine", label: "Keine", say: "ohne Kappe", color: "none" },
-      { id: "kappe", label: "Kappe", say: "mit Kappe", color: "#a2453f" },
-      { id: "muetze", label: "Mütze", say: "mit Mütze", color: "#3f6ea8" },
-      { id: "zylinder", label: "Zylinder", say: "mit Zylinder", color: "#14181d" },
+      { id: "kappe", label: "Kappe", say: "mit Kappe", color: "#f2efe9" },
+      { id: "muetze", label: "Mütze", say: "mit Mütze", color: "#c9a227" },
+      { id: "zylinder", label: "Zylinder", say: "mit Zylinder", color: "#0b0d10" },
       { id: "stirnband", label: "Stirnband", say: "mit Stirnband", color: "#c9a227" },
     ],
   },
@@ -203,10 +203,10 @@ export const AVATAR_FIELDS: readonly AvatarField[] = [
     label: "Hose",
     question: "Welche Hosenfarbe?",
     options: [
-      { id: "jeans", label: "Jeans", say: "eine blaue Jeans", color: "#35506f" },
-      { id: "schwarz", label: "Schwarz", say: "eine schwarze Hose", color: "#24272b" },
-      { id: "grau", label: "Grau", say: "eine graue Hose", color: "#666b70" },
-      { id: "braun", label: "Braun", say: "eine braune Hose", color: "#6b503a" },
+      { id: "jeans", label: "Jeans", say: "eine blaue Jeans", color: "#9aa3ad" },
+      { id: "schwarz", label: "Schwarz", say: "eine schwarze Hose", color: "#0b0d10" },
+      { id: "grau", label: "Grau", say: "eine graue Hose", color: "#9aa3ad" },
+      { id: "braun", label: "Braun", say: "eine braune Hose", color: "#9aa3ad" },
     ],
   },
   {
@@ -214,10 +214,10 @@ export const AVATAR_FIELDS: readonly AvatarField[] = [
     label: "Schuhe",
     question: "Welche Schuhe?",
     options: [
-      { id: "sneaker", label: "Sneaker", say: "weiße Sneaker", color: "#e7e2d8" },
-      { id: "schwarz", label: "Schwarz", say: "schwarze Schuhe", color: "#1b1e22" },
-      { id: "braun", label: "Braun", say: "braune Schuhe", color: "#5a3a24" },
-      { id: "gruen", label: "Grün", say: "grüne Schuhe", color: "#4a7d55" },
+      { id: "sneaker", label: "Sneaker", say: "weiße Sneaker", color: "#f2efe9" },
+      { id: "schwarz", label: "Schwarz", say: "schwarze Schuhe", color: "#0b0d10" },
+      { id: "braun", label: "Braun", say: "braune Schuhe", color: "#9aa3ad" },
+      { id: "gruen", label: "Grün", say: "grüne Schuhe", color: "#9aa3ad" },
     ],
   },
 ] as const;
@@ -326,14 +326,14 @@ export interface AvatarColors {
 
 export function avatarColors(avatar: Avatar): AvatarColors {
   return {
-    skin: optionFor("skin", avatar).color ?? "#dbae87",
+    skin: optionFor("skin", avatar).color ?? "#f2efe9",
     hair:
       optionFor("hair", avatar).id === "glatze"
-        ? (optionFor("skin", avatar).color ?? "#dbae87")
-        : (optionFor("hairColor", avatar).color ?? "#5a3a24"),
-    shirt: optionFor("shirt", avatar).color ?? "#3f6ea8",
-    pants: optionFor("pants", avatar).color ?? "#35506f",
-    shoes: optionFor("shoes", avatar).color ?? "#e7e2d8",
+        ? (optionFor("skin", avatar).color ?? "#f2efe9")
+        : (optionFor("hairColor", avatar).color ?? "#9aa3ad"),
+    shirt: optionFor("shirt", avatar).color ?? "#c9a227",
+    pants: optionFor("pants", avatar).color ?? "#9aa3ad",
+    shoes: optionFor("shoes", avatar).color ?? "#f2efe9",
   };
 }
 

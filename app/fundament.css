@@ -111,7 +111,7 @@ b {
 }
 
 .btn {
-  background: linear-gradient(180deg, #12161c, #0b0d10);
+  background: linear-gradient(180deg, #0b0d10, #0b0d10);
   color: var(--text);
   border-color: transparent;
   box-shadow: var(--depth-1);

@@ -1,4 +1,4 @@
-/* Müllkarte auf /tag und /haus. Farben: Hintergrund #0b0d10, Karten #12161c,
+/* Müllkarte auf /tag und /haus. Farben: Hintergrund #0b0d10, Karten #0b0d10,
    Messing #c9a227, warmes Licht #f2efe9, Sekundärgrau #9aa3ad. Jede Müllart
    hat ihre eigene Farbe aus der bestehenden Müll-Palette (--waste). Text >= 16 px,
    Tasten >= 48 px. */
@@ -11,7 +11,7 @@
   border-radius: 18px;
   background:
     radial-gradient(90% 70% at 50% 0%, rgba(201, 162, 39, 0.08), transparent 72%),
-    #12161c;
+    #0b0d10;
   color: #f2efe9;
   font-size: 16px;
   line-height: 1.3;

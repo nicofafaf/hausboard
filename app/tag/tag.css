@@ -53,7 +53,7 @@ body.r-tag .footer {
   height: 48px;
   border: 1px solid rgba(242, 239, 233, 0.16);
   border-radius: 999px;
-  background: #12161c;
+  background: #0b0d10;
   color: #f2efe9;
   font-size: 28px;
   line-height: 1;
@@ -90,7 +90,7 @@ body.r-tag .footer {
   padding: 8px 14px;
   border: 1px solid rgba(201, 162, 39, 0.6);
   border-radius: 16px;
-  background: linear-gradient(150deg, rgba(201, 162, 39, 0.2), #12161c 70%);
+  background: linear-gradient(150deg, rgba(201, 162, 39, 0.2), #0b0d10 70%);
   color: #f2efe9;
   text-decoration: none;
 }
@@ -136,7 +136,7 @@ body.r-tag .footer {
   padding: 8px 10px;
   border: 1px solid rgba(242, 239, 233, 0.1);
   border-radius: 14px;
-  background: #12161c;
+  background: #0b0d10;
 }
 
 .tagpage__statval {
@@ -275,7 +275,7 @@ body.r-tag .footer {
   overflow: hidden;
   border: 1px solid rgba(242, 239, 233, 0.12);
   border-radius: 14px;
-  background: #12161c;
+  background: #0b0d10;
   color: #f2efe9;
   font: inherit;
   font-size: 17px;
@@ -295,7 +295,7 @@ body.r-tag .footer {
 
 .tagrow.is-active {
   border-color: rgba(201, 162, 39, 0.62);
-  background: linear-gradient(150deg, rgba(201, 162, 39, 0.13), #12161c 65%);
+  background: linear-gradient(150deg, rgba(201, 162, 39, 0.13), #0b0d10 65%);
 }
 
 .tagrow.is-done {
@@ -372,7 +372,7 @@ body.r-tag .footer {
   padding: 16px 12px;
   border: 1px solid rgba(242, 239, 233, 0.1);
   border-radius: 14px;
-  background: #12161c;
+  background: #0b0d10;
   color: #9aa3ad;
   font-size: 16px;
 }
@@ -392,7 +392,7 @@ body.r-tag .footer {
   padding: 0 12px;
   border: 1px solid rgba(201, 162, 39, 0.4);
   border-radius: 14px;
-  background: #12161c;
+  background: #0b0d10;
   color: #f2efe9;
   font: inherit;
   font-size: 16px;
@@ -462,7 +462,7 @@ body.r-tag .footer {
   padding: 10px 22px;
   border: 1px solid rgba(201, 162, 39, 0.45);
   border-radius: 24px;
-  background: #12161c;
+  background: #0b0d10;
   color: #c9a227;
   font-family: var(--font-head, system-ui, sans-serif);
   font-size: 18px;

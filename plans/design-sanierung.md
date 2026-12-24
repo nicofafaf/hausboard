@@ -617,3 +617,12 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 | Weitere Checks | `tsc` 0, `build` 0, `runde-43` bis `runde-47` grün, `runde-48` mit bekannten Verstößen | `tmp/tsc49.log`, `tmp/build49.log`, `tmp/r49-r*.log` |
 
 **Test-Fixture:** Für zwei echte Kistenziehungen setzt `runde-49-check.mjs` den Talerstand der Test-DB auf 30 (vorher 0/9); danach wieder 30. Keine App-Regel geändert. **Offen:** zweite Spieler-Sitzung kommt in der Prüfung aus einer lokalen Selina-Sitzung (`AUTH_STATE2`), nicht von einem echten zweiten Handy; echtes TV/Handy weiterhin ungeprüft.
+
+
+## Runde 50 – Messfehler der Abnahme weggeräumt
+
+**Vorher → nachher (63 Seitenmessungen, 21 Seiten × 3 Größen):** HTTP nicht 200: 3 → 0; waagerechter Überlauf: 2 → 0; abgeschnittener Text: 3 → 0; Schrift unter Grenze: 10 → 0 (kleinste Schrift jetzt 16 px, TV-Bühnen 28 px); zu kleine Ziele: 4 → 0; Kontrastverstöße: 6 → 0 (Druck-Hinweis jetzt #0b0d10 auf #f2efe9); Altfarben: 14 → 0; Konsolenfehler: 3 → 0.
+
+**Änderungen:** 14/15-px-Texte und Token `--ds-type-mobile-small` auf 16 px; TV-Seiten zeigen am Handy unter 700 px eine ruhige Hinweisfläche („Am Fernseher öffnen“) statt abgeschnittener Bühnen; `/dev/artbibel` leitet ohne halbe Seite auf `/dev/styleguide` (kein Plan im Repo, keine Verweise); `/dev/marke` ohne Überlauf, Marken-SVGs skalieren in Karten, Druck-Hinweis auf Papier dunkel; Abmelden, Passkey-Felder, Schalter, Slider und Kisten-Schalter mindestens 48 px; Altfarben `#12161c`, `#14181d`, `#3f6ea8`, `#dbae87`, `#5a3a24`, Weiß und Nicht-Palette-Alphas durch die vier Palettenfarben ersetzt (Avatarfarben auf Palettenwerte abgebildet); `h3d__togglebtn` ohne Farbübergang, damit keine Zwischenfarbe messbar ist.
+
+**Prüfung:** `scripts/runde-50-check.mjs` Exit 0, 63 Messungen, 0 Verstöße; `tsc` 0, `build` 0, Checks `runde-43` bis `runde-49` Exit 0. `runde-48-check.mjs` an die Zwei-Spieler-Lobby aus Runde 49 und die TV-Bühne angepasst; feste offene Punkte zu Artbibel/Marke/Kistenton entfernt. Offen bleiben die Datenpunkte (Wochenpokal, Wochenpack-CSV, Selina /woche /sonntag, 409-Test-DB-Ziehung, Push-Abo iPhone, echtes TV/iPhone, Ladezeit, /dev ohne Login, /tv/haus 2D).

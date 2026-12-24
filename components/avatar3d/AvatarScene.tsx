@@ -341,7 +341,7 @@ function Stage({ layout, width = 1.9 }: { layout: StageLayout; width?: number })
           return (
             <mesh key={place} position={[x, height / 2, 0]} receiveShadow>
               <cylinderGeometry args={[0.52, 0.52, Math.max(height, 0.06), 40]} />
-              <meshStandardMaterial color="#12161c" roughness={0.9} />
+              <meshStandardMaterial color="#0b0d10" roughness={0.9} />
             </mesh>
           );
         })}
@@ -359,7 +359,7 @@ function Stage({ layout, width = 1.9 }: { layout: StageLayout; width?: number })
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
         <circleGeometry args={[width, 48]} />
-        <meshStandardMaterial color="#12161c" roughness={0.95} />
+        <meshStandardMaterial color="#0b0d10" roughness={0.95} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
         <ringGeometry args={[width, width + 0.1, 48]} />

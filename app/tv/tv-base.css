@@ -18,7 +18,7 @@
   --tv-motion: 380ms;
   --tv-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --tvf-pad-x: clamp(28px, 3.4vw, 64px);
-  --tvf-pad-top: clamp(14px, 2.2vh, 28px);
+  --tvf-pad-top: clamp(16px, 2.2vh, 28px);
   --tvf-pad-bottom: clamp(12px, 2vh, 24px);
   --tvf-gap: clamp(8px, 1.4vh, 18px);
   --tvf-head-h: clamp(64px, 8vh, 84px);

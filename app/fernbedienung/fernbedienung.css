@@ -7,7 +7,7 @@
 
 .tvr {
   --tr-bg: #0b0d10;
-  --tr-surface: #12161c;
+  --tr-surface: #0b0d10;
   --tr-surface-2: #161b22;
   --tr-line: rgba(242, 239, 233, 0.09);
   --tr-line-strong: rgba(242, 239, 233, 0.18);
@@ -138,7 +138,7 @@
   padding: 8px 14px;
   border: 1px solid var(--tr-line-strong);
   border-radius: 999px;
-  background: rgba(18, 22, 28, 0.72);
+  background: rgba(11, 13, 16, 0.72);
   color: var(--tr-muted);
   font-size: 16px;
   line-height: 1.15;
@@ -396,7 +396,7 @@
   padding: 0;
   border: 1px solid var(--tr-line-strong);
   border-radius: 50%;
-  background: rgba(18, 22, 28, 0.92);
+  background: rgba(11, 13, 16, 0.92);
   color: var(--tr-light);
   font-size: 18px;
   line-height: 1;
@@ -781,7 +781,7 @@
   padding: 14px;
   border: 1px solid var(--tr-line);
   border-radius: 18px;
-  background: rgba(18, 22, 28, 0.72);
+  background: rgba(11, 13, 16, 0.72);
 }
 
 .tvr__prefs:empty,
@@ -1121,7 +1121,7 @@
   padding: 6px 14px;
   border: 1px solid var(--tr-line-strong);
   border-radius: 999px;
-  background: rgba(18, 22, 28, 0.72);
+  background: rgba(11, 13, 16, 0.72);
   color: var(--tr-light);
   font-size: 16px;
   line-height: 1.15;

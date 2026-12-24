@@ -249,7 +249,7 @@
   padding: var(--ds-space-4);
   border: 1px solid var(--ds-light-hairline);
   border-radius: var(--ds-radius-lg);
-  background: rgba(18, 22, 28, 0.5);
+  background: rgba(11, 13, 16, 0.5);
 }
 
 .sg-item__head {

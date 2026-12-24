@@ -58,7 +58,7 @@ body .tv-shell .tvspiele__title {
 body .tv-shell .tvspiele__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 1.8vw, 28px);
+  gap: clamp(16px, 1.8vw, 28px);
   align-items: stretch;
   min-width: 0;
   min-height: 0;
