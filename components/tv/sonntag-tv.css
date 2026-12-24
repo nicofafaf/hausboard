@@ -12,7 +12,6 @@
   overflow: hidden;
   padding: 22px 48px 22px;
   background:
-    radial-gradient(70% 55% at 50% 0%, rgba(201, 162, 39, 0.12), transparent 70%),
     #0b0d10;
   color: #f2efe9;
   font-family: var(--font-body, system-ui, sans-serif);
@@ -104,8 +103,7 @@
   border: 1px solid rgba(201, 162, 39, 0.4);
   border-radius: 28px;
   background:
-    radial-gradient(80% 70% at 50% 0%, rgba(201, 162, 39, 0.1), transparent 70%),
-    linear-gradient(180deg, #0b0d10, #0b0d10);
+    #0b0d10;
   overflow: hidden;
 }
 
@@ -244,7 +242,7 @@
   height: 100%;
   width: var(--stv-pct, 0%);
   border-radius: 999px;
-  background: linear-gradient(90deg, #c9a227, #c9a227 60%, #c9a227);
+  background: #c9a227;
   animation: stvBar 700ms ease-out both;
 }
 
@@ -331,7 +329,7 @@
   padding: 0 28px;
   border: 1px solid rgba(242, 239, 233, 0.22);
   border-radius: 16px;
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.045);
   color: #f2efe9;
   font: inherit;
   font-size: 30px;

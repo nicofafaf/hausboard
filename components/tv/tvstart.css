@@ -14,7 +14,6 @@
   padding: clamp(18px, 3.2vmin, 44px) clamp(28px, 5vw, 72px) clamp(12px, 2.4vmin, 28px);
   overflow: hidden;
   background:
-    radial-gradient(58% 52% at 50% 44%, rgba(242, 239, 233, 0.09), rgba(242, 239, 233, 0.02) 55%, transparent 78%),
     #0b0d10;
   color: #f2efe9;
   font-family: var(--font-body, system-ui, sans-serif);

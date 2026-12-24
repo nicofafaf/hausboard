@@ -102,13 +102,13 @@
 
 .kk-btn--primary {
   border-color: #c9a227;
-  background: linear-gradient(180deg, #c9a227, #c9a227);
+  background: rgba(242, 239, 233, 0.045);
   color: #0b0d10;
   font-weight: 800;
 }
 
 .kk-btn--primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #c9a227, #c9a227);
+  background: rgba(242, 239, 233, 0.045);
 }
 
 .kk-btn--primary:disabled {
@@ -170,12 +170,12 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #c9a227, #c9a227);
+  background: #c9a227;
   opacity: 0.9;
 }
 
 .kk-prob__fill.is-highlight {
-  background: linear-gradient(90deg, #c9a227, #f2efe9);
+  background: #c9a227;
   opacity: 1;
 }
 
@@ -385,21 +385,19 @@ body.r-kkp .bottomnav__item span {
   padding: 12px 14px;
   border-radius: 18px;
   border: 1px solid var(--kk-line);
-  background: linear-gradient(180deg, rgba(242, 239, 233, 0.045), #0b0d10);
+  background: #0b0d10;
 }
 
 .kkp__picked[data-material="messing"] {
   border-color: rgba(201, 162, 39, 0.5);
   background:
-    radial-gradient(80% 90% at 20% 10%, rgba(201, 162, 39, 0.16), transparent 60%),
-    linear-gradient(180deg, #0b0d10, #0b0d10);
+    #0b0d10;
 }
 
 .kkp__picked[data-material="poliert"] {
   border-color: rgba(201, 162, 39, 0.8);
   background:
-    radial-gradient(90% 100% at 20% 0%, rgba(201, 162, 39, 0.2), transparent 62%),
-    linear-gradient(180deg, #0b0d10, #0b0d10);
+    #0b0d10;
 }
 
 .kkp__artwrap {
@@ -412,7 +410,7 @@ body.r-kkp .bottomnav__item span {
   position: absolute;
   inset: -6px -10px;
   border-radius: 18px;
-  background: radial-gradient(60% 70% at 50% 20%, rgba(242, 239, 233, 0.12), transparent 70%);
+  background: rgba(242, 239, 233, 0.045);
   pointer-events: none;
 }
 
@@ -480,7 +478,7 @@ body.r-kkp .bottomnav__item span {
   padding: 12px 20px;
   border-radius: 18px;
   border: 1px solid #c9a227;
-  background: linear-gradient(180deg, #c9a227, #c9a227);
+  background: rgba(242, 239, 233, 0.045);
   color: #0b0d10;
   font-size: 21px;
   font-weight: 800;
@@ -561,7 +559,6 @@ body.r-kkp .bottomnav__item span {
   border-radius: 20px;
   border: 1px solid var(--kk-line);
   background:
-    radial-gradient(70% 55% at 50% 18%, rgba(201, 162, 39, 0.14), transparent 70%),
     #0b0d10;
   overflow: hidden;
 }
@@ -573,7 +570,7 @@ body.r-kkp .bottomnav__item span {
   width: 78%;
   height: 70%;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, rgba(242, 239, 233, 0.14), transparent 80%);
+  background: rgba(242, 239, 233, 0.045);
   clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
   pointer-events: none;
 }
@@ -603,11 +600,11 @@ body.r-kkp .bottomnav__item span {
 
 .kkp__scene .reel__cell {
   border-color: rgba(201, 162, 39, 0.42);
-  background: linear-gradient(180deg, #0b0d10, #0b0d10 72%), rgba(242, 239, 233, 0.045);
+  background: #0b0d10;
 }
 
 .kkp__scene .reel__cell::before {
-  background: linear-gradient(90deg, transparent, var(--kk-brass), transparent);
+  background: rgba(242, 239, 233, 0.045);
 }
 
 .kkp__scene .reel__cell.is-target {
@@ -634,7 +631,7 @@ body.r-kkp .bottomnav__item span {
   position: absolute;
   inset: 0;
   z-index: 5;
-  background: radial-gradient(45% 45% at 50% 42%, rgba(242, 239, 233, 0.34), transparent 72%);
+  background: rgba(242, 239, 233, 0.045);
   pointer-events: none;
   animation: kk-flash 0.4s ease-out both;
 }
@@ -666,7 +663,7 @@ body.r-kkp .bottomnav__item span {
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  background: radial-gradient(70% 70% at 50% 45%, transparent 20%, rgba(11, 13, 16, 0.55) 100%);
+  background: rgba(242, 239, 233, 0.045);
   animation: kk-darken 1.6s ease-in both;
 }
 
@@ -705,7 +702,7 @@ body.r-kkp .bottomnav__item span {
   gap: 16px;
   border-radius: 20px;
   border: 1px solid var(--kk-line);
-  background: linear-gradient(180deg, rgba(242, 239, 233, 0.045), #0b0d10);
+  background: #0b0d10;
   overflow: hidden;
   transform-origin: 50% 0;
   animation: kk-unfold 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -714,23 +711,20 @@ body.r-kkp .bottomnav__item span {
 .kk-result[data-material="messing"] {
   border-color: rgba(201, 162, 39, 0.55);
   background:
-    linear-gradient(115deg, rgba(201, 162, 39, 0.1), transparent 42%),
-    linear-gradient(180deg, #0b0d10, #0b0d10);
+    #0b0d10;
 }
 
 .kk-result[data-material="poliert"] {
   border-color: rgba(201, 162, 39, 0.85);
   background:
-    radial-gradient(70% 60% at 18% 0%, rgba(201, 162, 39, 0.22), transparent 65%),
-    linear-gradient(115deg, rgba(201, 162, 39, 0.14), transparent 48%),
-    linear-gradient(180deg, #0b0d10, #0b0d10);
+    #0b0d10;
 }
 
 .kk-result.is-highlight::before {
   content: "";
   position: absolute;
   inset: -40% -60%;
-  background: linear-gradient(115deg, transparent 42%, rgba(242, 239, 233, 0.16) 50%, transparent 58%);
+  background: rgba(242, 239, 233, 0.045);
   transform: translateX(-40%);
   animation: kk-sheen 1.8s 0.25s ease-out both;
   pointer-events: none;
@@ -773,7 +767,7 @@ body.r-kkp .bottomnav__item span {
   place-items: center;
   padding: 10px 0 6px;
   border-radius: 16px;
-  background: radial-gradient(60% 80% at 50% 30%, rgba(242, 239, 233, 0.1), transparent 72%);
+  background: rgba(242, 239, 233, 0.045);
 }
 
 .kk-result__cone {
@@ -783,7 +777,7 @@ body.r-kkp .bottomnav__item span {
   width: 70%;
   height: 100%;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, rgba(242, 239, 233, 0.18), transparent 82%);
+  background: rgba(242, 239, 233, 0.045);
   clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
   pointer-events: none;
 }
@@ -920,8 +914,7 @@ body.r-kkp .bottomnav__item span {
   overflow: hidden;
   padding: 24px 40px 20px;
   background:
-    radial-gradient(70% 55% at 50% 0%, rgba(201, 162, 39, 0.1), transparent 70%),
-    var(--kk-bg);
+    rgba(201, 162, 39, 0.12);
   font-family: var(--font-body, system-ui, sans-serif);
   font-size: 28px;
   line-height: 1.2;
@@ -1028,7 +1021,7 @@ body.r-kkp .bottomnav__item span {
 .kkv__beamline {
   position: absolute;
   inset: -10px;
-  background: radial-gradient(50% 60% at 50% 30%, rgba(242, 239, 233, 0.12), transparent 72%);
+  background: rgba(242, 239, 233, 0.045);
   pointer-events: none;
 }
 
@@ -1205,7 +1198,7 @@ body.r-kkp .bottomnav__item span {
   padding: 12px 34px;
   border-radius: 18px;
   border: 1px solid #c9a227;
-  background: linear-gradient(180deg, #c9a227, #c9a227);
+  background: rgba(242, 239, 233, 0.045);
   color: #0b0d10;
   font-size: 32px;
   font-weight: 800;
@@ -1251,7 +1244,6 @@ body.r-kkp .bottomnav__item span {
   border-radius: 24px;
   border: 1px solid var(--kk-line);
   background:
-    radial-gradient(60% 55% at 50% 20%, rgba(201, 162, 39, 0.14), transparent 70%),
     #0b0d10;
   overflow: hidden;
 }
@@ -1263,7 +1255,7 @@ body.r-kkp .bottomnav__item span {
   width: 60%;
   height: 90%;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, rgba(242, 239, 233, 0.14), transparent 80%);
+  background: rgba(242, 239, 233, 0.045);
   clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
   pointer-events: none;
 }
@@ -1297,11 +1289,11 @@ body.r-kkp .bottomnav__item span {
 
 .kkv__scene .reel__cell {
   border-color: rgba(201, 162, 39, 0.42);
-  background: linear-gradient(180deg, #0b0d10, #0b0d10 72%), rgba(242, 239, 233, 0.045);
+  background: #0b0d10;
 }
 
 .kkv__scene .reel__cell::before {
-  background: linear-gradient(90deg, transparent, var(--kk-brass), transparent);
+  background: rgba(242, 239, 233, 0.045);
 }
 
 .kkv__scene .reel__cell.is-target {
@@ -1318,7 +1310,7 @@ body.r-kkp .bottomnav__item span {
   position: absolute;
   inset: 0;
   z-index: 5;
-  background: radial-gradient(40% 45% at 50% 45%, rgba(242, 239, 233, 0.32), transparent 72%);
+  background: rgba(242, 239, 233, 0.045);
   pointer-events: none;
   animation: kk-flash 0.45s ease-out both;
 }
@@ -1627,7 +1619,6 @@ body.r-kkp .bottomnav__item span {
   border-radius: 16px;
   border: 1px solid rgba(201, 162, 39, 0.4);
   background:
-    radial-gradient(90% 120% at 0% 0%, rgba(201, 162, 39, 0.1), transparent 60%),
     #0b0d10;
   color: var(--kk-light);
 }
@@ -1709,15 +1700,13 @@ body.r-kkp .bottomnav__item span {
 .kkp__picked[data-material="prisma"] {
   border-color: rgba(201, 162, 39, 0.6);
   background:
-    radial-gradient(80% 90% at 20% 10%, rgba(242, 239, 233, 0.12), transparent 60%),
-    linear-gradient(180deg, #0b0d10, #0b0d10);
+    #0b0d10;
 }
 
 .kkp__picked[data-material="kern"] {
   border-color: rgba(201, 162, 39, 0.55);
   background:
-    radial-gradient(80% 90% at 20% 10%, rgba(201, 162, 39, 0.1), transparent 60%),
-    linear-gradient(180deg, #0b0d10, #0b0d10);
+    #0b0d10;
 }
 
 .kkp__chance-note {
@@ -1768,15 +1757,14 @@ body.r-kkp .bottomnav__item span {
   border-radius: 16px;
   border: 1px solid rgba(201, 162, 39, 0.6);
   background:
-    radial-gradient(80% 120% at 20% 10%, rgba(242, 239, 233, 0.14), transparent 62%),
-    linear-gradient(180deg, #0b0d10, #0b0d10);
+    #0b0d10;
   overflow: hidden;
 }
 
 .kk-mythic__glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(45% 60% at 30% 30%, rgba(242, 239, 233, 0.16), transparent 70%);
+  background: rgba(242, 239, 233, 0.045);
   pointer-events: none;
 }
 
@@ -1864,7 +1852,6 @@ body.r-kkp .bottomnav__item span {
   border-radius: 20px;
   border: 1px solid rgba(201, 162, 39, 0.4);
   background:
-    radial-gradient(70% 55% at 50% 18%, rgba(201, 162, 39, 0.12), transparent 70%),
     #0b0d10;
   overflow: hidden;
 }
@@ -1907,7 +1894,7 @@ body.r-kkp .bottomnav__item span {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: radial-gradient(55% 60% at 50% 35%, rgba(242, 239, 233, 0.22), transparent 72%);
+  background: rgba(242, 239, 233, 0.045);
   animation: kk-mythic-light var(--kk-mythic-light) ease-in both;
   pointer-events: none;
 }
@@ -1917,7 +1904,7 @@ body.r-kkp .bottomnav__item span {
   position: absolute;
   inset: 0;
   z-index: 3;
-  background: radial-gradient(45% 45% at 50% 50%, rgba(242, 239, 233, 0.1), transparent 70%);
+  background: rgba(242, 239, 233, 0.045);
   opacity: 0;
   animation: kk-mythic-hit var(--kk-mythic-strike) var(--kk-mythic-light) ease-out both;
   pointer-events: none;
@@ -1938,7 +1925,7 @@ body.r-kkp .bottomnav__item span {
   height: min(220px, 46%);
   transform: translate(-50%, -50%) scale(0.5);
   border-radius: 50%;
-  background: radial-gradient(50% 50% at 50% 50%, rgba(201, 162, 39, 0.55), rgba(201, 162, 39, 0.18) 50%, transparent 72%);
+  background: rgba(201, 162, 39, 0.12);
   opacity: 0;
   animation: kk-mythic-gold var(--kk-mythic-unfold) calc(var(--kk-mythic-light) + var(--kk-mythic-strike)) ease-out both;
   pointer-events: none;

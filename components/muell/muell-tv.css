@@ -28,7 +28,6 @@ body.r-mtv .footer {
   overflow: hidden;
   padding: 24px 48px 26px;
   background:
-    radial-gradient(70% 55% at 50% 0%, rgba(201, 162, 39, 0.12), transparent 70%),
     #0b0d10;
   color: #f2efe9;
   font-family: var(--font-body, system-ui, sans-serif);
@@ -69,7 +68,7 @@ body.r-mtv .footer {
   padding: 0 24px;
   border: 1px solid rgba(201, 162, 39, 0.55);
   border-radius: 999px;
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.045);
   color: #f2efe9;
   font-size: 28px;
   font-weight: 600;
@@ -99,8 +98,7 @@ body.r-mtv .footer {
   border: 1px solid rgba(201, 162, 39, 0.4);
   border-radius: 28px;
   background:
-    radial-gradient(80% 70% at 50% 0%, rgba(201, 162, 39, 0.1), transparent 70%),
-    linear-gradient(180deg, #0b0d10, #0b0d10);
+    #0b0d10;
   overflow: hidden;
 }
 

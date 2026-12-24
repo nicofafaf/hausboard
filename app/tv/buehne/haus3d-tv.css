@@ -104,7 +104,6 @@
   border: 1px solid rgba(242, 239, 233, 0.09);
   border-radius: 20px;
   background:
-    radial-gradient(58% 58% at 50% 44%, rgba(242, 239, 233, 0.075), transparent 72%),
     #0b0d10;
 }
 
@@ -368,7 +367,7 @@
   font-weight: 600;
   line-height: 1.1;
   white-space: nowrap;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 18px rgba(11, 13, 16, 0.45);
 }
 
 /* Welle X: dieselbe Beschriftungsebene wie am Handy, auch auf der TV-Bühne. */

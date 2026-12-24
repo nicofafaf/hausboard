@@ -1,14 +1,14 @@
 /* Welle 3: Gemeinsame Basis fuer alle TV-Flaechen.
-   Tokens, Karten und Knoepfe an einer Stelle. Farben nur #0b0d10, #12161c,
-   #1e252e, #c9a227, #f2efe9, #9aa3ad. Kein Neon, kein Glas.
+   Tokens, Karten und Knoepfe an einer Stelle. Farben nur #0b0d10, rgba(242, 239, 233, 0.045),
+   rgba(242, 239, 233, 0.12), #c9a227, #f2efe9, #9aa3ad. Kein Neon, kein Glas.
    Keine Funktionen oder Selektoren, die alte TV-Browser (Amazon Silk mit
    altem Chromium) nicht kennen: kein Elternteil-Selektor, keine
    Farbmischfunktion, keine OKLCH-Farbe, keine Container-Abfrage. */
 
 :root {
   --tv-bg: var(--ds-color-bg, #0b0d10);
-  --tv-surface: var(--ds-color-surface, #12161c);
-  --tv-line: var(--ds-color-line, #1e252e);
+  --tv-surface: var(--ds-color-surface, rgba(242, 239, 233, 0.045));
+  --tv-line: var(--ds-color-line, rgba(242, 239, 233, 0.12));
   --tv-brass: var(--ds-color-brass, #c9a227);
   --tv-light: var(--ds-color-light, #f2efe9);
   --tv-muted: var(--ds-color-muted, #9aa3ad);

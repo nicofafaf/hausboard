@@ -41,3 +41,21 @@ html[data-zustand] body > :not(.zustand-probe) {
 .zustand-probe.tvframe .hb-state__action {
   gap: var(--ds-space-3);
 }
+
+/* Runde 41: TV-Zustände in 3-m-Größe, Ziele >= 56 px. */
+.zustand-probe.tvframe .hb-state__title {
+  font-size: 44px;
+  line-height: 1.1;
+}
+.zustand-probe.tvframe .hb-state__text,
+.zustand-probe.tvframe .hb-state__label {
+  font-size: 28px;
+  line-height: 1.3;
+}
+.zustand-probe.tvframe .hb-state__action a,
+.zustand-probe.tvframe .hb-state__action button,
+.zustand-probe.tvframe .hb-btn {
+  min-height: 56px;
+  font-size: 28px;
+  padding-inline: 28px;
+}

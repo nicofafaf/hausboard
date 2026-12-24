@@ -508,3 +508,14 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 | Weitere Checks | `tsc` 0, `build` 0, `npm test` 257/1760; `runde-32`–`runde-40`, `design-pq`, `tv-welle-i` grün | `tmp/r40b-*.log` |
 
 **Offen:** Prüfung am echten Sony/Handy (kein Gerät/SSH); alle Handy-Seiten sind durch, als Nächstes der TV.
+
+## Runde 41 – alle TV-Flächen
+
+**Lösung:** 20 TV-Routen (inkl. `/tv/spiele`) bei 1920×1080 und 1280×720 geprüft. TV-CSS auf die vier Palettenfarben gezogen, Fremdfarben durch Palettenflächen ersetzt und Verläufe entfernt (TvFace-Atmosphäre bleibt für `tv-welle-i`). `/tv/rueckblick` und `/tv/haus` mit Paletten-Übersteuerungen für alte `shell.css`-/`fundament.css`-Regeln. `ZustandProbe` für TV auf 44/28 px und 56-px-Ziele gebracht, Lade-/Fehlerzustand mit `aria-live`; Weiterleitungen `/tv/pack` und `/tv/erinnerung` reichen `?zustand=` weiter. `TvBuehne`: Autocycle 45 s, Pause bei Berührung, Reduced Motion.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-41-check.mjs` | 40/40 Fälle 200; 0 Scrollen, 0 Überläufe, 0 abgeschnitten; min. Text 28 px, min. Ziel 56×56 px; Kontrast 0 Verstöße; Altfarben 0, Verläufe 0, Parser 0; 20×4 Zustände ok; Fokus/Reduced Motion/Autocycle ok | `screenshots/runde-41/messung.json` |
+| Weitere Checks | `tsc` 0, `build` 0, `npm test`, `runde-32`–`runde-40`, `design-pq`, `tv-welle-i` grün | `tmp/r41-*.log` |
+
+**Offen:** echtes Sony-Gerät/Handy (kein Gerät/SSH); TvFace-Atmosphäre als einziger Verlauf wegen bestehendem `tv-welle-i`-Check.

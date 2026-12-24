@@ -82,7 +82,8 @@ export default function ZustandProbe({ enabled }: { enabled: boolean }) {
     <div
       className={`zustand-probe${tv ? " tvframe" : ""}`}
       data-zustand-kind={kind}
-      role="region"
+      role={kind === "fehler" ? "alert" : kind === "laden" ? "status" : "region"}
+      aria-live={kind === "fehler" ? "assertive" : kind === "laden" ? "polite" : undefined}
       aria-label={`Zustand: ${kind}`}
     >
       <div className="zustand-probe__frame">{inhalt}</div>

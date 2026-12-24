@@ -6,8 +6,7 @@
   border-radius: 18px;
   border: 1px solid rgba(242, 239, 233, 0.12);
   background:
-    radial-gradient(60% 80% at 50% 0%, rgba(201, 162, 39, 0.08), transparent 70%),
-    #12161c;
+    rgba(201, 162, 39, 0.12);
 }
 
 .kduell__head {
@@ -101,11 +100,6 @@
   border-top-style: solid;
   border-top-color: rgba(201, 162, 39, 0.35);
   background:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(201, 162, 39, 0.05) 0 10px,
-      rgba(201, 162, 39, 0.09) 10px 20px
-    ),
     #0b0d10;
 }
 
@@ -196,7 +190,7 @@
   padding: 0 16px;
   border: 1px solid rgba(201, 162, 39, 0.7);
   border-radius: 999px;
-  background: linear-gradient(180deg, #c9a227, #c9a227);
+  background: rgba(242, 239, 233, 0.045);
   color: #0b0d10;
   font-family: var(--font-head);
   font-size: 16px;
@@ -256,7 +250,7 @@
   padding: 20px;
   border-radius: 18px;
   border: 1px solid rgba(242, 239, 233, 0.12);
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.045);
 }
 
 .kduell__next h2,

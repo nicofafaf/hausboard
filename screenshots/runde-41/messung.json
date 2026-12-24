@@ -1,0 +1,3638 @@
+{
+  "runde": 41,
+  "zeit": "2026-12-24T04:17:08.903Z",
+  "base": "http://127.0.0.1:3012",
+  "routes": [
+    {
+      "label": "tv",
+      "route": "/tv"
+    },
+    {
+      "label": "koppeln",
+      "route": "/tv/koppeln"
+    },
+    {
+      "label": "buehne",
+      "route": "/tv/buehne"
+    },
+    {
+      "label": "haus",
+      "route": "/tv/haus"
+    },
+    {
+      "label": "zug",
+      "route": "/tv/zug"
+    },
+    {
+      "label": "kisten",
+      "route": "/tv/kisten"
+    },
+    {
+      "label": "chronik",
+      "route": "/tv/chronik"
+    },
+    {
+      "label": "budget",
+      "route": "/tv/budget"
+    },
+    {
+      "label": "muell",
+      "route": "/tv/muell"
+    },
+    {
+      "label": "sonntag",
+      "route": "/tv/sonntag"
+    },
+    {
+      "label": "essen",
+      "route": "/tv/essen"
+    },
+    {
+      "label": "essen-alltag",
+      "route": "/tv/essen/alltag"
+    },
+    {
+      "label": "essen-duell",
+      "route": "/tv/essen/duell"
+    },
+    {
+      "label": "essen-sammlung",
+      "route": "/tv/essen/sammlung"
+    },
+    {
+      "label": "rueckblick",
+      "route": "/tv/rueckblick"
+    },
+    {
+      "label": "familieparty",
+      "route": "/tv/familieparty"
+    },
+    {
+      "label": "spiele",
+      "route": "/tv/spiele"
+    },
+    {
+      "label": "pack",
+      "route": "/tv/pack"
+    },
+    {
+      "label": "uebersicht",
+      "route": "/tv/uebersicht"
+    },
+    {
+      "label": "erinnerung",
+      "route": "/tv/erinnerung"
+    }
+  ],
+  "cases": [
+    {
+      "path": "/tv",
+      "title": "HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "· Haus · 3D",
+        "px": 28,
+        "cls": "",
+        "tag": "SMALL",
+        "fg": "rgb(154, 163, 173)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 7.61
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "UG",
+        "w": 84,
+        "h": 56,
+        "cls": "h3tv__floor",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 55,
+      "targetCount": 4,
+      "status": 200,
+      "route": "/tv",
+      "label": "tv",
+      "viewport": "1920x1080",
+      "screenshot": "tv-1920x1080.png"
+    },
+    {
+      "path": "/tv/koppeln",
+      "title": "Koppeln · TV · HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Zurück",
+        "px": 28,
+        "cls": "hb-btn hb-btn--secondary tvk__back",
+        "tag": "A",
+        "fg": "rgb(242, 239, 233)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 16.95
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 199,
+        "h": 56,
+        "cls": "hb-btn hb-btn--secondary tvk__back",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 21,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/koppeln",
+      "label": "koppeln",
+      "viewport": "1920x1080",
+      "screenshot": "koppeln-1920x1080.png"
+    },
+    {
+      "path": "/tv/buehne",
+      "title": "HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Heute",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "tag": "P",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Handy koppeln",
+        "w": 143,
+        "h": 56,
+        "cls": "tvb__dockitem tvb__docklink tvb__pair",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 25,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/buehne",
+      "label": "buehne",
+      "viewport": "1920x1080",
+      "screenshot": "buehne-1920x1080.png"
+    },
+    {
+      "path": "/tv/haus",
+      "title": "Haus · TV · HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Haus ·",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "tag": "P",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "3",
+        "w": 84,
+        "h": 56,
+        "cls": "tvx-floorbtn is-active",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 34,
+      "targetCount": 7,
+      "status": 200,
+      "route": "/tv/haus",
+      "label": "haus",
+      "viewport": "1920x1080",
+      "screenshot": "haus-1920x1080.png"
+    },
+    {
+      "path": "/tv/zug",
+      "title": "Wochenzug · TV · HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Ton aus",
+        "px": 28,
+        "cls": "tvzug__sound",
+        "tag": "P",
+        "fg": "rgb(154, 163, 173)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 7.61
+      },
+      "below28": [],
+      "minTarget": null,
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 23,
+      "targetCount": 0,
+      "status": 200,
+      "route": "/tv/zug",
+      "label": "zug",
+      "viewport": "1920x1080",
+      "screenshot": "zug-1920x1080.png"
+    },
+    {
+      "path": "/tv/kisten",
+      "title": "Kistenstaffel · TV · HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Ton aus",
+        "px": 28,
+        "cls": "",
+        "tag": "SPAN",
+        "fg": "rgb(242, 239, 233)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 16.95
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Ton aus",
+        "w": 200,
+        "h": 56,
+        "cls": "hb-btn hb-btn--secondary kk-sound kk-sou",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 85,
+      "targetCount": 11,
+      "status": 200,
+      "route": "/tv/kisten",
+      "label": "kisten",
+      "viewport": "1920x1080",
+      "screenshot": "kisten-1920x1080.png"
+    },
+    {
+      "path": "/tv/chronik",
+      "title": "Hauschronik · TV · HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Noch kein mythischer Zug",
+        "px": 28,
+        "cls": "chrontv__count",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Zur Kistenstaffel",
+        "w": 275,
+        "h": 56,
+        "cls": "chrontv__back",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 15,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/chronik",
+      "label": "chronik",
+      "viewport": "1920x1080",
+      "screenshot": "chronik-1920x1080.png"
+    },
+    {
+      "path": "/tv/budget",
+      "title": "Budget und Rückblick · TV · HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Woche",
+        "px": 28,
+        "cls": "budtv__week",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 142,
+        "h": 56,
+        "cls": "budtv__back",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 56,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/budget",
+      "label": "budget",
+      "viewport": "1920x1080",
+      "screenshot": "budget-1920x1080.png"
+    },
+    {
+      "path": "/tv/muell",
+      "title": "Müllkarte · TV · HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Müll",
+        "px": 28,
+        "cls": "mtv__label",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 146,
+        "h": 56,
+        "cls": "mtv__back",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 16,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/muell",
+      "label": "muell",
+      "viewport": "1920x1080",
+      "screenshot": "muell-1920x1080.png"
+    },
+    {
+      "path": "/tv/sonntag",
+      "title": "Sonntagsritual · TV · HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "HausBoard",
+        "px": 28,
+        "cls": "brand-lockup__word",
+        "tag": "SPAN",
+        "fg": "rgb(242, 239, 233)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 16.95
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Weiter",
+        "w": 191,
+        "h": 56,
+        "cls": "hb-btn hb-btn--primary stv__btn stv__btn",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 53,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/sonntag",
+      "label": "sonntag",
+      "viewport": "1920x1080",
+      "screenshot": "sonntag-1920x1080.png"
+    },
+    {
+      "path": "/tv/essen",
+      "title": "Kisten am TV · HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Woche",
+        "px": 28,
+        "cls": "ktv__week",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Kistenstaffel",
+        "w": 252,
+        "h": 56,
+        "cls": "etv__collection",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 83,
+      "targetCount": 6,
+      "status": 200,
+      "route": "/tv/essen",
+      "label": "essen",
+      "viewport": "1920x1080",
+      "screenshot": "essen-1920x1080.png"
+    },
+    {
+      "path": "/tv/essen/alltag",
+      "title": "HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Woche",
+        "px": 28,
+        "cls": "ktv__week",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Kiste öffnen",
+        "w": 285,
+        "h": 64,
+        "cls": "hb-btn hb-btn--primary ktv__primary",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 12,
+      "targetCount": 2,
+      "status": 200,
+      "route": "/tv/essen/alltag",
+      "label": "essen-alltag",
+      "viewport": "1920x1080",
+      "screenshot": "essen-alltag-1920x1080.png"
+    },
+    {
+      "path": "/tv/essen/duell",
+      "title": "Koch-Duell am TV · HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Koch-Duell",
+        "px": 28,
+        "cls": "ktv__week",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": null,
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 16,
+      "targetCount": 0,
+      "status": 200,
+      "route": "/tv/essen/duell",
+      "label": "essen-duell",
+      "viewport": "1920x1080",
+      "screenshot": "essen-duell-1920x1080.png"
+    },
+    {
+      "path": "/tv/essen/sammlung",
+      "title": "Sammlung am TV · HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "7",
+        "px": 28,
+        "cls": "",
+        "tag": "SMALL",
+        "fg": "rgb(154, 163, 173)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 7.61
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Kisten ›",
+        "w": 127,
+        "h": 56,
+        "cls": "samtv__back",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 45,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/essen/sammlung",
+      "label": "essen-sammlung",
+      "viewport": "1920x1080",
+      "screenshot": "essen-sammlung-1920x1080.png"
+    },
+    {
+      "path": "/tv/rueckblick",
+      "title": "Wochenrückblick · HausBoard TV",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "HausBoard",
+        "px": 28,
+        "cls": "brand-lockup__word",
+        "tag": "SPAN",
+        "fg": "rgb(242, 239, 233)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 16.95
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Bild 1",
+        "w": 56,
+        "h": 56,
+        "cls": "tvrev__dot is-active",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 34,
+      "targetCount": 3,
+      "status": 200,
+      "route": "/tv/rueckblick",
+      "label": "rueckblick",
+      "viewport": "1920x1080",
+      "screenshot": "rueckblick-1920x1080.png"
+    },
+    {
+      "path": "/tv/familieparty",
+      "title": "HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "FamilieParty",
+        "px": 28,
+        "cls": "tvgate__mark",
+        "tag": "P",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "FamilieParty öffnen",
+        "w": 378,
+        "h": 56,
+        "cls": "hb-btn hb-btn--primary tvgate__action",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 17,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/familieparty",
+      "label": "familieparty",
+      "viewport": "1920x1080",
+      "screenshot": "familieparty-1920x1080.png"
+    },
+    {
+      "path": "/tv/spiele",
+      "title": "Spiele · TV · HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "HausBoard · Spiele",
+        "px": 28,
+        "cls": "tvspiele__kicker",
+        "tag": "P",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "FamiliePartyStarte eine Partie am Handy ",
+        "w": 579,
+        "h": 884,
+        "cls": "tvspiele__card tv-card",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 13,
+      "targetCount": 3,
+      "status": 200,
+      "route": "/tv/spiele",
+      "label": "spiele",
+      "viewport": "1920x1080",
+      "screenshot": "spiele-1920x1080.png"
+    },
+    {
+      "path": "/tv/essen",
+      "title": "Kisten am TV · HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Woche",
+        "px": 28,
+        "cls": "ktv__week",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Kistenstaffel",
+        "w": 252,
+        "h": 56,
+        "cls": "etv__collection",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 83,
+      "targetCount": 6,
+      "status": 200,
+      "route": "/tv/pack",
+      "label": "pack",
+      "viewport": "1920x1080",
+      "screenshot": "pack-1920x1080.png"
+    },
+    {
+      "path": "/tv/uebersicht",
+      "title": "HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "HausBoard · Übersicht",
+        "px": 28,
+        "cls": "tvu__kicker",
+        "tag": "P",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": null,
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 47,
+      "targetCount": 0,
+      "status": 200,
+      "route": "/tv/uebersicht",
+      "label": "uebersicht",
+      "viewport": "1920x1080",
+      "screenshot": "uebersicht-1920x1080.png"
+    },
+    {
+      "path": "/tv?ambient=1",
+      "title": "HausBoard",
+      "doc": {
+        "sh": 1080,
+        "ch": 1080,
+        "sw": 1920,
+        "cw": 1920,
+        "ih": 1080,
+        "iw": 1920,
+        "bh": 1080,
+        "bw": 1920
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Abmelden",
+        "px": 28,
+        "cls": "tv-logout__button",
+        "tag": "BUTTON",
+        "fg": "rgb(242, 239, 233)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 16.95
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Abmelden",
+        "w": 167,
+        "h": 56,
+        "cls": "tv-logout__button",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 35,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/erinnerung",
+      "label": "erinnerung",
+      "viewport": "1920x1080",
+      "screenshot": "erinnerung-1920x1080.png"
+    },
+    {
+      "path": "/tv",
+      "title": "HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "· Haus · 3D",
+        "px": 28,
+        "cls": "",
+        "tag": "SMALL",
+        "fg": "rgb(154, 163, 173)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 7.61
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "UG",
+        "w": 84,
+        "h": 56,
+        "cls": "h3tv__floor",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 47,
+      "targetCount": 4,
+      "status": 200,
+      "route": "/tv",
+      "label": "tv",
+      "viewport": "1280x720",
+      "screenshot": "tv-1280x720.png"
+    },
+    {
+      "path": "/tv/koppeln",
+      "title": "Koppeln · TV · HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Zurück",
+        "px": 28,
+        "cls": "hb-btn hb-btn--secondary tvk__back",
+        "tag": "A",
+        "fg": "rgb(242, 239, 233)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 16.95
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 199,
+        "h": 56,
+        "cls": "hb-btn hb-btn--secondary tvk__back",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 21,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/koppeln",
+      "label": "koppeln",
+      "viewport": "1280x720",
+      "screenshot": "koppeln-1280x720.png"
+    },
+    {
+      "path": "/tv/buehne",
+      "title": "HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Heute",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "tag": "P",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Handy koppeln",
+        "w": 143,
+        "h": 56,
+        "cls": "tvb__dockitem tvb__docklink tvb__pair",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 25,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/buehne",
+      "label": "buehne",
+      "viewport": "1280x720",
+      "screenshot": "buehne-1280x720.png"
+    },
+    {
+      "path": "/tv/haus",
+      "title": "Haus · TV · HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Haus ·",
+        "px": 28,
+        "cls": "tvb__kicker",
+        "tag": "P",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "3",
+        "w": 84,
+        "h": 56,
+        "cls": "tvx-floorbtn is-active",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 34,
+      "targetCount": 7,
+      "status": 200,
+      "route": "/tv/haus",
+      "label": "haus",
+      "viewport": "1280x720",
+      "screenshot": "haus-1280x720.png"
+    },
+    {
+      "path": "/tv/zug",
+      "title": "Wochenzug · TV · HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Ton aus",
+        "px": 28,
+        "cls": "tvzug__sound",
+        "tag": "P",
+        "fg": "rgb(154, 163, 173)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 7.61
+      },
+      "below28": [],
+      "minTarget": null,
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 23,
+      "targetCount": 0,
+      "status": 200,
+      "route": "/tv/zug",
+      "label": "zug",
+      "viewport": "1280x720",
+      "screenshot": "zug-1280x720.png"
+    },
+    {
+      "path": "/tv/kisten",
+      "title": "Kistenstaffel · TV · HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Ton aus",
+        "px": 28,
+        "cls": "",
+        "tag": "SPAN",
+        "fg": "rgb(242, 239, 233)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 16.95
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Ton aus",
+        "w": 200,
+        "h": 56,
+        "cls": "hb-btn hb-btn--secondary kk-sound kk-sou",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 76,
+      "targetCount": 10,
+      "status": 200,
+      "route": "/tv/kisten",
+      "label": "kisten",
+      "viewport": "1280x720",
+      "screenshot": "kisten-1280x720.png"
+    },
+    {
+      "path": "/tv/chronik",
+      "title": "Hauschronik · TV · HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Noch kein mythischer Zug",
+        "px": 28,
+        "cls": "chrontv__count",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Zur Kistenstaffel",
+        "w": 275,
+        "h": 56,
+        "cls": "chrontv__back",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 15,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/chronik",
+      "label": "chronik",
+      "viewport": "1280x720",
+      "screenshot": "chronik-1280x720.png"
+    },
+    {
+      "path": "/tv/budget",
+      "title": "Budget und Rückblick · TV · HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Woche",
+        "px": 28,
+        "cls": "budtv__week",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 142,
+        "h": 56,
+        "cls": "budtv__back",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 56,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/budget",
+      "label": "budget",
+      "viewport": "1280x720",
+      "screenshot": "budget-1280x720.png"
+    },
+    {
+      "path": "/tv/muell",
+      "title": "Müllkarte · TV · HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Müll",
+        "px": 28,
+        "cls": "mtv__label",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Zurück",
+        "w": 146,
+        "h": 56,
+        "cls": "mtv__back",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 16,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/muell",
+      "label": "muell",
+      "viewport": "1280x720",
+      "screenshot": "muell-1280x720.png"
+    },
+    {
+      "path": "/tv/sonntag",
+      "title": "Sonntagsritual · TV · HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "HausBoard",
+        "px": 28,
+        "cls": "brand-lockup__word",
+        "tag": "SPAN",
+        "fg": "rgb(242, 239, 233)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 16.95
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Weiter",
+        "w": 191,
+        "h": 56,
+        "cls": "hb-btn hb-btn--primary stv__btn stv__btn",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 53,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/sonntag",
+      "label": "sonntag",
+      "viewport": "1280x720",
+      "screenshot": "sonntag-1280x720.png"
+    },
+    {
+      "path": "/tv/essen",
+      "title": "Kisten am TV · HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Woche",
+        "px": 28,
+        "cls": "ktv__week",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Kistenstaffel",
+        "w": 252,
+        "h": 56,
+        "cls": "etv__collection",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 83,
+      "targetCount": 6,
+      "status": 200,
+      "route": "/tv/essen",
+      "label": "essen",
+      "viewport": "1280x720",
+      "screenshot": "essen-1280x720.png"
+    },
+    {
+      "path": "/tv/essen/alltag",
+      "title": "HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Woche",
+        "px": 28,
+        "cls": "ktv__week",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Kiste öffnen",
+        "w": 285,
+        "h": 64,
+        "cls": "hb-btn hb-btn--primary ktv__primary",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 12,
+      "targetCount": 2,
+      "status": 200,
+      "route": "/tv/essen/alltag",
+      "label": "essen-alltag",
+      "viewport": "1280x720",
+      "screenshot": "essen-alltag-1280x720.png"
+    },
+    {
+      "path": "/tv/essen/duell",
+      "title": "Koch-Duell am TV · HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Koch-Duell",
+        "px": 28,
+        "cls": "ktv__week",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": null,
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 16,
+      "targetCount": 0,
+      "status": 200,
+      "route": "/tv/essen/duell",
+      "label": "essen-duell",
+      "viewport": "1280x720",
+      "screenshot": "essen-duell-1280x720.png"
+    },
+    {
+      "path": "/tv/essen/sammlung",
+      "title": "Sammlung am TV · HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "7",
+        "px": 28,
+        "cls": "",
+        "tag": "SMALL",
+        "fg": "rgb(154, 163, 173)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 7.61
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Kisten ›",
+        "w": 127,
+        "h": 56,
+        "cls": "samtv__back",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 45,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/essen/sammlung",
+      "label": "essen-sammlung",
+      "viewport": "1280x720",
+      "screenshot": "essen-sammlung-1280x720.png"
+    },
+    {
+      "path": "/tv/rueckblick",
+      "title": "Wochenrückblick · HausBoard TV",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "HausBoard",
+        "px": 28,
+        "cls": "brand-lockup__word",
+        "tag": "SPAN",
+        "fg": "rgb(242, 239, 233)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 16.95
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Bild 1",
+        "w": 56,
+        "h": 56,
+        "cls": "tvrev__dot is-active",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 34,
+      "targetCount": 3,
+      "status": 200,
+      "route": "/tv/rueckblick",
+      "label": "rueckblick",
+      "viewport": "1280x720",
+      "screenshot": "rueckblick-1280x720.png"
+    },
+    {
+      "path": "/tv/familieparty",
+      "title": "HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "FamilieParty",
+        "px": 28,
+        "cls": "tvgate__mark",
+        "tag": "P",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "FamilieParty öffnen",
+        "w": 378,
+        "h": 56,
+        "cls": "hb-btn hb-btn--primary tvgate__action",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 17,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/familieparty",
+      "label": "familieparty",
+      "viewport": "1280x720",
+      "screenshot": "familieparty-1280x720.png"
+    },
+    {
+      "path": "/tv/spiele",
+      "title": "Spiele · TV · HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "HausBoard · Spiele",
+        "px": 28,
+        "cls": "tvspiele__kicker",
+        "tag": "P",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "FamiliePartyStarte eine Partie am Handy ",
+        "w": 382,
+        "h": 568,
+        "cls": "tvspiele__card tv-card",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 13,
+      "targetCount": 3,
+      "status": 200,
+      "route": "/tv/spiele",
+      "label": "spiele",
+      "viewport": "1280x720",
+      "screenshot": "spiele-1280x720.png"
+    },
+    {
+      "path": "/tv/essen",
+      "title": "Kisten am TV · HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Woche",
+        "px": 28,
+        "cls": "ktv__week",
+        "tag": "SPAN",
+        "fg": "rgb(201, 162, 39)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 8.04
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Kistenstaffel",
+        "w": 252,
+        "h": 56,
+        "cls": "etv__collection",
+        "tag": "A"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 83,
+      "targetCount": 6,
+      "status": 200,
+      "route": "/tv/pack",
+      "label": "pack",
+      "viewport": "1280x720",
+      "screenshot": "pack-1280x720.png"
+    },
+    {
+      "path": "/tv/buehne",
+      "title": "HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Bild wird geladen",
+        "px": 28,
+        "cls": "brand-loader__label",
+        "tag": "SPAN",
+        "fg": "rgb(154, 163, 173)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 7.61
+      },
+      "below28": [],
+      "minTarget": null,
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 2,
+      "targetCount": 0,
+      "status": 200,
+      "route": "/tv/uebersicht",
+      "label": "uebersicht",
+      "viewport": "1280x720",
+      "screenshot": "uebersicht-1280x720.png"
+    },
+    {
+      "path": "/tv?ambient=1",
+      "title": "HausBoard",
+      "doc": {
+        "sh": 720,
+        "ch": 720,
+        "sw": 1280,
+        "cw": 1280,
+        "ih": 720,
+        "iw": 1280,
+        "bh": 720,
+        "bw": 1280
+      },
+      "scrollNeeded": false,
+      "minText": {
+        "t": "Abmelden",
+        "px": 28,
+        "cls": "tv-logout__button",
+        "tag": "BUTTON",
+        "fg": "rgb(242, 239, 233)",
+        "bg": "rgb(11, 13, 16)",
+        "ratio": 16.95
+      },
+      "below28": [],
+      "minTarget": {
+        "t": "Abmelden",
+        "w": 167,
+        "h": 56,
+        "cls": "tv-logout__button",
+        "tag": "BUTTON"
+      },
+      "below56": [],
+      "lowContrast": [],
+      "offscreen": [],
+      "clipped": [],
+      "foreign": [],
+      "foreignCount": 0,
+      "grads": [],
+      "gradCount": 0,
+      "textCount": 35,
+      "targetCount": 1,
+      "status": 200,
+      "route": "/tv/erinnerung",
+      "label": "erinnerung",
+      "viewport": "1280x720",
+      "screenshot": "erinnerung-1280x720.png"
+    }
+  ],
+  "states": {
+    "tv": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv?zustand=fehler"
+      }
+    },
+    "koppeln": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/koppeln?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/koppeln?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/koppeln?zustand=fehler"
+      }
+    },
+    "buehne": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/buehne?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/buehne?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/buehne?zustand=fehler"
+      }
+    },
+    "haus": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/haus?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/haus?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/haus?zustand=fehler"
+      }
+    },
+    "zug": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/zug?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/zug?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/zug?zustand=fehler"
+      }
+    },
+    "kisten": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/kisten?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/kisten?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/kisten?zustand=fehler"
+      }
+    },
+    "chronik": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/chronik?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/chronik?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/chronik?zustand=fehler"
+      }
+    },
+    "budget": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/budget?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/budget?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/budget?zustand=fehler"
+      }
+    },
+    "muell": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/muell?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/muell?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/muell?zustand=fehler"
+      }
+    },
+    "sonntag": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/sonntag?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/sonntag?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/sonntag?zustand=fehler"
+      }
+    },
+    "essen": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/essen?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/essen?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/essen?zustand=fehler"
+      }
+    },
+    "essen-alltag": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/essen/alltag?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/essen/alltag?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/essen/alltag?zustand=fehler"
+      }
+    },
+    "essen-duell": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/essen/duell?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/essen/duell?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/essen/duell?zustand=fehler"
+      }
+    },
+    "essen-sammlung": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/essen/sammlung?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/essen/sammlung?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/essen/sammlung?zustand=fehler"
+      }
+    },
+    "rueckblick": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/rueckblick?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/rueckblick?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/rueckblick?zustand=fehler"
+      }
+    },
+    "familieparty": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/familieparty?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/familieparty?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/familieparty?zustand=fehler"
+      }
+    },
+    "spiele": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/spiele?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/spiele?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/spiele?zustand=fehler"
+      }
+    },
+    "pack": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/essen?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/essen?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/essen?zustand=fehler"
+      }
+    },
+    "uebersicht": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/uebersicht?zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv/uebersicht?zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv/uebersicht?zustand=fehler"
+      }
+    },
+    "erinnerung": {
+      "laden": {
+        "found": true,
+        "kind": "laden",
+        "text": "Wird geladen",
+        "minFont": 44,
+        "minTargetH": 0,
+        "minTargetW": 0,
+        "targetCount": 0,
+        "live": 2,
+        "status": 200,
+        "path": "/tv?ambient=1&zustand=laden"
+      },
+      "leer": {
+        "found": true,
+        "kind": "leer",
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zum Dock",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 197,
+        "targetCount": 1,
+        "live": 1,
+        "status": 200,
+        "path": "/tv?ambient=1&zustand=leer"
+      },
+      "fehler": {
+        "found": true,
+        "kind": "fehler",
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen",
+        "minFont": 28,
+        "minTargetH": 56,
+        "minTargetW": 305,
+        "targetCount": 1,
+        "live": 2,
+        "status": 200,
+        "path": "/tv?ambient=1&zustand=fehler"
+      }
+    }
+  },
+  "focus": [
+    {
+      "route": "/tv",
+      "found": true,
+      "tag": "BUTTON",
+      "text": "Pause",
+      "focusVisible": true,
+      "outlineWidth": 3,
+      "outlineStyle": "solid",
+      "boxShadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px",
+      "w": 115,
+      "h": 56
+    },
+    {
+      "route": "/tv/spiele",
+      "found": true,
+      "tag": "A",
+      "text": "FamiliePartyStarte eine Partie am Handy ",
+      "focusVisible": true,
+      "outlineWidth": 3,
+      "outlineStyle": "solid",
+      "boxShadow": "rgba(201, 162, 39, 0.38) 0px 0px 18px 4px",
+      "w": 382,
+      "h": 568
+    },
+    {
+      "route": "/tv/koppeln",
+      "found": true,
+      "tag": "A",
+      "text": "Zurück",
+      "focusVisible": true,
+      "outlineWidth": 3,
+      "outlineStyle": "solid",
+      "boxShadow": "rgb(11, 13, 16) 0px 0px 0px 4px, rgba(201, 162, 39, 0.35) 0px 0px 18px 4px",
+      "w": 199,
+      "h": 56
+    }
+  ],
+  "motion": {
+    "reduced": {
+      "name": "none",
+      "duration": "1e-05s"
+    }
+  },
+  "autocycle": {
+    "before": {
+      "path": "/tv/buehne",
+      "attr": "45000",
+      "paused": "false",
+      "play": "running"
+    },
+    "during": {
+      "paused": "true",
+      "play": "paused"
+    },
+    "after": {
+      "paused": "false",
+      "play": "running"
+    }
+  },
+  "cssScan": [
+    {
+      "file": "app/tv/tv-base.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/tv/tv-controller.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/tv/tv-frame.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/tv/tv-hb.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/tv/tv-wave-i.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/tv/buehne/buehne.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/tv/buehne/haus3d-tv.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/tv/essen/essen-tv.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/tv/budget/budget-tv.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/tv/chronik/chronik-tv.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/tv/koppeln/koppeln-tv.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/tv/uebersicht/uebersicht.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/tv/familieparty/familieparty-tv.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/tv/spiele/spiele.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "components/tv/sonntag-tv.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "components/tv/tvstart.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "components/muell/muell-tv.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "components/zug/zug-tv.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "components/kisten/kisten.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "components/essen/collection.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "components/essen/budget.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/essen/essen.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/essen/duell/duell.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "app/wochenpack.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    {
+      "file": "components/ui/ZustandProbe.css",
+      "foreign": [],
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    }
+  ],
+  "summary": {
+    "status": 200,
+    "faelle": 40,
+    "routen": 20,
+    "aufloesungen": [
+      "1920x1080",
+      "1280x720"
+    ],
+    "scrollen": 0,
+    "ueberlaeufe": 0,
+    "kleinsterText": 28,
+    "kleinstesZielH": 56,
+    "kleinstesZielW": 56,
+    "kontrastVerstoesse": 0,
+    "altfarben": 0,
+    "verlaeufe": 0,
+    "css": {
+      "files": 25,
+      "foreign": 0,
+      "gradients": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "emoji": 0
+    },
+    "zustaende": {
+      "tv": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "koppeln": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "buehne": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "haus": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "zug": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "kisten": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "chronik": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "budget": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "muell": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "sonntag": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 1
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "essen": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "essen-alltag": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "essen-duell": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "essen-sammlung": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "rueckblick": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "familieparty": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "spiele": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "pack": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "uebersicht": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      },
+      "erinnerung": {
+        "normal": {
+          "ok": true,
+          "status": 200
+        },
+        "laden": {
+          "ok": true,
+          "status": 200,
+          "minFont": 44,
+          "live": 2
+        },
+        "leer": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 1
+        },
+        "fehler": {
+          "ok": true,
+          "status": 200,
+          "minFont": 28,
+          "live": 2
+        }
+      }
+    },
+    "screenshots": [
+      "tv-1920x1080.png",
+      "koppeln-1920x1080.png",
+      "buehne-1920x1080.png",
+      "haus-1920x1080.png",
+      "zug-1920x1080.png",
+      "kisten-1920x1080.png",
+      "chronik-1920x1080.png",
+      "budget-1920x1080.png",
+      "muell-1920x1080.png",
+      "sonntag-1920x1080.png",
+      "essen-1920x1080.png",
+      "essen-alltag-1920x1080.png",
+      "essen-duell-1920x1080.png",
+      "essen-sammlung-1920x1080.png",
+      "rueckblick-1920x1080.png",
+      "familieparty-1920x1080.png",
+      "spiele-1920x1080.png",
+      "pack-1920x1080.png",
+      "uebersicht-1920x1080.png",
+      "erinnerung-1920x1080.png",
+      "tv-1280x720.png",
+      "koppeln-1280x720.png",
+      "buehne-1280x720.png",
+      "haus-1280x720.png",
+      "zug-1280x720.png",
+      "kisten-1280x720.png",
+      "chronik-1280x720.png",
+      "budget-1280x720.png",
+      "muell-1280x720.png",
+      "sonntag-1280x720.png",
+      "essen-1280x720.png",
+      "essen-alltag-1280x720.png",
+      "essen-duell-1280x720.png",
+      "essen-sammlung-1280x720.png",
+      "rueckblick-1280x720.png",
+      "familieparty-1280x720.png",
+      "spiele-1280x720.png",
+      "pack-1280x720.png",
+      "uebersicht-1280x720.png",
+      "erinnerung-1280x720.png"
+    ],
+    "failures": 0
+  },
+  "failures": []
+}

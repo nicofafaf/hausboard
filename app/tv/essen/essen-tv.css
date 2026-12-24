@@ -97,7 +97,7 @@
   overflow: hidden;
   border-radius: 20px;
   border: 1px solid rgba(242, 239, 233, 0.12);
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.045);
   color: var(--text);
   text-decoration: none;
   transition: border-color 200ms ease-out, transform 200ms ease-out;

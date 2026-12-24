@@ -16,11 +16,10 @@ const POLL_MS = 40;
 const REFRESH_MS = 5 * 60 * 1000;
 
 /**
- * Ohne Eingabe vom Handy läuft die Bühne von selbst weiter: erst nach einer
- * Minute Ruhe, dann alle 20 Sekunden ein anderes wichtiges Bild.
+ * Ohne Eingabe läuft die Bühne alle 45 Sekunden weiter; Berührung pausiert.
  */
-const ROTATE_IDLE_MS = 60 * 1000;
-const ROTATE_MS = 20 * 1000;
+const ROTATE_IDLE_MS = 45 * 1000;
+const ROTATE_MS = 45 * 1000;
 const ROTATION: TvStage[] = ["heute", "essen", "haushalt", "spiele"];
 
 /** So lange bleiben „Nico steuert“ und die Lautstärkeanzeige stehen. */
@@ -292,7 +291,7 @@ export default function TvBuehne({
     let zuletzt = Date.now();
     const id = window.setInterval(() => {
       const gerade = remoteRef.current;
-      if (!gerade.screenOn || gerade.paused || gerade.taskId) return;
+      if (!gerade.screenOn || gerade.paused || gerade.taskId || touchPaused) return;
       const jetzt = Date.now();
       if (jetzt - lastInput.current < ROTATE_IDLE_MS) return;
       if (jetzt - zuletzt < ROTATE_MS) return;
@@ -305,7 +304,7 @@ export default function TvBuehne({
       if (!reduced) playTone("tvSwitch", sound, gerade.volume / 10);
     }, 1000);
     return () => window.clearInterval(id);
-  }, [sound]);
+  }, [sound, touchPaused]);
 
   // Kopplungscode für Handys: nur zeigen, solange kein Handy gekoppelt ist;
   // nach jedem Koppeln oder kurz vor Ablauf erneuern.
@@ -477,6 +476,7 @@ export default function TvBuehne({
       data-stage={off ? "aus" : paused ? "pause" : taskOpen ? "aufgabe" : stage}
       data-screen={off ? "off" : "on"}
       data-touch-paused={touchPaused ? "true" : "false"}
+      data-autocycle-ms="45000"
       onPointerDown={() => {
         lastInput.current = Date.now();
         setTouchPaused(true);

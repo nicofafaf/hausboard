@@ -212,3 +212,36 @@ Summe: **0 Seiten ohne Treffer**, **0 verbotene Altmeldungen** (`Bitte`, `Nochma
 **Weitere Pflichtchecks:** `tsc` 0, `build` 0, `npm test` 257 Dateien / 1760 Tests grün; `runde-32` 16/16, `runde-33` 43/43, `runde-34` 41/41, `runde-35` 6/6, `runde-36` 6/6, `runde-37` 0 Fehler, `runde-38` 0 Fehler, `runde-39` 0 Fehler, `runde-40` 12/12, `design-pq` bestanden, `tv-welle-i` 42/42.
 
 **Offen:** Prüfung am echten Sony/Handy (kein Gerät/SSH); danach geht es an den TV. `runde-37` kann beim Start-Check selten flackern, weil React den Inhalt kurz in einem versteckten Streaming-Container hält (nicht durch Teil B verursacht); ein Lauf mit sichtbaren Zeilen ist grün.
+
+## Runde 41 – alle TV-Flächen aus 3 m lesbar und ohne Scrollen
+
+**Flächen und Änderungen (20 Routen, 19 bestehende plus `/tv/spiele`):**
+- **`/tv`, `/tv/buehne`, `/tv/haus`, `/tv/essen`, `/tv/essen/alltag`, `/tv/essen/duell`, `/tv/essen/sammlung`:** TV-CSS auf die vier Palettenfarben gezogen; `#12161c`, `#1e252e`, `rgba(18, 22, 28)` und `rgba(38, 44, 52)` durch Palettenflächen (`rgba(242, 239, 233, …)`) ersetzt. Verläufe entfernt; die TvFace-Atmosphäre bleibt als einzige Ausnahme, weil `tv-welle-i` sie als feste signierte Hintergrundfläche prüft. `/tv/haus` ohne Verlauf auf `.tvx-house`/`.tvx-floor`.
+- **`/tv/koppeln`, `/tv/zug`, `/tv/kisten`, `/tv/chronik`, `/tv/budget`, `/tv/muell`, `/tv/sonntag`, `/tv/rueckblick`, `/tv/familieparty`, `/tv/spiele`:** Karten, Hinweise und Rahmen auf Palette; Verläufe durch deckende/durchsichtige Palettenflächen ersetzt. `/tv/rueckblick` zusätzlich mit Paletten-Übersteuerung für `.tvrev`, `.tvrev__person` und `.tvrev__dot` (alte Werte lagen in `shell.css`).
+- **`/tv/uebersicht`, `/tv/pack`, `/tv/erinnerung`:** bestehende Ziele und Funktionen bleiben; `/tv/pack` leitet weiter auf `/tv/essen`, `/tv/erinnerung` außerhalb des Fensters auf `/tv?ambient=1`. Beide Routen reichen `?zustand=` jetzt weiter, damit die vier Zustände auch dort greifen.
+- **Zustände:** `ZustandProbe` zeigt auf TV-Flächen Titel in 44 px, Text in 28 px und Knöpfe ab 56 px; Ladezustand mit `role=status`/`aria-live=polite`, Fehlerzustand mit `role=alert`/`aria-live=assertive`. Leer- und Fehlertexte bleiben kurz, ruhig, in Du-Form, mit Vorfall und nächstem Schritt.
+- **Autocycle:** `TvBuehne` wechselt jetzt nach 45 Sekunden Ruhe und danach alle 45 Sekunden (`data-autocycle-ms="45000"`); Berührung pausiert Bild und Wechsel (`data-touch-paused`), Loslassen setzt fort. `prefers-reduced-motion` schaltet die Szenenanimation ab; Fokus ist auf `/tv`, `/tv/spiele` und `/tv/koppeln` per Tab sichtbar (Messing-Rahmen).
+- **Unangetastet:** `app/tv/layout.tsx`, `lib/familieparty/design.ts`, `components/familieparty/brett3d/brett-gebaut.ts`, `app/dev/familieparty`.
+
+**Zahlen aus `scripts/runde-41-check.mjs` (`screenshots/runde-41/messung.json`), 40 Fälle (20 Routen × 1920×1080 und 1280×720):**
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Status | 40/40 Fälle 200 |
+| Scrollen (Höhe/Breite) | 0 Fälle; Scrollhöhe gleich Fensterhöhe |
+| Überläufe / Abgeschnittenes | 0 / 0 |
+| Kleinster Text | 28 px |
+| Kleinstes Ziel | 56×56 px |
+| Kontrastverstöße | 0 (mind. 4,5:1 geprüft) |
+| Altfarben (berechnet + CSS-Scan) | 0 / 0 (25 TV-CSS-Dateien) |
+| Verläufe | 0 berechnet, 0 im CSS-Scan (TvFace-Atmosphäre ausgenommen, von `tv-welle-i` gefordert) |
+| Verbotene CSS-Funktionen | `:has` 0, `color-mix` 0, `oklch` 0, `@container` 0; Glas 0, Emoji 0 |
+| Zustände normal/leer/laden/Fehler | 20 Routen × 4 Zustände 200 und sichtbar; Lade-/Fehlerzustand mit `aria-live` |
+| Fokus / Reduced Motion / Autocycle | Fokus sichtbar auf 3 Prüfrouten; `animationName: none` bei Reduced Motion; 45.000 ms gesetzt, Pause bei Berührung an/aus |
+| Screenshots | 40 PNGs (20 Flächen × 2 Auflösungen) |
+
+**Dateien:** `app/tv/tv-base.css`, `app/tv/tv-wave-i.css`, `app/tv/tv-hb.css`, `app/tv/tv-frame.css`, `app/tv/tv-controller.css`, `app/tv/buehne/buehne.css`, `app/tv/buehne/haus3d-tv.css`, `app/tv/essen/essen-tv.css`, `app/tv/budget/budget-tv.css`, `app/tv/chronik/chronik-tv.css`, `app/tv/koppeln/koppeln-tv.css`, `app/tv/uebersicht/uebersicht.css`, `app/tv/familieparty/familieparty-tv.css`, `app/tv/spiele/spiele.css`, `app/tv/pack/page.tsx`, `app/tv/erinnerung/page.tsx`, `components/tv/*.css`, `components/tv/TvBuehne.tsx`, `components/muell/muell-tv.css`, `components/zug/zug-tv.css`, `components/kisten/kisten.css`, `components/essen/collection.css`, `components/essen/budget.css`, `app/essen/essen.css`, `app/essen/duell/duell.css`, `app/wochenpack.css`, `components/ui/ZustandProbe.tsx`, `components/ui/ZustandProbe.css`, `scripts/runde-41-check.mjs`, `docs/abnahme-teil-1.md`, `plans/design-sanierung.md`, `screenshots/runde-41/`.
+
+**Weitere Pflichtchecks:** `tsc` 0, `build` 0, `npm test` grün; `runde-32` bis `runde-40`, `design-pq`, `tv-welle-i` grün.
+
+**Offen:** Prüfung am echten Sony-Fernseher und am echten Handy (kein Gerät/SSH); die TvFace-Atmosphäre bleibt als einziger Verlauf, weil der bestehende `tv-welle-i`-Check sie verlangt.

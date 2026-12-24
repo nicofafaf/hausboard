@@ -176,7 +176,7 @@
   padding: var(--ds-space-6);
   border-color: rgba(242, 239, 233, 0.14);
   border-radius: var(--tv-welle-f-radius);
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.045);
 }
 
 .tvframe .hb-dialog__title {
@@ -505,7 +505,7 @@
 
 .tvframe.tvrev .tvrev__leftrow.hb-taskrow {
   padding: 4px 16px;
-  border-color: rgba(38, 44, 52, 0.9);
+  border-color: rgba(242, 239, 233, 0.12);
   background: transparent;
 }
 

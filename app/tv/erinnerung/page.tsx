@@ -20,11 +20,16 @@ import { wasteTvToken } from "@/lib/haushalt/wasteTvToken";
 export const dynamic = "force-dynamic";
 
 /** Ruhige TV-Erinnerung als eigene Route – kein Overlay über dem Haus. */
-export default async function TvReminderPage() {
+export default async function TvReminderPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ zustand?: string }>;
+}) {
+  const { zustand } = await searchParams;
   await requireTvPage();
   const current = now();
   const window = reminderWindow(current);
-  if (!window) redirect("/tv?ambient=1");
+  if (!window) redirect(zustand ? `/tv?ambient=1&zustand=${encodeURIComponent(zustand)}` : "/tv?ambient=1");
 
   const snapshot = await loadSnapshot(window.dayKey);
 

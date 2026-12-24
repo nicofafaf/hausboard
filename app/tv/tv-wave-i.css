@@ -1,8 +1,8 @@
 /* Welle I: EIN gemeinsamer Rasterrahmen für alle TV-Flächen.
    Jede Bühne nutzt dieselben Bänder: fester Kopf (Titel + Uhr), geschützter
    Inhalt, fester Fuß (Hinweis, Farbtastenleiste, Dock). Nichts liegt absolut
-   über dem Kopf, nichts läuft in den Fuß. Farben nur #0b0d10, #12161c,
-   #1e252e, #c9a227, #f2efe9, #9aa3ad. Text >= 28 px, Ziele >= 56 px. */
+   über dem Kopf, nichts läuft in den Fuß. Farben nur #0b0d10, rgba(242, 239, 233, 0.045),
+   rgba(242, 239, 233, 0.12), #c9a227, #f2efe9, #9aa3ad. Text >= 28 px, Ziele >= 56 px. */
 
 /* --- Der gemeinsame Rahmen: Basis in tv-frame.css ----------------------- */
 

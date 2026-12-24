@@ -17,9 +17,7 @@ body .tv-shell .tvframe.tvgate {
   padding: 0;
   overflow: hidden;
   background:
-    radial-gradient(90% 80% at 82% 18%, rgba(201, 162, 39, 0.14), transparent 62%),
-    radial-gradient(80% 70% at 10% 100%, rgba(154, 163, 173, 0.08), transparent 60%),
-    var(--tv-bg, #0b0d10);
+    #0b0d10;
   color: var(--tv-light, #f2efe9);
   font-family: var(--font-body, system-ui, -apple-system, "Segoe UI", sans-serif);
   font-size: 28px;
