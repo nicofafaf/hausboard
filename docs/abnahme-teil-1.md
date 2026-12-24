@@ -460,3 +460,20 @@ Konsolenseitig ist kein `body:has()` mehr im ausgelieferten CSS: Routenklassen s
 | `npx tsc --noEmit` / `npm run build` / `npm test` | 0 Fehler / Exit 0 / 1760 Tests grün | – |
 
 **Offen:** Prüfung am echten Sony und echten Handy (kein SSH/Gerät); Welle 5 (Start, Tag, Haus, Essen, Spiele, Mehr am Handy); letzte Altregeln in `tv-wave-i.css`/`tv-hb.css` und Altfarben in Spiele-/FamilieParty-Modulen (Welle 6).
+
+
+## Runde 35 – Welle 5: Handy-Seiten, allen voran der Start
+
+Der Start zeigt beim Öffnen zuerst das Haus in 3D: `components/start/StartHouse.tsx` lädt dieselbe Szene wie am TV und unter `/haus/3d` (eine Ebene, ohne Beschriftung, sparsam, mit SVG-Rückfall ohne WebGL). Die Familie steht als kleine Figuren am Haus, mit Namen und Wochenpunkten; die führende Person trägt Messing. Warmes Licht liegt über der Szene, Messing bleibt feiner Akzent. Darunter stehen höchstens zwei ruhige Zeilen („Heute“, „Offen“) statt der alten drei Karten. Fotos: `screenshots/runde-35/runde-35-start-390x844.png` und `runde-35-start-ruhig-390x844.png`.
+
+`/tag`, `/haus`, `/essen`, `/spiele` und `/mehr` nutzen dieselbe Handy-Basis wie die Fernbedienung aus Runde 34 (`app/handy-welle5.css`): eine Kopfzeile, ein Kartenstil, ein Rhythmus, Text ab 16 px, Ziele ab 48 px, nur die vier Farben `#0b0d10`, `#c9a227`, `#f2efe9`, `#9aa3ad`. Der Erledigt-Knopf auf `/tag` steht im Fluss der Karte, damit er keinen Text mehr verdeckt. Auf `/haus` sind die Räume ein ruhiges Zweispalten-Raster; auf `/spiele` ist der Schnellstart eine Zeilenliste; auf `/mehr` eine Spalte ohne doppelte Überschrift. Übergänge und Press-Feedback sind ruhig; `prefers-reduced-motion` stoppt Figuren, Zeilen und Übergänge. Kein `:has()`, kein `color-mix()`, kein `oklch()`, kein `@container`.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-35-check.mjs` | 6/6 Seiten grün: minText 16, kleinstes Ziel 48 px, 0 Überlappungen, 0 abgeschnitten, 0 außerhalb, kein Querscrollen, Grund `rgb(11, 13, 16)`, 0 Blau/Neon; Start mit 3D-Canvas, 3 Figuren, 2 Zeilen; reduced-motion grün; 86 CSS-Dateien: 0 Verbotenes, 0 Altfarben in Welle-5-Dateien | `screenshots/runde-35/messung.json` |
+| `scripts/design-pq-check.mjs` | bestanden (Konsolenseiten 390×844, TV 19/19) | `tmp/r35-design-pq.log` |
+| `scripts/runde-32/33/34-check.mjs` | 16/16 · 43/43 · 41/41 | `tmp/r35-r32.log`, `tmp/r35-r33.log`, `tmp/r35-r34.log` |
+| `scripts/tv-welle-i-check.mjs`, `runde-30-check.mjs`, `welle-wx-check.mjs` | 42/42 · bestanden · bestanden | `tmp/r35-tvi.log`, `tmp/r35-r30.log`, `tmp/r35-wwx.log` |
+| `tsc` / `build` / `npm test` | 0 / 0 / 257 Dateien, 1760 Tests grün | – |
+
+**Offen:** echtes Handy (kein Gerät/SSH); Welle 6 (Spiele/FamilieParty-Flächen und die 36 verbliebenen alten Blau-/Türkiswerte in den übrigen Modulen); alte Essens-Zusatzschichten bleiben als Altbestand.

@@ -2627,7 +2627,7 @@ body.r-stage .footer {
   }
 
   .stagepage__tile {
-    min-height: 96px;
+    min-height: 60px;
   }
 }
 
@@ -7006,21 +7006,25 @@ body.r-stage .footer {
   }
 }
 
-/* Runde AX: Spiele-Schnellstart am Handy kompakt. */
+/* Runde 35 (Welle 5): Spiele-Schnellstart am Handy als drei ruhige Zeilen. */
 @media (max-width: 700px) {
   .stagepage__quick {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-columns: 1fr !important;
     gap: 8px;
   }
 
   .stagepage__tile {
-    min-height: 44px !important;
-    padding: 8px !important;
+    min-height: 60px !important;
+    padding: 10px 14px !important;
     aspect-ratio: auto !important;
   }
 
+  .stagepage__tile-kicker {
+    display: inline !important;
+  }
+
   .stagepage__tile-title {
-    font-size: 16px !important;
+    font-size: 18px !important;
   }
 }
 

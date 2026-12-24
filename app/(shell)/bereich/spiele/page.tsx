@@ -9,6 +9,7 @@ import { familyMinigameCatalog } from "@/lib/familieparty/minigames/framework";
 import { gameRecordSummary } from "@/lib/familieparty/records";
 import { AREA_NAV, GUEST_NAV } from "@/lib/shell/nav";
 import { stageCards, withRunning } from "@/lib/shell/stage";
+import "../../../handy-welle5.css";
 
 export const dynamic = "force-dynamic";
 

@@ -16,6 +16,7 @@ import { navFor } from "@/lib/shell/nav";
 import { startOpenLabel } from "@/lib/shell/start";
 import "@/components/deintag/entry.css";
 import "./haus.css";
+import "../handy-welle5.css";
 
 export const dynamic = "force-dynamic";
 

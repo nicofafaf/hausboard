@@ -1,0 +1,455 @@
+{
+  "round": 35,
+  "base": "http://127.0.0.1:3012",
+  "scanned": {
+    "files": 86,
+    "forbidden": [],
+    "oldBlueNeon": [],
+    "backlogBlueNeon": [
+      {
+        "file": "app/design/tokens.css",
+        "rgb": "rgb(123,191,154)"
+      },
+      {
+        "file": "app/familieparty.css",
+        "rgb": "rgb(27,42,91)"
+      },
+      {
+        "file": "app/familieparty.css",
+        "rgb": "rgb(77,106,120)"
+      },
+      {
+        "file": "app/familieparty.css",
+        "rgb": "rgb(27,42,91)"
+      },
+      {
+        "file": "app/familieparty.css",
+        "rgb": "rgb(77,106,120)"
+      },
+      {
+        "file": "app/familieparty.css",
+        "rgb": "rgb(98,184,216)"
+      },
+      {
+        "file": "app/globals.css",
+        "rgb": "rgb(123,191,154)"
+      },
+      {
+        "file": "app/globals.css",
+        "rgb": "rgb(123,191,154)"
+      },
+      {
+        "file": "app/globals.css",
+        "rgb": "rgb(123,191,154)"
+      },
+      {
+        "file": "app/globals.css",
+        "rgb": "rgb(123,191,154)"
+      },
+      {
+        "file": "app/globals.css",
+        "rgb": "rgb(123,191,154)"
+      },
+      {
+        "file": "app/mein-verlauf/mein-verlauf.css",
+        "rgb": "rgb(123,191,154)"
+      },
+      {
+        "file": "app/mein-verlauf/mein-verlauf.css",
+        "rgb": "rgb(143,168,200)"
+      },
+      {
+        "file": "app/spiele/welt/welt.css",
+        "rgb": "rgb(27,17,64)"
+      },
+      {
+        "file": "app/spiele/welt/welt.css",
+        "rgb": "rgb(27,17,64)"
+      },
+      {
+        "file": "app/spiele/welt/welt.css",
+        "rgb": "rgb(27,17,64)"
+      },
+      {
+        "file": "app/spiele/welt/welt.css",
+        "rgb": "rgb(27,17,64)"
+      },
+      {
+        "file": "app/spiele/welt/welt.css",
+        "rgb": "rgb(27,17,64)"
+      },
+      {
+        "file": "app/spiele/welt/welt.css",
+        "rgb": "rgb(27,17,64)"
+      },
+      {
+        "file": "app/spiele/welt/welt.css",
+        "rgb": "rgb(27,17,64)"
+      },
+      {
+        "file": "app/spiele/welt/welt.css",
+        "rgb": "rgb(27,17,64)"
+      },
+      {
+        "file": "components/familieparty/schleuse/SchleusePad.module.css",
+        "rgb": "rgb(143,227,214)"
+      },
+      {
+        "file": "components/familieparty/schleuse/SchleusePad.module.css",
+        "rgb": "rgb(143,227,214)"
+      },
+      {
+        "file": "components/familieparty/schleuse/SchleuseStage.module.css",
+        "rgb": "rgb(143,227,214)"
+      },
+      {
+        "file": "components/familieparty/schleuse/SchleuseStage.module.css",
+        "rgb": "rgb(120,220,208)"
+      },
+      {
+        "file": "components/familieparty/schleuse/SchleuseStage.module.css",
+        "rgb": "rgb(143,227,214)"
+      },
+      {
+        "file": "components/familieparty/schleuse/SchleuseStage.module.css",
+        "rgb": "rgb(143,227,214)"
+      },
+      {
+        "file": "components/familieparty/schleuse/SchleuseStage.module.css",
+        "rgb": "rgb(143,227,214)"
+      },
+      {
+        "file": "components/familieparty/schleuse/SchleuseStage.module.css",
+        "rgb": "rgb(143,227,214)"
+      },
+      {
+        "file": "components/familieparty/schleuse/SchleuseStage.module.css",
+        "rgb": "rgb(143,227,214)"
+      },
+      {
+        "file": "components/familieparty/schleuse/SchleuseStage.module.css",
+        "rgb": "rgb(143,227,214)"
+      },
+      {
+        "file": "components/familieparty/stage/FamiliePartyStage.module.css",
+        "rgb": "rgb(28,70,77)"
+      },
+      {
+        "file": "components/settings/passkeySettings.css",
+        "rgb": "rgb(123,191,154)"
+      },
+      {
+        "file": "components/settings/passkeySettings.css",
+        "rgb": "rgb(123,191,154)"
+      },
+      {
+        "file": "components/ui/hb/hb.css",
+        "rgb": "rgb(123,191,154)"
+      },
+      {
+        "file": "components/ui/hb/hb.css",
+        "rgb": "rgb(123,191,154)"
+      }
+    ],
+    "paletteViolations": []
+  },
+  "parsed": {
+    "files": 86,
+    "stats": {
+      "has": 0,
+      "mix": 0,
+      "oklch": 0,
+      "container": 0
+    }
+  },
+  "pages": [
+    {
+      "key": "start",
+      "title": "HausBoard",
+      "path": "/",
+      "bodyClasses": "__variable_7c7bf3 __variable_727f1d r-start",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "docWidth": 390,
+      "scrollX": false,
+      "scrollY": false,
+      "minText": {
+        "t": "Do",
+        "px": 16,
+        "cls": "home__date"
+      },
+      "below16": [],
+      "targetCount": 10,
+      "minTarget": {
+        "t": "TV-Fernbedienung öffnen",
+        "w": 89,
+        "h": 48,
+        "cls": "home__tvopen"
+      },
+      "below44": [],
+      "below44Count": 0,
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "headerCount": 1,
+      "start": {
+        "hasHouse": true,
+        "stageReady": "true",
+        "hasCanvas": true,
+        "hasFallback": false,
+        "sceneOk": true,
+        "figureCount": 3,
+        "figureNames": [
+          "Nico",
+          "Selina",
+          "Lukas"
+        ],
+        "rows": 2,
+        "rowTexts": [
+          "HEUTE Große Küchenreinigung · Küche · heute",
+          "OFFEN 29 offen · 81 Punkte offen"
+        ],
+        "oldBlocks": 0
+      },
+      "status": 200,
+      "ok": true,
+      "reasons": []
+    },
+    {
+      "key": "tag",
+      "title": "Dein Tag · HausBoard",
+      "path": "/tag",
+      "bodyClasses": "__variable_7c7bf3 __variable_727f1d r-tag r-stage",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "docWidth": 390,
+      "scrollX": false,
+      "scrollY": true,
+      "minText": {
+        "t": "Donnerstag",
+        "px": 16,
+        "cls": "tagpage__date"
+      },
+      "below16": [],
+      "targetCount": 7,
+      "minTarget": {
+        "t": "Zur Startseite",
+        "w": 48,
+        "h": 48,
+        "cls": "tagpage__back hb-iconbtn"
+      },
+      "below44": [],
+      "below44Count": 0,
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "headerCount": 1,
+      "status": 200,
+      "ok": true,
+      "reasons": []
+    },
+    {
+      "key": "haus",
+      "title": "Haus · HausBoard",
+      "path": "/haus",
+      "bodyClasses": "__variable_7c7bf3 __variable_727f1d r-hausd r-stage",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "docWidth": 390,
+      "scrollX": false,
+      "scrollY": false,
+      "minText": {
+        "t": "29 offen · 81 Punkte offen",
+        "px": 16,
+        "cls": "stage__day"
+      },
+      "below16": [],
+      "targetCount": 18,
+      "minTarget": {
+        "t": "Dein Tag",
+        "w": 148,
+        "h": 48,
+        "cls": "hb-btn hb-btn--secondary haus__taglink"
+      },
+      "below44": [],
+      "below44Count": 0,
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "headerCount": 1,
+      "status": 200,
+      "ok": true,
+      "reasons": []
+    },
+    {
+      "key": "essen",
+      "title": "Essen · HausBoard",
+      "path": "/essen",
+      "bodyClasses": "__variable_7c7bf3 __variable_727f1d r-eh r-essen r-stage",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "docWidth": 390,
+      "scrollX": false,
+      "scrollY": false,
+      "minText": {
+        "t": "Zurück",
+        "px": 16,
+        "cls": "hb-btn hb-btn--secondary ess__backbtn"
+      },
+      "below16": [],
+      "targetCount": 13,
+      "minTarget": {
+        "t": "Zurück",
+        "w": 101,
+        "h": 48,
+        "cls": "hb-btn hb-btn--secondary ess__backbtn"
+      },
+      "below44": [],
+      "below44Count": 0,
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "headerCount": 1,
+      "status": 200,
+      "ok": true,
+      "reasons": []
+    },
+    {
+      "key": "spiele",
+      "title": "Spiele · HausBoard",
+      "path": "/bereich/spiele",
+      "bodyClasses": "__variable_7c7bf3 __variable_727f1d r-areapage r-stage r-spiele",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "docWidth": 390,
+      "scrollX": false,
+      "scrollY": false,
+      "minText": {
+        "t": "HausBoard",
+        "px": 16,
+        "cls": "stage__brand"
+      },
+      "below16": [],
+      "targetCount": 16,
+      "minTarget": {
+        "t": "Code eingeben",
+        "w": 236,
+        "h": 48,
+        "cls": ""
+      },
+      "below44": [],
+      "below44Count": 0,
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "headerCount": 1,
+      "status": 200,
+      "ok": true,
+      "reasons": []
+    },
+    {
+      "key": "mehr",
+      "title": "Mehr · HausBoard",
+      "path": "/mehr",
+      "bodyClasses": "__variable_7c7bf3 __variable_727f1d r-stage r-mehr",
+      "bodyBg": "rgb(11, 13, 16)",
+      "bgDark": true,
+      "docWidth": 390,
+      "scrollX": false,
+      "scrollY": false,
+      "minText": {
+        "t": "Nico",
+        "px": 16,
+        "cls": "stage__day"
+      },
+      "below16": [],
+      "targetCount": 11,
+      "minTarget": {
+        "t": "‹ Zurück",
+        "w": 101,
+        "h": 48,
+        "cls": "detail__back"
+      },
+      "below44": [],
+      "below44Count": 0,
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "headerCount": 1,
+      "status": 200,
+      "ok": true,
+      "reasons": []
+    }
+  ],
+  "reducedMotion": {
+    "prefersReduced": true,
+    "figureAnim": {
+      "animationName": "none",
+      "transitionDuration": "1e-06s"
+    },
+    "artAnim": {
+      "animationName": "none",
+      "transitionDuration": "1e-06s"
+    },
+    "rowAnim": {
+      "animationName": "none",
+      "transitionDuration": "1e-06s"
+    },
+    "ok": true
+  },
+  "failures": [],
+  "summary": {
+    "routes": 6,
+    "pagesOk": 6,
+    "failed": 0,
+    "cssFiles": 86,
+    "forbidden": 0,
+    "oldBlueNeon": 0,
+    "backlogBlueNeon": 36,
+    "paletteViolations": 0,
+    "parser": {
+      "has": 0,
+      "mix": 0,
+      "oklch": 0,
+      "container": 0
+    },
+    "minTextPx": 16,
+    "minTargetPx": 48,
+    "overlaps": 0,
+    "clipped": 0,
+    "outside": 0,
+    "badBackgrounds": 0,
+    "start": {
+      "hasHouse": true,
+      "stageReady": "true",
+      "hasCanvas": true,
+      "hasFallback": false,
+      "sceneOk": true,
+      "figureCount": 3,
+      "figureNames": [
+        "Nico",
+        "Selina",
+        "Lukas"
+      ],
+      "rows": 2,
+      "rowTexts": [
+        "HEUTE Große Küchenreinigung · Küche · heute",
+        "OFFEN 29 offen · 81 Punkte offen"
+      ],
+      "oldBlocks": 0
+    },
+    "reducedMotion": true
+  }
+}

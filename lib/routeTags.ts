@@ -40,6 +40,9 @@ export function applyRouteTags(path: string): void {
     "r-areapage",
     "r-stage",
     "r-tvr",
+    "r-start",
+    "r-mehr",
+    "r-spiele",
   ];
   for (const c of all) {
     body.classList.remove(c);
@@ -78,4 +81,7 @@ export function applyRouteTags(path: string): void {
   if (p.indexOf("/bereich/spiele") === 0 || p === "/gast-info") add("r-areapage");
   if (p !== "/" && p !== "/fernbedienung" && p !== "/willkommen" && p.indexOf("/tv") !== 0) add("r-stage");
   if (p === "/fernbedienung") add("r-tvr");
+  if (p === "/") add("r-start");
+  if (p === "/mehr") add("r-mehr");
+  if (p === "/bereich/spiele") add("r-spiele");
 }

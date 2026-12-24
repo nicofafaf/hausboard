@@ -6,24 +6,28 @@ import DesktopRail from "@/components/shell/DesktopRail";
 import TvLiveBanner from "@/components/tv/TvLiveBanner";
 import GuestHome from "@/components/guest/GuestHome";
 import Welcome from "@/components/ui/Welcome";
+import StartHouse from "@/components/start/StartHouse";
+import { canSeeTasks } from "@/lib/access";
 import { getViewer } from "@/lib/auth";
 import { loginMessageForError } from "@/lib/login/messages";
 import { todayKey, weekdayShort } from "@/lib/date";
 import { navFor, primaryNav } from "@/lib/shell/nav";
 import { loadStartData } from "@/lib/shell/start-data";
-import { buildStartBlocks } from "@/lib/shell/startBlocks";
 import { startFigures, startHero, startOpenLabel } from "@/lib/shell/start";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildWahrheit } from "@/lib/haushalt/wahrheit";
 import { residents } from "@/lib/haushalt/residents";
+import { buildHaus3dView } from "@/lib/haus3d/model";
 import "@/components/deintag/entry.css";
+import "./handy-welle5.css";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Startbild „Heute“: drei klare Blöcke – Heute, Haus, Familie. Jeder Block
- * hat genau eine Zustandszeile und genau eine Aktion. Heute steht vorn und
- * trägt das Licht; der wichtigste Punkt ist in zwei Sekunden lesbar.
+ * Start „Zu Hause“: das Haus als erster Moment. Dieselbe 3D-Szene wie am TV,
+ * sparsam geladen (eine Ebene, ohne Labels), die Familie als kleine Figuren
+ * am Haus. Darunter genau zwei ruhige Zeilen: was heute ansteht und was offen
+ * ist. Keine Kartenreihe, kein leerer Platz.
  */
 export default async function TodayStartPage({
   searchParams,
@@ -43,6 +47,7 @@ export default async function TodayStartPage({
   const { input, snapshot } = await loadStartData(viewer);
   const hero = startHero(input);
   const items = navFor(viewer.role);
+  const canWork = canSeeTasks(viewer);
 
   const tasks = buildTaskViews(snapshot);
   const people = residents(snapshot.people);
@@ -59,24 +64,35 @@ export default async function TodayStartPage({
     tasks,
     dayKey,
   });
-  const topName =
-    wahrheit.people.find((person) => person.personId === wahrheit.topId)?.name ?? null;
-  const blocks = buildStartBlocks({
-    hero,
-    openLabel: startOpenLabel(figures),
-    weekPoints: figures.weekPoints,
-    topName,
+  const openLabel = startOpenLabel(figures);
+
+  // Dieselbe Szene wie am TV (/tv/haus) und unter /haus/3d; für den Start
+  // reicht das Erdgeschoss, ohne Geräte-Zustände und ohne Beschriftung.
+  const haus3d = buildHaus3dView(snapshot, {
+    viewerId: canWork ? viewer.personId : "",
+    tvOn: false,
   });
+  const groundFloor =
+    haus3d.floors.find((floor) => floor.floor === "1") ?? haus3d.floors[0];
+  const family = wahrheit.people.map((person) => ({
+    id: person.personId,
+    name: person.name.split(/\s+/)[0] || person.name,
+    points: person.points,
+    lead: person.personId === wahrheit.topId,
+  }));
 
   return (
     <AreaSwipe areas={primaryNav(items).map(({ href, label }) => ({ href, label }))}>
-      <main className="home" data-anim="tv">
+      <main className="home start" data-anim="tv">
         <DesktopRail items={items} />
 
-        <header className="home__head">
-          <p className="home__date">
-            {weekdayShort(dayKey)}, {dayKey.slice(8, 10)}.{dayKey.slice(5, 7)}.{dayKey.slice(0, 4)}
-          </p>
+        <header className="home__head start__head">
+          <div className="start__headleft">
+            <p className="home__date">
+              {weekdayShort(dayKey)}, {dayKey.slice(8, 10)}.{dayKey.slice(5, 7)}.{dayKey.slice(0, 4)}
+            </p>
+            <h1 className="start__title">Zu Hause</h1>
+          </div>
           <Link className="home__tvopen" href="/fernbedienung" aria-label="TV-Fernbedienung öffnen">
             <svg
               width="20"
@@ -98,19 +114,35 @@ export default async function TodayStartPage({
 
         <TvLiveBanner autoOpen />
 
-        <section className="homeblocks" aria-label="Heute, Haus, Familie">
-          {blocks.map((block) => (
-            <article key={block.id} className={`homeblock homeblock--${block.id}`}>
-              <h2 className="homeblock__title">{block.title}</h2>
-              <p className="homeblock__state">{block.state}</p>
-              <Link className="homeblock__action" href={block.href}>
-                <span>{block.actionLabel}</span>
-                <span className="homeblock__arrow" aria-hidden>
-                  ›
-                </span>
-              </Link>
-            </article>
-          ))}
+        {groundFloor ? (
+          <StartHouse floor={groundFloor} figures={family} />
+        ) : (
+          <div className="start__house start__house--empty" aria-label="Haus">
+            <p className="startrow__text">Kein Grundriss vorhanden.</p>
+          </div>
+        )}
+
+        <section className="start__rows" aria-label="Heute und offen">
+          <Link className="startrow" href="/tag">
+            <span className="startrow__k">Heute</span>
+            <span className="startrow__text">
+              {hero.title} · {hero.hint}
+            </span>
+            <span className="startrow__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                <path d="m9 5 7 7-7 7" />
+              </svg>
+            </span>
+          </Link>
+          <Link className="startrow" href="/haus">
+            <span className="startrow__k">Offen</span>
+            <span className="startrow__text">{openLabel}</span>
+            <span className="startrow__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+                <path d="m9 5 7 7-7 7" />
+              </svg>
+            </span>
+          </Link>
         </section>
 
         <BottomNav items={items} activeHref="/" />

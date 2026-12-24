@@ -15,6 +15,7 @@ import { drawAssigneeMap } from "@/lib/zug/view";
 import { readWeekDrawState } from "@/lib/zug/server";
 import { effectiveSound } from "@/lib/sound/tones";
 import "./tag.css";
+import "../handy-welle5.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Dein Tag · HausBoard" };

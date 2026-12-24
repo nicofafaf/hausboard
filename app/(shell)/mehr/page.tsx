@@ -7,6 +7,7 @@ import { logoutAction } from "@/lib/authActions";
 import { mehrLinks } from "@/lib/shell/mehr";
 import { navFor } from "@/lib/shell/nav";
 import "./mehr.css";
+import "../../handy-welle5.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mehr · HausBoard" };
@@ -26,11 +27,7 @@ export default async function MehrPage() {
       back={{ href: "/" }}
     >
       <div className="mehr">
-        <section className="mehr__col" aria-labelledby="mehr-links-title">
-          <p className="mehr__kicker">Wege</p>
-          <h1 className="mehr__title" id="mehr-links-title">
-            <Icon name="grid" size={26} /> Mehr
-          </h1>
+        <section className="mehr__col" aria-label="Wege">
           <ul className="mehr__list">
             {links.map((link) => (
               <li key={link.href}>

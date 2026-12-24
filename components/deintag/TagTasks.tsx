@@ -114,7 +114,7 @@ export default function TagTasks({
         ) : (
           <span className="tagtasks__hint">
             {displayed.length > 0
-              ? "Zeile wählen, dann unten rechts „Erledigt“."
+              ? "Zeile wählen, dann „Erledigt“ tippen."
               : doneCount > 0
                 ? "Heute ist alles erledigt."
                 : "Heute nichts offen."}
@@ -174,7 +174,7 @@ export default function TagTasks({
           </SekundaerKnopf>
           {expanded ? (
             <p className="tagpage__morehint">
-              Tippe eine Zeile an, um sie unten rechts abzuhaken.
+              Tippe eine Zeile an, dann „Erledigt“.
             </p>
           ) : null}
         </div>
