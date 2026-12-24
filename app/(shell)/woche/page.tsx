@@ -22,6 +22,7 @@ import {
 } from "@/lib/repo";
 import { getWeekPack } from "@/lib/wochenpack/store";
 import "../../wochenpack.css";
+import "./woche.css";
 import { wastePickupsBetween } from "@/lib/haushalt/waste";
 import { ensureWasteTerms } from "@/lib/haushalt/wasteSync";
 import { requireHouseholdPage } from "@/lib/auth";
@@ -104,11 +105,17 @@ export default async function WeekPage({
         {noWeekPoints ? (
           <p className="weekwin__meta">Diese Woche ist noch nichts erledigt. Erledige eine Aufgabe, dann erscheinen hier Punkte.</p>
         ) : (
-          <p className="weekwin__meta">
-            {ranking.winners[0]?.points ?? 0} Punkte · {ranking.winners[0]?.done ?? 0} erledigt
-            {ranking.tie ? " · Gleichstand" : ""}
-          </p>
+          <div className="weekwin__meta weekwin__stats">
+            <Zahlenanzeige value={ranking.winners[0]?.points ?? 0} unit="Punkte" size="mobile" className="weekwin__zahl" />
+            <span>{ranking.winners[0]?.done ?? 0} erledigt{ranking.tie ? " · Gleichstand" : ""}</span>
+          </div>
         )}
+        <Fortschritt
+          value={view.totalDone}
+          max={Math.max(1, view.totalDone + view.totalOpen)}
+          label={`Wochenfortschritt: ${view.totalDone} von ${view.totalDone + view.totalOpen} Aufgaben erledigt`}
+          className="weekwin__progress"
+        />
         <p className="weekwin__rotation">
           Diese Woche dran: {rotation.assignee?.name ?? "niemand"}
           {rotation.assignee && rotation.nominal && rotation.assignee.id !== rotation.nominal.id
@@ -155,7 +162,7 @@ export default async function WeekPage({
         />
       ) : null}
 
-      <Karte as="section" className="weekplan" aria-labelledby="weekplan-title">
+      <section className="weekplan" aria-labelledby="weekplan-title">
         <header className="weekplan__head">
           <h2 className="weekplan__title" id="weekplan-title"><Icon name="calendar" size={22} /> Wochenplan</h2>
           <span className="weekplan__meta">
@@ -163,7 +170,7 @@ export default async function WeekPage({
           </span>
         </header>
         {view.groups.map((group) => (
-          <section key={group.key} className="weekplan__group">
+          <Karte as="section" key={group.key} className="weekplan__group">
             <header className="weekplan__grouphead">
               <h3>{group.label}</h3>
               <span>
@@ -192,9 +199,9 @@ export default async function WeekPage({
                 ))}
               </ul>
             )}
-          </section>
+          </Karte>
         ))}
-      </Karte>
+      </section>
 
       {mealPack?.lockedAt ? (
         <WeekMeals pack={mealPack} />

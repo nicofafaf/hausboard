@@ -446,3 +446,16 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 | `tsc` / `build` / `npm test` | 0 / 0 / 257 Dateien, 1760 Tests grün | `tmp/r38-tsc.log`, `tmp/build-r38.log`, `tmp/r38-test.log` |
 
 **Offen:** Prüfung am echten Sony und echten Handy (kein Gerät/SSH); Gesamt-JS inklusive 3D unter 300 KB (Teil 2); Altfarben in `shell.css`, `packs.css`, `wo-liegt-was.css`; Sprachregel für Spiele-/Welt-Texte in Teil 2.
+
+## Runde 39 – /woche repariert und gestaltet
+
+**Ursache:** `.stage--detail .weekplan__row` war ein 3-Spalten-Grid (`28px minmax(0,1fr) 20px`) für alte direkte Kinder. Mit `Aufgabenzeile` (`hb-taskrow`) als einzigem Kind lag die ganze Zeile in der 28-px-Spalte; der Titel wurde 0 px breit und brach Buchstabe für Buchstabe um (bis 608 px hoch). `overflow-wrap: anywhere` verstärkte das.
+
+**Lösung:** `.weekplan__row` ist nur noch Link-Rahmen (`display: block`); `hb-taskrow__title` bricht nur an Wortgrenzen (`overflow-wrap: break-word`, `word-break: normal`). Neue `app/(shell)/woche/woche.css` in Palettenfarben; Wochenplan je Person als `Karte`, Aufgaben als `Aufgabenzeile`, Kopf mit `Zahlenanzeige` und `Fortschritt`, Essen als `Karte`. `deviceRotation.css`, `zug-panel.css`, `woche-tv.css` auf Palette und 16 px Mindesttext gezogen.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-39-check.mjs` | 0 Fehler: 0 Einzelzeichen-Zeilen, 0 Überläufe, min. Text 16 px, min. Ziel 48 px, Kontrast 0 Verstöße, 0 Altfarben (390×844, 360×800, 1280×800) | `screenshots/runde-39/messung.json` |
+| Screenshots | `woche-390x844.png`, `woche-1280x800.png` | `screenshots/runde-39/` |
+
+**Offen:** Prüfung am echten Handy und TV; Altfarben außerhalb der `/woche`-Dateien.

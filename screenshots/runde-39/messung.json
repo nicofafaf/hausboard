@@ -1,0 +1,310 @@
+{
+  "rune": 39,
+  "zeit": "2026-12-24T02:05:16.368Z",
+  "base": "http://127.0.0.1:3012",
+  "cases": [
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-wtv r-stage",
+      "route": "/woche",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "lineSamples": [
+        {
+          "cls": "hb-taskrow__title",
+          "text": "Flur: aufräumen, Staubsaugen, Bodenwisch",
+          "lines": 2,
+          "lineWidths": [
+            27,
+            12
+          ]
+        },
+        {
+          "cls": "hb-taskrow__title",
+          "text": "Staubsaugen, Staubwischen, Bodenwischen,",
+          "lines": 3,
+          "lineWidths": [
+            25,
+            24,
+            19
+          ]
+        },
+        {
+          "cls": "hb-taskrow__title",
+          "text": "Bett machen, lüften, Ordnung halten, Mül",
+          "lines": 2,
+          "lineWidths": [
+            25,
+            20
+          ]
+        },
+        {
+          "cls": "hb-taskrow__title",
+          "text": "Lüften, aufräumen, Waschbecken kurz ausw",
+          "lines": 3,
+          "lineWidths": [
+            17,
+            15,
+            25
+          ]
+        },
+        {
+          "cls": "hb-taskrow__title",
+          "text": "Flur: aufräumen, Staubsaugen, Bodenwisch",
+          "lines": 2,
+          "lineWidths": [
+            27,
+            12
+          ]
+        },
+        {
+          "cls": "hb-taskrow__title",
+          "text": "Staubsaugen, Staubwischen, Bodenwischen,",
+          "lines": 3,
+          "lineWidths": [
+            25,
+            24,
+            19
+          ]
+        }
+      ],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 214,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 62,
+        "minW": 65,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 214,
+        "failures": [],
+        "minNormal": 5.96,
+        "minLarge": 15.69
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "status": 200
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-wtv r-stage",
+      "route": "/woche",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "lineSamples": [
+        {
+          "cls": "hb-taskrow__title",
+          "text": "Flur: aufräumen, Staubsaugen, Bodenwisch",
+          "lines": 2,
+          "lineWidths": [
+            15,
+            24
+          ]
+        },
+        {
+          "cls": "hb-taskrow__title",
+          "text": "Staubsaugen, Staubwischen, Bodenwischen,",
+          "lines": 3,
+          "lineWidths": [
+            25,
+            24,
+            19
+          ]
+        },
+        {
+          "cls": "hb-taskrow__title",
+          "text": "Bett machen, lüften, Ordnung halten, Mül",
+          "lines": 2,
+          "lineWidths": [
+            25,
+            20
+          ]
+        },
+        {
+          "cls": "hb-taskrow__title",
+          "text": "Lüften, aufräumen, Waschbecken kurz ausw",
+          "lines": 3,
+          "lineWidths": [
+            17,
+            15,
+            25
+          ]
+        },
+        {
+          "cls": "hb-taskrow__title",
+          "text": "Flur: aufräumen, Staubsaugen, Bodenwisch",
+          "lines": 2,
+          "lineWidths": [
+            15,
+            24
+          ]
+        },
+        {
+          "cls": "hb-taskrow__title",
+          "text": "Staubsaugen, Staubwischen, Bodenwischen,",
+          "lines": 3,
+          "lineWidths": [
+            25,
+            24,
+            19
+          ]
+        }
+      ],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 214,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 62,
+        "minW": 60,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 214,
+        "failures": [],
+        "minNormal": 5.96,
+        "minLarge": 15.69
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "status": 200
+    },
+    {
+      "viewport": "1280x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-wtv r-stage",
+      "route": "/woche",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "lineSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 27,
+        "minPx": 28,
+        "small": []
+      },
+      "targets": {
+        "count": 7,
+        "minW": 56,
+        "minH": 56,
+        "small": []
+      },
+      "contrast": {
+        "checked": 27,
+        "failures": [],
+        "minNormal": null,
+        "minLarge": 5.59
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "status": 200
+    }
+  ],
+  "cssScan": [
+    {
+      "file": "app/(shell)/woche/woche.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "components/haushalt/deviceRotation.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "components/zug/zug-panel.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "components/week/woche-tv.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    }
+  ],
+  "summary": {
+    "status": 200,
+    "einzeichenZeilen": 0,
+    "ueberlaeufe": 0,
+    "kleinsterText": 16,
+    "kleinstesZielH": 48,
+    "kleinstesZielW": 56,
+    "kontrastVerstoesse": 0,
+    "kontrastNormalMin": 5.96,
+    "altfarben": 0,
+    "altfarbenCss": 0,
+    "altNeonBlau": 0,
+    "parserReste": {
+      "has": 0,
+      "colorMix": 0,
+      "oklch": 0,
+      "container": 0
+    },
+    "screenshots": [
+      "woche-390x844.png",
+      "woche-1280x800.png"
+    ],
+    "failures": 0
+  },
+  "failures": []
+}

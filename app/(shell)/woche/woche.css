@@ -1,0 +1,737 @@
+/*
+ * Runde 39: /woche am Handy auf der neuen Basis.
+ * Palette: #0b0d10, #c9a227, #f2efe9, #9aa3ad (auch als rgba).
+ * Text >= 16 px, Ziele >= 44 px, Umbruch an Wortgrenzen, kein Neon, kein Blau.
+ * Kein :has(), kein color-mix(), kein oklch(), kein @container.
+ */
+
+.r-wtv .stage--detail .weekwin {
+  gap: 10px;
+}
+
+.r-wtv .weekwin__name {
+  margin: 0;
+  color: #f2efe9;
+  background: none;
+  -webkit-text-fill-color: #f2efe9;
+  animation: none;
+  font-size: clamp(34px, 9vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+.r-wtv .weekwin__meta {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.r-wtv .weekwin__rotation {
+  margin: 0;
+  color: #f2efe9;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.r-wtv .weekwin__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+}
+
+.r-wtv .weekwin__zahl .hb-number__value {
+  color: #f2efe9;
+  font-size: 28px;
+}
+
+.r-wtv .weekwin__zahl .hb-number__unit {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.r-wtv .weekwin__progress .hb-progress__head {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.r-wtv .weekwin__progress .hb-progress__value {
+  color: #f2efe9;
+  font-size: 16px;
+}
+
+.r-wtv .weekwin__progress .hb-progress__track {
+  background: rgba(242, 239, 233, 0.14);
+}
+
+.r-wtv .weekwin__progress .hb-progress__fill {
+  background: #c9a227;
+}
+
+/* Rangliste: Platz, Name, Punkte. Keine Spalte darf den Namen zerquetschen. */
+.r-wtv .weekrank {
+  display: grid;
+  gap: 0;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.r-wtv .weekrank__row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "place name points"
+    "place meta meta";
+  align-items: baseline;
+  column-gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(242, 239, 233, 0.12);
+  min-width: 0;
+}
+
+.r-wtv .weekrank__place {
+  grid-area: place;
+  color: #9aa3ad;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.r-wtv .weekrank__row.is-leading .weekrank__place {
+  color: #c9a227;
+}
+
+.r-wtv .weekrank__name {
+  grid-area: name;
+  min-width: 0;
+  color: #f2efe9;
+  font-family: var(--font-head);
+  font-size: 20px;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+.r-wtv .weekrank__points {
+  grid-area: points;
+  min-width: 0;
+  color: #f2efe9;
+  white-space: nowrap;
+}
+
+.r-wtv .weekrank__points .hb-number__line {
+  gap: 6px;
+}
+
+.r-wtv .weekrank__points .hb-number__value {
+  color: #f2efe9;
+  font-size: 24px;
+}
+
+.r-wtv .weekrank__points .hb-number__unit {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.r-wtv .weekrank__meta {
+  grid-area: meta;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+/* Wochenplan: äußeres Raster, je Person eine gemeinsame hb-Karte. */
+.r-wtv .stage--detail .weekplan {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.r-wtv .stage--detail .weekplan__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.r-wtv .stage--detail .weekplan__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #f2efe9;
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.r-wtv .stage--detail .weekplan__meta {
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.r-wtv .stage--detail .weekplan__group {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid rgba(242, 239, 233, 0.1);
+  border-radius: 18px;
+  background: rgba(242, 239, 233, 0.03);
+  box-shadow: none;
+}
+
+.r-wtv .stage--detail .weekplan__grouphead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(242, 239, 233, 0.1);
+  min-width: 0;
+}
+
+.r-wtv .stage--detail .weekplan__grouphead h3 {
+  margin: 0;
+  color: #f2efe9;
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.r-wtv .stage--detail .weekplan__grouphead span {
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.r-wtv .stage--detail .weekplan__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.r-wtv .stage--detail .weekplan__list > li {
+  min-width: 0;
+}
+
+/*
+ * Ursache Runde 39: .weekplan__row war ein 3-Spalten-Grid (28px | 1fr | 20px)
+ * für alte direkte Kinder. Seit Aufgabenzeile (hb-taskrow) dort als einziges
+ * Kind steckt, lag die ganze Zeile in der 28-px-Spalte und der Titel brach
+ * Buchstabe für Buchstabe um. Der Link ist jetzt nur noch der Rahmen.
+ */
+.r-wtv .stage--detail .weekplan__row {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+}
+
+.r-wtv .stage--detail .weekplan__row .hb-taskrow {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 12px;
+  border: 1px solid rgba(242, 239, 233, 0.12);
+  border-radius: 14px;
+  background: rgba(242, 239, 233, 0.04);
+  box-shadow: none;
+  gap: 12px;
+}
+
+.r-wtv .stage--detail .weekplan__row:hover .hb-taskrow,
+.r-wtv .stage--detail .weekplan__row:active .hb-taskrow {
+  border-color: rgba(201, 162, 39, 0.55);
+}
+
+.r-wtv .stage--detail .weekplan__row:focus-visible {
+  outline: 3px solid #c9a227;
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+
+.r-wtv .stage--detail .weekplan__row .hb-taskrow__title {
+  min-width: 0;
+  color: #f2efe9;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+.r-wtv .stage--detail .weekplan__row .hb-taskrow__meta,
+.r-wtv .stage--detail .weekplan__row .hb-taskrow__status,
+.r-wtv .stage--detail .weekplan__row .hb-taskrow__points {
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.r-wtv .stage--detail .weekplan__row .hb-taskrow__meta {
+  color: #9aa3ad;
+}
+
+.r-wtv .stage--detail .weekplan__row .hb-taskrow__points,
+.r-wtv .stage--detail .weekplan__row .hb-taskrow__action {
+  color: #c9a227;
+}
+
+.r-wtv .stage--detail .weekplan__row .hb-taskrow__mark {
+  width: 32px;
+  height: 32px;
+  border-color: rgba(242, 239, 233, 0.2);
+  background: rgba(11, 13, 16, 0.6);
+  color: #9aa3ad;
+}
+
+.r-wtv .stage--detail .weekplan__row .hb-taskrow--erledigt .hb-taskrow__title {
+  color: #9aa3ad;
+}
+
+.r-wtv .stage--detail .weekplan__more {
+  display: flex;
+  justify-content: flex-start;
+  margin: 0;
+  padding-bottom: 12px;
+}
+
+/* Essen, Müll, Last und Rückblick: gleiche Karten, gleiche Farben, 16 px. */
+.r-wtv .wmeals .panel__title,
+.r-wtv .waste-weekbar .panel__title,
+.r-wtv .load .panel__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #f2efe9;
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.r-wtv .review__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.r-wtv .review__label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.r-wtv .review__message {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.r-wtv .wmeals__row {
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(242, 239, 233, 0.1);
+}
+
+.r-wtv .wmeals__day {
+  color: #c9a227;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.r-wtv .wmeals__name {
+  display: block;
+  overflow: visible;
+  color: #f2efe9;
+  font-size: 16px;
+  line-height: 1.35;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  -webkit-line-clamp: unset;
+}
+
+.r-wtv .wmeals__time {
+  color: #9aa3ad;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.r-wtv .waste-weekbar__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.r-wtv .waste-weekbar__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 44px;
+  padding: 6px 0;
+  border-top: 1px solid rgba(242, 239, 233, 0.1);
+  color: #f2efe9;
+  font-size: 16px;
+}
+
+.r-wtv .waste-weekbar__day {
+  min-width: 64px;
+  color: #9aa3ad;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.r-wtv .waste-weekbar__note {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.r-wtv .waste-badge {
+  padding: 4px 10px;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 999px;
+  color: #c9a227;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.r-wtv .load__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.r-wtv .load__row {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.r-wtv .load__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  color: #f2efe9;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.r-wtv .load__meta {
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.r-wtv .load .hb-progress__head {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.r-wtv .load .hb-progress__value {
+  color: #f2efe9;
+  font-size: 16px;
+}
+
+.r-wtv .load .hb-progress__track {
+  background: rgba(242, 239, 233, 0.14);
+}
+
+.r-wtv .load .hb-progress__fill {
+  background: #c9a227;
+}
+
+/* Rückblick und Wochenkarten: keine abgeschnittenen Namen, keine Fremdfarben. */
+.r-wtv .wreview {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.r-wtv .wreview__people {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.r-wtv .wreview__person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: baseline;
+  color: #f2efe9;
+  font-size: 16px;
+}
+
+.r-wtv .wreview__name {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.r-wtv .wreview__points {
+  color: #f2efe9;
+  font-family: var(--font-head);
+  font-size: 20px;
+}
+
+.r-wtv .wreview__done {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.r-wtv .wreview__meta {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.r-wtv .wreview__oldest {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.r-wtv .wreview__oldest li {
+  display: block;
+  min-width: 0;
+}
+
+.r-wtv .wreview__oldest .hb-taskrow {
+  border-color: rgba(242, 239, 233, 0.12);
+  background: rgba(242, 239, 233, 0.04);
+  box-shadow: none;
+}
+
+.r-wtv .wreview__oldest .hb-taskrow__title {
+  color: #f2efe9;
+  font-size: 16px;
+}
+
+.r-wtv .wreview__oldest .hb-taskrow__meta,
+.r-wtv .wreview__oldest .hb-taskrow__status {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.r-wtv .wreview__toggle {
+  justify-self: start;
+}
+
+.r-wtv .wreview__weeks {
+  display: grid;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(242, 239, 233, 0.12);
+}
+
+.r-wtv .wreview__week {
+  display: grid;
+  gap: 8px;
+}
+
+.r-wtv .wreview__weeklabel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.r-wtv .wreview__barrow {
+  display: grid;
+  grid-template-columns: minmax(56px, 72px) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+
+.r-wtv .wreview__barname {
+  overflow: visible;
+  color: #f2efe9;
+  font-size: 16px;
+  line-height: 1.25;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.r-wtv .wreview__barrow .hb-progress__head {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.r-wtv .wreview__barrow .hb-progress__value {
+  color: #f2efe9;
+  font-size: 16px;
+}
+
+.r-wtv .wreview__barrow .hb-progress__track {
+  background: rgba(242, 239, 233, 0.14);
+}
+
+.r-wtv .wreview__barrow .hb-progress__fill {
+  background: #c9a227;
+}
+
+/* Geräte-Rotation und Wochenzug auf /woche: Palette und Mindesttext. */
+.r-wtv .devrot {
+  min-width: 0;
+  border-color: rgba(242, 239, 233, 0.1);
+  background: rgba(242, 239, 233, 0.03);
+}
+
+.r-wtv .devrot__title {
+  color: #f2efe9;
+  font-size: 20px;
+}
+
+.r-wtv .devrot__meta {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.r-wtv .devrot__duty {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.r-wtv .devrot__item:not(.devrot__item--free) .devrot__duty {
+  color: #c9a227;
+}
+
+.r-wtv .devrot__person {
+  color: #f2efe9;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.r-wtv .zugpanel {
+  min-width: 0;
+  border-color: rgba(201, 162, 39, 0.25);
+  background: rgba(242, 239, 233, 0.03);
+  color: #f2efe9;
+}
+
+.r-wtv .zugpanel__title {
+  color: #f2efe9;
+}
+
+.r-wtv .zugpanel__meta,
+.r-wtv .zugpanel__note,
+.r-wtv .zugpanel__empty,
+.r-wtv .zugpanel__taskmeta {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.r-wtv .zugpanel__points {
+  color: #c9a227;
+  font-size: 18px;
+}
+
+.r-wtv .zugpanel__duty {
+  color: #f2efe9;
+  font-size: 16px;
+}
+
+.r-wtv .zugpanel__duty.is-free {
+  color: #9aa3ad;
+}
+
+.r-wtv .zugpanel__person {
+  background: rgba(201, 162, 39, 0.05);
+  border-color: rgba(201, 162, 39, 0.22);
+}
+
+.r-wtv .zugpanel .hb-taskrow {
+  border-color: rgba(242, 239, 233, 0.12);
+  background: rgba(242, 239, 233, 0.04);
+  box-shadow: none;
+}
+
+.r-wtv .zugpanel .hb-taskrow__title {
+  color: #f2efe9;
+  font-size: 16px;
+}
+
+.r-wtv .zugpanel .hb-taskrow__meta,
+.r-wtv .zugpanel .hb-taskrow__status {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+/* Feine Anpassungen für sehr schmale Geräte (360 px). */
+@media (max-width: 380px) {
+  .r-wtv .stage--detail .weekplan__group {
+    padding: 12px;
+  }
+
+  .r-wtv .stage--detail .weekplan__row .hb-taskrow {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .r-wtv .weekrank__row {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+
+  .r-wtv .weekrank__points .hb-number__value {
+    font-size: 20px;
+  }
+
+  .r-wtv .wmeals__row {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+}

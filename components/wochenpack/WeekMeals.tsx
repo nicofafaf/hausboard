@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Karte } from "@/components/ui/hb";
 import { weekdayShort } from "@/lib/date";
 import type { WeekPackView } from "@/lib/wochenpack/store";
 import { weekDates } from "@/lib/wochenpack/recipes";
@@ -6,7 +7,7 @@ import { weekDates } from "@/lib/wochenpack/recipes";
 export default function WeekMeals({ pack }: { pack: WeekPackView }) {
   const dates = weekDates(pack.startsOn);
   return (
-    <section className="panel wmeals">
+    <Karte as="section" className="wmeals">
       <div className="review__head">
         <h2 className="panel__title">Essen diese Woche</h2>
         <Link className="review__label" href="/woche/pack">
@@ -24,6 +25,6 @@ export default function WeekMeals({ pack }: { pack: WeekPackView }) {
           </li>
         ))}
       </ol>
-    </section>
+    </Karte>
   );
 }

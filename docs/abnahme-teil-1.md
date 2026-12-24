@@ -121,3 +121,27 @@ Summe: **0 Seiten ohne Treffer**, **0 verbotene Altmeldungen** (`Bitte`, `Nochma
 - **Runde 36:** Welle 6, Spiele-/FamilieParty-Flächen, Restfarben; 6/6, 87 CSS-Dateien.
 - **Runde 37:** Welle 7, Sprache, Barrierefreiheit, Tempo; 70 Texte, Kontrast 0 Verstöße, 3D lazy.
 - **Runde 38:** Welle 8, letzte Meldungen, `/tv/spiele`, CSS-Bereinigung, Abnahme Teil 1.
+
+## Runde 39 – /woche repariert und auf die neue Basis gezogen
+
+**Ursache:** `.stage--detail .weekplan__row` in `app/(shell)/shell.css` war noch ein 3-Spalten-Grid (`28px minmax(0, 1fr) 20px`) für die alten direkten Kinder Titel/Meta/Pfeil. Seit die Zeile mit `Aufgabenzeile` (`hb-taskrow`) gebaut wird, ist dieser Baustein das einzige Kind des Links und landet in der 28-px-Spalte. Dadurch wurde der Titel auf 0 px Breite gequetscht und brach Buchstabe für Buchstabe um (Titelhöhe bis 608 px, Breite 0 px). `hb-taskrow__title` nutzte zusätzlich `overflow-wrap: anywhere`.
+
+**Behoben und gebaut:**
+- `.weekplan__row` ist jetzt nur noch der Link-Rahmen (`display: block`, keine feste Spalte, kein Padding); die `hb-taskrow` darin füllt die volle Breite. `hb-taskrow__title` bricht nur an Wortgrenzen (`overflow-wrap: break-word`, `word-break: normal`, `hyphens: none`).
+- Neue Seitenschicht `app/(shell)/woche/woche.css` nur mit den vier Palettenfarben `#0b0d10`, `#c9a227`, `#f2efe9`, `#9aa3ad` (auch als rgba): Rangliste, Wochenplan-Karten, Essen, Müll, Last, Rückblick, Geräte-Rotation, Wochenzug. Kein Neon, kein Blau, kein Glas, keine Emojis, kein `:has()`/`color-mix()`/`oklch()`/`@container`.
+- Wochenplan: äußeres Raster, je Person eine gemeinsame `Karte` (`hb-card`) statt einer großen Sonderfläche; jede Aufgabe eine `Aufgabenzeile` mit 56-px-Ziel und 16-px-Text.
+- Wochenkopf: `Zahlenanzeige` für Punkte und `Fortschritt` für den Wochenfortschritt („x von y Aufgaben erledigt“). Essen diese Woche nutzt ebenfalls die gemeinsame `Karte`.
+- `deviceRotation.css`, `zug-panel.css` und `woche-tv.css` auf die Palette gezogen (`#12161c`/`rgb(16,20,26)` ersetzt), Meta- und Pflichttexte auf mindestens 16 px angehoben; große Namen brechen an Wortgrenzen statt mit Ellipse abgeschnitten zu werden.
+
+**Zahlen aus `scripts/runde-39-check.mjs` (`screenshots/runde-39/messung.json`):**
+
+| Fall | Status | Einzelzeichen-Zeilen | Überläufe | Kleinster Text | Kleinstes Ziel | Kontrast | Altfarben |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 390×844 | 200 | 0 | 0 | 16 px | 65×48 px | 0 Verstöße, min. 5,96:1 | 0 |
+| 360×800 | 200 | 0 | 0 | 16 px | 60×48 px | 0 Verstöße, min. 5,96:1 | 0 |
+| 1280×800 | 200 | 0 | 0 | 28 px | 56×56 px | 0 Verstöße, min. 5,59:1 (groß) | 0 |
+
+- CSS-Scan der vier `/woche`-Dateien: 0 Fremdfarben, 0 alte Blau-/Neon-Werte, 0 Parser-Reste.
+- Screenshots: `screenshots/runde-39/woche-390x844.png`, `screenshots/runde-39/woche-1280x800.png`.
+
+**Offene Punkte Runde 39:** Prüfung am echten Handy (Safe-Area, echte Touch-Flächen) und am echten TV für die TV-Ansicht von `/woche`; die Last- und Rückblick-Blöcke wurden auf 390×844 und 360×800 gemessen und gesichtet, nicht an echten Geräten. Die übrigen Altfarben außerhalb der `/woche`-Dateien (z. B. `shell.css` außerhalb der Wochenblöcke) bleiben für eine spätere Runde.

@@ -5,7 +5,7 @@
   padding: 16px;
   border: 1px solid rgba(201, 162, 39, 0.22);
   border-radius: 16px;
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.04);
   color: #f2efe9;
   font-size: 18px;
 }
@@ -112,7 +112,7 @@
 .zugpanel__tasktitle {
   font-size: 16px;
   line-height: 1.3;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .zugpanel__taskmeta {

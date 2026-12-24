@@ -109,10 +109,13 @@ a.hb-btn:focus-visible {
 }
 
 .hb-taskrow__title {
+  min-width: 0;
   font-size: var(--ds-type-mobile-card);
   font-weight: 650;
   line-height: 1.25;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
 }
 
 .hb-taskrow__meta {
