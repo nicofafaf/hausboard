@@ -477,3 +477,24 @@ Der Start zeigt beim Öffnen zuerst das Haus in 3D: `components/start/StartHouse
 | `tsc` / `build` / `npm test` | 0 / 0 / 257 Dateien, 1760 Tests grün | – |
 
 **Offen:** echtes Handy (kein Gerät/SSH); Welle 6 (Spiele/FamilieParty-Flächen und die 36 verbliebenen alten Blau-/Türkiswerte in den übrigen Modulen); alte Essens-Zusatzschichten bleiben als Altbestand.
+
+
+## Runde 36 – Welle 6: Spiele- und FamilieParty-Flächen, Restfarben weg
+
+Alle Altfarben der Welle-6-Dateien sind entfernt: `app/familieparty.css`, `app/spiele/welt/welt.css`, alle FamilieParty-Module, `app/globals.css`, `components/ui/hb/hb.css`, `app/design/tokens.css`, `app/mein-verlauf/mein-verlauf.css` und `components/settings/passkeySettings.css` nutzen nur noch `#0b0d10`, `#c9a227`, `#f2efe9`, `#9aa3ad` (Flächen als rgba). Der Scan `scripts/runde-36-scan.mjs` zeigt vorher 39 Altwerte und 475 Fremdfarben, nachher 0 und 0. `app/design/tokens.ts` (Quelle der Tokens), `FP_PALETTE`, die 80 erzeugten FamilieParty-SVGs und die 3D-Brettfarben sind auf dieselbe Palette umgestellt; 13 ungenutzte alte Dateien unter `public/assets/familieparty/` sind gelöscht.
+
+`app/handy-welle6.css` bringt `/spiele/solo`, `/familieparty/brett` und `/familieparty` (Handy) auf die Welle-5-Basis (Kopf, Karte, Rhythmus, Druckfeedback, reduced-motion). `/tv/familieparty` nutzt `app/tv/tv-base.css` mit Kopf/Inhalt/Fuß, 28-px-Text und 56-px-Zielen; `/tv/kisten` bleibt auf der TV-Basis. `/tv/spiele` existiert nicht (404) und wird als fehlend geführt.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-36-scan.mjs` | vorher 39 Altfarben / 475 Fremdfarben; nachher **0 / 0** (87 CSS-Dateien, 21 strenge Dateien) | `tmp/r36-scan-before.json`, `tmp/r36-scan-after.json` |
+| `scripts/runde-36-check.mjs` | **6/6 Seiten grün** (4× 390×844, 2× 1920×1080): 0 Überlappungen, 0 abgeschnitten, 0 außerhalb, 0 Querscrollen; Handy minText 16 px / Ziel 44 px, TV minText 28 px / Ziel 56 px; 80/80 SVGs palettenrein; Alt-Engine-UA 6/6; reduced-motion grün | `screenshots/runde-36/messung.json` |
+| `scripts/runde-35-check.mjs` | 6/6 Seiten grün | `screenshots/runde-35/messung.json` |
+| `scripts/runde-32-check.mjs` | 16/16 bestanden | `tmp/r36-c32.log` |
+| `scripts/runde-33-check.mjs` | 43/43 bestanden | `tmp/r36-c33.log` |
+| `scripts/runde-34-check.mjs` | 41/41 bestanden | `tmp/r36-c34.log` |
+| `scripts/tv-welle-i-check.mjs` | 42/42 bestanden | `tmp/r36-tvi.log` |
+| `scripts/design-pq-check.mjs` | Konsolenseiten + TV 19/19 bestanden | `tmp/r36-pq.log` |
+| `npx tsc --noEmit` / `npm run build` / `npm test` | 0 Fehler / Exit 0 / 257 Dateien, 1760 Tests grün | – |
+
+**Offen:** Prüfung am echten Sony und echten Handy (kein Gerät/SSH); `/tv/spiele` fehlt als Route; Altfarben in Bestandsdateien außerhalb von Welle 6 (z. B. `app/(shell)/shell.css`, `app/packs/packs.css`, `components/welt/wo-liegt-was.css`) bleiben für eine spätere Runde.

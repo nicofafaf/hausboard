@@ -182,9 +182,9 @@
 .welt-code {
   margin-top: clamp(20px, 3vmin, 44px);
   padding: clamp(18px, 2.6vmin, 32px) clamp(22px, 3vmin, 40px);
-  border: 1px solid rgba(198, 242, 78, 0.35);
+  border: 1px solid rgba(201, 162, 39, 0.35);
   border-radius: 24px;
-  background: linear-gradient(160deg, rgba(27, 17, 64, 0.9), rgba(14, 10, 36, 0.9));
+  background: linear-gradient(160deg, rgba(11, 13, 16, 0.9), rgba(11, 13, 16, 0.9));
   box-shadow: 0 0 80px rgba(154, 163, 173, 0.08) inset;
   display: inline-block;
 }
@@ -232,12 +232,12 @@
   padding: clamp(10px, 1.3vmin, 16px) clamp(14px, 1.8vmin, 22px);
   border-radius: 14px;
   border: 1px solid rgba(242, 239, 233, 0.12);
-  background: rgba(27, 17, 64, 0.6);
+  background: rgba(11, 13, 16, 0.6);
   font-size: clamp(18px, 2vmin, 28px);
 }
 
 .welt-roster__row.is-ready {
-  border-color: rgba(198, 242, 78, 0.55);
+  border-color: rgba(201, 162, 39, 0.55);
 }
 
 .welt-roster__name {
@@ -339,7 +339,7 @@
   gap: 24px;
   padding: 8px 14px;
   border-radius: 10px;
-  background: rgba(27, 17, 64, 0.55);
+  background: rgba(11, 13, 16, 0.55);
 }
 
 .welt-scores--compact {
@@ -360,7 +360,7 @@
   padding: 12px 20px;
   border-radius: 999px;
   border: 1px solid rgba(242, 239, 233, 0.2);
-  background: rgba(27, 17, 64, 0.7);
+  background: rgba(11, 13, 16, 0.7);
   font-size: clamp(18px, 2vmin, 28px);
 }
 
@@ -384,12 +384,12 @@
   gap: 18px;
   padding: 10px 18px;
   border-radius: 12px;
-  background: rgba(27, 17, 64, 0.6);
+  background: rgba(11, 13, 16, 0.6);
 }
 
 .welt-podium li.is-first {
   border: 1px solid var(--welt-lime);
-  background: rgba(198, 242, 78, 0.1);
+  background: rgba(201, 162, 39, 0.1);
 }
 
 .welt-podium__place {
@@ -543,7 +543,7 @@ body.r-weltpage main:not(.welt-page) {
 
 .welt-option.is-correct {
   border-color: var(--welt-lime);
-  box-shadow: 0 0 0 3px rgba(198, 242, 78, 0.25);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.25);
 }
 
 .welt-pad__status {
@@ -769,7 +769,7 @@ body.r-weltpage main:not(.welt-page) {
   border: 1px solid rgba(242, 239, 233, 0.14);
   background:
     radial-gradient(80% 60% at 50% 105%, rgba(154, 163, 173, 0.14), transparent 70%),
-    rgba(14, 10, 36, 0.72);
+    rgba(11, 13, 16, 0.72);
   overflow: hidden;
 }
 
@@ -797,7 +797,7 @@ body.r-weltpage main:not(.welt-page) {
   width: min(72px, 100%);
   height: auto;
   border-radius: 14px;
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.045);
 }
 
 .welt-figures__names {
@@ -818,11 +818,11 @@ body.r-weltpage main:not(.welt-page) {
   padding: 3px 8px;
   border-radius: 9px;
   border: 1px solid transparent;
-  background: rgba(27, 17, 64, 0.55);
+  background: rgba(11, 13, 16, 0.55);
 }
 
 .welt-figures__name.is-ready {
-  border-color: rgba(198, 242, 78, 0.55);
+  border-color: rgba(201, 162, 39, 0.55);
 }
 
 .welt-figures__name.is-away {
@@ -877,12 +877,12 @@ body.r-weltpage main:not(.welt-page) {
   padding: 8px 12px;
   border-radius: 14px;
   border: 1px solid rgba(242, 239, 233, 0.14);
-  background: rgba(27, 17, 64, 0.62);
+  background: rgba(11, 13, 16, 0.62);
   min-height: 62px;
 }
 
 .welt-seat.is-ready {
-  border-color: rgba(198, 242, 78, 0.6);
+  border-color: rgba(201, 162, 39, 0.6);
 }
 
 .welt-seat.is-away {
@@ -900,7 +900,7 @@ body.r-weltpage main:not(.welt-page) {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.045);
 }
 
 .welt-seat__figure--free {
@@ -973,11 +973,11 @@ body.r-weltpage main:not(.welt-page) {
   gap: 10px;
   padding: 7px 12px;
   border-radius: 10px;
-  background: rgba(27, 17, 64, 0.55);
+  background: rgba(11, 13, 16, 0.55);
 }
 
 .welt-series li.is-first {
-  border: 1px solid rgba(198, 242, 78, 0.55);
+  border: 1px solid rgba(201, 162, 39, 0.55);
 }
 
 .welt-series li.is-me {

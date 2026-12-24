@@ -9,6 +9,8 @@ import { familyMinigameCatalog } from "@/lib/familieparty/minigames/framework";
 import { brettTiles } from "@/lib/familieparty/brettTiles";
 import { AREA_NAV } from "@/lib/shell/nav";
 import "./brett.css";
+import "@/app/handy-welle5.css";
+import "@/app/handy-welle6.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Spiele · FamilieParty · HausBoard" };

@@ -7,8 +7,8 @@ describe("Design-Tokens", () => {
   it("liefert die Farben der Design-Bibel plus Erfolg und Warnung", () => {
     expect(designTokens.colors).toMatchObject({
       bg: "#0b0d10",
-      surface: "#12161c",
-      line: "#1e252e",
+      surface: "rgba(242, 239, 233, 0.045)",
+      line: "rgba(242, 239, 233, 0.08)",
       brass: "#c9a227",
       light: "#f2efe9",
       muted: "#9aa3ad",

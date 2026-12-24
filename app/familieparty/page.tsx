@@ -3,6 +3,10 @@ import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import FamiliePartyMainMenu from "@/components/familieparty/FamiliePartyMainMenu";
 import AreaRail from "@/components/ui/AreaRail";
 import Welcome from "@/components/ui/Welcome";
+import { StageBar, StageHead } from "@/components/shell/StageChrome";
+import { AREA_NAV } from "@/lib/shell/nav";
+import "@/app/handy-welle5.css";
+import "@/app/handy-welle6.css";
 import { createFamiliePartyAction, createWoLiegtWasRoomAction } from "@/lib/gameActions";
 import { getViewer } from "@/lib/auth";
 import { getRoom, runningRooms } from "@/lib/games/runtime";
@@ -31,6 +35,13 @@ export default async function FamiliePartyPage() {
 
   return (
     <main className="fp-menu">
+      <div className="fp-menu__mhead">
+        <StageHead
+          title="FamilieParty"
+          context={<p className="stage__day">Spiele</p>}
+          icon="gamepad"
+        />
+      </div>
       {meinRaum ? (
         <section className="fp-menu__resume" aria-labelledby="fp-resume-title">
           <div>
@@ -104,7 +115,7 @@ export default async function FamiliePartyPage() {
           id="fp-start"
           style={{ scrollMarginTop: 84 }}
         >
-          <p className="fp-menu__swipe">Wischen: 1 Modus · 2 Dauer · 3 Spieler</p>
+          <p className="fp-menu__swipe">1 Modus · 2 Dauer · 3 Spieler</p>
           <div className="fp-menu__steps">
           <section className="fp-menu__section" aria-labelledby="fp-mode-title">
             <div className="fp-menu__sectionhead">
@@ -236,6 +247,9 @@ export default async function FamiliePartyPage() {
           </div>
         </form>
       )}
+      <div className="fp-menu__mnav">
+        <StageBar nav={AREA_NAV} activeHref="/bereich/spiele" />
+      </div>
       <div className="fp-menu__rail">
         <AreaRail role={viewer.role} />
       </div>

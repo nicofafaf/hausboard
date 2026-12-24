@@ -9,14 +9,14 @@
 
 @theme {
   --color-hb-bg: #0b0d10;
-  --color-hb-surface: #12161c;
-  --color-hb-raised: #12161c;
+  --color-hb-surface: rgba(242, 239, 233, 0.045);
+  --color-hb-raised: rgba(242, 239, 233, 0.045);
   --color-hb-text: #f2efe9;
   --color-hb-muted: #9aa3ad;
-  --color-hb-border: #1e252e;
+  --color-hb-border: rgba(242, 239, 233, 0.08);
   --color-hb-accent: #c9a227;
-  --color-hb-success: #7bbf9a;
-  --color-hb-warning: #d98c5f;
+  --color-hb-success: #c9a227;
+  --color-hb-warning: #c9a227;
 
   /* Konkrete Familiennamen: next/font registriert "Inter" und "Inter Tight".
      Eine var()-Kette auf :root würde nicht auflösen (Variablen liegen am body). */
@@ -442,7 +442,7 @@ a {
 
 .tag--success {
   color: var(--success);
-  border-color: rgba(123, 191, 154, 0.45);
+  border-color: rgba(201, 162, 39, 0.45);
 }
 
 .tag--warn {
@@ -1815,9 +1815,9 @@ select {
   --radius-sm: 12px;
   --radius-md: 18px;
   --radius-lg: 26px;
-  --elev-1: inset 0 1px 0 rgba(242, 239, 233, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4);
-  --elev-2: inset 0 1px 0 rgba(242, 239, 233, 0.04), 0 14px 32px -20px rgba(0, 0, 0, 0.9);
-  --elev-3: inset 0 1px 0 rgba(242, 239, 233, 0.05), 0 34px 70px -34px rgba(0, 0, 0, 0.95);
+  --elev-1: inset 0 1px 0 rgba(242, 239, 233, 0.04), 0 1px 2px rgba(11, 13, 16, 0.4);
+  --elev-2: inset 0 1px 0 rgba(242, 239, 233, 0.04), 0 14px 32px -20px rgba(11, 13, 16, 0.9);
+  --elev-3: inset 0 1px 0 rgba(242, 239, 233, 0.05), 0 34px 70px -34px rgba(11, 13, 16, 0.95);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur: var(--motion-state);
 }
@@ -1825,7 +1825,7 @@ select {
 body {
   background:
     radial-gradient(1100px 520px at 12% -8%, rgba(201, 162, 39, 0.1), transparent 62%),
-    radial-gradient(900px 480px at 96% 2%, rgba(123, 191, 154, 0.06), transparent 58%),
+    radial-gradient(900px 480px at 96% 2%, rgba(201, 162, 39, 0.06), transparent 58%),
     var(--bg);
   background-attachment: fixed;
 }
@@ -1846,7 +1846,7 @@ body {
   z-index: 60;
   padding: 14px 0;
   margin-bottom: 28px;
-  border-bottom: 1px solid rgba(38, 44, 52, 0.75);
+  border-bottom: 1px solid rgba(242, 239, 233, 0.06);
   background: linear-gradient(180deg, rgba(11, 13, 16, 0.94), rgba(11, 13, 16, 0.72));
   backdrop-filter: blur(18px);
 }
@@ -1899,7 +1899,7 @@ body {
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(20, 24, 29, 0.72);
+  background: rgba(242, 239, 233, 0.06);
 }
 
 .nav__link {
@@ -1932,9 +1932,9 @@ body {
 .scores,
 .panel,
 .area {
-  border: 1px solid #1e252e;
+  border: 1px solid rgba(242, 239, 233, 0.08);
   border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, rgba(27, 32, 39, 0.92), rgba(19, 23, 28, 0.94));
+  background: linear-gradient(180deg, rgba(242, 239, 233, 0.06), rgba(242, 239, 233, 0.06));
   box-shadow: var(--elev-2);
 }
 
@@ -1953,7 +1953,7 @@ body {
 @media (hover: hover) {
   .task:hover {
     transform: translateY(-1px);
-    border-color: #1e252e;
+    border-color: rgba(242, 239, 233, 0.08);
   }
 }
 
@@ -2003,7 +2003,7 @@ body {
   padding: 9px 13px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: rgba(20, 24, 29, 0.8);
+  background: rgba(242, 239, 233, 0.06);
   color: var(--muted);
   transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
     background-color var(--dur) var(--ease);
@@ -2011,7 +2011,7 @@ body {
 
 .floor-tab:hover {
   color: var(--text);
-  border-color: #1e252e;
+  border-color: rgba(242, 239, 233, 0.08);
 }
 
 .floor-tab--active {
@@ -2038,9 +2038,9 @@ body {
   max-width: 760px;
   margin: 0 auto;
   padding: clamp(8px, 1.6vw, 20px);
-  border: 1px solid #1e252e;
+  border: 1px solid rgba(242, 239, 233, 0.08);
   border-radius: 28px;
-  background: radial-gradient(120% 90% at 70% 0%, #0b0d10 0%, #12161c 58%, #0b0d10 100%);
+  background: radial-gradient(120% 90% at 70% 0%, #0b0d10 0%, rgba(242, 239, 233, 0.045) 58%, #0b0d10 100%);
   overflow: hidden;
   box-shadow: var(--elev-3);
 }
@@ -2075,11 +2075,11 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 26px 30px rgba(11, 13, 16, 0.55));
 }
 
 .plan__shadow {
-  fill: rgba(0, 0, 0, 0.55);
+  fill: rgba(11, 13, 16, 0.55);
 }
 
 .plan__room {
@@ -2099,8 +2099,8 @@ body {
 
 .plan__room--done {
   --top: #9aa3ad;
-  --left: #12161c;
-  --right: #12161c;
+  --left: rgba(242, 239, 233, 0.045);
+  --right: rgba(242, 239, 233, 0.045);
   --edge: #9aa3ad;
   --dot: var(--success);
 }
@@ -2173,7 +2173,7 @@ body {
   height: 5px;
   border-radius: 50%;
   background: #9aa3ad;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 10px rgba(11, 13, 16, 0.6);
 }
 
 .plan__tag--done::before {
@@ -2193,14 +2193,14 @@ body {
   font-weight: 600;
   line-height: 1.15;
   color: #f2efe9;
-  text-shadow: 0 1px 8px rgba(6, 8, 11, 0.9);
+  text-shadow: 0 1px 8px rgba(11, 13, 16, 0.9);
 }
 
 .plan__tag-meta {
   font-size: var(--type-text);
   line-height: 1.1;
-  color: rgba(194, 201, 209, 0.85);
-  text-shadow: 0 1px 6px rgba(6, 8, 11, 0.9);
+  color: rgba(154, 163, 173, 0.85);
+  text-shadow: 0 1px 6px rgba(11, 13, 16, 0.9);
 }
 
 .plan__tag--overdue .plan__tag-name {
@@ -2386,9 +2386,9 @@ body {
   aspect-ratio: 4 / 3;
   min-height: 240px;
   max-height: 56vh;
-  border: 1px solid #1e252e;
+  border: 1px solid rgba(242, 239, 233, 0.08);
   border-radius: var(--radius-lg);
-  background: radial-gradient(120% 100% at 30% 0%, #12161c, #12161c 70%);
+  background: radial-gradient(120% 100% at 30% 0%, rgba(242, 239, 233, 0.045), rgba(242, 239, 233, 0.045) 70%);
   overflow: hidden;
   box-shadow: var(--elev-3);
 }
@@ -2414,7 +2414,7 @@ body {
 .room-hero__veil {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(10, 12, 15, 0) 42%, rgba(10, 12, 15, 0.86) 100%);
+  background: linear-gradient(180deg, rgba(11, 13, 16, 0) 42%, rgba(11, 13, 16, 0.86) 100%);
   pointer-events: none;
 }
 
@@ -2451,7 +2451,7 @@ body {
   padding: 5px 10px;
   border: 1px solid rgba(242, 239, 233, 0.08);
   border-radius: 999px;
-  background: rgba(10, 12, 15, 0.5);
+  background: rgba(11, 13, 16, 0.5);
   color: rgba(242, 239, 233, 0.62);
   font-size: var(--type-text);
   pointer-events: none;
@@ -2608,7 +2608,7 @@ body {
 }
 
 .tvx-shadow {
-  fill: rgba(0, 0, 0, 0.5);
+  fill: rgba(11, 13, 16, 0.5);
   filter: blur(16px);
 }
 
@@ -2623,7 +2623,7 @@ body {
 .tvx-room--done {
   --top: #9aa3ad;
   --left: #9aa3ad;
-  --right: #12161c;
+  --right: rgba(242, 239, 233, 0.045);
   --edge: #9aa3ad;
   --signal: #9aa3ad;
 }
@@ -2655,12 +2655,12 @@ body {
 
 .tvx-face--left {
   fill: var(--left);
-  stroke: rgba(0, 0, 0, 0.15);
+  stroke: rgba(11, 13, 16, 0.15);
 }
 
 .tvx-face--right {
   fill: var(--right);
-  stroke: rgba(0, 0, 0, 0.15);
+  stroke: rgba(11, 13, 16, 0.15);
 }
 
 .tvx-label {
@@ -2676,7 +2676,7 @@ body {
   font-family: var(--font-body);
   font-weight: 600;
   paint-order: stroke;
-  stroke: rgba(8, 10, 13, 0.62);
+  stroke: rgba(11, 13, 16, 0.62);
   stroke-width: 0.9px;
   stroke-linejoin: round;
 }
@@ -2876,7 +2876,7 @@ body {
 .tvx-person__points {
   margin: auto 0 0;
   padding-top: clamp(3px, 0.5vmin, 7px);
-  border-top: 1px solid rgba(38, 44, 52, 0.8);
+  border-top: 1px solid rgba(242, 239, 233, 0.06);
   color: var(--accent);
   font-size: var(--type-text);
   letter-spacing: 0.02em;
@@ -3275,7 +3275,7 @@ body {
 }
 
 .code__key:hover {
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.045);
 }
 
 .code__key:active {
@@ -3483,7 +3483,7 @@ body {
 }
 
 .memory__card--matched {
-  background: rgba(123, 191, 154, 0.12);
+  background: rgba(201, 162, 39, 0.12);
   border-color: var(--success);
   cursor: default;
   opacity: 0.85;
@@ -3567,7 +3567,7 @@ body {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: linear-gradient(180deg, rgba(27, 32, 39, 0.92), rgba(19, 23, 28, 0.94));
+  background: linear-gradient(180deg, rgba(242, 239, 233, 0.06), rgba(242, 239, 233, 0.06));
 }
 
 .gamecard__cover {
@@ -3825,7 +3825,7 @@ body {
 
 .gamepad__answer--correct {
   border-color: var(--success);
-  background: rgba(123, 191, 154, 0.12);
+  background: rgba(201, 162, 39, 0.12);
 }
 
 .gamepad__answer--muted {
@@ -3847,7 +3847,7 @@ body {
   justify-content: space-between;
   gap: 10px;
   padding: 6px 0;
-  border-top: 1px solid rgba(38, 44, 52, 0.7);
+  border-top: 1px solid rgba(242, 239, 233, 0.06);
 }
 
 .gamepad__scores li.is-me {
@@ -3989,7 +3989,7 @@ body {
   flex-direction: column;
   gap: clamp(8px, 1.6vmin, 20px);
   padding: clamp(48px, 4.5vmin, 64px);
-  background: radial-gradient(120% 90% at 50% 0%, #12161c 0%, #0b0d10 70%);
+  background: radial-gradient(120% 90% at 50% 0%, rgba(242, 239, 233, 0.045) 0%, #0b0d10 70%);
   overflow: hidden;
 }
 
@@ -4122,7 +4122,7 @@ body {
 
 .game-tv__answer--correct {
   border-color: var(--success);
-  background: rgba(123, 191, 154, 0.14);
+  background: rgba(201, 162, 39, 0.14);
 }
 
 .game-tv__letter {
@@ -4222,7 +4222,7 @@ body {
   justify-content: space-between;
   gap: 20px;
   padding: clamp(6px, 1vmin, 12px) clamp(10px, 1.6vmin, 20px);
-  border-top: 1px solid rgba(38, 44, 52, 0.8);
+  border-top: 1px solid rgba(242, 239, 233, 0.06);
 }
 
 .game-tv__wins strong,
@@ -4334,7 +4334,7 @@ body {
   padding: clamp(3px, 0.6vmin, 8px) clamp(10px, 1.4vmin, 18px);
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(19, 23, 28, 0.7);
+  background: rgba(242, 239, 233, 0.06);
 }
 
 .game-tv__scores strong {
@@ -4365,7 +4365,7 @@ body {
   border: 1px solid rgba(201, 162, 39, 0.32);
   border-radius: 20px;
   background:
-    linear-gradient(160deg, rgba(201, 162, 39, 0.1), rgba(19, 23, 28, 0.92) 55%),
+    linear-gradient(160deg, rgba(201, 162, 39, 0.1), rgba(242, 239, 233, 0.06) 55%),
     var(--surface);
   touch-action: pan-y;
 }
@@ -4463,7 +4463,7 @@ body {
   flex-direction: column;
   gap: clamp(10px, 2vmin, 26px);
   padding: clamp(32px, 4.4vmin, 64px);
-  background: radial-gradient(120% 90% at 50% 0%, #12161c 0%, #0b0d10 70%);
+  background: radial-gradient(120% 90% at 50% 0%, rgba(242, 239, 233, 0.045) 0%, #0b0d10 70%);
   color: var(--text);
   overflow: hidden;
 }
@@ -4551,7 +4551,7 @@ body {
   padding: clamp(12px, 1.8vmin, 24px);
   border: 1px solid var(--line);
   border-radius: clamp(14px, 1.8vmin, 24px);
-  background: rgba(19, 23, 28, 0.66);
+  background: rgba(242, 239, 233, 0.06);
   overflow: hidden;
 }
 
@@ -4594,7 +4594,7 @@ body {
   align-items: baseline;
   gap: 14px;
   padding: clamp(5px, 0.9vmin, 11px) clamp(8px, 1.2vmin, 16px);
-  border-bottom: 1px solid rgba(38, 44, 52, 0.7);
+  border-bottom: 1px solid rgba(242, 239, 233, 0.06);
   font-size: var(--type-text);
 }
 
@@ -4776,7 +4776,7 @@ body {
   padding: 9px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(19, 23, 28, 0.55);
+  background: rgba(242, 239, 233, 0.06);
   font-size: var(--type-text);
 }
 
@@ -4802,7 +4802,7 @@ body {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 8px 12px;
-  background: rgba(19, 23, 28, 0.35);
+  background: rgba(242, 239, 233, 0.06);
 }
 
 .manage__group summary {
@@ -4919,8 +4919,8 @@ body {
   padding: 12px 14px;
   border: 1px solid rgba(201, 162, 39, 0.35);
   border-radius: 16px;
-  background: rgba(19, 23, 28, 0.96);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  background: rgba(242, 239, 233, 0.06);
+  box-shadow: 0 12px 40px rgba(11, 13, 16, 0.45);
   backdrop-filter: blur(12px);
 }
 
@@ -5009,7 +5009,7 @@ body {
   padding: 18px;
   border: 1px solid var(--line);
   border-radius: 24px;
-  background: linear-gradient(180deg, rgba(27, 32, 39, 0.92), rgba(16, 20, 25, 0.96));
+  background: linear-gradient(180deg, rgba(242, 239, 233, 0.06), rgba(242, 239, 233, 0.06));
 }
 
 .evening__cover {
@@ -5082,7 +5082,7 @@ body {
   border-radius: 24px;
   background:
     radial-gradient(120% 150% at 12% 0%, rgba(201, 162, 39, 0.12), transparent 58%),
-    linear-gradient(180deg, rgba(31, 36, 43, 0.97), rgba(18, 22, 27, 0.98));
+    linear-gradient(180deg, rgba(242, 239, 233, 0.06), rgba(242, 239, 233, 0.06));
   box-shadow: var(--elev-2);
 }
 
@@ -5114,7 +5114,7 @@ body {
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(20, 24, 29, 0.72);
+  background: rgba(242, 239, 233, 0.06);
   color: var(--muted);
   font: inherit;
   font-size: var(--type-text);
@@ -5905,7 +5905,7 @@ h1, h2, h3, strong, b {
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgba(19, 23, 28, 0.92);
+  background: rgba(242, 239, 233, 0.06);
 }
 
 .figur-preview__detail-portrait {
@@ -6577,10 +6577,10 @@ h1, h2, h3, strong, b {
   padding: clamp(20px, 2.4vmin, 32px) clamp(24px, 3vmin, 44px);
   border-top: 2px solid #c9a227;
   border-radius: clamp(12px, 1.4vmin, 20px);
-  background: linear-gradient(180deg, rgba(21, 23, 27, 0.98), #0b0d10);
+  background: linear-gradient(180deg, rgba(242, 239, 233, 0.06), #0b0d10);
   box-shadow:
     0 -26px 70px rgba(201, 162, 39, 0.12),
-    0 18px 48px rgba(0, 0, 0, 0.45);
+    0 18px 48px rgba(11, 13, 16, 0.45);
   color: #f2efe9;
 }
 
@@ -6827,7 +6827,7 @@ h1, h2, h3, strong, b {
   gap: 18px;
   min-height: 0;
   padding: 6px 0;
-  border-bottom: 1px solid rgba(38, 44, 52, 0.9);
+  border-bottom: 1px solid rgba(242, 239, 233, 0.06);
 }
 
 .tvws-person:last-child {
@@ -6876,7 +6876,7 @@ h1, h2, h3, strong, b {
   align-items: baseline;
   gap: 4px 18px;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(38, 44, 52, 0.9);
+  border-bottom: 1px solid rgba(242, 239, 233, 0.06);
 }
 
 .tvws-list__row:last-child {
@@ -6899,7 +6899,7 @@ h1, h2, h3, strong, b {
   align-items: baseline;
   gap: 20px;
   padding: 10px 0;
-  border-bottom: 1px solid rgba(38, 44, 52, 0.9);
+  border-bottom: 1px solid rgba(242, 239, 233, 0.06);
 }
 
 .tvws-waste:last-child {
@@ -6922,7 +6922,7 @@ h1, h2, h3, strong, b {
   align-items: baseline;
   gap: 18px;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(38, 44, 52, 0.9);
+  border-bottom: 1px solid rgba(242, 239, 233, 0.06);
 }
 
 .tvws-days:last-child {
@@ -6959,7 +6959,7 @@ h1, h2, h3, strong, b {
   justify-content: space-between;
   gap: 20px;
   padding-top: 8px;
-  border-top: 1px solid rgba(38, 44, 52, 0.9);
+  border-top: 1px solid rgba(242, 239, 233, 0.06);
 }
 
 .tvws__step {
@@ -7402,7 +7402,7 @@ h1, h2, h3, strong, b {
   border: 1px solid rgba(242, 239, 233, 0.14);
   border-left: 5px solid rgba(242, 239, 233, 0.3);
   border-radius: clamp(10px, 1.2vmin, 16px);
-  background: rgba(19, 23, 28, 0.86);
+  background: rgba(242, 239, 233, 0.06);
   overflow: hidden;
 }
 

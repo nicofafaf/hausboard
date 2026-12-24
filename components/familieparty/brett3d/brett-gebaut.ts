@@ -32,17 +32,17 @@ export const BRETT_FELD_HOEHE = 0.009;
 
 /** Messing, gedämpfte Typfarben. Kein Neon. */
 export const EFFECT_FARBE: Readonly<Record<string, string>> = {
-  start: "#e2b950",
-  taler: "#d9b04a",
+  start: "#c9a227",
+  taler: "#c9a227",
   schluessel: "#c9a227",
-  duell: "#b5563f",
-  nacht: "#3f4b60",
-  ereignis: "#4b6f92",
-  gabelung: "#8a6f45",
-  shop: "#4d7a54",
-  zoll: "#7a5a34",
-  finale: "#f0d68a",
-  zollfeld: "#7a5a34",
+  duell: "#c9a227",
+  nacht: "#9aa3ad",
+  ereignis: "#9aa3ad",
+  gabelung: "#c9a227",
+  shop: "#9aa3ad",
+  zoll: "#c9a227",
+  finale: "#f2efe9",
+  zollfeld: "#c9a227",
 };
 
 /** Icon je Feldtyp; die Dateien liegen unter public/assets/icons/brett/. */
@@ -59,9 +59,9 @@ export const EFFECT_ICON: Readonly<Record<string, string>> = {
   finale: "finale",
 };
 
-const SAND = new THREE.Color("#6f6350");
-const BETT = new THREE.Color("#1a2a2e");
-const UFERKANTE = new THREE.Color("#8a7f6a");
+const SAND = new THREE.Color("#c9a227");
+const BETT = new THREE.Color("#0b0d10");
+const UFERKANTE = new THREE.Color("#c9a227");
 
 function faerbe(geometry: THREE.BufferGeometry, farbe: THREE.ColorRepresentation): THREE.BufferGeometry {
   const c = new THREE.Color(farbe);
@@ -281,9 +281,9 @@ export function uferkanten(): THREE.BufferGeometry {
   return zusammen(teile);
 }
 
-const MESSING_WEG = new THREE.Color("#c9a43a");
-const HOLZ_WEG = new THREE.Color("#8a6f45");
-const WARTBERG_WEG = new THREE.Color("#b09a72");
+const MESSING_WEG = new THREE.Color("#c9a227");
+const HOLZ_WEG = new THREE.Color("#c9a227");
+const WARTBERG_WEG = new THREE.Color("#c9a227");
 
 /** Ein Wegband aus Abtastpunkten, mit fester Breite und Neigung nach oben. */
 function band(punkte: KursSample[], breite: number, farbe: THREE.Color, lift: number): THREE.BufferGeometry {
@@ -328,7 +328,7 @@ export function weg(): THREE.BufferGeometry {
 export function pfeile(): THREE.BufferGeometry {
   const positionen: number[] = [];
   const farben: number[] = [];
-  const farbe = new THREE.Color("#f7f1df");
+  const farbe = new THREE.Color("#f2efe9");
   const reihe = (bahn: ReturnType<typeof kursBahn>, schritt: number) => {
     for (let i = schritt; i < bahn.length - 1; i += schritt) {
       const p = bahn[i];
@@ -434,13 +434,13 @@ export function figur(farbe: string): THREE.BufferGeometry {
   const vorhanden = figurenGeometrie.get(farbe);
   if (vorhanden) return vorhanden;
   const teile: THREE.BufferGeometry[] = [
-    zylinder(0.022, 0.026, 0.01, 0, 0.005, 0, 16, "#161c22"),
+    zylinder(0.022, 0.026, 0.01, 0, 0.005, 0, 16, "#0b0d10"),
     zylinder(0.014, 0.021, 0.044, 0, 0.032, 0, 16, farbe),
-    zylinder(0.024, 0.024, 0.008, 0, 0.052, 0, 16, "#f4ead2"),
+    zylinder(0.024, 0.024, 0.008, 0, 0.052, 0, 16, "#f2efe9"),
   ];
   const kopf = new THREE.SphereGeometry(0.022, 14, 10);
   kopf.translate(0, 0.069, 0);
-  teile.push(faerbe(kopf, "#fdf7e8"));
+  teile.push(faerbe(kopf, "#f2efe9"));
   const kappe = new THREE.SphereGeometry(0.008, 8, 6);
   kappe.translate(0, 0.078, 0);
   teile.push(faerbe(kappe, farbe));
@@ -485,12 +485,12 @@ export function kulisse(): THREE.BufferGeometry {
     const d = landmark.rotationY;
 
     if (landmark.kind === "rathaus") {
-      teile.push(kasten(0.13 * s, 0.062 * s, 0.082 * s, x, y + 0.031 * s, z, d, "#7d4636"));
+      teile.push(kasten(0.13 * s, 0.062 * s, 0.082 * s, x, y + 0.031 * s, z, d, "#c9a227"));
       const dach = new THREE.ConeGeometry(0.086 * s, 0.05 * s, 4);
       dach.rotateY(Math.PI / 4 + d);
       dach.translate(x, y + 0.088 * s, z);
-      teile.push(faerbe(dach, "#5e3a30"));
-      teile.push(kasten(0.02 * s, 0.03 * s, 0.004 * s, x, y + 0.018 * s, z + 0.042 * s, d, "#2b2320"));
+      teile.push(faerbe(dach, "#c9a227"));
+      teile.push(kasten(0.02 * s, 0.03 * s, 0.004 * s, x, y + 0.018 * s, z + 0.042 * s, d, "#0b0d10"));
       const uhr = new THREE.CylinderGeometry(0.009 * s, 0.009 * s, 0.004, 12);
       uhr.rotateX(Math.PI / 2);
       uhr.translate(x, y + 0.05 * s, z + 0.043 * s);
@@ -498,39 +498,39 @@ export function kulisse(): THREE.BufferGeometry {
     }
 
     if (landmark.kind === "backstein") {
-      teile.push(kasten(0.1 * s, 0.075 * s, 0.07 * s, x, y + 0.0375 * s, z, d, "#74412f"));
-      teile.push(kasten(0.104 * s, 0.008 * s, 0.074 * s, x, y + 0.078 * s, z, d, "#8a5a40"));
-      teile.push(zylinder(0.008 * s, 0.01 * s, 0.075 * s, x + 0.03 * s, y + 0.11 * s, z, 8, "#5e3527"));
+      teile.push(kasten(0.1 * s, 0.075 * s, 0.07 * s, x, y + 0.0375 * s, z, d, "#c9a227"));
+      teile.push(kasten(0.104 * s, 0.008 * s, 0.074 * s, x, y + 0.078 * s, z, d, "#c9a227"));
+      teile.push(zylinder(0.008 * s, 0.01 * s, 0.075 * s, x + 0.03 * s, y + 0.11 * s, z, 8, "#c9a227"));
     }
 
     if (landmark.kind === "turm") {
-      teile.push(zylinder(0.017 * s, 0.023 * s, 0.09 * s, x, y + 0.045 * s, z, 10, "#8c8375"));
-      teile.push(zylinder(0.026 * s, 0.026 * s, 0.008 * s, x, y + 0.092 * s, z, 10, "#6f6656"));
-      teile.push(kegel(0.028 * s, 0.05 * s, x, y + 0.121 * s, z, 10, "#4f6b60"));
+      teile.push(zylinder(0.017 * s, 0.023 * s, 0.09 * s, x, y + 0.045 * s, z, 10, "#c9a227"));
+      teile.push(zylinder(0.026 * s, 0.026 * s, 0.008 * s, x, y + 0.092 * s, z, 10, "#c9a227"));
+      teile.push(kegel(0.028 * s, 0.05 * s, x, y + 0.121 * s, z, 10, "#9aa3ad"));
     }
 
     if (landmark.kind === "schleuse") {
-      teile.push(kasten(0.1 * s, 0.014 * s, 0.088 * s, x, y + 0.007 * s, z, d, "#7a6f5c"));
+      teile.push(kasten(0.1 * s, 0.014 * s, 0.088 * s, x, y + 0.007 * s, z, d, "#c9a227"));
       for (const rand of [-1, 1]) {
-        teile.push(kasten(0.096 * s, 0.026 * s, 0.012 * s, x, y + 0.019 * s, z + rand * 0.03 * s, d, "#8a7f6a"));
+        teile.push(kasten(0.096 * s, 0.026 * s, 0.012 * s, x, y + 0.019 * s, z + rand * 0.03 * s, d, "#c9a227"));
       }
       teile.push(kasten(0.008 * s, 0.03 * s, 0.05 * s, x - 0.03 * s, y + 0.024 * s, z, d, "#c9a227"));
       teile.push(kasten(0.008 * s, 0.03 * s, 0.05 * s, x + 0.03 * s, y + 0.024 * s, z, d, "#c9a227"));
     }
 
     if (landmark.kind === "baum") {
-      teile.push(zylinder(0.004 * s, 0.006 * s, 0.028 * s, x, y + 0.014 * s, z, 6, "#5a4632"));
-      teile.push(kegel(0.03 * s, 0.055 * s, x, y + 0.056 * s, z, 8, "#33502f"));
-      teile.push(kegel(0.022 * s, 0.042 * s, x, y + 0.085 * s, z, 8, "#3b5c36"));
+      teile.push(zylinder(0.004 * s, 0.006 * s, 0.028 * s, x, y + 0.014 * s, z, 6, "#c9a227"));
+      teile.push(kegel(0.03 * s, 0.055 * s, x, y + 0.056 * s, z, 8, "#9aa3ad"));
+      teile.push(kegel(0.022 * s, 0.042 * s, x, y + 0.085 * s, z, 8, "#9aa3ad"));
     }
 
     if (landmark.kind === "kiste") {
-      teile.push(kasten(0.03 * s, 0.024 * s, 0.026 * s, x, y + 0.012 * s, z, d, "#7a5a34"));
-      teile.push(kasten(0.032 * s, 0.004 * s, 0.028 * s, x, y + 0.024 * s, z, d, "#5c4326"));
+      teile.push(kasten(0.03 * s, 0.024 * s, 0.026 * s, x, y + 0.012 * s, z, d, "#c9a227"));
+      teile.push(kasten(0.032 * s, 0.004 * s, 0.028 * s, x, y + 0.024 * s, z, d, "#c9a227"));
     }
 
     if (landmark.kind === "weinberg") {
-      teile.push(kasten(0.088 * s, 0.006 * s, 0.05 * s, x, y + 0.003 * s, z, d, "#57472f"));
+      teile.push(kasten(0.088 * s, 0.006 * s, 0.05 * s, x, y + 0.003 * s, z, d, "#c9a227"));
       for (let reihe = 0; reihe < 4; reihe += 1) {
         for (let stock = 0; stock < 5; stock += 1) {
           const lx = -0.034 + stock * 0.017;
@@ -545,7 +545,7 @@ export function kulisse(): THREE.BufferGeometry {
               y + 0.012 * s,
               z - lx * sin + lz * cos,
               6,
-              reihe % 2 === 0 ? "#46603a" : "#3d5634",
+              reihe % 2 === 0 ? "#9aa3ad" : "#9aa3ad",
             ),
           );
         }
@@ -554,27 +554,27 @@ export function kulisse(): THREE.BufferGeometry {
 
     if (landmark.kind === "tresen") {
       // Weindorf-Stand: Tresen, Markise, zwei Pfosten.
-      teile.push(kasten(0.1 * s, 0.026 * s, 0.044 * s, x, y + 0.013 * s, z, d, "#7a5a34"));
+      teile.push(kasten(0.1 * s, 0.026 * s, 0.044 * s, x, y + 0.013 * s, z, d, "#c9a227"));
       teile.push(kasten(0.104 * s, 0.005 * s, 0.048 * s, x, y + 0.027 * s, z, d, "#c9a227"));
       for (const rand of [-1, 1]) {
-        teile.push(kasten(0.006 * s, 0.05 * s, 0.006 * s, x + rand * 0.042 * s, y + 0.05 * s, z - 0.018 * s, d, "#5a4632"));
+        teile.push(kasten(0.006 * s, 0.05 * s, 0.006 * s, x + rand * 0.042 * s, y + 0.05 * s, z - 0.018 * s, d, "#c9a227"));
       }
-      teile.push(kasten(0.11 * s, 0.006 * s, 0.052 * s, x, y + 0.078 * s, z - 0.018 * s, d, "#8a4034"));
+      teile.push(kasten(0.11 * s, 0.006 * s, 0.052 * s, x, y + 0.078 * s, z - 0.018 * s, d, "#c9a227"));
       teile.push(kasten(0.106 * s, 0.008 * s, 0.006 * s, x, y + 0.07 * s, z + 0.008 * s, d, "#f2efe9"));
     }
 
     if (landmark.kind === "schild-neckarsteg" || landmark.kind === "schild-wartberg") {
       // Wegweiser an der Gabelung: Pfosten und zwei Arme.
-      teile.push(zylinder(0.004 * s, 0.005 * s, 0.075 * s, x, y + 0.038 * s, z, 6, "#5c4326"));
+      teile.push(zylinder(0.004 * s, 0.005 * s, 0.075 * s, x, y + 0.038 * s, z, 6, "#c9a227"));
       const arm = landmark.kind === "schild-neckarsteg" ? 1 : -1;
-      teile.push(kasten(0.052 * s, 0.014 * s, 0.004 * s, x + arm * 0.022 * s, y + 0.062 * s, z, d, "#8a6f45"));
-      teile.push(kasten(0.046 * s, 0.012 * s, 0.005 * s, x + arm * 0.02 * s, y + 0.044 * s, z, d, "#6a5334"));
+      teile.push(kasten(0.052 * s, 0.014 * s, 0.004 * s, x + arm * 0.022 * s, y + 0.062 * s, z, d, "#c9a227"));
+      teile.push(kasten(0.046 * s, 0.012 * s, 0.005 * s, x + arm * 0.02 * s, y + 0.044 * s, z, d, "#c9a227"));
       teile.push(kasten(0.05 * s, 0.002 * s, 0.005 * s, x + arm * 0.022 * s, y + 0.07 * s, z, d, "#c9a227"));
     }
 
     if (landmark.kind === "treffpunkt") {
       // Treffpunkt: flacher Stein mit Messingring, dort wo beide Wege ankommen.
-      teile.push(zylinder(0.012 * s, 0.015 * s, 0.012 * s, x, y + 0.006 * s, z, 8, "#8a7f6a"));
+      teile.push(zylinder(0.012 * s, 0.015 * s, 0.012 * s, x, y + 0.006 * s, z, 8, "#c9a227"));
       const ring = new THREE.TorusGeometry(0.012 * s, 0.0025 * s, 6, 16);
       ring.rotateX(Math.PI / 2);
       ring.translate(x, y + 0.016 * s, z);
@@ -582,9 +582,9 @@ export function kulisse(): THREE.BufferGeometry {
     }
 
     if (landmark.kind === "boot") {
-      teile.push(kasten(0.062 * s, 0.012 * s, 0.022 * s, x, y + 0.006 * s, z, d, "#5a4632"));
+      teile.push(kasten(0.062 * s, 0.012 * s, 0.022 * s, x, y + 0.006 * s, z, d, "#c9a227"));
       teile.push(kasten(0.064 * s, 0.003 * s, 0.024 * s, x, y + 0.013 * s, z, d, "#c9a227"));
-      teile.push(kasten(0.018 * s, 0.01 * s, 0.014 * s, x - 0.01 * s, y + 0.019 * s, z, d, "#7a5a34"));
+      teile.push(kasten(0.018 * s, 0.01 * s, 0.014 * s, x - 0.01 * s, y + 0.019 * s, z, d, "#c9a227"));
     }
   }
 
@@ -595,10 +595,10 @@ export function kulisse(): THREE.BufferGeometry {
 export function schleusenKammer(): THREE.BufferGeometry {
   const { x, z, y, breite, laenge } = BRETT_SCHLEUSE;
   const teile: THREE.BufferGeometry[] = [
-    kasten(laenge, 0.02, breite + 0.03, x, y - 0.01, z, 0, "#6f6553"),
+    kasten(laenge, 0.02, breite + 0.03, x, y - 0.01, z, 0, "#c9a227"),
   ];
   for (const rand of [-1, 1]) {
-    teile.push(kasten(laenge, 0.03, 0.014, x, y + 0.005, z + rand * (breite / 2), 0, "#8a7f6a"));
+    teile.push(kasten(laenge, 0.03, 0.014, x, y + 0.005, z + rand * (breite / 2), 0, "#c9a227"));
   }
   return zusammen(teile);
 }

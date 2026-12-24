@@ -10,13 +10,13 @@
 export const designTokens = {
   colors: {
     bg: "#0b0d10",
-    surface: "#12161c",
-    line: "#1e252e",
+    surface: "rgba(242, 239, 233, 0.045)",
+    line: "rgba(242, 239, 233, 0.08)",
     brass: "#c9a227",
     light: "#f2efe9",
     muted: "#9aa3ad",
-    success: "#7bbf9a",
-    warning: "#d98c5f",
+    success: "#c9a227",
+    warning: "#c9a227",
   },
   typography: {
     tv: {
@@ -48,8 +48,8 @@ export const designTokens = {
     xl: 24,
   },
   shadows: {
-    1: "0 1px 0 rgba(242, 239, 233, 0.04) inset, 0 8px 20px -16px rgba(0, 0, 0, 0.9)",
-    2: "0 1px 0 rgba(242, 239, 233, 0.05) inset, 0 20px 48px -28px rgba(0, 0, 0, 1)",
+    1: "0 1px 0 rgba(242, 239, 233, 0.04) inset, 0 8px 20px -16px rgba(11, 13, 16, 0.9)",
+    2: "0 1px 0 rgba(242, 239, 233, 0.05) inset, 0 20px 48px -28px rgba(11, 13, 16, 1)",
     focus: "0 0 0 4px var(--ds-color-bg), 0 0 18px 4px rgba(201, 162, 39, 0.35)",
   },
   light: {
@@ -57,8 +57,8 @@ export const designTokens = {
     line: "rgba(201, 162, 39, 0.5)",
     hairline: "rgba(242, 239, 233, 0.12)",
     edge: "rgba(242, 239, 233, 0.06)",
-    successWash: "rgba(123, 191, 154, 0.14)",
-    warningWash: "rgba(217, 140, 95, 0.14)",
+    successWash: "rgba(201, 162, 39, 0.14)",
+    warningWash: "rgba(201, 162, 39, 0.14)",
   },
   motion: {
     durations: {

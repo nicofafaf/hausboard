@@ -42,7 +42,7 @@
     ),
     radial-gradient(
       120% 90% at 12% 8%,
-      #1e252e 0%,
+      rgba(242, 239, 233, 0.08) 0%,
       var(--fp-ink) 72%
     );
 }
@@ -160,8 +160,8 @@
   background:
     linear-gradient(
       120deg,
-      rgba(18, 22, 28, 0.96),
-      rgba(22, 27, 34, 0.92)
+      rgba(242, 239, 233, 0.06),
+      rgba(242, 239, 233, 0.06)
     );
   color: var(--fp-cream);
   text-decoration: none;
@@ -173,7 +173,7 @@
 
 .link:hover {
   border-color: rgba(201, 162, 39, 0.62);
-  background: rgba(18, 22, 28, 0.88);
+  background: rgba(242, 239, 233, 0.06);
 }
 
 /* Fokusring: 3 px, deutlich auf dunklem Grund, nie nur über Farbe. */

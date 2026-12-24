@@ -57,17 +57,17 @@
 }
 
 .myverlauf__kind--confirm {
-  border-color: rgba(123, 191, 154, 0.55);
+  border-color: rgba(201, 162, 39, 0.55);
   color: #f2efe9;
 }
 
 .myverlauf__kind--box {
-  border-color: rgba(208, 138, 106, 0.55);
+  border-color: rgba(201, 162, 39, 0.55);
   color: #f2efe9;
 }
 
 .myverlauf__kind--duel {
-  border-color: rgba(143, 168, 200, 0.6);
+  border-color: rgba(154, 163, 173, 0.6);
   color: #f2efe9;
 }
 

@@ -19,11 +19,19 @@ import {
   FP_CURRENCIES,
   FP_ICON,
   FP_PALETTE as P,
-  FP_QUARTERS,
   FP_SHOP_ITEMS,
   FP_STROKE as S,
   FP_TILE,
 } from "../lib/familieparty/design.ts";
+
+/* Viertel-Kacheln: dieselben fünf Viertel wie im Bestand, Töne aus der Palette. */
+const FP_QUARTERS = [
+  { id: "neckarsulm", name: "Neckarsulm", rangeLabel: "1–4", short: "Neckarsulm", motif: "viertel-neckarsulm", tone: P.brass },
+  { id: "neckar", name: "Neckar & Schleuse", rangeLabel: "5–7 · 20", short: "Neckar", motif: "viertel-neckar", tone: P.creamMuted },
+  { id: "heilbronn", name: "Heilbronn Mitte", rangeLabel: "8–11", short: "Heilbronn", motif: "viertel-heilbronn", tone: P.cream },
+  { id: "bildung", name: "Bildung", rangeLabel: "12–15", short: "Bildung", motif: "viertel-bildung", tone: P.creamMuted },
+  { id: "boeckingen", name: "Böckingen & draußen", rangeLabel: "16–19", short: "Böckingen", motif: "viertel-boeckingen", tone: P.brass },
+];
 
 const ROOT = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 const OUT = path.join(ROOT, "public", "assets", "familieparty");

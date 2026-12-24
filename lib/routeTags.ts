@@ -43,6 +43,8 @@ export function applyRouteTags(path: string): void {
     "r-start",
     "r-mehr",
     "r-spiele",
+    "r-solo",
+    "r-brett",
   ];
   for (const c of all) {
     body.classList.remove(c);
@@ -84,4 +86,6 @@ export function applyRouteTags(path: string): void {
   if (p === "/") add("r-start");
   if (p === "/mehr") add("r-mehr");
   if (p === "/bereich/spiele") add("r-spiele");
+  if (p === "/spiele/solo") add("r-solo");
+  if (p === "/familieparty/brett") add("r-brett");
 }

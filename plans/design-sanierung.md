@@ -390,3 +390,21 @@ Screenshots: `screenshots/runde-34/` (Handy-Fernbedienung 390×844 in Kopplungs-
 | `npx tsc --noEmit` / `npm run build` / `npm test` | 0 Fehler / Exit 0 / 257 Dateien, 1760 Tests grün | `tmp/r35-tsc.log`, `tmp/r35-build.log`, `tmp/r35-test.log` |
 
 **Offen:** Prüfung am echten Handy (kein Gerät/SSH); verbleibende 36 alte Blau-/Türkiswerte in Modulen außerhalb der Welle-5-Seiten (`app/familieparty.css`, `app/spiele/welt/welt.css`, FamilieParty-Module, `app/globals.css`, `hb.css`, `tokens.css`, `settings`, `mein-verlauf`) gehören zu Welle 6 (Spiele/FamilieParty). Die alten Zusatzschichten `essen-welle-e.css`/`essen-budget-fix.css` bleiben als Altbestand liegen; auf den Welle-5-Seiten gewinnt `app/handy-welle5.css`.
+
+
+## Runde 36 – Welle 6: Spiele- und FamilieParty-Flächen, Restfarben weg
+
+Alle alten Blau-/Türkis-/Neon-Werte in den Welle-6-Dateien sind aufgelöst (`app/familieparty.css`, `app/spiele/welt/welt.css`, alle FamilieParty-Module, `app/globals.css`, `components/ui/hb/hb.css`, `app/design/tokens.css`, `app/mein-verlauf/mein-verlauf.css`, `components/settings/passkeySettings.css`). Der Scan `scripts/runde-36-scan.mjs` zählt **vorher 39** Altwerte (36 rgba aus Runde 35 plus 3 Hex-Treffer: `#7bbf9a` in Tokens/Globals und `--tr-ok` in der Fernbedienung) und **475 Fremdfarben** in 21 strengen Dateien; **nachher 0 und 0**. Die Design-Tokens (`app/design/tokens.ts` → `npm run design:tokens`) nutzen dieselben vier Palettenwerte; `FP_PALETTE`, die erzeugten FamilieParty-SVGs (80 Dateien) und die Brett-3D-Texturen sind auf `#0b0d10`, `#c9a227`, `#f2efe9`, `#9aa3ad` umgestellt. Dreizehn alte SVG-Dateien in `public/assets/familieparty/hand/` und `public/assets/familieparty/uebersicht.html` waren ungenutzt und sind gelöscht.
+
+Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens aus `app/handy-welle5.css`): `/spiele/solo` ist eine Detailseite mit Kopf, Memory-Karte, großen Kartenzielen und Zurück zu Spiele; `/familieparty/brett` ist eine Spalte mit ruhigen Karten und vollen Messing-Tasten; `/familieparty` nutzt am Handy denselben Kopf, dieselbe Karte, gestapelte Schritte (Modus, Dauer, Spieler), festen Startknopf und die führende Leiste. `/tv/familieparty` steht auf `app/tv/tv-base.css` (Kopf, Inhalt, Fuß; Text 28 px, Ziele 56 px, `.tvgate` ohne `position: fixed`); `/tv/kisten` bleibt auf der TV-Basis. `/tv/spiele` existiert nicht (404) und wird im Check als fehlend notiert.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-36-scan.mjs` | **vorher:** 39 Altfarben, 475 Fremdfarben (21 Dateien); **nachher:** 0 Altfarben, 0 Fremdfarben; 87 CSS-Dateien | `tmp/r36-scan-before.json`, `tmp/r36-scan-after.json` |
+| `scripts/runde-36-check.mjs` | 6/6 Seiten grün (4× Handy 390×844, 2× TV 1920×1080): 0 Überlappungen, 0 abgeschnitten, 0 außerhalb, 0 Querscrollen, 0 Altfarben; Handy minText 16 px, kleinstes Ziel 44×44 px (Memory/Brett 48 px); TV minText 28 px, kleinstes Ziel 56 px; Assets 80/80 palettenrein; 0 `:has`/`color-mix`/`oklch`/`@container`; Alt-Engine-UA (Sony Silk) 6/6 grün; reduced-motion grün | `screenshots/runde-36/messung.json` |
+| `scripts/runde-35-check.mjs` | 6/6 Seiten grün; CSS-Scan 0 Verbotenes, 0 Altfarben gesamt | `screenshots/runde-35/messung.json` |
+| `scripts/runde-32/33/34-check.mjs` | 16/16 · 43/43 · 41/41 | `tmp/r36-c32.log`, `tmp/r36-c33.log`, `tmp/r36-c34.log` |
+| `scripts/design-pq-check.mjs`, `tv-welle-i-check.mjs` | bestanden (TV 19/19) · 42/42 | `tmp/r36-pq.log`, `tmp/r36-tvi.log` |
+| `tsc` / `build` / `npm test` | 0 / 0 / 257 Dateien, 1760 Tests grün | – |
+
+**Offen:** Prüfung am echten Sony und echten Handy (kein Gerät/SSH); `/tv/spiele` fehlt weiterhin als Route; Altfarben in nicht zu Welle 6 gehörenden Bestandsdateien (z. B. `shell.css`, `packs.css`, `wo-liegt-was.css`) bleiben für eine spätere Runde.

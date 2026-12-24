@@ -2,13 +2,13 @@
 :root {
   /* Farben */
   --ds-color-bg: #0b0d10;
-  --ds-color-surface: #12161c;
-  --ds-color-line: #1e252e;
+  --ds-color-surface: rgba(242, 239, 233, 0.045);
+  --ds-color-line: rgba(242, 239, 233, 0.08);
   --ds-color-brass: #c9a227;
   --ds-color-light: #f2efe9;
   --ds-color-muted: #9aa3ad;
-  --ds-color-success: #7bbf9a;
-  --ds-color-warning: #d98c5f;
+  --ds-color-success: #c9a227;
+  --ds-color-warning: #c9a227;
 
   /* Schriftgrößen */
   --ds-type-tv-title: 56px;
@@ -36,15 +36,15 @@
   --ds-radius-xl: 24px;
 
   /* Schatten und Licht */
-  --ds-shadow-1: 0 1px 0 rgba(242, 239, 233, 0.04) inset, 0 8px 20px -16px rgba(0, 0, 0, 0.9);
-  --ds-shadow-2: 0 1px 0 rgba(242, 239, 233, 0.05) inset, 0 20px 48px -28px rgba(0, 0, 0, 1);
+  --ds-shadow-1: 0 1px 0 rgba(242, 239, 233, 0.04) inset, 0 8px 20px -16px rgba(11, 13, 16, 0.9);
+  --ds-shadow-2: 0 1px 0 rgba(242, 239, 233, 0.05) inset, 0 20px 48px -28px rgba(11, 13, 16, 1);
   --ds-shadow-focus: 0 0 0 4px var(--ds-color-bg), 0 0 18px 4px rgba(201, 162, 39, 0.35);
   --ds-light-wash: rgba(201, 162, 39, 0.14);
   --ds-light-line: rgba(201, 162, 39, 0.5);
   --ds-light-hairline: rgba(242, 239, 233, 0.12);
   --ds-light-edge: rgba(242, 239, 233, 0.06);
-  --ds-light-successWash: rgba(123, 191, 154, 0.14);
-  --ds-light-warningWash: rgba(217, 140, 95, 0.14);
+  --ds-light-successWash: rgba(201, 162, 39, 0.14);
+  --ds-light-warningWash: rgba(201, 162, 39, 0.14);
 
   /* Bewegung */
   --ds-dur-focus: 120ms;

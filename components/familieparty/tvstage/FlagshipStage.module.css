@@ -12,7 +12,7 @@
   border-radius: 18px;
   background:
     radial-gradient(120% 90% at 50% 0%, rgba(201, 162, 39, 0.12), transparent 62%),
-    linear-gradient(180deg, #12161c, #0b0d10 68%);
+    linear-gradient(180deg, rgba(242, 239, 233, 0.045), #0b0d10 68%);
   color: #f2efe9;
   font-size: 28px;
   overflow: hidden;
@@ -93,8 +93,8 @@
 }
 
 .is-bad {
-  border-color: rgba(150, 74, 52, 0.7);
-  background: rgba(150, 74, 52, 0.12);
+  border-color: rgba(201, 162, 39, 0.7);
+  background: rgba(201, 162, 39, 0.12);
 }
 
 .is-done b,

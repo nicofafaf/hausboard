@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Hafenlauf Ostschleuse">
+  <rect width="128" height="128" rx="14" fill="#0b0d10"/>
+  <rect x="3" y="3" width="122" height="122" rx="11" fill="none" stroke="#9aa3ad" stroke-width="3"/>
+  <rect x="14" y="14" width="100" height="4" rx="2" fill="#9aa3ad"/>
+  <text x="64" y="30" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9" letter-spacing="1.2" fill="#c9a227">AKTIONSKARTE</text>
+  <path d="M38 56 H82 M70 44 L84 56 L70 68" fill="none" stroke="#9aa3ad" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="100" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="12" fill="#f2efe9">Hafenlauf Ostschleuse</text>
+  <circle cx="104" cy="112" r="11" fill="#9aa3ad" stroke="#c9a227" stroke-width="2"/>
+  <text x="104" y="116" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#c9a227">0</text>
+  <text x="16" y="116" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="8" fill="#9aa3ad">VOR DEM WURF</text>
+</svg>

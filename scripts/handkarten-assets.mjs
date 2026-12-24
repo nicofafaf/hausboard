@@ -21,17 +21,17 @@ const esc = (value) =>
   String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 const FARBEN = {
-  schritt: "#7fd1b9",
-  "taler-geben": "#f0c36a",
-  "taler-nehmen": "#e08a6a",
-  position: "#8fb8f0",
-  schutz: "#a6d48c",
-  zoll: "#c8a97e",
-  "extra-wurf": "#d8a6f0",
+  schritt: "#9aa3ad",
+  "taler-geben": "#c9a227",
+  "taler-nehmen": "#c9a227",
+  position: "#9aa3ad",
+  schutz: "#9aa3ad",
+  zoll: "#c9a227",
+  "extra-wurf": "#c9a227",
 };
 
 function glyph(card) {
-  const farbe = FARBEN[card.wirkung] ?? "#f4ead6";
+  const farbe = FARBEN[card.wirkung] ?? "#f2efe9";
   const strich = `fill="none" stroke="${farbe}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`;
   switch (card.wirkung) {
     case "schritt":
@@ -55,15 +55,15 @@ function glyph(card) {
 
 function build(card) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="${esc(card.name)}">
-  <rect width="128" height="128" rx="14" fill="#0f1620"/>
-  <rect x="3" y="3" width="122" height="122" rx="11" fill="none" stroke="${FARBEN[card.wirkung] ?? "#c8a97e"}" stroke-width="3"/>
-  <rect x="14" y="14" width="100" height="4" rx="2" fill="${FARBEN[card.wirkung] ?? "#c8a97e"}"/>
-  <text x="64" y="30" text-anchor="middle" font-family="${SANS}" font-size="9" letter-spacing="1.2" fill="#c8a97e">AKTIONSKARTE</text>
+  <rect width="128" height="128" rx="14" fill="#0b0d10"/>
+  <rect x="3" y="3" width="122" height="122" rx="11" fill="none" stroke="${FARBEN[card.wirkung] ?? "#c9a227"}" stroke-width="3"/>
+  <rect x="14" y="14" width="100" height="4" rx="2" fill="${FARBEN[card.wirkung] ?? "#c9a227"}"/>
+  <text x="64" y="30" text-anchor="middle" font-family="${SANS}" font-size="9" letter-spacing="1.2" fill="#c9a227">AKTIONSKARTE</text>
   ${glyph(card)}
-  <text x="64" y="100" text-anchor="middle" font-family="${SERIF}" font-size="12" fill="#f4ead6">${esc(card.name)}</text>
-  <circle cx="104" cy="112" r="11" fill="#1b2634" stroke="#c8a97e" stroke-width="2"/>
-  <text x="104" y="116" text-anchor="middle" font-family="${SANS}" font-size="11" font-weight="700" fill="#f0c36a">${card.kosten}</text>
-  <text x="16" y="116" font-family="${SANS}" font-size="8" fill="#a9b6c4">${card.zeit === "vorwurf" ? "VOR DEM WURF" : "NACH DEM WURF"}</text>
+  <text x="64" y="100" text-anchor="middle" font-family="${SERIF}" font-size="12" fill="#f2efe9">${esc(card.name)}</text>
+  <circle cx="104" cy="112" r="11" fill="#9aa3ad" stroke="#c9a227" stroke-width="2"/>
+  <text x="104" y="116" text-anchor="middle" font-family="${SANS}" font-size="11" font-weight="700" fill="#c9a227">${card.kosten}</text>
+  <text x="16" y="116" font-family="${SANS}" font-size="8" fill="#9aa3ad">${card.zeit === "vorwurf" ? "VOR DEM WURF" : "NACH DEM WURF"}</text>
 </svg>
 `;
 }

@@ -49,20 +49,18 @@ export function steinTextur(): THREE.CanvasTexture {
   if (fertig) return fertig;
   const { canvas, ctx } = leinwand();
   const z = zufall(7);
-  ctx.fillStyle = "#6a6055";
+  ctx.fillStyle = "#0b0d10";
   ctx.fillRect(0, 0, 128, 128);
   const reihe = 21;
   for (let y = 0; y < 128; y += reihe) {
     const versatz = ((y / reihe) % 2) * 18;
     for (let x = -18; x < 128; x += 36) {
-      const hell = 0.82 + z() * 0.3;
-      const r = Math.round(106 * hell);
-      const g = Math.round(96 * hell);
-      const b = Math.round(84 * hell);
-      ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+      ctx.globalAlpha = 0.16 + z() * 0.16;
+      ctx.fillStyle = z() > 0.5 ? "#f2efe9" : "#9aa3ad";
       ctx.fillRect(x + versatz + 1.5, y + 1.5, 33, reihe - 3);
     }
   }
+  ctx.globalAlpha = 1;
   const map = textur(canvas);
   stein.set("sandstein", map);
   return map;
@@ -74,13 +72,13 @@ export function holzTextur(): THREE.CanvasTexture {
   if (fertig) return fertig;
   const { canvas, ctx } = leinwand();
   const z = zufall(19);
-  ctx.fillStyle = "#6a5334";
+  ctx.fillStyle = "#0b0d10";
   ctx.fillRect(0, 0, 128, 128);
   for (let y = 0; y < 128; y += 16) {
-    const hell = 0.8 + z() * 0.35;
-    ctx.fillStyle = `rgb(${Math.round(106 * hell)}, ${Math.round(83 * hell)}, ${Math.round(52 * hell)})`;
+    ctx.globalAlpha = 0.14 + z() * 0.14;
+    ctx.fillStyle = z() > 0.5 ? "#c9a227" : "#9aa3ad";
     ctx.fillRect(0, y + 1, 128, 14);
-    ctx.strokeStyle = "rgba(40, 28, 16, 0.5)";
+    ctx.strokeStyle = "rgba(154, 163, 173, 0.35)";
     ctx.lineWidth = 1;
     for (let i = 0; i < 5; i += 1) {
       const versatz = z() * 14;
@@ -90,6 +88,7 @@ export function holzTextur(): THREE.CanvasTexture {
       ctx.stroke();
     }
   }
+  ctx.globalAlpha = 1;
   const map = textur(canvas);
   holz.set("eiche", map);
   return map;
@@ -102,16 +101,16 @@ export function messingTextur(): THREE.CanvasTexture {
   const { canvas, ctx } = leinwand();
   const z = zufall(31);
   const glanz = ctx.createLinearGradient(0, 0, 0, 128);
-  glanz.addColorStop(0, "#d8b64a");
-  glanz.addColorStop(0.45, "#b8912f");
+  glanz.addColorStop(0, "rgba(242, 239, 233, 0.95)");
+  glanz.addColorStop(0.45, "rgba(201, 162, 39, 0.95)");
   glanz.addColorStop(0.7, "#c9a227");
-  glanz.addColorStop(1, "#8a6a1c");
+  glanz.addColorStop(1, "rgba(154, 163, 173, 0.9)");
   ctx.fillStyle = glanz;
   ctx.fillRect(0, 0, 128, 128);
   for (let i = 0; i < 240; i += 1) {
     const x = z() * 128;
     const y = z() * 128;
-    ctx.fillStyle = `rgba(255, 244, 210, ${0.02 + z() * 0.05})`;
+    ctx.fillStyle = `rgba(242, 239, 233, ${0.02 + z() * 0.05})`;
     ctx.fillRect(x, y, 1 + z() * 3, 1);
   }
   const map = textur(canvas);

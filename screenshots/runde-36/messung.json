@@ -1,0 +1,539 @@
+{
+  "round": 36,
+  "base": "http://127.0.0.1:3012",
+  "colorScan": {
+    "cssFiles": 87,
+    "oldHits": 0,
+    "oldByFile": {},
+    "strictFiles": 21,
+    "strictForeign": 0,
+    "strictByFile": {},
+    "exitCode": 0
+  },
+  "assets": {
+    "files": 80,
+    "violations": 0,
+    "sample": []
+  },
+  "css": {
+    "files": 87,
+    "forbidden": [],
+    "parser": {
+      "files": 87,
+      "stats": {
+        "has": 0,
+        "mix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    }
+  },
+  "pages": [
+    {
+      "key": "solo",
+      "route": "/spiele/solo",
+      "viewport": "390x844",
+      "status": 200,
+      "ok": true,
+      "reasons": [],
+      "shot": "screenshots/runde-36/solo-390x844.png",
+      "minText": {
+        "t": "Solo · ohne Punkte",
+        "px": 16,
+        "cls": "stage__day"
+      },
+      "minTarget": {
+        "t": "‹ Spiele",
+        "w": 92,
+        "h": 48,
+        "cls": "detail__back"
+      },
+      "targetCount": 20,
+      "textCount": 20,
+      "belowTarget": [],
+      "belowText": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "scrollX": false,
+      "scrollY": false,
+      "docWidth": 390,
+      "bodyBg": "rgb(11, 13, 16)",
+      "headerCount": 1,
+      "routeClass": "r-stage r-solo"
+    },
+    {
+      "key": "spiele-hub",
+      "route": "/bereich/spiele",
+      "viewport": "390x844",
+      "status": 200,
+      "ok": true,
+      "reasons": [],
+      "shot": "screenshots/runde-36/spiele-hub-390x844.png",
+      "minText": {
+        "t": "HausBoard",
+        "px": 16,
+        "cls": "stage__brand"
+      },
+      "minTarget": {
+        "t": "Code eingeben",
+        "w": 236,
+        "h": 48,
+        "cls": ""
+      },
+      "targetCount": 16,
+      "textCount": 23,
+      "belowTarget": [],
+      "belowText": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "scrollX": false,
+      "scrollY": false,
+      "docWidth": 390,
+      "bodyBg": "rgb(11, 13, 16)",
+      "headerCount": 1,
+      "routeClass": "r-areapage r-stage r-spiele"
+    },
+    {
+      "key": "brett",
+      "route": "/familieparty/brett",
+      "viewport": "390x844",
+      "status": 200,
+      "ok": true,
+      "reasons": [],
+      "shot": "screenshots/runde-36/brett-390x844.png",
+      "minText": {
+        "t": "FamilieParty",
+        "px": 16,
+        "cls": "stage__day"
+      },
+      "minTarget": {
+        "t": "‹ Spiele",
+        "w": 92,
+        "h": 48,
+        "cls": "detail__back"
+      },
+      "targetCount": 11,
+      "textCount": 24,
+      "belowTarget": [],
+      "belowText": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "scrollX": false,
+      "scrollY": false,
+      "docWidth": 390,
+      "bodyBg": "rgb(11, 13, 16)",
+      "headerCount": 1,
+      "routeClass": "r-spiel r-stage r-brett"
+    },
+    {
+      "key": "familieparty",
+      "route": "/familieparty",
+      "viewport": "390x844",
+      "status": 200,
+      "ok": true,
+      "reasons": [],
+      "shot": "screenshots/runde-36/familieparty-390x844.png",
+      "minText": {
+        "t": "HausBoard",
+        "px": 16,
+        "cls": "stage__brand"
+      },
+      "minTarget": {
+        "t": "",
+        "w": 44,
+        "h": 44,
+        "cls": ""
+      },
+      "targetCount": 11,
+      "textCount": 60,
+      "belowTarget": [],
+      "belowText": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "scrollX": false,
+      "scrollY": true,
+      "docWidth": 390,
+      "bodyBg": "rgb(11, 13, 16)",
+      "headerCount": 1,
+      "routeClass": "r-fpmenu r-stage"
+    },
+    {
+      "key": "tv-familieparty",
+      "route": "/tv/familieparty",
+      "viewport": "1920x1080",
+      "status": 200,
+      "ok": true,
+      "reasons": [],
+      "shot": "screenshots/runde-36/tv-familieparty-1920x1080.png",
+      "minText": {
+        "t": "FamilieParty",
+        "px": 28,
+        "cls": "tvgate__mark"
+      },
+      "minTarget": {
+        "t": "FamilieParty öffnen",
+        "w": 378,
+        "h": 56,
+        "cls": "hb-btn hb-btn--primary tvgate__action"
+      },
+      "targetCount": 1,
+      "textCount": 17,
+      "belowTarget": [],
+      "belowText": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "scrollX": false,
+      "scrollY": false,
+      "docWidth": 1920,
+      "bodyBg": "rgb(11, 13, 16)",
+      "headerCount": 1,
+      "routeClass": "r-fptv"
+    },
+    {
+      "key": "tv-kisten",
+      "route": "/tv/kisten",
+      "viewport": "1920x1080",
+      "status": 200,
+      "ok": true,
+      "reasons": [],
+      "shot": "screenshots/runde-36/tv-kisten-1920x1080.png",
+      "minText": {
+        "t": "Ton aus",
+        "px": 28,
+        "cls": ""
+      },
+      "minTarget": {
+        "t": "Ton aus",
+        "w": 200,
+        "h": 56,
+        "cls": "hb-btn hb-btn--secondary kk-sound kk-sound--tv"
+      },
+      "targetCount": 11,
+      "textCount": 85,
+      "belowTarget": [],
+      "belowText": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "scrollX": false,
+      "scrollY": false,
+      "docWidth": 1920,
+      "bodyBg": "rgb(11, 13, 16)",
+      "headerCount": 1,
+      "routeClass": ""
+    }
+  ],
+  "missing": [
+    {
+      "route": "/tv/spiele",
+      "status": 404,
+      "note": "Route existiert nicht (404), daher übersprungen"
+    }
+  ],
+  "oldEngine": [
+    {
+      "mode": "handy",
+      "ua": "Mozilla/5.0 (Linux; Android 5.1.1; SOV32 Build/LMY47X) AppleWebKit/537.36 (KHTML, like Gecko) Silk/47.2.2.1 like Chrome/47.0.2526.83 Safari/537.36",
+      "key": "solo",
+      "route": "/spiele/solo",
+      "viewport": "390x844",
+      "status": 200,
+      "ok": true,
+      "reasons": [],
+      "shot": "screenshots/runde-36/alt-solo-390x844.png",
+      "minText": {
+        "t": "Solo · ohne Punkte",
+        "px": 16,
+        "cls": "stage__day"
+      },
+      "minTarget": {
+        "t": "‹ Spiele",
+        "w": 92,
+        "h": 48,
+        "cls": "detail__back"
+      },
+      "targetCount": 20,
+      "textCount": 20,
+      "belowTarget": [],
+      "belowText": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "scrollX": false,
+      "scrollY": false,
+      "docWidth": 390,
+      "bodyBg": "rgb(11, 13, 16)",
+      "headerCount": 1,
+      "routeClass": "r-stage r-solo"
+    },
+    {
+      "mode": "handy",
+      "ua": "Mozilla/5.0 (Linux; Android 5.1.1; SOV32 Build/LMY47X) AppleWebKit/537.36 (KHTML, like Gecko) Silk/47.2.2.1 like Chrome/47.0.2526.83 Safari/537.36",
+      "key": "spiele-hub",
+      "route": "/bereich/spiele",
+      "viewport": "390x844",
+      "status": 200,
+      "ok": true,
+      "reasons": [],
+      "shot": "screenshots/runde-36/alt-spiele-hub-390x844.png",
+      "minText": {
+        "t": "TV läuft",
+        "px": 16,
+        "cls": "tvlive__kicker"
+      },
+      "minTarget": {
+        "t": "TV steuern",
+        "w": 135,
+        "h": 48,
+        "cls": "tvlive__cta"
+      },
+      "targetCount": 17,
+      "textCount": 27,
+      "belowTarget": [],
+      "belowText": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "scrollX": false,
+      "scrollY": true,
+      "docWidth": 390,
+      "bodyBg": "rgb(11, 13, 16)",
+      "headerCount": 1,
+      "routeClass": "r-areapage r-stage r-spiele"
+    },
+    {
+      "mode": "handy",
+      "ua": "Mozilla/5.0 (Linux; Android 5.1.1; SOV32 Build/LMY47X) AppleWebKit/537.36 (KHTML, like Gecko) Silk/47.2.2.1 like Chrome/47.0.2526.83 Safari/537.36",
+      "key": "brett",
+      "route": "/familieparty/brett",
+      "viewport": "390x844",
+      "status": 200,
+      "ok": true,
+      "reasons": [],
+      "shot": "screenshots/runde-36/alt-brett-390x844.png",
+      "minText": {
+        "t": "FamilieParty",
+        "px": 16,
+        "cls": "stage__day"
+      },
+      "minTarget": {
+        "t": "‹ Spiele",
+        "w": 92,
+        "h": 48,
+        "cls": "detail__back"
+      },
+      "targetCount": 11,
+      "textCount": 24,
+      "belowTarget": [],
+      "belowText": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "scrollX": false,
+      "scrollY": false,
+      "docWidth": 390,
+      "bodyBg": "rgb(11, 13, 16)",
+      "headerCount": 1,
+      "routeClass": "r-spiel r-stage r-brett"
+    },
+    {
+      "mode": "handy",
+      "ua": "Mozilla/5.0 (Linux; Android 5.1.1; SOV32 Build/LMY47X) AppleWebKit/537.36 (KHTML, like Gecko) Silk/47.2.2.1 like Chrome/47.0.2526.83 Safari/537.36",
+      "key": "familieparty",
+      "route": "/familieparty",
+      "viewport": "390x844",
+      "status": 200,
+      "ok": true,
+      "reasons": [],
+      "shot": "screenshots/runde-36/alt-familieparty-390x844.png",
+      "minText": {
+        "t": "HausBoard",
+        "px": 16,
+        "cls": "stage__brand"
+      },
+      "minTarget": {
+        "t": "",
+        "w": 44,
+        "h": 44,
+        "cls": ""
+      },
+      "targetCount": 11,
+      "textCount": 60,
+      "belowTarget": [],
+      "belowText": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "scrollX": false,
+      "scrollY": true,
+      "docWidth": 390,
+      "bodyBg": "rgb(11, 13, 16)",
+      "headerCount": 1,
+      "routeClass": "r-fpmenu r-stage"
+    },
+    {
+      "mode": "tv",
+      "ua": "Mozilla/5.0 (Linux; Android 5.1.1; SOV32 Build/LMY47X) AppleWebKit/537.36 (KHTML, like Gecko) Silk/47.2.2.1 like Chrome/47.0.2526.83 Safari/537.36",
+      "key": "tv-familieparty",
+      "route": "/tv/familieparty",
+      "viewport": "1920x1080",
+      "status": 200,
+      "ok": true,
+      "reasons": [],
+      "shot": "screenshots/runde-36/alt-tv-familieparty-1920x1080.png",
+      "minText": {
+        "t": "FamilieParty",
+        "px": 28,
+        "cls": "tvgate__mark"
+      },
+      "minTarget": {
+        "t": "FamilieParty öffnen",
+        "w": 378,
+        "h": 56,
+        "cls": "hb-btn hb-btn--primary tvgate__action"
+      },
+      "targetCount": 1,
+      "textCount": 17,
+      "belowTarget": [],
+      "belowText": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "scrollX": false,
+      "scrollY": false,
+      "docWidth": 1920,
+      "bodyBg": "rgb(11, 13, 16)",
+      "headerCount": 1,
+      "routeClass": "r-fptv"
+    },
+    {
+      "mode": "tv",
+      "ua": "Mozilla/5.0 (Linux; Android 5.1.1; SOV32 Build/LMY47X) AppleWebKit/537.36 (KHTML, like Gecko) Silk/47.2.2.1 like Chrome/47.0.2526.83 Safari/537.36",
+      "key": "tv-kisten",
+      "route": "/tv/kisten",
+      "viewport": "1920x1080",
+      "status": 200,
+      "ok": true,
+      "reasons": [],
+      "shot": "screenshots/runde-36/alt-tv-kisten-1920x1080.png",
+      "minText": {
+        "t": "Ton aus",
+        "px": 28,
+        "cls": ""
+      },
+      "minTarget": {
+        "t": "Ton aus",
+        "w": 200,
+        "h": 56,
+        "cls": "hb-btn hb-btn--secondary kk-sound kk-sound--tv"
+      },
+      "targetCount": 11,
+      "textCount": 85,
+      "belowTarget": [],
+      "belowText": [],
+      "overlapCount": 0,
+      "overlaps": [],
+      "clipped": [],
+      "outside": [],
+      "badBackgrounds": [],
+      "scrollX": false,
+      "scrollY": false,
+      "docWidth": 1920,
+      "bodyBg": "rgb(11, 13, 16)",
+      "headerCount": 1,
+      "routeClass": ""
+    }
+  ],
+  "reducedMotion": {
+    "ok": true,
+    "solo": {
+      "prefersReduced": true,
+      "card": {
+        "animationName": "none",
+        "transitionDuration": "1e-06s"
+      },
+      "button": {
+        "animationName": "none",
+        "transitionDuration": "0s"
+      }
+    },
+    "brett": {
+      "prefersReduced": true,
+      "tile": {
+        "animationName": "none",
+        "transitionDuration": "1e-06s"
+      },
+      "button": {
+        "animationName": "none",
+        "transitionDuration": "1e-06s"
+      }
+    }
+  },
+  "failures": [],
+  "summary": {
+    "scanOldColors": 0,
+    "scanStrictForeign": 0,
+    "scanCssFiles": 87,
+    "strictFiles": 21,
+    "assetFiles": 80,
+    "assetForeign": 0,
+    "forbidden": 0,
+    "parser": {
+      "has": 0,
+      "mix": 0,
+      "oklch": 0,
+      "container": 0
+    },
+    "pages": 6,
+    "pagesOk": 6,
+    "mobilePages": 4,
+    "tvPages": 2,
+    "overlaps": 0,
+    "clipped": 0,
+    "outside": 0,
+    "scrollX": 0,
+    "oldBackgrounds": 0,
+    "mobileMinTextPx": 16,
+    "mobileMinTargetPx": 44,
+    "tvMinTextPx": 28,
+    "tvMinTargetPx": 56,
+    "oldEngineOk": true,
+    "oldEngineCases": 6,
+    "reducedMotion": true,
+    "missingRoutes": [
+      {
+        "route": "/tv/spiele",
+        "status": 404,
+        "note": "Route existiert nicht (404), daher übersprungen"
+      }
+    ],
+    "failed": 0
+  }
+}

@@ -1,83 +1,176 @@
+/*
+ * Runde 36: TV-FamilieParty auf der gemeinsamen TV-Basis (app/tv/tv-base.css).
+ * Ein Rahmen aus tvframe, Kopf, Inhalt, Fuß. Text >= 28 px, Ziele >= 56 px.
+ * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad (Flächen als rgba).
+ * Kein :has(), kein color-mix(), kein oklch(), kein @container.
+ */
 
-
-.tvgate {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  height: 100dvh;
+body .tv-shell .tvframe.tvgate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(14px, 2.2vh, 26px);
+  align-content: stretch;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
   overflow: hidden;
-  padding: clamp(28px, 4vw, 56px);
   background:
-    radial-gradient(70% 55% at 50% 20%, rgba(201, 162, 39, 0.14), transparent 70%),
-    #0b0d10;
-  color: #f2efe9;
+    radial-gradient(90% 80% at 82% 18%, rgba(201, 162, 39, 0.14), transparent 62%),
+    radial-gradient(80% 70% at 10% 100%, rgba(154, 163, 173, 0.08), transparent 60%),
+    var(--tv-bg, #0b0d10);
+  color: var(--tv-light, #f2efe9);
+  font-family: var(--font-body, system-ui, -apple-system, "Segoe UI", sans-serif);
   font-size: 28px;
 }
 
-.tvgate__head,
-.tvgate__foot {
+body .tv-shell .tvgate__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  color: rgba(242, 239, 233, 0.55);
+  gap: clamp(12px, 2vw, 28px);
+  min-width: 0;
+  min-height: 56px;
+  padding-bottom: clamp(8px, 1.4vh, 14px);
+  border-bottom: 1px solid rgba(154, 163, 173, 0.24);
+  color: var(--tv-muted, #9aa3ad);
   font-size: 28px;
+  line-height: 1.2;
 }
 
-.tvgate__mark {
+body .tv-shell .tvgate__head > * {
+  min-width: 0;
+}
+
+body .tv-shell .tvgate__mark {
   margin: 0;
-  color: #c9a227;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  color: var(--tv-brass, #c9a227);
+  font-family: var(--font-head, Georgia, "Times New Roman", serif);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
   text-transform: uppercase;
 }
 
-.tvgate__hint,
-.tvgate__foot {
+body .tv-shell .tvgate__hint {
   margin: 0;
-}
-
-.tvgate__body {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  flex-direction: column;
-  justify-content: center;
-  gap: 18px;
-}
-
-.tvgate__kicker,
-.tvgate__text {
-  margin: 0;
-  color: rgba(242, 239, 233, 0.66);
-}
-
-.tvgate__title {
-  margin: 0;
-  font-family: var(--font-head);
-  font-size: clamp(64px, 8vw, 132px);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-}
-
-.tvgate__text {
-  max-width: 28ch;
-  line-height: 1.3;
-}
-
-.tvgate__action {
-  display: inline-flex;
-  width: fit-content;
-  min-height: 56px;
-  align-items: center;
-  padding: 0 24px;
-  border: 1px solid #c9a227;
-  border-radius: 999px;
-  background: #c9a227;
-  color: #0b0d10;
+  color: var(--tv-muted, #9aa3ad);
   font-size: 28px;
-  font-weight: 800;
+  line-height: 1.2;
+  text-align: right;
+}
+
+body .tv-shell .tvgate__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(14px, 2.2vh, 24px);
+  min-width: 0;
+  min-height: 0;
+  padding: 0 clamp(0px, 4vw, 96px);
+  overflow: hidden;
+}
+
+body .tv-shell .tvgate__kicker {
+  margin: 0;
+  color: var(--tv-brass, #c9a227);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+body .tv-shell .tvgate__title {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 24px);
+  margin: 0;
+  max-width: 100%;
+  color: var(--tv-light, #f2efe9);
+  font-family: var(--font-head, Georgia, "Times New Roman", serif);
+  font-size: clamp(64px, 7.2vw, 132px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+
+body .tv-shell .tvgate__title svg {
+  flex: 0 0 auto;
+  width: clamp(56px, 5vw, 96px);
+  height: auto;
+  color: var(--tv-brass, #c9a227);
+}
+
+body .tv-shell .tvgate__text {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--tv-muted, #9aa3ad);
+  font-size: clamp(28px, 1.8vw, 34px);
+  line-height: 1.32;
+}
+
+body .tv-shell .tvgate__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 72px;
+  margin-top: clamp(4px, 1vh, 12px);
+  padding: 0 36px;
+  border: 1px solid rgba(242, 239, 233, 0.25);
+  border-radius: 999px;
+  background: var(--tv-brass, #c9a227);
+  color: var(--tv-bg, #0b0d10);
+  font: inherit;
+  font-family: var(--font-head, Georgia, "Times New Roman", serif);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
   text-decoration: none;
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 180ms ease, background-color 160ms ease;
+}
+
+body .tv-shell .tvgate__action:focus-visible {
+  outline: 3px solid var(--tv-light, #f2efe9);
+  outline-offset: 4px;
+}
+
+body .tv-shell .tvgate__action:hover {
+  background: var(--tv-brass, #c9a227);
+  box-shadow: 0 18px 40px -22px rgba(201, 162, 39, 0.7);
+}
+
+body .tv-shell .tvgate__action:active {
+  transform: scale(0.985);
+}
+
+body .tv-shell .tvgate__foot {
+  margin: 0;
+  color: var(--tv-muted, #9aa3ad);
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+@media (max-width: 900px) {
+  body .tv-shell .tvframe.tvgate {
+    padding: 16px;
+  }
+
+  body .tv-shell .tvgate__title {
+    font-size: clamp(44px, 12vw, 72px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .tv-shell .tvgate__action {
+    transition: none;
+  }
+
+  body .tv-shell .tvgate__action:active {
+    transform: none;
+  }
 }

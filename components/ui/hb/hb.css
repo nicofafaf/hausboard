@@ -151,7 +151,7 @@ a.hb-btn:focus-visible {
 }
 
 .hb-taskrow--erledigt {
-  border-color: rgba(123, 191, 154, 0.45);
+  border-color: rgba(201, 162, 39, 0.45);
 }
 
 .hb-taskrow--erledigt .hb-taskrow__mark {
@@ -172,7 +172,7 @@ a.hb-btn:focus-visible {
 }
 
 .hb-taskrow--ueberfaellig {
-  border-color: rgba(217, 140, 95, 0.55);
+  border-color: rgba(201, 162, 39, 0.55);
 }
 
 .hb-taskrow--ueberfaellig .hb-taskrow__mark {
@@ -721,7 +721,7 @@ a.hb-btn:focus-visible {
 }
 
 .hb-state--error {
-  border-color: rgba(217, 140, 95, 0.55);
+  border-color: rgba(201, 162, 39, 0.55);
 }
 
 .hb-state--error .hb-state__icon {
@@ -731,7 +731,7 @@ a.hb-btn:focus-visible {
 }
 
 .hb-state--success {
-  border-color: rgba(123, 191, 154, 0.55);
+  border-color: rgba(201, 162, 39, 0.55);
 }
 
 .hb-state--success .hb-state__icon {
