@@ -53,13 +53,13 @@ export function planCodeChange(input: CodeChangeInput): CodeChangePlan {
   }
 
   if (!isWellFormedCode(newCode)) {
-    return { ok: false, error: "Bitte 4 bis 6 Ziffern, nur Zahlen." };
+    return { ok: false, error: "Der Code braucht 4 bis 6 Ziffern. Nutze nur Zahlen." };
   }
 
   if (isWeak(newCode)) {
     return {
       ok: false,
-      error: `${newCode} ist zu leicht zu erraten. Bitte einen anderen Code wählen.`,
+      error: `${newCode} ist zu leicht zu erraten. Wähle einen anderen Code.`,
     };
   }
 
@@ -69,7 +69,7 @@ export function planCodeChange(input: CodeChangeInput): CodeChangePlan {
 
   if (input.viewerRole !== "ADMIN") {
     if (!oldCode) {
-      return { ok: false, error: "Bitte den alten Code eingeben." };
+      return { ok: false, error: "Der alte Code fehlt. Gib ihn ein." };
     }
     if (!verifyCode(oldCode, input.storedHash)) {
       return { ok: false, error: "Der alte Code stimmt nicht." };

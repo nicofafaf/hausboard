@@ -23,7 +23,7 @@ const PLAYERS = [
 ];
 
 function blocked() {
-  return Response.json({ error: "Nur lokal" }, { status: 404 });
+  return Response.json({ error: "Das geht nur lokal. Öffne die Seite am Server." }, { status: 404 });
 }
 
 export async function POST(request: Request) {
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
         body.game ?? "schleuse-horkheim",
       );
     });
-    if (!started) return Response.json({ error: "Raum fehlt" }, { status: 500 });
+    if (!started) return Response.json({ error: "Der Raum fehlt. Starte eine neue Runde." }, { status: 500 });
     return Response.json({ code: room.code, players: PLAYERS });
   }
 
@@ -122,7 +122,7 @@ export async function POST(request: Request) {
     return Response.json({ ok: Boolean(next) });
   }
 
-  return Response.json({ error: "Unbekannter Auftrag" }, { status: 400 });
+  return Response.json({ error: "Die Anfrage ist unbekannt. Lade die Seite neu und versuche es erneut." }, { status: 400 });
 }
 
 export async function GET(request: Request) {
@@ -132,6 +132,6 @@ export async function GET(request: Request) {
   const view = url.searchParams.get("view") === "tv" ? "tv" : "play";
   const player = url.searchParams.get("player");
   const room = viewRoom(code, view, player);
-  if (!room) return Response.json({ error: "Raum fehlt" }, { status: 404 });
+  if (!room) return Response.json({ error: "Der Raum fehlt. Starte eine neue Runde." }, { status: 404 });
   return Response.json(room, { headers: { "Cache-Control": "no-store" } });
 }

@@ -79,18 +79,18 @@ export function parseMealExpenseInput(input: {
 }): MealExpenseInputResult {
   const amountCents = parseEuroToCents(input.amount);
   if (amountCents === null || amountCents <= 0) {
-    return { ok: false, error: "Bitte einen Betrag größer als 0 eingeben, z. B. 12,50." };
+    return { ok: false, error: "Der Betrag muss größer als 0 sein. Gib eine Zahl ein, zum Beispiel 12,50." };
   }
   if (amountCents > 99_999_99) {
     return { ok: false, error: "Der Betrag ist zu groß." };
   }
   const spentOn = input.spentOn.trim();
   if (!isDayKey(spentOn)) {
-    return { ok: false, error: "Bitte ein gültiges Datum wählen." };
+    return { ok: false, error: "Das Datum fehlt oder ist ungültig. Wähle ein gültiges Datum." };
   }
   const purpose = input.purpose.trim().replace(/\s+/g, " ");
   if (purpose.length < 2) {
-    return { ok: false, error: "Bitte einen kurzen Zweck eingeben, z. B. Wocheneinkauf." };
+    return { ok: false, error: "Der Zweck fehlt. Gib einen kurzen Grund ein, zum Beispiel Wocheneinkauf." };
   }
   return {
     ok: true,

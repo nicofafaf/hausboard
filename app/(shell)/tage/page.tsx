@@ -124,7 +124,7 @@ export default async function DaysPage({
               name="title"
               maxLength={80}
               required
-              placeholder="Einzug, erstes Jahr HausBoard …"
+              placeholder="Einzug, erstes Jahr HausBoard"
             />
           </label>
           <div className="tage-add__date">

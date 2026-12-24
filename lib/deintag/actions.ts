@@ -44,7 +44,7 @@ export async function finishWeekAction(
   } catch {
     return {
       ok: false,
-      error: "Die Woche konnte nicht abgeschlossen werden. Prüfe die Verbindung und versuche es nochmal.",
+      error: "Die Woche konnte nicht abgeschlossen werden. Prüfe die Verbindung und versuche es erneut.",
     };
   }
 }
@@ -63,7 +63,7 @@ export async function setSonntagBudgetAction(
   const raw = String(formData.get("budget") ?? "");
   const cents = parseEuroToCents(raw);
   if (cents === null) {
-    return { ok: false, error: "Bitte ein gültiges Budget eingeben, z. B. 150." };
+    return { ok: false, error: "Das Budget ist ungültig. Gib eine Zahl ein, zum Beispiel 150." };
   }
   await setMealBudgetCents(cents);
   refresh();

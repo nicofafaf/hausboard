@@ -66,7 +66,7 @@ export default function MissingSheet({
           <input type="hidden" name="recipeId" value={recipeId} />
           <PrimaerKnopf type="submit" disabled={pending}>
             <Icon name="list" size={18} />
-            {pending ? "Wird eingetragen …" : "Fehlende auf die Einkaufsliste"}
+            {pending ? "Wird eingetragen" : "Fehlende auf die Einkaufsliste"}
           </PrimaerKnopf>
         </form>
 

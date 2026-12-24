@@ -92,8 +92,7 @@ export default function MuellManager({
         </div>
         {appointments.length === 0 ? (
           <p className="vmm__empty">
-            Noch keine Termine gepflegt. Die Müllkarte zeigt so lange ehrlich „Keine Termine
-            gepflegt“.
+            Noch keine Termine gepflegt. Trag unten einen Termin nach.
           </p>
         ) : (
           <ul className="vmm__list">

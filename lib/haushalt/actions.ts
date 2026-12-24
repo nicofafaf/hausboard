@@ -282,7 +282,7 @@ export async function rejectTaskAction(formData: FormData): Promise<void> {
   if (!canConfirm(viewer)) forbidden();
   const completionId = readField(formData, "completionId");
   const reason = readField(formData, "reason").trim();
-  if (reason.length < 2) throw new Error("Bitte einen kurzen Grund angeben.");
+  if (reason.length < 2) throw new Error("Der Grund fehlt. Gib einen kurzen Grund an.");
 
   const completion = await getCompletionById(completionId);
   if (!completion) throw new Error("Diese Meldung gibt es nicht mehr.");
@@ -560,9 +560,9 @@ export async function setAbsenceAction(formData: FormData): Promise<void> {
     throw new Error("Abwesenheit kann nur die eigene Person oder der Admin setzen.");
   }
   if (!["SICK", "VACATION", "AWAY"].includes(kind)) {
-    throw new Error("Bitte krank, Urlaub oder unterwegs wählen.");
+    throw new Error("Der Grund fehlt. Wähle krank, Urlaub oder unterwegs.");
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) throw new Error("Bitte einen Starttag wählen.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) throw new Error("Der Starttag fehlt. Wähle einen Tag.");
   const endsOn = typeof to === "string" && /^\d{4}-\d{2}-\d{2}$/.test(to) ? to : null;
   if (endsOn && endsOn < from) throw new Error("Das Ende liegt vor dem Start.");
 

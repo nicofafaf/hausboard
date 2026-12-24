@@ -31,7 +31,7 @@ export async function savePersonCardAction(formData: FormData): Promise<PersonCa
   if (!parsedName.ok) return parsedName;
 
   const role = parseCardRole(formData.get("role"));
-  if (!role) return { ok: false, error: "Bitte eine Rolle wählen." };
+  if (!role) return { ok: false, error: "Die Rolle fehlt. Wähle eine Rolle." };
 
   const adminCount = await prisma.person.count({ where: { active: true, role: "ADMIN" } });
   const guard = lastAdminError({ targetRole: person.role, nextRole: role, adminCount });

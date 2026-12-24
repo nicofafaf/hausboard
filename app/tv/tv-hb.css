@@ -1,13 +1,4 @@
-/* Welle S (Runde 23): hb-Bausteine auf allen TV-Flächen.
-   Der gemeinsame tvframe-Rahmen bleibt; hier bekommen Karte, Knöpfe, Leiste,
-   Zahlenanzeige, Fortschritt, Aufgabenzeile, Dialog und Zustände TV-Größen
-   (Text >= 28 px, Ziele >= 56 px). Farben nur aus den Tokens. */
 
-.tvframe.hb-tv {
-  display: flex !important;
-  flex-direction: column;
-  gap: var(--tvf-gap) !important;
-}
 
 /* --- Karte --------------------------------------------------------------- */
 
@@ -119,14 +110,6 @@
 .tvframe .hb-number__value {
   font-size: 56px;
   line-height: 1;
-}
-
-.tvframe .hb-number--section .hb-number__value {
-  font-size: 44px;
-}
-
-.tvframe .hb-number--tv .hb-number__value {
-  font-size: 56px;
 }
 
 /* --- Fortschritt --------------------------------------------------------- */
@@ -332,14 +315,6 @@
 .tvframe.tvrev .tvrev__person {
   align-items: center;
   padding: 4px 0;
-}
-
-.tvframe.tvrev .tvrev__zahl .hb-number__value {
-  font-size: 34px;
-}
-
-.tvframe.tvrev .tvrev__zahl .hb-number__unit {
-  font-size: 28px;
 }
 
 .tvframe.tvrev .tvrev__dots {
@@ -627,7 +602,6 @@
   padding: 0 20px;
   font-size: 28px;
 }
-
 
 /* Kistenstaffel: Schlüsselstand braucht Abstand zwischen Label, Zahl und Liste. */
 .tvframe.kkv .kkv__intro .kk-konto {

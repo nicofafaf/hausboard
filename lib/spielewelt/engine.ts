@@ -502,7 +502,7 @@ export function resetSeriesWelt(room: WeltRoom, actorId: string, now: number = D
 
 /** Kompatibilität mit E1: „nochmal“ setzt die Serie zurück. */
 export function restartWelt(room: WeltRoom, actorId: string, now: number = Date.now()): WeltRoom {
-  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet noch einmal.");
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet eine neue Runde.");
   if (room.phase === "ergebnis" || room.phase === "siegerehrung") {
     return resetSeriesWelt(room, actorId, now);
   }

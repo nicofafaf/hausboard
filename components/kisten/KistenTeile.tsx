@@ -310,7 +310,7 @@ export function KistenResult({
               >
                 <Icon name="list" size={18} />
                 {busy
-                  ? "Wird eingetragen …"
+                  ? "Wird eingetragen"
                   : `Fehlende Zutaten auf die Einkaufsliste (${missingNames.length})`}
               </PrimaerKnopf>
               <SekundaerKnopf className={`kk-btn--${variant}`} href="/einkauf">

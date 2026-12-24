@@ -36,7 +36,7 @@ function isStandalone(): boolean {
 
 /**
  * Schalter „Benachrichtigungen“ für genau dieses Gerät. Der Status zeigt
- * ehrlich, ob das Gerät angemeldet ist; auf dem iPhone erklärt der Schalter,
+ * ruhig, ob das Gerät angemeldet ist; auf dem iPhone erklärt der Schalter,
  * dass Push erst nach „Zum Home-Bildschirm hinzufügen“ und Erlauben geht.
  */
 export default function PushToggle({ publicKey }: { publicKey: string | null }) {
@@ -159,7 +159,7 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
   const switchable = state === "off" || state === "on";
   const line =
     state === "loading"
-      ? "Prüfe dieses Gerät …"
+      ? "Gerät wird geprüft"
       : state === "unconfigured"
         ? "Push ist auf dem Server noch nicht eingerichtet."
         : state === "unsupported"

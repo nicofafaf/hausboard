@@ -42,7 +42,7 @@ export default async function ChronikPage() {
     >
       <section className="chronikpage" aria-label="Hauschronik">
         {entries.length === 0 ? (
-          <Leer title="Noch kein mythisches Gericht gezogen." text="Die Mythic-Kiste öffnet sich mit einem Mythic-Schlüssel." symbol="crown" />
+          <Leer title="Noch kein mythisches Gericht gezogen." text="Öffne die Mythic-Kiste mit einem Mythic-Schlüssel." symbol="crown" />
         ) : (
           <ol className="chronik__list">
             {entries.map((entry) => (

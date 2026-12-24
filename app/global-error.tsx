@@ -9,7 +9,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const detail = "Die Verbindung ist gerade weg. Prüfe sie und versuche es nochmal.";
+  const detail = "Die Verbindung ist weg. Prüfe sie und versuche es erneut.";
   return (
     <html lang="de">
       <body
@@ -30,7 +30,7 @@ export default function GlobalError({
             text={detail}
             action={
               <PrimaerKnopf type="button" onClick={() => reset()}>
-                Nochmal
+                Erneut versuchen
               </PrimaerKnopf>
             }
           />

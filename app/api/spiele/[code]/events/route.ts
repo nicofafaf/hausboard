@@ -21,7 +21,7 @@ export async function GET(
   const raw = getRoom(code);
   if (raw?.game === "familieparty") await creditPartyTaler(raw);
   const initial = viewRoom(code, audience, viewerId);
-  if (!initial) return new Response("Raum nicht gefunden", { status: 404 });
+  if (!initial) return new Response("Der Raum fehlt. Starte eine neue Runde.", { status: 404 });
 
   const encoder = new TextEncoder();
   let unsubscribe: (() => void) | null = null;

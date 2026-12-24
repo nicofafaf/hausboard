@@ -6,12 +6,12 @@ import { checkSecurityPhrase, normalizePhrase, unlockSecurity } from "@/lib/secu
 export async function POST(request: Request) {
   const viewer = await getViewer();
   if (!viewer || viewer.kind !== "family" || viewer.role !== "ADMIN") {
-    return NextResponse.json({ error: "Nicht erlaubt." }, { status: 403 });
+    return NextResponse.json({ error: "Dafür fehlt dir die Berechtigung. Melde dich mit einer berechtigten Person an." }, { status: 403 });
   }
   const body = (await request.json().catch(() => null)) as { phrase?: string } | null;
   const phrase = normalizePhrase(body?.phrase);
   if (!phrase) {
-    return NextResponse.json({ error: "Bitte das Sicherheitswort eingeben." }, { status: 403 });
+    return NextResponse.json({ error: "Das Sicherheitswort fehlt. Gib es ein." }, { status: 403 });
   }
   const result = await checkSecurityPhrase(viewer.personId, phrase);
   if (!result.ok) {
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
       {
         error:
           result.reason === "locked"
-            ? `Zu viele Versuche. Bitte ${Math.max(1, retry ?? 60)} Sekunden warten.`
+            ? `Zu viele Versuche. Warte ${Math.max(1, retry ?? 60)} Sekunden und versuche es erneut.`
             : `Das Sicherheitswort stimmt nicht. Noch ${result.remaining} Versuche.`,
         locked: result.reason === "locked",
       },

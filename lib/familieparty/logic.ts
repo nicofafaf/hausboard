@@ -3061,7 +3061,7 @@ export function restartFamilieParty(
   actorId: string,
   now: number,
 ): FamiliePartyRoom {
-  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet noch einmal.");
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet eine neue Runde.");
   const next = structuredClone(room);
   next.phase = "lobby";
   return startFamilieParty(next, actorId, now);

@@ -52,7 +52,7 @@ export async function addPackCardIngredientsAction(
 ): Promise<PackActionState> {
   const viewer = await requireFamily();
   const recipeId = String(formData.get("recipeId") ?? "").slice(0, 80);
-  if (!recipeId) return { ok: false, message: "Kein Gericht gewählt." };
+  if (!recipeId) return { ok: false, message: "Das Gericht fehlt. Wähle ein Gericht." };
 
   const recipe = await prisma.recipe.findUnique({
     where: { id: recipeId },
@@ -107,7 +107,7 @@ export async function replaceWeekCardAction(
 ): Promise<PackActionState> {
   await requireFamily();
   const recipeId = String(formData.get("recipeId") ?? "").slice(0, 80);
-  if (!recipeId) return { ok: false, message: "Kein Gericht gewählt." };
+  if (!recipeId) return { ok: false, message: "Das Gericht fehlt. Wähle ein Gericht." };
 
   const weekKey = weekKeyOf(todayKey());
   const pack = await getWeekPack(weekKey, "alltag");

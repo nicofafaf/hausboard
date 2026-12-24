@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   if (!getWeltRoom(code)) {
-    return Response.json({ ok: false, error: "Raum nicht gefunden" }, { status: 404 });
+    return Response.json({ ok: false, error: "Der Raum fehlt. Starte eine neue Runde." }, { status: 404 });
   }
   const t = Number(new URL(request.url).searchParams.get("t"));
   return Response.json(

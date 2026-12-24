@@ -15,9 +15,9 @@ export async function POST(
 ) {
   const { code } = await params;
   const viewer = await getViewer();
-  if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
+  if (!viewer) return Response.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
   if (viewer.kind === "family" && viewer.role === "TV") {
-    return Response.json({ error: "Kein Zugang" }, { status: 403 });
+    return Response.json({ error: "Du hast keinen Zugang. Frag eine berechtigte Person." }, { status: 403 });
   }
   const viewerId = viewer.kind === "family" ? `p:${viewer.personId}` : `g:${viewer.sessionId}`;
 
@@ -26,10 +26,10 @@ export async function POST(
     const body = (await request.json()) as { action?: unknown };
     action = body.action;
   } catch {
-    return Response.json({ error: "Kein Auftrag" }, { status: 400 });
+    return Response.json({ error: "Der Auftrag fehlt. Lade die Seite neu." }, { status: 400 });
   }
   if (action !== "hold" && action !== "release") {
-    return Response.json({ error: "Nur halten oder loslassen" }, { status: 400 });
+    return Response.json({ error: "Die Aktion ist unbekannt. Halte oder lasse los." }, { status: 400 });
   }
 
   const updated = mutateRoom(code, (room) => {
@@ -40,7 +40,7 @@ export async function POST(
       return room;
     }
   });
-  if (!updated) return Response.json({ error: "Raum nicht gefunden" }, { status: 404 });
+  if (!updated) return Response.json({ error: "Der Raum fehlt. Starte eine neue Runde." }, { status: 404 });
 
   const published = viewRoom(code, "play", viewerId);
   const familieparty = (published as { familieparty?: PublicFamiliePartyState | null } | null)?.familieparty ?? null;

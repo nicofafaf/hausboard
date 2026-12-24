@@ -4,8 +4,6 @@
    über dem Kopf, nichts läuft in den Fuß. Farben nur #0b0d10, #12161c,
    #1e252e, #c9a227, #f2efe9, #9aa3ad. Text >= 28 px, Ziele >= 56 px. */
 
-
-
 /* --- Der gemeinsame Rahmen: Basis in tv-frame.css ----------------------- */
 
 /* Titel links, Uhr rechts: die Uhr bleibt in jeder Kopfzeile lesbar. */
@@ -26,10 +24,6 @@
 .stv__top .tvclock,
 .tvzug__head .tvclock {
   margin-left: 0;
-}
-
-.tvframe > .tvframe__head > .tvk__eyebrow {
-  margin-left: auto;
 }
 
 .tvclock {
@@ -55,12 +49,6 @@
 
 .tvframe .tv-header {
   align-items: center;
-}
-
-.tvframe .tv-clock {
-  color: #c9a227;
-  font-size: clamp(40px, 4.4vmin, 56px);
-  line-height: 1;
 }
 
 .tvframe :is(.mtv__brand, .budtv__brand, .chrontv__brand, .stv__brand, .ktv__brand, .kkv__brand, .tvk__eyebrow) {
@@ -267,12 +255,6 @@
   line-height: 1.2;
 }
 
-.kkv__body,
-.kkv--choose > .kkv__picked,
-.kkv--choose > .kkv__stage {
-  min-height: 0;
-}
-
 .kkv__picked {
   min-height: 0;
   overflow: hidden;
@@ -333,7 +315,6 @@
   line-height: 1.12;
 }
 
-
 .budtv__hint {
   line-height: 1.12;
 }
@@ -382,7 +363,6 @@
     font-size: 28px;
     line-height: 1.08;
   }
-
 
   .budtv__hint {
     line-height: 1.08;

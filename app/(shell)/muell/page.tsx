@@ -188,7 +188,7 @@ export default async function WastePage({
             text={syncMessage}
             action={
               <PrimaerKnopf href="/muell?neu=1">
-                <Icon name="refresh" size={18} /> Nochmal
+                <Icon name="refresh" size={18} /> Erneut laden
               </PrimaerKnopf>
             }
           />

@@ -24,10 +24,10 @@ export async function changePersonCodeAction(
   const newCode = String(formData.get("newCode") ?? "");
   const repeat = String(formData.get("repeat") ?? "");
 
-  if (!personId) return { ok: false, error: "Person nicht gefunden." };
+  if (!personId) return { ok: false, error: "Die Person fehlt. Lade die Seite neu." };
 
   const person = await prisma.person.findUnique({ where: { id: personId } });
-  if (!person || !person.active) return { ok: false, error: "Person nicht gefunden." };
+  if (!person || !person.active) return { ok: false, error: "Die Person fehlt. Lade die Seite neu." };
 
   const plan = planCodeChange({
     viewerRole: viewer.role,

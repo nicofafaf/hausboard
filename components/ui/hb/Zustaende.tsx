@@ -32,7 +32,7 @@ function StateFrame({
 }
 
 /** Laden: ruhiges Markenzeichen mit Statuszeile und festem Skelett, nie ein leerer Bildschirm. */
-export function Laden({ label = "Lädt …" }: { label?: string }) {
+export function Laden({ label = "Lädt" }: { label?: string }) {
   return (
     <div role="status" aria-live="polite" className="hb-state hb-state--loading">
       <span className="hb-loader" aria-hidden="true">

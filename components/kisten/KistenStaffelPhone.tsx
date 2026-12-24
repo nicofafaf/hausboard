@@ -446,7 +446,7 @@ export default function KistenStaffelPhone({
             ) : null}
           </div>
           <p className="kkp__stagehint">
-            {phase === "stop" ? "Stopp" : "Das Band läuft …"}
+            {phase === "stop" ? "Stopp" : "Das Band läuft"}
           </p>
           <button type="button" className="kkp__skip" onClick={(event) => { event.stopPropagation(); skip(); }}>
             Tippen zum Überspringen
@@ -466,13 +466,13 @@ export default function KistenStaffelPhone({
               <Icon name="refresh" size={18} />
               {(() => {
                 if (chestRequiresKey(draw.chestId)) {
-                  return keys.available > 0 ? "Nochmal · Mythic-Schlüssel" : "Kein Mythic-Schlüssel";
+                  return keys.available > 0 ? "Erneut · Mythic-Schlüssel" : "Kein Mythic-Schlüssel";
                 }
                 const again = chestPrice(draw.chestId, overview.freeAlltagUsed);
-                if (overview.balance < again) return `Zu wenig Taler für nochmal`;
+                if (overview.balance < again) return `Zu wenig Taler für eine neue Runde`;
                 return again === 0
-                  ? `Nochmal · Gratis`
-                  : `Nochmal ${chestShortLabel(CHEST_BY_ID[draw.chestId].label)} · ${again} Taler`;
+                  ? `Erneut · Gratis`
+                  : `Erneut ${chestShortLabel(CHEST_BY_ID[draw.chestId].label)} · ${again} Taler`;
               })()}
             </PrimaerKnopf>
             <SekundaerKnopf

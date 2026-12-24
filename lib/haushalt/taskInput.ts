@@ -92,14 +92,14 @@ export function parseTaskForm(
   personIds: string[],
 ): InputResult<NormalizedTask> {
   const title = text(values.title);
-  if (title.length < 2) return { ok: false, error: "Bitte einen Titel mit mindestens zwei Zeichen." };
+  if (title.length < 2) return { ok: false, error: "Der Titel braucht mindestens zwei Zeichen. Gib einen längeren Titel ein." };
   if (title.length > 120) return { ok: false, error: "Der Titel ist zu lang (max. 120 Zeichen)." };
 
   const area = areas.find((item) => item.id === values.areaId);
-  if (!area) return { ok: false, error: "Bitte einen vorhandenen Bereich wählen." };
+  if (!area) return { ok: false, error: "Der Bereich fehlt. Wähle einen vorhandenen Bereich." };
 
   if (values.scope !== "SHARED" && values.scope !== "PRIVATE") {
-    return { ok: false, error: "Bitte gemeinsam oder privat wählen." };
+    return { ok: false, error: "Die Art fehlt. Wähle gemeinsam oder privat." };
   }
   const scope: Scope = values.scope;
   if (area.type === "PRIVATE" && scope !== "PRIVATE") {
@@ -107,7 +107,7 @@ export function parseTaskForm(
   }
 
   if (!allowedRhythms().has(values.rhythm)) {
-    return { ok: false, error: "Bitte einen gültigen Rhythmus wählen." };
+    return { ok: false, error: "Der Rhythmus fehlt oder ist ungültig. Wähle einen gültigen Rhythmus." };
   }
 
   const rawPoints = Number(values.points);
@@ -171,14 +171,14 @@ export function parseAreaForm(
   personIds: string[],
 ): InputResult<NormalizedArea> {
   const name = text(values.name);
-  if (name.length < 2) return { ok: false, error: "Bitte einen Bereichsnamen mit mindestens zwei Zeichen." };
+  if (name.length < 2) return { ok: false, error: "Der Bereichsname braucht mindestens zwei Zeichen. Gib einen längeren Namen ein." };
   if (name.length > 60) return { ok: false, error: "Der Bereichsname ist zu lang (max. 60 Zeichen)." };
 
   const floor = FLOOR_OPTIONS.find((option) => option.value === values.floor);
-  if (!floor) return { ok: false, error: "Bitte ein Stockwerk wählen." };
+  if (!floor) return { ok: false, error: "Das Stockwerk fehlt. Wähle ein Stockwerk." };
 
   if (values.type !== "SHARED" && values.type !== "PRIVATE") {
-    return { ok: false, error: "Bitte gemeinsam oder privat wählen." };
+    return { ok: false, error: "Die Art fehlt. Wähle gemeinsam oder privat." };
   }
   const type = values.type;
   const ownerIds = [...new Set(values.ownerIds)].filter((id) => personIds.includes(id));

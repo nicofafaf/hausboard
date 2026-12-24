@@ -9,16 +9,16 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const viewer = await getViewer();
   if (!viewer || viewer.kind !== "family") {
-    return Response.json({ ok: false, error: "Bitte zuerst anmelden." }, { status: 401 });
+    return Response.json({ ok: false, error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
   }
   if (!viewer.getsReminders || viewer.role === "GUEST" || viewer.role === "TV") {
-    return Response.json({ ok: false, error: "Keine Erinnerungen." }, { status: 403 });
+    return Response.json({ ok: false, error: "Erinnerungen sind aus. Ein Admin kann sie einschalten." }, { status: 403 });
   }
 
   const body = await request.json().catch(() => null);
   const subscription = parsePushSubscription(body);
   if (!subscription) {
-    return Response.json({ ok: false, error: "Ungültiges Push-Abo." }, { status: 400 });
+    return Response.json({ ok: false, error: "Die Anfrage ist unvollständig. Lade die Seite neu und versuche es erneut." }, { status: 400 });
   }
 
   const userAgent = request.headers.get("user-agent")?.slice(0, 200) ?? null;

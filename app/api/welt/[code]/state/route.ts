@@ -19,6 +19,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
   if (meId) touchWeltPlayer(code, meId);
 
   const room = viewWelt(code, audience, meId);
-  if (!room) return Response.json({ error: "Raum nicht gefunden" }, { status: 404 });
+  if (!room) return Response.json({ error: "Der Raum fehlt. Starte eine neue Runde." }, { status: 404 });
   return Response.json(room, { headers: { "Cache-Control": "no-store" } });
 }

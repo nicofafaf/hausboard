@@ -193,7 +193,7 @@ export default function TaskSheet({
             className="tasksheet__done"
             disabled={pending || !personId || Boolean(state?.ok)}
           >
-            {pending ? "Wird eingetragen …" : "erledigt"}
+            {pending ? "Wird eingetragen" : "erledigt"}
           </button>
         </form>
 
@@ -203,7 +203,7 @@ export default function TaskSheet({
             text={state.message}
             action={
               <PrimaerKnopf type="button" onClick={() => formRef.current?.requestSubmit()}>
-                Nochmal
+                Erneut
               </PrimaerKnopf>
             }
           />

@@ -273,7 +273,7 @@ export function nextPinPlace(
 }
 
 export function restartPinRoom(room: WoLiegtWasRoom, actorId: string, now: number): WoLiegtWasRoom {
-  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet noch einmal.");
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet eine neue Runde.");
   if (room.phase !== "ergebnis") throw new Error("Die Runde läuft noch.");
   const next = startPinRoom(
     {

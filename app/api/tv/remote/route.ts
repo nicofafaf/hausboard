@@ -15,7 +15,7 @@ function identityOf(viewer: NonNullable<Awaited<ReturnType<typeof getViewer>>>):
 /** Das Handy fragt den Stand ab: Vorschau vom TV, Auswahl, Aufgaben, Rechte. */
 export async function GET() {
   const viewer = await getViewer();
-  if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
+  if (!viewer) return Response.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
   const poll = await readRemotePoll(identityOf(viewer));
   return Response.json(poll, { headers: { "Cache-Control": "no-store" } });
 }
@@ -23,16 +23,16 @@ export async function GET() {
 /** Das Handy schickt genau einen Befehl. Rechte und Kopplung prüft der Server. */
 export async function POST(request: Request) {
   const viewer = await getViewer();
-  if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
+  if (!viewer) return Response.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
   const body = (await request.json().catch(() => null)) as { command?: unknown } | null;
   const command = parseRemoteCommand(body?.command);
-  if (!command) return Response.json({ error: "Unbekannter Befehl" }, { status: 400 });
+  if (!command) return Response.json({ error: "Die Anfrage ist unbekannt. Lade die Seite neu und versuche es erneut." }, { status: 400 });
 
   const outcome = await executeRemoteCommand(identityOf(viewer), command);
   if (!outcome.ok) {
     const error =
       outcome.reason === "locked"
-        ? "Gäste dürfen den TV gerade nicht steuern."
+        ? "Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben."
         : "Dieses Handy ist nicht mit dem TV gekoppelt.";
     return Response.json({ error, reason: outcome.reason }, { status: outcome.status });
   }

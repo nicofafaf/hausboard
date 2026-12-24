@@ -43,7 +43,7 @@ export default function ZustandProbe({ enabled }: { enabled: boolean }) {
 
   let inhalt;
   if (kind === "laden") {
-    inhalt = <Laden label="Wird geladen …" />;
+    inhalt = <Laden label="Wird geladen" />;
   } else if (kind === "leer") {
     inhalt = (
       <Leer
@@ -59,10 +59,10 @@ export default function ZustandProbe({ enabled }: { enabled: boolean }) {
     inhalt = (
       <Fehler
         title="Das hat nicht geklappt."
-        text="Die Verbindung ist gerade weg. Prüfe dein Netz und versuche es nochmal."
+        text="Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut."
         action={
           <PrimaerKnopf type="button" onClick={() => window.location.reload()}>
-            Nochmal
+            Erneut versuchen
           </PrimaerKnopf>
         }
       />

@@ -13,7 +13,7 @@ export async function GET(
 ) {
   const { code } = await params;
   const state = await getPackSession(code);
-  if (!state) return Response.json({ error: "Sitzung nicht gefunden" }, { status: 404 });
+  if (!state) return Response.json({ error: "Die Sitzung fehlt. Lade die Seite neu." }, { status: 404 });
   const stream = new URL(request.url).searchParams.get("stream") === "1";
   if (!stream) return Response.json(state, { headers: { "Cache-Control": "no-store" } });
 
@@ -93,7 +93,7 @@ export async function POST(
     notches?: number;
     cards?: unknown;
   } | null;
-  if (!body) return Response.json({ error: "Kein Stand" }, { status: 400 });
+  if (!body) return Response.json({ error: "Der Stand fehlt. Lade die Seite neu." }, { status: 400 });
 
   const phase = body.phase === "offen" || body.phase === "riss" || body.phase === "zu" ? body.phase : undefined;
   const progress = typeof body.progress === "number" ? body.progress : undefined;
@@ -147,6 +147,6 @@ export async function POST(
     : undefined;
 
   const next = await updatePackSession(code, { phase, progress, notches, cards });
-  if (!next) return Response.json({ error: "Sitzung nicht gefunden" }, { status: 404 });
+  if (!next) return Response.json({ error: "Die Sitzung fehlt. Lade die Seite neu." }, { status: 404 });
   return Response.json({ ok: true, progress: next.progress, phase: next.phase });
 }

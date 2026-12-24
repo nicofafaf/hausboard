@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   // Der TV liest mit seinem eigenen Geräte-Cookie, das Handy mit der Sitzung.
   const viewer = (await getViewer()) ?? (await getTvPageViewer());
-  if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
+  if (!viewer) return Response.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
   const view = await loadZugView(todayKey());
   return Response.json({ view }, { headers: { "Cache-Control": "no-store" } });
 }
@@ -21,17 +21,17 @@ export async function GET() {
  */
 export async function POST(request: Request) {
   const viewer = await getViewer();
-  if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
+  if (!viewer) return Response.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
   if (!isHousehold(viewer)) {
     return Response.json(
-      { error: "Nur Bewohner können den Wochenzug starten." },
+      { error: "Den Wochenzug startet ein Bewohner. Frag eine Bewohner-Person." },
       { status: 403, headers: { "Cache-Control": "no-store" } },
     );
   }
   const body = (await request.json().catch(() => null)) as { confirm?: unknown } | null;
   if (!body || body.confirm !== true) {
     return Response.json(
-      { error: "Bitte bestätige den Zug zuerst." },
+      { error: "Der Zug ist noch nicht bestätigt. Bestätige ihn zuerst." },
       { status: 400, headers: { "Cache-Control": "no-store" } },
     );
   }

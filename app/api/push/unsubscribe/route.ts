@@ -7,10 +7,10 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const viewer = await getViewer();
   if (!viewer || viewer.kind !== "family") {
-    return Response.json({ ok: false, error: "Bitte zuerst anmelden." }, { status: 401 });
+    return Response.json({ ok: false, error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
   }
   if (viewer.role === "TV") {
-    return Response.json({ ok: false, error: "Kein Zugang." }, { status: 403 });
+    return Response.json({ ok: false, error: "Du hast keinen Zugang. Frag eine berechtigte Person." }, { status: 403 });
   }
 
   const body = await request.json().catch(() => null);
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       ? (body as { endpoint: string }).endpoint.trim()
       : "";
   if (!endpoint || endpoint.length > 2000) {
-    return Response.json({ ok: false, error: "Ungültiger Endpunkt." }, { status: 400 });
+    return Response.json({ ok: false, error: "Die Anfrage ist unvollständig. Lade die Seite neu und versuche es erneut." }, { status: 400 });
   }
 
   await deleteOwnAbo(endpoint, viewer.personId);

@@ -12,17 +12,17 @@ export const dynamic = "force-dynamic";
 export async function POST() {
   const viewer = await getViewer();
   if (!viewer || viewer.kind !== "family") {
-    return Response.json({ ok: false, error: "Bitte zuerst anmelden." }, { status: 401 });
+    return Response.json({ ok: false, error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
   }
   if (!isAdmin(viewer)) {
-    return Response.json({ ok: false, error: "Nur der Admin." }, { status: 403 });
+    return Response.json({ ok: false, error: "Das darf nur der Admin. Frag eine Admin-Person." }, { status: 403 });
   }
 
   const subscriptions = await prisma.pushSubscription.findMany({
     where: { personId: viewer.personId },
   });
   if (subscriptions.length === 0) {
-    return Response.json({ ok: false, error: "Kein Abo auf diesem Gerät." }, { status: 404 });
+    return Response.json({ ok: false, error: "Dieses Gerät hat kein Abo. Richte Erinnerungen neu ein." }, { status: 404 });
   }
 
   const draft = {

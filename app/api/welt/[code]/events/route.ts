@@ -17,7 +17,7 @@ export async function GET(
   const audience = url.searchParams.get("view") === "tv" ? "tv" : "play";
   const me = url.searchParams.get("me");
   const initial = viewWelt(code, audience, me);
-  if (!initial) return new Response("Raum nicht gefunden", { status: 404 });
+  if (!initial) return new Response("Der Raum fehlt. Starte eine neue Runde.", { status: 404 });
 
   const encoder = new TextEncoder();
   let unsubscribe: (() => void) | null = null;

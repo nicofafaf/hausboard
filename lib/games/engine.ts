@@ -776,7 +776,7 @@ export function restartRoom(
   now: number = Date.now(),
   options: { rounds?: number } = {},
 ): Room {
-  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet noch einmal.");
+  if (actorId !== room.hostId) throw new Error("Nur die Gastgeber-Person startet eine neue Runde.");
   const next = structuredClone(room) as Room;
   next.finished = false;
   next.round = 1;

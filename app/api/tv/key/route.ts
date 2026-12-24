@@ -12,9 +12,9 @@ const ALLOWED = new Set(["dpad", "ok", "back", "home", "area", "pause"]);
  */
 export async function POST(request: Request) {
   const viewer = await getTvPageViewer();
-  if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
+  if (!viewer) return Response.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
   if (viewer.kind !== "family" || viewer.role === "GUEST") {
-    return Response.json({ error: "Nur am TV" }, { status: 403 });
+    return Response.json({ error: "Das geht nur am Fernseher. Öffne die Seite am TV." }, { status: 403 });
   }
   const body = (await request.json().catch(() => null)) as {
     command?: unknown;
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   } | null;
   const command = parseRemoteCommand(body?.command);
   if (!command || !ALLOWED.has(command.kind)) {
-    return Response.json({ error: "Unbekannter Befehl" }, { status: 400 });
+    return Response.json({ error: "Die Anfrage ist unbekannt. Lade die Seite neu und versuche es erneut." }, { status: 400 });
   }
   const state = await executeLocalTvCommand(command, Date.now(), {
     keepController: body?.keepController === true,

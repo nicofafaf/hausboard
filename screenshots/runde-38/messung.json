@@ -1,0 +1,377 @@
+{
+  "rune": 38,
+  "zeit": "2026-12-24T01:51:56.106Z",
+  "sprache": {
+    "gescannteDateien": 234,
+    "verboteneTreffer": [],
+    "seiten": [
+      {
+        "route": "/verwalten",
+        "files": 8,
+        "hits": 8
+      },
+      {
+        "route": "/einstellungen",
+        "files": 12,
+        "hits": 18
+      },
+      {
+        "route": "/personen",
+        "files": 14,
+        "hits": 24
+      },
+      {
+        "route": "/kalender",
+        "files": 13,
+        "hits": 20
+      },
+      {
+        "route": "/meine",
+        "files": 1,
+        "hits": 1
+      },
+      {
+        "route": "/essen",
+        "files": 18,
+        "hits": 39
+      },
+      {
+        "route": "/essen/kisten",
+        "files": 7,
+        "hits": 36
+      },
+      {
+        "route": "/essen/einkauf",
+        "files": 4,
+        "hits": 10
+      },
+      {
+        "route": "/essen/budget",
+        "files": 9,
+        "hits": 23
+      },
+      {
+        "route": "/packs",
+        "files": 13,
+        "hits": 14
+      },
+      {
+        "route": "/muell",
+        "files": 9,
+        "hits": 23
+      },
+      {
+        "route": "/chronik",
+        "files": 2,
+        "hits": 3
+      },
+      {
+        "route": "/wochenzug",
+        "files": 34,
+        "hits": 43
+      }
+    ],
+    "seitenOhneTreffer": 0,
+    "doppelteMeldungen": 0
+  },
+  "doppelteMeldungen": {
+    "count": 0,
+    "pages": [
+      {
+        "route": "/verwalten",
+        "status": 200,
+        "hintsVisible": 0,
+        "duplicates": []
+      },
+      {
+        "route": "/einstellungen",
+        "status": 200,
+        "hintsVisible": 1,
+        "duplicates": []
+      },
+      {
+        "route": "/personen",
+        "status": 200,
+        "hintsVisible": 0,
+        "duplicates": []
+      },
+      {
+        "route": "/kalender",
+        "status": 200,
+        "hintsVisible": 0,
+        "duplicates": []
+      },
+      {
+        "route": "/meine",
+        "status": 200,
+        "hintsVisible": 0,
+        "duplicates": []
+      },
+      {
+        "route": "/essen",
+        "status": 200,
+        "hintsVisible": 0,
+        "duplicates": []
+      },
+      {
+        "route": "/essen/kisten",
+        "status": 200,
+        "hintsVisible": 0,
+        "duplicates": []
+      },
+      {
+        "route": "/essen/einkauf",
+        "status": 200,
+        "hintsVisible": 1,
+        "duplicates": []
+      },
+      {
+        "route": "/essen/budget",
+        "status": 200,
+        "hintsVisible": 0,
+        "duplicates": []
+      },
+      {
+        "route": "/packs",
+        "status": 200,
+        "hintsVisible": 0,
+        "duplicates": []
+      },
+      {
+        "route": "/muell",
+        "status": 200,
+        "hintsVisible": 0,
+        "duplicates": []
+      },
+      {
+        "route": "/chronik",
+        "status": 200,
+        "hintsVisible": 1,
+        "duplicates": []
+      },
+      {
+        "route": "/woche/zug",
+        "status": 200,
+        "hintsVisible": 1,
+        "duplicates": []
+      }
+    ]
+  },
+  "tvSpiele": {
+    "status": 200,
+    "seiten": [
+      {
+        "width": 1920,
+        "height": 1080,
+        "status": 200,
+        "viewport": "1920x1080",
+        "textCount": 13,
+        "minTextPx": 28,
+        "smallText": [],
+        "minContrast": 7.15,
+        "contrastFailures": [],
+        "targetCount": 3,
+        "minTargetH": 884,
+        "smallTargets": [],
+        "overlaps": 0,
+        "cards": 3,
+        "scrollX": false,
+        "scrollY": false,
+        "frameScrolls": false
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "status": 200,
+        "viewport": "1280x720",
+        "textCount": 13,
+        "minTextPx": 28,
+        "smallText": [],
+        "minContrast": 7.15,
+        "contrastFailures": [],
+        "targetCount": 3,
+        "minTargetH": 568,
+        "smallTargets": [],
+        "overlaps": 0,
+        "cards": 3,
+        "scrollX": false,
+        "scrollY": false,
+        "frameScrolls": false
+      }
+    ],
+    "verweiseInApp": 39,
+    "ok": true
+  },
+  "rootJs": {
+    "runs": [
+      {
+        "load": 165,
+        "initial": 140504,
+        "total": 377154,
+        "late": [
+          {
+            "name": "2449.bd19ae709bfd3b13.js",
+            "bytes": 930
+          },
+          {
+            "name": "b536a0f1-88206a1e2983ce28.js",
+            "bytes": 171824
+          },
+          {
+            "name": "e49654ac-63a9d89435f689d8.js",
+            "bytes": 52054
+          },
+          {
+            "name": "5847-d73ca5c49bbb0d14.js",
+            "bytes": 5846
+          },
+          {
+            "name": "2394-2d32748cf1b9b7d5.js",
+            "bytes": 1555
+          },
+          {
+            "name": "388.236f72c34a3cde98.js",
+            "bytes": 4441
+          }
+        ]
+      },
+      {
+        "load": 130,
+        "initial": 140504,
+        "total": 377154,
+        "late": [
+          {
+            "name": "2449.bd19ae709bfd3b13.js",
+            "bytes": 930
+          },
+          {
+            "name": "b536a0f1-88206a1e2983ce28.js",
+            "bytes": 171824
+          },
+          {
+            "name": "e49654ac-63a9d89435f689d8.js",
+            "bytes": 52054
+          },
+          {
+            "name": "5847-d73ca5c49bbb0d14.js",
+            "bytes": 5846
+          },
+          {
+            "name": "2394-2d32748cf1b9b7d5.js",
+            "bytes": 1555
+          },
+          {
+            "name": "388.236f72c34a3cde98.js",
+            "bytes": 4441
+          }
+        ]
+      },
+      {
+        "load": 157,
+        "initial": 140504,
+        "total": 377154,
+        "late": [
+          {
+            "name": "2449.bd19ae709bfd3b13.js",
+            "bytes": 930
+          },
+          {
+            "name": "b536a0f1-88206a1e2983ce28.js",
+            "bytes": 171824
+          },
+          {
+            "name": "e49654ac-63a9d89435f689d8.js",
+            "bytes": 52054
+          },
+          {
+            "name": "5847-d73ca5c49bbb0d14.js",
+            "bytes": 5846
+          },
+          {
+            "name": "2394-2d32748cf1b9b7d5.js",
+            "bytes": 1555
+          },
+          {
+            "name": "388.236f72c34a3cde98.js",
+            "bytes": 4441
+          }
+        ]
+      }
+    ],
+    "median": {
+      "rootInitialJs": 140504,
+      "totalWithLazy3dJs": 377154,
+      "load": 157
+    },
+    "before": {
+      "rootInitialJs": 140515,
+      "totalWithLazy3dJs": 377161
+    },
+    "targetRootInitialJs": 300000,
+    "targetMet": true
+  },
+  "css": {
+    "files": 2,
+    "deletedLines": 47,
+    "beforeDeadRules": 8,
+    "afterDeadRules": 0,
+    "afterLines": 1969,
+    "layers": [
+      {
+        "file": "app/tv/tv-wave-i.css",
+        "originalLines": 1369,
+        "before": {
+          "lines": 1368,
+          "rules": 247,
+          "classes": 168,
+          "referencedClasses": 160,
+          "deadRules": 3,
+          "deadRulesWithAnyRef": 3
+        },
+        "after": {
+          "lines": 1348,
+          "rules": 244,
+          "classes": 165,
+          "referencedClasses": 160,
+          "deadRules": 0,
+          "deadRulesWithAnyRef": 0
+        },
+        "deletedLines": 21
+      },
+      {
+        "file": "app/tv/tv-hb.css",
+        "originalLines": 647,
+        "before": {
+          "lines": 647,
+          "rules": 108,
+          "classes": 108,
+          "referencedClasses": 104,
+          "deadRules": 5,
+          "deadRulesWithAnyRef": 5
+        },
+        "after": {
+          "lines": 621,
+          "rules": 103,
+          "classes": 104,
+          "referencedClasses": 104,
+          "deadRules": 0,
+          "deadRulesWithAnyRef": 0
+        },
+        "deletedLines": 26
+      }
+    ]
+  },
+  "failures": [],
+  "summary": {
+    "doppelteMeldungen": 0,
+    "seitenOhneSprachregelTreffer": 0,
+    "tvSpieleStatus": 200,
+    "rootJsInitialVorher": 140515,
+    "rootJsInitialNachher": 140504,
+    "rootJsGesamtVorher": 377161,
+    "rootJsGesamtNachher": 377154,
+    "geloeschteCssZeilen": 47,
+    "cssToteRegelnNachher": 0,
+    "failures": 0
+  }
+}

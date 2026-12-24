@@ -78,7 +78,7 @@ export function normalizeShoppingCategory(category: string): string {
 /** Formularwerte prüfen; eine unbekannte Kategorie fällt ruhig auf „Vorrat“. */
 export function parseShoppingInput(formData: FormData): ShoppingParseResult {
   const name = clean(formData.get("name"));
-  if (name.length < 2) return { ok: false, error: "Bitte einen Namen mit mindestens zwei Zeichen." };
+  if (name.length < 2) return { ok: false, error: "Der Name braucht mindestens zwei Zeichen. Gib einen längeren Namen ein." };
   if (name.length > 80) return { ok: false, error: "Der Name ist zu lang (maximal 80 Zeichen)." };
 
   const quantity = clean(formData.get("quantity"));

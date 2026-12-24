@@ -247,7 +247,7 @@ export default function HouseBoard({
               aria-label={`${item.title} erledigt`}
             >
               <Icon name="check" size={18} />
-              {busy === item.id ? "…" : "Erledigt"}
+              {busy === item.id ? "Wird erledigt" : "Erledigt"}
             </SekundaerKnopf>
           </>
         ) : (
@@ -329,7 +329,7 @@ export default function HouseBoard({
               action={
                 feedback.row ? (
                   <PrimaerKnopf type="button" onClick={() => void quickDone(feedback.row!)}>
-                    Nochmal
+                    Erneut
                   </PrimaerKnopf>
                 ) : undefined
               }

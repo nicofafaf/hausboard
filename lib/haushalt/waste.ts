@@ -125,18 +125,18 @@ export function parseWasteExceptionForm(
   const mode = formData.get("mode");
   const movedTo = formData.get("movedTo");
 
-  if (!isWasteKind(kind)) return { ok: false, error: "Bitte eine Müllart wählen." };
+  if (!isWasteKind(kind)) return { ok: false, error: "Die Müllart fehlt. Wähle eine Müllart." };
   if (typeof date !== "string" || !isDayKey(date) || addDays(date, 0) !== date) {
-    return { ok: false, error: "Bitte den ursprünglichen Abholtag wählen." };
+    return { ok: false, error: "Der ursprüngliche Abholtag fehlt. Wähle ihn." };
   }
   if (mode !== "moved" && mode !== "cancelled") {
-    return { ok: false, error: "Bitte wählen, ob der Termin verschoben wird oder ausfällt." };
+    return { ok: false, error: "Die Entscheidung fehlt. Wähle, ob der Termin verschoben wird oder ausfällt." };
   }
   if (mode === "cancelled") {
     return { ok: true, value: { kind, date, movedTo: null } };
   }
   if (typeof movedTo !== "string" || !isDayKey(movedTo) || addDays(movedTo, 0) !== movedTo) {
-    return { ok: false, error: "Bitte den neuen Abholtag wählen." };
+    return { ok: false, error: "Der neue Abholtag fehlt. Wähle ihn." };
   }
   if (movedTo === date) {
     return { ok: false, error: "Der neue Termin muss sich vom ursprünglichen unterscheiden." };
@@ -152,10 +152,10 @@ export function parseWasteForm(formData: FormData):
   const startOn = formData.get("startOn");
   const note = formData.get("note");
 
-  if (!isWasteKind(kind)) return { ok: false, error: "Bitte eine Müllart wählen." };
-  if (!isWasteRhythm(rhythm)) return { ok: false, error: "Bitte einen Rhythmus wählen." };
+  if (!isWasteKind(kind)) return { ok: false, error: "Die Müllart fehlt. Wähle eine Müllart." };
+  if (!isWasteRhythm(rhythm)) return { ok: false, error: "Der Rhythmus fehlt. Wähle einen Rhythmus." };
   if (typeof startOn !== "string" || !isDayKey(startOn) || addDays(startOn, 0) !== startOn) {
-    return { ok: false, error: "Bitte einen gültigen Abholtag wählen." };
+    return { ok: false, error: "Der Abholtag fehlt oder ist ungültig. Wähle einen gültigen Tag." };
   }
   if (typeof note === "string" && note.trim().length > 120) {
     return { ok: false, error: "Die Notiz ist zu lang (max. 120 Zeichen)." };

@@ -75,7 +75,7 @@ export default function CodeChangeForm({
       </label>
 
       <PrimaerKnopf type="submit" disabled={pending}>
-        {pending ? "Speichern …" : "Code speichern"}
+        {pending ? "Wird gespeichert" : "Code speichern"}
       </PrimaerKnopf>
 
       {state?.ok ? (

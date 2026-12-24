@@ -11,7 +11,7 @@ export default function TvError({
   reset: () => void;
 }) {
   const detail =
-    "Die Bühne konnte nicht geladen werden. Prüfe die Verbindung und versuche es nochmal.";
+    "Die Bühne konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.";
   return (
     <main
       className="tvframe"
@@ -29,7 +29,7 @@ export default function TvError({
           text={detail}
           action={
             <PrimaerKnopf type="button" onClick={() => reset()}>
-              Nochmal
+              Erneut versuchen
             </PrimaerKnopf>
           }
         />

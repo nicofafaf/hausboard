@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return Response.json({ ok: false, error: "Ungültige Anfrage." }, { status: 400 });
+    return Response.json({ ok: false, error: "Die Anfrage ist unvollständig. Lade die Seite neu und versuche es erneut." }, { status: 400 });
   }
 
   try {
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     if (body.action === "join" && body.code) {
       const viewer = await getViewer();
       const player = viewerPlayer(viewer);
-      if (!player) return Response.json({ ok: false, error: "Bitte zuerst anmelden." }, { status: 401 });
+      if (!player) return Response.json({ ok: false, error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
       joinSofort(body.code, player);
       return Response.json({ ok: true });
     }
@@ -45,14 +45,14 @@ export async function POST(request: Request) {
     if (body.action === "input" && body.code && body.input) {
       const viewer = await getViewer();
       const player = viewerPlayer(viewer);
-      if (!player) return Response.json({ ok: false, error: "Bitte zuerst anmelden." }, { status: 401 });
+      if (!player) return Response.json({ ok: false, error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
       inputSofort(body.code, player.id, body.input);
       return Response.json({ ok: true });
     }
-    return Response.json({ ok: false, error: "Unbekannte Aktion." }, { status: 400 });
+    return Response.json({ ok: false, error: "Die Anfrage ist unbekannt. Lade die Seite neu und versuche es erneut." }, { status: 400 });
   } catch (error) {
     return Response.json(
-      { ok: false, error: error instanceof Error ? error.message : "Das hat nicht geklappt." },
+      { ok: false, error: error instanceof Error ? error.message : "Das hat nicht geklappt. Versuche es erneut." },
       { status: 400 },
     );
   }

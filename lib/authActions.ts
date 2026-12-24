@@ -110,17 +110,17 @@ export async function saveProfileAction(
 ): Promise<ProfileSaveResult> {
   const viewer = await getViewer();
   if (!viewer || viewer.kind !== "family" || viewer.role === "TV") {
-    return { ok: false, error: "Bitte melde dich zuerst an." };
+    return { ok: false, error: "Du bist nicht angemeldet. Melde dich neu an." };
   }
   const nameResult = validateProfileName(String(formData.get("name") ?? viewer.name));
   if (!nameResult.ok || !nameResult.name) {
-    return { ok: false, error: nameResult.error ?? "Bitte gib deinen Namen ein." };
+    return { ok: false, error: nameResult.error ?? "Der Name fehlt. Gib einen Namen ein." };
   }
   const face = Number(formData.get("face"));
   const colorId = String(formData.get("color") ?? "");
   try {
     const person = await prisma.person.findUnique({ where: { id: viewer.personId } });
-    if (!person) return { ok: false, error: "Dein Profil wurde nicht gefunden. Melde dich neu an." };
+    if (!person) return { ok: false, error: "Dein Profil fehlt. Melde dich neu an." };
     const base = parseAvatarSeed(person.avatarSeed);
     const seed = encodeAvatar(applyProfileAvatar(base, face, colorId));
     await prisma.person.update({
@@ -130,7 +130,7 @@ export async function saveProfileAction(
     revalidatePath("/", "layout");
     return { ok: true, href: "/?neu=1" };
   } catch {
-    return { ok: false, error: "Das Profil wurde nicht gespeichert. Versuche es nochmal." };
+    return { ok: false, error: "Das Profil wurde nicht gespeichert. Versuche es erneut." };
   }
 }
 
@@ -172,10 +172,10 @@ export async function logoutTvAction(): Promise<void> {
 export async function setPersonCodeAction(personId: string): Promise<CodeIssueResult> {
   const viewer = await requireAdmin();
   if (!(await isSecurityUnlocked(viewer.personId))) {
-    return { ok: false, error: "Bitte zuerst das Sicherheitswort eingeben." };
+    return { ok: false, error: "Das Sicherheitswort fehlt. Gib es ein." };
   }
   const person = await prisma.person.findUnique({ where: { id: personId } });
-  if (!person) return { ok: false, error: "Person nicht gefunden." };
+  if (!person) return { ok: false, error: "Die Person fehlt. Lade die Seite neu." };
 
   const code = generateCode(5);
   await prisma.person.update({
@@ -193,8 +193,8 @@ export async function setPersonCodeAction(personId: string): Promise<CodeIssueRe
 export async function createPersonAction(name: string): Promise<CodeIssueResult> {
   await requireAdmin();
   const trimmed = name.trim();
-  if (trimmed.length < 2) return { ok: false, error: "Bitte einen Namen mit mindestens zwei Zeichen." };
-  if (trimmed.length > 40) return { ok: false, error: "Der Name ist zu lang." };
+  if (trimmed.length < 2) return { ok: false, error: "Der Name braucht mindestens zwei Zeichen. Gib einen längeren Namen ein." };
+  if (trimmed.length > 40) return { ok: false, error: "Der Name ist zu lang. Nutze höchstens 40 Zeichen." };
 
   const slug =
     trimmed
@@ -234,7 +234,7 @@ export async function setPersonAdultAction(
 ): Promise<{ ok: boolean; error?: string }> {
   await requireAdmin();
   const person = await prisma.person.findUnique({ where: { id: personId } });
-  if (!person) return { ok: false, error: "Person nicht gefunden." };
+  if (!person) return { ok: false, error: "Die Person fehlt. Lade die Seite neu." };
 
   await prisma.person.update({ where: { id: person.id }, data: { adult } });
   revalidatePath("/verwaltung");

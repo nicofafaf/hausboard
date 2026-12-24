@@ -308,7 +308,7 @@ export default function WeekPackTv({
                     disabled={busy}
                     onClick={() => void startDraw()}
                   >
-                    <Icon name="box" size={28} variant="filled" /> {busy ? "Zieht …" : "Nächster Zug"}
+                    <Icon name="box" size={28} variant="filled" /> {busy ? "Zieht" : "Nächster Zug"}
                   </PrimaerKnopf>
                 )}
                 {auto ? (

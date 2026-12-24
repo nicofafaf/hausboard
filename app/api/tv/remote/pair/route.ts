@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const viewer = await getTvPageViewer();
   if (!viewer || viewer.role !== "TV") {
-    return Response.json({ error: "Nur der TV darf den Code lesen" }, { status: 403 });
+    return Response.json({ error: "Den Code darf nur der Fernseher lesen. Öffne die Kopplung am TV." }, { status: 403 });
   }
   const statusOnly = new URL(request.url).searchParams.get("status") === "1";
   const pairedCount = await countPairedRemotes();
@@ -39,13 +39,13 @@ export async function GET(request: Request) {
 /** Das Handy tippt den Code ein und ist danach dauerhaft gekoppelt. */
 export async function POST(request: Request) {
   const viewer = await getViewer();
-  if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
+  if (!viewer) return Response.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
   const identity: RemoteIdentity =
     viewer.kind === "family"
       ? { personId: viewer.personId, name: viewer.name, role: viewer.role }
       : { personId: null, name: "Gast", role: "GUEST" };
   if (identity.role === "TV") {
-    return Response.json({ error: "Der TV koppelt sich nicht selbst" }, { status: 403 });
+    return Response.json({ error: "Der Fernseher koppelt sich nicht selbst. Öffne die Kopplung am Handy." }, { status: 403 });
   }
   const body = (await request.json().catch(() => null)) as { code?: unknown } | null;
   const code = typeof body?.code === "string" ? body.code : "";
@@ -55,27 +55,27 @@ export async function POST(request: Request) {
   if (!result.ok) {
     if (result.reason === "locked") {
       return Response.json(
-        { error: "Gäste dürfen den TV gerade nicht steuern.", reason: "locked" },
+        { error: "Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.", reason: "locked" },
         { status: 403 },
       );
     }
     if (result.reason === "expired") {
       return Response.json(
-        { error: "Der Code ist abgelaufen. Der TV zeigt gleich einen neuen.", reason: "expired" },
+        { error: "Der Code ist abgelaufen – tippe den neuen ein, sobald er am TV steht.", reason: "expired" },
         { status: 400 },
       );
     }
     if (result.reason === "no-code") {
       return Response.json(
         {
-          error: "Am TV ist gerade kein Code. Frag jemanden am Fernseher oder warte einen Moment.",
+          error: "Am TV steht kein Code. Öffne die Kopplung am Fernseher.",
           reason: "no-code",
         },
         { status: 400 },
       );
     }
     return Response.json(
-      { error: "Der Code passt nicht. Nochmal?", reason: "invalid" },
+      { error: "Der Code passt nicht. Tippe ihn neu ein.", reason: "invalid" },
       { status: 400 },
     );
   }

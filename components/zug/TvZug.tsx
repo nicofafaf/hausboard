@@ -394,7 +394,7 @@ export default function TvZug({
               disabled={starting}
               autoFocus
             >
-              {starting ? "Zieht …" : "Jetzt ziehen"}
+              {starting ? "Zieht" : "Jetzt ziehen"}
             </button>
           ) : null}
           {phase === "result" && canStart && view.canRestart ? (
@@ -405,7 +405,7 @@ export default function TvZug({
               onClick={() => void startDraw()}
               disabled={starting}
             >
-              {starting ? "Zieht …" : "Einmal neu ziehen"}
+              {starting ? "Zieht" : "Einmal neu ziehen"}
             </button>
           ) : null}
           {animating ? (
@@ -426,7 +426,7 @@ export default function TvZug({
               className="tvzug__btn"
               onClick={() => startAnimation(viewRef.current)}
             >
-              Nochmal ansehen
+              Erneut ansehen
             </button>
           ) : null}
           <p className={sound ? "tvzug__sound is-on" : "tvzug__sound"} aria-label={sound ? "Ton an" : "Ton aus"}>
@@ -486,7 +486,7 @@ export default function TvZug({
                 </>
               ) : (
                 <p className="tvzug__wait">
-                  {isActive ? "Zieht eine Karte …" : phase === "leer" ? "Wartet auf den Zug" : "…"}
+                  {isActive ? "Zieht eine Karte" : phase === "leer" ? "Wartet auf den Zug" : "Wartet"}
                 </p>
               )}
             </article>

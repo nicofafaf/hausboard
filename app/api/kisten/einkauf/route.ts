@@ -21,13 +21,13 @@ function allowed(viewer: Viewer | null): viewer is FamilyViewer {
 export async function POST(request: NextRequest) {
   const viewer = await getTvPageViewer();
   if (!allowed(viewer)) {
-    return NextResponse.json({ error: "Nicht erlaubt." }, { status: 403, headers: noStore });
+    return NextResponse.json({ error: "Dafür fehlt dir die Berechtigung. Melde dich mit einer berechtigten Person an." }, { status: 403, headers: noStore });
   }
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Ungültiger Aufruf." }, { status: 400, headers: noStore });
+    return NextResponse.json({ error: "Die Anfrage ist unvollständig. Lade die Seite neu und versuche es erneut." }, { status: 400, headers: noStore });
   }
   const raw = (typeof body === "object" && body !== null ? body : {}) as {
     recipeId?: unknown;
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     ? raw.names.filter((name): name is string => typeof name === "string").slice(0, 40)
     : [];
   if (!recipeId || names.length === 0) {
-    return NextResponse.json({ error: "Ungültiger Aufruf." }, { status: 400, headers: noStore });
+    return NextResponse.json({ error: "Die Anfrage ist unvollständig. Lade die Seite neu und versuche es erneut." }, { status: 400, headers: noStore });
   }
   try {
     const result = await addMissingIngredients({
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 404, headers: noStore });
     }
     return NextResponse.json(
-      { error: "Die Einkaufsliste wurde nicht ergänzt." },
+      { error: "Die Einkaufsliste wurde nicht ergänzt. Versuche es erneut." },
       { status: 500, headers: noStore },
     );
   }

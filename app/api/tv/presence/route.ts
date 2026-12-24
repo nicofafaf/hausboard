@@ -12,7 +12,7 @@ export interface TvPresenceResponse {
 /** Leichtes Nachfragen fürs Handy: läuft der TV gerade und was ist die nächste Aktion? */
 export async function GET() {
   const viewer = await getViewer();
-  if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
+  if (!viewer) return Response.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
 
   const screen = await readTvScreen();
   const active = Boolean(screen?.online);

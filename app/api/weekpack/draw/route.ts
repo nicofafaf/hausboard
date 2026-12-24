@@ -41,7 +41,7 @@ const noStore = { "Cache-Control": "no-store" };
 export async function GET(request: NextRequest) {
   const viewer = await getViewer();
   if (!allowed(viewer)) {
-    return NextResponse.json({ error: "Nicht erlaubt." }, { status: 403, headers: noStore });
+    return NextResponse.json({ error: "Dafür fehlt dir die Berechtigung. Melde dich mit einer berechtigten Person an." }, { status: 403, headers: noStore });
   }
   const boxId = boxFrom(request.nextUrl.searchParams.get("box")) ?? "alltag";
 
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
     );
   } catch {
     return NextResponse.json(
-      { error: "Das Wochenpack ist nicht erreichbar." },
+      { error: "Das Wochenpack ist nicht erreichbar. Lade die Seite neu." },
       { status: 500, headers: noStore },
     );
   }
@@ -64,14 +64,14 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const viewer = await getViewer();
   if (!allowed(viewer)) {
-    return NextResponse.json({ error: "Nicht erlaubt." }, { status: 403, headers: noStore });
+    return NextResponse.json({ error: "Dafür fehlt dir die Berechtigung. Melde dich mit einer berechtigten Person an." }, { status: 403, headers: noStore });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Ungültiger Aufruf." }, { status: 400, headers: noStore });
+    return NextResponse.json({ error: "Die Anfrage ist unvollständig. Lade die Seite neu und versuche es erneut." }, { status: 400, headers: noStore });
   }
   const raw =
     typeof body === "object" && body !== null && "expectedIndex" in body
@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
       : null,
   );
   if (!Number.isInteger(raw) || raw < 0 || raw > 6 || !boxId) {
-    return NextResponse.json({ error: "Ungültiger Zug." }, { status: 400, headers: noStore });
+    return NextResponse.json({ error: "Die Anfrage ist unvollständig. Lade die Seite neu und versuche es erneut." }, { status: 400, headers: noStore });
   }
 
   try {
@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
     );
   } catch {
     return NextResponse.json(
-      { error: "Der Zug konnte nicht gespeichert werden." },
+      { error: "Der Zug wurde nicht gespeichert. Versuche es erneut." },
       { status: 500, headers: noStore },
     );
   }

@@ -141,7 +141,7 @@ export default function CodeEntry({ message }: { message: string | null }) {
             <path d="M8.5 10.5v1.2M15.5 10.5v1.2M12 10.5v3.2M9.5 16.2c1.5 1.2 3.5 1.2 5 0" />
           </svg>
         </span>
-        {passkeyBusy ? "Face ID fragt …" : "Mit Face ID anmelden"}
+        {passkeyBusy ? "Face ID fragt" : "Mit Face ID anmelden"}
       </button>
       {passkeyMessage ? (
         <p className="gate-login__hint" role="status">

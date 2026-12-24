@@ -36,14 +36,14 @@ export async function setSecurityPhraseAction(
     select: { securityPhraseHash: true },
   });
   if (me?.securityPhraseHash) {
-    if (!current) return { ok: false, error: "Bitte das bisherige Sicherheitswort eingeben." };
+    if (!current) return { ok: false, error: "Das bisherige Sicherheitswort fehlt. Gib es ein." };
     const check = await checkSecurityPhrase(viewer.personId, current);
     if (!check.ok) {
       return {
         ok: false,
         error:
           check.reason === "locked"
-            ? "Zu viele Versuche. Bitte eine Minute warten."
+            ? "Zu viele Versuche. Warte eine Minute und versuche es erneut."
             : `Das bisherige Sicherheitswort stimmt nicht. Noch ${check.remaining} Versuche.`,
       };
     }
@@ -72,10 +72,10 @@ export async function resetSecurityPhraseAction(
   const invalid = validatePhrase(phrase);
   if (invalid) return { ok: false, error: invalid };
   if (phrase !== repeat) return { ok: false, error: "Die beiden Eingaben stimmen nicht überein." };
-  if (!recovery) return { ok: false, error: "Bitte den Notfall-Code eingeben." };
+  if (!recovery) return { ok: false, error: "Der Notfall-Code fehlt. Gib ihn ein." };
 
   const result = await resetSecurityPhraseWithRecovery(viewer.personId, recovery, phrase);
-  if (result === "locked") return { ok: false, error: "Zu viele Versuche. Bitte eine Minute warten." };
+  if (result === "locked") return { ok: false, error: "Zu viele Versuche. Warte eine Minute und versuche es erneut." };
   if (result === "wrong") return { ok: false, error: "Der Notfall-Code stimmt nicht." };
 
   const recoveryCode = await setSecurityPhrase(viewer.personId, phrase);

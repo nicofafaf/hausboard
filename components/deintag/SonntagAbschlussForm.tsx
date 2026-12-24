@@ -30,7 +30,7 @@ export default function SonntagAbschlussForm() {
       <form action={action} className="snt__form">
         <PrimaerKnopf type="submit" className="snt__primary--wide" disabled={pending}>
           <Icon name="check" size={18} />{" "}
-          {pending ? "Wird abgeschlossen …" : "Woche abschließen"}
+          {pending ? "Wird abgeschlossen" : "Woche abschließen"}
         </PrimaerKnopf>
       </form>
     </>

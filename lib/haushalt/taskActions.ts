@@ -244,7 +244,7 @@ export async function deleteAreaAction(areaId: string): Promise<ManageResult> {
     where: { id: areaId },
     select: { id: true, _count: { select: { tasks: true } } },
   });
-  if (!area) return { ok: false, error: "Diesen Raum gibt es nicht." };
+  if (!area) return { ok: false, error: "Der Raum fehlt. Starte eine neue Runde." };
 
   const blocked = roomDeleteBlocked(area._count.tasks);
   if (blocked) return { ok: false, error: blocked };

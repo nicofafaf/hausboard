@@ -41,7 +41,7 @@ export default function SecurityGate({
       setPhrase("");
       router.refresh();
     } catch {
-      setError("Die Prüfung hat nicht geklappt. Bitte noch einmal.");
+      setError("Die Prüfung hat nicht geklappt. Versuche es erneut.");
     } finally {
       setBusy(false);
     }
@@ -56,7 +56,7 @@ export default function SecurityGate({
       {hasPhrase ? (
         <>
           <p className="security-gate__lead">
-            Bitte das Sicherheitswort eingeben. Es gilt 15 Minuten für diese Sitzung.
+            Gib das Sicherheitswort ein. Es gilt 15 Minuten für diese Sitzung.
           </p>
           <form className="security-gate__form" onSubmit={submit}>
             <label className="security-gate__field">
@@ -73,7 +73,7 @@ export default function SecurityGate({
               />
             </label>
             <PrimaerKnopf type="submit" disabled={busy || phrase.length < 12}>
-              {busy ? "Prüfen …" : "Freigeben"}
+              {busy ? "Wird geprüft" : "Freigeben"}
             </PrimaerKnopf>
           </form>
           {error ? <Fehler title="Sicherheitswort nicht angenommen." text={error} /> : null}

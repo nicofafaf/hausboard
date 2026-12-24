@@ -48,7 +48,7 @@ export async function setMealBudgetAction(formData: FormData): Promise<void> {
   const raw = String(formData.get("budget") ?? "");
   const cents = parseEuroToCents(raw);
   if (cents === null) {
-    redirect(`/essen/budget?fehler=${encodeURIComponent("Bitte ein gültiges Wochenbudget eingeben, z. B. 150.")}`);
+    redirect(`/essen/budget?fehler=${encodeURIComponent("Das Wochenbudget ist ungültig. Gib eine Zahl ein, zum Beispiel 150.")}`);
   }
   await setMealBudgetCents(cents);
   refresh();

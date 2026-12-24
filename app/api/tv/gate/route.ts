@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export async function POST() {
   const viewer = await getTvPageViewer();
   if (viewer && viewer.role !== "TV") {
-    return Response.json({ error: "Nur der TV darf den Kopplungscode holen" }, { status: 403 });
+    return Response.json({ error: "Den Kopplungscode darf nur der Fernseher holen. Öffne die Kopplung am TV." }, { status: 403 });
   }
   const tvViewer = viewer ?? (await createTvDevice());
   const pairedCount = await countPairedRemotes();

@@ -428,3 +428,21 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 | `npx tsc --noEmit` / `npm run build` / `npm test` | 0 Fehler / Exit 0 / 257 Dateien, 1760 Tests grün | `tmp/test-r37.log` |
 
 **Offen:** Prüfung am echten Sony und echten Handy (kein Gerät/SSH); Kontrast misst berechnete CSS-Farben inkl. Verläufen, nicht die Pixel des 3D-Canvas; weitere Servermeldungen in API-Routen und Nebenseiten außerhalb der geprüften Flächen sind noch nicht auf dieselbe Sprachregel gezogen; `/tv/spiele` bleibt 404; die 3D-Chunks (~221 KB) laden weiterhin nach dem ersten Bild, und die Root-Bundles (JS ~377 KB, CSS ~81 KB) blieben ohne Strukturumbau unverändert.
+
+## Runde 38 – Welle 8: Abschluss Teil 1
+
+**Sprache:** API-Fehlerantworten (113 Ersetzungen in `app/api/**/route.ts`) und Meldungen in `lib/` (60) sowie auf den Nebenseiten/BAusteinen (40 + Nachzügler in Haushalt/Kisten/Fehlerseiten) auf kurz, ruhig, Du-Form und „Vorfall + nächster Schritt“ gezogen. Alte Muster (`Bitte …`, `Nochmal`, `noch einmal`, `ehrlich`, `Einen Moment`, `Nicht angemeldet.`, `Nicht erlaubt.`, `Raum nicht gefunden`, `Ungültiger Aufruf`, `Kein Zugang.`) sind in den geprüften Bereichen auf 0.
+
+**`/tv/spiele`:** Neue TV-Fläche (`app/tv/spiele/page.tsx` + `spiele.css`) im Stil der anderen Bühnen: Kopf mit Uhr, drei große Karten (FamilieParty mit laufendem Stand, Kistenstaffel, Rückblick), Text 28 px, Ziele 56 px+, kein Scrollen bei 1920×1080 und 1280×720. `TvPagePresence stage="spiele"` und `TvFace topic="spiele"` sind angebunden.
+
+**Bundles:** Root-JS initial bis `load` 140.515 → 140.504 B (Ziel < 300 KB erreicht). Gesamt inklusive lazy 3D 377.161 → 377.154 B; die 3D-Chunks (`three` 171.824 B, `@react-three/fiber` 52.054 B) sind nachgelagert und bleiben als Punkt für Teil 2. `components/haus3d/HausScene.tsx` nutzt Named Imports aus `three`.
+
+**CSS-Schichten:** `tv-wave-i.css` 1369 → 1348 Zeilen, `tv-hb.css` 647 → 621 Zeilen; 8 tote Regeln entfernt, danach 0 tote Regeln. Beide Dateien bleiben, weil 160/168 bzw. 104/108 Klassen noch referenziert werden; ein Entfernen der Imports lässt `tv-welle-i` und `design-pq` scheitern.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-38-check.mjs` | 0 Fehler: 0 Altmeldungen, 13/13 Seiten mit Treffer, 0 Dubletten, `/tv/spiele` 200, 47 CSS-Zeilen gelöscht | `screenshots/runde-38/messung.json` |
+| `scripts/runde-32` bis `runde-37`, `design-pq`, `tv-welle-i` | 16/16, 43/43, 41/41, 6/6, 6/6, 0 Fehler; TV 19/19; 42/42 | `tmp/r38-check-*.log` |
+| `tsc` / `build` / `npm test` | 0 / 0 / 257 Dateien, 1760 Tests grün | `tmp/r38-tsc.log`, `tmp/build-r38.log`, `tmp/r38-test.log` |
+
+**Offen:** Prüfung am echten Sony und echten Handy (kein Gerät/SSH); Gesamt-JS inklusive 3D unter 300 KB (Teil 2); Altfarben in `shell.css`, `packs.css`, `wo-liegt-was.css`; Sprachregel für Spiele-/Welt-Texte in Teil 2.

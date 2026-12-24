@@ -87,7 +87,7 @@ export default function TagTasks({
     } catch {
       setHeld(null);
       setBusy(false);
-      setError("Die Aufgabe wurde nicht gespeichert. Prüfe die Verbindung.");
+      setError("Die Aufgabe wurde nicht gespeichert. Prüfe die Verbindung und versuche es erneut.");
     }
   };
 
@@ -107,7 +107,7 @@ export default function TagTasks({
             text={error}
             action={
               <PrimaerKnopf type="button" onClick={() => void complete()}>
-                Nochmal
+                Erneut versuchen
               </PrimaerKnopf>
             }
           />
@@ -199,7 +199,7 @@ export default function TagTasks({
             onClick={() => void complete()}
           >
             <Icon name="check" size={22} />
-            <span className="tagdone__label">{busy ? "Wird erledigt…" : "Erledigt"}</span>
+            <span className="tagdone__label">{busy ? "Wird erledigt" : "Erledigt"}</span>
             <span className="tagdone__sub">
               {busy ? "einen Moment" : `+${pointsText(selected.points)}`}
             </span>

@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     | { challengeId?: string; response?: { id?: string }; remember?: boolean }
     | null;
   if (!body?.challengeId || !body.response?.id) {
-    return NextResponse.json({ error: "Keine Passkey-Antwort." }, { status: 400 });
+    return NextResponse.json({ error: "Face ID hat keine Antwort geliefert. Versuche es erneut." }, { status: 400 });
   }
   const challenge = await prisma.webAuthnChallenge.findFirst({
     where: { id: body.challengeId, kind: "login", usedAt: null, expiresAt: { gt: new Date() } },
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     data: { usedAt: new Date() },
   });
   if (used.count !== 1) {
-    return NextResponse.json({ error: "Die Anfrage wurde schon benutzt." }, { status: 400 });
+    return NextResponse.json({ error: "Die Anfrage wurde schon benutzt. Starte sie neu." }, { status: 400 });
   }
 
   const passkey = await prisma.passkey.findUnique({
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     !passkey.person.active ||
     isGuestExpired(passkey.person.role, passkey.person.expiresAt)
   ) {
-    return NextResponse.json({ error: "Dieser Passkey ist nicht bekannt." }, { status: 401 });
+    return NextResponse.json({ error: "Face ID ist nicht bekannt. Richte sie neu ein." }, { status: 401 });
   }
 
   const settings = webauthnSettings(request);
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
       requireUserVerification: true,
     });
     if (!verification.verified) {
-      return NextResponse.json({ error: "Der Passkey passt nicht." }, { status: 401 });
+      return NextResponse.json({ error: "Face ID passt nicht. Nutze den PIN." }, { status: 401 });
     }
     await prisma.passkey.update({
       where: { id: passkey.id },
@@ -67,6 +67,6 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ ok: true });
   } catch {
-    return NextResponse.json({ error: "Der Passkey passt nicht." }, { status: 401 });
+    return NextResponse.json({ error: "Face ID passt nicht. Nutze den PIN." }, { status: 401 });
   }
 }

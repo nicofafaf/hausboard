@@ -35,8 +35,8 @@ import { destroyTvDevice, getTvViewer } from "./tv/device";
 
 export const SESSION_COOKIE = "hausboard_session";
 
-export const WRONG_CODE_MESSAGE = "Der Code passt nicht. Bitte noch einmal.";
-export const LOCKED_MESSAGE = "Zu viele Versuche. Bitte kurz warten.";
+export const WRONG_CODE_MESSAGE = "Der Code passt nicht. Tippe ihn neu ein.";
+export const LOCKED_MESSAGE = "Zu viele Versuche. Warte kurz und versuche es erneut.";
 export { GUEST_CODE_MS };
 
 async function setSessionCookie(token: string, maxAgeMs: number): Promise<void> {

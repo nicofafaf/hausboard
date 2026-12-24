@@ -36,7 +36,7 @@ async function loadLive(): Promise<LivePayload<TvHouseView>> {
  */
 export async function GET(request: Request) {
   const viewer = await getTvPageViewer();
-  if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
+  if (!viewer) return Response.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
 
   const { payload, hit } = await liveHouseCache().get(loadLive);
   const etag = `"${payload.stamp}"`;

@@ -10,7 +10,7 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   const detail =
-    "Die Seite konnte nicht geladen werden. Prüfe die Verbindung und versuche es nochmal.";
+    "Die Seite konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.";
   return (
     <main
       style={{
@@ -28,7 +28,7 @@ export default function ErrorPage({
           text={detail}
           action={
             <PrimaerKnopf type="button" onClick={() => reset()}>
-              Nochmal
+              Erneut versuchen
             </PrimaerKnopf>
           }
         />

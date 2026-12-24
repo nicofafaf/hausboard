@@ -230,7 +230,7 @@ export function answerWeltRoom(
   round?: number,
 ): { room: WeltRoom | null; error: string | null } {
   const room = getWeltRoom(code);
-  if (!room) return { room: null, error: "Raum nicht gefunden" };
+  if (!room) return { room: null, error: "Der Raum fehlt. Starte eine neue Runde." };
   try {
     return {
       room: store(answerWelt(room, playerId, optionId, clientMs, Date.now(), round)),

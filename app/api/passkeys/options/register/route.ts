@@ -7,7 +7,7 @@ import { webauthnSettings } from "@/lib/security/webauthn";
 export async function POST(request: Request) {
   const viewer = await getViewer();
   if (!viewer || viewer.kind !== "family") {
-    return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+    return NextResponse.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
   }
   const existing = await prisma.passkey.findMany({
     where: { personId: viewer.personId },

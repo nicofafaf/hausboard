@@ -284,7 +284,7 @@ export default function WeekPackExperience({
     } catch {
       openingRef.current = false;
       setAuto(false);
-      setError("Der Zug wurde nicht gespeichert. Bitte noch einmal.");
+      setError("Der Zug wurde nicht gespeichert. Versuche es erneut.");
       setPhase(current.revealedCount > 0 ? "card" : "ready");
       setLid(1);
     } finally {
@@ -531,7 +531,7 @@ export default function WeekPackExperience({
                 disabled={busy}
                 onClick={() => void startDraw()}
               >
-                {busy ? "Zieht …" : "Nächster Zug"}
+                {busy ? "Zieht" : "Nächster Zug"}
               </button>
             )}
             {auto ? (

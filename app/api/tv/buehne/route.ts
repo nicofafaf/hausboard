@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   const viewer = await getTvPageViewer();
-  if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
+  if (!viewer) return Response.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
   const [state, remote, pairCodeActive, pairedCount] = await Promise.all([
     readTvStage(),
     readTvRemoteView(),
@@ -33,20 +33,20 @@ export async function GET() {
 /** Das Handy setzt den Zustand. Gäste und der TV selbst dürfen das nicht. */
 export async function POST(request: Request) {
   const viewer = await getTvPageViewer();
-  if (!viewer) return Response.json({ error: "Nicht angemeldet" }, { status: 401 });
+  if (!viewer) return Response.json({ error: "Du bist nicht angemeldet. Melde dich neu an." }, { status: 401 });
   if (viewer.kind !== "family" || viewer.role === "GUEST" || viewer.role === "TV") {
-    return Response.json({ error: "Nur für die Familie" }, { status: 403 });
+    return Response.json({ error: "Das ist nur für die Familie. Melde dich als Familienmitglied an." }, { status: 403 });
   }
   const body = (await request.json().catch(() => null)) as {
     stage?: unknown;
     counts?: unknown;
   } | null;
   if (!body || !isTvStage(body.stage)) {
-    return Response.json({ error: "Unbekannter Zustand" }, { status: 400 });
+    return Response.json({ error: "Die Anfrage ist unbekannt. Lade die Seite neu und versuche es erneut." }, { status: 400 });
   }
   // Die Zählung ist freiwillig; wenn sie kommt, muss sie stimmen.
   if (body.counts !== undefined && !isTvCounts(body.counts)) {
-    return Response.json({ error: "Ungültige Zählung" }, { status: 400 });
+    return Response.json({ error: "Die Anfrage ist unvollständig. Lade die Seite neu und versuche es erneut." }, { status: 400 });
   }
   const state = await setTvStage(
     body.stage,

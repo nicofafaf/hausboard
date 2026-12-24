@@ -159,7 +159,7 @@ export default function PasskeySettings({
             onClick={registerPasskey}
             disabled={busy}
           >
-            {busy ? "Face ID fragt …" : "Face ID einrichten"}
+            {busy ? "Face ID fragt" : "Face ID einrichten"}
           </PrimaerKnopf>
         </div>
         {message ? (
@@ -250,7 +250,7 @@ export default function PasskeySettings({
             />
           </label>
           <PrimaerKnopf type="submit"  disabled={phrasePending}>
-            {phrasePending ? "Speichern …" : hasPhrase ? "Sicherheitswort ändern" : "Sicherheitswort setzen"}
+            {phrasePending ? "Wird gespeichert" : hasPhrase ? "Sicherheitswort ändern" : "Sicherheitswort setzen"}
           </PrimaerKnopf>
         </form>
 
@@ -299,7 +299,7 @@ export default function PasskeySettings({
               />
             </label>
             <SekundaerKnopf type="submit"  disabled={recoveryPending}>
-              {recoveryPending ? "Prüfen …" : "Zurücksetzen"}
+              {recoveryPending ? "Wird geprüft" : "Zurücksetzen"}
             </SekundaerKnopf>
           </form>
           {recoveryState?.ok ? (

@@ -50,7 +50,7 @@ describe("Code ändern – zu leicht zu erraten", () => {
     const result = planCodeChange(input({ newCode: "0000", repeat: "0000" }));
     expect(result).toEqual({
       ok: false,
-      error: "0000 ist zu leicht zu erraten. Bitte einen anderen Code wählen.",
+      error: "0000 ist zu leicht zu erraten. Wähle einen anderen Code.",
     });
   });
 
@@ -58,7 +58,7 @@ describe("Code ändern – zu leicht zu erraten", () => {
     const result = planCodeChange(input({ newCode: "1234", repeat: "1234" }));
     expect(result).toEqual({
       ok: false,
-      error: "1234 ist zu leicht zu erraten. Bitte einen anderen Code wählen.",
+      error: "1234 ist zu leicht zu erraten. Wähle einen anderen Code.",
     });
   });
 
@@ -70,7 +70,7 @@ describe("Code ändern – zu leicht zu erraten", () => {
 describe("Code ändern – alter Code und Rolle", () => {
   it("verlangt den alten Code von Familienmitgliedern", () => {
     const result = planCodeChange(input({ oldCode: "" }));
-    expect(result).toEqual({ ok: false, error: "Bitte den alten Code eingeben." });
+    expect(result).toEqual({ ok: false, error: "Der alte Code fehlt. Gib ihn ein." });
   });
 
   it("lehnt einen falschen alten Code ab", () => {

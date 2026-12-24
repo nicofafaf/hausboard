@@ -156,7 +156,7 @@ export default function WochenzugPhone({
                   disabled={busy}
                   onClick={() => void run()}
                 >
-                  {busy ? "Zieht …" : confirming === "restart" ? "Ja, neu ziehen" : "Ja, jetzt ziehen"}
+                  {busy ? "Zieht" : confirming === "restart" ? "Ja, neu ziehen" : "Ja, jetzt ziehen"}
                 </button>
                 <button
                   type="button"

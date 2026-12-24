@@ -558,11 +558,11 @@ export default function KistenStaffelTv({
           >
             {(() => {
               if (chestRequiresKey(draw.chestId)) {
-                return keys.available > 0 ? "Nochmal · Mythic-Schlüssel" : "Kein Mythic-Schlüssel";
+                return keys.available > 0 ? "Erneut · Mythic-Schlüssel" : "Kein Mythic-Schlüssel";
               }
               const again = chestPrice(draw.chestId, overview.freeAlltagUsed);
               if (overview.balance < again) return "Zu wenig Taler";
-              return again === 0 ? "Nochmal · Gratis" : `Nochmal · ${again} Taler`;
+              return again === 0 ? "Erneut · Gratis" : `Erneut · ${again} Taler`;
             })()}
           </PrimaerKnopf>
           <SekundaerKnopf

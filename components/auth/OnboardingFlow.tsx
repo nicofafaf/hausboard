@@ -80,7 +80,7 @@ export default function OnboardingFlow({
       try {
         result = await saveProfileAction(null, form);
       } catch {
-        result = { ok: false, error: "Das Profil wurde nicht gespeichert. Versuche es nochmal." };
+        result = { ok: false, error: "Das Profil wurde nicht gespeichert. Versuche es erneut." };
       }
       if (result.ok) {
         setSuccess(true);

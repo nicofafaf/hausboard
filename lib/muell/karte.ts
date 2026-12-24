@@ -247,9 +247,9 @@ export function parseMuellTerminForm(input: {
   kind: unknown;
   date: unknown;
 }): MuellFormatResult<MuellTermin> {
-  if (!isMuellArt(input.kind)) return { ok: false, error: "Bitte eine Müllart wählen." };
+  if (!isMuellArt(input.kind)) return { ok: false, error: "Die Müllart fehlt. Wähle eine Müllart." };
   const date = typeof input.date === "string" ? input.date.trim() : "";
-  if (!isRealDayKey(date)) return { ok: false, error: "Bitte ein gültiges Datum wählen." };
+  if (!isRealDayKey(date)) return { ok: false, error: "Das Datum fehlt oder ist ungültig. Wähle ein gültiges Datum." };
   return { ok: true, value: { kind: input.kind, date } };
 }
 
@@ -259,10 +259,10 @@ export function parseMuellRhythmusForm(input: {
   rhythm: unknown;
   startOn: unknown;
 }): MuellFormatResult<MuellRhythmusAngabe> {
-  if (!isMuellArt(input.kind)) return { ok: false, error: "Bitte eine Müllart wählen." };
-  if (!isMuellRhythmus(input.rhythm)) return { ok: false, error: "Bitte einen Rhythmus wählen." };
+  if (!isMuellArt(input.kind)) return { ok: false, error: "Die Müllart fehlt. Wähle eine Müllart." };
+  if (!isMuellRhythmus(input.rhythm)) return { ok: false, error: "Der Rhythmus fehlt. Wähle einen Rhythmus." };
   const startOn = typeof input.startOn === "string" ? input.startOn.trim() : "";
-  if (!isRealDayKey(startOn)) return { ok: false, error: "Bitte einen gültigen Stichtag wählen." };
+  if (!isRealDayKey(startOn)) return { ok: false, error: "Der Stichtag fehlt oder ist ungültig. Wähle einen gültigen Tag." };
   return { ok: true, value: { kind: input.kind, rhythm: input.rhythm, startOn } };
 }
 

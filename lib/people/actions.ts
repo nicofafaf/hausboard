@@ -44,8 +44,8 @@ export type GuestIssueResult =
 export async function createGuestAction(formData: FormData): Promise<GuestIssueResult> {
   await requireAdmin();
   const name = String(formData.get("name") ?? "").trim();
-  if (name.length < 2) return { ok: false, error: "Bitte einen Namen mit mindestens zwei Zeichen." };
-  if (name.length > 40) return { ok: false, error: "Der Name ist zu lang." };
+  if (name.length < 2) return { ok: false, error: "Der Name braucht mindestens zwei Zeichen. Gib einen längeren Namen ein." };
+  if (name.length > 40) return { ok: false, error: "Der Name ist zu lang. Nutze höchstens 40 Zeichen." };
 
   const days = Number(formData.get("days") ?? 1);
   const expiresAt = new Date(guestEndFor(days));

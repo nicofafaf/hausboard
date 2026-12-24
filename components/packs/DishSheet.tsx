@@ -181,14 +181,14 @@ export default function DishSheet({
             <input type="hidden" name="recipeId" value={card.recipeId} />
             <PrimaerKnopf type="submit" disabled={addPending}>
               <Icon name="list" size={18} />
-              {addPending ? "Wird eingetragen …" : "Zutaten in den Einkauf"}
+              {addPending ? "Wird eingetragen" : "Zutaten in den Einkauf"}
             </PrimaerKnopf>
           </form>
           <form action={replaceAction}>
             <input type="hidden" name="recipeId" value={card.recipeId} />
             <SekundaerKnopf type="submit" disabled={replacePending}>
               <Icon name="refresh" size={18} />
-              {replacePending ? "Wird ersetzt …" : "Als Wochengericht ersetzen"}
+              {replacePending ? "Wird ersetzt" : "Als Wochengericht ersetzen"}
             </SekundaerKnopf>
           </form>
         </div>

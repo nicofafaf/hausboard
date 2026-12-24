@@ -16,7 +16,7 @@ export default function ForbiddenPage() {
         textAlign: "center",
       }}
     >
-      <h1 style={{ margin: 0, fontSize: 32 }}>Kein Zugang.</h1>
+      <h1 style={{ margin: 0, fontSize: 32 }}>Du hast keinen Zugang. Frag eine berechtigte Person.</h1>
       <Link
         href="/"
         style={{

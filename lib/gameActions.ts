@@ -272,7 +272,7 @@ export async function createFamiliePartyStageAction(input: {
   | { ok: false; error: string }
 > {
   const viewer = await getViewer();
-  if (!viewer) return { ok: false, error: "Bitte zuerst anmelden." };
+  if (!viewer) return { ok: false, error: "Du bist nicht angemeldet. Melde dich neu an." };
   const me = await viewerPlayer();
   if (me.guest) return { ok: false, error: "Gäste eröffnen keine Runde." };
 
@@ -460,7 +460,7 @@ export async function familiepartyHandCardAction(input: {
       return room;
     }
   });
-  if (!next) return { ok: false, error: "Der Raum ist nicht mehr da." };
+  if (!next) return { ok: false, error: "Der Raum fehlt. Starte eine neue Runde." };
   if (fehler) return { ok: false, error: fehler };
   if (next.game === "familieparty" && before && after) {
     // Der Beleg ist wichtig für die Prüfung, darf das Spiel aber nie blockieren.

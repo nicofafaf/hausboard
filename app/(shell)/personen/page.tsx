@@ -204,7 +204,7 @@ export default async function PeoplePage({
                   <div className="person__days">
                     <p className="person__days-head">Tage</p>
                     {(daysByPerson.get(person.id) ?? []).length === 0 ? (
-                      <p className="person__days-empty">Noch kein Tag.</p>
+                      <p className="person__days-empty">Noch kein Tag. Lege unten einen an.</p>
                     ) : (
                       <ul className="person__day-list">
                         {(daysByPerson.get(person.id) ?? []).map((entry) => {

@@ -151,7 +151,7 @@ export async function claimWasteAction(formData: FormData): Promise<void> {
 
   const writer = await wasteWriter(formData, pickup.kind, pickup.date);
   if (!writer) {
-    redirect(`${back}?fehler=${encodeURIComponent("Bitte am Handy anmelden.")}`);
+    redirect(`${back}?fehler=${encodeURIComponent("Du bist nicht angemeldet. Melde dich am Handy an.")}`);
   }
 
   const personId = formData.get("personId");
@@ -182,7 +182,7 @@ export async function confirmWasteDoneAction(formData: FormData): Promise<void> 
 
   const writer = await wasteWriter(formData, pickup.kind, pickup.date);
   if (!writer) {
-    redirect(`${back}?fehler=${encodeURIComponent("Bitte am Handy anmelden.")}`);
+    redirect(`${back}?fehler=${encodeURIComponent("Du bist nicht angemeldet. Melde dich am Handy an.")}`);
   }
 
   const confirmations = await listWasteConfirmations(pickup.date, pickup.date);
@@ -198,7 +198,7 @@ export async function confirmWasteDoneAction(formData: FormData): Promise<void> 
   }
   if (!personId) {
     redirect(
-      `${back}?fehler=${encodeURIComponent("Bitte zuerst eine Person auswählen.")}`,
+      `${back}?fehler=${encodeURIComponent("Die Person fehlt. Wähle zuerst eine Person.")}`,
     );
   }
 
@@ -334,7 +334,7 @@ export async function markWasteBroughtInAction(formData: FormData): Promise<void
     (entry) => entry.kind === pickup.kind && entry.date === pickup.date,
   );
   if (!confirmation?.putOutAt) {
-    redirect(`/muell?fehler=${encodeURIComponent("Bitte zuerst „Rausgestellt“ bestätigen.")}`);
+    redirect(`/muell?fehler=${encodeURIComponent("Die Bestätigung fehlt. Bestätige zuerst „Rausgestellt“.")}`);
   }
 
   await markWasteBroughtIn(pickup.kind, pickup.date, viewer.personId);

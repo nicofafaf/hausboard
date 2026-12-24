@@ -13,7 +13,15 @@
  */
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import * as THREE from "three";
+import {
+  DirectionalLight,
+  Group,
+  MathUtils,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  OrthographicCamera,
+  Vector3,
+} from "three";
 import type { Haus3dDevice, Haus3dFloor, Haus3dRoom } from "@/lib/haus3d/model";
 import { HAUS3D_PALETTE } from "@/lib/haus3d/model";
 
@@ -202,9 +210,9 @@ function DeviceMesh({
   const z = (device.v - 0.5) * (room.h * CELL - 0.6);
   const phase = (device.id.charCodeAt(0) % 7) * 0.37;
 
-  const lightMat = useRef<THREE.MeshLambertMaterial>(null);
-  const ringMat = useRef<THREE.MeshBasicMaterial>(null);
-  const screenMat = useRef<THREE.MeshLambertMaterial>(null);
+  const lightMat = useRef<MeshLambertMaterial>(null);
+  const ringMat = useRef<MeshBasicMaterial>(null);
+  const screenMat = useRef<MeshLambertMaterial>(null);
 
   const status = device.status;
   const active =
@@ -370,8 +378,8 @@ function RoomBlock({
   const d = room.h * CELL;
   const sx = w - GAP;
   const sz = d - GAP;
-  const markMat = useRef<THREE.MeshBasicMaterial>(null);
-  const liftRef = useRef<THREE.Group>(null);
+  const markMat = useRef<MeshBasicMaterial>(null);
+  const liftRef = useRef<Group>(null);
   const lift = useRef(0);
   const interior = room.archetype === "aussen";
   const open = room.tasksVisible && (room.openCount ?? 0) > 0;
@@ -381,7 +389,7 @@ function RoomBlock({
     const goal = selected ? 0.11 : 0;
     if (liftRef.current) {
       if (animate) {
-        lift.current = THREE.MathUtils.damp(lift.current, goal, 5, delta);
+        lift.current = MathUtils.damp(lift.current, goal, 5, delta);
       } else {
         lift.current = goal;
       }
@@ -507,7 +515,7 @@ function CameraRig({
   animate: boolean;
 }) {
   const { camera, size } = useThree();
-  const look = useRef(new THREE.Vector3(0, 0.3, 0));
+  const look = useRef(new Vector3(0, 0.3, 0));
   const zoom = useRef(0);
   const primed = useRef(false);
 
@@ -545,8 +553,8 @@ function CameraRig({
   }, [cols, rows, floor, selectedId, size.width, size.height]);
 
   useFrame(({ clock }, delta) => {
-    const cam = camera as THREE.OrthographicCamera;
-    const goalVector = new THREE.Vector3(goal.x, 0.34, goal.z);
+    const cam = camera as OrthographicCamera;
+    const goalVector = new Vector3(goal.x, 0.34, goal.z);
     if (!primed.current) {
       primed.current = true;
       look.current.copy(goalVector);
@@ -558,7 +566,7 @@ function CameraRig({
     } else {
       const k = 1 - Math.exp(-Math.min(delta, 0.1) * 1.7);
       look.current.lerp(goalVector, k);
-      zoom.current = THREE.MathUtils.damp(zoom.current, goal.zoom, 1.7, Math.min(delta, 0.1));
+      zoom.current = MathUtils.damp(zoom.current, goal.zoom, 1.7, Math.min(delta, 0.1));
     }
     const t = clock.getElapsedTime();
     const drift = animate ? Math.sin(t * 0.12) * 0.08 : 0;
@@ -586,7 +594,7 @@ function LabelProjector({
   labelEls: RefObject<Array<HTMLSpanElement | null>>;
 }) {
   const { camera, size } = useThree();
-  const vector = useRef(new THREE.Vector3());
+  const vector = useRef(new Vector3());
 
   useFrame(() => {
     const positions = positionsRef.current ?? [];
@@ -619,7 +627,7 @@ function FloorScene({
   animate: boolean;
   lod: HausLod;
 }) {
-  const sun = useRef<THREE.DirectionalLight>(null);
+  const sun = useRef<DirectionalLight>(null);
 
   const cols = Math.max(1, ...floor.rooms.map((room) => room.col + room.w));
   const rows = Math.max(1, ...floor.rooms.map((room) => room.row + room.h));

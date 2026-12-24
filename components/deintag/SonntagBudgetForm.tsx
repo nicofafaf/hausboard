@@ -37,7 +37,7 @@ export default function SonntagBudgetForm({ defaultValue }: { defaultValue: stri
           />
         </label>
         <PrimaerKnopf type="submit" className="snt__primary--wide" disabled={pending}>
-          <Icon name="check" size={18} /> {pending ? "Wird gespeichert …" : "Budget speichern"}
+          <Icon name="check" size={18} /> {pending ? "Wird gespeichert" : "Budget speichern"}
         </PrimaerKnopf>
       </form>
     </>

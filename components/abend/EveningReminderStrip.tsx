@@ -125,7 +125,7 @@ export default function EveningReminderStrip({ publicKey }: { publicKey: string 
 
   const line =
     state === "loading"
-      ? "Prüfe dieses Gerät …"
+      ? "Gerät wird geprüft"
       : state === "on"
         ? "Erinnerung ist an. Ab 19:00."
         : state === "ios"
@@ -135,7 +135,7 @@ export default function EveningReminderStrip({ publicKey }: { publicKey: string 
             : state === "unsupported"
               ? "Dieses Gerät kann keine Erinnerungen empfangen."
               : state === "error"
-                ? "Das hat nicht geklappt. Versuch es noch einmal."
+                ? "Das hat nicht geklappt. Versuche es erneut."
                 : "Eine kurze Nachricht um 19:00, nur mit deinen offenen Aufgaben.";
 
   return (
@@ -155,7 +155,7 @@ export default function EveningReminderStrip({ publicKey }: { publicKey: string 
       ) : null}
       {state === "off" ? (
         <PrimaerKnopf type="button" className="abend__remindbtn" onClick={enable} disabled={busy}>
-          <Icon name="bell" size={18} /> {busy ? "Einen Moment …" : "Einschalten"}
+          <Icon name="bell" size={18} /> {busy ? "Wird eingeschaltet" : "Einschalten"}
         </PrimaerKnopf>
       ) : null}
       {state === "ios" ? (

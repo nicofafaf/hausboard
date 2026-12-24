@@ -124,7 +124,7 @@ export default function PackTv({
             action={<PrimaerKnopf href="/bereich/spiele">Zur Übersicht</PrimaerKnopf>}
           />
         ) : (
-          <Laden label="Warte auf das Handy …" />
+          <Laden label="Wartet auf das Handy" />
         )}
       </main>
     );

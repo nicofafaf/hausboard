@@ -16,7 +16,7 @@ function Submit({ price }: { price: number }) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" className="kstart__submit" disabled={pending}>
-      {pending ? "Kiste wird gepackt …" : price > 0 ? `Für ${price} Taler öffnen` : "Kiste packen"}
+      {pending ? "Kiste wird gepackt" : price > 0 ? `Für ${price} Taler öffnen` : "Kiste packen"}
     </button>
   );
 }

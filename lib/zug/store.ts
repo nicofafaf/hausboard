@@ -79,10 +79,10 @@ export function activeRun(records: WeekDrawRecord[]): WeekDrawRecord | null {
  */
 export async function startWeekDraw(input: StartDrawInput): Promise<StartDrawResult> {
   if (!canStartWeekDraw(input.viewer) || input.viewer?.kind !== "family") {
-    return { ok: false, status: 403, error: "Nur Bewohner können den Wochenzug starten." };
+    return { ok: false, status: 403, error: "Den Wochenzug startet ein Bewohner. Frag eine Bewohner-Person." };
   }
   if (input.confirm !== true) {
-    return { ok: false, status: 400, error: "Bitte bestätige den Zug zuerst." };
+    return { ok: false, status: 400, error: "Der Zug ist noch nicht bestätigt. Bestätige ihn zuerst." };
   }
 
   const weekKey = weekKeyOf(input.dayKey);

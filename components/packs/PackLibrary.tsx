@@ -347,7 +347,7 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
   };
 
   if (!item) {
-    return <Leer title="Noch keine Gerichte im Katalog." text="Sobald Rezepte da sind, erscheinen die Packs." symbol="box" />;
+    return <Leer title="Noch keine Gerichte im Katalog." text="Importiere Rezepte, dann erscheinen die Packs." symbol="box" />;
   }
 
   const done = result ? revealed >= result.cards.length : false;

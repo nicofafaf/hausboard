@@ -27,23 +27,23 @@ function boxFrom(value: unknown): BoxId | null {
 export async function POST(request: NextRequest) {
   const viewer = await getViewer();
   if (!allowed(viewer)) {
-    return NextResponse.json({ error: "Nicht erlaubt." }, { status: 403, headers: noStore });
+    return NextResponse.json({ error: "Dafür fehlt dir die Berechtigung. Melde dich mit einer berechtigten Person an." }, { status: 403, headers: noStore });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Ungültiger Aufruf." }, { status: 400, headers: noStore });
+    return NextResponse.json({ error: "Die Anfrage ist unvollständig. Lade die Seite neu und versuche es erneut." }, { status: 400, headers: noStore });
   }
   if (typeof body !== "object" || body === null) {
-    return NextResponse.json({ error: "Ungültiger Aufruf." }, { status: 400, headers: noStore });
+    return NextResponse.json({ error: "Die Anfrage ist unvollständig. Lade die Seite neu und versuche es erneut." }, { status: 400, headers: noStore });
   }
   const raw = body as { cardId?: unknown; boxId?: unknown };
   const cardId = typeof raw.cardId === "string" ? raw.cardId : "";
   const boxId = boxFrom(raw.boxId) ?? "alltag";
   if (!cardId) {
-    return NextResponse.json({ error: "Ungültiger Umtausch." }, { status: 400, headers: noStore });
+    return NextResponse.json({ error: "Die Anfrage ist unvollständig. Lade die Seite neu und versuche es erneut." }, { status: 400, headers: noStore });
   }
 
   try {
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: error.message, code: error.code }, { status, headers: noStore });
     }
     return NextResponse.json(
-      { error: "Der Umtausch wurde nicht gespeichert." },
+      { error: "Der Umtausch wurde nicht gespeichert. Versuche es erneut." },
       { status: 500, headers: noStore },
     );
   }

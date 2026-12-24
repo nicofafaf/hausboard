@@ -20,14 +20,14 @@ export async function GET(_request: NextRequest) {
   void _request;
   const viewer = await getTvPageViewer();
   if (!allowed(viewer)) {
-    return NextResponse.json({ error: "Nicht erlaubt." }, { status: 403, headers: noStore });
+    return NextResponse.json({ error: "Dafür fehlt dir die Berechtigung. Melde dich mit einer berechtigten Person an." }, { status: 403, headers: noStore });
   }
   try {
     const entries = await loadChronik();
     return NextResponse.json({ entries }, { headers: noStore });
   } catch {
     return NextResponse.json(
-      { error: "Die Hauschronik ist nicht erreichbar." },
+      { error: "Die Hauschronik ist nicht erreichbar. Lade die Seite neu." },
       { status: 500, headers: noStore },
     );
   }

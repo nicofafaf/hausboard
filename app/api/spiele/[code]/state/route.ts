@@ -18,6 +18,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
   const raw = getRoom(code);
   if (raw?.game === "familieparty") await creditPartyTaler(raw);
   const room = viewRoom(code, audience, viewerId);
-  if (!room) return Response.json({ error: "Raum nicht gefunden" }, { status: 404 });
+  if (!room) return Response.json({ error: "Der Raum fehlt. Starte eine neue Runde." }, { status: 404 });
   return Response.json(room, { headers: { "Cache-Control": "no-store" } });
 }
