@@ -1,0 +1,473 @@
+{
+  "generatedAt": "2026-12-24T10:43:53.109Z",
+  "base": "http://127.0.0.1:3012",
+  "faelle": {
+    "fahrt-je-stockwerk": {
+      "passed": true,
+      "stockwerke": 4
+    },
+    "keine-harten-sprünge": {
+      "passed": true,
+      "n": 22,
+      "maxStep": 0.638,
+      "maxZoomStep": 18.601,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 43.581,
+      "zoomMax": 53.404
+    },
+    "umlauf-12s": {
+      "passed": false,
+      "periodSekunden": 12,
+      "zoomHub": 0.055
+    },
+    "fokus-zoom-im-raum": {
+      "passed": true,
+      "ok": true,
+      "modus": "fokus",
+      "raum": "room.wohnzimmer",
+      "imRaum": true,
+      "w": 0.0004,
+      "zoom": 51.7125,
+      "zoomZiel": 51.7159,
+      "n": 12,
+      "maxStep": 0.011,
+      "maxZoomStep": 0.058,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 0,
+      "radiusMax": 0.004,
+      "zoomMin": 51.681,
+      "zoomMax": 51.712,
+      "lookX": -1.5499,
+      "lookZ": -0.7749
+    },
+    "fps-handy": {
+      "passed": true,
+      "frames": 105,
+      "fps": 41.4,
+      "medianMs": 16.7,
+      "p95Ms": 50.1
+    },
+    "kleines-fenster": {
+      "passed": true,
+      "ok": true,
+      "viewport": "320x568",
+      "n": 16,
+      "maxStep": 0.631,
+      "maxZoomStep": 0.479,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 34.006,
+      "zoomMax": 34.801,
+      "canvas": {
+        "w": 284,
+        "h": 278
+      },
+      "modus": "fahrt"
+    },
+    "reduced-motion": {
+      "passed": true,
+      "still": true,
+      "maxStep": 0,
+      "modus": "still",
+      "fokus": {
+        "modus": "still",
+        "imRaum": true,
+        "zoom": 51.7159,
+        "zoomZiel": 51.7159,
+        "direkt": true
+      }
+    },
+    "tv-buehne": {
+      "passed": true,
+      "ok": true,
+      "ansicht": "/tv/buehne",
+      "modusVorher": "fahrt",
+      "n": 14,
+      "maxStep": 0.631,
+      "maxZoomStep": 1.4,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 99,
+      "zoomMax": 104.063,
+      "fokus": {
+        "modus": "fokus",
+        "imRaum": true,
+        "zoom": 122.8682,
+        "zoomZiel": 123.5596
+      },
+      "scroll": {
+        "scrollW": 1920,
+        "innerW": 1920,
+        "scrollH": 1080,
+        "innerH": 1080
+      }
+    },
+    "tv-haus": {
+      "passed": true,
+      "canvas": false,
+      "scrollW": 1920,
+      "innerW": 1920,
+      "scrollH": 1080,
+      "innerH": 1080,
+      "hinweis": "2D (bekannt offen)"
+    }
+  },
+  "fahrten": {
+    "UG": {
+      "floor": "0",
+      "label": "UG",
+      "modus": "fahrt",
+      "dauerSoll": 12,
+      "abstandSoll": 1.2,
+      "n": 14,
+      "maxStep": 0.632,
+      "maxZoomStep": 0.767,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 48.315,
+      "zoomMax": 49.206,
+      "lookX": 0,
+      "lookZ": 0,
+      "ok": true
+    },
+    "EG": {
+      "floor": "1",
+      "label": "EG",
+      "modus": "fahrt",
+      "dauerSoll": 12,
+      "abstandSoll": 1.2,
+      "n": 14,
+      "maxStep": 0.631,
+      "maxZoomStep": 0.607,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 42.495,
+      "zoomMax": 43.341,
+      "lookX": 0,
+      "lookZ": 0,
+      "ok": true
+    },
+    "1. OG": {
+      "floor": "2",
+      "label": "1. OG",
+      "modus": "fahrt",
+      "dauerSoll": 12,
+      "abstandSoll": 1.2,
+      "n": 14,
+      "maxStep": 0.633,
+      "maxZoomStep": 0.558,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 54.105,
+      "zoomMax": 54.681,
+      "lookX": 0,
+      "lookZ": 0,
+      "ok": true
+    },
+    "DG": {
+      "floor": "3",
+      "label": "DG",
+      "modus": "fahrt",
+      "dauerSoll": 12,
+      "abstandSoll": 1.2,
+      "n": 14,
+      "maxStep": 0.63,
+      "maxZoomStep": 0.426,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 56.952,
+      "zoomMax": 57.217,
+      "lookX": 0,
+      "lookZ": 0,
+      "ok": true
+    },
+    "umlauf": {
+      "periodSekunden": 12,
+      "crossings": [
+        33,
+        45
+      ],
+      "n": 221,
+      "maxStep": 0.636,
+      "maxZoomStep": 0.601,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 41.373,
+      "zoomMax": 43.648,
+      "zoomHub": 0.055,
+      "ok": false
+    }
+  },
+  "messungen": [
+    {
+      "fall": "fahrt-UG",
+      "floor": "0",
+      "label": "UG",
+      "modus": "fahrt",
+      "dauerSoll": 12,
+      "abstandSoll": 1.2,
+      "n": 14,
+      "maxStep": 0.632,
+      "maxZoomStep": 0.767,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 48.315,
+      "zoomMax": 49.206,
+      "lookX": 0,
+      "lookZ": 0,
+      "ok": true
+    },
+    {
+      "fall": "fahrt-EG",
+      "floor": "1",
+      "label": "EG",
+      "modus": "fahrt",
+      "dauerSoll": 12,
+      "abstandSoll": 1.2,
+      "n": 14,
+      "maxStep": 0.631,
+      "maxZoomStep": 0.607,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 42.495,
+      "zoomMax": 43.341,
+      "lookX": 0,
+      "lookZ": 0,
+      "ok": true
+    },
+    {
+      "fall": "fahrt-1. OG",
+      "floor": "2",
+      "label": "1. OG",
+      "modus": "fahrt",
+      "dauerSoll": 12,
+      "abstandSoll": 1.2,
+      "n": 14,
+      "maxStep": 0.633,
+      "maxZoomStep": 0.558,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 54.105,
+      "zoomMax": 54.681,
+      "lookX": 0,
+      "lookZ": 0,
+      "ok": true
+    },
+    {
+      "fall": "fahrt-DG",
+      "floor": "3",
+      "label": "DG",
+      "modus": "fahrt",
+      "dauerSoll": 12,
+      "abstandSoll": 1.2,
+      "n": 14,
+      "maxStep": 0.63,
+      "maxZoomStep": 0.426,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 56.952,
+      "zoomMax": 57.217,
+      "lookX": 0,
+      "lookZ": 0,
+      "ok": true
+    },
+    {
+      "fall": "etagenwechsel",
+      "n": 22,
+      "maxStep": 0.638,
+      "maxZoomStep": 18.601,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 43.581,
+      "zoomMax": 53.404,
+      "ok": true
+    },
+    {
+      "fall": "umlauf-eg",
+      "periodSekunden": 12,
+      "n": 221,
+      "maxStep": 0.636,
+      "maxZoomStep": 0.601,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 41.373,
+      "zoomMax": 43.648,
+      "zoomHub": 0.055
+    },
+    {
+      "fall": "fokus-raum",
+      "ok": true,
+      "modus": "fokus",
+      "raum": "room.wohnzimmer",
+      "imRaum": true,
+      "w": 0.0004,
+      "zoom": 51.7125,
+      "zoomZiel": 51.7159,
+      "n": 12,
+      "maxStep": 0.011,
+      "maxZoomStep": 0.058,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 0,
+      "radiusMax": 0.004,
+      "zoomMin": 51.681,
+      "zoomMax": 51.712,
+      "lookX": -1.5499,
+      "lookZ": -0.7749
+    },
+    {
+      "fall": "fps-handy",
+      "frames": 105,
+      "fps": 41.4,
+      "medianMs": 16.7,
+      "p95Ms": 50.1
+    },
+    {
+      "fall": "kleines-fenster",
+      "ok": true,
+      "viewport": "320x568",
+      "n": 16,
+      "maxStep": 0.631,
+      "maxZoomStep": 0.479,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 34.006,
+      "zoomMax": 34.801,
+      "canvas": {
+        "w": 284,
+        "h": 278
+      },
+      "modus": "fahrt"
+    },
+    {
+      "fall": "reduced-motion",
+      "still": true,
+      "maxStep": 0,
+      "modus": "still",
+      "zoom": 41.3727,
+      "fokus": {
+        "modus": "still",
+        "imRaum": true,
+        "zoom": 51.7159,
+        "zoomZiel": 51.7159,
+        "direkt": true
+      },
+      "ok": true
+    },
+    {
+      "fall": "tv-buehne",
+      "ok": true,
+      "ansicht": "/tv/buehne",
+      "modusVorher": "fahrt",
+      "n": 14,
+      "maxStep": 0.631,
+      "maxZoomStep": 1.4,
+      "yMin": 9,
+      "yMax": 9,
+      "radiusMin": 1.2,
+      "radiusMax": 1.2,
+      "zoomMin": 99,
+      "zoomMax": 104.063,
+      "fokus": {
+        "modus": "fokus",
+        "imRaum": true,
+        "zoom": 122.8682,
+        "zoomZiel": 123.5596
+      },
+      "scroll": {
+        "scrollW": 1920,
+        "innerW": 1920,
+        "scrollH": 1080,
+        "innerH": 1080
+      }
+    },
+    {
+      "fall": "tv-haus",
+      "canvas": false,
+      "scrollW": 1920,
+      "innerW": 1920,
+      "scrollH": 1080,
+      "innerH": 1080,
+      "ok": true
+    }
+  ],
+  "screenshots": [
+    "haus3d-UG.png",
+    "haus3d-EG.png",
+    "haus3d-1OG.png",
+    "haus3d-DG.png",
+    "haus3d-fokus-raum.png",
+    "haus3d-kleines-fenster.png",
+    "haus3d-reduced-fokus.png",
+    "tv-buehne-fahrt.png",
+    "tv-buehne-fokus.png"
+  ],
+  "failures": [
+    {
+      "key": "umlauf-12s",
+      "detail": {
+        "periodSekunden": 12,
+        "crossings": [
+          33,
+          45
+        ],
+        "n": 221,
+        "maxStep": 0.636,
+        "maxZoomStep": 0.601,
+        "yMin": 9,
+        "yMax": 9,
+        "radiusMin": 1.2,
+        "radiusMax": 1.2,
+        "zoomMin": 41.373,
+        "zoomMax": 43.648,
+        "zoomHub": 0.055,
+        "ok": false
+      }
+    }
+  ],
+  "fps": {
+    "frames": 105,
+    "fps": 41.4,
+    "medianMs": 16.7,
+    "p95Ms": 50.1
+  },
+  "summary": {
+    "faelle": 9,
+    "bestanden": 8,
+    "stockwerke": 4,
+    "fehler": 1,
+    "pageErrors": 0
+  }
+}

@@ -756,6 +756,12 @@ function FigurMesh({
   );
 }
 
+const HAUS3D_KAMERA = {
+  tourDauerS: 12,
+  tourAbstand: 1.2,
+  tourZoom: 0.055,
+} as const;
+
 type LabelMode = "all" | "selected" | "none";
 
 /**
@@ -779,6 +785,8 @@ function CameraRig({
   const look = useRef(new Vector3(0, 0.3, 0));
   const zoom = useRef(0);
   const primed = useRef(false);
+  const goalVec = useRef(new Vector3(0, 0.34, 0));
+  const tourWeight = useRef(0);
 
   const goal = useMemo(() => {
     const width = cols * CELL;
@@ -798,7 +806,13 @@ function CameraRig({
     }
 
     if (!room) {
-      return { x: 0, z: 0, zoom: fitZoom, selected: false };
+      return {
+        x: 0,
+        z: 0,
+        zoom: fitZoom,
+        selected: false,
+        bounds: null as { minX: number; maxX: number; minZ: number; maxZ: number } | null,
+      };
     }
 
     const cx = cols / 2;
@@ -810,31 +824,90 @@ function CameraRig({
     const roomFit =
       Math.min(size.width / ((rw + rd) * 0.85 + 2.3), size.height / ((rw + rd) * 0.52 + 2.5)) * 1.06;
     const targetZoom = Math.min(fitZoom * 2.15, Math.max(fitZoom * 1.25, roomFit));
-    return { x, z, zoom: targetZoom, selected: true };
+    return {
+      x,
+      z,
+      zoom: targetZoom,
+      selected: true,
+      bounds: { minX: x - rw / 2, maxX: x + rw / 2, minZ: z - rd / 2, maxZ: z + rd / 2 },
+    };
   }, [cols, rows, floor, selectedId, size.width, size.height]);
 
+  /*
+   * Runde 51: Pro Stockwerk ein ruhiger Rundgang (12 s, Bahnradius 1,2 m,
+   * ein sanfter Zoom). Kein Sinus-Zittern mehr; beim Fokus auf einen Raum
+   * blendet die Bahn weich aus und die Kamera bleibt im Raum. Bei reduzierter
+   * Bewegung steht alles still und Zielwerte landen sofort.
+   */
   useFrame(({ clock }, delta) => {
     const cam = camera as OrthographicCamera;
-    const goalVector = new Vector3(goal.x, 0.34, goal.z);
+    const dt = Math.min(delta, 0.1);
+    const t = clock.getElapsedTime();
+    goalVec.current.set(goal.x, 0.34, goal.z);
+
     if (!primed.current) {
       primed.current = true;
-      look.current.copy(goalVector);
+      look.current.copy(goalVec.current);
       zoom.current = goal.zoom;
+      tourWeight.current = animate && !goal.selected ? 1 : 0;
     }
+
     if (!animate) {
-      look.current.copy(goalVector);
+      look.current.copy(goalVec.current);
       zoom.current = goal.zoom;
+      tourWeight.current = 0;
     } else {
-      const k = 1 - Math.exp(-Math.min(delta, 0.1) * 1.7);
-      look.current.lerp(goalVector, k);
-      zoom.current = MathUtils.damp(zoom.current, goal.zoom, 1.7, Math.min(delta, 0.1));
+      const k = 1 - Math.exp(-dt * 2.1);
+      look.current.lerp(goalVec.current, k);
+      zoom.current = MathUtils.damp(zoom.current, goal.zoom, 1.8, dt);
+      tourWeight.current = MathUtils.damp(tourWeight.current, goal.selected ? 0 : 1, 1.8, dt);
     }
-    const t = clock.getElapsedTime();
-    const drift = animate ? Math.sin(t * 0.12) * 0.08 : 0;
-    cam.position.set(look.current.x + 9 + drift, 9 + (goal.selected ? 0.35 : 0), look.current.z + 9 - drift * 0.6);
-    cam.zoom = zoom.current;
+
+    const angle = (t / HAUS3D_KAMERA.tourDauerS) * Math.PI * 2;
+    const w = animate ? tourWeight.current : 0;
+    const ox = Math.cos(angle) * HAUS3D_KAMERA.tourAbstand * w;
+    const oz = Math.sin(angle) * HAUS3D_KAMERA.tourAbstand * w;
+    const pulse = 1 + HAUS3D_KAMERA.tourZoom * (0.5 - 0.5 * Math.cos(angle)) * w;
+    const actualZoom = zoom.current * pulse;
+
+    cam.position.set(look.current.x + 9 + ox, 9, look.current.z + 9 + oz);
+    cam.zoom = actualZoom;
     cam.lookAt(look.current);
     cam.updateProjectionMatrix();
+
+    const bounds = goal.bounds;
+    const imRaum =
+      goal.selected && bounds
+        ? look.current.x >= bounds.minX - 0.001 &&
+          look.current.x <= bounds.maxX + 0.001 &&
+          look.current.z >= bounds.minZ - 0.001 &&
+          look.current.z <= bounds.maxZ + 0.001
+        : null;
+    if (typeof window !== "undefined") {
+      (window as unknown as { __haus3dKamera?: unknown }).__haus3dKamera = {
+        floor: floor.floor,
+        floorLabel: floor.label,
+        selectedId,
+        modus: !animate ? "still" : goal.selected ? "fokus" : "fahrt",
+        t: +t.toFixed(3),
+        x: +cam.position.x.toFixed(4),
+        y: +cam.position.y.toFixed(4),
+        z: +cam.position.z.toFixed(4),
+        lookX: +look.current.x.toFixed(4),
+        lookY: +look.current.y.toFixed(4),
+        lookZ: +look.current.z.toFixed(4),
+        zoom: +actualZoom.toFixed(4),
+        zoomZiel: +goal.zoom.toFixed(4),
+        orbitX: +ox.toFixed(4),
+        orbitZ: +oz.toFixed(4),
+        abstand: +Math.hypot(ox, oz).toFixed(4),
+        tourDauerS: HAUS3D_KAMERA.tourDauerS,
+        tourAbstand: HAUS3D_KAMERA.tourAbstand,
+        tourZoom: HAUS3D_KAMERA.tourZoom,
+        w: +w.toFixed(4),
+        imRaum,
+      };
+    }
   });
 
   return null;

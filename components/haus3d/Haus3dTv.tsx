@@ -211,7 +211,7 @@ export default function Haus3dTv({ view }: { view: Haus3dView }) {
         <div className="h3tv__stage">
           <Haus3dStage
             floor={floor}
-            selectedId={selected?.id ?? null}
+            selectedId={detailOpen ? selected?.id ?? null : null}
             onSelect={selectById}
             label={`${floor.name} als 3D-Modell`}
             className="h3tv__canvas"
