@@ -285,7 +285,7 @@ export default async function WeekPage({
       <WeekReviewPanel review={review} weeks={fourWeeks} />
 
       <p className="weekplan__more">
-        <SekundaerKnopf href="/rueckblick">Rückblick öffnen</SekundaerKnopf>
+        <SekundaerKnopf href="/verlauf">Rückblick öffnen</SekundaerKnopf>
       </p>
     </DetailPage>
   );

@@ -7,6 +7,8 @@ import TvLiveBanner from "@/components/tv/TvLiveBanner";
 import GuestHome from "@/components/guest/GuestHome";
 import Welcome from "@/components/ui/Welcome";
 import StartHouse from "@/components/start/StartHouse";
+import QuickTaskPanel from "@/components/haushalt/QuickTaskPanel";
+import { loadQuickTaskPanel } from "@/lib/quickTask";
 import { BrandLockup } from "@/components/brand";
 import { canSeeTasks } from "@/lib/access";
 import { getViewer } from "@/lib/auth";
@@ -46,6 +48,7 @@ export default async function TodayStartPage({
 
   const dayKey = todayKey();
   const { input, snapshot } = await loadStartData(viewer);
+  const quick = viewer.kind === "family" ? await loadQuickTaskPanel(viewer.personId) : null;
   const hero = startHero(input);
   const items = navFor(viewer.role);
   const canWork = canSeeTasks(viewer);
@@ -137,6 +140,8 @@ export default async function TodayStartPage({
             <p className="startrow__text">Kein Grundriss vorhanden.</p>
           </div>
         )}
+
+        {quick ? <QuickTaskPanel {...quick} returnTo="/" /> : null}
 
         <section className="start__rows" aria-label="Heute und offen">
           <Link className="startrow" href="/tag">

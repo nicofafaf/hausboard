@@ -19,7 +19,7 @@ export default async function StyleguidePage() {
       context={<p className="stage__day">Design-Bibel · nur Admin</p>}
       nav={ADMIN_NAV}
       activeHref="/dev/styleguide"
-      back={{ href: "/verwaltung" }}
+      back={{ href: "/verwalten" }}
     >
       <Styleguide />
     </DetailPage>

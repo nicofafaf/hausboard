@@ -28,7 +28,7 @@ const HOUSEHOLD_MORE: NavItem[] = [
   { href: "/verlauf", label: "Verlauf", group: "more", icon: "book" },
   { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
   { href: "/muell", label: "Müll", group: "more", icon: "trash" },
-  { href: "/verwaltung", label: "Einrichten", group: "more", icon: "settings" },
+  { href: "/verwalten", label: "Verwalten", group: "more", icon: "settings" },
 ];
 
 // Der Admin richtet alles an einer Stelle ein: Personen, Räume, Aufgaben,
@@ -55,7 +55,7 @@ export const FRIEND_NAV: NavItem[] = [
   { href: "/einkauf", label: "Einkauf", group: "more", icon: "list" },
   { href: "/muell", label: "Müll", group: "more", icon: "trash" },
   { href: "/kalender", label: "Tage", group: "more", icon: "calendar" },
-  { href: "/packs", label: "Packs", group: "more", icon: "box" },
+  { href: "/essen/kisten", label: "Kisten", group: "more", icon: "box" },
   { href: "/gast-info", label: "Haus-Info", group: "more", icon: "info" },
 ];
 

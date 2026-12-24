@@ -28,7 +28,7 @@ function evaluation(value: number): FamilyMinigameEvaluation {
 
 describe("Einzelspiel ohne Runde", () => {
   it("führt vom Ergebnis mit Üben direkt in die Übungsrunde", () => {
-    expect(SOLO_PRACTICE_HREF).toBe("/familieparty/spiel?szene=modus&uebung=1");
+    expect(SOLO_PRACTICE_HREF).toBe("/familieparty");
   });
 
   it("startet mit einer Person und drei Sekunden Countdown", () => {

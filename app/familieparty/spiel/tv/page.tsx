@@ -1,33 +1,17 @@
 import { redirect } from "next/navigation";
-import FamiliePartyStage from "@/components/familieparty/stage/FamiliePartyStage";
-import { getViewer } from "@/lib/auth";
-import { publicRoom } from "@/lib/games/engine";
-import { getRoom } from "@/lib/games/runtime";
-import { creditPartyTaler } from "@/lib/familieparty/taler";
 
 export const dynamic = "force-dynamic";
 
-export default async function FamiliePartyStageTvPage({
+/** Runde 57: Die TV-Bühne liegt jetzt unter /tv/familieparty. */
+export default async function FamiliePartySpielTvRedirectPage({
   searchParams,
 }: {
   searchParams: Promise<{ code?: string; debug?: string }>;
-}) {
-  const viewer = await getViewer();
+}): Promise<never> {
   const params = await searchParams;
-  const code = typeof params.code === "string" ? params.code.replace(/\D/g, "").slice(0, 6) : "";
-  if (!code) redirect("/familieparty/spiel");
-  const room = getRoom(code);
-  if (!room || room.game !== "familieparty") redirect("/familieparty/spiel");
-  await creditPartyTaler(room);
-
-  return (
-    <FamiliePartyStage
-      viewerName={viewer ? (viewer.kind === "family" ? viewer.name : "Gast") : null}
-      viewerGuest={viewer?.kind === "guest"}
-      viewerId={viewer && viewer.kind === "family" ? `p:${viewer.personId}` : null}
-      view="tv"
-      initialCode={room.code}
-      initialRoom={publicRoom(room, "tv")}
-    />
-  );
+  const query = new URLSearchParams();
+  if (params.code) query.set("code", params.code);
+  if (params.debug) query.set("debug", params.debug);
+  const suffix = query.toString();
+  redirect(suffix ? `/tv/familieparty?${suffix}` : "/tv/familieparty");
 }

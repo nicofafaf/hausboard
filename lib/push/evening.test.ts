@@ -47,7 +47,7 @@ describe("Nachricht für eine Person", () => {
     const draft = eveningDraft([row(), row({ id: "t2", mustToday: false })], "2026-12-12");
     expect(draft).toMatchObject({
       body: "Noch 2 offen. 1 muss heute weg.",
-      url: "/abend",
+      url: "/",
       tag: "hb-evening-2026-12-12",
     });
   });

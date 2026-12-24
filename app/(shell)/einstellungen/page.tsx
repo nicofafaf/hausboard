@@ -142,14 +142,14 @@ export default async function SettingsPage({
       nav={AREA_NAV}
       activeHref="/einstellungen"
       back={{ href: "/" }}
-      action={<Link href="/verwaltung">Einrichten</Link>}
+      action={<Link href="/verwalten">Einrichten</Link>}
     >
       <div className="settings">
         <Leiste
           ariaLabel="Sprungleiste Einstellungen"
           className="settings-jump"
           items={[
-            { id: "verwaltung", label: "Einrichten", href: "/verwaltung", symbol: "settings" },
+            { id: "verwaltung", label: "Einrichten", href: "/verwalten", symbol: "settings" },
             { id: "haushalt", label: "Haushalt", href: "#settings-haushalt", symbol: "home" },
             { id: "personen", label: "Personen", href: "#settings-personen", symbol: "user" },
             { id: "push", label: "Benachrichtigungen", href: "#settings-benachrichtigungen", symbol: "bell" },
@@ -515,7 +515,7 @@ export default async function SettingsPage({
             <>
               <form action={runBackupAction} className="settings-actions">
                 <PrimaerKnopf type="submit">Sicherung jetzt erstellen</PrimaerKnopf>
-                <SekundaerKnopf href="/zuruecksetzen">Zurücksetzen</SekundaerKnopf>
+                <SekundaerKnopf href="/einstellungen">Zurücksetzen</SekundaerKnopf>
                 <SekundaerKnopf href="/papierkorb">Papierkorb</SekundaerKnopf>
               </form>
 

@@ -25,7 +25,7 @@ const draft = {
   title: "HausBoard",
   body: "Noch 5 offen. 2 müssen heute weg.",
   tag: "hb-evening-2026-12-12",
-  url: "/abend",
+  url: "/",
 };
 
 function abo(failCount = 0) {

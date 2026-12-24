@@ -54,7 +54,7 @@ export default async function DevAdminPage({
   const cards = adminStageCards({ people, guest, guestSessions: 2, admin: true });
 
   const mainAction = (
-    <Link className="stage__cta" href="/verwaltung">
+    <Link className="stage__cta" href="/verwalten">
       Familie öffnen
     </Link>
   );

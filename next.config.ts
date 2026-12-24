@@ -18,6 +18,25 @@ const nextConfig: NextConfig = {
     return config;
   },
   // Dev-Server läuft in der Cloud hinter wechselnden Preview-Hostnamen.
+  // Runde 57: alte Pfade antworten sofort mit HTTP 307 statt mit Meta-Refresh.
+  async redirects() {
+    return [
+      { source: "/heute", destination: "/", permanent: false },
+      { source: "/abend", destination: "/", permanent: false },
+      { source: "/sonntag", destination: "/woche", permanent: false },
+      { source: "/rueckblick", destination: "/verlauf", permanent: false },
+      { source: "/mein-verlauf", destination: "/verlauf", permanent: false },
+      { source: "/essen/einkauf", destination: "/einkauf", permanent: false },
+      { source: "/packs", destination: "/essen/kisten", permanent: false },
+      { source: "/packs/sammlung", destination: "/essen/sammlung", permanent: false },
+      { source: "/packs/tv", destination: "/tv/pack", permanent: false },
+      { source: "/verwaltung", destination: "/verwalten", permanent: false },
+      { source: "/zuruecksetzen", destination: "/einstellungen", permanent: false },
+      { source: "/familieparty/spiel", destination: "/familieparty", permanent: false },
+      { source: "/familieparty/spiel/tv", destination: "/tv/familieparty", permanent: false },
+      { source: "/dev/artbibel", destination: "/dev/styleguide", permanent: false },
+    ];
+  },
   allowedDevOrigins: ["*.agent37.app", "*.style.dev", "*.freebuff.site"],
   experimental: {
     // forbidden() liefert 403 aus Server Actions und Seiten.

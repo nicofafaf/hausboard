@@ -44,7 +44,7 @@ export default async function EssenPage() {
         <Icon name="chest" size={18} /> {active ? "Weiterziehen" : "Kiste öffnen"}
       </PrimaerKnopf>
     ) : active.lockedAt ? (
-      <SekundaerKnopf href="/essen/einkauf">
+      <SekundaerKnopf href="/einkauf">
         <Icon name="list" size={18} /> Zum Einkauf
       </SekundaerKnopf>
     ) : (
@@ -103,7 +103,7 @@ export default async function EssenPage() {
           value=""
           items={[
             { id: "staffel", label: "Kistenstaffel", href: "/essen/kisten/staffel", symbol: "chest" },
-            { id: "packs", label: "Packs", href: "/packs", symbol: "box" },
+            { id: "packs", label: "Kisten", href: "/essen/kisten", symbol: "box" },
             { id: "sammlung", label: "Sammlung", href: "/essen/sammlung", symbol: "book" },
           ]}
         />

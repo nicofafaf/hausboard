@@ -241,7 +241,7 @@ export function startTiles(input: StartInput): StartTile[] {
       label: "Abend",
       value: input.evening.points,
       unit: "Punkte offen",
-      href: "/abend",
+      href: "/",
       active: false,
     });
   }

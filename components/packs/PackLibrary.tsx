@@ -371,7 +371,7 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
           <p className="packs__eyebrow"><Icon name="box" size={16} /> Rezept-Kisten</p>
           <h2 className="packs__title">Vier Packs, sieben Karten</h2>
         </div>
-        <SekundaerKnopf href="/packs/sammlung">
+        <SekundaerKnopf href="/essen/sammlung">
           <Icon name="book" size={18} /> Sammlung
         </SekundaerKnopf>
       </header>
@@ -454,8 +454,8 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
           )}
           <p className="packs__tv">
             <Icon name="tv" size={16} /> TV-Code <strong>{sessionCode ?? "····"}</strong> · am TV{" "}
-            <SekundaerKnopf href={sessionCode ? `/packs/tv?code=${sessionCode}` : "/packs/tv"}>
-              /packs/tv
+            <SekundaerKnopf href={sessionCode ? `/tv/pack?code=${sessionCode}` : "/tv/pack"}>
+              /tv/pack
             </SekundaerKnopf>
           </p>
           <p className="packs__small">
@@ -546,7 +546,7 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
                   <PrimaerKnopf type="button" onClick={reset}>
                     <Icon name="refresh" size={18} /> Noch ein Pack
                   </PrimaerKnopf>
-                  <SekundaerKnopf href="/packs/sammlung">
+                  <SekundaerKnopf href="/essen/sammlung">
                     <Icon name="book" size={18} /> Zur Sammlung
                   </SekundaerKnopf>
                   <SekundaerKnopf href="/einkauf">

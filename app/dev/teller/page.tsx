@@ -1,4 +1,5 @@
 import DishArt from "@/components/packs/DishArt";
+import { requireAdminPage } from "@/lib/auth";
 import {
   DISH_ACCENTS,
   DISH_CATEGORIES,
@@ -9,7 +10,8 @@ import {
 export const metadata = { title: "Teller · 60 Kategorien" };
 
 /** Nachweis: alle 60 Kategorien mit eigener Zeichnung. */
-export default function TellerDevPage() {
+export default async function TellerDevPage() {
+  await requireAdminPage();
   return (
     <main>
       <h1>60 Kategorien</h1>

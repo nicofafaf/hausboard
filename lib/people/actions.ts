@@ -18,7 +18,7 @@ import { isSecurityUnlocked } from "../security/phrase";
 function refresh() {
   publishChange();
   revalidatePath("/personen");
-  revalidatePath("/verwaltung");
+  revalidatePath("/verwalten");
   revalidatePath("/", "layout");
 }
 

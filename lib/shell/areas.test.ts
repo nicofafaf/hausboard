@@ -9,7 +9,7 @@ import {
 } from "./areas";
 
 const KNOWN_ROUTES = [
-  "/heute",
+  "/",
   "/haushalt",
   "/bereich/muell",
   "/bereich/spiele",

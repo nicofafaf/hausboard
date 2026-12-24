@@ -157,7 +157,7 @@ try {
   report.screenshots.push("fall1-handy-lobby-1-von-2.png", "fall1-handy-lobby-2-von-2.png", "fall1-tv-brett-laufender-zug.png", "fall1-handy-runde-laeuft.png");
 
   const spielerwechsel = tvTones.includes("spielerwechsel");
-  const gateRunning = new RegExp(`Partie läuft · Code ${code}`).test(gateText) && gateHref === `/familieparty/spiel/tv?code=${code}`;
+  const gateRunning = new RegExp(`Partie läuft · Code ${code}`).test(gateText) && gateHref === `/tv/familieparty?code=${code}`;
   const detail = {
     passed: Boolean(roomOk && hostTwo && !startDisabledTwo && gameOnHost && tvBoard && spielerwechsel && gateRunning),
     roomCode: code,

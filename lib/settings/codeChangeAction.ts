@@ -53,7 +53,7 @@ export async function changePersonCodeAction(
     await destroySessionsForPerson(person.id);
   }
 
-  revalidatePath("/verwaltung");
+  revalidatePath("/verwalten");
   revalidatePath("/personen");
   revalidatePath("/einstellungen");
   revalidatePath("/", "layout");

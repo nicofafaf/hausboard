@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandCorner, BrandLockup, BrandMark, BrandWordmark } from "@/components/brand";
+import { requireAdminPage } from "@/lib/auth";
 import { BRAND_MARK_PATHS, WORDMARK_PATHS } from "@/lib/brand/marke";
 import "./marke.css";
 
@@ -10,9 +11,10 @@ const SIZES = [16, 24, 32, 48, 96] as const;
 
 /**
  * Marken-Schaufenster: alle Varianten, Größen, Mindestabstand und Regeln.
- * Ohne Login erreichbar, nur Schau – keine Daten, keine Aktionen.
+ * Nur für Admin erreichbar, nur Schau – keine Daten, keine Aktionen.
  */
-export default function MarkePage() {
+export default async function MarkePage() {
+  await requireAdminPage();
   return (
     <main className="marke" data-brand-page="marke">
       <header className="marke__head">

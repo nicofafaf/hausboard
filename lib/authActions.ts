@@ -184,7 +184,7 @@ export async function setPersonCodeAction(personId: string): Promise<CodeIssueRe
   });
   // Neuer Code = alte Geräte dieser Person sind abgemeldet.
   await destroySessionsForPerson(person.id);
-  revalidatePath("/verwaltung");
+  revalidatePath("/verwalten");
   revalidatePath("/", "layout");
   return { ok: true, name: person.name, code };
 }
@@ -222,7 +222,7 @@ export async function createPersonAction(name: string): Promise<CodeIssueResult>
       codeSetAt: new Date(todayIso()),
     },
   });
-  revalidatePath("/verwaltung");
+  revalidatePath("/verwalten");
   revalidatePath("/", "layout");
   return { ok: true, name: trimmed, code };
 }
@@ -237,7 +237,7 @@ export async function setPersonAdultAction(
   if (!person) return { ok: false, error: "Die Person fehlt. Lade die Seite neu." };
 
   await prisma.person.update({ where: { id: person.id }, data: { adult } });
-  revalidatePath("/verwaltung");
+  revalidatePath("/verwalten");
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -248,7 +248,7 @@ export async function signOutPersonEverywhereAction(
 ): Promise<{ ok: boolean }> {
   await requireAdmin();
   await destroySessionsForPerson(personId);
-  revalidatePath("/verwaltung");
+  revalidatePath("/verwalten");
   return { ok: true };
 }
 

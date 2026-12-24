@@ -19,7 +19,7 @@ function refresh() {
   revalidatePath("/essen/budget");
   revalidatePath("/essen/rueckblick");
   revalidatePath("/woche");
-  revalidatePath("/rueckblick");
+  revalidatePath("/verlauf");
   revalidatePath("/tv/budget");
   revalidatePath("/tv");
 }

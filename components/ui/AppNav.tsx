@@ -22,7 +22,6 @@ function isActive(pathname: string, href: string): boolean {
 /** Auf der Konsole und in ihren Bereichen gibt es keine Tab-Leiste. */
 const CONSOLE_PATHS = new Set([
   "/",
-  "/heute",
   "/haushalt",
   "/bereich/muell",
   "/bereich/spiele",
@@ -30,7 +29,7 @@ const CONSOLE_PATHS = new Set([
   "/bereich/einstellungen",
   "/figur",
   "/einstellungen",
-  "/verwaltung",
+  "/verwalten",
 ]);
 
 /** Kopf-Navigation; zeigt Gästen ausschließlich Spiele. */

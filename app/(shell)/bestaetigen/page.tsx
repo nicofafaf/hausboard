@@ -33,7 +33,7 @@ export default async function ConfirmPage() {
       nav={AREA_NAV}
       activeHref="/bestaetigen"
       back={{ href: "/" }}
-      action={<Link href="/heute">Heute</Link>}
+      action={<Link href="/">Heute</Link>}
     >
       <section className="hero">
         <p className="eyebrow">Bestätigen</p>

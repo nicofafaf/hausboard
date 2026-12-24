@@ -30,7 +30,7 @@ export type ManageResult = { ok: true } | { ok: false; error: string };
 function refresh(reaktion?: HausReaktionMeldung) {
   publishChange(reaktion);
   revalidatePath("/", "layout");
-  revalidatePath("/verwaltung");
+  revalidatePath("/verwalten");
   revalidatePath("/verwalten");
   revalidatePath("/papierkorb");
 }

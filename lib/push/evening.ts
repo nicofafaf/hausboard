@@ -33,6 +33,6 @@ export function eveningDraft(rows: EveningRow[], dayKey: string): PushDraft | nu
     title: "HausBoard",
     body: text,
     tag: `hb-evening-${dayKey}`,
-    url: "/abend",
+    url: "/",
   };
 }

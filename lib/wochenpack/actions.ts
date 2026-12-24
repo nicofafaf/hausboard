@@ -29,7 +29,7 @@ function refresh() {
   revalidatePath("/einkauf");
   revalidatePath("/essen");
   revalidatePath("/essen/kisten");
-  revalidatePath("/essen/einkauf");
+  revalidatePath("/einkauf");
   revalidatePath("/tv/pack");
   revalidatePath("/tv/essen");
 }

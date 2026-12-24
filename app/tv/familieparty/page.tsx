@@ -3,15 +3,41 @@ import { BrandCorner } from "@/components/brand";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
 import TvPagePresence from "@/components/tv/TvPagePresence";
-import { runningRooms } from "@/lib/games/runtime";
-import { requireTvPage } from "@/lib/auth";
+import FamiliePartyStage from "@/components/familieparty/stage/FamiliePartyStage";
+import { runningRooms, getRoom } from "@/lib/games/runtime";
+import { publicRoom } from "@/lib/games/engine";
+import { creditPartyTaler } from "@/lib/familieparty/taler";
+import { getViewer, requireTvPage } from "@/lib/auth";
 import "./familieparty-tv.css";
 
 export const dynamic = "force-dynamic";
 
-/** FamilieParty am TV: laufende Runde oder ein ruhiger Startbildschirm. */
-export default async function TvFamiliePartyPage() {
+/** FamilieParty am TV: laufende Runde als Bühne, sonst ruhiger Startbildschirm. */
+export default async function TvFamiliePartyPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ code?: string; debug?: string }>;
+}) {
   await requireTvPage();
+  const params = await searchParams;
+  const requested = (params.code ?? "").replace(/\D/g, "").slice(0, 6);
+  const room = requested ? getRoom(requested) : null;
+
+  if (room && room.game === "familieparty") {
+    await creditPartyTaler(room);
+    const viewer = await getViewer();
+    return (
+      <FamiliePartyStage
+        viewerName={viewer ? (viewer.kind === "family" ? viewer.name : "Gast") : null}
+        viewerGuest={viewer?.kind === "guest"}
+        viewerId={viewer && viewer.kind === "family" ? `p:${viewer.personId}` : null}
+        view="tv"
+        initialCode={room.code}
+        initialRoom={publicRoom(room, "tv")}
+      />
+    );
+  }
+
   const running = runningRooms(Date.now(), "familieparty")[0] ?? null;
 
   return (
@@ -42,7 +68,7 @@ export default async function TvFamiliePartyPage() {
         </p>
         <PrimaerKnopf
           className="tvgate__action"
-          href={running ? `/familieparty/spiel/tv?code=${running.code}` : "/familieparty"}
+          href={running ? `/tv/familieparty?code=${running.code}` : "/familieparty"}
         >
           <Icon name={running ? "play" : "gamepad"} size={28} variant="filled" />
           {running ? "Bühne öffnen" : "FamilieParty öffnen"}

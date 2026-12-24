@@ -1,4 +1,5 @@
 import DishCard from "@/components/packs/DishCard";
+import { requireAdminPage } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import {
   cardLookFromName,
@@ -13,6 +14,7 @@ export const metadata = { title: "Teller · 12 Gerichte" };
 
 /** Nachweis: zwölf echte Gerichte aus zwölf Kategorien. */
 export default async function GerichteDevPage() {
+  await requireAdminPage();
   const rows = await prisma.recipe.findMany({
     select: {
       id: true,

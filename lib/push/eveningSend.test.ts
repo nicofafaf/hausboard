@@ -99,7 +99,7 @@ describe("Abendversand", () => {
     expect(device.personId).toBe("nico");
     expect(draft).toMatchObject({
       body: "Noch 1 offen. 1 muss heute weg.",
-      url: "/abend",
+      url: "/",
     });
   });
 

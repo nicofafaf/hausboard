@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     });
     publishChange();
     revalidatePath("/einkauf");
-    revalidatePath("/essen/einkauf");
+    revalidatePath("/einkauf");
     return NextResponse.json(result, { headers: noStore });
   } catch (error) {
     if (error instanceof KistenError) {

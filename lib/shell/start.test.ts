@@ -94,7 +94,7 @@ describe("Startbild-Logik", () => {
     const tiles = startTiles(input({ evening: { started: true, points: 12 } }));
     expect(tiles).toHaveLength(5);
     const abend = tiles.find((tile) => tile.id === "abend");
-    expect(abend).toMatchObject({ href: "/abend", value: 12, active: false });
+    expect(abend).toMatchObject({ href: "/", value: 12, active: false });
     expect(tiles.filter((tile) => tile.active)).toHaveLength(1);
   });
 

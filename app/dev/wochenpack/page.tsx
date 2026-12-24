@@ -1,4 +1,5 @@
 import WeekPackExperience from "@/components/wochenpack/WeekPackExperience";
+import { requireAdminPage } from "@/lib/auth";
 import WeekPackTv from "@/components/wochenpack/WeekPackTv";
 import WeekMeals from "@/components/wochenpack/WeekMeals";
 import type { WeekPackView } from "@/lib/wochenpack/store";
@@ -69,6 +70,7 @@ export default async function DevWochenpackPage({
 }: {
   searchParams: Promise<{ view?: string; tv?: string }>;
 }) {
+  await requireAdminPage();
   const params = await searchParams;
   const view = params.view ?? "pack";
   const opened = view === "fan" || view === "week";

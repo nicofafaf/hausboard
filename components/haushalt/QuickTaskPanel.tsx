@@ -53,7 +53,7 @@ export default function QuickTaskPanel({
         >
           <Icon name="plus" size={18} /> Aufgabe
         </PrimaerKnopf>
-        <SekundaerKnopf href="/mein-verlauf" className="quick__history">
+        <SekundaerKnopf href="/verlauf" className="quick__history">
           <Icon name="book" size={18} /> Was ich gemacht habe
         </SekundaerKnopf>
       </div>

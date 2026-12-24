@@ -18,10 +18,10 @@ export async function runResetAction(formData: FormData): Promise<void> {
   if (!(await isSecurityUnlocked(viewer.personId))) forbidden();
 
   const scopeValue = String(formData.get("scope") ?? "");
-  if (!isResetScopeId(scopeValue)) redirect("/zuruecksetzen?fehler=bereich");
+  if (!isResetScopeId(scopeValue)) redirect("/einstellungen");
 
   if (!resetConfirmationMatches(String(formData.get("confirm") ?? ""))) {
-    redirect("/zuruecksetzen?fehler=bestaetigung");
+    redirect("/einstellungen");
   }
 
   let backup: BackupEntry;
@@ -32,7 +32,7 @@ export async function runResetAction(formData: FormData): Promise<void> {
       "Sicherung vor dem Zurücksetzen fehlgeschlagen:",
       error instanceof Error ? error.message : error,
     );
-    redirect("/zuruecksetzen?fehler=sicherung");
+    redirect("/einstellungen");
   }
 
   try {
@@ -42,11 +42,11 @@ export async function runResetAction(formData: FormData): Promise<void> {
       "Zurücksetzen fehlgeschlagen:",
       error instanceof Error ? error.message : error,
     );
-    redirect("/zuruecksetzen?fehler=loeschen");
+    redirect("/einstellungen");
   }
 
   revalidatePath("/", "layout");
   revalidatePath("/einstellungen");
-  revalidatePath("/zuruecksetzen");
+  revalidatePath("/einstellungen");
   redirect(`/?zurueckgesetzt=${encodeURIComponent(backup.name)}`);
 }

@@ -26,7 +26,7 @@ export const AREAS: Area[] = [
     id: "heute",
     title: "Heute",
     sentence: "Was heute ansteht, wer was übernimmt und wie viele Punkte noch offen sind.",
-    href: "/heute",
+    href: "/",
     image: "/kulissen/wohnzimmer-abend.jpg",
     order: 1,
   },

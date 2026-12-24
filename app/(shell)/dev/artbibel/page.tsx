@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 
-/** Runde 50: Kein Artbibel-Plan im Repo, keine Verweise auf die Route.
- *  Statt einer halben Seite leitet der alte Pfad ruhig zum Styleguide. */
-export default function ArtbibelPage(): never {
+export const dynamic = "force-dynamic";
+
+/** Runde 57: Der alte Artbibel-Pfad führt weiter auf den Styleguide. */
+export default function ArtbibelRedirectPage(): never {
   redirect("/dev/styleguide");
 }

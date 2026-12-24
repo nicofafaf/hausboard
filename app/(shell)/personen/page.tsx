@@ -108,7 +108,7 @@ export default async function PeoplePage({
       icon="user"
       nav={ADMIN_NAV}
       activeHref="/personen"
-      back={{ href: "/verwaltung" }}
+      back={{ href: "/verwalten" }}
       action={<Link href="#person-anlegen">Person anlegen</Link>}
     >
       <div className="peoplepage">

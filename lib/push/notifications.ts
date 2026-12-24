@@ -123,7 +123,7 @@ export function buildPushDrafts(input: PushInputs, kinds: PushKind[]): PushDraft
       title: "HausBoard",
       body: "Wochenrückblick ist da",
       tag: `hb-review-${day}`,
-      url: "/rueckblick",
+      url: "/verlauf",
     });
   }
 

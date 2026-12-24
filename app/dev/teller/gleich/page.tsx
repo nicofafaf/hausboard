@@ -1,4 +1,5 @@
 import DishArt from "@/components/packs/DishArt";
+import { requireAdminPage } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { dishLook } from "@/lib/packs/teller";
 
@@ -7,6 +8,7 @@ export const metadata = { title: "Teller · gleiches Gericht" };
 
 /** Nachweis: zwei getrennte Aufrufe ergeben dieselbe Zeichnung. */
 export default async function GleichDevPage() {
+  await requireAdminPage();
   const row =
     (await prisma.recipe.findFirst({
       where: { id: "q-beliebt-lasagne" },

@@ -11,7 +11,7 @@ import { parseTaskForm, slugify } from "./taskInput";
 
 function returnPath(formData: FormData): string {
   const value = formData.get("returnTo");
-  return value === "/haus" ? "/haus" : "/heute";
+  return value === "/haus" ? "/haus" : "/";
 }
 
 function quickFailed(formData: FormData): never {
@@ -82,10 +82,9 @@ export async function createQuickTaskAction(formData: FormData): Promise<void> {
     personId: viewer.personId,
     taskId: id,
   });
-  revalidatePath("/heute");
-  revalidatePath("/haus");
-  revalidatePath("/mein-verlauf");
   revalidatePath("/");
+  revalidatePath("/haus");
+  revalidatePath("/verlauf");
   redirect(returnPath(formData));
 }
 
@@ -95,6 +94,6 @@ export async function deleteQuickTemplateAction(formData: FormData): Promise<voi
   const id = String(formData.get("id") ?? "");
   if (!id) return;
   await prisma.taskTemplate.deleteMany({ where: { id, personId: viewer.personId } });
-  revalidatePath("/heute");
+  revalidatePath("/");
   revalidatePath("/haus");
 }

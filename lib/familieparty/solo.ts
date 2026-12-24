@@ -89,7 +89,7 @@ export const SOLO_GAMES: SoloGame[] = [
 ];
 
 /** Der Üben-Knopf im Ergebnis führt direkt in die Übungsrunde am TV. */
-export const SOLO_PRACTICE_HREF = "/familieparty/spiel?szene=modus&uebung=1";
+export const SOLO_PRACTICE_HREF = "/familieparty";
 
 export function isSoloGameId(id: string): id is FamilyMinigameId {
   return SOLO_GAMES.some((game) => game.id === id);

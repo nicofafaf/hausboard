@@ -69,7 +69,7 @@ export default async function MyTasksPage() {
       nav={AREA_NAV}
       activeHref="/meine"
       back={{ href: "/" }}
-      action={<Link href="/heute">Heute</Link>}
+      action={<Link href="/">Heute</Link>}
     >
       <section className="hero">
         <p className="eyebrow">Meine Aufgaben</p>

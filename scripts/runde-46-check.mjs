@@ -118,7 +118,7 @@ async function newContext(viewport, statePath, reduced = false) {
   return browser.newContext({ viewport, storageState: state(statePath), reducedMotion: reduced ? "reduce" : "no-preference" });
 }
 
-const phoneRoutes = ["/familieparty", "/familieparty/brett", "/familieparty/spiel"];
+const phoneRoutes = ["/familieparty", "/familieparty/brett"];
 const tvRoutes = ["/tv/familieparty", "/tv/spiele", "/familieparty/spiel/sofort"];
 
 async function inspect(page) {

@@ -89,7 +89,7 @@ function taskCard(task: TaskView): StageCard {
     tagline: `${task.areaName} · ${task.rhythmLabel}`,
     meta: task.points > 0 ? `${task.points} Punkte` : "keine Punkte",
     image: IMAGE.task,
-    href: `/heute#aufgabe-${task.id}`,
+    href: `/#aufgabe-${task.id}`,
     cta: "Aufgabe öffnen",
     status: task.overdue ? "Überfällig" : "Heute offen",
     shortStatus: task.overdue ? "Fällig" : "Offen",

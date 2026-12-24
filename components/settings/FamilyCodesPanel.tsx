@@ -19,7 +19,7 @@ export default function FamilyCodesPanel({ role }: { role: FamilyViewer["role"] 
       <p className="panel__hint">
         Ein neuer Code macht den alten sofort ungültig und meldet alle Geräte dieser Person ab.
       </p>
-      <PrimaerKnopf href="/verwaltung#familien-codes">Einrichten öffnen</PrimaerKnopf>
+      <PrimaerKnopf href="/verwalten#familien-codes">Einrichten öffnen</PrimaerKnopf>
     </Karte>
   );
 }

@@ -65,7 +65,7 @@ export default async function DeinTagPage() {
       </header>
 
       {view.sunday ? (
-        <Link className="tagpage__sunday" href="/sonntag">
+        <Link className="tagpage__sunday" href="/woche">
           <span className="tagpage__sundaytext">
             <strong>Sonntagsritual</strong>
             <span>Woche abschließen und Rückblick</span>

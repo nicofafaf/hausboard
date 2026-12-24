@@ -174,9 +174,9 @@ async function visit(page, key, url, opts = {}) {
   return item;
 }
 
-// Ohne Login erreichbar: /dev/marke
-await visit(anon, "dev-marke-390", "/dev/marke", { screenshot: "marke-390" });
-const sizes = await anon.evaluate(() => {
+// Runde 57: /dev/marke liegt hinter der Admin-Prüfung.
+await visit(phone, "dev-marke-390", "/dev/marke", { screenshot: "marke-390" });
+const sizes = await phone.evaluate(() => {
   const out = {};
   for (const el of document.querySelectorAll("[data-brand-size]")) {
     const size = el.getAttribute("data-brand-size");
@@ -251,18 +251,18 @@ await visit(tv, "tv-koppeln-1920", "/tv/koppeln", { screenshot: "tv-koppeln-1920
 
 
 // PWA / Manifest / Assets laden 200.
-await visit(anon, "dev-marke-1920", "/dev/marke", { screenshot: "marke-1920" });
-await anon.setViewportSize(tvView);
-await anon.goto(`${BASE}/dev/marke`, { waitUntil: "domcontentloaded" });
+await visit(phone, "dev-marke-1920", "/dev/marke", { screenshot: "marke-1920" });
+await phone.setViewportSize(tvView);
+await phone.goto(`${BASE}/dev/marke`, { waitUntil: "domcontentloaded" });
 await sleep(500);
-const wideSizes = await anon.evaluate(() => {
+const wideSizes = await phone.evaluate(() => {
   const el = document.querySelector('[data-brand-size="16"]');
   const r = el?.getBoundingClientRect();
   return r ? { w: Math.round(r.width), h: Math.round(r.height) } : null;
 });
 report.cases["dev-marke-1920"].size16Box = wideSizes;
-await anon.screenshot({ path: `${OUT}/marke-1920.png`, fullPage: false });
-await anon.setViewportSize(phoneView);
+await phone.screenshot({ path: `${OUT}/marke-1920.png`, fullPage: false });
+await phone.setViewportSize(phoneView);
 
 const urls = [
   ["manifest", "/manifest.webmanifest", "json"],

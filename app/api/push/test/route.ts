@@ -30,7 +30,7 @@ export async function POST() {
     title: "HausBoard",
     body: "Testmeldung",
     tag: `hb-test-${Date.now()}`,
-    url: "/abend",
+    url: "/",
   };
 
   let sent = 0;

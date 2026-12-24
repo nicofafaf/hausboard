@@ -15,7 +15,7 @@ export default function SonntagBudgetForm({ defaultValue }: { defaultValue: stri
   );
 
   useEffect(() => {
-    if (state?.ok) window.location.assign("/sonntag?schritt=3&budget=1");
+    if (state?.ok) window.location.assign("/woche");
   }, [state]);
 
   return (

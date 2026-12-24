@@ -97,7 +97,7 @@ export default async function FigurPage({
       context={<p className="stage__day">{person.name}</p>}
       nav={navFor(viewer.role)}
       activeHref="/figur"
-      back={own ? { href: "/haus", label: "Haus" } : { href: "/verwaltung", label: "Einrichten" }}
+      back={own ? { href: "/haus", label: "Haus" } : { href: "/verwalten", label: "Einrichten" }}
     >
       {params.gespeichert ? <Erfolg title="Figur gespeichert." /> : null}
       {params.geloescht ? <Erfolg title="Figur entfernt." /> : null}
@@ -125,7 +125,7 @@ export default async function FigurPage({
         action={saveAvatarAction}
         personId={person.id}
         heading={own ? "Deine Figur" : `Figur von ${person.name}`}
-        backHref={own ? "/haus" : "/verwaltung"}
+        backHref={own ? "/haus" : "/verwalten"}
       />
 
       {person.avatarSeed ? (

@@ -13,7 +13,7 @@ function refresh() {
   publishChange();
   revalidatePath("/");
   revalidatePath("/tag");
-  revalidatePath("/sonntag");
+  revalidatePath("/woche");
   revalidatePath("/essen");
   revalidatePath("/essen/budget");
   revalidatePath("/essen/rueckblick");
@@ -40,7 +40,7 @@ export async function finishWeekAction(
   try {
     const result = await ensureWeeklyTalerBonus(sonntagRitualDay(todayKey()));
     refresh();
-    return { ok: true, href: `/sonntag?schritt=1&gebucht=${result.creditedNow.total}` };
+    return { ok: true, href: "/woche" };
   } catch {
     return {
       ok: false,

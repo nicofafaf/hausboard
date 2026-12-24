@@ -900,3 +900,30 @@ Regeln: fünf Zeilen, je eine Zeile Text, 13–14 px, Farbe `#9aa3ad`, Name in `
 **Nicht in diesem Plan:** kein Code, kein Löschen, kein Deploy, keine Änderung an Pflichtfeldern, Regeln, Punkten, Rechten oder Dateninhalten. R56 bleibt gestoppt; die uncommitteten R56-Dateien werden nicht mitcommittet.
 
 **Runden gesamt: 12 (R57–R68).**
+
+## Runde 57 – umgesetzt (Struktur aufräumen, Schritt 1 von 4)
+
+Abweichung vom Zielbild, weil der Auftrag die Ziele vorgibt: `/abend` → `/`, `/rueckblick` → `/verlauf`, `/packs/tv` → `/tv/pack`, `/familieparty/spiel` → `/familieparty`, `/familieparty/spiel/tv` → `/tv/familieparty`, `/dev/artbibel` → `/dev/styleguide`. Die Weiterleitungen stehen als `redirect()` in der Seitendatei und als `redirects()` in `next.config.ts` (echte HTTP 307; `redirect()` allein liefert in Next 15.5 im Streaming nur 200 mit Meta-Refresh).
+
+| Route | alt | neu | Links umgebogen | Seite entfernt / ersetzt |
+| --- | --- | --- | --- | --- |
+| `/heute` | Tagesübersicht | `/` | ja – Start, Navigation, Push, Quick-Aktionen, Tests | Inhalt entfernt, Redirect-Seite; QuickTaskPanel auf `/` verschoben |
+| `/abend` | Abendansicht | `/` | ja – Navigation, Start, Push | Inhalt entfernt, Redirect-Seite |
+| `/sonntag` | Sonntagsbudget | `/woche` | ja – Wochenseite, Start, Navigation | Inhalt entfernt, Redirect-Seite |
+| `/rueckblick` | Rückblick | `/verlauf` | ja – Navigation, TV/Start-Karten | Inhalt entfernt, Redirect-Seite |
+| `/mein-verlauf` | persönlicher Verlauf | `/verlauf` | ja – AppNav, Meine-Seite | Inhalt entfernt, Redirect-Seite |
+| `/essen/einkauf` | Einkauf im Essenbereich | `/einkauf` | ja – Essen, Kisten-API, PackLibrary | Inhalt entfernt, Redirect-Seite |
+| `/packs` | Pack-Start | `/essen/kisten` | ja – Essen, Wochenpack-Aktionen, Navigation | Inhalt entfernt, Redirect-Seite |
+| `/packs/sammlung` | Pack-Sammlung | `/essen/sammlung` | ja – PackLibrary, Essen | Inhalt entfernt, Redirect-Seite |
+| `/packs/tv` | Pack-TV | `/tv/pack` | ja – PackLibrary, Aktionen | Inhalt entfernt, Redirect-Seite |
+| `/verwaltung` | Verwaltung | `/verwalten` | ja – Admin-Bühne, Bereichsweiterleitung, Navigation | Inhalt entfernt, Redirect-Seite |
+| `/zuruecksetzen` | Zurücksetzen | `/einstellungen` | ja – Einstellungen, Reset-Aktionen, Navigation | Inhalt entfernt, Redirect-Seite |
+| `/familieparty/spiel` | Spielstart | `/familieparty` | ja – Solo-Link/Test, FamilyCodesPanel, Navigation | Inhalt entfernt, Redirect-Seite |
+| `/familieparty/spiel/tv` | TV-Spielstand | `/tv/familieparty` | ja – Gate-Href, TV-Familieparty | Inhalt entfernt, Redirect-Seite mit Query (`code`, `debug`) |
+| `/dev/artbibel` | Artbibel | `/dev/styleguide` | ja – Dev-Unterseiten | Inhalt entfernt, Redirect-Seite |
+
+Außerdem: 5 Dev-Seiten (`/dev/marke`, `/dev/teller`, `/dev/teller/gerichte`, `/dev/teller/gleich`, `/dev/wochenpack`) mit `requireAdminPage()` abgesichert; `/tv/familieparty` zeigt bei `?code=` die Live-Bühne, sonst das Gate.
+
+**Messwerte R57:** `npx tsc --noEmit` Exit 0; `npx next build` Exit 0; `scripts/runde-57-check.mjs` Exit 0 (14/14 Weiterleitungen 307 mit Ziel 200, 5/5 Dev-Seiten ohne Login blockiert und als Admin 200, 190 feste + 16 dynamische Links geprüft, 0 tote Links); 6 gezielte Vitest-Dateien (54 Tests) Exit 0.
+
+**Alte Checks (R43–R55):** grün: R44 (auf Admin-Zugriff für `/dev/marke` angepasst), R45, R46 (alter `/familieparty/spiel`-Fall entfernt), R47, R51, R52. Rot: R43 (Test selektiert entfernte `/packs/sammlung`-Oberfläche), R48 (Cut auf `/tag`, Kontrast auf `/essen/sammlung`, keine offene Aufgabe auf `/tag`), R49 (Fall 1: `hostTwo=false disabled=true`), R50 (Cut auf `/tag`, Kontrast auf `/essen/sammlung`), R53/R54 (FPS-Abweichung), R55 (`tv-ready`: Debug-Figuren auf `/tv/buehne` nicht gefunden). R56 bleibt gestoppt; die R56-Dateien sind nicht in diesem Commit.
