@@ -1,0 +1,112 @@
+/*
+ * Runde 63: TV-Variante der Big-Picture-Bühne (.bp.bptv).
+ * Baut auf buehne.css auf und überschreibt nur, was am Fernseher anders ist:
+ * feste volle Fläche ohne Scrollen, Text ab 28 px, Ziele ab 56 px, Leiste
+ * und Fußzeile in TV-Größe.
+ * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad.
+ * Kein :has(), kein color-mix(), kein Blur.
+ */
+
+.bp.bptv {
+  --bp-cardw: clamp(160px, 13.5vw, 300px);
+  --bp-gap: 24px;
+  --bp-pad: 44px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  font-size: 28px;
+}
+
+.bp.bptv .bp__backdrop {
+  position: absolute;
+}
+
+.bp.bptv .bp__sr {
+  font-size: 28px;
+}
+
+/* ---------- Obere Leiste: fünf Bereiche, groß --------------------------------- */
+
+.bp.bptv .bp__top {
+  flex: 0 0 auto;
+  min-height: 88px;
+  padding: 0 var(--bp-pad);
+}
+
+.bp.bptv .bp__tabs {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.bp.bptv .bp__tab {
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 22px;
+  border-radius: 10px;
+  font-size: 28px;
+}
+
+/* ---------- Kartenreihe -------------------------------------------------------- */
+
+.bp.bptv .bp__stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.bp.bptv .bp__rowlist {
+  gap: var(--bp-gap);
+  padding: 28px var(--bp-pad) 30px;
+  overflow: hidden;
+  scroll-snap-type: none;
+  scrollbar-width: none;
+}
+
+.bp.bptv .bp__title,
+.bp.bptv .bp__hint {
+  font-size: 28px;
+}
+
+/* ---------- Fußzeile: die Tasten ---------------------------------------------- */
+
+.bp.bptv .bp__foot {
+  flex: 0 0 auto;
+  position: static;
+  min-height: 84px;
+  padding: 10px var(--bp-pad);
+  gap: 12px 44px;
+  font-size: 28px;
+}
+
+.bp.bptv .bp__key {
+  min-width: 56px;
+  min-height: 52px;
+  padding: 4px 16px;
+  border-radius: 10px;
+  font-size: 28px;
+}
+
+/* ---------- Reduzierte Bewegung ------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .bp.bptv .bp__bg {
+    animation: none;
+    opacity: 0.22;
+  }
+
+  .bp.bptv .bp__card,
+  .bp.bptv .bp__tab {
+    transition: none !important;
+    transition-duration: 0s !important;
+  }
+}
