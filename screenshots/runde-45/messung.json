@@ -1,0 +1,377 @@
+{
+  "base": "http://127.0.0.1:3012",
+  "faelle": {
+    "quellen": {
+      "foreign": 0,
+      "pure": 0,
+      "models": 0,
+      "details": 3
+    },
+    "start-an": {
+      "key": "start",
+      "url": "/",
+      "status": 200,
+      "bewegung": "an",
+      "canvas": {
+        "w": 390,
+        "h": 414
+      }
+    },
+    "haus3d-an": {
+      "key": "haus3d",
+      "url": "/haus/3d",
+      "status": 200,
+      "bewegung": "an",
+      "canvas": {
+        "w": 354,
+        "h": 348
+      }
+    },
+    "tv-haus-an": {
+      "key": "tv-haus",
+      "url": "/tv",
+      "status": 200,
+      "bewegung": "an",
+      "canvas": {
+        "w": 956,
+        "h": 584
+      }
+    },
+    "tv-buehne-an": {
+      "key": "tv-buehne",
+      "url": "/tv/buehne?stage=haus3d",
+      "status": 200,
+      "bewegung": "an",
+      "canvas": {
+        "w": 956,
+        "h": 542
+      }
+    },
+    "start-aus": {
+      "key": "start",
+      "url": "/",
+      "status": 200,
+      "bewegung": "aus",
+      "canvas": {
+        "w": 390,
+        "h": 414
+      }
+    },
+    "haus3d-aus": {
+      "key": "haus3d",
+      "url": "/haus/3d",
+      "status": 200,
+      "bewegung": "aus",
+      "canvas": {
+        "w": 354,
+        "h": 348
+      }
+    },
+    "tv-haus-aus": {
+      "key": "tv-haus",
+      "url": "/tv",
+      "status": 200,
+      "bewegung": "aus",
+      "canvas": {
+        "w": 956,
+        "h": 584
+      }
+    },
+    "tv-buehne-aus": {
+      "key": "tv-buehne",
+      "url": "/tv/buehne?stage=haus3d",
+      "status": 200,
+      "bewegung": "aus",
+      "canvas": {
+        "w": 300,
+        "h": 150
+      }
+    },
+    "licht-identisch": {
+      "ansichten": 4,
+      "identisch": true,
+      "id": "abendfenster-v1"
+    },
+    "materialien": {
+      "anzahl": 8,
+      "alleBauteile": true,
+      "glaenzend": [
+        "fenster",
+        "griff"
+      ],
+      "identisch": true
+    },
+    "figuren": {
+      "anzahl": 3,
+      "farbenEindeutig": 3,
+      "details": [
+        "brille",
+        "haarband",
+        "kopfhoerer"
+      ],
+      "silhouetteEindeutig": 3,
+      "farbenAusPalette": true,
+      "identisch": true
+    },
+    "bewegung": {
+      "anLaeuft": true,
+      "ausSteht": true,
+      "attrAus": {
+        "start": "aus",
+        "haus3d": "aus",
+        "tv-haus": "aus",
+        "tv-buehne": "aus"
+      }
+    }
+  },
+  "licht": {
+    "id": "abendfenster-v1",
+    "ansichten": [
+      "start",
+      "haus3d",
+      "tv-haus",
+      "tv-buehne"
+    ],
+    "identisch": true,
+    "werteAn": 1,
+    "werteAus": 1,
+    "key": {
+      "color": "#e5d6ab",
+      "intensity": 1.5,
+      "position": [
+        6,
+        9,
+        5
+      ]
+    },
+    "fill": {
+      "color": "#a6a38c",
+      "intensity": 0.32,
+      "position": [
+        -6,
+        5,
+        -5
+      ]
+    },
+    "shadow": {
+      "mapSize": 512,
+      "radius": 3,
+      "bias": -0.0006,
+      "extent": 9
+    },
+    "windowGlow": {
+      "color": "#d7bd6b",
+      "intensity": 0.62
+    }
+  },
+  "materialien": {
+    "bauteile": [
+      "boden",
+      "waende",
+      "dach",
+      "fenster",
+      "tueren",
+      "treppe",
+      "moebel",
+      "griff"
+    ],
+    "anzahl": 8,
+    "liste": [
+      {
+        "bauteil": "boden",
+        "color": "#534619",
+        "roughness": 0.92,
+        "metalness": 0
+      },
+      {
+        "bauteil": "waende",
+        "color": "#505151",
+        "roughness": 0.88,
+        "metalness": 0
+      },
+      {
+        "bauteil": "dach",
+        "color": "#3e4349",
+        "roughness": 0.82,
+        "metalness": 0
+      },
+      {
+        "bauteil": "fenster",
+        "color": "#dac278",
+        "roughness": 0.2,
+        "metalness": 0.35
+      },
+      {
+        "bauteil": "tueren",
+        "color": "#6a581c",
+        "roughness": 0.76,
+        "metalness": 0
+      },
+      {
+        "bauteil": "treppe",
+        "color": "#5f4f1a",
+        "roughness": 0.8,
+        "metalness": 0
+      },
+      {
+        "bauteil": "moebel",
+        "color": "#75601d",
+        "roughness": 0.84,
+        "metalness": 0
+      },
+      {
+        "bauteil": "griff",
+        "color": "#c9a227",
+        "roughness": 0.28,
+        "metalness": 0.85
+      }
+    ],
+    "alleBauteile": true,
+    "reineFarben": [],
+    "glaenzend": [
+      "fenster",
+      "griff"
+    ],
+    "identisch": true
+  },
+  "figuren": {
+    "anzahl": 3,
+    "liste": [
+      {
+        "id": "nico",
+        "name": "Nico",
+        "color": "#c9a227",
+        "detail": "brille",
+        "build": 1.08,
+        "height": 0.94
+      },
+      {
+        "id": "selina",
+        "name": "Selina",
+        "color": "#f2efe9",
+        "detail": "haarband",
+        "build": 0.9,
+        "height": 0.86
+      },
+      {
+        "id": "lukas",
+        "name": "Lukas",
+        "color": "#9aa3ad",
+        "detail": "kopfhoerer",
+        "build": 0.98,
+        "height": 0.98
+      }
+    ],
+    "farben": [
+      "#c9a227",
+      "#f2efe9",
+      "#9aa3ad"
+    ],
+    "farbenEindeutig": 3,
+    "details": [
+      "brille",
+      "haarband",
+      "kopfhoerer"
+    ],
+    "detailsEindeutig": 3,
+    "silhouetteEindeutig": 3,
+    "farbenAusPalette": true,
+    "identisch": true,
+    "kontrast": {
+      "nico": 8.04,
+      "selina": 16.95,
+      "lukas": 7.61
+    },
+    "bauweise": {
+      "kapseln": true,
+      "kopf": true,
+      "hals": true,
+      "rund": true
+    }
+  },
+  "kontrast": {
+    "nico": 8.04,
+    "selina": 16.95,
+    "lukas": 7.61
+  },
+  "bewegung": {
+    "an": {
+      "hashA": "1a51301c004061dd",
+      "hashB": "f047994bad3de5ed",
+      "unterschiedlich": true,
+      "attr": {
+        "bewegung": "an",
+        "reduced": false
+      }
+    },
+    "aus": {
+      "hashA": "46a052709a08bbf6",
+      "hashB": "46a052709a08bbf6",
+      "identisch": true,
+      "attr": {
+        "bewegung": "aus",
+        "reduced": true
+      }
+    },
+    "offAnsichten": {
+      "start": "aus",
+      "haus3d": "aus",
+      "tv-haus": "aus",
+      "tv-buehne": "aus"
+    }
+  },
+  "quellen": {
+    "files": [
+      "lib/haus/licht.ts",
+      "components/haus3d/HausScene.tsx"
+    ],
+    "foreignHits": [],
+    "pureHits": [],
+    "modelHits": [],
+    "detailsInSource": [
+      "brille",
+      "haarband",
+      "kopfhoerer"
+    ],
+    "shapeProof": {
+      "capsule": true,
+      "neck": true,
+      "head": true,
+      "arms": true,
+      "legs": true,
+      "eyes": true,
+      "breathing": true,
+      "headTurn": true,
+      "step": true,
+      "reducedMotion": true
+    }
+  },
+  "failures": [],
+  "canvas": {
+    "w": 354,
+    "h": 348
+  },
+  "summary": {
+    "faelle": 13,
+    "ansichten": 4,
+    "ansichten200": 8,
+    "lichtIdentisch": true,
+    "materialien": 8,
+    "bauteile": 8,
+    "figuren": 3,
+    "figurenFarben": 3,
+    "figurenDetails": 3,
+    "figurenKontrast": [
+      8.04,
+      16.95,
+      7.61
+    ],
+    "bewegungAn": true,
+    "bewegungAus": true,
+    "fremdUrls": 0,
+    "fremdModelle": 0,
+    "reineFarben": 0,
+    "screenshots": 12,
+    "fehler": 0
+  }
+}

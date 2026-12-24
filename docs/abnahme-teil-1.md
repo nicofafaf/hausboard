@@ -287,3 +287,16 @@ Summe: **0 Seiten ohne Treffer**, **0 verbotene Altmeldungen** (`Bitte`, `Nochma
 
 **Offen:** Prüfung am echten Sony-Fernseher und Handy (kein Gerät/SSH); Dark-on-light ist nur für Druck/PDF auf Papierfläche gedacht und nicht im dunklen UI eingesetzt; PDF-/Druckkopf der Doku-Ausgaben existiert im Repo nicht, daher nur Print-CSS in `/dev/marke`.
 
+## Runde 45 – Haus und Personen in 3D
+
+**Lösung:** Eine feste Lichtsetzung für alle 3D-Ansichten liegt in `lib/haus/licht.ts`: warmes Hauptlicht `#f2efe9`/Messing-Mischung von schräg oben (`[6, 9, 5]`, Intensität 1,5), kühle schwache Füllung aus Palettengrau/Messing (`[-6, 5, -5]`, 0,32, ohne Blauüberhang), weiches kurzes Grundlicht und Schatten mit Radius 3 auf 512er Karte. Die Signatur `abendfenster-v1` tragen Start, `/haus/3d`, TV-Haus und TV-Bühne identisch am Canvas. Acht Materialien je Bauteil (Boden, Wände, Dach, Fenster, Türen, Treppe, Möbel, Messinggriff) sind aus den vier Palettenfarben gemischt, nie reines Weiß oder Schwarz; glänzend sind nur Fensterglas (Rauheit 0,2) und Messinggriff (Metallanteil 0,85). Fenster leuchten warm nach außen (Emissionsstärke 0,62), Dächer, Türen und Treppen sind ergänzt. Die drei Figuren sind Mii-artig aus Kapseln, Kugeln und Ringen gebaut (Kopf, Hals, Oberkörper, Arme, Beine, Augen, Haaransatz, Gürtel): Nico in Messing mit Brille, Selina in warmem Licht mit Haarband und Dutt, Lukas in Grau mit Kopfhörern; Breite und Größe unterscheiden die Silhouetten. Ruhiges Atmen (Oberkörper), leichte Kopfdrehung zur Kamera, Schritt-Übergang in den gewählten Raum mit Beinschwung; `prefers-reduced-motion` setzt Position, Haltung und Bewegung sofort still. Farben, Texte und Abläufe der UI bleiben unverändert.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-45-check.mjs` | 13 Fälle, 0 Fehler: 4 Ansichten (Start 390, `/haus/3d` 390, TV-Haus `/tv` 1920, TV-Bühne 1920) je 200 und mit 3D-Szene, Bewegung an/aus; Lichtwerte in 8 Ansichten identisch (`abendfenster-v1`); 8 Materialien für 8 Bauteile, nur `fenster`/`griff` glänzend; 3 Figuren mit 3 eigenen Palettenfarben, 3 Details, 3 Silhouetten, Kontrast 8,04/16,95/7,61; Bewegung an: Canvas-Bilder unterscheiden sich, Reduced Motion: gleiche Bilder und `data-haus-bewegung="aus"` in allen Ansichten; 0 Fremd-URLs, 0 Fremdmodelle, 0 reine Weiß-/Schwarz-Werte | `screenshots/runde-45/messung.json`, 12 PNGs (4 Ansichten je Bewegung an/aus, 2 Bewegung-Proben) |
+| Weitere Checks | `tsc` 0, `build` 0, `runde-44`, `runde-43`, `runde-41`, `design-pq`, `tv-welle-i` grün | `tmp/tsc45.log`, `tmp/build45.log`, `tmp/r45-*.log` |
+
+**Dateien:** `lib/haus/licht.ts`, `components/haus3d/HausScene.tsx`, `scripts/runde-45-check.mjs`, `docs/abnahme-teil-1.md`, `plans/design-sanierung.md`, `screenshots/runde-45/`.
+
+**Offen:** Prüfung am echten Sony-Fernseher und Handy (kein Gerät/SSH); `prefers-reduced-motion` über Browser-Emulation geprüft, nicht an einem Gerät beobachtet; die 2D-Fläche `/tv/haus` (`TvHausStage`) bleibt unverändert, das 3D-Haus am TV läuft über `/tv` (Intro) und `/tv/buehne` mit Bereich Haus 3D.
+

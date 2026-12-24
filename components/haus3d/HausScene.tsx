@@ -14,16 +14,30 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import {
-  DirectionalLight,
   Group,
   MathUtils,
   MeshBasicMaterial,
   MeshLambertMaterial,
+  MeshStandardMaterial,
   OrthographicCamera,
   Vector3,
 } from "three";
 import type { Haus3dDevice, Haus3dFloor, Haus3dRoom } from "@/lib/haus3d/model";
 import { HAUS3D_PALETTE } from "@/lib/haus3d/model";
+import {
+  HAUS_BAUTEILE,
+  HAUS_FIGUREN,
+  HAUS_LICHT,
+  HAUS_MATERIALIEN,
+  HAUS_PALETTE,
+  figurenSignatur,
+  hexToNumber,
+  lichtSignatur,
+  materialienSignatur,
+  palettenMischung,
+  type Bauteil,
+  type HausFigurDef,
+} from "@/lib/haus/licht";
 
 const CELL = 1.55;
 const GAP = 0.1;
@@ -67,12 +81,19 @@ const FLOOR_TINT: Record<string, number> = {
 
 type HausLod = "low" | "high";
 
-function lambertColor(color: number, options: { emissive?: number; emissiveIntensity?: number } = {}) {
+function standardColor(
+  mat: Bauteil,
+  color?: number,
+  options: { emissive?: number; emissiveIntensity?: number } = {},
+) {
+  const def = HAUS_MATERIALIEN[mat];
   return (
-    <meshLambertMaterial
-      color={color}
-      emissive={options.emissive ?? 0x000000}
-      emissiveIntensity={options.emissiveIntensity ?? 0}
+    <meshStandardMaterial
+      color={color ?? hexToNumber(def.color)}
+      roughness={def.roughness}
+      metalness={def.metalness}
+      emissive={options.emissive ?? (def.emissive ? hexToNumber(def.emissive) : undefined)}
+      emissiveIntensity={options.emissiveIntensity ?? def.emissiveIntensity ?? 0}
     />
   );
 }
@@ -83,17 +104,23 @@ function Box({
   color,
   rotation,
   options,
+  mat = "moebel",
+  castShadow,
+  receiveShadow,
 }: {
   size: [number, number, number];
   position: [number, number, number];
   color: number;
   rotation?: [number, number, number];
   options?: { emissive?: number; emissiveIntensity?: number };
+  mat?: Bauteil;
+  castShadow?: boolean;
+  receiveShadow?: boolean;
 }) {
   return (
-    <mesh position={position} rotation={rotation}>
+    <mesh position={position} rotation={rotation} castShadow={castShadow} receiveShadow={receiveShadow}>
       <boxGeometry args={size} />
-      {lambertColor(color, options)}
+      {standardColor(mat, color, options)}
     </mesh>
   );
 }
@@ -106,6 +133,7 @@ function Cylinder({
   segments = 12,
   rotation,
   options,
+  mat = "moebel",
 }: {
   radius: number;
   height: number;
@@ -114,11 +142,12 @@ function Cylinder({
   segments?: number;
   rotation?: [number, number, number];
   options?: { emissive?: number; emissiveIntensity?: number };
+  mat?: Bauteil;
 }) {
   return (
     <mesh position={position} rotation={rotation}>
       <cylinderGeometry args={[radius, radius, height, segments]} />
-      {lambertColor(color, options)}
+      {standardColor(mat, color, options)}
     </mesh>
   );
 }
@@ -210,9 +239,9 @@ function DeviceMesh({
   const z = (device.v - 0.5) * (room.h * CELL - 0.6);
   const phase = (device.id.charCodeAt(0) % 7) * 0.37;
 
-  const lightMat = useRef<MeshLambertMaterial>(null);
+  const lightMat = useRef<MeshStandardMaterial>(null);
   const ringMat = useRef<MeshBasicMaterial>(null);
-  const screenMat = useRef<MeshLambertMaterial>(null);
+  const screenMat = useRef<MeshStandardMaterial>(null);
 
   const status = device.status;
   const active =
@@ -299,9 +328,11 @@ function DeviceMesh({
             <Box size={[0.64, 0.38, 0.045]} position={[0, 0.47, -0.02]} color={C.dark} />
             <mesh position={[0, 0.47, 0.006]}>
               <boxGeometry args={[0.58, 0.32, 0.012]} />
-              <meshLambertMaterial
+              <meshStandardMaterial
                 ref={screenMat}
                 color={status.kind === "tv" && status.on ? 0xd9d2c4 : C.screenOff}
+                roughness={0.35}
+                metalness={0.1}
                 emissive={C.warm}
                 emissiveIntensity={status.kind === "tv" && status.on ? 0.85 : 0.02}
               />
@@ -344,10 +375,12 @@ function DeviceMesh({
       {device.type !== "tv" ? (
         <mesh position={[0, device.type === "kuehlschrank" ? 0.7 : 0.5, 0.1]}>
           <sphereGeometry args={[0.032, lod === "low" ? 8 : 12, lod === "low" ? 6 : 10]} />
-          <meshLambertMaterial
+          <meshStandardMaterial
             ref={lightMat}
             color={active ? C.brass : C.stone}
-            emissive={active ? C.brass : 0x000000}
+            roughness={0.4}
+            metalness={active ? 0.4 : 0}
+            emissive={active ? C.brass : undefined}
             emissiveIntensity={active ? 0.8 : 0.05}
           />
         </mesh>
@@ -414,7 +447,9 @@ function RoomBlock({
       <Box
         size={[sx, 0.08, sz]}
         position={[0, 0.04, 0]}
-        color={FLOOR_TINT[room.archetype] ?? 0x4f463a}
+        color={FLOOR_TINT[room.archetype] ?? hexToNumber(HAUS_MATERIALIEN.boden.color)}
+        mat="boden"
+        receiveShadow
       />
       {/* Rückwände: Nord und West, niedrig geschnitten wie ein Architekturmodell */}
       {!interior ? (
@@ -422,18 +457,57 @@ function RoomBlock({
           <Box
             size={[sx, WALL_H, 0.06]}
             position={[0, WALL_H / 2 + 0.08, -sz / 2 + 0.03]}
-            color={C.wall}
+            color={hexToNumber(HAUS_MATERIALIEN.waende.color)}
+            mat="waende"
+            receiveShadow
           />
           <Box
             size={[0.06, WALL_H, sz]}
             position={[-sx / 2 + 0.03, WALL_H / 2 + 0.08, 0]}
-            color={C.wall}
+            color={hexToNumber(HAUS_MATERIALIEN.waende.color)}
+            mat="waende"
           />
           <Box
             size={[sx, 0.025, 0.07]}
             position={[0, WALL_H + 0.075, -sz / 2 + 0.03]}
-            color={C.wallTop}
+            color={hexToNumber(HAUS_MATERIALIEN.dach.color)}
+            mat="dach"
           />
+          {/* Dachkante: kurze, dunkle Dachlinie über der Nordwand. */}
+          <Box
+            size={[sx + 0.05, 0.045, 0.14]}
+            position={[0, WALL_H + 0.11, -sz / 2 + 0.05]}
+            color={hexToNumber(HAUS_MATERIALIEN.dach.color)}
+            mat="dach"
+          />
+          {/* Fenster: warmes Glas, das nach draußen leuchtet. */}
+          <mesh position={[sx * 0.14, 0.255, -sz / 2 + 0.066]}>
+            <boxGeometry args={[Math.min(0.56, sx * 0.36), 0.15, 0.014]} />
+            {standardColor("fenster")}
+          </mesh>
+          {/* Tür mit Messinggriff an der Vorderkante. */}
+          <Box
+            size={[0.18, 0.28, 0.035]}
+            position={[sx / 2 - 0.22, 0.22, sz / 2 - 0.015]}
+            color={hexToNumber(HAUS_MATERIALIEN.tueren.color)}
+            mat="tueren"
+          />
+          <mesh position={[sx / 2 - 0.17, 0.22, sz / 2 + 0.008]}>
+            <sphereGeometry args={[0.024, 10, 8]} />
+            {standardColor("griff")}
+          </mesh>
+          {/* Treppe im Flur/Treppenhaus. */}
+          {room.archetype === "flur" || room.areaId === "treppenhaus"
+            ? [0, 1, 2].map((step) => (
+                <Box
+                  key={`stufe-${step}`}
+                  size={[0.3, 0.055, 0.13]}
+                  position={[-sx / 2 + 0.3 + step * 0.13, 0.11 + step * 0.075, sz / 2 - 0.3]}
+                  color={hexToNumber(HAUS_MATERIALIEN.treppe.color)}
+                  mat="treppe"
+                />
+              ))
+            : null}
         </>
       ) : null}
       <RoomFurniture room={room} w={w} d={d} segments={segments} />
@@ -491,6 +565,193 @@ function RoomBlock({
           color={C.baseEdge}
         />
       ) : null}
+    </group>
+  );
+}
+
+/* ---------- Runde 45: Mii-artige Figuren aus einfachen, abgerundeten Formen ---------- */
+
+const FIGUR_FARBEN = {
+  haut: palettenMischung(HAUS_PALETTE.licht, HAUS_PALETTE.messing, 0.3),
+  haare: palettenMischung(HAUS_PALETTE.grund, HAUS_PALETTE.grau, 0.3),
+  detailDunkel: palettenMischung(HAUS_PALETTE.grund, HAUS_PALETTE.grau, 0.38),
+};
+
+function FigurMaterial({ color, roughness = 0.78 }: { color: string; roughness?: number }) {
+  return <meshStandardMaterial color={hexToNumber(color)} roughness={roughness} metalness={0} />;
+}
+
+function FigurMesh({
+  figur,
+  target,
+  animate,
+}: {
+  figur: HausFigurDef;
+  target: [number, number, number];
+  animate: boolean;
+}) {
+  const root = useRef<Group>(null);
+  const torso = useRef<Group>(null);
+  const head = useRef<Group>(null);
+  const legL = useRef<Group>(null);
+  const legR = useRef<Group>(null);
+  const pos = useRef(new Vector3(target[0], 0, target[2]));
+  const primed = useRef(false);
+
+  const beine = palettenMischung(figur.color, HAUS_PALETTE.grund, 0.42);
+  const detailFarbe = figur.detail === "haarband" ? HAUS_PALETTE.messing : FIGUR_FARBEN.detailDunkel;
+
+  useFrame(({ clock }, delta) => {
+    const t = clock.getElapsedTime();
+    if (!primed.current) {
+      primed.current = true;
+      pos.current.set(target[0], 0, target[2]);
+    }
+    let walking = false;
+    if (animate) {
+      const beforeX = pos.current.x;
+      const beforeZ = pos.current.z;
+      const step = Math.min(delta, 0.1);
+      pos.current.x = MathUtils.damp(pos.current.x, target[0], 2.4, step);
+      pos.current.z = MathUtils.damp(pos.current.z, target[2], 2.4, step);
+      walking = Math.hypot(pos.current.x - beforeX, pos.current.z - beforeZ) > 0.0006;
+    } else {
+      pos.current.set(target[0], 0, target[2]);
+    }
+    if (root.current) {
+      root.current.position.set(
+        pos.current.x,
+        animate && walking ? Math.abs(Math.sin(t * 9 + figur.phase)) * 0.028 : 0,
+        pos.current.z,
+      );
+    }
+    const breath = animate ? Math.sin(t * 1.7 + figur.phase) * 0.03 : 0;
+    if (torso.current) torso.current.scale.y = 1 + breath;
+    if (head.current) {
+      // Leichte Kopfdrehung zur Kamera (isometrische Ansicht von +x/+z).
+      head.current.rotation.y = Math.PI / 4 + (animate ? Math.sin(t * 0.5 + figur.phase) * 0.16 : 0);
+      head.current.rotation.x = animate ? Math.sin(t * 0.8 + figur.phase) * 0.04 : 0;
+    }
+    const swing = animate && walking ? Math.sin(t * 9 + figur.phase) * 0.52 : 0;
+    if (legL.current) legL.current.rotation.x = swing;
+    if (legR.current) legR.current.rotation.x = -swing;
+  });
+
+  return (
+    <group
+      ref={root}
+      position={[target[0], 0, target[2]]}
+      scale={[figur.build * 1.18, figur.height * 1.18, figur.build * 1.18]}
+    >
+      {/* Beine: zwei abgerundete Kapseln, schwingen beim Schritt. */}
+      <group ref={legL} position={[-0.085, 0.28, 0]}>
+        <mesh position={[0, -0.14, 0]} castShadow>
+          <capsuleGeometry args={[0.058, 0.17, 4, 10]} />
+          <FigurMaterial color={beine} />
+        </mesh>
+      </group>
+      <group ref={legR} position={[0.085, 0.28, 0]}>
+        <mesh position={[0, -0.14, 0]} castShadow>
+          <capsuleGeometry args={[0.058, 0.17, 4, 10]} />
+          <FigurMaterial color={beine} />
+        </mesh>
+      </group>
+
+      {/* Arme: schmale Kapseln seitlich am Oberkörper. */}
+      <mesh position={[-0.21, 0.5, 0]} rotation={[0, 0, 0.24]} castShadow>
+        <capsuleGeometry args={[0.048, 0.19, 4, 9]} />
+        <FigurMaterial color={figur.color} />
+      </mesh>
+      <mesh position={[0.21, 0.5, 0]} rotation={[0, 0, -0.24]} castShadow>
+        <capsuleGeometry args={[0.048, 0.19, 4, 9]} />
+        <FigurMaterial color={figur.color} />
+      </mesh>
+
+      {/* Oberkörper: runde Mii-Form in der eigenen Personfarbe. */}
+      <group ref={torso} position={[0, 0.5, 0]}>
+        <mesh scale={[1.05, 1, 0.74]} castShadow>
+          <capsuleGeometry args={[0.15, 0.17, 5, 12]} />
+          <FigurMaterial color={figur.color} />
+        </mesh>
+        {/* Gürtel in dunkler Palettenmischung: trennt Oberkörper und Beine. */}
+        <mesh position={[0, -0.19, 0]} scale={[1.02, 0.5, 0.72]}>
+          <cylinderGeometry args={[0.14, 0.14, 0.05, 14]} />
+          <FigurMaterial color={FIGUR_FARBEN.detailDunkel} />
+        </mesh>
+      </group>
+
+      {/* Hals. */}
+      <mesh position={[0, 0.73, 0]}>
+        <cylinderGeometry args={[0.055, 0.06, 0.08, 10]} />
+        <FigurMaterial color={FIGUR_FARBEN.haut} />
+      </mesh>
+
+      {/* Kopf mit Haaransatz, Augen und dem eigenen Detail. */}
+      <group ref={head} position={[0, 0.87, 0]}>
+        <mesh castShadow>
+          <sphereGeometry args={[0.15, 18, 14]} />
+          <FigurMaterial color={FIGUR_FARBEN.haut} roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 0.075, -0.012]} scale={[1, 0.58, 1.01]}>
+          <sphereGeometry args={[0.151, 16, 10]} />
+          <FigurMaterial color={FIGUR_FARBEN.haare} roughness={0.85} />
+        </mesh>
+        <mesh position={[-0.052, 0.02, 0.134]}>
+          <sphereGeometry args={[0.017, 8, 6]} />
+          <FigurMaterial color={FIGUR_FARBEN.detailDunkel} />
+        </mesh>
+        <mesh position={[0.052, 0.02, 0.134]}>
+          <sphereGeometry args={[0.017, 8, 6]} />
+          <FigurMaterial color={FIGUR_FARBEN.detailDunkel} />
+        </mesh>
+
+        {figur.detail === "brille" ? (
+          <>
+            <mesh position={[-0.052, 0.03, 0.15]}>
+              <torusGeometry args={[0.04, 0.008, 6, 14]} />
+              <FigurMaterial color={detailFarbe} roughness={0.5} />
+            </mesh>
+            <mesh position={[0.052, 0.03, 0.15]}>
+              <torusGeometry args={[0.04, 0.008, 6, 14]} />
+              <FigurMaterial color={detailFarbe} roughness={0.5} />
+            </mesh>
+            <mesh position={[0, 0.03, 0.152]}>
+              <boxGeometry args={[0.05, 0.008, 0.008]} />
+              <FigurMaterial color={detailFarbe} roughness={0.5} />
+            </mesh>
+          </>
+        ) : null}
+
+        {figur.detail === "haarband" ? (
+          <>
+            <mesh position={[0, 0.065, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.15, 0.02, 8, 18]} />
+              <FigurMaterial color={detailFarbe} roughness={0.45} />
+            </mesh>
+            <mesh position={[0, 0.085, -0.132]}>
+              <sphereGeometry args={[0.062, 12, 10]} />
+              <FigurMaterial color={FIGUR_FARBEN.haare} roughness={0.85} />
+            </mesh>
+          </>
+        ) : null}
+
+        {figur.detail === "kopfhoerer" ? (
+          <>
+            <mesh position={[0, 0.055, 0]}>
+              <torusGeometry args={[0.168, 0.024, 8, 20, Math.PI]} />
+              <FigurMaterial color={detailFarbe} roughness={0.55} />
+            </mesh>
+            <mesh position={[-0.168, 0.015, 0]} scale={[0.58, 1, 1]}>
+              <sphereGeometry args={[0.058, 12, 10]} />
+              <FigurMaterial color={detailFarbe} roughness={0.55} />
+            </mesh>
+            <mesh position={[0.168, 0.015, 0]} scale={[0.58, 1, 1]}>
+              <sphereGeometry args={[0.058, 12, 10]} />
+              <FigurMaterial color={detailFarbe} roughness={0.55} />
+            </mesh>
+          </>
+        ) : null}
+      </group>
     </group>
   );
 }
@@ -627,31 +888,58 @@ function FloorScene({
   animate: boolean;
   lod: HausLod;
 }) {
-  const sun = useRef<DirectionalLight>(null);
-
   const cols = Math.max(1, ...floor.rooms.map((room) => room.col + room.w));
   const rows = Math.max(1, ...floor.rooms.map((room) => room.row + room.h));
   const cx = cols / 2;
   const cz = rows / 2;
 
-  useFrame(({ clock }) => {
-    if (!animate || !sun.current) return;
-    const t = clock.getElapsedTime();
-    // Das warme Licht atmet langsam (6 s): nur die Schräge leicht heller/dunkler.
-    sun.current.intensity = 1.28 + Math.sin(t * ((Math.PI * 2) / 6)) * 0.18;
-  });
+  const selectedRoom = selectedId
+    ? floor.rooms.find((room) => room.placeholderId === selectedId) ??
+      floor.rooms.find((room) =>
+        floor.devices.some((device) => device.placeholderId === selectedId && device.areaId === room.areaId),
+      )
+    : undefined;
 
   return (
     <>
-      <hemisphereLight args={[C.warm, C.ground, 0.4]} />
-      <ambientLight intensity={0.62} color={C.warm} />
-      <directionalLight ref={sun} position={[6, 9, 5]} intensity={1.28} color={C.warm} />
-      <directionalLight position={[-5, 4, -6]} intensity={0.38} color={C.brass} />
+      <hemisphereLight
+        args={[
+          hexToNumber(HAUS_LICHT.hemi.sky),
+          hexToNumber(HAUS_LICHT.hemi.ground),
+          HAUS_LICHT.hemi.intensity,
+        ]}
+      />
+      <ambientLight color={hexToNumber(HAUS_LICHT.ambient.color)} intensity={HAUS_LICHT.ambient.intensity} />
+      <directionalLight
+        position={HAUS_LICHT.key.position}
+        intensity={HAUS_LICHT.key.intensity}
+        color={hexToNumber(HAUS_LICHT.key.color)}
+        castShadow
+        shadow-mapSize-width={HAUS_LICHT.shadow.mapSize}
+        shadow-mapSize-height={HAUS_LICHT.shadow.mapSize}
+        shadow-radius={HAUS_LICHT.shadow.radius}
+        shadow-bias={HAUS_LICHT.shadow.bias}
+        shadow-camera-left={-HAUS_LICHT.shadow.extent}
+        shadow-camera-right={HAUS_LICHT.shadow.extent}
+        shadow-camera-top={HAUS_LICHT.shadow.extent}
+        shadow-camera-bottom={-HAUS_LICHT.shadow.extent}
+        shadow-camera-near={0.5}
+        shadow-camera-far={28}
+      />
+      <directionalLight
+        position={HAUS_LICHT.fill.position}
+        intensity={HAUS_LICHT.fill.intensity}
+        color={hexToNumber(HAUS_LICHT.fill.color)}
+      />
       <CameraRig cols={cols} rows={rows} floor={floor} selectedId={selectedId} animate={animate} />
       {/* Grundfläche unter der Ebene */}
-      <mesh position={[0, -0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, -0.04, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[cols * CELL + 2.6, rows * CELL + 2.6]} />
-        <meshLambertMaterial color={C.ground} />
+        <meshStandardMaterial
+          color={hexToNumber(HAUS_PALETTE.grund)}
+          roughness={0.95}
+          metalness={0}
+        />
       </mesh>
       {/* Sockel der Ebene mit warmer Messingkante */}
       <Box
@@ -693,6 +981,26 @@ function FloorScene({
         );
       })}
 
+      {/* Runde 45: die drei Haushaltsmitglieder, je mit eigener Farbe und Detail. */}
+      {HAUS_FIGUREN.map((figur, index) => {
+        const home =
+          floor.rooms.find((room) => room.areaId === figur.rooms[floor.floor]) ?? floor.rooms[0];
+        const room = selectedRoom ?? home;
+        if (!room) return null;
+        // Im gewählten Raum stehen die drei an den Rändern, damit das
+        // Raumschild in der Mitte keinen verdecken kann.
+        const spots: Array<[number, number]> = [
+          [0.22, 0.72],
+          [0.5, 0.24],
+          [0.8, 0.72],
+        ];
+        const [su, sv] = spots[index % spots.length];
+        const u = selectedRoom ? su : figur.u;
+        const v = selectedRoom ? sv : figur.v;
+        const x = (room.col + room.w * u - cx) * CELL;
+        const z = (room.row + room.h * v - cz) * CELL;
+        return <FigurMesh key={figur.id} figur={figur} target={[x, 0, z]} animate={animate} />;
+      })}
     </>
   );
 }
@@ -738,7 +1046,7 @@ export default function HausScene({
         selected: room.placeholderId === selectedId,
         position: [
           (room.col + room.w / 2 - cx) * CELL,
-          WALL_H + 0.46,
+          WALL_H + 0.78,
           (room.row + room.h / 2 - cz) * CELL,
         ] as LabelPosition,
       }));
@@ -761,14 +1069,23 @@ export default function HausScene({
   }, [onReady]);
 
   return (
-    <div className="h3d-canvas-wrap">
+    <div
+      className="h3d-canvas-wrap"
+      data-haus-licht={HAUS_LICHT.id}
+      data-haus-licht-werte={lichtSignatur()}
+      data-haus-materialien={HAUS_BAUTEILE.join(",")}
+      data-haus-material-werte={materialienSignatur()}
+      data-haus-figuren={figurenSignatur()}
+      data-haus-bewegung={animate ? "an" : "aus"}
+    >
       <Canvas
+        shadows
         orthographic
         camera={{ position: [9, 9, 9], zoom: 60, near: 0.1, far: 80 }}
         dpr={dpr}
         gl={{ antialias, alpha: true, powerPreference: "low-power" }}
         onCreated={({ gl }) => {
-          gl.setClearColor(0x000000, 0);
+          gl.setClearColor(hexToNumber(HAUS_PALETTE.grund), 0);
         }}
         style={{ width: "100%", height: "100%" }}
       >
