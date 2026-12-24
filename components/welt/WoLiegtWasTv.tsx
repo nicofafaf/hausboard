@@ -1,5 +1,6 @@
 "use client";
 
+import { spieleHausTon } from "@/lib/audio/toene";
 import { useEffect, useRef, useState } from "react";
 import { Erfolg, Icon, Karte, Leer, PrimaerKnopf } from "@/components/ui/hb";
 import { pinSetAction } from "@/lib/gameActions";
@@ -78,18 +79,7 @@ export default function WoLiegtWasTv({
 
   useEffect(() => {
     if (!pin || pin.phase !== "frage" || left > 3 || left <= 0) return;
-    try {
-      const audio = new AudioContext();
-      const oscillator = audio.createOscillator();
-      const gain = audio.createGain();
-      oscillator.frequency.value = 880;
-      gain.gain.value = 0.03;
-      oscillator.connect(gain).connect(audio.destination);
-      oscillator.start();
-      oscillator.stop(audio.currentTime + 0.06);
-    } catch {
-      // Ton ist eine Zugabe; die Anzeige bleibt die Wahrheit.
-    }
+    spieleHausTon("ticken");
   }, [left, pin]);
 
   if (!pin) return null;

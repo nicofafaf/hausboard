@@ -7598,3 +7598,47 @@ h1, h2, h3, strong, b {
     gap: 10px;
   }
 }
+
+/* Runde 47: Schalter „Töne“ – Palette, 44 px Ziel, Kontrast ≥ 4,5:1. */
+.hb-ton {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: 14px;
+  background: #0b0d10;
+  color: #f2efe9;
+}
+.hb-ton__text { display: grid; gap: 3px; min-width: 0; flex: 1 1 190px; }
+.hb-ton__title { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.2; color: #f2efe9; }
+.hb-ton__hint { margin: 0; font-size: 14px; line-height: 1.35; color: #9aa3ad; }
+.hb-ton__switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 104px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(242, 239, 233, 0.3);
+  border-radius: 999px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hb-ton__switch:focus-visible { outline: 2px solid #c9a227; outline-offset: 2px; }
+.hb-ton__knob { width: 16px; height: 16px; border-radius: 999px; background: #9aa3ad; }
+.hb-ton.is-on .hb-ton__switch { border-color: #c9a227; }
+.hb-ton.is-on .hb-ton__switch .hb-ton__knob { background: #c9a227; }
+.hb-ton__state { min-width: 2.2em; text-align: left; }
+@media (prefers-reduced-motion: reduce) {
+  .hb-ton__knob, .hb-ton__switch { transition: none !important; }
+}

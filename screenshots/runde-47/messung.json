@@ -1,0 +1,518 @@
+{
+  "base": "http://127.0.0.1:3012",
+  "faelle": {
+    "eigene-toene": {
+      "ok": true,
+      "detail": {
+        "eigeneQuelle": "lib/audio/toene.ts",
+        "oszillator": true
+      }
+    },
+    "datei-max-60kb": {
+      "ok": true,
+      "detail": {
+        "audioDateien": 0,
+        "groessteAudioBytes": 0,
+        "neueDateien": [
+          {
+            "p": "lib/audio/toene.ts",
+            "size": 10728
+          },
+          {
+            "p": "lib/audio/useHausAudio.ts",
+            "size": 1478
+          },
+          {
+            "p": "components/audio/AudioSwitch.tsx",
+            "size": 1608
+          },
+          {
+            "p": "components/audio/TvIntroTon.tsx",
+            "size": 327
+          },
+          {
+            "p": "scripts/runde-47-check.mjs",
+            "size": 17104
+          },
+          {
+            "p": "lib/audio/useHausAudio.ts",
+            "size": 1478
+          }
+        ]
+      }
+    },
+    "fremd-urls-0": {
+      "ok": true,
+      "detail": []
+    },
+    "emojis-neue-dateien-0": {
+      "ok": true,
+      "detail": {
+        "treffer": []
+      }
+    },
+    "keine-eigenen-oszillatoren": {
+      "ok": true,
+      "detail": {
+        "dateien": []
+      }
+    },
+    "ereignisse-angeschlossen": {
+      "ok": true,
+      "detail": {
+        "fehlt": [],
+        "tvIntroEingebaut": true,
+        "einstellungenSwitch": true
+      }
+    },
+    "toene-13-vorhanden": {
+      "ok": true,
+      "detail": {
+        "anzahl": 13,
+        "namen": [
+          "aufgabe",
+          "punkte",
+          "kiste",
+          "fehler",
+          "spielerwechsel",
+          "rundeStart",
+          "rundeEnde",
+          "aufdecken",
+          "intro",
+          "richtig",
+          "falsch",
+          "ticken",
+          "sieg"
+        ]
+      }
+    },
+    "toene-unterscheidbar": {
+      "ok": true,
+      "detail": {
+        "eindeutigeFingerprints": 13,
+        "verschiedeneFrequenzen": 21,
+        "doppelt": []
+      }
+    },
+    "toene-kurz-leise": {
+      "ok": true,
+      "detail": {
+        "maxDauerMs": 400,
+        "maxGain": 0.05,
+        "zuLang": [],
+        "zuLaut": [],
+        "schrill": []
+      }
+    },
+    "fremd-urls-browser-0": {
+      "ok": true,
+      "detail": []
+    },
+    "schalter-handy-ohne-maus": {
+      "ok": true,
+      "detail": {
+        "tag": "BUTTON",
+        "role": "switch",
+        "label": "Töne",
+        "groesse": [
+          89,
+          48
+        ],
+        "fokussierbar": true
+      }
+    },
+    "schalter-kontrast-4-5": {
+      "ok": true,
+      "detail": {
+        "min": 7.61,
+        "titel": 16.95,
+        "hinweis": 7.61,
+        "schalter": 16.95
+      }
+    },
+    "schalter-an-aus": {
+      "ok": true,
+      "detail": {
+        "anStart": true,
+        "anResult": true,
+        "anLog": 2,
+        "nachAus": {
+          "an": false,
+          "aria": "false",
+          "storage": "aus"
+        },
+        "ausResult": false,
+        "ausLog": 0
+      }
+    },
+    "schalter-bleibt": {
+      "ok": true,
+      "detail": {
+        "an": false,
+        "aria": "false",
+        "storage": "aus"
+      }
+    },
+    "schalter-tastatur": {
+      "ok": true,
+      "detail": {
+        "an": true,
+        "aria": "true",
+        "storage": "an",
+        "ok": true,
+        "log": 2
+      }
+    },
+    "kein-stapeln-120ms": {
+      "ok": true,
+      "detail": {
+        "erste": true,
+        "sofort": false,
+        "nachSofort": 1,
+        "spaeter": true,
+        "nachSpaeter": 2
+      }
+    },
+    "reduced-motion-blockiert-ton-nicht": {
+      "ok": true,
+      "detail": {
+        "media": true,
+        "an": true,
+        "ok": true,
+        "log": 2,
+        "quelleOhneReduced": true
+      }
+    }
+  },
+  "toene": {
+    "liste": [
+      "aufgabe",
+      "punkte",
+      "kiste",
+      "fehler",
+      "spielerwechsel",
+      "rundeStart",
+      "rundeEnde",
+      "aufdecken",
+      "intro",
+      "richtig",
+      "falsch",
+      "ticken",
+      "sieg"
+    ],
+    "specs": {
+      "aufgabe": {
+        "label": "Aufgabe abgehakt",
+        "type": "sine",
+        "gain": 0.045,
+        "notes": [
+          {
+            "freq": 523,
+            "at": 0,
+            "ms": 110
+          },
+          {
+            "freq": 659,
+            "at": 100,
+            "ms": 130
+          }
+        ],
+        "noise": false,
+        "dauer": 230
+      },
+      "punkte": {
+        "label": "Taler und Punkte gutgeschrieben",
+        "type": "sine",
+        "gain": 0.042,
+        "notes": [
+          {
+            "freq": 784,
+            "at": 0,
+            "ms": 90
+          },
+          {
+            "freq": 988,
+            "at": 80,
+            "ms": 120
+          },
+          {
+            "freq": 1175,
+            "at": 160,
+            "ms": 110
+          }
+        ],
+        "noise": false,
+        "dauer": 270
+      },
+      "kiste": {
+        "label": "Kiste geöffnet",
+        "type": "triangle",
+        "gain": 0.045,
+        "notes": [
+          {
+            "freq": 196,
+            "at": 0,
+            "ms": 120
+          },
+          {
+            "freq": 294,
+            "at": 90,
+            "ms": 140
+          },
+          {
+            "freq": 392,
+            "at": 190,
+            "ms": 160
+          }
+        ],
+        "noise": true,
+        "dauer": 350
+      },
+      "fehler": {
+        "label": "Fehler oder Warnung",
+        "type": "triangle",
+        "gain": 0.04,
+        "notes": [
+          {
+            "freq": 220,
+            "at": 0,
+            "ms": 150
+          },
+          {
+            "freq": 185,
+            "at": 140,
+            "ms": 180
+          }
+        ],
+        "noise": false,
+        "dauer": 320
+      },
+      "spielerwechsel": {
+        "label": "Spielerwechsel",
+        "type": "sine",
+        "gain": 0.035,
+        "notes": [
+          {
+            "freq": 440,
+            "at": 0,
+            "ms": 100
+          },
+          {
+            "freq": 554,
+            "at": 100,
+            "ms": 120
+          }
+        ],
+        "noise": false,
+        "dauer": 220
+      },
+      "rundeStart": {
+        "label": "Runde startet",
+        "type": "triangle",
+        "gain": 0.045,
+        "notes": [
+          {
+            "freq": 330,
+            "at": 0,
+            "ms": 90
+          },
+          {
+            "freq": 440,
+            "at": 90,
+            "ms": 110
+          },
+          {
+            "freq": 550,
+            "at": 190,
+            "ms": 150
+          }
+        ],
+        "noise": false,
+        "dauer": 340
+      },
+      "rundeEnde": {
+        "label": "Runde endet",
+        "type": "sine",
+        "gain": 0.04,
+        "notes": [
+          {
+            "freq": 660,
+            "at": 0,
+            "ms": 120
+          },
+          {
+            "freq": 495,
+            "at": 110,
+            "ms": 150
+          },
+          {
+            "freq": 392,
+            "at": 240,
+            "ms": 150
+          }
+        ],
+        "noise": false,
+        "dauer": 390
+      },
+      "aufdecken": {
+        "label": "Kiste oder Pack aufgedeckt",
+        "type": "triangle",
+        "gain": 0.04,
+        "notes": [
+          {
+            "freq": 262,
+            "at": 0,
+            "ms": 90
+          },
+          {
+            "freq": 523,
+            "at": 80,
+            "ms": 180
+          }
+        ],
+        "noise": true,
+        "dauer": 260
+      },
+      "intro": {
+        "label": "HausBoard-Intro beim Start",
+        "type": "sine",
+        "gain": 0.042,
+        "notes": [
+          {
+            "freq": 262,
+            "at": 0,
+            "ms": 160
+          },
+          {
+            "freq": 392,
+            "at": 140,
+            "ms": 180
+          },
+          {
+            "freq": 523,
+            "at": 250,
+            "ms": 140
+          }
+        ],
+        "noise": false,
+        "dauer": 390
+      },
+      "richtig": {
+        "label": "Richtig im Minispiel",
+        "type": "sine",
+        "gain": 0.045,
+        "notes": [
+          {
+            "freq": 659,
+            "at": 0,
+            "ms": 90
+          },
+          {
+            "freq": 880,
+            "at": 80,
+            "ms": 140
+          }
+        ],
+        "noise": false,
+        "dauer": 220
+      },
+      "falsch": {
+        "label": "Falsch im Minispiel",
+        "type": "triangle",
+        "gain": 0.04,
+        "notes": [
+          {
+            "freq": 277,
+            "at": 0,
+            "ms": 130
+          },
+          {
+            "freq": 208,
+            "at": 120,
+            "ms": 170
+          }
+        ],
+        "noise": false,
+        "dauer": 290
+      },
+      "ticken": {
+        "label": "Countdown-Ticken",
+        "type": "triangle",
+        "gain": 0.032,
+        "notes": [
+          {
+            "freq": 880,
+            "at": 0,
+            "ms": 60
+          }
+        ],
+        "noise": false,
+        "dauer": 60
+      },
+      "sieg": {
+        "label": "Sieg",
+        "type": "sine",
+        "gain": 0.05,
+        "notes": [
+          {
+            "freq": 523,
+            "at": 0,
+            "ms": 110
+          },
+          {
+            "freq": 659,
+            "at": 90,
+            "ms": 120
+          },
+          {
+            "freq": 784,
+            "at": 190,
+            "ms": 150
+          },
+          {
+            "freq": 1047,
+            "at": 300,
+            "ms": 100
+          }
+        ],
+        "noise": false,
+        "dauer": 400
+      }
+    },
+    "istAn": true,
+    "bereit": false
+  },
+  "schalter": {
+    "anStart": true,
+    "anResult": true,
+    "anLog": 2,
+    "nachAus": {
+      "an": false,
+      "aria": "false",
+      "storage": "aus"
+    },
+    "ausResult": false,
+    "ausLog": 0
+  },
+  "kontrast": {
+    "tag": "BUTTON",
+    "role": "switch",
+    "ariaChecked": "true",
+    "ariaLabel": "Töne",
+    "text": "an",
+    "w": 89,
+    "h": 48,
+    "focusable": true,
+    "kontrastTitel": 16.95,
+    "kontrastHinweis": 7.61,
+    "kontrastSchalter": 16.95,
+    "kontrastKnopfRahmen": 8.04
+  },
+  "quellen": {},
+  "screenshots": [
+    "einstellungen-toene-390.png",
+    "toene-schalter.png"
+  ],
+  "failures": [],
+  "fehler": 0
+}

@@ -4,6 +4,7 @@ import AutoSaveForm from "@/components/settings/AutoSaveForm";
 import CodeChangeForm from "@/components/settings/CodeChangeForm";
 import FoodChipInput from "@/components/settings/FoodChipInput";
 import DisplaySync from "@/components/settings/DisplaySync";
+import AudioSwitch from "@/components/audio/AudioSwitch";
 import PasskeySettings from "@/components/settings/PasskeySettings";
 import DetailPage from "@/components/shell/DetailPage";
 import {
@@ -459,6 +460,7 @@ export default async function SettingsPage({
           <h2 className="settings-title" id="display-title">
             Anzeige
           </h2>
+          <AudioSwitch />
           <DisplaySync sound={display.sound} reduceMotion={display.reduceMotion} />
           <AutoSaveForm
             action={saveDisplaySettingsAction}
@@ -466,9 +468,9 @@ export default async function SettingsPage({
             label="Anzeige"
           >
             <fieldset className="settings-fieldset" disabled={!editable}>
-              <label className="settings-check">
+              <label className="settings-check" hidden style={{ display: "none" }}>
                 <input type="checkbox" name="sound" defaultChecked={display.sound} />
-                <span>Ton</span>
+                <span>Ton (alt)</span>
               </label>
               <label className="settings-check">
                 <input type="checkbox" name="mealSound" defaultChecked={display.mealSound} />

@@ -33,6 +33,7 @@ import FeedbackSchalter from "./FeedbackSchalter";
 import JoinQr from "@/components/ui/JoinQr";
 import { useFeedback } from "./useFeedback";
 import { spieleKlang, teppichHoehe } from "./klang-spiel";
+import { spieleHausTon } from "@/lib/audio/toene";
 import { zahlungsAnteil, zaehlwert, ZUG_SCHRITT_MS, ZUG_WURF_MS } from "@/lib/familieparty/zug-sequenz";
 import { zahlRichtung } from "@/lib/familieparty/stage-feedback";
 import { useZugLauf } from "./useZugLauf";
@@ -1221,14 +1222,22 @@ export default function FamiliePartyTv({
       : null;
   useEffect(() => {
     if (!prefs.ton || !fanfare) return;
-    // Drei aufsteigende Töne: die Siegesfanfare, leise und ohne Sample.
-    spieleKlang("schleuse", 3);
+    // Runde beendet: der eigene, warme Schlusstons aus dem HausBoard-Satz.
+    spieleHausTon("rundeEnde");
   }, [prefs.ton, fanfare]);
   useEffect(() => {
     if (!prefs.ton || !minigameFanfare) return;
-    // Auch ein Minispiel-Sieg bekommt die gemeinsame Fanfare über den Master.
-    spieleKlang("schleuse", 3);
+    // Minispiel-Sieg: eigener Sieg-Ton, nicht die Rundenfanfare.
+    spieleHausTon("sieg");
   }, [prefs.ton, minigameFanfare]);
+  const vorigeRunde = useRef<number | null>(null);
+  useEffect(() => {
+    const runde = fp?.round ?? null;
+    if (runde !== null && vorigeRunde.current !== null && runde > vorigeRunde.current && prefs.ton) {
+      spieleHausTon("rundeStart");
+    }
+    vorigeRunde.current = runde;
+  }, [fp?.round, prefs.ton]);
 
   // Wendepunkt: Zoll offen, Duell, Finale oder Minispiel heben den Teppich.
   const wendepunkt = Boolean(

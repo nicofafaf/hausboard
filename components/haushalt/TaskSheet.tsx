@@ -8,6 +8,7 @@ import { completeTaskForPersonAction, type CompleteResult } from "@/lib/haushalt
 import { openSinceLabel } from "@/lib/haushalt/fairness";
 import { SHEET_MS } from "@/lib/haushalt/feel";
 import { armAudio, playTone } from "@/lib/sound/tones";
+import { spieleHausTon } from "@/lib/audio/toene";
 import { Fehler, PrimaerKnopf, Symbolknopf } from "@/components/ui/hb";
 import MomentOverlay from "@/components/moments/MomentOverlay";
 import { taskMoment, type MomentData } from "@/lib/moments/moments";
@@ -93,6 +94,7 @@ export default function TaskSheet({
     if (!state?.ok || handled.current) return;
     handled.current = true;
     router.refresh();
+    spieleHausTon((state.taler ?? 0) > 0 || (state.points ?? 0) > 0 ? "punkte" : "aufgabe");
     setMoment(
       taskMoment({
         title: task.title,

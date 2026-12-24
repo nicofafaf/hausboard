@@ -56,41 +56,24 @@ export function canPlaySound(input: { enabled: boolean; unlocked: boolean }): bo
   return input.enabled && input.unlocked;
 }
 
-type AudioCtor = typeof AudioContext;
+import { armHausAudio, istAudioBereit, spieleHausTon, type HausTon } from "../audio/toene";
 
-let unlocked = false;
-let context: AudioContext | null = null;
+/** Alte Namen bleiben gültig und zeigen auf den HausBoard-Klang-Satz. */
+const ALT_AUF_NEU: Record<ToneName, HausTon> = {
+  done: "aufgabe",
+  sheetOpen: "ticken",
+  sheetClose: "ticken",
+  error: "fehler",
+  tvSwitch: "spielerwechsel",
+};
 
-function audioClass(): AudioCtor | null {
-  if (typeof window === "undefined") return null;
-  return (
-    window.AudioContext ??
-    (window as unknown as { webkitAudioContext?: AudioCtor }).webkitAudioContext ??
-    null
-  );
-}
-
-/** Einmal beim ersten Start aufrufen: entsperrt Audio bei der ersten Geste. */
+/** Entsperrt Audio bei der ersten Geste (einmal aufrufen). */
 export function armAudio(): void {
-  if (typeof window === "undefined" || unlocked) return;
-  const unlock = () => {
-    unlocked = true;
-    try {
-      const Ctx = audioClass();
-      if (!Ctx) return;
-      context ??= new Ctx();
-      void context.resume();
-    } catch {
-      // Kein Audio in diesem Browser: der Rest läuft weiter.
-    }
-  };
-  window.addEventListener("pointerdown", unlock, { once: true, passive: true });
-  window.addEventListener("touchstart", unlock, { once: true, passive: true });
-  window.addEventListener("keydown", unlock, { once: true });
+  armHausAudio();
 }
 
 export function isAudioUnlocked(): boolean {
-  return unlocked;
+  return istAudioBereit();
 }
 
 /**
@@ -98,31 +81,8 @@ export function isAudioUnlocked(): boolean {
  * `volume` ist der Faktor 0 bis 1 (am TV aus der Fernbedienung, 0 = stumm).
  */
 export function playTone(name: ToneName, enabled: boolean, volume = 1): void {
-  if (!canPlaySound({ enabled, unlocked })) return;
-  const factor = Math.min(1, Math.max(0, Number.isFinite(volume) ? volume : 1));
-  if (factor <= 0) return;
-  const Ctx = audioClass();
-  if (!Ctx) return;
-
-  try {
-    context ??= new Ctx();
-    const spec = TONES[name];
-    const start = context.currentTime + 0.01;
-    for (const note of spec.notes) {
-      const at = start + note.at;
-      const end = at + note.ms / 1000;
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = spec.type;
-      oscillator.frequency.setValueAtTime(note.freq, at);
-      gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, spec.gain * factor), at + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, end);
-      oscillator.connect(gain).connect(context.destination);
-      oscillator.start(at);
-      oscillator.stop(end + 0.01);
-    }
-  } catch {
-    // Ein fehlender Ton hält keine Aktion auf.
-  }
+  if (!enabled) return;
+  const ziel = ALT_AUF_NEU[name];
+  if (!ziel) return;
+  spieleHausTon(ziel, { volume });
 }

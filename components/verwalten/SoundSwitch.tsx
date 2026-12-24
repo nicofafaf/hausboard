@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { setSoundAction } from "@/lib/sound/actions";
-import { armAudio, playTone } from "@/lib/sound/tones";
+import { armHausAudio, istTonAn, setzeTonAn, spieleHausTon } from "@/lib/audio/toene";
 
 /**
  * Der Schalter „Ton“ unter Zugang: gilt für die eigene Person auf jedem
@@ -12,15 +12,21 @@ import { armAudio, playTone } from "@/lib/sound/tones";
  */
 export default function SoundSwitch({ initial }: { initial: boolean }) {
   const [on, setOn] = useState(initial);
+  useEffect(() => {
+    armHausAudio();
+    setzeTonAn(initial);
+    setOn(initial && istTonAn());
+  }, [initial]);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
 
   const toggle = () => {
     const next = !on;
     setOn(next);
+    setzeTonAn(next);
     if (next) {
-      armAudio();
-      playTone("done", true);
+      armHausAudio();
+      spieleHausTon("aufgabe", { forceUnlock: true });
     }
     startTransition(async () => {
       await setSoundAction(next);
@@ -31,14 +37,14 @@ export default function SoundSwitch({ initial }: { initial: boolean }) {
   return (
     <div className="vw__sound">
       <div>
-        <p className="vw__soundtitle">Ton</p>
-        <p className="vw__note">Kurzer Ton bei Aktionen. Gilt für dich auf jedem Gerät.</p>
+        <p className="vw__soundtitle">Töne</p>
+        <p className="vw__note">Kurze, leise Töne bei Aktionen. Gilt für dich auf jedem Gerät.</p>
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={on}
-        aria-label="Ton"
+        aria-label="Töne"
         className={`vwswitch${on ? " is-on" : ""}`}
         onClick={toggle}
         disabled={pending}

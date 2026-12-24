@@ -8,146 +8,32 @@ import type {
 } from "@/lib/familieparty/minigames/types";
 import { familiepartyPracticeAction } from "@/lib/gameActions";
 import styles from "./SchleuseStage.module.css";
+import { spieleHausTon } from "@/lib/audio/toene";
 
 type SoundKind = "gate" | "spill" | "mark" | "result";
 
 interface Engine {
-  context: AudioContext;
   setFlow: (count: number) => void;
   play: (kind: SoundKind) => void;
   close: () => void;
 }
 
-/** Wasserrauschen als Teppich, Tor-Rumpeln, Schwall und Signal; alles abschaltbar. */
+/** Runde 47: alle Töne kommen aus dem HausBoard-Klang-Satz, kein Dauerteppich. */
 function createEngine(): Engine | null {
   if (typeof window === "undefined") return null;
-  const Ctor =
-    window.AudioContext ??
-    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctor) return null;
-  const context = new Ctor();
-  void context.resume();
-
-  const noiseBuffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
-  const data = noiseBuffer.getChannelData(0);
-  let last = 0;
-  for (let index = 0; index < data.length; index += 1) {
-    last = (last + (Math.random() * 2 - 1) * 0.04) * 0.994;
-    data[index] = last;
-  }
-
-  const water = context.createBufferSource();
-  water.buffer = noiseBuffer;
-  water.loop = true;
-  const waterFilter = context.createBiquadFilter();
-  waterFilter.type = "lowpass";
-  waterFilter.frequency.value = 640;
-  const waterGain = context.createGain();
-  waterGain.gain.value = 0;
-  water.connect(waterFilter).connect(waterGain).connect(context.destination);
-  water.start();
-
-  let flow = -1;
-  const setFlow = (count: number) => {
-    if (count === flow) return;
-    flow = count;
-    const target = count === 0 ? 0 : Math.min(0.2, 0.06 + count * 0.025);
-    waterGain.gain.setTargetAtTime(target, context.currentTime, 0.25);
+  const map: Record<SoundKind, "rundeStart" | "falsch" | "richtig" | "sieg"> = {
+    gate: "rundeStart",
+    spill: "falsch",
+    mark: "richtig",
+    result: "sieg",
   };
-
-  const burst = (kind: SoundKind) => {
-    const now = context.currentTime;
-    const noise = context.createBufferSource();
-    noise.buffer = noiseBuffer;
-    const filter = context.createBiquadFilter();
-    const gain = context.createGain();
-    noise.connect(filter).connect(gain).connect(context.destination);
-
-    if (kind === "gate") {
-      filter.type = "lowpass";
-      filter.frequency.value = 210;
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.3, now + 0.05);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
-      const low = context.createOscillator();
-      const lowGain = context.createGain();
-      low.type = "sine";
-      low.frequency.setValueAtTime(58, now);
-      low.frequency.linearRampToValueAtTime(38, now + 0.6);
-      lowGain.gain.setValueAtTime(0.0001, now);
-      lowGain.gain.linearRampToValueAtTime(0.22, now + 0.06);
-      lowGain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
-      low.connect(lowGain).connect(context.destination);
-      low.start(now);
-      low.stop(now + 0.75);
-      noise.start(now);
-      noise.stop(now + 0.72);
-      return;
-    }
-
-    if (kind === "spill") {
-      filter.type = "highpass";
-      filter.frequency.value = 1100;
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.14, now + 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
-      noise.start(now);
-      noise.stop(now + 0.92);
-      return;
-    }
-
-    if (kind === "mark") {
-      [784, 1046].forEach((frequency, index) => {
-        const tone = context.createOscillator();
-        const toneGain = context.createGain();
-        tone.type = "triangle";
-        tone.frequency.value = frequency;
-        toneGain.gain.setValueAtTime(0.0001, now + index * 0.09);
-        toneGain.gain.linearRampToValueAtTime(0.12, now + index * 0.09 + 0.03);
-        toneGain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.09 + 0.55);
-        tone.connect(toneGain).connect(context.destination);
-        tone.start(now + index * 0.09);
-        tone.stop(now + index * 0.09 + 0.6);
-      });
-      noise.disconnect();
-      gain.disconnect();
-      filter.disconnect();
-      return;
-    }
-
-    filter.type = "lowpass";
-    filter.frequency.value = 500;
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.18, now + 0.2);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
-    noise.start(now);
-    noise.stop(now + 1.25);
-    [392, 494, 587].forEach((frequency, index) => {
-      const tone = context.createOscillator();
-      const toneGain = context.createGain();
-      tone.type = "triangle";
-      tone.frequency.value = frequency;
-      toneGain.gain.setValueAtTime(0.0001, now + index * 0.12);
-      toneGain.gain.linearRampToValueAtTime(0.15, now + index * 0.12 + 0.05);
-      toneGain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.12 + 1.3);
-      tone.connect(toneGain).connect(context.destination);
-      tone.start(now + index * 0.12);
-      tone.stop(now + index * 0.12 + 1.35);
-    });
-  };
-
   return {
-    context,
-    setFlow,
-    play: burst,
-    close: () => {
-      try {
-        water.stop();
-      } catch {
-        // Schon gestoppt.
-      }
-      void context.close().catch(() => undefined);
+    setFlow() {},
+    play(kind) {
+      const ziel = map[kind];
+      if (ziel) spieleHausTon(ziel);
     },
+    close() {},
   };
 }
 

@@ -578,3 +578,15 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 | Weitere Checks | `tsc`, `build`, `runde-45`, `runde-44`, `runde-43`, `design-pq`, `tv-welle-i` grün | `tmp/r46-*.log` |
 
 **Offen:** echtes TV/Handy, Reduced Motion nur emuliert, laufende Runde mit mehreren Personen nicht am Gerät geprüft.
+
+
+## Runde 47 – Eigener, ruhiger Klang-Satz
+
+**Lösung:** Zentraler Klang-Satz `lib/audio/toene.ts` mit 13 eigenen Tönen (Sinus/Dreieck, gefilterter Rauschimpuls, kurze Hüllkurven, keine Dateien): `aufgabe`, `punkte`, `kiste`, `fehler`, `spielerwechsel`, `rundeStart`, `rundeEnde`, `aufdecken`, `intro`, `richtig`, `falsch`, `ticken`, `sieg`; max. 400 ms, Gain ≤ 0,05, 120-ms-Sperre je Ton. Schalter „Töne“ in den Einstellungen (`components/audio/AudioSwitch.tsx`, `localStorage hb:audio:an`, Standard an, tastaturbedienbar); `prefers-reduced-motion` hebt Ton nicht auf. Alte Klang-Bausteine sind Wrapper auf `lib/audio`; Bühnen und `WoLiegtWasTv` ohne eigenen `AudioContext`. TV-Intro über `TvIntroTon`, Runde/Sieg in `FamiliePartyTv`, Punkte/Aufgabe in `TaskSheet`. Keine Regel, Punktzahl, Rechte oder API geändert.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-47-check.mjs` | 17 Fälle, 0 Fehler; 13 Töne, 13 Fingerprints, 21 Frequenzen; max. 400 ms, Gain 0,05; 0 Fremd-URLs, 0 Emojis, 0 Fremddateien; Kontrast min. 7,61:1; Schalter an/aus, Reload, Tastatur, 120-ms-Sperre, Reduced Motion grün | `screenshots/runde-47/messung.json` |
+| Weitere Checks | `tsc`, `build`, `runde-43`, `runde-44`, `runde-45`, `runde-46` grün | `tmp/r47-*.log` |
+
+**Offen:** echtes Handy/TV, Klangeindruck auf Lautsprechern, Reduced Motion nur emuliert.

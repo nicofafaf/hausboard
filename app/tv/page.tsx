@@ -1,5 +1,6 @@
 import { forbidden } from "next/navigation";
 import TvScreen from "@/components/tv/TvScreen";
+import TvIntroTon from "@/components/audio/TvIntroTon";
 import TvGate from "@/components/tv/TvGate";
 import Welcome from "@/components/ui/Welcome";
 import { countPairedRemotes } from "@/lib/tv/remoteServer";
@@ -136,7 +137,9 @@ export default async function TvPage({
   };
 
   return (
-    <TvScreen
+    <>
+      <TvIntroTon />
+      <TvScreen
       initialTime={formatClock()}
       dateLabel={formatLongDate(dayKey)}
       weekLabel={`KW ${week}`}
@@ -166,6 +169,7 @@ export default async function TvPage({
       weekStartSound={weekStartSound}
       haus3d={haus3d}
       dish={dish}
-    />
+      />
+    </>
   );
 }

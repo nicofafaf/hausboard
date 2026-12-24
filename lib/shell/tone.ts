@@ -23,35 +23,11 @@ export function setSoundEnabled(on: boolean): void {
   }
 }
 
-type AudioCtor = typeof AudioContext;
+import { spieleHausTon } from "../audio/toene";
 
 /** Trockener Klick, kurz und leise; tut nichts, wenn Ton aus ist. */
 export function playSnap(enabled = soundEnabled()): void {
   if (!enabled || typeof window === "undefined") return;
-  const Ctx =
-    window.AudioContext ??
-    (window as unknown as { webkitAudioContext?: AudioCtor }).webkitAudioContext;
-  if (!Ctx) return;
-
-  try {
-    const context = new Ctx();
-    const now = context.currentTime;
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-
-    oscillator.type = "triangle";
-    oscillator.frequency.setValueAtTime(880, now);
-    oscillator.frequency.exponentialRampToValueAtTime(520, now + SNAP_MS / 1000);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.05, now + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + SNAP_MS / 1000);
-
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start(now);
-    oscillator.stop(now + SNAP_MS / 1000 + 0.01);
-    oscillator.onended = () => void context.close();
-  } catch {
-    // Kein Audio in diesem Browser: der Abend läuft weiter.
-  }
+  if (!soundEnabled()) return;
+  spieleHausTon("ticken", { volume: 0.8 });
 }

@@ -12,6 +12,7 @@ import { useEffect } from "react";
 import styles from "./FlagshipStage.module.css";
 import FpFigur from "@/components/familieparty/FpFigur";
 import { BrandCorner } from "@/components/brand";
+import { spieleHausTon, type HausTon } from "@/lib/audio/toene";
 import type { FamilyMinigameTvView } from "@/lib/familieparty/minigames/types";
 
 type StagePhase = "countdown" | "task" | "result" | "other";
@@ -24,70 +25,21 @@ const percent = (value: string | undefined, fallback = 0) => {
 
 type CueKind = "tor" | "glocke" | "bass" | "blitz" | "atem" | "spur" | "gleich" | "band" | "signal" | "korn";
 
-/** Ein kurzer Klang je Bühne: nur Oszillatoren, keine Dateien. */
+/** Runde 47: ein kurzer Ton je Bühne aus dem HausBoard-Klang-Satz. */
 function playCue(kind: CueKind) {
-  try {
-    type Ctor = typeof AudioContext;
-    const g = globalThis as unknown as { AudioContext?: Ctor; webkitAudioContext?: Ctor };
-    const Ctx = g.AudioContext ?? g.webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const now = ctx.currentTime;
-    const master = ctx.createGain();
-    master.gain.value = 0.045;
-    master.connect(ctx.destination);
-    const tone = (freq: number, start: number, length: number, type: OscillatorType) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now + start);
-      gain.gain.setValueAtTime(0, now + start);
-      gain.gain.linearRampToValueAtTime(1, now + start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + start + length);
-      osc.connect(gain).connect(master);
-      osc.start(now + start);
-      osc.stop(now + start + length + 0.05);
-    };
-    if (kind === "tor") {
-      tone(196, 0, 0.5, "sine");
-      tone(147, 0.12, 0.7, "sine");
-    } else if (kind === "glocke") {
-      tone(880, 0, 0.9, "sine");
-      tone(1320, 0.01, 0.6, "sine");
-    } else if (kind === "bass") {
-      tone(72, 0, 0.35, "sine");
-      tone(72, 0.4, 0.35, "sine");
-    } else if (kind === "blitz") {
-      tone(1046, 0, 0.12, "square");
-      tone(1568, 0.16, 0.2, "square");
-    } else if (kind === "atem") {
-      tone(330, 0, 0.9, "sine");
-      tone(440, 0.3, 0.9, "sine");
-    } else if (kind === "spur") {
-      tone(523, 0, 0.18, "triangle");
-      tone(659, 0.2, 0.18, "triangle");
-      tone(784, 0.4, 0.24, "triangle");
-    } else if (kind === "gleich") {
-      tone(392, 0, 0.22, "sine");
-      tone(392, 0.001, 0.22, "triangle");
-    } else if (kind === "band") {
-      tone(262, 0, 1.2, "sine");
-      tone(392, 0.6, 0.8, "sine");
-    } else if (kind === "signal") {
-      tone(880, 0, 0.1, "square");
-      tone(660, 0.14, 0.1, "square");
-      tone(988, 0.28, 0.12, "square");
-    } else {
-      tone(440, 0, 0.14, "triangle");
-      tone(587, 0.18, 0.14, "triangle");
-      tone(440, 0.36, 0.14, "triangle");
-    }
-    window.setTimeout(() => {
-      void ctx.close();
-    }, 1600);
-  } catch {
-    // Ton ist Zugabe; ohne Erlaubnis des Browsers bleibt es still.
-  }
+  const map: Record<CueKind, HausTon> = {
+    tor: "rundeStart",
+    glocke: "ticken",
+    bass: "ticken",
+    blitz: "fehler",
+    atem: "aufdecken",
+    spur: "richtig",
+    gleich: "richtig",
+    band: "ticken",
+    signal: "ticken",
+    korn: "aufdecken",
+  };
+  spieleHausTon(map[kind]);
 }
 
 const CUE: Record<string, CueKind> = {
@@ -100,7 +52,7 @@ const CUE: Record<string, CueKind> = {
   gleichklang: "gleich",
   halteband: "band",
   signalwechsel: "signal",
-  saatkorb: "korn",
+  saatkorn: "korn",
 };
 
 export function FlagshipStage({
@@ -117,6 +69,16 @@ export function FlagshipStage({
     if (phase !== "task" || !cue) return;
     playCue(cue);
   }, [phase, cue, view.gameId]);
+  useEffect(() => {
+    if (phase !== "countdown" || countdown === null) return;
+    if (countdown >= 1 && countdown <= 3) spieleHausTon("ticken");
+  }, [phase, countdown]);
+  useEffect(() => {
+    if (phase !== "result") return;
+    const rows = (view as unknown as { players?: { status?: string }[] }).players ?? [];
+    const ok = rows.some((row) => /treffer|richtig|gut|geschafft|sieg/i.test(String(row.status ?? "")));
+    spieleHausTon(ok ? "richtig" : "falsch");
+  }, [phase, view]);
 
   const inPlay = phase === "task" || phase === "countdown";
 
