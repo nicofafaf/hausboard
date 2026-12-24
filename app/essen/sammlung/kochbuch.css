@@ -1,6 +1,6 @@
 /*
  * Kochbuch: Suche, drei Filter, eine scrollende Liste, Kategorien als Reiter
- * unten. Farben nur #0b0d10, #c9a227, #f2efe9.
+ * unten. Farben nur var(--ds-color-bg), var(--ds-color-brass), var(--ds-color-light).
  */
 .koch {
   box-sizing: border-box;
@@ -11,8 +11,8 @@
   height: 100dvh;
   padding: 12px 14px calc(8px + env(safe-area-inset-bottom));
   overflow: hidden;
-  background: #0b0d10;
-  color: #f2efe9;
+  background: var(--ds-color-bg);
+  color: var(--ds-color-light);
 }
 
 .koch__head {
@@ -47,7 +47,7 @@
   font-size: 16px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #c9a227;
+  color: var(--ds-color-brass);
 }
 
 .koch__title {
@@ -71,7 +71,7 @@
 .koch__count strong {
   font-family: var(--font-head);
   font-size: 22px;
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .koch__search {
@@ -102,8 +102,8 @@
   padding: 0 12px;
   border: 1px solid rgba(242, 239, 233, 0.14);
   border-radius: 12px;
-  background: #0b0d10;
-  color: #f2efe9;
+  background: var(--ds-color-bg);
+  color: var(--ds-color-light);
   font-size: 16px;
 }
 
@@ -113,8 +113,8 @@
   padding: 0 14px;
   border: 1px solid rgba(201, 162, 39, 0.6);
   border-radius: 12px;
-  background: linear-gradient(180deg, #c9a227, #c9a227);
-  color: #0b0d10;
+  background: var(--ds-color-brass);
+  color: var(--ds-color-bg);
   font-family: var(--font-head);
   font-weight: 600;
   font-size: 16px;
@@ -150,7 +150,7 @@
   padding: 0 4px;
   border: 1px solid rgba(242, 239, 233, 0.14);
   border-radius: 999px;
-  background: #12161c;
+  background: var(--ds-color-surface);
   color: rgba(242, 239, 233, 0.7);
   font-size: 16px;
   text-decoration: none;
@@ -160,7 +160,7 @@
 .koch__chip.is-active {
   border-color: rgba(201, 162, 39, 0.8);
   background: rgba(201, 162, 39, 0.14);
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .koch__chip small {
@@ -219,7 +219,7 @@
 }
 
 .kochrow__main:focus-visible {
-  outline: 2px solid #c9a227;
+  outline: 2px solid var(--ds-color-brass);
   outline-offset: -2px;
 }
 
@@ -280,12 +280,12 @@
 .kochrow__mark.is-kann {
   border: 1px solid rgba(201, 162, 39, 0.5);
   background: rgba(201, 162, 39, 0.1);
-  color: #c9a227;
+  color: var(--ds-color-brass);
 }
 
 .kochrow__mark.is-fehlt {
   border: 1px solid rgba(242, 239, 233, 0.16);
-  background: #12161c;
+  background: var(--ds-color-surface);
   color: rgba(242, 239, 233, 0.72);
   font: inherit;
   font-size: 16px;
@@ -322,8 +322,8 @@
   min-height: 44px;
   padding: 0 16px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #c9a227, #c9a227);
-  color: #0b0d10;
+  background: var(--ds-color-brass);
+  color: var(--ds-color-bg);
   font-family: var(--font-head);
   font-weight: 600;
   text-decoration: none;
@@ -350,7 +350,7 @@
 .koch__pages a {
   border: 1px solid rgba(242, 239, 233, 0.14);
   border-radius: 999px;
-  color: #f2efe9;
+  color: var(--ds-color-light);
   text-decoration: none;
 }
 
@@ -379,7 +379,7 @@
   padding: 0 12px;
   border: 1px solid rgba(242, 239, 233, 0.14);
   border-radius: 999px;
-  background: #12161c;
+  background: var(--ds-color-surface);
   color: rgba(242, 239, 233, 0.7);
   font-size: 16px;
   text-decoration: none;
@@ -387,9 +387,9 @@
 }
 
 .koch__tab.is-active {
-  border-color: #c9a227;
+  border-color: var(--ds-color-brass);
   background: rgba(201, 162, 39, 0.14);
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .koch__tab small {
@@ -416,7 +416,7 @@
   border: 1px solid rgba(201, 162, 39, 0.3);
   border-bottom: 0;
   border-radius: 20px 20px 0 0;
-  background: #12161c;
+  background: var(--ds-color-surface);
   overflow-y: auto;
 }
 
@@ -432,7 +432,7 @@
   font-size: 16px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #c9a227;
+  color: var(--ds-color-brass);
 }
 
 .kochsheet__name {
@@ -449,8 +449,8 @@
   height: 44px;
   border: 1px solid rgba(242, 239, 233, 0.16);
   border-radius: 50%;
-  background: #0b0d10;
-  color: #f2efe9;
+  background: var(--ds-color-bg);
+  color: var(--ds-color-light);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
@@ -481,8 +481,8 @@
   min-height: 48px;
   border: 1px solid rgba(201, 162, 39, 0.6);
   border-radius: 12px;
-  background: linear-gradient(180deg, #c9a227, #c9a227);
-  color: #0b0d10;
+  background: var(--ds-color-brass);
+  color: var(--ds-color-bg);
   font-family: var(--font-head);
   font-weight: 600;
   font-size: 16px;
@@ -499,11 +499,11 @@
 }
 
 .kochsheet__msg.is-ok {
-  color: #c9a227;
+  color: var(--ds-color-brass);
 }
 
 .kochsheet__msg.is-bad {
-  color: #c9a227;
+  color: var(--ds-color-brass);
 }
 
 /* Inspektor: die Zeile zum Bestand. */
@@ -520,7 +520,7 @@
 .dishsheet__avail.is-ok {
   border-color: rgba(201, 162, 39, 0.5);
   background: rgba(201, 162, 39, 0.08);
-  color: #c9a227;
+  color: var(--ds-color-brass);
 }
 
 /* Handy 390: Text 16 px, Ziele 44 px. */
@@ -623,4 +623,94 @@
 .koch__tabs .hb-bar__item {
   min-height: 48px;
   padding: 0 10px;
+}
+
+/* Runde 40B: Kopf und Suche am Handy ohne Überlauf, Titel brechen an Wortgrenzen. */
+.koch {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.koch__head {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "back . count"
+    "text text text";
+  gap: 8px 10px;
+  align-items: start;
+}
+
+.koch__headtext {
+  grid-area: text;
+  min-width: 0;
+}
+
+.koch__title {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+.koch__count {
+  grid-area: count;
+  justify-self: end;
+  align-self: center;
+  white-space: nowrap;
+  overflow-wrap: break-word;
+}
+
+.koch__search,
+.koch__searchrow,
+.koch__searchlabel {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.koch__searchrow {
+  display: flex;
+  flex-wrap: nowrap;
+  width: 100%;
+  gap: 8px;
+}
+
+.koch__searchrow input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.koch__searchrow button,
+.koch__searchrow a {
+  flex: 0 0 auto;
+  max-width: 45%;
+}
+
+.koch__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.koch__filters > * {
+  min-height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .koch * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Runde 40B: Zählung bleibt auf einer Zeile und bricht nicht in Einzelzeichen. */
+.koch__count,
+.koch__count strong {
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.35;
 }

@@ -4,6 +4,7 @@ import KistenRegal from "@/components/essen/KistenRegal";
 import { Icon, Karte, PrimaerKnopf } from "@/components/ui/hb";
 import { startOfIsoWeek, todayKey, weekKeyOf } from "@/lib/date";
 import { loadShelf } from "@/lib/wochenpack/shelf";
+import "./kisten.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Kisten · Essen · HausBoard" };

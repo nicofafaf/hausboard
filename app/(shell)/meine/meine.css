@@ -1,0 +1,91 @@
+/* /meine: Layout und Tokens, Bausteine kommen aus hb. */
+.pageaction > * {
+  background: var(--ds-color-brass);
+  color: var(--ds-color-bg);
+}
+
+body.r-stage .stage__brand {
+  min-width: 0;
+  gap: 6px;
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.detail__main .detail {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.detail__main .hero {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.detail__main .hero .eyebrow {
+  margin: 0;
+}
+
+.detail__main .hero__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 28px;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.detail__main .hero__meta {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ds-color-muted);
+}
+
+.detail__main .review__head,
+.detail__main .confirm-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.detail__main .confirm-list,
+.detail__main .cards {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail__main .confirm-row {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.detail__main .waste-more {
+  border-color: var(--ds-color-line);
+  border-radius: 16px;
+  background: var(--ds-color-surface);
+}
+
+.detail__main input[type="checkbox"] {
+  color: var(--ds-color-light) !important;
+  accent-color: var(--ds-color-brass);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail__main * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

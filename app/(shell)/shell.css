@@ -8349,7 +8349,7 @@ body.r-stage .footer {
   padding: 0 16px;
   border: 1px solid rgba(242, 239, 233, 0.08);
   border-radius: 16px;
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.045);
   color: #f2efe9;
   font-size: 16px;
   text-decoration: none;
@@ -8410,7 +8410,7 @@ body.r-stage .footer {
   padding: 12px 14px;
   border: 1px solid rgba(201, 162, 39, 0.5);
   border-radius: 16px;
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.045);
   color: #f2efe9;
   font-size: 16px;
   line-height: 1.3;

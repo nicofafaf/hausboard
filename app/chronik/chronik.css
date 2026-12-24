@@ -24,7 +24,7 @@ body.r-chronik .bottomnav__item {
   display: grid;
   align-content: start;
   gap: 16px;
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .chronik__empty {
@@ -32,10 +32,10 @@ body.r-chronik .bottomnav__item {
   padding: 18px 16px;
   border-radius: 16px;
   border: 1px solid rgba(201, 162, 39, 0.4);
-  background: #12161c;
+  background: var(--ds-color-surface);
   font-size: 18px;
   line-height: 1.45;
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .chronik__list {
@@ -55,8 +55,8 @@ body.r-chronik .bottomnav__item {
   border-radius: 18px;
   border: 1px solid rgba(201, 162, 39, 0.42);
   background:
-    radial-gradient(120% 120% at 10% 0%, rgba(242, 239, 233, 0.08), transparent 55%),
-    linear-gradient(180deg, #12161c, #0b0d10);
+    rgba(242, 239, 233, 0.08),
+    var(--ds-color-surface);
 }
 
 .chronik__when,
@@ -65,11 +65,11 @@ body.r-chronik .bottomnav__item {
   margin: 0;
   font-size: 18px;
   line-height: 1.35;
-  color: #9aa3ad;
+  color: var(--ds-color-muted);
 }
 
 .chronik__who {
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .chronik__dish {
@@ -78,11 +78,11 @@ body.r-chronik .bottomnav__item {
   font-size: 24px;
   line-height: 1.15;
   overflow-wrap: anywhere;
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .chronik__meta {
-  color: #c9a227;
+  color: var(--ds-color-brass);
 }
 
 .chronik__tvlink {
@@ -93,8 +93,8 @@ body.r-chronik .bottomnav__item {
   padding: 0 18px;
   border-radius: 16px;
   border: 1px solid rgba(201, 162, 39, 0.55);
-  background: #12161c;
-  color: #f2efe9;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-light);
   font-size: 18px;
   font-weight: 600;
   text-decoration: none;

@@ -1,0 +1,52 @@
+/* /muell: Layout und Tokens für Müllplan, Müllarten und Termine. */
+.pageaction > * {
+  background: var(--ds-color-brass);
+  color: var(--ds-color-bg);
+}
+
+body.r-stage .stage__brand {
+  min-width: 0;
+  gap: 6px;
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+body.r-stage .stage--detail .waste-day,
+body.r-stage .stage--detail .waste-more,
+body.r-stage .stage--detail .waste-tile,
+body.r-stage .stage--detail .waste-next {
+  border-color: var(--ds-color-line);
+}
+
+.waste-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.waste-tile {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.waste-next__title,
+.hero__title,
+.panel__title {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.detail__main input[type="checkbox"] {
+  color: var(--ds-color-light) !important;
+  accent-color: var(--ds-color-brass);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail__main * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

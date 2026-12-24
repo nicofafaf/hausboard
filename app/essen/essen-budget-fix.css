@@ -159,3 +159,64 @@
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
   }
 }
+
+/* Runde 40B: Handy-Layout für das Essensbudget, Farben und Abstände aus Tokens. */
+body.r-budgt input[type="checkbox"] {
+  color: var(--ds-color-light) !important;
+  accent-color: var(--ds-color-brass);
+}
+
+body.r-budgt .budgt__title,
+body.r-budgt .budgt__cardtitle,
+body.r-budgt .budgt__amount {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+body.r-budgt .budgt__form {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+body.r-budgt .budgt__input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.r-budgt .budgt * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Runde 40B: Kopf am Handy zweizeilig, damit „Budget“ nie in Einzelzeichen bricht. */
+@media (max-width: 520px) {
+  body.r-budgt .budgt__top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "back review"
+      "title title";
+    gap: 8px 10px;
+    align-items: center;
+  }
+
+  body.r-budgt .budgt__top > .budgt__backbtn:first-child {
+    grid-area: back;
+    justify-self: start;
+  }
+
+  body.r-budgt .budgt__top > .budgt__backbtn:last-child {
+    grid-area: review;
+    justify-self: end;
+  }
+
+  body.r-budgt .budgt__title {
+    grid-area: title;
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.15;
+  }
+}

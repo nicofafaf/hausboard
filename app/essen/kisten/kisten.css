@@ -1,0 +1,72 @@
+/* /essen/kisten: Regal und Stufenbalken nur Layout und Tokens. */
+.essshelf {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.essshelf__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.essshelf__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.essshelf__box {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  border-color: var(--ds-color-line);
+  background: var(--ds-color-surface);
+}
+
+.essshelf__name,
+.essshelf__target,
+.essshelf__kicker,
+.ess__blocktitle {
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+.essshelf__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.essshelf__foot .hb-btn {
+  min-height: 44px;
+}
+
+.essbars__fill {
+  min-height: 8px;
+}
+
+.essbars__row:nth-child(1) .essbars__fill { opacity: 1; }
+.essbars__row:nth-child(2) .essbars__fill { opacity: 0.8; }
+.essbars__row:nth-child(3) .essbars__fill { opacity: 0.64; }
+.essbars__row:nth-child(4) .essbars__fill { opacity: 0.5; }
+.essbars__row:nth-child(5) .essbars__fill { opacity: 0.38; }
+
+.essbars__row input[type="checkbox"] {
+  color: var(--ds-color-light) !important;
+  accent-color: var(--ds-color-brass);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .essshelf * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

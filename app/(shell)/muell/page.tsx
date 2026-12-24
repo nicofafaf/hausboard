@@ -40,6 +40,7 @@ import {
 } from "@/lib/haushalt/wasteSync";
 import { WASTE_SOURCE_LABEL } from "@/lib/haushalt/wasteSource";
 import { Icon, Erfolg, Fehler, Karte, Leer, PrimaerKnopf, SekundaerKnopf, Symbolknopf } from "@/components/ui/hb";
+import "./muell.css";
 
 export const dynamic = "force-dynamic";
 

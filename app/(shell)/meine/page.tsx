@@ -1,4 +1,5 @@
 import { Icon, Karte, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import "./meine.css";
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import TaskCard from "@/components/TaskCard";

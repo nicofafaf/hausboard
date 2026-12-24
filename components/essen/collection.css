@@ -30,7 +30,7 @@ body.r-samtv .footer {
   padding: 10px 20px 8px;
   overflow: hidden;
   background:
-    radial-gradient(70% 44% at 50% 0%, rgba(201, 162, 39, 0.09), transparent 70%),
+    rgba(201, 162, 39, 0.09),
     #0b0d10;
   color: #f2efe9;
 }
@@ -149,7 +149,7 @@ body.r-samtv .footer {
   border: 1px solid rgba(242, 239, 233, 0.12);
   border-top: 4px solid var(--stage, #c9a227);
   border-radius: 12px;
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.045);
   overflow: visible;
 }
 
@@ -157,7 +157,7 @@ body.r-samtv .footer {
   border-style: dashed;
   border-top-style: solid;
   border-top-color: rgba(242, 239, 233, 0.14);
-  background: rgba(20, 24, 29, 0.48);
+  background: rgba(242, 239, 233, 0.12);
 }
 
 .samtv__meta {

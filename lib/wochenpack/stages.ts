@@ -12,10 +12,10 @@ export interface StageDefinition {
 }
 
 export const STAGES: StageDefinition[] = [
-  { id: "alltag", word: "Alltag", color: "#4a7fb5", order: 1 },
-  { id: "beliebt", word: "Beliebt", color: "#8a63c9", order: 2 },
-  { id: "besonders", word: "Besonders", color: "#c4477f", order: 3 },
-  { id: "festessen", word: "Festessen", color: "#b3382f", order: 4 },
+  { id: "alltag", word: "Alltag", color: "#c9a227", order: 1 },
+  { id: "beliebt", word: "Beliebt", color: "#c9a227", order: 2 },
+  { id: "besonders", word: "Besonders", color: "#c9a227", order: 3 },
+  { id: "festessen", word: "Festessen", color: "#9aa3ad", order: 4 },
   { id: "gold", word: "Goldstück", color: "#c9a227", order: 5 },
 ];
 

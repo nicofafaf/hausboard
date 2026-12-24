@@ -496,3 +496,15 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 **Weitere Pflichtchecks:** `tsc` 0, `build` 0, `npm test` 257 Dateien / 1760 Tests grün; `runde-32` 16/16, `runde-33` 43/43, `runde-34` 41/41, `runde-35` 6/6, `runde-36` 6/6, `runde-37` 0 Fehler, `runde-38` 0 Fehler, `runde-39` 0 Fehler, `design-pq` bestanden, `tv-welle-i` 42/42.
 
 **Offen:** Prüfung am echten Sony/Handy (kein Gerät/SSH); Teil B folgt.
+
+## Runde 40 – Teil B: die restlichen sieben Handy-Seiten
+
+**Lösung:** `/meine`, `/chronik`, `/muell`, `/packs`, `/essen/budget`, `/essen/kisten`, `/essen/sammlung` auf die hb-/Welle-5-Schicht gezogen. Neue Seitenschichten `meine.css`, `muell.css`, `kisten.css` (nur Layout/Tokens); `chronik.css`, `packs.css`, `essen-budget-fix.css`, `kochbuch.css` sowie die gemeinsamen Legacy-Dateien `essen.css`, `essen-welle-e.css`, `wochenpack.css`, `budget.css`, `collection.css`, `dishsheet.css` auf Tokens/Palette normalisiert, Gradienten/Glas/Fremdfarben entfernt und Mindestschrift 16 px. Budget-Kopf und Sammlung-Kopf zweizeilig, Suche ohne Überlauf, Zähler ohne Einzelzeichen-Umbruch; Kistenbalken über `stages.ts` in Messing/Neutral. `.tvlive` in `shell.css` auf Palettenfläche.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-40b-check.mjs` | 14/14 Fälle 200; 0 Einzelzeichen-Zeilen, 0 Überläufe, 0 Querscrollen; min. Text 16 px, min. Ziel 44×44 px; Kontrast 0 Verstöße (min. 4,74:1); Altfarben 0/0/0; Neon/Blau/Glas 0; Parser 0; 4 Zustände je Seite, `aria-live` 2 in Laden/Fehler | `screenshots/runde-40b/messung.json` |
+| Screenshots | 14 PNGs (7 Seiten × 390×844/360×800) | `screenshots/runde-40b/` |
+| Weitere Checks | `tsc` 0, `build` 0, `npm test` 257/1760; `runde-32`–`runde-40`, `design-pq`, `tv-welle-i` grün | `tmp/r40b-*.log` |
+
+**Offen:** Prüfung am echten Sony/Handy (kein Gerät/SSH); alle Handy-Seiten sind durch, als Nächstes der TV.

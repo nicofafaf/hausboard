@@ -1,0 +1,1947 @@
+{
+  "rune": 40,
+  "teil": "B",
+  "zeit": "2026-12-24T03:38:37.045Z",
+  "base": "http://127.0.0.1:3012",
+  "pages": [
+    {
+      "id": "meine",
+      "path": "/meine",
+      "page": "app/(shell)/meine/page.tsx",
+      "css": "app/(shell)/meine/meine.css"
+    },
+    {
+      "id": "chronik",
+      "path": "/chronik",
+      "page": "app/chronik/page.tsx",
+      "css": "app/chronik/chronik.css"
+    },
+    {
+      "id": "muell",
+      "path": "/muell",
+      "page": "app/(shell)/muell/page.tsx",
+      "css": "app/(shell)/muell/muell.css"
+    },
+    {
+      "id": "packs",
+      "path": "/packs",
+      "page": "app/packs/page.tsx",
+      "css": "app/packs/packs.css"
+    },
+    {
+      "id": "budget",
+      "path": "/essen/budget",
+      "page": "app/essen/budget/page.tsx",
+      "css": "app/essen/essen-budget-fix.css"
+    },
+    {
+      "id": "kisten",
+      "path": "/essen/kisten",
+      "page": "app/essen/kisten/page.tsx",
+      "css": "app/essen/kisten/kisten.css"
+    },
+    {
+      "id": "sammlung",
+      "path": "/essen/sammlung",
+      "page": "app/essen/sammlung/page.tsx",
+      "css": "app/essen/sammlung/kochbuch.css"
+    }
+  ],
+  "cases": [
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-stage",
+      "route": "/meine",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 95,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 29,
+        "minW": 65,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 95,
+        "failures": [],
+        "minNormal": 4.74,
+        "minLarge": 16.95
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/",
+            "text": "‹ Zurück"
+          },
+          {
+            "href": "/heute",
+            "text": "Heute"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 7,
+        "buttonCount": 18,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "meine",
+      "path": "/meine"
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-stage",
+      "route": "/meine",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 95,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 29,
+        "minW": 60,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 95,
+        "failures": [],
+        "minNormal": 4.74,
+        "minLarge": 16.95
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/",
+            "text": "‹ Zurück"
+          },
+          {
+            "href": "/heute",
+            "text": "Heute"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 7,
+        "buttonCount": 18,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "meine",
+      "path": "/meine"
+    },
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-chronik r-stage",
+      "route": "/chronik",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 12,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 8,
+        "minW": 65,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 12,
+        "failures": [],
+        "minNormal": 6.84,
+        "minLarge": 16.95
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/essen/kisten/staffel",
+            "text": "Zurück"
+          },
+          {
+            "href": "/tv/chronik",
+            "text": "Große Ansicht am TV"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 7,
+        "buttonCount": 1,
+        "ariaLive": 1
+      },
+      "status": 200,
+      "page": "chronik",
+      "path": "/chronik"
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-chronik r-stage",
+      "route": "/chronik",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 12,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 8,
+        "minW": 60,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 12,
+        "failures": [],
+        "minNormal": 6.84,
+        "minLarge": 16.95
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/essen/kisten/staffel",
+            "text": "Zurück"
+          },
+          {
+            "href": "/tv/chronik",
+            "text": "Große Ansicht am TV"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 7,
+        "buttonCount": 1,
+        "ariaLive": 1
+      },
+      "status": 200,
+      "page": "chronik",
+      "path": "/chronik"
+    },
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-stage",
+      "route": "/muell",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 73,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 16,
+        "minW": 44,
+        "minH": 44,
+        "small": []
+      },
+      "contrast": {
+        "checked": 73,
+        "failures": [],
+        "minNormal": 4.74,
+        "minLarge": 16.95
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/",
+            "text": "‹ Zurück"
+          },
+          {
+            "href": "/muell?neu=1",
+            "text": "Neu laden"
+          },
+          {
+            "href": "/muell#muell-einstellen",
+            "text": "Termin eintragen"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 8,
+        "buttonCount": 2,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "muell",
+      "path": "/muell"
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-stage",
+      "route": "/muell",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 73,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 16,
+        "minW": 44,
+        "minH": 44,
+        "small": []
+      },
+      "contrast": {
+        "checked": 73,
+        "failures": [],
+        "minNormal": 4.74,
+        "minLarge": 16.95
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/",
+            "text": "‹ Zurück"
+          },
+          {
+            "href": "/muell?neu=1",
+            "text": "Neu laden"
+          },
+          {
+            "href": "/muell#muell-einstellen",
+            "text": "Termin eintragen"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 8,
+        "buttonCount": 2,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "muell",
+      "path": "/muell"
+    },
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-packs r-stage",
+      "route": "/packs",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 29,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 14,
+        "minW": 65,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 29,
+        "failures": [],
+        "minNormal": 6.84,
+        "minLarge": null
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/essen",
+            "text": "‹ Zurück"
+          },
+          {
+            "href": "/packs/sammlung",
+            "text": "Sammlung"
+          },
+          {
+            "href": "/packs/tv?code=4714",
+            "text": "/packs/tv"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 8,
+        "buttonCount": 6,
+        "ariaLive": 1
+      },
+      "status": 200,
+      "page": "packs",
+      "path": "/packs"
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-packs r-stage",
+      "route": "/packs",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 29,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 14,
+        "minW": 60,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 29,
+        "failures": [],
+        "minNormal": 6.84,
+        "minLarge": null
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/essen",
+            "text": "‹ Zurück"
+          },
+          {
+            "href": "/packs/sammlung",
+            "text": "Sammlung"
+          },
+          {
+            "href": "/packs/tv?code=7516",
+            "text": "/packs/tv"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 8,
+        "buttonCount": 6,
+        "ariaLive": 1
+      },
+      "status": 200,
+      "page": "packs",
+      "path": "/packs"
+    },
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-budgt r-essen r-stage",
+      "route": "/essen/budget",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 41,
+        "minPx": 18,
+        "small": []
+      },
+      "targets": {
+        "count": 16,
+        "minW": 65,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 41,
+        "failures": [],
+        "minNormal": 6.84,
+        "minLarge": 15.69
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/essen/rueckblick",
+            "text": "Rückblick"
+          },
+          {
+            "href": "/essen/rueckblick",
+            "text": "Rückblick ansehen"
+          },
+          {
+            "href": "#budgt-form-title",
+            "text": "Ausgabe"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          }
+        ],
+        "linkCount": 9,
+        "buttonCount": 3,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "budget",
+      "path": "/essen/budget"
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-budgt r-essen r-stage",
+      "route": "/essen/budget",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 41,
+        "minPx": 18,
+        "small": []
+      },
+      "targets": {
+        "count": 16,
+        "minW": 60,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 41,
+        "failures": [],
+        "minNormal": 6.84,
+        "minLarge": 15.69
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/essen/rueckblick",
+            "text": "Rückblick"
+          },
+          {
+            "href": "/essen/rueckblick",
+            "text": "Rückblick ansehen"
+          },
+          {
+            "href": "#budgt-form-title",
+            "text": "Ausgabe"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          }
+        ],
+        "linkCount": 9,
+        "buttonCount": 3,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "budget",
+      "path": "/essen/budget"
+    },
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-essen r-kkp r-stage",
+      "route": "/essen/kisten",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 64,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 11,
+        "minW": 65,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 64,
+        "failures": [],
+        "minNormal": 4.74,
+        "minLarge": 6.84
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/essen",
+            "text": "Zurück"
+          },
+          {
+            "href": "/essen/kisten/staffel",
+            "text": "Kistenstaffel öffnen"
+          },
+          {
+            "href": "/essen/kisten/alltag",
+            "text": "Ansehen"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 8,
+        "buttonCount": 3,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "kisten",
+      "path": "/essen/kisten"
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-essen r-kkp r-stage",
+      "route": "/essen/kisten",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 64,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 11,
+        "minW": 60,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 64,
+        "failures": [],
+        "minNormal": 4.74,
+        "minLarge": 6.84
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/essen",
+            "text": "Zurück"
+          },
+          {
+            "href": "/essen/kisten/staffel",
+            "text": "Kistenstaffel öffnen"
+          },
+          {
+            "href": "/essen/kisten/alltag",
+            "text": "Ansehen"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 8,
+        "buttonCount": 3,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "kisten",
+      "path": "/essen/kisten"
+    },
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-essen r-samtv r-stage",
+      "route": "/essen/sammlung",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 74,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 68,
+        "minW": 76,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 74,
+        "failures": [],
+        "minNormal": 4.79,
+        "minLarge": 16.95
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/essen/sammlung",
+            "text": "Kann ich kochen (0)"
+          },
+          {
+            "href": "/essen/sammlung?filter=fehlt",
+            "text": "Fehlt was (2742)"
+          },
+          {
+            "href": "/essen/sammlung?filter=alles",
+            "text": "Alles (2742)"
+          },
+          {
+            "href": "/einkauf",
+            "text": "Zum Einkauf"
+          },
+          {
+            "href": "/essen/sammlung",
+            "text": "Alle (2742)"
+          },
+          {
+            "href": "/essen/sammlung?gruppe=kartoffel",
+            "text": "Kartoffel (320)"
+          },
+          {
+            "href": "/essen/sammlung?gruppe=braten",
+            "text": "Braten (279)"
+          }
+        ],
+        "linkCount": 66,
+        "buttonCount": 1,
+        "ariaLive": 1
+      },
+      "status": 200,
+      "page": "sammlung",
+      "path": "/essen/sammlung"
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-essen r-samtv r-stage",
+      "route": "/essen/sammlung",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 74,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 68,
+        "minW": 76,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 74,
+        "failures": [],
+        "minNormal": 4.79,
+        "minLarge": null
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/essen/sammlung",
+            "text": "Kann ich kochen (0)"
+          },
+          {
+            "href": "/essen/sammlung?filter=fehlt",
+            "text": "Fehlt was (2742)"
+          },
+          {
+            "href": "/essen/sammlung?filter=alles",
+            "text": "Alles (2742)"
+          },
+          {
+            "href": "/einkauf",
+            "text": "Zum Einkauf"
+          },
+          {
+            "href": "/essen/sammlung",
+            "text": "Alle (2742)"
+          },
+          {
+            "href": "/essen/sammlung?gruppe=kartoffel",
+            "text": "Kartoffel (320)"
+          },
+          {
+            "href": "/essen/sammlung?gruppe=braten",
+            "text": "Braten (279)"
+          }
+        ],
+        "linkCount": 66,
+        "buttonCount": 1,
+        "ariaLive": 1
+      },
+      "status": 200,
+      "page": "sammlung",
+      "path": "/essen/sammlung"
+    }
+  ],
+  "stateCases": {
+    "meine": {
+      "normal": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 0,
+        "text": ""
+      },
+      "laden": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Wird geladen"
+      },
+      "leer": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zur Übersicht"
+      },
+      "fehler": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen"
+      }
+    },
+    "chronik": {
+      "normal": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 1,
+        "text": ""
+      },
+      "laden": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Wird geladen"
+      },
+      "leer": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zur Übersicht"
+      },
+      "fehler": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen"
+      }
+    },
+    "muell": {
+      "normal": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 0,
+        "text": ""
+      },
+      "laden": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Wird geladen"
+      },
+      "leer": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zur Übersicht"
+      },
+      "fehler": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen"
+      }
+    },
+    "packs": {
+      "normal": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 1,
+        "text": ""
+      },
+      "laden": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Wird geladen"
+      },
+      "leer": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zur Übersicht"
+      },
+      "fehler": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen"
+      }
+    },
+    "budget": {
+      "normal": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 0,
+        "text": ""
+      },
+      "laden": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Wird geladen"
+      },
+      "leer": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zur Übersicht"
+      },
+      "fehler": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen"
+      }
+    },
+    "kisten": {
+      "normal": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 0,
+        "text": ""
+      },
+      "laden": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Wird geladen"
+      },
+      "leer": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zur Übersicht"
+      },
+      "fehler": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen"
+      }
+    },
+    "sammlung": {
+      "normal": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 1,
+        "text": ""
+      },
+      "laden": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Wird geladen"
+      },
+      "leer": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zur Übersicht"
+      },
+      "fehler": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen"
+      }
+    }
+  },
+  "scanFiles": [
+    {
+      "file": "app/(shell)/meine/meine.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/meine/page.tsx",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/chronik/chronik.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/chronik/page.tsx",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/muell/muell.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/muell/page.tsx",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/packs/packs.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/packs/page.tsx",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/essen/essen-budget-fix.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/essen/budget/page.tsx",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/essen/kisten/kisten.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/essen/kisten/page.tsx",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/essen/sammlung/kochbuch.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/essen/sammlung/page.tsx",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/essen/essen.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/essen/essen-welle-e.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/wochenpack.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "components/essen/budget.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "components/essen/collection.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "components/packs/dishsheet.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    }
+  ],
+  "cssScan": [
+    {
+      "file": "app/(shell)/meine/meine.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/chronik/chronik.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/muell/muell.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/packs/packs.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/essen/essen-budget-fix.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/essen/kisten/kisten.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/essen/sammlung/kochbuch.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/essen/essen.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/essen/essen-welle-e.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/wochenpack.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "components/essen/budget.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "components/essen/collection.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "components/packs/dishsheet.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    }
+  ],
+  "summary": {
+    "status": 200,
+    "faelle": 14,
+    "einzelzeichenZeilen": 0,
+    "ueberlaeufe": 0,
+    "querscrollen": 0,
+    "kleinsterText": 16,
+    "kleinstesZielH": 44,
+    "kleinstesZielW": 44,
+    "kontrastVerstoesse": 0,
+    "kontrastNormalMin": 4.74,
+    "altfarben": 0,
+    "altfarbenCss": 0,
+    "altfarbenPageTsx": 0,
+    "altNeonBlau": 0,
+    "glas": 0,
+    "parserReste": {
+      "has": 0,
+      "colorMix": 0,
+      "oklch": 0,
+      "container": 0
+    },
+    "zustaende": {
+      "meine": {
+        "normal": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 0
+        },
+        "laden": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "leer": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "fehler": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        }
+      },
+      "chronik": {
+        "normal": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 1
+        },
+        "laden": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "leer": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "fehler": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        }
+      },
+      "muell": {
+        "normal": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 0
+        },
+        "laden": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "leer": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "fehler": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        }
+      },
+      "packs": {
+        "normal": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 1
+        },
+        "laden": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "leer": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "fehler": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        }
+      },
+      "budget": {
+        "normal": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 0
+        },
+        "laden": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "leer": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "fehler": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        }
+      },
+      "kisten": {
+        "normal": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 0
+        },
+        "laden": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "leer": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "fehler": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        }
+      },
+      "sammlung": {
+        "normal": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 1
+        },
+        "laden": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "leer": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "fehler": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        }
+      }
+    },
+    "screenshots": [
+      "meine-390x844.png",
+      "meine-360x800.png",
+      "chronik-390x844.png",
+      "chronik-360x800.png",
+      "muell-390x844.png",
+      "muell-360x800.png",
+      "packs-390x844.png",
+      "packs-360x800.png",
+      "budget-390x844.png",
+      "budget-360x800.png",
+      "kisten-390x844.png",
+      "kisten-360x800.png",
+      "sammlung-390x844.png",
+      "sammlung-360x800.png"
+    ],
+    "failures": 0
+  },
+  "failures": []
+}

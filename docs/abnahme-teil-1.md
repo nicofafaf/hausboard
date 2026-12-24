@@ -178,3 +178,37 @@ Summe: **0 Seiten ohne Treffer**, **0 verbotene Altmeldungen** (`Bitte`, `Nochma
 **Weitere Pflichtchecks:** `tsc` 0, `build` 0, `npm test` 257 Dateien / 1760 Tests grün; `runde-32` 16/16, `runde-33` 43/43, `runde-34` 41/41, `runde-35` 6/6, `runde-36` 6/6, `runde-37` 0 Fehler, `runde-38` 0 Fehler, `runde-39` 0 Fehler, `design-pq` bestanden, `tv-welle-i` 42/42.
 
 **Offen:** Prüfung am echten Sony/Handy (kein Gerät/SSH); Teil B folgt.
+
+## Runde 40 – Teil B: die restlichen sieben Handy-Seiten auf der hb-/Welle-5-Schicht
+
+**Seiten und Änderungen:**
+- **`/meine` (Mein Verlauf):** neue `meine.css` nur für Layout und Tokens; Verlauf, Filter, Karten und Aktionen bleiben vollständig (`Karte`, `PrimaerKnopf`, `SekundaerKnopf` im Einsatz), Einzelaktionen und Rückwege erhalten.
+- **`/chronik` (Hauschronik):** `chronik.css` auf Tokens und Palettenfarben umgestellt, kleine Schriften auf 16 px; Einträge als `Karte`, TV-Link als `SekundaerKnopf`, kein Eintrag und keine Verlinkung entfernt.
+- **`/muell` (Müllabfuhr, Müllmanager):** neue `muell.css` nur für Layout und Tokens; Kopf, Termine, Einstellungen und letzte Meldungen auf `Karte`/Knöpfe und Palette; Formulare, Termine nachtragen, Entfernen und alle Meldungen bleiben.
+- **`/packs` (Pack-Öffnen):** `packs.css` auf Tokens und Palette normalisiert (Gradienten, Glas, Fremdfarben und 13–15-px-Texte entfernt); Pack-Öffnen, Karten und `SekundaerKnopf` bleiben, `dishsheet.css` auf Palette. `lib/wochenpack/stages.ts` färbt die Stufen jetzt in Messing/Neutral statt Blau/Lila/Pink/Rot.
+- **`/essen/budget` (Essensbudget):** `essen-budget-fix.css` mit zweizeiligem Handy-Kopf (Zurück, Rückblick, Titel), Checkboxen in Palettenfarbe und ohne kaputten `body.r-budgt`-Override; `budget.css` auf Palette, weiter mit „Punkte“ und „Taler“ (1 Punkt = 2 Taler), kleinster Text 18 px; alle Beträge, Formulare und Aktionen bleiben.
+- **`/essen/kisten` (Kisten, Staffel):** neue `kisten.css` nur für Layout und Tokens; Kistenbalken über `BoxBars` mit den neuen Palettenfarben aus `stages.ts`, Abstufung über `opacity`; `wochenpack.css` auf Palette und 16 px, Regal, Staffel und Kistenaktionen bleiben.
+- **`/essen/sammlung` (Rezepte, Sammlung):** `kochbuch.css` mit zweizeiligem Kopf, Suche ohne Überlauf und 16-px-Zähler ohne Einzelzeichen-Umbruch; `collection.css` auf Palette; Rezepte, Suche, Filter und Aktionen bleiben.
+
+**Gemeinsam:** Vier Zustände (normal, leer, laden, Fehler) über `?zustand=laden|leer|fehler` für alle sieben Seiten; Lade- und Fehlerzustand mit `aria-live` (je 2). Kein `:has()`, kein `color-mix()`, kein `oklch()`, kein `@container`, kein Glas, kein Neon, kein Blau, keine Emojis in den Seiten-CSS; keine eigenen Farben außerhalb der Tokens/Palette. Zusätzlich `.tvlive` in `app/(shell)/shell.css` von `#12161c` auf eine Palettenfläche umgestellt.
+
+**Zahlen aus `scripts/runde-40b-check.mjs` (`screenshots/runde-40b/messung.json`), 14 Fälle (7 Seiten × 390×844 und 360×800):**
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Status | 14/14 Fälle 200 |
+| Einzelzeichen-Zeilen | 0 |
+| Überläufe / Querscrollen | 0 / 0 |
+| Kleinster Text | 16 px |
+| Kleinstes Ziel | 44×44 px |
+| Kontrastverstöße | 0 (min. 4,74:1 normal) |
+| Altfarben (berechnet + Skript-Scan) | 0 / 0 (Seiten-CSS 0, Seiten-TSX 0) |
+| Neon/Blau, Glas, Parser-Reste | 0, 0, `:has` 0 / `color-mix` 0 / `oklch` 0 / `@container` 0 |
+| Zustände normal/leer/laden/Fehler | alle 7 Seiten je Zustand 200 und sichtbar; `aria-live` 2 in Laden/Fehler |
+| Screenshots | 14 PNGs je Seite bei 390×844 und 360×800 |
+
+**Dateien:** `app/(shell)/meine/meine.css`, `app/(shell)/meine/page.tsx`, `app/(shell)/muell/muell.css`, `app/(shell)/muell/page.tsx`, `app/essen/kisten/kisten.css`, `app/essen/kisten/page.tsx`, `app/chronik/chronik.css`, `app/packs/packs.css`, `app/essen/essen-budget-fix.css`, `app/essen/sammlung/kochbuch.css`, `app/essen/essen.css`, `app/wochenpack.css`, `components/essen/budget.css`, `components/essen/collection.css`, `components/packs/dishsheet.css`, `lib/wochenpack/stages.ts`, `app/(shell)/shell.css`, `scripts/runde-40b-check.mjs`, `docs/abnahme-teil-1.md`, `plans/design-sanierung.md`, `screenshots/runde-40b/`.
+
+**Weitere Pflichtchecks:** `tsc` 0, `build` 0, `npm test` 257 Dateien / 1760 Tests grün; `runde-32` 16/16, `runde-33` 43/43, `runde-34` 41/41, `runde-35` 6/6, `runde-36` 6/6, `runde-37` 0 Fehler, `runde-38` 0 Fehler, `runde-39` 0 Fehler, `runde-40` 12/12, `design-pq` bestanden, `tv-welle-i` 42/42.
+
+**Offen:** Prüfung am echten Sony/Handy (kein Gerät/SSH); danach geht es an den TV. `runde-37` kann beim Start-Check selten flackern, weil React den Inhalt kurz in einem versteckten Streaming-Container hält (nicht durch Teil B verursacht); ein Lauf mit sichtbaren Zeilen ist grün.
