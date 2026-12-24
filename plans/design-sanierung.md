@@ -667,3 +667,236 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 **Nachher (gemessen mit `scripts/runde-55-check.mjs`, `window.__haus3dLeuchten`, `window.__haus3dFiguren`, `window.__haus3dReaktion`):** Aufgabe auf `/heute` neu angelegt (Küche, täglich, 0 Punkte, Figur Nico): Kopf dreht 1× zum Raum (max. 0,699 rad, ein Segment, 396 ms), Raum Küche leuchtet 1× auf (Messingspitze 0,3994, Helligkeit 0,95 → 1,3494 → 0,95, `#c9a227`, ein Segment, 396 ms). Aufgabe auf `/tag` erledigt: Figur nickt 1× (max. 0,2185 rad, ein Segment, 519 ms), Licht 1× (0,3944, 0,95 → 1,3444 → 0,95, 519 ms), Ton `aufgabe` aus `lib/audio/toene.ts` im Protokoll (`["aufgabe"]`). Zweimal hintereinander angelegt: je 1 Segment, 326 ms, danach Kopf 0, Licht 0,95; zweimal hintereinander erledigt: je 1 Segment, 433 ms, 1 s danach Helligkeit 0,95, Flash 0, Nicken 0, Kopf 0. `prefers-reduced-motion`: Figur-Abweichung 0,0000 (Nicken 0, Kopf 0), Licht reagiert 1× (0,3807, 0,95 → 1,3307 → 0,95, ein Segment, 440 ms). Leerlauf ohne Aktion: Lichtänderung 0, Flash 0, Nicken 0, Kopf 0, keine Reaktion. Handy 390×844: 44,0 fps Median (Proben 47,3 / 44,0 / 43,1), Reaktion im Leerlauf ohne Kosten. TV-Bühne 1920×1080: Reaktion sichtbar, kein Scrollen (1920×1080). Runde-43-bis-54-Checks nach der letzten Codeänderung erneut Exit 0 (siehe Bericht). Test-Aufgaben (`R55 Reaktion A/B/C`) über die echte Oberfläche angelegt und danach aus der Test-DB entfernt; 0 Punkte, keine Regeländerung.
 
 **Änderung:** `lib/haus3d/reaktion.ts` neu (Typen, Dauer 600 ms, kurze Warteschlange); `components/haus3d/HausReaktionBridge.tsx` neu (lauscht einmal am vorhandenen SSE-Strom, reicht die Reaktion weiter); `app/layout.tsx` (Bridge eingebunden); `lib/events.ts` und `app/api/events/route.ts` (Änderung darf eine Reaktion `erledigt`/`angelegt` mitbringen); `lib/haushalt/actions.ts` (Erledigung meldet Figur + Raum), `lib/haushalt/taskActions.ts` und `lib/haushalt/quickActions.ts` (Anlegen meldet Figur + Raum); `components/haus3d/HausScene.tsx` (einmaliges Nicken/Kopfdrehen, Messingspitze am Raum, danach exakt Grundzustand, reduced motion nur Licht, Debug-Werte); `components/haus3d/Haus3dTv.tsx` und `components/haus3d/Haus3dPhone.tsx` (bei Raum auf anderer Ebene dorthin wechseln); `scripts/runde-55-check.mjs` neu. Keine neuen Assets, keine Farben außerhalb der Palette, kein neuer Ton, keine Regeln, Punkte, Rechte oder dauerhaften Dateninhalte geändert; kein `:has()`, kein `color-mix()`.
+
+
+## Runde 56 – Bestandsaufnahme, Zielbild und Design-Sanierung (nur Planung)
+
+**Auftrag:** Nichts umbauen, nichts löschen. Nur Bestand zählen, Zielbild festlegen und die Reihenfolge in kleinen Runden planen. Grundlage: `find app -name 'page.tsx' | wc -l` = **109** Dateien (nicht 111; die Abweichung sind vermutlich zwei Sonderseiten wie `app/error.tsx` und `app/global-error.tsx`, die keine `page.tsx` sind). Stand: letzter Commit `1cb3b6f` (R55), R56-Arbeitsstand uncommittet und nicht Teil dieses Plans.
+
+### 1. Diagnose in fünf Sätzen
+
+1. Die App hat 109 `page.tsx`, davon 15 reine Entwicklerseiten und 11 alte Weiterleitungen; 83 Seiten sind echte Inhalte, viele davon doppeln sich in alter und neuer Generation.
+2. Für dieselbe Sache gibt es zwei bis drei Wege: `/` vs. `/heute` vs. `/tag`, `/woche` vs. `/sonntag` vs. `/rueckblick`, `/verlauf` vs. `/mein-verlauf`, `/verwalten` vs. `/verwaltung`, `/essen/kisten` vs. `/packs`.
+3. Die untere Leiste hat fünf Ziele, aber „Mehr“ öffnet ein Band und `/mehr` ist eine weitere Seite; `/einkauf` und `/muell` sind täglich, liegen aber zwei Tipps entfernt.
+4. Die Startseite zeigt ein 3D-Haus und zwei Zeilen, erklärt aber nirgends in einem Satz, wofür die fünf Bereiche da sind; alte und neue Seiten benutzen verschiedene Gerüste (`DetailPage` vs. Wellen-5/6-Bühnen).
+5. Die Figuren im 3D-Haus sind bewusst aus Kapseln und Kugeln gebaut (`FigurMesh`, Runde 45); echte GLB-Charaktere liegen unter `public/3d/char/`, werden aber nur im Figuren-Editor (`AvatarScene`) benutzt, nicht im Haus.
+
+### 2. Bestandsaufnahme aller 109 Seiten
+
+Legende Generation: **alt** = klassische `DetailPage`-/Konsole-Seite, **neu** = Bühne der Wellen 5/6 (hb-Komponenten, Handy/TV), **W** = reine Weiterleitung, **Dev** = Entwicklerseite. Navigation: **unten** = `HOUSEHOLD_PRIMARY`, **Mehr** = `moreNav`, **Start** = Zeile auf `/`, **aus Seite** = nur über einen Link in einer anderen Seite, **nein** = kein regulärer Einstieg.
+
+#### 2.1 Heute und Zeit (15)
+
+| Route | Was sie tut | Gen | Nav erreicht? | Dublette / Ziel |
+| --- | --- | --- | --- | --- |
+| `/` | Start „Zu Hause“: 3D-Haus, zwei Zeilen (Heute, Offen), TV-Knopf | neu | unten (Heute) | Hauptseite Heute; bleibt |
+| `/tag` | „Dein Tag“ am Handy: Vorname, Wochenpunkte, Taler, Gerätedienst, heutige Aufgaben | neu | Start (Zeile) | tägliche Detailseite unter `/`; bleibt |
+| `/heute` | Alte Heute-Bühne mit Erinnerungen, Punkten, Müll-Teaser, Schnellaufgabe | alt | aus Seite (`/bestaetigen`, `/meine`) | Dublette zu `/` und `/tag` → `/` |
+| `/meine` | Alle eigenen Aufgaben, Abwesenheit, Übergaben, Bestätigungen | alt | aus Seite (`/heute`, `/tag`) | Unterseite Heute; bleibt |
+| `/abend` | Ab 19:00 die heutigen offenen Aufgaben | alt | nein | wird Abschnitt auf `/` (ab 19 Uhr) → `/tag` |
+| `/bestaetigen` | Bestätigungen anderer Personen | alt | aus Seite (`/heute`, `/meine`) | Unterseite Heute; bleibt |
+| `/chronik` | Hauschronik am Handy, ruhige Liste | neu | aus Seite (`/verlauf`) | Unterpunkt Verlauf; bleibt |
+| `/verlauf` | Verlauf als Zeitachse, alle Personen | alt | Mehr | Hauptseite Verlauf; bleibt |
+| `/mein-verlauf` | Nur eigene Zeilen, neueste zuerst | neu | aus Seite (`QuickTaskPanel`) | Dublette zu `/verlauf` mit Filter „nur ich“ → `/verlauf` |
+| `/rueckblick` | Wochenrückblick: Zahlen, ein Satz Fazit | alt | aus Seite (`/woche`) | Dublette zum Rückblick-Block auf `/woche` → `/woche` |
+| `/woche` | Wochenplan, Essen, Müll, gemeinsame Last, Rückblick | alt | Mehr | Hauptseite Woche; bleibt |
+| `/woche/zug` | Wochenzug-Ergebnis am Handy | neu | nein | Weiterleitung auf `/tv/zug` (bestehend) |
+| `/sonntag` | Sonntagsritual in vier Schritten | neu | nur mittelbar | Dublette zum Abschluss auf `/woche` → `/woche` |
+| `/tage` | Nächste fünf Tage, kein Archiv | neu | aus Seite | Unterpunkt Ausblick; bleibt |
+| `/kalender` | Kalender-Abo mit geheimem Token | neu | Mehr (Freunde/Gäste) | bleibt; für Haushalt unter Einstellungen verlinken |
+
+#### 2.2 Essen und Einkauf (13)
+
+| Route | Was sie tut | Gen | Nav erreicht? | Dublette / Ziel |
+| --- | --- | --- | --- | --- |
+| `/essen` | Drei Karten: Wochenpack, Budget, Rückblick | neu | unten (Essen) | Hauptseite Essen; bleibt |
+| `/essen/kisten` | Kistenregal, freie Plätze, Einstieg Kistenstaffel | neu | aus Seite (`/essen`) | Haupt-Unterseite Wochenpack; bleibt |
+| `/essen/kisten/[box]` | Eine Kiste / ein Pack | neu | aus Seite | bleibt |
+| `/essen/kisten/staffel` | Kistenstaffel am Handy: wählen, Chancen lesen, ziehen | neu | aus Seite (`/essen/kisten`) | bleibt |
+| `/essen/sammlung` | Kochbuch: was kann ich jetzt kochen, Suche und Filter | neu | aus Seite (`/essen`) | bleibt |
+| `/essen/budget` | Ausgegeben, gespart, Ausgabe eintragen | neu | aus Seite (`/essen`) | bleibt |
+| `/essen/rueckblick` | Punkte, Taler-Gutschrift, Ausgaben, Gespartes | neu | aus Seite (`/essen`) | bleibt |
+| `/essen/duell` | Koch-Duell am Handy | neu | aus Seite | bleibt |
+| `/essen/einkauf` | Einkauf, alte Einbettung | alt | aus Seite | Dublette zu `/einkauf` → `/einkauf` |
+| `/einkauf` | Einkaufsliste „Was fehlt?“ | neu | Mehr | Hauptseite Einkauf; bleibt (zusätzlich Karte auf `/essen`) |
+| `/packs` | Alte Rezept-Kisten: vier Packs, sieben Karten, kein Einsatz | alt | Mehr (Freunde/Gäste) | Dublette zu `/essen/kisten` → `/essen/kisten` |
+| `/packs/sammlung` | Alte Sammlung gezogener Gerichte | alt | aus Seite (`/packs`) | → `/essen/sammlung` |
+| `/packs/tv` | Alte TV-Bühne für Packs | alt | aus Seite (`/packs`) | → `/tv/essen` |
+
+#### 2.3 Haus, Mehr und Verwalten (14)
+
+| Route | Was sie tut | Gen | Nav erreicht? | Dublette / Ziel |
+| --- | --- | --- | --- | --- |
+| `/haus` | Haus: Räume mit Zustand, Geräte, Einstieg 3D und „Dein Tag“ | neu | unten (Haus) | Hauptseite Haus; bleibt |
+| `/haus/[area]` | Ein Raum mit offenen Aufgaben | neu | aus Seite (`/haus`) | bleibt |
+| `/haus/3d` | 3D-Haus mit vier Ebenen (auch Start/TV) | neu | aus Seite (`/haus`, `/`) | bleibt; hier werden die Figuren getauscht |
+| `/muell` | Müllplan: was muss wann raus | neu | Mehr | Hauptseite Müll; bleibt (zusätzlich Karte auf `/haus`) |
+| `/figur` | Figureneditor, für Familie voll, für Gäste vier Schritte | neu | aus Seite (`/haus`, `/verwalten`) | bleibt |
+| `/einstellungen` | Konto, Code, Figur, Benachrichtigungen, Sicherung | neu/alt | aus Seite (`/mehr`) | bleibt |
+| `/personen` | Personen und Gastzugänge | alt | Mehr (nur Admin) | Unterpunkt Verwalten; bleibt |
+| `/verwalten` | Alles Einrichten an einer Stelle (Admin) | neu | Mehr (Admin) | Hauptseite Verwalten; bleibt |
+| `/verwaltung` | Einrichten für Familie; Admin wird auf `/verwalten` umgeleitet | alt | Mehr (Familie) | Dublette zu `/verwalten` → `/verwalten` |
+| `/mehr` | Zwei Spalten: Wege, Installation, Abmelden | neu | nein (Band öffnet direkt) | Band und Seite auf eine Quelle `mehrLinks`; bleibt |
+| `/gast-info` | Haus-Info für Gäste: fünf Stichpunkte | neu | aus Seite (`/mehr`, Nav Gäste) | bleibt |
+| `/papierkorb` | Gelöschte Einträge wiederherstellen | alt | aus Seite (`/einstellungen`) | bleibt unter Einstellungen |
+| `/zuruecksetzen` | Zurücksetzen von Daten/Demozustand | alt | nein | → `/einstellungen` (Sicherung/Abschnitt) |
+| `/willkommen` | Erstprofil: Name, Gesicht, Farbe | alt | Weiterleitung von `/` | bleibt First-Run |
+
+#### 2.4 TV und Fernbedienung (21)
+
+| Route | Was sie tut | Gen | Nav erreicht? | Dublette / Ziel |
+| --- | --- | --- | --- | --- |
+| `/fernbedienung` | Fernbedienung am Handy; TV-Gerät wird auf `/tv` geleitet | neu | unten (TV) | Hauptseite TV am Handy; bleibt |
+| `/tv` | Großer Bildschirm / Bühne | neu | TV-Gerät | Hauptseite TV-Bildschirm; bleibt |
+| `/tv/buehne` | Bühnenrahmen mit Bereich, Inhalt, Hinweis | neu | TV/Remote | bleibt |
+| `/tv/haus` | Haus mit Etagen groß am TV | neu | TV/Remote | bleibt |
+| `/tv/uebersicht` | Aufgabe und Übersicht, höchstens N Aufgaben links | neu | TV/Remote | bleibt |
+| `/tv/budget` | Essensbudget und Wochenrückblick am TV | neu | aus Seite (`/tv`) | bleibt |
+| `/tv/chronik` | Hauschronik am TV | neu | aus Seite | bleibt |
+| `/tv/erinnerung` | Ruhige TV-Erinnerung als eigene Route | neu | TV/Remote | bleibt |
+| `/tv/familieparty` | FamilieParty am TV | neu | TV/Remote | bleibt |
+| `/tv/kisten` | Kisten-Zug am TV | neu | TV/Remote | bleibt |
+| `/tv/muell` | Müllkarte am TV | neu | TV/Remote | bleibt |
+| `/tv/koppeln` | Handy als Fernbedienung koppeln | neu | aus Seite (`/tv`) | bleibt |
+| `/tv/pack` | Alter Pack-Bildschirm | alt | nein | → `/tv/essen` |
+| `/tv/rueckblick` | Wochenrückblick am TV | neu | aus Seite (`/rueckblick`) | bleibt |
+| `/tv/sonntag` | Sonntagsritual am TV, vier Bereiche | neu | TV/Remote | bleibt |
+| `/tv/spiele` | Spiele-Auswahl am TV | neu | TV/Remote | bleibt |
+| `/tv/zug` | Wochenzug am TV | neu | TV/Remote | bleibt |
+| `/tv/essen` | Kisten-Auswahl am TV | neu | TV/Remote | bleibt |
+| `/tv/essen/[box]` | Ein Wochenpack am TV | neu | aus Seite | bleibt |
+| `/tv/essen/duell` | Koch-Duell am TV | neu | aus Seite | bleibt |
+| `/tv/essen/sammlung` | Gerichtesammlung am TV | neu | aus Seite | bleibt |
+
+Die TV-Seiten sind keine eigenen Nutzerziele, sondern Spielstände und Bühnen derselben TV-Route. Sie bleiben technisch bestehen, werden aber nicht in der Navigation vermehrt. Ein späterer TV-Audit kann prüfen, welche Ableger die Fernbedienung wirklich braucht.
+
+#### 2.5 Spiele, FamilieParty, Welt (20)
+
+| Route | Was sie tut | Gen | Nav erreicht? | Dublette / Ziel |
+| --- | --- | --- | --- | --- |
+| `/bereich/spiele` | Spiele-Hub: fünf Spiele als Bühne | neu | unten (Spiele) | Hauptseite Spiele; bleibt |
+| `/bereich/spiele/einzelspiel` | Bibliothek aller Minispiele ohne Lobby | neu | aus Seite (`/bereich/spiele`) | bleibt |
+| `/bereich/spiele/einzelspiel/[game]` | Ein Minispiel sofort, Ergebnis und Rekord | neu | aus Seite | bleibt |
+| `/familieparty` | Einstieg FamilieParty: Modus, Dauer, Spielerzahl | neu | aus Seite (`/bereich/spiele`) | bleibt |
+| `/familieparty/brett` | Spiele als klare Kacheln | neu | aus Seite (`/familieparty`) | bleibt |
+| `/familieparty/spiel` | Alter Einstieg in die Partie | neu | aus Seite | → `/familieparty/brett` |
+| `/familieparty/spiel/sofort` | Sofortspiel ohne Partie | neu | aus Seite | bleibt |
+| `/familieparty/spiel/sofort/[code]` | Sofortspiel mit Code | neu | aus Seite | bleibt |
+| `/familieparty/spiel/tv` | Alte TV-Weiterleitung der Partie | neu | TV | → `/familieparty/brett` |
+| `/spiele/beitreten` | Mit Code beitreten | neu | aus Seite (`/bereich/spiele`) | bleibt |
+| `/spiele/[game]` | Alte Spiel-Detailseite | alt | nein | → `/bereich/spiele/einzelspiel/[game]` |
+| `/spiele/[game]/[code]` | Handy-Controller einer Partie | neu | aus Seite (`/spiele/beitreten`) | bleibt |
+| `/spiele/[game]/[code]/tv` | Öffentliche Anzeige einer Partie | neu | TV/Remote | bleibt |
+| `/spiele/familieparty/[code]/zuschauer` | Zuschauen in FamilieParty | neu | aus Seite | bleibt |
+| `/spiele/solo` | Memory als Solospiel | neu | aus Seite (`/bereich/spiele`) | bleibt |
+| `/spiele/welt` | Bühne Blitzduell / Welt | neu | aus Seite | bleibt |
+| `/spiele/welt/[code]` | Handy-Controller Blitzduell | neu | aus Seite | bleibt |
+| `/spiele/welt/beitreten` | Raumcode für Welt eingeben | neu | aus Seite | bleibt |
+| `/weltkarte` | Weltkarte als Diorama (TV/Handy) | neu | aus Seite | bleibt (Spiele) |
+| `/wo-liegt-was` | Spiel „Wo liegt was?“ (TV/Handy) | neu | aus Seite (`/familieparty/brett`) | bleibt (Spiele) |
+
+#### 2.6 Bestehende Weiterleitungen (11)
+
+| Route | Ziel | Status |
+| --- | --- | --- |
+| `/bereich/charaktere` | `/figur` | bleibt Weiterleitung |
+| `/bereich/einkauf` | `/einkauf` | bleibt Weiterleitung |
+| `/bereich/einstellungen` | `/einstellungen` | bleibt Weiterleitung |
+| `/bereich/haushalt` | `/woche` | bleibt Weiterleitung |
+| `/bereich/muell` | `/muell` | bleibt Weiterleitung |
+| `/bereich/verwaltung` | `/verwaltung` → künftig `/verwalten` | Ziel anpassen |
+| `/haushalt` | `/haus` | bleibt Weiterleitung |
+| `/pflegen` | `/verwaltung` → künftig `/verwalten` | Ziel anpassen |
+| `/bereich/pflegen` | `/verwaltung` → künftig `/verwalten` | Ziel anpassen |
+| `/woche/pack` | `/essen/kisten` | bleibt Weiterleitung |
+| `/spiele` | `/bereich/spiele` | bleibt Weiterleitung |
+
+#### 2.7 Entwicklerseiten (15, nicht Teil der Nutzer-App)
+
+| Route | Zweck | Schutz in Produktion | Ziel |
+| --- | --- | --- | --- |
+| `/dev/artbibel` | Weiterleitung auf Styleguide | keine (nur W) | kann gelöscht werden |
+| `/dev/styleguide` | Design-Bibel als Schaufenster | nur Admin | bleiben, intern |
+| `/dev/heute` | Heute ohne Anmeldung | 404 | bleiben, intern |
+| `/dev/einkauf` | Einkauf ohne Anmeldung | 404 | bleiben, intern |
+| `/dev/muell` | Müll ohne Anmeldung | 404 | bleiben, intern |
+| `/dev/spiele` | Spiele ohne Anmeldung | 404 | bleiben, intern |
+| `/dev/verwaltung` | Einrichten ohne Anmeldung | 404 | bleiben, intern |
+| `/dev/woche` | Woche ohne Anmeldung | 404 | bleiben, intern |
+| `/dev/familieparty` | Echter Raum ohne Login | 404 (außer `FP_DEV_ROUTE=1`) | bleiben, intern |
+| `/dev/schleuse-horkheim/pad` | Handysicht eines Raums | 404 | bleiben, intern |
+| `/dev/marke` | Marken-Schaufenster | **ungeschützt** | absichern oder verschieben |
+| `/dev/teller` | 60 Kategorien | **ungeschützt** | absichern oder verschieben |
+| `/dev/teller/gerichte` | 12 Gerichte | **ungeschützt** | absichern oder verschieben |
+| `/dev/teller/gleich` | gleiche Zeichnung | **ungeschützt** | absichern oder verschieben |
+| `/dev/wochenpack` | Wochenpack-Ansicht | **ungeschützt** | absichern oder verschieben |
+
+**Zählung:** 109 = 67 eigenständige Nutzerseiten + 27 Weiterleitungen (11 bestehen, 16 neu) + 15 Dev-Seiten. Vor dem Aufräumen gibt es 83 echte Inhaltsseiten (109 − 11 Weiterleitungen − 15 Dev); danach sind es 67. Das sind **42 von 109 Seiten weniger als eigene Seiten** (15 Dev + 27 Weiterleitungen) bzw. **16 Inhaltsseiten weniger** (83 → 67).
+
+### 3. Zielbild: fünf Bereiche unten, „Mehr“ mit höchstens fünf Einträgen
+
+Untere Leiste: **Heute · Essen · Haus · TV · Spiele**. Sie ist die einzige Hauptnavigation. „Mehr“ ist ein Band mit höchstens fünf Einträgen: **Woche, Verlauf, Einkauf, Müll, Verwalten** (für Nicht-Admins „Einrichten“). Alles Tägliche ist in einem Tipp erreichbar: Heute über die Heute-Zeile, Essen inklusive Einkauf über `/essen`, Haus inklusive Müll über `/haus`, TV über `/fernbedienung`, Spiele über `/bereich/spiele`.
+
+| Bereich | Eine Hauptseite | Unterseiten (bleiben) | Fliegt weg / wird Weiterleitung |
+| --- | --- | --- | --- |
+| **Heute** | `/` (Start mit Haus, Tageslage, fünf Bereichszeilen) | `/tag` (Dein Tag), `/meine` (alle Aufgaben), `/woche`, `/verlauf` (mit `/chronik`), `/tage`, `/bestaetigen`, `/kalender` | `/heute` → `/`; `/sonntag` → `/woche`; `/rueckblick` → `/woche`; `/mein-verlauf` → `/verlauf`; `/abend` → `/tag` (Abschnitt ab 19 Uhr); `/woche/zug` → `/tv/zug` |
+| **Essen** | `/essen` | `/essen/kisten` (+ `[box]`, `/staffel`), `/essen/sammlung`, `/essen/budget`, `/essen/rueckblick`, `/essen/duell`, `/einkauf` (Karte auf `/essen`, zusätzlich in Mehr) | `/essen/einkauf` → `/einkauf`; `/packs` → `/essen/kisten`; `/packs/sammlung` → `/essen/sammlung`; `/packs/tv` → `/tv/essen` |
+| **Haus** | `/haus` | `/haus/[area]`, `/haus/3d`, `/muell` (Karte auf `/haus`, zusätzlich in Mehr), `/figur`, `/einstellungen`, `/personen` (Admin), `/gast-info`, `/willkommen` (Erststart), `/papierkorb` | `/verwaltung` → `/verwalten`; `/zuruecksetzen` → `/einstellungen`; alle alten `/bereich/*`, `/haushalt`, `/pflegen` bleiben Weiterleitungen |
+| **TV** | `/fernbedienung` (Handy), `/tv` (Bildschirm) | alle TV-Bühnen und Spielstände (`/tv/haus`, `/tv/uebersicht`, `/tv/kisten`, `/tv/zug`, `/tv/essen…`, `/tv/familieparty`, `/tv/spiele`, `/tv/muell`, `/tv/chronik`, `/tv/budget`, `/tv/koppeln`, `/tv/sonntag`, `/tv/erinnerung`, `/tv/rueckblick`) | `/tv/pack` → `/tv/essen`; übrige TV-Ableger bleiben, werden aber nur über TV/Remote erreicht |
+| **Spiele** | `/bereich/spiele` | `/bereich/spiele/einzelspiel` (+ `[game]`), `/familieparty`, `/familieparty/brett`, `/familieparty/spiel/sofort` (+ `[code]`), `/spiele/beitreten`, `/spiele/[game]/[code]` (+ `/tv`), `/spiele/solo`, `/spiele/welt` (+ `[code]`, `/beitreten`), `/spiele/familieparty/[code]/zuschauer`, `/weltkarte`, `/wo-liegt-was` | `/familieparty/spiel` → `/familieparty/brett`; `/familieparty/spiel/tv` → `/familieparty/brett`; `/spiele/[game]` → `/bereich/spiele/einzelspiel/[game]`; `/spiele` bleibt Weiterleitung auf `/bereich/spiele` |
+| **Mehr** | Band (eine Quelle `mehrLinks`) + `/mehr` | `/einstellungen`, `/gast-info`, `/personen` (Admin) | Band und `/mehr` zeigen dieselben Ziele; keine doppelten Listen |
+
+**Regeln:** Jede Weiterleitung ist eine dauerhafte `permanentRedirect`-Seite ohne eigene Oberfläche. Kein Datenbankfeld, keine Regel, keine Punkte und keine Rechte werden geändert. Alte Links aus Lesezeichen und vom TV müssen weiter funktionieren. Dev-Seiten werden nicht gelöscht, nur aus der Nutzerzählung genommen und in Produktion zuverlässig auf 404 gesetzt.
+
+### 4. Erklärung auf der Startseite
+
+Auf `/` steht unter dem Haus ein ruhiges Verzeichnis „Die fünf Bereiche“ mit genau fünf Zeilen. Jede Zeile ist ein Tipp auf den Bereich und trägt einen Satz, kein Handbuch:
+
+| Bereich | Satz auf der Startseite | Ziel |
+| --- | --- | --- |
+| Heute | „Was heute dran ist und was warten muss.“ | `/tag` |
+| Essen | „Was diese Woche gekocht wird, was es kostet und was übrig ist.“ | `/essen` |
+| Haus | „Räume, Aufgaben und Müll – was im Haushalt ansteht.“ | `/haus` |
+| TV | „Der große Bildschirm und die Fernbedienung in deiner Hand.“ | `/fernbedienung` |
+| Spiele | „Zusammen spielen – FamilieParty, Sofortspiel und Weltkarte.“ | `/bereich/spiele` |
+
+Regeln: fünf Zeilen, je eine Zeile Text, 13–14 px, Farbe `#9aa3ad`, Name in `#f2efe9`, Pfeil in `#c9a227`. Kein Fließtext, keine Aufklapp-Hilfe, keine Emojis, keine siebte Zeile. Die zweite Startzeile „Offen“ wird durch den Bereich „Haus“ ersetzt; „Alle Aufgaben“ bleibt als Aktion auf `/tag` und `/meine` erreichbar. Auf Desktop steht dieselbe Liste in der Rail.
+
+### 5. Figuren: warum sie wie Strichelmännchen wirken und was ein echtes Modell braucht
+
+**Befund im Code:** `components/haus3d/HausScene.tsx` zeichnet jede Figur in `FigurMesh` aus Grundformen: zwei Kapselbeine, zwei Kapselarme, einen Kapseloberkörper, eine Kugel als Kopf, Punktaugen und einen farbigen Gürtel. Es gibt keine Frisur, keine Kleidungsgeometrie, keine Nase, keinen Mund, keine Schuhe und nur eine Personalfarbe für den ganzen Körper. Das war Runde 45 als bewusste „Mii-artige“ Lösung gedacht. Die Bewegungsarbeit der Runden 51–55 (Kamera, Licht, Idle, Nicken) sitzt auf diesem einfachen Körper und kann daher nicht wie ein Charakter wirken.
+
+**Vorhandene Assets:** `public/3d/char/` enthält 10 echte GLB-Dateien (zusammen ca. 1 MB): `base_male.glb`, `base_female.glb`, sechs Frisuren (`Hair_Buns`, `Hair_Buzzed`, `Hair_BuzzedFemale`, `Hair_Long`, `Hair_SimpleParted`, `Hair_Beard`) sowie `Eyebrows_Female.glb` und `Eyebrows_Regular.glb`. Laut `lib/characters/assets.ts` stammen sie aus dem **Universal-Base-Characters-Paket**; der Katalog ist die einzige Wahrheit für Pfad und Name. Sie haben ein Skelett und werden bereits in `components/avatar3d/AvatarScene.tsx` über `useGLTF` geladen, auf figurgerechte Größe normalisiert und in Haut und Kleidung geteilt (`splitBody`). Im 3D-Haus werden sie **nicht** verwendet.
+
+**Was ein richtiges Charakter-Modell braucht:** eine modellierte Kopfform mit Gesicht (Augen, Brauen, Nase, Mund, Ohren), passende Frisuren und Bart als eigene Meshes, Kleidung als eigene Meshes (Oberteil, Hose, Schuhe) statt nur einer eingefärbten Körperhälfte, glaubwürdige Proportionen (Kopf zu Körper, Schultern, Hände, Füße), saubere Materialien mit Haut-, Stoff- und Haar-Rauigkeit, weiche Schatten und Kontakt am Boden, mindestens Idle-, Geh- und Nick-Animationen sowie LOD/geringe Polygonzahl für Handy und TV. Die vorhandenen Basiskörper sind ein solider Anfang für Proportionen und Skelett, aber **kein weltklasse Charaktermodell**: Gesichter und Kleidung sind nicht ausmodelliert, es gibt keine Texturen und keine eigene Kleidungsbibliothek.
+
+**Optionen, ehrlich benannt:**
+
+| Option | Was sie bringt | Aufwand | Herkunft/Lizenz |
+| --- | --- | --- | --- |
+| **A – Vorhandene GLB im Haus nutzen** | Figuren aus `base_male/female` + Frisur + Bart + Brauen, Haut/Kleidung wie im Editor einfärben, Schatten an, LOD prüfen; sofort sichtbarer Sprung weg vom Klötzchen | klein bis mittel (1–2 Runden) | bereits im Repo, Herkunft Universal Base Characters ist dokumentiert; Lizenztext im Repo ablegen |
+| **B – Kleidung und Gesichter nachmodellieren** | Zusätzliche Meshes für Shirt, Hose, Schuhe, Mund/Nase und saubere Augen; gleiche Figuren in Editor, Haus und TV | mittel bis groß (3–5 Runden) | eigene Arbeit oder beauftragte Modellierung; keine KI-Bilder, keine fremden Pakete ohne schriftliche Herkunft |
+| **C – Externes Profi-Modell/Charakterpaket** | Weltklasse-Figuren mit Animationen und Kleidung | groß, Kosten und Pflege | nur mit klarer Lizenz und Herkunftsnachweis im Repo; ohne Nachweis nicht verwenden |
+
+**Empfehlung:** Zuerst Option A umsetzen (echte GLB im 3D-Haus, vorhandene Frisuren und Farben, Schatten, Kamera-Abstand prüfen), danach Option B für Kleidung/Gesichter. Ein echtes „weltklasse“ Modell fehlt im Repo; es wird nicht durch weitere Kapsel-Details ersetzt, sondern klar als fehlend benannt und nur mit sauberer Herkunft beschafft.
+
+### 6. Rundenplan (je etwa 30 Minuten)
+
+| Runde | Ziel | Inhalt | Fertig, wenn |
+| --- | --- | --- | --- |
+| **R57** | Heute/Zeit aufräumen | `/heute` → `/`, `/abend` → `/tag`, `/sonntag` → `/woche`, `/rueckblick` → `/woche`, `/mein-verlauf` → `/verlauf`; interne Links anpassen | tsc 0, Build 0, alte Links landen am Ziel |
+| **R58** | Essen aufräumen | `/essen/einkauf` → `/einkauf`; `/packs` → `/essen/kisten`; `/packs/sammlung` → `/essen/sammlung`; `/packs/tv` → `/tv/essen`; Einkauf-Karte auf `/essen`; `FRIEND/GUEST_NAV` anpassen | tsc 0, Build 0, alte Links landen am Ziel |
+| **R59** | Haus/Verwalten/Spiele aufräumen | `/verwaltung` → `/verwalten`; `/zuruecksetzen` → `/einstellungen`; `/familieparty/spiel` und `/familieparty/spiel/tv` → `/familieparty/brett`; `/spiele/[game]` → `/bereich/spiele/einzelspiel/[game]`; alte Bereichs-Weiterleitungen auf neue Ziele | tsc 0, Build 0, alte Links landen am Ziel |
+| **R60** | Dev und TV trennen | `/dev/marke`, `/dev/teller*`, `/dev/wochenpack` in Produktion schützen oder aus `app/` verschieben; `/tv/pack` → `/tv/essen`; `/dev/artbibel` entfernen | Dev-Seiten in Produktion 404, Nutzerseiten unverändert |
+| **R61** | Navigation und „Mehr“ | `nav.ts` und `mehr.ts` auf eine Quelle; „Mehr“ zeigt höchstens fünf Einträge (Woche, Verlauf, Einkauf, Müll, Verwalten/Einrichten); Band und `/mehr` identisch; aktive Zustände für `/tag` | Handy 390: alle fünf Bereiche in einem Tipp, Mehr max. 5 |
+| **R62** | Startseite erklären | Unter dem Haus fünf Bereichszeilen mit je einem Satz; „Offen“ ersetzen; „Alle Aufgaben“ auf `/tag`; TV-Knopf ruhig weiterführen | 5 Zeilen, kein Handbuch, Desktop und Handy passen |
+| **R63** | Figuren: Bestand prüfen und verdrahten | `useBodyModel`/`figureParts` und `AvatarScene` für das Haus nutzbar machen; LOD, Material, Schatten; noch keine neuen Assets | eine Testfigur aus GLB im 3D-Haus sichtbar, Handy-FPS im Rahmen |
+| **R64** | Figuren: Haus umstellen | `FigurMesh` durch echte GLB-Körper mit Frisur, Bart, Brauen ersetzen; Haut/Kleidung wie im Editor; Reaktionen (Nicken, Kopfdrehen, Idle) auf das neue Skelett übertragen | alle Familienfiguren als Charaktere sichtbar, Reaktionen aus R55 funktionieren |
+| **R65** | Figuren: Kleidung und Gesicht | Option B: Shirt, Hose, Schuhe, Mund/Nase als eigene Meshes; Farben aus der Palette; Herkunft/Lizenztext in `public/3d/char/` dokumentieren | Figur wirkt als Person, nicht als Kapsel; reduced motion still |
+| **R66** | Feinschliff Start und Heute | Typografie, Abstände, Karten auf `/` und `/tag`; Bereichszeilen ruhig; Kontraste prüfen | Handy und TV ohne Überlauf, Checks grün |
+| **R67** | Feinschliff Essen, Haus, Spiele | Kartenflächen, Linien, Zustände, leere Zustände; keine neuen Farben außer `#0b0d10`, `#c9a227`, `#f2efe9`, `#9aa3ad` | dieselben Checks grün |
+| **R68** | Abnahme | Seitenzählung (67 Inhalte, 27 Weiterleitungen, 15 Dev), Klickwege Handy/TV, Reduced Motion, Doku aktualisieren | Abnahmebericht mit ehrlichen Messwerten |
+
+**Nicht in diesem Plan:** kein Code, kein Löschen, kein Deploy, keine Änderung an Pflichtfeldern, Regeln, Punkten, Rechten oder Dateninhalten. R56 bleibt gestoppt; die uncommitteten R56-Dateien werden nicht mitcommittet.
+
+**Runden gesamt: 12 (R57–R68).**
