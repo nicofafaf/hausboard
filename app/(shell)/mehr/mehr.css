@@ -160,3 +160,21 @@
     min-height: 56px;
   }
 }
+
+/* Runde 44: Markenzeile im Fußbereich von /mehr. */
+.mehr__footer {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 14px 4px 4px;
+  border-top: 1px solid rgba(201, 162, 39, 0.28);
+}
+
+.mehr__footertext {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  color: #9aa3ad;
+}

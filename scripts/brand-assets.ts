@@ -14,6 +14,7 @@ import {
   markSvg,
   ogLogoSvg,
   splashSvg,
+  wordmarkSvg,
 } from "../lib/brand/marke";
 
 const ROOT = process.cwd();
@@ -65,6 +66,7 @@ async function main() {
   write(path.join(BRAND, "hausboard-mark.svg"), markSvg({ color: BRAND_COLORS.brass }));
   write(path.join(BRAND, "hausboard-mark-light.svg"), markSvg({ color: BRAND_COLORS.light }));
   write(path.join(BRAND, "hausboard-mark-dark.svg"), markSvg({ color: BRAND_COLORS.dark }));
+  write(path.join(BRAND, "hausboard-wordmark.svg"), wordmarkSvg({ color: BRAND_COLORS.light }));
   const appSvg = appIconSvg({ maskable: false });
   const maskSvg = appIconSvg({ maskable: true });
   write(path.join(BRAND, "hausboard-app-icon.svg"), appSvg);

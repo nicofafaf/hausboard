@@ -109,7 +109,7 @@
   height: 260px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle, var(--ds-light-wash) 0%, transparent 68%);
+  background: rgba(201, 162, 39, 0.07);
   opacity: 0;
   animation: brand-loader-halo var(--ds-dur-number) var(--ds-ease-out) forwards;
   pointer-events: none;
@@ -212,7 +212,7 @@ html[data-welcome="open"] #hb-app {
   height: min(78vw, 360px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle, var(--ds-light-wash) 0%, transparent 68%);
+  background: rgba(201, 162, 39, 0.07);
   pointer-events: none;
 }
 
@@ -294,4 +294,90 @@ html[data-welcome="open"] #hb-app {
   .brand-loader__halo {
     transform: translate(-50%, -50%);
   }
+}
+
+/* Runde 44: Bildmarke (24er-Raster) und Wortmarke als reine SVG-Pfade. */
+.brand-wordmark {
+  display: block;
+  flex: none;
+}
+
+.brand-lockup {
+  gap: 0;
+}
+
+.brand-lockup__wordmark {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  line-height: 0;
+}
+
+.brand-lockup__wordmark .brand-wordmark {
+  display: block;
+  width: auto;
+}
+
+.brand-lockup--light .brand-lockup__wordmark .brand-wordmark {
+  color: var(--ds-color-light, #f2efe9);
+}
+
+.brand-lockup--muted .brand-lockup__wordmark .brand-wordmark {
+  color: var(--ds-color-muted, #9aa3ad);
+}
+
+.brand-lockup--dark .brand-lockup__wordmark .brand-wordmark {
+  color: var(--ds-color-bg, #0b0d10);
+}
+
+.brand-lockup--inherit .brand-lockup__wordmark .brand-wordmark {
+  color: inherit;
+}
+
+.brand-corner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #f2efe9;
+  line-height: 0;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.brand-corner .brand-wordmark {
+  display: block;
+  width: auto;
+}
+
+.brand-loader__wordmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.brand-loader__wordmark .brand-wordmark {
+  display: block;
+  width: auto;
+}
+
+.brand-loader__wordmark .brand-wordmark path {
+  stroke: var(--ds-color-light, #f2efe9);
+}
+
+.stage__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stage__wordmark {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tvk__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }

@@ -2101,3 +2101,9 @@ body.r-mehr .stage--detail .bottomnav {
   white-space: nowrap;
   border: 0;
 }
+
+/* Runde 44: Marke im Kopf der Startseite. */
+.start__brand {
+  display: inline-flex;
+  margin: 0 0 4px;
+}

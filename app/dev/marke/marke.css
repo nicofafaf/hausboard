@@ -1,0 +1,308 @@
+/* Runde 44 – Marken-Schaufenster. Nur Palettenfarben, keine Verläufe. */
+.marke {
+  display: grid;
+  gap: 28px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 8px 0 40px;
+  color: #f2efe9;
+}
+
+.marke__head {
+  display: grid;
+  gap: 10px;
+}
+
+.marke__kicker {
+  margin: 0;
+  color: #c9a227;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.marke__title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.marke__lead {
+  max-width: 62ch;
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.marke__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #c9a227;
+  font-size: 16px;
+}
+
+.marke__block {
+  display: grid;
+  gap: 12px;
+}
+
+.marke__block h2 {
+  margin: 0;
+  color: #c9a227;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.marke__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.marke__card {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 12px;
+}
+
+.marke__card--dark {
+  background: #0b0d10;
+}
+
+.marke__card--paper {
+  border-color: #0b0d10;
+  background: #f2efe9;
+  color: #0b0d10;
+}
+
+.marke__card--paper p {
+  color: #0b0d10;
+}
+
+.marke__card--wide {
+  grid-column: span 2;
+}
+
+.marke__card h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.marke__card p {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.marke__stage {
+  display: flex;
+  align-items: center;
+  min-height: 112px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #0b0d10;
+}
+
+.marke__card--paper .marke__stage {
+  border: 1px solid rgba(11, 13, 16, 0.2);
+  background: #f2efe9;
+}
+
+.marke__stage--mono,
+.marke__stage--small {
+  gap: 14px;
+}
+
+.marke__stage--small {
+  gap: 10px;
+}
+
+.marke__stage--tv {
+  justify-content: flex-end;
+  align-items: flex-start;
+  background: #0b0d10;
+}
+
+.marke__tvsim {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: 64px;
+}
+
+.marke__sizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.marke__size {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid rgba(242, 239, 233, 0.16);
+  border-radius: 10px;
+  background: #0b0d10;
+}
+
+.marke__sizerow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 96px;
+}
+
+.marke__size > span {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.marke__clear {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 10px;
+}
+
+.marke__clear p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.marke__clearspace {
+  display: grid;
+  place-items: center;
+  width: 192px;
+  height: 192px;
+  border: 1px dashed #c9a227;
+  background: #0b0d10;
+}
+
+.marke__pwa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.marke__pwa figure {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid rgba(242, 239, 233, 0.16);
+  border-radius: 10px;
+  background: #0b0d10;
+}
+
+.marke__pwa img {
+  display: block;
+  border-radius: 8px;
+}
+
+.marke__pwa figcaption {
+  color: #9aa3ad;
+  font-size: 16px;
+}
+
+.marke__note {
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.marke__note code {
+  color: #f2efe9;
+  font-size: 16px;
+}
+
+.marke__note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #c9a227;
+}
+
+.marke__rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.marke__rule {
+  padding: 16px;
+  border: 1px solid rgba(242, 239, 233, 0.16);
+  border-radius: 10px;
+  background: #0b0d10;
+}
+
+.marke__rule--do {
+  border-left: 3px solid #c9a227;
+}
+
+.marke__rule--dont {
+  border-left: 3px solid #9aa3ad;
+}
+
+.marke__rule h3 {
+  margin: 0 0 8px;
+  color: #c9a227;
+  font-size: 18px;
+}
+
+.marke__rule ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+  .marke {
+    gap: 22px;
+  }
+
+  .marke__title {
+    font-size: 28px;
+  }
+
+  .marke__card--wide {
+    grid-column: auto;
+  }
+}
+
+@media print {
+  .marke {
+    color: #0b0d10;
+    background: #f2efe9;
+  }
+
+  .marke__back {
+    display: none;
+  }
+
+  .marke__card--dark,
+  .marke__size,
+  .marke__stage,
+  .marke__clearspace,
+  .marke__pwa figure,
+  .marke__rule {
+    border-color: #0b0d10;
+    background: #f2efe9;
+  }
+}

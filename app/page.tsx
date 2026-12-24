@@ -7,6 +7,7 @@ import TvLiveBanner from "@/components/tv/TvLiveBanner";
 import GuestHome from "@/components/guest/GuestHome";
 import Welcome from "@/components/ui/Welcome";
 import StartHouse from "@/components/start/StartHouse";
+import { BrandLockup } from "@/components/brand";
 import { canSeeTasks } from "@/lib/access";
 import { getViewer } from "@/lib/auth";
 import { loginMessageForError } from "@/lib/login/messages";
@@ -88,6 +89,7 @@ export default async function TodayStartPage({
 
         <header className="home__head start__head">
           <div className="start__headleft">
+            <BrandLockup markSize={24} wordHeight={17} wordVariant="light" className="start__brand" />
             <p className="home__date">
               {weekdayShort(dayKey)}, {dayKey.slice(8, 10)}.{dayKey.slice(5, 7)}.{dayKey.slice(0, 4)}
             </p>

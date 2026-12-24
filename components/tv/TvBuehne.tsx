@@ -8,6 +8,7 @@ import { TV_REMOTE_AREAS, tvOnline } from "@/lib/tv/remote";
 import { armAudio, playTone } from "@/lib/sound/tones";
 import TvFace, { type TvTopic } from "@/components/tv/TvFace";
 import { Icon, iconForTvTopic } from "@/components/ui/hb";
+import { BrandCorner } from "@/components/brand";
 
 /** So oft liest der TV den Stand aus der Datenbank (Bühne und Fernbedienung). */
 const POLL_MS = 40;
@@ -486,6 +487,11 @@ export default function TvBuehne({
       onPointerLeave={() => setTouchPaused(false)}
       aria-label={off ? "TV aus" : `${TV_STAGE_LABEL[stage]} am TV`}
     >
+      {!off ? (
+        <span className="tvb__brandcorner" style={{ position: "absolute", top: 88, right: 30, zIndex: 7, width: "auto", height: "auto", opacity: 0.78 }}>
+          <BrandCorner />
+        </span>
+      ) : null}
       {!off ? <TvFace topic={faceTopic} /> : null}
       {!off ? (
         <div className="tvb__scene" key={stageKey}>

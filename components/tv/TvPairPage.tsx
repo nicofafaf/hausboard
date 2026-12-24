@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import TvClock from "@/components/tv/TvClock";
+import { BrandLockup } from "@/components/brand";
 import TvFace from "@/components/tv/TvFace";
 import { Fehler, Icon, Laden, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { PAIR_STEPS, pairTvState } from "@/lib/tv/pairing";
@@ -142,10 +143,10 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
         <SekundaerKnopf href="/tv/buehne" className="tvk__back">
           <Icon name="chevron-left" size={28} /> Zurück
         </SekundaerKnopf>
-        <p className="tvk__brand">
-          <span className="tvk__diamond" aria-hidden="true" /> HausBoard{" "}
+        <div className="tvk__brand">
+          <BrandLockup markSize={36} wordHeight={25} wordVariant="light" />
           <span className="tvk__brandsub">· TV · Koppeln</span>
-        </p>
+        </div>
         <TvClock />
       </header>
 

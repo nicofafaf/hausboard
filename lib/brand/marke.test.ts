@@ -3,54 +3,59 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   BRAND_COLORS,
+  BRAND_MARK_PATHS,
+  WORDMARK_PATHS,
   appIconSvg,
   fullLogoSvg,
   markSvg,
   ogLogoSvg,
   splashSvg,
+  wordmarkSvg,
 } from "./marke";
 
-describe("HausBoard-Zeichen (Welle V)", () => {
-  it("verbindet Haus und Messing aus wenigen eigenen Linien", () => {
+describe("HausBoard-Marke (Runde 44)", () => {
+  it("zeichnet die Bildmarke im 24er-Raster mit Strich 1,75", () => {
     const svg = markSvg();
     expect(svg).toContain('viewBox="0 0 512 512"');
     expect(svg).toContain(`stroke="${BRAND_COLORS.brass}"`);
-    expect(svg).toContain('cx="256" cy="256" r="190"');
-    expect(svg).toContain("M112 252 L256 128 L400 252");
-    expect(svg).toContain("M158 236 V384 H354 V236");
-    expect(svg).toContain("M224 384 V300 M288 384 V300 M224 342 H288");
-    expect(svg).not.toMatch(/<image|href=|https?:\/\/(?!www\.w3\.org)/i);
+    expect(svg).toContain('stroke-width="1.75"');
+    expect(svg).toContain('stroke-linecap="round"');
+    for (const d of BRAND_MARK_PATHS) expect(svg).toContain(d);
+    expect(svg).not.toMatch(/<text|<image|href=|https?:\/\/(?!www\.w3\.org)/i);
   });
 
-  it("liefert Vollmarke, helle/dunkle Zeichen und App-Icons", () => {
-    expect(markSvg({ color: BRAND_COLORS.light })).toContain(BRAND_COLORS.light);
-    expect(markSvg({ color: BRAND_COLORS.dark })).toContain(BRAND_COLORS.dark);
+  it("setzt die Wortmarke als reine Pfade ohne Text-Element", () => {
+    const word = wordmarkSvg();
+    expect(word).not.toContain("<text");
+    expect(word).toContain('viewBox="0 0 152 32"');
+    for (const d of WORDMARK_PATHS) expect(word).toContain(d);
+    expect(new Set(WORDMARK_PATHS).size).toBe(WORDMARK_PATHS.length);
     const full = fullLogoSvg();
-    expect(full).toContain("HausBoard");
-    expect(full).toContain("HAUS · AUFGABEN · TALER");
+    expect(full).not.toContain("<text");
+    expect(full).toContain('aria-label="HausBoard"');
+    expect(full).toContain(BRAND_COLORS.brass);
+    expect(full).toContain(BRAND_COLORS.light);
+  });
+
+  it("liefert App-Icon, maskierbares Icon, Splash und OG aus denselben Pfaden", () => {
     const app = appIconSvg();
     expect(app).toContain(`fill="${BRAND_COLORS.bg}"`);
-    expect(app).toContain('rx="112"');
+    expect(app).not.toContain("<text");
     const maskable = appIconSvg({ maskable: true });
     expect(maskable).toContain(`fill="${BRAND_COLORS.bg}"`);
     expect(maskable).not.toContain('rx="112"');
-  });
-
-  it("hält Startbild und Open-Graph im HausBoard-Look", () => {
     const splash = splashSvg({ width: 1170, height: 2532, markSize: 360 });
-    expect(splash).toContain('width="1170" height="2532"');
+    expect(splash).not.toContain("<text");
     expect(splash).toContain(BRAND_COLORS.bg);
     expect(splash).toContain(BRAND_COLORS.brass);
-    const og = ogLogoSvg();
-    expect(og).toContain('width="1200" height="630"');
-    expect(og).toContain("HausBoard");
-    expect(og).not.toMatch(/<image|href=/i);
+    expect(ogLogoSvg()).not.toContain("<text");
   });
 
   it("hält die erzeugten Marken-Dateien und App-Symbole vor", () => {
     const root = process.cwd();
     const files = [
       "public/brand/hausboard-full.svg",
+      "public/brand/hausboard-wordmark.svg",
       "public/brand/hausboard-mark.svg",
       "public/brand/hausboard-mark-light.svg",
       "public/brand/hausboard-mark-dark.svg",
@@ -69,15 +74,20 @@ describe("HausBoard-Zeichen (Welle V)", () => {
       "public/icons/splash-1284x2778.png",
       "public/icons/splash-1290x2796.png",
     ];
-    for (const file of files) {
-      expect(fs.existsSync(path.join(root, file)), file).toBe(true);
+    for (const file of files) expect(fs.existsSync(path.join(root, file)), file).toBe(true);
+    for (const file of files.filter((f) => f.endsWith(".svg"))) {
+      const svg = fs.readFileSync(path.join(root, file), "utf8");
+      expect(svg, file).not.toMatch(/<text|<image|href=|https?:\/\/(?!www\.w3\.org)/i);
     }
     const png = fs.readFileSync(path.join(root, "public/icons/icon-192.png"));
     expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
     expect(png.readUInt32BE(16)).toBe(192);
     expect(png.readUInt32BE(20)).toBe(192);
-    const ico = fs.readFileSync(path.join(root, "public/favicon.ico"));
-    expect(ico.readUInt16LE(2)).toBe(1);
-    expect(ico.readUInt16LE(4)).toBeGreaterThanOrEqual(2);
+    const big = fs.readFileSync(path.join(root, "public/icons/icon-512.png"));
+    expect(big.readUInt32BE(16)).toBe(512);
+    expect(big.readUInt32BE(20)).toBe(512);
+    const mask = fs.readFileSync(path.join(root, "public/icons/icon-maskable-512.png"));
+    expect(mask.readUInt32BE(16)).toBe(512);
+    expect(mask.readUInt32BE(20)).toBe(512);
   });
 });

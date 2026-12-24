@@ -1,0 +1,553 @@
+{
+  "base": "http://127.0.0.1:3012",
+  "cases": {
+    "dev-marke-390": {
+      "key": "dev-marke-390",
+      "url": "/dev/marke",
+      "status": 200,
+      "brand": {
+        "marks": 14,
+        "words": 13,
+        "textElements": 0,
+        "lockups": 3
+      },
+      "screenshot": "marke-390",
+      "sizes": {
+        "16": {
+          "mark": {
+            "w": 16,
+            "h": 16
+          },
+          "word": {
+            "w": 57,
+            "h": 12
+          },
+          "wordPaths": 9,
+          "wordText": 0,
+          "strokePx": 1.05
+        },
+        "24": {
+          "mark": {
+            "w": 24,
+            "h": 24
+          },
+          "word": {
+            "w": 85.5,
+            "h": 18
+          },
+          "wordPaths": 9,
+          "wordText": 0,
+          "strokePx": 1.57
+        },
+        "32": {
+          "mark": {
+            "w": 32,
+            "h": 32
+          },
+          "word": {
+            "w": 114,
+            "h": 24
+          },
+          "wordPaths": 9,
+          "wordText": 0,
+          "strokePx": 2.1
+        },
+        "48": {
+          "mark": {
+            "w": 48,
+            "h": 48
+          },
+          "word": {
+            "w": 171,
+            "h": 36
+          },
+          "wordPaths": 9,
+          "wordText": 0,
+          "strokePx": 3.15
+        },
+        "96": {
+          "mark": {
+            "w": 96,
+            "h": 96
+          },
+          "word": {
+            "w": 342,
+            "h": 72
+          },
+          "wordPaths": 9,
+          "wordText": 0,
+          "strokePx": 6.3
+        }
+      }
+    },
+    "start-390": {
+      "key": "start-390",
+      "url": "/",
+      "status": 200,
+      "brand": {
+        "marks": 2,
+        "words": 2,
+        "textElements": 0,
+        "lockups": 2
+      },
+      "screenshot": "start-390",
+      "headBrand": {
+        "top": 14,
+        "left": 16,
+        "w": 113,
+        "h": 24
+      }
+    },
+    "mehr-390": {
+      "key": "mehr-390",
+      "url": "/mehr",
+      "status": 200,
+      "brand": {
+        "marks": 3,
+        "words": 3,
+        "textElements": 0,
+        "lockups": 1
+      },
+      "screenshot": "mehr-390"
+    },
+    "tv-buehne-1920": {
+      "key": "tv-buehne-1920",
+      "url": "/tv/buehne",
+      "status": 200,
+      "brand": {
+        "marks": 2,
+        "words": 2,
+        "textElements": 0,
+        "lockups": 0
+      },
+      "screenshot": "tv-buehne-1920",
+      "corner": {
+        "top": 88,
+        "right": 30,
+        "w": 158,
+        "h": 40,
+        "opacity": 0.78
+      }
+    },
+    "tv-koppeln-1920": {
+      "key": "tv-koppeln-1920",
+      "url": "/tv/koppeln",
+      "status": 200,
+      "brand": {
+        "marks": 2,
+        "words": 2,
+        "textElements": 0,
+        "lockups": 1
+      },
+      "screenshot": "tv-koppeln-1920"
+    },
+    "dev-marke-1920": {
+      "key": "dev-marke-1920",
+      "url": "/dev/marke",
+      "status": 200,
+      "brand": {
+        "marks": 14,
+        "words": 13,
+        "textElements": 0,
+        "lockups": 3
+      },
+      "screenshot": "marke-1920",
+      "size16Box": {
+        "w": 214,
+        "h": 159
+      }
+    },
+    "manifest": {
+      "key": "manifest",
+      "url": "/manifest.webmanifest",
+      "status": 200,
+      "bytes": 658,
+      "screenshot": null
+    },
+    "brand-mark-svg": {
+      "key": "brand-mark-svg",
+      "url": "/brand/hausboard-mark.svg",
+      "status": 200,
+      "bytes": 687,
+      "screenshot": null
+    },
+    "brand-wordmark-svg": {
+      "key": "brand-wordmark-svg",
+      "url": "/brand/hausboard-wordmark.svg",
+      "status": 200,
+      "bytes": 1623,
+      "screenshot": null
+    },
+    "brand-full-svg": {
+      "key": "brand-full-svg",
+      "url": "/brand/hausboard-full.svg",
+      "status": 200,
+      "bytes": 2297,
+      "screenshot": null
+    },
+    "icon-192-url": {
+      "key": "icon-192-url",
+      "url": "/icons/icon-192.png",
+      "status": 200,
+      "bytes": 3265,
+      "screenshot": null
+    },
+    "icon-512-url": {
+      "key": "icon-512-url",
+      "url": "/icons/icon-512.png",
+      "status": 200,
+      "bytes": 9163,
+      "screenshot": null
+    },
+    "icon-maskable-url": {
+      "key": "icon-maskable-url",
+      "url": "/icons/icon-maskable-512.png",
+      "status": 200,
+      "bytes": 5048,
+      "screenshot": null
+    },
+    "splash-url": {
+      "key": "splash-url",
+      "url": "/icons/splash-1170x2532.png",
+      "status": 200,
+      "bytes": 27740,
+      "screenshot": null
+    }
+  },
+  "assets": {
+    "png": {
+      "icon-192": {
+        "w": 192,
+        "h": 192
+      },
+      "icon-512": {
+        "w": 512,
+        "h": 512
+      },
+      "icon-maskable-512": {
+        "w": 512,
+        "h": 512
+      },
+      "splash-1170x2532": {
+        "w": 1170,
+        "h": 2532
+      },
+      "apple-touch-icon": {
+        "w": 180,
+        "h": 180
+      }
+    },
+    "manifest": {
+      "key": "manifest",
+      "url": "/manifest.webmanifest",
+      "status": 200,
+      "bytes": 658,
+      "kind": "json",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "purpose": "any"
+        },
+        {
+          "src": "/icons/icon-512.png",
+          "sizes": "512x512",
+          "purpose": "any"
+        },
+        {
+          "src": "/icons/icon-maskable-512.png",
+          "sizes": "512x512",
+          "purpose": "maskable"
+        }
+      ],
+      "has192": true,
+      "has512": true,
+      "hasMaskable": true
+    },
+    "brand-mark-svg": {
+      "key": "brand-mark-svg",
+      "url": "/brand/hausboard-mark.svg",
+      "status": 200,
+      "bytes": 687,
+      "kind": "svg"
+    },
+    "brand-wordmark-svg": {
+      "key": "brand-wordmark-svg",
+      "url": "/brand/hausboard-wordmark.svg",
+      "status": 200,
+      "bytes": 1623,
+      "kind": "svg"
+    },
+    "brand-full-svg": {
+      "key": "brand-full-svg",
+      "url": "/brand/hausboard-full.svg",
+      "status": 200,
+      "bytes": 2297,
+      "kind": "svg"
+    },
+    "icon-192-url": {
+      "key": "icon-192-url",
+      "url": "/icons/icon-192.png",
+      "status": 200,
+      "bytes": 3265,
+      "kind": "png",
+      "isPng": true,
+      "w": 192,
+      "h": 192
+    },
+    "icon-512-url": {
+      "key": "icon-512-url",
+      "url": "/icons/icon-512.png",
+      "status": 200,
+      "bytes": 9163,
+      "kind": "png",
+      "isPng": true,
+      "w": 512,
+      "h": 512
+    },
+    "icon-maskable-url": {
+      "key": "icon-maskable-url",
+      "url": "/icons/icon-maskable-512.png",
+      "status": 200,
+      "bytes": 5048,
+      "kind": "png",
+      "isPng": true,
+      "w": 512,
+      "h": 512
+    },
+    "splash-url": {
+      "key": "splash-url",
+      "url": "/icons/splash-1170x2532.png",
+      "status": 200,
+      "bytes": 27740,
+      "kind": "png",
+      "isPng": true,
+      "w": 1170,
+      "h": 2532
+    }
+  },
+  "svg": {
+    "public/brand/hausboard-mark.svg": {
+      "file": "public/brand/hausboard-mark.svg",
+      "bytes": 687,
+      "paths": 4,
+      "uniquePaths": 4,
+      "duplicates": 0,
+      "texts": 0,
+      "foreign": 0,
+      "image": 0,
+      "roundCaps": 4,
+      "stroke175": true,
+      "viewBox": "0 0 512 512"
+    },
+    "public/brand/hausboard-mark-light.svg": {
+      "file": "public/brand/hausboard-mark-light.svg",
+      "bytes": 687,
+      "paths": 4,
+      "uniquePaths": 4,
+      "duplicates": 0,
+      "texts": 0,
+      "foreign": 0,
+      "image": 0,
+      "roundCaps": 4,
+      "stroke175": true,
+      "viewBox": "0 0 512 512"
+    },
+    "public/brand/hausboard-mark-dark.svg": {
+      "file": "public/brand/hausboard-mark-dark.svg",
+      "bytes": 687,
+      "paths": 4,
+      "uniquePaths": 4,
+      "duplicates": 0,
+      "texts": 0,
+      "foreign": 0,
+      "image": 0,
+      "roundCaps": 4,
+      "stroke175": true,
+      "viewBox": "0 0 512 512"
+    },
+    "public/brand/hausboard-wordmark.svg": {
+      "file": "public/brand/hausboard-wordmark.svg",
+      "bytes": 1623,
+      "paths": 9,
+      "uniquePaths": 9,
+      "duplicates": 0,
+      "texts": 0,
+      "foreign": 0,
+      "image": 0,
+      "roundCaps": 9,
+      "stroke175": false,
+      "viewBox": "0 0 152 32"
+    },
+    "public/brand/hausboard-full.svg": {
+      "file": "public/brand/hausboard-full.svg",
+      "bytes": 2297,
+      "paths": 13,
+      "uniquePaths": 13,
+      "duplicates": 0,
+      "texts": 0,
+      "foreign": 0,
+      "image": 0,
+      "roundCaps": 13,
+      "stroke175": true,
+      "viewBox": "0 0 400 120"
+    },
+    "public/brand/hausboard-app-icon.svg": {
+      "file": "public/brand/hausboard-app-icon.svg",
+      "bytes": 784,
+      "paths": 4,
+      "uniquePaths": 4,
+      "duplicates": 0,
+      "texts": 0,
+      "foreign": 0,
+      "image": 0,
+      "roundCaps": 4,
+      "stroke175": true,
+      "viewBox": "0 0 512 512"
+    },
+    "public/brand/hausboard-app-icon-maskable.svg": {
+      "file": "public/brand/hausboard-app-icon-maskable.svg",
+      "bytes": 784,
+      "paths": 4,
+      "uniquePaths": 4,
+      "duplicates": 0,
+      "texts": 0,
+      "foreign": 0,
+      "image": 0,
+      "roundCaps": 4,
+      "stroke175": true,
+      "viewBox": "0 0 512 512"
+    }
+  },
+  "contrast": {
+    "messing-auf-dunkel": 8.04,
+    "licht-auf-dunkel": 16.95,
+    "dunkel-auf-papier": 16.95,
+    "gedaempft-auf-dunkel": 7.61
+  },
+  "failures": [],
+  "svgSummary": {
+    "files": 7,
+    "textElements": 0,
+    "foreignUrls": 0,
+    "imageElements": 0,
+    "duplicatePaths": 0,
+    "markPaths": 4,
+    "wordmarkPaths": 9,
+    "roundCaps": true,
+    "stroke175Mark": true
+  },
+  "markePage": {
+    "out": {
+      "16": {
+        "mark": {
+          "w": 16,
+          "h": 16
+        },
+        "word": {
+          "w": 57,
+          "h": 12
+        },
+        "wordPaths": 9,
+        "wordText": 0,
+        "strokePx": 1.05
+      },
+      "24": {
+        "mark": {
+          "w": 24,
+          "h": 24
+        },
+        "word": {
+          "w": 85.5,
+          "h": 18
+        },
+        "wordPaths": 9,
+        "wordText": 0,
+        "strokePx": 1.57
+      },
+      "32": {
+        "mark": {
+          "w": 32,
+          "h": 32
+        },
+        "word": {
+          "w": 114,
+          "h": 24
+        },
+        "wordPaths": 9,
+        "wordText": 0,
+        "strokePx": 2.1
+      },
+      "48": {
+        "mark": {
+          "w": 48,
+          "h": 48
+        },
+        "word": {
+          "w": 171,
+          "h": 36
+        },
+        "wordPaths": 9,
+        "wordText": 0,
+        "strokePx": 3.15
+      },
+      "96": {
+        "mark": {
+          "w": 96,
+          "h": 96
+        },
+        "word": {
+          "w": 342,
+          "h": 72
+        },
+        "wordPaths": 9,
+        "wordText": 0,
+        "strokePx": 6.3
+      }
+    },
+    "variants": [
+      "hell-auf-dunkel",
+      "dunkel-auf-hell",
+      "einfarbig",
+      "klein",
+      "tv-ecke"
+    ],
+    "clearance": "0.5",
+    "kleinWord": {
+      "w": 76,
+      "h": 16,
+      "paths": 9,
+      "text": 0,
+      "strokePx": 1.4
+    },
+    "hasDo": true,
+    "hasDont": true
+  },
+  "markeDom": {
+    "markSvgs": 12,
+    "wordSvgs": 11,
+    "svgWithText": 0,
+    "duplicatePathSvgs": 0
+  },
+  "summary": {
+    "faelle": 14,
+    "seiten": 6,
+    "svgDateien": 7,
+    "svgText": 0,
+    "svgFremd": 0,
+    "svgDoppelt": 0,
+    "bildmarkePfade": 4,
+    "wortmarkePfade": 9,
+    "icon192": true,
+    "icon512": true,
+    "maskable512": true,
+    "wortmarke16Px": "76x16 px, Strich 1.4 px",
+    "kontrast": {
+      "messing-auf-dunkel": 8.04,
+      "licht-auf-dunkel": 16.95,
+      "dunkel-auf-papier": 16.95,
+      "gedaempft-auf-dunkel": 7.61
+    },
+    "fehler": 0
+  }
+}

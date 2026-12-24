@@ -2578,3 +2578,43 @@ body.r-kkp .bottomnav__item span {
     line-height: 1.12;
   }
 }
+
+/* Runde 44: 1280×720 mit vier Zutaten – Checkliste bleibt im Bild, Ziele 56 px. */
+@media (max-width: 1500px), (max-height: 800px) {
+  .kk-result--tv {
+    gap: 4px 24px;
+    padding: 4px 22px;
+  }
+
+  .kk-result--tv .kk-result__head {
+    gap: 0;
+  }
+
+  .kk-result--tv .kk-check,
+  .kk-result--tv .kk-missing {
+    gap: 3px;
+  }
+
+  .kk-result--tv .kk-check__head {
+    gap: 0;
+  }
+
+  .kk-result--tv .kk-check__list {
+    gap: 2px;
+  }
+
+  .kk-result--tv .kk-check__item {
+    min-height: 56px;
+    padding: 2px 10px;
+  }
+
+  .kk-result--tv .kk-check h3,
+  .kk-result--tv .kk-missing h3 {
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  .kk-result--tv .kk-check__head p {
+    display: none;
+  }
+}

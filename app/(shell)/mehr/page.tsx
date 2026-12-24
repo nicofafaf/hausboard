@@ -1,6 +1,7 @@
 import Link from "next/link";
 import DetailPage from "@/components/shell/DetailPage";
 import InstallHint from "@/components/ui/InstallHint";
+import { BrandLockup } from "@/components/brand";
 import { Icon, Karte, SekundaerKnopf } from "@/components/ui/hb";
 import { requireHouseholdPage } from "@/lib/auth";
 import { logoutAction } from "@/lib/authActions";
@@ -67,6 +68,10 @@ export default async function MehrPage() {
             </form>
           </Karte>
         </div>
+        <footer className="mehr__footer" aria-label="Marke">
+          <BrandLockup markSize={30} wordHeight={21} wordVariant="light" />
+          <p className="mehr__footertext">HausBoard · Ein ruhiger Ort für euer Zuhause.</p>
+        </footer>
       </div>
     </DetailPage>
   );

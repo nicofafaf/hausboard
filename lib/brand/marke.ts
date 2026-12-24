@@ -1,9 +1,10 @@
 /**
- * HausBoard-Zeichen, von Hand gezeichnet (Runde 27, Welle V).
+ * HausBoard-Marke, Runde 44.
  *
- * Ein Ring aus Messing = Taler und Zuhause-Rahmen. Darin ein Haus mit Dach,
- * Wänden und einem klaren H – für HausBoard. Keine Fremdquelle, kein Bild.
- * Alle Varianten entstehen aus denselben wenigen Linien.
+ * Bildmarke: Haus + Board aus vier Linien im 24er-Raster, Strich 1,75,
+ * runde Enden – dieselbe Sprache wie die 60 Symbole aus Runde 42.
+ * Wortmarke: "HausBoard" als reine SVG-Pfade, kein <text>, keine Schriftdatei.
+ * Alle Varianten, Icons und Startbilder entstehen aus diesen Linien.
  */
 export const BRAND_COLORS = {
   bg: "#0b0d10",
@@ -15,32 +16,71 @@ export const BRAND_COLORS = {
 
 export type BrandColorName = keyof typeof BRAND_COLORS | "current";
 
-export const BRAND_MARK_VIEWBOX = "0 0 512 512";
+export const BRAND_MARK_VIEWBOX = "0 0 24 24";
+export const BRAND_MARK_STROKE = 1.75;
 
-/** Strichstärken des Zeichens im 512er Raster. */
-export const BRAND_MARK_STROKES = {
-  ring: 34,
-  roof: 40,
-  house: 40,
-  h: 32,
-} as const;
+/** Mindestabstand rings um die Bildmarke: halbe Markenhöhe. */
+export const BRAND_MIN_CLEARANCE = 0.5;
+/** Fester Abstand zwischen Bild- und Wortmarke: halbe Bildmarkenhöhe. */
+export const BRAND_LOCKUP_GAP = 0.5;
 
-/** Die Linien des Zeichens: Dach, Haus, H. Der Ring ist ein Kreis. */
+/** Dach, Haus-/Board-Rahmen, zwei Board-Zeilen. */
 export const BRAND_MARK_PATHS = [
-  "M112 252 L256 128 L400 252",
-  "M158 236 V384 H354 V236",
-  "M224 384 V300 M288 384 V300 M224 342 H288",
+  "M3.5 11.5 L12 4 L20.5 11.5",
+  "M6 10.5 V20 H18 V10.5",
+  "M9 14.25 H15",
+  "M9 17.25 H15",
 ] as const;
 
-export const BRAND_FONT_STACK =
-  "'Inter Tight', 'Inter', 'Helvetica Neue', 'DejaVu Sans', Arial, sans-serif";
+export const BRAND_MARK_STROKES = {
+  width: BRAND_MARK_STROKE,
+} as const;
+
+/** Wortmarke "HausBoard" als Pfade im 152x32-Raster (Grundlinie 25, x-Höhe 13, Versal 7,5). */
+export const WORDMARK_VIEWBOX = "0 0 152 32";
+export const WORDMARK_STROKE = 2.8;
+export const WORDMARK_PATHS = [
+  "M2.5 7.5 V25 M14 7.5 V25 M2.5 16 H14",
+  "M24.5 13 A6 6 0 1 1 24.5 25 A6 6 0 1 1 24.5 13 Z M30.5 13 V25",
+  "M36 13 V19.5 A5.5 5.5 0 0 0 47 19.5 M47 13 V25",
+  "M61.5 15.5 C60.5 12.8 52.5 12.5 52.5 16.8 C52.5 20.4 61.8 17.6 61.8 21.5 C61.8 25.8 54 25.6 52 22.6",
+  "M68 7.5 V25 M68 7.5 H76 A4.3 4.3 0 0 1 76 16 H68 M68 16 H77 A4.5 4.5 0 0 1 77 25 H68",
+  "M91 13 A6 6 0 1 1 91 25 A6 6 0 1 1 91 13 Z",
+  "M108.5 13 A6 6 0 1 1 108.5 25 A6 6 0 1 1 108.5 13 Z M114.5 13 V25",
+  "M120.5 13 V25 M120.5 18 A5.5 5.5 0 0 1 128.5 13",
+  "M138 13 A6 6 0 1 1 138 25 A6 6 0 1 1 138 13 Z M144 7.5 V25",
+] as const;
+
+export const BRAND_FONT_NAMES = ["Inter Tight", "Inter", "Helvetica Neue", "DejaVu Sans", "Arial"] as const;
 
 export function brandColor(name: BrandColorName, defaultColor: string = BRAND_COLORS.brass): string {
   if (name === "current") return "currentColor";
   return BRAND_COLORS[name] ?? defaultColor;
 }
 
-/** Das nackte Zeichen als SVG-Quelltext (für Dateien, Icons und Prüfungen). */
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function markLines(color: string): string {
+  return BRAND_MARK_PATHS.map(
+    (d) =>
+      `<path d="${d}" fill="none" stroke="${color}" stroke-width="${BRAND_MARK_STROKE}" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ).join("");
+}
+
+function wordmarkLines(color: string): string {
+  return WORDMARK_PATHS.map(
+    (d) =>
+      `<path d="${d}" fill="none" stroke="${color}" stroke-width="${WORDMARK_STROKE}" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ).join("");
+}
+
+/** Bildmarke als SVG-Quelltext. */
 export function markSvg({
   color = BRAND_COLORS.brass,
   size = 512,
@@ -57,66 +97,78 @@ export function markSvg({
   title?: string;
 } = {}): string {
   const inner = Math.max(0, size - padding * 2);
-  const scale = inner / 512;
+  const scale = inner / 24;
   const bg = background
     ? `<rect width="${size}" height="${size}" rx="${round}" fill="${background}"/>`
     : "";
-  const a11y = title
-    ? `<title>${escapeXml(title)}</title>`
-    : "";
-  const ring = `<circle cx="256" cy="256" r="190" fill="none" stroke="${color}" stroke-width="${BRAND_MARK_STROKES.ring}"/>`;
-  const lines = [
-    `<path d="M112 252 L256 128 L400 252" fill="none" stroke="${color}" stroke-width="${BRAND_MARK_STROKES.roof}" stroke-linecap="round" stroke-linejoin="round"/>`,
-    `<path d="M158 236 V384 H354 V236" fill="none" stroke="${color}" stroke-width="${BRAND_MARK_STROKES.house}" stroke-linecap="round" stroke-linejoin="round"/>`,
-    `<path d="M224 384 V300 M288 384 V300 M224 342 H288" fill="none" stroke="${color}" stroke-width="${BRAND_MARK_STROKES.h}" stroke-linecap="round"/>`,
-  ].join("");
+  const a11y = title ? `role="img" aria-label="${escapeXml(title)}"` : 'aria-hidden="true"';
+  const titleTag = title ? `<title>${escapeXml(title)}</title>` : "";
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="none" role="img"${title ? ` aria-label="${escapeXml(title)}"` : ""}>`,
-    a11y,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="none" ${a11y}>`,
+    titleTag,
     bg,
-    `<g transform="translate(${padding} ${padding}) scale(${scale})">${ring}${lines}</g>`,
+    `<g transform="translate(${padding} ${padding}) scale(${scale})">${markLines(color)}</g>`,
     `</svg>`,
   ].join("");
 }
 
-function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+/** Wortmarke als reine Pfade, ohne Text-Element. */
+export function wordmarkSvg({
+  color = BRAND_COLORS.light,
+  height = 32,
+  title,
+}: {
+  color?: string;
+  height?: number;
+  title?: string;
+} = {}): string {
+  const width = (height * 152) / 32;
+  const a11y = title ? `role="img" aria-label="${escapeXml(title)}"` : 'aria-hidden="true"';
+  const titleTag = title ? `<title>${escapeXml(title)}</title>` : "";
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${WORDMARK_VIEWBOX}" fill="none" ${a11y}>`,
+    titleTag,
+    wordmarkLines(color),
+    `</svg>`,
+  ].join("");
 }
 
-/** Vollmarke: Zeichen links, Wortmarke rechts, auf transparentem Grund. */
+/** Vollständige Marke: Bildmarke links, Wortmarke rechts, fester Abstand. */
 export function fullLogoSvg({
   markColor = BRAND_COLORS.brass,
   wordColor = BRAND_COLORS.light,
   background,
+  width = 400,
+  height = 120,
 }: {
   markColor?: string;
   wordColor?: string;
   background?: string;
+  width?: number;
+  height?: number;
 } = {}): string {
+  const pad = height * 0.13;
+  const mark = height - pad * 2;
+  const gap = mark * BRAND_LOCKUP_GAP;
+  const wordH = height * 0.44;
+  const wordW = (wordH * 152) / 32;
+  const total = mark + gap + wordW;
+  const x = Math.max(0, (width - total) / 2);
+  const y = (height - wordH) / 2;
   const bg = background
-    ? `<rect width="900" height="240" rx="40" fill="${background}"/>`
+    ? `<rect width="${width}" height="${height}" rx="${Math.round(height * 0.16)}" fill="${background}"/>`
     : "";
-  const mark = `<g transform="translate(28 28) scale(${184 / 512})">
-    <circle cx="256" cy="256" r="190" fill="none" stroke="${markColor}" stroke-width="${BRAND_MARK_STROKES.ring}"/>
-    <path d="M112 252 L256 128 L400 252" fill="none" stroke="${markColor}" stroke-width="${BRAND_MARK_STROKES.roof}" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M158 236 V384 H354 V236" fill="none" stroke="${markColor}" stroke-width="${BRAND_MARK_STROKES.house}" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M224 384 V300 M288 384 V300 M224 342 H288" fill="none" stroke="${markColor}" stroke-width="${BRAND_MARK_STROKES.h}" stroke-linecap="round"/>
-  </g>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" fill="none" role="img" aria-label="HausBoard">
-  <title>HausBoard</title>
-  ${bg}
-  ${mark}
-  <text x="236" y="144" font-family="${BRAND_FONT_STACK}" font-size="84" font-weight="700" letter-spacing="-1" fill="${wordColor}">HausBoard</text>
-  <line x1="240" y1="170" x2="830" y2="170" stroke="${markColor}" stroke-opacity="0.55" stroke-width="3"/>
-  <text x="242" y="202" font-family="${BRAND_FONT_STACK}" font-size="22" font-weight="600" letter-spacing="3" fill="${BRAND_COLORS.muted}">HAUS · AUFGABEN · TALER</text>
-</svg>`;
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none" role="img" aria-label="HausBoard">`,
+    `<title>HausBoard</title>`,
+    bg,
+    `<g transform="translate(${x} ${pad}) scale(${mark / 24})">${markLines(markColor)}</g>`,
+    `<g transform="translate(${x + mark + gap} ${y}) scale(${wordH / 32})">${wordmarkLines(wordColor)}</g>`,
+    `</svg>`,
+  ].join("");
 }
 
-/** App-Symbol: dunkle Fläche mit Messingzeichen, randlos für maskierbare Icons. */
+/** App-Symbol: dunkle Fläche, Messingzeichen, randlos für maskierbare Icons. */
 export function appIconSvg({
   maskable = false,
   size = 512,
@@ -124,8 +176,8 @@ export function appIconSvg({
   maskable?: boolean;
   size?: number;
 } = {}): string {
-  const padding = maskable ? 108 : 46;
-  const round = maskable ? 0 : 112;
+  const padding = Math.round(size * (maskable ? 0.22 : 0.17));
+  const round = maskable ? 0 : Math.round(size * 0.22);
   return markSvg({
     size,
     color: BRAND_COLORS.brass,
@@ -136,7 +188,7 @@ export function appIconSvg({
   });
 }
 
-/** Ruhiges Startbild: Messingzeichen auf dunklem Grund, viel Luft. */
+/** Ruhiges Startbild: Messingzeichen und Wortmarke auf dunklem Grund. */
 export function splashSvg({
   width,
   height,
@@ -146,33 +198,24 @@ export function splashSvg({
   height: number;
   markSize: number;
 }): string {
+  const wordH = Math.round(markSize * 0.22);
+  const wordW = (wordH * 152) / 32;
+  const gap = Math.round(markSize * 0.16);
+  const markY = Math.round((height - markSize - gap - wordH) / 2);
   const x = Math.round((width - markSize) / 2);
-  const y = Math.round((height - markSize) / 2);
+  const wx = Math.round((width - wordW) / 2);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <rect width="${width}" height="${height}" fill="${BRAND_COLORS.bg}"/>
-  <circle cx="${width / 2}" cy="${height / 2}" r="${Math.round(markSize * 0.82)}" fill="${BRAND_COLORS.brass}" fill-opacity="0.06"/>
-  <g transform="translate(${x} ${y}) scale(${markSize / 512})">
-    <circle cx="256" cy="256" r="190" fill="none" stroke="${BRAND_COLORS.brass}" stroke-width="${BRAND_MARK_STROKES.ring}"/>
-    <path d="M112 252 L256 128 L400 252" fill="none" stroke="${BRAND_COLORS.brass}" stroke-width="${BRAND_MARK_STROKES.roof}" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M158 236 V384 H354 V236" fill="none" stroke="${BRAND_COLORS.brass}" stroke-width="${BRAND_MARK_STROKES.house}" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M224 384 V300 M288 384 V300 M224 342 H288" fill="none" stroke="${BRAND_COLORS.brass}" stroke-width="${BRAND_MARK_STROKES.h}" stroke-linecap="round"/>
-  </g>
+  <g transform="translate(${x} ${markY}) scale(${markSize / 24})">${markLines(BRAND_COLORS.brass)}</g>
+  <g transform="translate(${wx} ${markY + markSize + gap}) scale(${wordH / 32})">${wordmarkLines(BRAND_COLORS.light)}</g>
 </svg>`;
 }
 
-/** Open-Graph-Vorschaubild 1200×630 im HausBoard-Look. */
+/** Open-Graph-Bild: Vollmarke mittig, nur Pfade. */
 export function ogLogoSvg(): string {
-  const mark = markSvg({ size: 280, color: BRAND_COLORS.brass });
-  const inner = mark.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
   <rect width="1200" height="630" fill="${BRAND_COLORS.bg}"/>
-  <circle cx="330" cy="315" r="245" fill="${BRAND_COLORS.brass}" fill-opacity="0.07"/>
-  <circle cx="330" cy="315" r="245" fill="none" stroke="${BRAND_COLORS.brass}" stroke-opacity="0.35" stroke-width="2"/>
-  <g transform="translate(190 175)">${inner}</g>
-  <text x="540" y="282" font-family="${BRAND_FONT_STACK}" font-size="92" font-weight="700" letter-spacing="-2" fill="${BRAND_COLORS.light}">HausBoard</text>
-  <line x1="544" y1="318" x2="1110" y2="318" stroke="${BRAND_COLORS.brass}" stroke-opacity="0.6" stroke-width="4"/>
-  <text x="546" y="380" font-family="${BRAND_FONT_STACK}" font-size="30" font-weight="500" fill="${BRAND_COLORS.muted}">Aufgaben, Taler und Woche</text>
-  <text x="546" y="424" font-family="${BRAND_FONT_STACK}" font-size="30" font-weight="500" fill="${BRAND_COLORS.muted}">ruhig an einem Ort.</text>
-  <text x="546" y="520" font-family="${BRAND_FONT_STACK}" font-size="22" font-weight="600" letter-spacing="4" fill="${BRAND_COLORS.brass}">FÜR EUER ZUHAUSE</text>
+  <g transform="translate(262 222) scale(7.75)">${markLines(BRAND_COLORS.brass)}</g>
+  <g transform="translate(500 258) scale(3.56)">${wordmarkLines(BRAND_COLORS.light)}</g>
 </svg>`;
 }
