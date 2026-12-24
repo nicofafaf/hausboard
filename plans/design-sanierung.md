@@ -408,3 +408,23 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 | `tsc` / `build` / `npm test` | 0 / 0 / 257 Dateien, 1760 Tests grün | – |
 
 **Offen:** Prüfung am echten Sony und echten Handy (kein Gerät/SSH); `/tv/spiele` fehlt weiterhin als Route; Altfarben in nicht zu Welle 6 gehörenden Bestandsdateien (z. B. `shell.css`, `packs.css`, `wo-liegt-was.css`) bleiben für eine spätere Runde.
+
+
+## Runde 37 – Welle 7: Sprache, Barrierefreiheit, Tempo
+
+**Sprache:** 70 sichtbare Texte in 33 Dateien vereinheitlicht (deutsch, Du-Form, kurz, ein Satz mit Vorfall und nächstem Schritt). System- und Fülltexte wie „Bitte alle fünf Ziffern eintippen“, „Nochmal?“ und „Bitte noch einmal“ sind ersetzt, ebenso „ehrlich 0“ und „Einen Moment …“; leere Zustände nennen jetzt eine klare Aktion (z. B. „Trage die erste oben ein.“, „Starte eine am Handy.“). Doppelte Hinweise sind auf den vier sichtbaren Flächen entfernt (0), u. a. das doppelte „Spiele“ auf `/spiele/beitreten` und die zwei Kopplungshinweise auf `/fernbedienung`. Betroffene Erwartungen in `lib/tv/pairing.test.ts`, `lib/login/messages.test.ts` und `lib/onboarding/profile.test.ts` sind mitgezogen.
+
+**Barrierefreiheit:** Punkte auf dem Start werden über eine visuell verborgene `role="status"`/`aria-live="polite"`-Zeile angesagt; TV-Status (`.tvr__status`) und Kopplung (`.tvr__statechip`) haben `aria-live="polite"`. `EscapeBack` führt auf Detailseiten und im FamilieParty-Menü per Escape zurück (z. B. `/familieparty/brett` → `/bereich/spiele`); `/fernbedienung` führt am Handy per Escape zurück auf `/`, am TV weiter eine Ebene hoch. Tastatur-Durchlauf auf 7 Flächen grün: alle Bedienelemente und Symbole benannt, Fokus sichtbar, Reihenfolge und Escape stimmen. Kontrast aus berechneten CSS-Farben inklusive Verläufen: 0 Verstöße auf 9 Flächen, kleinste Textquote 5,34:1 (`tvr__label`), kleinste große Schrift 5,35:1 (`hb-number__label`); Grenzen 4,5:1 bzw. 3:1. Für die kleinen Erklärungstexte in `.fp-mode`/`.fp-duration`/`.fp-player`/`.fp-switch` auf `/familieparty` wurde `--h5-muted` durch die vorhandene helle Palettenfarbe `--h5-light` ersetzt (vorher 3,39:1 auf dem hellsten Verlaufspunkt).
+
+**Tempo:** Drei Bremsen genannt und behoben, ohne Umbau: (1) Das 3D-Haus lud mit seinen Chunks (171.824 B + 52.054 B) schon beim ersten Rendern; `StartHouse` lädt `Haus3dStage` jetzt erst nach `load` + `requestIdleCallback`, zuerst stehen Figuren, Punkte, SVG-Rückfall und die zwei Textzeilen. (2) `loadStartData` lud Snapshot, Müll, Bestätigungen, Wochenpack und Einkauf nacheinander; jetzt `Promise.all`. `/fernbedienung` las `readGuestControl` doppelt; `readRemotePoll` bekommt den Wert durchgereicht. (3) Beide Root-Schriften wurden vorgeladen; `Inter_Tight` hat jetzt `preload: false` (Inter bleibt vorgeladen).
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-37-check.mjs` | **0 Fehler**: 70 Texte / 33 Dateien, 0 doppelte Hinweise, Tastatur 7/7 grün, Kontrast 0 Verstöße (min 5,34 / 5,35), Start: 2 Zeilen bei DOMContentLoaded, kein Canvas, Canvas nach Idle, späte JS-Chunks 221 KB nach Load | `screenshots/runde-37/messung.json` |
+| Ladezeiten (Median aus 3 Läufen, 390×844) | Start: TTFB 12→8 ms, FCP 152→68, DCL 89→43, LCP 208→116, Load 176→100; `/fernbedienung`: TTFB 15→7, FCP 124→60, DCL 100→35, LCP 124→60, Load 152→99 | `screenshots/runde-37/messung.json` |
+| Screenshots | `vorher-*` und `nachher-*`: Start, `/fernbedienung`, `/familieparty/brett` (390×844), `/tv` (1920×1080) | `screenshots/runde-37/` |
+| `scripts/runde-32/33/34/35/36-check.mjs` | 16/16 · 43/43 · 41/41 · 6/6 · 6/6 bestanden | `tmp/r32-check.log` … `tmp/r36-check.log` |
+| `scripts/design-pq-check.mjs`, `scripts/tv-welle-i-check.mjs` | bestanden (TV 19/19) · 42/42 | `tmp/design-pq-check.log`, `tmp/tvi-check.log` |
+| `npx tsc --noEmit` / `npm run build` / `npm test` | 0 Fehler / Exit 0 / 257 Dateien, 1760 Tests grün | `tmp/test-r37.log` |
+
+**Offen:** Prüfung am echten Sony und echten Handy (kein Gerät/SSH); Kontrast misst berechnete CSS-Farben inkl. Verläufen, nicht die Pixel des 3D-Canvas; weitere Servermeldungen in API-Routen und Nebenseiten außerhalb der geprüften Flächen sind noch nicht auf dieselbe Sprachregel gezogen; `/tv/spiele` bleibt 404; die 3D-Chunks (~221 KB) laden weiterhin nach dem ersten Bild, und die Root-Bundles (JS ~377 KB, CSS ~81 KB) blieben ohne Strukturumbau unverändert.

@@ -55,14 +55,14 @@ export default function WochenzugPhone({
         | { view?: ZugView; error?: string }
         | null;
       if (!res.ok || !data?.view) {
-        setError(data?.error ?? "Das hat nicht geklappt. Bitte noch einmal.");
+        setError(data?.error ?? "Das hat nicht geklappt. Versuche es erneut.");
         return;
       }
       setView(data.view);
       setConfirming(null);
       router.refresh();
     } catch {
-      setError("Keine Verbindung. Bitte gleich noch einmal.");
+      setError("Keine Verbindung. Versuche es gleich erneut.");
     } finally {
       setBusy(false);
     }

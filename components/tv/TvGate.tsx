@@ -292,7 +292,7 @@ export default function TvGate() {
 
             {gate === "loading" ? (
               <div className="tvstart__plate">
-                <p className="tvstart__wait">Code wird geladen …</p>
+                <p className="tvstart__wait">Code wird geladen</p>
               </div>
             ) : null}
 
@@ -324,10 +324,10 @@ export default function TvGate() {
               <div className="tvstart__plate tvstart__plate--error" role="alert">
                 <p className="tvstart__doneTitle">Keine Verbindung.</p>
                 <p className="tvstart__hint">
-                  Der Fernseher erreicht den Server gerade nicht. Prüfe das Netz und versuche es nochmal.
+                  Der Fernseher erreicht den Server nicht. Prüfe das Netz und versuche es erneut.
                 </p>
                 <button type="button" className="tvstart__btn" onClick={() => setAttempt((n) => n + 1)}>
-                  Nochmal
+                  Erneut versuchen
                 </button>
               </div>
             ) : null}
@@ -336,10 +336,10 @@ export default function TvGate() {
               <div className="tvstart__plate tvstart__plate--error" role="alert">
                 <p className="tvstart__doneTitle">Kein Code verfügbar.</p>
                 <p className="tvstart__hint">
-                  Der Fernseher konnte gerade keinen Code erzeugen. Versuche es nochmal.
+                  Der Fernseher konnte keinen Code erzeugen. Versuche es erneut.
                 </p>
                 <button type="button" className="tvstart__btn" onClick={() => setAttempt((n) => n + 1)}>
-                  Nochmal
+                  Erneut versuchen
                 </button>
               </div>
             ) : null}

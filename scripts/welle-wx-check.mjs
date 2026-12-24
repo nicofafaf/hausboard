@@ -253,7 +253,7 @@ async function main() {
     const wrongLoginText = (await loginPage.locator(".login__message.is-warn").innerText()).trim();
     check(
       "Anmeldung: falscher Code erscheint warm, nicht als Systemtext",
-      wrongLoginText === "Der Code passt nicht. Nochmal?",
+      wrongLoginText === "Der Code passt nicht. Tippe ihn neu ein.",
       wrongLoginText,
     );
     await shot(loginPage, SHOTS_W, "03-anmeldung-falscher-code.png");
@@ -437,8 +437,8 @@ async function main() {
       .waitFor({ timeout: 8000 });
     const wrongPairText = (await phonePage.locator(".tvr__paircard .tvr__warn").first().innerText()).trim();
     check(
-      "Kopplung: falscher Code erscheint warm („Der Code passt nicht. Nochmal?“)",
-      wrongPairText === "Der Code passt nicht. Nochmal?",
+      "Kopplung: falscher Code erscheint warm („Der Code passt nicht. Tippe ihn neu ein.“)",
+      wrongPairText === "Der Code passt nicht. Tippe ihn neu ein.",
       wrongPairText,
     );
     await shot(phonePage, SHOTS_W, "13-handy-koppeln-falsch.png");

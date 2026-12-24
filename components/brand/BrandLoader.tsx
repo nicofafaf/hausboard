@@ -24,7 +24,7 @@ export function BrandLoader({
       <BrandMark size={tv ? 184 : 104} variant="brass" className="brand-loader__mark" />
       <span className="brand-loader__word">HausBoard</span>
       <span className="brand-loader__line" aria-hidden="true" />
-      <span className="brand-loader__label">{label ?? (tv ? "Bild wird geladen …" : "Einen Moment …")}</span>
+      <span className="brand-loader__label">{label ?? (tv ? "Bild wird geladen" : "Wird geladen")}</span>
     </div>
   );
 }

@@ -17,7 +17,7 @@ describe("Erster Start: Profil in drei Schritten", () => {
   });
 
   it("prüft den Namen in warmer Sprache", () => {
-    expect(validateProfileName("  ")).toEqual({ ok: false, error: "Bitte gib deinen Namen ein." });
+    expect(validateProfileName("  ")).toEqual({ ok: false, error: "Der Name fehlt. Gib einen Namen ein." });
     expect(validateProfileName("A")).toEqual({
       ok: false,
       error: "Der Name braucht mindestens zwei Zeichen.",

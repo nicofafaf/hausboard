@@ -75,7 +75,7 @@ export default function MemoryGame() {
         setMatched((current) => [...current, first.pair]);
         setMessage(`Paar: ${first.label}`);
       } else {
-        setMessage("Kein Paar – noch einmal.");
+        setMessage("Kein Paar. Wähle zwei neue Karten.");
       }
       setFlipped([]);
       setMoves((value) => value + 1);
@@ -109,7 +109,7 @@ export default function MemoryGame() {
       {done ? (
         <Erfolg
           title="Alle Paare gefunden."
-          text={`In ${moves} Zügen. Keine Punkte, kein Eintrag im Verlauf.`}
+          text={`In ${moves} Zügen gelöst.`}
           symbol="trophy"
           action={
             <SekundaerKnopf type="button" onClick={reset}>
@@ -120,7 +120,7 @@ export default function MemoryGame() {
       ) : null}
 
       {deck === null ? (
-        <Laden label="Karten werden gemischt …" />
+        <Laden label="Karten werden gemischt" />
       ) : (
         <div className={done ? "memory__grid memory__grid--done" : "memory__grid"}>
           {deck.map((card) => {
@@ -148,7 +148,7 @@ export default function MemoryGame() {
       )}
 
       <p className="memory__hint">
-        Memory für zwischendurch: keine Punkte, kein Eintrag im Verlauf, nichts wird gespeichert.
+        Wähle zwei Karten und finde Paare. Es gibt keine Punkte und keinen Eintrag im Verlauf.
       </p>
     </section>
   );

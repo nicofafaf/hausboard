@@ -198,7 +198,7 @@ export default function PushToggle({ publicKey }: { publicKey: string | null }) 
           </span>
           <span className="push__switchlabel">Benachrichtigungen</span>
           <span className="push__switchstate">
-            {busy ? "Einen Moment …" : state === "on" ? "An" : "Aus"}
+            {busy ? "Wird geprüft" : state === "on" ? "An" : "Aus"}
           </span>
         </button>
       ) : null}

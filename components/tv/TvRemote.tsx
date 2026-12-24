@@ -238,6 +238,19 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   // TV-Fernbedienung: Pfeiltasten wandern räumlich durch alle Ziele,
   // Escape/Backspace führt eine Ebene hoch (zurück zum Start).
   useEffect(() => {
+    if (isTv) return;
+    const onBack = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('[role="application"]')) return;
+      event.preventDefault();
+      router.push("/");
+    };
+    window.addEventListener("keydown", onBack);
+    return () => window.removeEventListener("keydown", onBack);
+  }, [isTv, router]);
+
+  useEffect(() => {
     if (!isTv) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;
@@ -336,7 +349,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         | { view?: ZugView; error?: string }
         | null;
       if (!res.ok || !data?.view) {
-        setZugError(data?.error ?? "Das hat nicht geklappt. Bitte noch einmal.");
+        setZugError(data?.error ?? "Das hat nicht geklappt. Versuche es erneut.");
         return;
       }
       setZug(data.view);
@@ -367,7 +380,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
           error?: string;
         } | null;
         if (!res.ok || !data?.state) {
-          setCommandError(data?.error ?? "Das hat nicht geklappt. Bitte noch einmal.");
+          setCommandError(data?.error ?? "Das hat nicht geklappt. Versuche es erneut.");
           return;
         }
         setCommandError(null);
@@ -682,8 +695,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
               Gäste gesperrt
             </h2>
             <p className="tvr__text">
-              Gäste dürfen den TV gerade nicht steuern. Ein Bewohner kann die Steuerung für Gäste in
-              dieser Fernbedienung erlauben.
+              Der TV ist für Gäste gesperrt. Ein Bewohner kann die Steuerung freigeben.
             </p>
             {connection === "lost" ? (
               <p className="tvr__warn" role="alert">

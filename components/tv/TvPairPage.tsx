@@ -180,16 +180,16 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
 
         {state === "loading" ? (
           <div className="tvk__pairstate">
-            <Laden label="Code wird geladen …" />
+            <Laden label="Code wird geladen" />
           </div>
         ) : state === "offline" ? (
           <div className="tvk__pairstate">
             <Fehler
               title="Keine Verbindung."
-              text="Der Fernseher erreicht den Server gerade nicht. Prüfe das Netz des Fernsehers und versuche es noch einmal."
+              text="Der Fernseher erreicht den Server nicht. Prüfe das Netz des Fernsehers und versuche es erneut."
               action={
                 <PrimaerKnopf type="button" onClick={() => retryRef.current()}>
-                  Nochmal
+                  Erneut versuchen
                 </PrimaerKnopf>
               }
             />
@@ -198,10 +198,10 @@ export default function TvPairPage({ tvMode }: { tvMode: boolean }) {
           <div className="tvk__pairstate">
             <Fehler
               title="Kein Code verfügbar."
-              text="Der Fernseher konnte gerade keinen Code erzeugen. Versuche es noch einmal."
+              text="Der Fernseher konnte keinen Code erzeugen. Versuche es erneut."
               action={
                 <PrimaerKnopf type="button" onClick={() => retryRef.current()}>
-                  Nochmal
+                  Erneut versuchen
                 </PrimaerKnopf>
               }
             />

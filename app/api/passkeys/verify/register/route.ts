@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     },
   });
   if (!challenge) {
-    return NextResponse.json({ error: "Die Anfrage ist abgelaufen. Bitte neu starten." }, { status: 400 });
+    return NextResponse.json({ error: "Die Anfrage ist abgelaufen. Starte sie neu." }, { status: 400 });
   }
   const used = await prisma.webAuthnChallenge.updateMany({
     where: { id: challenge.id, usedAt: null },

@@ -240,7 +240,7 @@ export default function KistenStaffelPhone({
         setError(
           drawError instanceof Error
             ? drawError.message
-            : "Der Zug wurde nicht gespeichert. Bitte noch einmal.",
+            : "Der Zug wurde nicht gespeichert. Versuche es erneut.",
         );
         setDraw(null);
         setPhase("choose");

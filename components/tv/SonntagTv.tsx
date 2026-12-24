@@ -200,7 +200,7 @@ export default function SonntagTv({
               Gespart: {formatEuro(previous.savedCents)} von mindestens {formatEuro(previous.goalCents)}.
               {previous.hasEntries
                 ? ""
-                : " Noch keine Ausgabe eingetragen – die Zahlen bleiben ehrlich 0."}
+                : " Noch keine Ausgabe eingetragen. Trage sie am Handy ein."}
             </p>
           </Karte>
         ) : null}

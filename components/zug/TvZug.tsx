@@ -215,12 +215,12 @@ export default function TvZug({
         | { view?: ZugView; error?: string }
         | null;
       if (!res.ok || !data?.view) {
-        setStartError(data?.error ?? "Das hat nicht geklappt. Bitte noch einmal.");
+        setStartError(data?.error ?? "Das hat nicht geklappt. Versuche es erneut.");
         return;
       }
       startAnimation(data.view);
     } catch {
-      setStartError("Keine Verbindung. Bitte noch einmal.");
+      setStartError("Keine Verbindung. Versuche es erneut.");
     } finally {
       setStarting(false);
     }

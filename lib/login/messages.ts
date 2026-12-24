@@ -1,11 +1,11 @@
 /** Warme Fehlersprache für die Anmeldung und den ersten Start. */
 export const LOGIN_ERRORS = {
-  wrong: "Der Code passt nicht. Nochmal?",
-  locked: "Zu viele Versuche. warte bitte einen kurzen Moment.",
-  loggedOut: "Du bist abgemeldet. Bis gleich.",
+  wrong: "Der Code passt nicht. Gib ihn neu ein.",
+  locked: "Zu viele Versuche. Warte kurz und versuche es erneut.",
+  loggedOut: "Du bist abgemeldet. Melde dich neu an.",
   choosePerson: "Wähle zuerst dein Gesicht aus.",
-  offline: "Keine Verbindung. Prüfe dein Netz und versuche es nochmal.",
-  generic: "Das hat gerade nicht geklappt. Versuche es nochmal.",
+  offline: "Keine Verbindung. Prüfe dein Netz und versuche es erneut.",
+  generic: "Das hat nicht geklappt. Versuche es erneut.",
 } as const;
 
 export type LoginErrorKey = keyof typeof LOGIN_ERRORS;

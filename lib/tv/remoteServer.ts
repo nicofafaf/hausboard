@@ -444,8 +444,12 @@ export async function loadRemoteTasks(limit = 6): Promise<RemoteTaskView[]> {
 
 // --- Die eine Antwort für das Handy -----------------------------------------
 
-export async function readRemotePoll(identity: RemoteIdentity, now: number = Date.now()): Promise<RemotePoll> {
-  const guestControl = await readGuestControl();
+export async function readRemotePoll(
+  identity: RemoteIdentity,
+  now: number = Date.now(),
+  knownGuestControl?: Awaited<ReturnType<typeof readGuestControl>>,
+): Promise<RemotePoll> {
+  const guestControl = knownGuestControl ?? (await readGuestControl());
   const access = remoteAccess(identity.role, guestControl);
   const allowed = access === "resident" || access === "guest-allowed";
   if (!allowed) {

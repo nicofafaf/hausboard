@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { NavItem } from "@/lib/shell/nav";
 import AreaSwipe from "./AreaSwipe";
+import EscapeBack from "./EscapeBack";
 import { StageBar, StageHead } from "./StageChrome";
 import type { IconName } from "@/components/ui/hb/Icon";
 
@@ -37,6 +38,7 @@ export default function DetailPage({
   return (
     <AreaSwipe areas={nav.map(({ href, label }) => ({ href, label }))}>
     <section className={action ? "stage stage--detail stage--detail--action" : "stage stage--detail"} aria-labelledby="stage-title">
+      <EscapeBack href={back?.href ?? "/"} />
       <StageHead title={title} context={context} icon={icon} />
       <main className="detail__main">
         {showBack ? (

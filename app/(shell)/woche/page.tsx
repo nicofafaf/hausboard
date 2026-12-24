@@ -102,7 +102,7 @@ export default async function WeekPage({
         <p className="eyebrow">Woche {ranking.weekKey}</p>
         <h1 className="weekwin__name"><Icon name="week" size={28} /> {noWeekPoints ? "Noch keine Punkte" : winnerNames(ranking.winners)}</h1>
         {noWeekPoints ? (
-          <p className="weekwin__meta">Diese Woche ist noch nichts erledigt.</p>
+          <p className="weekwin__meta">Diese Woche ist noch nichts erledigt. Erledige eine Aufgabe, dann erscheinen hier Punkte.</p>
         ) : (
           <p className="weekwin__meta">
             {ranking.winners[0]?.points ?? 0} Punkte · {ranking.winners[0]?.done ?? 0} erledigt

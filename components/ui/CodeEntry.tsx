@@ -90,7 +90,7 @@ export default function CodeEntry({ message }: { message: string | null }) {
   const signInWithPasskey = async () => {
     setPasskeyMessage(null);
     if (typeof window === "undefined" || !window.PublicKeyCredential) {
-      setPasskeyMessage("Face ID bietet dieser Browser nicht an. Bitte den PIN nutzen.");
+      setPasskeyMessage("Face ID ist hier nicht verfügbar. Nutze den PIN.");
       return;
     }
     setPasskeyBusy(true);
@@ -114,14 +114,14 @@ export default function CodeEntry({ message }: { message: string | null }) {
       });
       if (!verify.ok) {
         const data = (await verify.json().catch(() => null)) as { error?: string } | null;
-        setPasskeyMessage(data?.error ?? "Face ID hat nicht geklappt. Bitte den PIN nutzen.");
+        setPasskeyMessage(data?.error ?? "Face ID hat nicht geklappt. Nutze den PIN.");
         return;
       }
       window.location.href = "/?neu=1";
     } catch {
       // Abbruch im Systemdialog, fehlender Plattform-Authenticator oder
       // Home-Bildschirm-App: ruhig auf die PIN verweisen, nichts kaputt machen.
-      setPasskeyMessage("Face ID ist hier nicht verfügbar. Bitte den PIN nutzen.");
+      setPasskeyMessage("Face ID wurde abgebrochen. Nutze den PIN.");
     } finally {
       setPasskeyBusy(false);
     }

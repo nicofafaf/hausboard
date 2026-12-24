@@ -31,19 +31,20 @@ export interface StartData {
 
 export async function loadStartData(viewer: FamilyViewer): Promise<StartData> {
   const dayKey = todayKey();
-  const snapshot = await loadSnapshot(dayKey);
   const showTasks = canSeeTasks(viewer);
+  const [snapshot, wasteSchedules, wasteConfirmations, wasteExceptions, pending, mealPack, shopping] =
+    await Promise.all([
+      loadSnapshot(dayKey),
+      listWasteSchedules(),
+      listWasteConfirmations(addDays(dayKey, -7), addDays(dayKey, 1)),
+      listWasteExceptions(),
+      showTasks ? listPendingConfirmations(viewer.personId) : Promise.resolve([]),
+      getActiveWeekPack(weekKeyOf(dayKey)),
+      listShoppingItems(),
+    ]);
   const mine = showTasks ? buildMyTasks(snapshot, viewer.personId, dayKey) : null;
-  const waste = buildWasteView(
-    await listWasteSchedules(),
-    dayKey,
-    await listWasteConfirmations(addDays(dayKey, -7), addDays(dayKey, 1)),
-    await listWasteExceptions(),
-  );
-  const pending = showTasks ? await listPendingConfirmations(viewer.personId) : [];
-  const mealPack = await getActiveWeekPack(weekKeyOf(dayKey));
+  const waste = buildWasteView(wasteSchedules, dayKey, wasteConfirmations, wasteExceptions);
   const running = runningRooms()[0] ?? null;
-  const shopping = await listShoppingItems();
   const shoppingOpen = shopping.filter((item) => !item.done).length;
 
   // Drei Aufgaben, jede genau einmal: überfällig zuerst, dann heute, dann Woche.

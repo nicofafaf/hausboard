@@ -1,0 +1,1052 @@
+{
+  "rune": 37,
+  "welle": 7,
+  "base": "http://127.0.0.1:3012",
+  "generatedAt": "2026-12-24T01:05:48.443Z",
+  "texte": {
+    "count": 70,
+    "files": 33,
+    "failed": []
+  },
+  "doppelteHinweise": {
+    "count": 0,
+    "pages": [
+      {
+        "key": "start",
+        "count": 3,
+        "duplicates": []
+      },
+      {
+        "key": "fernbedienung",
+        "count": 2,
+        "duplicates": []
+      },
+      {
+        "key": "brett",
+        "count": 4,
+        "duplicates": []
+      },
+      {
+        "key": "tv",
+        "count": 0,
+        "duplicates": []
+      }
+    ]
+  },
+  "tastatur": {
+    "gruen": true,
+    "ariaLive": {
+      "punkteBrowser": true,
+      "kopplungBrowser": true,
+      "tvStatusQuelle": true,
+      "kopplungQuelle": true,
+      "punkteQuelle": true
+    },
+    "pages": [
+      {
+        "key": "start",
+        "route": "/",
+        "ok": true,
+        "reasons": [],
+        "focusableCount": 10,
+        "unnamed": [],
+        "unnamedSymbols": [],
+        "live": [
+          {
+            "cls": "start__livetext",
+            "live": "polite",
+            "role": "status",
+            "text": "Punkte: Nico 0 Punkte, Selina 0 Punkte, Lukas 0 Punkte."
+          }
+        ],
+        "liveOk": {
+          "punkte": true
+        },
+        "keyboardOrder": [
+          "A:TV-Fernbedienung öffnen",
+          "A:Haus in 3D öffnen",
+          "A:HeuteGroße Küchenreinigung · Küche · heute",
+          "A:Offen29 offen · 81 Punkte offen",
+          "A:Heute",
+          "A:Essen",
+          "A:Haus",
+          "A:TV",
+          "A:Spiele",
+          "BUTTON:Mehr"
+        ],
+        "focusVisible": true,
+        "escapeTo": "/",
+        "expectedEscapeTo": "/"
+      },
+      {
+        "key": "fernbedienung",
+        "route": "/fernbedienung",
+        "ok": true,
+        "reasons": [],
+        "focusableCount": 7,
+        "unnamed": [],
+        "unnamedSymbols": [],
+        "live": [
+          {
+            "cls": "tvr__statechip",
+            "live": "polite",
+            "role": "status",
+            "text": "Der TV ist gekoppelt."
+          }
+        ],
+        "liveOk": {
+          "kopplung": true
+        },
+        "keyboardOrder": [
+          "A:Start",
+          "INPUT:Ziffer 1",
+          "INPUT:Ziffer 2",
+          "INPUT:Ziffer 3",
+          "INPUT:Ziffer 4",
+          "INPUT:Ziffer 5",
+          "BUTTON:Koppeln"
+        ],
+        "focusVisible": true,
+        "escapeTo": "/",
+        "expectedEscapeTo": "/"
+      },
+      {
+        "key": "brett",
+        "route": "/familieparty/brett",
+        "ok": true,
+        "reasons": [],
+        "focusableCount": 11,
+        "unnamed": [],
+        "unnamedSymbols": [],
+        "live": [],
+        "liveOk": {},
+        "keyboardOrder": [
+          "A:‹ Spiele",
+          "A:Partie starten",
+          "BUTTON:Übungsrunde starten",
+          "A:Sofort spielen",
+          "A:Wo liegt was spielen",
+          "A:Heute",
+          "A:Essen",
+          "A:Haus",
+          "A:TV",
+          "A:Spiele"
+        ],
+        "focusVisible": true,
+        "escapeTo": "/bereich/spiele",
+        "expectedEscapeTo": "/bereich/spiele"
+      },
+      {
+        "key": "solo",
+        "route": "/spiele/solo",
+        "ok": true,
+        "reasons": [],
+        "focusableCount": 20,
+        "unnamed": [],
+        "unnamedSymbols": [],
+        "live": [],
+        "liveOk": {},
+        "keyboardOrder": [
+          "A:‹ Spiele",
+          "BUTTON:Neu mischen",
+          "BUTTON:Verdeckte Karte",
+          "BUTTON:Verdeckte Karte",
+          "BUTTON:Verdeckte Karte",
+          "BUTTON:Verdeckte Karte",
+          "BUTTON:Verdeckte Karte",
+          "BUTTON:Verdeckte Karte",
+          "BUTTON:Verdeckte Karte",
+          "BUTTON:Verdeckte Karte"
+        ],
+        "focusVisible": true,
+        "escapeTo": "/bereich/spiele",
+        "expectedEscapeTo": "/bereich/spiele"
+      },
+      {
+        "key": "familieparty",
+        "route": "/familieparty",
+        "ok": true,
+        "reasons": [],
+        "focusableCount": 11,
+        "unnamed": [],
+        "unnamedSymbols": [],
+        "live": [],
+        "liveOk": {},
+        "keyboardOrder": [
+          "INPUT:FamiliePartyStadtkarte, Schlüssel, Laterne",
+          "A:SofortspielEin Minispiel ohne Brett und ohne Taler",
+          "INPUT:20 Min.7 Runden",
+          "INPUT:4Spieler",
+          "INPUT:Tempo flottGanze Partie schneller · Server hält de",
+          "INPUT:Letzte Runde zählt doppeltSchlüssel in der Schluss",
+          "INPUT:TrinkspielStandard aus · Wasser zählt · niemand mu",
+          "BUTTON:FamilieParty starten",
+          "A:Heute",
+          "A:Essen"
+        ],
+        "focusVisible": true,
+        "escapeTo": "/bereich/spiele",
+        "expectedEscapeTo": "/bereich/spiele"
+      },
+      {
+        "key": "tv",
+        "route": "/tv",
+        "ok": true,
+        "reasons": [],
+        "focusableCount": 4,
+        "unnamed": [],
+        "unnamedSymbols": [],
+        "live": [],
+        "liveOk": {},
+        "keyboardOrder": [
+          "BUTTON:Pause",
+          "BUTTON:Abmelden",
+          "A:Budget"
+        ],
+        "focusVisible": true,
+        "escapeTo": "/tv",
+        "expectedEscapeTo": "/tv"
+      },
+      {
+        "key": "tv-familieparty",
+        "route": "/tv/familieparty",
+        "ok": true,
+        "reasons": [],
+        "focusableCount": 1,
+        "unnamed": [],
+        "unnamedSymbols": [],
+        "live": [],
+        "liveOk": {},
+        "keyboardOrder": [
+          "A:FamilieParty öffnen"
+        ],
+        "focusVisible": true,
+        "escapeTo": "/tv/buehne",
+        "expectedEscapeTo": "/tv/buehne"
+      }
+    ]
+  },
+  "kontrast": {
+    "grenzeNormal": 4.5,
+    "grenzeGross": 3,
+    "verstoesse": 0,
+    "normalMin": {
+      "text": "Code am Fernseher",
+      "cls": "tvr__label",
+      "px": 16,
+      "weight": 600,
+      "large": false,
+      "color": "rgb(154, 163, 173)",
+      "bg": "rgb(52, 45, 21)",
+      "ratio": 5.34,
+      "need": 4.5
+    },
+    "largeMin": {
+      "text": "Verfügbar",
+      "cls": "hb-number__label",
+      "px": 28,
+      "weight": 500,
+      "large": true,
+      "color": "rgb(154, 163, 173)",
+      "bg": "rgb(48, 46, 36)",
+      "ratio": 5.35,
+      "need": 3
+    },
+    "pages": [
+      {
+        "key": "start",
+        "route": "/",
+        "textCount": 34,
+        "normalMin": {
+          "text": "0",
+          "cls": "startfig__pts",
+          "px": 16,
+          "weight": 400,
+          "large": false,
+          "color": "rgb(154, 163, 173)",
+          "bg": "rgb(49, 43, 21)",
+          "ratio": 5.54,
+          "need": 4.5
+        },
+        "largeMin": {
+          "text": "Zu Hause",
+          "cls": "start__title",
+          "px": 26,
+          "weight": 600,
+          "large": true,
+          "color": "rgb(242, 239, 233)",
+          "bg": "rgb(11, 13, 16)",
+          "ratio": 16.95,
+          "need": 3
+        },
+        "failureCount": 0,
+        "failures": []
+      },
+      {
+        "key": "fernbedienung",
+        "route": "/fernbedienung",
+        "textCount": 7,
+        "normalMin": {
+          "text": "Code am Fernseher",
+          "cls": "tvr__label",
+          "px": 16,
+          "weight": 600,
+          "large": false,
+          "color": "rgb(154, 163, 173)",
+          "bg": "rgb(52, 45, 21)",
+          "ratio": 5.34,
+          "need": 4.5
+        },
+        "largeMin": {
+          "text": "Handy mit TV verbinden",
+          "cls": "tvr__headline",
+          "px": 30,
+          "weight": 500,
+          "large": true,
+          "color": "rgb(242, 239, 233)",
+          "bg": "rgb(52, 45, 21)",
+          "ratio": 11.89,
+          "need": 3
+        },
+        "failureCount": 0,
+        "failures": []
+      },
+      {
+        "key": "brett",
+        "route": "/familieparty/brett",
+        "textCount": 24,
+        "normalMin": {
+          "text": "Bereit · 2 bis 4 Spieler · 15 bis 120 Minuten",
+          "cls": "brett__state",
+          "px": 16,
+          "weight": 400,
+          "large": false,
+          "color": "rgb(154, 163, 173)",
+          "bg": "rgb(44, 42, 33)",
+          "ratio": 5.62,
+          "need": 4.5
+        },
+        "largeMin": {
+          "text": "FamilieParty",
+          "cls": "brett__title",
+          "px": 24,
+          "weight": 600,
+          "large": true,
+          "color": "rgb(242, 239, 233)",
+          "bg": "rgb(30, 28, 18)",
+          "ratio": 14.89,
+          "need": 3
+        },
+        "failureCount": 0,
+        "failures": []
+      },
+      {
+        "key": "solo",
+        "route": "/spiele/solo",
+        "textCount": 20,
+        "normalMin": {
+          "text": "0",
+          "cls": "",
+          "px": 16,
+          "weight": 400,
+          "large": false,
+          "color": "rgb(154, 163, 173)",
+          "bg": "rgb(44, 42, 33)",
+          "ratio": 5.62,
+          "need": 4.5
+        },
+        "largeMin": null,
+        "failureCount": 0,
+        "failures": []
+      },
+      {
+        "key": "familieparty",
+        "route": "/familieparty",
+        "textCount": 60,
+        "normalMin": {
+          "text": "1",
+          "cls": "fp-menu__step",
+          "px": 16,
+          "weight": 700,
+          "large": false,
+          "color": "rgb(201, 162, 39)",
+          "bg": "rgb(44, 42, 33)",
+          "ratio": 5.94,
+          "need": 4.5
+        },
+        "largeMin": null,
+        "failureCount": 0,
+        "failures": []
+      },
+      {
+        "key": "spiele",
+        "route": "/bereich/spiele",
+        "textCount": 23,
+        "normalMin": {
+          "text": "01:06",
+          "cls": "stage__clock",
+          "px": 16,
+          "weight": 600,
+          "large": false,
+          "color": "rgb(154, 163, 173)",
+          "bg": "rgb(43, 38, 20)",
+          "ratio": 5.89,
+          "need": 4.5
+        },
+        "largeMin": null,
+        "failureCount": 0,
+        "failures": []
+      },
+      {
+        "key": "tv",
+        "route": "/tv",
+        "textCount": 55,
+        "normalMin": null,
+        "largeMin": {
+          "text": "· Haus · 3D",
+          "cls": "",
+          "px": 28,
+          "weight": 500,
+          "large": true,
+          "color": "rgb(154, 163, 173)",
+          "bg": "rgb(11, 13, 16)",
+          "ratio": 7.61,
+          "need": 3
+        },
+        "failureCount": 0,
+        "failures": []
+      },
+      {
+        "key": "tv-familieparty",
+        "route": "/tv/familieparty",
+        "textCount": 17,
+        "normalMin": null,
+        "largeMin": {
+          "text": "HausBoard",
+          "cls": "tvgate__hint",
+          "px": 28,
+          "weight": 400,
+          "large": true,
+          "color": "rgb(154, 163, 173)",
+          "bg": "rgb(38, 34, 19)",
+          "ratio": 6.24,
+          "need": 3
+        },
+        "failureCount": 0,
+        "failures": []
+      },
+      {
+        "key": "tv-kisten",
+        "route": "/tv/kisten",
+        "textCount": 85,
+        "normalMin": null,
+        "largeMin": {
+          "text": "Verfügbar",
+          "cls": "hb-number__label",
+          "px": 28,
+          "weight": 500,
+          "large": true,
+          "color": "rgb(154, 163, 173)",
+          "bg": "rgb(48, 46, 36)",
+          "ratio": 5.35,
+          "need": 3
+        },
+        "failureCount": 0,
+        "failures": []
+      }
+    ]
+  },
+  "ladezeiten": {
+    "einheit": "ms, Bytes; Median aus 3 Läufen, frische Kontexte, 390x844",
+    "vorher": {
+      "start": {
+        "ttfb": 12,
+        "fcp": 152,
+        "dcl": 89,
+        "lcp": 208,
+        "load": 176,
+        "js": 376412,
+        "css": 80895,
+        "total": 552187,
+        "resourceCount": 45
+      },
+      "fernbedienung": {
+        "ttfb": 15,
+        "fcp": 124,
+        "dcl": 100,
+        "lcp": 124,
+        "load": 152,
+        "js": 149930,
+        "css": 79140,
+        "total": 322814,
+        "resourceCount": 31
+      }
+    },
+    "nachher": {
+      "start": {
+        "ttfb": 8,
+        "fcp": 68,
+        "dcl": 43,
+        "lcp": 116,
+        "load": 100,
+        "js": 377159,
+        "css": 80954,
+        "total": 553140,
+        "resourceCount": 46
+      },
+      "fernbedienung": {
+        "ttfb": 7,
+        "fcp": 60,
+        "dcl": 35,
+        "lcp": 60,
+        "load": 99,
+        "js": 149780,
+        "css": 79144,
+        "total": 322819,
+        "resourceCount": 32
+      }
+    },
+    "aenderung": {
+      "start": {
+        "ttfb": -4,
+        "fcp": -84,
+        "dcl": -46,
+        "lcp": -92,
+        "load": -76
+      },
+      "fernbedienung": {
+        "ttfb": -8,
+        "fcp": -64,
+        "dcl": -65,
+        "lcp": -64,
+        "load": -53
+      }
+    },
+    "bremsen": [
+      {
+        "name": "3D-Haus lud direkt beim Start",
+        "before": "HausScene/three.js-Chunks (171.824 B + 52.054 B) wurden beim ersten Rendern angefordert.",
+        "fix": "StartHouse lädt Haus3dStage erst nach load + requestIdleCallback; Figuren, Punkte, SVG-Fallback und die zwei Textzeilen stehen vorher."
+      },
+      {
+        "name": "Datenbankabfragen liefen nacheinander",
+        "before": "loadStartData wartete auf Snapshot, Müll, Bestätigungen, Wochenpack und Einkauf sequenziell; /fernbedienung las readGuestControl doppelt.",
+        "fix": "Start-Daten laden per Promise.all; readRemotePoll bekommt guestControl von /fernbedienung durchgereicht."
+      },
+      {
+        "name": "Beide Root-Schriften wurden vorgeladen",
+        "before": "Inter und Inter_Tight luden je ~45–48 KB woff2 per Preload vor dem ersten Bild.",
+        "fix": "Inter_Tight mit preload:false; Inter bleibt vorgeladen, Inter_Tight kommt mit display:swap beim ersten Gebrauch."
+      }
+    ],
+    "start": {
+      "key": "start",
+      "runs": [
+        {
+          "ttfb": 8,
+          "dcl": 43,
+          "load": 105,
+          "lcp": 116,
+          "fcp": 76,
+          "js": 377159,
+          "css": 80954,
+          "total": 553140,
+          "resourceCount": 46,
+          "lateJs": [
+            {
+              "name": "2449.bd19ae709bfd3b13.js",
+              "start": 138,
+              "bytes": 930
+            },
+            {
+              "name": "b536a0f1-88206a1e2983ce28.js",
+              "start": 453,
+              "bytes": 171824
+            },
+            {
+              "name": "e49654ac-63a9d89435f689d8.js",
+              "start": 453,
+              "bytes": 52054
+            },
+            {
+              "name": "5847-d73ca5c49bbb0d14.js",
+              "start": 453,
+              "bytes": 5846
+            },
+            {
+              "name": "2394-2d32748cf1b9b7d5.js",
+              "start": 453,
+              "bytes": 1555
+            },
+            {
+              "name": "388.236f72c34a3cde98.js",
+              "start": 453,
+              "bytes": 4441
+            }
+          ],
+          "start": {
+            "hasHouse": true,
+            "canvas": true,
+            "sceneReady": "true",
+            "figureCount": 3,
+            "rows": [
+              "HeuteGroße Küchenreinigung · Küche · heute",
+              "Offen29 offen · 81 Punkte offen"
+            ]
+          },
+          "atDcl": {
+            "rows": [
+              "HeuteGroße Küchenreinigung · Küche · heute",
+              "Offen29 offen · 81 Punkte offen"
+            ],
+            "rowsVisible": 2,
+            "canvas": false,
+            "sceneReady": "false"
+          }
+        },
+        {
+          "ttfb": 9,
+          "dcl": 38,
+          "load": 98,
+          "lcp": 140,
+          "fcp": 64,
+          "js": 377159,
+          "css": 80954,
+          "total": 553140,
+          "resourceCount": 46,
+          "lateJs": [
+            {
+              "name": "2449.bd19ae709bfd3b13.js",
+              "start": 129,
+              "bytes": 930
+            },
+            {
+              "name": "b536a0f1-88206a1e2983ce28.js",
+              "start": 439,
+              "bytes": 171824
+            },
+            {
+              "name": "e49654ac-63a9d89435f689d8.js",
+              "start": 439,
+              "bytes": 52054
+            },
+            {
+              "name": "2394-2d32748cf1b9b7d5.js",
+              "start": 439,
+              "bytes": 1555
+            },
+            {
+              "name": "5847-d73ca5c49bbb0d14.js",
+              "start": 439,
+              "bytes": 5846
+            },
+            {
+              "name": "388.236f72c34a3cde98.js",
+              "start": 439,
+              "bytes": 4441
+            }
+          ],
+          "start": {
+            "hasHouse": true,
+            "canvas": true,
+            "sceneReady": "true",
+            "figureCount": 3,
+            "rows": [
+              "HeuteGroße Küchenreinigung · Küche · heute",
+              "Offen29 offen · 81 Punkte offen"
+            ]
+          },
+          "atDcl": {
+            "rows": [
+              "HeuteGroße Küchenreinigung · Küche · heute",
+              "Offen29 offen · 81 Punkte offen"
+            ],
+            "rowsVisible": 2,
+            "canvas": false,
+            "sceneReady": "false"
+          }
+        },
+        {
+          "ttfb": 7,
+          "dcl": 57,
+          "load": 100,
+          "lcp": 104,
+          "fcp": 68,
+          "js": 377159,
+          "css": 80954,
+          "total": 553140,
+          "resourceCount": 46,
+          "lateJs": [
+            {
+              "name": "2449.bd19ae709bfd3b13.js",
+              "start": 133,
+              "bytes": 930
+            },
+            {
+              "name": "b536a0f1-88206a1e2983ce28.js",
+              "start": 450,
+              "bytes": 171824
+            },
+            {
+              "name": "e49654ac-63a9d89435f689d8.js",
+              "start": 450,
+              "bytes": 52054
+            },
+            {
+              "name": "5847-d73ca5c49bbb0d14.js",
+              "start": 451,
+              "bytes": 5846
+            },
+            {
+              "name": "2394-2d32748cf1b9b7d5.js",
+              "start": 451,
+              "bytes": 1555
+            },
+            {
+              "name": "388.236f72c34a3cde98.js",
+              "start": 451,
+              "bytes": 4441
+            }
+          ],
+          "start": {
+            "hasHouse": true,
+            "canvas": true,
+            "sceneReady": "true",
+            "figureCount": 3,
+            "rows": [
+              "HeuteGroße Küchenreinigung · Küche · heute",
+              "Offen29 offen · 81 Punkte offen"
+            ]
+          },
+          "atDcl": {
+            "rows": [
+              "HeuteGroße Küchenreinigung · Küche · heute",
+              "Offen29 offen · 81 Punkte offen"
+            ],
+            "rowsVisible": 2,
+            "canvas": false,
+            "sceneReady": "false"
+          }
+        }
+      ],
+      "summary": {
+        "ttfb": 8,
+        "fcp": 68,
+        "dcl": 43,
+        "lcp": 116,
+        "load": 100,
+        "js": 377159,
+        "css": 80954,
+        "total": 553140,
+        "resourceCount": 46
+      },
+      "startChecks": [
+        {
+          "rowsAtDcl": 2,
+          "rowsVisibleAtDcl": 2,
+          "rowTexts": [
+            "HeuteGroße Küchenreinigung · Küche · heute",
+            "Offen29 offen · 81 Punkte offen"
+          ],
+          "canvasAtDcl": false,
+          "canvasAfterIdle": true,
+          "sceneReadyAfterIdle": "true",
+          "figureCount": 3,
+          "lateJs": [
+            {
+              "name": "2449.bd19ae709bfd3b13.js",
+              "start": 138,
+              "bytes": 930
+            },
+            {
+              "name": "b536a0f1-88206a1e2983ce28.js",
+              "start": 453,
+              "bytes": 171824
+            },
+            {
+              "name": "e49654ac-63a9d89435f689d8.js",
+              "start": 453,
+              "bytes": 52054
+            },
+            {
+              "name": "5847-d73ca5c49bbb0d14.js",
+              "start": 453,
+              "bytes": 5846
+            },
+            {
+              "name": "2394-2d32748cf1b9b7d5.js",
+              "start": 453,
+              "bytes": 1555
+            },
+            {
+              "name": "388.236f72c34a3cde98.js",
+              "start": 453,
+              "bytes": 4441
+            }
+          ]
+        },
+        {
+          "rowsAtDcl": 2,
+          "rowsVisibleAtDcl": 2,
+          "rowTexts": [
+            "HeuteGroße Küchenreinigung · Küche · heute",
+            "Offen29 offen · 81 Punkte offen"
+          ],
+          "canvasAtDcl": false,
+          "canvasAfterIdle": true,
+          "sceneReadyAfterIdle": "true",
+          "figureCount": 3,
+          "lateJs": [
+            {
+              "name": "2449.bd19ae709bfd3b13.js",
+              "start": 129,
+              "bytes": 930
+            },
+            {
+              "name": "b536a0f1-88206a1e2983ce28.js",
+              "start": 439,
+              "bytes": 171824
+            },
+            {
+              "name": "e49654ac-63a9d89435f689d8.js",
+              "start": 439,
+              "bytes": 52054
+            },
+            {
+              "name": "2394-2d32748cf1b9b7d5.js",
+              "start": 439,
+              "bytes": 1555
+            },
+            {
+              "name": "5847-d73ca5c49bbb0d14.js",
+              "start": 439,
+              "bytes": 5846
+            },
+            {
+              "name": "388.236f72c34a3cde98.js",
+              "start": 439,
+              "bytes": 4441
+            }
+          ]
+        },
+        {
+          "rowsAtDcl": 2,
+          "rowsVisibleAtDcl": 2,
+          "rowTexts": [
+            "HeuteGroße Küchenreinigung · Küche · heute",
+            "Offen29 offen · 81 Punkte offen"
+          ],
+          "canvasAtDcl": false,
+          "canvasAfterIdle": true,
+          "sceneReadyAfterIdle": "true",
+          "figureCount": 3,
+          "lateJs": [
+            {
+              "name": "2449.bd19ae709bfd3b13.js",
+              "start": 133,
+              "bytes": 930
+            },
+            {
+              "name": "b536a0f1-88206a1e2983ce28.js",
+              "start": 450,
+              "bytes": 171824
+            },
+            {
+              "name": "e49654ac-63a9d89435f689d8.js",
+              "start": 450,
+              "bytes": 52054
+            },
+            {
+              "name": "5847-d73ca5c49bbb0d14.js",
+              "start": 451,
+              "bytes": 5846
+            },
+            {
+              "name": "2394-2d32748cf1b9b7d5.js",
+              "start": 451,
+              "bytes": 1555
+            },
+            {
+              "name": "388.236f72c34a3cde98.js",
+              "start": 451,
+              "bytes": 4441
+            }
+          ]
+        }
+      ]
+    },
+    "fernbedienung": {
+      "key": "fernbedienung",
+      "runs": [
+        {
+          "ttfb": 7,
+          "dcl": 34,
+          "load": 99,
+          "lcp": 64,
+          "fcp": 64,
+          "js": 149780,
+          "css": 79144,
+          "total": 322819,
+          "resourceCount": 32,
+          "lateJs": [],
+          "start": {
+            "hasHouse": false,
+            "canvas": false,
+            "sceneReady": null,
+            "figureCount": 0,
+            "rows": []
+          },
+          "atDcl": {
+            "rows": [],
+            "rowsVisible": 0,
+            "canvas": false,
+            "sceneReady": null
+          }
+        },
+        {
+          "ttfb": 8,
+          "dcl": 37,
+          "load": 100,
+          "lcp": 60,
+          "fcp": 60,
+          "js": 149780,
+          "css": 79144,
+          "total": 322819,
+          "resourceCount": 32,
+          "lateJs": [],
+          "start": {
+            "hasHouse": false,
+            "canvas": false,
+            "sceneReady": null,
+            "figureCount": 0,
+            "rows": []
+          },
+          "atDcl": {
+            "rows": [],
+            "rowsVisible": 0,
+            "canvas": false,
+            "sceneReady": null
+          }
+        },
+        {
+          "ttfb": 7,
+          "dcl": 35,
+          "load": 92,
+          "lcp": 60,
+          "fcp": 60,
+          "js": 149780,
+          "css": 79144,
+          "total": 322819,
+          "resourceCount": 32,
+          "lateJs": [],
+          "start": {
+            "hasHouse": false,
+            "canvas": false,
+            "sceneReady": null,
+            "figureCount": 0,
+            "rows": []
+          },
+          "atDcl": {
+            "rows": [],
+            "rowsVisible": 0,
+            "canvas": false,
+            "sceneReady": null
+          }
+        }
+      ],
+      "summary": {
+        "ttfb": 7,
+        "fcp": 60,
+        "dcl": 35,
+        "lcp": 60,
+        "load": 99,
+        "js": 149780,
+        "css": 79144,
+        "total": 322819,
+        "resourceCount": 32
+      },
+      "startChecks": [
+        {
+          "rowsAtDcl": 0,
+          "rowsVisibleAtDcl": 0,
+          "rowTexts": [],
+          "canvasAtDcl": false,
+          "canvasAfterIdle": false,
+          "sceneReadyAfterIdle": null,
+          "figureCount": 0,
+          "lateJs": []
+        },
+        {
+          "rowsAtDcl": 0,
+          "rowsVisibleAtDcl": 0,
+          "rowTexts": [],
+          "canvasAtDcl": false,
+          "canvasAfterIdle": false,
+          "sceneReadyAfterIdle": null,
+          "figureCount": 0,
+          "lateJs": []
+        },
+        {
+          "rowsAtDcl": 0,
+          "rowsVisibleAtDcl": 0,
+          "rowTexts": [],
+          "canvasAtDcl": false,
+          "canvasAfterIdle": false,
+          "sceneReadyAfterIdle": null,
+          "figureCount": 0,
+          "lateJs": []
+        }
+      ]
+    }
+  },
+  "screenshots": [
+    {
+      "key": "start",
+      "route": "/",
+      "viewport": "390x844",
+      "file": "screenshots/runde-37/nachher-start-390x844.png"
+    },
+    {
+      "key": "fernbedienung",
+      "route": "/fernbedienung",
+      "viewport": "390x844",
+      "file": "screenshots/runde-37/nachher-fernbedienung-390x844.png"
+    },
+    {
+      "key": "familieparty-brett",
+      "route": "/familieparty/brett",
+      "viewport": "390x844",
+      "file": "screenshots/runde-37/nachher-familieparty-brett-390x844.png"
+    },
+    {
+      "key": "tv",
+      "route": "/tv",
+      "viewport": "1920x1080",
+      "file": "screenshots/runde-37/nachher-tv-1920x1080.png"
+    }
+  ],
+  "failures": [],
+  "summary": {
+    "texteGeaendert": 70,
+    "textDateien": 33,
+    "textFehler": 0,
+    "doppelteHinweise": 0,
+    "tastaturGruen": true,
+    "tastaturSeiten": 7,
+    "tastaturOk": 7,
+    "kontrastVerstoesse": 0,
+    "kontrastNormalMin": 5.34,
+    "kontrastGrossMin": 5.35,
+    "lcpStartVorher": 208,
+    "lcpStartNachher": 116,
+    "lcpFernVorher": 124,
+    "lcpFernNachher": 60,
+    "dclStartVorher": 89,
+    "dclStartNachher": 43,
+    "dclFernVorher": 100,
+    "dclFernNachher": 35,
+    "start3dNachgeladen": true,
+    "screenshots": 4,
+    "fehlgeschlagen": 0
+  }
+}

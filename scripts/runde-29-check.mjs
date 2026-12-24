@@ -309,8 +309,8 @@ async function main() {
       await page.waitForSelector(".tvstart__msg.is-warn", { timeout: 8000 });
       const warm = (await page.locator(".tvstart__msg").innerText()).trim();
       check(
-        "Wenn ich am TV einen falschen Code tippe, und der Server prüft, dann steht dort warm „Der Code passt nicht. Nochmal?“",
-        warm === "Der Code passt nicht. Nochmal?",
+        "Wenn ich am TV einen falschen Code tippe, und der Server prüft, dann steht dort warm „Der Code passt nicht. Tippe ihn neu ein.“",
+        warm === "Der Code passt nicht. Tippe ihn neu ein.",
         warm,
       );
       await shot(page, "04-tv-anmeldung-falsch-1920x1080.png");
@@ -412,8 +412,8 @@ async function main() {
       const wrongText = (await phone.locator(".tvr__paircard .tvr__warn").first().innerText()).trim();
       const tvStill = await tvSmall.locator("[data-tv-pair-code]").innerText();
       check(
-        "Wenn ich am Handy einen falschen Code tippe, und der TV weiterwartet, dann steht am Handy „Der Code passt nicht. Nochmal?“ und der TV-Code bleibt derselbe",
-        wrongText === "Der Code passt nicht. Nochmal?" &&
+        "Wenn ich am Handy einen falschen Code tippe, und der TV weiterwartet, dann steht am Handy „Der Code passt nicht. Tippe ihn neu ein.“ und der TV-Code bleibt derselbe",
+        wrongText === "Der Code passt nicht. Tippe ihn neu ein." &&
           tvStill.replace(/\D/g, "") === firstCode,
         `${wrongText} · TV-Code unverändert: ${tvStill.replace(/\D/g, "") === firstCode}`,
       );

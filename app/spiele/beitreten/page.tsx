@@ -43,7 +43,7 @@ export default async function JoinByCodePage({
       back={{ href: "/bereich/spiele", label: "Spiele" }}
     >
       <section className="hero">
-        <p className="eyebrow">Spiele</p>
+        <p className="eyebrow">Beitritt</p>
         <h1 className="hero__title">Mit Code beitreten</h1>
       </section>
 
@@ -52,25 +52,25 @@ export default async function JoinByCodePage({
       {unknown ? (
         <Fehler
           title="Code unbekannt."
-          text="Prüfe die sechs Ziffern am TV und versuche es nochmal."
-          action={<PrimaerKnopf href="/spiele/beitreten">Nochmal</PrimaerKnopf>}
+          text="Der Code gehört zu keiner Runde. Prüfe die sechs Ziffern am TV und tippe sie neu ein."
+          action={<PrimaerKnopf href="/spiele/beitreten">Neuen Code eingeben</PrimaerKnopf>}
         />
       ) : null}
       {incomplete ? (
         <Fehler
           title="Code unvollständig."
-          text="Der Code braucht sechs Ziffern. Gib alle Ziffern vom TV ein."
-          action={<PrimaerKnopf href="/spiele/beitreten">Nochmal</PrimaerKnopf>}
+          text="Der Code hat noch nicht alle sechs Ziffern. Ergänze die fehlenden vom TV."
+          action={<PrimaerKnopf href="/spiele/beitreten">Neuen Code eingeben</PrimaerKnopf>}
         />
       ) : null}
       {finished ? (
-        <Erfolg title="Diese Runde ist vorbei." text="Starte im Spiele-Hub eine neue Runde oder gib einen neuen Code ein." />
+        <Erfolg title="Diese Runde ist vorbei." text="Öffne im Spiele-Hub eine neue Runde oder tippe einen anderen Code ein." />
       ) : null}
       {full ? (
-        <Erfolg title="Diese Runde ist voll." text="Frag am TV nach einer neuen Runde." />
+        <Erfolg title="Diese Runde ist voll." text="Öffne am TV eine neue Runde und tritt mit dem neuen Code bei." />
       ) : null}
       {running ? (
-        <Erfolg title="Diese Runde läuft schon." text="Du kannst erst in der nächsten Lobby mitspielen." />
+        <Erfolg title="Diese Runde läuft schon." text="Tritt in der nächsten Lobby bei." />
       ) : null}
 
     </DetailPage>

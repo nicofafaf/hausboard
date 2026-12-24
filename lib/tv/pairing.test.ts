@@ -34,9 +34,9 @@ describe("TV-Kopplung als geführter Moment", () => {
   });
 
   it("sagt bei falschem und abgelaufenem Code freundlich Bescheid", () => {
-    expect(PAIR_ERROR_TEXT.empty).toBe("Tippe alle fünf Ziffern ein.");
+    expect(PAIR_ERROR_TEXT.empty).toBe("Der Code hat fünf Ziffern. Tippe alle ein.");
     expect(PAIR_ERROR_TEXT.empty).not.toMatch(/sechs|Bitte/i);
-    expect(PAIR_ERROR_TEXT.invalid).toBe("Der Code passt nicht. Nochmal?");
+    expect(PAIR_ERROR_TEXT.invalid).toBe("Der Code passt nicht. Tippe ihn neu ein.");
     expect(PAIR_ERROR_TEXT.expired).toMatch(/abgelaufen/i);
     expect(PAIR_ERROR_TEXT["no-code"]).toMatch(/kein Code/i);
     expect(PAIR_ERROR_TEXT.offline).toMatch(/Keine Verbindung/i);

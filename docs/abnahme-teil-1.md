@@ -498,3 +498,18 @@ Alle Altfarben der Welle-6-Dateien sind entfernt: `app/familieparty.css`, `app/s
 | `npx tsc --noEmit` / `npm run build` / `npm test` | 0 Fehler / Exit 0 / 257 Dateien, 1760 Tests grün | – |
 
 **Offen:** Prüfung am echten Sony und echten Handy (kein Gerät/SSH); `/tv/spiele` fehlt als Route; Altfarben in Bestandsdateien außerhalb von Welle 6 (z. B. `app/(shell)/shell.css`, `app/packs/packs.css`, `components/welt/wo-liegt-was.css`) bleiben für eine spätere Runde.
+
+
+## Runde 37 – Welle 7: Sprache, Barrierefreiheit und Tempo
+
+Teil 1 ist mit dieser Runde auf den sichtbaren Flächen sprachlich, barrierefrei und im Tempo abnehmbar. 70 Texte in 33 Dateien sind auf kurz, ruhig, Du-Form und einen Satz mit Vorfall + nächstem Schritt gezogen; 0 doppelte Hinweise auf Start, `/fernbedienung`, `/familieparty/brett` und `/tv`. Leere Zustände nennen eine Aktion. Tastatur-Durchlauf auf 7 Handy- und TV-Flächen grün (Fokus sichtbar, Namen für Bedienelemente und Symbole, Escape führt zurück). Drei Live-Stellen sind angesagt: Punkte (`.start__livetext`), TV-Status (`.tvr__status`), Kopplung (`.tvr__statechip`). Kontrast: 0 Verstöße, Text min. 5,34:1, große Schrift min. 5,35:1.
+
+Tempo: Das 3D-Haus lädt erst nach `load` + Idle; die zwei Textzeilen und Figuren stehen vorher. Start-Daten und Fernbedienungsdaten laden parallel, `readGuestControl` wird nicht mehr doppelt gelesen, `Inter_Tight` wird nicht mehr vorgeladen. Median aus 3 Läufen: Start TTFB 12→8 ms, FCP 152→68, DCL 89→43, LCP 208→116; `/fernbedienung` TTFB 15→7, FCP 124→60, DCL 100→35, LCP 124→60.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-37-check.mjs` | 0 Fehler; 70 Texte, 0 Dubletten, Tastatur 7/7, Kontrast 0 Verstöße, 3D lädt nach | `screenshots/runde-37/messung.json` |
+| `runde-32/33/34/35/36`, `design-pq`, `tv-welle-i` | 16/16 · 43/43 · 41/41 · 6/6 · 6/6 · bestanden · 42/42 | `tmp/r32-check.log` … `tmp/tvi-check.log` |
+| `tsc` / `build` / `npm test` | 0 / 0 / 257 Dateien, 1760 Tests grün | `tmp/test-r37.log` |
+
+**Offen:** echtes Sony/Handy (kein Gerät/SSH); Kontrast über berechnete CSS-Farben statt Canvas-Pixel; weitere API-/Nebenseitenmeldungen; `/tv/spiele` 404; Root-Bundles unverändert.

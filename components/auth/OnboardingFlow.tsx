@@ -52,7 +52,7 @@ export default function OnboardingFlow({
     if (step === 0) {
       const result = validateProfileName(name);
       if (!result.ok || !result.name) {
-        setError(result.error ?? "Bitte gib deinen Namen ein.");
+        setError(result.error ?? "Der Name fehlt. Gib einen Namen ein.");
         return;
       }
       setName(result.name);
@@ -67,7 +67,7 @@ export default function OnboardingFlow({
     }
     const nameResult = validateProfileName(name);
     if (!nameResult.ok) {
-      setError(nameResult.error ?? "Bitte gib deinen Namen ein.");
+      setError(nameResult.error ?? "Der Name fehlt. Gib einen Namen ein.");
       setStep(0);
       return;
     }
@@ -210,7 +210,7 @@ export default function OnboardingFlow({
         >
           {step === ONBOARDING_STEPS.length - 1
             ? pending
-              ? "Einen Moment …"
+              ? "Wird gespeichert"
               : "Fertig"
             : "Weiter"}
         </button>

@@ -57,7 +57,7 @@ export default async function KistenDetailPage({
             : fehler === "taler"
               ? "Für diese Kiste sind zu wenige Taler im Haushalt."
               : fehler
-                ? "Mit diesen Vorgaben bleiben zu wenige Gerichte übrig. Bitte Zeit oder Reste ändern."
+                ? "Mit diesen Vorgaben bleiben zu wenige Gerichte übrig. Ändere Zeit oder Reste."
                 : null
         }
       />

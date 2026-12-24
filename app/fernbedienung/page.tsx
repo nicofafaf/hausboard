@@ -30,7 +30,7 @@ export default async function FernbedienungPage() {
   const allowed = access === "resident" || access === "guest-allowed";
 
   const poll: RemotePoll = allowed
-    ? await readRemotePoll(identity)
+    ? await readRemotePoll(identity, Date.now(), guestControl)
     : {
         allowed: false,
         access,

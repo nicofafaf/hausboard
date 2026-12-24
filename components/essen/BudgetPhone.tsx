@@ -297,7 +297,7 @@ export default function BudgetPhone({
           Einträge
         </h2>
         {view.expenses.length === 0 ? (
-          <p className="budgt__hint">Noch keine Ausgabe eingetragen.</p>
+          <p className="budgt__hint">Noch keine Ausgabe eingetragen. Trage die erste oben ein.</p>
         ) : (
           <ul className="budgt__list">
             {view.expenses.map((expense) => (

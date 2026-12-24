@@ -3,7 +3,7 @@ import { LOGIN_ERRORS, loginMessageForError } from "./messages";
 
 describe("Anmeldung: warme Fehlersprache", () => {
   it("sagt bei falschem Code freundlich Bescheid", () => {
-    expect(LOGIN_ERRORS.wrong).toBe("Der Code passt nicht. Nochmal?");
+    expect(LOGIN_ERRORS.wrong).toBe("Der Code passt nicht. Gib ihn neu ein.");
   });
 
   it("übersetzt alte Fehlercodes der Adresse", () => {

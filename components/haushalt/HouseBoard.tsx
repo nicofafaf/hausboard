@@ -195,7 +195,7 @@ export default function HouseBoard({
     } catch {
       setFeedback({
         kind: "error",
-        text: "Die Aufgabe wurde nicht gespeichert. Bitte noch einmal versuchen.",
+        text: "Die Aufgabe wurde nicht gespeichert. Versuche es erneut.",
         row,
       });
     } finally {

@@ -4,6 +4,7 @@ import FamiliePartyMainMenu from "@/components/familieparty/FamiliePartyMainMenu
 import AreaRail from "@/components/ui/AreaRail";
 import Welcome from "@/components/ui/Welcome";
 import { StageBar, StageHead } from "@/components/shell/StageChrome";
+import EscapeBack from "@/components/shell/EscapeBack";
 import { AREA_NAV } from "@/lib/shell/nav";
 import "@/app/handy-welle5.css";
 import "@/app/handy-welle6.css";
@@ -35,6 +36,7 @@ export default async function FamiliePartyPage() {
 
   return (
     <main className="fp-menu">
+      <EscapeBack href="/bereich/spiele" />
       <div className="fp-menu__mhead">
         <StageHead
           title="FamilieParty"

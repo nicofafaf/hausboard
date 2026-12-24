@@ -61,7 +61,7 @@ export default async function DaysPage({
       </section>
 
       {params.ok ? <Erfolg title="Gespeichert." /> : null}
-      {params.fehler ? <Fehler title="Bitte Datum und Titel prüfen." /> : null}
+      {params.fehler ? <Fehler title="Datum oder Titel fehlt. Prüfe beide Angaben." /> : null}
 
       {upcoming.length === 0 ? (
         <Leer title="Noch kein Tag eingetragen." text="Trage unten einen Haus-Tag ein." symbol="calendar" />

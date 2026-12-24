@@ -234,7 +234,7 @@ export default function LoginFlow({
                 onClick={submit}
                 disabled={pending || code.length < 4}
               >
-                {pending ? "Einen Moment …" : "Öffnen"}
+                {pending ? "Wird geöffnet" : "Öffnen"}
               </button>
             </div>
           </div>

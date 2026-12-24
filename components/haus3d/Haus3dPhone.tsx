@@ -231,7 +231,7 @@ export default function Haus3dPhone({ view }: { view: Haus3dView }) {
       ) : null}
 
       {mode === null ? (
-        <Laden label="Haus 3D wird geladen …" />
+        <Laden label="Haus 3D wird geladen" />
       ) : mode === "strip" ? (
         <section className="h3d__strip" aria-label={`Räume in ${floor.label}`}>
           <h2 className="h3d__sectiontitle">Räume · {floor.label}</h2>

@@ -188,7 +188,7 @@ export function KistenResult({
           : `${data.added} ${data.added === 1 ? "Zutat liegt" : "Zutaten liegen"} auf der Einkaufsliste.`,
       );
     } catch {
-      setStatus("Die Einkaufsliste wurde nicht ergänzt. Bitte noch einmal.");
+      setStatus("Die Einkaufsliste wurde nicht ergänzt. Versuche es erneut.");
     } finally {
       setBusy(false);
     }

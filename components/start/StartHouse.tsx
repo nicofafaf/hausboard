@@ -2,14 +2,18 @@
 
 /**
  * Runde 35: Das Haus als erster Moment auf dem Start.
- * Dieselbe 3D-Szene wie am TV und unter /haus/3d, aber nur eine Ebene, ohne
- * Beschriftung, mit weinig DPR und ohne Antialiasing. Die Familie steht als
- * kleine Figuren am Haus; ohne WebGL erscheint ein stilles Haus aus SVG.
+ * Runde 37: Das 3D-Haus lädt erst nach dem ersten Bild und nach dem Load-
+ * Ereignis. Figuren, Punkte, Fallback und die zwei Textzeilen stehen vorher.
  */
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import Haus3dStage from "@/components/haus3d/Haus3dStage";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { Haus3dFloor } from "@/lib/haus3d/model";
+
+const LazyHouse3d = dynamic(() => import("@/components/haus3d/Haus3dStage"), {
+  ssr: false,
+  loading: () => <HouseFallback />,
+});
 
 export interface StartFigure {
   id: string;
@@ -58,43 +62,95 @@ export default function StartHouse({
   floor: Haus3dFloor;
   figures: StartFigure[];
 }) {
+  const [showScene, setShowScene] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    let timer: number | undefined;
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout?: number }) => number;
+    };
+    const start = () => {
+      if (cancelled) return;
+      if (typeof idleWindow.requestIdleCallback === "function") {
+        idleWindow.requestIdleCallback(
+          () => {
+            if (!cancelled) setShowScene(true);
+          },
+          { timeout: 900 },
+        );
+      } else {
+        timer = window.setTimeout(() => {
+          if (!cancelled) setShowScene(true);
+        }, 400);
+      }
+    };
+    if (document.readyState === "complete") {
+      start();
+    } else {
+      window.addEventListener("load", start, { once: true });
+    }
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", start);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, []);
+
+  const pointsText = figures
+    .map((figure) => `${figure.name} ${figure.points} Punkte`)
+    .join(", ");
+
   return (
-    <Link
-      className="start__house"
-      href="/haus/3d"
-      aria-label="Haus in 3D öffnen"
-      data-start-house
-    >
-      <Haus3dStage
-        floor={floor}
-        labels="none"
-        dpr={[1, 1.15]}
-        antialias={false}
-        className="start__stage"
-        fallback={<HouseFallback />}
-      />
-      <span className="start__scrim" aria-hidden="true" />
-      <span className="start__badge" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" focusable="false">
-          <path d="m9 5 7 7-7 7" />
-        </svg>
-      </span>
-      {figures.length > 0 ? (
-        <span className="start__figures" aria-label="Familie am Haus">
-          {figures.map((figure, index) => (
-            <span
-              key={figure.id}
-              className={figure.lead ? "startfig is-lead" : "startfig"}
-              style={{ "--fig-index": index } as CSSProperties}
-              data-start-figure
-            >
-              <FigureIcon lead={figure.lead} />
-              <span className="startfig__name">{figure.name}</span>
-              <span className="startfig__pts">{figure.points} P.</span>
-            </span>
-          ))}
+    <>
+      <Link
+        className="start__house"
+        href="/haus/3d"
+        aria-label="Haus in 3D öffnen"
+        data-start-house
+      >
+        {showScene ? (
+          <LazyHouse3d
+            floor={floor}
+            labels="none"
+            dpr={[1, 1.15]}
+            antialias={false}
+            className="start__stage"
+            fallback={<HouseFallback />}
+          />
+        ) : (
+          <div className="start__stage" data-3d-ready="false">
+            <HouseFallback />
+          </div>
+        )}
+        <span className="start__scrim" aria-hidden="true" />
+        <span className="start__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+            <path d="m9 5 7 7-7 7" />
+          </svg>
         </span>
+        {figures.length > 0 ? (
+          <span className="start__figures" aria-label="Familie am Haus">
+            {figures.map((figure, index) => (
+              <span
+                key={figure.id}
+                className={figure.lead ? "startfig is-lead" : "startfig"}
+                style={{ "--fig-index": index } as CSSProperties}
+                data-start-figure
+              >
+                <FigureIcon lead={figure.lead} />
+                <span className="startfig__name">{figure.name}</span>
+                <span className="startfig__pts">{figure.points} P.</span>
+              </span>
+            ))}
+          </span>
+        ) : null}
+      </Link>
+      {figures.length > 0 ? (
+        <p className="start__livetext" role="status" aria-live="polite">
+          Punkte: {pointsText}.
+        </p>
       ) : null}
-    </Link>
+    </>
   );
 }

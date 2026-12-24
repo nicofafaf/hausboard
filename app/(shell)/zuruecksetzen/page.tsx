@@ -39,7 +39,7 @@ export default async function ResetPage({
     >
       <div className="settings resetpage">
         {!unlocked ? <SecurityGate hasPhrase={phraseStatus.hasPhrase} /> : null}
-        {params.fehler === "bestaetigung" ? <Fehler title="Bitte genau ZURÜCKSETZEN eintippen." /> : null}
+        {params.fehler === "bestaetigung" ? <Fehler title="Tippe ZURÜCKSETZEN ein, um alles zu löschen." /> : null}
         {params.fehler === "sicherung" ? <Fehler title="Die Sicherung vor dem Löschen hat nicht geklappt." text="Es wurde nichts gelöscht." /> : null}
         {params.fehler === "loeschen" ? <Fehler title="Das Löschen hat nicht geklappt." text="Die Sicherung liegt im Sicherungsordner." /> : null}
         {params.fehler === "bereich" ? <Fehler title="Unbekannter Bereich." /> : null}

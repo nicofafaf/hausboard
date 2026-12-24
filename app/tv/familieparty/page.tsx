@@ -36,8 +36,8 @@ export default async function TvFamiliePartyPage() {
         </h1>
         <p className="tvgate__text">
           {running
-            ? "Die Runde läuft. Öffnet die Bühne auf diesem Fernseher."
-            : "Öffnet FamilieParty auf dem Handy. Die Runde erscheint hier, sobald sie läuft."}
+            ? "Die Runde läuft. Öffne die Bühne auf diesem Fernseher."
+            : "Öffne FamilieParty am Handy. Die Runde erscheint hier, sobald sie läuft."}
         </p>
         <PrimaerKnopf
           className="tvgate__action"

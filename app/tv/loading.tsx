@@ -4,7 +4,7 @@ import { BrandLoader } from "@/components/brand";
 export default function TvLoading() {
   return (
     <main className="brand-loader-page brand-loader-page--tv" aria-label="TV-Bühne lädt">
-      <BrandLoader variant="tv" label="Bild wird geladen …" />
+      <BrandLoader variant="tv" label="Bild wird geladen" />
     </main>
   );
 }

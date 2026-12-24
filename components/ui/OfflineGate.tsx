@@ -48,12 +48,12 @@ export default function OfflineGate() {
           title="Keine Verbindung."
           text={
             tried
-              ? "Immer noch offline. Prüfe WLAN oder mobile Daten – danach geht es hier weiter."
-              : "Die App erreicht den Server gerade nicht. Prüfe dein Netz; sobald die Verbindung da ist, geht es weiter."
+              ? "Immer noch offline. Prüfe WLAN oder mobile Daten und versuche es erneut."
+              : "Die App erreicht den Server nicht. Prüfe dein Netz und versuche es erneut."
           }
           action={
             <PrimaerKnopf type="button" onClick={retry}>
-              Nochmal
+              Erneut versuchen
             </PrimaerKnopf>
           }
         />

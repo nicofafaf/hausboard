@@ -20,12 +20,12 @@ export function pairPhoneStep({ paired }: { paired: boolean }): PairStepNumber {
 export type PairErrorKey = "empty" | "invalid" | "expired" | "no-code" | "offline" | "locked";
 
 export const PAIR_ERROR_TEXT: Record<PairErrorKey, string> = {
-  empty: "Tippe alle fünf Ziffern ein.",
-  invalid: "Der Code passt nicht. Nochmal?",
-  expired: "Der Code ist abgelaufen. Der TV zeigt gleich einen neuen.",
-  "no-code": "Am TV ist gerade kein Code. Frag jemanden am Fernseher oder warte einen Moment.",
-  offline: "Keine Verbindung. Prüfe dein Netz und versuche es nochmal.",
-  locked: "Gäste dürfen den TV gerade nicht steuern. Ein Bewohner kann es erlauben.",
+  empty: "Der Code hat fünf Ziffern. Tippe alle ein.",
+  invalid: "Der Code passt nicht. Tippe ihn neu ein.",
+  expired: "Der Code ist abgelaufen – tippe den neuen ein, sobald er am TV steht.",
+  "no-code": "Am TV steht kein Code. Öffne die Kopplung am Fernseher.",
+  offline: "Keine Verbindung. Prüfe dein Netz und versuche es erneut.",
+  locked: "Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben.",
 };
 
 export type TvPairPresence = "code" | "paired" | "expired" | "no-code";
@@ -40,9 +40,9 @@ export const PAIR_PRESENCE_TEXT: Record<TvPairPresence, string> = {
 
 const PAIR_HINT_TEXT: Record<TvPairPresence, string> = {
   code: "Der Code steht am Fernseher. Er gilt fünf Minuten.",
-  paired: "Das Handy ist mit dem Fernseher gekoppelt.",
+  paired: "Der TV ist schon gekoppelt – öffne die Fernbedienung auf dem gekoppelten Handy.",
   expired: "Am TV erscheint gleich ein neuer Code. Tippe ihn dann hier ein.",
-  "no-code": "Öffne am Fernseher die Kopplung oder warte einen Moment.",
+  "no-code": "Öffne am Fernseher die Kopplung.",
 };
 
 /** Ein Satz, der in jedem Kopplungszustand sagt, was als Nächstes zu tun ist. */

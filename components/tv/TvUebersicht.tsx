@@ -139,7 +139,7 @@ export default function TvUebersicht({
               ))}
             </ul>
           ) : (
-            <p className="tvu__klein">Noch keine Partie gespielt.</p>
+            <p className="tvu__klein">Noch keine Partie gespielt. Starte eine am Handy.</p>
           )}
         </>
       );
@@ -213,7 +213,7 @@ export default function TvUebersicht({
               ))}
             </ul>
           ) : (
-            <p className="tvu__klein">Noch keine Personen eingetragen.</p>
+            <p className="tvu__klein">Noch keine Personen eingetragen. Lege sie am Handy an.</p>
           )}
         </Karte>
         <Karte as="div" className="tvu__kachel tv-card">

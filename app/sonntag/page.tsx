@@ -276,7 +276,7 @@ function StepRueckblick({
       <p className="snt__meta">
         {review.hasEntries
           ? `Gespart: ${formatEuro(review.savedCents)} von mindestens ${formatEuro(review.goalCents)}.`
-          : "Noch keine Ausgabe eingetragen. Die Zahlen bleiben ehrlich 0."}
+          : "Noch keine Ausgabe eingetragen. Trage die erste am Handy ein."}
         {review.hasBudget
           ? ` Wochenbudget ${formatEuro(review.budgetCents)}.`
           : " Kein Wochenbudget gesetzt."}
@@ -321,7 +321,7 @@ function StepBudget({
       <p className="snt__meta">
         {current.hasBudget
           ? `Aktuell gesetzt: ${formatEuro(current.budgetCents)} pro Woche.`
-          : "Noch kein Wochenbudget gesetzt. Ohne Budget bleibt „gespart“ ehrlich 0."}
+          : "Noch kein Wochenbudget gesetzt. Trage es unten ein, dann rechnet die Karte."}
       </p>
       {notice ? <Erfolg title={notice} /> : null}
       {error ? <Fehler title={error} /> : null}

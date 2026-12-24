@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     where: { id: body.challengeId, kind: "login", usedAt: null, expiresAt: { gt: new Date() } },
   });
   if (!challenge) {
-    return NextResponse.json({ error: "Die Anfrage ist abgelaufen. Bitte neu starten." }, { status: 400 });
+    return NextResponse.json({ error: "Die Anfrage ist abgelaufen. Starte sie neu." }, { status: 400 });
   }
   const used = await prisma.webAuthnChallenge.updateMany({
     where: { id: challenge.id, usedAt: null },

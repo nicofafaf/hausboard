@@ -747,7 +747,7 @@ body.r-fpmenu .fp-menu__mnav {
   body.r-fpmenu .fp-player small,
   body.r-fpmenu .fp-switch small {
     display: block;
-    color: var(--h5-muted);
+    color: var(--h5-light);
     font-size: 16px;
     line-height: 1.3;
   }

@@ -32,7 +32,7 @@ export interface ProfileNameResult {
 
 export function validateProfileName(raw: string): ProfileNameResult {
   const name = String(raw ?? "").trim().replace(/\s+/g, " ");
-  if (name.length === 0) return { ok: false, error: "Bitte gib deinen Namen ein." };
+  if (name.length === 0) return { ok: false, error: "Der Name fehlt. Gib einen Namen ein." };
   if (name.length < 2) return { ok: false, error: "Der Name braucht mindestens zwei Zeichen." };
   if (name.length > 40) return { ok: false, error: "Der Name ist zu lang. Höchstens 40 Zeichen." };
   return { ok: true, name };
