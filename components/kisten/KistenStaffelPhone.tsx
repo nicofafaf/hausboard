@@ -32,6 +32,7 @@ import { REEL_STOP_INDEX, STAGE_BY_ID, type ReelEntry } from "@/lib/wochenpack/s
 import ChestArt from "./ChestArt";
 import { Fehler, Icon, Leiste, PrimaerKnopf, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
 import { KistenProbability, KistenResult, KontoPanel, SoundButton } from "./KistenTeile";
+import { useHausAudio } from "@/lib/audio/useHausAudio";
 
 type Phase = "choose" | "opening" | "reel" | "stop" | "mythic" | "result";
 
@@ -67,17 +68,15 @@ const MYTHIC_TIMING = {
 
 export default function KistenStaffelPhone({
   initial,
-  soundEnabled = true,
 }: {
   initial: KistenOverview;
-  soundEnabled?: boolean;
 }) {
   const [phase, setPhase] = useState<Phase>(() => (initial.latest ? "result" : "choose"));
   const [overview, setOverview] = useState(initial);
   const [selected, setSelected] = useState<ChestId>(initial.latest?.chestId ?? "alltag");
   const [draw, setDraw] = useState<KistenDrawView | null>(initial.latest);
   const [reel, setReel] = useState<ReelEntry[] | null>(null);
-  const [soundOn, setSoundOn] = useState(soundEnabled);
+  const { an: soundOn, setAn: setSoundOn } = useHausAudio();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -298,7 +297,7 @@ export default function KistenStaffelPhone({
           <Icon name="chevron-left" size={18} /> Kisten
         </SekundaerKnopf>
         <Zahlenanzeige value={overview.balance} label="Taler im Haushalt" unit="Taler" className="kkp__taler" />
-        <SoundButton on={soundOn} onToggle={() => setSoundOn((value) => !value)} variant="phone" />
+        <SoundButton on={soundOn} onToggle={() => setSoundOn(!soundOn)} variant="phone" />
       </header>
 
       {error ? <Fehler title="Der Zug wurde nicht gespeichert." text={error} /> : null}

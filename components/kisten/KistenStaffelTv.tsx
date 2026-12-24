@@ -34,6 +34,7 @@ import type { MythicKeyOverview } from "@/lib/mythic/store";
 import { REEL_STOP_INDEX, STAGE_BY_ID, type ReelEntry } from "@/lib/wochenpack/stages";
 import ChestArt from "./ChestArt";
 import { KistenProbability, KistenResult, KontoPanel, SoundButton } from "./KistenTeile";
+import { useHausAudio } from "@/lib/audio/useHausAudio";
 import { BrandMark } from "@/components/brand";
 import MomentOverlay from "@/components/moments/MomentOverlay";
 import { weekTrophyMoment } from "@/lib/moments/moments";
@@ -78,17 +79,15 @@ const MYTHIC_TIMING = {
 
 export default function KistenStaffelTv({
   initial,
-  soundEnabled = false,
 }: {
   initial: KistenOverview;
-  soundEnabled?: boolean;
 }) {
   const [phase, setPhase] = useState<Phase>(() => (initial.latest ? "result" : "choose"));
   const [overview, setOverview] = useState(initial);
   const [selected, setSelected] = useState<ChestId>("alltag");
   const [draw, setDraw] = useState<KistenDrawView | null>(initial.latest);
   const [reel, setReel] = useState<ReelEntry[] | null>(null);
-  const [soundOn, setSoundOn] = useState(soundEnabled);
+  const { an: soundOn, setAn: setSoundOn } = useHausAudio();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [trophyOpen, setTrophyOpen] = useState(false);
@@ -409,7 +408,7 @@ export default function KistenStaffelTv({
         <span className="kkv__taler"><Icon name="coin" size={24} /> {overview.balance} Taler</span>
         <span className="kkv__taler kkv__keys">Mythic-Schlüssel: {keys.available}</span>
         <TvClock />
-        <SoundButton on={soundOn} onToggle={() => setSoundOn((value) => !value)} variant="tv" />
+        <SoundButton on={soundOn} onToggle={() => setSoundOn(!soundOn)} variant="tv" />
       </header>
 
       {error ? (

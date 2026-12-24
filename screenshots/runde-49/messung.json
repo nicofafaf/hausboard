@@ -1,0 +1,114 @@
+{
+  "generatedAt": "2026-12-24T09:29:22.346Z",
+  "base": "http://127.0.0.1:3012",
+  "faelle": {
+    "1-familieparty-2-spieler": {
+      "passed": true,
+      "roomCode": "269250",
+      "lobbyOne": {
+        "code": "269250",
+        "players": [
+          "Nico · Gastgeber · du"
+        ],
+        "hint": "FamilieParty · 20 Min. · 7 Runden · Plätze 1 von 4",
+        "startDisabled": true,
+        "maxPlayersText": "Plätze 1 von 4"
+      },
+      "lobbyTwo": {
+        "hostTwo": true,
+        "joined": true,
+        "players": [
+          "Nico · Gastgeber · du",
+          "Selina"
+        ],
+        "startDisabled": false,
+        "secondText": "Wird geladen"
+      },
+      "startPost": [
+        {
+          "status": 200,
+          "url": "/spiele/familieparty/269250"
+        }
+      ],
+      "startErrorConsole": [],
+      "gameOnHost": true,
+      "waitHostMs": 190,
+      "hostText": "· SPIELE FamilieParty 09:29 ‹ Spiele Figuren FÜR DIESEN ABEND Figur erstellen FAMILIEPARTY Runde 1 Raum 269250 RUNDE 1 VON 7 · FAMILIEPARTY 10 Taler DEINE KARTENHAND 2 von 3 Duell am Neckar Du bekommst einen zusätzlichen Wurf. VOR DEM WURF ",
+      "tvBoard": true,
+      "waitTvMs": 193,
+      "tvText": " Menü RUNDE 1 VON 7 Nico ist dran Diese Runde zählt: Schlüssel, Position und Taler. DANACH: FIGUR ZIEHT Nico würfelt am Handy Runde 1 von 7 Raum 269250 ZUSCHAUER-CODE 2391 Nico 10 Taler 0 Schlüssel 0 Sterne Selina 10 Taler 0 Schlüssel 0 Sterne Ton an Bewegung an AM ZUG Nico Runde 1 von 7 Die Stadtka",
+      "tvAudioReadyBefore": true,
+      "hostTones": [],
+      "tvTones": [
+        "spielerwechsel"
+      ],
+      "spielerwechsel": true,
+      "gateRunning": true,
+      "gateHref": "/familieparty/spiel/tv?code=269250",
+      "gateText": "FAMILIEPARTY 10:29 Partie läuft · Code 269250 Bühne bereit. Die Runde läuft. Öffne die Bühne auf diesem Fernseher. Bühne öffnen FamilieParty · TV Farbtasten: Rot Bühne Grün Titel G"
+    },
+    "2-kiste-ton-an-aus": {
+      "passed": true,
+      "tonAnState": {
+        "an": true,
+        "storage": null,
+        "aria": "true"
+      },
+      "tonAn": {
+        "opened": true,
+        "tones": [
+          "kiste",
+          "ticken"
+        ],
+        "resultText": "Alltagskiste · Festessen · HighlightSauerbraten rheinische Art mit Rosinensauce80 Min. · 2,90 € · 15 Taler · Matter Ton mit MessingbeschlagKann ich das kochen?T",
+        "soundButton": {
+          "pressed": "true",
+          "text": "ErinnerungTon an"
+        },
+        "label": "Start / AbspielenZiehen · 15 Taler"
+      },
+      "tonAusState": {
+        "an": false,
+        "storage": "aus",
+        "aria": "false"
+      },
+      "tonAus": {
+        "opened": true,
+        "tones": [],
+        "resultText": "Alltagskiste · BesondersZwetschgenknödel oder Marillenknödel45 Min. · 2,05 € · 15 Taler · Matter Ton mit MessingbeschlagKann ich das kochen?Tippe an, was du da ",
+        "soundButton": {
+          "pressed": "false",
+          "text": "Schließen / AbbrechenTon aus"
+        },
+        "label": "Start / AbspielenZiehen · 15 Taler"
+      },
+      "kisteTonAn": true,
+      "kisteTonAus": true
+    }
+  },
+  "befunde": {
+    "fixture": {
+      "talerBefore": 0,
+      "talerAfter": 30
+    }
+  },
+  "screenshots": [
+    "fall1-handy-lobby-1-von-2.png",
+    "fall1-handy-lobby-2-von-2.png",
+    "fall1-tv-brett-laufender-zug.png",
+    "fall1-handy-runde-laeuft.png",
+    "fall2-kiste-ton-an.png",
+    "fall2-kiste-ton-aus.png"
+  ],
+  "failures": [],
+  "summary": {
+    "faelle": {
+      "1-familieparty-2-spieler": true,
+      "2-kiste-ton-an-aus": true
+    },
+    "bestanden": 2,
+    "gesamt": 2,
+    "screenshots": 6,
+    "fehler": 0
+  }
+}

@@ -4,8 +4,6 @@ import KistenStaffelPhone from "@/components/kisten/KistenStaffelPhone";
 import { requireFamily } from "@/lib/auth";
 import { todayKey, weekKeyOf } from "@/lib/date";
 import { loadKistenOverview } from "@/lib/kisten/store";
-import { getSetting } from "@/lib/repo";
-import { DISPLAY_SETTINGS_KEY, parseDisplaySettings } from "@/lib/settings/model";
 import "../../../wochenpack.css";
 import "../../../../components/kisten/kisten.css";
 
@@ -16,11 +14,7 @@ export const metadata: Metadata = { title: "Kistenstaffel · Essen · HausBoard"
 export default async function KistenStaffelPage() {
   await requireFamily();
   const weekKey = weekKeyOf(todayKey());
-  const [overview, displayRaw] = await Promise.all([
-    loadKistenOverview(weekKey),
-    getSetting(DISPLAY_SETTINGS_KEY),
-  ]);
-  const soundEnabled = parseDisplaySettings(displayRaw).mealSound;
+  const overview = await loadKistenOverview(weekKey);
 
   return (
     <EssenShell
@@ -29,7 +23,7 @@ export default async function KistenStaffelPage() {
       week={weekKey.split("-W")[1]}
       back={{ href: "/essen/kisten" }}
     >
-      <KistenStaffelPhone initial={overview} soundEnabled={soundEnabled} />
+      <KistenStaffelPhone initial={overview} />
     </EssenShell>
   );
 }

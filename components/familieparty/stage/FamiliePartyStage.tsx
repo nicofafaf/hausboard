@@ -1,5 +1,7 @@
 "use client";
 
+import { armHausAudio } from "@/lib/audio/toene";
+
 import Link from "next/link";
 import { Icon } from "@/components/ui/hb";
 import { useEffect, useRef, useState } from "react";
@@ -108,6 +110,10 @@ export default function FamiliePartyStage({
   initialCode: string | null;
   initialRoom: PublicRoom | null;
 }) {
+  useEffect(() => {
+    armHausAudio();
+  }, []);
+
   const reduced = useReducedMotion();
   const sound = useSound();
   const fullscreen = useFullscreen();

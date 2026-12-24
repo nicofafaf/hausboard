@@ -602,3 +602,18 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 | Weitere Checks | `tsc` 0, `build` 0, `runde-43` bis `runde-47` je 0 | `tmp/tsc48.log`, `tmp/build48.log`, `tmp/r48-r*.log` |
 
 **Offen:** FamilieParty-Runde allein nicht startbar (Lobby 1/4, Fall c); `/dev/artbibel` 404; `/dev/marke` Überlauf/Kontrast; 14-px-Texte, Rest-Altfarben, kleine Ziele; Kisten-Ton im UI; echtes TV/Handy/iPhone und Lautsprecher ungeprüft.
+
+
+## Runde 49 – FamilieParty startet mit 2 Spielern, Klänge am echten Ablauf
+
+**Ursache:** Die FamilieParty-Lobby verlangt zwei Spieler (nicht vier); im Abnahmelauf war nur der Gastgeber beigetreten, deshalb war „Runde starten“ deaktiviert und der TV sah nur die Lobby. Mit beigetretener zweiter Person startet die Runde sofort (HTTP 200, Zug in ~0,2 s am Handy und TV). Zusätzlich fehlten zwei Klang-Anschlüsse: der TV-Zugwechsel-Ton und die Kisten-Ton-Kopplung an den Schalter „Töne“.
+
+**Änderung:** `components/familieparty/FamiliePartyTv.tsx` spielt `spielerwechsel` beim ersten Zug nach der Lobby und bei jedem Zugwechsel und ruft `armHausAudio()`; `components/familieparty/stage/FamiliePartyStage.tsx` entsperrt Audio per Geste über `armHausAudio()`. `components/kisten/KistenStaffelPhone.tsx` und `KistenStaffelTv.tsx` hängen mit `useHausAudio()` am Schalter „Töne“ (localStorage `hb:audio:an`, Standard an) statt am alten `mealSound`; `app/essen/kisten/staffel/page.tsx` und `app/tv/kisten/page.tsx` übergeben keinen alten Tonwert mehr. Keine Regel, Punkte, Rechte oder API geändert.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| Fall 1: FamilieParty mit 2 Spielern starten | bestanden: Lobby 1/4 → 2/4 (Nico, Selina), Start HTTP 200 in 190 ms am Handy, TV-Brett mit „Runde 1 von 7“, „Nico ist dran“, beide Spieler in 193 ms; TV-Ton `spielerwechsel`; TV-Seite zeigt „Partie läuft · Code 269250“ mit „Bühne öffnen“ | `scripts/runde-49-check.mjs`, `screenshots/runde-49/messung.json` |
+| Fall 2: Kiste mit Schalter „Töne“ | bestanden: Ton an → Ziehen geöffnet, Töne `kiste, ticken`; Ton aus (`hb:audio:an=aus`) → Kiste geöffnet, 0 Töne im Log; Kisten-Ton-Knopf zeigt an/aus passend zum Schalter | `screenshots/runde-49/messung.json` |
+| Weitere Checks | `tsc` 0, `build` 0, `runde-43` bis `runde-47` grün, `runde-48` mit bekannten Verstößen | `tmp/tsc49.log`, `tmp/build49.log`, `tmp/r49-r*.log` |
+
+**Test-Fixture:** Für zwei echte Kistenziehungen setzt `runde-49-check.mjs` den Talerstand der Test-DB auf 30 (vorher 0/9); danach wieder 30. Keine App-Regel geändert. **Offen:** zweite Spieler-Sitzung kommt in der Prüfung aus einer lokalen Selina-Sitzung (`AUTH_STATE2`), nicht von einem echten zweiten Handy; echtes TV/Handy weiterhin ungeprüft.

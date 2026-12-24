@@ -33,7 +33,7 @@ import FeedbackSchalter from "./FeedbackSchalter";
 import JoinQr from "@/components/ui/JoinQr";
 import { useFeedback } from "./useFeedback";
 import { spieleKlang, teppichHoehe } from "./klang-spiel";
-import { spieleHausTon } from "@/lib/audio/toene";
+import { armHausAudio, spieleHausTon } from "@/lib/audio/toene";
 import { zahlungsAnteil, zaehlwert, ZUG_SCHRITT_MS, ZUG_WURF_MS } from "@/lib/familieparty/zug-sequenz";
 import { zahlRichtung } from "@/lib/familieparty/stage-feedback";
 import { useZugLauf } from "./useZugLauf";
@@ -1215,6 +1215,9 @@ export default function FamiliePartyTv({
   const stageRef = useRef<HTMLElement | null>(null);
   useTvFocus(stageRef);
   const { prefs, bereit, setTon, setBewegung } = useFeedback("tv");
+  useEffect(() => {
+    armHausAudio();
+  }, []);
   const fanfare = room.phase === "ergebnis" || fp?.finale?.status === "ergebnis";
   const minigameFanfare =
     fp?.minigame?.status === "ergebnis"
@@ -1238,6 +1241,19 @@ export default function FamiliePartyTv({
     }
     vorigeRunde.current = runde;
   }, [fp?.round, prefs.ton]);
+  // Runde 49: der Zug wechselt am TV hörbar – vom Lobby-Start bis zum nächsten Spieler.
+  const letzterSpieler = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    const zug = fp?.turnId ?? null;
+    if (
+      zug !== null &&
+      (letzterSpieler.current === undefined || zug !== letzterSpieler.current) &&
+      prefs.ton
+    ) {
+      spieleHausTon("spielerwechsel");
+    }
+    letzterSpieler.current = zug;
+  }, [fp?.turnId, prefs.ton]);
 
   // Wendepunkt: Zoll offen, Duell, Finale oder Minispiel heben den Teppich.
   const wendepunkt = Boolean(

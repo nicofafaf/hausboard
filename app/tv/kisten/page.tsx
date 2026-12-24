@@ -4,7 +4,6 @@ import TvPagePresence from "@/components/tv/TvPagePresence";
 import Welcome from "@/components/ui/Welcome";
 import { getTvPageViewer } from "@/lib/auth";
 import { loadKistenOverview } from "@/lib/kisten/store";
-import { effectiveSound } from "@/lib/sound/tones";
 import "../../wochenpack.css";
 import "@/components/kisten/kisten.css";
 
@@ -17,12 +16,11 @@ export default async function TvKistenPage() {
   if (!viewer) return <Welcome message={null} tv />;
 
   const overview = await loadKistenOverview();
-  const sound = viewer.kind === "family" ? effectiveSound(viewer.soundOn, viewer.role) : false;
 
   return (
     <>
       <TvPagePresence stage="kisten" title="Kistenstaffel" hint="Talerkisten und Schlüssel" />
-      <KistenStaffelTv initial={overview} soundEnabled={sound} />
+      <KistenStaffelTv initial={overview} />
     </>
   );
 }
