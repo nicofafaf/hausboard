@@ -88,13 +88,55 @@ const KARTEN = [
     alt: "Haus im Schnitt mit drei warmen Etagen, Möbeln, Treppe und Messinglinien",
     beschreibung: "Haus im Schnitt mit warmen Etagen, Möbeln, Treppe und ruhigen Messinglinien.",
   },
+  {
+    datei: "personen-v1.svg",
+    titel: "Personen",
+    alt: "Drei gerahmte Familienporträts an der Wand über einer Konsole mit Kerze und Vase",
+    beschreibung: "Familienporträt als drei warme Rahmen an der Wand über einer Holzkonsole.",
+  },
+  {
+    datei: "tv-v1.svg",
+    titel: "TV",
+    alt: "Fernseher an der Wand mit warmem Bild, darunter eine schmale Konsole mit Fernbedienung",
+    beschreibung: "Fernseher an der Wand mit warmem Bild, schmale Konsole darunter, Fernbedienung.",
+  },
+  {
+    datei: "spiele-v1.svg",
+    titel: "Spiele",
+    alt: "Spielbrett mit Figuren, Würfeln und Karten auf einem Tisch unter warmem Licht",
+    beschreibung: "Spielbrett mit Figuren und Würfeln auf dem Tisch, warmes Licht von oben.",
+  },
+  {
+    datei: "familieparty-v1.svg",
+    titel: "FamilieParty",
+    alt: "Runder Tisch mit Karten, Chips und Gläsern, Stühle und warme Lichterkette",
+    beschreibung: "Runder Tisch mit Karten, Chips und Gläsern, Stühle, warmes Partylicht.",
+  },
+  {
+    datei: "muell-v1.svg",
+    titel: "Müll",
+    alt: "Drei Tonnen mit Etikettenschildern und Messingbeschlägen an der Wand",
+    beschreibung: "Drei Tonnen mit Etikettenschildern und Messingbeschlägen an der Wand.",
+  },
+  {
+    datei: "verlauf-v1.svg",
+    titel: "Verlauf",
+    alt: "Aufgeschlagenes Buch mit Zeilen und Lesezeichen auf einer Holzkonsole",
+    beschreibung: "Aufgeschlagenes Heft mit Zeilen und Lesezeichen auf der Konsole.",
+  },
+  {
+    datei: "mehr-v1.svg",
+    titel: "Mehr",
+    alt: "Schubladenschrank mit vier beschrifteten Fächern und Messinggriffen",
+    beschreibung: "Schubladenschrank mit vier Fächern, Etiketten und Messinggriffen.",
+  },
 ];
 
 function kb(bytes: number): string {
   return `${(bytes / 1024).toFixed(1).replace(".", ",")} KB`;
 }
 
-function werkHtml(dir: string, urlBase: string, w: (typeof WERKE)[number], gross: [number, number], klein: [number, number]): string {
+function werkHtml(dir: string, urlBase: string, idPrefix: string, w: (typeof WERKE)[number], gross: [number, number], klein: [number, number]): string {
   const file = path.join(dir, w.datei);
   let size = 0;
   try {
@@ -103,7 +145,7 @@ function werkHtml(dir: string, urlBase: string, w: (typeof WERKE)[number], gross
     size = 0;
   }
   const url = `${urlBase}/${w.datei}`;
-  return `<article class="werk" id="${w.datei.replace(".svg", "")}">
+  return `<article class="werk" id="${idPrefix}${w.datei.replace(".svg", "")}">
       <header class="werk__kopf">
         <h3>${w.titel}</h3>
         <p class="werk__meta"><code>${w.datei}</code><span>${kb(size)}</span></p>
@@ -122,8 +164,8 @@ function werkHtml(dir: string, urlBase: string, w: (typeof WERKE)[number], gross
 
 function html(): string {
   const root = path.join(process.cwd(), "public", "art");
-  const werke = WERKE.map((w) => werkHtml(path.join(root, "keyart"), "/art/keyart", w, [1920, 1080], [960, 540])).join("\n");
-  const karten = KARTEN.map((w) => werkHtml(path.join(root, "karten"), "/art/karten", w, [768, 1024], [384, 512])).join("\n");
+  const werke = WERKE.map((w) => werkHtml(path.join(root, "keyart"), "/art/keyart", "keyart-", w, [1920, 1080], [960, 540])).join("\n");
+  const karten = KARTEN.map((w) => werkHtml(path.join(root, "karten"), "/art/karten", "karte-", w, [768, 1024], [384, 512])).join("\n");
 
   return `<!DOCTYPE html>
 <html lang="de">
@@ -183,7 +225,7 @@ function html(): string {
     <div>
       <p class="kopf__kicker">HausBoard · Dev · Kunst</p>
       <h1>Wellen 1 und 2: Keyarts und Karten</h1>
-      <p class="kopf__lead">Eigene Vektorzeichnungen, Palette aus der Design-Bibel. Erst die sechs Keyarts in 1920 × 1080, darunter die sieben hochkanten Karten in 768 × 1024. Jedes Bild in voller Größe und halbiert; Titel und Text bleiben außerhalb des Bildes.</p>
+      <p class="kopf__lead">Eigene Vektorzeichnungen, Palette aus der Design-Bibel. Erst die sechs Keyarts in 1920 × 1080, darunter alle vierzehn hochkanten Karten in 768 × 1024. Jedes Bild in voller Größe und halbiert; Titel und Text bleiben außerhalb des Bildes.</p>
     </div>
     <a class="kopf__zurueck" href="/dev/styleguide">Zum Styleguide</a>
   </header>
@@ -194,7 +236,7 @@ ${werke}
     </div>
   </section>
   <section class="abschnitt" id="karten">
-    <h2 class="abschnitt__titel">Karten <span>768 × 1024 · Welle 2, Teil A</span></h2>
+    <h2 class="abschnitt__titel">Karten <span>768 × 1024 · Welle 2, Teile A und B</span></h2>
     <div class="raster raster--karten">
 ${karten}
     </div>
