@@ -1,0 +1,513 @@
+{
+  "generatedAt": "2026-12-24T11:52:54.226Z",
+  "base": "http://127.0.0.1:3012",
+  "faelle": {
+    "haushalt-bewegung-je-raum": {
+      "passed": true,
+      "bewegteRaeume": 5,
+      "typen": [
+        "kueche",
+        "bad",
+        "waschkueche",
+        "wohnzimmer"
+      ],
+      "jeRaum": {
+        "Waschküche": {
+          "typ": "waschkueche",
+          "amplitude": 0.04,
+          "amplitudeGemessen": 0.04,
+          "einheit": "m",
+          "zyklusS": 6,
+          "zyklusGemessenS": 5.89,
+          "wertHub": 0.0799,
+          "xHub": 0.0799,
+          "yHub": 0.08
+        },
+        "Bad UG": {
+          "typ": "bad",
+          "amplitude": 0.025,
+          "amplitudeGemessen": 0.025,
+          "einheit": "m",
+          "zyklusS": 7.2,
+          "zyklusGemessenS": 7.2,
+          "wertHub": 0.05,
+          "xHub": 0.0097,
+          "yHub": 0.05
+        },
+        "Wohnzimmer": {
+          "typ": "wohnzimmer",
+          "amplitude": 0.06,
+          "amplitudeGemessen": 0.0524,
+          "einheit": "opacity",
+          "zyklusS": 6.4,
+          "zyklusGemessenS": 6.4,
+          "wertHub": 0.1047,
+          "xHub": 0,
+          "yHub": 0
+        },
+        "Küche": {
+          "typ": "kueche",
+          "amplitude": 0.04,
+          "amplitudeGemessen": 0.04,
+          "einheit": "m",
+          "zyklusS": 6.2,
+          "zyklusGemessenS": 6.2,
+          "wertHub": 0.08,
+          "xHub": 0.018,
+          "yHub": 0.08
+        },
+        "Gäste-WC EG": {
+          "typ": "bad",
+          "amplitude": 0.025,
+          "amplitudeGemessen": 0.025,
+          "einheit": "m",
+          "zyklusS": 7.2,
+          "zyklusGemessenS": 7.19,
+          "wertHub": 0.05,
+          "xHub": 0.0099,
+          "yHub": 0.05
+        }
+      },
+      "raeumeOhneHeutigeAufgabe": 4,
+      "ohneBewegungOk": true,
+      "aktiveOhneBewegung": [
+        "Hobbyraum",
+        "Flur / Haustür",
+        "Treppenhaus",
+        "Terrasse / Garten",
+        "Schlafzimmer Selina & Nico",
+        "Gästezimmer"
+      ],
+      "ok": true
+    },
+    "reduziert-motion-standbild": {
+      "passed": true,
+      "aktiveRaeume": 5,
+      "abweichungMax": 0,
+      "still": true
+    },
+    "fps-mit-und-ohne-haushalt": {
+      "passed": true,
+      "mitAnimation": 48.5,
+      "ohneAnimation": 47.5,
+      "abweichungFps": 1,
+      "paarAbweichungen": [
+        1,
+        1,
+        5,
+        -0.9,
+        2.3,
+        -1.3,
+        0
+      ],
+      "medianPaarAbweichung": 1,
+      "mitProben": [
+        48.5,
+        48.5,
+        41.9,
+        46.4,
+        48.5,
+        50.8,
+        49.6
+      ],
+      "ohneProben": [
+        47.5,
+        47.5,
+        36.9,
+        47.3,
+        46.2,
+        52.1,
+        49.6
+      ],
+      "medienMsMit": 16.7,
+      "medienMsOhne": 16.7,
+      "ok": true
+    },
+    "tv-buehne-haushalt": {
+      "passed": true,
+      "aktiveRaeume": [
+        "Wohnzimmer (wohnzimmer)",
+        "Küche (kueche)",
+        "Gäste-WC EG (bad)",
+        "Waschküche (waschkueche)",
+        "Bad UG (bad)"
+      ],
+      "gleicheWerteWieHandy": true,
+      "bewegungGemessen": true,
+      "scroll": {
+        "sh": 1080,
+        "ih": 1080,
+        "sw": 1920,
+        "iw": 1920
+      },
+      "ok": true
+    }
+  },
+  "raeume": [
+    {
+      "id": "room.kueche",
+      "name": "Küche",
+      "areaId": "kueche",
+      "floor": "1",
+      "typ": "kueche",
+      "aktivHeute": true,
+      "aktiv": true,
+      "bewegt": true,
+      "reduziert": false,
+      "zyklusS": 6.2,
+      "zyklusGemessenS": 6.2,
+      "amplitude": 0.04,
+      "amplitudeGemessen": 0.04,
+      "einheit": "m",
+      "phaseS": 0.3,
+      "wertMin": 0.42,
+      "wertMax": 0.5,
+      "wertHub": 0.08,
+      "xHub": 0.018,
+      "yHub": 0.08,
+      "zHub": 0,
+      "n": 116
+    },
+    {
+      "id": "room.bad_ug",
+      "name": "Bad UG",
+      "areaId": "bad_ug",
+      "floor": "0",
+      "typ": "bad",
+      "aktivHeute": true,
+      "aktiv": true,
+      "bewegt": true,
+      "reduziert": false,
+      "zyklusS": 7.2,
+      "zyklusGemessenS": 7.2,
+      "amplitude": 0.025,
+      "amplitudeGemessen": 0.025,
+      "einheit": "m",
+      "phaseS": 1.2,
+      "wertMin": 0.265,
+      "wertMax": 0.315,
+      "wertHub": 0.05,
+      "xHub": 0.0097,
+      "yHub": 0.05,
+      "zHub": 0,
+      "n": 118
+    },
+    {
+      "id": "room.waschkueche",
+      "name": "Waschküche",
+      "areaId": "waschkueche",
+      "floor": "0",
+      "typ": "waschkueche",
+      "aktivHeute": true,
+      "aktiv": true,
+      "bewegt": true,
+      "reduziert": false,
+      "zyklusS": 6,
+      "zyklusGemessenS": 5.89,
+      "amplitude": 0.04,
+      "amplitudeGemessen": 0.04,
+      "einheit": "m",
+      "phaseS": 2.1,
+      "wertMin": 0.017,
+      "wertMax": 0.097,
+      "wertHub": 0.0799,
+      "xHub": 0.0799,
+      "yHub": 0.08,
+      "zHub": 0,
+      "n": 118
+    },
+    {
+      "id": "room.wohnzimmer",
+      "name": "Wohnzimmer",
+      "areaId": "wohnzimmer",
+      "floor": "1",
+      "typ": "wohnzimmer",
+      "aktivHeute": true,
+      "aktiv": true,
+      "bewegt": true,
+      "reduziert": false,
+      "zyklusS": 6.4,
+      "zyklusGemessenS": 6.4,
+      "amplitude": 0.06,
+      "amplitudeGemessen": 0.0524,
+      "einheit": "opacity",
+      "phaseS": 0.8,
+      "wertMin": 0.0827,
+      "wertMax": 0.1875,
+      "wertHub": 0.1047,
+      "xHub": 0,
+      "yHub": 0,
+      "zHub": 0,
+      "n": 116
+    }
+  ],
+  "messungen": [
+    {
+      "fall": "fps-handy",
+      "mitAnimation": 48.5,
+      "ohneAnimation": 47.5,
+      "abweichungFps": 1,
+      "paarAbweichungen": [
+        1,
+        1,
+        5,
+        -0.9,
+        2.3,
+        -1.3,
+        0
+      ],
+      "medianPaarAbweichung": 1,
+      "mitProben": [
+        48.5,
+        48.5,
+        41.9,
+        46.4,
+        48.5,
+        50.8,
+        49.6
+      ],
+      "ohneProben": [
+        47.5,
+        47.5,
+        36.9,
+        47.3,
+        46.2,
+        52.1,
+        49.6
+      ],
+      "medienMsMit": 16.7,
+      "medienMsOhne": 16.7,
+      "ok": true
+    },
+    {
+      "fall": "tv-buehne",
+      "aktiveRaeume": [
+        "Wohnzimmer (wohnzimmer)",
+        "Küche (kueche)",
+        "Gäste-WC EG (bad)",
+        "Waschküche (waschkueche)",
+        "Bad UG (bad)"
+      ],
+      "gleicheWerteWieHandy": true,
+      "bewegungGemessen": true,
+      "scroll": {
+        "sh": 1080,
+        "ih": 1080,
+        "sw": 1920,
+        "iw": 1920
+      },
+      "ok": true
+    }
+  ],
+  "screenshots": [
+    "haus3d-UG-waschkueche-bad.png",
+    "haus3d-EG-kueche-wohnen.png",
+    "haus3d-reduziert.png",
+    "tv-buehne-haushalt.png"
+  ],
+  "failures": [],
+  "raeumeAlle": [
+    {
+      "id": "room.hobbyraum",
+      "areaId": "hobbyraum",
+      "name": "Hobbyraum",
+      "typ": "keine",
+      "aktivHeute": true,
+      "bewegt": false,
+      "amplitude": 0,
+      "zyklusS": 0
+    },
+    {
+      "id": "room.gaeste_wc_ug",
+      "areaId": "gaeste_wc_ug",
+      "name": "Gäste-WC UG",
+      "typ": "bad",
+      "aktivHeute": false,
+      "bewegt": false,
+      "amplitude": 0,
+      "zyklusS": 7.2
+    },
+    {
+      "id": "room.waschkueche",
+      "areaId": "waschkueche",
+      "name": "Waschküche",
+      "typ": "waschkueche",
+      "aktivHeute": true,
+      "bewegt": true,
+      "amplitude": 0.04,
+      "zyklusS": 6
+    },
+    {
+      "id": "room.bad_ug",
+      "areaId": "bad_ug",
+      "name": "Bad UG",
+      "typ": "bad",
+      "aktivHeute": true,
+      "bewegt": true,
+      "amplitude": 0.025,
+      "zyklusS": 7.2
+    },
+    {
+      "id": "room.flur",
+      "areaId": "flur",
+      "name": "Flur / Haustür",
+      "typ": "keine",
+      "aktivHeute": true,
+      "bewegt": false,
+      "amplitude": 0,
+      "zyklusS": 0
+    },
+    {
+      "id": "room.treppenhaus",
+      "areaId": "treppenhaus",
+      "name": "Treppenhaus",
+      "typ": "keine",
+      "aktivHeute": true,
+      "bewegt": false,
+      "amplitude": 0,
+      "zyklusS": 0
+    },
+    {
+      "id": "room.garten",
+      "areaId": "garten",
+      "name": "Terrasse / Garten",
+      "typ": "keine",
+      "aktivHeute": true,
+      "bewegt": false,
+      "amplitude": 0,
+      "zyklusS": 0
+    },
+    {
+      "id": "room.wohnzimmer",
+      "areaId": "wohnzimmer",
+      "name": "Wohnzimmer",
+      "typ": "wohnzimmer",
+      "aktivHeute": true,
+      "bewegt": true,
+      "amplitude": 0.06,
+      "zyklusS": 6.4
+    },
+    {
+      "id": "room.kueche",
+      "areaId": "kueche",
+      "name": "Küche",
+      "typ": "kueche",
+      "aktivHeute": true,
+      "bewegt": true,
+      "amplitude": 0.04,
+      "zyklusS": 6.2
+    },
+    {
+      "id": "room.gaeste_wc_eg",
+      "areaId": "gaeste_wc_eg",
+      "name": "Gäste-WC EG",
+      "typ": "bad",
+      "aktivHeute": true,
+      "bewegt": true,
+      "amplitude": 0.025,
+      "zyklusS": 7.2
+    },
+    {
+      "id": "room.schlafzimmer_sn",
+      "areaId": "schlafzimmer_sn",
+      "name": "Schlafzimmer Selina & Nico",
+      "typ": "keine",
+      "aktivHeute": true,
+      "bewegt": false,
+      "amplitude": 0,
+      "zyklusS": 0
+    },
+    {
+      "id": "room.gaestezimmer",
+      "areaId": "gaestezimmer",
+      "name": "Gästezimmer",
+      "typ": "keine",
+      "aktivHeute": true,
+      "bewegt": false,
+      "amplitude": 0,
+      "zyklusS": 0
+    },
+    {
+      "id": "room.bad_sn",
+      "areaId": "bad_sn",
+      "name": "Bad Selina & Nico",
+      "typ": "bad",
+      "aktivHeute": true,
+      "bewegt": true,
+      "amplitude": 0.025,
+      "zyklusS": 7.2
+    },
+    {
+      "id": "room.zimmer_lukas",
+      "areaId": "zimmer_lukas",
+      "name": "Zimmer Lukas",
+      "typ": "keine",
+      "aktivHeute": false,
+      "bewegt": false,
+      "amplitude": 0,
+      "zyklusS": 0
+    },
+    {
+      "id": "room.ankleideraum_lukas",
+      "areaId": "ankleideraum_lukas",
+      "name": "Ankleideraum Lukas",
+      "typ": "keine",
+      "aktivHeute": false,
+      "bewegt": false,
+      "amplitude": 0,
+      "zyklusS": 0
+    },
+    {
+      "id": "room.bad_lukas",
+      "areaId": "bad_lukas",
+      "name": "Bad Lukas",
+      "typ": "bad",
+      "aktivHeute": false,
+      "bewegt": false,
+      "amplitude": 0,
+      "zyklusS": 7.2
+    }
+  ],
+  "fps": {
+    "mitAnimation": 48.5,
+    "ohneAnimation": 47.5,
+    "abweichungFps": 1,
+    "paarAbweichungen": [
+      1,
+      1,
+      5,
+      -0.9,
+      2.3,
+      -1.3,
+      0
+    ],
+    "medianPaarAbweichung": 1,
+    "mitProben": [
+      48.5,
+      48.5,
+      41.9,
+      46.4,
+      48.5,
+      50.8,
+      49.6
+    ],
+    "ohneProben": [
+      47.5,
+      47.5,
+      36.9,
+      47.3,
+      46.2,
+      52.1,
+      49.6
+    ],
+    "medienMsMit": 16.7,
+    "medienMsOhne": 16.7,
+    "ok": true
+  },
+  "summary": {
+    "faelle": 4,
+    "bestanden": 4,
+    "fehler": 0,
+    "screenshots": 4
+  }
+}

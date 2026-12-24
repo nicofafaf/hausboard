@@ -396,6 +396,215 @@ function DeviceMesh({
   );
 }
 
+/* ---------- Runde 54: Ruhige Haushalts-Animationen je Raum ---------- */
+
+type HaushaltTyp = "kueche" | "bad" | "waschkueche" | "wohnzimmer";
+
+const HAUSHALT_FX: Record<
+  HaushaltTyp,
+  { zyklusS: number; amplitude: number; einheit: "m" | "opacity"; phaseS: number }
+> = {
+  kueche: { zyklusS: 6.2, amplitude: 0.04, einheit: "m", phaseS: 0.3 },
+  bad: { zyklusS: 7.2, amplitude: 0.025, einheit: "m", phaseS: 1.2 },
+  waschkueche: { zyklusS: 6, amplitude: 0.04, einheit: "m", phaseS: 2.1 },
+  wohnzimmer: { zyklusS: 6.4, amplitude: 0.06, einheit: "opacity", phaseS: 0.8 },
+};
+
+function haushaltTyp(room: Haus3dRoom): HaushaltTyp | null {
+  if (room.areaId === "kueche" || room.archetype === "kueche") return "kueche";
+  if (room.areaId === "waschkueche") return "waschkueche";
+  if (room.archetype === "bad" || room.areaId.startsWith("bad_")) return "bad";
+  if (room.archetype === "wohnen" || room.areaId === "wohnzimmer") return "wohnzimmer";
+  return null;
+}
+
+/**
+ * Kleine, ruhige Bewegung nur in Räumen mit heutiger Aufgabe:
+ * Küche = feiner Dampf über dem Herd, Bad = feiner Dampf am Becken,
+ * Waschküche = drehende Trommel mit Messingmarke, Wohnzimmer = warmes,
+ * ruhiges Flackern auf dem Fernseher. Keine Partikelwolken, keine Assets.
+ */
+function RoomHaushaltFx({
+  room,
+  sx,
+  sz,
+  animate,
+  lod,
+}: {
+  room: Haus3dRoom;
+  sx: number;
+  sz: number;
+  animate: boolean;
+  lod: HausLod;
+}) {
+  const typ = haushaltTyp(room);
+  const cfg = typ ? HAUSHALT_FX[typ] : null;
+  const aktiv = Boolean(room.todayActive && cfg);
+  const wispA = useRef<Mesh>(null);
+  const wispB = useRef<Mesh>(null);
+  const matA = useRef<MeshBasicMaterial>(null);
+  const matB = useRef<MeshBasicMaterial>(null);
+  const drum = useRef<Group>(null);
+  const screen = useRef<MeshBasicMaterial>(null);
+  const deviceX = (u: number) => (u - 0.5) * (room.w * CELL - 0.6);
+  const deviceZ = (v: number) => (v - 0.5) * (room.h * CELL - 0.6);
+  const seg = lod === "low" ? 6 : 9;
+
+  // Räume ohne heutige Aufgabe (und Räume ohne Haushalts-Typ) schreiben ihren
+  // statischen Messwert einmal beim Einbau; pro Frame läuft nur echte Bewegung.
+  useEffect(() => {
+    if (typeof window === "undefined" || (room.todayActive && cfg)) return;
+    const target = window as unknown as { __haus3dHaushalt?: Record<string, unknown> };
+    const registry = (target.__haus3dHaushalt ??= {});
+    registry[room.placeholderId] = {
+      id: room.placeholderId,
+      areaId: room.areaId,
+      name: room.name,
+      floor: room.floor,
+      typ: typ ?? "keine",
+      aktivHeute: room.todayActive,
+      aktiv: false,
+      bewegt: false,
+      reduziert: !animate,
+      zyklusS: cfg?.zyklusS ?? 0,
+      amplitude: 0,
+      einheit: cfg?.einheit ?? "m",
+      phaseS: cfg?.phaseS ?? 0,
+      wert: 0,
+      x: 0,
+      y: 0,
+      z: 0,
+    };
+  }, [room.placeholderId, room.areaId, room.name, room.floor, room.todayActive, animate, typ, cfg]);
+
+  useFrame(({ clock }) => {
+    if (!typ || !cfg || !aktiv) return;
+    const t = clock.getElapsedTime();
+    const aus =
+      typeof window !== "undefined" &&
+      (window as unknown as { __haus3dHaushaltAus?: boolean }).__haus3dHaushaltAus === true;
+    const moving = animate && !aus;
+    let wert = 0;
+    let x = 0;
+    let y = 0;
+    let z = 0;
+    if (typ) {
+      if (typ === "kueche" || typ === "bad") {
+        const baseX = typ === "kueche" ? deviceX(0.3) : -sx * 0.16;
+        const baseZ = typ === "kueche" ? deviceZ(0.74) : -sz * 0.22;
+        const baseY = typ === "kueche" ? 0.46 : 0.29;
+        const angle = moving ? ((t + cfg.phaseS) / cfg.zyklusS) * Math.PI * 2 : 0;
+        const s = Math.sin(angle);
+        const drift = moving ? Math.sin(angle * 0.5 + 0.4) * (typ === "kueche" ? 0.009 : 0.005) : 0;
+        y = baseY + (moving ? s * cfg.amplitude : 0);
+        x = baseX + drift;
+        z = baseZ;
+        wert = y;
+        if (wispA.current) wispA.current.position.set(x, y, z);
+        if (matA.current) matA.current.opacity = 0.11 + (moving ? (0.5 + 0.5 * s) * 0.10 : 0);
+        const s2 = moving ? Math.sin(angle + Math.PI) : 0;
+        if (wispB.current) {
+          wispB.current.position.set(
+            baseX + (moving ? Math.sin(angle * 0.5 + 1.4) * (typ === "kueche" ? 0.006 : 0.004) : 0),
+            baseY + (typ === "kueche" ? 0.02 : 0.015) + (moving ? s2 * cfg.amplitude * 0.8 : 0),
+            baseZ,
+          );
+        }
+        if (matB.current) matB.current.opacity = 0.08 + (moving ? (0.5 + 0.5 * s2) * 0.08 : 0);
+      } else if (typ === "waschkueche") {
+        const dx = deviceX(0.56);
+        const dz = deviceZ(0.56);
+        const angle = moving ? ((t + cfg.phaseS) / cfg.zyklusS) * Math.PI * 2 : 0;
+        if (drum.current) drum.current.rotation.z = -angle;
+        x = dx + Math.cos(angle) * cfg.amplitude;
+        y = 0.24 + Math.sin(angle) * cfg.amplitude;
+        z = dz + 0.232;
+        wert = x;
+      } else {
+        const dx = deviceX(0.64);
+        const dz = deviceZ(0.26);
+        const angle = moving ? ((t + cfg.phaseS) / cfg.zyklusS) * Math.PI * 2 : 0;
+        const welle = 0.82 * Math.sin(angle) + 0.18 * Math.sin(2 * angle + 0.6);
+        const opacity = 0.14 + welle * cfg.amplitude;
+        x = dx;
+        y = 0.47;
+        z = dz + 0.02;
+        wert = opacity;
+        if (screen.current) screen.current.opacity = opacity;
+      }
+    }
+    if (typeof window !== "undefined") {
+      const target = window as unknown as { __haus3dHaushalt?: Record<string, unknown> };
+      const registry = (target.__haus3dHaushalt ??= {});
+      registry[room.placeholderId] = {
+        id: room.placeholderId,
+        areaId: room.areaId,
+        name: room.name,
+        floor: room.floor,
+        typ: typ ?? "keine",
+        aktivHeute: room.todayActive,
+        aktiv,
+        bewegt: moving,
+        reduziert: !animate,
+        zyklusS: cfg?.zyklusS ?? 0,
+        amplitude: aktiv && cfg ? cfg.amplitude : 0,
+        einheit: cfg?.einheit ?? "m",
+        phaseS: cfg?.phaseS ?? 0,
+        wert: +wert.toFixed(5),
+        x: +x.toFixed(5),
+        y: +y.toFixed(5),
+        z: +z.toFixed(5),
+      };
+    }
+  });
+
+  if (!typ || !cfg || !aktiv) return null;
+  const dxK = deviceX(0.3);
+  const dzK = deviceZ(0.74);
+  const dxW = deviceX(0.56);
+  const dzW = deviceZ(0.56);
+  const dxTv = deviceX(0.64);
+  const dzTv = deviceZ(0.26);
+  return (
+    <>
+      {typ === "kueche" || typ === "bad" ? (
+        <>
+          <mesh ref={wispA} position={[typ === "kueche" ? dxK : -sx * 0.16, typ === "kueche" ? 0.46 : 0.29, typ === "kueche" ? dzK : -sz * 0.22]}>
+            <sphereGeometry args={[typ === "kueche" ? 0.034 : 0.024, seg, Math.max(4, seg - 1)]} />
+            <meshBasicMaterial ref={matA} color={C.warm} transparent opacity={0.13} depthWrite={false} />
+          </mesh>
+          <mesh ref={wispB} position={[typ === "kueche" ? dxK : -sx * 0.16, typ === "kueche" ? 0.48 : 0.305, typ === "kueche" ? dzK : -sz * 0.22]}>
+            <sphereGeometry args={[typ === "kueche" ? 0.026 : 0.018, seg, Math.max(4, seg - 1)]} />
+            <meshBasicMaterial ref={matB} color={C.warm} transparent opacity={0.09} depthWrite={false} />
+          </mesh>
+        </>
+      ) : null}
+      {typ === "waschkueche" ? (
+        <group ref={drum} position={[dxW, 0.24, dzW + 0.232]}>
+          <mesh>
+            <ringGeometry args={[0.028, 0.06, lod === "low" ? 12 : 18]} />
+            <meshBasicMaterial color={C.brass} transparent opacity={0.4} depthWrite={false} />
+          </mesh>
+          <mesh position={[0.04, 0, 0.002]}>
+            <sphereGeometry args={[0.013, seg, Math.max(4, seg - 1)]} />
+            <meshBasicMaterial color={C.warm} />
+          </mesh>
+          <mesh position={[-0.04, 0, 0.002]}>
+            <sphereGeometry args={[0.009, seg, Math.max(4, seg - 1)]} />
+            <meshBasicMaterial color={C.brass} transparent opacity={0.7} />
+          </mesh>
+        </group>
+      ) : null}
+      {typ === "wohnzimmer" ? (
+        <mesh position={[dxTv, 0.47, dzTv + 0.02]}>
+          <planeGeometry args={[0.54, 0.28]} />
+          <meshBasicMaterial ref={screen} color={C.warm} transparent opacity={0.14} depthWrite={false} />
+        </mesh>
+      ) : null}
+    </>
+  );
+}
+
 function RoomBlock({
   room,
   selected,
@@ -541,6 +750,7 @@ function RoomBlock({
         </>
       ) : null}
       <RoomFurniture room={room} w={w} d={d} segments={segments} />
+      <RoomHaushaltFx room={room} sx={sx} sz={sz} animate={animate} lod={lod} />
       {/* Runde 52: Raumleuchte. Grundlicht bei 0 Aufgaben, warm bei einer,
           hell und warm bei mehreren oder heute fälligen Aufgaben. */}
       <mesh position={[0, WALL_H + 0.22, 0]}>

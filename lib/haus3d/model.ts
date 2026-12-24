@@ -174,6 +174,10 @@ export interface Haus3dRoom {
   tasksVisible: boolean;
   /** null, wenn die Zahlen nicht sichtbar sind. */
   openCount: number | null;
+  /** Runde 54: heute erledigte Aufgaben (sichtbar für diesen Betrachter). */
+  doneToday: number;
+  /** Runde 54: heute offen oder erledigt – nur dann läuft die Haushalts-Animation. */
+  todayActive: boolean;
   openPoints: number | null;
   weekPoints: number | null;
   openTasks: Haus3dOpenTask[];
@@ -239,6 +243,17 @@ export function buildHaus3dView(snapshot: Snapshot, options: Haus3dOptions): Hau
     );
   }
 
+  // Runde 54: heute erledigte Aufgaben je Bereich (bestätigt/übernommen).
+  const doneTodayByArea = new Map<string, number>();
+  for (const entry of snapshot.completions) {
+    if (!settled(entry.status)) continue;
+    if (entry.completedOn !== snapshot.dayKey) continue;
+    const sourceTask = taskById.get(entry.taskId);
+    if (!sourceTask) continue;
+    if (!taskVisibleTo(sourceTask, viewerId)) continue;
+    doneTodayByArea.set(sourceTask.areaId, (doneTodayByArea.get(sourceTask.areaId) ?? 0) + 1);
+  }
+
   const thisWeek = assigneeForWeek(snapshot.dayKey, snapshot.people, snapshot.pauses);
   const nextWeek = assigneeForWeek(addDays(snapshot.dayKey, 7), snapshot.people, snapshot.pauses);
 
@@ -283,6 +298,10 @@ export function buildHaus3dView(snapshot: Snapshot, options: Haus3dOptions): Hau
         private: area.type === "PRIVATE",
         tasksVisible,
         openCount: tasksVisible ? (aggregate?.openCount ?? roomOpen.length) : null,
+        doneToday: tasksVisible ? (doneTodayByArea.get(area.id) ?? 0) : 0,
+        todayActive: tasksVisible
+          ? (aggregate?.openCount ?? roomOpen.length) > 0 || (doneTodayByArea.get(area.id) ?? 0) > 0
+          : false,
         openPoints: tasksVisible ? (aggregate?.pointsOpen ?? 0) : null,
         weekPoints: tasksVisible ? (weekPointsByArea.get(area.id) ?? 0) : null,
         openTasks: roomOpen,
