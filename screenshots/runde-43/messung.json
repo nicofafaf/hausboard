@@ -1,0 +1,1582 @@
+{
+  "base": "http://127.0.0.1:3012",
+  "sourceScan": [
+    {
+      "file": "app/packs/packs.css",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "components/kisten/kisten.css",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "components/packs/DishCard.tsx",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "components/packs/DishArt.tsx",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "components/packs/PackFoil.tsx",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "components/packs/PackLibrary.tsx",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "components/packs/PackTv.tsx",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "components/packs/StufenBand.tsx",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "components/kisten/ChestArt.tsx",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "components/kisten/KistenStaffelPhone.tsx",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "components/kisten/KistenStaffelTv.tsx",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "components/ui/hb/Zahlenanzeige.tsx",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "components/ui/hb/hb.css",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "lib/packs/value.ts",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    {
+      "file": "app/packs/sammlung/page.tsx",
+      "foreign": [],
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    }
+  ],
+  "cases": {
+    "handy-sammlung": {
+      "found": true,
+      "status": 200,
+      "scrollX": false,
+      "docScrollW": 390,
+      "innerW": 390,
+      "fitsH": true,
+      "docScrollH": 844,
+      "innerH": 844,
+      "minFont": 16,
+      "minTargetW": 95,
+      "minTargetH": 48,
+      "targetCount": 19,
+      "smallTargets": [],
+      "interactiveText": [
+        {
+          "text": "Alle (14)",
+          "h": 48,
+          "w": 95,
+          "fs": 16
+        },
+        {
+          "text": "Bronze (12)",
+          "h": 48,
+          "w": 122,
+          "fs": 16
+        },
+        {
+          "text": "Silber (2)",
+          "h": 48,
+          "w": 103,
+          "fs": 16
+        },
+        {
+          "text": "Gold (0)",
+          "h": 48,
+          "w": 95,
+          "fs": 16
+        },
+        {
+          "text": "Prisma (0)",
+          "h": 48,
+          "w": 113,
+          "fs": 16
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 280,
+          "fs": 18
+        }
+      ],
+      "lowContrast": [],
+      "lowContrastCount": 0,
+      "foreignComputed": [],
+      "gradients": [],
+      "svgGradients": 0,
+      "path": "/packs/sammlung",
+      "viewport": "390x844",
+      "stufenband": {
+        "items": [
+          {
+            "tier": "bronze",
+            "locked": "false",
+            "lockIcon": false,
+            "text": "Pack / BoxI Bronze12 Karten"
+          },
+          {
+            "tier": "silber",
+            "locked": "false",
+            "lockIcon": false,
+            "text": "Favorit / BelohnungII Silber2 Karten"
+          },
+          {
+            "tier": "gold",
+            "locked": "true",
+            "lockIcon": true,
+            "text": "SchlossIII GoldGesperrt · noch keine Karte"
+          },
+          {
+            "tier": "prisma",
+            "locked": "true",
+            "lockIcon": true,
+            "text": "SchlossIV PrismaGesperrt · noch keine Karte"
+          }
+        ]
+      }
+    },
+    "handy-pack-oeffnen": {
+      "found": true,
+      "status": 200,
+      "scrollX": false,
+      "docScrollW": 390,
+      "innerW": 390,
+      "fitsH": true,
+      "docScrollH": 844,
+      "innerH": 844,
+      "minFont": 16,
+      "minTargetW": 111,
+      "minTargetH": 48,
+      "targetCount": 7,
+      "smallTargets": [],
+      "interactiveText": [
+        {
+          "text": "Chronik / Rückblick Sammlung",
+          "h": 48,
+          "w": 132,
+          "fs": 18
+        },
+        {
+          "text": "IBronzePapier7 von 7 geöffnetB",
+          "h": 86,
+          "w": 175,
+          "fs": 16
+        },
+        {
+          "text": "IISilberFolie0 von 7 geöffnetS",
+          "h": 86,
+          "w": 175,
+          "fs": 16
+        },
+        {
+          "text": "IIIGoldPrägung0 von 7 geöffnet",
+          "h": 86,
+          "w": 175,
+          "fs": 16
+        },
+        {
+          "text": "IVPrismaHologramm0 von 7 geöff",
+          "h": 86,
+          "w": 175,
+          "fs": 16
+        },
+        {
+          "text": "Pack / Box Aufreißen",
+          "h": 48,
+          "w": 356,
+          "fs": 18
+        },
+        {
+          "text": "/packs/tv",
+          "h": 48,
+          "w": 111,
+          "fs": 16
+        }
+      ],
+      "lowContrast": [],
+      "lowContrastCount": 0,
+      "foreignComputed": [],
+      "gradients": [],
+      "svgGradients": 0,
+      "path": "/packs",
+      "viewport": "390x844"
+    },
+    "handy-pack-offen": {
+      "found": true,
+      "status": 200,
+      "scrollX": false,
+      "docScrollW": 390,
+      "innerW": 390,
+      "fitsH": true,
+      "docScrollH": 844,
+      "innerH": 844,
+      "minFont": 16,
+      "minTargetW": 111,
+      "minTargetH": 48,
+      "targetCount": 7,
+      "smallTargets": [],
+      "interactiveText": [
+        {
+          "text": "Chronik / Rückblick Sammlung",
+          "h": 48,
+          "w": 132,
+          "fs": 18
+        },
+        {
+          "text": "IBronzePapier7 von 7 geöffnetB",
+          "h": 86,
+          "w": 175,
+          "fs": 16
+        },
+        {
+          "text": "IISilberFolie0 von 7 geöffnetS",
+          "h": 86,
+          "w": 175,
+          "fs": 16
+        },
+        {
+          "text": "IIIGoldPrägung0 von 7 geöffnet",
+          "h": 86,
+          "w": 175,
+          "fs": 16
+        },
+        {
+          "text": "IVPrismaHologramm0 von 7 geöff",
+          "h": 86,
+          "w": 175,
+          "fs": 16
+        },
+        {
+          "text": "Übersicht Sieben Karten ansehe",
+          "h": 48,
+          "w": 356,
+          "fs": 18
+        },
+        {
+          "text": "/packs/tv",
+          "h": 48,
+          "w": 111,
+          "fs": 16
+        }
+      ],
+      "lowContrast": [],
+      "lowContrastCount": 0,
+      "foreignComputed": [],
+      "gradients": [],
+      "svgGradients": 0,
+      "path": "/packs",
+      "viewport": "390x844"
+    },
+    "handy-pack-aufdecken": {
+      "found": true,
+      "status": 200,
+      "scrollX": false,
+      "docScrollW": 390,
+      "innerW": 390,
+      "fitsH": true,
+      "docScrollH": 844,
+      "innerH": 844,
+      "minFont": 16,
+      "minTargetW": null,
+      "minTargetH": null,
+      "targetCount": 0,
+      "smallTargets": [],
+      "interactiveText": [],
+      "lowContrast": [],
+      "lowContrastCount": 0,
+      "foreignComputed": [],
+      "gradients": [],
+      "svgGradients": 0,
+      "path": "/packs",
+      "viewport": "390x844"
+    },
+    "tv-pack-karte": {
+      "minFont": 28,
+      "band": true,
+      "frame": true,
+      "value": "Taler1 Punkt2 Taler",
+      "state": "doppelt"
+    },
+    "handy-pack-ergebnis": {
+      "found": true,
+      "status": 200,
+      "scrollX": false,
+      "docScrollW": 390,
+      "innerW": 390,
+      "fitsH": true,
+      "docScrollH": 844,
+      "innerH": 844,
+      "minFont": 16,
+      "minTargetW": 175,
+      "minTargetH": 48,
+      "targetCount": 10,
+      "smallTargets": [],
+      "interactiveText": [
+        {
+          "text": "Pack / BoxBronzeChili-Crisp-Nu",
+          "h": 86,
+          "w": 354,
+          "fs": 16
+        },
+        {
+          "text": "Pack / BoxBronzeChimichurriKop",
+          "h": 86,
+          "w": 354,
+          "fs": 16
+        },
+        {
+          "text": "Pack / BoxBronzeChin ChinKopie",
+          "h": 86,
+          "w": 354,
+          "fs": 16
+        },
+        {
+          "text": "Pack / BoxBronzeChili-Pfanne m",
+          "h": 86,
+          "w": 354,
+          "fs": 16
+        },
+        {
+          "text": "Pack / BoxBronzeChinakohl-Gemü",
+          "h": 86,
+          "w": 354,
+          "fs": 16
+        },
+        {
+          "text": "Pack / BoxBronzeChin ChinKopie",
+          "h": 86,
+          "w": 354,
+          "fs": 16
+        },
+        {
+          "text": "Pack / BoxBronzeChili-Knoblauc",
+          "h": 86,
+          "w": 354,
+          "fs": 16
+        },
+        {
+          "text": "Aktualisieren Noch ein Pack",
+          "h": 48,
+          "w": 184,
+          "fs": 18
+        },
+        {
+          "text": "Chronik / Rückblick Zur Sammlu",
+          "h": 48,
+          "w": 187,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Einkaufsliste",
+          "h": 48,
+          "w": 175,
+          "fs": 18
+        }
+      ],
+      "lowContrast": [],
+      "lowContrastCount": 0,
+      "foreignComputed": [],
+      "gradients": [],
+      "svgGradients": 0,
+      "path": "/packs",
+      "viewport": "390x844",
+      "result": {
+        "rows": [
+          {
+            "state": "doppelt",
+            "tier": "bronze",
+            "text": "Pack / BoxBronzeChili-Crisp-Nudeln mit Ei und FrühlingszwiebelnKopierenDoppelt1 P",
+            "minH": 86
+          },
+          {
+            "state": "doppelt",
+            "tier": "bronze",
+            "text": "Pack / BoxBronzeChimichurriKopierenDoppelt1 P",
+            "minH": 86
+          },
+          {
+            "state": "doppelt",
+            "tier": "bronze",
+            "text": "Pack / BoxBronzeChin ChinKopierenDoppelt1 P",
+            "minH": 86
+          },
+          {
+            "state": "doppelt",
+            "tier": "bronze",
+            "text": "Pack / BoxBronzeChili-Pfanne mit Hackfleisch, Bohnen, Mais und GewürzenKopierenDoppelt1 P",
+            "minH": 86
+          },
+          {
+            "state": "doppelt",
+            "tier": "bronze",
+            "text": "Pack / BoxBronzeChinakohl-Gemüse mit Sesamöl und IngwerKopierenDoppelt1 P",
+            "minH": 86
+          },
+          {
+            "state": "doppelt",
+            "tier": "bronze",
+            "text": "Pack / BoxBronzeChin ChinKopierenDoppelt1 P",
+            "minH": 86
+          },
+          {
+            "state": "doppelt",
+            "tier": "bronze",
+            "text": "Pack / BoxBronzeChili-Knoblauch-Udon-NudelnKopierenDoppelt1 P",
+            "minH": 86
+          }
+        ],
+        "total": "Gesamtpunktzahl7PunkteTaler-Wert14Taler1 Punkt = 2 Taler. Der Wert wird nur angezeigt; Taler, Züge und Belohnungen bleiben wie bisher.",
+        "countDuration": "500",
+        "countMinWidth": "1ch",
+        "steps": "3 Ergebnis",
+        "tv": {
+          "rows": [
+            {
+              "state": "doppelt",
+              "text": "Pack / Box BronzeChili-Crisp-Nudeln mit Ei und FrühlingszwiebelnDoppelt1 Punkte",
+              "h": 56,
+              "w": 1836
+            },
+            {
+              "state": "doppelt",
+              "text": "Pack / Box BronzeChimichurriDoppelt1 Punkte",
+              "h": 56,
+              "w": 1836
+            },
+            {
+              "state": "doppelt",
+              "text": "Pack / Box BronzeChin ChinDoppelt1 Punkte",
+              "h": 56,
+              "w": 1836
+            },
+            {
+              "state": "doppelt",
+              "text": "Pack / Box BronzeChili-Pfanne mit Hackfleisch, Bohnen, Mais und GewürzenDoppelt1 Punkte",
+              "h": 56,
+              "w": 1836
+            },
+            {
+              "state": "doppelt",
+              "text": "Pack / Box BronzeChinakohl-Gemüse mit Sesamöl und IngwerDoppelt1 Punkte",
+              "h": 56,
+              "w": 1836
+            },
+            {
+              "state": "doppelt",
+              "text": "Pack / Box BronzeChin ChinDoppelt1 Punkte",
+              "h": 56,
+              "w": 1836
+            },
+            {
+              "state": "doppelt",
+              "text": "Pack / Box BronzeChili-Knoblauch-Udon-NudelnDoppelt1 Punkte",
+              "h": 56,
+              "w": 1836
+            }
+          ],
+          "total": "Gesamtpunktzahl7PunkteTaler-Wert14Taler1 Punkt = 2 Taler",
+          "scrollH": 1080,
+          "innerH": 1080,
+          "steps": "3 Ergebnis"
+        },
+        "sheetOpen": true
+      }
+    },
+    "ergebnis": {
+      "rows": [
+        {
+          "state": "doppelt",
+          "tier": "bronze",
+          "text": "Pack / BoxBronzeChili-Crisp-Nudeln mit Ei und FrühlingszwiebelnKopierenDoppelt1 P",
+          "minH": 86
+        },
+        {
+          "state": "doppelt",
+          "tier": "bronze",
+          "text": "Pack / BoxBronzeChimichurriKopierenDoppelt1 P",
+          "minH": 86
+        },
+        {
+          "state": "doppelt",
+          "tier": "bronze",
+          "text": "Pack / BoxBronzeChin ChinKopierenDoppelt1 P",
+          "minH": 86
+        },
+        {
+          "state": "doppelt",
+          "tier": "bronze",
+          "text": "Pack / BoxBronzeChili-Pfanne mit Hackfleisch, Bohnen, Mais und GewürzenKopierenDoppelt1 P",
+          "minH": 86
+        },
+        {
+          "state": "doppelt",
+          "tier": "bronze",
+          "text": "Pack / BoxBronzeChinakohl-Gemüse mit Sesamöl und IngwerKopierenDoppelt1 P",
+          "minH": 86
+        },
+        {
+          "state": "doppelt",
+          "tier": "bronze",
+          "text": "Pack / BoxBronzeChin ChinKopierenDoppelt1 P",
+          "minH": 86
+        },
+        {
+          "state": "doppelt",
+          "tier": "bronze",
+          "text": "Pack / BoxBronzeChili-Knoblauch-Udon-NudelnKopierenDoppelt1 P",
+          "minH": 86
+        }
+      ],
+      "total": "Gesamtpunktzahl7PunkteTaler-Wert14Taler1 Punkt = 2 Taler. Der Wert wird nur angezeigt; Taler, Züge und Belohnungen bleiben wie bisher.",
+      "countDuration": "500",
+      "countMinWidth": "1ch",
+      "steps": "3 Ergebnis",
+      "tv": {
+        "rows": [
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChili-Crisp-Nudeln mit Ei und FrühlingszwiebelnDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          },
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChimichurriDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          },
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChin ChinDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          },
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChili-Pfanne mit Hackfleisch, Bohnen, Mais und GewürzenDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          },
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChinakohl-Gemüse mit Sesamöl und IngwerDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          },
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChin ChinDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          },
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChili-Knoblauch-Udon-NudelnDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          }
+        ],
+        "total": "Gesamtpunktzahl7PunkteTaler-Wert14Taler1 Punkt = 2 Taler",
+        "scrollH": 1080,
+        "innerH": 1080,
+        "steps": "3 Ergebnis"
+      },
+      "sheetOpen": true
+    },
+    "tv-pack-ergebnis": {
+      "found": true,
+      "status": 200,
+      "scrollX": false,
+      "docScrollW": 1920,
+      "innerW": 1920,
+      "fitsH": true,
+      "docScrollH": 1080,
+      "innerH": 1080,
+      "minFont": 28,
+      "minTargetW": null,
+      "minTargetH": null,
+      "targetCount": 0,
+      "smallTargets": [],
+      "interactiveText": [],
+      "lowContrast": [],
+      "lowContrastCount": 0,
+      "foreignComputed": [],
+      "gradients": [],
+      "svgGradients": 0,
+      "path": "/packs/tv?code=2529",
+      "viewport": "1920x1080",
+      "result": {
+        "rows": [
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChili-Crisp-Nudeln mit Ei und FrühlingszwiebelnDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          },
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChimichurriDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          },
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChin ChinDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          },
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChili-Pfanne mit Hackfleisch, Bohnen, Mais und GewürzenDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          },
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChinakohl-Gemüse mit Sesamöl und IngwerDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          },
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChin ChinDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          },
+          {
+            "state": "doppelt",
+            "text": "Pack / Box BronzeChili-Knoblauch-Udon-NudelnDoppelt1 Punkte",
+            "h": 56,
+            "w": 1836
+          }
+        ],
+        "total": "Gesamtpunktzahl7PunkteTaler-Wert14Taler1 Punkt = 2 Taler",
+        "scrollH": 1080,
+        "innerH": 1080,
+        "steps": "3 Ergebnis"
+      }
+    },
+    "kisten-choose": {
+      "phase": "choose",
+      "chestState": "bereit",
+      "draw": "Start / AbspielenZiehen · 15 Taler",
+      "hasResult": false,
+      "talerDuration": "500",
+      "talerWidth": "3ch",
+      "mythLock": false
+    },
+    "handy-kisten-bereit": {
+      "found": true,
+      "status": 200,
+      "scrollX": false,
+      "docScrollW": 390,
+      "innerW": 390,
+      "fitsH": false,
+      "docScrollH": 2064,
+      "innerH": 844,
+      "minFont": 16,
+      "minTargetW": 98,
+      "minTargetH": 48,
+      "targetCount": 17,
+      "smallTargets": [],
+      "interactiveText": [
+        {
+          "text": "Zurück Kisten",
+          "h": 48,
+          "w": 109,
+          "fs": 18
+        },
+        {
+          "text": "Schließen / AbbrechenTon aus",
+          "h": 48,
+          "w": 126,
+          "fs": 18
+        },
+        {
+          "text": "1 Nachttisch",
+          "h": 48,
+          "w": 127,
+          "fs": 18
+        },
+        {
+          "text": "2 Alltags",
+          "h": 48,
+          "w": 99,
+          "fs": 18
+        },
+        {
+          "text": "3 Feierabend",
+          "h": 48,
+          "w": 135,
+          "fs": 18
+        },
+        {
+          "text": "4 Festtags",
+          "h": 48,
+          "w": 113,
+          "fs": 18
+        },
+        {
+          "text": "5 Goldene",
+          "h": 48,
+          "w": 111,
+          "fs": 18
+        },
+        {
+          "text": "6 Regenbogen",
+          "h": 48,
+          "w": 148,
+          "fs": 18
+        },
+        {
+          "text": "7 Mythic",
+          "h": 48,
+          "w": 98,
+          "fs": 18
+        },
+        {
+          "text": "WochenpokalWochenpokal: offen ",
+          "h": 84,
+          "w": 336,
+          "fs": 18
+        },
+        {
+          "text": "Start / AbspielenZiehen · 15 T",
+          "h": 50,
+          "w": 366,
+          "fs": 18
+        },
+        {
+          "text": "Chronik / Rückblick Hauschroni",
+          "h": 48,
+          "w": 366,
+          "fs": 18
+        },
+        {
+          "text": "Kartoffelpüree mit Rahmspin…Al",
+          "h": 73,
+          "w": 366,
+          "fs": 18
+        },
+        {
+          "text": "Pudding-Oats / Quark-Grieß-…Al",
+          "h": 73,
+          "w": 366,
+          "fs": 18
+        },
+        {
+          "text": "Hackfleisch-Bowl mit Salat,…Al",
+          "h": 73,
+          "w": 366,
+          "fs": 18
+        },
+        {
+          "text": "Rosenkohl-Speck-Pfanne mit…All",
+          "h": 73,
+          "w": 366,
+          "fs": 18
+        },
+        {
+          "text": "Rosenkohl-Pfanne mit Speckw…Al",
+          "h": 73,
+          "w": 366,
+          "fs": 18
+        }
+      ],
+      "lowContrast": [],
+      "lowContrastCount": 0,
+      "foreignComputed": [],
+      "gradients": [],
+      "svgGradients": 0,
+      "path": "/essen/kisten/staffel",
+      "viewport": "390x844"
+    },
+    "kisten-mythic": {
+      "note": "Schloss Gesperrt: Mythic gibt es nur mit einem Mythic-Schlüssel.",
+      "lock": true,
+      "draw": "SchlossKein Mythic-Schlüssel",
+      "chestState": "zu"
+    },
+    "handy-kisten-mythic-gesperrt": {
+      "found": true,
+      "status": 200,
+      "scrollX": false,
+      "docScrollW": 390,
+      "innerW": 390,
+      "fitsH": false,
+      "docScrollH": 2174,
+      "innerH": 844,
+      "minFont": 16,
+      "minTargetW": 98,
+      "minTargetH": 48,
+      "targetCount": 17,
+      "smallTargets": [],
+      "interactiveText": [
+        {
+          "text": "Zurück Kisten",
+          "h": 48,
+          "w": 109,
+          "fs": 18
+        },
+        {
+          "text": "Schließen / AbbrechenTon aus",
+          "h": 48,
+          "w": 126,
+          "fs": 18
+        },
+        {
+          "text": "1 Nachttisch",
+          "h": 48,
+          "w": 127,
+          "fs": 18
+        },
+        {
+          "text": "2 Alltags",
+          "h": 48,
+          "w": 99,
+          "fs": 18
+        },
+        {
+          "text": "3 Feierabend",
+          "h": 48,
+          "w": 135,
+          "fs": 18
+        },
+        {
+          "text": "4 Festtags",
+          "h": 48,
+          "w": 113,
+          "fs": 18
+        },
+        {
+          "text": "5 Goldene",
+          "h": 48,
+          "w": 111,
+          "fs": 18
+        },
+        {
+          "text": "6 Regenbogen",
+          "h": 48,
+          "w": 148,
+          "fs": 18
+        },
+        {
+          "text": "7 Mythic",
+          "h": 48,
+          "w": 98,
+          "fs": 18
+        },
+        {
+          "text": "WochenpokalWochenpokal: offen ",
+          "h": 84,
+          "w": 336,
+          "fs": 18
+        },
+        {
+          "text": "SchlossKein Mythic-Schlüssel",
+          "h": 50,
+          "w": 366,
+          "fs": 18
+        },
+        {
+          "text": "Chronik / Rückblick Hauschroni",
+          "h": 48,
+          "w": 366,
+          "fs": 18
+        },
+        {
+          "text": "Kartoffelpüree mit Rahmspin…Al",
+          "h": 73,
+          "w": 366,
+          "fs": 18
+        },
+        {
+          "text": "Pudding-Oats / Quark-Grieß-…Al",
+          "h": 73,
+          "w": 366,
+          "fs": 18
+        },
+        {
+          "text": "Hackfleisch-Bowl mit Salat,…Al",
+          "h": 73,
+          "w": 366,
+          "fs": 18
+        },
+        {
+          "text": "Rosenkohl-Speck-Pfanne mit…All",
+          "h": 73,
+          "w": 366,
+          "fs": 18
+        },
+        {
+          "text": "Rosenkohl-Pfanne mit Speckw…Al",
+          "h": 73,
+          "w": 366,
+          "fs": 18
+        }
+      ],
+      "lowContrast": [],
+      "lowContrastCount": 0,
+      "foreignComputed": [],
+      "gradients": [],
+      "svgGradients": 0,
+      "path": "/essen/kisten/staffel",
+      "viewport": "390x844"
+    },
+    "kisten-oeffnen": {
+      "seen": [
+        {
+          "state": "oeffnend",
+          "lidAnim": "none",
+          "lidDuration": "0.52s",
+          "cardAnim": "kk-card-rise",
+          "cardDuration": "0.52s",
+          "cardOpacity": "0",
+          "light": "1",
+          "grip": true,
+          "hinge": 2,
+          "beschlag": 4
+        },
+        {
+          "state": "oeffnend",
+          "lidAnim": "none",
+          "lidDuration": "0.52s",
+          "cardAnim": "kk-card-rise",
+          "cardDuration": "0.52s",
+          "cardOpacity": "0.304553",
+          "light": "1",
+          "grip": true,
+          "hinge": 2,
+          "beschlag": 4
+        },
+        {
+          "state": "oeffnend",
+          "lidAnim": "none",
+          "lidDuration": "0.52s",
+          "cardAnim": "kk-card-rise",
+          "cardDuration": "0.52s",
+          "cardOpacity": "0.622313",
+          "light": "1",
+          "grip": true,
+          "hinge": 2,
+          "beschlag": 4
+        },
+        {
+          "state": "oeffnend",
+          "lidAnim": "none",
+          "lidDuration": "0.52s",
+          "cardAnim": "kk-card-rise",
+          "cardDuration": "0.52s",
+          "cardOpacity": "0.862964",
+          "light": "1",
+          "grip": true,
+          "hinge": 2,
+          "beschlag": 4
+        },
+        {
+          "state": "oeffnend",
+          "lidAnim": "none",
+          "lidDuration": "0.52s",
+          "cardAnim": "kk-card-rise",
+          "cardDuration": "0.52s",
+          "cardOpacity": "0.992985",
+          "light": "1",
+          "grip": true,
+          "hinge": 2,
+          "beschlag": 4
+        },
+        {
+          "state": "oeffnend",
+          "lidAnim": "none",
+          "lidDuration": "0.52s",
+          "cardAnim": "kk-card-rise",
+          "cardDuration": "0.52s",
+          "cardOpacity": "1",
+          "light": "1",
+          "grip": true,
+          "hinge": 2,
+          "beschlag": 4
+        },
+        {
+          "state": "oeffnend",
+          "lidAnim": "none",
+          "lidDuration": "0.52s",
+          "cardAnim": "kk-card-rise",
+          "cardDuration": "0.52s",
+          "cardOpacity": "1",
+          "light": "1",
+          "grip": true,
+          "hinge": 2,
+          "beschlag": 4
+        },
+        {
+          "state": "oeffnend",
+          "lidAnim": "none",
+          "lidDuration": "0.52s",
+          "cardAnim": "kk-card-rise",
+          "cardDuration": "0.52s",
+          "cardOpacity": "1",
+          "light": "1",
+          "grip": true,
+          "hinge": 2,
+          "beschlag": 4
+        },
+        {
+          "state": "offen",
+          "lidAnim": "none",
+          "lidDuration": "0.52s",
+          "cardAnim": "kk-card-rise",
+          "cardDuration": "0.52s",
+          "cardOpacity": "1",
+          "light": "1",
+          "grip": true,
+          "hinge": 2,
+          "beschlag": 4
+        }
+      ],
+      "beforeName": "Alltagskiste"
+    },
+    "handy-kisten-ergebnis": {
+      "found": true,
+      "status": 200,
+      "scrollX": false,
+      "docScrollW": 390,
+      "innerW": 390,
+      "fitsH": false,
+      "docScrollH": 1606,
+      "innerH": 844,
+      "minFont": 16,
+      "minTargetW": 109,
+      "minTargetH": 48,
+      "targetCount": 11,
+      "smallTargets": [],
+      "interactiveText": [
+        {
+          "text": "Zurück Kisten",
+          "h": 48,
+          "w": 109,
+          "fs": 18
+        },
+        {
+          "text": "Schließen / AbbrechenTon aus",
+          "h": 48,
+          "w": 126,
+          "fs": 18
+        },
+        {
+          "text": "Kartoffeln800 g",
+          "h": 48,
+          "w": 332,
+          "fs": 18
+        },
+        {
+          "text": "Champignons300 g",
+          "h": 48,
+          "w": 332,
+          "fs": 18
+        },
+        {
+          "text": "Frischkäse200 g",
+          "h": 48,
+          "w": 332,
+          "fs": 18
+        },
+        {
+          "text": "Kräuter1 Bund",
+          "h": 48,
+          "w": 332,
+          "fs": 18
+        },
+        {
+          "text": "Liste / EinkaufFehlende Zutate",
+          "h": 75,
+          "w": 332,
+          "fs": 18
+        },
+        {
+          "text": "Liste / Einkauf Zur Einkaufsli",
+          "h": 48,
+          "w": 332,
+          "fs": 18
+        },
+        {
+          "text": "AktualisierenErneut Alltags · ",
+          "h": 50,
+          "w": 332,
+          "fs": 18
+        },
+        {
+          "text": "Kisten Andere Kiste wählen",
+          "h": 50,
+          "w": 332,
+          "fs": 18
+        },
+        {
+          "text": "Chronik / Rückblick Zur Hausch",
+          "h": 48,
+          "w": 332,
+          "fs": 18
+        }
+      ],
+      "lowContrast": [],
+      "lowContrastCount": 0,
+      "foreignComputed": [],
+      "gradients": [],
+      "svgGradients": 0,
+      "path": "/essen/kisten/staffel",
+      "viewport": "390x844"
+    },
+    "kisten-tv": {
+      "tvOk": true,
+      "text": "Kistenstaffel 85 Taler Mythic-Schlüssel: 0 07:11 Ton aus Alltagskiste · Alltag Gefüllte Champignons mit Frischkäse-Kräuter-Haube 35 Min. · 1,60 € · 15 Taler · Matter Ton mit Messin",
+      "hasResult": true
+    },
+    "tv-kisten-ergebnis": {
+      "found": true,
+      "status": 200,
+      "scrollX": false,
+      "docScrollW": 1920,
+      "innerW": 1920,
+      "fitsH": true,
+      "docScrollH": 1080,
+      "innerH": 1080,
+      "minFont": 28,
+      "minTargetW": 200,
+      "minTargetH": 56,
+      "targetCount": 10,
+      "smallTargets": [],
+      "interactiveText": [
+        {
+          "text": "Schließen / AbbrechenTon aus",
+          "h": 56,
+          "w": 200,
+          "fs": 28
+        },
+        {
+          "text": "Kartoffeln800 g",
+          "h": 56,
+          "w": 306,
+          "fs": 28
+        },
+        {
+          "text": "Champignons300 g",
+          "h": 56,
+          "w": 306,
+          "fs": 28
+        },
+        {
+          "text": "Frischkäse200 g",
+          "h": 56,
+          "w": 306,
+          "fs": 28
+        },
+        {
+          "text": "Kräuter1 Bund",
+          "h": 56,
+          "w": 306,
+          "fs": 28
+        },
+        {
+          "text": "Liste / EinkaufFehlende Zutate",
+          "h": 64,
+          "w": 624,
+          "fs": 28
+        },
+        {
+          "text": "Liste / Einkauf Zur Einkaufsli",
+          "h": 56,
+          "w": 624,
+          "fs": 28
+        },
+        {
+          "text": "Erneut · 15 Taler",
+          "h": 56,
+          "w": 274,
+          "fs": 28
+        },
+        {
+          "text": "Kiste wählen",
+          "h": 56,
+          "w": 235,
+          "fs": 28
+        },
+        {
+          "text": "Hauschronik",
+          "h": 56,
+          "w": 237,
+          "fs": 28
+        }
+      ],
+      "lowContrast": [],
+      "lowContrastCount": 0,
+      "foreignComputed": [],
+      "gradients": [],
+      "svgGradients": 0,
+      "path": "/tv/kisten",
+      "viewport": "1920x1080"
+    },
+    "tv-kisten-choose": {
+      "found": true,
+      "status": 200,
+      "scrollX": false,
+      "docScrollW": 1920,
+      "innerW": 1920,
+      "fitsH": true,
+      "docScrollH": 1080,
+      "innerH": 1080,
+      "minFont": 28,
+      "minTargetW": 200,
+      "minTargetH": 56,
+      "targetCount": 10,
+      "smallTargets": [],
+      "interactiveText": [
+        {
+          "text": "Schließen / AbbrechenTon aus",
+          "h": 56,
+          "w": 200,
+          "fs": 28
+        },
+        {
+          "text": "Kartoffeln800 g",
+          "h": 56,
+          "w": 306,
+          "fs": 28
+        },
+        {
+          "text": "Champignons300 g",
+          "h": 56,
+          "w": 306,
+          "fs": 28
+        },
+        {
+          "text": "Frischkäse200 g",
+          "h": 56,
+          "w": 306,
+          "fs": 28
+        },
+        {
+          "text": "Kräuter1 Bund",
+          "h": 56,
+          "w": 306,
+          "fs": 28
+        },
+        {
+          "text": "Liste / EinkaufFehlende Zutate",
+          "h": 64,
+          "w": 624,
+          "fs": 28
+        },
+        {
+          "text": "Liste / Einkauf Zur Einkaufsli",
+          "h": 56,
+          "w": 624,
+          "fs": 28
+        },
+        {
+          "text": "Erneut · 15 Taler",
+          "h": 56,
+          "w": 274,
+          "fs": 28
+        },
+        {
+          "text": "Kiste wählen",
+          "h": 56,
+          "w": 235,
+          "fs": 28
+        },
+        {
+          "text": "Hauschronik",
+          "h": 56,
+          "w": 237,
+          "fs": 28
+        }
+      ],
+      "lowContrast": [],
+      "lowContrastCount": 0,
+      "foreignComputed": [],
+      "gradients": [],
+      "svgGradients": 0,
+      "path": "/tv/kisten",
+      "viewport": "1920x1080"
+    }
+  },
+  "scenarios": {
+    "pack-code": "2529",
+    "packOffenTv": {
+      "text": " REZEPT-KISTEN Ziehen am Handy 1 Öffnen 2 Aufdecken 3 Ergebnis Bronze Sieben Karten BRZ-2026-KW52 24.12.2026 100 Prozent · 7 von 7 Kerben"
+    },
+    "packAufdeckenTv": {
+      "text": " REZEPT-KISTEN Karte 1 von 7 1 Öffnen 2 Aufdecken 3 Ergebnis I · BRONZE 1 P I · BRONZE Doppelt Chili-Crisp-Nudeln mit Ei und Frühlingszwiebeln Pasta 1 Punkt 2 Taler BRZ-2026-KW52-01 I · BRONZE 1 P I · BRONZE Doppelt Chili-Knoblauch-Udon-Nudeln Pasta 1 Punkt 2 Taler BRZ-2026-KW52-02 I · BRONZE 1 P I ",
+      "dishcards": [
+        {
+          "text": "Pack / BoxI · Bronze1 PI · BronzeKopierenDoppeltChili-Crisp-Nudeln mit Ei und FrühlingszwiebelnPastaTaler1 Punkt2 TalerN",
+          "state": "doppelt"
+        },
+        {
+          "text": "Pack / BoxI · Bronze1 PI · BronzeKopierenDoppeltChili-Knoblauch-Udon-NudelnPastaTaler1 Punkt2 TalerNudelnTomatenParmesan",
+          "state": "doppelt"
+        }
+      ]
+    },
+    "pack-aufdecken": {
+      "ok": true,
+      "satz": "Wenn ich das Pack aufreiße, und eine Karte aufdecke, dann sieht der andere am TV die Karte."
+    },
+    "kistenErgebnis": "Alltagskiste · AlltagGefüllte Champignons mit Frischkäse-Kräuter-Haube35 Min. · 1,60 € · 15 Taler · Matter Ton mit MessingbeschlagKann ich das kochen?Tippe an, was du da hast.Kartoffeln800 gChampignon",
+    "kisten-oeffnen": {
+      "ok": true,
+      "satz": "Wenn ich die Alltagskiste öffne, und der Deckel aufgeht, dann sieht der andere am TV den Gewinn."
+    }
+  },
+  "failures": [],
+  "summary": {
+    "faelle": 17,
+    "szenarien": {
+      "pack-aufdecken": true,
+      "kisten-oeffnen": true
+    },
+    "quellScan": {
+      "files": 15,
+      "foreign": 0,
+      "gradients": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      },
+      "glass": 0,
+      "emoji": 0
+    },
+    "fehler": 0
+  }
+}

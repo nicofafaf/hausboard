@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Fehler, Icon, Laden, PrimaerKnopf } from "@/components/ui/hb";
+import { Fehler, Icon, Laden, PrimaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
 import type { PackSessionState } from "@/lib/packs/session";
 import type { PackCardView } from "@/lib/packs/cards";
 import { bandGlanz, bandSnap, bandTick } from "@/components/familieparty/klang-spiel";
 import { BAND_FINAL_HOLD_MS, BAND_HOLD_MS } from "@/lib/packs/band";
+import { PACK_TIER_BY_ID } from "@/lib/packs/tiers";
+import { CARD_STATE_LABEL, cardPoints, cardStateOf, packTotal } from "@/lib/packs/value";
 import PackFoil from "./PackFoil";
-import DishCard from "./DishCard";
 import RevealBand from "./RevealBand";
 
 const TIER_INDEX = { bronze: 0, silber: 1, gold: 2, prisma: 3 } as const;
@@ -130,24 +131,42 @@ export default function PackTv({
     );
   }
 
+  const resultTotal = packTotal(cards.map((card) => ({ tier: card.tier, state: cardStateOf(card) })));
+
   if (current) {
     if (fan) {
       return (
         <main className="packtv" data-tier={current.tier} data-phase="karten">
           <header className="packtv__head">
             <p className="packtv__kicker"><Icon name="box" size={26} variant="filled" /> Rezept-Kisten</p>
-            <h1 className="packtv__title">Alle sieben Karten</h1>
+            <h1 className="packtv__title">Ergebnis · 7 Karten</h1>
           </header>
-          <ul className="packtv__fan">
-            {cards.map((card, index) => (
-              <li
-                key={`${card.recipeId}-${index}`}
-                className={index === cards.length - 1 ? "is-final" : ""}
-              >
-                <DishCard card={card} variant="fan" />
-              </li>
+          <ol className="packtv__steps" aria-label="Ablauf: Öffnen, Aufdecken, Ergebnis">
+            {["Öffnen", "Aufdecken", "Ergebnis"].map((label, step) => (
+              <li key={label} className={step === 2 ? "is-active" : "is-done"}><span>{step + 1}</span> {label}</li>
             ))}
+          </ol>
+          <ul className="packtv__result">
+            {cards.map((card, index) => {
+              const state = cardStateOf(card);
+              const points = cardPoints(card.tier, state);
+              const tier = PACK_TIER_BY_ID[card.tier];
+              const icon = tier.id === "bronze" ? "box" : tier.id === "silber" ? "star" : tier.id === "gold" ? "trophy" : "key";
+              return (
+                <li key={`${card.recipeId}-${index}`} className={`packtv__row packtv__row--${card.tier} is-${state}`} data-state={state}>
+                  <span className="packtv__rowtier"><Icon name={icon} size={28} /> {tier.name}</span>
+                  <strong className="packtv__rowname">{card.name}</strong>
+                  <span className="packtv__rowstate">{CARD_STATE_LABEL[state]}</span>
+                  <span className="packtv__rowvalue">{points} Punkte</span>
+                </li>
+              );
+            })}
           </ul>
+          <footer className="packtv__total">
+            <Zahlenanzeige value={resultTotal.points} label="Gesamtpunktzahl" unit="Punkte" size="tv" />
+            <Zahlenanzeige value={resultTotal.taler} label="Taler-Wert" unit="Taler" size="tv" />
+            <p>1 Punkt = 2 Taler</p>
+          </footer>
         </main>
       );
     }
@@ -158,6 +177,11 @@ export default function PackTv({
           <p className="packtv__kicker"><Icon name="box" size={26} variant="filled" /> Rezept-Kisten</p>
           <h1 className="packtv__title">Karte {cards.length} von 7</h1>
         </header>
+        <ol className="packtv__steps" aria-label="Ablauf: Öffnen, Aufdecken, Ergebnis">
+          {["Öffnen", "Aufdecken", "Ergebnis"].map((label, step) => (
+            <li key={label} className={step === 1 ? "is-active" : step < 1 ? "is-done" : ""}><span>{step + 1}</span> {label}</li>
+          ))}
+        </ol>
         <RevealBand
           key={`${state.code}-${cards.length}`}
           target={current}
@@ -190,6 +214,11 @@ export default function PackTv({
           {state.phase === "offen" ? "Das Pack ist offen" : "Ziehen am Handy"}
         </h1>
       </header>
+      <ol className="packtv__steps" aria-label="Ablauf: Öffnen, Aufdecken, Ergebnis">
+        {["Öffnen", "Aufdecken", "Ergebnis"].map((label, step) => (
+          <li key={label} className={step === 0 ? "is-active" : ""}><span>{step + 1}</span> {label}</li>
+        ))}
+      </ol>
 
       <section className="packtv__stage" aria-label="Pack am TV">
         <div className="packtv__foil">

@@ -531,3 +531,14 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 | Weitere Checks | `tsc` 0, `build` 0, `runde-41`, `runde-39`, `design-pq`, `tv-welle-i` grün | `tmp/r42-*.log` |
 
 **Offen:** echtes Sony/Handy (kein Gerät/SSH).
+
+## Runde 43 – Karten, Kisten, Taler und Packs
+
+**Lösung:** Kartenbild (`DishCard`) mit Fläche, Rahmen, Stufenband, Symbol, Name, Stufe, Zustand und Wert; `lib/packs/value.ts` als einzige Quelle für Kartenpunkte (1/2/4/8) und Taler (×2). Kiste (`ChestArt`) mit eigenen SVG-Formen für Deckel, Griff, Scharnier und Beschlag; Deckel 520 ms ease-out, Licht aus dem Inneren, Karte steigt und setzt sich (520 ms), Reduced Motion nur Zustandswechsel. Packs mit Schritten „Öffnen, Aufdecken, Ergebnis“, einzeln antippbarer Handy-Ergebnisliste und TV-Liste (7 Zeilen + Summe, 1080p ohne Scrollen). `StufenBand` mit Schloss für leere Stufen, Mythic-Kiste mit Schloss/Schlüssel. `Zahlenanzeige` max. 600 ms und feste Breite in `ch`. Palette-only in `DishArt`, `PackFoil`, Teller-Saucen/Akzenten und Prisma-Tönen; TV-SSE-Stempel um Kartenanzahl/Kerben ergänzt, damit Zwischenkarten am TV ankommen.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-43-check.mjs` | 17 Fälle, 0 Fehler; Palette 0 Altfarben, 0 Verläufe, Parser 0; Handy 16 px/44 px, TV 28 px/56 px; Kontrast 0; Szenarien Pack und Kiste grün | `screenshots/runde-43/messung.json` |
+| Weitere Checks | `tsc` 0, `build` 0, `runde-42`, `runde-41`, `design-pq`, `tv-welle-i`, Vitest packs/kisten/taler/wochenpack grün | `tmp/r43-*.log` |
+
+**Offen:** echtes Sony/Handy (kein Gerät/SSH).

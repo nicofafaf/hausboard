@@ -1571,7 +1571,7 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 16px;
   letter-spacing: 0.08em;
-  color: rgba(242, 239, 233, 0.4);
+  color: #9aa3ad;
 }
 
 /* Im kleinen Handy-Raster bleiben nur Teller, Name und Kategorie. */
@@ -2289,4 +2289,502 @@ body.r-packs .pageaction {
 
 body.r-packs .detail__main {
   padding-bottom: 0 !important;
+}
+
+
+/* --- Runde 43: Kartenbild, Ablauf, Ergebnisliste ------------------------- */
+
+.dishcard {
+  isolation: isolate;
+  border-color: rgba(201, 162, 39, 0.65);
+  background: #0b0d10;
+}
+
+.dishcard__frame {
+  position: absolute;
+  inset: 5px;
+  z-index: 4;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.dishcard__frame::before,
+.dishcard__frame::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #c9a227;
+}
+
+.dishcard__frame::before {
+  top: -1px;
+  left: -1px;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: 8px;
+}
+
+.dishcard__frame::after {
+  right: -1px;
+  bottom: -1px;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: 8px;
+}
+
+.dishcard__surface {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #0b0d10;
+  pointer-events: none;
+}
+
+.dishcard__band {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.55);
+  background: #c9a227;
+  color: #0b0d10;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dishcard__bandmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.dishcard__bandvalue {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dishcard__art {
+  z-index: 2;
+  overflow: hidden;
+}
+
+.dishcard__lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(11, 13, 16, 0.55);
+  color: #f2efe9;
+}
+
+.dishcard__body {
+  position: relative;
+  z-index: 2;
+}
+
+.dishcard__flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.dishcard__flag.is-gesperrt {
+  border-color: #9aa3ad;
+  color: #f2efe9;
+}
+
+.dishcard__value {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 16px;
+  line-height: 1.2;
+  color: #f2efe9;
+  font-variant-numeric: tabular-nums;
+}
+
+.dishcard__talers {
+  color: #c9a227;
+}
+
+.dishcard.is-gesperrt .dishcard__art svg {
+  opacity: 0.4;
+}
+
+.dishcard.is-doppelt .dishcard__flag {
+  border-color: #9aa3ad;
+  color: #9aa3ad;
+}
+
+.reveal__fan .dishcard--fan .dishcard__tier,
+.reveal__fan .dishcard--fan .dishcard__flag,
+.reveal__fan .dishcard--fan .dishcard__rarity,
+.reveal__fan .dishcard--fan .dishcard__value,
+.reveal__fan .dishcard--fan .dishcard__ingredients,
+.reveal__fan .dishcard--fan .dishcard__serial {
+  display: flex;
+}
+
+.packs__steps,
+.packtv__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.packs__steps li,
+.packtv__steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid rgba(242, 239, 233, 0.22);
+  border-radius: 999px;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.1;
+}
+
+.packs__steps li span,
+.packtv__steps li span {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(242, 239, 233, 0.12);
+  color: #f2efe9;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.packs__steps li.is-active,
+.packtv__steps li.is-active {
+  border-color: #c9a227;
+  color: #f2efe9;
+}
+
+.packs__steps li.is-active span,
+.packtv__steps li.is-active span {
+  background: #c9a227;
+  color: #0b0d10;
+}
+
+.packs__steps li.is-done,
+.packtv__steps li.is-done {
+  color: #c9a227;
+}
+
+.packresult {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.packresult li {
+  min-width: 0;
+}
+
+.packresult__row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 10px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-family: var(--font-body, sans-serif);
+  font-size: 16px;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+
+.packresult__row:focus-visible {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+}
+
+.packresult__tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #c9a227;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.packresult__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 17px;
+}
+
+.packresult__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #9aa3ad;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.packresult__row.is-neu .packresult__state {
+  color: #f2efe9;
+}
+
+.packresult__value {
+  color: #f2efe9;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.packresult__total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 24px;
+  padding: 10px 12px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 10px;
+  background: #0b0d10;
+}
+
+.packresult__total p {
+  flex: 1 1 100%;
+  margin: 0;
+  color: #9aa3ad;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.packtv__steps {
+  justify-content: center;
+  padding: 0 24px;
+}
+
+.packtv__steps li {
+  min-height: 42px;
+  font-size: 28px;
+}
+
+.packtv__steps li span {
+  width: 34px;
+  height: 34px;
+  font-size: 28px;
+}
+
+.packtv__result {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  list-style: none;
+}
+
+.packtv__row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 130px 170px;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 4px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 10px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1.05;
+}
+
+.packtv__rowtier {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #c9a227;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.packtv__rowname {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: 28px;
+}
+
+.packtv__rowstate {
+  color: #9aa3ad;
+  white-space: nowrap;
+}
+
+.packtv__row.is-neu .packtv__rowstate {
+  color: #f2efe9;
+}
+
+.packtv__rowvalue {
+  color: #f2efe9;
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.packtv__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 28px;
+  padding: 4px 24px 10px;
+  color: #f2efe9;
+}
+
+.packtv__total .hb-number__label,
+.packtv__total p {
+  font-size: 28px;
+  color: #9aa3ad;
+}
+
+.packtv__total .hb-number__value {
+  font-size: 36px;
+}
+
+.packtv__total .hb-number__unit {
+  font-size: 28px;
+}
+
+.packtv__total p {
+  margin: 0;
+}
+
+.stufenband {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stufenband__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 10px;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-size: 16px;
+  line-height: 1.15;
+}
+
+.stufenband__item.is-active {
+  border-color: #c9a227;
+}
+
+.stufenband__item.is-locked {
+  color: #9aa3ad;
+  border-color: rgba(154, 163, 173, 0.45);
+}
+
+.stufenband__item span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .packresult__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .packresult__tier {
+    grid-column: 1 / -1;
+  }
+
+  .packresult__state {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .packresult__value {
+    grid-column: 2;
+    grid-row: 3;
+  }
+}
+
+/* Runde 43: Karte im Band – Handy kompakt, TV alles ab 28 px und ohne Überlauf. */
+.band--phone .dishcard__category,
+.band--phone .dishcard__ingredients,
+.band--phone .dishcard__serial {
+  display: none;
+}
+
+.band--phone .dishcard__art {
+  flex-basis: 54%;
+}
+
+.band--phone .dishcard__body {
+  flex: 1 1 auto;
+  gap: 6px;
+}
+
+.band--tv .dishcard__band {
+  padding: 8px 18px;
+  font-size: 28px;
+}
+
+.band--tv .dishcard__art {
+  flex-basis: 40%;
+}
+
+.band--tv .dishcard__body {
+  flex: 1 1 auto;
+  gap: 6px;
+  padding: 12px 16px 14px;
+}
+
+.band--tv .dishcard__value {
+  flex-wrap: nowrap;
+  gap: 6px 14px;
+  font-size: 28px;
+}
+
+.band--tv .dishcard__flag {
+  font-size: 28px;
+}
+
+.band--tv .dishcard__ingredients {
+  display: none;
 }

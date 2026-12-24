@@ -21,14 +21,14 @@ interface Ctx {
 
 function Plate({ form, ctx }: { form: TellerForm; ctx: Ctx }) {
   const { accent, uid } = ctx;
-  const rim = `url(#${uid}-plate)`;
+  const rim = "#0b0d10";
   if (form === "tief") {
     return (
       <g>
         <ellipse cx="100" cy="114" rx="84" ry="68" fill="#0b0d10" opacity="0.55" />
         <ellipse cx="100" cy="108" rx="82" ry="66" fill={rim} stroke={accent} strokeWidth="2" />
         <ellipse cx="100" cy="108" rx="70" ry="55" fill="#0b0d10" stroke={accent} strokeWidth="1" opacity="0.9" />
-        <ellipse cx="100" cy="104" rx="64" ry="49" fill="#12161c" />
+        <ellipse cx="100" cy="104" rx="64" ry="49" fill="#0b0d10" />
         <path d="M 36 108 Q 100 150 164 108" fill="none" stroke={accent} strokeWidth="1.2" opacity="0.5" />
       </g>
     );
@@ -38,7 +38,7 @@ function Plate({ form, ctx }: { form: TellerForm; ctx: Ctx }) {
       <g>
         <rect x="22" y="58" width="156" height="112" rx="20" fill="#0b0d10" opacity="0.55" />
         <rect x="20" y="54" width="160" height="112" rx="20" fill={rim} stroke={accent} strokeWidth="2" />
-        <rect x="30" y="64" width="140" height="92" rx="14" fill="#12161c" stroke={accent} strokeWidth="0.8" opacity="0.9" />
+        <rect x="30" y="64" width="140" height="92" rx="14" fill="#0b0d10" stroke={accent} strokeWidth="0.8" opacity="0.9" />
       </g>
     );
   }
@@ -68,7 +68,7 @@ function Plate({ form, ctx }: { form: TellerForm; ctx: Ctx }) {
         <rect x="154" y="104" width="42" height="12" rx="6" fill="#0b0d10" stroke={accent} strokeWidth="1.2" />
         <circle cx="100" cy="110" r="70" fill="#0b0d10" opacity="0.55" />
         <circle cx="100" cy="104" r="68" fill={rim} stroke={accent} strokeWidth="2" />
-        <circle cx="100" cy="104" r="58" fill="#12161c" stroke={accent} strokeWidth="0.8" />
+        <circle cx="100" cy="104" r="58" fill="#0b0d10" stroke={accent} strokeWidth="0.8" />
       </g>
     );
   }
@@ -76,7 +76,7 @@ function Plate({ form, ctx }: { form: TellerForm; ctx: Ctx }) {
     return (
       <g>
         <path d="M 62 54 H 138 L 130 154 Q 128 166 116 166 H 84 Q 72 166 70 154 Z" fill={rim} stroke={accent} strokeWidth="2" />
-        <path d="M 70 82 H 130 L 126 150 Q 125 158 116 158 H 84 Q 75 158 74 150 Z" fill="#12161c" opacity="0.9" />
+        <path d="M 70 82 H 130 L 126 150 Q 125 158 116 158 H 84 Q 75 158 74 150 Z" fill="#0b0d10" opacity="0.9" />
         <ellipse cx="100" cy="54" rx="38" ry="8" fill="#0b0d10" stroke={accent} strokeWidth="1.2" />
       </g>
     );
@@ -86,7 +86,7 @@ function Plate({ form, ctx }: { form: TellerForm; ctx: Ctx }) {
       <g>
         <rect x="18" y="60" width="164" height="104" rx="18" fill="#0b0d10" opacity="0.55" />
         <rect x="16" y="56" width="168" height="104" rx="18" fill="#0b0d10" stroke={accent} strokeWidth="2" />
-        <path d="M 30 74 Q 60 66 90 76 T 150 74 T 174 84" fill="none" stroke="#1e252e" strokeWidth="2" opacity="0.8" />
+        <path d="M 30 74 Q 60 66 90 76 T 150 74 T 174 84" fill="none" stroke="#0b0d10" strokeWidth="2" opacity="0.8" />
         <rect x="28" y="68" width="144" height="80" rx="12" fill="#0b0d10" opacity="0.7" />
       </g>
     );
@@ -95,7 +95,7 @@ function Plate({ form, ctx }: { form: TellerForm; ctx: Ctx }) {
     <g>
       <ellipse cx="100" cy="116" rx="84" ry="66" fill="#0b0d10" opacity="0.55" />
       <ellipse cx="100" cy="108" rx="82" ry="64" fill={rim} stroke={accent} strokeWidth="2" />
-      <ellipse cx="100" cy="108" rx="72" ry="54" fill="#12161c" stroke={accent} strokeWidth="0.8" />
+      <ellipse cx="100" cy="108" rx="72" ry="54" fill="#0b0d10" stroke={accent} strokeWidth="0.8" />
       <ellipse cx="100" cy="104" rx="64" ry="46" fill="#0b0d10" opacity="0.9" />
     </g>
   );
@@ -521,7 +521,7 @@ function Dessert({ ctx, kind }: { ctx: Ctx; kind: string }) {
   if (kind === "eis") {
     return (
       <g>
-        <ellipse cx="100" cy="124" rx="46" ry="12" fill="#12161c" stroke={accent} strokeWidth="2" />
+        <ellipse cx="100" cy="124" rx="46" ry="12" fill="#0b0d10" stroke={accent} strokeWidth="2" />
         <circle cx="82" cy="100" r="18" fill="#f2efe9" stroke="#f2efe9" strokeWidth="2" />
         <circle cx="112" cy="104" r="16" fill={sauce} stroke="#c9a227" strokeWidth="2" />
         <circle cx="98" cy="86" r="14" fill="#c9a227" stroke="#c9a227" strokeWidth="2" />
@@ -532,7 +532,7 @@ function Dessert({ ctx, kind }: { ctx: Ctx; kind: string }) {
   }
   return (
     <g>
-      <path d="M 68 76 H 132 L 126 146 Q 124 156 114 156 H 86 Q 76 156 74 146 Z" fill="#12161c" opacity="0.6" />
+      <path d="M 68 76 H 132 L 126 146 Q 124 156 114 156 H 86 Q 76 156 74 146 Z" fill="#0b0d10" opacity="0.6" />
       <rect x="72" y="96" width="56" height="16" rx="6" fill={sauce} />
       <rect x="72" y="112" width="56" height="14" rx="6" fill="#f2efe9" opacity="0.85" />
       <rect x="72" y="126" width="56" height="14" rx="6" fill={sauce} opacity="0.8" />
@@ -1089,18 +1089,6 @@ export default function DishArt({
       aria-hidden={title ? undefined : true}
       focusable="false"
     >
-      <defs>
-        <radialGradient id={`${uid}-glow`} cx="0.5" cy="0.45" r="0.55">
-          <stop offset="0" stopColor={accent} stopOpacity="0.22" />
-          <stop offset="1" stopColor={accent} stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={`${uid}-plate`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#0b0d10" />
-          <stop offset="0.55" stopColor="#12161c" />
-          <stop offset="1" stopColor="#0b0d10" />
-        </linearGradient>
-      </defs>
-      <circle cx="100" cy="104" r="92" fill={`url(#${uid}-glow)`} />
       <Plate form={category.plate} ctx={ctx} />
       <Food base={category.base} kind={category.id} ctx={ctx} />
       <Garnish kind={category.garnish} ctx={ctx} />

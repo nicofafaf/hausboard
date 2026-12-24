@@ -54,7 +54,7 @@ export async function GET(
           }
           return;
         }
-        const stamp = `${current.updatedAt}:${current.phase}`;
+        const stamp = `${current.updatedAt}:${current.phase}:${current.cards.length}:${current.notches}`;
         if (stamp === last) return;
         last = stamp;
         send(current);

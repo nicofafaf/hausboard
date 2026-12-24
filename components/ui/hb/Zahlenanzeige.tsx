@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { designTokens } from "@/app/design/tokens";
 
-/** Zahlenanzeige: große Zahl mit Einheit und ruhigem Label, zählt in 500 ms hoch. */
+/** Zahlenanzeige: große Zahl mit Einheit und ruhigem Label, zählt höchstens 600 ms hoch.
+ *  Die Breite steht fest (tabellarische Ziffern, digitale Breite), damit nichts springt. */
 export function Zahlenanzeige({
   value,
   label,
@@ -25,9 +26,14 @@ export function Zahlenanzeige({
   const [display, setDisplay] = useState(value);
   const [counting, setCounting] = useState(false);
   const previous = useRef(startFrom);
+  const duration = Math.min(600, designTokens.motion.durations.number);
+  const digits = Math.max(
+    1,
+    String(Math.abs(Math.trunc(value))).length,
+    String(Math.abs(Math.trunc(startFrom))).length,
+  );
 
   useEffect(() => {
-    const duration = designTokens.motion.durations.number;
     const reduce =
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
@@ -65,7 +71,7 @@ export function Zahlenanzeige({
       cancelAnimationFrame(frame);
       setCounting(false);
     };
-  }, [value, animateKey]);
+  }, [value, animateKey, duration]);
 
   return (
     <div className={["hb-number", `hb-number--${size}`, className].filter(Boolean).join(" ")}>
@@ -77,6 +83,8 @@ export function Zahlenanzeige({
           data-count-target={value}
           data-count-value={display}
           data-count-active={counting ? "true" : "false"}
+          data-count-duration={duration}
+          style={{ minWidth: `${digits}ch` }}
         >
           {display}
         </span>

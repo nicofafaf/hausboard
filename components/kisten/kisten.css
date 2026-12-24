@@ -199,7 +199,49 @@
 .chestart__lid {
   transform-box: fill-box;
   transform-origin: 12% 100%;
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 520ms ease-out;
+}
+
+.chestart__light {
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+
+.chestart.is-open .chestart__light {
+  opacity: 1;
+}
+
+.chestart__card {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.chestart.is-open .chestart__card {
+  animation: kk-card-rise 520ms ease-out both;
+}
+
+.chestart.is-ready {
+  filter: drop-shadow(0 0 12px rgba(201, 162, 39, 0.35));
+}
+
+.chestart.is-gesperrt {
+  opacity: 0.75;
+}
+
+@keyframes kk-card-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(58px) scale(0.86);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-18px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .chestart.is-open .chestart__lid {
@@ -582,7 +624,7 @@ body.r-kkp .bottomnav__item span {
 }
 
 .kkp--opening .kkp__scene .chestart__lid {
-  animation: kk-lid-open 0.6s 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: none;
 }
 
 .kkp__reelwrap {
@@ -1272,7 +1314,7 @@ body.r-kkp .bottomnav__item span {
 }
 
 .kkv--opening .kkv__scene .chestart__lid {
-  animation: kk-lid-open 0.6s 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: none;
 }
 
 .kkv__reelwrap {
@@ -2449,4 +2491,90 @@ body.r-kkp .bottomnav__item span {
 
 .kk-konto--tv .kk-konto__pokal .kk-konto__state {
   font-size: 28px;
+}
+
+/* Runde 43: TV-Auswahl der Kisten hält die 56-px-Zielhöhe. */
+.kkv .hb-bar__item {
+  min-height: 56px;
+}
+
+/* Runde 43: „Was fehlt“ passt am TV auch bei 1280×720 ohne Abschneiden. */
+.kk-result--tv .kk-missing {
+  gap: 4px;
+}
+
+.kk-result--tv .kk-missing h3 {
+  line-height: 1.05;
+}
+
+.kk-result--tv .kk-missing__list {
+  gap: 0;
+}
+
+.kk-result--tv .kk-missing__tip {
+  line-height: 1.12;
+}
+
+/* Runde 43: TV-Ergebnis ohne Überlappung und mit sichtbaren Einkaufslisten-Knöpfen bei 720 px. */
+.kk-result--tv .kk-result__name {
+  line-height: 1.12;
+}
+
+.kk-result--tv .kk-missing {
+  gap: 2px;
+}
+
+.kk-result--tv .kk-missing h3 {
+  line-height: 1;
+}
+
+.kk-result--tv .kk-missing__list {
+  line-height: 1;
+}
+
+.kk-result--tv .kk-missing__tip {
+  display: none;
+}
+
+.kk-result--tv .kk-missing__actions {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.kk-result--tv .kk-missing__actions .hb-btn {
+  width: 100%;
+  min-height: 56px;
+}
+
+/* Runde 43: mehr Höhe für „Was fehlt“, ruhige Zeilen ohne Überlappung. */
+.kk-result--tv {
+  padding: 12px 26px;
+}
+
+.kk-result--tv .kk-missing h3 {
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.kk-result--tv .kk-missing__list {
+  line-height: 1.22;
+}
+
+.kk-result--tv .kk-missing__actions {
+  gap: 4px;
+}
+
+/* Runde 43: zweispaltige Fehlliste und ruhiger Titel bei 1280×720. */
+.kk-result--tv .kk-missing__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+@media (max-width: 1500px) {
+  .kk-result--tv .kk-result__name {
+    font-size: 36px;
+    line-height: 1.12;
+  }
 }

@@ -209,34 +209,15 @@ export default function PackFoil({
           <pattern id={dotsId} width="9" height="9" patternUnits="userSpaceOnUse">
             <circle cx="1.4" cy="1.4" r="0.75" fill="#c9a227" />
           </pattern>
-          <linearGradient id={sheenId} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#f2efe9" stopOpacity="0.18" />
-            <stop offset="0.45" stopColor="#c9a227" stopOpacity="0.08" />
-            <stop offset="1" stopColor="#f2efe9" stopOpacity="0" />
-          </linearGradient>
-          <radialGradient id={vignetteId} cx="0.5" cy="0.5" r="0.72">
-            <stop offset="0.55" stopColor="#0b0d10" stopOpacity="0" />
-            <stop offset="1" stopColor="#0b0d10" stopOpacity="0.55" />
-          </radialGradient>
-          <linearGradient id={metalL} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#f2efe9" stopOpacity="0.55" />
-            <stop offset="0.45" stopColor="#0b0d10" stopOpacity="0.95" />
-            <stop offset="1" stopColor="#c9a227" stopOpacity="0.4" />
-          </linearGradient>
-          <linearGradient id={metalR} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#c9a227" stopOpacity="0.4" />
-            <stop offset="0.55" stopColor="#0b0d10" stopOpacity="0.95" />
-            <stop offset="1" stopColor="#f2efe9" stopOpacity="0.55" />
-          </linearGradient>
         </defs>
 
         {/* Folie: dunkler Grund, Licht von links oben, feine Maserung. */}
         <rect width="300" height="400" fill="#0b0d10" />
-        <rect width="300" height="400" fill={`url(#${sheenId})`} opacity="0.6" />
-        <rect width="300" height="400" filter={`url(#${noiseId})`} opacity="0.055" />
+        <rect width="300" height="400" fill="#c9a227" opacity="0.05" />
+        <rect width="300" height="400" fill="#0b0d10" filter={`url(#${noiseId})`} opacity="0.055" />
         <rect x="16" y="48" width="268" height="324" fill={`url(#${guillocheId})`} opacity="0.22" />
         <rect x="16" y="48" width="268" height="324" fill={`url(#${dotsId})`} opacity="0.1" />
-        <rect width="300" height="400" fill={`url(#${vignetteId})`} />
+        <rect width="300" height="400" fill="#0b0d10" opacity="0.18" />
 
         {/* Doppelrand mit Zierwinkeln. */}
         <rect x="16" y="48" width="268" height="324" fill="none" stroke="#c9a227" strokeWidth="1" opacity="0.8" />
@@ -342,8 +323,8 @@ export default function PackFoil({
         <line x1="0" y1="379" x2="300" y2="379" stroke="#c9a227" strokeWidth="0.5" opacity="0.4" />
 
         {/* Metallkante links und rechts. */}
-        <rect x="0" y="0" width="3" height="400" fill={`url(#${metalL})`} />
-        <rect x="297" y="0" width="3" height="400" fill={`url(#${metalR})`} />
+        <rect x="0" y="0" width="3" height="400" fill="#c9a227" opacity="0.7" />
+        <rect x="297" y="0" width="3" height="400" fill="#c9a227" opacity="0.7" />
       </svg>
 
       {/* Innenfläche beim Öffnen: dunkel mit feinem Raster und Messingkante. */}
@@ -358,8 +339,8 @@ export default function PackFoil({
         </defs>
         <g clipPath={`url(#${tearClip})`}>
           <rect width="300" height="400" fill="#0b0d10" />
-          <rect width="300" height="400" fill={`url(#${insideId})`} opacity="0.5" />
-          <rect width="300" height="400" fill={`url(#${vignetteId})`} opacity="0.8" />
+          <rect width="300" height="400" fill="#0b0d10" opacity="0.5" />
+          <rect width="300" height="400" fill="#0b0d10" opacity="0.2" />
         </g>
         <path d={tearPath(p)} fill="none" stroke="#c9a227" strokeWidth="1.6" opacity="0.9" />
         <path d={tearPath(p)} fill="none" stroke="#f2efe9" strokeWidth="0.5" opacity="0.35" />

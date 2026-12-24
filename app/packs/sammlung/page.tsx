@@ -5,6 +5,7 @@ import { Icon, Karte, Leer, Leiste, SekundaerKnopf } from "@/components/ui/hb";
 import { getViewer } from "@/lib/auth";
 import { loadPackCollection } from "@/lib/packs/store";
 import { PACK_TIERS, isPackTier } from "@/lib/packs/tiers";
+import StufenBand from "@/components/packs/StufenBand";
 import { AREA_NAV } from "@/lib/shell/nav";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +54,7 @@ export default async function PackCollectionPage({
       }
     >
       <Karte as="section" className="sammlung">
+        <StufenBand counts={view.counts} active={view.tier} />
         <Leiste
           ariaLabel="Nach Tier filtern"
           className="sammlung__filters"

@@ -762,7 +762,7 @@ a.hb-btn:focus-visible {
   width: 44px;
   height: 44px;
   border-radius: var(--ds-radius-xl);
-  background: radial-gradient(circle, var(--ds-light-wash) 0%, transparent 70%);
+  background: transparent;
 }
 
 .hb-loader .brand-mark {

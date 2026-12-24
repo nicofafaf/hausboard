@@ -321,7 +321,7 @@ export default function KistenStaffelPhone({
           <div className="kkp__picked" data-material={selectedChest.material}>
             <div className="kkp__artwrap">
               <span className="kkp__beamline" aria-hidden />
-              <ChestArt chestId={selected} open={false} />
+              <ChestArt chestId={selected} state={canAfford ? "bereit" : "zu"} />
             </div>
             <div className="kkp__intro">
               <p className="kkp__kicker">
@@ -346,7 +346,10 @@ export default function KistenStaffelPhone({
             <KistenProbability chestId={selected} variant="phone" />
             {keyChest ? (
               <p className="kkp__chance-note">
-                Dazu garantiert ein mythisches Gericht mit eigener Krone.
+                <Icon name={keys.available > 0 ? "key" : "lock"} size={18} />{" "}
+                {keys.available > 0
+                  ? "Mythic nur mit Schlüssel. Dazu garantiert ein mythisches Gericht mit eigener Krone."
+                  : "Gesperrt: Mythic gibt es nur mit einem Mythic-Schlüssel."}
               </p>
             ) : null}
           </section>
@@ -357,7 +360,7 @@ export default function KistenStaffelPhone({
             disabled={busy || !canAfford}
             onClick={() => void startDraw()}
           >
-            <Icon name={keyChest ? "crown" : "play"} size={20} />
+            <Icon name={keyChest ? (keys.available > 0 ? "key" : "lock") : "play"} size={20} />
             {keyChest
               ? keys.available > 0
                 ? "Mit Mythic-Schlüssel öffnen"
@@ -428,7 +431,7 @@ export default function KistenStaffelPhone({
           </p>
           <div className={`kkp__scene${phase === "stop" ? " is-stopped" : ""}`} data-material={CHEST_BY_ID[activeChestRef.current].material}>
             <span className="kkp__scenecone" aria-hidden />
-            <ChestArt chestId={activeChestRef.current} open={phase !== "opening"} />
+            <ChestArt chestId={activeChestRef.current} state={phase === "opening" ? "oeffnend" : "offen"} />
             {phase === "reel" && reel ? (
               <div className="kkp__reelwrap">
                 <PackReel

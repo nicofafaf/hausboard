@@ -452,7 +452,7 @@ export default function KistenStaffelTv({
           <section className="kkv__picked" data-material={selectedChest.material}>
             <div className="kkv__artwrap">
               <span className="kkv__beamline" aria-hidden />
-              <ChestArt chestId={selected} open={false} />
+              <ChestArt chestId={selected} state={canOpenChest(selected, overview.balance, overview.freeAlltagUsed, overview.mythicKeys.available) ? "bereit" : "zu"} />
             </div>
             <div className="kkv__intro">
               <p className="kkv__kicker">
@@ -528,7 +528,7 @@ export default function KistenStaffelTv({
           </p>
           <div className={`kkv__scene${phase === "stop" ? " is-stopped" : ""}`} data-material={CHEST_BY_ID[activeChestRef.current].material}>
             <span className="kkv__scenecone" aria-hidden />
-            <ChestArt chestId={activeChestRef.current} open={phase !== "opening"} />
+            <ChestArt chestId={activeChestRef.current} state={phase === "opening" ? "oeffnend" : "offen"} />
             {phase === "reel" && reel ? (
               <div className="kkv__reelwrap">
                 <PackReel

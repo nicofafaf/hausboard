@@ -199,12 +199,12 @@ export interface PrismVariant {
 }
 
 export const PRISM_VARIANTS: readonly PrismVariant[] = [
-  { id: "morgenrot", label: "Morgenrot", tint: "#d7a394" },
-  { id: "himmel", label: "Himmelblau", tint: "#9db6c8" },
-  { id: "moos", label: "Moosgrün", tint: "#9db08d" },
-  { id: "flieder", label: "Flieder", tint: "#b0a2c4" },
-  { id: "bernstein", label: "Bernstein", tint: "#d4bd86" },
-  { id: "meer", label: "Meergrün", tint: "#8fb4ad" },
+  { id: "morgenrot", label: "Morgenrot", tint: "#c9a227" },
+  { id: "himmel", label: "Himmelblau", tint: "#9aa3ad" },
+  { id: "moos", label: "Moosgrün", tint: "#c9a227" },
+  { id: "flieder", label: "Flieder", tint: "#9aa3ad" },
+  { id: "bernstein", label: "Bernstein", tint: "#c9a227" },
+  { id: "meer", label: "Meergrün", tint: "#9aa3ad" },
 ];
 
 export function pickPrismVariant(random: () => number = Math.random): PrismVariant {

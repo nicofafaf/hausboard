@@ -11,12 +11,13 @@ import {
   spieleKlang,
   type RissKlang,
 } from "@/components/familieparty/klang-spiel";
-import { Icon, Karte, Leer, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import { Icon, Karte, Leer, PrimaerKnopf, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
 import PackFoil from "./PackFoil";
 import DishCard from "./DishCard";
 import DishSheet from "./DishSheet";
 import RevealBand from "./RevealBand";
-import { PACK_TIERS, type PackTier } from "@/lib/packs/tiers";
+import { PACK_TIERS, PACK_TIER_BY_ID, type PackTier } from "@/lib/packs/tiers";
+import { CARD_STATE_LABEL, cardPoints, cardStateOf, packTotal } from "@/lib/packs/value";
 import {
   TEAR_SNAP_AT,
   tearDistance,
@@ -351,9 +352,20 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
   }
 
   const done = result ? revealed >= result.cards.length : false;
+  const stepIndex = phase === "karten" ? (done ? 2 : 1) : 0;
+  const resultTotal = result
+    ? packTotal(result.cards.map((card) => ({ tier: card.tier, state: cardStateOf(card) })))
+    : { points: 0, taler: 0 };
 
   return (
     <div className={`packs${phase === "karten" ? " has-result" : ""}`} onKeyDown={onKeyDown}>
+      <ol className="packs__steps" aria-label="Ablauf: Öffnen, Aufdecken, Ergebnis">
+        {["Öffnen", "Aufdecken", "Ergebnis"].map((label, step) => (
+          <li key={label} className={step === stepIndex ? "is-active" : step < stepIndex ? "is-done" : ""} aria-current={step === stepIndex ? "step" : undefined}>
+            <span>{step + 1}</span> {label}
+          </li>
+        ))}
+      </ol>
       <header className="packs__head">
         <div>
           <p className="packs__eyebrow"><Icon name="box" size={16} /> Rezept-Kisten</p>
@@ -487,23 +499,41 @@ export default function PackLibrary({ library }: { library: PackLibraryView }) {
             </>
           ) : (
             <>
-              <ul className="reveal__fan">
-                {result.cards.map((card, cardIndex) => (
-                  <li
-                    key={`${card.recipeId}-${cardIndex}`}
-                    className={cardIndex === result.cards.length - 1 ? "is-final" : ""}
-                  >
-                    <button
-                      type="button"
-                      className="reveal__fanbtn"
-                      onClick={() => setSheetCard(card)}
-                      aria-label={`${card.name} ansehen`}
-                    >
-                      <DishCard card={card} variant="fan" />
-                    </button>
-                  </li>
-                ))}
+              <ul className="packresult">
+                {result.cards.map((card, cardIndex) => {
+                  const cardState = cardStateOf(card);
+                  const points = cardPoints(card.tier, cardState);
+                  const tier = PACK_TIER_BY_ID[card.tier];
+                  return (
+                    <li key={`${card.recipeId}-${cardIndex}`}>
+                      <button
+                        type="button"
+                        className={`packresult__row packresult__row--${card.tier} is-${cardState}`}
+                        data-state={cardState}
+                        data-tier={card.tier}
+                        onClick={() => setSheetCard(card)}
+                        aria-label={`${card.name}, Stufe ${tier.name}, ${CARD_STATE_LABEL[cardState]}, ${points} Punkte ansehen`}
+                      >
+                        <span className="packresult__tier">
+                          <Icon name={tier.id === "bronze" ? "box" : tier.id === "silber" ? "star" : tier.id === "gold" ? "trophy" : "key"} size={18} />
+                          {tier.name}
+                        </span>
+                        <strong className="packresult__name">{card.name}</strong>
+                        <span className="packresult__state">
+                          <Icon name={cardState === "gesperrt" ? "lock" : cardState === "doppelt" ? "copy" : "plus"} size={14} />
+                          {CARD_STATE_LABEL[cardState]}
+                        </span>
+                        <span className="packresult__value">{points} P</span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
+              <div className="packresult__total">
+                <Zahlenanzeige value={resultTotal.points} label="Gesamtpunktzahl" unit="Punkte" />
+                <Zahlenanzeige value={resultTotal.taler} label="Taler-Wert" unit="Taler" />
+                <p>1 Punkt = 2 Taler. Der Wert wird nur angezeigt; Taler, Züge und Belohnungen bleiben wie bisher.</p>
+              </div>
               <p className="reveal__hint">Tippe eine Karte für Zutaten und Aktionen.</p>
               <div className="reveal__summary">
                 <p>
