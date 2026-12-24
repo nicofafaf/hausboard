@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, type RefObject } from "react";
 import {
   Group,
   MathUtils,
+  Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
   MeshStandardMaterial,
@@ -638,6 +639,22 @@ const FIGUR_FARBEN = {
   detailDunkel: palettenMischung(HAUS_PALETTE.grund, HAUS_PALETTE.grau, 0.38),
 };
 
+/**
+ * Runde 53: Ruhige Leerlauf-Bewegung der Figuren. Ein gemeinsamer, versetzter
+ * 8,4-s-Takt; die Auslenkung bleibt unter 2 % der Körperhöhe. Kein Hüpfen,
+ * kein Zappeln; reduced motion setzt alles direkt auf die Ruhelage.
+ */
+const FIGUR_IDLE = {
+  zyklusS: 8.4,
+  atemHub: 0.011,
+  gewichtHub: 0.01,
+  lehneHub: 0.014,
+  bobHub: 0.005,
+  kopfHub: 0.06,
+  kopfNicken: 0.012,
+  blinzelnS: 0.16,
+} as const;
+
 function FigurMaterial({ color, roughness = 0.78 }: { color: string; roughness?: number }) {
   return <meshStandardMaterial color={hexToNumber(color)} roughness={roughness} metalness={0} />;
 }
@@ -656,11 +673,17 @@ function FigurMesh({
   const head = useRef<Group>(null);
   const legL = useRef<Group>(null);
   const legR = useRef<Group>(null);
+  const eyeL = useRef<Mesh>(null);
+  const eyeR = useRef<Mesh>(null);
   const pos = useRef(new Vector3(target[0], 0, target[2]));
   const primed = useRef(false);
 
   const beine = palettenMischung(figur.color, HAUS_PALETTE.grund, 0.42);
   const detailFarbe = figur.detail === "haarband" ? HAUS_PALETTE.messing : FIGUR_FARBEN.detailDunkel;
+  const koerperHoehe = 1.02 * figur.height * 1.18;
+  const amplitudePct = +(
+    ((FIGUR_IDLE.gewichtHub + FIGUR_IDLE.bobHub) / koerperHoehe) * 100
+  ).toFixed(3);
 
   useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
@@ -668,6 +691,10 @@ function FigurMesh({
       primed.current = true;
       pos.current.set(target[0], 0, target[2]);
     }
+    const figurenAus =
+      typeof window !== "undefined" &&
+      (window as unknown as { __haus3dFigurenAus?: boolean }).__haus3dFigurenAus === true;
+    const moving = animate && !figurenAus;
     let walking = false;
     if (animate) {
       const beforeX = pos.current.x;
@@ -679,23 +706,65 @@ function FigurMesh({
     } else {
       pos.current.set(target[0], 0, target[2]);
     }
+    // Versetzter Takt je Figur: phase 0 / 1,7 / 3,1 s.
+    const tt = t + figur.phase;
+    const angle = moving ? (tt / FIGUR_IDLE.zyklusS) * Math.PI * 2 : 0;
+    const atem = moving ? Math.sin(angle) : 0;
+    const gewicht = moving ? Math.sin(angle + 1.1) : 0;
+    const bob = moving ? Math.sin(angle + 0.3) : 0;
+    const blinzeln =
+      moving && tt % FIGUR_IDLE.zyklusS > FIGUR_IDLE.zyklusS - FIGUR_IDLE.blinzelnS
+        ? Math.sin(((tt % FIGUR_IDLE.zyklusS - (FIGUR_IDLE.zyklusS - FIGUR_IDLE.blinzelnS)) / FIGUR_IDLE.blinzelnS) * Math.PI)
+        : 0;
+    const weightX = gewicht * FIGUR_IDLE.gewichtHub;
+    const bobY = bob * FIGUR_IDLE.bobHub;
     if (root.current) {
       root.current.position.set(
-        pos.current.x,
-        animate && walking ? Math.abs(Math.sin(t * 9 + figur.phase)) * 0.028 : 0,
+        pos.current.x + weightX,
+        animate && walking ? Math.abs(Math.sin(t * 9 + figur.phase)) * 0.022 : bobY,
         pos.current.z,
       );
     }
-    const breath = animate ? Math.sin(t * 1.7 + figur.phase) * 0.03 : 0;
-    if (torso.current) torso.current.scale.y = 1 + breath;
+    if (torso.current) {
+      torso.current.scale.y = 1 + atem * FIGUR_IDLE.atemHub;
+      torso.current.rotation.z = gewicht * FIGUR_IDLE.lehneHub;
+    }
     if (head.current) {
       // Leichte Kopfdrehung zur Kamera (isometrische Ansicht von +x/+z).
-      head.current.rotation.y = Math.PI / 4 + (animate ? Math.sin(t * 0.5 + figur.phase) * 0.16 : 0);
-      head.current.rotation.x = animate ? Math.sin(t * 0.8 + figur.phase) * 0.04 : 0;
+      head.current.rotation.y =
+        Math.PI / 4 + (moving ? Math.sin(angle + 0.5) * FIGUR_IDLE.kopfHub : 0);
+      head.current.rotation.x = moving ? Math.sin(angle - 0.4) * FIGUR_IDLE.kopfNicken : 0;
     }
+    if (eyeL.current) eyeL.current.scale.y = 1 - blinzeln * 0.9;
+    if (eyeR.current) eyeR.current.scale.y = 1 - blinzeln * 0.9;
     const swing = animate && walking ? Math.sin(t * 9 + figur.phase) * 0.52 : 0;
     if (legL.current) legL.current.rotation.x = swing;
     if (legR.current) legR.current.rotation.x = -swing;
+    if (typeof window !== "undefined") {
+      const targetWindow = window as unknown as { __haus3dFiguren?: Record<string, unknown> };
+      const registry = (targetWindow.__haus3dFiguren ??= {});
+      registry[figur.id] = {
+        id: figur.id,
+        name: figur.name,
+        zyklusS: FIGUR_IDLE.zyklusS,
+        phase: figur.phase,
+        versatzS: figur.phase,
+        versatzProzent: +((figur.phase / FIGUR_IDLE.zyklusS) * 100).toFixed(1),
+        amplitudePct,
+        koerperHoehe: +koerperHoehe.toFixed(4),
+        bewegt: moving,
+        reduziert: !animate,
+        an: moving,
+        x: +(root.current?.position.x ?? pos.current.x).toFixed(5),
+        y: +(root.current?.position.y ?? 0).toFixed(5),
+        z: +(root.current?.position.z ?? pos.current.z).toFixed(5),
+        basisX: +pos.current.x.toFixed(5),
+        basisZ: +pos.current.z.toFixed(5),
+        atem: +atem.toFixed(4),
+        gewicht: +gewicht.toFixed(4),
+        blinzeln: +blinzeln.toFixed(4),
+      };
+    }
   });
 
   return (
@@ -757,11 +826,11 @@ function FigurMesh({
           <sphereGeometry args={[0.151, 16, 10]} />
           <FigurMaterial color={FIGUR_FARBEN.haare} roughness={0.85} />
         </mesh>
-        <mesh position={[-0.052, 0.02, 0.134]}>
+        <mesh ref={eyeL} position={[-0.052, 0.02, 0.134]}>
           <sphereGeometry args={[0.017, 8, 6]} />
           <FigurMaterial color={FIGUR_FARBEN.detailDunkel} />
         </mesh>
-        <mesh position={[0.052, 0.02, 0.134]}>
+        <mesh ref={eyeR} position={[0.052, 0.02, 0.134]}>
           <sphereGeometry args={[0.017, 8, 6]} />
           <FigurMaterial color={FIGUR_FARBEN.detailDunkel} />
         </mesh>

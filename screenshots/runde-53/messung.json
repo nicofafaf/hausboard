@@ -1,0 +1,278 @@
+{
+  "generatedAt": "2026-12-24T11:28:04.582Z",
+  "base": "http://127.0.0.1:3012",
+  "faelle": {
+    "figuren-idle-handy": {
+      "passed": true,
+      "bewegteFiguren": 3,
+      "amplitudenPct": {
+        "Nico": {
+          "soll": 1.326,
+          "gemessen": 1.326
+        },
+        "Selina": {
+          "soll": 1.449,
+          "gemessen": 1.449
+        },
+        "Lukas": {
+          "soll": 1.272,
+          "gemessen": 1.272
+        }
+      },
+      "zyklusS": [
+        8.4
+      ],
+      "phasenS": [
+        0,
+        1.7,
+        3.1
+      ],
+      "minPhasenAbstandS": 1.4,
+      "blinzeln": {
+        "Nico": 1,
+        "Selina": 1,
+        "Lukas": 1
+      },
+      "ungleich": true,
+      "ok": true
+    },
+    "figuren-reduced-motion": {
+      "passed": true,
+      "abweichungMax": 0,
+      "figuren": 3,
+      "still": true
+    },
+    "fps-mit-und-ohne-bewegung": {
+      "passed": true,
+      "mitBewegung": 58.6,
+      "ohneBewegung": 59.3,
+      "abweichungFps": 0.7,
+      "mitProben": [
+        58.6,
+        57.9,
+        60
+      ],
+      "ohneProben": [
+        59.3,
+        57.1,
+        59.3
+      ],
+      "medienMsMit": 16.7,
+      "medienMsOhne": 16.7,
+      "ok": true
+    },
+    "tv-buehne-figuren": {
+      "passed": true,
+      "bewegteFiguren": 3,
+      "gleicheWerteWieHandy": true,
+      "amplitudePct": {
+        "Nico": 1.326,
+        "Selina": 1.449,
+        "Lukas": 1.272
+      },
+      "zyklusS": 8.4,
+      "scroll": {
+        "sh": 1080,
+        "ih": 1080,
+        "sw": 1920,
+        "iw": 1920
+      },
+      "ok": true
+    }
+  },
+  "figuren": {
+    "handy": {
+      "nico": {
+        "name": "Nico",
+        "amplitudePct": 1.326,
+        "amplitudeGemessenPct": 1.326,
+        "koerperHoehe": 1.1314,
+        "zyklusS": 8.4,
+        "phaseS": 0,
+        "versatzS": 0,
+        "versatzProzent": 0,
+        "xHubM": 0.02,
+        "yHubM": 0.01,
+        "maxSchrittMProS": 0.0112,
+        "gewichtMin": -1,
+        "gewichtMax": 1,
+        "blinzelnMax": 0.942,
+        "blinzelnAnzahl": 1,
+        "n": 128,
+        "bewegt": true,
+        "reduziert": false
+      },
+      "selina": {
+        "name": "Selina",
+        "amplitudePct": 1.449,
+        "amplitudeGemessenPct": 1.449,
+        "koerperHoehe": 1.0351,
+        "zyklusS": 8.4,
+        "phaseS": 1.7,
+        "versatzS": 1.7,
+        "versatzProzent": 20.2,
+        "xHubM": 0.02,
+        "yHubM": 0.01,
+        "maxSchrittMProS": 0.012,
+        "gewichtMin": -1,
+        "gewichtMax": 1,
+        "blinzelnMax": 0.956,
+        "blinzelnAnzahl": 1,
+        "n": 128,
+        "bewegt": true,
+        "reduziert": false
+      },
+      "lukas": {
+        "name": "Lukas",
+        "amplitudePct": 1.272,
+        "amplitudeGemessenPct": 1.272,
+        "koerperHoehe": 1.1795,
+        "zyklusS": 8.4,
+        "phaseS": 3.1,
+        "versatzS": 3.1,
+        "versatzProzent": 36.9,
+        "xHubM": 0.02,
+        "yHubM": 0.01,
+        "maxSchrittMProS": 0.0099,
+        "gewichtMin": -1,
+        "gewichtMax": 1,
+        "blinzelnMax": 0.928,
+        "blinzelnAnzahl": 1,
+        "n": 128,
+        "bewegt": true,
+        "reduziert": false
+      }
+    }
+  },
+  "messungen": [
+    {
+      "fall": "fps-handy",
+      "mitBewegung": 58.6,
+      "ohneBewegung": 59.3,
+      "abweichungFps": 0.7,
+      "mitProben": [
+        58.6,
+        57.9,
+        60
+      ],
+      "ohneProben": [
+        59.3,
+        57.1,
+        59.3
+      ],
+      "medienMsMit": 16.7,
+      "medienMsOhne": 16.7,
+      "ok": true
+    },
+    {
+      "fall": "tv-buehne",
+      "bewegteFiguren": 3,
+      "gleicheWerteWieHandy": true,
+      "amplitudePct": {
+        "Nico": 1.326,
+        "Selina": 1.449,
+        "Lukas": 1.272
+      },
+      "zyklusS": 8.4,
+      "scroll": {
+        "sh": 1080,
+        "ih": 1080,
+        "sw": 1920,
+        "iw": 1920
+      },
+      "ok": true,
+      "figuren": {
+        "nico": {
+          "name": "Nico",
+          "amplitudePct": 1.326,
+          "amplitudeGemessenPct": 1.326,
+          "koerperHoehe": 1.1314,
+          "zyklusS": 8.4,
+          "phaseS": 0,
+          "versatzS": 0,
+          "versatzProzent": 0,
+          "xHubM": 0.00557,
+          "yHubM": 0.00217,
+          "maxSchrittMProS": 0.0066,
+          "gewichtMin": 0.443,
+          "gewichtMax": 1,
+          "blinzelnMax": 0,
+          "blinzelnAnzahl": 0,
+          "n": 18,
+          "bewegt": true,
+          "reduziert": false
+        },
+        "selina": {
+          "name": "Selina",
+          "amplitudePct": 1.449,
+          "amplitudeGemessenPct": 1.162,
+          "koerperHoehe": 1.0351,
+          "zyklusS": 8.4,
+          "phaseS": 1.7,
+          "versatzS": 1.7,
+          "versatzProzent": 20.2,
+          "xHubM": 0.01178,
+          "yHubM": 0.00483,
+          "maxSchrittMProS": 0.0083,
+          "gewichtMin": -0.726,
+          "gewichtMax": 0.452,
+          "blinzelnMax": 0,
+          "blinzelnAnzahl": 0,
+          "n": 18,
+          "bewegt": true,
+          "reduziert": false
+        },
+        "lukas": {
+          "name": "Lukas",
+          "amplitudePct": 1.272,
+          "amplitudeGemessenPct": 1.217,
+          "koerperHoehe": 1.1795,
+          "zyklusS": 8.4,
+          "phaseS": 3.1,
+          "versatzS": 3.1,
+          "versatzProzent": 36.9,
+          "xHubM": 0.00453,
+          "yHubM": 0.00546,
+          "maxSchrittMProS": 0.0075,
+          "gewichtMin": -1,
+          "gewichtMax": -0.547,
+          "blinzelnMax": 0,
+          "blinzelnAnzahl": 0,
+          "n": 18,
+          "bewegt": true,
+          "reduziert": false
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    "haus3d-figuren-handy.png",
+    "haus3d-figuren-reduced.png",
+    "tv-buehne-figuren.png"
+  ],
+  "failures": [],
+  "fps": {
+    "mitBewegung": 58.6,
+    "ohneBewegung": 59.3,
+    "abweichungFps": 0.7,
+    "mitProben": [
+      58.6,
+      57.9,
+      60
+    ],
+    "ohneProben": [
+      59.3,
+      57.1,
+      59.3
+    ],
+    "medienMsMit": 16.7,
+    "medienMsOhne": 16.7,
+    "ok": true
+  },
+  "summary": {
+    "faelle": 4,
+    "bestanden": 4,
+    "fehler": 0,
+    "screenshots": 3
+  }
+}

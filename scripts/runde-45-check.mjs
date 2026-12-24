@@ -63,7 +63,7 @@ const shapeProof = {
   arms: /Arme/.test(sceneSrc),
   legs: /Beine/.test(sceneSrc),
   eyes: /Augen/.test(sceneSrc),
-  breathing: /breath/.test(sceneSrc) && /torso\.current\.scale\.y/.test(sceneSrc),
+  breathing: /breath|atem/.test(sceneSrc) && /torso\.current\.scale\.y/.test(sceneSrc),
   headTurn: /head\.current\.rotation\.y/.test(sceneSrc),
   step: /walking/.test(sceneSrc) && /legL\.current\.rotation\.x/.test(sceneSrc),
   reducedMotion: /animate \?/.test(sceneSrc) && /else \{\s*pos\.current\.set/.test(sceneSrc),
