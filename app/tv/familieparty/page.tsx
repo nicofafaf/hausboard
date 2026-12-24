@@ -1,4 +1,5 @@
 import { Icon, PrimaerKnopf } from "@/components/ui/hb";
+import { BrandCorner } from "@/components/brand";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
 import TvPagePresence from "@/components/tv/TvPagePresence";
@@ -24,7 +25,7 @@ export default async function TvFamiliePartyPage() {
       <TvFace topic="spiele" />
       <header className="tvgate__head tvframe__head">
         <p className="tvgate__mark">FamilieParty</p>
-        <p className="tvgate__hint">HausBoard</p>
+        <BrandCorner className="tvgate__brand" />
         <TvClock />
       </header>
       <section className="tvgate__body">

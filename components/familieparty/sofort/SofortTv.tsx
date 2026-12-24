@@ -7,6 +7,7 @@ import type { SofortPublic } from "@/lib/familieparty/sofort-types";
 import HeilbronnStage from "../HeilbronnStage";
 import { Fehler, Icon, Karte, Laden, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import styles from "./Sofort.module.css";
+import { BrandCorner } from "@/components/brand";
 
 type Choice = { code: string; token: string };
 
@@ -97,6 +98,7 @@ export default function SofortTv() {
   if (!choice || !room) {
     return (
       <main className={styles.tv}>
+        <BrandCorner className={styles.brandcorner} />
         <div className={styles.tvInner}>
           <header className={styles.tvHead}>
             <div>

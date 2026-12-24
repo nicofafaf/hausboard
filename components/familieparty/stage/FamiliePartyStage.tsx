@@ -19,6 +19,8 @@ import {
 import { useRoom } from "@/components/spiele/useRoom";
 import FamiliePartyTv from "@/components/familieparty/FamiliePartyTv";
 import FamiliePartyPad from "@/components/familieparty/FamiliePartyPad";
+import FpFigur from "@/components/familieparty/FpFigur";
+import { BrandCorner } from "@/components/brand";
 import styles from "./FamiliePartyStage.module.css";
 
 type Setup = {
@@ -222,6 +224,7 @@ export default function FamiliePartyStage({
 
       <div className={styles.topline}>
         <span className={styles.mark}>FamilieParty</span>
+        <BrandCorner className={styles.corner} />
         {scene !== "start" && !live ? (
           <button type="button" className={styles.back} onClick={() => go("start")}>
             <Icon name="chevron-left" size={22} /> Menü
@@ -644,6 +647,7 @@ function StageRoom({
       <ul className={styles.roomPlayers} aria-label="Personen im Raum">
         {room.players.map((player) => (
           <li key={player.id}>
+            <FpFigur name={player.name} seed={player.id} size={22} />
             <span>{player.name}</span>
             <small>{player.id === room.hostId ? "Gastgeber" : "dabei"}</small>
           </li>

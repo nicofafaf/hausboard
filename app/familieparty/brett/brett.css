@@ -120,3 +120,12 @@
     font-size: 28px;
   }
 }
+
+/* Runde 46: prefers-reduced-motion – reine Zustandswechsel, keine Animation. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

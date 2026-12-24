@@ -2618,3 +2618,8 @@ body.r-kkp .bottomnav__item span {
     display: none;
   }
 }
+
+/* Runde 46: „Was fehlt“ zeigt bei fünf Zutaten auf 1280×720 alles ohne versteckten Überlauf. */
+.kk-result--tv .kk-missing {
+  overflow: visible;
+}

@@ -25,7 +25,7 @@
   padding: 8px;
   border: 1px solid rgba(201, 162, 39, 0.32);
   border-radius: 14px;
-  background: linear-gradient(160deg, var(--fpc-card), var(--fpc-ink));
+  background: #0b0d10;
   color: var(--fpc-cream);
 }
 
@@ -299,3 +299,4 @@
   gap: 8px;
   margin-top: 10px;
 }
+

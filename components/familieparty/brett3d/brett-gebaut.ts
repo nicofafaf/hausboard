@@ -433,17 +433,40 @@ const figurenGeometrie = new Map<string, THREE.BufferGeometry>();
 export function figur(farbe: string): THREE.BufferGeometry {
   const vorhanden = figurenGeometrie.get(farbe);
   if (vorhanden) return vorhanden;
+  // Runde 46: dieselbe Figur wie im 3D-Haus (Kopf, Hals, Körper, Arme, Beine)
+  // mit eigenem Detail je Person und eigener Palettenfarbe.
   const teile: THREE.BufferGeometry[] = [
-    zylinder(0.022, 0.026, 0.01, 0, 0.005, 0, 16, "#0b0d10"),
-    zylinder(0.014, 0.021, 0.044, 0, 0.032, 0, 16, farbe),
-    zylinder(0.024, 0.024, 0.008, 0, 0.052, 0, 16, "#f2efe9"),
+    zylinder(0.02, 0.024, 0.008, 0, 0.004, 0, 16, "#0b0d10"),
+    zylinder(0.006, 0.007, 0.02, -0.008, 0.02, 0, 10, "#9aa3ad"),
+    zylinder(0.006, 0.007, 0.02, 0.008, 0.02, 0, 10, "#9aa3ad"),
+    zylinder(0.016, 0.02, 0.036, 0, 0.048, 0, 16, farbe),
+    zylinder(0.0055, 0.0055, 0.03, -0.023, 0.05, 0, 10, farbe),
+    zylinder(0.0055, 0.0055, 0.03, 0.023, 0.05, 0, 10, farbe),
+    zylinder(0.008, 0.009, 0.008, 0, 0.067, 0, 12, "#f2efe9"),
   ];
-  const kopf = new THREE.SphereGeometry(0.022, 14, 10);
-  kopf.translate(0, 0.069, 0);
+  const kopf = new THREE.SphereGeometry(0.02, 16, 12);
+  kopf.translate(0, 0.084, 0);
   teile.push(faerbe(kopf, "#f2efe9"));
-  const kappe = new THREE.SphereGeometry(0.008, 8, 6);
-  kappe.translate(0, 0.078, 0);
-  teile.push(faerbe(kappe, farbe));
+  const haare = new THREE.SphereGeometry(0.021, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.52);
+  haare.translate(0, 0.088, 0);
+  teile.push(faerbe(haare, farbe));
+  if (farbe === "#c9a227") {
+    // Nico: Brille
+    teile.push(kasten(0.012, 0.002, 0.003, -0.008, 0.086, 0.019, 0, "#0b0d10"));
+    teile.push(kasten(0.012, 0.002, 0.003, 0.008, 0.086, 0.019, 0, "#0b0d10"));
+    teile.push(kasten(0.004, 0.002, 0.003, 0, 0.086, 0.019, 0, "#0b0d10"));
+  } else if (farbe === "#f2efe9") {
+    // Selina: Haarband und Dutt
+    teile.push(kasten(0.036, 0.005, 0.006, 0, 0.095, 0.012, 0, "#c9a227"));
+    const dutt = new THREE.SphereGeometry(0.009, 10, 8);
+    dutt.translate(0, 0.103, -0.008);
+    teile.push(faerbe(dutt, farbe));
+  } else {
+    // Lukas: Kopfhörer
+    teile.push(kasten(0.038, 0.004, 0.006, 0, 0.101, 0, 0, "#0b0d10"));
+    teile.push(kasten(0.006, 0.016, 0.012, -0.021, 0.086, 0, 0, "#c9a227"));
+    teile.push(kasten(0.006, 0.016, 0.012, 0.021, 0.086, 0, 0, "#c9a227"));
+  }
   const geometry = zusammen(teile);
   figurenGeometrie.set(farbe, geometry);
   return geometry;

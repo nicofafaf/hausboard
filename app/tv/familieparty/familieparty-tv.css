@@ -172,3 +172,10 @@ body .tv-shell .tvgate__foot {
     transform: none;
   }
 }
+
+.tvgate__brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  opacity: 0.78;
+}

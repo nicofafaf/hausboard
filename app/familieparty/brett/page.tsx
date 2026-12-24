@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import DetailPage from "@/components/shell/DetailPage";
 import Welcome from "@/components/ui/Welcome";
 import { createFamiliePartyAction } from "@/lib/gameActions";
+import { BrandLockup } from "@/components/brand";
+import FpFigur from "@/components/familieparty/FpFigur";
 import { getViewer } from "@/lib/auth";
 import { getRoom, runningRooms } from "@/lib/games/runtime";
 import { familyMinigameCatalog } from "@/lib/familieparty/minigames/framework";
@@ -40,6 +42,15 @@ export default async function FamiliePartyBrettPage() {
       back={{ href: "/bereich/spiele", label: "Spiele" }}
     >
       <section className="brett" aria-labelledby="brett-title">
+        <BrandLockup className="brett__brand" markSize={22} wordVariant="muted" />
+        <div className="fp-figurenleiste" aria-label="Figuren in FamilieParty">
+          {[["Nico", "figur-nico"], ["Selina", "figur-selina"], ["Lukas", "figur-lukas"]].map(([name, seed]) => (
+            <span key={name} className="fp-figurenleiste__eintrag">
+              <FpFigur name={name} seed={seed} size={34} />
+              <span>{name}</span>
+            </span>
+          ))}
+        </div>
         <h1 className="brett__title" id="brett-title">
           FamilieParty
         </h1>

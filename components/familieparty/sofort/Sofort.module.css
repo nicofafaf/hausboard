@@ -2,9 +2,7 @@
 .tv {
   box-sizing: border-box;
   min-height: 100dvh;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(201, 162, 39, 0.16), transparent 52%),
-    #0b0d10;
+  background: #0b0d10;
   color: #f2efe9;
   padding: clamp(20px, 3vw, 40px);
 }
@@ -417,3 +415,21 @@
     grid-template-rows: repeat(3, minmax(0, 1fr));
   }
 }
+
+
+.brandcorner { position: absolute; top: 18px; right: 24px; z-index: 5; opacity: 0.78; pointer-events: none; }
+.tv { position: relative; }
+
+/* Runde 46: am TV mindestens 28 px Text, alles in einem Blick. */
+.tv p, .tv span, .tv strong, .tv small, .tv em, .tv li, .tv label, .tv figcaption, .tv dt, .tv dd, .tv time {
+  font-size: max(28px, 1em);
+}
+
+/* Runde 46: 26 Solo-Spiele bei 28 px Text in fünf Spalten, alles auf einem TV-Bild. */
+.tv .tvInner { width: min(1840px, 100%); }
+.tv .tvHead { margin-bottom: 14px; }
+.tv .gameGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.tv .gameButton { min-height: 0; padding: 10px 12px; }
+.tv .gameButton strong { line-height: 1.1; }
+.tv .gameButton span { margin-top: 4px; line-height: 1.18; }
+.tv .footnote { margin-top: 10px; }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/ui/hb";
+import { BrandCorner } from "@/components/brand";
 import TvClock from "@/components/tv/TvClock";
 import TvFace from "@/components/tv/TvFace";
 import TvPagePresence from "@/components/tv/TvPagePresence";
@@ -26,6 +27,7 @@ export default async function TvSpielePage() {
             <p className="tvspiele__kicker">HausBoard · Spiele</p>
             <h1 className="tvspiele__title">Spiele</h1>
           </div>
+          <BrandCorner className="tvspiele__brand" />
           <TvClock />
         </header>
 

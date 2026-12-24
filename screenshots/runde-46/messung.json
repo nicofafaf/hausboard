@@ -1,0 +1,341 @@
+{
+  "base": "http://127.0.0.1:3012",
+  "faelle": {
+    "altfarben-0": {
+      "ok": true,
+      "detail": {
+        "anzahl": 0,
+        "beispiele": []
+      }
+    },
+    "verlaeufe-0": {
+      "ok": true,
+      "detail": {
+        "anzahl": 0
+      }
+    },
+    "glas-0": {
+      "ok": true,
+      "detail": {
+        "anzahl": 0
+      }
+    },
+    "figuren-3": {
+      "ok": true,
+      "detail": {
+        "hausFiguren": true,
+        "brettFarben": true,
+        "brettDetails": true,
+        "svgFigur": true,
+        "eingebaut": true
+      }
+    },
+    "reduced-motion-quelle": {
+      "ok": true,
+      "detail": {
+        "regel": "app/familieparty.css: @media (prefers-reduced-motion: reduce) * { animation/transition none }"
+      }
+    },
+    "seite-200-/familieparty": {
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "url": "http://127.0.0.1:3012/familieparty"
+      }
+    },
+    "seite-200-/familieparty/brett": {
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "url": "http://127.0.0.1:3012/familieparty/brett"
+      }
+    },
+    "seite-200-/familieparty/spiel": {
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "url": "http://127.0.0.1:3012/familieparty/spiel"
+      }
+    },
+    "seite-200-/tv/familieparty": {
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "url": "http://127.0.0.1:3012/tv/familieparty"
+      }
+    },
+    "seite-200-/tv/spiele": {
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "url": "http://127.0.0.1:3012/tv/spiele"
+      }
+    },
+    "seite-200-/familieparty/spiel/sofort": {
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "url": "http://127.0.0.1:3012/familieparty/spiel/sofort"
+      }
+    },
+    "marke-vorhanden": {
+      "ok": true,
+      "detail": {
+        "phone /familieparty": 1,
+        "phone /familieparty/brett": 1,
+        "phone /familieparty/spiel": 1,
+        "tv /tv/familieparty": 1,
+        "tv /tv/spiele": 1,
+        "tv /familieparty/spiel/sofort": 1
+      }
+    },
+    "verlaeufe-rendered-0": {
+      "ok": true,
+      "detail": {
+        "/familieparty": 0,
+        "/familieparty/brett": 0,
+        "/familieparty/spiel": 0,
+        "/tv/familieparty": 0,
+        "/tv/spiele": 0,
+        "/familieparty/spiel/sofort": 0
+      }
+    },
+    "glas-rendered-0": {
+      "ok": true,
+      "detail": {
+        "/familieparty": 0,
+        "/familieparty/brett": 0,
+        "/familieparty/spiel": 0,
+        "/tv/familieparty": 0,
+        "/tv/spiele": 0,
+        "/familieparty/spiel/sofort": 0
+      }
+    },
+    "fremd-urls-0": {
+      "ok": true,
+      "detail": []
+    },
+    "handy-text-16": {
+      "ok": true,
+      "detail": [
+        {
+          "route": "/familieparty",
+          "min": 16,
+          "klein": []
+        },
+        {
+          "route": "/familieparty/brett",
+          "min": 16,
+          "klein": []
+        },
+        {
+          "route": "/familieparty/spiel",
+          "min": 16,
+          "klein": []
+        }
+      ]
+    },
+    "handy-ziele-44": {
+      "ok": true,
+      "detail": [
+        {
+          "route": "/familieparty",
+          "klein": []
+        },
+        {
+          "route": "/familieparty/brett",
+          "klein": []
+        },
+        {
+          "route": "/familieparty/spiel",
+          "klein": []
+        }
+      ]
+    },
+    "handy-kontrast-4-5": {
+      "ok": true,
+      "detail": [
+        {
+          "route": "/familieparty",
+          "niedrig": []
+        },
+        {
+          "route": "/familieparty/brett",
+          "niedrig": []
+        },
+        {
+          "route": "/familieparty/spiel",
+          "niedrig": []
+        }
+      ]
+    },
+    "tv-text-28": {
+      "ok": true,
+      "detail": [
+        {
+          "route": "/tv/familieparty",
+          "min": 28,
+          "klein": []
+        },
+        {
+          "route": "/tv/spiele",
+          "min": 28,
+          "klein": []
+        },
+        {
+          "route": "/familieparty/spiel/sofort",
+          "min": 28,
+          "klein": []
+        }
+      ]
+    },
+    "tv-ziele-56": {
+      "ok": true,
+      "detail": [
+        {
+          "route": "/tv/familieparty",
+          "klein": []
+        },
+        {
+          "route": "/tv/spiele",
+          "klein": []
+        },
+        {
+          "route": "/familieparty/spiel/sofort",
+          "klein": []
+        }
+      ]
+    },
+    "tv-kontrast-4-5": {
+      "ok": true,
+      "detail": [
+        {
+          "route": "/tv/familieparty",
+          "niedrig": []
+        },
+        {
+          "route": "/tv/spiele",
+          "niedrig": []
+        },
+        {
+          "route": "/familieparty/spiel/sofort",
+          "niedrig": []
+        }
+      ]
+    },
+    "tv-kein-scrollen": {
+      "ok": true,
+      "detail": [
+        {
+          "route": "/tv/familieparty",
+          "scrollX": false,
+          "scrollY": false,
+          "scroll": {
+            "h": 1080,
+            "ih": 1080,
+            "w": 1920,
+            "iw": 1920,
+            "bodyH": 1080
+          }
+        },
+        {
+          "route": "/tv/spiele",
+          "scrollX": false,
+          "scrollY": false,
+          "scroll": {
+            "h": 1080,
+            "ih": 1080,
+            "w": 1920,
+            "iw": 1920,
+            "bodyH": 1080
+          }
+        },
+        {
+          "route": "/familieparty/spiel/sofort",
+          "scrollX": false,
+          "scrollY": false,
+          "scroll": {
+            "h": 1080,
+            "ih": 1080,
+            "w": 1920,
+            "iw": 1920,
+            "bodyH": 1080
+          }
+        }
+      ]
+    },
+    "figuren-3-farben-dom": {
+      "ok": true,
+      "detail": {
+        "dom": [
+          {
+            "id": "nico",
+            "farbe": "#c9a227",
+            "detail": "brille"
+          },
+          {
+            "id": "selina",
+            "farbe": "#f2efe9",
+            "detail": "haarband"
+          },
+          {
+            "id": "lukas",
+            "farbe": "#9aa3ad",
+            "detail": "kopfhoerer"
+          }
+        ]
+      }
+    },
+    "reduced-motion": {
+      "ok": true,
+      "detail": {
+        "handyAnimationen": 0,
+        "tvAnimationen": 0,
+        "handyTransitions": 0
+      }
+    }
+  },
+  "seiten": [],
+  "figuren": {
+    "quelle": {
+      "hausFiguren": true,
+      "brettFarben": true,
+      "brettDetails": true,
+      "svgFigur": true,
+      "eingebaut": true
+    },
+    "dom": [
+      {
+        "id": "nico",
+        "farbe": "#c9a227",
+        "detail": "brille"
+      },
+      {
+        "id": "selina",
+        "farbe": "#f2efe9",
+        "detail": "haarband"
+      },
+      {
+        "id": "lukas",
+        "farbe": "#9aa3ad",
+        "detail": "kopfhoerer"
+      }
+    ]
+  },
+  "bewegung": {
+    "handyAnimationen": 0,
+    "tvAnimationen": 0,
+    "handyTransitions": 0
+  },
+  "quellen": {},
+  "screenshots": [
+    "brett-handy.png",
+    "start-handy.png",
+    "brett-tv.png",
+    "tv-familieparty.png",
+    "solo-spiel.png",
+    "spielerleiste.png"
+  ],
+  "failures": [],
+  "fehler": 0
+}

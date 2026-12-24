@@ -29,22 +29,7 @@
   inset: 0;
   z-index: 0;
   background-color: var(--fp-ink-raised);
-  background-image:
-    repeating-linear-gradient(
-      135deg,
-      transparent 0 22px,
-      rgba(201, 162, 39, 0.11) 22px 23px
-    ),
-    repeating-linear-gradient(
-      45deg,
-      transparent 0 44px,
-      rgba(154, 163, 173, 0.38) 44px 45px
-    ),
-    radial-gradient(
-      120% 90% at 12% 8%,
-      rgba(242, 239, 233, 0.08) 0%,
-      var(--fp-ink) 72%
-    );
+  background-image: rgba(201, 162, 39, 0.14);
 }
 
 /* Das Foto liegt über der gezeichneten Ebene. Fehlt die Datei, verhindert
@@ -66,19 +51,7 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background:
-    linear-gradient(
-      100deg,
-      rgba(11, 13, 16, 0.92) 0%,
-      rgba(11, 13, 16, 0.58) 46%,
-      transparent 78%
-    ),
-    linear-gradient(
-      to top,
-      rgba(11, 13, 16, 0.88) 0%,
-      rgba(11, 13, 16, 0.24) 46%,
-      transparent 76%
-    );
+  background: #0b0d10;
 }
 
 .heroText {
@@ -157,12 +130,7 @@
   padding: clamp(10px, 1.5vw, 16px) clamp(12px, 1.6vw, 18px);
   border: 1px solid rgba(201, 162, 39, 0.26);
   border-radius: clamp(12px, 1.8vw, 18px);
-  background:
-    linear-gradient(
-      120deg,
-      rgba(242, 239, 233, 0.06),
-      rgba(242, 239, 233, 0.06)
-    );
+  background: rgba(242, 239, 233, 0.10);
   color: var(--fp-cream);
   text-decoration: none;
   transition:

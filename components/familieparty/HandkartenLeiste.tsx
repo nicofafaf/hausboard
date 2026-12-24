@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { familiepartyHandCardAction } from "@/lib/gameActions";
+import FpFigur from "@/components/familieparty/FpFigur";
 import {
   handkarte,
   handkartenBild,
@@ -165,6 +166,7 @@ export default function HandkartenLeiste({
                   onClick={() => spielen(zielKarte, player.id)}
                   disabled={pending}
                 >
+                  <FpFigur name={player.name} seed={player.id} size={20} />
                   {player.name}
                 </button>
               ))

@@ -5,6 +5,7 @@ import { Component, Suspense, memo, useEffect, useMemo, useRef, useState, type R
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useBrettAsset } from "./brett-load";
+import { HAUS_FIGUREN } from "@/lib/haus/licht";
 import type { BrettProfile } from "@/lib/familieparty/brett-budget";
 import {
   BRETT_CAMERA_FOV,
@@ -617,7 +618,7 @@ function FinaleModel({ profile, shadows }: { profile: BrettProfile; shadows: boo
   return <ModelMeshes loaded={loaded} shadows={shadows} />;
 }
 
-const PLAYER_COLORS = ["#c9a227", "#9aa3ad", "#9aa3ad"];
+const PLAYER_COLORS = HAUS_FIGUREN.map((figur) => figur.color);
 
 function Schatten({ layout }: { layout: BrettLayout }) {
   const mesh = useRef<THREE.InstancedMesh>(null);

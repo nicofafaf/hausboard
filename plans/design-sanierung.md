@@ -568,3 +568,13 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 
 **Offen:** Prüfung am echten Sony-Fernseher und Handy (kein Gerät/SSH); `prefers-reduced-motion` über Browser-Emulation geprüft, nicht an einem Gerät beobachtet; die 2D-Fläche `/tv/haus` (`TvHausStage`) bleibt unverändert, das 3D-Haus am TV läuft über `/tv` (Intro) und `/tv/buehne` mit Bereich Haus 3D.
 
+## Runde 46 – FamilieParty auf Palette, Marke und Figuren
+
+**Lösung:** FamilieParty nutzt auf allen Seiten und TV-Bühnen nur die vier Palettenfarben; Verläufe und Glas sind entfernt (auch die Überschreibungen aus `handy-welle5/6.css`). Die Marke sitzt zurückhaltend in Kopf/Ecke (Hauptmenü, Brett, Spielbühne, Sofort-TV, `/tv/familieparty`, `/tv/spiele`). Die drei Figuren aus Runde 45 stehen als 3D-Figur auf dem FamilieParty-Brett und als `FpFigur` in Raumschiene, Spielerliste, Karten-Zielauswahl und Figurenleiste. TV: Text ≥ 28 px, Ziele ≥ 56 px, kein Scrollen; Handy: Text ≥ 16 px, Ziele ≥ 44 px, Kontrast ≥ 4,5:1; `prefers-reduced-motion` stoppt alle Animationen und Übergänge. Keine Regel, Punktzahl, Rechte oder API geändert.
+
+| Prüfung | Ergebnis | Quelle |
+| --- | --- | --- |
+| `scripts/runde-46-check.mjs` | 24 Fälle, 0 Fehler; 6 Seiten 200; Altfarben/Verläufe/Glas je 0; Marke 6/6; 3 Figuren mit eigener Farbe; TV 28/56, Handy 16/44; Kontrast grün; kein TV-Scrollen; Reduced Motion grün | `screenshots/runde-46/messung.json` |
+| Weitere Checks | `tsc`, `build`, `runde-45`, `runde-44`, `runde-43`, `design-pq`, `tv-welle-i` grün | `tmp/r46-*.log` |
+
+**Offen:** echtes TV/Handy, Reduced Motion nur emuliert, laufende Runde mit mehreren Personen nicht am Gerät geprüft.

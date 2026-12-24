@@ -17,6 +17,8 @@ import FamiliePartyPracticeOffer from "./FamiliePartyPracticeOffer";
 import { FamiliePartyHand } from "@/components/familieparty/FamiliePartyHand";
 import { FamiliePartyShop } from "@/components/familieparty/FamiliePartyShop";
 import HandkartenReveal from "@/components/familieparty/HandkartenReveal";
+import FpFigur from "@/components/familieparty/FpFigur";
+import { BrandCorner } from "@/components/brand";
 import RaceStage from "./RaceStage";
 import SchleuseStage from "./schleuse/SchleuseStage";
 import { FlagshipStage } from "./tvstage/FlagshipStage";
@@ -123,6 +125,7 @@ function CityBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
 
   return (
     <div className="fp-board" aria-label="Stadtkarte" ref={boardRef}>
+      <BrandCorner className="fp-brandcorner" />
       <div className="fp-board__legend">
         {board.quarters.map((quarter) => (
           <span key={quarter.id} className={`fp-quarter fp-quarter--${quarter.id}`}>
@@ -204,7 +207,7 @@ function CityBoard({ room, fp }: { room: PublicRoom; fp: PublicFamiliePartyState
                             .join(" ")}
                           title={player.name}
                         >
-                          {player.name.slice(0, 1)}
+                          <FpFigur name={player.name} seed={player.id} size={24} />
                           {leader ? (
                             <span className="fp-token__lantern" aria-label="Laterne">
                               <Icon name="sun" size={12} variant="filled" />

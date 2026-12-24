@@ -10,6 +10,8 @@
 
 import { useEffect } from "react";
 import styles from "./FlagshipStage.module.css";
+import FpFigur from "@/components/familieparty/FpFigur";
+import { BrandCorner } from "@/components/brand";
 import type { FamilyMinigameTvView } from "@/lib/familieparty/minigames/types";
 
 type StagePhase = "countdown" | "task" | "result" | "other";
@@ -120,6 +122,7 @@ export function FlagshipStage({
 
   return (
     <div className={styles.stage} data-phase={phase} data-game={view.gameId}>
+      <BrandCorner className={styles.brandcorner} />
       {phase === "countdown" && countdown !== null ? (
         <p className={styles.countdown} aria-live="assertive">
           {countdown}
@@ -209,6 +212,7 @@ function GateStage({ view, inPlay }: { view: FamilyMinigameTvView; inPlay: boole
         <ul className={styles.lanes} aria-label="Spielerstatus">
           {view.players.map((row) => (
             <li key={row.playerId} className={styles.lane}>
+              <FpFigur name={row.name} seed={row.playerId} size={32} />
               <strong>{row.name}</strong>
               <span className={styles.lane__bar}>
                 <i style={{ height: `${Math.max(4, percent(row.value))}%` }} />

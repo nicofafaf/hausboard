@@ -161,3 +161,10 @@ body .tv-shell .tvspiele__card:focus-visible {
     transform: none;
   }
 }
+
+.tvspiele__brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  opacity: 0.78;
+}

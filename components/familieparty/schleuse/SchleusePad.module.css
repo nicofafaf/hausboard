@@ -10,9 +10,7 @@
   gap: 12px;
   min-height: 0;
   padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
-  background:
-    radial-gradient(ellipse at 50% -10%, rgba(201, 162, 39, 0.16), transparent 55%),
-    linear-gradient(180deg, #0b0d10, var(--ink) 60%);
+  background: #0b0d10;
   color: var(--warm);
   touch-action: manipulation;
   user-select: none;
@@ -54,7 +52,7 @@
   height: 76px;
   border-radius: 12px;
   border: 1px solid rgba(201, 162, 39, 0.4);
-  background: linear-gradient(180deg, #0b0d10, #0b0d10);
+  background: #0b0d10;
   overflow: hidden;
 }
 
@@ -62,7 +60,7 @@
   position: absolute;
   inset: auto 0 0 0;
   height: var(--fill, 0%);
-  background: linear-gradient(180deg, var(--water-hi), #9aa3ad 60%, #9aa3ad);
+  background: rgba(154, 163, 173, 0.14);
   transition: height 90ms linear;
 }
 
@@ -150,9 +148,7 @@
   padding: 24px;
   border-radius: 26px;
   border: 2px solid rgba(201, 162, 39, 0.65);
-  background:
-    radial-gradient(circle at 50% 20%, rgba(242, 239, 233, 0.16), transparent 60%),
-    linear-gradient(180deg, #0b0d10, #0b0d10);
+  background: #0b0d10;
   color: var(--warm);
   font: inherit;
   font-size: 30px;
@@ -177,9 +173,7 @@
 
 .hold.isHeld {
   transform: translateY(2px) scale(0.995);
-  background:
-    radial-gradient(circle at 50% 20%, rgba(201, 162, 39, 0.35), transparent 60%),
-    linear-gradient(180deg, #9aa3ad, rgba(242, 239, 233, 0.045));
+  background: rgba(201, 162, 39, 0.14);
   box-shadow: 0 6px 20px rgba(11, 13, 16, 0.5), inset 0 0 36px rgba(201, 162, 39, 0.3);
 }
 
@@ -205,3 +199,4 @@
   font-size: var(--ds-type-mobile-body);
   color: #c9a227;
 }
+
