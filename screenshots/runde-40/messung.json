@@ -1,0 +1,1417 @@
+{
+  "rune": 40,
+  "teil": "A",
+  "zeit": "2026-12-24T02:39:07.793Z",
+  "base": "http://127.0.0.1:3012",
+  "pages": [
+    {
+      "id": "sonntag",
+      "path": "/sonntag",
+      "page": "app/sonntag/page.tsx",
+      "css": "app/sonntag/sonntag.css"
+    },
+    {
+      "id": "willkommen",
+      "path": "/willkommen",
+      "page": "app/willkommen/page.tsx",
+      "css": "app/willkommen/willkommen.css"
+    },
+    {
+      "id": "verwalten",
+      "path": "/verwalten",
+      "page": "app/(shell)/verwalten/page.tsx",
+      "css": "app/(shell)/verwalten/verwalten.css"
+    },
+    {
+      "id": "einstellungen",
+      "path": "/einstellungen",
+      "page": "app/(shell)/einstellungen/page.tsx",
+      "css": "app/(shell)/einstellungen/einstellungen.css"
+    },
+    {
+      "id": "personen",
+      "path": "/personen",
+      "page": "app/(shell)/personen/page.tsx",
+      "css": "app/(shell)/personen/personen.css"
+    },
+    {
+      "id": "kalender",
+      "path": "/kalender",
+      "page": "app/(shell)/kalender/page.tsx",
+      "css": "app/(shell)/kalender/kalender.css"
+    }
+  ],
+  "cases": [
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-snt r-stage",
+      "route": "/sonntag",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 23,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 4,
+        "minW": 48,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 23,
+        "failures": [],
+        "minNormal": 7.04,
+        "minLarge": 7.44
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/",
+            "text": "Zur Startseite"
+          },
+          {
+            "href": "/",
+            "text": "Start"
+          },
+          {
+            "href": "/sonntag?schritt=1",
+            "text": "Zum Rückblick"
+          }
+        ],
+        "linkCount": 3,
+        "buttonCount": 1,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "sonntag",
+      "path": "/sonntag"
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-snt r-stage",
+      "route": "/sonntag",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 23,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 4,
+        "minW": 48,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 23,
+        "failures": [],
+        "minNormal": 7.04,
+        "minLarge": 7.44
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/",
+            "text": "Zur Startseite"
+          },
+          {
+            "href": "/",
+            "text": "Start"
+          },
+          {
+            "href": "/sonntag?schritt=1",
+            "text": "Zum Rückblick"
+          }
+        ],
+        "linkCount": 3,
+        "buttonCount": 1,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "sonntag",
+      "path": "/sonntag"
+    },
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884",
+      "route": "/willkommen",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 11,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 3,
+        "minW": 320,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 11,
+        "failures": [],
+        "minNormal": 7.04,
+        "minLarge": 15.69
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/",
+            "text": "Später einrichten"
+          }
+        ],
+        "linkCount": 1,
+        "buttonCount": 1,
+        "ariaLive": 1
+      },
+      "status": 200,
+      "page": "willkommen",
+      "path": "/willkommen"
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884",
+      "route": "/willkommen",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 11,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 3,
+        "minW": 302,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 11,
+        "failures": [],
+        "minNormal": 7.04,
+        "minLarge": 15.69
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/",
+            "text": "Später einrichten"
+          }
+        ],
+        "linkCount": 1,
+        "buttonCount": 1,
+        "ariaLive": 1
+      },
+      "status": 200,
+      "page": "willkommen",
+      "path": "/willkommen"
+    },
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-verwalten r-stage",
+      "route": "/verwalten",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 27,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 16,
+        "minW": 65,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 27,
+        "failures": [],
+        "minNormal": 6.47,
+        "minLarge": 16.95
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/",
+            "text": "‹ Zurück"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 6,
+        "buttonCount": 10,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "verwalten",
+      "path": "/verwalten"
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-verwalten r-stage",
+      "route": "/verwalten",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 27,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 16,
+        "minW": 60,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 27,
+        "failures": [],
+        "minNormal": 6.47,
+        "minLarge": 16.95
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/",
+            "text": "‹ Zurück"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 6,
+        "buttonCount": 10,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "verwalten",
+      "path": "/verwalten"
+    },
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-einstellungen r-stage",
+      "route": "/einstellungen",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 340,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 166,
+        "minW": 44,
+        "minH": 44,
+        "small": []
+      },
+      "contrast": {
+        "checked": 340,
+        "failures": [],
+        "minNormal": 6.39,
+        "minLarge": null
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/",
+            "text": "‹ Zurück"
+          },
+          {
+            "href": "/verwaltung",
+            "text": "Einrichten"
+          },
+          {
+            "href": "#settings-haushalt",
+            "text": "Haushalt"
+          },
+          {
+            "href": "#settings-personen",
+            "text": "Personen"
+          },
+          {
+            "href": "#settings-benachrichtigungen",
+            "text": "Benachrichtigungen"
+          },
+          {
+            "href": "#settings-kisten",
+            "text": "Kisten und Essen"
+          },
+          {
+            "href": "#settings-anzeige",
+            "text": "Anzeige"
+          },
+          {
+            "href": "#settings-daten",
+            "text": "Daten"
+          }
+        ],
+        "linkCount": 19,
+        "buttonCount": 88,
+        "ariaLive": 2
+      },
+      "status": 200,
+      "page": "einstellungen",
+      "path": "/einstellungen"
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-einstellungen r-stage",
+      "route": "/einstellungen",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 340,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 166,
+        "minW": 44,
+        "minH": 44,
+        "small": []
+      },
+      "contrast": {
+        "checked": 340,
+        "failures": [],
+        "minNormal": 6.39,
+        "minLarge": null
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/",
+            "text": "‹ Zurück"
+          },
+          {
+            "href": "/verwaltung",
+            "text": "Einrichten"
+          },
+          {
+            "href": "#settings-haushalt",
+            "text": "Haushalt"
+          },
+          {
+            "href": "#settings-personen",
+            "text": "Personen"
+          },
+          {
+            "href": "#settings-benachrichtigungen",
+            "text": "Benachrichtigungen"
+          },
+          {
+            "href": "#settings-kisten",
+            "text": "Kisten und Essen"
+          },
+          {
+            "href": "#settings-anzeige",
+            "text": "Anzeige"
+          },
+          {
+            "href": "#settings-daten",
+            "text": "Daten"
+          }
+        ],
+        "linkCount": 19,
+        "buttonCount": 88,
+        "ariaLive": 2
+      },
+      "status": 200,
+      "page": "einstellungen",
+      "path": "/einstellungen"
+    },
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-stage",
+      "route": "/personen",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 87,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 69,
+        "minW": 44,
+        "minH": 44,
+        "small": []
+      },
+      "contrast": {
+        "checked": 87,
+        "failures": [],
+        "minNormal": 4.57,
+        "minLarge": 16.95
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/verwaltung",
+            "text": "‹ Zurück"
+          },
+          {
+            "href": "/einstellungen",
+            "text": "Zu den Einstellungen"
+          },
+          {
+            "href": "#person-anlegen",
+            "text": "Person anlegen"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 8,
+        "buttonCount": 15,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "personen",
+      "path": "/personen"
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-stage",
+      "route": "/personen",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 87,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 69,
+        "minW": 44,
+        "minH": 44,
+        "small": []
+      },
+      "contrast": {
+        "checked": 87,
+        "failures": [],
+        "minNormal": 4.57,
+        "minLarge": 16.95
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/verwaltung",
+            "text": "‹ Zurück"
+          },
+          {
+            "href": "/einstellungen",
+            "text": "Zu den Einstellungen"
+          },
+          {
+            "href": "#person-anlegen",
+            "text": "Person anlegen"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 8,
+        "buttonCount": 15,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "personen",
+      "path": "/personen"
+    },
+    {
+      "viewport": "390x844",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-stage",
+      "route": "/kalender",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 18,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 11,
+        "minW": 65,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 18,
+        "failures": [],
+        "minNormal": 6.84,
+        "minLarge": 16.95
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/einstellungen",
+            "text": "‹ Einstellungen"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 6,
+        "buttonCount": 3,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "kalender",
+      "path": "/kalender"
+    },
+    {
+      "viewport": "360x800",
+      "bodyClass": "__variable_7c7bf3 __variable_b4e884 r-stage",
+      "route": "/kalender",
+      "singleCharLines": 0,
+      "singleSamples": [],
+      "overflows": {
+        "docOverflowX": false,
+        "elements": [],
+        "internal": []
+      },
+      "text": {
+        "count": 18,
+        "minPx": 16,
+        "small": []
+      },
+      "targets": {
+        "count": 11,
+        "minW": 60,
+        "minH": 48,
+        "small": []
+      },
+      "contrast": {
+        "checked": 18,
+        "failures": [],
+        "minNormal": 6.84,
+        "minLarge": 16.95
+      },
+      "colors": {
+        "foreignCount": 0,
+        "uniqueForeign": [],
+        "samples": []
+      },
+      "a11y": {
+        "links": [
+          {
+            "href": "/einstellungen",
+            "text": "‹ Einstellungen"
+          },
+          {
+            "href": "/",
+            "text": "Heute"
+          },
+          {
+            "href": "/essen",
+            "text": "Essen"
+          },
+          {
+            "href": "/haus",
+            "text": "Haus"
+          },
+          {
+            "href": "/fernbedienung",
+            "text": "TV"
+          },
+          {
+            "href": "/bereich/spiele",
+            "text": "Spiele"
+          }
+        ],
+        "linkCount": 6,
+        "buttonCount": 3,
+        "ariaLive": 0
+      },
+      "status": 200,
+      "page": "kalender",
+      "path": "/kalender"
+    }
+  ],
+  "stateCases": {
+    "sonntag": {
+      "normal": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 0,
+        "text": ""
+      },
+      "laden": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Wird geladen"
+      },
+      "leer": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zur Übersicht"
+      },
+      "fehler": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen"
+      }
+    },
+    "willkommen": {
+      "normal": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 1,
+        "text": ""
+      },
+      "laden": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Wird geladen"
+      },
+      "leer": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zur Übersicht"
+      },
+      "fehler": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen"
+      }
+    },
+    "verwalten": {
+      "normal": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 0,
+        "text": ""
+      },
+      "laden": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Wird geladen"
+      },
+      "leer": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zur Übersicht"
+      },
+      "fehler": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen"
+      }
+    },
+    "einstellungen": {
+      "normal": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": ""
+      },
+      "laden": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Wird geladen"
+      },
+      "leer": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zur Übersicht"
+      },
+      "fehler": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen"
+      }
+    },
+    "personen": {
+      "normal": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 0,
+        "text": ""
+      },
+      "laden": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Wird geladen"
+      },
+      "leer": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zur Übersicht"
+      },
+      "fehler": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen"
+      }
+    },
+    "kalender": {
+      "normal": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 0,
+        "text": ""
+      },
+      "laden": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Wird geladen"
+      },
+      "leer": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Noch nichts da.Hier ist gerade nichts. Öffne den nächsten Schritt.Zur Übersicht"
+      },
+      "fehler": {
+        "status": 200,
+        "overlay": true,
+        "ariaLive": 2,
+        "text": "Das hat nicht geklappt.Die Verbindung ist weg. Prüfe dein Netz und versuche es erneut.Erneut versuchen"
+      }
+    }
+  },
+  "scanFiles": [
+    {
+      "file": "app/sonntag/sonntag.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/sonntag/page.tsx",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/willkommen/willkommen.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/willkommen/page.tsx",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/verwalten/verwalten.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/verwalten/page.tsx",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/einstellungen/einstellungen.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/einstellungen/page.tsx",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/personen/personen.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/personen/page.tsx",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/kalender/kalender.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/kalender/page.tsx",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    }
+  ],
+  "cssScan": [
+    {
+      "file": "app/sonntag/sonntag.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/willkommen/willkommen.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/verwalten/verwalten.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/einstellungen/einstellungen.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/personen/personen.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    },
+    {
+      "file": "app/(shell)/kalender/kalender.css",
+      "exists": true,
+      "foreign": 0,
+      "foreignSamples": [],
+      "oldBlueNeon": 0,
+      "glass": 0,
+      "parser": {
+        "has": 0,
+        "colorMix": 0,
+        "oklch": 0,
+        "container": 0
+      }
+    }
+  ],
+  "summary": {
+    "status": 200,
+    "faelle": 12,
+    "einzelzeichenZeilen": 0,
+    "ueberlaeufe": 0,
+    "querscrollen": 0,
+    "kleinsterText": 16,
+    "kleinstesZielH": 44,
+    "kleinstesZielW": 44,
+    "kontrastVerstoesse": 0,
+    "kontrastNormalMin": 4.57,
+    "altfarben": 0,
+    "altfarbenCss": 0,
+    "altfarbenPageTsx": 0,
+    "altNeonBlau": 0,
+    "glas": 0,
+    "parserReste": {
+      "has": 0,
+      "colorMix": 0,
+      "oklch": 0,
+      "container": 0
+    },
+    "zustaende": {
+      "sonntag": {
+        "normal": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 0
+        },
+        "laden": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "leer": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "fehler": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        }
+      },
+      "willkommen": {
+        "normal": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 1
+        },
+        "laden": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "leer": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "fehler": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        }
+      },
+      "verwalten": {
+        "normal": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 0
+        },
+        "laden": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "leer": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "fehler": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        }
+      },
+      "einstellungen": {
+        "normal": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "laden": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "leer": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "fehler": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        }
+      },
+      "personen": {
+        "normal": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 0
+        },
+        "laden": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "leer": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "fehler": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        }
+      },
+      "kalender": {
+        "normal": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 0
+        },
+        "laden": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "leer": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        },
+        "fehler": {
+          "status": 200,
+          "ok": true,
+          "ariaLive": 2
+        }
+      }
+    },
+    "screenshots": [
+      "sonntag-390x844.png",
+      "sonntag-360x800.png",
+      "willkommen-390x844.png",
+      "willkommen-360x800.png",
+      "verwalten-390x844.png",
+      "verwalten-360x800.png",
+      "einstellungen-390x844.png",
+      "einstellungen-360x800.png",
+      "personen-390x844.png",
+      "personen-360x800.png",
+      "kalender-390x844.png",
+      "kalender-360x800.png"
+    ],
+    "failures": 0
+  },
+  "failures": []
+}

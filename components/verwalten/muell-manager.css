@@ -80,7 +80,7 @@
   padding: 8px 10px;
   border: 1px solid rgba(242, 239, 233, 0.2);
   border-radius: 12px;
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.045);
   color: #f2efe9;
   font: inherit;
   font-size: 16px;
@@ -169,7 +169,7 @@
   padding: 10px 12px;
   border: 1px solid rgba(242, 239, 233, 0.1);
   border-radius: 14px;
-  background: #12161c;
+  background: rgba(242, 239, 233, 0.045);
 }
 
 .vmm__cycle > .vmm__badge {

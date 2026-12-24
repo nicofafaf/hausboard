@@ -70,8 +70,8 @@
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #0b0d10;
-  color: #f2efe9;
+  background: var(--ds-color-bg);
+  color: var(--ds-color-light);
   font: inherit;
   font-size: 16px;
 }
@@ -82,7 +82,7 @@
 
 .settings-field input[type="range"] {
   padding: 0;
-  accent-color: #c9a227;
+  accent-color: var(--ds-color-brass);
 }
 
 .settings-check {
@@ -100,7 +100,7 @@
   min-width: 44px;
   min-height: 44px;
   margin: 0;
-  accent-color: #c9a227;
+  accent-color: var(--ds-color-brass);
 }
 
 .settings-static {
@@ -118,7 +118,7 @@
 }
 
 .settings-static strong {
-  color: #f2efe9;
+  color: var(--ds-color-light);
   font-size: 18px;
 }
 
@@ -134,7 +134,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: #f2efe9;
+  color: var(--ds-color-light);
   cursor: pointer;
 }
 
@@ -235,8 +235,8 @@
 }
 
 .foodchips__chip--allergies {
-  border-color: rgba(179, 56, 47, 0.65);
-  background: rgba(179, 56, 47, 0.13);
+  border-color: rgba(201, 162, 39, 0.65);
+  background: rgba(201, 162, 39, 0.13);
 }
 
 .foodchips__chip button {
@@ -298,7 +298,7 @@
 
 .foodchips__suggestions button:hover,
 .foodchips__suggestions button:focus-visible {
-  border-color: #c9a227;
+  border-color: var(--ds-color-brass);
   background: rgba(201, 162, 39, 0.12);
 }
 
@@ -465,8 +465,8 @@
   padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #12161c;
-  color: #f2efe9;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-light);
   font: inherit;
   font-size: 18px;
   text-align: left;
@@ -485,7 +485,7 @@
   height: 30px;
   border: 1px solid rgba(242, 239, 233, 0.28);
   border-radius: 999px;
-  background: #0b0d10;
+  background: var(--ds-color-bg);
   transition: background 140ms ease, border-color 140ms ease;
 }
 
@@ -496,7 +496,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #9aa3ad;
+  background: var(--ds-color-muted);
   transition: transform 140ms ease, background 140ms ease;
 }
 
@@ -512,7 +512,7 @@
 
 .push__switch.is-on .push__thumb {
   transform: translateX(22px);
-  background: #c9a227;
+  background: var(--ds-color-brass);
 }
 
 .push__switchlabel {
@@ -523,16 +523,16 @@
 
 .push__switchstate {
   flex: 0 0 auto;
-  color: #9aa3ad;
+  color: var(--ds-color-muted);
   font-size: 16px;
 }
 
 .push__switch.is-on .push__switchstate {
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .push__switch:focus-visible {
-  outline: 2px solid #c9a227;
+  outline: 2px solid var(--ds-color-brass);
   outline-offset: 2px;
 }
 
@@ -669,7 +669,7 @@
 
 /* Zeitfelder: Ring am Feld, damit er auch in den nativen Segmenten bleibt. */
 .settings-field:focus-within {
-  outline: 3px solid #c9a227;
+  outline: 3px solid var(--ds-color-brass);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -677,4 +677,27 @@
 .settings input[type="time"]:focus,
 .settings input[type="time"]:focus-visible {
   outline: none;
+}
+
+/* Runde 40: Kopfzeile passt auch bei 360 px, Hauptaktion mit klarer Fläche. */
+.stage__brand {
+  min-width: 0;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+}
+
+.pageaction > * {
+  background: var(--ds-color-brass);
+  color: var(--ds-color-bg);
+}
+
+input[type="checkbox"] {
+  color: var(--ds-color-light) !important;
+  accent-color: var(--ds-color-brass);
+}
+
+body.r-einstellungen .stage__brand {
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }

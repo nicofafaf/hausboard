@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import AvatarPortrait from "@/components/avatar/AvatarPortrait";
 import { BrandLockup } from "@/components/brand";
+import { Karte, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
 import { saveProfileAction, type ProfileSaveResult } from "@/lib/authActions";
 import type { Avatar } from "@/lib/avatar";
 import {
@@ -98,7 +99,8 @@ export default function OnboardingFlow({
   }
 
   return (
-    <section
+    <Karte
+      as="section"
       className="onboard__card"
       aria-labelledby="onboard-question"
       data-onboarding-step={current.id}
@@ -198,11 +200,11 @@ export default function OnboardingFlow({
 
       <div className="onboard__actions">
         {step > 0 ? (
-          <button type="button" className="onboard__back" onClick={back} disabled={pending || success}>
+          <SekundaerKnopf type="button" className="onboard__back" onClick={back} disabled={pending || success}>
             Zurück
-          </button>
+          </SekundaerKnopf>
         ) : null}
-        <button
+        <PrimaerKnopf
           type="button"
           className="onboard__next"
           onClick={advance}
@@ -213,11 +215,14 @@ export default function OnboardingFlow({
               ? "Wird gespeichert"
               : "Fertig"
             : "Weiter"}
-        </button>
+        </PrimaerKnopf>
+      </div>
+      <div className="onboard__foot">
+        <SekundaerKnopf href="/" className="onboard__exit">Später einrichten</SekundaerKnopf>
       </div>
       {success ? (
         <p className="onboard__success" role="status">Profil gespeichert. Dein Zuhause wartet.</p>
       ) : null}
-    </section>
+    </Karte>
   );
 }

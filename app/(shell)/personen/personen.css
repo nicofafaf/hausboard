@@ -1,0 +1,112 @@
+/* Personenübersicht: nur Layout, Farben kommen aus den gemeinsamen Tokens. */
+.peoplepage {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.peoplepage .hero {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.peoplepage .hero__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--ds-color-light);
+  overflow-wrap: break-word;
+}
+
+.peoplepage .people {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.peoplepage .person {
+  min-width: 0;
+  border: 1px solid var(--ds-color-line);
+  border-radius: 16px;
+  background: var(--ds-color-surface);
+  overflow: hidden;
+}
+
+.peoplepage .person__head {
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--ds-color-line);
+  color: var(--ds-color-light);
+}
+
+.peoplepage .person .person__form,
+.peoplepage .person .person__days,
+.peoplepage .person .person__delete,
+.peoplepage .person .person__code {
+  padding: 14px 12px;
+  border-top: 1px solid var(--ds-color-line);
+}
+
+.peoplepage .person__days {
+  display: grid;
+  gap: 10px;
+}
+
+.peoplepage .person__day,
+.peoplepage .person__day-form {
+  min-width: 0;
+}
+
+.peoplepage .person__field,
+.peoplepage .person__check {
+  display: grid;
+  gap: 6px;
+  font-size: 16px;
+  color: var(--ds-color-light);
+}
+
+.peoplepage .person__field input,
+.peoplepage .person__field select,
+.peoplepage .person__day-form input,
+.peoplepage .person__day-form select {
+  min-height: 44px;
+  width: 100%;
+  font-size: 16px;
+}
+
+.peoplepage .person__day-remove {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peoplepage * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.peoplepage input[type="checkbox"] {
+  color: var(--ds-color-light);
+  accent-color: var(--ds-color-brass);
+}
+
+/* Runde 40: Kopfzeile passt auch bei 360 px, Hauptaktion mit klarer Fläche. */
+.stage__brand {
+  min-width: 0;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+}
+
+.pageaction > * {
+  background: var(--ds-color-brass);
+  color: var(--ds-color-bg);
+}

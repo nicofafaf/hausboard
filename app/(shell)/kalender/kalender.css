@@ -10,7 +10,7 @@
   padding: 12px 14px;
   border: 1px solid rgba(242, 239, 233, 0.18);
   border-radius: 12px;
-  color: #f2efe9;
+  color: var(--ds-color-light);
   font-size: 16px;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -48,7 +48,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-top: 1px solid rgba(38, 44, 52, 0.9);
+  border-top: 1px solid rgba(242, 239, 233, 0.12);
   padding-top: 8px;
 }
 
@@ -69,4 +69,16 @@
   .calendar__partyrow {
     font-size: 22px;
   }
+}
+
+/* Runde 40: Kopfzeile passt auch bei 360 px, Hauptaktion mit klarer Fläche. */
+.stage__brand {
+  min-width: 0;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+}
+
+.pageaction > * {
+  background: var(--ds-color-brass);
+  color: var(--ds-color-bg);
 }

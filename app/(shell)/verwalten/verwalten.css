@@ -59,7 +59,7 @@ body.r-verwalten .detail__main .detail {
   font-size: 26px;
   line-height: 1.05;
   letter-spacing: -0.01em;
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .vw__count {
@@ -83,9 +83,9 @@ body.r-verwalten .detail__main .detail {
 
 .vw__body--manage .manage__actions .btn:first-child {
   min-height: 56px;
-  border-color: #c9a227;
-  background: #c9a227;
-  color: #0b0d10;
+  border-color: var(--ds-color-brass);
+  background: var(--ds-color-brass);
+  color: var(--ds-color-bg);
   font-size: 17px;
   font-weight: 600;
 }
@@ -107,7 +107,7 @@ body.r-verwalten .detail__main .detail {
   border: 0;
   border-bottom: 1px solid rgba(242, 239, 233, 0.08);
   background: none;
-  color: #f2efe9;
+  color: var(--ds-color-light);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -131,7 +131,7 @@ body.r-verwalten .detail__main .detail {
   background: rgba(242, 239, 233, 0.08);
   font-family: var(--font-head);
   font-size: 18px;
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .vwrow__avatar img {
@@ -150,7 +150,7 @@ body.r-verwalten .detail__main .detail {
   font-family: var(--font-head);
   font-size: 18px;
   line-height: 1.2;
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .vwrow__meta {
@@ -170,7 +170,7 @@ body.r-verwalten .detail__main .detail {
   font-family: var(--font-head);
   font-size: 22px;
   line-height: 1.25;
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .vw__note {
@@ -201,7 +201,7 @@ body.r-verwalten .detail__main .detail {
 }
 
 .vw__dot.is-on {
-  background: #c9a227;
+  background: var(--ds-color-brass);
 }
 
 /* --- Knöpfe: 44 px als Ziel, die Hauptaktion 56 px ------------------------ */
@@ -215,7 +215,7 @@ body.r-verwalten .detail__main .detail {
   border: 1px solid rgba(242, 239, 233, 0.18);
   border-radius: 12px;
   background: transparent;
-  color: #f2efe9;
+  color: var(--ds-color-light);
   font: inherit;
   font-size: 16px;
   cursor: pointer;
@@ -223,9 +223,9 @@ body.r-verwalten .detail__main .detail {
 
 .vwbtn--primary {
   min-height: 56px;
-  border-color: #c9a227;
-  background: #c9a227;
-  color: #0b0d10;
+  border-color: var(--ds-color-brass);
+  background: var(--ds-color-brass);
+  color: var(--ds-color-bg);
   font-weight: 600;
 }
 
@@ -257,7 +257,7 @@ body.r-verwalten .detail__main .detail {
   max-height: 86dvh;
   border-top: 1px solid rgba(201, 162, 39, 0.35);
   border-radius: 18px 18px 0 0;
-  background: #0b0d10;
+  background: var(--ds-color-bg);
 }
 
 .vwsheet__head {
@@ -274,7 +274,7 @@ body.r-verwalten .detail__main .detail {
   font-family: var(--font-head);
   font-size: 22px;
   line-height: 1.15;
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .vwsheet__close {
@@ -283,7 +283,7 @@ body.r-verwalten .detail__main .detail {
   border: 0;
   border-radius: 999px;
   background: rgba(242, 239, 233, 0.08);
-  color: #f2efe9;
+  color: var(--ds-color-light);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
@@ -350,7 +350,7 @@ body.r-verwalten .detail__main .detail {
   border: 1px solid rgba(201, 162, 39, 0.55);
   border-radius: 12px;
   background: transparent;
-  color: #f2efe9;
+  color: var(--ds-color-light);
   font: inherit;
   font-size: 16px;
   cursor: pointer;
@@ -376,7 +376,7 @@ body.r-verwalten .detail__main .detail {
   margin: 4px 0 0;
   font-size: 16px;
   line-height: 1.4;
-  color: #c9a227;
+  color: var(--ds-color-brass);
 }
 
 .vwsheet__delete {
@@ -433,7 +433,7 @@ body.r-verwalten .detail__main .detail {
   font-family: var(--font-head);
   font-size: 17px;
   line-height: 1.2;
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .vwswitch {
@@ -462,12 +462,12 @@ body.r-verwalten .detail__main .detail {
 }
 
 .vwswitch.is-on {
-  border-color: #c9a227;
-  color: #f2efe9;
+  border-color: var(--ds-color-brass);
+  color: var(--ds-color-light);
 }
 
 .vwswitch.is-on .vwswitch__knob {
-  background: #c9a227;
+  background: var(--ds-color-brass);
   transform: translateX(6px);
 }
 
@@ -504,7 +504,7 @@ body.r-verwalten .detail__main .detail {
   background: transparent;
   color: rgba(242, 239, 233, 0.72);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.15;
   cursor: pointer;
@@ -514,11 +514,11 @@ body.r-verwalten .detail__main .detail {
 .vw__tab.is-active {
   border-color: rgba(201, 162, 39, 0.8);
   background: rgba(201, 162, 39, 0.16);
-  color: #f2efe9;
+  color: var(--ds-color-light);
 }
 
 .vw__tab:focus-visible {
-  outline: 2px solid #c9a227;
+  outline: 2px solid var(--ds-color-brass);
   outline-offset: 2px;
 }
 
@@ -544,7 +544,7 @@ body.r-verwalten .detail__main .detail {
 
 @media (max-width: 480px) {
   .vw__tab {
-    font-size: 14px;
+    font-size: 16px;
     padding: 6px 4px;
   }
 }
@@ -610,7 +610,7 @@ body.r-verwalten .detail__main .detail {
 /* Fünfter Tab „Müll“: auf schmalen Handys etwas kompaktere Beschriftung. */
 @media (max-width: 420px) {
   .vw__tabs--five .vw__tab {
-    font-size: 14px;
+    font-size: 16px;
     padding: 6px 2px;
   }
 }
@@ -686,4 +686,27 @@ body.r-verwalten .detail__main .detail {
     min-height: 56px;
     font-size: 28px;
   }
+}
+
+input[type="checkbox"] {
+  color: var(--ds-color-light);
+  accent-color: var(--ds-color-brass);
+}
+
+/* Runde 40: Kopfzeile passt auch bei 360 px, Hauptaktion mit klarer Fläche. */
+.stage__brand {
+  min-width: 0;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+}
+
+.pageaction > * {
+  background: var(--ds-color-brass);
+  color: var(--ds-color-bg);
+}
+
+body.r-verwalten .stage__brand {
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }

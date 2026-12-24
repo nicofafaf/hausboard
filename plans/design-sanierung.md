@@ -459,3 +459,40 @@ Die Handy-Flächen liegen auf der Welle-5-Basis (`app/handy-welle6.css`, Tokens 
 | Screenshots | `woche-390x844.png`, `woche-1280x800.png` | `screenshots/runde-39/` |
 
 **Offen:** Prüfung am echten Handy und TV; Altfarben außerhalb der `/woche`-Dateien.
+
+- **Runde 40 (Teil A):** `/sonntag`, `/willkommen`, `/verwalten`, `/einstellungen`, `/personen`, `/kalender` auf hb/Tokens; 0 Fremdfarben, 0 Überläufe, 0 Einzelzeichen-Zeilen, min. 16 px Text, min. 44 px Ziele, Kontrast 0 Verstöße, 4 Zustände je Seite, `screenshots/runde-40/messung.json`.
+
+### Runde 40 – Teil A: sechs alte Handy-Seiten neu auf der gemeinsamen Schicht
+
+## Runde 40 – Teil A: sechs alte Handy-Seiten auf der hb-/Welle-5-Schicht
+
+**Seiten und Änderungen:**
+- **`/sonntag`:** `sonntag.css` auf Tokens und Palettenfarben gezogen (`#12161c` und Glow-Verläufe entfernt), Fortschrittsbalken wieder in Messing, Schrittreihe passt bei 360 px ohne abgeschnittene Beschriftung. `Karte`, `Zahlenanzeige`, `Fortschritt` und Knöpfe bleiben im Einsatz; alle Schritte, Formulare und Aktionen erhalten.
+- **`/willkommen`:** `OnboardingFlow` nutzt jetzt `Karte`, `PrimaerKnopf` und `SekundaerKnopf` aus `components/ui/hb`; neue `willkommen.css` nur für Rahmen und Abstände, „Später einrichten“ führt zurück auf `/`. Drei Schritte, Felder, Profilfarben und Speichern unverändert; `prefers-reduced-motion` beachtet.
+- **`/verwalten`:** `verwalten.css` vollständig auf Tokens umgestellt (alte Fremdfarben, `backdrop`-Reste und 14/15-px-Texte entfernt), Kopfzeile passt bei 360 px, Hauptaktion „Person“ mit klarer Messingfläche; `muell-manager.css` auf Palette und 16 px. Personen, Räume, Aufgaben, Zugang und Müll bleiben vollständig.
+- **`/einstellungen`:** `einstellungen.css` auf Tokens umgestellt; rote Warnfarben durch Messing ersetzt, Schalter auf `--ds-color-surface`, Kopfzeile bei 360 px passend, Checkboxen in Palettenfarbe, fester „Einrichten“-Knopf mit klarer Fläche. `codechange.css`, `passkeySettings.css` und `securityGate.css` ohne Fremdfarben; Sicherheitswort ohne Glas/Backdrop-Blur. Alle Formulare, Code-Änderung, Sicherheitswort und Passkeys bleiben.
+- **`/personen`:** neue `personen.css` nur für Layout und Tokens; Personenliste, Tagesformulare und Sicherheitswort-Tor auf Palette (Backdrop deckend dunkel, keine Fremdfarben mehr). `CodeChangeForm` lädt `codechange.css` jetzt selbst; `Person anlegen`, Gast, Rollen, Tage und Löschen bleiben.
+- **`/kalender`:** `kalender.css` auf Tokens umgestellt, alten `rgba(38,44,52,.9)`-Rahmen durch `var(--ds-color-line)` ersetzt, Hauptaktion und Kopfzeile auf Palette. Adresse erzeugen, Familienparty-Formular, Eintragen und Essen-Karte bleiben.
+
+**Gemeinsam:** Vier Zustände (normal, leer, laden, Fehler) über den gemeinsamen Zustandswechsler `?zustand=laden|leer|fehler` für alle sechs Seiten geprüft; Lade- und Fehlerzustand haben `aria-live`/`role=status|alert`. Kein `:has()`, kein `color-mix()`, kein `oklch()`, kein `@container`, kein Glas, kein Neon, kein Blau in den Seiten-CSS; keine eigenen Farben außerhalb der Tokens/Palette. Rückwege und nächste Aktionen sind auf jeder Seite vorhanden (u. a. „Später einrichten“ auf `/willkommen`).
+
+**Zahlen aus `scripts/runde-40-check.mjs` (`screenshots/runde-40/messung.json`), 12 Fälle (6 Seiten × 390×844 und 360×800):**
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Status | 12/12 Fälle 200 |
+| Einzelzeichen-Zeilen | 0 |
+| Überläufe / Querscrollen | 0 / 0 |
+| Kleinster Text | 16 px |
+| Kleinstes Ziel | 44×44 px |
+| Kontrastverstöße | 0 (min. 4,57:1 normal) |
+| Altfarben (berechnet + Skript-Scan) | 0 / 0 (Seiten-CSS 0, Seiten-TSX 0) |
+| Neon/Blau, Glas, Parser-Reste | 0, 0, `:has` 0 / `color-mix` 0 / `oklch` 0 / `@container` 0 |
+| Zustände normal/leer/laden/Fehler | alle 6 Seiten je Zustand 200 und sichtbar; `aria-live` 2 im Lade-/Fehlerzustand |
+| Screenshots | 12 PNGs je Seite bei 390×844 und 360×800 |
+
+**Dateien:** `app/sonntag/sonntag.css`, `app/willkommen/willkommen.css`, `components/auth/OnboardingFlow.tsx`, `components/auth/auth.css`, `app/(shell)/verwalten/verwalten.css`, `components/verwalten/muell-manager.css`, `app/(shell)/einstellungen/einstellungen.css`, `components/settings/codechange.css`, `components/settings/CodeChangeForm.tsx`, `components/settings/passkeySettings.css`, `components/settings/securityGate.css`, `components/deintag/entry.css`, `app/(shell)/personen/page.tsx`, `app/(shell)/personen/personen.css`, `app/(shell)/kalender/kalender.css`, `scripts/runde-40-check.mjs`, `docs/abnahme-teil-1.md`, `plans/design-sanierung.md`, `screenshots/runde-40/`.
+
+**Weitere Pflichtchecks:** `tsc` 0, `build` 0, `npm test` 257 Dateien / 1760 Tests grün; `runde-32` 16/16, `runde-33` 43/43, `runde-34` 41/41, `runde-35` 6/6, `runde-36` 6/6, `runde-37` 0 Fehler, `runde-38` 0 Fehler, `runde-39` 0 Fehler, `design-pq` bestanden, `tv-welle-i` 42/42.
+
+**Offen:** Prüfung am echten Sony/Handy (kein Gerät/SSH); Teil B folgt.

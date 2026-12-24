@@ -5,8 +5,8 @@
   padding: 20px;
   border: 1px solid rgba(201, 162, 39, 0.45);
   border-radius: 20px;
-  background: linear-gradient(180deg, #12161c, #12161c);
-  box-shadow: var(--elev-3, 0 34px 70px -34px rgba(0, 0, 0, 0.95));
+  background: rgba(242, 239, 233, 0.045);
+  box-shadow: var(--elev-3, 0 34px 70px -34px rgba(11, 13, 16, 0.95));
 }
 
 .security-gate--compact {
@@ -81,8 +81,8 @@
   justify-content: center;
   gap: 14px;
   padding: 20px;
-  background: rgba(5, 7, 9, 0.82);
-  backdrop-filter: blur(14px);
+  background: rgba(11, 13, 16, 0.95);
+
 }
 
 .security-gate__backdrop .security-gate {

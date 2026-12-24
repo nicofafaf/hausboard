@@ -19,6 +19,7 @@ import { ROLE_LABEL, ROLES, type Role } from "@/lib/access";
 import { listPeople, listSpecialDays } from "@/lib/repo";
 import { prisma } from "@/lib/db";
 import { todayKey } from "@/lib/date";
+import "./personen.css";
 import { deleteSpecialDayAction, saveSpecialDayAction } from "@/lib/tage/actions";
 import {
   MONTHS,
@@ -110,6 +111,7 @@ export default async function PeoplePage({
       back={{ href: "/verwaltung" }}
       action={<Link href="#person-anlegen">Person anlegen</Link>}
     >
+      <div className="peoplepage">
       {!unlocked ? <SecurityGate hasPhrase={phraseStatus.hasPhrase} /> : null}
       <section className="hero">
         <h1 className="hero__title"><Icon name="user" size={28} /> Personen</h1>
@@ -361,6 +363,7 @@ export default async function PeoplePage({
         </ul>
         )}
       </Karte>
+      </div>
     </DetailPage>
   );
 }

@@ -1,1 +1,75 @@
-/* Route /willkommen: der Rahmen kommt aus components/auth/auth.css. */
+/* Route /willkommen: Rahmen und Abstände, Farben und Form aus hb und Tokens. */
+.onboard {
+  display: grid;
+  min-height: 100dvh;
+  width: 100%;
+  padding: 20px 16px;
+  place-items: center;
+  box-sizing: border-box;
+}
+
+.onboard .onboard__card {
+  width: min(100%, 440px);
+  margin: 0;
+  border: 1px solid var(--ds-color-line);
+  background: var(--ds-color-surface);
+  box-shadow: none;
+}
+
+.onboard .onboard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.onboard .onboard__actions .hb-btn {
+  flex: 1 1 140px;
+  min-height: 52px;
+  justify-content: center;
+}
+
+.onboard .onboard__back,
+.onboard .onboard__next {
+  border-radius: 14px;
+}
+
+.onboard .onboard__exit {
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+}
+
+.onboard .onboard__foot {
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 380px) {
+  .onboard {
+    padding: 12px;
+  }
+
+  .onboard .onboard__card {
+    padding: 16px 12px;
+  }
+
+  .onboard .onboard__preview {
+    min-height: 128px;
+  }
+
+  .onboard .onboard__face {
+    width: 112px;
+    height: 112px;
+  }
+
+  .onboard .onboard__question {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboard * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

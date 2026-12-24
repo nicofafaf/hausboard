@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { changePersonCodeAction } from "@/lib/settings/codeChangeAction";
 import type { CodeChangeState } from "@/lib/settings/codeChange";
 import { Erfolg, Fehler, PrimaerKnopf } from "@/components/ui/hb";
+import "./codechange.css";
 
 /**
  * Eigener Code: alter Code (nicht als Admin), neuer Code zweimal. Der Code

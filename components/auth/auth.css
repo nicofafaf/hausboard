@@ -307,7 +307,7 @@
   padding-top: 8px;
   border-top: 3px solid var(--ds-color-line);
   color: var(--ds-color-muted);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.1;
 }
 
@@ -327,9 +327,7 @@
   place-items: center;
   min-height: 168px;
   border-radius: 20px;
-  background:
-    radial-gradient(56% 62% at 50% 42%, rgba(201, 162, 39, 0.16), transparent 74%),
-    var(--ds-color-bg);
+  background: var(--ds-color-bg);
 }
 
 .onboard__face {
