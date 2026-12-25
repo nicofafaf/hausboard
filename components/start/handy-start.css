@@ -1,0 +1,371 @@
+/*
+ * Start am Handy: Aufbau der neuen TV-Seiten (Keyart vollflächig, Titelblock
+ * unten links, Kartenreihe direkt darunter, untere Leiste Zurück/Start).
+ * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad (Tönungen nur als Alpha).
+ * Text ab 16 px, Ziele ab 44 px, Kontrast ab 4,5:1, kein Scrollen.
+ */
+
+.hstart {
+  --hs-bg: #0b0d10;
+  --hs-brass: #c9a227;
+  --hs-light: #f2efe9;
+  --hs-muted: #9aa3ad;
+  --hs-pad: 16px;
+  --hs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hs-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
+    "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
+
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0 var(--hs-pad);
+  overflow: hidden;
+  background: var(--hs-bg);
+  color: var(--hs-light);
+  font-family: "Inter Tight", var(--font-head, "Inter Tight"), "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.25;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hstart *,
+.hstart *::before,
+.hstart *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Hintergrund: Keyart heute.jpg, ganzflächig --------------------- */
+
+.hstart__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--hs-bg);
+}
+
+.hstart__bgimg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 56% center;
+}
+
+/* Oben und unten dunkel für Schrift und Karten, dazwischen bleibt das Bild
+   ruhig sichtbar. Tönungen nur aus der Palette. */
+.hstart__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(11, 13, 16, 0.86) 0%,
+      rgba(11, 13, 16, 0.54) 16%,
+      rgba(11, 13, 16, 0.46) 34%,
+      rgba(11, 13, 16, 0.82) 50%,
+      rgba(11, 13, 16, 0.93) 72%,
+      rgba(11, 13, 16, 0.98) 100%
+    ),
+    radial-gradient(120% 90% at 50% 42%, rgba(11, 13, 16, 0) 36%, rgba(11, 13, 16, 0.6) 100%);
+}
+
+/* ---------- Kopf: Wortzeichen links, Uhr rechts --------------------------- */
+
+.hstart__head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding-top: 12px;
+}
+
+.hstart__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  min-height: 44px;
+  color: var(--hs-light);
+}
+
+.hstart__mark {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: var(--hs-brass);
+  transform: rotate(45deg);
+}
+
+.hstart__word {
+  font-family: var(--hs-serif);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.hstart__clock {
+  display: inline-block;
+  min-width: 5ch;
+  color: var(--hs-light);
+  font-family: var(--hs-serif);
+  font-size: 19px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------- Titelblock: unten links, direkt über den Karten --------------- */
+
+.hstart__hero {
+  position: relative;
+  z-index: 2;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 0;
+  padding-bottom: 18px;
+  color: var(--hs-light);
+}
+
+.hstart__date {
+  margin: 0;
+  color: var(--hs-brass);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.hstart__title {
+  margin: 6px 0 0;
+  color: var(--hs-light);
+  font-family: var(--hs-serif);
+  font-size: clamp(56px, 16.5vw, 68px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.hstart__rule {
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin: 12px 0 12px;
+  border-radius: 2px;
+  background: var(--hs-brass);
+}
+
+.hstart__status {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--hs-light);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+
+.hstart__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  margin: 14px 0 0;
+  padding: 0 20px;
+  border: 1px solid rgba(201, 162, 39, 0.72);
+  border-radius: 999px;
+  background: rgba(201, 162, 39, 0.05);
+  color: var(--hs-light);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---------- Kartenreihe: fünf 16:9-Keyarts, aktive größer und hell --------- */
+
+.hstart__stage {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px 0 12px;
+}
+
+.hstart__row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: 7px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hstart__item {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.hstart__card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 10px;
+  color: var(--hs-muted);
+  text-decoration: none;
+  outline: none;
+  transform-origin: center bottom;
+  transition: color 220ms var(--hs-ease), transform 260ms var(--hs-ease);
+}
+
+.hstart__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 2px solid rgba(154, 163, 173, 0.22);
+  border-radius: 10px;
+  background: var(--hs-bg);
+  transition: border-color 220ms var(--hs-ease);
+}
+
+/* Kein Leuchtschein: der Fokus ist die große helle Karte selbst. */
+.hstart a.hstart__card:focus,
+.hstart a.hstart__card:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.hstart__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.3) brightness(0.46);
+  transition: filter 320ms var(--hs-ease);
+}
+
+.hstart__label {
+  display: block;
+  padding-top: 7px;
+  color: var(--hs-muted);
+  font-family: var(--hs-serif);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: color 220ms var(--hs-ease);
+}
+
+.hstart__card.is-active {
+  transform: translateY(-6px) scale(1.08);
+}
+
+.hstart__card.is-active .hstart__frame {
+  border-color: var(--hs-brass);
+}
+
+.hstart__card.is-active .hstart__img {
+  filter: saturate(0.95) brightness(1);
+}
+
+.hstart__card.is-active .hstart__label {
+  color: var(--hs-brass);
+}
+
+/* ---------- Unten: Zurück und Start, mit dem Daumen erreichbar ------------ */
+
+.hstart__nav {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 calc(var(--hs-pad) * -1);
+  padding: 10px var(--hs-pad) calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(242, 239, 233, 0.14);
+  background: rgba(11, 13, 16, 0.96);
+}
+
+.hstart__navbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  min-height: 50px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-family: var(--hs-serif);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 180ms var(--hs-ease), background-color 180ms var(--hs-ease);
+}
+
+.hstart__navbtn--back {
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  background: transparent;
+  color: var(--hs-light);
+}
+
+.hstart__navbtn--start {
+  border: 1px solid var(--hs-brass);
+  background: var(--hs-brass);
+  color: var(--hs-bg);
+  font-weight: 600;
+}
+
+.hstart__navbtn:focus-visible {
+  outline: 3px solid var(--hs-brass);
+  outline-offset: 3px;
+}
+
+@media (max-width: 340px) {
+  .hstart__row {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hstart__card,
+  .hstart__frame,
+  .hstart__img,
+  .hstart__label,
+  .hstart__navbtn {
+    transition: none;
+  }
+}

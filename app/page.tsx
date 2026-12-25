@@ -1,18 +1,26 @@
 import { redirect } from "next/navigation";
 import GuestHome from "@/components/guest/GuestHome";
 import Welcome from "@/components/ui/Welcome";
-import BigPicture from "@/components/start/BigPicture";
+import HandyStart from "@/components/start/HandyStart";
 import { getViewer } from "@/lib/auth";
 import { loginMessageForError } from "@/lib/login/messages";
+import { prisma } from "@/lib/db";
+import { keyToUtc, todayKey, weekKeyOf } from "@/lib/date";
+import { buildDeinTagView } from "@/lib/deintag/tag";
+import { settlePendingCompletions, loadSnapshot } from "@/lib/repo";
+import { loadMuellKarte } from "@/lib/muell/store";
+import { muellKindsText } from "@/lib/muell/karte";
+import { drawAssigneeMap } from "@/lib/zug/view";
+import { readWeekDrawState } from "@/lib/zug/server";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Start „/“ als Big-Picture-Bühne (Runde 61): oben die fünf Bereiche, darunter
- * zwei Kartenreihen mit den 14 Kartenmotiven, im Hintergrund die Kunst der
- * aktiven Karte, unten die Fußzeile. Auftakt ist das Standbild des Hauses
- * (Keyart `start`); 3D lädt diese Seite nicht, damit die Kartenreihen sofort
- * stehen. Die Bausteine liegen in components/buehne (seit Runde 62).
+ * Start „/“ am Handy: Aufbau der neuen TV-Seiten. Vollflächige Keyart
+ * heute.jpg, Wortzeichen mit Messing-Raute und Uhr, Titelblock mit Datum,
+ * großem „Heute“ in Serifenschrift, Messingstrich, Statussatz und Messingfeld.
+ * Direkt darunter die fünf Bereiche als Karten mit denselben Keyarts wie am
+ * TV; unten Zurück und Start. Die erste Ansicht nach dem Login landet hier.
  */
 export default async function TodayStartPage({
   searchParams,
@@ -28,5 +36,49 @@ export default async function TodayStartPage({
   if (viewer.role === "TV") redirect("/tv");
   if (viewer.role === "GUEST") return <GuestHome name={viewer.name} photo={viewer.photo} />;
 
-  return <BigPicture />;
+  const dayKey = todayKey();
+  await settlePendingCompletions();
+
+  const snapshot = await loadSnapshot(dayKey);
+  const drawState = await readWeekDrawState(weekKeyOf(dayKey));
+  const drawAssignees = drawAssigneeMap(drawState.record);
+  const [muell, account] = await Promise.all([
+    loadMuellKarte(dayKey),
+    prisma.talerAccount.findUnique({ where: { id: "haushalt" }, select: { balance: true } }),
+  ]);
+
+  const view = buildDeinTagView({
+    snapshot,
+    viewer: { personId: viewer.personId, name: viewer.name },
+    dayKey,
+    drawAssignees,
+    talerBalance: account?.balance ?? 0,
+    muell,
+  });
+
+  const openToday = view.today.length;
+  const dateLabel = new Intl.DateTimeFormat("de-DE", {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(keyToUtc(dayKey));
+  const taskSentence =
+    openToday === 0
+      ? "Heute ist nichts offen."
+      : openToday === 1
+        ? "Heute ist 1 Aufgabe offen."
+        : `Heute sind ${openToday} Aufgaben offen.`;
+  const wasteSentence = muell.next
+    ? `Müll ${muell.next.when.toLowerCase()}: ${muellKindsText(muell.next)}.`
+    : muell.configured
+      ? "Keine kommenden Mülltermine."
+      : "Keine Mülltermine gepflegt.";
+  const status = `${taskSentence} ${wasteSentence}`;
+  const field =
+    openToday === 0
+      ? "Alles erledigt"
+      : `${openToday} ${openToday === 1 ? "Aufgabe" : "Aufgaben"} offen`;
+
+  return <HandyStart dateLabel={dateLabel} status={status} field={field} />;
 }
