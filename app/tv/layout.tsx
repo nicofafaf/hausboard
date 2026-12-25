@@ -1,4 +1,5 @@
 import TvColorKeys from "@/components/tv/TvColorKeys";
+import TvBackMemory from "@/components/tv/TvBackMemory";
 import TvKeys from "@/components/tv/TvKeys";
 import TvPresencePing from "@/components/tv/TvPresencePing";
 import TvControllerNotice from "@/components/tv/TvControllerNotice";
@@ -24,6 +25,7 @@ export default function TvLayout({ children }: { children: React.ReactNode }) {
     <>
       <div className="tv-leinwand">
         <div className="tv-shell tv-route">
+          <TvBackMemory />
           <TvKeys />
           <div className="tv-shell__main">
             {children}

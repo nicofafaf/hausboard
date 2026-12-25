@@ -1,0 +1,314 @@
+/*
+ * TV-Seite Bühne (/tv/buehne): Keyart als Vollbild, gleicher Kopf und
+ * Titelblock wie der Start, unten die vorhandenen Einträge der Seite als
+ * Karten mit eigenem Zeichen, Name und Zustand.
+ * Ruhig, kein Scrollen. Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad
+ * (Tönungen nur als Alpha). Text ab 28 px, Ziele ab 56 px, Kontrast ab 4,5:1,
+ * kein Leuchtschein.
+ */
+
+.tvbh {
+  --tvbh-bg: #0b0d10;
+  --tvbh-brass: #c9a227;
+  --tvbh-light: #f2efe9;
+  --tvbh-muted: #9aa3ad;
+  --tvbh-pad: clamp(40px, 4.4vw, 88px);
+  --tvbh-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tvbh-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
+    "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
+
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0 var(--tvbh-pad) clamp(24px, 4vh, 52px);
+  overflow: hidden;
+  background: var(--tvbh-bg);
+  color: var(--tvbh-light);
+  font-family: "Inter Tight", var(--font-head, "Inter Tight"), "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 28px;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tvbh *,
+.tvbh *::before,
+.tvbh *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Hintergrund: leere Bühne mit Spot im Haus bei Nacht ----------- */
+
+.tvbh__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--tvbh-bg);
+}
+
+.tvbh__bgimg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Links und unten dunkel, leichte Vignette, warmer Messington rechts. */
+.tvbh__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(11, 13, 16, 0.91) 0%, rgba(11, 13, 16, 0.84) 28%, rgba(11, 13, 16, 0.5) 54%, rgba(11, 13, 16, 0.08) 82%),
+    linear-gradient(0deg, rgba(11, 13, 16, 0.96) 0%, rgba(11, 13, 16, 0.78) 24%, rgba(11, 13, 16, 0.24) 48%, rgba(11, 13, 16, 0) 68%),
+    radial-gradient(120% 120% at 50% 42%, rgba(11, 13, 16, 0) 42%, rgba(11, 13, 16, 0.66) 100%),
+    radial-gradient(60% 80% at 86% 34%, rgba(201, 162, 39, 0.22) 0%, rgba(201, 162, 39, 0) 68%);
+}
+
+/* ---------- Kopf: Wortzeichen links, Uhr rechts --------------------------- */
+
+.tvbh__head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: clamp(76px, 9vh, 108px);
+}
+
+.tvbh__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 56px;
+  color: var(--tvbh-light);
+  text-decoration: none;
+  outline: none;
+}
+
+.tvbh__brand:focus,
+.tvbh__brand:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.tvbh__mark {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: var(--tvbh-brass);
+  transform: rotate(45deg);
+}
+
+.tvbh__word {
+  font-family: var(--tvbh-serif);
+  font-size: clamp(28px, 2vw, 36px);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tvbh__clock {
+  color: var(--tvbh-light);
+  font-family: var(--tvbh-serif);
+  font-size: clamp(32px, 2.4vw, 44px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ---------- Titelblock links oben ----------------------------------------- */
+
+.tvbh__hero {
+  position: relative;
+  z-index: 2;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: min(48rem, 56vw);
+  padding-top: clamp(8px, 2.4vh, 32px);
+  color: var(--tvbh-light);
+}
+
+.tvbh__title {
+  margin: 0;
+  color: var(--tvbh-light);
+  font-family: var(--tvbh-serif);
+  font-size: clamp(72px, 7.4vw, 140px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tvbh__rule {
+  display: block;
+  width: clamp(64px, 5.6vw, 96px);
+  height: 3px;
+  margin: clamp(14px, 2.2vh, 26px) 0 clamp(14px, 2.2vh, 24px);
+  border-radius: 2px;
+  background: var(--tvbh-brass);
+}
+
+.tvbh__status {
+  margin: 0;
+  color: var(--tvbh-light);
+  font-size: clamp(28px, 1.9vw, 36px);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.tvbh__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  margin: clamp(16px, 2.4vh, 28px) 0 0;
+  padding: 0 clamp(24px, 2vw, 36px);
+  border: 1px solid rgba(201, 162, 39, 0.72);
+  border-radius: 999px;
+  background: rgba(201, 162, 39, 0.05);
+  color: var(--tvbh-light);
+  font-size: clamp(28px, 1.7vw, 32px);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---------- Unten: die Einträge als Karten -------------------------------- */
+
+.tvbh__stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
+  padding-top: clamp(16px, 3vh, 36px);
+}
+
+.tvbh__row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(14px, 1.6vw, 32px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvbh__item {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.tvbh__card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: clamp(16px, 1.3vw, 24px);
+  border: 2px solid rgba(154, 163, 173, 0.22);
+  border-radius: 16px;
+  background: rgba(11, 13, 16, 0.84);
+  color: var(--tvbh-muted);
+  text-decoration: none;
+  outline: none;
+  transform-origin: center bottom;
+  transition: border-color 220ms var(--tvbh-ease), transform 260ms var(--tvbh-ease);
+}
+
+/* Kein globaler Leuchtschein: Fokus zeigt sich über Größe, Messingkante,
+   Messingzeichen und Messingnamen. */
+.tvbh a.tvbh__card:focus,
+.tvbh a.tvbh__card:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tvbh__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tvbh__symbol {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  color: var(--tvbh-muted);
+  transition: color 220ms var(--tvbh-ease);
+}
+
+.tvbh__label {
+  display: block;
+  padding-top: clamp(8px, 1.2vh, 14px);
+  color: var(--tvbh-muted);
+  font-family: var(--tvbh-serif);
+  font-size: clamp(28px, 1.6vw, 32px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: color 220ms var(--tvbh-ease);
+}
+
+.tvbh__stand {
+  display: block;
+  margin-top: auto;
+  padding-top: clamp(10px, 1.4vh, 16px);
+  color: var(--tvbh-muted);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+  transition: color 220ms var(--tvbh-ease);
+}
+
+.tvbh__card.is-active {
+  border-color: var(--tvbh-brass);
+  transform: translateY(-10px) scale(1.08);
+}
+
+.tvbh__card.is-active .tvbh__symbol {
+  color: var(--tvbh-brass);
+}
+
+.tvbh__card.is-active .tvbh__label {
+  color: var(--tvbh-brass);
+}
+
+.tvbh__card.is-active .tvbh__stand {
+  color: var(--tvbh-light);
+}
+
+/* ---------- Reduzierte Bewegung ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tvbh__card,
+  .tvbh__symbol,
+  .tvbh__label,
+  .tvbh__stand {
+    transition: none;
+  }
+}

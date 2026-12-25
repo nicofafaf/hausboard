@@ -136,6 +136,14 @@ Für die TV-Seite FamilieParty (`/tv/familieparty`) wurde am 2026-12-25 ein Keya
 | --- | --- | --- |
 | Partie-Runde im Wohnzimmer bei Nacht | `public/art/keyart/start/familieparty-detail.jpg` | `8adbb8a5bef4347439bdbbd36e6d40fa4df259c0d58e655d4d6986b3161c3fc8` |
 
+## KI-erzeugte Keyart TV-Bühne
+
+Für die TV-Seite Bühne (`/tv/buehne`) wurde am 2026-12-25 ein Keyart mit KI erzeugt: eine leere Bühne mit schwerem Vorhang, warmem Spotlicht von oben, Messingfußleuchten und Messingkante am Bühnenrand, dunkler Zuschauerraum. Keine Gesichter, kein Text. Die Datei ist ein echtes JPG mit 1392 × 752 px. Die Zeichen auf den Karten sind eigene Linien-SVGs im Code (`components/tv/TvBuehneStart.tsx`), keine Bilddateien.
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Leere Bühne mit Spot bei Nacht | `public/art/keyart/start/buehne-detail.jpg` | `3d96b98472b3b343e313704ae0da0832c1381c6ecef6eecfc23049c5c137fa95` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

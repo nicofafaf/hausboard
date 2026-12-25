@@ -1,0 +1,3012 @@
+{
+  "generatedAt": "2026-12-25T19:13:55.413Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "heute",
+          "cardCount": 6,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele",
+            "uebersicht"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele",
+            "Übersicht"
+          ],
+          "staende": [
+            "Start am TV",
+            "Was es gibt",
+            "Was ansteht",
+            "Steuern",
+            "Runde läuft",
+            "Alle Flächen"
+          ],
+          "hrefs": [
+            "/tv",
+            "/tv/essen",
+            "/tv/haus",
+            "/tv/uebersicht",
+            "/tv/spiele",
+            "/tv/uebersicht"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "heute",
+          "activeCount": 1,
+          "focused": "heute",
+          "title": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "field": "6 Bereiche",
+          "clock": "20:13",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/buehne-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 288,
+          "inactiveWidth": 266,
+          "activeRect": {
+            "x": 74,
+            "y": 817,
+            "w": 288,
+            "h": 210,
+            "r": 361,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 381,
+            "y": 843,
+            "w": 266,
+            "h": 194,
+            "r": 648,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Start am TV",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:13",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bühne",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Die Bühne steht auf Heute.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "6 Bereiche",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Start am TV",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Essen",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was es gibt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was ansteht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Steuern",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Runde läuft",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übersicht",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alle Flächen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 266,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "essen",
+          "cardCount": 6,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele",
+            "uebersicht"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele",
+            "Übersicht"
+          ],
+          "staende": [
+            "Start am TV",
+            "Was es gibt",
+            "Was ansteht",
+            "Steuern",
+            "Runde läuft",
+            "Alle Flächen"
+          ],
+          "hrefs": [
+            "/tv",
+            "/tv/essen",
+            "/tv/haus",
+            "/tv/uebersicht",
+            "/tv/spiele",
+            "/tv/uebersicht"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "essen",
+          "activeCount": 1,
+          "focused": "essen",
+          "title": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "field": "6 Bereiche",
+          "clock": "20:13",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/buehne-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 288,
+          "inactiveWidth": 266,
+          "activeRect": {
+            "x": 371,
+            "y": 817,
+            "w": 288,
+            "h": 210,
+            "r": 658,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 843,
+            "w": 266,
+            "h": 194,
+            "r": 351,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Start am TV",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:13",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bühne",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Die Bühne steht auf Heute.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "6 Bereiche",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Start am TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Was es gibt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Haus",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was ansteht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Steuern",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Runde läuft",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übersicht",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alle Flächen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 266,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "haus",
+          "cardCount": 6,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele",
+            "uebersicht"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele",
+            "Übersicht"
+          ],
+          "staende": [
+            "Start am TV",
+            "Was es gibt",
+            "Was ansteht",
+            "Steuern",
+            "Runde läuft",
+            "Alle Flächen"
+          ],
+          "hrefs": [
+            "/tv",
+            "/tv/essen",
+            "/tv/haus",
+            "/tv/uebersicht",
+            "/tv/spiele",
+            "/tv/uebersicht"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "haus",
+          "activeCount": 1,
+          "focused": "haus",
+          "title": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "field": "6 Bereiche",
+          "clock": "20:13",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/buehne-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 288,
+          "inactiveWidth": 266,
+          "activeRect": {
+            "x": 668,
+            "y": 817,
+            "w": 288,
+            "h": 210,
+            "r": 955,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 843,
+            "w": 266,
+            "h": 194,
+            "r": 351,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Start am TV",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:13",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bühne",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Die Bühne steht auf Heute.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "6 Bereiche",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Start am TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was es gibt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Was ansteht",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "TV",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Steuern",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Runde läuft",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übersicht",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alle Flächen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 266,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "tv",
+          "cardCount": 6,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele",
+            "uebersicht"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele",
+            "Übersicht"
+          ],
+          "staende": [
+            "Start am TV",
+            "Was es gibt",
+            "Was ansteht",
+            "Steuern",
+            "Runde läuft",
+            "Alle Flächen"
+          ],
+          "hrefs": [
+            "/tv",
+            "/tv/essen",
+            "/tv/haus",
+            "/tv/uebersicht",
+            "/tv/spiele",
+            "/tv/uebersicht"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "tv",
+          "activeCount": 1,
+          "focused": "tv",
+          "title": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "field": "6 Bereiche",
+          "clock": "20:13",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/buehne-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 288,
+          "inactiveWidth": 266,
+          "activeRect": {
+            "x": 965,
+            "y": 817,
+            "w": 288,
+            "h": 210,
+            "r": 1252,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 843,
+            "w": 266,
+            "h": 194,
+            "r": 351,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Start am TV",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:13",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bühne",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Die Bühne steht auf Heute.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "6 Bereiche",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Start am TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was es gibt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was ansteht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Steuern",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Spiele",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Runde läuft",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übersicht",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alle Flächen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 266,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "spiele",
+          "cardCount": 6,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele",
+            "uebersicht"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele",
+            "Übersicht"
+          ],
+          "staende": [
+            "Start am TV",
+            "Was es gibt",
+            "Was ansteht",
+            "Steuern",
+            "Runde läuft",
+            "Alle Flächen"
+          ],
+          "hrefs": [
+            "/tv",
+            "/tv/essen",
+            "/tv/haus",
+            "/tv/uebersicht",
+            "/tv/spiele",
+            "/tv/uebersicht"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "spiele",
+          "activeCount": 1,
+          "focused": "spiele",
+          "title": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "field": "6 Bereiche",
+          "clock": "20:13",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/buehne-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 288,
+          "inactiveWidth": 266,
+          "activeRect": {
+            "x": 1262,
+            "y": 817,
+            "w": 288,
+            "h": 210,
+            "r": 1549,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 843,
+            "w": 266,
+            "h": 194,
+            "r": 351,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Start am TV",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:13",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bühne",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Die Bühne steht auf Heute.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "6 Bereiche",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Start am TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was es gibt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was ansteht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Steuern",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Runde läuft",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Übersicht",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alle Flächen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 266,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "uebersicht",
+          "cardCount": 6,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele",
+            "uebersicht"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele",
+            "Übersicht"
+          ],
+          "staende": [
+            "Start am TV",
+            "Was es gibt",
+            "Was ansteht",
+            "Steuern",
+            "Runde läuft",
+            "Alle Flächen"
+          ],
+          "hrefs": [
+            "/tv",
+            "/tv/essen",
+            "/tv/haus",
+            "/tv/uebersicht",
+            "/tv/spiele",
+            "/tv/uebersicht"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "uebersicht",
+          "activeCount": 1,
+          "focused": "uebersicht",
+          "title": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "field": "6 Bereiche",
+          "clock": "20:13",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/buehne-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 288,
+          "inactiveWidth": 266,
+          "activeRect": {
+            "x": 1559,
+            "y": 817,
+            "w": 288,
+            "h": 210,
+            "r": 1846,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 843,
+            "w": 266,
+            "h": 194,
+            "r": 351,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Start am TV",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:13",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bühne",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Die Bühne steht auf Heute.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "6 Bereiche",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Start am TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was es gibt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was ansteht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Steuern",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Runde läuft",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übersicht",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Alle Flächen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 266,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "sechsKarten": true,
+        "reihenfolge": true,
+        "ziele": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "titelBuehne": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Heute · Start am TV · /tv",
+          "Essen · Was es gibt · /tv/essen",
+          "Haus · Was ansteht · /tv/haus",
+          "TV · Steuern · /tv/uebersicht",
+          "Spiele · Runde läuft · /tv/spiele",
+          "Übersicht · Alle Flächen · /tv/uebersicht"
+        ],
+        "aktiveKarte": {
+          "x": 74,
+          "y": 817,
+          "w": 288,
+          "h": 210,
+          "r": 361,
+          "b": 1027
+        },
+        "inaktiveKarte": {
+          "x": 381,
+          "y": 843,
+          "w": 266,
+          "h": 194,
+          "r": 648,
+          "b": 1037
+        },
+        "aktiveBreite": 288,
+        "inaktiveBreite": 266,
+        "skala": 1.083,
+        "minSchrift": 28,
+        "minSchriftText": "Start am TV",
+        "minZiel": {
+          "w": 266,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "src": "/art/keyart/start/buehne-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "20:13",
+          "titel": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "feld": "6 Bereiche"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "heute",
+            "aktiv": "heute",
+            "titel": "Bühne",
+            "feld": "6 Bereiche",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "essen",
+            "aktiv": "essen",
+            "titel": "Bühne",
+            "feld": "6 Bereiche",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "haus",
+            "aktiv": "haus",
+            "titel": "Bühne",
+            "feld": "6 Bereiche",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tv",
+            "aktiv": "tv",
+            "titel": "Bühne",
+            "feld": "6 Bereiche",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "spiele",
+            "aktiv": "spiele",
+            "titel": "Bühne",
+            "feld": "6 Bereiche",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "uebersicht",
+            "aktiv": "uebersicht",
+            "titel": "Bühne",
+            "feld": "6 Bereiche",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "heute",
+        "wrapLinks": "uebersicht",
+        "hoch": "spiele",
+        "runter": "uebersicht",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv",
+        "ist": "heute:/tv",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "vorherigerOrt": {
+        "erwartet": "/tv/budget",
+        "ist": "/tv/budget",
+        "ok": true
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "heute",
+          "cardCount": 6,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele",
+            "uebersicht"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele",
+            "Übersicht"
+          ],
+          "staende": [
+            "Start am TV",
+            "Was es gibt",
+            "Was ansteht",
+            "Steuern",
+            "Runde läuft",
+            "Alle Flächen"
+          ],
+          "hrefs": [
+            "/tv",
+            "/tv/essen",
+            "/tv/haus",
+            "/tv/uebersicht",
+            "/tv/spiele",
+            "/tv/uebersicht"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "heute",
+          "activeCount": 1,
+          "focused": "heute",
+          "title": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "field": "6 Bereiche",
+          "clock": "20:14",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/buehne-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 192,
+          "inactiveWidth": 178,
+          "activeRect": {
+            "x": 49,
+            "y": 463,
+            "w": 192,
+            "h": 218,
+            "r": 241,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 254,
+            "y": 490,
+            "w": 178,
+            "h": 202,
+            "r": 432,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:14",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bühne",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Die Bühne steht auf Heute.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "6 Bereiche",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Start am TV",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Essen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was es gibt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was ansteht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Steuern",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Runde läuft",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übersicht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alle Flächen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 178,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "essen",
+          "cardCount": 6,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele",
+            "uebersicht"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele",
+            "Übersicht"
+          ],
+          "staende": [
+            "Start am TV",
+            "Was es gibt",
+            "Was ansteht",
+            "Steuern",
+            "Runde läuft",
+            "Alle Flächen"
+          ],
+          "hrefs": [
+            "/tv",
+            "/tv/essen",
+            "/tv/haus",
+            "/tv/uebersicht",
+            "/tv/spiele",
+            "/tv/uebersicht"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "essen",
+          "activeCount": 1,
+          "focused": "essen",
+          "title": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "field": "6 Bereiche",
+          "clock": "20:14",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/buehne-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 192,
+          "inactiveWidth": 178,
+          "activeRect": {
+            "x": 247,
+            "y": 463,
+            "w": 192,
+            "h": 218,
+            "r": 439,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 490,
+            "w": 178,
+            "h": 202,
+            "r": 234,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:14",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bühne",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Die Bühne steht auf Heute.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "6 Bereiche",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Start am TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Was es gibt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Haus",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was ansteht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Steuern",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Runde läuft",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übersicht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alle Flächen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 178,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "haus",
+          "cardCount": 6,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele",
+            "uebersicht"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele",
+            "Übersicht"
+          ],
+          "staende": [
+            "Start am TV",
+            "Was es gibt",
+            "Was ansteht",
+            "Steuern",
+            "Runde läuft",
+            "Alle Flächen"
+          ],
+          "hrefs": [
+            "/tv",
+            "/tv/essen",
+            "/tv/haus",
+            "/tv/uebersicht",
+            "/tv/spiele",
+            "/tv/uebersicht"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "haus",
+          "activeCount": 1,
+          "focused": "haus",
+          "title": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "field": "6 Bereiche",
+          "clock": "20:14",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/buehne-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 192,
+          "inactiveWidth": 178,
+          "activeRect": {
+            "x": 445,
+            "y": 463,
+            "w": 192,
+            "h": 218,
+            "r": 637,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 490,
+            "w": 178,
+            "h": 202,
+            "r": 234,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:14",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bühne",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Die Bühne steht auf Heute.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "6 Bereiche",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Start am TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was es gibt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Was ansteht",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Steuern",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Runde läuft",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übersicht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alle Flächen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 178,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "tv",
+          "cardCount": 6,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele",
+            "uebersicht"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele",
+            "Übersicht"
+          ],
+          "staende": [
+            "Start am TV",
+            "Was es gibt",
+            "Was ansteht",
+            "Steuern",
+            "Runde läuft",
+            "Alle Flächen"
+          ],
+          "hrefs": [
+            "/tv",
+            "/tv/essen",
+            "/tv/haus",
+            "/tv/uebersicht",
+            "/tv/spiele",
+            "/tv/uebersicht"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "tv",
+          "activeCount": 1,
+          "focused": "tv",
+          "title": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "field": "6 Bereiche",
+          "clock": "20:14",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/buehne-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 192,
+          "inactiveWidth": 178,
+          "activeRect": {
+            "x": 643,
+            "y": 463,
+            "w": 192,
+            "h": 218,
+            "r": 835,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 490,
+            "w": 178,
+            "h": 202,
+            "r": 234,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:14",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bühne",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Die Bühne steht auf Heute.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "6 Bereiche",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Start am TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was es gibt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was ansteht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Steuern",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Spiele",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Runde läuft",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übersicht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alle Flächen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 178,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "spiele",
+          "cardCount": 6,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele",
+            "uebersicht"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele",
+            "Übersicht"
+          ],
+          "staende": [
+            "Start am TV",
+            "Was es gibt",
+            "Was ansteht",
+            "Steuern",
+            "Runde läuft",
+            "Alle Flächen"
+          ],
+          "hrefs": [
+            "/tv",
+            "/tv/essen",
+            "/tv/haus",
+            "/tv/uebersicht",
+            "/tv/spiele",
+            "/tv/uebersicht"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "spiele",
+          "activeCount": 1,
+          "focused": "spiele",
+          "title": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "field": "6 Bereiche",
+          "clock": "20:14",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/buehne-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 192,
+          "inactiveWidth": 178,
+          "activeRect": {
+            "x": 841,
+            "y": 463,
+            "w": 192,
+            "h": 218,
+            "r": 1033,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 490,
+            "w": 178,
+            "h": 202,
+            "r": 234,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:14",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bühne",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Die Bühne steht auf Heute.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "6 Bereiche",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Start am TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was es gibt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was ansteht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Steuern",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Runde läuft",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Übersicht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alle Flächen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 178,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "uebersicht",
+          "cardCount": 6,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele",
+            "uebersicht"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele",
+            "Übersicht"
+          ],
+          "staende": [
+            "Start am TV",
+            "Was es gibt",
+            "Was ansteht",
+            "Steuern",
+            "Runde läuft",
+            "Alle Flächen"
+          ],
+          "hrefs": [
+            "/tv",
+            "/tv/essen",
+            "/tv/haus",
+            "/tv/uebersicht",
+            "/tv/spiele",
+            "/tv/uebersicht"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "uebersicht",
+          "activeCount": 1,
+          "focused": "uebersicht",
+          "title": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "field": "6 Bereiche",
+          "clock": "20:14",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/buehne-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 192,
+          "inactiveWidth": 178,
+          "activeRect": {
+            "x": 1039,
+            "y": 463,
+            "w": 192,
+            "h": 218,
+            "r": 1231,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 490,
+            "w": 178,
+            "h": 202,
+            "r": 234,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:14",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bühne",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Die Bühne steht auf Heute.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "6 Bereiche",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Start am TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was es gibt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Was ansteht",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Steuern",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Runde läuft",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übersicht",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Alle Flächen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 178,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "sechsKarten": true,
+        "reihenfolge": true,
+        "ziele": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "titelBuehne": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Heute · Start am TV · /tv",
+          "Essen · Was es gibt · /tv/essen",
+          "Haus · Was ansteht · /tv/haus",
+          "TV · Steuern · /tv/uebersicht",
+          "Spiele · Runde läuft · /tv/spiele",
+          "Übersicht · Alle Flächen · /tv/uebersicht"
+        ],
+        "aktiveKarte": {
+          "x": 49,
+          "y": 463,
+          "w": 192,
+          "h": 218,
+          "r": 241,
+          "b": 681
+        },
+        "inaktiveKarte": {
+          "x": 254,
+          "y": 490,
+          "w": 178,
+          "h": 202,
+          "r": 432,
+          "b": 691
+        },
+        "aktiveBreite": 192,
+        "inaktiveBreite": 178,
+        "skala": 1.079,
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "minZiel": {
+          "w": 178,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "src": "/art/keyart/start/buehne-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "20:14",
+          "titel": "Bühne",
+          "status": "Die Bühne steht auf Heute.",
+          "feld": "6 Bereiche"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "heute",
+            "aktiv": "heute",
+            "titel": "Bühne",
+            "feld": "6 Bereiche",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "essen",
+            "aktiv": "essen",
+            "titel": "Bühne",
+            "feld": "6 Bereiche",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "haus",
+            "aktiv": "haus",
+            "titel": "Bühne",
+            "feld": "6 Bereiche",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tv",
+            "aktiv": "tv",
+            "titel": "Bühne",
+            "feld": "6 Bereiche",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "spiele",
+            "aktiv": "spiele",
+            "titel": "Bühne",
+            "feld": "6 Bereiche",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "uebersicht",
+            "aktiv": "uebersicht",
+            "titel": "Bühne",
+            "feld": "6 Bereiche",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "heute",
+        "wrapLinks": "uebersicht",
+        "hoch": "spiele",
+        "runter": "uebersicht",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv",
+        "ist": "heute:/tv",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "vorherigerOrt": {
+        "erwartet": "/tv/budget",
+        "ist": "/tv/budget",
+        "ok": true
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}
