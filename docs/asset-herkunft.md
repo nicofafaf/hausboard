@@ -51,6 +51,19 @@ Die fünf Kartenbilder der TV-Seite Essen sind unterschiedliche Ausschnitte (16:
 | Sammlung | Volle Szene (1392 × 752) | `public/art/keyart/start/essen/sammlung.jpg` | `4fe149050859197d641b5001ebd54b3d02c98ac613736bb8c38744360cbe2d40` |
 | Koch-Duell | Tischkante mit Messern (760 × 427) | `public/art/keyart/start/essen/duell.jpg` | `4f967649165fcc3c89f2d7d6a4e91577ca149db722032cf01770f9eccb34933e` |
 
+## KI-erzeugte Keyart TV-Haus
+
+Für die TV-Seite Haus (`/tv/haus`) wurden am 2026-12-25 sechs Bilder mit KI erzeugt: das Fassaden-Keyart bei Nacht und je ein Raum für die Karten. Stil wie die fünf Startbilder, Farben `#0b0d10`, `#c9a227`, `#f2efe9`, kein Text. Alle Dateien sind echte JPGs mit 1392 × 752 px.
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Fassade bei Nacht | `public/art/keyart/start/haus-detail.jpg` | `dfa55d081e816a392c344f6806d10dcfe5d1abca2e9d5530da2d9ac79d2189a1` |
+| Küche | `public/art/keyart/start/haus/kueche.jpg` | `d0518d51582c4dfc3936ea2ce5d5fa426596cd832e64e6be4acdb9d7cde8510f` |
+| Wohnzimmer | `public/art/keyart/start/haus/wohnzimmer.jpg` | `c0f817ecc8731395b238b177523f4af49006c1af44c3326046bb9db6765f9b82` |
+| Bad | `public/art/keyart/start/haus/bad.jpg` | `d57cdd47da829b08d5a7d82b516aa37b44682881de4f2544a810c598fc8616df` |
+| Flur | `public/art/keyart/start/haus/flur.jpg` | `a0343a05e20129e995cf21839819b7faa137734eb5e195a1c1eb8b6d506f476a` |
+| Terrasse | `public/art/keyart/start/haus/terrasse.jpg` | `cf149716757a45986ad6df61176c7ba1b2938512f0d1637aaec883537d24cb5b` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

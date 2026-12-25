@@ -1,60 +1,73 @@
 import type { Metadata } from "next";
-import { forbidden } from "next/navigation";
-import TvHausStage from "@/components/tv/TvHausStage";
+import { forbidden, redirect } from "next/navigation";
 import TvPagePresence from "@/components/tv/TvPagePresence";
-import TvFace from "@/components/tv/TvFace";
-import Welcome from "@/components/ui/Welcome";
-import { Icon, iconForTvTopic } from "@/components/ui/hb";
+import TvHausStart, { type HausKarte } from "@/components/tv/TvHausStart";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import { todayKey } from "@/lib/date";
+import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildTvHouse } from "@/lib/haushalt/tvHouse";
 import { loadSnapshot } from "@/lib/repo";
-import { TV_REMOTE_AREAS } from "@/lib/tv/remote";
-import "../buehne/buehne.css";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Haus am TV · HausBoard" };
 
-export const metadata: Metadata = { title: "Haus · TV · HausBoard" };
+/** Die Räume, die am TV als Karten erscheinen, mit eigenem Bild. */
+const RAEUME = [
+  { slug: "kueche", areaId: "kueche", titel: "Küche", art: "/art/keyart/start/haus/kueche.jpg" },
+  { slug: "wohnzimmer", areaId: "wohnzimmer", titel: "Wohnzimmer", art: "/art/keyart/start/haus/wohnzimmer.jpg" },
+  { slug: "bad", areaId: "bad_ug", titel: "Bad", art: "/art/keyart/start/haus/bad.jpg" },
+  { slug: "flur", areaId: "flur", titel: "Flur", art: "/art/keyart/start/haus/flur.jpg" },
+  { slug: "terrasse", areaId: "garten", titel: "Terrasse", art: "/art/keyart/start/haus/terrasse.jpg" },
+] as const;
 
-/** Das Haus mit Etagen groß am TV: eigene Stufe mit Bühnenrahmen und Dock. */
 export default async function TvHausPage() {
   const viewer = await getTvPageViewer();
-  if (!viewer) return <Welcome message={null} tv />;
+  if (!viewer) redirect("/tv");
   if (!canSeeTv(viewer)) forbidden();
 
   const snapshot = await loadSnapshot(todayKey());
   const house = buildTvHouse(snapshot);
+  const tasks = buildTaskViews(snapshot);
 
-  const hint =
-    house.floors.length > 0
-      ? `${house.floors.length} Etagen · ${house.openCount} offen`
-      : "Keine Etagen";
+  const offenFuer = (areaId: string) =>
+    tasks.filter(
+      (task) =>
+        task.areaId === areaId &&
+        task.scope === "SHARED" &&
+        !task.voluntary &&
+        task.due &&
+        !task.completedInPeriod,
+    ).length;
+
+  const karten: HausKarte[] = RAEUME.map((raum) => {
+    const offen = offenFuer(raum.areaId);
+    return {
+      slug: raum.slug,
+      titel: raum.titel,
+      text: offen > 0 ? `${offen} offen` : "Nichts offen",
+      href: `/haus/${raum.areaId}`,
+      art: raum.art,
+    };
+  });
+
+  const offenGesamt = house.openCount;
+  const status =
+    offenGesamt === 0
+      ? "Im Haus ist alles erledigt."
+      : offenGesamt === 1
+        ? "Im Haus ist 1 Aufgabe offen."
+        : `Im Haus sind ${offenGesamt} Aufgaben offen.`;
+  const raeumeMitAufgaben = karten.filter((karte) => !/^Nichts offen$/.test(karte.text)).length;
+  const feld =
+    raeumeMitAufgaben === 0
+      ? "Alle Räume ruhig"
+      : `${raeumeMitAufgaben} ${raeumeMitAufgaben === 1 ? "Raum" : "Räume"} mit Aufgaben`;
+
   return (
     <>
-      <TvPagePresence stage="haus" title="Haus" hint={hint} />
-      <main className="tvb tvhaus-page tvframe tvframe--dock" data-stage="haus" aria-label="Haus am TV">
-      <TvFace topic="haus" />
-      <div className="tvb__scene">
-        <TvHausStage house={house} />
-      </div>
-      <nav className="tvb__dock tv-card" aria-label="Bereiche">
-        {TV_REMOTE_AREAS.map((area) => (
-          <span
-            key={area.id}
-            className={area.id === "haus" ? "tvb__dockitem is-focus" : "tvb__dockitem"}
-            aria-current={area.id === "haus" ? "true" : undefined}
-          >
-            <Icon
-              name={iconForTvTopic(area.id)}
-              size={24}
-              variant={area.id === "haus" ? "filled" : "line"}
-            />
-            {area.label}
-          </span>
-        ))}
-      </nav>
-      </main>
+      <TvPagePresence stage="haus" title="Haus" hint={`${house.floors.length} Etagen · ${offenGesamt} offen`} />
+      <TvHausStart titel="Haus" status={status} feld={feld} karten={karten} />
     </>
   );
 }
