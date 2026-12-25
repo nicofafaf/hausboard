@@ -33,10 +33,13 @@ export default function HandyStart({
   dateLabel,
   status,
   field,
+  feldHref,
 }: {
   dateLabel: string;
   status: string;
   field: string;
+  /** Ziel des ruhigen Feldes, etwa /tag für „Dein Tag“. */
+  feldHref?: string;
 }) {
   return (
     <main className="hstart" data-hstart aria-label="HausBoard Start">
@@ -60,9 +63,15 @@ export default function HandyStart({
         <p className="hstart__status" role="status">
           {status}
         </p>
-        <p className="hstart__pill" data-hstart-field>
-          {field}
-        </p>
+        {feldHref ? (
+          <Link className="hstart__pill hstart__pill--link" href={feldHref} data-hstart-field>
+            {field}
+          </Link>
+        ) : (
+          <p className="hstart__pill" data-hstart-field>
+            {field}
+          </p>
+        )}
       </section>
 
       <nav className="hstart__stage" aria-label="Bereiche">

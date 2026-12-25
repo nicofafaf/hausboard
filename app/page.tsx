@@ -85,7 +85,7 @@ export default async function TodayStartPage({
   return (
     <>
       <DesktopStart dateLabel={dateLabel} status={status} field={field} />
-      <HandyStart dateLabel={dateLabel} status={status} field={field} />
+      <HandyStart dateLabel={dateLabel} status={status} field={field} feldHref="/tag" />
     </>
   );
 }

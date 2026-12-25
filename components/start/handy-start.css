@@ -206,6 +206,18 @@
   white-space: nowrap;
 }
 
+/* Das ruhige Feld führt auf Wunsch weiter (etwa zu „Dein Tag“). */
+.hstart__pill--link {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hstart__pill--link:focus-visible {
+  outline: 3px solid var(--hs-brass) !important;
+  outline-offset: 3px !important;
+  box-shadow: none !important;
+}
+
 /* ---------- Kartenreihe: zwei Zeilen mit großen 16:9-Keyarts ------------- */
 /* 3 Karten oben, 2 mittig darunter: bei 390 px sind die Karten 114 px breit,
    bei 360 px 104 px. Der Name sitzt innen unten in Messing auf dunklem

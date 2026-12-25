@@ -1,58 +1,88 @@
-import Buehne, { type BuehneReihe } from "@/components/buehne/Buehne";
+import type { Metadata } from "next";
+import Link from "next/link";
+import HandyPage from "@/components/start/HandyPage";
+import HandyKarten, { type HandyKarte } from "@/components/start/HandyKarten";
 import { requirePerson } from "@/lib/auth";
+import { todayKey } from "@/lib/date";
+import { buildTaskViews } from "@/lib/haushalt/board";
+import { HAUS_RAEUME } from "@/lib/haushalt/hausRaeume";
+import { shortDate, weekdayLong } from "@/lib/muell/karte";
+import { loadSnapshot } from "@/lib/repo";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Haus · HausBoard" };
 
-export const metadata = { title: "Haus · HausBoard" };
-
-/** Hintergrundkunst des Bereichs; alle Karten teilen sich das Keyart `haus`. */
-const BG = "/art/keyart/haus-v1.svg";
-
-const REIHEN: BuehneReihe[] = [
-  {
-    titel: "Haus",
-    karten: [
-      {
-        slug: "haus3d",
-        titel: "Haus 3D",
-        hinweis: "In 3D",
-        href: "/haus/3d",
-        art: "/art/karten/haus-v1.svg",
-        bg: BG,
-      },
-      {
-        slug: "personen",
-        titel: "Personen",
-        hinweis: "Wer da ist",
-        href: "/personen",
-        art: "/art/karten/personen-v1.svg",
-        bg: BG,
-      },
-      {
-        slug: "raeume",
-        titel: "Räume",
-        hinweis: "Raum öffnen",
-        href: "/verwalten",
-        art: "/art/karten/mehr-v1.svg",
-        bg: BG,
-      },
-      {
-        slug: "verlauf",
-        titel: "Verlauf",
-        hinweis: "Erledigt",
-        href: "/verlauf",
-        art: "/art/karten/verlauf-v1.svg",
-        bg: BG,
-      },
-    ],
-  },
+/** Die weiteren Wege im Haus, die es schon gab: 3D, Personen, Verlauf. */
+const WEITERE = [
+  { label: "Haus 3D", href: "/haus/3d" },
+  { label: "Personen", href: "/personen" },
+  { label: "Verlauf", href: "/verlauf" },
 ];
 
 /**
- * Haus als Big-Picture-Bühne (Runde 62): Leiste, Kartenreihe, Hintergrundkunst
- * 22 %, Fußzeile. Die Bausteine kommen aus components/buehne.
+ * Haus am Handy im Aufbau der neuen Handy-Seiten: vollflächige Keyart,
+ * Kopf mit Wortzeichen und Uhr, Datum in Messing, großer Titel, Strich,
+ * Statussatz zu den offenen Aufgaben der Räume und ruhiges Feld mit der
+ * Raumzahl. Darunter die fünf Räume als Karten mit eigenem Keyart und
+ * Goldfokus, darunter leise die bisherigen Wege Haus 3D, Personen, Verlauf;
+ * unten Zurück und Start.
  */
 export default async function HousePage() {
   await requirePerson();
-  return <Buehne bereich="haus" reihen={REIHEN} />;
+
+  const dayKey = todayKey();
+  const snapshot = await loadSnapshot(dayKey);
+  const tasks = buildTaskViews(snapshot);
+
+  const offenFuer = (areaId: string) =>
+    tasks.filter(
+      (task) =>
+        task.areaId === areaId &&
+        task.scope === "SHARED" &&
+        !task.voluntary &&
+        task.due &&
+        !task.completedInPeriod,
+    ).length;
+
+  const karten: HandyKarte[] = HAUS_RAEUME.map((raum) => ({
+    slug: raum.slug,
+    titel: raum.titel,
+    href: `/haus/${raum.areaId}`,
+    art: raum.art,
+  }));
+  const offen = HAUS_RAEUME.reduce((summe, raum) => summe + offenFuer(raum.areaId), 0);
+  const status =
+    offen === 0
+      ? "In diesen Räumen sind keine Aufgaben offen."
+      : offen === 1
+        ? "In diesen Räumen ist 1 Aufgabe offen."
+        : `In diesen Räumen sind ${offen} Aufgaben offen.`;
+  const feld = `${karten.length} Räume`;
+  const dateLabel = `${weekdayLong(dayKey)}, ${shortDate(dayKey)}`;
+
+  return (
+    <HandyPage
+      seite="haus"
+      ariaLabel="Haus"
+      titel="Haus"
+      dateLabel={dateLabel}
+      status={status}
+      feld={feld}
+      bg="/art/keyart/start/haus-detail.jpg"
+      bgPosition="62% center"
+    >
+      <div className="hstart__stage">
+        <HandyKarten karten={karten} label="Räume" />
+        <ul className="hpage__links" aria-label="Weitere Wege im Haus">
+          {WEITERE.map((weg) => (
+            <li key={weg.href}>
+              <Link className="hpage__link" href={weg.href}>
+                {weg.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </HandyPage>
+  );
 }

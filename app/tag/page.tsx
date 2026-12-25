@@ -1,8 +1,6 @@
-import { Icon, Karte, Zahlenanzeige } from "@/components/ui/hb";
 import type { Metadata } from "next";
-import Link from "next/link";
-import MuellKarte from "@/components/muell/MuellKarte";
-import TagTasks from "@/components/deintag/TagTasks";
+import HandyPage from "@/components/start/HandyPage";
+import TagHeute from "@/components/deintag/TagHeute";
 import { canSeeTasks, isAdmin } from "@/lib/access";
 import { requireHouseholdPage } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -14,16 +12,17 @@ import { loadMuellKarte } from "@/lib/muell/store";
 import { drawAssigneeMap } from "@/lib/zug/view";
 import { readWeekDrawState } from "@/lib/zug/server";
 import { effectiveSound } from "@/lib/sound/tones";
-import "./tag.css";
-import "../handy-welle5.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Dein Tag · HausBoard" };
 
 /**
- * „Dein Tag“: Vorname, Wochenpunkte, Taler, Gerätedienst, die heute fälligen
- * eigenen Aufgaben als kurze Zeilen mit großer Erledigt-Fläche unten rechts,
- * daneben die kompakte Müllkarte. Kurz, ohne Suchen.
+ * „Dein Tag“ im Aufbau der neuen Handy-Seiten: vollflächige Keyart, Kopf mit
+ * Wortzeichen und Uhr, Datum in Messing, großer Titel, Messingstrich, ein
+ * Satz Status (Gruß und offene Aufgaben), ruhiges Feld mit Wochenpunkten und
+ * Talern. Darunter die heute fälligen eigenen Aufgaben mit Goldfokus und
+ * „Erledigt“-Fläche, dazu Rotation (Gerät diese Woche) und der nächste
+ * Mülltermin. Unten Zurück und Start.
  */
 export default async function DeinTagPage() {
   const viewer = await requireHouseholdPage();
@@ -50,62 +49,52 @@ export default async function DeinTagPage() {
   const canWork = canSeeTasks(viewer);
   const sound = effectiveSound(viewer.soundOn, viewer.role);
 
+  const openToday = view.today.length;
+  const status =
+    openToday === 0
+      ? view.doneToday.length > 0
+        ? `Hallo ${view.firstName}. Heute ist alles erledigt.`
+        : `Hallo ${view.firstName}. Heute ist nichts offen.`
+      : openToday === 1
+        ? `Hallo ${view.firstName}. Heute ist 1 Aufgabe offen.`
+        : `Hallo ${view.firstName}. Heute sind ${openToday} Aufgaben offen.`;
+  const feld = `${view.weekPoints} ${view.weekPoints === 1 ? "Punkt" : "Punkte"} · ${view.talerBalance} Taler`;
+  const dateLabel = `${weekdayLong(dayKey)}, ${shortDate(dayKey)}`;
+  const duty = view.duty === "frei" ? "frei" : view.duty;
+  // Müllhinweis aus der bestehenden Ansicht; die Karte bleibt für Admins
+  // unverändert erreichbar, der Weg zum Nachtragen steht auf /haus und /muell.
+  const muellText = muell.next
+    ? view.muellHint
+    : muell.configured
+      ? "Keine kommenden Termine"
+      : canEdit
+        ? "Keine Termine gepflegt"
+        : "Keine Termine gepflegt";
+
   return (
-    <main className="tagpage">
-      <header className="tagpage__head">
-        <Link className="tagpage__back hb-iconbtn" href="/" aria-label="Zur Startseite">
-          <Icon name="chevron-left" size={22} />
-        </Link>
-        <div className="tagpage__hello">
-          <p className="tagpage__date">
-            {weekdayLong(dayKey)}, {shortDate(dayKey)}
+    <HandyPage
+      seite="tag"
+      ariaLabel="Dein Tag"
+      titel="Dein Tag"
+      dateLabel={dateLabel}
+      status={status}
+      feld={feld}
+      bg="/art/keyart/start/heute.jpg"
+      bgPosition="58% center"
+    >
+      <div className="hstart__stage">
+        <TagHeute today={view.today} doneToday={view.doneToday} canWork={canWork} sound={sound} />
+        <div className="hpage__zeilen" data-hpage-zeilen>
+          <p className="hpage__zeile">
+            <span className="hpage__zeilekey">Rotation</span>
+            <span className="hpage__zeileval">Gerät diese Woche: {duty}</span>
           </p>
-          <h1 className="tagpage__name"><Icon name="sun" size={28} /> Hallo {view.firstName}</h1>
+          <p className="hpage__zeile">
+            <span className="hpage__zeilekey">Müll</span>
+            <span className="hpage__zeileval">{muellText}</span>
+          </p>
         </div>
-      </header>
-
-      {view.sunday ? (
-        <Link className="tagpage__sunday" href="/woche">
-          <span className="tagpage__sundaytext">
-            <strong>Sonntagsritual</strong>
-            <span>Woche abschließen und Rückblick</span>
-          </span>
-          <Icon name="chevron-right" size={20} />
-        </Link>
-      ) : null}
-
-      <ul className="tagpage__stats" aria-label="Dein Stand">
-        <li className="tagpage__stat">
-          <Zahlenanzeige value={view.weekPoints} label={view.weekPoints === 1 ? "Punkt diese Woche" : "Punkte diese Woche"} />
-        </li>
-        <li className="tagpage__stat">
-          <Zahlenanzeige value={view.talerBalance} label="Taler" />
-        </li>
-        <li className="tagpage__stat">
-          <span className="tagpage__statval tagpage__statval--duty">{view.duty}</span>
-          <span className="tagpage__statlabel">Gerät diese Woche</span>
-        </li>
-      </ul>
-
-      <div className="tagpage__body">
-        <Karte as="section" className="tagpage__today" aria-labelledby="tag-today-title">
-          <header className="tagpage__sectionhead">
-            <h2 className="tagpage__sectiontitle" id="tag-today-title"><Icon name="sun" size={20} /> Heute</h2>
-            <span className="tagpage__sectionmeta">
-              {view.today.length === 0
-                ? view.doneToday.length > 0
-                  ? "Erledigt"
-                  : "Nichts offen"
-                : `${view.today.length} offen`}
-            </span>
-          </header>
-          <TagTasks today={view.today} doneToday={view.doneToday} canWork={canWork} sound={sound} />
-        </Karte>
-
-        <aside className="tagpage__side" aria-label="Müll">
-          <MuellKarte view={view.muell} canEdit={canEdit} compact />
-        </aside>
       </div>
-    </main>
+    </HandyPage>
   );
 }

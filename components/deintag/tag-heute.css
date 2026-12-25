@@ -1,0 +1,192 @@
+/*
+ * Tagesaufgaben auf /tag im Aufbau der neuen Handy-Seiten. Farben nur
+ * #0b0d10, #c9a227, #f2efe9, #9aa3ad (Tönungen nur als Alpha). Text ab
+ * 16 px, Ziele ab 44 px, Kontrast ab 4,5:1, kein Scrollen.
+ */
+
+.htag {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-family: "Inter Tight", var(--font-head, "Inter Tight"), "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+.htag *,
+.htag *::before,
+.htag *::after {
+  box-sizing: border-box;
+}
+
+.htag__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.htag__item {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Aufgabenzeile: ruhige Karte, Goldfokus über Rahmen und hellen Grund. */
+.htag__task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px !important;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid rgba(154, 163, 173, 0.34);
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.86);
+  color: var(--hs-light, #f2efe9);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.htag__task:focus-visible {
+  outline: 3px solid var(--hs-brass, #c9a227) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+.htag__task.is-active {
+  border-color: var(--hs-brass, #c9a227);
+  background: linear-gradient(150deg, rgba(201, 162, 39, 0.18), rgba(11, 13, 16, 0.94) 68%);
+}
+
+.htag__task.is-done {
+  border-color: var(--hs-brass, #c9a227);
+  background: rgba(201, 162, 39, 0.16);
+}
+
+.htag__task:disabled {
+  cursor: default;
+}
+
+.htag__title {
+  display: -webkit-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+.htag__points {
+  flex: 0 0 auto;
+  color: var(--hs-brass, #c9a227);
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.htag__task.is-done .htag__points {
+  color: var(--hs-light, #f2efe9);
+}
+
+/* Große Fläche in der Daumenzone: Messing mit dunkler Schrift. */
+.htag__done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px !important;
+  margin: 0;
+  padding: 0 18px;
+  border: 1px solid var(--hs-brass, #c9a227);
+  border-radius: 999px;
+  background: var(--hs-brass, #c9a227);
+  color: var(--hs-bg, #0b0d10);
+  font-family: var(--hs-serif, "Iowan Old Style", Palatino, Georgia, serif);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.htag__done:focus-visible {
+  outline: 3px solid var(--hs-light, #f2efe9) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+.htag__done:disabled {
+  cursor: default;
+}
+
+.htag__donesub {
+  font-family: "Inter Tight", var(--font-head, "Inter Tight"), "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  opacity: 0.82;
+  white-space: nowrap;
+}
+
+.htag__rest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px !important;
+  padding: 0 18px;
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.8);
+  color: var(--hs-light, #f2efe9);
+  font-family: var(--hs-serif, "Iowan Old Style", Palatino, Georgia, serif);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.htag__empty {
+  margin: 0;
+  padding: 14px 14px;
+  border: 1px solid rgba(154, 163, 173, 0.34);
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.86);
+  color: var(--hs-light, #f2efe9);
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.htag__note {
+  margin: 0;
+  color: var(--hs-muted, #9aa3ad);
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.htag__error {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.72);
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.9);
+  color: var(--hs-light, #f2efe9);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .htag__task {
+    transition: none;
+  }
+}

@@ -1,0 +1,2980 @@
+{
+  "generatedAt": "2026-12-25T21:40:59.118Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "390x844",
+      "ok": true,
+      "seiten": {
+        "start": {
+          "checks": {
+            "titel": true,
+            "datum": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "datumMessing": true,
+            "strich": true,
+            "pillKante": true,
+            "hintergrund": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift16": true,
+            "ziele44": true,
+            "nichtsAngeschnitten": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "werte": {
+            "seite": "start",
+            "titel": "Heute",
+            "datum": "Freitag, 25. Dezember",
+            "status": "Heute sind 16 Aufgaben offen. Müll morgen: Restmüll.",
+            "feld": "16 Aufgaben offen",
+            "feldHref": "/tag",
+            "feldTag": "a",
+            "titelStil": "\"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Palatino, Georgia, \"Liberation Serif\", \"DejaVu Serif\", \"Times New Roman\", serif",
+            "titelGroesse": 64.35,
+            "datumFarbe": "rgb(201, 162, 39)",
+            "strich": {
+              "w": 56,
+              "h": 2,
+              "bg": "rgb(201, 162, 39)"
+            },
+            "pillKante": {
+              "border": "1px",
+              "color": "rgba(201, 162, 39, 0.72)",
+              "radius": "999px"
+            },
+            "wortzeichen": "HAUSBOARD",
+            "marke": "rgb(201, 162, 39)",
+            "uhr": "22:41",
+            "hintergrund": {
+              "src": "/art/keyart/start/heute.jpg",
+              "geladen": true,
+              "x": 0,
+              "y": 0,
+              "w": 390,
+              "h": 844
+            },
+            "karten": [
+              {
+                "slug": "heute",
+                "titel": "Start",
+                "href": "/",
+                "art": "/art/keyart/start/heute.jpg",
+                "rect": {
+                  "x": 13,
+                  "y": 615,
+                  "w": 121,
+                  "h": 68,
+                  "r": 133,
+                  "b": 683
+                },
+                "aktiv": true
+              },
+              {
+                "slug": "essen",
+                "titel": "Essen",
+                "href": "/essen",
+                "art": "/art/keyart/start/essen.jpg",
+                "rect": {
+                  "x": 138,
+                  "y": 623,
+                  "w": 114,
+                  "h": 64,
+                  "r": 252,
+                  "b": 687
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "haus",
+                "titel": "Haus",
+                "href": "/haus",
+                "art": "/art/keyart/start/haus.jpg",
+                "rect": {
+                  "x": 260,
+                  "y": 623,
+                  "w": 114,
+                  "h": 64,
+                  "r": 374,
+                  "b": 687
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "tv",
+                "titel": "TV",
+                "href": "/fernbedienung",
+                "art": "/art/keyart/start/tv.jpg",
+                "rect": {
+                  "x": 77,
+                  "y": 697,
+                  "w": 114,
+                  "h": 64,
+                  "r": 191,
+                  "b": 761
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "spiele",
+                "titel": "Spiele",
+                "href": "/bereich/spiele",
+                "art": "/art/keyart/start/spiele.jpg",
+                "rect": {
+                  "x": 199,
+                  "y": 697,
+                  "w": 114,
+                  "h": 64,
+                  "r": 313,
+                  "b": 761
+                },
+                "aktiv": false
+              }
+            ],
+            "symbole": 0,
+            "aufgaben": [],
+            "erledigtKnopf": null,
+            "zeilen": [],
+            "links": [],
+            "ziele": [
+              {
+                "text": "16 Aufgaben offen",
+                "x": 16,
+                "y": 549,
+                "w": 180,
+                "h": 48,
+                "r": 196,
+                "b": 597
+              },
+              {
+                "text": "Start",
+                "x": 13,
+                "y": 615,
+                "w": 121,
+                "h": 68,
+                "r": 133,
+                "b": 683
+              },
+              {
+                "text": "Essen",
+                "x": 138,
+                "y": 623,
+                "w": 114,
+                "h": 64,
+                "r": 252,
+                "b": 687
+              },
+              {
+                "text": "Haus",
+                "x": 260,
+                "y": 623,
+                "w": 114,
+                "h": 64,
+                "r": 374,
+                "b": 687
+              },
+              {
+                "text": "TV",
+                "x": 77,
+                "y": 697,
+                "w": 114,
+                "h": 64,
+                "r": 191,
+                "b": 761
+              },
+              {
+                "text": "Spiele",
+                "x": 199,
+                "y": 697,
+                "w": 114,
+                "h": 64,
+                "r": 313,
+                "b": 761
+              },
+              {
+                "text": "Zurück",
+                "x": 16,
+                "y": 784,
+                "w": 174,
+                "h": 50,
+                "r": 190,
+                "b": 834
+              },
+              {
+                "text": "Start",
+                "x": 200,
+                "y": 784,
+                "w": 174,
+                "h": 50,
+                "r": 374,
+                "b": 834
+              }
+            ],
+            "minFont": 16,
+            "minFontText": "Freitag, 25. Dezember",
+            "textInfo": [
+              {
+                "text": "HAUSBOARD",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "22:41",
+                "px": 19,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Freitag, 25. Dezember",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Heute",
+                "px": 64.35,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Heute sind 16 Aufgaben offen",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "16 Aufgaben offen",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Start",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Essen",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Haus",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "TV",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Spiele",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Zurück",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Start",
+                "px": 18,
+                "color": "rgb(11, 13, 16)",
+                "bg": "rgb(201, 162, 39)",
+                "contrast": 8.04
+              }
+            ],
+            "badColors": [],
+            "lowContrast": [],
+            "smallTargets": [],
+            "minTarget": {
+              "w": 114,
+              "h": 48
+            },
+            "cut": [],
+            "clippedText": [],
+            "hasEmoji": false,
+            "kbd": 0,
+            "docScrollW": 390,
+            "docScrollH": 844,
+            "bodyScrollH": 0,
+            "rootScrollW": 390,
+            "rootScrollH": 844,
+            "rootClientW": 390,
+            "rootClientH": 844,
+            "innerW": 390,
+            "innerH": 844
+          }
+        },
+        "tag": {
+          "checks": {
+            "titel": true,
+            "datum": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "datumMessing": true,
+            "strich": true,
+            "pillKante": true,
+            "hintergrund": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift16": true,
+            "ziele44": true,
+            "nichtsAngeschnitten": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "werte": {
+            "seite": "tag",
+            "titel": "Dein Tag",
+            "datum": "Freitag, 25.12.",
+            "status": "Hallo Nico. Heute sind 16 Aufgaben offen.",
+            "feld": "0 Punkte · 100 Taler",
+            "feldHref": null,
+            "feldTag": "p",
+            "titelStil": "\"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Palatino, Georgia, \"Liberation Serif\", \"DejaVu Serif\", \"Times New Roman\", serif",
+            "titelGroesse": 64.35,
+            "datumFarbe": "rgb(201, 162, 39)",
+            "strich": {
+              "w": 56,
+              "h": 2,
+              "bg": "rgb(201, 162, 39)"
+            },
+            "pillKante": {
+              "border": "1px",
+              "color": "rgba(201, 162, 39, 0.72)",
+              "radius": "999px"
+            },
+            "wortzeichen": "HAUSBOARD",
+            "marke": "rgb(201, 162, 39)",
+            "uhr": "22:41",
+            "hintergrund": {
+              "src": "/art/keyart/start/heute.jpg",
+              "geladen": true,
+              "x": 0,
+              "y": 0,
+              "w": 390,
+              "h": 844
+            },
+            "karten": [],
+            "symbole": 0,
+            "aufgaben": [
+              {
+                "text": "Garten / Stellplatz / Vorgarten5 Punkte",
+                "rect": {
+                  "x": 16,
+                  "y": 461,
+                  "w": 358,
+                  "h": 48,
+                  "r": 374,
+                  "b": 509
+                },
+                "aktiv": true,
+                "gedrueckt": "true"
+              },
+              {
+                "text": "Große Küchenreinigung5 Punkte",
+                "rect": {
+                  "x": 16,
+                  "y": 517,
+                  "w": 358,
+                  "h": 48,
+                  "r": 374,
+                  "b": 565
+                },
+                "aktiv": false,
+                "gedrueckt": "false"
+              },
+              {
+                "text": "Flur & Treppenhaus3 Punkte",
+                "rect": {
+                  "x": 16,
+                  "y": 573,
+                  "w": 358,
+                  "h": 48,
+                  "r": 374,
+                  "b": 621
+                },
+                "aktiv": false,
+                "gedrueckt": "false"
+              }
+            ],
+            "erledigtKnopf": {
+              "text": "Erledigt+5 Punkte",
+              "rect": {
+                "x": 16,
+                "y": 657,
+                "w": 358,
+                "h": 48,
+                "r": 374,
+                "b": 705
+              },
+              "sichtbar": true
+            },
+            "zeilen": [
+              "RotationGerät diese Woche: Spülmaschine",
+              "MüllMorgen · Restmüll"
+            ],
+            "links": [],
+            "ziele": [
+              {
+                "text": "Garten / Stellplatz / Vo",
+                "x": 16,
+                "y": 461,
+                "w": 358,
+                "h": 48,
+                "r": 374,
+                "b": 509
+              },
+              {
+                "text": "Große Küchenreinigung5 P",
+                "x": 16,
+                "y": 517,
+                "w": 358,
+                "h": 48,
+                "r": 374,
+                "b": 565
+              },
+              {
+                "text": "Flur & Treppenhaus3 Punk",
+                "x": 16,
+                "y": 573,
+                "w": 358,
+                "h": 48,
+                "r": 374,
+                "b": 621
+              },
+              {
+                "text": "Erledigt+5 Punkte",
+                "x": 16,
+                "y": 657,
+                "w": 358,
+                "h": 48,
+                "r": 374,
+                "b": 705
+              },
+              {
+                "text": "Zurück",
+                "x": 16,
+                "y": 784,
+                "w": 174,
+                "h": 50,
+                "r": 190,
+                "b": 834
+              },
+              {
+                "text": "Start",
+                "x": 200,
+                "y": 784,
+                "w": 174,
+                "h": 50,
+                "r": 374,
+                "b": 834
+              }
+            ],
+            "minFont": 16,
+            "minFontText": "Freitag, 25.12.",
+            "textInfo": [
+              {
+                "text": "HAUSBOARD",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "22:41",
+                "px": 19,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Freitag, 25.12.",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Dein Tag",
+                "px": 64.35,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Hallo Nico. Heute sind 16 Au",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "0 Punkte · 100 Taler",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Garten / Stellplatz / Vorgar",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "5 Punkte",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Große Küchenreinigung",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "5 Punkte",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Flur & Treppenhaus",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "3 Punkte",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Noch",
+                "px": 16,
+                "color": "rgb(154, 163, 173)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 7.61
+              },
+              {
+                "text": "Erledigt",
+                "px": 20,
+                "color": "rgb(11, 13, 16)",
+                "bg": "rgb(201, 162, 39)",
+                "contrast": 8.04
+              },
+              {
+                "text": "+5 Punkte",
+                "px": 16,
+                "color": "rgb(11, 13, 16)",
+                "bg": "rgb(201, 162, 39)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Rotation",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Gerät diese Woche:",
+                "px": 16,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Müll",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Morgen · Restmüll",
+                "px": 16,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Zurück",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Start",
+                "px": 18,
+                "color": "rgb(11, 13, 16)",
+                "bg": "rgb(201, 162, 39)",
+                "contrast": 8.04
+              }
+            ],
+            "badColors": [],
+            "lowContrast": [],
+            "smallTargets": [],
+            "minTarget": {
+              "w": 174,
+              "h": 48
+            },
+            "cut": [],
+            "clippedText": [],
+            "hasEmoji": false,
+            "kbd": 0,
+            "docScrollW": 390,
+            "docScrollH": 844,
+            "bodyScrollH": 0,
+            "rootScrollW": 390,
+            "rootScrollH": 844,
+            "rootClientW": 390,
+            "rootClientH": 844,
+            "innerW": 390,
+            "innerH": 844
+          },
+          "spezifisch": {
+            "aufgaben": true,
+            "aufgabeAktiv": true,
+            "erledigtFlaeche": true,
+            "rotation": true,
+            "muell": true
+          }
+        },
+        "essen": {
+          "checks": {
+            "titel": true,
+            "datum": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "datumMessing": true,
+            "strich": true,
+            "pillKante": true,
+            "hintergrund": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift16": true,
+            "ziele44": true,
+            "nichtsAngeschnitten": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "werte": {
+            "seite": "essen",
+            "titel": "Essen",
+            "datum": "Freitag, 25.12.",
+            "status": "In KW 52 sind 2 Gerichte aufgedeckt.",
+            "feld": "Nächste Kiste in 3 Tagen",
+            "feldHref": null,
+            "feldTag": "p",
+            "titelStil": "\"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Palatino, Georgia, \"Liberation Serif\", \"DejaVu Serif\", \"Times New Roman\", serif",
+            "titelGroesse": 64.35,
+            "datumFarbe": "rgb(201, 162, 39)",
+            "strich": {
+              "w": 56,
+              "h": 2,
+              "bg": "rgb(201, 162, 39)"
+            },
+            "pillKante": {
+              "border": "1px",
+              "color": "rgba(201, 162, 39, 0.72)",
+              "radius": "999px"
+            },
+            "wortzeichen": "HAUSBOARD",
+            "marke": "rgb(201, 162, 39)",
+            "uhr": "22:41",
+            "hintergrund": {
+              "src": "/art/keyart/start/essen.jpg",
+              "geladen": true,
+              "x": 0,
+              "y": 0,
+              "w": 390,
+              "h": 844
+            },
+            "karten": [
+              {
+                "slug": "wochenpack",
+                "titel": "Wochenpack",
+                "href": "/woche",
+                "art": "/art/keyart/start/essen/alltag.jpg",
+                "rect": {
+                  "x": 13,
+                  "y": 615,
+                  "w": 121,
+                  "h": 68,
+                  "r": 133,
+                  "b": 683
+                },
+                "aktiv": true
+              },
+              {
+                "slug": "kisten",
+                "titel": "Kisten",
+                "href": "/essen/kisten",
+                "art": "/art/keyart/start/kisten-detail.jpg",
+                "rect": {
+                  "x": 138,
+                  "y": 623,
+                  "w": 114,
+                  "h": 64,
+                  "r": 252,
+                  "b": 687
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "einkauf",
+                "titel": "Einkauf",
+                "href": "/einkauf",
+                "art": "/art/keyart/start/essen/feierabend.jpg",
+                "rect": {
+                  "x": 260,
+                  "y": 623,
+                  "w": 114,
+                  "h": 64,
+                  "r": 374,
+                  "b": 687
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "budget",
+                "titel": "Budget",
+                "href": "/essen/budget",
+                "art": "/art/keyart/start/budget-detail.jpg",
+                "rect": {
+                  "x": 77,
+                  "y": 697,
+                  "w": 114,
+                  "h": 64,
+                  "r": 191,
+                  "b": 761
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "sammlung",
+                "titel": "Sammlung",
+                "href": "/essen/sammlung",
+                "art": "/art/keyart/start/essen/sammlung.jpg",
+                "rect": {
+                  "x": 199,
+                  "y": 697,
+                  "w": 114,
+                  "h": 64,
+                  "r": 313,
+                  "b": 761
+                },
+                "aktiv": false
+              }
+            ],
+            "symbole": 0,
+            "aufgaben": [],
+            "erledigtKnopf": null,
+            "zeilen": [],
+            "links": [],
+            "ziele": [
+              {
+                "text": "Wochenpack",
+                "x": 13,
+                "y": 615,
+                "w": 121,
+                "h": 68,
+                "r": 133,
+                "b": 683
+              },
+              {
+                "text": "Kisten",
+                "x": 138,
+                "y": 623,
+                "w": 114,
+                "h": 64,
+                "r": 252,
+                "b": 687
+              },
+              {
+                "text": "Einkauf",
+                "x": 260,
+                "y": 623,
+                "w": 114,
+                "h": 64,
+                "r": 374,
+                "b": 687
+              },
+              {
+                "text": "Budget",
+                "x": 77,
+                "y": 697,
+                "w": 114,
+                "h": 64,
+                "r": 191,
+                "b": 761
+              },
+              {
+                "text": "Sammlung",
+                "x": 199,
+                "y": 697,
+                "w": 114,
+                "h": 64,
+                "r": 313,
+                "b": 761
+              },
+              {
+                "text": "Zurück",
+                "x": 16,
+                "y": 784,
+                "w": 174,
+                "h": 50,
+                "r": 190,
+                "b": 834
+              },
+              {
+                "text": "Start",
+                "x": 200,
+                "y": 784,
+                "w": 174,
+                "h": 50,
+                "r": 374,
+                "b": 834
+              }
+            ],
+            "minFont": 16,
+            "minFontText": "Freitag, 25.12.",
+            "textInfo": [
+              {
+                "text": "HAUSBOARD",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "22:41",
+                "px": 19,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Freitag, 25.12.",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Essen",
+                "px": 64.35,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "In KW 52 sind 2 Gerichte auf",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Nächste Kiste in 3 Tagen",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Wochenpack",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Kisten",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Einkauf",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Budget",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Sammlung",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Zurück",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Start",
+                "px": 18,
+                "color": "rgb(11, 13, 16)",
+                "bg": "rgb(201, 162, 39)",
+                "contrast": 8.04
+              }
+            ],
+            "badColors": [],
+            "lowContrast": [],
+            "smallTargets": [],
+            "minTarget": {
+              "w": 114,
+              "h": 50
+            },
+            "cut": [],
+            "clippedText": [],
+            "hasEmoji": false,
+            "kbd": 0,
+            "docScrollW": 390,
+            "docScrollH": 844,
+            "bodyScrollH": 844,
+            "rootScrollW": 390,
+            "rootScrollH": 844,
+            "rootClientW": 390,
+            "rootClientH": 844,
+            "innerW": 390,
+            "innerH": 844
+          },
+          "spezifisch": {
+            "karten": true,
+            "status": true,
+            "feld": true
+          }
+        },
+        "haus": {
+          "checks": {
+            "titel": true,
+            "datum": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "datumMessing": true,
+            "strich": true,
+            "pillKante": true,
+            "hintergrund": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift16": true,
+            "ziele44": true,
+            "nichtsAngeschnitten": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "werte": {
+            "seite": "haus",
+            "titel": "Haus",
+            "datum": "Freitag, 25.12.",
+            "status": "In diesen Räumen sind 19 Aufgaben offen.",
+            "feld": "5 Räume",
+            "feldHref": null,
+            "feldTag": "p",
+            "titelStil": "\"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Palatino, Georgia, \"Liberation Serif\", \"DejaVu Serif\", \"Times New Roman\", serif",
+            "titelGroesse": 64.35,
+            "datumFarbe": "rgb(201, 162, 39)",
+            "strich": {
+              "w": 56,
+              "h": 2,
+              "bg": "rgb(201, 162, 39)"
+            },
+            "pillKante": {
+              "border": "1px",
+              "color": "rgba(201, 162, 39, 0.72)",
+              "radius": "999px"
+            },
+            "wortzeichen": "HAUSBOARD",
+            "marke": "rgb(201, 162, 39)",
+            "uhr": "22:41",
+            "hintergrund": {
+              "src": "/art/keyart/start/haus-detail.jpg",
+              "geladen": true,
+              "x": 0,
+              "y": 0,
+              "w": 390,
+              "h": 844
+            },
+            "karten": [
+              {
+                "slug": "kueche",
+                "titel": "Küche",
+                "href": "/haus/kueche",
+                "art": "/art/keyart/start/haus/kueche.jpg",
+                "rect": {
+                  "x": 13,
+                  "y": 557,
+                  "w": 121,
+                  "h": 68,
+                  "r": 133,
+                  "b": 625
+                },
+                "aktiv": true
+              },
+              {
+                "slug": "wohnzimmer",
+                "titel": "Wohnzimmer",
+                "href": "/haus/wohnzimmer",
+                "art": "/art/keyart/start/haus/wohnzimmer.jpg",
+                "rect": {
+                  "x": 138,
+                  "y": 565,
+                  "w": 114,
+                  "h": 64,
+                  "r": 252,
+                  "b": 629
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "bad",
+                "titel": "Bad",
+                "href": "/haus/bad_ug",
+                "art": "/art/keyart/start/haus/bad.jpg",
+                "rect": {
+                  "x": 260,
+                  "y": 565,
+                  "w": 114,
+                  "h": 64,
+                  "r": 374,
+                  "b": 629
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "flur",
+                "titel": "Flur",
+                "href": "/haus/flur",
+                "art": "/art/keyart/start/haus/flur.jpg",
+                "rect": {
+                  "x": 77,
+                  "y": 639,
+                  "w": 114,
+                  "h": 64,
+                  "r": 191,
+                  "b": 703
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "terrasse",
+                "titel": "Terrasse",
+                "href": "/haus/garten",
+                "art": "/art/keyart/start/haus/terrasse.jpg",
+                "rect": {
+                  "x": 199,
+                  "y": 639,
+                  "w": 114,
+                  "h": 64,
+                  "r": 313,
+                  "b": 703
+                },
+                "aktiv": false
+              }
+            ],
+            "symbole": 0,
+            "aufgaben": [],
+            "erledigtKnopf": null,
+            "zeilen": [],
+            "links": [
+              {
+                "text": "Haus 3D",
+                "href": "/haus/3d",
+                "rect": {
+                  "x": 16,
+                  "y": 713,
+                  "w": 80,
+                  "h": 48,
+                  "r": 96,
+                  "b": 761
+                }
+              },
+              {
+                "text": "Personen",
+                "href": "/personen",
+                "rect": {
+                  "x": 138,
+                  "y": 713,
+                  "w": 90,
+                  "h": 48,
+                  "r": 228,
+                  "b": 761
+                }
+              },
+              {
+                "text": "Verlauf",
+                "href": "/verlauf",
+                "rect": {
+                  "x": 260,
+                  "y": 713,
+                  "w": 71,
+                  "h": 48,
+                  "r": 331,
+                  "b": 761
+                }
+              }
+            ],
+            "ziele": [
+              {
+                "text": "Küche",
+                "x": 13,
+                "y": 557,
+                "w": 121,
+                "h": 68,
+                "r": 133,
+                "b": 625
+              },
+              {
+                "text": "Wohnzimmer",
+                "x": 138,
+                "y": 565,
+                "w": 114,
+                "h": 64,
+                "r": 252,
+                "b": 629
+              },
+              {
+                "text": "Bad",
+                "x": 260,
+                "y": 565,
+                "w": 114,
+                "h": 64,
+                "r": 374,
+                "b": 629
+              },
+              {
+                "text": "Flur",
+                "x": 77,
+                "y": 639,
+                "w": 114,
+                "h": 64,
+                "r": 191,
+                "b": 703
+              },
+              {
+                "text": "Terrasse",
+                "x": 199,
+                "y": 639,
+                "w": 114,
+                "h": 64,
+                "r": 313,
+                "b": 703
+              },
+              {
+                "text": "Haus 3D",
+                "x": 16,
+                "y": 713,
+                "w": 80,
+                "h": 48,
+                "r": 96,
+                "b": 761
+              },
+              {
+                "text": "Personen",
+                "x": 138,
+                "y": 713,
+                "w": 90,
+                "h": 48,
+                "r": 228,
+                "b": 761
+              },
+              {
+                "text": "Verlauf",
+                "x": 260,
+                "y": 713,
+                "w": 71,
+                "h": 48,
+                "r": 331,
+                "b": 761
+              },
+              {
+                "text": "Zurück",
+                "x": 16,
+                "y": 784,
+                "w": 174,
+                "h": 50,
+                "r": 190,
+                "b": 834
+              },
+              {
+                "text": "Start",
+                "x": 200,
+                "y": 784,
+                "w": 174,
+                "h": 50,
+                "r": 374,
+                "b": 834
+              }
+            ],
+            "minFont": 16,
+            "minFontText": "Freitag, 25.12.",
+            "textInfo": [
+              {
+                "text": "HAUSBOARD",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "22:41",
+                "px": 19,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Freitag, 25.12.",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Haus",
+                "px": 64.35,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "In diesen Räumen sind 19 Auf",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "5 Räume",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Küche",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Wohnzimmer",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Bad",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Flur",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Terrasse",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Haus 3D",
+                "px": 16,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Personen",
+                "px": 16,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Verlauf",
+                "px": 16,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Zurück",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Start",
+                "px": 18,
+                "color": "rgb(11, 13, 16)",
+                "bg": "rgb(201, 162, 39)",
+                "contrast": 8.04
+              }
+            ],
+            "badColors": [],
+            "lowContrast": [],
+            "smallTargets": [],
+            "minTarget": {
+              "w": 71,
+              "h": 48
+            },
+            "cut": [],
+            "clippedText": [],
+            "hasEmoji": false,
+            "kbd": 0,
+            "docScrollW": 390,
+            "docScrollH": 844,
+            "bodyScrollH": 0,
+            "rootScrollW": 390,
+            "rootScrollH": 844,
+            "rootClientW": 390,
+            "rootClientH": 844,
+            "innerW": 390,
+            "innerH": 844
+          },
+          "spezifisch": {
+            "karten": true,
+            "links": true,
+            "status": true,
+            "feld": true
+          }
+        }
+      },
+      "kette": [
+        {
+          "von": "/",
+          "nach": "/tag",
+          "zurueck": "Zurück",
+          "ist": "/",
+          "ok": true
+        },
+        {
+          "von": "/",
+          "nach": "/essen",
+          "zurueck": "Start",
+          "ist": "/",
+          "ok": true
+        },
+        {
+          "von": "/",
+          "nach": "/haus",
+          "zurueck": "Zurück",
+          "ist": "/",
+          "ok": true
+        }
+      ],
+      "startZiele": {
+        "karten": {
+          "heute": "/",
+          "essen": "/essen",
+          "haus": "/haus",
+          "tv": "/fernbedienung",
+          "spiele": "/bereich/spiele"
+        },
+        "feldHref": "/tag"
+      },
+      "werte": {
+        "start": {
+          "schrift": 16,
+          "ziel": {
+            "w": 114,
+            "h": 48
+          },
+          "kontrast": 8.04,
+          "scroll": "390x844"
+        },
+        "tag": {
+          "schrift": 16,
+          "ziel": {
+            "w": 174,
+            "h": 48
+          },
+          "kontrast": 7.61,
+          "scroll": "390x844"
+        },
+        "essen": {
+          "schrift": 16,
+          "ziel": {
+            "w": 114,
+            "h": 50
+          },
+          "kontrast": 8.04,
+          "scroll": "390x844"
+        },
+        "haus": {
+          "schrift": 16,
+          "ziel": {
+            "w": 71,
+            "h": 48
+          },
+          "kontrast": 8.04,
+          "scroll": "390x844"
+        }
+      },
+      "reduziert": {
+        "essen": "0s",
+        "tag": "0s"
+      }
+    },
+    {
+      "viewport": "360x800",
+      "ok": true,
+      "seiten": {
+        "start": {
+          "checks": {
+            "titel": true,
+            "datum": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "datumMessing": true,
+            "strich": true,
+            "pillKante": true,
+            "hintergrund": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift16": true,
+            "ziele44": true,
+            "nichtsAngeschnitten": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "werte": {
+            "seite": "start",
+            "titel": "Heute",
+            "datum": "Freitag, 25. Dezember",
+            "status": "Heute sind 16 Aufgaben offen. Müll morgen: Restmüll.",
+            "feld": "16 Aufgaben offen",
+            "feldHref": "/tag",
+            "feldTag": "a",
+            "titelStil": "\"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Palatino, Georgia, \"Liberation Serif\", \"DejaVu Serif\", \"Times New Roman\", serif",
+            "titelGroesse": 59.4,
+            "datumFarbe": "rgb(201, 162, 39)",
+            "strich": {
+              "w": 56,
+              "h": 2,
+              "bg": "rgb(201, 162, 39)"
+            },
+            "pillKante": {
+              "border": "1px",
+              "color": "rgba(201, 162, 39, 0.72)",
+              "radius": "999px"
+            },
+            "wortzeichen": "HAUSBOARD",
+            "marke": "rgb(201, 162, 39)",
+            "uhr": "22:41",
+            "hintergrund": {
+              "src": "/art/keyart/start/heute.jpg",
+              "geladen": true,
+              "x": 0,
+              "y": 0,
+              "w": 360,
+              "h": 800
+            },
+            "karten": [
+              {
+                "slug": "heute",
+                "titel": "Start",
+                "href": "/",
+                "art": "/art/keyart/start/heute.jpg",
+                "rect": {
+                  "x": 13,
+                  "y": 582,
+                  "w": 110,
+                  "h": 62,
+                  "r": 123,
+                  "b": 645
+                },
+                "aktiv": true
+              },
+              {
+                "slug": "essen",
+                "titel": "Essen",
+                "href": "/essen",
+                "art": "/art/keyart/start/essen.jpg",
+                "rect": {
+                  "x": 128,
+                  "y": 590,
+                  "w": 104,
+                  "h": 59,
+                  "r": 232,
+                  "b": 649
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "haus",
+                "titel": "Haus",
+                "href": "/haus",
+                "art": "/art/keyart/start/haus.jpg",
+                "rect": {
+                  "x": 240,
+                  "y": 590,
+                  "w": 104,
+                  "h": 59,
+                  "r": 344,
+                  "b": 649
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "tv",
+                "titel": "TV",
+                "href": "/fernbedienung",
+                "art": "/art/keyart/start/tv.jpg",
+                "rect": {
+                  "x": 72,
+                  "y": 659,
+                  "w": 104,
+                  "h": 59,
+                  "r": 176,
+                  "b": 717
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "spiele",
+                "titel": "Spiele",
+                "href": "/bereich/spiele",
+                "art": "/art/keyart/start/spiele.jpg",
+                "rect": {
+                  "x": 184,
+                  "y": 659,
+                  "w": 104,
+                  "h": 59,
+                  "r": 288,
+                  "b": 717
+                },
+                "aktiv": false
+              }
+            ],
+            "symbole": 0,
+            "aufgaben": [],
+            "erledigtKnopf": null,
+            "zeilen": [],
+            "links": [],
+            "ziele": [
+              {
+                "text": "16 Aufgaben offen",
+                "x": 16,
+                "y": 516,
+                "w": 180,
+                "h": 48,
+                "r": 196,
+                "b": 564
+              },
+              {
+                "text": "Start",
+                "x": 13,
+                "y": 582,
+                "w": 110,
+                "h": 62,
+                "r": 123,
+                "b": 645
+              },
+              {
+                "text": "Essen",
+                "x": 128,
+                "y": 590,
+                "w": 104,
+                "h": 59,
+                "r": 232,
+                "b": 649
+              },
+              {
+                "text": "Haus",
+                "x": 240,
+                "y": 590,
+                "w": 104,
+                "h": 59,
+                "r": 344,
+                "b": 649
+              },
+              {
+                "text": "TV",
+                "x": 72,
+                "y": 659,
+                "w": 104,
+                "h": 59,
+                "r": 176,
+                "b": 717
+              },
+              {
+                "text": "Spiele",
+                "x": 184,
+                "y": 659,
+                "w": 104,
+                "h": 59,
+                "r": 288,
+                "b": 717
+              },
+              {
+                "text": "Zurück",
+                "x": 16,
+                "y": 740,
+                "w": 159,
+                "h": 50,
+                "r": 175,
+                "b": 790
+              },
+              {
+                "text": "Start",
+                "x": 185,
+                "y": 740,
+                "w": 159,
+                "h": 50,
+                "r": 344,
+                "b": 790
+              }
+            ],
+            "minFont": 16,
+            "minFontText": "Freitag, 25. Dezember",
+            "textInfo": [
+              {
+                "text": "HAUSBOARD",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "22:41",
+                "px": 19,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Freitag, 25. Dezember",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Heute",
+                "px": 59.4,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Heute sind 16 Aufgaben offen",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "16 Aufgaben offen",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Start",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Essen",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Haus",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "TV",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Spiele",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Zurück",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Start",
+                "px": 18,
+                "color": "rgb(11, 13, 16)",
+                "bg": "rgb(201, 162, 39)",
+                "contrast": 8.04
+              }
+            ],
+            "badColors": [],
+            "lowContrast": [],
+            "smallTargets": [],
+            "minTarget": {
+              "w": 104,
+              "h": 48
+            },
+            "cut": [],
+            "clippedText": [],
+            "hasEmoji": false,
+            "kbd": 0,
+            "docScrollW": 360,
+            "docScrollH": 800,
+            "bodyScrollH": 0,
+            "rootScrollW": 360,
+            "rootScrollH": 800,
+            "rootClientW": 360,
+            "rootClientH": 800,
+            "innerW": 360,
+            "innerH": 800
+          }
+        },
+        "tag": {
+          "checks": {
+            "titel": true,
+            "datum": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "datumMessing": true,
+            "strich": true,
+            "pillKante": true,
+            "hintergrund": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift16": true,
+            "ziele44": true,
+            "nichtsAngeschnitten": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "werte": {
+            "seite": "tag",
+            "titel": "Dein Tag",
+            "datum": "Freitag, 25.12.",
+            "status": "Hallo Nico. Heute sind 16 Aufgaben offen.",
+            "feld": "0 Punkte · 100 Taler",
+            "feldHref": null,
+            "feldTag": "p",
+            "titelStil": "\"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Palatino, Georgia, \"Liberation Serif\", \"DejaVu Serif\", \"Times New Roman\", serif",
+            "titelGroesse": 59.4,
+            "datumFarbe": "rgb(201, 162, 39)",
+            "strich": {
+              "w": 56,
+              "h": 2,
+              "bg": "rgb(201, 162, 39)"
+            },
+            "pillKante": {
+              "border": "1px",
+              "color": "rgba(201, 162, 39, 0.72)",
+              "radius": "999px"
+            },
+            "wortzeichen": "HAUSBOARD",
+            "marke": "rgb(201, 162, 39)",
+            "uhr": "22:41",
+            "hintergrund": {
+              "src": "/art/keyart/start/heute.jpg",
+              "geladen": true,
+              "x": 0,
+              "y": 0,
+              "w": 360,
+              "h": 800
+            },
+            "karten": [],
+            "symbole": 0,
+            "aufgaben": [
+              {
+                "text": "Garten / Stellplatz / Vorgarten5 Punkte",
+                "rect": {
+                  "x": 16,
+                  "y": 406,
+                  "w": 328,
+                  "h": 59,
+                  "r": 344,
+                  "b": 465
+                },
+                "aktiv": true,
+                "gedrueckt": "true"
+              },
+              {
+                "text": "Große Küchenreinigung5 Punkte",
+                "rect": {
+                  "x": 16,
+                  "y": 473,
+                  "w": 328,
+                  "h": 48,
+                  "r": 344,
+                  "b": 521
+                },
+                "aktiv": false,
+                "gedrueckt": "false"
+              },
+              {
+                "text": "Flur & Treppenhaus3 Punkte",
+                "rect": {
+                  "x": 16,
+                  "y": 529,
+                  "w": 328,
+                  "h": 48,
+                  "r": 344,
+                  "b": 577
+                },
+                "aktiv": false,
+                "gedrueckt": "false"
+              }
+            ],
+            "erledigtKnopf": {
+              "text": "Erledigt+5 Punkte",
+              "rect": {
+                "x": 16,
+                "y": 613,
+                "w": 328,
+                "h": 48,
+                "r": 344,
+                "b": 661
+              },
+              "sichtbar": true
+            },
+            "zeilen": [
+              "RotationGerät diese Woche: Spülmaschine",
+              "MüllMorgen · Restmüll"
+            ],
+            "links": [],
+            "ziele": [
+              {
+                "text": "Garten / Stellplatz / Vo",
+                "x": 16,
+                "y": 406,
+                "w": 328,
+                "h": 59,
+                "r": 344,
+                "b": 465
+              },
+              {
+                "text": "Große Küchenreinigung5 P",
+                "x": 16,
+                "y": 473,
+                "w": 328,
+                "h": 48,
+                "r": 344,
+                "b": 521
+              },
+              {
+                "text": "Flur & Treppenhaus3 Punk",
+                "x": 16,
+                "y": 529,
+                "w": 328,
+                "h": 48,
+                "r": 344,
+                "b": 577
+              },
+              {
+                "text": "Erledigt+5 Punkte",
+                "x": 16,
+                "y": 613,
+                "w": 328,
+                "h": 48,
+                "r": 344,
+                "b": 661
+              },
+              {
+                "text": "Zurück",
+                "x": 16,
+                "y": 740,
+                "w": 159,
+                "h": 50,
+                "r": 175,
+                "b": 790
+              },
+              {
+                "text": "Start",
+                "x": 185,
+                "y": 740,
+                "w": 159,
+                "h": 50,
+                "r": 344,
+                "b": 790
+              }
+            ],
+            "minFont": 16,
+            "minFontText": "Freitag, 25.12.",
+            "textInfo": [
+              {
+                "text": "HAUSBOARD",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "22:41",
+                "px": 19,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Freitag, 25.12.",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Dein Tag",
+                "px": 59.4,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Hallo Nico. Heute sind 16 Au",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "0 Punkte · 100 Taler",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Garten / Stellplatz / Vorgar",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "5 Punkte",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Große Küchenreinigung",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "5 Punkte",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Flur & Treppenhaus",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "3 Punkte",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Noch",
+                "px": 16,
+                "color": "rgb(154, 163, 173)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 7.61
+              },
+              {
+                "text": "Erledigt",
+                "px": 20,
+                "color": "rgb(11, 13, 16)",
+                "bg": "rgb(201, 162, 39)",
+                "contrast": 8.04
+              },
+              {
+                "text": "+5 Punkte",
+                "px": 16,
+                "color": "rgb(11, 13, 16)",
+                "bg": "rgb(201, 162, 39)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Rotation",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Gerät diese Woche:",
+                "px": 16,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Müll",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Morgen · Restmüll",
+                "px": 16,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Zurück",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Start",
+                "px": 18,
+                "color": "rgb(11, 13, 16)",
+                "bg": "rgb(201, 162, 39)",
+                "contrast": 8.04
+              }
+            ],
+            "badColors": [],
+            "lowContrast": [],
+            "smallTargets": [],
+            "minTarget": {
+              "w": 159,
+              "h": 48
+            },
+            "cut": [],
+            "clippedText": [],
+            "hasEmoji": false,
+            "kbd": 0,
+            "docScrollW": 360,
+            "docScrollH": 800,
+            "bodyScrollH": 0,
+            "rootScrollW": 360,
+            "rootScrollH": 800,
+            "rootClientW": 360,
+            "rootClientH": 800,
+            "innerW": 360,
+            "innerH": 800
+          },
+          "spezifisch": {
+            "aufgaben": true,
+            "aufgabeAktiv": true,
+            "erledigtFlaeche": true,
+            "rotation": true,
+            "muell": true
+          }
+        },
+        "essen": {
+          "checks": {
+            "titel": true,
+            "datum": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "datumMessing": true,
+            "strich": true,
+            "pillKante": true,
+            "hintergrund": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift16": true,
+            "ziele44": true,
+            "nichtsAngeschnitten": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "werte": {
+            "seite": "essen",
+            "titel": "Essen",
+            "datum": "Freitag, 25.12.",
+            "status": "In KW 52 sind 2 Gerichte aufgedeckt.",
+            "feld": "Nächste Kiste in 3 Tagen",
+            "feldHref": null,
+            "feldTag": "p",
+            "titelStil": "\"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Palatino, Georgia, \"Liberation Serif\", \"DejaVu Serif\", \"Times New Roman\", serif",
+            "titelGroesse": 59.4,
+            "datumFarbe": "rgb(201, 162, 39)",
+            "strich": {
+              "w": 56,
+              "h": 2,
+              "bg": "rgb(201, 162, 39)"
+            },
+            "pillKante": {
+              "border": "1px",
+              "color": "rgba(201, 162, 39, 0.72)",
+              "radius": "999px"
+            },
+            "wortzeichen": "HAUSBOARD",
+            "marke": "rgb(201, 162, 39)",
+            "uhr": "22:41",
+            "hintergrund": {
+              "src": "/art/keyart/start/essen.jpg",
+              "geladen": true,
+              "x": 0,
+              "y": 0,
+              "w": 360,
+              "h": 800
+            },
+            "karten": [
+              {
+                "slug": "wochenpack",
+                "titel": "Wochenpack",
+                "href": "/woche",
+                "art": "/art/keyart/start/essen/alltag.jpg",
+                "rect": {
+                  "x": 13,
+                  "y": 582,
+                  "w": 110,
+                  "h": 62,
+                  "r": 123,
+                  "b": 645
+                },
+                "aktiv": true
+              },
+              {
+                "slug": "kisten",
+                "titel": "Kisten",
+                "href": "/essen/kisten",
+                "art": "/art/keyart/start/kisten-detail.jpg",
+                "rect": {
+                  "x": 128,
+                  "y": 590,
+                  "w": 104,
+                  "h": 59,
+                  "r": 232,
+                  "b": 649
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "einkauf",
+                "titel": "Einkauf",
+                "href": "/einkauf",
+                "art": "/art/keyart/start/essen/feierabend.jpg",
+                "rect": {
+                  "x": 240,
+                  "y": 590,
+                  "w": 104,
+                  "h": 59,
+                  "r": 344,
+                  "b": 649
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "budget",
+                "titel": "Budget",
+                "href": "/essen/budget",
+                "art": "/art/keyart/start/budget-detail.jpg",
+                "rect": {
+                  "x": 72,
+                  "y": 659,
+                  "w": 104,
+                  "h": 59,
+                  "r": 176,
+                  "b": 717
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "sammlung",
+                "titel": "Sammlung",
+                "href": "/essen/sammlung",
+                "art": "/art/keyart/start/essen/sammlung.jpg",
+                "rect": {
+                  "x": 184,
+                  "y": 659,
+                  "w": 104,
+                  "h": 59,
+                  "r": 288,
+                  "b": 717
+                },
+                "aktiv": false
+              }
+            ],
+            "symbole": 0,
+            "aufgaben": [],
+            "erledigtKnopf": null,
+            "zeilen": [],
+            "links": [],
+            "ziele": [
+              {
+                "text": "Wochenpack",
+                "x": 13,
+                "y": 582,
+                "w": 110,
+                "h": 62,
+                "r": 123,
+                "b": 645
+              },
+              {
+                "text": "Kisten",
+                "x": 128,
+                "y": 590,
+                "w": 104,
+                "h": 59,
+                "r": 232,
+                "b": 649
+              },
+              {
+                "text": "Einkauf",
+                "x": 240,
+                "y": 590,
+                "w": 104,
+                "h": 59,
+                "r": 344,
+                "b": 649
+              },
+              {
+                "text": "Budget",
+                "x": 72,
+                "y": 659,
+                "w": 104,
+                "h": 59,
+                "r": 176,
+                "b": 717
+              },
+              {
+                "text": "Sammlung",
+                "x": 184,
+                "y": 659,
+                "w": 104,
+                "h": 59,
+                "r": 288,
+                "b": 717
+              },
+              {
+                "text": "Zurück",
+                "x": 16,
+                "y": 740,
+                "w": 159,
+                "h": 50,
+                "r": 175,
+                "b": 790
+              },
+              {
+                "text": "Start",
+                "x": 185,
+                "y": 740,
+                "w": 159,
+                "h": 50,
+                "r": 344,
+                "b": 790
+              }
+            ],
+            "minFont": 16,
+            "minFontText": "Freitag, 25.12.",
+            "textInfo": [
+              {
+                "text": "HAUSBOARD",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "22:41",
+                "px": 19,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Freitag, 25.12.",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Essen",
+                "px": 59.4,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "In KW 52 sind 2 Gerichte auf",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Nächste Kiste in 3 Tagen",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Wochenpack",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Kisten",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Einkauf",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Budget",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Sammlung",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Zurück",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Start",
+                "px": 18,
+                "color": "rgb(11, 13, 16)",
+                "bg": "rgb(201, 162, 39)",
+                "contrast": 8.04
+              }
+            ],
+            "badColors": [],
+            "lowContrast": [],
+            "smallTargets": [],
+            "minTarget": {
+              "w": 104,
+              "h": 50
+            },
+            "cut": [],
+            "clippedText": [],
+            "hasEmoji": false,
+            "kbd": 0,
+            "docScrollW": 360,
+            "docScrollH": 800,
+            "bodyScrollH": 800,
+            "rootScrollW": 360,
+            "rootScrollH": 800,
+            "rootClientW": 360,
+            "rootClientH": 800,
+            "innerW": 360,
+            "innerH": 800
+          },
+          "spezifisch": {
+            "karten": true,
+            "status": true,
+            "feld": true
+          }
+        },
+        "haus": {
+          "checks": {
+            "titel": true,
+            "datum": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "datumMessing": true,
+            "strich": true,
+            "pillKante": true,
+            "hintergrund": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift16": true,
+            "ziele44": true,
+            "nichtsAngeschnitten": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "werte": {
+            "seite": "haus",
+            "titel": "Haus",
+            "datum": "Freitag, 25.12.",
+            "status": "In diesen Räumen sind 19 Aufgaben offen.",
+            "feld": "5 Räume",
+            "feldHref": null,
+            "feldTag": "p",
+            "titelStil": "\"Iowan Old Style\", \"Palatino Linotype\", \"Book Antiqua\", Palatino, Georgia, \"Liberation Serif\", \"DejaVu Serif\", \"Times New Roman\", serif",
+            "titelGroesse": 59.4,
+            "datumFarbe": "rgb(201, 162, 39)",
+            "strich": {
+              "w": 56,
+              "h": 2,
+              "bg": "rgb(201, 162, 39)"
+            },
+            "pillKante": {
+              "border": "1px",
+              "color": "rgba(201, 162, 39, 0.72)",
+              "radius": "999px"
+            },
+            "wortzeichen": "HAUSBOARD",
+            "marke": "rgb(201, 162, 39)",
+            "uhr": "22:41",
+            "hintergrund": {
+              "src": "/art/keyart/start/haus-detail.jpg",
+              "geladen": true,
+              "x": 0,
+              "y": 0,
+              "w": 360,
+              "h": 800
+            },
+            "karten": [
+              {
+                "slug": "kueche",
+                "titel": "Küche",
+                "href": "/haus/kueche",
+                "art": "/art/keyart/start/haus/kueche.jpg",
+                "rect": {
+                  "x": 13,
+                  "y": 524,
+                  "w": 110,
+                  "h": 62,
+                  "r": 123,
+                  "b": 587
+                },
+                "aktiv": true
+              },
+              {
+                "slug": "wohnzimmer",
+                "titel": "Wohnzimmer",
+                "href": "/haus/wohnzimmer",
+                "art": "/art/keyart/start/haus/wohnzimmer.jpg",
+                "rect": {
+                  "x": 128,
+                  "y": 532,
+                  "w": 104,
+                  "h": 59,
+                  "r": 232,
+                  "b": 591
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "bad",
+                "titel": "Bad",
+                "href": "/haus/bad_ug",
+                "art": "/art/keyart/start/haus/bad.jpg",
+                "rect": {
+                  "x": 240,
+                  "y": 532,
+                  "w": 104,
+                  "h": 59,
+                  "r": 344,
+                  "b": 591
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "flur",
+                "titel": "Flur",
+                "href": "/haus/flur",
+                "art": "/art/keyart/start/haus/flur.jpg",
+                "rect": {
+                  "x": 72,
+                  "y": 601,
+                  "w": 104,
+                  "h": 59,
+                  "r": 176,
+                  "b": 659
+                },
+                "aktiv": false
+              },
+              {
+                "slug": "terrasse",
+                "titel": "Terrasse",
+                "href": "/haus/garten",
+                "art": "/art/keyart/start/haus/terrasse.jpg",
+                "rect": {
+                  "x": 184,
+                  "y": 601,
+                  "w": 104,
+                  "h": 59,
+                  "r": 288,
+                  "b": 659
+                },
+                "aktiv": false
+              }
+            ],
+            "symbole": 0,
+            "aufgaben": [],
+            "erledigtKnopf": null,
+            "zeilen": [],
+            "links": [
+              {
+                "text": "Haus 3D",
+                "href": "/haus/3d",
+                "rect": {
+                  "x": 16,
+                  "y": 669,
+                  "w": 80,
+                  "h": 48,
+                  "r": 96,
+                  "b": 717
+                }
+              },
+              {
+                "text": "Personen",
+                "href": "/personen",
+                "rect": {
+                  "x": 128,
+                  "y": 669,
+                  "w": 90,
+                  "h": 48,
+                  "r": 218,
+                  "b": 717
+                }
+              },
+              {
+                "text": "Verlauf",
+                "href": "/verlauf",
+                "rect": {
+                  "x": 240,
+                  "y": 669,
+                  "w": 71,
+                  "h": 48,
+                  "r": 311,
+                  "b": 717
+                }
+              }
+            ],
+            "ziele": [
+              {
+                "text": "Küche",
+                "x": 13,
+                "y": 524,
+                "w": 110,
+                "h": 62,
+                "r": 123,
+                "b": 587
+              },
+              {
+                "text": "Wohnzimmer",
+                "x": 128,
+                "y": 532,
+                "w": 104,
+                "h": 59,
+                "r": 232,
+                "b": 591
+              },
+              {
+                "text": "Bad",
+                "x": 240,
+                "y": 532,
+                "w": 104,
+                "h": 59,
+                "r": 344,
+                "b": 591
+              },
+              {
+                "text": "Flur",
+                "x": 72,
+                "y": 601,
+                "w": 104,
+                "h": 59,
+                "r": 176,
+                "b": 659
+              },
+              {
+                "text": "Terrasse",
+                "x": 184,
+                "y": 601,
+                "w": 104,
+                "h": 59,
+                "r": 288,
+                "b": 659
+              },
+              {
+                "text": "Haus 3D",
+                "x": 16,
+                "y": 669,
+                "w": 80,
+                "h": 48,
+                "r": 96,
+                "b": 717
+              },
+              {
+                "text": "Personen",
+                "x": 128,
+                "y": 669,
+                "w": 90,
+                "h": 48,
+                "r": 218,
+                "b": 717
+              },
+              {
+                "text": "Verlauf",
+                "x": 240,
+                "y": 669,
+                "w": 71,
+                "h": 48,
+                "r": 311,
+                "b": 717
+              },
+              {
+                "text": "Zurück",
+                "x": 16,
+                "y": 740,
+                "w": 159,
+                "h": 50,
+                "r": 175,
+                "b": 790
+              },
+              {
+                "text": "Start",
+                "x": 185,
+                "y": 740,
+                "w": 159,
+                "h": 50,
+                "r": 344,
+                "b": 790
+              }
+            ],
+            "minFont": 16,
+            "minFontText": "Freitag, 25.12.",
+            "textInfo": [
+              {
+                "text": "HAUSBOARD",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "22:41",
+                "px": 19,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Freitag, 25.12.",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Haus",
+                "px": 59.4,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "In diesen Räumen sind 19 Auf",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "5 Räume",
+                "px": 17,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Küche",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Wohnzimmer",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Bad",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Flur",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Terrasse",
+                "px": 16,
+                "color": "rgb(201, 162, 39)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 8.04
+              },
+              {
+                "text": "Haus 3D",
+                "px": 16,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Personen",
+                "px": 16,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Verlauf",
+                "px": 16,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Zurück",
+                "px": 18,
+                "color": "rgb(242, 239, 233)",
+                "bg": "rgb(11, 13, 16)",
+                "contrast": 16.95
+              },
+              {
+                "text": "Start",
+                "px": 18,
+                "color": "rgb(11, 13, 16)",
+                "bg": "rgb(201, 162, 39)",
+                "contrast": 8.04
+              }
+            ],
+            "badColors": [],
+            "lowContrast": [],
+            "smallTargets": [],
+            "minTarget": {
+              "w": 71,
+              "h": 48
+            },
+            "cut": [],
+            "clippedText": [],
+            "hasEmoji": false,
+            "kbd": 0,
+            "docScrollW": 360,
+            "docScrollH": 800,
+            "bodyScrollH": 0,
+            "rootScrollW": 360,
+            "rootScrollH": 800,
+            "rootClientW": 360,
+            "rootClientH": 800,
+            "innerW": 360,
+            "innerH": 800
+          },
+          "spezifisch": {
+            "karten": true,
+            "links": true,
+            "status": true,
+            "feld": true
+          }
+        }
+      },
+      "kette": [
+        {
+          "von": "/",
+          "nach": "/tag",
+          "zurueck": "Zurück",
+          "ist": "/",
+          "ok": true
+        },
+        {
+          "von": "/",
+          "nach": "/essen",
+          "zurueck": "Start",
+          "ist": "/",
+          "ok": true
+        },
+        {
+          "von": "/",
+          "nach": "/haus",
+          "zurueck": "Zurück",
+          "ist": "/",
+          "ok": true
+        }
+      ],
+      "startZiele": {
+        "karten": {
+          "heute": "/",
+          "essen": "/essen",
+          "haus": "/haus",
+          "tv": "/fernbedienung",
+          "spiele": "/bereich/spiele"
+        },
+        "feldHref": "/tag"
+      },
+      "werte": {
+        "start": {
+          "schrift": 16,
+          "ziel": {
+            "w": 104,
+            "h": 48
+          },
+          "kontrast": 8.04,
+          "scroll": "360x800"
+        },
+        "tag": {
+          "schrift": 16,
+          "ziel": {
+            "w": 159,
+            "h": 48
+          },
+          "kontrast": 7.61,
+          "scroll": "360x800"
+        },
+        "essen": {
+          "schrift": 16,
+          "ziel": {
+            "w": 104,
+            "h": 50
+          },
+          "kontrast": 8.04,
+          "scroll": "360x800"
+        },
+        "haus": {
+          "schrift": 16,
+          "ziel": {
+            "w": 71,
+            "h": 48
+          },
+          "kontrast": 8.04,
+          "scroll": "360x800"
+        }
+      },
+      "reduziert": {
+        "essen": "0s",
+        "tag": "0s"
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}

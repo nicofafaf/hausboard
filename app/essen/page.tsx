@@ -1,68 +1,89 @@
 import type { Metadata } from "next";
-import Buehne, { type BuehneReihe } from "@/components/buehne/Buehne";
+import HandyPage from "@/components/start/HandyPage";
+import HandyKarten, { type HandyKarte } from "@/components/start/HandyKarten";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
+import { addDays, diffDays, startOfIsoWeek, todayKey, weekKeyOf } from "@/lib/date";
+import { shortDate, weekdayLong } from "@/lib/muell/karte";
+import { loadShelf } from "@/lib/wochenpack/shelf";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Essen · HausBoard" };
 
-/** Hintergrundkunst des Bereichs; alle Karten teilen sich das Keyart `essen`. */
-const BG = "/art/keyart/essen-v1.svg";
-
-const REIHEN: BuehneReihe[] = [
+/** Die fünf Wege im Essen-Bereich: Wochenpack, Kisten (Boxen), Einkauf, Budget, Sammlung. */
+const KARTEN: HandyKarte[] = [
   {
-    titel: "Essen",
-    karten: [
-      {
-        slug: "woche",
-        titel: "Woche",
-        hinweis: "Der Plan",
-        href: "/woche",
-        art: "/art/karten/woche-v1.svg",
-        bg: BG,
-      },
-      {
-        slug: "kisten",
-        titel: "Kisten",
-        hinweis: "Wochenpacks",
-        href: "/essen/kisten",
-        art: "/art/karten/kisten-v1.svg",
-        bg: BG,
-      },
-      {
-        slug: "einkauf",
-        titel: "Einkauf",
-        hinweis: "Einkaufsliste",
-        href: "/einkauf",
-        art: "/art/karten/einkauf-v1.svg",
-        bg: BG,
-      },
-      {
-        slug: "budget",
-        titel: "Budget",
-        hinweis: "Essensbudget",
-        href: "/essen/budget",
-        art: "/art/karten/essen-v1.svg",
-        bg: BG,
-      },
-      {
-        slug: "sammlung",
-        titel: "Sammlung",
-        hinweis: "Alle Gerichte",
-        href: "/essen/sammlung",
-        art: "/art/karten/verlauf-v1.svg",
-        bg: BG,
-      },
-    ],
+    slug: "wochenpack",
+    titel: "Wochenpack",
+    href: "/woche",
+    art: "/art/keyart/start/essen/alltag.jpg",
+  },
+  {
+    slug: "kisten",
+    titel: "Kisten",
+    href: "/essen/kisten",
+    art: "/art/keyart/start/kisten-detail.jpg",
+  },
+  {
+    slug: "einkauf",
+    titel: "Einkauf",
+    href: "/einkauf",
+    art: "/art/keyart/start/essen/feierabend.jpg",
+  },
+  {
+    slug: "budget",
+    titel: "Budget",
+    href: "/essen/budget",
+    art: "/art/keyart/start/budget-detail.jpg",
+  },
+  {
+    slug: "sammlung",
+    titel: "Sammlung",
+    href: "/essen/sammlung",
+    art: "/art/keyart/start/essen/sammlung.jpg",
   },
 ];
 
 /**
- * Essen als Big-Picture-Bühne (Runde 62): Leiste, Kartenreihe, Hintergrundkunst
- * 22 %, Fußzeile. Die Bausteine kommen aus components/buehne.
+ * Essen am Handy im Aufbau der neuen Handy-Seiten: vollflächige Keyart,
+ * Kopf mit Wortzeichen und Uhr, Datum in Messing, großer Titel, Strich,
+ * Statussatz zum Wochenpack und ruhiges Feld mit der nächsten Kiste.
+ * Darunter fünf Karten mit eigenem Keyart und Goldfokus, unten Zurück/Start.
  */
 export default async function EssenPage() {
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
-  return <Buehne bereich="essen" reihen={REIHEN} />;
+
+  const day = todayKey();
+  const weekKey = weekKeyOf(day);
+  const shelf = await loadShelf(weekKey);
+  const daysToNextBox = Math.max(1, diffDays(day, addDays(startOfIsoWeek(day), 7)));
+  const weekNumber = weekKey.split("-W")[1] ?? "";
+
+  const status =
+    shelf.weekCards.length > 0
+      ? `In KW ${weekNumber} sind ${shelf.weekCards.length} ${shelf.weekCards.length === 1 ? "Gericht" : "Gerichte"} aufgedeckt.`
+      : shelf.freeSlots === 0
+        ? `In KW ${weekNumber} ist die Woche voll.`
+        : `Für KW ${weekNumber} sind noch ${shelf.freeSlots} ${shelf.freeSlots === 1 ? "Zug" : "Züge"} offen.`;
+  const feld =
+    daysToNextBox === 1 ? "Nächste Kiste in 1 Tag" : `Nächste Kiste in ${daysToNextBox} Tagen`;
+  const dateLabel = `${weekdayLong(day)}, ${shortDate(day)}`;
+
+  return (
+    <HandyPage
+      seite="essen"
+      ariaLabel="Essen"
+      titel="Essen"
+      dateLabel={dateLabel}
+      status={status}
+      feld={feld}
+      bg="/art/keyart/start/essen.jpg"
+      bgPosition="52% center"
+    >
+      <div className="hstart__stage">
+        <HandyKarten karten={KARTEN} label="Essen" />
+      </div>
+    </HandyPage>
+  );
 }

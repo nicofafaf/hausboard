@@ -1,0 +1,144 @@
+/*
+ * Handy-Seiten Tag, Essen und Haus: Ergänzung zum Aufbau des Handy-Starts
+ * (handy-start.css). Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad (Tönungen
+ * nur als Alpha). Text ab 16 px, Ziele ab 44 px, Kontrast ab 4,5:1, kein
+ * Scrollen, ruhig und ohne Leuchtschein.
+ */
+
+/* Dieselbe Fläche wie der Handy-Start, aber auch am Rechner sichtbar:
+   die drei Seiten haben keine eigene Rechner-Fassung. */
+@media (min-width: 1024px) {
+  .hstart.hpage {
+    display: grid;
+  }
+}
+
+/* Dunkler Verlauf links und unten, dazu oben dunkel für den Kopf. */
+.hstart .hpage__scrim {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(11, 13, 16, 0.88) 0%,
+      rgba(11, 13, 16, 0.62) 16%,
+      rgba(11, 13, 16, 0.5) 30%,
+      rgba(11, 13, 16, 0.8) 48%,
+      rgba(11, 13, 16, 0.94) 66%,
+      rgba(11, 13, 16, 0.98) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(11, 13, 16, 0.92) 0%,
+      rgba(11, 13, 16, 0.6) 40%,
+      rgba(11, 13, 16, 0) 78%
+    ),
+    radial-gradient(120% 90% at 50% 42%, rgba(11, 13, 16, 0) 34%, rgba(11, 13, 16, 0.6) 100%);
+}
+
+.hpage .hstart__bgimg {
+  object-position: center;
+}
+
+.hpage .hstart__hero {
+  padding-bottom: 12px;
+}
+
+.hpage .hstart__stage {
+  padding: 8px 0 12px;
+}
+
+.hpage .hstart__status {
+  max-width: 33ch;
+}
+
+/* ---------- Karten: gleiche Reihe wie am Start (3 + 2) -------------------- */
+
+.hpage__cards {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+.hpage__cards .hstart__row {
+  margin: 0;
+}
+
+/* ---------- Leise Zusatzwege unter den Karten (nur Haus) ------------------ */
+
+.hpage__links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hpage__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid rgba(154, 163, 173, 0.34);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.72);
+  color: var(--hs-light);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 180ms var(--hs-ease), color 180ms var(--hs-ease);
+}
+
+.hpage__link:focus-visible {
+  outline: 3px solid var(--hs-brass) !important;
+  outline-offset: 2px !important;
+  border-color: var(--hs-brass);
+  box-shadow: none !important;
+}
+
+.hpage__link.is-active {
+  border-color: var(--hs-brass);
+  color: var(--hs-brass);
+}
+
+/* ---------- Ruhige Zustandszeilen unter den Aufgaben (Tag) ---------------- */
+
+.hpage__zeilen {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.hpage__zeile {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.hpage__zeilekey {
+  flex: 0 0 auto;
+  min-width: 62px;
+  color: var(--hs-brass);
+  font-family: var(--hs-serif);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.hpage__zeileval {
+  min-width: 0;
+  color: var(--hs-light);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hpage__link {
+    transition: none;
+  }
+}
