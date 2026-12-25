@@ -29,6 +29,18 @@ Sie liegen im Repo, damit die App und die Vergleichsseite keine Hotlinks brauche
 | Abgerufen | 2026-12-25, über die Poly-Haven-API (`https://api.polyhaven.com/files/wood_table_001`) |
 | Verwendung | Tischplatte in allen fünf Richtungen. Echte Kachelgröße 1,50 m; die Szene legt 1,55 m pro Kachel und dreht die Maserung entlang der Tischbreite. Die Rauheit kommt aus der Roughness-Map (auf 0,22–0,54 abgebildet), dazu ein leichter Klarlack für den Glanz. Die alten prozeduralen Streifen sind ersetzt. |
 
+## KI-erzeugte Keyart TV-Start
+
+Die fünf Bilder für den TV-Start (`/tv`) sind mit KI erzeugt und von Nico am 2026-12-25 ausdrücklich freigegeben. Die KI-Ausgabe wurde auf 1392 × 752 px als JPG (16:9) gebracht. Die alten SVG-Keyarts unter `public/art/keyart/` bleiben unverändert liegen.
+
+| Karte | Datei | SHA-256 |
+| --- | --- | --- |
+| Heute | `public/art/keyart/start/heute.jpg` | `2ae9e03bf02492b8391a6d0dd9d407c62875553cc3ef162ecac622147268ce4a` |
+| Essen | `public/art/keyart/start/essen.jpg` | `19da22929ad01e58a13515de6c43e49ba0bdc6e0beb6eee5d718e0699f01bf08` |
+| Haus | `public/art/keyart/start/haus.jpg` | `97678b9f83865b2c989101181781754bd636a6cef48be21d19b11da652ede83d` |
+| TV | `public/art/keyart/start/tv.jpg` | `a2af4711b582473148619f3a43640e08dad6e8f2e2f1e736fc2d32a880bd2d0d` |
+| Spiele | `public/art/keyart/start/spiele.jpg` | `ba146e995ede161b95533934b92472b9713139eb5a605f41ec69f3188065956c` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

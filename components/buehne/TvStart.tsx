@@ -1,17 +1,19 @@
 "use client";
 
 /**
- * TV-Startbildschirm (/tv): ein ruhiges Hauptmenü mit einer Reihe.
- * Die gewählte Karte ist groß und hell, alle anderen bleiben klein und dunkel.
- * Fokus liegt auf der aktiven Karte; Pfeiltasten (links/rechts/oben/unten)
- * wechseln mit Umlauf, OK/Enter öffnet. Jeder Wechsel geht leise an den
- * Server, damit das Handy denselben Fokus spiegelt. Kein Scrollen.
+ * TV-Startbildschirm (/tv): ruhiges Hauptmenü mit vollflächiger Keyart.
+ * Links Datum, großer Serientitel, Messingstrich, Status und Rundfeld.
+ * Unten eine Reihe mit fünf 16:9-Karten; die aktive trägt Messingrand,
+ * helles Bild und Messingnamen, die übrigen sind dunkel und grau.
+ * Pfeiltasten wechseln mit Umlauf, OK/Enter öffnet. Kein Scrollen,
+ * keine Tastaturhinweise, kein Leuchtschein.
  * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad.
  */
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { BuehneKarte } from "./Buehne";
 import { isStartCard, type StartCardId } from "@/lib/tv/startCards";
+import { startArt } from "@/lib/tv/startArt";
 import "./tv-start.css";
 
 const REPORT_MS = 1000;
@@ -23,11 +25,31 @@ interface RemoteStartState {
   mode?: string;
 }
 
+function uhrzeit(): string {
+  return new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date());
+}
+
+function tagesdatum(): string {
+  return new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
+}
+
 export default function TvStart({ karten }: { karten: BuehneKarte[] }) {
   const [aktiv, setAktiv] = useState(0);
+  const [uhr, setUhr] = useState("--:--");
+  const [datum, setDatum] = useState("");
   const refs = useRef<Array<HTMLAnchorElement | null>>([]);
   const aktivRef = useRef(0);
   const karte = karten[Math.min(aktiv, Math.max(karten.length - 1, 0))];
+  const art = startArt(karte?.slug ?? "");
 
   const keyOf = (index: number) => karten[index]?.slug ?? "";
   const indexOfCard = useCallback(
@@ -55,6 +77,17 @@ export default function TvStart({ karten }: { karten: BuehneKarte[] }) {
   useEffect(() => {
     aktivRef.current = aktiv;
   }, [aktiv]);
+
+  // Uhrzeit und Datum ruhig halten; die Uhr steht in Berliner Zeit.
+  useEffect(() => {
+    const tick = () => {
+      setUhr(uhrzeit());
+      setDatum(tagesdatum());
+    };
+    tick();
+    const id = window.setInterval(tick, 10_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   // Beim Laden liegt der Fokus auf der Karte, die der Server zuletzt hatte.
   useEffect(() => {
@@ -144,26 +177,53 @@ export default function TvStart({ karten }: { karten: BuehneKarte[] }) {
   }
 
   return (
-    <main className="tvs" data-tvs-root data-tvs-active={karte?.slug ?? ""} onKeyDown={beiTaste}>
+    <main
+      className="tvs"
+      data-tvs-root
+      data-tvs-active={karte?.slug ?? ""}
+      aria-label="HausBoard Start"
+      onKeyDown={beiTaste}
+    >
       <div className="tvs__backdrop" aria-hidden="true">
-        <div className="tvs__bg" key={karte?.bg ?? ""} data-tvs-bg>
-          <img className="tvs__bgimg" src={karte?.bg ?? ""} alt="" decoding="async" />
-        </div>
+        {karten.map((k, index) => (
+          <div
+            key={k.slug}
+            className={index === aktiv ? "tvs__bg is-active" : "tvs__bg"}
+            data-tvs-bg={index === aktiv ? "true" : undefined}
+            data-tvs-bg-card={k.slug}
+          >
+            <img className="tvs__bgimg" src={startArt(k.slug).art} alt="" decoding="async" />
+          </div>
+        ))}
         <div className="tvs__scrim" />
       </div>
 
       <header className="tvs__head">
-        <p className="tvs__brand">
+        <Link href="/tv/koppeln" className="tvs__brand" data-tvs-pair aria-label="HausBoard, Handy koppeln">
           <span className="tvs__mark" aria-hidden="true" />
-          HausBoard
-        </p>
-        <Link href="/tv/koppeln" className="tvs__pair" data-tvs-pair>
-          Handy koppeln
+          <span className="tvs__word">HAUSBOARD</span>
         </Link>
+        <time className="tvs__clock" dateTime={uhr} aria-label={`Uhrzeit ${uhr}`}>
+          {uhr}
+        </time>
       </header>
 
-      <div className="tvs__stage">
-        <ul className="tvs__row" role="list" aria-label="Bereiche">
+      <section className="tvs__hero" aria-live="polite">
+        <p className="tvs__date">{datum || "\u00a0"}</p>
+        <h1 className="tvs__title" data-tvs-title>
+          {karte?.titel ?? ""}
+        </h1>
+        <span className="tvs__rule" aria-hidden="true" />
+        <p className="tvs__status" data-tvs-status>
+          {art.status}
+        </p>
+        <p className="tvs__pill" data-tvs-pill>
+          {art.feld}
+        </p>
+      </section>
+
+      <nav className="tvs__stage" aria-label="Bereiche">
+        <ul className="tvs__row" role="list">
           {karten.map((k, index) => {
             const istAktiv = index === aktiv;
             return (
@@ -176,6 +236,7 @@ export default function TvStart({ karten }: { karten: BuehneKarte[] }) {
                   className={istAktiv ? "tvs__card is-active" : "tvs__card"}
                   data-tvs-card={k.slug}
                   data-active={istAktiv ? "true" : "false"}
+                  aria-current={istAktiv ? "true" : undefined}
                   onFocus={() => {
                     if (aktivRef.current !== index) setzeAktiv(index, false);
                   }}
@@ -186,28 +247,21 @@ export default function TvStart({ karten }: { karten: BuehneKarte[] }) {
                   <span className="tvs__frame">
                     <img
                       className="tvs__img"
-                      src={k.art}
-                      width={768}
-                      height={1024}
+                      src={startArt(k.slug).art}
+                      width={1392}
+                      height={752}
                       alt=""
                       loading="eager"
                       decoding="async"
                     />
                   </span>
-                  <span className="tvs__label">
-                    <span className="tvs__title">{k.titel}</span>
-                    <span className="tvs__hint">{k.hinweis}</span>
-                  </span>
+                  <span className="tvs__label">{k.titel}</span>
                 </Link>
               </li>
             );
           })}
         </ul>
-      </div>
-
-      <footer className="tvs__foot" data-tvs-foot>
-        <p className="tvs__cue">Pfeiltasten wählen · OK öffnet</p>
-      </footer>
+      </nav>
     </main>
   );
 }

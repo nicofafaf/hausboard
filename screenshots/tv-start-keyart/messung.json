@@ -1,0 +1,2166 @@
+{
+  "generatedAt": "2026-12-25T14:17:15.607Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "heute",
+          "cardCount": 5,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele"
+          ],
+          "activeSlug": "heute",
+          "activeCount": 1,
+          "focused": "heute",
+          "title": "Heute",
+          "status": "Der Tag ist geordnet.",
+          "pill": "2 Aufgaben offen",
+          "clock": "15:17",
+          "wordmark": "HAUSBOARD",
+          "date": "Freitag, 25. Dezember",
+          "bgSrc": "/art/keyart/start/heute.jpg",
+          "bgOpacity": "1",
+          "bgRects": [
+            {
+              "slug": "heute",
+              "opacity": "1"
+            },
+            {
+              "slug": "essen",
+              "opacity": "0"
+            },
+            {
+              "slug": "haus",
+              "opacity": "0"
+            },
+            {
+              "slug": "tv",
+              "opacity": "0"
+            },
+            {
+              "slug": "spiele",
+              "opacity": "0"
+            }
+          ],
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "activeWidth": 354,
+          "inactiveWidth": 328,
+          "activeRect": {
+            "x": 71,
+            "y": 769,
+            "w": 354,
+            "h": 258,
+            "r": 425,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 440,
+            "y": 798,
+            "w": 328,
+            "h": 239,
+            "r": 768,
+            "b": 1037
+          },
+          "frameRatio": 1.779,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "inactiveFrameBorder": "rgba(154, 163, 173, 0.22)",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outline": "none 3px",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "activeCardTransition": "0.22s, 0.26s",
+          "kbd": 0,
+          "navLinks": 5,
+          "minFont": 32,
+          "minFontText": "Freitag, 25. Dezember",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "15:17",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Freitag, 25. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Heute",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Der Tag ist geordnet.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "2 Aufgaben offen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Essen",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 328,
+            "h": 56
+          },
+          "cut": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollW": 1920,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "essen",
+          "cardCount": 5,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele"
+          ],
+          "activeSlug": "essen",
+          "activeCount": 1,
+          "focused": "essen",
+          "title": "Essen",
+          "status": "Wochenplan und Einkauf.",
+          "pill": "Einkauf offen",
+          "clock": "15:17",
+          "wordmark": "HAUSBOARD",
+          "date": "Freitag, 25. Dezember",
+          "bgSrc": "/art/keyart/start/essen.jpg",
+          "bgOpacity": "1",
+          "bgRects": [
+            {
+              "slug": "heute",
+              "opacity": "0"
+            },
+            {
+              "slug": "essen",
+              "opacity": "1"
+            },
+            {
+              "slug": "haus",
+              "opacity": "0"
+            },
+            {
+              "slug": "tv",
+              "opacity": "0"
+            },
+            {
+              "slug": "spiele",
+              "opacity": "0"
+            }
+          ],
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "activeWidth": 354,
+          "inactiveWidth": 328,
+          "activeRect": {
+            "x": 427,
+            "y": 769,
+            "w": 354,
+            "h": 258,
+            "r": 781,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 798,
+            "w": 328,
+            "h": 239,
+            "r": 412,
+            "b": 1037
+          },
+          "frameRatio": 1.779,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "inactiveFrameBorder": "rgba(154, 163, 173, 0.22)",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outline": "none 3px",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "activeCardTransition": "0.22s, 0.26s",
+          "kbd": 0,
+          "navLinks": 5,
+          "minFont": 32,
+          "minFontText": "Freitag, 25. Dezember",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "15:17",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Freitag, 25. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Essen",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Wochenplan und Einkauf.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Einkauf offen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Haus",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 328,
+            "h": 56
+          },
+          "cut": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollW": 1920,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "haus",
+          "cardCount": 5,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele"
+          ],
+          "activeSlug": "haus",
+          "activeCount": 1,
+          "focused": "haus",
+          "title": "Haus",
+          "status": "Räume, Müll und Aufgaben.",
+          "pill": "Müll ansteht",
+          "clock": "15:17",
+          "wordmark": "HAUSBOARD",
+          "date": "Freitag, 25. Dezember",
+          "bgSrc": "/art/keyart/start/haus.jpg",
+          "bgOpacity": "1",
+          "bgRects": [
+            {
+              "slug": "heute",
+              "opacity": "0"
+            },
+            {
+              "slug": "essen",
+              "opacity": "0"
+            },
+            {
+              "slug": "haus",
+              "opacity": "1"
+            },
+            {
+              "slug": "tv",
+              "opacity": "0"
+            },
+            {
+              "slug": "spiele",
+              "opacity": "0"
+            }
+          ],
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "activeWidth": 354,
+          "inactiveWidth": 328,
+          "activeRect": {
+            "x": 783,
+            "y": 769,
+            "w": 354,
+            "h": 258,
+            "r": 1137,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 798,
+            "w": 328,
+            "h": 239,
+            "r": 412,
+            "b": 1037
+          },
+          "frameRatio": 1.779,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "inactiveFrameBorder": "rgba(154, 163, 173, 0.22)",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outline": "none 3px",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "activeCardTransition": "0.22s, 0.26s",
+          "kbd": 0,
+          "navLinks": 5,
+          "minFont": 32,
+          "minFontText": "Freitag, 25. Dezember",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "15:17",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Freitag, 25. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Haus",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Räume, Müll und Aufgaben.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Müll ansteht",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "TV",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 328,
+            "h": 56
+          },
+          "cut": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollW": 1920,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "tv",
+          "cardCount": 5,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele"
+          ],
+          "activeSlug": "tv",
+          "activeCount": 1,
+          "focused": "tv",
+          "title": "TV",
+          "status": "Fernsehen und Bild spiegeln.",
+          "pill": "Fernseher bereit",
+          "clock": "15:17",
+          "wordmark": "HAUSBOARD",
+          "date": "Freitag, 25. Dezember",
+          "bgSrc": "/art/keyart/start/tv.jpg",
+          "bgOpacity": "1",
+          "bgRects": [
+            {
+              "slug": "heute",
+              "opacity": "0"
+            },
+            {
+              "slug": "essen",
+              "opacity": "0"
+            },
+            {
+              "slug": "haus",
+              "opacity": "0"
+            },
+            {
+              "slug": "tv",
+              "opacity": "1"
+            },
+            {
+              "slug": "spiele",
+              "opacity": "0"
+            }
+          ],
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "activeWidth": 354,
+          "inactiveWidth": 328,
+          "activeRect": {
+            "x": 1139,
+            "y": 769,
+            "w": 354,
+            "h": 258,
+            "r": 1493,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 798,
+            "w": 328,
+            "h": 239,
+            "r": 412,
+            "b": 1037
+          },
+          "frameRatio": 1.779,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "inactiveFrameBorder": "rgba(154, 163, 173, 0.22)",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outline": "none 3px",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "activeCardTransition": "0.22s, 0.26s",
+          "kbd": 0,
+          "navLinks": 5,
+          "minFont": 32,
+          "minFontText": "Freitag, 25. Dezember",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "15:17",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Freitag, 25. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "TV",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernsehen und Bild spiegeln.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernseher bereit",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Spiele",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 328,
+            "h": 56
+          },
+          "cut": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollW": 1920,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "spiele",
+          "cardCount": 5,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele"
+          ],
+          "activeSlug": "spiele",
+          "activeCount": 1,
+          "focused": "spiele",
+          "title": "Spiele",
+          "status": "Eine Runde ist offen.",
+          "pill": "Runde offen",
+          "clock": "15:17",
+          "wordmark": "HAUSBOARD",
+          "date": "Freitag, 25. Dezember",
+          "bgSrc": "/art/keyart/start/spiele.jpg",
+          "bgOpacity": "1",
+          "bgRects": [
+            {
+              "slug": "heute",
+              "opacity": "0"
+            },
+            {
+              "slug": "essen",
+              "opacity": "0"
+            },
+            {
+              "slug": "haus",
+              "opacity": "0"
+            },
+            {
+              "slug": "tv",
+              "opacity": "0"
+            },
+            {
+              "slug": "spiele",
+              "opacity": "1"
+            }
+          ],
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "activeWidth": 354,
+          "inactiveWidth": 328,
+          "activeRect": {
+            "x": 1495,
+            "y": 769,
+            "w": 354,
+            "h": 258,
+            "r": 1849,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 798,
+            "w": 328,
+            "h": 239,
+            "r": 412,
+            "b": 1037
+          },
+          "frameRatio": 1.779,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "inactiveFrameBorder": "rgba(154, 163, 173, 0.22)",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outline": "none 3px",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "activeCardTransition": "0.22s, 0.26s",
+          "kbd": 0,
+          "navLinks": 5,
+          "minFont": 32,
+          "minFontText": "Freitag, 25. Dezember",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "15:17",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Freitag, 25. Dezember",
+              "px": 32,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Spiele",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Eine Runde ist offen.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Runde offen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 328,
+            "h": 56
+          },
+          "cut": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollW": 1920,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "fuenfKarten": true,
+        "reihenfolge": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "datum": true,
+        "einFokus": true,
+        "hintergrundDeckt": true,
+        "hintergrundWechselt": true,
+        "titelStatusFeldWechseln": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "karten16zu9": true,
+        "messingrand2": true,
+        "messingname": true,
+        "bildHell": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "aktiveKarte": {
+          "x": 1495,
+          "y": 769,
+          "w": 354,
+          "h": 258,
+          "r": 1849,
+          "b": 1027
+        },
+        "inaktiveKarte": {
+          "x": 84,
+          "y": 798,
+          "w": 328,
+          "h": 239,
+          "r": 412,
+          "b": 1037
+        },
+        "aktiveBreite": 354,
+        "inaktiveBreite": 328,
+        "skala": 1.079,
+        "frameVerhaeltnis": 1.779,
+        "minSchrift": 32,
+        "minSchriftText": "Freitag, 25. Dezember",
+        "minZiel": {
+          "w": 328,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "src": "/art/keyart/start/spiele.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "opacities": [
+            {
+              "slug": "heute",
+              "opacity": "1.61111e-05"
+            },
+            {
+              "slug": "essen",
+              "opacity": "0"
+            },
+            {
+              "slug": "haus",
+              "opacity": "0"
+            },
+            {
+              "slug": "tv",
+              "opacity": "0"
+            },
+            {
+              "slug": "spiele",
+              "opacity": "0.999984"
+            }
+          ]
+        },
+        "fokus": {
+          "outline": "none 3px",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "titelFarbe": "rgb(201, 162, 39)",
+          "aktivFilter": "saturate(0.95) brightness(1)",
+          "inaktivFilter": "saturate(0.3) brightness(0.46)"
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "15:17",
+          "datum": "Freitag, 25. Dezember"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "heute",
+            "aktiv": "heute",
+            "titel": "Heute",
+            "status": "Der Tag ist geordnet.",
+            "feld": "2 Aufgaben offen",
+            "bg": "/art/keyart/start/heute.jpg",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "essen",
+            "aktiv": "essen",
+            "titel": "Essen",
+            "status": "Wochenplan und Einkauf.",
+            "feld": "Einkauf offen",
+            "bg": "/art/keyart/start/essen.jpg",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "haus",
+            "aktiv": "haus",
+            "titel": "Haus",
+            "status": "Räume, Müll und Aufgaben.",
+            "feld": "Müll ansteht",
+            "bg": "/art/keyart/start/haus.jpg",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tv",
+            "aktiv": "tv",
+            "titel": "TV",
+            "status": "Fernsehen und Bild spiegeln.",
+            "feld": "Fernseher bereit",
+            "bg": "/art/keyart/start/tv.jpg",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "spiele",
+            "aktiv": "spiele",
+            "titel": "Spiele",
+            "status": "Eine Runde ist offen.",
+            "feld": "Runde offen",
+            "bg": "/art/keyart/start/spiele.jpg",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "heute",
+        "wrapLinks": "spiele",
+        "hoch": "tv",
+        "runter": "spiele",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s",
+        "bg": "1e-05s"
+      },
+      "enter": {
+        "karte": "spiele",
+        "ziel": "/tv/spiele",
+        "ist": "/tv/spiele",
+        "ok": true
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "heute",
+          "cardCount": 5,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele"
+          ],
+          "activeSlug": "heute",
+          "activeCount": 1,
+          "focused": "heute",
+          "title": "Heute",
+          "status": "Der Tag ist geordnet.",
+          "pill": "2 Aufgaben offen",
+          "clock": "15:17",
+          "wordmark": "HAUSBOARD",
+          "date": "Freitag, 25. Dezember",
+          "bgSrc": "/art/keyart/start/heute.jpg",
+          "bgOpacity": "1",
+          "bgRects": [
+            {
+              "slug": "heute",
+              "opacity": "1"
+            },
+            {
+              "slug": "essen",
+              "opacity": "0"
+            },
+            {
+              "slug": "haus",
+              "opacity": "0"
+            },
+            {
+              "slug": "tv",
+              "opacity": "0"
+            },
+            {
+              "slug": "spiele",
+              "opacity": "0"
+            }
+          ],
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "activeWidth": 236,
+          "inactiveWidth": 218,
+          "activeRect": {
+            "x": 48,
+            "y": 504,
+            "w": 236,
+            "h": 177,
+            "r": 283,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 294,
+            "y": 527,
+            "w": 218,
+            "h": 164,
+            "r": 512,
+            "b": 691
+          },
+          "frameRatio": 1.774,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "inactiveFrameBorder": "rgba(154, 163, 173, 0.22)",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outline": "none 3px",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "activeCardTransition": "0.22s, 0.26s",
+          "kbd": 0,
+          "navLinks": 5,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "15:17",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Freitag, 25. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Heute",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Der Tag ist geordnet.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "2 Aufgaben offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Essen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 218,
+            "h": 56
+          },
+          "cut": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollW": 1280,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "essen",
+          "cardCount": 5,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele"
+          ],
+          "activeSlug": "essen",
+          "activeCount": 1,
+          "focused": "essen",
+          "title": "Essen",
+          "status": "Wochenplan und Einkauf.",
+          "pill": "Einkauf offen",
+          "clock": "15:17",
+          "wordmark": "HAUSBOARD",
+          "date": "Freitag, 25. Dezember",
+          "bgSrc": "/art/keyart/start/essen.jpg",
+          "bgOpacity": "1",
+          "bgRects": [
+            {
+              "slug": "heute",
+              "opacity": "0"
+            },
+            {
+              "slug": "essen",
+              "opacity": "1"
+            },
+            {
+              "slug": "haus",
+              "opacity": "0"
+            },
+            {
+              "slug": "tv",
+              "opacity": "0"
+            },
+            {
+              "slug": "spiele",
+              "opacity": "0"
+            }
+          ],
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "activeWidth": 236,
+          "inactiveWidth": 218,
+          "activeRect": {
+            "x": 285,
+            "y": 504,
+            "w": 236,
+            "h": 177,
+            "r": 520,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 527,
+            "w": 218,
+            "h": 164,
+            "r": 274,
+            "b": 691
+          },
+          "frameRatio": 1.774,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "inactiveFrameBorder": "rgba(154, 163, 173, 0.22)",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outline": "none 3px",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "activeCardTransition": "0.22s, 0.26s",
+          "kbd": 0,
+          "navLinks": 5,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "15:17",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Freitag, 25. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Essen",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Wochenplan und Einkauf.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Einkauf offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Haus",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 218,
+            "h": 56
+          },
+          "cut": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollW": 1280,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "haus",
+          "cardCount": 5,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele"
+          ],
+          "activeSlug": "haus",
+          "activeCount": 1,
+          "focused": "haus",
+          "title": "Haus",
+          "status": "Räume, Müll und Aufgaben.",
+          "pill": "Müll ansteht",
+          "clock": "15:17",
+          "wordmark": "HAUSBOARD",
+          "date": "Freitag, 25. Dezember",
+          "bgSrc": "/art/keyart/start/haus.jpg",
+          "bgOpacity": "1",
+          "bgRects": [
+            {
+              "slug": "heute",
+              "opacity": "0"
+            },
+            {
+              "slug": "essen",
+              "opacity": "0"
+            },
+            {
+              "slug": "haus",
+              "opacity": "1"
+            },
+            {
+              "slug": "tv",
+              "opacity": "0"
+            },
+            {
+              "slug": "spiele",
+              "opacity": "0"
+            }
+          ],
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "activeWidth": 236,
+          "inactiveWidth": 218,
+          "activeRect": {
+            "x": 522,
+            "y": 504,
+            "w": 236,
+            "h": 177,
+            "r": 758,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 527,
+            "w": 218,
+            "h": 164,
+            "r": 274,
+            "b": 691
+          },
+          "frameRatio": 1.774,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "inactiveFrameBorder": "rgba(154, 163, 173, 0.22)",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outline": "none 3px",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "activeCardTransition": "0.22s, 0.26s",
+          "kbd": 0,
+          "navLinks": 5,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "15:17",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Freitag, 25. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Haus",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Räume, Müll und Aufgaben.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Müll ansteht",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 218,
+            "h": 56
+          },
+          "cut": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollW": 1280,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "tv",
+          "cardCount": 5,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele"
+          ],
+          "activeSlug": "tv",
+          "activeCount": 1,
+          "focused": "tv",
+          "title": "TV",
+          "status": "Fernsehen und Bild spiegeln.",
+          "pill": "Fernseher bereit",
+          "clock": "15:17",
+          "wordmark": "HAUSBOARD",
+          "date": "Freitag, 25. Dezember",
+          "bgSrc": "/art/keyart/start/tv.jpg",
+          "bgOpacity": "1",
+          "bgRects": [
+            {
+              "slug": "heute",
+              "opacity": "0"
+            },
+            {
+              "slug": "essen",
+              "opacity": "0"
+            },
+            {
+              "slug": "haus",
+              "opacity": "0"
+            },
+            {
+              "slug": "tv",
+              "opacity": "1"
+            },
+            {
+              "slug": "spiele",
+              "opacity": "0"
+            }
+          ],
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "activeWidth": 236,
+          "inactiveWidth": 218,
+          "activeRect": {
+            "x": 760,
+            "y": 504,
+            "w": 236,
+            "h": 177,
+            "r": 995,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 527,
+            "w": 218,
+            "h": 164,
+            "r": 274,
+            "b": 691
+          },
+          "frameRatio": 1.774,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "inactiveFrameBorder": "rgba(154, 163, 173, 0.22)",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outline": "none 3px",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "activeCardTransition": "0.22s, 0.26s",
+          "kbd": 0,
+          "navLinks": 5,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "15:17",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Freitag, 25. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "TV",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernsehen und Bild spiegeln.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernseher bereit",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Spiele",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 218,
+            "h": 56
+          },
+          "cut": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollW": 1280,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "spiele",
+          "cardCount": 5,
+          "slugs": [
+            "heute",
+            "essen",
+            "haus",
+            "tv",
+            "spiele"
+          ],
+          "titles": [
+            "Heute",
+            "Essen",
+            "Haus",
+            "TV",
+            "Spiele"
+          ],
+          "activeSlug": "spiele",
+          "activeCount": 1,
+          "focused": "spiele",
+          "title": "Spiele",
+          "status": "Eine Runde ist offen.",
+          "pill": "Runde offen",
+          "clock": "15:17",
+          "wordmark": "HAUSBOARD",
+          "date": "Freitag, 25. Dezember",
+          "bgSrc": "/art/keyart/start/spiele.jpg",
+          "bgOpacity": "1",
+          "bgRects": [
+            {
+              "slug": "heute",
+              "opacity": "0"
+            },
+            {
+              "slug": "essen",
+              "opacity": "0"
+            },
+            {
+              "slug": "haus",
+              "opacity": "0"
+            },
+            {
+              "slug": "tv",
+              "opacity": "0"
+            },
+            {
+              "slug": "spiele",
+              "opacity": "1"
+            }
+          ],
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "activeWidth": 236,
+          "inactiveWidth": 218,
+          "activeRect": {
+            "x": 997,
+            "y": 504,
+            "w": 236,
+            "h": 177,
+            "r": 1232,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 527,
+            "w": 218,
+            "h": 164,
+            "r": 274,
+            "b": 691
+          },
+          "frameRatio": 1.774,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "inactiveFrameBorder": "rgba(154, 163, 173, 0.22)",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outline": "none 3px",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "activeCardTransition": "0.22s, 0.26s",
+          "kbd": 0,
+          "navLinks": 5,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "15:17",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Freitag, 25. Dezember",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Spiele",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Eine Runde ist offen.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Runde offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Essen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Haus",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "TV",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spiele",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 218,
+            "h": 56
+          },
+          "cut": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollW": 1280,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "fuenfKarten": true,
+        "reihenfolge": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "datum": true,
+        "einFokus": true,
+        "hintergrundDeckt": true,
+        "hintergrundWechselt": true,
+        "titelStatusFeldWechseln": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "karten16zu9": true,
+        "messingrand2": true,
+        "messingname": true,
+        "bildHell": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "aktiveKarte": {
+          "x": 997,
+          "y": 504,
+          "w": 236,
+          "h": 177,
+          "r": 1232,
+          "b": 681
+        },
+        "inaktiveKarte": {
+          "x": 56,
+          "y": 527,
+          "w": 218,
+          "h": 164,
+          "r": 274,
+          "b": 691
+        },
+        "aktiveBreite": 236,
+        "inaktiveBreite": 218,
+        "skala": 1.083,
+        "frameVerhaeltnis": 1.774,
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "minZiel": {
+          "w": 218,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "src": "/art/keyart/start/spiele.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "opacities": [
+            {
+              "slug": "heute",
+              "opacity": "0"
+            },
+            {
+              "slug": "essen",
+              "opacity": "0"
+            },
+            {
+              "slug": "haus",
+              "opacity": "0"
+            },
+            {
+              "slug": "tv",
+              "opacity": "0"
+            },
+            {
+              "slug": "spiele",
+              "opacity": "1"
+            }
+          ]
+        },
+        "fokus": {
+          "outline": "none 3px",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "titelFarbe": "rgb(201, 162, 39)",
+          "aktivFilter": "saturate(0.95) brightness(1)",
+          "inaktivFilter": "saturate(0.3) brightness(0.46)"
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "15:17",
+          "datum": "Freitag, 25. Dezember"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "heute",
+            "aktiv": "heute",
+            "titel": "Heute",
+            "status": "Der Tag ist geordnet.",
+            "feld": "2 Aufgaben offen",
+            "bg": "/art/keyart/start/heute.jpg",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "essen",
+            "aktiv": "essen",
+            "titel": "Essen",
+            "status": "Wochenplan und Einkauf.",
+            "feld": "Einkauf offen",
+            "bg": "/art/keyart/start/essen.jpg",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "haus",
+            "aktiv": "haus",
+            "titel": "Haus",
+            "status": "Räume, Müll und Aufgaben.",
+            "feld": "Müll ansteht",
+            "bg": "/art/keyart/start/haus.jpg",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tv",
+            "aktiv": "tv",
+            "titel": "TV",
+            "status": "Fernsehen und Bild spiegeln.",
+            "feld": "Fernseher bereit",
+            "bg": "/art/keyart/start/tv.jpg",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "spiele",
+            "aktiv": "spiele",
+            "titel": "Spiele",
+            "status": "Eine Runde ist offen.",
+            "feld": "Runde offen",
+            "bg": "/art/keyart/start/spiele.jpg",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "heute",
+        "wrapLinks": "spiele",
+        "hoch": "tv",
+        "runter": "spiele",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s",
+        "bg": "1e-05s"
+      },
+      "enter": {
+        "karte": "spiele",
+        "ziel": "/tv/spiele",
+        "ist": "/tv/spiele",
+        "ok": true
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}
