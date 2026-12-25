@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import TvClock from "@/components/tv/TvClock";
 import "./tvpair.css";
 
 type GateState = "loading" | "code" | "offline" | "no-code" | "forbidden";
@@ -115,15 +116,27 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
 
   return (
     <main className="tvpair" data-pair-state={gate} aria-label="Mit dem Handy koppeln">
-      <p className="tvpair__brand" data-tv-pair-brand>
-        <span className="tvpair__mark" aria-hidden="true" />
-        HAUSBOARD
-      </p>
+      <header className="tvpair__head">
+        <p className="tvpair__brand" data-tv-pair-brand>
+          <span className="tvpair__mark" aria-hidden="true" />
+          HAUSBOARD
+        </p>
+        <TvClock className="tvpair__clock" />
+      </header>
 
-      <div className="tvpair__center">
-        {gate === "code" && code ? (
-          <>
-            <div className="tvpair__row">
+      <section className="tvpair__stage">
+        <div className="tvpair__hero">
+          <p className="tvpair__kicker">Fernbedienung</p>
+          <h1 className="tvpair__title">Koppeln</h1>
+          <span className="tvpair__rule" aria-hidden="true" />
+          <p className="tvpair__hint" data-tv-pair-hint>
+            Code am Handy eingeben
+          </p>
+        </div>
+
+        <div className="tvpair__panel">
+          {gate === "code" && code ? (
+            <>
               {qrText ? (
                 <img
                   className="tvpair__qr"
@@ -137,31 +150,28 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
               <p className="tvpair__code" data-tv-pair-code aria-label={`Kopplungscode ${code}`}>
                 {code}
               </p>
+            </>
+          ) : null}
+
+          {gate === "offline" ? (
+            <div className="tvpair__state" role="alert">
+              <p>Keine Verbindung.</p>
+              <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+                Erneut versuchen
+              </button>
             </div>
-            <p className="tvpair__hint" data-tv-pair-hint>
-              Code am Handy eingeben
-            </p>
-          </>
-        ) : null}
+          ) : null}
 
-        {gate === "offline" ? (
-          <div className="tvpair__state" role="alert">
-            <p>Keine Verbindung.</p>
-            <button type="button" onClick={() => setAttempt((n) => n + 1)}>
-              Erneut versuchen
-            </button>
-          </div>
-        ) : null}
-
-        {gate === "no-code" || gate === "forbidden" ? (
-          <div className="tvpair__state" role="alert">
-            <p>Kein Code verfügbar.</p>
-            <button type="button" onClick={() => setAttempt((n) => n + 1)}>
-              Erneut versuchen
-            </button>
-          </div>
-        ) : null}
-      </div>
+          {gate === "no-code" || gate === "forbidden" ? (
+            <div className="tvpair__state" role="alert">
+              <p>Kein Code verfügbar.</p>
+              <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+                Erneut versuchen
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </section>
     </main>
   );
 }

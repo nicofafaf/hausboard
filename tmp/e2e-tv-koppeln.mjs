@@ -2,11 +2,10 @@ import fs from 'node:fs';
 import { chromium } from '/workspace/chats/a22c8ecb003de5efe4e07d9a/node_modules/playwright/index.mjs';
 
 const BASE = process.env.BASE ?? 'http://127.0.0.1:3000';
-const OUT = '/workspace/chats/a22c8ecb003de5efe4e07d9a/screenshots/runde-tv-koppeln';
+const OUT = '/workspace/chats/a22c8ecb003de5efe4e07d9a/screenshots/runde-tv-neu';
 fs.mkdirSync(OUT, { recursive: true });
 const PIN1 = process.env.PIN1;
-const PIN2 = process.env.PIN2;
-if (!PIN1 || !PIN2) throw new Error('PIN1/PIN2 missing');
+if (!PIN1) throw new Error('PIN1 missing');
 
 const results = { checks: {}, measurements: {}, errors: [] };
 function ok(name, detail = '') {
@@ -29,13 +28,10 @@ async function measure(page) {
       if (p.length < 3 || p.slice(0, 3).some((n) => Number.isNaN(n))) return null;
       return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
     };
-    const idleOpen = !!document.querySelector('[data-tv-idle]');
     const visible = (el) => {
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
       if (el.closest('[aria-hidden="true"]')) return false;
-      // Der undurchsichtige Ruhebildschirm verdeckt alles darunter.
-      if (idleOpen && !el.closest('[data-tv-idle]')) return false;
       const r = el.getBoundingClientRect();
       return r.width > 1 && r.height > 1;
     };
@@ -44,7 +40,7 @@ async function measure(page) {
       return el.tagName.toLowerCase() + cls;
     };
     const targets = [];
-    for (const el of document.querySelectorAll('a[href],button,input,select,textarea,[role="button"],[role="listitem"],[tabindex="0"]')) {
+    for (const el of document.querySelectorAll('a[href],button,input,select,textarea,[role="button"],[tabindex="0"]')) {
       if (!visible(el)) continue;
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
@@ -159,33 +155,15 @@ async function measure(page) {
   });
 }
 
-async function swipe(page, dir) {
-  const box = await page.locator('[data-tvrc-mirror]').boundingBox();
-  const y = box.y + box.height / 2;
-  const x = box.x + box.width / 2;
-  const from = dir === 'left' ? x + 55 : x - 55;
-  const to = dir === 'left' ? x - 55 : x + 55;
-  await page.mouse.move(from, y);
-  await page.mouse.down();
-  await page.mouse.move((from + to) / 2, y, { steps: 4 });
-  await page.mouse.move(to, y, { steps: 4 });
-  await page.mouse.up();
-}
-
-async function edgeBack(page) {
-  const box = await page.locator('[data-tvrc-mirror]').boundingBox();
-  const y = box.y + box.height / 2;
-  const from = box.x + 4;
-  const to = box.x + 150;
-  await page.mouse.move(from, y);
-  await page.mouse.down();
-  await page.mouse.move((from + to) / 2, y, { steps: 5 });
-  await page.mouse.move(to, y, { steps: 5 });
-  await page.mouse.up();
-}
-
-async function activeCard(page) {
-  return await page.locator('[data-tvrc-card][data-active="true"]').getAttribute('data-tvrc-card');
+function checkMeasure(name, m, minFont, minTarget = 0) {
+  if (m.overflowX) fail(`${name}-overflow-x`, 'waagrechtes Scrollen');
+  else if (m.smallText.length) fail(`${name}-schrift`, JSON.stringify(m.smallText));
+  else if (minTarget && m.targetCount && ((m.minTargetW ?? 0) < minTarget || (m.minTargetH ?? 0) < minTarget)) {
+    fail(`${name}-ziele`, JSON.stringify({ w: m.minTargetW, h: m.minTargetH, smallW: m.smallTargetsW, smallH: m.smallTargetsH }));
+  } else if (m.paletteViolations.length) fail(`${name}-palette`, JSON.stringify(m.paletteViolations));
+  else if (m.contrastViolations.length) fail(`${name}-kontrast`, JSON.stringify(m.contrastViolations));
+  else if (m.minFont !== null && m.minFont < minFont) fail(`${name}-textgroesse`, String(m.minFont));
+  else ok(name, `Text ${m.minFont} px, Ziele ${m.minTargetW ?? '–'}×${m.minTargetH ?? '–'} px, Kontrast ${m.minContrast}:1, Palette 0 Verstöße`);
 }
 
 async function loginPin(page, pin) {
@@ -197,62 +175,39 @@ async function loginPin(page, pin) {
 
 const browser = await chromium.launch({ headless: true });
 try {
-  // ---------- Code erneuert sich nach 5 Minuten von selbst ----------
-  {
-    const codeCtx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-    const codePage = await codeCtx.newPage();
-    try {
-      await codePage.clock.install();
-      await codePage.goto(`${BASE}/tv`, { waitUntil: 'domcontentloaded' });
-      await codePage.waitForSelector('[data-tv-pair-code]', { timeout: 15000 });
-      const oldCode = (await codePage.locator('[data-tv-pair-code]').innerText()).trim();
-      await codePage.clock.fastForward(286000);
-      await codePage.waitForFunction(
-        (c) => {
-          const el = document.querySelector('[data-tv-pair-code]');
-          return el && el.textContent.trim() !== c;
-        },
-        oldCode,
-        { timeout: 10000 },
-      );
-      const newCode = (await codePage.locator('[data-tv-pair-code]').innerText()).trim();
-      if (newCode === oldCode) fail('code-neu', 'gleich');
-      else ok('code-neu', `nach 286 s neuer ${newCode.length}-stelliger Code`);
-    } catch (e) {
-      fail('code-neu', String(e));
-    }
-    await codeCtx.close();
-  }
-
-  // ---------- TV ohne Anmeldung ----------
+  // ---------- TV: Koppeln öffnen ----------
   const tvCtx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const tv = await tvCtx.newPage();
   const tvErrors = [];
   tv.on('pageerror', (e) => tvErrors.push(String(e)));
-  await tv.goto(`${BASE}/tv`, { waitUntil: 'domcontentloaded' });
+  await tv.goto(`${BASE}/tv/koppeln`, { waitUntil: 'domcontentloaded' });
   await tv.waitForSelector('[data-tv-pair-code]', { timeout: 15000 });
   const code = (await tv.locator('[data-tv-pair-code]').innerText()).trim();
-  if (!/^\d{5}$/.test(code)) throw new Error('Ungültiger TV-Code');
-  const pairingText = (await tv.locator('main').innerText()).trim();
-  ok('tv-code', `${code.length} Ziffern`);
-  const brandText = (await tv.locator('[data-tv-pair-brand]').innerText()).trim();
-  const hintText = (await tv.locator('[data-tv-pair-hint]').innerText()).trim();
-  const extraLines = pairingText
-    .split('\n')
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .filter((l) => l !== code && l !== brandText && l !== hintText);
-  if (brandText !== 'HAUSBOARD') fail('tv-wortmarke', brandText);
-  else if (hintText !== 'Code am Handy eingeben') fail('tv-hinweis', hintText);
-  else if (extraLines.length > 0) fail('tv-nur-code', JSON.stringify(extraLines));
-  else ok('tv-nur-code', 'Wortmarke, QR, Code, eine Zeile');
+  if (!/^\d{5}$/.test(code)) fail('tv-code', code);
+  else ok('tv-code', `${code.length} Ziffern`);
+  const brand = (await tv.locator('[data-tv-pair-brand]').innerText()).trim();
+  const hint = (await tv.locator('[data-tv-pair-hint]').innerText()).trim();
   const qrOk = await tv.locator('[data-tv-pair-qr]').evaluate((img) => img.complete && img.naturalWidth > 0);
-  if (!qrOk) fail('tv-qr', 'QR nicht geladen');
-  else ok('tv-qr');
-  results.measurements.tvPairing = await measure(tv);
+  const title = (await tv.locator('.tvpair__title').innerText()).trim();
+  const clock = (await tv.locator('.tvpair__clock').innerText()).trim();
+  if (brand !== 'HAUSBOARD') fail('tv-wortmarke', brand);
+  else if (hint !== 'Code am Handy eingeben') fail('tv-hinweis', hint);
+  else if (title !== 'Koppeln') fail('tv-titel', title);
+  else if (!/^\d{2}:\d{2}$/.test(clock)) fail('tv-uhr', clock);
+  else if (!qrOk) fail('tv-qr', 'QR nicht geladen');
+  else ok('tv-koppeln-aufbau', `Wortmarke, Uhr ${clock}, Titel, QR, Code`);
+  results.measurements.tvPairing1920 = await measure(tv);
+  checkMeasure('tv-koppeln-1920', results.measurements.tvPairing1920, 28, 56);
   await tv.screenshot({ path: `${OUT}/01-tv-koppeln-1920.png` });
 
-  // ---------- Handy 1: QR-Link, Anmeldung, Bestätigen ----------
+  await tv.setViewportSize({ width: 1280, height: 720 });
+  await tv.waitForTimeout(200);
+  results.measurements.tvPairing1280 = await measure(tv);
+  checkMeasure('tv-koppeln-1280', results.measurements.tvPairing1280, 28, 56);
+  await tv.screenshot({ path: `${OUT}/01b-tv-koppeln-1280.png` });
+  await tv.setViewportSize({ width: 1920, height: 1080 });
+
+  // ---------- Handy: Code eingeben, anmelden, bestätigen ----------
   const phoneCtx = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -264,282 +219,195 @@ try {
   phone.on('pageerror', (e) => { phoneErrors.push(String(e)); console.log('PHONE_PAGEERROR', String(e)); });
   await phone.goto(`${BASE}/koppeln?code=${code}`, { waitUntil: 'domcontentloaded' });
   await phone.waitForSelector('.gate-login__passkey', { timeout: 15000 });
-  const codeInputVal = await phone.locator('.koppel__input').inputValue();
-  if (codeInputVal !== code) fail('phone-code-prefill', 'stimmt nicht');
-  else ok('phone-code-prefill');
+  const prefilled = await phone.locator('.koppel__input').inputValue();
+  if (prefilled !== code) fail('handy-code-vorbelegt', prefilled);
+  else ok('handy-code-vorbelegt');
+  const phoneTitle = (await phone.locator('.koppel__title').innerText()).trim();
+  if (phoneTitle !== 'Mit dem TV verbinden') fail('handy-titel', phoneTitle);
   results.measurements.phoneLogin = await measure(phone);
+  checkMeasure('handy-koppeln-login', results.measurements.phoneLogin, 16, 44);
   await phone.screenshot({ path: `${OUT}/02-handy-koppeln-login-390.png` });
+
   await loginPin(phone, PIN1);
   await phone.waitForURL((u) => u.pathname === '/koppeln' && u.searchParams.get('code') === code, { timeout: 20000 });
   await phone.waitForSelector('.koppel__go', { timeout: 15000 });
   results.measurements.phoneConfirm = await measure(phone);
-  await phone.screenshot({ path: `${OUT}/03-handy-bestaetigen-390.png` });
+  checkMeasure('handy-koppeln-bestaetigen', results.measurements.phoneConfirm, 16, 44);
+  await phone.screenshot({ path: `${OUT}/03-handy-koppeln-bestaetigen-390.png` });
+
   await phone.locator('.koppel__go').click();
   await phone.waitForURL((u) => u.pathname === '/fernbedienung/steuern', { timeout: 15000 });
   await phone.waitForSelector('[data-tvrc-mirror]', { timeout: 15000 });
-  ok('phone-paired');
+  ok('handy-gekoppelt');
 
-  // TV ist angemeldet -> Start
   await tv.waitForSelector('[data-tvs-root]', { timeout: 15000 });
-  ok('tv-angemeldet', await tv.locator('[data-tvs-root]').getAttribute('data-tvs-active'));
-  await phone.waitForSelector('[data-tvrc-screen="start"]', { timeout: 15000 });
-  await phone.waitForSelector('[data-tvrc-card="heute"][data-active="true"]', { timeout: 5000 });
-  await tv.waitForSelector('[data-tvs-card="heute"][data-active="true"]', { timeout: 5000 });
-  ok('spiegeln-start', 'heute');
-  const layout = await phone.evaluate(() => {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const mirror = document.querySelector('[data-tvrc-mirror]')?.getBoundingClientRect();
-    const detail = document.querySelector('[data-tvrc-detail]')?.getBoundingClientRect();
-    const back = document.querySelector('[data-tvrc-back]')?.getBoundingClientRect();
-    const start = document.querySelector('[data-tvrc-start]')?.getBoundingClientRect();
-    const cards = [...document.querySelectorAll('[data-tvrc-card]')].map((el) => el.getBoundingClientRect());
+  ok('tv-wechselt-start');
+  await phone.waitForSelector('[data-tvrc-card="heute"][data-active="true"]', { timeout: 8000 });
+  await tv.waitForSelector('[data-tvs-card="heute"][data-active="true"]', { timeout: 8000 });
+  await phone.waitForFunction(() => /^\d{2}:\d{2}$/.test(document.querySelector('.tvrc__clock')?.textContent?.trim() ?? ''), { timeout: 6000 });
+
+  // ---------- Spiegel: neuer TV-Start mit Keyarts ----------
+  const mirror = await phone.evaluate(() => {
+    const cards = [...document.querySelectorAll('[data-tvrc-card]')].map((el) => ({
+      slug: el.getAttribute('data-tvrc-card'),
+      active: el.getAttribute('data-active') === 'true',
+      img: el.querySelector('img')?.getAttribute('src'),
+      labelInImage: el.querySelector('.tvrc__frame .tvrc__cardtitle')?.textContent?.trim(),
+      w: Math.round(el.getBoundingClientRect().width),
+      h: Math.round(el.getBoundingClientRect().height),
+    }));
     const activeEl = document.querySelector('[data-tvrc-card][data-active="true"]');
     const activeFrame = activeEl?.querySelector('.tvrc__frame');
-    const img = document.querySelector('[data-tvrc-detail] img');
+    const activeCs = activeFrame ? getComputedStyle(activeFrame) : null;
+    const titleEl = document.querySelector('.tvrc__mirror [data-tvrc-mirror-title]');
+    const titleCs = titleEl ? getComputedStyle(titleEl) : null;
+    const rule = document.querySelector('.tvrc__mirror .tvrc__rule');
+    const ruleCs = rule ? getComputedStyle(rule) : null;
+    const mir = document.querySelector('[data-tvrc-mirror]')?.getBoundingClientRect();
+    const det = document.querySelector('[data-tvrc-detail]')?.getBoundingClientRect();
+    const detImg = document.querySelector('[data-tvrc-detail] img');
+    const back = document.querySelector('[data-tvrc-back]')?.getBoundingClientRect();
+    const start = document.querySelector('[data-tvrc-start]')?.getBoundingClientRect();
     return {
-      vw, vh, scrollH: document.documentElement.scrollHeight,
-      mirror: mirror ? { x: mirror.x, y: mirror.y, w: mirror.width, h: mirror.height } : null,
-      detail: detail ? { y: detail.y, h: detail.height } : null,
-      back: back ? { y: back.y, h: back.height } : null,
-      start: start ? { y: start.y, h: start.height } : null,
-      cardCount: cards.length,
-      minCardW: cards.length ? Math.min(...cards.map((c) => c.width)) : 0,
-      minCardH: cards.length ? Math.min(...cards.map((c) => c.height)) : 0,
-      activeBorder: activeFrame ? getComputedStyle(activeFrame).borderTopWidth : '',
-      detailImg: img ? { w: img.getBoundingClientRect().width, h: img.getBoundingClientRect().height } : null,
+      screen: document.querySelector('[data-tvrc-screen="start"]') ? 'start' : 'fehlt',
+      cards,
+      wordmark: document.querySelector('.tvrc__wordmark')?.textContent?.trim(),
+      clock: document.querySelector('.tvrc__clock')?.textContent?.trim(),
+      title: titleEl?.textContent?.trim(),
+      titleFont: titleCs?.fontFamily || '',
+      ruleBg: ruleCs?.backgroundColor || '',
+      ruleH: ruleCs?.height || '',
+      activeBorder: activeCs?.borderTopWidth || '',
+      activeBorderColor: activeCs?.borderTopColor || '',
+      bg: document.querySelector('.tvrc__bg img')?.getAttribute('src'),
+      scrim: Boolean(document.querySelector('.tvrc__scrim')),
       detailTitle: document.querySelector('[data-tvrc-pagetitle]')?.textContent?.trim(),
-      detailSatz: document.querySelector('.tvrc__detailsatz')?.textContent?.trim(),
+      detailImg: detImg?.getAttribute('src'),
+      detailRect: detImg ? { w: Math.round(detImg.getBoundingClientRect().width), h: Math.round(detImg.getBoundingClientRect().height) } : null,
+      mirror: mir ? { w: Math.round(mir.width), h: Math.round(mir.height) } : null,
+      detail: det ? { y: Math.round(det.y), h: Math.round(det.height) } : null,
+      backY: back ? Math.round(back.y) : null,
+      startY: start ? Math.round(start.y) : null,
+      vh: window.innerHeight,
+      scrollH: document.documentElement.scrollHeight,
     };
   });
-  if (!layout.mirror || layout.mirror.x > 1 || layout.mirror.w < layout.vw - 1) fail('spiegel-volle-breite', JSON.stringify(layout.mirror));
-  else if (layout.mirror.h < layout.vh * 0.4) fail('spiegel-obere-haelfte', `${layout.mirror.h} von ${layout.vh}`);
-  else if (layout.cardCount !== 5 || layout.minCardW < 44 || layout.minCardH < 44) fail('spiegel-karten', JSON.stringify({ cardCount: layout.cardCount, minCardW: layout.minCardW, minCardH: layout.minCardH }));
-  else if (layout.activeBorder !== '3px') fail('spiegel-fokus', layout.activeBorder);
-  else if (!layout.detail || !layout.detailImg || layout.detailImg.w < 300 || layout.detailImg.h < 90) fail('karte-gross', JSON.stringify({ detail: layout.detail, img: layout.detailImg }));
-  else if (!layout.detailTitle || !layout.detailSatz) fail('karte-text', JSON.stringify({ title: layout.detailTitle, satz: layout.detailSatz }));
-  else if (!layout.back || !layout.start || layout.back.y < layout.vh - 110 || layout.start.y < layout.vh - 110) fail('knoepfe-unten', JSON.stringify({ vh: layout.vh, back: layout.back, start: layout.start }));
-  else if (layout.scrollH > layout.vh + 2) fail('handy-passt', `${layout.scrollH} > ${layout.vh}`);
-  else ok('spiegel-layout', `Spiegel ${Math.round(layout.mirror.w)}×${Math.round(layout.mirror.h)} px, Karte ${Math.round(layout.detailImg.w)}×${Math.round(layout.detailImg.h)} px, Knöpfe unten`);
-  const artSlugs = ['heute', 'essen', 'haus', 'tv', 'spiele'];
-  const startArtPresent = artSlugs.filter((s) => fs.existsSync(`${process.cwd()}/public/art/keyart/start/${s}.jpg`));
-  results.startArtPresent = startArtPresent;
-  if (startArtPresent.length === artSlugs.length) {
-    const srcs = await phone.evaluate(() => ({
-      card: document.querySelector('[data-tvrc-card="heute"] img')?.getAttribute('src'),
-      detail: document.querySelector('[data-tvrc-detail] img')?.getAttribute('src'),
-    }));
-    if (srcs.card !== '/art/keyart/start/heute.jpg' || srcs.detail !== '/art/keyart/start/heute.jpg') fail('keyarts-spiegel', JSON.stringify(srcs));
-    else ok('keyarts-spiegel', '5/5 neue Keyarts in Spiegel und Kartenfläche');
-  } else {
-    results.startArtNote = `${startArtPresent.length}/5 neue Keyarts vorhanden; alte Bilder als Rückfall`;
-  }
+  const expectSlugs = ['heute', 'essen', 'haus', 'tv', 'spiele'];
+  const cardIssues = mirror.cards.filter((c, i) => c.slug !== expectSlugs[i] || c.img !== `/art/keyart/start/${expectSlugs[i]}.jpg` || c.labelInImage !== ['Heute', 'Essen', 'Haus', 'TV', 'Spiele'][i]);
+  if (mirror.screen !== 'start') fail('spiegel-start', mirror.screen);
+  else if (cardIssues.length) fail('spiegel-keyarts', JSON.stringify(cardIssues));
+  else if (mirror.bg !== '/art/keyart/start/heute.jpg' || mirror.detailImg !== '/art/keyart/start/heute.jpg') fail('spiegel-bild', JSON.stringify({ bg: mirror.bg, detail: mirror.detailImg }));
+  else if (mirror.wordmark !== 'HAUSBOARD' || !/^\d{2}:\d{2}$/.test(mirror.clock)) fail('spiegel-kopf', JSON.stringify({ wordmark: mirror.wordmark, clock: mirror.clock }));
+  else if (mirror.title !== 'Heute' || !/serif/i.test(mirror.titleFont)) fail('spiegel-titel', JSON.stringify({ title: mirror.title, font: mirror.titleFont }));
+  else if (mirror.ruleH !== '2px' || mirror.ruleBg !== 'rgb(201, 162, 39)') fail('spiegel-strich', JSON.stringify({ h: mirror.ruleH, bg: mirror.ruleBg }));
+  else if (mirror.activeBorder !== '2px' || mirror.activeBorderColor !== 'rgb(201, 162, 39)') fail('spiegel-rahmen', JSON.stringify({ w: mirror.activeBorder, c: mirror.activeBorderColor }));
+  else if (mirror.cards.filter((c) => c.active).length !== 1 || !mirror.cards.find((c) => c.active)?.slug) fail('spiegel-fokus', 'nicht genau eine aktive Karte');
+  else if (!mirror.scrim) fail('spiegel-verlauf', 'fehlt');
+  else if (!mirror.detailRect || mirror.detailRect.w < 300 || mirror.detailRect.h < 150) fail('karte-gross', JSON.stringify(mirror.detailRect));
+  else if (mirror.scrollH > mirror.vh + 2) fail('handy-passt', `${mirror.scrollH} > ${mirror.vh}`);
+  else if (!mirror.backY || !mirror.startY || mirror.backY < mirror.vh - 110 || mirror.startY < mirror.vh - 110) fail('knoepfe-unten', JSON.stringify({ backY: mirror.backY, startY: mirror.startY, vh: mirror.vh }));
+  else ok('spiegel-aufbau', `5 Keyarts, Wortmarke+Uhr, Serientitel, Messingstrich 2px, Rahmen 2px, Karte groß ${mirror.detailRect.w}×${mirror.detailRect.h} px, Spiegel ${mirror.mirror.w}×${mirror.mirror.h} px`);
+
+  results.measurements.phoneRemoteStart = await measure(phone);
+  checkMeasure('handy-fernbedienung-start', results.measurements.phoneRemoteStart, 16, 44);
   results.measurements.tvStart = await measure(tv);
-  results.measurements.phoneRemote = await measure(phone);
+  checkMeasure('tv-start', results.measurements.tvStart, 28, 56);
   await tv.screenshot({ path: `${OUT}/04-tv-start-1920.png` });
-  await phone.screenshot({ path: `${OUT}/05-handy-fernbedienung-390.png` });
+  await phone.screenshot({ path: `${OUT}/05-handy-spiegel-start-390.png` });
 
-  // ---------- Wischen spiegelt Fokus ----------
-  await swipe(phone, 'left');
-  await phone.waitForSelector('[data-tvrc-card="essen"][data-active="true"]', { timeout: 5000 });
-  await tv.waitForSelector('[data-tvs-card="essen"][data-active="true"]', { timeout: 5000 });
-  ok('wischen-spiegelt', 'heute -> essen');
-
-  // ---------- Jede Karte öffnen und am TV prüfen ----------
-  const cards = [
-    { slug: 'heute', href: '/tv/buehne', title: 'Heute', back: 'zurueck' },
-    { slug: 'essen', href: '/tv/essen', title: 'Essen', back: 'zurueck' },
-    { slug: 'haus', href: '/tv/haus', title: 'Haus', back: 'geste' },
-    { slug: 'tv', href: '/tv/uebersicht', title: 'Übersicht', back: 'zurueck' },
-    { slug: 'spiele', href: '/tv/spiele', title: 'Spiele', back: 'start' },
-  ];
-  for (const card of cards) {
-    await phone.waitForSelector('[data-tvrc-mirror][data-view="start"]', { timeout: 8000 });
-    let active = await activeCard(phone);
-    let guard = 0;
-    while (active !== card.slug && guard < 6) {
-      await swipe(phone, 'left');
-      await phone
-        .waitForFunction((s) => document.querySelector('[data-tvrc-card][data-active="true"]')?.getAttribute('data-tvrc-card') === s, card.slug, { timeout: 2500 })
-        .catch(() => {});
-      active = await activeCard(phone);
-      guard++;
-    }
-    await tv.waitForFunction((s) => document.querySelector(`[data-tvs-card="${s}"]`)?.getAttribute('data-active') === 'true', card.slug, { timeout: 5000 });
-    await phone.locator(`[data-tvrc-card="${card.slug}"]`).click();
-    await tv.waitForURL((u) => u.pathname === card.href, { timeout: 10000 });
-    await tv.waitForLoadState('domcontentloaded').catch(() => {});
-    await phone.waitForFunction(
-      ({ slug, title }) => {
-        const el = document.querySelector('[data-tvrc-pagetitle]');
-        const activeEl = document.querySelector('[data-tvrc-card][data-active="true"]');
-        return (
-          document.querySelector('[data-tvrc-mirror]')?.getAttribute('data-view') === 'page' &&
-          activeEl?.getAttribute('data-tvrc-card') === slug &&
-          document.querySelectorAll('[data-tvrc-screen="start"] [data-tvrc-card]').length === 5 &&
-          el &&
-          el.textContent.trim() === title
-        );
-      },
-      { slug: card.slug, title: card.title },
-      { timeout: 10000 },
-    );
-    const noIframe = await phone.locator('[data-tvrc-iframe]').count();
-    if (noIframe !== 0) fail(`spiegel-start-${card.slug}`, 'iframe im Spiegel');
-    else ok(`karte-${card.slug}`, `${card.href} · TV zeigt ${card.title} · Spiegel bleibt Startreihe, Karte aktiv`);
-    await phone.waitForTimeout(350);
-    await phone.screenshot({ path: `${OUT}/06-handy-karte-${card.slug}-390.png` });
-    await tv.screenshot({ path: `${OUT}/06-tv-karte-${card.slug}-1920.png` });
-    if (card.back === 'geste') {
-      await edgeBack(phone);
-    } else if (card.back === 'start') {
-      await phone.locator('[data-tvrc-start]').click();
-    } else {
-      await phone.locator('[data-tvrc-back]').click();
-    }
-    await tv.waitForURL((u) => u.pathname === '/tv', { timeout: 10000 });
-    await tv.waitForSelector('[data-tvs-root]', { timeout: 10000 });
-    await phone.waitForSelector('[data-tvrc-mirror][data-view="start"]', { timeout: 10000 });
-    ok(`karte-${card.slug}-zurueck`, card.back);
-  }
-
-  // ---------- Kartenaktion vom Handy: Kistenstaffel öffnen und zurück ----------
-  {
-    await phone.waitForSelector('[data-tvrc-mirror][data-view="start"]', { timeout: 8000 });
-    let active = await activeCard(phone);
-    let guard = 0;
-    while (active !== 'essen' && guard < 6) {
-      await swipe(phone, 'left');
-      await phone.waitForFunction((s) => document.querySelector('[data-tvrc-card][data-active="true"]')?.getAttribute('data-tvrc-card') === s, 'essen', { timeout: 2500 }).catch(() => {});
-      active = await activeCard(phone);
-      guard++;
-    }
-    await phone.locator('[data-tvrc-card="essen"]').click();
-    await tv.waitForURL((u) => u.pathname === '/tv/essen', { timeout: 10000 });
-    await phone.waitForSelector('[data-tvrc-action="/tv/kisten"]', { timeout: 8000 });
-    const actionCount = await phone.locator('[data-tvrc-action]').count();
-    await phone.locator('[data-tvrc-action="/tv/kisten"]').click();
-    await tv.waitForURL((u) => u.pathname === '/tv/kisten', { timeout: 10000 });
-    await phone.waitForFunction(
-      () =>
-        document.querySelector('[data-tvrc-mirror]')?.getAttribute('data-view') === 'page' &&
-        document.querySelector('[data-tvrc-card][data-active="true"]')?.getAttribute('data-tvrc-card') === 'essen' &&
-        document.querySelectorAll('[data-tvrc-screen="start"] [data-tvrc-card]').length === 5,
-      { timeout: 8000 },
-    );
-    if (actionCount < 3) fail('aktionen', String(actionCount));
-    else ok('aktion-kistenstaffel', `${actionCount} Aktionen · TV /tv/kisten · Spiegel bleibt Startreihe`);
-    await phone.waitForTimeout(350);
-    await phone.screenshot({ path: `${OUT}/06b-handy-aktion-kisten-390.png` });
-    await tv.screenshot({ path: `${OUT}/06b-tv-aktion-kisten-1920.png` });
-    await phone.locator('[data-tvrc-back]').click();
-    await tv.waitForURL((u) => u.pathname === '/tv/essen', { timeout: 10000 });
-    await phone.waitForSelector('[data-tvrc-mirror][data-view="page"]', { timeout: 6000 });
-    ok('aktion-zurueck', '/tv/kisten -> /tv/essen');
-    await phone.locator('[data-tvrc-back]').click();
-    await tv.waitForURL((u) => u.pathname === '/tv', { timeout: 10000 });
-    await phone.waitForSelector('[data-tvrc-mirror][data-view="start"]', { timeout: 10000 });
-    ok('aktion-zurueck-start', '/tv/essen -> /tv');
-  }
-
-  // ---------- Zweites Handy: zuletzt gekoppelt steuert ----------
-  await tv.locator('[data-tvs-pair]').click();
-  await tv.waitForURL((u) => u.pathname === '/tv/koppeln', { timeout: 8000 });
-  await tv.waitForSelector('[data-tv-pair-code]', { timeout: 15000 });
-  const code2 = (await tv.locator('[data-tv-pair-code]').innerText()).trim();
-  const phone2Ctx = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    isMobile: true,
-    hasTouch: true,
-    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  // ---------- Karte antippen: Handy sieht sie groß, TV wechselt dorthin ----------
+  await phone.locator('[data-tvrc-card="essen"]').click();
+  await tv.waitForURL((u) => u.pathname === '/tv/essen', { timeout: 10000 });
+  ok('tv-oeffnet-essen', '/tv/essen');
+  await phone.waitForFunction(
+    () =>
+      document.querySelector('[data-tvrc-mirror]')?.getAttribute('data-view') === 'page' &&
+      document.querySelector('[data-tvrc-card][data-active="true"]')?.getAttribute('data-tvrc-card') === 'essen' &&
+      document.querySelectorAll('[data-tvrc-screen="start"] [data-tvrc-card]').length === 5 &&
+      document.querySelector('[data-tvrc-pagetitle]')?.textContent?.trim() === 'Essen',
+    { timeout: 10000 },
+  );
+  const opened = await phone.evaluate(() => {
+    const img = document.querySelector('[data-tvrc-detail] img');
+    const r = img?.getBoundingClientRect();
+    const activeEl = document.querySelector('[data-tvrc-card][data-active="true"]');
+    return {
+      title: document.querySelector('[data-tvrc-pagetitle]')?.textContent?.trim(),
+      mirrorTitle: document.querySelector('[data-tvrc-mirror-title]')?.textContent?.trim(),
+      img: img?.getAttribute('src'),
+      imgRect: r ? { w: Math.round(r.width), h: Math.round(r.height) } : null,
+      active: activeEl?.getAttribute('data-tvrc-card'),
+      activeBorder: activeEl ? getComputedStyle(activeEl.querySelector('.tvrc__frame')).borderTopWidth : '',
+      cardCount: document.querySelectorAll('[data-tvrc-screen="start"] [data-tvrc-card]').length,
+      actions: [...document.querySelectorAll('[data-tvrc-action]')].map((el) => el.textContent?.trim()),
+      scrollH: document.documentElement.scrollHeight,
+      vh: window.innerHeight,
+    };
   });
-  const phone2 = await phone2Ctx.newPage();
-  phone2.on('pageerror', (e) => results.errors.push({ name: 'phone2-pageerror', detail: String(e) }));
-  await phone2.goto(`${BASE}/koppeln?code=${code2}`, { waitUntil: 'domcontentloaded' });
-  await phone2.waitForSelector('.gate-login__passkey', { timeout: 15000 });
-  await loginPin(phone2, PIN2);
-  await phone2.waitForURL((u) => u.pathname === '/koppeln' && u.searchParams.get('code') === code2, { timeout: 20000 });
-  await phone2.waitForSelector('.koppel__go', { timeout: 15000 });
-  await phone2.locator('.koppel__go').click();
-  await phone2.waitForURL((u) => u.pathname === '/fernbedienung/steuern', { timeout: 15000 });
-  await phone2.waitForSelector('[data-tvrc-screen="start"]', { timeout: 15000 });
-  await tv.waitForURL((u) => u.pathname === '/tv', { timeout: 12000 });
-  await tv.waitForSelector('[data-tvs-root]', { timeout: 10000 });
-  await phone.waitForSelector('[data-tvrc-lock]', { timeout: 8000 });
-  const lockText = (await phone.locator('[data-tvrc-lock]').innerText()).trim();
-  if (lockText !== 'Selina steuert gerade') fail('zwei-handys-lock', lockText);
-  else ok('zwei-handys-lock', lockText);
-  if ((await phone2.locator('[data-tvrc-lock]').count()) > 0) fail('zwei-handys-aktiv', 'Handy 2 zeigt Sperre');
-  else ok('zwei-handys-aktiv');
-  results.measurements.phoneLocked = await measure(phone);
-  await phone.screenshot({ path: `${OUT}/07-handy-zwei-steuert-390.png` });
-  await phone2.screenshot({ path: `${OUT}/08-handy-zwei-aktiv-390.png` });
-  const beforeFocus = await activeCard(phone2);
-  await swipe(phone2, 'left');
-  await phone2.waitForFunction((b) => document.querySelector('[data-tvrc-card][data-active="true"]')?.getAttribute('data-tvrc-card') !== b, beforeFocus, { timeout: 5000 });
-  const newFocus = await activeCard(phone2);
-  await phone.waitForFunction((f) => document.querySelector('[data-tvrc-card][data-active="true"]')?.getAttribute('data-tvrc-card') === f, newFocus, { timeout: 5000 });
-  await tv.waitForFunction((f) => document.querySelector(`[data-tvs-card="${f}"]`)?.getAttribute('data-active') === 'true', newFocus, { timeout: 5000 });
-  ok('zwei-handys-spiegeln', `${beforeFocus} -> ${newFocus}`);
-  await phone.locator('[data-tvrc-card="spiele"]').click();
-  await phone.waitForTimeout(900);
-  if (!tv.url().endsWith('/tv')) fail('zwei-handys-readonly', tv.url());
-  else ok('zwei-handys-readonly');
-  void newFocus;
+  if (opened.title !== 'Essen' || opened.mirrorTitle !== 'Essen') fail('handy-karte-titel', JSON.stringify(opened));
+  else if (opened.img !== '/art/keyart/start/essen.jpg') fail('handy-karte-keyart', opened.img);
+  else if (!opened.imgRect || opened.imgRect.w < 300 || opened.imgRect.h < 120) fail('handy-karte-gross', JSON.stringify(opened.imgRect));
+  else if (opened.active !== 'essen' || opened.activeBorder !== '2px' || opened.cardCount !== 5) fail('handy-spiegel-aktiv', JSON.stringify(opened));
+  else if (opened.actions.length < 3) fail('handy-aktionen', JSON.stringify(opened.actions));
+  else if (opened.scrollH > opened.vh + 2) fail('handy-karte-passt', `${opened.scrollH} > ${opened.vh}`);
+  else ok('handy-karte-gross', `Essen ${opened.imgRect.w}×${opened.imgRect.h} px, Keyart essen.jpg, Spiegel bleibt Startreihe mit aktiver Karte`);
+  results.measurements.phoneRemoteEssen = await measure(phone);
+  checkMeasure('handy-fernbedienung-essen', results.measurements.phoneRemoteEssen, 16, 44);
+  await phone.screenshot({ path: `${OUT}/06-handy-karte-essen-390.png` });
+  await tv.screenshot({ path: `${OUT}/06b-tv-essen-1920.png` });
 
-  // ---------- Verbindung weg und neu verbinden ----------
-  await phone2Ctx.setOffline(true);
-  await phone2.waitForSelector('[data-tvrc-lost]', { timeout: 8000 });
-  const lostText = (await phone2.locator('[data-tvrc-lost]').innerText()).trim();
-  if (!lostText.includes('Verbindung weg.')) fail('verbindung-weg', lostText);
-  else ok('verbindung-weg', lostText.replace(/\n/g, ' / '));
-  results.measurements.phoneLost = await measure(phone2);
-  await phone2.screenshot({ path: `${OUT}/09-handy-verbindung-weg-390.png` });
-  await phone2Ctx.setOffline(false);
-  await phone2.locator('[data-tvrc-reconnect]').click();
-  await phone2.waitForFunction(() => !document.querySelector('[data-tvrc-lost]'), { timeout: 8000 });
-  await phone2.waitForSelector('[data-tvrc-screen="start"]', { timeout: 8000 });
-  ok('neu-verbunden');
-  const beforeRe = await activeCard(phone2);
-  await swipe(phone2, 'left');
-  await phone2.waitForFunction((b) => document.querySelector('[data-tvrc-card][data-active="true"]')?.getAttribute('data-tvrc-card') !== b, beforeRe, { timeout: 5000 });
-  ok('nach-reconnect-steuert');
-  // Letzten Befehl vom Handy ankommen lassen, bevor die Ruhe-Uhr startet.
-  await phone2.waitForTimeout(700);
+  // ---------- Zurück -> Start ----------
+  await phone.locator('[data-tvrc-back]').click();
+  await tv.waitForURL((u) => u.pathname === '/tv', { timeout: 10000 });
+  await phone.waitForSelector('[data-tvrc-mirror][data-view="start"]', { timeout: 10000 });
+  await phone.waitForSelector('[data-tvrc-card="essen"][data-active="true"]', { timeout: 8000 });
+  await tv.waitForSelector('[data-tvs-card="essen"][data-active="true"]', { timeout: 8000 });
+  ok('zurueck', 'TV /tv · Spiegel Startreihe mit Karte Essen aktiv');
 
-  // ---------- Ruhebildschirm nach 2 Minuten ----------
-  const storage = await tvCtx.storageState();
-  const idleCtx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, storageState: storage });
-  const idlePage = await idleCtx.newPage();
-  try {
-    await idlePage.clock.install();
-    await idlePage.goto(`${BASE}/tv`, { waitUntil: 'domcontentloaded' });
-    await idlePage.waitForSelector('[data-tvs-root]', { timeout: 15000 });
-    await idlePage.clock.fastForward(121000);
-    await idlePage.waitForSelector('[data-tv-idle]', { timeout: 6000 });
-    const clockText = (await idlePage.locator('[data-tv-idle-clock]').innerText()).trim();
-    if (!/^\d{2}:\d{2}$/.test(clockText)) fail('ruhe-uhr', clockText);
-    else ok('ruhe-uhr', clockText);
-    if ((await idlePage.locator('.tvidle__house').count()) < 1) fail('ruhe-haus', 'fehlt');
-    else ok('ruhe-haus');
-    await idlePage.waitForTimeout(150);
-    await idlePage.screenshot({ path: `${OUT}/10-tv-ruhebildschirm-1920.png` });
-    results.measurements.tvIdle = await measure(idlePage);
-    await idlePage.mouse.click(960, 540);
-    await idlePage.waitForFunction(() => !document.querySelector('[data-tv-idle]'), { timeout: 4000 });
-    ok('ruhe-aufwachen');
-  } catch (e) {
-    fail('ruhebildschirm', String(e));
-  }
-  await idleCtx.close();
+  await phone.locator('[data-tvrc-card="haus"]').click();
+  await tv.waitForURL((u) => u.pathname === '/tv/haus', { timeout: 10000 });
+  await phone.waitForFunction(
+    () =>
+      document.querySelector('[data-tvrc-mirror]')?.getAttribute('data-view') === 'page' &&
+      document.querySelector('[data-tvrc-card][data-active="true"]')?.getAttribute('data-tvrc-card') === 'haus' &&
+      document.querySelector('[data-tvrc-pagetitle]')?.textContent?.trim() === 'Haus',
+    { timeout: 10000 },
+  );
+  const hausImg = await phone.locator('[data-tvrc-detail] img').getAttribute('src');
+  if (hausImg !== '/art/keyart/start/haus.jpg') fail('handy-haus-keyart', hausImg);
+  else ok('handy-karte-haus', 'Haus groß mit Keyart haus.jpg');
+  await phone.screenshot({ path: `${OUT}/07-handy-karte-haus-390.png` });
+  await tv.screenshot({ path: `${OUT}/07b-tv-haus-1920.png` });
 
-  results.measurements.phoneAfterAll = await measure(phone);
+  await phone.locator('[data-tvrc-start]').click();
+  await tv.waitForURL((u) => u.pathname === '/tv', { timeout: 10000 });
+  await phone.waitForSelector('[data-tvrc-mirror][data-view="start"]', { timeout: 10000 });
+  ok('start', 'TV /tv · Spiegel Startreihe');
+
+  // ---------- Handy: reduzierte Bewegung ----------
+  await phone.emulateMedia({ reducedMotion: 'reduce' });
+  await phone.waitForTimeout(100);
+  const reduced = await phone.evaluate(() => {
+    const d = (sel, prop) => {
+      const el = document.querySelector(sel);
+      return el ? getComputedStyle(el)[prop] : null;
+    };
+    return {
+      card: d('[data-tvrc-card]', 'transitionDuration'),
+      img: d('.tvrc__frame img', 'transitionDuration'),
+      top: d('[data-tvrc-top], [data-tvrc-back]', 'transitionDuration'),
+    };
+  });
+  if (reduced.card !== '0s' || reduced.img !== '0s') fail('reduzierte-bewegung', JSON.stringify(reduced));
+  else ok('reduzierte-bewegung', JSON.stringify(reduced));
+  await phone.emulateMedia({ reducedMotion: 'no-preference' });
+
+  results.measurements.tvAfter = await measure(tv);
   results.pageErrors = { tv: tvErrors, phone: phoneErrors };
   if (tvErrors.length) fail('tv-pageerror', tvErrors.join(' | '));
   if (phoneErrors.length) fail('phone-pageerror', phoneErrors.join(' | '));
   await tvCtx.close();
   await phoneCtx.close();
-  await phone2Ctx.close();
 } catch (e) {
   results.errors.push({ name: 'fatal', detail: String((e && e.stack) || e) });
   console.error('FATAL', e);

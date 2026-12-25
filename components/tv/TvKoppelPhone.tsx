@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BrandLockup } from "@/components/brand";
+import TvClock from "@/components/tv/TvClock";
 import CodeEntry from "@/components/ui/CodeEntry";
 import { PAIR_CODE_LENGTH, normalizePairCode } from "@/lib/tv/remote";
 import "./koppel-phone.css";
@@ -75,36 +75,50 @@ export default function TvKoppelPhone({
     </label>
   );
 
+  const login = step === "login";
+
   return (
     <main className="koppel">
-      <p className="koppel__brand">
-        <BrandLockup markSize={24} />
-      </p>
+      <header className="koppel__head">
+        <p className="koppel__brand">
+          <span className="koppel__mark" aria-hidden="true" />
+          HAUSBOARD
+        </p>
+        <TvClock className="koppel__clock" />
+      </header>
 
-      {step === "login" ? (
-        <>
-          <h1 className="koppel__title">Mit dem TV verbinden</h1>
-          {codeField}
+      <section className="koppel__hero">
+        <p className="koppel__kicker">Fernbedienung</p>
+        <h1 className="koppel__title">{login ? "Mit dem TV verbinden" : "TV verbinden"}</h1>
+        <span className="koppel__rule" aria-hidden="true" />
+        <p className="koppel__who">
+          {login
+            ? "Gib den 5-stelligen Code vom TV ein."
+            : `Angemeldet als ${name ?? "du"}.`}
+        </p>
+      </section>
+
+      <section className="koppel__form">
+        {codeField}
+
+        {login ? (
           <CodeEntry message={error} redirectTo={valid ? `/koppeln?code=${code}` : "/koppeln"} />
-        </>
-      ) : (
-        <>
-          <h1 className="koppel__title">TV verbinden</h1>
-          <p className="koppel__who">Angemeldet als {name ?? "du"}.</p>
-          {codeField}
-          {error ? (
-            <p className="koppel__error" role="alert">
-              {error}
-            </p>
-          ) : null}
-          <button type="button" className="koppel__go" disabled={busy} onClick={() => void confirm()}>
-            {busy ? "Verbinde …" : "Bestätigen"}
-          </button>
-          <Link className="koppel__link" href="/koppeln">
-            Anderer Code
-          </Link>
-        </>
-      )}
+        ) : (
+          <>
+            {error ? (
+              <p className="koppel__error" role="alert">
+                {error}
+              </p>
+            ) : null}
+            <button type="button" className="koppel__go" disabled={busy} onClick={() => void confirm()}>
+              {busy ? "Verbinde …" : "Bestätigen"}
+            </button>
+            <Link className="koppel__link" href="/koppeln">
+              Anderer Code
+            </Link>
+          </>
+        )}
+      </section>
     </main>
   );
 }

@@ -1,0 +1,174 @@
+{
+  "checks": {
+    "tv-code": "5 Ziffern",
+    "tv-koppeln-aufbau": "Wortmarke, Uhr 18:45, Titel, QR, Code",
+    "tv-koppeln-1920": "Text 32 px, Ziele –×– px, Kontrast 7.44:1, Palette 0 Verstöße",
+    "tv-koppeln-1280": "Text 28 px, Ziele –×– px, Kontrast 7.44:1, Palette 0 Verstöße",
+    "handy-code-vorbelegt": true,
+    "handy-koppeln-login": "Text 16 px, Ziele 44×44 px, Kontrast 7.04:1, Palette 0 Verstöße",
+    "handy-koppeln-bestaetigen": "Text 16 px, Ziele 358×48 px, Kontrast 7.61:1, Palette 0 Verstöße",
+    "handy-gekoppelt": true,
+    "tv-wechselt-start": true,
+    "spiegel-aufbau": "5 Keyarts, Wortmarke+Uhr, Serientitel, Messingstrich 2px, Rahmen 2px, Karte groß 356×238 px, Spiegel 390×239 px",
+    "handy-fernbedienung-start": "Text 16 px, Ziele 68×48 px, Kontrast 7.61:1, Palette 0 Verstöße",
+    "tv-start": "Text 32 px, Ziele 328×56 px, Kontrast 7.61:1, Palette 0 Verstöße",
+    "tv-oeffnet-essen": "/tv/essen",
+    "handy-karte-gross": "Essen 356×238 px, Keyart essen.jpg, Spiegel bleibt Startreihe mit aktiver Karte",
+    "handy-fernbedienung-essen": "Text 16 px, Ziele 68×48 px, Kontrast 7.61:1, Palette 0 Verstöße",
+    "zurueck": "TV /tv · Spiegel Startreihe mit Karte Essen aktiv",
+    "handy-karte-haus": "Haus groß mit Keyart haus.jpg",
+    "start": "TV /tv · Spiegel Startreihe",
+    "reduzierte-bewegung": "{\"card\":\"0s\",\"img\":\"0s\",\"top\":\"0s\"}"
+  },
+  "measurements": {
+    "tvPairing1920": {
+      "viewport": {
+        "w": 1920,
+        "h": 1080
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": null,
+      "minTargetH": null,
+      "targetCount": 0,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 32,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.44,
+      "contrastViolations": []
+    },
+    "tvPairing1280": {
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": null,
+      "minTargetH": null,
+      "targetCount": 0,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 28,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.44,
+      "contrastViolations": []
+    },
+    "phoneLogin": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "overflowX": false,
+      "overflowY": true,
+      "minTargetW": 44,
+      "minTargetH": 44,
+      "targetCount": 15,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 16,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.04,
+      "contrastViolations": []
+    },
+    "phoneConfirm": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": 358,
+      "minTargetH": 48,
+      "targetCount": 3,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 16,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.61,
+      "contrastViolations": []
+    },
+    "phoneRemoteStart": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": 68,
+      "minTargetH": 48,
+      "targetCount": 9,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 16,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.61,
+      "contrastViolations": []
+    },
+    "tvStart": {
+      "viewport": {
+        "w": 1920,
+        "h": 1080
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": 328,
+      "minTargetH": 56,
+      "targetCount": 6,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 32,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.61,
+      "contrastViolations": []
+    },
+    "phoneRemoteEssen": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": 68,
+      "minTargetH": 48,
+      "targetCount": 11,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 16,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.61,
+      "contrastViolations": []
+    },
+    "tvAfter": {
+      "viewport": {
+        "w": 1920,
+        "h": 1080
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": 328,
+      "minTargetH": 56,
+      "targetCount": 6,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 28,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.61,
+      "contrastViolations": []
+    }
+  },
+  "errors": [],
+  "pageErrors": {
+    "tv": [],
+    "phone": []
+  }
+}

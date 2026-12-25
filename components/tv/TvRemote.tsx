@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandLockup } from "@/components/brand";
+import TvClock from "@/components/tv/TvClock";
 import {
   applyRemoteCommand,
   type RemotePoll,
@@ -10,6 +11,7 @@ import {
   type TvRemoteCommand,
 } from "@/lib/tv/remote";
 import { classifyTwoFinger } from "@/lib/tv/remoteGesture";
+import { startArt } from "@/lib/tv/startArt";
 import {
   START_CARDS,
   isStartCard,
@@ -24,9 +26,20 @@ const POLL_MS = 400;
 const SWIPE_MIN_PX = 30;
 const EDGE_PX = 28;
 const EDGE_SWIPE_PX = 64;
-/** Höhenverhältnis des Spiegels: obere Hälfte am Handy, volle Breite. */
-const MIRROR_W = 960;
-const MIRROR_H = 900;
+
+function tagesdatum(): string {
+  return new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
+}
+
+/** Das Keyart der Karte, dasselbe Bild wie am neuen TV-Start. */
+function artOf(card: StartCard): string {
+  return startArt(card.slug).art;
+}
 
 export interface TvRemoteInitial {
   name: string;
@@ -56,27 +69,20 @@ function cardForStage(stage: string | undefined, focus: StartCardId): StartCardI
 }
 
 /**
- * Fernbedienung am Handy: Der Spiegel zeigt immer die Startreihe mit fünf
- * Karten und Goldfokus. Wischen wechselt die Karte, Tippen öffnet sie am TV,
- * die Kartenfläche darunter zeigt Bild, Titel, Satz und Aktionen. Zurück und
- * Start stehen unten in Daumenreichweite. Das zuletzt gekoppelte Handy steuert;
- * ein älteres sieht ruhig zu.
+ * Fernbedienung am Handy: Der Spiegel sieht aus wie der neue TV-Start
+ * (Wortzeichen und Uhr, Serientitel, Messingstrich, fünf Keyart-Karten mit
+ * Namen im Bild). Er bleibt immer auf der Startreihe; die geöffnete Karte ist
+ * dort aktiv. Die Kartenfläche darunter zeigt Bild, Titel, Satz und Aktionen.
+ * Zurück und Start stehen unten in Daumenreichweite.
  */
-export default function TvRemote({
-  initial,
-  startArt = {},
-}: {
-  initial: TvRemoteInitial;
-  startArt?: Partial<Record<StartCardId, string>>;
-}) {
+export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const [poll, setPoll] = useState<RemotePoll>(initial.poll);
   const [state, setState] = useState<RemoteStateView | null>(initial.poll.state);
   const [connection, setConnection] = useState<"ok" | "lost">("ok");
   const [reconnectBusy, setReconnectBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [datum, setDatum] = useState("");
   const pending = useRef(0);
-  const mirrorRef = useRef<HTMLElement | null>(null);
-  const [mirrorW, setMirrorW] = useState(390);
   const suppressClick = useRef(false);
   const suppressTimer = useRef<number | null>(null);
   const track = useRef<GestureTrack>({
@@ -111,15 +117,8 @@ export default function TvRemote({
     };
   }, [refresh]);
 
-  // Der Spiegel füllt oben die volle Breite mit festem Höhenverhältnis.
   useEffect(() => {
-    const el = mirrorRef.current;
-    if (!el) return;
-    const update = () => setMirrorW(Math.max(1, el.clientWidth));
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
+    setDatum(tagesdatum());
   }, []);
 
   const canControl = poll.allowed && poll.paired && poll.canControl !== false;
@@ -331,9 +330,7 @@ export default function TvRemote({
   const pageCard = startCard(cardForStage(preview?.stage, focus));
   // Der Spiegel bleibt auf der Startreihe; die geöffnete Karte ist dort aktiv.
   const activeCard = onStart ? focusCard : pageCard;
-  const mirrorH = Math.max(180, Math.round((mirrorW * MIRROR_H) / MIRROR_W));
-  const artFor = (card: StartCard) => startArt[card.slug] ?? card.art;
-  const bgFor = (card: StartCard) => startArt[card.slug] ?? card.bg;
+  const activeArt = startArt(activeCard.slug);
   const detailCard = activeCard;
   const detailTitle = onStart ? activeCard.titel : preview?.title || pageCard.titel;
   const openActive = () => {
@@ -367,12 +364,10 @@ export default function TvRemote({
       ) : null}
 
       <section
-        ref={mirrorRef}
         className="tvrc__mirror"
         data-tvrc-mirror
         data-view={onStart ? "start" : "page"}
         data-lost={showLost ? "true" : "false"}
-        style={{ height: `${mirrorH}px` }}
         role="application"
         tabIndex={0}
         aria-label="TV-Bild. Wischen wechselt die Karte, Tippen öffnet sie am TV."
@@ -385,17 +380,34 @@ export default function TvRemote({
       >
         <div className="tvrc__screen" data-tvrc-screen="start">
           <div className="tvrc__bg" aria-hidden="true">
-            <img src={bgFor(activeCard)} alt="" draggable={false} />
+            <img src={artOf(activeCard)} alt="" draggable={false} />
           </div>
           <div className="tvrc__scrim" aria-hidden="true" />
-          <div className="tvrc__cards" role="list" aria-label="Karten">
+
+          <header className="tvrc__head">
+            <span className="tvrc__wordmark">
+              <span className="tvrc__mark" aria-hidden="true" />
+              HAUSBOARD
+            </span>
+            <TvClock className="tvrc__clock" />
+          </header>
+
+          <div className="tvrc__hero">
+            <p className="tvrc__date">{datum || "\u00a0"}</p>
+            <h2 className="tvrc__mirrortitle" data-tvrc-mirror-title>
+              {activeCard.titel}
+            </h2>
+            <span className="tvrc__rule" aria-hidden="true" />
+            <p className="tvrc__status">{activeArt.status}</p>
+          </div>
+
+          <nav className="tvrc__cards" aria-label="Karten">
             {START_CARDS.map((card) => {
               const active = card.slug === activeCard.slug;
               return (
                 <button
                   key={card.slug}
                   type="button"
-                  role="listitem"
                   className={active ? "tvrc__card is-active" : "tvrc__card"}
                   data-tvrc-card={card.slug}
                   data-active={active ? "true" : "false"}
@@ -407,19 +419,19 @@ export default function TvRemote({
                   }}
                 >
                   <span className="tvrc__frame">
-                    <img src={artFor(card)} alt="" draggable={false} />
+                    <img src={artOf(card)} alt="" draggable={false} />
+                    <span className="tvrc__cardtitle">{card.titel}</span>
                   </span>
-                  <span className="tvrc__cardtitle">{card.titel}</span>
                 </button>
               );
             })}
-          </div>
+          </nav>
         </div>
       </section>
 
       <section className="tvrc__detail" data-tvrc-detail aria-label={`Karte ${detailCard.titel}`}>
         <div className="tvrc__detailimg" aria-hidden="true">
-          <img src={bgFor(detailCard)} alt="" draggable={false} />
+          <img src={artOf(detailCard)} alt="" draggable={false} />
         </div>
         <div className="tvrc__detailhead">
           <h1 className="tvrc__detailtitle" data-tvrc-pagetitle>
