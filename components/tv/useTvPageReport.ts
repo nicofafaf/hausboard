@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { isTvMirrorFrame } from "@/lib/tv/mirrorFrame";
 
 const REPORT_MS = 1000;
 const POLL_MS = 400;
@@ -27,7 +26,6 @@ export function useTvPageReport(
   const seenStage = useRef(false);
 
   const send = async () => {
-    if (isTvMirrorFrame()) return;
     if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
     try {
       await fetch("/api/tv/remote/report", {
@@ -62,7 +60,6 @@ export function useTvPageReport(
     let alive = true;
     const reportId = window.setInterval(() => void send(), REPORT_MS);
     const tick = async () => {
-      if (isTvMirrorFrame()) return;
       if (document.visibilityState !== "visible") return;
       try {
         const res = await fetch("/api/tv/buehne", { cache: "no-store" });

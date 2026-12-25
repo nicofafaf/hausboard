@@ -67,8 +67,6 @@ export function areaStep(area: TvRemoteArea, dir: "left" | "right"): TvRemoteAre
 export const TV_REMOTE_DAYS = 180;
 export const TV_REMOTE_MS = TV_REMOTE_DAYS * 24 * 60 * 60 * 1000;
 export const TV_REMOTE_COOKIE = "hausboard_tvremote";
-/** Kurzes Kennzeichen: Dieses Gerät zeigt den TV-Inhalt nur als Spiegel am Handy. */
-export const TV_MIRROR_COOKIE = "hausboard_tvspiegel";
 export const TV_REMOTE_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: true,

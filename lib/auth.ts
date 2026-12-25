@@ -32,7 +32,6 @@ import {
 import { prisma } from "./db";
 import { tokenHash } from "./sessionToken";
 import { destroyTvDevice, getTvViewer } from "./tv/device";
-import { TV_MIRROR_COOKIE, TV_REMOTE_COOKIE } from "./tv/remote";
 
 export const SESSION_COOKIE = "hausboard_session";
 
@@ -256,23 +255,7 @@ export async function requireFamily(): Promise<FamilyViewer> {
  */
 export async function getTvPageViewer(): Promise<FamilyViewer | null> {
   const viewer = await getViewer();
-  if (viewer?.kind === "family") {
-    if (viewer.role === "TV") return viewer;
-    // Gespiegelte TV-Seite am Handy: nur für dieses Gerät, wenn es mit dem TV
-    // gekoppelt ist und die Person zur Kopplung passt. Der TV-Rahmen bleibt
-    // sonst weiter der TV-Rolle vorbehalten.
-    const store = await cookies();
-    if (store.get(TV_MIRROR_COOKIE)?.value === "1") {
-      const token = store.get(TV_REMOTE_COOKIE)?.value;
-      if (token) {
-        const remote = await prisma.tvRemote.findUnique({ where: { tokenHash: tokenHash(token) } });
-        if (remote && remote.expiresAt.getTime() > Date.now() && remote.personId === viewer.personId) {
-          return { ...viewer, role: "TV" };
-        }
-      }
-    }
-    return viewer;
-  }
+  if (viewer?.kind === "family") return viewer;
   return getTvViewer();
 }
 

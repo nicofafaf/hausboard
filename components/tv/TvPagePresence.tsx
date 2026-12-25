@@ -3,7 +3,6 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { isTvStage, tvStagePath } from "@/lib/tv/buehne";
-import { isTvMirrorFrame } from "@/lib/tv/mirrorFrame";
 
 const REPORT_MS = 1000;
 const SYNC_MS = 400;
@@ -28,7 +27,6 @@ export default function TvPagePresence({
   const baseline = useRef<string | null>(null);
 
   useEffect(() => {
-    if (isTvMirrorFrame()) return;
     const send = async () => {
       if (document.visibilityState !== "visible") return;
       try {
@@ -50,7 +48,7 @@ export default function TvPagePresence({
   }, [stage, title, hint]);
 
   useEffect(() => {
-    if (!sync || isTvMirrorFrame()) return;
+    if (!sync) return;
     let alive = true;
     const tick = async () => {
       try {

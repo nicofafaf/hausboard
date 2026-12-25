@@ -321,6 +321,19 @@ try {
   else if (!layout.back || !layout.start || layout.back.y < layout.vh - 110 || layout.start.y < layout.vh - 110) fail('knoepfe-unten', JSON.stringify({ vh: layout.vh, back: layout.back, start: layout.start }));
   else if (layout.scrollH > layout.vh + 2) fail('handy-passt', `${layout.scrollH} > ${layout.vh}`);
   else ok('spiegel-layout', `Spiegel ${Math.round(layout.mirror.w)}×${Math.round(layout.mirror.h)} px, Karte ${Math.round(layout.detailImg.w)}×${Math.round(layout.detailImg.h)} px, Knöpfe unten`);
+  const artSlugs = ['heute', 'essen', 'haus', 'tv', 'spiele'];
+  const startArtPresent = artSlugs.filter((s) => fs.existsSync(`${process.cwd()}/public/art/keyart/start/${s}.jpg`));
+  results.startArtPresent = startArtPresent;
+  if (startArtPresent.length === artSlugs.length) {
+    const srcs = await phone.evaluate(() => ({
+      card: document.querySelector('[data-tvrc-card="heute"] img')?.getAttribute('src'),
+      detail: document.querySelector('[data-tvrc-detail] img')?.getAttribute('src'),
+    }));
+    if (srcs.card !== '/art/keyart/start/heute.jpg' || srcs.detail !== '/art/keyart/start/heute.jpg') fail('keyarts-spiegel', JSON.stringify(srcs));
+    else ok('keyarts-spiegel', '5/5 neue Keyarts in Spiegel und Kartenfläche');
+  } else {
+    results.startArtNote = `${startArtPresent.length}/5 neue Keyarts vorhanden; alte Bilder als Rückfall`;
+  }
   results.measurements.tvStart = await measure(tv);
   results.measurements.phoneRemote = await measure(phone);
   await tv.screenshot({ path: `${OUT}/04-tv-start-1920.png` });
@@ -334,39 +347,14 @@ try {
 
   // ---------- Jede Karte öffnen und am TV prüfen ----------
   const cards = [
-    { slug: 'heute', href: '/tv/buehne', title: 'Heute', expect: 'Heute', back: 'zurueck' },
-    { slug: 'essen', href: '/tv/essen', title: 'Essen', expect: 'Kiste wählen', back: 'zurueck' },
-    { slug: 'haus', href: '/tv/haus', title: 'Haus', expect: 'Haus', back: 'geste' },
-    { slug: 'tv', href: '/tv/uebersicht', title: 'Übersicht', expect: 'Übersicht', back: 'zurueck' },
-    { slug: 'spiele', href: '/tv/spiele', title: 'Spiele', expect: 'FamilieParty', back: 'start' },
+    { slug: 'heute', href: '/tv/buehne', title: 'Heute', back: 'zurueck' },
+    { slug: 'essen', href: '/tv/essen', title: 'Essen', back: 'zurueck' },
+    { slug: 'haus', href: '/tv/haus', title: 'Haus', back: 'geste' },
+    { slug: 'tv', href: '/tv/uebersicht', title: 'Übersicht', back: 'zurueck' },
+    { slug: 'spiele', href: '/tv/spiele', title: 'Spiele', back: 'start' },
   ];
-  const waitMirrorFrame = async (href, keyword) => {
-    const frame = await (async () => {
-      for (let i = 0; i < 40; i++) {
-        const found = phone.frames().find((f) => f.url().includes(href));
-        if (found) return found;
-        await phone.waitForTimeout(150);
-      }
-      return null;
-    })();
-    if (!frame) return { ok: false, why: `kein iframe ${href}` };
-    await frame.waitForSelector('.tv-shell', { timeout: 10000 }).catch(() => {});
-    const tvVisible = await frame.evaluate(() => {
-      const el = document.querySelector('.tv-leinwand');
-      const hint = document.querySelector('.tv-handy-hinweis');
-      return Boolean(el && el.getBoundingClientRect().width > 0 && getComputedStyle(el).display !== 'none' && (!hint || getComputedStyle(hint).display === 'none'));
-    }).catch(() => false);
-    if (!tvVisible) return { ok: false, why: 'TV-Inhalt im iframe nicht sichtbar' };
-    let text = '';
-    for (let i = 0; i < 40; i++) {
-      text = (await frame.locator('.tv-shell').innerText().catch(() => '')).trim();
-      if (text.toLowerCase().includes(keyword.toLowerCase())) return { ok: true, len: text.length };
-      await phone.waitForTimeout(150);
-    }
-    return { ok: false, why: JSON.stringify(text.slice(0, 80)) };
-  };
   for (const card of cards) {
-    await phone.waitForSelector('[data-tvrc-screen="start"]', { timeout: 8000 });
+    await phone.waitForSelector('[data-tvrc-mirror][data-view="start"]', { timeout: 8000 });
     let active = await activeCard(phone);
     let guard = 0;
     while (active !== card.slug && guard < 6) {
@@ -382,20 +370,24 @@ try {
     await tv.waitForURL((u) => u.pathname === card.href, { timeout: 10000 });
     await tv.waitForLoadState('domcontentloaded').catch(() => {});
     await phone.waitForFunction(
-      (t) => {
+      ({ slug, title }) => {
         const el = document.querySelector('[data-tvrc-pagetitle]');
-        return Boolean(document.querySelector('[data-tvrc-screen="page"]')) && el && el.textContent.trim() === t;
+        const activeEl = document.querySelector('[data-tvrc-card][data-active="true"]');
+        return (
+          document.querySelector('[data-tvrc-mirror]')?.getAttribute('data-view') === 'page' &&
+          activeEl?.getAttribute('data-tvrc-card') === slug &&
+          document.querySelectorAll('[data-tvrc-screen="start"] [data-tvrc-card]').length === 5 &&
+          el &&
+          el.textContent.trim() === title
+        );
       },
-      card.title,
+      { slug: card.slug, title: card.title },
       { timeout: 10000 },
     );
-    await phone.waitForSelector('[data-tvrc-iframe]', { timeout: 5000 });
-    const iframeSrc = await phone.locator('[data-tvrc-iframe]').getAttribute('src');
-    const frameCheck = await waitMirrorFrame(card.href, card.expect);
-    if (iframeSrc !== `${card.href}?spiegel=1`) fail(`spiegel-iframe-${card.slug}`, iframeSrc || 'fehlt');
-    else if (!frameCheck.ok) fail(`spiegel-inhalt-${card.slug}`, frameCheck.why);
-    else ok(`karte-${card.slug}`, `${card.href} · TV zeigt ${card.title} · Spiegel zeigt echten TV-Inhalt`);
-    await phone.waitForTimeout(450);
+    const noIframe = await phone.locator('[data-tvrc-iframe]').count();
+    if (noIframe !== 0) fail(`spiegel-start-${card.slug}`, 'iframe im Spiegel');
+    else ok(`karte-${card.slug}`, `${card.href} · TV zeigt ${card.title} · Spiegel bleibt Startreihe, Karte aktiv`);
+    await phone.waitForTimeout(350);
     await phone.screenshot({ path: `${OUT}/06-handy-karte-${card.slug}-390.png` });
     await tv.screenshot({ path: `${OUT}/06-tv-karte-${card.slug}-1920.png` });
     if (card.back === 'geste') {
@@ -407,13 +399,13 @@ try {
     }
     await tv.waitForURL((u) => u.pathname === '/tv', { timeout: 10000 });
     await tv.waitForSelector('[data-tvs-root]', { timeout: 10000 });
-    await phone.waitForSelector('[data-tvrc-screen="start"]', { timeout: 10000 });
+    await phone.waitForSelector('[data-tvrc-mirror][data-view="start"]', { timeout: 10000 });
     ok(`karte-${card.slug}-zurueck`, card.back);
   }
 
   // ---------- Kartenaktion vom Handy: Kistenstaffel öffnen und zurück ----------
   {
-    await phone.waitForSelector('[data-tvrc-screen="start"]', { timeout: 8000 });
+    await phone.waitForSelector('[data-tvrc-mirror][data-view="start"]', { timeout: 8000 });
     let active = await activeCard(phone);
     let guard = 0;
     while (active !== 'essen' && guard < 6) {
@@ -428,20 +420,25 @@ try {
     const actionCount = await phone.locator('[data-tvrc-action]').count();
     await phone.locator('[data-tvrc-action="/tv/kisten"]').click();
     await tv.waitForURL((u) => u.pathname === '/tv/kisten', { timeout: 10000 });
-    await phone.waitForFunction(() => document.querySelector('[data-tvrc-iframe]')?.getAttribute('src') === '/tv/kisten?spiegel=1', { timeout: 8000 });
-    const actionFrame = await waitMirrorFrame('/tv/kisten', 'Kiste');
+    await phone.waitForFunction(
+      () =>
+        document.querySelector('[data-tvrc-mirror]')?.getAttribute('data-view') === 'page' &&
+        document.querySelector('[data-tvrc-card][data-active="true"]')?.getAttribute('data-tvrc-card') === 'essen' &&
+        document.querySelectorAll('[data-tvrc-screen="start"] [data-tvrc-card]').length === 5,
+      { timeout: 8000 },
+    );
     if (actionCount < 3) fail('aktionen', String(actionCount));
-    else if (!actionFrame.ok) fail('aktion-tv', actionFrame.why);
-    else ok('aktion-kistenstaffel', `${actionCount} Aktionen · TV /tv/kisten · Spiegel /tv/kisten`);
+    else ok('aktion-kistenstaffel', `${actionCount} Aktionen · TV /tv/kisten · Spiegel bleibt Startreihe`);
+    await phone.waitForTimeout(350);
     await phone.screenshot({ path: `${OUT}/06b-handy-aktion-kisten-390.png` });
     await tv.screenshot({ path: `${OUT}/06b-tv-aktion-kisten-1920.png` });
     await phone.locator('[data-tvrc-back]').click();
     await tv.waitForURL((u) => u.pathname === '/tv/essen', { timeout: 10000 });
-    await phone.waitForSelector('[data-tvrc-screen="page"]', { timeout: 6000 });
+    await phone.waitForSelector('[data-tvrc-mirror][data-view="page"]', { timeout: 6000 });
     ok('aktion-zurueck', '/tv/kisten -> /tv/essen');
     await phone.locator('[data-tvrc-back]').click();
     await tv.waitForURL((u) => u.pathname === '/tv', { timeout: 10000 });
-    await phone.waitForSelector('[data-tvrc-screen="start"]', { timeout: 10000 });
+    await phone.waitForSelector('[data-tvrc-mirror][data-view="start"]', { timeout: 10000 });
     ok('aktion-zurueck-start', '/tv/essen -> /tv');
   }
 

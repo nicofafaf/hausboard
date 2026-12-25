@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandLockup } from "@/components/brand";
 import {
-  TV_MIRROR_COOKIE,
   applyRemoteCommand,
   type RemotePoll,
   type RemoteStateView,
@@ -14,9 +13,9 @@ import { classifyTwoFinger } from "@/lib/tv/remoteGesture";
 import {
   START_CARDS,
   isStartCard,
-  isTvMirrorPath,
   startCard,
   startCardStep,
+  type StartCard,
   type StartCardId,
 } from "@/lib/tv/startCards";
 import "./tv-remote-start.css";
@@ -25,9 +24,9 @@ const POLL_MS = 400;
 const SWIPE_MIN_PX = 30;
 const EDGE_PX = 28;
 const EDGE_SWIPE_PX = 64;
-/** Virtuelle TV-Fläche im Spiegel; wird maßstabsgetreu auf die Handybreite verkleinert. */
-const TV_VIEW_W = 960;
-const TV_VIEW_H = 900;
+/** Höhenverhältnis des Spiegels: obere Hälfte am Handy, volle Breite. */
+const MIRROR_W = 960;
+const MIRROR_H = 900;
 
 export interface TvRemoteInitial {
   name: string;
@@ -45,7 +44,7 @@ interface GestureTrack {
   captured: boolean;
 }
 
-/** Welche Karte gehört zu einer TV-Seite? Für das gespiegelte Seitenbild. */
+/** Welche Karte gehört zu einer TV-Seite? Damit bleibt der Spiegel auf der Karte. */
 function cardForStage(stage: string | undefined, focus: StartCardId): StartCardId {
   if (stage === "heute") return "heute";
   if (stage === "essen") return "essen";
@@ -56,25 +55,20 @@ function cardForStage(stage: string | undefined, focus: StartCardId): StartCardI
   return focus;
 }
 
-/** Welche TV-Seite zeigt der Spiegel? Seite aus dem letzten Befehl, sonst die Kartenwurzel. */
-function mirrorHrefFor(nav: string | null | undefined, stage: string | undefined, focus: StartCardId): string {
-  if (nav && nav.startsWith("goto:")) {
-    const href = nav.slice(5);
-    if (isTvMirrorPath(href)) return href;
-  }
-  if (nav && nav.startsWith("open:")) {
-    const card = nav.slice(5);
-    if (isStartCard(card)) return startCard(card).href;
-  }
-  return startCard(cardForStage(stage, focus)).href;
-}
-
 /**
- * Fernbedienung am Handy: zeigt dasselbe Bild wie der TV (Karten und Fokus).
- * Wischen wechselt die Karte, Tippen öffnet sie am TV, Zurück und Start stehen
- * oben. Das zuletzt gekoppelte Handy steuert; ein älteres sieht ruhig zu.
+ * Fernbedienung am Handy: Der Spiegel zeigt immer die Startreihe mit fünf
+ * Karten und Goldfokus. Wischen wechselt die Karte, Tippen öffnet sie am TV,
+ * die Kartenfläche darunter zeigt Bild, Titel, Satz und Aktionen. Zurück und
+ * Start stehen unten in Daumenreichweite. Das zuletzt gekoppelte Handy steuert;
+ * ein älteres sieht ruhig zu.
  */
-export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
+export default function TvRemote({
+  initial,
+  startArt = {},
+}: {
+  initial: TvRemoteInitial;
+  startArt?: Partial<Record<StartCardId, string>>;
+}) {
   const [poll, setPoll] = useState<RemotePoll>(initial.poll);
   const [state, setState] = useState<RemoteStateView | null>(initial.poll.state);
   const [connection, setConnection] = useState<"ok" | "lost">("ok");
@@ -83,7 +77,6 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const pending = useRef(0);
   const mirrorRef = useRef<HTMLElement | null>(null);
   const [mirrorW, setMirrorW] = useState(390);
-  const [mirrorReady, setMirrorReady] = useState(false);
   const suppressClick = useRef(false);
   const suppressTimer = useRef<number | null>(null);
   const track = useRef<GestureTrack>({
@@ -118,13 +111,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
     };
   }, [refresh]);
 
-  // Erst das Spiegel-Kennzeichen setzen, dann den TV-Inhalt laden.
-  useEffect(() => {
-    document.cookie = `${TV_MIRROR_COOKIE}=1; path=/; max-age=28800; SameSite=Lax`;
-    setMirrorReady(true);
-  }, []);
-
-  // Der Spiegel füllt oben die volle Breite; die TV-Fläche wird darauf skaliert.
+  // Der Spiegel füllt oben die volle Breite mit festem Höhenverhältnis.
   useEffect(() => {
     const el = mirrorRef.current;
     if (!el) return;
@@ -198,7 +185,7 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   // dass die Verbindung weg ist.
   const onStart = preview?.stage === "start";
   const focus: StartCardId = state && isStartCard(state.focus) ? state.focus : "heute";
-  const activeCard = startCard(focus);
+  const focusCard = startCard(focus);
   const lockedBy = poll.controllerName;
 
   const swipeCard = useCallback(
@@ -342,10 +329,12 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   }
 
   const pageCard = startCard(cardForStage(preview?.stage, focus));
-  const mirrorHref = mirrorHrefFor(state?.nav, preview?.stage, focus);
-  const mirrorH = Math.max(180, Math.round((mirrorW * TV_VIEW_H) / TV_VIEW_W));
-  const mirrorScale = mirrorW / TV_VIEW_W;
-  const detailCard = onStart ? activeCard : pageCard;
+  // Der Spiegel bleibt auf der Startreihe; die geöffnete Karte ist dort aktiv.
+  const activeCard = onStart ? focusCard : pageCard;
+  const mirrorH = Math.max(180, Math.round((mirrorW * MIRROR_H) / MIRROR_W));
+  const artFor = (card: StartCard) => startArt[card.slug] ?? card.art;
+  const bgFor = (card: StartCard) => startArt[card.slug] ?? card.bg;
+  const detailCard = activeCard;
   const detailTitle = onStart ? activeCard.titel : preview?.title || pageCard.titel;
   const openActive = () => {
     if (canControl) void send({ kind: "open", card: activeCard.slug });
@@ -394,68 +383,43 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
         onContextMenu={(event) => event.preventDefault()}
         onKeyDown={onMirrorKey}
       >
-        {onStart ? (
-          <div className="tvrc__screen" data-tvrc-screen="start">
-            <div className="tvrc__bg" aria-hidden="true">
-              <img src={activeCard.bg} alt="" draggable={false} />
-            </div>
-            <div className="tvrc__cards" role="list" aria-label="Karten">
-              {START_CARDS.map((card) => {
-                const active = card.slug === focus;
-                return (
-                  <button
-                    key={card.slug}
-                    type="button"
-                    role="listitem"
-                    className={active ? "tvrc__card is-active" : "tvrc__card"}
-                    data-tvrc-card={card.slug}
-                    data-active={active ? "true" : "false"}
-                    aria-pressed={active}
-                    aria-label={`${card.titel} öffnen`}
-                    onClick={() => {
-                      if (suppressClick.current || !canControl) return;
-                      void send({ kind: "open", card: card.slug });
-                    }}
-                  >
-                    <span className="tvrc__frame">
-                      <img src={card.art} alt="" draggable={false} />
-                    </span>
-                    <span className="tvrc__cardtitle">{card.titel}</span>
-                  </button>
-                );
-              })}
-            </div>
+        <div className="tvrc__screen" data-tvrc-screen="start">
+          <div className="tvrc__bg" aria-hidden="true">
+            <img src={bgFor(activeCard)} alt="" draggable={false} />
           </div>
-        ) : (
-          <div className="tvrc__screen tvrc__screen--page" data-tvrc-screen="page">
-            {mirrorReady ? (
-              <div
-                className="tvrc__tvviewport"
-                aria-hidden="true"
-                style={{
-                  width: `${TV_VIEW_W}px`,
-                  height: `${TV_VIEW_H}px`,
-                  transform: `scale(${mirrorScale})`,
-                }}
-              >
-                <iframe
-                  key={mirrorHref}
-                  className="tvrc__tvframe"
-                  src={`${mirrorHref}?spiegel=1`}
-                  title={`TV-Bild: ${pageCard.titel}`}
-                  sandbox="allow-same-origin allow-scripts"
-                  tabIndex={-1}
-                  data-tvrc-iframe
-                />
-              </div>
-            ) : null}
+          <div className="tvrc__scrim" aria-hidden="true" />
+          <div className="tvrc__cards" role="list" aria-label="Karten">
+            {START_CARDS.map((card) => {
+              const active = card.slug === activeCard.slug;
+              return (
+                <button
+                  key={card.slug}
+                  type="button"
+                  role="listitem"
+                  className={active ? "tvrc__card is-active" : "tvrc__card"}
+                  data-tvrc-card={card.slug}
+                  data-active={active ? "true" : "false"}
+                  aria-pressed={active}
+                  aria-label={`${card.titel} öffnen`}
+                  onClick={() => {
+                    if (suppressClick.current || !canControl) return;
+                    void send({ kind: "open", card: card.slug });
+                  }}
+                >
+                  <span className="tvrc__frame">
+                    <img src={artFor(card)} alt="" draggable={false} />
+                  </span>
+                  <span className="tvrc__cardtitle">{card.titel}</span>
+                </button>
+              );
+            })}
           </div>
-        )}
+        </div>
       </section>
 
       <section className="tvrc__detail" data-tvrc-detail aria-label={`Karte ${detailCard.titel}`}>
         <div className="tvrc__detailimg" aria-hidden="true">
-          <img src={detailCard.bg} alt="" draggable={false} />
+          <img src={bgFor(detailCard)} alt="" draggable={false} />
         </div>
         <div className="tvrc__detailhead">
           <h1 className="tvrc__detailtitle" data-tvrc-pagetitle>

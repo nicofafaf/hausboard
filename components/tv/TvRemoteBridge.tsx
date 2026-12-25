@@ -3,7 +3,6 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { isStartCard, isTvMirrorPath, startCard } from "@/lib/tv/startCards";
-import { isTvMirrorFrame } from "@/lib/tv/mirrorFrame";
 
 const POLL_MS = 150;
 
@@ -33,7 +32,6 @@ export default function TvRemoteBridge() {
   }, [pathname]);
 
   useEffect(() => {
-    if (isTvMirrorFrame()) return;
     let alive = true;
     let inflight = false;
     const tick = async () => {

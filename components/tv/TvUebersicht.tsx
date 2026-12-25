@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { TvKachel } from "@/lib/tv/uebersicht";
 import { TV_KACHEL_LABEL } from "@/lib/tv/uebersicht";
-import { isTvMirrorFrame } from "@/lib/tv/mirrorFrame";
 import { TV_EMPTY } from "@/lib/tv/welleF";
 import TvFace from "@/components/tv/TvFace";
 import TvClock from "@/components/tv/TvClock";
@@ -82,7 +81,6 @@ export default function TvUebersicht({
 
   // Das Handy wählt eine andere Bühne: zurück auf die Bühne.
   useEffect(() => {
-    if (isTvMirrorFrame()) return;
     let alive = true;
     const tick = async () => {
       try {

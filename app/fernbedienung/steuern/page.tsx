@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { redirect } from "next/navigation";
 import TvRemote from "@/components/tv/TvRemote";
 import Welcome from "@/components/ui/Welcome";
@@ -9,6 +11,7 @@ import {
   type RemotePoll,
 } from "@/lib/tv/remote";
 import { readGuestControl, readRemotePoll } from "@/lib/tv/remoteServer";
+import { START_CARDS, type StartCardId } from "@/lib/tv/startCards";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +48,16 @@ export default async function SteuernPage() {
         tasks: [],
       };
 
+  // Neue Keyarts erscheinen im Ordner public/art/keyart/start. Sobald eine
+  // Datei da ist, nutzt Handy-Spiegel und Kartenfläche sie beim nächsten Aufruf;
+  // fehlt sie noch, bleibt das bisherige Bild stehen.
+  const startArt: Partial<Record<StartCardId, string>> = {};
+  for (const card of START_CARDS) {
+    if (existsSync(path.join(process.cwd(), "public", card.startArt))) {
+      startArt[card.slug] = card.startArt;
+    }
+  }
+
   return (
     <TvRemote
       initial={{
@@ -52,6 +65,7 @@ export default async function SteuernPage() {
         isAdmin: identity.role === "ADMIN",
         poll,
       }}
+      startArt={startArt}
     />
   );
 }
