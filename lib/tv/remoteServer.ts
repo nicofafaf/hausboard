@@ -44,6 +44,7 @@ import {
   type TvScreenReport,
 } from "./remote";
 import { setTvStage } from "./buehne";
+import { isTvMirrorPath } from "./startCards";
 import { pairPresenceFor, type TvPairPresence } from "./pairing";
 
 /** Einstellung: dürfen Gäste den TV steuern? Vorgabe nein. */
@@ -76,6 +77,9 @@ export interface RemoteStateRead {
 function navOf(value: string | null): TvRemoteNav | null {
   if (value === "start" || value === "back") return value;
   if (value && /^open:(heute|essen|haus|tv|spiele)$/.test(value)) return value as TvRemoteNav;
+  if (value && value.startsWith("goto:")) {
+    return isTvMirrorPath(value.slice(5)) ? (value as TvRemoteNav) : null;
+  }
   return null;
 }
 

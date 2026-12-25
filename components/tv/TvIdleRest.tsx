@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { isTvMirrorFrame } from "@/lib/tv/mirrorFrame";
 import "./tv-idle-rest.css";
 
 /** Zwei Minuten ohne Bedienung: der TV wird ruhig. */
@@ -50,6 +51,7 @@ export default function TvIdleRest() {
   }, [arm]);
 
   useEffect(() => {
+    if (isTvMirrorFrame()) return;
     arm();
     const localEvents: (keyof WindowEventMap)[] = ["pointerdown", "keydown", "touchstart", "wheel"];
     for (const event of localEvents) window.addEventListener(event, wake, { passive: true });

@@ -4,19 +4,30 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BrandLockup } from "@/components/brand";
 import {
+  TV_MIRROR_COOKIE,
   applyRemoteCommand,
   type RemotePoll,
   type RemoteStateView,
   type TvRemoteCommand,
 } from "@/lib/tv/remote";
 import { classifyTwoFinger } from "@/lib/tv/remoteGesture";
-import { START_CARDS, isStartCard, startCard, startCardStep, type StartCardId } from "@/lib/tv/startCards";
+import {
+  START_CARDS,
+  isStartCard,
+  isTvMirrorPath,
+  startCard,
+  startCardStep,
+  type StartCardId,
+} from "@/lib/tv/startCards";
 import "./tv-remote-start.css";
 
 const POLL_MS = 400;
 const SWIPE_MIN_PX = 30;
 const EDGE_PX = 28;
 const EDGE_SWIPE_PX = 64;
+/** Virtuelle TV-Fläche im Spiegel; wird maßstabsgetreu auf die Handybreite verkleinert. */
+const TV_VIEW_W = 960;
+const TV_VIEW_H = 900;
 
 export interface TvRemoteInitial {
   name: string;
@@ -39,10 +50,23 @@ function cardForStage(stage: string | undefined, focus: StartCardId): StartCardI
   if (stage === "heute") return "heute";
   if (stage === "essen") return "essen";
   if (stage === "haus") return "haus";
-  if (stage === "haushalt" || stage === "haus3d" || stage === "muell") return "haus";
+  if (stage === "haushalt" || stage === "haus3d" || stage === "muell" || stage === "tvmuell") return "haus";
   if (stage === "spiele") return "spiele";
   if (stage === "uebersicht" || stage === "budget" || stage === "chronik") return "tv";
   return focus;
+}
+
+/** Welche TV-Seite zeigt der Spiegel? Seite aus dem letzten Befehl, sonst die Kartenwurzel. */
+function mirrorHrefFor(nav: string | null | undefined, stage: string | undefined, focus: StartCardId): string {
+  if (nav && nav.startsWith("goto:")) {
+    const href = nav.slice(5);
+    if (isTvMirrorPath(href)) return href;
+  }
+  if (nav && nav.startsWith("open:")) {
+    const card = nav.slice(5);
+    if (isStartCard(card)) return startCard(card).href;
+  }
+  return startCard(cardForStage(stage, focus)).href;
 }
 
 /**
@@ -57,6 +81,9 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const [reconnectBusy, setReconnectBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const pending = useRef(0);
+  const mirrorRef = useRef<HTMLElement | null>(null);
+  const [mirrorW, setMirrorW] = useState(390);
+  const [mirrorReady, setMirrorReady] = useState(false);
   const suppressClick = useRef(false);
   const suppressTimer = useRef<number | null>(null);
   const track = useRef<GestureTrack>({
@@ -90,6 +117,23 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
       if (suppressTimer.current) window.clearTimeout(suppressTimer.current);
     };
   }, [refresh]);
+
+  // Erst das Spiegel-Kennzeichen setzen, dann den TV-Inhalt laden.
+  useEffect(() => {
+    document.cookie = `${TV_MIRROR_COOKIE}=1; path=/; max-age=28800; SameSite=Lax`;
+    setMirrorReady(true);
+  }, []);
+
+  // Der Spiegel füllt oben die volle Breite; die TV-Fläche wird darauf skaliert.
+  useEffect(() => {
+    const el = mirrorRef.current;
+    if (!el) return;
+    const update = () => setMirrorW(Math.max(1, el.clientWidth));
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const canControl = poll.allowed && poll.paired && poll.canControl !== false;
 
@@ -150,7 +194,9 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   const online = connection === "ok" && Boolean(preview?.online);
   const tvGone = !lost && poll.paired && poll.allowed && !online;
   const showLost = lost || tvGone;
-  const onStart = online && preview?.stage === "start";
+  // Auch ohne Verbindung bleibt das letzte Bild stehen; der Hinweis oben sagt,
+  // dass die Verbindung weg ist.
+  const onStart = preview?.stage === "start";
   const focus: StartCardId = state && isStartCard(state.focus) ? state.focus : "heute";
   const activeCard = startCard(focus);
   const lockedBy = poll.controllerName;
@@ -296,35 +342,20 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
   }
 
   const pageCard = startCard(cardForStage(preview?.stage, focus));
+  const mirrorHref = mirrorHrefFor(state?.nav, preview?.stage, focus);
+  const mirrorH = Math.max(180, Math.round((mirrorW * TV_VIEW_H) / TV_VIEW_W));
+  const mirrorScale = mirrorW / TV_VIEW_W;
+  const detailCard = onStart ? activeCard : pageCard;
+  const detailTitle = onStart ? activeCard.titel : preview?.title || pageCard.titel;
+  const openActive = () => {
+    if (canControl) void send({ kind: "open", card: activeCard.slug });
+  };
+  const runAction = (href: string) => {
+    if (canControl) void send({ kind: "goto", href, card: pageCard.slug });
+  };
 
   return (
     <main className="tvrc" data-tvrc data-locked={canControl ? "false" : "true"}>
-      <header className="tvrc__bar">
-        <button
-          type="button"
-          className="tvrc__top"
-          data-tvrc-back
-          aria-disabled={!canControl}
-          onClick={goBack}
-        >
-          Zurück
-        </button>
-        <p className="tvrc__brand">
-          <BrandLockup markSize={22} />
-        </p>
-        <button
-          type="button"
-          className="tvrc__top"
-          data-tvrc-start
-          aria-disabled={!canControl}
-          onClick={() => {
-            if (canControl) void send({ kind: "start" });
-          }}
-        >
-          Start
-        </button>
-      </header>
-
       {!canControl ? (
         <p className="tvrc__lock" role="status" data-tvrc-lock>
           {lockedBy ? `${lockedBy} steuert gerade` : "Ein anderes Handy steuert gerade"}
@@ -347,10 +378,12 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
       ) : null}
 
       <section
+        ref={mirrorRef}
         className="tvrc__mirror"
         data-tvrc-mirror
         data-view={onStart ? "start" : "page"}
         data-lost={showLost ? "true" : "false"}
+        style={{ height: `${mirrorH}px` }}
         role="application"
         tabIndex={0}
         aria-label="TV-Bild. Wischen wechselt die Karte, Tippen öffnet sie am TV."
@@ -392,24 +425,75 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
                 );
               })}
             </div>
-            <p className="tvrc__caption" data-tvrc-caption>
-              {activeCard.titel} · {activeCard.hinweis}
-            </p>
           </div>
         ) : (
           <div className="tvrc__screen tvrc__screen--page" data-tvrc-screen="page">
-            <div className="tvrc__bg" aria-hidden="true">
-              <img src={pageCard.bg} alt="" draggable={false} />
-            </div>
-            <div className="tvrc__pagebody">
-              <p className="tvrc__pagelabel">{pageCard.titel}</p>
-              <p className="tvrc__pagetitle" data-tvrc-pagetitle>
-                {preview?.title || pageCard.titel}
-              </p>
-              {preview?.hint ? <p className="tvrc__pagehint">{preview.hint}</p> : null}
-            </div>
+            {mirrorReady ? (
+              <div
+                className="tvrc__tvviewport"
+                aria-hidden="true"
+                style={{
+                  width: `${TV_VIEW_W}px`,
+                  height: `${TV_VIEW_H}px`,
+                  transform: `scale(${mirrorScale})`,
+                }}
+              >
+                <iframe
+                  key={mirrorHref}
+                  className="tvrc__tvframe"
+                  src={`${mirrorHref}?spiegel=1`}
+                  title={`TV-Bild: ${pageCard.titel}`}
+                  sandbox="allow-same-origin allow-scripts"
+                  tabIndex={-1}
+                  data-tvrc-iframe
+                />
+              </div>
+            ) : null}
           </div>
         )}
+      </section>
+
+      <section className="tvrc__detail" data-tvrc-detail aria-label={`Karte ${detailCard.titel}`}>
+        <div className="tvrc__detailimg" aria-hidden="true">
+          <img src={detailCard.bg} alt="" draggable={false} />
+        </div>
+        <div className="tvrc__detailhead">
+          <h1 className="tvrc__detailtitle" data-tvrc-pagetitle>
+            {detailTitle}
+          </h1>
+          <p className="tvrc__detailsatz">{detailCard.satz}</p>
+        </div>
+        {canControl && !showLost ? (
+          <div className="tvrc__actions">
+            {onStart ? (
+              <button
+                type="button"
+                className="tvrc__primary"
+                data-tvrc-open
+                aria-disabled={!canControl}
+                onClick={openActive}
+              >
+                Am TV öffnen
+              </button>
+            ) : null}
+            {detailCard.aktionen.length > 0 ? (
+              <div className="tvrc__actionrow" role="group" aria-label={`Aktionen ${detailCard.titel}`}>
+                {detailCard.aktionen.map((action) => (
+                  <button
+                    key={action.href}
+                    type="button"
+                    className="tvrc__action"
+                    data-tvrc-action={action.href}
+                    aria-disabled={!canControl}
+                    onClick={() => runAction(action.href)}
+                  >
+                    {action.label}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </section>
 
       {notice && !showLost ? (
@@ -417,6 +501,29 @@ export default function TvRemote({ initial }: { initial: TvRemoteInitial }) {
           {notice}
         </p>
       ) : null}
+
+      <footer className="tvrc__bar">
+        <button
+          type="button"
+          className="tvrc__top"
+          data-tvrc-back
+          aria-disabled={!canControl}
+          onClick={goBack}
+        >
+          Zurück
+        </button>
+        <button
+          type="button"
+          className="tvrc__top"
+          data-tvrc-start
+          aria-disabled={!canControl}
+          onClick={() => {
+            if (canControl) void send({ kind: "start" });
+          }}
+        >
+          Start
+        </button>
+      </footer>
     </main>
   );
 }

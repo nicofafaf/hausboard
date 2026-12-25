@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { TV_STAGE_LABEL, tvStagePath, type TvStage } from "@/lib/tv/buehne";
 import { TV_REMOTE_AREAS, tvOnline } from "@/lib/tv/remote";
 import { armAudio, playTone } from "@/lib/sound/tones";
+import { isTvMirrorFrame } from "@/lib/tv/mirrorFrame";
 import TvFace, { type TvTopic } from "@/components/tv/TvFace";
 import { Icon, iconForTvTopic } from "@/components/ui/hb";
 import { BrandCorner } from "@/components/brand";
@@ -127,10 +128,12 @@ export default function TvBuehne({
     screenOn: boolean;
   } | null>(null);
   const router = useRouter();
+  const mirror = isTvMirrorFrame();
 
   useEffect(() => {
+    if (mirror) return;
     armAudio();
-  }, []);
+  }, [mirror]);
 
   useEffect(
     () => () => {
@@ -143,11 +146,13 @@ export default function TvBuehne({
   // Übersicht, Wochenzug, Kisten, Chronik, Budget, Müllkarte und Sonntag
   // sind eigene Seiten: die Bühne gibt den Bildschirm ab.
   useEffect(() => {
+    if (mirror) return;
     const target = tvStagePath(stage);
     if (target !== "/tv/buehne") router.push(target);
-  }, [stage, router]);
+  }, [stage, router, mirror]);
 
   useEffect(() => {
+    if (mirror) return;
     let alive = true;
     const tick = async () => {
       if (document.visibilityState !== "visible") return;
@@ -238,6 +243,7 @@ export default function TvBuehne({
   // Physische Pfeiltasten am TV: bewegen die Auswahl im Dock, OK öffnet den
   // Bereich, Zurück führt zu Heute. Die Antwort kommt über den normalen Poll.
   useEffect(() => {
+    if (mirror) return;
     const sendKey = (command: Record<string, unknown>) => {
       void fetch("/api/tv/key", {
         method: "POST",
@@ -277,15 +283,17 @@ export default function TvBuehne({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [mirror]);
 
   useEffect(() => {
+    if (mirror) return;
     const id = setInterval(() => router.refresh(), REFRESH_MS);
     return () => clearInterval(id);
-  }, [router]);
+  }, [router, mirror]);
 
   // Ruhezeit: läuft die Bühne von selbst weiter, zeigt sie die wichtigen Bilder.
   useEffect(() => {
+    if (mirror) return;
     const reduced =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -310,7 +318,7 @@ export default function TvBuehne({
   // Kopplungscode für Handys: nur zeigen, solange kein Handy gekoppelt ist;
   // nach jedem Koppeln oder kurz vor Ablauf erneuern.
   useEffect(() => {
-    if (!tvPairing) return;
+    if (mirror || !tvPairing) return;
     let alive = true;
     let timer: number | null = null;
     const load = async () => {
@@ -408,6 +416,7 @@ export default function TvBuehne({
 
   const reportKey = `${shown.stage}|${shown.title}|${shown.hint}|${remote.volume}|${paused}|${remote.screenOn}`;
   useEffect(() => {
+    if (mirror) return;
     const send = async () => {
       const report = reportRef.current;
       if (!report) return;
@@ -426,6 +435,7 @@ export default function TvBuehne({
   }, [reportKey]);
 
   useEffect(() => {
+    if (mirror) return;
     const send = async () => {
       const report = reportRef.current;
       if (!report || document.visibilityState !== "visible") return;

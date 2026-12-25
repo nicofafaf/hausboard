@@ -2,7 +2,8 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { isStartCard, startCard } from "@/lib/tv/startCards";
+import { isStartCard, isTvMirrorPath, startCard } from "@/lib/tv/startCards";
+import { isTvMirrorFrame } from "@/lib/tv/mirrorFrame";
 
 const POLL_MS = 150;
 
@@ -22,12 +23,17 @@ export default function TvRemoteBridge() {
   const pathname = usePathname() ?? "/tv";
   const lastSeq = useRef<number | null>(null);
   const pathRef = useRef(pathname);
+  // Kleiner Verlauf nur für „Zurück“: Unterseite -> Karte -> Start.
+  const pathStack = useRef<string[]>([pathname]);
 
   useEffect(() => {
     pathRef.current = pathname;
+    const stack = pathStack.current;
+    if (stack[stack.length - 1] !== pathname) stack.push(pathname);
   }, [pathname]);
 
   useEffect(() => {
+    if (isTvMirrorFrame()) return;
     let alive = true;
     let inflight = false;
     const tick = async () => {
@@ -56,8 +62,28 @@ export default function TvRemoteBridge() {
           if (pathRef.current !== href) router.push(href);
           return;
         }
-        if (remote.nav === "start" || remote.nav === "back") {
+        if (remote.nav.startsWith("goto:")) {
+          const href = remote.nav.slice(5);
+          if (isTvMirrorPath(href) && pathRef.current !== href) router.push(href);
+          return;
+        }
+        if (remote.nav === "start") {
+          pathStack.current = ["/tv"];
           if (pathRef.current !== "/tv") router.push("/tv");
+          return;
+        }
+        if (remote.nav === "back") {
+          // Zurück geht eine Stufe zurück: Unterseite -> Karte -> Start.
+          if (pathRef.current === "/tv") return;
+          const stack = pathStack.current;
+          if (stack[stack.length - 1] === pathRef.current) stack.pop();
+          const prev = stack[stack.length - 1] ?? "/tv";
+          if (prev === pathRef.current) {
+            if (prev !== "/tv") router.push("/tv");
+            return;
+          }
+          router.push(prev);
+          return;
         }
       } catch {
         // Kein Netz: nächster Versuch.

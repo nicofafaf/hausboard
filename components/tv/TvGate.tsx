@@ -115,41 +115,53 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
 
   return (
     <main className="tvpair" data-pair-state={gate} aria-label="Mit dem Handy koppeln">
-      {gate === "code" && code ? (
-        <div className="tvpair__row">
-          {qrText ? (
-            <img
-              className="tvpair__qr"
-              src={`/api/qr?text=${encodeURIComponent(qrText)}`}
-              width={440}
-              height={440}
-              alt="QR-Code zum Koppeln"
-              data-tv-pair-qr
-            />
-          ) : null}
-          <p className="tvpair__code" data-tv-pair-code aria-label={`Kopplungscode ${code}`}>
-            {code}
-          </p>
-        </div>
-      ) : null}
+      <p className="tvpair__brand" data-tv-pair-brand>
+        <span className="tvpair__mark" aria-hidden="true" />
+        HAUSBOARD
+      </p>
 
-      {gate === "offline" ? (
-        <div className="tvpair__state" role="alert">
-          <p>Keine Verbindung.</p>
-          <button type="button" onClick={() => setAttempt((n) => n + 1)}>
-            Erneut versuchen
-          </button>
-        </div>
-      ) : null}
+      <div className="tvpair__center">
+        {gate === "code" && code ? (
+          <>
+            <div className="tvpair__row">
+              {qrText ? (
+                <img
+                  className="tvpair__qr"
+                  src={`/api/qr?text=${encodeURIComponent(qrText)}`}
+                  width={440}
+                  height={440}
+                  alt="QR-Code zum Koppeln"
+                  data-tv-pair-qr
+                />
+              ) : null}
+              <p className="tvpair__code" data-tv-pair-code aria-label={`Kopplungscode ${code}`}>
+                {code}
+              </p>
+            </div>
+            <p className="tvpair__hint" data-tv-pair-hint>
+              Code am Handy eingeben
+            </p>
+          </>
+        ) : null}
 
-      {gate === "no-code" || gate === "forbidden" ? (
-        <div className="tvpair__state" role="alert">
-          <p>Kein Code verfügbar.</p>
-          <button type="button" onClick={() => setAttempt((n) => n + 1)}>
-            Erneut versuchen
-          </button>
-        </div>
-      ) : null}
+        {gate === "offline" ? (
+          <div className="tvpair__state" role="alert">
+            <p>Keine Verbindung.</p>
+            <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+              Erneut versuchen
+            </button>
+          </div>
+        ) : null}
+
+        {gate === "no-code" || gate === "forbidden" ? (
+          <div className="tvpair__state" role="alert">
+            <p>Kein Code verfügbar.</p>
+            <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+              Erneut versuchen
+            </button>
+          </div>
+        ) : null}
+      </div>
     </main>
   );
 }

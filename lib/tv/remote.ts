@@ -4,7 +4,7 @@
  * Die Server-Seite (lib/tv/remoteServer.ts) setzt genau diese Regeln um.
  */
 import { isExpired, type Role } from "../access";
-import { isStartCard, type StartCardId } from "./startCards";
+import { isStartCard, isTvMirrorPath, startCardStage, type StartCardId } from "./startCards";
 
 /** Die Bereiche, die es am TV wirklich gibt – in der Reihenfolge im Dock. */
 export const TV_REMOTE_AREAS = [
@@ -67,6 +67,8 @@ export function areaStep(area: TvRemoteArea, dir: "left" | "right"): TvRemoteAre
 export const TV_REMOTE_DAYS = 180;
 export const TV_REMOTE_MS = TV_REMOTE_DAYS * 24 * 60 * 60 * 1000;
 export const TV_REMOTE_COOKIE = "hausboard_tvremote";
+/** Kurzes Kennzeichen: Dieses Gerät zeigt den TV-Inhalt nur als Spiegel am Handy. */
+export const TV_MIRROR_COOKIE = "hausboard_tvspiegel";
 export const TV_REMOTE_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: true,
@@ -168,7 +170,7 @@ export const VOLUME_DEFAULT = 6;
 export type TvRemoteMode = "areas" | "start";
 
 /** Letzte Navigation, die der TV ausführen soll; null = keine. */
-export type TvRemoteNav = `open:${StartCardId}` | "start" | "back";
+export type TvRemoteNav = `open:${StartCardId}` | `goto:${string}` | "start" | "back";
 
 export interface TvRemoteState {
   seq: number;
@@ -214,6 +216,7 @@ export type TvRemoteCommand =
   | { kind: "start" }
   | { kind: "card"; card: StartCardId }
   | { kind: "open"; card: StartCardId }
+  | { kind: "goto"; href: string; card?: StartCardId }
   | { kind: "area"; area: TvRemoteArea }
   | { kind: "page"; page: TvRemotePage }
   | { kind: "pause" }
@@ -247,6 +250,11 @@ export function parseRemoteCommand(value: unknown): TvRemoteCommand | null {
       return isStartCard(raw.card) ? { kind: "card", card: raw.card } : null;
     case "open":
       return isStartCard(raw.card) ? { kind: "open", card: raw.card } : null;
+    case "goto": {
+      if (!isTvMirrorPath(raw.href)) return null;
+      const card = isStartCard(raw.card) ? raw.card : undefined;
+      return card ? { kind: "goto", href: raw.href, card } : { kind: "goto", href: raw.href };
+    }
     case "area":
       return isRemoteArea(raw.area) ? { kind: "area", area: raw.area } : null;
     case "page":
@@ -287,7 +295,7 @@ export function volumeStep(volume: number, delta: number): number {
 export interface RemoteCommandResult {
   state: TvRemoteState;
   /** Bühne, die der Server zusätzlich in TvStage schreibt; null = keine. */
-  stage: TvRemoteArea | TvPageStage | null;
+  stage: TvRemoteArea | TvPageStage | "uebersicht" | null;
 }
 
 /**
@@ -296,7 +304,7 @@ export interface RemoteCommandResult {
  */
 export function applyRemoteCommand(state: TvRemoteState, command: TvRemoteCommand): RemoteCommandResult {
   const next: TvRemoteState = { ...state, seq: state.seq + 1, nav: null };
-  let stage: TvRemoteArea | TvPageStage | null = null;
+  let stage: TvRemoteArea | TvPageStage | "uebersicht" | null = null;
 
   switch (command.kind) {
     case "dpad": {
@@ -322,6 +330,19 @@ export function applyRemoteCommand(state: TvRemoteState, command: TvRemoteComman
       next.mode = "start";
       next.focus = command.card;
       next.nav = `open:${command.card}`;
+      stage = startCardStage(command.card);
+      next.paused = false;
+      next.taskId = null;
+      next.taskTitle = null;
+      next.taskMeta = null;
+      break;
+    }
+    case "goto": {
+      // Kartenaktion (z. B. Kistenstaffel): der TV öffnet die passende Seite.
+      next.mode = "start";
+      if (command.card) next.focus = command.card;
+      next.nav = `goto:${command.href}`;
+      stage = command.card ? startCardStage(command.card) : null;
       next.paused = false;
       next.taskId = null;
       next.taskTitle = null;

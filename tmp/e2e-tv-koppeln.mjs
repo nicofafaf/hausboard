@@ -235,8 +235,17 @@ try {
   if (!/^\d{5}$/.test(code)) throw new Error('Ungültiger TV-Code');
   const pairingText = (await tv.locator('main').innerText()).trim();
   ok('tv-code', `${code.length} Ziffern`);
-  if (pairingText !== code) fail('tv-nur-code', JSON.stringify(pairingText));
-  else ok('tv-nur-code');
+  const brandText = (await tv.locator('[data-tv-pair-brand]').innerText()).trim();
+  const hintText = (await tv.locator('[data-tv-pair-hint]').innerText()).trim();
+  const extraLines = pairingText
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .filter((l) => l !== code && l !== brandText && l !== hintText);
+  if (brandText !== 'HAUSBOARD') fail('tv-wortmarke', brandText);
+  else if (hintText !== 'Code am Handy eingeben') fail('tv-hinweis', hintText);
+  else if (extraLines.length > 0) fail('tv-nur-code', JSON.stringify(extraLines));
+  else ok('tv-nur-code', 'Wortmarke, QR, Code, eine Zeile');
   const qrOk = await tv.locator('[data-tv-pair-qr]').evaluate((img) => img.complete && img.naturalWidth > 0);
   if (!qrOk) fail('tv-qr', 'QR nicht geladen');
   else ok('tv-qr');
@@ -253,7 +262,6 @@ try {
   const phone = await phoneCtx.newPage();
   const phoneErrors = [];
   phone.on('pageerror', (e) => { phoneErrors.push(String(e)); console.log('PHONE_PAGEERROR', String(e)); });
-  phone.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('PHONE_CONSOLE', m.type(), m.text()); });
   await phone.goto(`${BASE}/koppeln?code=${code}`, { waitUntil: 'domcontentloaded' });
   await phone.waitForSelector('.gate-login__passkey', { timeout: 15000 });
   const codeInputVal = await phone.locator('.koppel__input').inputValue();
@@ -278,6 +286,41 @@ try {
   await phone.waitForSelector('[data-tvrc-card="heute"][data-active="true"]', { timeout: 5000 });
   await tv.waitForSelector('[data-tvs-card="heute"][data-active="true"]', { timeout: 5000 });
   ok('spiegeln-start', 'heute');
+  const layout = await phone.evaluate(() => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const mirror = document.querySelector('[data-tvrc-mirror]')?.getBoundingClientRect();
+    const detail = document.querySelector('[data-tvrc-detail]')?.getBoundingClientRect();
+    const back = document.querySelector('[data-tvrc-back]')?.getBoundingClientRect();
+    const start = document.querySelector('[data-tvrc-start]')?.getBoundingClientRect();
+    const cards = [...document.querySelectorAll('[data-tvrc-card]')].map((el) => el.getBoundingClientRect());
+    const activeEl = document.querySelector('[data-tvrc-card][data-active="true"]');
+    const activeFrame = activeEl?.querySelector('.tvrc__frame');
+    const img = document.querySelector('[data-tvrc-detail] img');
+    return {
+      vw, vh, scrollH: document.documentElement.scrollHeight,
+      mirror: mirror ? { x: mirror.x, y: mirror.y, w: mirror.width, h: mirror.height } : null,
+      detail: detail ? { y: detail.y, h: detail.height } : null,
+      back: back ? { y: back.y, h: back.height } : null,
+      start: start ? { y: start.y, h: start.height } : null,
+      cardCount: cards.length,
+      minCardW: cards.length ? Math.min(...cards.map((c) => c.width)) : 0,
+      minCardH: cards.length ? Math.min(...cards.map((c) => c.height)) : 0,
+      activeBorder: activeFrame ? getComputedStyle(activeFrame).borderTopWidth : '',
+      detailImg: img ? { w: img.getBoundingClientRect().width, h: img.getBoundingClientRect().height } : null,
+      detailTitle: document.querySelector('[data-tvrc-pagetitle]')?.textContent?.trim(),
+      detailSatz: document.querySelector('.tvrc__detailsatz')?.textContent?.trim(),
+    };
+  });
+  if (!layout.mirror || layout.mirror.x > 1 || layout.mirror.w < layout.vw - 1) fail('spiegel-volle-breite', JSON.stringify(layout.mirror));
+  else if (layout.mirror.h < layout.vh * 0.4) fail('spiegel-obere-haelfte', `${layout.mirror.h} von ${layout.vh}`);
+  else if (layout.cardCount !== 5 || layout.minCardW < 44 || layout.minCardH < 44) fail('spiegel-karten', JSON.stringify({ cardCount: layout.cardCount, minCardW: layout.minCardW, minCardH: layout.minCardH }));
+  else if (layout.activeBorder !== '3px') fail('spiegel-fokus', layout.activeBorder);
+  else if (!layout.detail || !layout.detailImg || layout.detailImg.w < 300 || layout.detailImg.h < 90) fail('karte-gross', JSON.stringify({ detail: layout.detail, img: layout.detailImg }));
+  else if (!layout.detailTitle || !layout.detailSatz) fail('karte-text', JSON.stringify({ title: layout.detailTitle, satz: layout.detailSatz }));
+  else if (!layout.back || !layout.start || layout.back.y < layout.vh - 110 || layout.start.y < layout.vh - 110) fail('knoepfe-unten', JSON.stringify({ vh: layout.vh, back: layout.back, start: layout.start }));
+  else if (layout.scrollH > layout.vh + 2) fail('handy-passt', `${layout.scrollH} > ${layout.vh}`);
+  else ok('spiegel-layout', `Spiegel ${Math.round(layout.mirror.w)}×${Math.round(layout.mirror.h)} px, Karte ${Math.round(layout.detailImg.w)}×${Math.round(layout.detailImg.h)} px, Knöpfe unten`);
   results.measurements.tvStart = await measure(tv);
   results.measurements.phoneRemote = await measure(phone);
   await tv.screenshot({ path: `${OUT}/04-tv-start-1920.png` });
@@ -291,12 +334,37 @@ try {
 
   // ---------- Jede Karte öffnen und am TV prüfen ----------
   const cards = [
-    { slug: 'heute', href: '/tv/buehne', title: 'Heute', back: 'zurueck' },
-    { slug: 'essen', href: '/tv/essen', title: 'Essen', back: 'zurueck' },
-    { slug: 'haus', href: '/tv/haus', title: 'Haus', back: 'geste' },
-    { slug: 'tv', href: '/tv/uebersicht', title: 'Übersicht', back: 'zurueck' },
-    { slug: 'spiele', href: '/tv/spiele', title: 'Spiele', back: 'start' },
+    { slug: 'heute', href: '/tv/buehne', title: 'Heute', expect: 'Heute', back: 'zurueck' },
+    { slug: 'essen', href: '/tv/essen', title: 'Essen', expect: 'Kiste wählen', back: 'zurueck' },
+    { slug: 'haus', href: '/tv/haus', title: 'Haus', expect: 'Haus', back: 'geste' },
+    { slug: 'tv', href: '/tv/uebersicht', title: 'Übersicht', expect: 'Übersicht', back: 'zurueck' },
+    { slug: 'spiele', href: '/tv/spiele', title: 'Spiele', expect: 'FamilieParty', back: 'start' },
   ];
+  const waitMirrorFrame = async (href, keyword) => {
+    const frame = await (async () => {
+      for (let i = 0; i < 40; i++) {
+        const found = phone.frames().find((f) => f.url().includes(href));
+        if (found) return found;
+        await phone.waitForTimeout(150);
+      }
+      return null;
+    })();
+    if (!frame) return { ok: false, why: `kein iframe ${href}` };
+    await frame.waitForSelector('.tv-shell', { timeout: 10000 }).catch(() => {});
+    const tvVisible = await frame.evaluate(() => {
+      const el = document.querySelector('.tv-leinwand');
+      const hint = document.querySelector('.tv-handy-hinweis');
+      return Boolean(el && el.getBoundingClientRect().width > 0 && getComputedStyle(el).display !== 'none' && (!hint || getComputedStyle(hint).display === 'none'));
+    }).catch(() => false);
+    if (!tvVisible) return { ok: false, why: 'TV-Inhalt im iframe nicht sichtbar' };
+    let text = '';
+    for (let i = 0; i < 40; i++) {
+      text = (await frame.locator('.tv-shell').innerText().catch(() => '')).trim();
+      if (text.toLowerCase().includes(keyword.toLowerCase())) return { ok: true, len: text.length };
+      await phone.waitForTimeout(150);
+    }
+    return { ok: false, why: JSON.stringify(text.slice(0, 80)) };
+  };
   for (const card of cards) {
     await phone.waitForSelector('[data-tvrc-screen="start"]', { timeout: 8000 });
     let active = await activeCard(phone);
@@ -321,7 +389,13 @@ try {
       card.title,
       { timeout: 10000 },
     );
-    ok(`karte-${card.slug}`, `${card.href} · TV zeigt ${card.title}`);
+    await phone.waitForSelector('[data-tvrc-iframe]', { timeout: 5000 });
+    const iframeSrc = await phone.locator('[data-tvrc-iframe]').getAttribute('src');
+    const frameCheck = await waitMirrorFrame(card.href, card.expect);
+    if (iframeSrc !== `${card.href}?spiegel=1`) fail(`spiegel-iframe-${card.slug}`, iframeSrc || 'fehlt');
+    else if (!frameCheck.ok) fail(`spiegel-inhalt-${card.slug}`, frameCheck.why);
+    else ok(`karte-${card.slug}`, `${card.href} · TV zeigt ${card.title} · Spiegel zeigt echten TV-Inhalt`);
+    await phone.waitForTimeout(450);
     await phone.screenshot({ path: `${OUT}/06-handy-karte-${card.slug}-390.png` });
     await tv.screenshot({ path: `${OUT}/06-tv-karte-${card.slug}-1920.png` });
     if (card.back === 'geste') {
@@ -335,6 +409,40 @@ try {
     await tv.waitForSelector('[data-tvs-root]', { timeout: 10000 });
     await phone.waitForSelector('[data-tvrc-screen="start"]', { timeout: 10000 });
     ok(`karte-${card.slug}-zurueck`, card.back);
+  }
+
+  // ---------- Kartenaktion vom Handy: Kistenstaffel öffnen und zurück ----------
+  {
+    await phone.waitForSelector('[data-tvrc-screen="start"]', { timeout: 8000 });
+    let active = await activeCard(phone);
+    let guard = 0;
+    while (active !== 'essen' && guard < 6) {
+      await swipe(phone, 'left');
+      await phone.waitForFunction((s) => document.querySelector('[data-tvrc-card][data-active="true"]')?.getAttribute('data-tvrc-card') === s, 'essen', { timeout: 2500 }).catch(() => {});
+      active = await activeCard(phone);
+      guard++;
+    }
+    await phone.locator('[data-tvrc-card="essen"]').click();
+    await tv.waitForURL((u) => u.pathname === '/tv/essen', { timeout: 10000 });
+    await phone.waitForSelector('[data-tvrc-action="/tv/kisten"]', { timeout: 8000 });
+    const actionCount = await phone.locator('[data-tvrc-action]').count();
+    await phone.locator('[data-tvrc-action="/tv/kisten"]').click();
+    await tv.waitForURL((u) => u.pathname === '/tv/kisten', { timeout: 10000 });
+    await phone.waitForFunction(() => document.querySelector('[data-tvrc-iframe]')?.getAttribute('src') === '/tv/kisten?spiegel=1', { timeout: 8000 });
+    const actionFrame = await waitMirrorFrame('/tv/kisten', 'Kiste');
+    if (actionCount < 3) fail('aktionen', String(actionCount));
+    else if (!actionFrame.ok) fail('aktion-tv', actionFrame.why);
+    else ok('aktion-kistenstaffel', `${actionCount} Aktionen · TV /tv/kisten · Spiegel /tv/kisten`);
+    await phone.screenshot({ path: `${OUT}/06b-handy-aktion-kisten-390.png` });
+    await tv.screenshot({ path: `${OUT}/06b-tv-aktion-kisten-1920.png` });
+    await phone.locator('[data-tvrc-back]').click();
+    await tv.waitForURL((u) => u.pathname === '/tv/essen', { timeout: 10000 });
+    await phone.waitForSelector('[data-tvrc-screen="page"]', { timeout: 6000 });
+    ok('aktion-zurueck', '/tv/kisten -> /tv/essen');
+    await phone.locator('[data-tvrc-back]').click();
+    await tv.waitForURL((u) => u.pathname === '/tv', { timeout: 10000 });
+    await phone.waitForSelector('[data-tvrc-screen="start"]', { timeout: 10000 });
+    ok('aktion-zurueck-start', '/tv/essen -> /tv');
   }
 
   // ---------- Zweites Handy: zuletzt gekoppelt steuert ----------
