@@ -75,7 +75,7 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(11, 13, 16, 0.96) 0%, rgba(11, 13, 16, 0.9) 28%, rgba(11, 13, 16, 0.55) 54%, rgba(11, 13, 16, 0.08) 82%),
+    linear-gradient(90deg, rgba(11, 13, 16, 0.9) 0%, rgba(11, 13, 16, 0.84) 28%, rgba(11, 13, 16, 0.52) 54%, rgba(11, 13, 16, 0.08) 82%),
     linear-gradient(0deg, rgba(11, 13, 16, 0.96) 0%, rgba(11, 13, 16, 0.78) 24%, rgba(11, 13, 16, 0.24) 48%, rgba(11, 13, 16, 0) 68%),
     radial-gradient(120% 120% at 50% 42%, rgba(11, 13, 16, 0) 42%, rgba(11, 13, 16, 0.66) 100%),
     radial-gradient(60% 80% at 86% 34%, rgba(201, 162, 39, 0.24) 0%, rgba(201, 162, 39, 0) 68%);
@@ -196,14 +196,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 60px;
+  min-height: 58px;
   margin: clamp(16px, 2.4vh, 28px) 0 0;
   padding: 0 clamp(24px, 2vw, 36px);
-  border: 2px solid var(--tvs-brass);
+  border: 1px solid rgba(201, 162, 39, 0.72);
   border-radius: 999px;
+  background: rgba(201, 162, 39, 0.05);
   color: var(--tvs-light);
   font-size: clamp(28px, 1.7vw, 32px);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1;
   white-space: nowrap;
 }

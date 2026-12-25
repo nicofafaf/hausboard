@@ -41,6 +41,16 @@ Die fünf Bilder für den TV-Start (`/tv`) sind mit KI erzeugt und von Nico am 2
 | TV | `public/art/keyart/start/tv.jpg` | `a2af4711b582473148619f3a43640e08dad6e8f2e2f1e736fc2d32a880bd2d0d` |
 | Spiele | `public/art/keyart/start/spiele.jpg` | `ba146e995ede161b95533934b92472b9713139eb5a605f41ec69f3188065956c` |
 
+Die fünf Kartenbilder der TV-Seite Essen sind Ausschnitte (16:9, per ffmpeg beschnitten) aus dem KI-Bild `public/art/keyart/start/essen.jpg`. Sie sind ebenfalls KI-erzeugt und von Nico am 2026-12-25 freigegeben.
+
+| Karte | Datei | SHA-256 |
+| --- | --- | --- |
+| Alltag | `public/art/keyart/start/essen/alltag.jpg` | `bc336903e721238c91e784515dbaded0fe4e2c48636d81ea262408ca0016f3f4` |
+| Feierabend | `public/art/keyart/start/essen/feierabend.jpg` | `805fb74e1be6ba061a4712f2b2b32e1c57e1655993417e3b8c467f805f2f1334` |
+| Festtag | `public/art/keyart/start/essen/festtag.jpg` | `0aec95c76152c175bc4ec32ad63d84e48271fe307e9734502a2fa4e46784a5f5` |
+| Sammlung | `public/art/keyart/start/essen/sammlung.jpg` | `3bd1d1e25b65719d56349f833ddf76c1397bf9b8c0bf2ee64c3777e45a8edc71` |
+| Koch-Duell | `public/art/keyart/start/essen/duell.jpg` | `15d53b309c6ecf5e20e4389e8e6543a1e34c01dc9ea7a0642d8aa4344820ef22` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

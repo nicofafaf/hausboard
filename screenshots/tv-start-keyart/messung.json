@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T14:17:15.607Z",
+  "generatedAt": "2026-12-25T14:30:29.156Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -29,7 +29,7 @@
           "title": "Heute",
           "status": "Der Tag ist geordnet.",
           "pill": "2 Aufgaben offen",
-          "clock": "15:17",
+          "clock": "15:30",
           "wordmark": "HAUSBOARD",
           "date": "Freitag, 25. Dezember",
           "bgSrc": "/art/keyart/start/heute.jpg",
@@ -106,7 +106,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:17",
+              "text": "15:30",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -209,19 +209,19 @@
           "title": "Essen",
           "status": "Wochenplan und Einkauf.",
           "pill": "Einkauf offen",
-          "clock": "15:17",
+          "clock": "15:30",
           "wordmark": "HAUSBOARD",
           "date": "Freitag, 25. Dezember",
           "bgSrc": "/art/keyart/start/essen.jpg",
-          "bgOpacity": "1",
+          "bgOpacity": "0.997063",
           "bgRects": [
             {
               "slug": "heute",
-              "opacity": "0"
+              "opacity": "0.0029366"
             },
             {
               "slug": "essen",
-              "opacity": "1"
+              "opacity": "0.997063"
             },
             {
               "slug": "haus",
@@ -286,7 +286,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:17",
+              "text": "15:30",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -389,7 +389,7 @@
           "title": "Haus",
           "status": "Räume, Müll und Aufgaben.",
           "pill": "Müll ansteht",
-          "clock": "15:17",
+          "clock": "15:30",
           "wordmark": "HAUSBOARD",
           "date": "Freitag, 25. Dezember",
           "bgSrc": "/art/keyart/start/haus.jpg",
@@ -466,7 +466,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:17",
+              "text": "15:30",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -569,7 +569,7 @@
           "title": "TV",
           "status": "Fernsehen und Bild spiegeln.",
           "pill": "Fernseher bereit",
-          "clock": "15:17",
+          "clock": "15:30",
           "wordmark": "HAUSBOARD",
           "date": "Freitag, 25. Dezember",
           "bgSrc": "/art/keyart/start/tv.jpg",
@@ -646,7 +646,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:17",
+              "text": "15:30",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -749,11 +749,11 @@
           "title": "Spiele",
           "status": "Eine Runde ist offen.",
           "pill": "Runde offen",
-          "clock": "15:17",
+          "clock": "15:30",
           "wordmark": "HAUSBOARD",
           "date": "Freitag, 25. Dezember",
           "bgSrc": "/art/keyart/start/spiele.jpg",
-          "bgOpacity": "1",
+          "bgOpacity": "0.999658",
           "bgRects": [
             {
               "slug": "heute",
@@ -769,11 +769,11 @@
             },
             {
               "slug": "tv",
-              "opacity": "0"
+              "opacity": "0.000341565"
             },
             {
               "slug": "spiele",
-              "opacity": "1"
+              "opacity": "0.999658"
             }
           ],
           "bgRect": {
@@ -826,7 +826,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:17",
+              "text": "15:30",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -977,7 +977,7 @@
           "opacities": [
             {
               "slug": "heute",
-              "opacity": "1.61111e-05"
+              "opacity": "0"
             },
             {
               "slug": "essen",
@@ -993,7 +993,7 @@
             },
             {
               "slug": "spiele",
-              "opacity": "0.999984"
+              "opacity": "1"
             }
           ]
         },
@@ -1007,7 +1007,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "15:17",
+          "uhr": "15:30",
           "datum": "Freitag, 25. Dezember"
         }
       },
@@ -1108,7 +1108,7 @@
           "title": "Heute",
           "status": "Der Tag ist geordnet.",
           "pill": "2 Aufgaben offen",
-          "clock": "15:17",
+          "clock": "15:30",
           "wordmark": "HAUSBOARD",
           "date": "Freitag, 25. Dezember",
           "bgSrc": "/art/keyart/start/heute.jpg",
@@ -1185,7 +1185,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:17",
+              "text": "15:30",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1288,7 +1288,7 @@
           "title": "Essen",
           "status": "Wochenplan und Einkauf.",
           "pill": "Einkauf offen",
-          "clock": "15:17",
+          "clock": "15:30",
           "wordmark": "HAUSBOARD",
           "date": "Freitag, 25. Dezember",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -1296,7 +1296,7 @@
           "bgRects": [
             {
               "slug": "heute",
-              "opacity": "0"
+              "opacity": "7.2073e-08"
             },
             {
               "slug": "essen",
@@ -1365,7 +1365,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:17",
+              "text": "15:30",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1468,7 +1468,7 @@
           "title": "Haus",
           "status": "Räume, Müll und Aufgaben.",
           "pill": "Müll ansteht",
-          "clock": "15:17",
+          "clock": "15:30",
           "wordmark": "HAUSBOARD",
           "date": "Freitag, 25. Dezember",
           "bgSrc": "/art/keyart/start/haus.jpg",
@@ -1545,7 +1545,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:17",
+              "text": "15:30",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1648,7 +1648,7 @@
           "title": "TV",
           "status": "Fernsehen und Bild spiegeln.",
           "pill": "Fernseher bereit",
-          "clock": "15:17",
+          "clock": "15:30",
           "wordmark": "HAUSBOARD",
           "date": "Freitag, 25. Dezember",
           "bgSrc": "/art/keyart/start/tv.jpg",
@@ -1725,7 +1725,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:17",
+              "text": "15:30",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1828,7 +1828,7 @@
           "title": "Spiele",
           "status": "Eine Runde ist offen.",
           "pill": "Runde offen",
-          "clock": "15:17",
+          "clock": "15:30",
           "wordmark": "HAUSBOARD",
           "date": "Freitag, 25. Dezember",
           "bgSrc": "/art/keyart/start/spiele.jpg",
@@ -1905,7 +1905,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:17",
+              "text": "15:30",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2086,7 +2086,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "15:17",
+          "uhr": "15:30",
           "datum": "Freitag, 25. Dezember"
         }
       },
