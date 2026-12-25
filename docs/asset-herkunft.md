@@ -112,6 +112,14 @@ Für die TV-Seite Müll (`/tv/muell`) wurden am 2026-12-25 fünf Bilder mit KI e
 | Papier | `public/art/keyart/start/muell/papier.jpg` | `60e1d9d82343aa86822919784e233de40acb4ee7580eec18cf736a984f254ab8` |
 | Bio | `public/art/keyart/start/muell/bio.jpg` | `359dd7f38dc9921f7c02969ad609a4fcc428ab807bc3ab2066bcb86956157805` |
 
+## KI-erzeugte Keyart TV-Budget
+
+Für die TV-Seite Budget (`/tv/budget`) wurde am 2026-12-25 ein Keyart mit KI erzeugt: ein offenes Notizbuch mit Zahlen, ein Messing-Rechenschieber, Münzen und eine Messinglampe auf dunklem Holz bei Nacht. Stil wie die anderen, Farben `#0b0d10`, `#c9a227`, `#f2efe9`, keine lesbaren Wörter. Die Datei ist ein echtes JPG mit 1392 × 752 px. Die Zeichen auf den Karten sind eigene Linien-SVGs im Code, keine Bilddateien.
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Notizbuch mit Zahlen bei Nacht | `public/art/keyart/start/budget-detail.jpg` | `4922aaac87a52bcd141fc47b949bfa8016c11c1391210015f2f9c9fc820735b5` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.
