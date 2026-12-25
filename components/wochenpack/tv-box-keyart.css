@@ -1,0 +1,524 @@
+/*
+ * TV-Kistenseite (/tv/essen/[box]) im Keyart-Muster. Nur die vier
+ * Palettefarben (#0b0d10, #c9a227, #f2efe9, #9aa3ad), Tönungen nur als
+ * Alpha. Text ab 28 px, Ziele ab 56 px, Kontrast ab 4,5:1, kein Scrollen,
+ * kein Leuchtschein, ruhig.
+ */
+
+.tvbox {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 8px;
+}
+
+.tvbox__error {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 10px 18px;
+  border: 1px solid var(--ka-brass, #c9a227);
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.9);
+  color: var(--ka-light, #f2efe9);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+/* ---------- Regal: Kiste und Karte „Kiste öffnen“ ------------------------- */
+
+.tvbox__shelf {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 4vw, 72px);
+  min-height: 0;
+}
+
+.tvbox__box {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Kiste auf TV-Höhe begrenzen, damit sie in die Bühne passt. */
+.tvbox .kbox {
+  width: clamp(170px, 15vw, 230px);
+  margin: 0;
+}
+
+.tvbox .kbox:focus-visible {
+  outline: 3px solid var(--ka-brass, #c9a227) !important;
+  outline-offset: 3px !important;
+  box-shadow: none !important;
+  border-radius: 12px;
+}
+
+.tvbox .kbox__brand,
+.tvbox .kbox__week,
+.tvbox .kbox__seal small {
+  display: none;
+}
+
+.tvbox__shelfseite {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(10px, 1.6vh, 18px);
+  max-width: min(34rem, 46vw);
+}
+
+.tvbox__shelfmeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+  margin: 0;
+  color: var(--ka-muted, #9aa3ad);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tvbox__shelfmeta strong {
+  color: var(--ka-light, #f2efe9);
+  font-family: var(--ka-serif, Georgia, serif);
+  font-size: clamp(32px, 2.4vw, 42px);
+  font-weight: 500;
+}
+
+.tvbox__open {
+  align-items: flex-start;
+  gap: 4px;
+  width: clamp(280px, 24vw, 380px);
+  padding: clamp(16px, 1.6vw, 24px) clamp(20px, 1.8vw, 28px);
+  border-radius: 16px;
+  background: rgba(11, 13, 16, 0.86);
+  color: var(--ka-light, #f2efe9);
+  cursor: pointer;
+  transform: none;
+}
+
+.tvbox__open.is-active {
+  border-color: var(--ka-brass, #c9a227);
+  transform: none;
+}
+
+.tvbox__open-title {
+  display: block;
+  color: var(--ka-brass, #c9a227);
+  font-family: var(--ka-serif, Georgia, serif);
+  font-size: clamp(32px, 2.6vw, 44px);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.tvbox__open-note {
+  display: block;
+  color: var(--ka-muted, #9aa3ad);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tvbox__open.is-active .tvbox__open-note {
+  color: var(--ka-light, #f2efe9);
+}
+
+.tvbox__wait {
+  margin: 0;
+  color: var(--ka-muted, #9aa3ad);
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+/* ---------- Reel: laufende Ziehung --------------------------------------- */
+
+.tvbox__reelblock {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-height: 0;
+}
+
+.tvbox__reelstage {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 0;
+  isolation: isolate;
+}
+
+/* Reel der TV-Seite bleibt in der Palette. */
+.tvbox .reel--tv {
+  --wcell: clamp(200px, 17vw, 264px);
+  --wh: clamp(200px, 24vh, 272px);
+}
+
+.tvbox .reel__stage {
+  color: var(--ka-brass, #c9a227);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tvbox .reel__name {
+  color: var(--ka-light, #f2efe9);
+  font-family: var(--ka-serif, Georgia, serif);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+.tvbox .reel__time {
+  color: var(--ka-muted, #9aa3ad);
+  font-size: 28px;
+}
+
+.tvbox .reel__cell {
+  border-color: rgba(201, 162, 39, 0.6);
+  background: rgba(11, 13, 16, 0.9);
+}
+
+.tvbox .reel__cell.is-target {
+  border-color: var(--ka-brass, #c9a227);
+  box-shadow: inset 0 0 0 1px var(--ka-brass, #c9a227);
+}
+
+.tvbox .reel__fade--left,
+.tvbox .reel__fade--right {
+  background: var(--ka-bg, #0b0d10);
+  opacity: 0.86;
+}
+
+.tvbox__flash {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: radial-gradient(60% 80% at 50% 50%, rgba(201, 162, 39, 0.22) 0%, rgba(201, 162, 39, 0) 70%);
+  pointer-events: none;
+  animation: tvbox-flash 300ms ease-out both;
+}
+
+@keyframes tvbox-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.tvbox__reelfoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 56px;
+  color: var(--ka-muted, #9aa3ad);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tvbox__reelfoot > span {
+  color: var(--ka-light, #f2efe9);
+}
+
+/* ---------- Karte: Gericht mit Aktionen ----------------------------------- */
+
+.tvbox__karte {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 4vw, 64px);
+  min-height: 0;
+}
+
+.tvbox__gericht {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: min(60rem, 66vw);
+}
+
+.tvbox__stufe {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.tvbox__stufenstrich {
+  display: inline-block;
+  width: 28px;
+  height: 2px;
+  background: var(--ka-brass, #c9a227);
+}
+
+.tvbox__stufe b {
+  color: var(--ka-brass, #c9a227);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tvbox__zug {
+  color: var(--ka-muted, #9aa3ad);
+  font-variant-numeric: tabular-nums;
+}
+
+.tvbox__name {
+  margin: clamp(4px, 0.8vh, 10px) 0 clamp(4px, 0.8vh, 10px);
+  color: var(--ka-light, #f2efe9);
+  font-family: var(--ka-serif, Georgia, serif);
+  font-size: clamp(34px, 3vw, 48px);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.tvbox__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 clamp(4px, 0.8vh, 10px);
+  color: var(--ka-brass, #c9a227);
+  font-size: 28px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.tvbox__meta span + span::before {
+  content: "·";
+  margin-right: 12px;
+  color: var(--ka-brass, #c9a227);
+}
+
+.tvbox__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 clamp(4px, 0.8vh, 10px);
+}
+
+.tvbox__tags span {
+  padding: 2px 10px;
+  border: 1px solid rgba(201, 162, 39, 0.7);
+  border-radius: 999px;
+  color: var(--ka-brass, #c9a227);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tvbox__fit {
+  margin: 0 0 clamp(4px, 0.8vh, 10px);
+  color: var(--ka-muted, #9aa3ad);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tvbox__days {
+  display: flex;
+  gap: 8px;
+  margin-top: clamp(2px, 0.6vh, 8px);
+}
+
+.tvbox__days span {
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 8px;
+  border: 1px solid rgba(154, 163, 173, 0.34);
+  border-radius: 10px;
+  color: var(--ka-muted, #9aa3ad);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.tvbox__days span.is-active {
+  border-color: var(--ka-brass, #c9a227);
+  background: rgba(201, 162, 39, 0.16);
+  color: var(--ka-light, #f2efe9);
+}
+
+.tvbox__aktionen {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: clamp(250px, 24vw, 340px);
+}
+
+.tvbox__aktion {
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 10px 22px;
+  border-radius: 16px;
+  background: rgba(11, 13, 16, 0.86);
+  color: var(--ka-light, #f2efe9);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  transform: none;
+}
+
+.tvbox__aktion.is-active {
+  border-color: var(--ka-brass, #c9a227);
+  transform: none;
+}
+
+.tvbox__aktion--haupt.is-active {
+  background: var(--ka-brass, #c9a227);
+  color: var(--ka-bg, #0b0d10);
+}
+
+.tvbox__aktion:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ---------- Fächer: alle Gerichte der Woche ------------------------------- */
+
+.tvbox__fanblock {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tvbox__fan {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 0 0;
+  list-style: none;
+}
+
+.tvbox__fanitem {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tvbox__fancard {
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  min-height: 0;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.88);
+  color: var(--ka-light, #f2efe9);
+  cursor: pointer;
+  transform: none;
+}
+
+.tvbox__fancard.is-active {
+  border-color: var(--ka-brass, #c9a227);
+  background: rgba(201, 162, 39, 0.1);
+  transform: none;
+}
+
+.tvbox__fan-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.tvbox__fan-day {
+  color: var(--ka-brass, #c9a227);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.tvbox__fan-time {
+  color: var(--ka-muted, #9aa3ad);
+  font-size: 28px;
+  line-height: 1.05;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tvbox__fan-stage {
+  color: var(--ka-brass, #c9a227);
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tvbox__fancard.is-active .tvbox__fan-stage,
+.tvbox__fancard.is-active .tvbox__fan-day {
+  color: var(--ka-brass, #c9a227);
+}
+
+.tvbox__fan-name {
+  display: block;
+  color: var(--ka-light, #f2efe9);
+  font-family: var(--ka-serif, Georgia, serif);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.05;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.tvbox__fancard.is-active .tvbox__fan-name {
+  color: var(--ka-brass, #c9a227);
+}
+
+/* ---------- Fußzeile: Woche festlegen ------------------------------------ */
+
+.tvbox__lockform {
+  margin: 0;
+}
+
+.tvbox__locked {
+  color: var(--ka-brass, #c9a227);
+  font-size: 28px;
+  font-weight: 500;
+}
+
+/* ---------- Reduzierte Bewegung ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tvbox__flash {
+    animation: none;
+    opacity: 0;
+  }
+
+  .tvbox .kbox__lid,
+  .tvbox .kbox__stack,
+  .tvbox .kbox__stack i {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,333 @@
+/*
+ * Koch-Duell am TV (/tv/essen/duell) im Keyart-Muster.
+ * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad (Tönungen nur als Alpha).
+ * Text ab 28 px, Ziele ab 56 px, Kontrast ab 4,5:1, kein Scrollen,
+ * kein Leuchtschein.
+ */
+
+.tvka[data-tvka-page="duell"] {
+  padding-bottom: clamp(12px, 2vh, 28px);
+}
+
+.tvka[data-tvka-page="duell"] .tvka__stage {
+  padding-top: clamp(8px, 1.4vh, 18px);
+}
+
+/* ---------- Leerzustand --------------------------------------------------- */
+
+.tvdu__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  max-width: 980px;
+  padding: clamp(20px, 2vw, 34px) clamp(24px, 2.2vw, 40px);
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 18px;
+  background: rgba(11, 13, 16, 0.82);
+  color: var(--ka-light);
+  outline: none;
+}
+
+.tvdu__empty:focus,
+.tvdu__empty:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tvdu__emptykicker {
+  margin: 0;
+  color: var(--ka-brass);
+  font-size: 28px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tvdu__emptytitle {
+  margin: 0;
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: clamp(38px, 3.2vw, 56px);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.tvdu__emptytext {
+  margin: 0;
+  color: var(--ka-muted);
+  font-size: 30px;
+  line-height: 1.3;
+}
+
+/* ---------- Spielerkarten und Karten -------------------------------------- */
+
+.tvdu {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.2vh, 16px);
+  height: 100%;
+  min-height: 0;
+}
+
+.tvdu__players {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(12px, 1.4vw, 24px);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tvka .tvdu__player {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: clamp(10px, 1vw, 18px);
+  border: 2px solid rgba(154, 163, 173, 0.24);
+  border-radius: 16px;
+  background: rgba(11, 13, 16, 0.88);
+  overflow: hidden;
+  transform-origin: center center;
+}
+
+.tvka .tvdu__player.is-active {
+  border-color: var(--ka-brass);
+  transform: translateY(-3px) scale(1.015);
+}
+
+.tvka .tvdu__player.is-winner {
+  border-color: rgba(201, 162, 39, 0.85);
+}
+
+.tvka .tvdu__player.is-active.is-winner {
+  border-color: var(--ka-brass);
+}
+
+.tvdu__playertop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tvdu__letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  border-radius: 50%;
+  color: var(--ka-brass);
+  font-family: var(--ka-serif);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.tvdu__playername {
+  margin: 0;
+  min-width: 0;
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: clamp(30px, 2.1vw, 40px);
+  font-weight: 500;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.tvdu__win {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 2px 12px;
+  border: 1px solid rgba(201, 162, 39, 0.7);
+  border-radius: 999px;
+  color: var(--ka-brass);
+  font-size: 28px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.tvdu__dish {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  padding: clamp(8px, 0.8vw, 14px);
+  border: 1px solid rgba(154, 163, 173, 0.26);
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.78);
+}
+
+.tvdu__dish.is-hidden {
+  border-style: dashed;
+  border-color: rgba(201, 162, 39, 0.45);
+}
+
+.tvdu__dish.is-open {
+  border-color: rgba(201, 162, 39, 0.65);
+}
+
+.tvdu__dish.is-winner {
+  border-style: solid;
+  border-color: var(--ka-brass);
+}
+
+.tvdu__side {
+  color: var(--ka-muted);
+  font-size: 28px;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.tvdu__back {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 0;
+  text-align: center;
+}
+
+.tvdu__backmark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 12px;
+  color: var(--ka-brass);
+  font-family: var(--ka-serif);
+  font-size: 28px;
+}
+
+.tvdu__back strong {
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.tvdu__back small {
+  color: var(--ka-muted);
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.tvdu__stage {
+  align-self: flex-start;
+  padding: 2px 12px;
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  border-radius: 999px;
+  color: var(--ka-brass);
+  font-size: 28px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.tvdu__dishname {
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: clamp(28px, 1.9vw, 36px);
+  font-weight: 500;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.tvdu__time {
+  margin-top: auto;
+  color: var(--ka-muted);
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.tvdu__hint {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--ka-muted);
+  font-size: 28px;
+  line-height: 1.12;
+}
+
+.tvdu__vs {
+  align-self: center;
+  color: var(--ka-muted);
+  font-family: var(--ka-serif);
+  font-size: 28px;
+  letter-spacing: 0.04em;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
+
+/* ---------- Ergebnis und Wartezeile --------------------------------------- */
+
+.tvdu__result {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 24px;
+  padding: clamp(8px, 1vw, 16px) clamp(14px, 1.4vw, 22px);
+  border: 1px solid rgba(201, 162, 39, 0.6);
+  border-radius: 14px;
+  background: rgba(11, 13, 16, 0.86);
+}
+
+.tvdu__resulthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.tvdu__resultkicker {
+  margin: 0;
+  color: var(--ka-brass);
+  font-size: 28px;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.tvdu__resulttext {
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: clamp(30px, 2.2vw, 40px);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.tvdu__resultnote {
+  flex: 1 1 320px;
+  margin: 0;
+  color: var(--ka-muted);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.tvdu__wait {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--ka-muted);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+/* ---------- Reduzierte Bewegung ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tvka .tvdu__player {
+    transition: none;
+  }
+}

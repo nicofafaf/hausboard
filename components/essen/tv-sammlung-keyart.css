@@ -1,0 +1,299 @@
+/*
+ * Sammlung am TV (/tv/essen/sammlung) im Keyart-Muster.
+ * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad (Tönungen nur als Alpha).
+ * Text ab 28 px, Ziele ab 56 px, Kontrast ab 4,5:1, kein Scrollen,
+ * kein Leuchtschein.
+ */
+
+/* Diese Seite hat viel Inhalt (Filter, acht Karten, Fußzeile): Titelblock
+   und Ränder bleiben kompakt, ohne unter 28 px zu gehen. */
+.tvka[data-tvka-page="sammlung"] {
+  --ka-pad: clamp(28px, 2.4vw, 56px);
+  padding-bottom: clamp(8px, 1.4vh, 20px);
+}
+
+.tvka[data-tvka-page="sammlung"] .tvka__head {
+  min-height: clamp(58px, 7.4vh, 84px);
+}
+
+.tvka[data-tvka-page="sammlung"] .tvka__hero {
+  padding-top: 0;
+}
+
+.tvka[data-tvka-page="sammlung"] .tvka__date {
+  line-height: 1.05;
+}
+
+.tvka[data-tvka-page="sammlung"] .tvka__title {
+  font-size: clamp(48px, 3.9vw, 76px);
+}
+
+.tvka[data-tvka-page="sammlung"] .tvka__rule {
+  margin: clamp(3px, 0.5vh, 8px) 0 clamp(3px, 0.5vh, 8px);
+}
+
+.tvka[data-tvka-page="sammlung"] .tvka__status {
+  line-height: 1.12;
+}
+
+.tvka[data-tvka-page="sammlung"] .tvka__pill {
+  margin-top: clamp(3px, 0.5vh, 8px);
+}
+
+.tvka[data-tvka-page="sammlung"] .tvka__stage {
+  padding-top: clamp(4px, 0.8vh, 10px);
+}
+
+.tvka[data-tvka-page="sammlung"] .tvka__foot {
+  padding-top: clamp(2px, 0.5vh, 6px);
+  min-height: 56px;
+}
+
+.tvsam {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.8vh, 10px);
+  height: 100%;
+  min-height: 0;
+}
+
+/* ---------- Filter: echte Knöpfe, 56 px hoch ------------------------------ */
+
+.tvsam__filters {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.tvsam__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 56px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid rgba(242, 239, 233, 0.16);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.72);
+  color: rgba(242, 239, 233, 0.78);
+  font: inherit;
+  font-size: 28px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 200ms var(--ka-ease), background-color 200ms var(--ka-ease), color 200ms var(--ka-ease);
+}
+
+.tvsam__filter i {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--ka-muted);
+}
+
+.tvsam__filter.is-active {
+  border-color: rgba(201, 162, 39, 0.82);
+  background: rgba(201, 162, 39, 0.14);
+  color: var(--ka-light);
+}
+
+.tvsam__filter.is-active i {
+  background: var(--ka-brass);
+}
+
+.tvsam__filter:focus-visible {
+  outline: 3px solid var(--ka-brass) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+/* ---------- Raster: 4 × 2, alle acht Karten lesbar ------------------------ */
+
+.tvsam__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(4px, 0.8vh, 10px) 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvsam__item {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tvka .tvsam__card {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 6px 10px 5px;
+  gap: 2px;
+  border: 2px solid rgba(154, 163, 173, 0.22);
+  border-radius: 12px;
+  background: rgba(11, 13, 16, 0.86);
+  color: var(--ka-light);
+  overflow: hidden;
+  transform-origin: center center;
+}
+
+.tvka .tvsam__card.is-unseen {
+  border-style: dashed;
+  background: rgba(11, 13, 16, 0.92);
+}
+
+.tvka .tvsam__card.is-unseen .tvsam__name,
+.tvka .tvsam__card.is-unseen .tvsam__stage {
+  color: var(--ka-muted);
+}
+
+.tvka .tvsam__card.is-active {
+  border-style: solid;
+  border-color: var(--ka-brass);
+  transform: translateY(-3px) scale(1.02);
+}
+
+.tvka .tvsam__card.is-active .tvsam__name {
+  color: var(--ka-light);
+}
+
+.tvka .tvsam__card.is-active .tvsam__stage {
+  color: var(--ka-brass);
+}
+
+.tvsam__name {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.03;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
+}
+
+.tvsam__meta {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin-top: auto;
+  min-width: 0;
+}
+
+.tvsam__stage {
+  color: var(--ka-brass);
+  font-size: 28px;
+  line-height: 1.04;
+  white-space: nowrap;
+}
+
+.tvsam__time {
+  color: var(--ka-muted);
+  font-size: 28px;
+  line-height: 1.04;
+  white-space: nowrap;
+}
+
+.tvsam__leer {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 24px 32px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 16px;
+  background: rgba(11, 13, 16, 0.82);
+  color: var(--ka-light);
+  font-size: 30px;
+}
+
+/* ---------- Fußzeile: Kisten-Link, Zähler, Blättern ----------------------- */
+
+.tvsam__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.tvka .tvsam__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 1px solid rgba(201, 162, 39, 0.65);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.78);
+  color: var(--ka-brass);
+  font-size: 28px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  outline: none;
+}
+
+.tvka .tvsam__back:focus-visible {
+  outline: 3px solid var(--ka-brass) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+.tvsam__count {
+  margin: 0;
+  min-width: 0;
+  color: var(--ka-muted);
+  font-size: 28px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tvsam__pager {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.tvka .tvsam__pagebtn {
+  padding: 0 18px;
+  font-size: 28px;
+}
+
+.tvsam__pagebtn:disabled {
+  border-color: rgba(154, 163, 173, 0.34);
+  background: rgba(11, 13, 16, 0.72);
+  color: var(--ka-muted);
+}
+
+/* ---------- Reduzierte Bewegung ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tvsam__filter,
+  .tvka .tvsam__card {
+    transition: none;
+  }
+}

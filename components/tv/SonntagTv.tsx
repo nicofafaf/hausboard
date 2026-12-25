@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { useTvPageReport } from "@/components/tv/useTvPageReport";
 import { SONNTAG_STEPS, type SonntagAusblick } from "@/lib/deintag/sonntag";
@@ -8,13 +8,12 @@ import { weekdayShort } from "@/lib/muell/karte";
 import type { TalerWeekView } from "@/lib/taler/store";
 import { formatEuro } from "@/lib/taler/woche";
 import { TV_EMPTY } from "@/lib/tv/welleF";
-import TvFace from "@/components/tv/TvFace";
-import { Fortschritt, Icon, Karte, PrimaerKnopf, SekundaerKnopf, Zahlenanzeige } from "@/components/ui/hb";
-import TvClock from "@/components/tv/TvClock";
-import { BrandLockup } from "@/components/brand";
 import MomentOverlay from "@/components/moments/MomentOverlay";
 import { sundayMoment } from "@/lib/moments/moments";
+import TvKeyart from "./TvKeyart";
 import "./sonntag-tv.css";
+
+const BG = "/art/keyart/start/sonntag-detail.jpg";
 
 function weekNumber(weekKey: string): string {
   return weekKey.split("-W")[1] ?? weekKey;
@@ -24,10 +23,59 @@ function shortDate(dayKey: string): string {
   return `${dayKey.slice(8, 10)}.${dayKey.slice(5, 7)}.`;
 }
 
+/** Eigene Messingzeichen je Schritt; reine Linien, keine Fremdquelle. */
+function Zeichen({ art }: { art: (typeof SONNTAG_STEPS)[number]["id"] }) {
+  return (
+    <svg
+      className="stv-card__symbol"
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {art === "abschluss" ? (
+        <>
+          <circle cx="24" cy="24" r="17" />
+          <path d="M16 24.5l5.5 5.5L32 18" />
+        </>
+      ) : null}
+      {art === "rueckblick" ? (
+        <>
+          <path d="M9 24a15 15 0 1 0 4.4-10.6" />
+          <path d="M9 9v6h6" />
+          <path d="M24 16v9l6 4" />
+        </>
+      ) : null}
+      {art === "budget" ? (
+        <>
+          <circle cx="24" cy="24" r="17" />
+          <path d="M30 17a9 9 0 1 0 0 14" />
+          <path d="M14 21h12M14 27h12" />
+        </>
+      ) : null}
+      {art === "ausblick" ? (
+        <>
+          <path d="M7 35h34" />
+          <path d="M15 35a9 9 0 0 1 18 0" />
+          <path d="M24 12v5M11 19l3.5 3.5M37 19l-3.5 3.5" />
+        </>
+      ) : null}
+    </svg>
+  );
+}
+
 /**
- * Sonntagsritual am TV: vier Bereiche, einer pro Bildschirm, getrennt per
- * Wischen (oder Pfeiltasten / Zurück-Weiter). Weiches Einblenden, Messing-
- * Fortschritt, kein Scrollen, kein Neon.
+ * Sonntagsritual am TV im Keyart-Muster: vollflächiges Keyart, Kopf wie der
+ * Start, Datum, Serifentitel, Messingstrich, Status und ruhiges Feld. Unten die
+ * vier Schritte als Karten mit Goldfokus; darüber der Inhalt des aktuellen
+ * Schritts. Wischen, Pfeiltasten, Zurück/Weiter und Enter auf den Karten
+ * wechseln den Schritt; „Abschluss“ auf dem letzten Schritt öffnet den
+ * Moment. Esc/Backspace führt über TvBackMemory zurück. Kein Scrollen, keine
+ * Tastaturhinweise, kein Leuchtschein. Farben nur #0b0d10, #c9a227, #f2efe9,
+ * #9aa3ad.
  */
 export default function SonntagTv({
   taler,
@@ -44,6 +92,7 @@ export default function SonntagTv({
   );
   const [abschluss, setAbschluss] = useState(false);
   const swipe = useRef<{ x: number; y: number } | null>(null);
+  const stepRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const previous = taler.previous;
   const current = taler.current;
   const closeNotice =
@@ -52,10 +101,10 @@ export default function SonntagTv({
       : "Wochenbonus ist gebucht. Jede Woche zählt nur einmal.";
 
   const titleByStep = [
-    `Woche abschließen · KW ${weekNumber(previous.weekKey)}`,
-    `Wochenrückblick · KW ${weekNumber(previous.weekKey)}`,
-    "Essensbudget für die neue Woche",
-    `Ausblick · KW ${ausblick.weekNumber}`,
+    `Woche abschließen · KW ${weekNumber(previous.weekKey)} · ${shortDate(previous.from)}–${shortDate(previous.to)}`,
+    `Wochenrückblick · KW ${weekNumber(previous.weekKey)} · ${shortDate(previous.from)}–${shortDate(previous.to)}`,
+    "Essensbudget · neue Woche ab Montag",
+    `Ausblick · KW ${ausblick.weekNumber} · ${shortDate(ausblick.from)}–${shortDate(ausblick.to)}`,
   ];
   const hintByStep = [
     `${previous.totalCreditedTaler} Taler gutgeschrieben`,
@@ -68,251 +117,286 @@ export default function SonntagTv({
 
   const { screenOn } = useTvPageReport("tvsonntag", titleByStep[step], hintByStep[step]);
 
-  const go = useCallback((next: number) => {
-    setStep(Math.max(0, Math.min(SONNTAG_STEPS.length - 1, next)));
+  const go = useCallback((next: number, focusCard: boolean) => {
+    const ziel = Math.max(0, Math.min(SONNTAG_STEPS.length - 1, next));
+    setStep(ziel);
+    if (focusCard) {
+      window.requestAnimationFrame(() => {
+        stepRefs.current[ziel]?.focus({ preventScroll: true });
+      });
+    }
   }, []);
 
+  // Fokus zuerst auf der Karte des Einstiegsschritts.
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight") setStep((value) => Math.min(SONNTAG_STEPS.length - 1, value + 1));
-      else if (event.key === "ArrowLeft") setStep((value) => Math.max(0, value - 1));
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const id = window.requestAnimationFrame(() => {
+      stepRefs.current[step]?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(id);
+    // Nur beim Einstieg; spätere Wechsel steuern den Fokus selbst.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onPointerDown = (event: React.PointerEvent) => {
-    swipe.current = { x: event.clientX, y: event.clientY };
-  };
-  const onPointerUp = (event: React.PointerEvent) => {
-    const start = swipe.current;
-    swipe.current = null;
-    if (!start) return;
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
-    setStep((value) =>
-      Math.max(0, Math.min(SONNTAG_STEPS.length - 1, value + (dx < 0 ? 1 : -1))),
-    );
-  };
+  // Wischen: links/rechts wechselt den Schritt wie bisher.
+  useEffect(() => {
+    const onDown = (event: PointerEvent) => {
+      swipe.current = { x: event.clientX, y: event.clientY };
+    };
+    const onUp = (event: PointerEvent) => {
+      const start = swipe.current;
+      swipe.current = null;
+      if (!start) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+      setStep((value) => {
+        const ziel = Math.max(0, Math.min(SONNTAG_STEPS.length - 1, value + (dx < 0 ? 1 : -1)));
+        window.requestAnimationFrame(() => stepRefs.current[ziel]?.focus({ preventScroll: true }));
+        return ziel;
+      });
+    };
+    const onCancel = () => {
+      swipe.current = null;
+    };
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+    };
+  }, []);
 
+  function beiTaste(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      go(step + 1, true);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      go(step - 1, true);
+    }
+  }
+
+  const status = titleByStep[step];
+  const feld =
+    step === 0
+      ? `${previous.totalCreditedTaler} Taler gutgeschrieben`
+      : step === 1
+        ? `${previous.totalPoints} ${previous.totalPoints === 1 ? "Punkt" : "Punkte"}`
+        : step === 2
+          ? current.hasBudget
+            ? `${formatEuro(current.budgetCents)} pro Woche`
+            : "Kein Budget gesetzt"
+          : `KW ${ausblick.weekNumber}`;
   const barWidth = Math.max(0, Math.min(100, previous.goalPercent));
+  const panelTitle = [
+    "Woche abgeschlossen",
+    "Punkte, Ausgaben, Gespartes",
+    "Essensbudget",
+    "Die neue Woche",
+  ][step];
 
   return (
-    <main
-      className="stv tvframe"
-      aria-label="Sonntagsritual am TV"
-      data-step={step}
-      onPointerDown={onPointerDown}
-      onPointerUp={onPointerUp}
-      onPointerCancel={() => {
-        swipe.current = null;
-      }}
-    >
-      <TvFace topic="sonntag" />
-      <header className="stv__top tvframe__head">
-        <span className="stv__brand"><BrandLockup markSize={30} /></span>
-        <span className="stv__label">Sonntagsritual</span>
-        <ol className="stv__dots" aria-label="Fortschritt">
-          {SONNTAG_STEPS.map((entry, index) => (
-            <li
-              key={entry.id}
-              className={
-                index < step ? "stv__dot is-done" : index === step ? "stv__dot is-active" : "stv__dot"
-              }
-            >
-              <span className="stv__dotbar" aria-hidden />
-              <span className="stv__dotlabel">{entry.label}</span>
-            </li>
-          ))}
-        </ol>
-        <TvClock />
-      </header>
-
-      <div className="stv__scene" key={step}>
-        {step === 0 ? (
-          <Karte as="section" className="stv__panel" aria-labelledby="stv-a-title">
-            <p className="stv__kicker">
-              Woche abschließen · KW {weekNumber(previous.weekKey)} · {shortDate(previous.from)}–
-              {shortDate(previous.to)}
-            </p>
-            <h1 className="stv__title" id="stv-a-title">
-              Woche abgeschlossen
-            </h1>
-            <div className="stv__bignum">
-              <Zahlenanzeige value={previous.totalCreditedTaler} size="tv" className="stv__number" />
-              <span className="stv__unit">Taler gutgeschrieben</span>
-            </div>
-            <p className="stv__line">
-              {previous.bonusTaler > 0
-                ? `Dazu ${previous.bonusTaler} Taler gemeinsamer Bonus.`
-                : "Kein gemeinsamer Bonus – nicht alle drei hatten ihren Anteil."}
-            </p>
-            {previous.people.length === 0 ? (
-              <p className="stv__note">Noch keine Personen eingetragen. Lege sie am Handy unter Verwalten an.</p>
-            ) : null}
-            <ul className="stv__people">
-              {previous.people.map((person) => (
-                <li key={person.personId} className="stv__person">
-                  <span className="stv__personname">{person.name}</span>
-                  <span className="stv__personmeta">
-                    {person.points} {person.points === 1 ? "Punkt" : "Punkte"} ·{" "}
-                    {person.creditedTaler} Taler
-                  </span>
+    <TvKeyart
+      page="sonntag"
+      titel="Sonntagsritual"
+      status={status}
+      feld={feld}
+      bg={BG}
+      aktiv={SONNTAG_STEPS[step].id}
+      ariaLabel="Sonntagsritual am TV"
+      onKeyDown={beiTaste}
+      footer={
+        <nav className="stv-steps" aria-label="Schritte im Sonntagsritual">
+          <ul className="stv-steps__row" role="list">
+            {SONNTAG_STEPS.map((entry, index) => {
+              const istAktiv = index === step;
+              return (
+                <li key={entry.id} className="stv-steps__item">
+                  <button
+                    type="button"
+                    ref={(el) => {
+                      stepRefs.current[index] = el;
+                    }}
+                    className={istAktiv ? "tvka-card stv-card is-active" : "tvka-card stv-card"}
+                    data-tvka-card={entry.id}
+                    data-active={istAktiv ? "true" : "false"}
+                    aria-current={istAktiv ? "step" : undefined}
+                    onFocus={() => {
+                      if (index !== step) setStep(index);
+                    }}
+                    onClick={() => go(index, true)}
+                  >
+                    <Zeichen art={entry.id} />
+                    <span className="stv-card__label">{entry.label}</span>
+                  </button>
                 </li>
-              ))}
-            </ul>
-            <p className="stv__note">{closeNotice}</p>
-          </Karte>
-        ) : null}
-
-        {step === 1 ? (
-          <Karte as="section" className="stv__panel" aria-labelledby="stv-b-title">
-            <p className="stv__kicker">
-              Wochenrückblick · KW {weekNumber(previous.weekKey)} · {shortDate(previous.from)}–
-              {shortDate(previous.to)}
-            </p>
-            <h1 className="stv__title" id="stv-b-title">
-              Punkte, Ausgaben, Gespartes
-            </h1>
-            <div className="stv__tiles">
-              <div className="stv__tile">
-                <span className="stv__tilelabel">Punkte</span>
-                <div className="stv__tilevalue">
-                  <Zahlenanzeige value={previous.totalPoints} size="section" className="stv__tileval" />
-                </div>
-              </div>
-              <div className="stv__tile">
-                <span className="stv__tilelabel">Ausgaben</span>
-                <span className="stv__tilevalue">{formatEuro(previous.totalSpentCents)}</span>
-              </div>
-              <div className="stv__tile">
-                <span className="stv__tilelabel">Gespart</span>
-                <span className="stv__tilevalue stv__tilevalue--brass">
-                  {formatEuro(previous.savedCents)}
-                </span>
-              </div>
+              );
+            })}
+          </ul>
+        </nav>
+      }
+    >
+      <div className="stv" data-step={step} data-stv-step={SONNTAG_STEPS[step].id}>
+        <article className="stv-panel" aria-labelledby="stv-panel-title">
+          <header className="stv-panel__head">
+            <h2 className="stv-panel__title" id="stv-panel-title">
+              {panelTitle}
+            </h2>
+            <span className="stv-panel__counter">
+              Schritt {step + 1} von {SONNTAG_STEPS.length} · {SONNTAG_STEPS[step].label}
+            </span>
+            <div className="stv-actions">
+              <button
+                type="button"
+                className="tvka-btn stv-btn"
+                data-stv-btn="zurueck"
+                onClick={() => go(step - 1, false)}
+                disabled={step === 0}
+              >
+                Zurück
+              </button>
+              <button
+                type="button"
+                className="tvka-btn tvka-btn--primary stv-btn"
+                data-stv-btn="weiter"
+                onClick={() => {
+                  if (step === SONNTAG_STEPS.length - 1) setAbschluss(true);
+                  else go(step + 1, false);
+                }}
+              >
+                {step === SONNTAG_STEPS.length - 1 ? "Abschluss" : "Weiter"}
+              </button>
             </div>
-            <Fortschritt
-              value={barWidth}
-              max={100}
-              label={`Gespart: ${formatEuro(previous.savedCents)} von ${formatEuro(previous.goalCents)}`}
-              showValue={false}
-              tone={barWidth >= 100 ? "success" : "brass"}
-              className="stv__progress"
-            />
-            <p className="stv__line">
-              Gespart: {formatEuro(previous.savedCents)} von mindestens {formatEuro(previous.goalCents)}.
-              {previous.hasEntries
-                ? ""
-                : " Noch keine Ausgabe eingetragen. Trage sie am Handy ein."}
-            </p>
-          </Karte>
-        ) : null}
+          </header>
 
-        {step === 2 ? (
-          <Karte as="section" className="stv__panel" aria-labelledby="stv-c-title">
-            <p className="stv__kicker">Essensbudget · neue Woche ab Montag</p>
-            <h1 className="stv__title" id="stv-c-title">
-              Essensbudget
-            </h1>
-            <p className="stv__bignum">
-              <span className="stv__number">{formatEuro(current.budgetCents)}</span>
-              <span className="stv__unit">pro Woche</span>
-            </p>
-            <p className="stv__line">
-              {current.hasBudget
-                ? "Für die neue Woche gesetzt. Gespart ist, was am Ende übrig bleibt."
-                : TV_EMPTY.sonntagBudget}
-            </p>
-            <p className="stv__note">Setze das Budget am Handy im Sonntagsritual.</p>
-          </Karte>
-        ) : null}
-
-        {step === 3 ? (
-          <Karte as="section" className="stv__panel" aria-labelledby="stv-d-title">
-            <p className="stv__kicker">
-              Ausblick · KW {ausblick.weekNumber} · {shortDate(ausblick.from)}–{shortDate(ausblick.to)}
-            </p>
-            <h1 className="stv__title" id="stv-d-title">
-              Die neue Woche
-            </h1>
-            <div className="stv__outlook">
-              <div className="stv__block">
-                <h2 className="stv__blocktitle">Geräte-Rotation</h2>
-                <ul className="stv__people">
-                  {ausblick.rotation.entries.map((entry) => (
-                    <li key={entry.dutyId} className="stv__person">
-                      <span className="stv__personname">{entry.dutyName}</span>
-                      <span className="stv__personmeta">{entry.personName}</span>
-                    </li>
-                  ))}
-                  <li className="stv__person">
-                    <span className="stv__personname">Frei</span>
-                    <span className="stv__personmeta">{ausblick.rotation.free.personName}</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="stv__block">
-                <h2 className="stv__blocktitle">Müll</h2>
-                {ausblick.waste.length > 0 ? (
-                  <ul className="stv__waste">
-                    {ausblick.waste.slice(0, 4).map((termin) => (
-                      <li key={termin.date} className="stv__wasterow">
-                        <span className="stv__wasteday">
-                          {weekdayShort(termin.date)} {shortDate(termin.date)}
-                        </span>
-                        <span className="stv__wastekinds">
-                          {termin.kinds.map((kind) => (
-                            <span
-                              key={kind.kind}
-                              className={`stv__wastebadge waste-tone--${kind.tone}`}
-                            >
-                              {kind.label}
-                            </span>
-                          ))}
+          <div className="stv-panel__body">
+            {step === 0 ? (
+              <>
+                <p className="stv-bignum">
+                  <span className="stv-bignum__value">{previous.totalCreditedTaler}</span>
+                  <span className="stv-bignum__unit">Taler gutgeschrieben</span>
+                </p>
+                <p className="stv-line">
+                  {previous.bonusTaler > 0
+                    ? `Dazu ${previous.bonusTaler} Taler gemeinsamer Bonus.`
+                    : "Kein gemeinsamer Bonus – nicht alle drei hatten ihren Anteil."}
+                </p>
+                {previous.people.length === 0 ? (
+                  <p className="stv-note">Noch keine Personen eingetragen. Lege sie am Handy unter Verwalten an.</p>
+                ) : (
+                  <ul className="stv-people" role="list">
+                    {previous.people.map((person) => (
+                      <li key={person.personId} className="stv-person">
+                        <span className="stv-person__name">{person.name}</span>
+                        <span className="stv-person__meta">
+                          {person.points} {person.points === 1 ? "Punkt" : "Punkte"} ·{" "}
+                          {person.creditedTaler} Taler
                         </span>
                       </li>
                     ))}
                   </ul>
-                ) : (
-                  <p className="stv__note">{TV_EMPTY.sonntagMuell}</p>
                 )}
-              </div>
-            </div>
-          </Karte>
-        ) : null}
-      </div>
+                <p className="stv-note">{closeNotice}</p>
+              </>
+            ) : null}
 
-      <nav className="stv__nav" aria-label="Schritte im Sonntagsritual">
-        <SekundaerKnopf
-          className="stv__btn"
-          onClick={() => go(step - 1)}
-          disabled={step === 0}
-        >
-          <Icon name="chevron-left" size={28} /> Zurück
-        </SekundaerKnopf>
-        <span className="stv__counter">
-          Schritt {step + 1} von {SONNTAG_STEPS.length} · {SONNTAG_STEPS[step].label}
-        </span>
-        <PrimaerKnopf
-          className="stv__btn stv__btn--main"
-          onClick={() => {
-            if (step === SONNTAG_STEPS.length - 1) setAbschluss(true);
-            else go(step + 1);
-          }}
-        >
-          {step === SONNTAG_STEPS.length - 1 ? (
-            <>
-              Abschluss <Icon name="check" size={28} />
-            </>
-          ) : (
-            <>
-              Weiter <Icon name="chevron-right" size={28} />
-            </>
-          )}
-        </PrimaerKnopf>
-      </nav>
+            {step === 1 ? (
+              <>
+                <div className="stv-tiles">
+                  <div className="stv-tile">
+                    <span className="stv-tile__label">Punkte</span>
+                    <span className="stv-tile__value">{previous.totalPoints}</span>
+                  </div>
+                  <div className="stv-tile">
+                    <span className="stv-tile__label">Ausgaben</span>
+                    <span className="stv-tile__value">{formatEuro(previous.totalSpentCents)}</span>
+                  </div>
+                  <div className="stv-tile">
+                    <span className="stv-tile__label">Gespart</span>
+                    <span className="stv-tile__value stv-tile__value--brass">
+                      {formatEuro(previous.savedCents)}
+                    </span>
+                  </div>
+                </div>
+                <div
+                  className="stv-progress"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(barWidth)}
+                  aria-label={`Gespart: ${formatEuro(previous.savedCents)} von ${formatEuro(previous.goalCents)}`}
+                >
+                  <span className="stv-progress__fill" style={{ width: `${barWidth}%` }} />
+                </div>
+                <p className="stv-line">
+                  Gespart: {formatEuro(previous.savedCents)} von mindestens {formatEuro(previous.goalCents)}.
+                  {previous.hasEntries ? "" : " Noch keine Ausgabe eingetragen. Trage sie am Handy ein."}
+                </p>
+              </>
+            ) : null}
+
+            {step === 2 ? (
+              <>
+                <p className="stv-bignum">
+                  <span className="stv-bignum__value">{formatEuro(current.budgetCents)}</span>
+                  <span className="stv-bignum__unit">pro Woche</span>
+                </p>
+                <p className="stv-line">
+                  {current.hasBudget
+                    ? "Für die neue Woche gesetzt. Gespart ist, was am Ende übrig bleibt."
+                    : TV_EMPTY.sonntagBudget}
+                </p>
+                <p className="stv-note">Setze das Budget am Handy im Sonntagsritual.</p>
+              </>
+            ) : null}
+
+            {step === 3 ? (
+              <div className="stv-outlook">
+                <div className="stv-block">
+                  <h3 className="stv-block__title">Geräte-Rotation</h3>
+                  <ul className="stv-outlook__list" role="list">
+                    {ausblick.rotation.entries.map((entry) => (
+                      <li key={entry.dutyId} className="stv-outlook__row">
+                        <span className="stv-outlook__name">{entry.dutyName}</span>
+                        <span className="stv-outlook__meta">{entry.personName}</span>
+                      </li>
+                    ))}
+                    <li className="stv-outlook__row">
+                      <span className="stv-outlook__name">Frei</span>
+                      <span className="stv-outlook__meta">{ausblick.rotation.free.personName}</span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="stv-block">
+                  <h3 className="stv-block__title">Müll</h3>
+                  {ausblick.waste.length > 0 ? (
+                    <ul className="stv-outlook__list" role="list">
+                      {ausblick.waste.slice(0, 4).map((termin) => (
+                        <li key={termin.date} className="stv-waste">
+                          <span className="stv-waste__day">
+                            {weekdayShort(termin.date)} {shortDate(termin.date)}
+                          </span>
+                          <span className="stv-waste__kinds">
+                            {termin.kinds.map((kind) => (
+                              <span key={kind.kind} className="stv-waste__badge">
+                                {kind.label}
+                              </span>
+                            ))}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="stv-note">{TV_EMPTY.sonntagMuell}</p>
+                  )}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </article>
+      </div>
 
       {abschluss ? (
         <MomentOverlay
@@ -328,10 +412,10 @@ export default function SonntagTv({
       ) : null}
 
       {!screenOn ? (
-        <div className="stv__off" role="status">
-          <p className="stv__offtext">Bildschirm aus</p>
+        <div className="stv-off" role="status">
+          <p className="stv-off__text">Bildschirm aus</p>
         </div>
       ) : null}
-    </main>
+    </TvKeyart>
   );
 }

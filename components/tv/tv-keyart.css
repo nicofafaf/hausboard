@@ -1,0 +1,332 @@
+/*
+ * Gemeinsame Keyart-Hülle der TV-Funktionsseiten (/tv/essen/[box],
+ * /tv/essen/sammlung, /tv/essen/duell, /tv/zug/ziehen, /tv/sonntag/ritual,
+ * /tv/erinnerung/abend). Ruhig, kein Scrollen, kein Leuchtschein.
+ * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad (Tönungen nur als Alpha).
+ * Text ab 28 px, Ziele ab 56 px, Kontrast ab 4,5:1.
+ */
+
+.tvka {
+  --ka-bg: #0b0d10;
+  --ka-brass: #c9a227;
+  --ka-light: #f2efe9;
+  --ka-muted: #9aa3ad;
+  --ka-pad: clamp(32px, 3.4vw, 68px);
+  --ka-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ka-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
+    "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
+
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0 var(--ka-pad) clamp(12px, 2vh, 28px);
+  overflow: hidden;
+  background: var(--ka-bg);
+  color: var(--ka-light);
+  font-family: "Inter Tight", var(--font-head, "Inter Tight"), "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 28px;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tvka *,
+.tvka *::before,
+.tvka *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Hintergrund: vollflächiges Keyart, links und unten dunkel ------ */
+
+.tvka__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--ka-bg);
+}
+
+.tvka__bgimg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.tvka__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(11, 13, 16, 0.85) 0%, rgba(11, 13, 16, 0.68) 6%, rgba(11, 13, 16, 0.3) 13%, rgba(11, 13, 16, 0) 22%),
+    linear-gradient(90deg, rgba(11, 13, 16, 0.93) 0%, rgba(11, 13, 16, 0.86) 30%, rgba(11, 13, 16, 0.54) 58%, rgba(11, 13, 16, 0.12) 86%),
+    linear-gradient(0deg, rgba(11, 13, 16, 0.97) 0%, rgba(11, 13, 16, 0.82) 26%, rgba(11, 13, 16, 0.3) 52%, rgba(11, 13, 16, 0) 72%),
+    radial-gradient(120% 120% at 50% 42%, rgba(11, 13, 16, 0) 42%, rgba(11, 13, 16, 0.66) 100%),
+    radial-gradient(60% 80% at 86% 34%, rgba(201, 162, 39, 0.2) 0%, rgba(201, 162, 39, 0) 68%);
+}
+
+/* ---------- Kopf: Wortzeichen links, Uhr rechts --------------------------- */
+
+.tvka__head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: clamp(62px, 8vh, 92px);
+}
+
+.tvka__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 56px;
+  color: var(--ka-light);
+  text-decoration: none;
+  outline: none;
+}
+
+.tvka__brand:focus,
+.tvka__brand:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tvka__mark {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: var(--ka-brass);
+  transform: rotate(45deg);
+}
+
+.tvka__word {
+  font-family: var(--ka-serif);
+  font-size: clamp(28px, 1.9vw, 34px);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tvka__clock {
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: clamp(32px, 2.3vw, 42px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ---------- Titelblock links: Datum, Titel, Strich, Status, Feld ----------- */
+
+.tvka__hero {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: min(64rem, 82vw);
+  padding-top: clamp(0px, 0.4vh, 6px);
+}
+
+.tvka__date {
+  margin: 0;
+  color: var(--ka-brass);
+  font-size: clamp(28px, 1.5vw, 30px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.tvka__title {
+  margin: 0;
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: clamp(56px, 5.6vw, 108px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tvka__rule {
+  display: block;
+  width: clamp(56px, 4.6vw, 84px);
+  height: 3px;
+  margin: clamp(6px, 1vh, 14px) 0 clamp(6px, 1vh, 14px);
+  border-radius: 2px;
+  background: var(--ka-brass);
+}
+
+.tvka__status {
+  margin: 0;
+  color: var(--ka-light);
+  font-size: clamp(28px, 1.7vw, 34px);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.tvka__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  margin: clamp(8px, 1.2vh, 16px) 0 0;
+  padding: 0 clamp(22px, 1.8vw, 32px);
+  border: 1px solid rgba(201, 162, 39, 0.72);
+  border-radius: 999px;
+  background: rgba(201, 162, 39, 0.05);
+  color: var(--ka-light);
+  font-size: clamp(28px, 1.5vw, 30px);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---------- Unten: Inhalt (Karten, Schritte, Bühne) ------------------------ */
+
+.tvka__stage {
+  position: relative;
+  z-index: 2;
+  min-height: 0;
+  padding-top: clamp(8px, 1.4vh, 18px);
+  overflow: hidden;
+}
+
+.tvka__stage > * {
+  min-height: 0;
+}
+
+.tvka__foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 56px;
+  padding-top: clamp(6px, 1vh, 12px);
+  color: var(--ka-muted);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+/* ---------- Gemeinsame ruhige Bausteine ----------------------------------- */
+
+/* Knöpfe: 56 px hoch, 28 px Schrift, Messing im Fokus, kein Leuchtschein. */
+.tvka-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  min-width: 56px;
+  margin: 0;
+  padding: 0 26px;
+  border: 2px solid rgba(154, 163, 173, 0.34);
+  border-radius: 999px;
+  background: rgba(11, 13, 16, 0.82);
+  color: var(--ka-light);
+  font: inherit;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 200ms var(--ka-ease), background-color 200ms var(--ka-ease), color 200ms var(--ka-ease);
+}
+
+.tvka-btn--primary {
+  border-color: var(--ka-brass);
+  background: var(--ka-brass);
+  color: var(--ka-bg);
+}
+
+.tvka-btn--brass {
+  border-color: var(--ka-brass);
+  color: var(--ka-brass);
+}
+
+.tvka-btn:disabled {
+  opacity: 1;
+  border-color: rgba(154, 163, 173, 0.34);
+  background: rgba(11, 13, 16, 0.72);
+  color: var(--ka-muted);
+  cursor: default;
+}
+
+.tvka-btn:focus-visible {
+  outline: 3px solid var(--ka-brass) !important;
+  outline-offset: 3px !important;
+  box-shadow: none !important;
+}
+
+.tvka-btn.tvka-btn--primary:focus-visible {
+  outline-color: var(--ka-light) !important;
+}
+
+/* Karten im Goldfokus: 2-px-Messingkante, leicht größer, aktive Schrift in
+   Messing, kein Leuchtschein. Die Seiten legen Layout und Innenleben fest. */
+.tvka-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 56px;
+  margin: 0;
+  padding: clamp(12px, 1.2vw, 20px);
+  border: 2px solid rgba(154, 163, 173, 0.24);
+  border-radius: 14px;
+  background: rgba(11, 13, 16, 0.86);
+  color: var(--ka-light);
+  font: inherit;
+  font-size: 28px;
+  text-align: left;
+  text-decoration: none;
+  outline: none;
+  cursor: pointer;
+  transform-origin: center bottom;
+  transition: border-color 220ms var(--ka-ease), transform 260ms var(--ka-ease), background-color 220ms var(--ka-ease);
+}
+
+.tvka a.tvka-card:focus,
+.tvka a.tvka-card:focus-visible,
+.tvka button.tvka-card:focus,
+.tvka button.tvka-card:focus-visible,
+.tvka .tvka-card:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tvka-card.is-active {
+  border-color: var(--ka-brass);
+  transform: translateY(-6px) scale(1.04);
+}
+
+/* ---------- Reduzierte Bewegung ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tvka *,
+  .tvka *::before,
+  .tvka *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

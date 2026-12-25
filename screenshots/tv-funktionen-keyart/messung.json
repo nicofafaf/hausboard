@@ -1,0 +1,1428 @@
+{
+  "generatedAt": "2026-12-25T23:21:27.113Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "seiten": {
+        "box": {
+          "checks": {
+            "statusLaedt": true,
+            "titel": true,
+            "datum": true,
+            "datumMessing": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "strich": true,
+            "feldKante": true,
+            "hintergrundDeckt": true,
+            "startLink": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift28": true,
+            "ziele56": true,
+            "nichtsAngeschnitten": true,
+            "stufePasst": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "spezifisch": {
+            "status": true,
+            "feld": true,
+            "zweiAktionen": true,
+            "fokusErste": true,
+            "goldrand": true,
+            "inhalt": true
+          },
+          "pfeile": true,
+          "werte": {
+            "titel": "Alltagskiste",
+            "status": "Zug 2 von 7 · Beliebt.",
+            "feld": "2 von 7 aufgedeckt",
+            "minSchrift": 28,
+            "minSchriftText": "HAUSBOARD",
+            "minZiel": {
+              "w": 292,
+              "h": 56
+            },
+            "ziele": 3,
+            "kontrastMin": 7.61,
+            "farben": [],
+            "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720",
+            "buehne": {
+              "x": 44,
+              "y": 286,
+              "w": 1193,
+              "h": 420,
+              "r": 1236,
+              "b": 706
+            },
+            "karten": [
+              "aktion-haupt*:307x64",
+              "aktion-neben:307x64"
+            ],
+            "fokus": {
+              "slug": "aktion-haupt",
+              "border": "2px rgb(201, 162, 39)",
+              "boxShadow": "none",
+              "outline": "none 3px"
+            }
+          },
+          "zurueck": {
+            "direktEscape": "/tv",
+            "direktBackspace": "/tv",
+            "ausAppEscape": "/tv/essen",
+            "ausAppBackspace": "/tv/essen",
+            "ok": true
+          }
+        },
+        "sammlung": {
+          "checks": {
+            "statusLaedt": true,
+            "titel": true,
+            "datum": true,
+            "datumMessing": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "strich": true,
+            "feldKante": true,
+            "hintergrundDeckt": true,
+            "startLink": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift28": true,
+            "ziele56": true,
+            "nichtsAngeschnitten": true,
+            "stufePasst": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "spezifisch": {
+            "status": true,
+            "feld": true,
+            "achtKarten": true,
+            "sechsFilter": true,
+            "alleKartenPerTab": true,
+            "ersteAktiv": true,
+            "goldrand": true,
+            "kistenLink": true
+          },
+          "mehr": {
+            "weiter": true,
+            "zurueck": true,
+            "filter": true,
+            "aktivFilter": "Alltag",
+            "seite2": "Seite 2 / 343"
+          },
+          "werte": {
+            "titel": "Sammlung",
+            "status": "7 von 2742 Gerichten gezogen.",
+            "feld": "Seite 1 / 343",
+            "minSchrift": 28,
+            "minSchriftText": "HAUSBOARD",
+            "minZiel": {
+              "w": 89,
+              "h": 56
+            },
+            "ziele": 18,
+            "kontrastMin": 7.61,
+            "farben": [],
+            "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720",
+            "buehne": {
+              "x": 31,
+              "y": 238,
+              "w": 1219,
+              "h": 412,
+              "r": 1249,
+              "b": 650
+            },
+            "karten": [
+              "1-581*:305x173",
+              "2-408:299x169",
+              "1-899:299x169",
+              "4-290:299x169",
+              "4-356:299x169",
+              "1-978:299x169",
+              "1-532:299x169",
+              "1-417:299x169"
+            ],
+            "fokus": {
+              "slug": "1-581",
+              "border": "2px rgb(201, 162, 39)",
+              "boxShadow": "none",
+              "outline": "none 3px"
+            }
+          },
+          "zurueck": {
+            "direktEscape": "/tv",
+            "direktBackspace": "/tv",
+            "ausAppEscape": "/tv/essen",
+            "ausAppBackspace": "/tv/essen",
+            "ok": true
+          }
+        },
+        "duell": {
+          "checks": {
+            "statusLaedt": true,
+            "titel": true,
+            "datum": true,
+            "datumMessing": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "strich": true,
+            "feldKante": true,
+            "hintergrundDeckt": true,
+            "startLink": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift28": true,
+            "ziele56": true,
+            "nichtsAngeschnitten": true,
+            "stufePasst": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "spezifisch": {
+            "titel": true,
+            "leer": true,
+            "feld": true,
+            "fokus": true,
+            "karten": true
+          },
+          "werte": {
+            "titel": "Koch-Duell",
+            "status": "Noch kein Duell.",
+            "feld": "Kein Duell",
+            "minSchrift": 28,
+            "minSchriftText": "HAUSBOARD",
+            "minZiel": {
+              "w": 292,
+              "h": 56
+            },
+            "ziele": 1,
+            "kontrastMin": 7.61,
+            "farben": [],
+            "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720",
+            "buehne": {
+              "x": 44,
+              "y": 286,
+              "w": 1193,
+              "h": 420,
+              "r": 1236,
+              "b": 706
+            },
+            "karten": [],
+            "fokus": null
+          },
+          "zurueck": {
+            "direktEscape": "/tv",
+            "direktBackspace": "/tv",
+            "ausAppEscape": "/tv/essen",
+            "ausAppBackspace": "/tv/essen",
+            "ok": true
+          }
+        },
+        "zug": {
+          "checks": {
+            "statusLaedt": true,
+            "titel": true,
+            "datum": true,
+            "datumMessing": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "strich": true,
+            "feldKante": true,
+            "hintergrundDeckt": true,
+            "startLink": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift28": true,
+            "ziele56": true,
+            "nichtsAngeschnitten": true,
+            "stufePasst": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "spezifisch": {
+            "status": true,
+            "feld": true,
+            "dreiKarten": true,
+            "ersteAktiv": true,
+            "goldrand": true,
+            "hinweis": true,
+            "ton": true
+          },
+          "pfeile": [
+            "selina:selina:2px rgb(201, 162, 39)",
+            "lukas:lukas:2px rgb(201, 162, 39)",
+            "nico:nico:2px rgb(201, 162, 39)"
+          ],
+          "werte": {
+            "titel": "Wochenzug",
+            "status": "KW 52 · 21.12.2026 – 27.12.2026 · Noch kein Zug.",
+            "feld": "3 Personen",
+            "minSchrift": 28,
+            "minSchriftText": "HAUSBOARD",
+            "minZiel": {
+              "w": 292,
+              "h": 56
+            },
+            "ziele": 4,
+            "kontrastMin": 7.61,
+            "farben": [],
+            "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720",
+            "buehne": {
+              "x": 44,
+              "y": 286,
+              "w": 1193,
+              "h": 357,
+              "r": 1236,
+              "b": 642
+            },
+            "karten": [
+              "nico*:386x285",
+              "selina:386x285",
+              "lukas:386x285"
+            ],
+            "fokus": {
+              "slug": "nico",
+              "border": "2px rgb(201, 162, 39)",
+              "boxShadow": "none",
+              "outline": "none 3px"
+            }
+          },
+          "zurueck": {
+            "direktEscape": "/tv",
+            "direktBackspace": "/tv",
+            "ausAppEscape": "/tv/zug",
+            "ausAppBackspace": "/tv/zug",
+            "ok": true
+          }
+        },
+        "sonntag": {
+          "checks": {
+            "statusLaedt": true,
+            "titel": true,
+            "datum": true,
+            "datumMessing": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "strich": true,
+            "feldKante": true,
+            "hintergrundDeckt": true,
+            "startLink": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift28": true,
+            "ziele56": true,
+            "nichtsAngeschnitten": true,
+            "stufePasst": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "werte": {
+            "titel": "Sonntagsritual",
+            "status": "Woche abschließen · KW 51 · 14.12.–20.12.",
+            "feld": "0 Taler gutgeschrieben",
+            "minSchrift": 28,
+            "minSchriftText": "HAUSBOARD",
+            "minZiel": {
+              "w": 130,
+              "h": 56
+            },
+            "ziele": 7,
+            "kontrastMin": 6.95,
+            "farben": [],
+            "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720",
+            "buehne": {
+              "x": 44,
+              "y": 278,
+              "w": 1193,
+              "h": 360,
+              "r": 1236,
+              "b": 638
+            },
+            "karten": [
+              "abschluss*:295x62",
+              "rueckblick:287x60",
+              "budget:287x60",
+              "ausblick:287x60"
+            ],
+            "fokus": {
+              "slug": "abschluss",
+              "border": "2px rgb(201, 162, 39)",
+              "boxShadow": "none",
+              "outline": "none 3px"
+            }
+          },
+          "spezifisch": {
+            "schritte": [
+              {
+                "step": "0",
+                "aktiv": "abschluss",
+                "fokus": "abschluss",
+                "titel": "Sonntagsritual",
+                "status": "Woche abschließen · KW 51 · 14.12.–20.12.",
+                "feld": "0 Taler gutgeschrieben",
+                "schrift": 28,
+                "kontrast": 6.95,
+                "clip": 0,
+                "cut": 0,
+                "stageHas": true,
+                "activeCount": 1,
+                "karte": {
+                  "slug": "abschluss",
+                  "active": true,
+                  "focused": true,
+                  "tabIndex": 0,
+                  "rect": {
+                    "x": 39,
+                    "y": 639,
+                    "w": 295,
+                    "h": 62,
+                    "r": 335,
+                    "b": 701
+                  },
+                  "border": "2px rgb(201, 162, 39)",
+                  "boxShadow": "none",
+                  "outline": "none 3px"
+                },
+                "low": 0,
+                "bad": 0,
+                "small": 0,
+                "ok": true
+              },
+              {
+                "step": "1",
+                "aktiv": "rueckblick",
+                "fokus": "rueckblick",
+                "titel": "Sonntagsritual",
+                "status": "Wochenrückblick · KW 51 · 14.12.–20.12.",
+                "feld": "0 Punkte",
+                "schrift": 28,
+                "kontrast": 7.61,
+                "clip": 0,
+                "cut": 0,
+                "stageHas": true,
+                "activeCount": 1,
+                "karte": {
+                  "slug": "rueckblick",
+                  "active": true,
+                  "focused": true,
+                  "tabIndex": 0,
+                  "rect": {
+                    "x": 341,
+                    "y": 639,
+                    "w": 295,
+                    "h": 62,
+                    "r": 637,
+                    "b": 701
+                  },
+                  "border": "2px rgb(201, 162, 39)",
+                  "boxShadow": "none",
+                  "outline": "none 3px"
+                },
+                "low": 0,
+                "bad": 0,
+                "small": 0,
+                "ok": true
+              },
+              {
+                "step": "2",
+                "aktiv": "budget",
+                "fokus": "budget",
+                "titel": "Sonntagsritual",
+                "status": "Essensbudget · neue Woche ab Montag",
+                "feld": "150,00 € pro Woche",
+                "schrift": 28,
+                "kontrast": 7.61,
+                "clip": 0,
+                "cut": 0,
+                "stageHas": true,
+                "activeCount": 1,
+                "karte": {
+                  "slug": "budget",
+                  "active": true,
+                  "focused": true,
+                  "tabIndex": 0,
+                  "rect": {
+                    "x": 643,
+                    "y": 639,
+                    "w": 295,
+                    "h": 62,
+                    "r": 939,
+                    "b": 701
+                  },
+                  "border": "2px rgb(201, 162, 39)",
+                  "boxShadow": "none",
+                  "outline": "none 3px"
+                },
+                "low": 0,
+                "bad": 0,
+                "small": 0,
+                "ok": true
+              },
+              {
+                "step": "3",
+                "aktiv": "ausblick",
+                "fokus": "ausblick",
+                "titel": "Sonntagsritual",
+                "status": "Ausblick · KW 53 · 28.12.–03.01.",
+                "feld": "KW 53",
+                "schrift": 28,
+                "kontrast": 6.95,
+                "clip": 0,
+                "cut": 0,
+                "stageHas": true,
+                "activeCount": 1,
+                "karte": {
+                  "slug": "ausblick",
+                  "active": true,
+                  "focused": true,
+                  "tabIndex": 0,
+                  "rect": {
+                    "x": 945,
+                    "y": 639,
+                    "w": 295,
+                    "h": 62,
+                    "r": 1241,
+                    "b": 701
+                  },
+                  "border": "2px rgb(201, 162, 39)",
+                  "boxShadow": "none",
+                  "outline": "none 3px"
+                },
+                "low": 0,
+                "bad": 0,
+                "small": 0,
+                "ok": true
+              },
+              {
+                "overlay": true,
+                "zu": true
+              }
+            ],
+            "sonntagOk": true,
+            "zurueckSchritt": true
+          },
+          "zurueck": {
+            "direktEscape": "/tv",
+            "direktBackspace": "/tv",
+            "ausAppEscape": "/tv/sonntag",
+            "ausAppBackspace": "/tv/sonntag",
+            "ok": true
+          }
+        },
+        "abend": {
+          "checks": {
+            "statusLaedt": true,
+            "titel": true,
+            "datum": true,
+            "datumMessing": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "strich": true,
+            "feldKante": true,
+            "hintergrundDeckt": true,
+            "startLink": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift28": true,
+            "ziele56": true,
+            "nichtsAngeschnitten": true,
+            "stufePasst": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "spezifisch": {
+            "status": true,
+            "feld": true,
+            "vierKarten": true,
+            "ersteAktiv": true,
+            "stationen": [
+              {
+                "aktiv": "rest-2026-12-27",
+                "soll": "rest",
+                "detailOk": true,
+                "gold": true,
+                "formOk": true,
+                "schrift": 28,
+                "kontrast": 7.61,
+                "clip": 0,
+                "cut": 0,
+                "stage": {
+                  "sh": 454,
+                  "ch": 454,
+                  "sw": 1193,
+                  "cw": 1193
+                }
+              },
+              {
+                "aktiv": "bio-2026-12-27",
+                "soll": "bio",
+                "detailOk": true,
+                "gold": true,
+                "formOk": true,
+                "schrift": 28,
+                "kontrast": 7.61,
+                "clip": 0,
+                "cut": 0,
+                "stage": {
+                  "sh": 454,
+                  "ch": 454,
+                  "sw": 1193,
+                  "cw": 1193
+                }
+              },
+              {
+                "aktiv": "schadstoff-2027-01-02",
+                "soll": "schadstoff",
+                "detailOk": true,
+                "gold": true,
+                "formOk": true,
+                "schrift": 28,
+                "kontrast": 7.61,
+                "clip": 0,
+                "cut": 0,
+                "stage": {
+                  "sh": 454,
+                  "ch": 454,
+                  "sw": 1193,
+                  "cw": 1193
+                }
+              },
+              {
+                "aktiv": "tag-gemeinsam-0",
+                "soll": "tag",
+                "detailOk": true,
+                "gold": true,
+                "alleAufgaben": true,
+                "schrift": 28,
+                "kontrast": 7.61,
+                "clip": 0,
+                "cut": 0,
+                "stage": {
+                  "sh": 454,
+                  "ch": 454,
+                  "sw": 1193,
+                  "cw": 1193
+                }
+              }
+            ],
+            "umlauf": true,
+            "tabOk": true,
+            "blieb": true,
+            "autoRueckweg": true,
+            "abendOk": true
+          },
+          "werte": {
+            "titel": "Tagesabschluss",
+            "status": "3 Mülltermine und 5 Aufgaben offen.",
+            "feld": "8 offen",
+            "minSchrift": 28,
+            "minSchriftText": "HAUSBOARD",
+            "minZiel": {
+              "w": 93,
+              "h": 56
+            },
+            "ziele": 9,
+            "kontrastMin": 7.61,
+            "farben": [],
+            "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720",
+            "buehne": {
+              "x": 44,
+              "y": 252,
+              "w": 1193,
+              "h": 454,
+              "r": 1236,
+              "b": 706
+            },
+            "karten": [
+              "rest-2026-12-27*:296x115",
+              "bio-2026-12-27:285x111",
+              "schadstoff-2027-01-02:285x111",
+              "tag-gemeinsam-0:285x111"
+            ],
+            "fokus": {
+              "slug": "rest-2026-12-27",
+              "border": "2px rgb(201, 162, 39)",
+              "boxShadow": "none",
+              "outline": "none 3px"
+            }
+          },
+          "zurueck": {
+            "direktEscape": "/tv",
+            "direktBackspace": "/tv",
+            "ausAppEscape": "/tv/erinnerung",
+            "ausAppBackspace": "/tv/erinnerung",
+            "ok": true
+          }
+        }
+      },
+      "mehr": {},
+      "reduziert": {
+        "box": {
+          "dauer": "1e-05s,1e-05s",
+          "reducedAttr": null,
+          "ok": true
+        },
+        "sammlung": {
+          "dauer": "1e-05s,1e-05s,1e-05s,1e-05s,1e-05s,1e-05s,1e-05s,1e-05s,1e-05s,1e-05s",
+          "reducedAttr": null,
+          "ok": true
+        },
+        "duell": {
+          "dauer": "",
+          "reducedAttr": null,
+          "ok": true
+        },
+        "zug": {
+          "dauer": "1e-05s,1e-05s,1e-05s",
+          "reducedAttr": "true",
+          "ok": true
+        },
+        "sonntag": {
+          "dauer": "1e-05s,1e-05s,1e-05s,1e-05s,1e-05s,1e-05s",
+          "reducedAttr": null,
+          "ok": true
+        },
+        "abend": {
+          "dauer": "1e-05s,1e-05s,1e-05s,1e-05s",
+          "reducedAttr": null,
+          "ok": true
+        }
+      }
+    },
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "seiten": {
+        "box": {
+          "checks": {
+            "statusLaedt": true,
+            "titel": true,
+            "datum": true,
+            "datumMessing": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "strich": true,
+            "feldKante": true,
+            "hintergrundDeckt": true,
+            "startLink": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift28": true,
+            "ziele56": true,
+            "nichtsAngeschnitten": true,
+            "stufePasst": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "spezifisch": {
+            "status": true,
+            "feld": true,
+            "zweiAktionen": true,
+            "fokusErste": true,
+            "goldrand": true,
+            "inhalt": true
+          },
+          "pfeile": true,
+          "werte": {
+            "titel": "Alltagskiste",
+            "status": "Zug 2 von 7 · Beliebt.",
+            "feld": "2 von 7 aufgedeckt",
+            "minSchrift": 28,
+            "minSchriftText": "Beliebt",
+            "minZiel": {
+              "w": 340,
+              "h": 56
+            },
+            "ziele": 3,
+            "kontrastMin": 7.61,
+            "farben": [],
+            "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080",
+            "buehne": {
+              "x": 65,
+              "y": 366,
+              "w": 1789,
+              "h": 693,
+              "r": 1855,
+              "b": 1058
+            },
+            "karten": [
+              "aktion-haupt*:340x64",
+              "aktion-neben:340x64"
+            ],
+            "fokus": {
+              "slug": "aktion-haupt",
+              "border": "2px rgb(201, 162, 39)",
+              "boxShadow": "none",
+              "outline": "none 3px"
+            }
+          },
+          "zurueck": {
+            "direktEscape": "/tv",
+            "direktBackspace": "/tv",
+            "ausAppEscape": "/tv/essen",
+            "ausAppBackspace": "/tv/essen",
+            "ok": true
+          }
+        },
+        "sammlung": {
+          "checks": {
+            "statusLaedt": true,
+            "titel": true,
+            "datum": true,
+            "datumMessing": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "strich": true,
+            "feldKante": true,
+            "hintergrundDeckt": true,
+            "startLink": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift28": true,
+            "ziele56": true,
+            "nichtsAngeschnitten": true,
+            "stufePasst": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "spezifisch": {
+            "status": true,
+            "feld": true,
+            "achtKarten": true,
+            "sechsFilter": true,
+            "alleKartenPerTab": true,
+            "ersteAktiv": true,
+            "goldrand": true,
+            "kistenLink": true
+          },
+          "mehr": {
+            "weiter": true,
+            "zurueck": true,
+            "filter": true,
+            "aktivFilter": "Alltag",
+            "seite2": "Seite 2 / 343"
+          },
+          "werte": {
+            "titel": "Sammlung",
+            "status": "7 von 2742 Gerichten gezogen.",
+            "feld": "Seite 1 / 343",
+            "minSchrift": 28,
+            "minSchriftText": "Alle",
+            "minZiel": {
+              "w": 89,
+              "h": 56
+            },
+            "ziele": 18,
+            "kontrastMin": 7.61,
+            "farben": [],
+            "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080",
+            "buehne": {
+              "x": 46,
+              "y": 297,
+              "w": 1828,
+              "h": 707,
+              "r": 1874,
+              "b": 1004
+            },
+            "karten": [
+              "1-581*:460x319",
+              "2-408:451x312",
+              "1-899:451x312",
+              "4-290:451x312",
+              "4-356:451x312",
+              "1-978:451x312",
+              "1-532:451x312",
+              "1-417:451x312"
+            ],
+            "fokus": {
+              "slug": "1-581",
+              "border": "2px rgb(201, 162, 39)",
+              "boxShadow": "none",
+              "outline": "none 3px"
+            }
+          },
+          "zurueck": {
+            "direktEscape": "/tv",
+            "direktBackspace": "/tv",
+            "ausAppEscape": "/tv/essen",
+            "ausAppBackspace": "/tv/essen",
+            "ok": true
+          }
+        },
+        "duell": {
+          "checks": {
+            "statusLaedt": true,
+            "titel": true,
+            "datum": true,
+            "datumMessing": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "strich": true,
+            "feldKante": true,
+            "hintergrundDeckt": true,
+            "startLink": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift28": true,
+            "ziele56": true,
+            "nichtsAngeschnitten": true,
+            "stufePasst": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "spezifisch": {
+            "titel": true,
+            "leer": true,
+            "feld": true,
+            "fokus": true,
+            "karten": true
+          },
+          "werte": {
+            "titel": "Koch-Duell",
+            "status": "Noch kein Duell.",
+            "feld": "Kein Duell",
+            "minSchrift": 28,
+            "minSchriftText": "Koch-Duell",
+            "minZiel": {
+              "w": 351,
+              "h": 56
+            },
+            "ziele": 1,
+            "kontrastMin": 7.61,
+            "farben": [],
+            "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080",
+            "buehne": {
+              "x": 65,
+              "y": 366,
+              "w": 1789,
+              "h": 693,
+              "r": 1855,
+              "b": 1058
+            },
+            "karten": [],
+            "fokus": null
+          },
+          "zurueck": {
+            "direktEscape": "/tv",
+            "direktBackspace": "/tv",
+            "ausAppEscape": "/tv/essen",
+            "ausAppBackspace": "/tv/essen",
+            "ok": true
+          }
+        },
+        "zug": {
+          "checks": {
+            "statusLaedt": true,
+            "titel": true,
+            "datum": true,
+            "datumMessing": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "strich": true,
+            "feldKante": true,
+            "hintergrundDeckt": true,
+            "startLink": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift28": true,
+            "ziele56": true,
+            "nichtsAngeschnitten": true,
+            "stufePasst": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "spezifisch": {
+            "status": true,
+            "feld": true,
+            "dreiKarten": true,
+            "ersteAktiv": true,
+            "goldrand": true,
+            "hinweis": true,
+            "ton": true
+          },
+          "pfeile": [
+            "selina:selina:2px rgb(201, 162, 39)",
+            "lukas:lukas:2px rgb(201, 162, 39)",
+            "nico:nico:2px rgb(201, 162, 39)"
+          ],
+          "werte": {
+            "titel": "Wochenzug",
+            "status": "KW 52 · 21.12.2026 – 27.12.2026 · Noch kein Zug.",
+            "feld": "3 Personen",
+            "minSchrift": 28,
+            "minSchriftText": "Wartet auf den Zug",
+            "minZiel": {
+              "w": 351,
+              "h": 56
+            },
+            "ziele": 4,
+            "kontrastMin": 7.61,
+            "farben": [],
+            "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080",
+            "buehne": {
+              "x": 65,
+              "y": 366,
+              "w": 1789,
+              "h": 626,
+              "r": 1855,
+              "b": 992
+            },
+            "karten": [
+              "nico*:584x549",
+              "selina:584x549",
+              "lukas:584x549"
+            ],
+            "fokus": {
+              "slug": "nico",
+              "border": "2px rgb(201, 162, 39)",
+              "boxShadow": "none",
+              "outline": "none 3px"
+            }
+          },
+          "zurueck": {
+            "direktEscape": "/tv",
+            "direktBackspace": "/tv",
+            "ausAppEscape": "/tv/zug",
+            "ausAppBackspace": "/tv/zug",
+            "ok": true
+          }
+        },
+        "sonntag": {
+          "checks": {
+            "statusLaedt": true,
+            "titel": true,
+            "datum": true,
+            "datumMessing": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "strich": true,
+            "feldKante": true,
+            "hintergrundDeckt": true,
+            "startLink": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift28": true,
+            "ziele56": true,
+            "nichtsAngeschnitten": true,
+            "stufePasst": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "werte": {
+            "titel": "Sonntagsritual",
+            "status": "Woche abschließen · KW 51 · 14.12.–20.12.",
+            "feld": "0 Taler gutgeschrieben",
+            "minSchrift": 28,
+            "minSchriftText": "Schritt",
+            "minZiel": {
+              "w": 130,
+              "h": 56
+            },
+            "ziele": 7,
+            "kontrastMin": 6.95,
+            "farben": [],
+            "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080",
+            "buehne": {
+              "x": 65,
+              "y": 354,
+              "w": 1789,
+              "h": 634,
+              "r": 1855,
+              "b": 988
+            },
+            "karten": [
+              "abschluss*:444x62",
+              "rueckblick:431x60",
+              "budget:431x60",
+              "ausblick:431x60"
+            ],
+            "fokus": {
+              "slug": "abschluss",
+              "border": "2px rgb(201, 162, 39)",
+              "boxShadow": "none",
+              "outline": "none 3px"
+            }
+          },
+          "spezifisch": {
+            "schritte": [
+              {
+                "step": "0",
+                "aktiv": "abschluss",
+                "fokus": "abschluss",
+                "titel": "Sonntagsritual",
+                "status": "Woche abschließen · KW 51 · 14.12.–20.12.",
+                "feld": "0 Taler gutgeschrieben",
+                "schrift": 28,
+                "kontrast": 6.95,
+                "clip": 0,
+                "cut": 0,
+                "stageHas": true,
+                "activeCount": 1,
+                "karte": {
+                  "slug": "abschluss",
+                  "active": true,
+                  "focused": true,
+                  "tabIndex": 0,
+                  "rect": {
+                    "x": 59,
+                    "y": 992,
+                    "w": 444,
+                    "h": 62,
+                    "r": 503,
+                    "b": 1053
+                  },
+                  "border": "2px rgb(201, 162, 39)",
+                  "boxShadow": "none",
+                  "outline": "none 3px"
+                },
+                "low": 0,
+                "bad": 0,
+                "small": 0,
+                "ok": true
+              },
+              {
+                "step": "1",
+                "aktiv": "rueckblick",
+                "fokus": "rueckblick",
+                "titel": "Sonntagsritual",
+                "status": "Wochenrückblick · KW 51 · 14.12.–20.12.",
+                "feld": "0 Punkte",
+                "schrift": 28,
+                "kontrast": 7.61,
+                "clip": 0,
+                "cut": 0,
+                "stageHas": true,
+                "activeCount": 1,
+                "karte": {
+                  "slug": "rueckblick",
+                  "active": true,
+                  "focused": true,
+                  "tabIndex": 0,
+                  "rect": {
+                    "x": 512,
+                    "y": 992,
+                    "w": 444,
+                    "h": 62,
+                    "r": 955,
+                    "b": 1053
+                  },
+                  "border": "2px rgb(201, 162, 39)",
+                  "boxShadow": "none",
+                  "outline": "none 3px"
+                },
+                "low": 0,
+                "bad": 0,
+                "small": 0,
+                "ok": true
+              },
+              {
+                "step": "2",
+                "aktiv": "budget",
+                "fokus": "budget",
+                "titel": "Sonntagsritual",
+                "status": "Essensbudget · neue Woche ab Montag",
+                "feld": "150,00 € pro Woche",
+                "schrift": 28,
+                "kontrast": 7.61,
+                "clip": 0,
+                "cut": 0,
+                "stageHas": true,
+                "activeCount": 1,
+                "karte": {
+                  "slug": "budget",
+                  "active": true,
+                  "focused": true,
+                  "tabIndex": 0,
+                  "rect": {
+                    "x": 965,
+                    "y": 992,
+                    "w": 444,
+                    "h": 62,
+                    "r": 1408,
+                    "b": 1053
+                  },
+                  "border": "2px rgb(201, 162, 39)",
+                  "boxShadow": "none",
+                  "outline": "none 3px"
+                },
+                "low": 0,
+                "bad": 0,
+                "small": 0,
+                "ok": true
+              },
+              {
+                "step": "3",
+                "aktiv": "ausblick",
+                "fokus": "ausblick",
+                "titel": "Sonntagsritual",
+                "status": "Ausblick · KW 53 · 28.12.–03.01.",
+                "feld": "KW 53",
+                "schrift": 28,
+                "kontrast": 6.95,
+                "clip": 0,
+                "cut": 0,
+                "stageHas": true,
+                "activeCount": 1,
+                "karte": {
+                  "slug": "ausblick",
+                  "active": true,
+                  "focused": true,
+                  "tabIndex": 0,
+                  "rect": {
+                    "x": 1417,
+                    "y": 992,
+                    "w": 444,
+                    "h": 62,
+                    "r": 1861,
+                    "b": 1053
+                  },
+                  "border": "2px rgb(201, 162, 39)",
+                  "boxShadow": "none",
+                  "outline": "none 3px"
+                },
+                "low": 0,
+                "bad": 0,
+                "small": 0,
+                "ok": true
+              },
+              {
+                "overlay": true,
+                "zu": true
+              }
+            ],
+            "sonntagOk": true,
+            "zurueckSchritt": true
+          },
+          "zurueck": {
+            "direktEscape": "/tv",
+            "direktBackspace": "/tv",
+            "ausAppEscape": "/tv/sonntag",
+            "ausAppBackspace": "/tv/sonntag",
+            "ok": true
+          }
+        },
+        "abend": {
+          "checks": {
+            "statusLaedt": true,
+            "titel": true,
+            "datum": true,
+            "datumMessing": true,
+            "wortzeichen": true,
+            "markeMessing": true,
+            "uhr": true,
+            "titelSerif": true,
+            "strich": true,
+            "feldKante": true,
+            "hintergrundDeckt": true,
+            "startLink": true,
+            "farben": true,
+            "kontrast": true,
+            "schrift28": true,
+            "ziele56": true,
+            "nichtsAngeschnitten": true,
+            "stufePasst": true,
+            "keinScrollen": true,
+            "keineEmojis": true,
+            "keineTastenhinweise": true
+          },
+          "spezifisch": {
+            "status": true,
+            "feld": true,
+            "vierKarten": true,
+            "ersteAktiv": true,
+            "stationen": [
+              {
+                "aktiv": "rest-2026-12-27",
+                "soll": "rest",
+                "detailOk": true,
+                "gold": true,
+                "formOk": true,
+                "schrift": 28,
+                "kontrast": 7.61,
+                "clip": 0,
+                "cut": 0,
+                "stage": {
+                  "sh": 749,
+                  "ch": 749,
+                  "sw": 1789,
+                  "cw": 1789
+                }
+              },
+              {
+                "aktiv": "bio-2026-12-27",
+                "soll": "bio",
+                "detailOk": true,
+                "gold": true,
+                "formOk": true,
+                "schrift": 28,
+                "kontrast": 7.61,
+                "clip": 0,
+                "cut": 0,
+                "stage": {
+                  "sh": 749,
+                  "ch": 749,
+                  "sw": 1789,
+                  "cw": 1789
+                }
+              },
+              {
+                "aktiv": "schadstoff-2027-01-02",
+                "soll": "schadstoff",
+                "detailOk": true,
+                "gold": true,
+                "formOk": true,
+                "schrift": 28,
+                "kontrast": 7.61,
+                "clip": 0,
+                "cut": 0,
+                "stage": {
+                  "sh": 749,
+                  "ch": 749,
+                  "sw": 1789,
+                  "cw": 1789
+                }
+              },
+              {
+                "aktiv": "tag-gemeinsam-0",
+                "soll": "tag",
+                "detailOk": true,
+                "gold": true,
+                "alleAufgaben": true,
+                "schrift": 28,
+                "kontrast": 7.61,
+                "clip": 0,
+                "cut": 0,
+                "stage": {
+                  "sh": 749,
+                  "ch": 749,
+                  "sw": 1789,
+                  "cw": 1789
+                }
+              }
+            ],
+            "umlauf": true,
+            "tabOk": true,
+            "blieb": true,
+            "autoRueckweg": true,
+            "abendOk": true
+          },
+          "werte": {
+            "titel": "Tagesabschluss",
+            "status": "3 Mülltermine und 5 Aufgaben offen.",
+            "feld": "8 offen",
+            "minSchrift": 28,
+            "minSchriftText": "Morgen",
+            "minZiel": {
+              "w": 93,
+              "h": 56
+            },
+            "ziele": 9,
+            "kontrastMin": 7.61,
+            "farben": [],
+            "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080",
+            "buehne": {
+              "x": 65,
+              "y": 310,
+              "w": 1789,
+              "h": 749,
+              "r": 1855,
+              "b": 1058
+            },
+            "karten": [
+              "rest-2026-12-27*:451x115",
+              "bio-2026-12-27:434x111",
+              "schadstoff-2027-01-02:434x111",
+              "tag-gemeinsam-0:434x111"
+            ],
+            "fokus": {
+              "slug": "rest-2026-12-27",
+              "border": "2px rgb(201, 162, 39)",
+              "boxShadow": "none",
+              "outline": "none 3px"
+            }
+          },
+          "zurueck": {
+            "direktEscape": "/tv",
+            "direktBackspace": "/tv",
+            "ausAppEscape": "/tv/erinnerung",
+            "ausAppBackspace": "/tv/erinnerung",
+            "ok": true
+          }
+        }
+      },
+      "mehr": {},
+      "reduziert": {
+        "box": {
+          "dauer": "1e-05s,1e-05s",
+          "reducedAttr": null,
+          "ok": true
+        },
+        "sammlung": {
+          "dauer": "1e-05s,1e-05s,1e-05s,1e-05s,1e-05s,1e-05s,1e-05s,1e-05s,1e-05s,1e-05s",
+          "reducedAttr": null,
+          "ok": true
+        },
+        "duell": {
+          "dauer": "",
+          "reducedAttr": null,
+          "ok": true
+        },
+        "zug": {
+          "dauer": "1e-05s,1e-05s,1e-05s",
+          "reducedAttr": "true",
+          "ok": true
+        },
+        "sonntag": {
+          "dauer": "1e-05s,1e-05s,1e-05s,1e-05s,1e-05s,1e-05s",
+          "reducedAttr": null,
+          "ok": true
+        },
+        "abend": {
+          "dauer": "1e-05s,1e-05s,1e-05s,1e-05s",
+          "reducedAttr": null,
+          "ok": true
+        }
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}

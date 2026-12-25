@@ -1,6 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+/**
+ * TV-Seite Kiste (/tv/essen/[box]): eigenes Keyart der Essensseite als
+ * Vollbild, Kopf wie der Start (Wortzeichen, Uhr), links Datum, großer
+ * Serifentitel, Messingstrich, ein Satz Status und ein ruhiges Feld mit
+ * 1-px-Messingkante. Unten die Bühne mit Karten im Goldfokus:
+ * - Regal: die Kiste (BoxArt) und die Karte „Kiste öffnen“.
+ * - Reel: die laufende Ziehung (PackReel) mit Anzahl gezeigt.
+ * - Karte: Gericht mit Stufe, Zeit, Kosten, „Für N am Tisch“, Zeichen,
+ *   Wochentagen und den Aktionen „Nächster Zug“/„Fächer“ und „Alle N“/„Stopp“.
+ * - Fächer: alle Gerichte der Woche als Karten und „Woche festlegen“.
+ * Pfeiltasten wechseln zwischen den Karten, Enter/Leertaste löst aus,
+ * Esc/Backspace führt über TvBackMemory zurück. Kein Scrollen, keine
+ * Tastaturhinweise, kein Leuchtschein. Farben nur #0b0d10, #c9a227, #f2efe9,
+ * #9aa3ad.
+ */
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { weekdayShort } from "@/lib/date";
 import { weekDates } from "@/lib/wochenpack/recipes";
 import { lockWeekPackAction } from "@/lib/wochenpack/actions";
@@ -13,12 +28,10 @@ import {
 } from "@/lib/wochenpack/stages";
 import type { WeekPackView } from "@/lib/wochenpack/store";
 import { playStageTone, unlockStageTone } from "@/lib/wochenpack/tone";
-import DishCard from "./DishCard";
 import PackReel from "./PackReel";
 import { BoxArt } from "./WeekPackExperience";
-import TvFace from "@/components/tv/TvFace";
-import TvClock from "@/components/tv/TvClock";
-import { Icon, PrimaerKnopf, SekundaerKnopf } from "@/components/ui/hb";
+import TvKeyart from "@/components/tv/TvKeyart";
+import "./tv-box-keyart.css";
 
 type Phase = "shelf" | "opening" | "reel" | "stop" | "card" | "fan";
 
@@ -29,6 +42,23 @@ type DrawResponse = {
   revealedIndex: number;
   reel: ReelEntry[] | null;
 };
+
+function timeLabel(minutes: number | null): string {
+  return minutes === null ? "Zeit offen" : `${minutes} Min.`;
+}
+
+function costLabel(cents: number | null): string {
+  return cents === null ? "Kosten offen" : `${(cents / 100).toFixed(2).replace(".", ",")} €`;
+}
+
+function tagsOf(tags: string): string[] {
+  return tags
+    .split(/\s+/)
+    .filter((tag) => tag.length > 0)
+    .slice(0, 4);
+}
+
+const INTERAKTIV = "button, a[href], input, select, textarea, [role='button']";
 
 export default function WeekPackTv({
   pack: initialPack,
@@ -69,6 +99,11 @@ export default function WeekPackTv({
   const lastCount = useRef(initialPack.revealedCount);
   const openingRef = useRef(false);
   const stopTimer = useRef<number | null>(null);
+  const openButtonRef = useRef<HTMLButtonElement | null>(null);
+  const actionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const fanRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [aktivAktion, setAktivAktion] = useState(0);
+  const [aktivFan, setAktivFan] = useState(0);
   const card = pack.cards[selected];
   const week = pack.weekKey.split("-W")[1];
 
@@ -99,6 +134,7 @@ export default function WeekPackTv({
       const data = (await response.json()) as DrawResponse;
       setPack(data.pack);
       setSelected(data.revealedIndex);
+      setAktivAktion(0);
       if (!data.reel) {
         setPhase("fan");
         return;
@@ -113,11 +149,12 @@ export default function WeekPackTv({
       busyRef.current = false;
       setBusy(false);
     }
-  }, []);
+  }, [boxId]);
 
   const openBox = useCallback(() => {
     if (openingRef.current || phase !== "shelf") return;
     openingRef.current = true;
+    setError(null);
     setPhase("opening");
     window.setTimeout(() => {
       openingRef.current = false;
@@ -163,9 +200,14 @@ export default function WeekPackTv({
     }
   }, [initialPack]);
 
+  // Enter/Leertaste ohne fokussiertes Bedienelement: gleiche Zuglogik wie
+  // bisher, aber nicht doppelt, wenn ein Knopf oder die Kiste selbst den
+  // Fokus hat (die lösen nativ aus).
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Enter" && event.key !== " ") return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest?.(INTERAKTIV)) return;
       if (phase === "shelf") {
         event.preventDefault();
         openBox();
@@ -181,197 +223,314 @@ export default function WeekPackTv({
     return () => window.removeEventListener("keydown", onKey);
   }, [openBox, pack.revealedCount, phase, startDraw]);
 
+  // Fokus auf die aktive Karte der jeweiligen Bühne.
+  useEffect(() => {
+    if (phase === "shelf") {
+      openButtonRef.current?.focus({ preventScroll: true });
+    } else if (phase === "card") {
+      actionRefs.current[aktivAktion]?.focus({ preventScroll: true });
+    } else if (phase === "fan") {
+      const index = Math.min(aktivFan, Math.max(0, pack.cards.length - 1));
+      fanRefs.current[index]?.focus({ preventScroll: true });
+    }
+    // Nur beim Phasenwechsel; die Auswahl innerhalb der Phase führt der
+    // Fokus selbst über onFocus nach.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
   const runAll = () => {
     if (pack.revealedCount >= pack.cards.length) return;
     setAuto(true);
     if (phase === "shelf") openBox();
   };
 
+  const fanCards = [...pack.cards].sort((left, right) => left.dayIndex - right.dayIndex);
   const dates = weekDates(pack.startsOn);
 
+  /** Aktionen der Kartenphase: Hauptaktion zuerst, optional Stopp/Alle. */
+  const aktionen: Array<{
+    key: string;
+    label: string;
+    primary: boolean;
+    disabled?: boolean;
+    onClick: () => void;
+  }> = [];
+  if (phase === "card" && card) {
+    if (pack.revealedCount >= pack.cards.length) {
+      aktionen.push({
+        key: "haupt",
+        label: "Fächer",
+        primary: true,
+        onClick: () => setPhase("fan"),
+      });
+    } else {
+      aktionen.push({
+        key: "haupt",
+        label: busy ? "Zieht" : "Nächster Zug",
+        primary: true,
+        disabled: busy,
+        onClick: () => void startDraw(),
+      });
+    }
+    if (auto) {
+      aktionen.push({
+        key: "neben",
+        label: "Stopp, den Rest später",
+        primary: false,
+        onClick: () => setAuto(false),
+      });
+    } else if (pack.revealedCount < pack.cards.length) {
+      aktionen.push({
+        key: "neben",
+        label: `Alle ${pack.cards.length}`,
+        primary: false,
+        onClick: runAll,
+      });
+    }
+  }
+
+  function beiTaste(event: ReactKeyboardEvent<HTMLElement>) {
+    if (phase === "fan" && fanCards.length > 0) {
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        event.preventDefault();
+        const next = (aktivFan + 1) % fanCards.length;
+        setAktivFan(next);
+        fanRefs.current[next]?.focus({ preventScroll: true });
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const next = (aktivFan - 1 + fanCards.length) % fanCards.length;
+        setAktivFan(next);
+        fanRefs.current[next]?.focus({ preventScroll: true });
+      }
+    } else if (phase === "card" && aktionen.length > 1) {
+      if (event.key === "ArrowRight" || event.key === "ArrowDown" || event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const dir = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1;
+        const next = (aktivAktion + dir + aktionen.length) % aktionen.length;
+        setAktivAktion(next);
+        actionRefs.current[next]?.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  const status =
+    phase === "reel" || phase === "stop"
+      ? `Zug ${selected + 1} von ${pack.cards.length}: Was kommt auf den Tisch?`
+      : phase === "card" && card
+        ? `Zug ${selected + 1} von ${pack.cards.length} · ${STAGE_BY_ID[card.stage].word}.`
+        : phase === "fan"
+          ? `Woche ${week} · alle ${pack.cards.length} Gerichte aufgedeckt.`
+          : `Woche ${week} · ${pack.revealedCount} von ${pack.cards.length} Gerichten aufgedeckt.`;
+  const feld = `${phase === "fan" ? pack.cards.length : pack.revealedCount} von ${pack.cards.length} aufgedeckt`;
+  const aktiv = phase === "fan" ? (fanCards[aktivFan]?.id ?? "") : phase === "card" ? "karte" : phase === "shelf" ? "kiste" : phase;
+
+  const footer =
+    phase === "fan" ? (
+      <>
+        <span>{locked ? "Die Woche steht." : "Woche prüfen, dann festlegen."}</span>
+        {locked ? (
+          <span className="tvbox__locked">Festgelegt</span>
+        ) : (
+          <form action={lockWeekPackAction} className="tvbox__lockform">
+            <input type="hidden" name="weekKey" value={pack.weekKey} />
+            <input type="hidden" name="boxId" value={boxId} />
+            <button type="submit" className="tvka-btn tvka-btn--primary">
+              Woche festlegen
+            </button>
+          </form>
+        )}
+      </>
+    ) : undefined;
+
   return (
-    <main className={`ktv ktv--${phase} ktv-essen tvframe`}>
-      <TvFace topic="essen" />
-      <header className="ktv__top tvframe__head">
-        <span className="ktv__brand"><Icon name="box" size={32} variant="filled" /> {box.label}</span>
-        <span className="ktv__week">Woche {week}</span>
-        <span className="ktv__count">
-          {phase === "fan"
-            ? `${pack.cards.length} / ${pack.cards.length}`
-            : `${pack.revealedCount} / ${pack.cards.length}`}
-        </span>
-        <TvClock />
-      </header>
+    <TvKeyart
+      page="box"
+      titel={box.label}
+      status={status}
+      feld={feld}
+      bg="/art/keyart/start/essen.jpg"
+      aktiv={aktiv}
+      ariaLabel="Kiste am TV"
+      stageLabel="Kiste"
+      onKeyDown={beiTaste}
+      footer={footer}
+    >
+      <div className="tvbox">
+        {error ? (
+          <p className="tvbox__error" role="alert">
+            {error}
+          </p>
+        ) : null}
 
-      {error ? <p className="ktv__error">{error}</p> : null}
-
-      {phase === "shelf" || phase === "opening" ? (
-        <section className="ktv__shelf">
-          <BoxArt
-            lift={phase === "shelf" ? 0 : 1}
-            open={phase !== "shelf"}
-            week={week}
-            onOpen={openBox}
-            onLift={() => undefined}
-            label={box.label}
-            draws={pack.cards.length}
-          />
-          <div className="ktv__shelfmeta">
-            <strong>{box.label}</strong>
-            <span>
-              {box.price === 0 ? "Gratis" : `${box.price} Taler`} · {pack.cards.length} Züge
-            </span>
-          </div>
-          <p className="ktv__hint">{phase === "shelf" ? "OK zum Öffnen" : "Kiste offen"}</p>
-          {phase === "shelf" ? (
-            <PrimaerKnopf type="button" className="ktv__primary" onClick={openBox}>
-              <Icon name="chest" size={28} variant="filled" /> Kiste öffnen
-            </PrimaerKnopf>
-          ) : null}
-        </section>
-      ) : null}
-
-      {phase === "reel" || phase === "stop" ? (
-        <section className="ktv__reelblock">
-          <div className="ktv__reelhead">
-            <p>Zug {selected + 1} von {pack.cards.length}</p>
-            <h1>Was kommt auf den Tisch?</h1>
-          </div>
-          <div className={`ktv__reelscene${phase === "stop" ? " is-stopped" : ""}`}>
-            {reel ? (
-              <PackReel
-                key={`tv-reel-${selected}`}
-                entries={reel}
-                stopIndex={REEL_STOP_INDEX}
-                duration={REEL_DURATIONS[selected] ?? 4500}
-                onDone={onReelDone}
-                variant="tv"
+        {phase === "shelf" || phase === "opening" ? (
+          <section className="tvbox__shelf" aria-label={`${box.label} öffnen`}>
+            <div className="tvbox__box">
+              <BoxArt
+                lift={phase === "shelf" ? 0 : 1}
+                open={phase !== "shelf"}
+                week={week}
+                onOpen={openBox}
+                onLift={() => undefined}
+                label={box.label}
+                draws={pack.cards.length}
               />
-            ) : null}
-            {phase === "stop" && card ? (
-              <span
-                className="reelscene__flash"
-                style={{ "--stage": STAGE_BY_ID[card.stage].color } as React.CSSProperties}
-                aria-hidden
-              >
-                {Array.from({ length: STAGE_BY_ID[card.stage].order >= 4 ? 14 : 0 }, (_, index) => (
-                  <i key={index} style={{ "--p": index } as React.CSSProperties} />
-                ))}
-              </span>
-            ) : null}
-          </div>
-          <div className="ktv__reelfoot">
-            <span>{pack.revealedCount} von {pack.cards.length} gezeigt</span>
-            {auto ? (
-              <SekundaerKnopf type="button" className="ktv__quiet" onClick={() => setAuto(false)}>
-                Stopp, den Rest später
-              </SekundaerKnopf>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
-
-      {phase === "card" && card ? (
-        <section className="ktv__cardblock">
-          <div className="ktv__cardmain">
-            <DishCard key={card.id} card={card} peopleCount={peopleCount} variant="tv" />
-            <div className="ktv__cardinfo">
-              <p className="ktv__eyebrow">{STAGE_BY_ID[card.stage].word}</p>
-              <h1>{card.recipe.name}</h1>
-              <p className="ktv__meta">
-                {card.recipe.timeMinutes ? `${card.recipe.timeMinutes} Minuten` : "Zeit offen"}
-                {" · "}
-                {card.recipe.costCents === null
-                  ? "Kosten offen"
-                  : `${(card.recipe.costCents / 100).toFixed(2).replace(".", ",")} Euro`}
+            </div>
+            <div className="tvbox__shelfseite">
+              <p className="tvbox__shelfmeta">
+                <strong>{box.label}</strong>
+                <span>
+                  {box.price === 0 ? "Gratis" : `${box.price} Taler`} · {pack.cards.length} Züge
+                </span>
               </p>
-              <p className="ktv__people">Für {peopleCount} am Tisch</p>
-              <div className="ktv__days">
+              {phase === "shelf" ? (
+                <button
+                  ref={openButtonRef}
+                  type="button"
+                  className="tvka-card tvbox__open is-active"
+                  data-tvka-card="kiste"
+                  data-active="true"
+                  onClick={openBox}
+                >
+                  <span className="tvbox__open-title">Kiste öffnen</span>
+                  <span className="tvbox__open-note">
+                    {pack.revealedCount} von {pack.cards.length} aufgedeckt
+                  </span>
+                </button>
+              ) : (
+                <p className="tvbox__wait" role="status">
+                  Kiste offen · Zug {pack.revealedCount + 1} wird gezogen.
+                </p>
+              )}
+            </div>
+          </section>
+        ) : null}
+
+        {phase === "reel" || phase === "stop" ? (
+          <section className="tvbox__reelblock" aria-label="Ziehung">
+            <div className="tvbox__reelstage">
+              {reel ? (
+                <PackReel
+                  key={`tv-reel-${selected}`}
+                  entries={reel}
+                  stopIndex={REEL_STOP_INDEX}
+                  duration={REEL_DURATIONS[selected] ?? 4500}
+                  onDone={onReelDone}
+                  variant="tv"
+                />
+              ) : null}
+              {phase === "stop" && card ? (
+                <span className="tvbox__flash" aria-hidden />
+              ) : null}
+            </div>
+            <div className="tvbox__reelfoot">
+              <span>
+                Zug {selected + 1} von {pack.cards.length} · {pack.revealedCount} von{" "}
+                {pack.cards.length} gezeigt
+              </span>
+              {auto ? (
+                <button type="button" className="tvka-btn tvka-btn--brass" onClick={() => setAuto(false)}>
+                  Stopp, den Rest später
+                </button>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+
+        {phase === "card" && card ? (
+          <section className="tvbox__karte" aria-label={`Gericht ${selected + 1} von ${pack.cards.length}`}>
+            <div className="tvbox__gericht">
+              <p className="tvbox__stufe">
+                <span className="tvbox__stufenstrich" aria-hidden />
+                <b>{STAGE_BY_ID[card.stage].word}</b>
+                <span className="tvbox__zug">
+                  Zug {selected + 1} von {pack.cards.length}
+                </span>
+              </p>
+              <h2 className="tvbox__name">{card.recipe.name}</h2>
+              <p className="tvbox__meta">
+                <span>{timeLabel(card.recipe.timeMinutes)}</span>
+                <span>{costLabel(card.recipe.costCents)}</span>
+                <span>Für {peopleCount} am Tisch</span>
+              </p>
+              <div className="tvbox__tags">
+                {tagsOf(card.recipe.tags).map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+              <p className="tvbox__fit">{card.fitNote ?? "passt für alle"}</p>
+              <div className="tvbox__days" role="group" aria-label="Wochentage">
                 {dates.map((date, index) => (
-                  <span
-                    key={date}
-                    className={card.dayIndex === index ? "is-active" : undefined}
-                  >
+                  <span key={date} className={card.dayIndex === index ? "is-active" : undefined}>
                     {weekdayShort(date)}
                   </span>
                 ))}
               </div>
-              <div className="ktv__actions">
-                {pack.revealedCount >= pack.cards.length ? (
-                  <PrimaerKnopf type="button" className="ktv__primary" onClick={() => setPhase("fan")}>
-                    <Icon name="grid" size={28} /> Fächer
-                  </PrimaerKnopf>
-                ) : (
-                  <PrimaerKnopf
-                    type="button"
-                    className="ktv__primary"
-                    disabled={busy}
-                    onClick={() => void startDraw()}
-                  >
-                    <Icon name="box" size={28} variant="filled" /> {busy ? "Zieht" : "Nächster Zug"}
-                  </PrimaerKnopf>
-                )}
-                {auto ? (
-                  <SekundaerKnopf type="button" className="ktv__quiet" onClick={() => setAuto(false)}>
-                    Stopp
-                  </SekundaerKnopf>
-                ) : pack.revealedCount < pack.cards.length ? (
-                  <SekundaerKnopf type="button" className="ktv__quiet" onClick={runAll}>
-                    Alle {pack.cards.length}
-                  </SekundaerKnopf>
-                ) : null}
-              </div>
             </div>
-          </div>
-        </section>
-      ) : null}
-
-      {phase === "fan" ? (
-        <section className="ktv__fanblock">
-          <div className="ktv__fanhead">
-            <h1>Deine {pack.cards.length}</h1>
-          </div>
-          <div className="ktv__fan">
-            {[...pack.cards]
-              .sort((left, right) => left.dayIndex - right.dayIndex)
-              .map((entry) => {
-                const stage = STAGE_BY_ID[entry.stage];
+            <div className="tvbox__aktionen">
+              {aktionen.map((aktion, index) => {
+                const istAktiv = index === aktivAktion;
                 return (
                   <button
-                    key={entry.id}
-                    type="button"
-                    className="ktv__fancard"
-                    style={{ "--stage": stage.color } as React.CSSProperties}
-                    onClick={() => {
-                      const position = pack.cards.findIndex((candidate) => candidate.id === entry.id);
-                      setSelected(Math.max(0, position));
-                      setPhase("card");
+                    key={aktion.key}
+                    ref={(element) => {
+                      actionRefs.current[index] = element;
                     }}
+                    type="button"
+                    className={`tvka-card tvbox__aktion${istAktiv ? " is-active" : ""}${
+                      aktion.primary ? " tvbox__aktion--haupt" : ""
+                    }`}
+                    data-tvka-card={`aktion-${aktion.key}`}
+                    data-active={istAktiv ? "true" : "false"}
+                    disabled={aktion.disabled}
+                    onFocus={() => setAktivAktion(index)}
+                    onClick={aktion.onClick}
                   >
-                    <span>{weekdayShort(dates[entry.dayIndex])}</span>
-                    <em>{stage.word}</em>
-                    <strong>{entry.recipe.name}</strong>
-                    <small>{entry.recipe.timeMinutes ? `${entry.recipe.timeMinutes} Min.` : "—"}</small>
+                    {aktion.label}
                   </button>
                 );
               })}
-          </div>
-          <div className="ktv__fanfoot">
-            <span>{locked ? "Die Woche steht." : "Woche prüfen, dann festlegen."}</span>
-            {locked ? (
-              <span className="ktv__locked">Festgelegt</span>
-            ) : (
-              <form action={lockWeekPackAction}>
-                <input type="hidden" name="weekKey" value={pack.weekKey} />
-                <input type="hidden" name="boxId" value={boxId} />
-                <PrimaerKnopf type="submit" className="ktv__primary">
-                  <Icon name="check" size={28} /> Woche festlegen
-                </PrimaerKnopf>
-              </form>
-            )}
-          </div>
-        </section>
-      ) : null}
-    </main>
+            </div>
+          </section>
+        ) : null}
+
+        {phase === "fan" ? (
+          <section className="tvbox__fanblock" aria-label="Alle Gerichte der Woche">
+            <ul className="tvbox__fan" role="list">
+              {fanCards.map((entry, index) => {
+                const stage = STAGE_BY_ID[entry.stage];
+                const istAktiv = index === aktivFan;
+                return (
+                  <li key={entry.id} className="tvbox__fanitem">
+                    <button
+                      ref={(element) => {
+                        fanRefs.current[index] = element;
+                      }}
+                      type="button"
+                      className={`tvka-card tvbox__fancard${istAktiv ? " is-active" : ""}`}
+                      data-tvka-card={entry.id}
+                      data-active={istAktiv ? "true" : "false"}
+                      onFocus={() => setAktivFan(index)}
+                      onClick={() => {
+                        const position = pack.cards.findIndex((candidate) => candidate.id === entry.id);
+                        setSelected(Math.max(0, position));
+                        setAktivAktion(0);
+                        setPhase("card");
+                      }}
+                    >
+                      <span className="tvbox__fan-top">
+                        <span className="tvbox__fan-day">{weekdayShort(dates[entry.dayIndex])}</span>
+                        <span className="tvbox__fan-time">{timeLabel(entry.recipe.timeMinutes)}</span>
+                      </span>
+                      <span className="tvbox__fan-stage">{stage.word}</span>
+                      <strong className="tvbox__fan-name">{entry.recipe.name}</strong>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+      </div>
+    </TvKeyart>
   );
 }

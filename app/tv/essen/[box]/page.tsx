@@ -12,7 +12,6 @@ import { loadShelf } from "@/lib/wochenpack/shelf";
 import { getSetting } from "@/lib/repo";
 import { DISPLAY_SETTINGS_KEY, parseDisplaySettings } from "@/lib/settings/model";
 import "../../../wochenpack.css";
-import "../essen-tv.css";
 
 export const dynamic = "force-dynamic";
 

@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { armAudio, playTone } from "@/lib/sound/tones";
 import { isTvStage, tvStagePath } from "@/lib/tv/buehne";
 import type { ZugView } from "@/lib/zug/view";
-import TvFace from "@/components/tv/TvFace";
-import TvClock from "@/components/tv/TvClock";
-import { Icon } from "@/components/ui/hb";
+import TvKeyart from "@/components/tv/TvKeyart";
 import "./zug-tv.css";
+
+const BG = "/art/keyart/start/zug-detail.jpg";
 
 /** Schritte der Zieh-Animation in Millisekunden (alle 0,3 bis 0,8 s). */
 const INTRO_MS = 500;
@@ -45,11 +45,15 @@ function SpeakerIcon({ on }: { on: boolean }) {
 }
 
 /**
- * Der Wochenzug am TV: dunkler Raum, drei Lichtsäulen. Nacheinander zieht jede
- * Person eine Karte, sie dreht sich und landet bei der Person. Am Ende steht
- * die Verteilung ruhig im Bild. Jederzeit mit der großen Taste überspringbar
- * (auch mit OK auf der Fernbedienung). Bei „Bewegung reduzieren“ entfällt die
- * Animation.
+ * Der Wochenzug am TV im Keyart-Muster: vollflächiges Keyart, Kopf mit
+ * Wortzeichen und Uhr, links Datum, Titel, Messingstrich, Status und Feld.
+ * Unten die drei Personen als Karten mit Goldfokus (Pfeiltasten mit Umlauf),
+ * in der Mitte die ziehende Karte. Nacheinander zieht jede Person eine Karte,
+ * sie dreht sich und landet bei der Person. Am Ende steht die Verteilung
+ * ruhig im Bild. Jederzeit mit der großen Taste überspringbar (auch mit OK
+ * auf der Fernbedienung). Bei „Bewegung reduzieren“ entfällt die Animation.
+ * Esc/Backspace führt außerhalb der Animation über TvBackMemory zurück;
+ * während der Animation überspringt Esc die Bewegung.
  */
 export default function TvZug({
   initial,
@@ -65,6 +69,7 @@ export default function TvZug({
   const [view, setView] = useState<ZugView>(initial);
   const [phase, setPhase] = useState<Phase>("leer");
   const [active, setActive] = useState(-1);
+  const [fokus, setFokus] = useState(0);
   const [card, setCard] = useState<CardPhase>("hidden");
   const [landed, setLanded] = useState<number[]>([]);
   const [fly, setFly] = useState<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
@@ -81,6 +86,7 @@ export default function TvZug({
   const colRefs = useRef<(HTMLElement | null)[]>([]);
   const skipRef = useRef<() => void>(() => undefined);
   const startRef = useRef<(next: ZugView) => void>(() => undefined);
+  const landingFocus = useRef(false);
 
   useEffect(() => {
     soundRef.current = sound;
@@ -127,6 +133,7 @@ export default function TvZug({
       setActive(-1);
       setCard("hidden");
       setLanded(next.people.map((_, index) => index));
+      landingFocus.current = true;
       markSeen(next);
     },
     [clearTimers, markSeen],
@@ -309,7 +316,7 @@ export default function TvZug({
     };
   }, [router]);
 
-  // Karte fliegt zur Person: Ziel aus der Lichtsäule messen.
+  // Karte fliegt zur Person: Ziel aus der Karte/Personenfläche messen.
   useEffect(() => {
     if (card !== "fly" || active < 0) return;
     const cardEl = cardRef.current;
@@ -323,11 +330,27 @@ export default function TvZug({
     });
   }, [card, active]);
 
-  // Steuerkreuz: links/rechts wechselt den Fokus, Enter/Leertaste überspringt.
+  // Fokus: im Zustand leer/result liegt er auf der ersten Personen-Karte,
+  // solange kein Aktionsknopf (z. B. „Jetzt ziehen“) den Vorrang hat.
+  useEffect(() => {
+    if (phase !== "leer" && phase !== "result") return;
+    if (landingFocus.current) {
+      landingFocus.current = false;
+      setFokus(0);
+      colRefs.current[0]?.focus({ preventScroll: true });
+      return;
+    }
+    const current = document.activeElement as HTMLElement | null;
+    if (current?.hasAttribute?.("data-zug-btn") || current?.closest?.("[data-tvka-home]")) return;
+    if (!current || !current.closest?.(".tvzug__col")) colRefs.current[fokus]?.focus({ preventScroll: true });
+  }, [phase, fokus]);
+
+  // Steuerkreuz: links/rechts wechselt den Fokus (Knöpfe bzw. Personen-Karten),
+  // Enter/Leertaste/Esc überspringt die Animation.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const animating = phase === "intro" || phase === "draw" || phase === "outro";
-      if (animating && (event.key === "Enter" || event.key === " " || event.key === "Escape")) {
+      if (animating && (event.key === "Enter" || event.key === " " || event.key === "Escape" || event.key === "Backspace")) {
         const target = event.target as HTMLElement | null;
         if (target && target.tagName === "BUTTON") return;
         event.preventDefault();
@@ -335,27 +358,54 @@ export default function TvZug({
         return;
       }
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-        const buttons = Array.from(
-          document.querySelectorAll<HTMLButtonElement>(".tvzug [data-zug-btn]"),
-        );
-        if (buttons.length < 2) return;
-        const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".tvka [data-zug-btn]"));
+        if (buttons.length >= 2) {
+          const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+          const step = event.key === "ArrowRight" ? 1 : -1;
+          const nextIndex = (index + step + buttons.length) % buttons.length;
+          buttons[nextIndex]?.focus();
+          event.preventDefault();
+          return;
+        }
+        if (animating) return;
+        const cols = viewRef.current.people.length;
+        if (cols === 0) return;
         const step = event.key === "ArrowRight" ? 1 : -1;
-        const nextIndex = (index + step + buttons.length) % buttons.length;
-        buttons[nextIndex]?.focus();
+        const next = (fokus + step + cols) % cols;
         event.preventDefault();
+        setFokus(next);
+        colRefs.current[next]?.focus({ preventScroll: true });
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [phase]);
+  }, [phase, fokus]);
 
   const animating = phase === "intro" || phase === "draw" || phase === "outro";
-  const showTasks = phase === "result";
   const activePerson = active >= 0 ? view.people[active] : null;
   const activeTasks = activePerson
     ? activePerson.tasks.filter((task) => task.scope === "SHARED").slice(0, 4)
     : [];
+
+  const status =
+    phase === "leer" || !view.drawId
+      ? `KW ${view.weekNumber} · ${view.weekRange} · Noch kein Zug.`
+      : phase === "result"
+        ? `KW ${view.weekNumber} · Gezogen, Lauf ${view.run}.`
+        : `KW ${view.weekNumber} · Karten werden gezogen.`;
+
+  const feld = `${view.people.length} ${view.people.length === 1 ? "Person" : "Personen"}`;
+
+  function beiTaste(event: React.KeyboardEvent<HTMLElement>) {
+    const laeuft = phaseRef.current === "intro" || phaseRef.current === "draw" || phaseRef.current === "outro";
+    if (!laeuft) return;
+    if (event.key === "Escape" || event.key === "Backspace") {
+      const target = event.target as HTMLElement | null;
+      if (target && target.tagName === "BUTTON") return;
+      event.preventDefault();
+      skipRef.current();
+    }
+  }
 
   const cardClass = [
     "tvzug__card",
@@ -368,173 +418,180 @@ export default function TvZug({
     .filter(Boolean)
     .join(" ");
 
-  return (
-    <main
-      className="tvzug tvframe"
-      data-phase={phase}
-      data-reduced={reduced ? "true" : "false"}
-      aria-label={`Wochenzug am TV, KW ${view.weekNumber}`}
-      aria-live="polite"
-    >
-      <TvFace topic="zug" />
-      <header className="tvzug__head tvframe__head">
-        <div>
-          <p className="tvzug__kicker"><Icon name="week" size={26} variant="filled" /> HausBoard · Wochenzug</p>
-          <h1 className="tvzug__week">
-            KW {view.weekNumber} · {view.weekRange}
-          </h1>
-        </div>
-        <div className="tvzug__tools">
-          {phase === "leer" && view.drawId === null && canStart ? (
-            <button
-              type="button"
-              data-zug-btn
-              className="tvzug__btn tvzug__btn--primary"
-              onClick={() => void startDraw()}
-              disabled={starting}
-              autoFocus
-            >
-              {starting ? "Zieht" : "Jetzt ziehen"}
-            </button>
-          ) : null}
-          {phase === "result" && canStart && view.canRestart ? (
-            <button
-              type="button"
-              data-zug-btn
-              className="tvzug__btn"
-              onClick={() => void startDraw()}
-              disabled={starting}
-            >
-              {starting ? "Zieht" : "Einmal neu ziehen"}
-            </button>
-          ) : null}
-          {animating ? (
-            <button
-              type="button"
-              data-zug-btn
-              className="tvzug__btn"
-              onClick={skip}
-              autoFocus
-            >
-              Überspringen
-            </button>
-          ) : null}
-          {phase === "result" ? (
-            <button
-              type="button"
-              data-zug-btn
-              className="tvzug__btn"
-              onClick={() => startAnimation(viewRef.current)}
-            >
-              Erneut ansehen
-            </button>
-          ) : null}
-          <p className={sound ? "tvzug__sound is-on" : "tvzug__sound"} aria-label={sound ? "Ton an" : "Ton aus"}>
-            <SpeakerIcon on={sound} />
-            {sound ? "Ton an" : "Ton aus"}
-          </p>
-          <TvClock />
-        </div>
-      </header>
+  const buttons = (
+    <div className="tvzug__tools">
+      {phase === "leer" && view.drawId === null && canStart ? (
+        <button
+          type="button"
+          data-zug-btn
+          className="tvka-btn tvka-btn--primary tvzug__btn tvzug__btn--primary"
+          onClick={() => void startDraw()}
+          disabled={starting}
+          autoFocus
+        >
+          {starting ? "Zieht" : "Jetzt ziehen"}
+        </button>
+      ) : null}
+      {phase === "result" && canStart && view.canRestart ? (
+        <button
+          type="button"
+          data-zug-btn
+          className="tvka-btn tvka-btn--brass tvzug__btn"
+          onClick={() => void startDraw()}
+          disabled={starting}
+        >
+          {starting ? "Zieht" : "Einmal neu ziehen"}
+        </button>
+      ) : null}
+      {animating ? (
+        <button
+          type="button"
+          data-zug-btn
+          className="tvka-btn tvka-btn--brass tvzug__btn"
+          onClick={skip}
+          autoFocus
+        >
+          Überspringen
+        </button>
+      ) : null}
+      {phase === "result" ? (
+        <button
+          type="button"
+          data-zug-btn
+          className="tvka-btn tvka-btn--brass tvzug__btn"
+          onClick={() => startAnimation(viewRef.current)}
+        >
+          Erneut ansehen
+        </button>
+      ) : null}
+      <p className={sound ? "tvzug__sound is-on" : "tvzug__sound"} aria-label={sound ? "Ton an" : "Ton aus"}>
+        <SpeakerIcon on={sound} />
+        {sound ? "Ton an" : "Ton aus"}
+      </p>
+    </div>
+  );
 
-      <section className="tvzug__room" aria-label="Verteilung">
-        {view.people.map((person, index) => {
-          const isLanded = phase === "result" || landed.includes(index);
-          const isActive = phase === "draw" && active === index;
-          return (
-            <article
-              key={person.personId}
-              ref={(element) => {
-                colRefs.current[index] = element;
-              }}
-              className={[
-                "tvzug__col",
-                isActive ? "is-active" : "",
-                isLanded ? "is-landed" : "",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              data-col={index}
-              data-person={person.personId}
-              aria-label={`${person.name}${isLanded ? `, ${person.points} Punkte` : ""}`}
-            >
-              <h2 className="tvzug__name">{person.name}</h2>
-              {isLanded && view.drawId ? (
-                <>
-                  <p className="tvzug__points">
-                    {person.points} {person.points === 1 ? "Punkt" : "Punkte"}
+  return (
+    <TvKeyart
+      page="zug"
+      titel="Wochenzug"
+      status={status}
+      feld={feld}
+      bg={BG}
+      aktiv={phase === "result" || phase === "leer" ? view.people[fokus]?.personId ?? "" : activePerson?.personId ?? ""}
+      ariaLabel={`Wochenzug am TV, KW ${view.weekNumber}`}
+      onKeyDown={beiTaste}
+      footer={buttons}
+    >
+      <div className="tvzug" data-phase={phase} data-reduced={reduced ? "true" : "false"}>
+        <div className="tvzug__room" aria-label="Verteilung">
+          {view.people.map((person, index) => {
+            const isLanded = phase === "result" || landed.includes(index);
+            const isDrawing = phase === "draw" && active === index;
+            const isFocus = (phase === "leer" || phase === "result") && fokus === index;
+            const isActive = isDrawing || isFocus;
+            return (
+              <article
+                key={person.personId}
+                ref={(element) => {
+                  colRefs.current[index] = element;
+                }}
+                className={[
+                  "tvzug__col tvka-card",
+                  isActive ? "is-active" : "",
+                  isLanded ? "is-landed" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                data-col={index}
+                data-person={person.personId}
+                data-tvka-card={person.personId}
+                data-active={isActive ? "true" : "false"}
+                tabIndex={phase === "leer" || phase === "result" ? 0 : -1}
+                aria-current={isActive ? "true" : undefined}
+                aria-label={`${person.name}${isLanded ? `, ${person.points} Punkte` : ""}`}
+                onFocus={() => {
+                  if (fokus !== index) setFokus(index);
+                }}
+              >
+                <h2 className="tvzug__name">{person.name}</h2>
+                {isLanded && view.drawId ? (
+                  <>
+                    <p className="tvzug__points">
+                      {person.points} {person.points === 1 ? "Punkt" : "Punkte"}
+                    </p>
+                    {person.tasks.length > 0 ? (
+                      <ul className="tvzug__tasks">
+                        {person.tasks.map((task) => (
+                          <li
+                            key={task.taskId}
+                            className={task.scope === "PRIVATE" ? "tvzug__task is-private" : "tvzug__task"}
+                          >
+                            <span className="tvzug__tasktitle">{task.title}</span>
+                            <span className="tvzug__taskmeta">
+                              <strong>{task.points}</strong> Pkt.
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    <p className={person.hasDuty ? "tvzug__duty" : "tvzug__duty is-free"}>
+                      <small>{person.hasDuty ? "Gerät" : "Diese Woche"}</small>
+                      {person.duty}
+                    </p>
+                  </>
+                ) : (
+                  <p className="tvzug__wait">
+                    {isDrawing ? "Zieht eine Karte" : phase === "leer" ? "Wartet auf den Zug" : "Wartet"}
                   </p>
-                  {person.tasks.length > 0 ? (
-                    <ul className="tvzug__tasks">
-                      {person.tasks.map((task) => (
-                        <li
-                          key={task.taskId}
-                          className={task.scope === "PRIVATE" ? "tvzug__task is-private" : "tvzug__task"}
-                        >
-                          <span className="tvzug__tasktitle">{task.title}</span>
-                          <span className="tvzug__taskmeta">
-                            <strong>{task.points}</strong> Pkt.
-                          </span>
-                        </li>
+                )}
+              </article>
+            );
+          })}
+
+          {animating && activePerson ? (
+            <div className="tvzug__stage" aria-hidden>
+              <div
+                ref={cardRef}
+                className={cardClass}
+                style={{ ["--fly-dx" as string]: `${fly.dx}px`, ["--fly-dy" as string]: `${fly.dy}px` }}
+              >
+                <div className="tvzug__cardinner">
+                  <div className="tvzug__face tvzug__face--back">
+                    <p className="tvzug__cardbrand">HausBoard</p>
+                    <p className="tvzug__cardkw">Wochenzug · KW {view.weekNumber}</p>
+                  </div>
+                  <div className="tvzug__face tvzug__face--front">
+                    <p className="tvzug__cardname">{activePerson.name}</p>
+                    <p className="tvzug__cardpoints">
+                      {activePerson.points} {activePerson.points === 1 ? "Punkt" : "Punkte"}
+                    </p>
+                    <ul className="tvzug__cardtasks">
+                      {activeTasks.map((task) => (
+                        <li key={task.taskId}>{task.title}</li>
                       ))}
                     </ul>
-                  ) : null}
-                  <p className={person.hasDuty ? "tvzug__duty" : "tvzug__duty is-free"}>
-                    <small>{person.hasDuty ? "Gerät" : "Diese Woche"}</small>
-                    {person.duty}
-                  </p>
-                </>
-              ) : (
-                <p className="tvzug__wait">
-                  {isActive ? "Zieht eine Karte" : phase === "leer" ? "Wartet auf den Zug" : "Wartet"}
-                </p>
-              )}
-            </article>
-          );
-        })}
-
-        {animating && activePerson ? (
-          <div className="tvzug__stage" aria-hidden>
-            <div
-              ref={cardRef}
-              className={cardClass}
-              style={{ ["--fly-dx" as string]: `${fly.dx}px`, ["--fly-dy" as string]: `${fly.dy}px` }}
-            >
-              <div className="tvzug__cardinner">
-                <div className="tvzug__face tvzug__face--back">
-                  <p className="tvzug__cardbrand">HausBoard</p>
-                  <p className="tvzug__cardkw">Wochenzug · KW {view.weekNumber}</p>
-                </div>
-                <div className="tvzug__face tvzug__face--front">
-                  <p className="tvzug__cardname">{activePerson.name}</p>
-                  <p className="tvzug__cardpoints">
-                    {activePerson.points} {activePerson.points === 1 ? "Punkt" : "Punkte"}
-                  </p>
-                  <ul className="tvzug__cardtasks">
-                    {activeTasks.map((task) => (
-                      <li key={task.taskId}>{task.title}</li>
-                    ))}
-                  </ul>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ) : null}
+          ) : null}
 
-        {phase === "leer" ? (
-          <p className="tvzug__hint" role={startError ? "alert" : undefined}>
-            {startError
-              ? startError
-              : canStart
-                ? "Noch kein Zug. Tippe auf „Jetzt ziehen“, um die Wochenaufgaben zu verteilen."
-                : "Noch kein Zug. Starte ihn am Handy in der Fernbedienung unter „Zug“."}
-          </p>
-        ) : startError ? (
-          <p className="tvzug__hint" role="alert">
-            {startError}
-          </p>
-        ) : null}
-      </section>
-    </main>
+          {phase === "leer" ? (
+            <p className="tvzug__hint" role={startError ? "alert" : undefined}>
+              {startError
+                ? startError
+                : canStart
+                  ? "Noch kein Zug. Tippe auf „Jetzt ziehen“, um die Wochenaufgaben zu verteilen."
+                  : "Noch kein Zug. Starte ihn am Handy in der Fernbedienung unter „Zug“."}
+            </p>
+          ) : startError ? (
+            <p className="tvzug__hint" role="alert">
+              {startError}
+            </p>
+          ) : null}
+        </div>
+      </div>
+    </TvKeyart>
   );
 }

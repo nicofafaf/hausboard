@@ -68,6 +68,14 @@ export default async function TvReminderPage() {
       wasteTvToken(item.pickup.kind, item.pickup.date),
     ]),
   );
+  // Leichte Kennungen für die Kartenreihe im Keyart; die Einzelheiten und
+  // Formulare kommen weiter aus WasteReminderCard (Server-Teil).
+  const wasteKarten = wasteItems.map((item) => ({
+    slug: `${item.pickup.kind}-${item.pickup.date}`,
+    lead: item.lead === "woche" ? "In 1 Woche" : "Morgen",
+    titel: item.pickup.label,
+    zustand: item.done ? "Erledigt" : item.claimedByName ? "Zugesagt" : "Offen",
+  }));
 
   return (
     <>
@@ -78,6 +86,7 @@ export default async function TvReminderPage() {
       dateLabel={formatLongDate(window.dayKey)}
       weekly={window.kind === "wochenstart" ? buildWeekStart(snapshot, window.dayKey) : null}
       daily={window.kind === "tagesabschluss" ? buildDailyClose(snapshot, null) : null}
+      wasteKarten={wasteKarten}
       waste={
         wasteItems.length > 0 ? (
           <WasteReminderCard items={wasteItems} people={people} mode="tv" tokens={tokens} />
