@@ -100,6 +100,18 @@ Für die TV-Seite Chronik (`/tv/chronik`) wurde am 2026-12-25 ein Keyart mit KI 
 
 Die Einträge auf der Seite kommen aus der bestehenden Hauschronik (`ChronikEntry`); die Bilder sind vorhandene KI-Bilder und Ausschnitte aus `docs/asset-herkunft.md`.
 
+## KI-erzeugte Keyart TV-Müll
+
+Für die TV-Seite Müll (`/tv/muell`) wurden am 2026-12-25 fünf Bilder mit KI erzeugt: das Keyart mit Tonnen an der Straße bei Nacht (nasses Licht, warmer Schein) und je ein eigenes Bild pro Sorte. Kein Ausschnitt aus `public/kulissen/tonnen-nacht.jpg`; alle Dateien sind echte JPGs mit 1392 × 752 px, Farben `#0b0d10`, `#c9a227`, `#f2efe9`, kein lesbarer Text.
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Tonnen an der Straße bei Nacht | `public/art/keyart/start/muell-detail.jpg` | `64459d904d2bb7709c36a4ed86b5d871a2b608071c4a8e4b99d3327e7221fb52` |
+| Restmüll | `public/art/keyart/start/muell/rest.jpg` | `20453c70bd20daeb1820f75689c53623546e4d0546918c2010fb1182cd455a99` |
+| Gelber Sack | `public/art/keyart/start/muell/gelb.jpg` | `2275377d754643f2766e78c812a084e3ae7f66de40c1600292f13f5c782478f8` |
+| Papier | `public/art/keyart/start/muell/papier.jpg` | `60e1d9d82343aa86822919784e233de40acb4ee7580eec18cf736a984f254ab8` |
+| Bio | `public/art/keyart/start/muell/bio.jpg` | `359dd7f38dc9921f7c02969ad609a4fcc428ab807bc3ab2066bcb86956157805` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

@@ -1,0 +1,2062 @@
+{
+  "generatedAt": "2026-12-25T16:08:34.167Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "rest",
+          "cardCount": 4,
+          "slugs": [
+            "rest",
+            "gelb",
+            "papier",
+            "bio"
+          ],
+          "titles": [
+            "Restmüll",
+            "Gelber Sack",
+            "Papier",
+            "Bio"
+          ],
+          "notes": [
+            "Samstag",
+            "Montag",
+            "Mittwoch",
+            "Samstag"
+          ],
+          "days": [
+            "Morgen",
+            "in 3 Tagen",
+            "in 5 Tagen",
+            "in 8 Tagen"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "arts": [
+            "/art/keyart/start/muell/rest.jpg",
+            "/art/keyart/start/muell/gelb.jpg",
+            "/art/keyart/start/muell/papier.jpg",
+            "/art/keyart/start/muell/bio.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "rest",
+          "activeCount": 1,
+          "focused": "rest",
+          "title": "Müll",
+          "status": "Nächste Abholung: Restmüll, Samstag.",
+          "field": "Noch 1 Tag",
+          "clock": "17:08",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/muell-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 68,
+            "y": 647,
+            "w": 439,
+            "h": 380,
+            "r": 507,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 533,
+            "y": 685,
+            "w": 406,
+            "h": 352,
+            "r": 939,
+            "b": 1037
+          },
+          "frameRatio": 1.777,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeNoteColor": "rgb(242, 239, 233)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Samstag",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:08",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Müll",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Abholung: Restmüll, ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 1 Tag",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Restmüll",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Morgen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gelber Sack",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 3 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Papier",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 5 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bio",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 8 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "gelb",
+          "cardCount": 4,
+          "slugs": [
+            "rest",
+            "gelb",
+            "papier",
+            "bio"
+          ],
+          "titles": [
+            "Restmüll",
+            "Gelber Sack",
+            "Papier",
+            "Bio"
+          ],
+          "notes": [
+            "Samstag",
+            "Montag",
+            "Mittwoch",
+            "Samstag"
+          ],
+          "days": [
+            "Morgen",
+            "in 3 Tagen",
+            "in 5 Tagen",
+            "in 8 Tagen"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "arts": [
+            "/art/keyart/start/muell/rest.jpg",
+            "/art/keyart/start/muell/gelb.jpg",
+            "/art/keyart/start/muell/papier.jpg",
+            "/art/keyart/start/muell/bio.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "gelb",
+          "activeCount": 1,
+          "focused": "gelb",
+          "title": "Müll",
+          "status": "Nächste Abholung: Restmüll, Samstag.",
+          "field": "Noch 1 Tag",
+          "clock": "17:08",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/muell-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 517,
+            "y": 647,
+            "w": 439,
+            "h": 380,
+            "r": 955,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 685,
+            "w": 406,
+            "h": 352,
+            "r": 491,
+            "b": 1037
+          },
+          "frameRatio": 1.777,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeNoteColor": "rgb(242, 239, 233)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Samstag",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:08",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Müll",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Abholung: Restmüll, ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 1 Tag",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Restmüll",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gelber Sack",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "in 3 Tagen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Papier",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 5 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bio",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 8 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "papier",
+          "cardCount": 4,
+          "slugs": [
+            "rest",
+            "gelb",
+            "papier",
+            "bio"
+          ],
+          "titles": [
+            "Restmüll",
+            "Gelber Sack",
+            "Papier",
+            "Bio"
+          ],
+          "notes": [
+            "Samstag",
+            "Montag",
+            "Mittwoch",
+            "Samstag"
+          ],
+          "days": [
+            "Morgen",
+            "in 3 Tagen",
+            "in 5 Tagen",
+            "in 8 Tagen"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "arts": [
+            "/art/keyart/start/muell/rest.jpg",
+            "/art/keyart/start/muell/gelb.jpg",
+            "/art/keyart/start/muell/papier.jpg",
+            "/art/keyart/start/muell/bio.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "papier",
+          "activeCount": 1,
+          "focused": "papier",
+          "title": "Müll",
+          "status": "Nächste Abholung: Restmüll, Samstag.",
+          "field": "Noch 1 Tag",
+          "clock": "17:08",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/muell-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 965,
+            "y": 647,
+            "w": 439,
+            "h": 380,
+            "r": 1403,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 685,
+            "w": 406,
+            "h": 352,
+            "r": 491,
+            "b": 1037
+          },
+          "frameRatio": 1.777,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeNoteColor": "rgb(242, 239, 233)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Samstag",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:08",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Müll",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Abholung: Restmüll, ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 1 Tag",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Restmüll",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gelber Sack",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 3 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Papier",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "in 5 Tagen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bio",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 8 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "bio",
+          "cardCount": 4,
+          "slugs": [
+            "rest",
+            "gelb",
+            "papier",
+            "bio"
+          ],
+          "titles": [
+            "Restmüll",
+            "Gelber Sack",
+            "Papier",
+            "Bio"
+          ],
+          "notes": [
+            "Samstag",
+            "Montag",
+            "Mittwoch",
+            "Samstag"
+          ],
+          "days": [
+            "Morgen",
+            "in 3 Tagen",
+            "in 5 Tagen",
+            "in 8 Tagen"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "arts": [
+            "/art/keyart/start/muell/rest.jpg",
+            "/art/keyart/start/muell/gelb.jpg",
+            "/art/keyart/start/muell/papier.jpg",
+            "/art/keyart/start/muell/bio.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "bio",
+          "activeCount": 1,
+          "focused": "bio",
+          "title": "Müll",
+          "status": "Nächste Abholung: Restmüll, Samstag.",
+          "field": "Noch 1 Tag",
+          "clock": "17:08",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/muell-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 1413,
+            "y": 647,
+            "w": 439,
+            "h": 380,
+            "r": 1852,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 685,
+            "w": 406,
+            "h": 352,
+            "r": 491,
+            "b": 1037
+          },
+          "frameRatio": 1.777,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeNoteColor": "rgb(242, 239, 233)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Samstag",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:08",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Müll",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Abholung: Restmüll, ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 1 Tag",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Restmüll",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gelber Sack",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 3 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Papier",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 5 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bio",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "in 8 Tagen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "vierKarten": true,
+        "reihenfolge": true,
+        "eigeneBilder": true,
+        "zielBuehne": true,
+        "wochentagOderLeer": true,
+        "tagePassend": true,
+        "titelMuell": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "karten16zu9": true,
+        "messingrand2": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "bildHell": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Restmüll · Samstag · Morgen",
+          "Gelber Sack · Montag · in 3 Tagen",
+          "Papier · Mittwoch · in 5 Tagen",
+          "Bio · Samstag · in 8 Tagen"
+        ],
+        "aktiveKarte": {
+          "x": 68,
+          "y": 647,
+          "w": 439,
+          "h": 380,
+          "r": 507,
+          "b": 1027
+        },
+        "inaktiveKarte": {
+          "x": 533,
+          "y": 685,
+          "w": 406,
+          "h": 352,
+          "r": 939,
+          "b": 1037
+        },
+        "aktiveBreite": 439,
+        "inaktiveBreite": 406,
+        "skala": 1.081,
+        "minSchrift": 28,
+        "minSchriftText": "Samstag",
+        "minZiel": {
+          "w": 368,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "src": "/art/keyart/start/muell-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "17:08",
+          "titel": "Müll",
+          "status": "Nächste Abholung: Restmüll, Samstag.",
+          "feld": "Noch 1 Tag"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "titelFarbe": "rgb(201, 162, 39)",
+          "aktivFilter": "saturate(0.95) brightness(1)",
+          "inaktivFilter": "saturate(0.3) brightness(0.46)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "rest",
+            "aktiv": "rest",
+            "titel": "Müll",
+            "feld": "Noch 1 Tag",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "gelb",
+            "aktiv": "gelb",
+            "titel": "Müll",
+            "feld": "Noch 1 Tag",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "papier",
+            "aktiv": "papier",
+            "titel": "Müll",
+            "feld": "Noch 1 Tag",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "bio",
+            "aktiv": "bio",
+            "titel": "Müll",
+            "feld": "Noch 1 Tag",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "rest",
+        "wrapLinks": "bio",
+        "hoch": "papier",
+        "runter": "bio",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/buehne",
+        "ist": "rest:/tv/buehne",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "rest",
+          "cardCount": 4,
+          "slugs": [
+            "rest",
+            "gelb",
+            "papier",
+            "bio"
+          ],
+          "titles": [
+            "Restmüll",
+            "Gelber Sack",
+            "Papier",
+            "Bio"
+          ],
+          "notes": [
+            "Samstag",
+            "Montag",
+            "Mittwoch",
+            "Samstag"
+          ],
+          "days": [
+            "Morgen",
+            "in 3 Tagen",
+            "in 5 Tagen",
+            "in 8 Tagen"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "arts": [
+            "/art/keyart/start/muell/rest.jpg",
+            "/art/keyart/start/muell/gelb.jpg",
+            "/art/keyart/start/muell/papier.jpg",
+            "/art/keyart/start/muell/bio.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "rest",
+          "activeCount": 1,
+          "focused": "rest",
+          "title": "Müll",
+          "status": "Nächste Abholung: Restmüll, Samstag.",
+          "field": "Noch 1 Tag",
+          "clock": "17:08",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/muell-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 45,
+            "y": 397,
+            "w": 292,
+            "h": 284,
+            "r": 338,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 355,
+            "y": 428,
+            "w": 271,
+            "h": 263,
+            "r": 626,
+            "b": 691
+          },
+          "frameRatio": 1.78,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeNoteColor": "rgb(242, 239, 233)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:08",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Müll",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Abholung: Restmüll, ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 1 Tag",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Restmüll",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Morgen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gelber Sack",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 3 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Papier",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 5 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bio",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 8 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "gelb",
+          "cardCount": 4,
+          "slugs": [
+            "rest",
+            "gelb",
+            "papier",
+            "bio"
+          ],
+          "titles": [
+            "Restmüll",
+            "Gelber Sack",
+            "Papier",
+            "Bio"
+          ],
+          "notes": [
+            "Samstag",
+            "Montag",
+            "Mittwoch",
+            "Samstag"
+          ],
+          "days": [
+            "Morgen",
+            "in 3 Tagen",
+            "in 5 Tagen",
+            "in 8 Tagen"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "arts": [
+            "/art/keyart/start/muell/rest.jpg",
+            "/art/keyart/start/muell/gelb.jpg",
+            "/art/keyart/start/muell/papier.jpg",
+            "/art/keyart/start/muell/bio.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "gelb",
+          "activeCount": 1,
+          "focused": "gelb",
+          "title": "Müll",
+          "status": "Nächste Abholung: Restmüll, Samstag.",
+          "field": "Noch 1 Tag",
+          "clock": "17:08",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/muell-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 344,
+            "y": 397,
+            "w": 292,
+            "h": 284,
+            "r": 637,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 428,
+            "w": 271,
+            "h": 263,
+            "r": 327,
+            "b": 691
+          },
+          "frameRatio": 1.78,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeNoteColor": "rgb(242, 239, 233)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:08",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Müll",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Abholung: Restmüll, ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 1 Tag",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Restmüll",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gelber Sack",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "in 3 Tagen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Papier",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 5 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bio",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 8 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "papier",
+          "cardCount": 4,
+          "slugs": [
+            "rest",
+            "gelb",
+            "papier",
+            "bio"
+          ],
+          "titles": [
+            "Restmüll",
+            "Gelber Sack",
+            "Papier",
+            "Bio"
+          ],
+          "notes": [
+            "Samstag",
+            "Montag",
+            "Mittwoch",
+            "Samstag"
+          ],
+          "days": [
+            "Morgen",
+            "in 3 Tagen",
+            "in 5 Tagen",
+            "in 8 Tagen"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "arts": [
+            "/art/keyart/start/muell/rest.jpg",
+            "/art/keyart/start/muell/gelb.jpg",
+            "/art/keyart/start/muell/papier.jpg",
+            "/art/keyart/start/muell/bio.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "papier",
+          "activeCount": 1,
+          "focused": "papier",
+          "title": "Müll",
+          "status": "Nächste Abholung: Restmüll, Samstag.",
+          "field": "Noch 1 Tag",
+          "clock": "17:08",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/muell-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 643,
+            "y": 397,
+            "w": 292,
+            "h": 284,
+            "r": 936,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 428,
+            "w": 271,
+            "h": 263,
+            "r": 327,
+            "b": 691
+          },
+          "frameRatio": 1.78,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeNoteColor": "rgb(242, 239, 233)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:08",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Müll",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Abholung: Restmüll, ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 1 Tag",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Restmüll",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gelber Sack",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 3 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Papier",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "in 5 Tagen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bio",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 8 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "bio",
+          "cardCount": 4,
+          "slugs": [
+            "rest",
+            "gelb",
+            "papier",
+            "bio"
+          ],
+          "titles": [
+            "Restmüll",
+            "Gelber Sack",
+            "Papier",
+            "Bio"
+          ],
+          "notes": [
+            "Samstag",
+            "Montag",
+            "Mittwoch",
+            "Samstag"
+          ],
+          "days": [
+            "Morgen",
+            "in 3 Tagen",
+            "in 5 Tagen",
+            "in 8 Tagen"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "arts": [
+            "/art/keyart/start/muell/rest.jpg",
+            "/art/keyart/start/muell/gelb.jpg",
+            "/art/keyart/start/muell/papier.jpg",
+            "/art/keyart/start/muell/bio.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "bio",
+          "activeCount": 1,
+          "focused": "bio",
+          "title": "Müll",
+          "status": "Nächste Abholung: Restmüll, Samstag.",
+          "field": "Noch 1 Tag",
+          "clock": "17:08",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/muell-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 942,
+            "y": 397,
+            "w": 292,
+            "h": 284,
+            "r": 1235,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 428,
+            "w": 271,
+            "h": 263,
+            "r": 327,
+            "b": 691
+          },
+          "frameRatio": 1.78,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeNoteColor": "rgb(242, 239, 233)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:08",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Müll",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Abholung: Restmüll, ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 1 Tag",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Restmüll",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gelber Sack",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 3 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Papier",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "in 5 Tagen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bio",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "in 8 Tagen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "vierKarten": true,
+        "reihenfolge": true,
+        "eigeneBilder": true,
+        "zielBuehne": true,
+        "wochentagOderLeer": true,
+        "tagePassend": true,
+        "titelMuell": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "karten16zu9": true,
+        "messingrand2": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "bildHell": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Restmüll · Samstag · Morgen",
+          "Gelber Sack · Montag · in 3 Tagen",
+          "Papier · Mittwoch · in 5 Tagen",
+          "Bio · Samstag · in 8 Tagen"
+        ],
+        "aktiveKarte": {
+          "x": 45,
+          "y": 397,
+          "w": 292,
+          "h": 284,
+          "r": 338,
+          "b": 681
+        },
+        "inaktiveKarte": {
+          "x": 355,
+          "y": 428,
+          "w": 271,
+          "h": 263,
+          "r": 626,
+          "b": 691
+        },
+        "aktiveBreite": 292,
+        "inaktiveBreite": 271,
+        "skala": 1.077,
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "minZiel": {
+          "w": 271,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "src": "/art/keyart/start/muell-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "17:08",
+          "titel": "Müll",
+          "status": "Nächste Abholung: Restmüll, Samstag.",
+          "feld": "Noch 1 Tag"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "titelFarbe": "rgb(201, 162, 39)",
+          "aktivFilter": "saturate(0.95) brightness(1)",
+          "inaktivFilter": "saturate(0.3) brightness(0.46)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "rest",
+            "aktiv": "rest",
+            "titel": "Müll",
+            "feld": "Noch 1 Tag",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "gelb",
+            "aktiv": "gelb",
+            "titel": "Müll",
+            "feld": "Noch 1 Tag",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "papier",
+            "aktiv": "papier",
+            "titel": "Müll",
+            "feld": "Noch 1 Tag",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "bio",
+            "aktiv": "bio",
+            "titel": "Müll",
+            "feld": "Noch 1 Tag",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "rest",
+        "wrapLinks": "bio",
+        "hoch": "papier",
+        "runter": "bio",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/buehne",
+        "ist": "rest:/tv/buehne",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}
