@@ -194,6 +194,7 @@ async function measure(page, outName) {
       const r = el.getBoundingClientRect();
       const fr = frame.getBoundingClientRect();
       const ir = img.getBoundingClientRect();
+      const tr = title.getBoundingClientRect();
       const cs = getComputedStyle(el);
       const fcs = getComputedStyle(frame);
       const ics = getComputedStyle(img);
@@ -212,6 +213,10 @@ async function measure(page, outName) {
         filter: ics.filter,
         titleColor: getComputedStyle(title).color,
         titleFont: parseFloat(getComputedStyle(title).fontSize),
+        labelInFrame: tr.left >= fr.left - 1 && tr.right <= fr.right + 1 && tr.top >= fr.top - 1 && tr.bottom <= fr.bottom + 1,
+        labelBottomGap: Math.round((fr.bottom - tr.bottom) * 10) / 10,
+        frameTop: Math.round(fr.top * 10) / 10,
+        frameLeft: Math.round(fr.left * 10) / 10,
         src: img.getAttribute("src"),
         natural: [img.naturalWidth, img.naturalHeight],
       };
@@ -402,6 +407,7 @@ try {
   await browser.close();
 }
 fs.writeFileSync(`${OUT}/messwerte.json`, JSON.stringify(results, null, 2));
+let failed = 0;
 
 for (const r of results) {
   const minFont = Math.min(...r.texts.map((t) => t.font));
@@ -426,4 +432,24 @@ for (const r of results) {
   if (r.bottomNavStart !== undefined) console.log("bottomNavStart:", r.bottomNavStart, "bottomNavBack:", JSON.stringify(r.bottomNavBack));
   if (r.motion) console.log("motion:", JSON.stringify(r.motion));
   console.log("contrast probes:", JSON.stringify(r.probeContrast.map((p) => ({ el: p.el, text: p.text, c: p.contrast, bg: p.worstBg }))));
+  const minCardW = Math.min(...r.cards.map((c) => c.w));
+  const tops = r.cards.map((c) => c.frameTop).sort((x, y) => x - y);
+  const rows = tops.reduce((n, top, i) => (i === 0 || top - tops[i - 1] > 30 ? n + 1 : n), 0);
+  const labelOutside = r.cards.filter((c) => !c.labelInFrame);
+  const inactive = r.cards.filter((c) => !c.active);
+  const brightBad = inactive.filter((c) => !/brightness\(0\.5[0-9]*\)/.test(c.filter) && !/brightness\(0\.6\)/.test(c.filter));
+  const activeBad = r.cards.filter((c) => c.active && (c.border !== "2px" || c.borderColor !== "rgb(201, 162, 39)" || !/brightness\(1\)/.test(c.filter)));
+  const nameColorBad = r.cards.filter((c) => c.titleColor !== "rgb(201, 162, 39)");
+  const checks = {
+    cardWidthMin96: minCardW >= 96,
+    cardWidth390Min105: r.viewport.startsWith("390") ? minCardW >= 105 : true,
+    labelInsideFrame: labelOutside.length === 0,
+    inactiveAbout55: brightBad.length === 0 && inactive.every((c) => !c.active),
+    activeBigBrightBrass: activeBad.length === 0,
+    nameBrass: nameColorBad.length === 0,
+  };
+  const bad = Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k);
+  if (bad.length) failed++;
+  console.log("card layout:", JSON.stringify({ rows, minCardW, checks, bad }));
 }
+if (failed) process.exitCode = 1;

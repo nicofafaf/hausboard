@@ -86,8 +86,8 @@ export default function HandyStart({
                     loading="eager"
                     decoding="async"
                   />
+                  <span className="hstart__label">{area.titel}</span>
                 </span>
-                <span className="hstart__label">{area.titel}</span>
               </Link>
             </li>
           ))}

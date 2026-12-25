@@ -68,10 +68,12 @@
     linear-gradient(
       180deg,
       rgba(11, 13, 16, 0.86) 0%,
-      rgba(11, 13, 16, 0.54) 16%,
-      rgba(11, 13, 16, 0.46) 34%,
-      rgba(11, 13, 16, 0.82) 50%,
-      rgba(11, 13, 16, 0.93) 72%,
+      rgba(11, 13, 16, 0.56) 14%,
+      rgba(11, 13, 16, 0.44) 26%,
+      rgba(11, 13, 16, 0.76) 36%,
+      rgba(11, 13, 16, 0.86) 44%,
+      rgba(11, 13, 16, 0.91) 54%,
+      rgba(11, 13, 16, 0.94) 72%,
       rgba(11, 13, 16, 0.98) 100%
     ),
     radial-gradient(120% 90% at 50% 42%, rgba(11, 13, 16, 0) 36%, rgba(11, 13, 16, 0.6) 100%);
@@ -143,7 +145,7 @@
   align-items: flex-start;
   min-width: 0;
   min-height: 0;
-  padding-bottom: 18px;
+  padding-bottom: 16px;
   color: var(--hs-light);
 }
 
@@ -204,21 +206,24 @@
   white-space: nowrap;
 }
 
-/* ---------- Kartenreihe: fünf 16:9-Keyarts, aktive größer und hell --------- */
+/* ---------- Kartenreihe: zwei Zeilen mit großen 16:9-Keyarts ------------- */
+/* 3 Karten oben, 2 mittig darunter: bei 390 px sind die Karten 114 px breit,
+   bei 360 px 104 px. Der Name sitzt innen unten in Messing auf dunklem
+   Verlauf; die inaktive Karte bleibt bei 55 % Helligkeit erkennbar. */
 
 .hstart__stage {
   position: relative;
   z-index: 2;
   min-width: 0;
   min-height: 0;
-  padding: 6px 0 12px;
+  padding: 10px 0 12px;
 }
 
 .hstart__row {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: end;
-  gap: 7px;
+  gap: 10px 8px;
   width: 100%;
   margin: 0;
   padding: 0;
@@ -227,20 +232,28 @@
 
 .hstart__item {
   display: flex;
+  grid-column: span 2;
   min-width: 0;
   margin: 0;
   padding: 0;
 }
 
+.hstart__item:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+
+.hstart__item:nth-child(5) {
+  grid-column: 4 / span 2;
+}
+
 .hstart__card {
-  display: flex;
+  display: block;
   flex: 1 1 auto;
-  flex-direction: column;
   width: 100%;
   min-width: 0;
   min-height: 44px;
   border-radius: 10px;
-  color: var(--hs-muted);
+  color: var(--hs-brass);
   text-decoration: none;
   outline: none;
   transform-origin: center bottom;
@@ -253,10 +266,28 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 2px solid rgba(154, 163, 173, 0.22);
+  border: 2px solid rgba(154, 163, 173, 0.32);
   border-radius: 10px;
   background: var(--hs-bg);
   transition: border-color 220ms var(--hs-ease);
+}
+
+/* Dunkler Verlauf nur im unteren Teil: das Motiv bleibt oben sichtbar,
+   der Messingname unten steht auf ruhigem dunklem Grund. */
+.hstart__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 13, 16, 0) 20%,
+    rgba(11, 13, 16, 0.5) 38%,
+    rgba(11, 13, 16, 0.86) 50%,
+    rgba(11, 13, 16, 0.94) 62%,
+    rgba(11, 13, 16, 0.97) 100%
+  );
 }
 
 /* Kein Leuchtschein: der Fokus ist die große helle Karte selbst. */
@@ -272,25 +303,31 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  filter: saturate(0.3) brightness(0.46);
+  filter: saturate(0.72) brightness(0.55);
   transition: filter 320ms var(--hs-ease);
 }
 
 .hstart__label {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
   display: block;
-  padding-top: 7px;
-  color: var(--hs-muted);
+  padding: 0 4px 5px;
+  color: var(--hs-brass);
   font-family: var(--hs-serif);
   font-size: 16px;
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: 0.01em;
+  text-align: center;
   white-space: nowrap;
   transition: color 220ms var(--hs-ease);
 }
 
 .hstart__card.is-active {
-  transform: translateY(-6px) scale(1.08);
+  transform: translateY(-4px) scale(1.06);
 }
 
 .hstart__card.is-active .hstart__frame {
@@ -298,11 +335,12 @@
 }
 
 .hstart__card.is-active .hstart__img {
-  filter: saturate(0.95) brightness(1);
+  filter: saturate(1) brightness(1);
 }
 
 .hstart__card.is-active .hstart__label {
   color: var(--hs-brass);
+  font-weight: 600;
 }
 
 /* ---------- Unten: Zurück und Start, mit dem Daumen erreichbar ------------ */
@@ -356,7 +394,7 @@
 
 @media (max-width: 340px) {
   .hstart__row {
-    gap: 6px;
+    gap: 8px 6px;
   }
 }
 
