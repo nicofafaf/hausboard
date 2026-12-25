@@ -24,7 +24,7 @@
   height: 100vh;
   height: 100dvh;
   margin: 0;
-  padding: 0 var(--tvt-pad) clamp(24px, 4vh, 52px);
+  padding: 0 var(--tvt-pad) clamp(16px, 3vh, 44px);
   overflow: hidden;
   background: var(--tvt-bg);
   color: var(--tvt-light);
@@ -138,7 +138,7 @@
   flex-direction: column;
   align-items: flex-start;
   max-width: min(48rem, 52vw);
-  padding-top: clamp(8px, 2.4vh, 32px);
+  padding-top: clamp(4px, 1.2vh, 20px);
   color: var(--tvt-light);
 }
 
@@ -146,7 +146,7 @@
   margin: 0;
   color: var(--tvt-light);
   font-family: var(--tvt-serif);
-  font-size: clamp(72px, 7.4vw, 140px);
+  font-size: clamp(64px, 6.4vw, 128px);
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -157,7 +157,7 @@
   display: block;
   width: clamp(64px, 5.6vw, 96px);
   height: 3px;
-  margin: clamp(14px, 2.2vh, 26px) 0 clamp(14px, 2.2vh, 24px);
+  margin: clamp(8px, 1.2vh, 20px) 0 clamp(8px, 1.2vh, 18px);
   border-radius: 2px;
   background: var(--tvt-brass);
 }
@@ -176,7 +176,7 @@
   align-items: center;
   justify-content: center;
   min-height: 58px;
-  margin: clamp(16px, 2.4vh, 28px) 0 0;
+  margin: clamp(8px, 1.4vh, 22px) 0 0;
   padding: 0 clamp(24px, 2vw, 36px);
   border: 1px solid rgba(201, 162, 39, 0.72);
   border-radius: 999px;
@@ -194,9 +194,12 @@
   position: relative;
   z-index: 2;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: clamp(26px, 2.6vh, 32px);
   min-height: 0;
-  padding-top: clamp(16px, 3vh, 36px);
+  padding-top: clamp(10px, 1.8vh, 24px);
 }
 
 .tvt__row {
@@ -208,6 +211,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.tvt__row--zeichen {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(8px, 1vw, 18px);
 }
 
 .tvt__item {
@@ -338,7 +347,40 @@
   .tvt__card,
   .tvt__frame,
   .tvt__img,
-  .tvt__label {
+  .tvt__label,
+  .tvt__gsymbol {
     transition: none;
   }
+}
+
+/* ---------- Zweite Reihe: eigene Linienzeichen ----------------------------- */
+
+.tvt__frame--zeichen {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  aspect-ratio: auto;
+  padding: 5px;
+  background: rgba(11, 13, 16, 0.84);
+}
+
+.tvt__gsymbol {
+  width: 34px;
+  height: 34px;
+  color: var(--tvt-muted);
+  transition: color 220ms var(--tvt-ease);
+}
+
+.tvt__card.is-active .tvt__gsymbol {
+  color: var(--tvt-brass);
+}
+
+.tvt__row--zeichen .tvt__label {
+  font-size: clamp(28px, 1.5vw, 34px);
+}
+
+.tvt__row--zeichen .tvt__note {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

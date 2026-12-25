@@ -23,6 +23,13 @@ export default function TvBackMemory() {
     const alter = vorher.current;
     vorher.current = pathname;
     try {
+      // Eigener Rückweg (Esc/Backspace): TvBackMemory überspringt ihn und räumt
+      // auf, statt einen falschen Merker zu schreiben.
+      if (sessionStorage.getItem(KEY + ":skip") === pathname) {
+        sessionStorage.removeItem(KEY + ":skip");
+        sessionStorage.removeItem(KEY);
+        return;
+      }
       const roh = sessionStorage.getItem(KEY);
       if (roh) {
         const gemerkt = JSON.parse(roh) as { pfad?: string; ts?: number };

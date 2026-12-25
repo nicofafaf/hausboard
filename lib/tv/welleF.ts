@@ -100,6 +100,12 @@ export const TV_COLOR_TARGETS: Record<string, TvColorTarget[]> = {
     { key: "yellow", label: "Duell", selector: ".etv__links a:nth-child(2)", fallback: ".etv__grid" },
     { key: "blue", label: "Sammlung", selector: ".etv__links a:nth-child(3)", fallback: ".etv__grid" },
   ],
+  "/tv/rueckblick": [
+    { key: "red", label: "Karte", selector: ".tvrb__card.is-active", fallback: ".tvrb__row" },
+    { key: "green", label: "Status", selector: ".tvrb__status", fallback: ".tvrb__hero" },
+    { key: "yellow", label: "Kopf", selector: ".tvrb__head", fallback: ".tvrb" },
+    { key: "blue", label: "Zahl", selector: ".tvrb__pill", fallback: ".tvrb__hero" },
+  ],
   "/tv/pack": [
     { key: "red", label: "Karte", selector: ".tvpa__card.is-active", fallback: ".tvpa__row" },
     { key: "green", label: "Status", selector: ".tvpa__status", fallback: ".tvpa__hero" },

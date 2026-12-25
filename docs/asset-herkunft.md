@@ -176,6 +176,14 @@ Für die TV-Seite Pack (`/tv/pack`) wurde am 2026-12-25 ein Keyart mit KI erzeug
 | --- | --- | --- |
 | Gepackte Tasche und Einkaufskorb im Flur bei Nachtlicht | `public/art/keyart/start/pack-detail.jpg` | `b0d8389eaf8b41557ca356dfc58706d73ebff8a6c3ac676ffec1c2ceedaac0e8` |
 
+## KI-erzeugte Keyart TV-Rückblick
+
+Für die TV-Seite Rückblick (`/tv/rueckblick`) wurde am 2026-12-25 ein Keyart mit KI erzeugt: ein offenes Leinen-Notizbuch mit schwachen Wochenspalten und Bleistift auf einem Beistelltisch in der Dämmerung, daneben ein kleiner Stapel Wochenblätter, eine Messing-Büroklammer und drei kleine Messing-Zählsteine, warme Tischlampe am Bildrand, keine Gesichter, keine lesbare Schrift. Die Datei ist ein echtes JPG mit 1392 × 752 px. Die Zeichen der drei Karten (Punkte, Offen geblieben, Fazit) sind eigene Linien-SVGs im Code (`components/tv/TvRueckblickStart.tsx`), keine Bilddateien.
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Offenes Notizbuch mit Wochenspalten und Messingsteinen am Tisch bei Dämmerung | `public/art/keyart/start/rueckblick-detail.jpg` | `32b61de25b9b5a1b1817f57c8e1831c23f931841865b296a154a95f30ff627c9` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

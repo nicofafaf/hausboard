@@ -142,6 +142,7 @@ export default function TvBuehneStart({
    */
   const zurueck = useCallback(() => {
     let vorherFrisch = false;
+    let ziel = "";
     try {
       const roh = sessionStorage.getItem("tv:zurueck");
       if (roh) {
@@ -151,13 +152,24 @@ export default function TvBuehneStart({
           gemerkt.pfad !== window.location.pathname &&
           typeof gemerkt.ts === "number" &&
           Date.now() - gemerkt.ts < 15_000;
+        if (typeof gemerkt.pfad === "string") ziel = gemerkt.pfad;
         sessionStorage.removeItem("tv:zurueck");
       }
     } catch {
       vorherFrisch = false;
     }
-    if (vorherFrisch && window.history.length > 1) router.back();
-    else router.push("/tv");
+    if (vorherFrisch && ziel && window.history.length > 1) {
+      // Eigener Rückweg: TvBackMemory überspringt den Popstate, damit ein
+      // erneutes Öffnen danach wieder sauber zurückführen kann.
+      try {
+        sessionStorage.setItem("tv:zurueck:skip", ziel);
+      } catch {
+        /* Ohne Speicher bleibt der ruhige Rückfall auf /tv. */
+      }
+      router.back();
+    } else {
+      router.push("/tv");
+    }
   }, [router]);
 
   function beiTaste(event: KeyboardEvent<HTMLElement>) {

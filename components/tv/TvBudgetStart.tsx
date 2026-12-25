@@ -121,7 +121,45 @@ export default function TvBudgetStart({
     [karten.length],
   );
 
+
+  /**
+   * Zurück über TvBackMemory: zum vorherigen TV-Ort (etwa der Übersicht), wenn
+   * gerade ein Wechsel innerhalb der App gemerkt wurde; sonst ruhig zum Start.
+   */
+  const zurueck = useCallback(() => {
+    let vorherFrisch = false;
+    let ziel = "";
+    try {
+      const roh = sessionStorage.getItem("tv:zurueck");
+      if (roh) {
+        const gemerkt = JSON.parse(roh) as { pfad?: string; ts?: number };
+        vorherFrisch =
+          typeof gemerkt.pfad === "string" &&
+          gemerkt.pfad !== window.location.pathname &&
+          typeof gemerkt.ts === "number" &&
+          Date.now() - gemerkt.ts < 15_000;
+        if (typeof gemerkt.pfad === "string") ziel = gemerkt.pfad;
+        sessionStorage.removeItem("tv:zurueck");
+      }
+    } catch {
+      vorherFrisch = false;
+    }
+    if (vorherFrisch && ziel && window.history.length > 1) {
+      // Eigener Rückweg: TvBackMemory überspringt den Popstate, damit ein
+      // erneutes Öffnen danach wieder sauber zurückführen kann.
+      try {
+        sessionStorage.setItem("tv:zurueck:skip", ziel);
+      } catch {
+        /* Ohne Speicher bleibt der ruhige Rückfall auf /tv. */
+      }
+      router.back();
+    } else {
+      router.push("/tv");
+    }
+  }, [router]);
+
   function beiTaste(event: KeyboardEvent<HTMLElement>) {
+
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
       event.preventDefault();
       setzeAktiv(aktivRef.current + 1, true);
@@ -130,7 +168,7 @@ export default function TvBudgetStart({
       setzeAktiv(aktivRef.current - 1, true);
     } else if (event.key === "Escape" || event.key === "Backspace") {
       event.preventDefault();
-      router.push("/tv");
+      zurueck();
     }
   }
 

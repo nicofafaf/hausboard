@@ -4,17 +4,23 @@ import TvPagePresence from "@/components/tv/TvPagePresence";
 import TvUebersichtStart, { type TvKarte } from "@/components/tv/TvUebersichtStart";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
-import { todayKey } from "@/lib/date";
+import { addDays, todayKey, weekKeyOf, weekdayIndex } from "@/lib/date";
 import { runningRooms } from "@/lib/games/runtime";
 import { buildTvHouse } from "@/lib/haushalt/tvHouse";
-import { buildWasteView } from "@/lib/haushalt/waste";
+import { buildWasteView, wastePickupsBetween } from "@/lib/haushalt/waste";
+import { wasteReminderItems } from "@/lib/haushalt/wasteReminder";
+import { loadChronik } from "@/lib/mythic/chronik";
 import {
   listWasteConfirmations,
   listWasteExceptions,
   listWasteSchedules,
   loadSnapshot,
 } from "@/lib/repo";
+import { loadTalerWeek } from "@/lib/taler/store";
+import { formatEuro } from "@/lib/taler/woche";
 import { countPairedRemotes } from "@/lib/tv/remoteServer";
+import { getActiveWeekPack } from "@/lib/wochenpack/store";
+import { loadZugView } from "@/lib/zug/server";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "TV · HausBoard" };
@@ -57,6 +63,53 @@ export default async function TvUebersichtPage({
   const running = runningRooms(Date.now(), "familieparty")[0] ?? null;
   const abholung = await naechsteAbholung(dayKey);
   const gekoppelt = (await countPairedRemotes()) > 0;
+
+  // Echte Zustände der weiteren TV-Seiten – dieselben Quellen wie dort.
+  const weekKey = weekKeyOf(dayKey);
+  const sonntag = addDays(dayKey, 6 - weekdayIndex(dayKey));
+  const sonntagText = `${sonntag.slice(8, 10)}.${sonntag.slice(5, 7)}.`;
+  const [pack, zug, taler, chronik, wSchedules, wExceptions, wConfirmations] = await Promise.all([
+    getActiveWeekPack(weekKey),
+    loadZugView(dayKey),
+    loadTalerWeek(dayKey),
+    loadChronik(),
+    listWasteSchedules(),
+    listWasteExceptions(),
+    listWasteConfirmations(addDays(dayKey, -1), addDays(dayKey, 8)),
+  ]);
+  const wPickups = wastePickupsBetween(
+    wSchedules,
+    addDays(dayKey, -1),
+    addDays(dayKey, 8),
+    dayKey,
+    wConfirmations,
+    wExceptions,
+  );
+  const gesehen = new Set<string>();
+  const erinnerungItems = [
+    ...wasteReminderItems(wPickups, addDays(dayKey, -1), snapshot.people, snapshot.pauses),
+    ...wasteReminderItems(wPickups, dayKey, snapshot.people, snapshot.pauses),
+  ].filter((item) => {
+    const schluessel = `${item.pickup.kind}|${item.pickup.date}`;
+    if (gesehen.has(schluessel)) return false;
+    gesehen.add(schluessel);
+    return true;
+  });
+  const erinnerungOffen = erinnerungItems.filter((item) => !item.done).length;
+  const erinnerungText =
+    erinnerungItems.length === 0 ? "Nichts offen" : `${erinnerungOffen} offen`;
+  const packHidden = pack
+    ? pack.cards.filter((card) => card.drawIndex >= pack.revealedCount).length
+    : 0;
+  const packText = !pack
+    ? "Kein Pack"
+    : packHidden === 0
+      ? "Alle aufgedeckt"
+      : `${packHidden} verdeckt`;
+  const zugText = zug.drawId !== null ? `Lauf ${zug.run}` : "Kein Zug";
+  const budgetText = formatEuro(taler.current.totalSpentCents);
+  const chronikText =
+    chronik.length === 0 ? "Noch leer" : `${chronik.length} ${chronik.length === 1 ? "Eintrag" : "Einträge"}`;
 
   const offen = house.openCount;
   const status = running
@@ -101,6 +154,48 @@ export default async function TvUebersichtPage({
       text: abholung ? tageText(abholung.inDays) : "Nichts geplant",
       href: "/tv/muell",
       art: "/art/keyart/start/tv/muell.jpg",
+    },
+    {
+      slug: "sonntag",
+      titel: "Sonntag",
+      text: sonntagText,
+      href: "/tv/sonntag",
+      symbol: "sonntag",
+    },
+    {
+      slug: "erinnerung",
+      titel: "Erinnerung",
+      text: erinnerungText,
+      href: "/tv/erinnerung",
+      symbol: "erinnerung",
+    },
+    {
+      slug: "pack",
+      titel: "Pack",
+      text: packText,
+      href: "/tv/pack",
+      symbol: "pack",
+    },
+    {
+      slug: "zug",
+      titel: "Zug",
+      text: zugText,
+      href: "/tv/zug",
+      symbol: "zug",
+    },
+    {
+      slug: "budget",
+      titel: "Budget",
+      text: budgetText,
+      href: "/tv/budget",
+      symbol: "budget",
+    },
+    {
+      slug: "chronik",
+      titel: "Chronik",
+      text: chronikText,
+      href: "/tv/chronik",
+      symbol: "chronik",
     },
   ];
 

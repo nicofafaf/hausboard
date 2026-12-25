@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
  * TV-Seite Übersicht (/tv/uebersicht): Keyart als Vollbild, gleicher Kopf, Titelblock
- * links, unten fünf Karten mit eigenen Bildern. Prüft bei 1920 × 1080 und
+ * links, unten zwei Reihen Karten: fünf Bereiche mit eigenen Bildern und sechs
+ * weitere TV-Seiten mit eigenem Linienzeichen. Prüft bei 1920 × 1080 und
  * 1280 × 720 Pfeiltasten, Zurück (Esc/Backspace), Bildwechsel, Schrift, Ziele,
- * Kontrast, Überlauf und prefers-reduced-motion; legt Screenshots + Messwerte
- * unter screenshots/tv-uebersicht-keyart ab.
+ * Kontrast, Überlauf, freie Karten und prefers-reduced-motion; legt Screenshots
+ * + Messwerte unter screenshots/tv-uebersicht-keyart ab.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +21,12 @@ const KARTEN = [
   { slug: "raeume", titel: "Räume", href: "/tv/haus", art: "/art/keyart/start/tv/raeume.jpg" },
   { slug: "ruhebildschirm", titel: "Ruhebildschirm", href: "/tv/uebersicht?ruhe=1", art: "/art/keyart/start/tv/ruhebildschirm.jpg" },
   { slug: "muell", titel: "Müll", href: "/tv/muell", art: "/art/keyart/start/tv/muell.jpg" },
+  { slug: "sonntag", titel: "Sonntag", href: "/tv/sonntag", symbol: "sonntag" },
+  { slug: "erinnerung", titel: "Erinnerung", href: "/tv/erinnerung", symbol: "erinnerung" },
+  { slug: "pack", titel: "Pack", href: "/tv/pack", symbol: "pack" },
+  { slug: "zug", titel: "Zug", href: "/tv/zug", symbol: "zug" },
+  { slug: "budget", titel: "Budget", href: "/tv/budget", symbol: "budget" },
+  { slug: "chronik", titel: "Chronik", href: "/tv/chronik", symbol: "chronik" },
 ];
 const BG = "/art/keyart/start/tv-detail.jpg";
 
@@ -28,6 +35,16 @@ const fail = (key, detail) => {
   report.ok = false;
   report.failures.push({ key, detail });
   console.log("FAIL", key, JSON.stringify(detail).slice(0, 700));
+};
+
+const helligkeit = (filter) => {
+  const m = /brightness\(([\d.]+)\)/.exec(filter ?? "");
+  return m ? Number(m[1]) : null;
+};
+const istHeller = (aktiv, inaktiv) => {
+  const a = helligkeit(aktiv);
+  const b = helligkeit(inaktiv);
+  return a !== null && b !== null && a >= 0.95 && b <= 0.55;
 };
 
 const measure = () => {
@@ -65,13 +82,17 @@ const measure = () => {
 
   const cards = [...root.querySelectorAll("[data-tvt-card]")];
   const active = root.querySelector(".tvt__card.is-active");
+  const rowOf = (card) => card?.closest(".tvt__row") ?? null;
   const activeFrame = active?.querySelector(".tvt__frame");
   const activeFc = activeFrame ? getComputedStyle(activeFrame) : null;
   const activeCardCs = active ? getComputedStyle(active) : null;
   const activeImg = active?.querySelector(".tvt__img");
   const activeLabel = active?.querySelector(".tvt__label");
-  const other = cards.find((c) => c !== active);
+  // Vergleichskarte aus derselben Reihe, damit Skala und Rahmen je Reihe stimmen.
+  const other = cards.find((c) => c !== active && rowOf(c) === rowOf(active));
   const otherImg = other?.querySelector(".tvt__img");
+  const activeSymbol = active?.querySelector(".tvt__gsymbol");
+  const otherSymbol = other?.querySelector(".tvt__gsymbol");
   const otherFrame = other?.querySelector(".tvt__frame");
   const bgImg = root.querySelector(".tvt__bgimg");
 
@@ -142,6 +163,36 @@ const measure = () => {
   const activeR = active ? rect(active) : null;
   const frameR = activeFrame ? rect(activeFrame) : null;
   const bgR = bgImg ? rect(bgImg) : null;
+
+  // Freie Karten: ruhige Pill über der ersten Reihe, aktive Karte (Skala 1,08
+  // und Versatz nach oben) über der vorigen Reihe, nichts unten angeschnitten.
+  const rowEls = [...root.querySelectorAll(".tvt__row")];
+  const rowRects = rowEls.map((el) => rect(el));
+  const pillEl = root.querySelector(".tvt__pill");
+  const pillRect = pillEl ? rect(pillEl) : null;
+  const activeRow = active ? rowEls.indexOf(rowOf(active)) : -1;
+  const vorgaengerUnten = activeRow === 1 ? rowRects[0].b : pillRect ? pillRect.b : null;
+  const geometrie =
+    pillRect && activeR && rowRects.length === 2
+      ? {
+          pillUnten: pillRect.b,
+          reihe1Oben: rowRects[0].y,
+          reihe1Unten: rowRects[0].b,
+          reihe2Oben: rowRects[1].y,
+          reihe2Unten: rowRects[1].b,
+          aktiveReihe: activeRow,
+          aktiveOben: activeR.y,
+          aktiveUnten: activeR.b,
+          luft: activeR.y - vorgaengerUnten,
+          ok:
+            activeR.y > vorgaengerUnten &&
+            activeR.b <= innerHeight &&
+            rowRects[1].b <= innerHeight &&
+            rowRects[0].y >= pillRect.b,
+        }
+      : { ok: false };
+  const zeichenRahmen = rowEls.flatMap((row) => [...row.querySelectorAll(".tvt__frame--zeichen")]).map((el) => rect(el));
+  const bildRahmen = rowEls.flatMap((row) => [...row.querySelectorAll(".tvt__frame:not(.tvt__frame--zeichen)")]).map((el) => rect(el));
   const rule = root.querySelector(".tvt__rule");
   const ruleCs = rule ? getComputedStyle(rule) : null;
 
@@ -151,7 +202,12 @@ const measure = () => {
     titles: cards.map((c) => c.querySelector(".tvt__label")?.textContent),
     notes: cards.map((c) => c.querySelector(".tvt__note")?.textContent),
     hrefs: cards.map((c) => c.getAttribute("href")),
-    arts: cards.map((c) => c.querySelector(".tvt__img")?.getAttribute("src")),
+    arts: cards.map((c) => c.querySelector(".tvt__img")?.getAttribute("src") ?? null),
+    frameKinds: cards.map((c) => (c.querySelector(".tvt__frame--zeichen") ? "zeichen" : c.querySelector(".tvt__img") ? "bild" : "?")),
+    symbolMarkup: cards.map((c) => c.querySelector(".tvt__gsymbol")?.innerHTML ?? null),
+    symbolFramesQuadrat: zeichenRahmen.length === 6 && zeichenRahmen.every((f) => f.w === f.h && f.w >= 44),
+    bildFrames16zu9: bildRahmen.length === 5 && bildRahmen.every((f) => Math.abs(f.w / f.h - 16 / 9) < 0.01),
+    geometrie,
     imagesLoaded: [...root.querySelectorAll("img")].every((img) => img.complete && img.naturalWidth > 0),
     activeSlug: active ? active.getAttribute("data-tvt-card") : null,
     activeCount: root.querySelectorAll(".tvt__card.is-active").length,
@@ -177,6 +233,8 @@ const measure = () => {
     inactiveLabelColor: other ? getComputedStyle(other.querySelector(".tvt__label")).color : null,
     activeImgFilter: activeImg ? getComputedStyle(activeImg).filter : null,
     inactiveImgFilter: otherImg ? getComputedStyle(otherImg).filter : null,
+    activeSymbolColor: activeSymbol ? getComputedStyle(activeSymbol).color : null,
+    inactiveSymbolColor: otherSymbol ? getComputedStyle(otherSymbol).color : null,
     outlineStyle: activeCardCs ? activeCardCs.outlineStyle : null,
     boxShadow: activeCardCs ? activeCardCs.boxShadow : null,
     kbd: root.querySelectorAll("kbd").length,
@@ -258,13 +316,35 @@ try {
       }
       const s = await page.evaluate(measure);
       const k = KARTEN[i];
+      const istZeichen = s.frameKinds[i] === "zeichen";
       schritte.push({
         taste: i === 0 ? "Start" : "ArrowRight",
         erwartet: k.slug,
         aktiv: s.activeSlug,
         titel: s.title,
         feld: s.field,
-        ok: s.activeSlug === k.slug && s.focused === k.slug && s.imagesLoaded,
+        art: istZeichen ? "zeichen" : "bild",
+        groesser: s.activeWidth >= s.inactiveWidth * 1.07 && s.activeWidth <= s.inactiveWidth * 1.09,
+        hoeher: s.activeRect.y < s.inactiveRect.y,
+        rahmen: s.activeFrameBorder === "rgb(201, 162, 39)" && s.activeFrameBorderW === "2px",
+        name: s.activeLabelColor === "rgb(201, 162, 39)" && s.inactiveLabelColor === "rgb(154, 163, 173)",
+        zeichenMessing: istZeichen ? s.activeSymbolColor === "rgb(201, 162, 39)" && s.inactiveSymbolColor === "rgb(154, 163, 173)" : true,
+        bildHell: istZeichen ? true : istHeller(s.activeImgFilter, s.inactiveImgFilter),
+        frei: s.geometrie.ok,
+        ok:
+          s.activeSlug === k.slug &&
+          s.focused === k.slug &&
+          s.imagesLoaded &&
+          s.activeWidth >= s.inactiveWidth * 1.07 &&
+          s.activeWidth <= s.inactiveWidth * 1.09 &&
+          s.activeRect.y < s.inactiveRect.y &&
+          s.activeFrameBorder === "rgb(201, 162, 39)" &&
+          s.activeFrameBorderW === "2px" &&
+          s.activeLabelColor === "rgb(201, 162, 39)" &&
+          (istZeichen
+            ? s.activeSymbolColor === "rgb(201, 162, 39)" && s.inactiveSymbolColor === "rgb(154, 163, 173)"
+            : istHeller(s.activeImgFilter, s.inactiveImgFilter)) &&
+          s.geometrie.ok,
       });
       eintrag.karten.push({ slug: k.slug, ...s });
       await page.screenshot({ path: path.join(OUT, `tv-uebersicht-${breite}x${hoehe}-${k.slug}.png`) });
@@ -282,14 +362,22 @@ try {
     await page.waitForTimeout(400);
     const runter = await page.evaluate(() => document.querySelector(".tvt__card.is-active")?.getAttribute("data-tvt-card"));
     const tastaturOk =
-      schritte.every((s) => s.ok) && wrapRechts === "fernbedienung" && wrapLinks === "muell" && hoch === "ruhebildschirm" && runter === "muell";
+      schritte.every((s) => s.ok) && wrapRechts === "fernbedienung" && wrapLinks === "chronik" && hoch === "budget" && runter === "chronik";
     eintrag.tastatur = { schritte, wrapRechts, wrapLinks, hoch, runter, ok: tastaturOk };
 
     const check = {
       status200: res?.status() === 200 && page.url().replace(BASE, "") === "/tv/uebersicht",
-      fuenfKarten: m.cardCount === 5,
-      reihenfolge: KARTEN.every((k, i) => m.slugs[i] === k.slug && m.titles[i] === k.titel && m.hrefs[i] === k.href && m.arts[i] === k.art),
-      eigeneBilder: new Set(m.arts).size === 5 && m.imagesLoaded,
+      elfKarten: m.cardCount === 11,
+      reihenfolge: KARTEN.every(
+        (k, i) =>
+          m.slugs[i] === k.slug &&
+          m.titles[i] === k.titel &&
+          m.hrefs[i] === k.href &&
+          m.frameKinds[i] === (k.art ? "bild" : "zeichen") &&
+          (m.arts[i] ?? null) === (k.art ?? null),
+      ),
+      eigeneBilder: new Set(m.arts.filter(Boolean)).size === 5 && m.imagesLoaded,
+      eigeneZeichen: m.symbolMarkup.filter(Boolean).length === 6 && new Set(m.symbolMarkup.filter(Boolean)).size === 6,
       titelTv: m.title === "TV",
       messingstrich: m.rule?.h === 3 && m.rule?.bg === "rgb(201, 162, 39)",
       statusSatz: (m.status ?? "").length > 8,
@@ -302,10 +390,10 @@ try {
       einFokus: m.activeCount === 1 && m.focused === m.activeSlug,
       aktiveGroesser: m.activeWidth >= m.inactiveWidth * 1.07 && m.activeWidth <= m.inactiveWidth * 1.09,
       aktiveHoeher: m.activeRect.y < m.inactiveRect.y,
-      karten16zu9: Math.abs((m.frameRatio ?? 0) - 16 / 9) < 0.01,
+      karten16zu9: m.bildFrames16zu9 && m.symbolFramesQuadrat,
       messingrand2: m.activeFrameBorder === "rgb(201, 162, 39)" && m.activeFrameBorderW === "2px",
       messingname: m.activeLabelColor === "rgb(201, 162, 39)" && m.inactiveLabelColor === "rgb(154, 163, 173)",
-      bildHell: m.activeImgFilter !== m.inactiveImgFilter && /brightness\(1\)/.test(m.activeImgFilter ?? ""),
+      kartenFrei: m.geometrie.ok,
       keinLeuchtschein: m.boxShadow === "none" && m.outlineStyle === "none",
       keineTastenhinweise: m.kbd === 0,
       keineEmojis: !m.hasEmoji,
@@ -333,6 +421,7 @@ try {
     eintrag.werte = {
       karten: m.cards,
       kartenTexte: m.titles.map((t, i) => `${t} · ${m.notes[i]}`),
+      geometrie: m.geometrie,
       aktiveKarte: m.activeRect,
       inaktiveKarte: m.inactiveRect,
       aktiveBreite: m.activeWidth,

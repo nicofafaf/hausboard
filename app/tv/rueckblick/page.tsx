@@ -1,19 +1,32 @@
-import ReviewTv from "@/components/tv/ReviewTv";
+import type { Metadata } from "next";
+import { forbidden, redirect } from "next/navigation";
 import TvPagePresence from "@/components/tv/TvPagePresence";
-import { requireTvPage } from "@/lib/auth";
+import TvRueckblickStart, { type RueckblickKarte } from "@/components/tv/TvRueckblickStart";
+import { canSeeTv } from "@/lib/access";
+import { getTvPageViewer } from "@/lib/auth";
+import { endOfIsoWeek, startOfIsoWeek, todayKey, weekKeyOf } from "@/lib/date";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
-import { endOfIsoWeek, startOfIsoWeek, todayKey } from "@/lib/date";
 import { listJokersBetween, loadSnapshot } from "@/lib/repo";
+import { shortenDishName } from "@/lib/wochenpack/format";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Rückblick · TV · HausBoard" };
 
-export const metadata = { title: "Wochenrückblick · HausBoard TV" };
-
-/** Eigener TV-Bildschirm; läuft ohne Anmeldung wie die übrige Bühne. */
+/**
+ * Rückblick am TV: eigenes Keyart, Kopf wie der Start, Status zur Woche und
+ * die drei vorhandenen Einträge (Punkte, Offen geblieben, Fazit) als Karten.
+ * Daten aus `buildWeekSummary` über den Wochenstand; erreichbar über
+ * `/tv/spiele`, Zurück führt über TvBackMemory dorthin oder zum Start.
+ */
 export default async function TvReviewPage() {
-  await requireTvPage();
+  const viewer = await getTvPageViewer();
+  if (!viewer) redirect("/tv");
+  if (!canSeeTv(viewer)) forbidden();
+
   const dayKey = todayKey();
+  const weekKey = weekKeyOf(dayKey);
+  const kw = weekKey.split("-W")[1] ?? weekKey;
   const snapshot = await loadSnapshot(dayKey);
   const summary = buildWeekSummary({
     dayKey,
@@ -22,14 +35,53 @@ export default async function TvReviewPage() {
     completions: snapshot.completions,
     jokers: await listJokersBetween(startOfIsoWeek(dayKey), endOfIsoWeek(dayKey)),
   });
+
+  // Der Satz nennt die Woche und was darin geschah – oder dass noch nichts da ist.
+  const status =
+    summary.totalCount === 0 && summary.left.length === 0
+      ? `KW ${kw} · Diese Woche noch nichts erledigt.`
+      : `KW ${kw} · ${summary.totalCount} erledigt · ${summary.totalPoints} Punkte · ${summary.left.length} offen.`;
+  // Das ruhige Feld zeigt die wichtigste Zahl: die Punkte der Woche.
+  const feld = `${summary.totalPoints} ${summary.totalPoints === 1 ? "Punkt" : "Punkte"}`;
+
+  const offen =
+    summary.left.length === 0
+      ? "Nichts offen geblieben"
+      : summary.left.length === 1
+        ? `${shortenDishName(summary.left[0].title, 26)} · ${summary.left[0].count}×`
+        : `${summary.left.length} Aufgaben offen`;
+  const fazit = summary.bestDay
+    ? `${summary.bestDay.label} · ${summary.activeDays} ${summary.activeDays === 1 ? "aktiver Tag" : "aktive Tage"}`
+    : `${summary.activeDays} aktive Tage · ${summary.jokers} Joker`;
+
+  const karten: RueckblickKarte[] = [
+    {
+      slug: "punkte",
+      titel: "Punkte",
+      zustand: `${summary.totalPoints} Punkte · ${summary.totalCount} erledigt`,
+      href: "/tv/buehne",
+      symbol: "punkte",
+    },
+    {
+      slug: "offen",
+      titel: "Offen geblieben",
+      zustand: offen,
+      href: "/tv/buehne",
+      symbol: "offen",
+    },
+    {
+      slug: "fazit",
+      titel: "Fazit",
+      zustand: fazit,
+      href: "/tv/buehne",
+      symbol: "fazit",
+    },
+  ];
+
   return (
     <>
-      <TvPagePresence
-        stage="chronik"
-        title="Wochenrückblick"
-        hint="Was diese Woche geschafft wurde"
-      />
-      <ReviewTv summary={summary} />
+      <TvPagePresence stage="chronik" title="Rückblick" hint={status} />
+      <TvRueckblickStart titel="Rückblick" status={status} feld={feld} karten={karten} />
     </>
   );
 }

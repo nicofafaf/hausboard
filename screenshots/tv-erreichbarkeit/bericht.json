@@ -1,0 +1,162 @@
+{
+  "generatedAt": "2026-12-25T21:19:20.312Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "kette": [
+        {
+          "von": "/tv",
+          "taste": "Enter",
+          "nach": "/tv/uebersicht",
+          "ok": true
+        }
+      ],
+      "rueckblick": {
+        "esc": "/tv/spiele",
+        "backspace": "/tv/spiele",
+        "bild": {
+          "bild": "/art/keyart/start/rueckblick-detail.jpg",
+          "bildGeladen": true,
+          "titel": "Rückblick",
+          "karten": 3,
+          "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+          "feld": "0 Punkte",
+          "scrollH": 720,
+          "innerH": 720
+        },
+        "text": null,
+        "ok": true,
+        "spieleFokus": "/tv/rueckblick"
+      },
+      "seiten": {
+        "start": [
+          "/tv/koppeln",
+          "/tv/buehne",
+          "/tv/essen",
+          "/tv/haus",
+          "/tv/uebersicht",
+          "/tv/spiele"
+        ],
+        "uebersicht": [
+          "/tv",
+          "/tv/koppeln",
+          "/tv/familieparty",
+          "/tv/haus",
+          "/tv/muell",
+          "/tv/sonntag",
+          "/tv/erinnerung",
+          "/tv/pack",
+          "/tv/zug",
+          "/tv/budget",
+          "/tv/chronik"
+        ],
+        "startStatus": 200,
+        "uebersichtStatus": 200
+      }
+    },
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "kette": [
+        {
+          "von": "/tv",
+          "taste": "Enter",
+          "nach": "/tv/uebersicht",
+          "ok": true
+        }
+      ],
+      "rueckblick": {
+        "esc": "/tv/spiele",
+        "backspace": "/tv/spiele",
+        "bild": {
+          "bild": "/art/keyart/start/rueckblick-detail.jpg",
+          "bildGeladen": true,
+          "titel": "Rückblick",
+          "karten": 3,
+          "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+          "feld": "0 Punkte",
+          "scrollH": 1080,
+          "innerH": 1080
+        },
+        "text": null,
+        "ok": true,
+        "spieleFokus": "/tv/rueckblick"
+      },
+      "seiten": {
+        "start": [
+          "/tv/koppeln",
+          "/tv/buehne",
+          "/tv/essen",
+          "/tv/haus",
+          "/tv/uebersicht",
+          "/tv/spiele"
+        ],
+        "uebersicht": [
+          "/tv",
+          "/tv/koppeln",
+          "/tv/familieparty",
+          "/tv/haus",
+          "/tv/muell",
+          "/tv/sonntag",
+          "/tv/erinnerung",
+          "/tv/pack",
+          "/tv/zug",
+          "/tv/budget",
+          "/tv/chronik"
+        ],
+        "startStatus": 200,
+        "uebersichtStatus": 200
+      }
+    }
+  ],
+  "pfade": {
+    "start": [
+      "/tv/koppeln",
+      "/tv/buehne",
+      "/tv/essen",
+      "/tv/haus",
+      "/tv/uebersicht",
+      "/tv/spiele"
+    ],
+    "uebersicht": [
+      "/tv",
+      "/tv/koppeln",
+      "/tv/familieparty",
+      "/tv/haus",
+      "/tv/muell",
+      "/tv/sonntag",
+      "/tv/erinnerung",
+      "/tv/pack",
+      "/tv/zug",
+      "/tv/budget",
+      "/tv/chronik"
+    ],
+    "startStatus": 200,
+    "uebersichtStatus": 200
+  },
+  "ok": true,
+  "failures": [],
+  "abdeckung": {
+    "ziele": [
+      "/tv",
+      "/tv/budget",
+      "/tv/buehne",
+      "/tv/chronik",
+      "/tv/erinnerung",
+      "/tv/essen",
+      "/tv/familieparty",
+      "/tv/haus",
+      "/tv/koppeln",
+      "/tv/muell",
+      "/tv/pack",
+      "/tv/sonntag",
+      "/tv/spiele",
+      "/tv/uebersicht",
+      "/tv/zug"
+    ],
+    "fehlend": [],
+    "ok": true
+  }
+}

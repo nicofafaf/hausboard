@@ -1,0 +1,1326 @@
+{
+  "generatedAt": "2026-12-25T21:19:20.297Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "punkte",
+          "cardCount": 3,
+          "slugs": [
+            "punkte",
+            "offen",
+            "fazit"
+          ],
+          "titles": [
+            "Punkte",
+            "Offen geblieben",
+            "Fazit"
+          ],
+          "staende": [
+            "0 Punkte · 0 erledigt",
+            "3 Aufgaben offen",
+            "0 aktive Tage · 0 Joker"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "symbols": [
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "punkte",
+          "activeCount": 1,
+          "focused": "punkte",
+          "title": "Rückblick",
+          "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+          "field": "0 Punkte",
+          "clock": "22:19",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/rueckblick-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 497,
+          "inactiveWidth": 460,
+          "activeRect": {
+            "x": 66,
+            "y": 793,
+            "w": 497,
+            "h": 234,
+            "r": 563,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 580,
+            "y": 820,
+            "w": 460,
+            "h": 217,
+            "r": 1040,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "0 Punkte · 0 erledigt",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "22:19",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Rückblick",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "KW 52 · 0 erledigt · 0 Punkt",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Punkte",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Punkte",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "0 Punkte · 0 erledigt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Offen geblieben",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "3 Aufgaben offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Fazit",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 aktive Tage · 0 Joker",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "offen",
+          "cardCount": 3,
+          "slugs": [
+            "punkte",
+            "offen",
+            "fazit"
+          ],
+          "titles": [
+            "Punkte",
+            "Offen geblieben",
+            "Fazit"
+          ],
+          "staende": [
+            "0 Punkte · 0 erledigt",
+            "3 Aufgaben offen",
+            "0 aktive Tage · 0 Joker"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "symbols": [
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "offen",
+          "activeCount": 1,
+          "focused": "offen",
+          "title": "Rückblick",
+          "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+          "field": "0 Punkte",
+          "clock": "22:19",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/rueckblick-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 497,
+          "inactiveWidth": 460,
+          "activeRect": {
+            "x": 562,
+            "y": 793,
+            "w": 497,
+            "h": 234,
+            "r": 1059,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 820,
+            "w": 460,
+            "h": 217,
+            "r": 544,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "0 Punkte · 0 erledigt",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "22:19",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Rückblick",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "KW 52 · 0 erledigt · 0 Punkt",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Punkte",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Punkte",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Punkte · 0 erledigt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Offen geblieben",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "3 Aufgaben offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fazit",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 aktive Tage · 0 Joker",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "fazit",
+          "cardCount": 3,
+          "slugs": [
+            "punkte",
+            "offen",
+            "fazit"
+          ],
+          "titles": [
+            "Punkte",
+            "Offen geblieben",
+            "Fazit"
+          ],
+          "staende": [
+            "0 Punkte · 0 erledigt",
+            "3 Aufgaben offen",
+            "0 aktive Tage · 0 Joker"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "symbols": [
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "fazit",
+          "activeCount": 1,
+          "focused": "fazit",
+          "title": "Rückblick",
+          "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+          "field": "0 Punkte",
+          "clock": "22:19",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/rueckblick-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 497,
+          "inactiveWidth": 460,
+          "activeRect": {
+            "x": 1058,
+            "y": 793,
+            "w": 497,
+            "h": 234,
+            "r": 1555,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 820,
+            "w": 460,
+            "h": 217,
+            "r": 544,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "0 Punkte · 0 erledigt",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "22:19",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Rückblick",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "KW 52 · 0 erledigt · 0 Punkt",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Punkte",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Punkte",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Punkte · 0 erledigt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Offen geblieben",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "3 Aufgaben offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Fazit",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "0 aktive Tage · 0 Joker",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "dreiKarten": true,
+        "reihenfolge": true,
+        "ziele": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "titelRueckblick": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Punkte · 0 Punkte · 0 erledigt · /tv/buehne",
+          "Offen geblieben · 3 Aufgaben offen · /tv/buehne",
+          "Fazit · 0 aktive Tage · 0 Joker · /tv/buehne"
+        ],
+        "aktiveKarte": {
+          "x": 66,
+          "y": 793,
+          "w": 497,
+          "h": 234,
+          "r": 563,
+          "b": 1027
+        },
+        "inaktiveKarte": {
+          "x": 580,
+          "y": 820,
+          "w": 460,
+          "h": 217,
+          "r": 1040,
+          "b": 1037
+        },
+        "aktiveBreite": 497,
+        "inaktiveBreite": 460,
+        "skala": 1.08,
+        "minSchrift": 28,
+        "minSchriftText": "0 Punkte · 0 erledigt",
+        "minZiel": {
+          "w": 368,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "src": "/art/keyart/start/rueckblick-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "22:19",
+          "titel": "Rückblick",
+          "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+          "feld": "0 Punkte"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "punkte",
+            "aktiv": "punkte",
+            "titel": "Rückblick",
+            "feld": "0 Punkte",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "offen",
+            "aktiv": "offen",
+            "titel": "Rückblick",
+            "feld": "0 Punkte",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "fazit",
+            "aktiv": "fazit",
+            "titel": "Rückblick",
+            "feld": "0 Punkte",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "punkte",
+        "wrapLinks": "fazit",
+        "hoch": "offen",
+        "runter": "fazit",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/buehne",
+        "ist": "punkte:/tv/buehne",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "nachBrowserZurueck": {
+        "erwartet": "/tv",
+        "ist": "/tv",
+        "ok": true
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "punkte",
+          "cardCount": 3,
+          "slugs": [
+            "punkte",
+            "offen",
+            "fazit"
+          ],
+          "titles": [
+            "Punkte",
+            "Offen geblieben",
+            "Fazit"
+          ],
+          "staende": [
+            "0 Punkte · 0 erledigt",
+            "3 Aufgaben offen",
+            "0 aktive Tage · 0 Joker"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "symbols": [
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "punkte",
+          "activeCount": 1,
+          "focused": "punkte",
+          "title": "Rückblick",
+          "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+          "field": "0 Punkte",
+          "clock": "22:19",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/rueckblick-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 402,
+          "inactiveWidth": 372,
+          "activeRect": {
+            "x": 41,
+            "y": 490,
+            "w": 402,
+            "h": 192,
+            "r": 443,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 454,
+            "y": 514,
+            "w": 372,
+            "h": 177,
+            "r": 826,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "22:19",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Rückblick",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "KW 52 · 0 erledigt · 0 Punkt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Punkte",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Punkte",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "0 Punkte · 0 erledigt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Offen geblieben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "3 Aufgaben offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Fazit",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 aktive Tage · 0 Joker",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 294,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "offen",
+          "cardCount": 3,
+          "slugs": [
+            "punkte",
+            "offen",
+            "fazit"
+          ],
+          "titles": [
+            "Punkte",
+            "Offen geblieben",
+            "Fazit"
+          ],
+          "staende": [
+            "0 Punkte · 0 erledigt",
+            "3 Aufgaben offen",
+            "0 aktive Tage · 0 Joker"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "symbols": [
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "offen",
+          "activeCount": 1,
+          "focused": "offen",
+          "title": "Rückblick",
+          "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+          "field": "0 Punkte",
+          "clock": "22:19",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/rueckblick-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 402,
+          "inactiveWidth": 372,
+          "activeRect": {
+            "x": 439,
+            "y": 490,
+            "w": 402,
+            "h": 192,
+            "r": 841,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 514,
+            "w": 372,
+            "h": 177,
+            "r": 428,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "22:19",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Rückblick",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "KW 52 · 0 erledigt · 0 Punkt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Punkte",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Punkte",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Punkte · 0 erledigt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Offen geblieben",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "3 Aufgaben offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fazit",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 aktive Tage · 0 Joker",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 294,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "fazit",
+          "cardCount": 3,
+          "slugs": [
+            "punkte",
+            "offen",
+            "fazit"
+          ],
+          "titles": [
+            "Punkte",
+            "Offen geblieben",
+            "Fazit"
+          ],
+          "staende": [
+            "0 Punkte · 0 erledigt",
+            "3 Aufgaben offen",
+            "0 aktive Tage · 0 Joker"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "symbols": [
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "fazit",
+          "activeCount": 1,
+          "focused": "fazit",
+          "title": "Rückblick",
+          "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+          "field": "0 Punkte",
+          "clock": "22:19",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/rueckblick-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 402,
+          "inactiveWidth": 372,
+          "activeRect": {
+            "x": 837,
+            "y": 490,
+            "w": 402,
+            "h": 192,
+            "r": 1239,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 514,
+            "w": 372,
+            "h": 177,
+            "r": 428,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "22:19",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Rückblick",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "KW 52 · 0 erledigt · 0 Punkt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Punkte",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Punkte",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Punkte · 0 erledigt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Offen geblieben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "3 Aufgaben offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Fazit",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "0 aktive Tage · 0 Joker",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 294,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "dreiKarten": true,
+        "reihenfolge": true,
+        "ziele": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "titelRueckblick": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Punkte · 0 Punkte · 0 erledigt · /tv/buehne",
+          "Offen geblieben · 3 Aufgaben offen · /tv/buehne",
+          "Fazit · 0 aktive Tage · 0 Joker · /tv/buehne"
+        ],
+        "aktiveKarte": {
+          "x": 41,
+          "y": 490,
+          "w": 402,
+          "h": 192,
+          "r": 443,
+          "b": 681
+        },
+        "inaktiveKarte": {
+          "x": 454,
+          "y": 514,
+          "w": 372,
+          "h": 177,
+          "r": 826,
+          "b": 691
+        },
+        "aktiveBreite": 402,
+        "inaktiveBreite": 372,
+        "skala": 1.081,
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "minZiel": {
+          "w": 294,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "src": "/art/keyart/start/rueckblick-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "22:19",
+          "titel": "Rückblick",
+          "status": "KW 52 · 0 erledigt · 0 Punkte · 3 offen.",
+          "feld": "0 Punkte"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "punkte",
+            "aktiv": "punkte",
+            "titel": "Rückblick",
+            "feld": "0 Punkte",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "offen",
+            "aktiv": "offen",
+            "titel": "Rückblick",
+            "feld": "0 Punkte",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "fazit",
+            "aktiv": "fazit",
+            "titel": "Rückblick",
+            "feld": "0 Punkte",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "punkte",
+        "wrapLinks": "fazit",
+        "hoch": "offen",
+        "runter": "fazit",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/buehne",
+        "ist": "punkte:/tv/buehne",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "nachBrowserZurueck": {
+        "erwartet": "/tv",
+        "ist": "/tv",
+        "ok": true
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}
