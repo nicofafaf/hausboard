@@ -160,6 +160,14 @@ Für die TV-Seite Sonntag (`/tv/sonntag`) wurde am 2026-12-25 ein Keyart mit KI 
 | --- | --- | --- |
 | Gedeckter Tisch am Fenster am Sonntagmorgen | `public/art/keyart/start/sonntag-detail.jpg` | `7da407baf83246303a4b52e38e81153ca9b45aea41380f881457d7704831b859` |
 
+## KI-erzeugte Keyart TV-Erinnerung
+
+Für die TV-Seite Erinnerung (`/tv/erinnerung`) wurde am 2026-12-25 ein Keyart mit KI erzeugt: ein Kühlschrank in der Nachtküche mit dunkler Kreidetafel, Zetteln und runden Messingmagneten im warmen Nachtlicht, keine Gesichter. Die Datei ist ein echtes JPG mit 1392 × 752 px. Die Zeichen auf den Karten sind eigene Linien-SVGs im Code (`components/tv/TvErinnerungStart.tsx`), keine Bilddateien.
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Kühlschrank mit Kreidetafel und Zetteln bei Nachtlicht | `public/art/keyart/start/erinnerung-detail.jpg` | `f806d2029bfc4a0fb2e1862c30c46adbd048961230fcd5b2344856a24cd558b1` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

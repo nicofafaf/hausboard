@@ -1,0 +1,1820 @@
+{
+  "generatedAt": "2026-12-25T20:12:56.687Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "papier-2026-12-25",
+          "cardCount": 4,
+          "slugs": [
+            "papier-2026-12-25",
+            "bio-2026-12-26",
+            "rest-2026-12-26",
+            "schadstoff-2027-01-01"
+          ],
+          "titles": [
+            "Papier & Karton",
+            "Bioabfall",
+            "Restmüll",
+            "Schadstoffe"
+          ],
+          "staende": [
+            "Heute · Erledigt – Nico",
+            "Morgen · Offen · laut Rotation: Nico",
+            "Morgen · Offen · Selina stellt raus",
+            "In einer Woche · Offen · laut Rotation: Selina"
+          ],
+          "hrefs": [
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "papier-2026-12-25",
+          "activeCount": 1,
+          "focused": "papier-2026-12-25",
+          "title": "Erinnerung",
+          "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+          "field": "3 offen",
+          "clock": "21:12",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 444,
+          "inactiveWidth": 411,
+          "activeRect": {
+            "x": 68,
+            "y": 755,
+            "w": 444,
+            "h": 271,
+            "r": 512,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 531,
+            "y": 785,
+            "w": 411,
+            "h": 251,
+            "r": 942,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Heute · Erledigt – Nico",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:12",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Erinnerung",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute: Papier & Karton · Mor",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 offen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Papier & Karton",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Heute · Erledigt – Nico",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bioabfall",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen · Offen · laut Rotati",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Restmüll",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen · Offen · Selina stel",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Schadstoffe",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "In einer Woche · Offen · lau",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "bio-2026-12-26",
+          "cardCount": 4,
+          "slugs": [
+            "papier-2026-12-25",
+            "bio-2026-12-26",
+            "rest-2026-12-26",
+            "schadstoff-2027-01-01"
+          ],
+          "titles": [
+            "Papier & Karton",
+            "Bioabfall",
+            "Restmüll",
+            "Schadstoffe"
+          ],
+          "staende": [
+            "Heute · Erledigt – Nico",
+            "Morgen · Offen · laut Rotation: Nico",
+            "Morgen · Offen · Selina stellt raus",
+            "In einer Woche · Offen · laut Rotation: Selina"
+          ],
+          "hrefs": [
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "bio-2026-12-26",
+          "activeCount": 1,
+          "focused": "bio-2026-12-26",
+          "title": "Erinnerung",
+          "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+          "field": "3 offen",
+          "clock": "21:12",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 444,
+          "inactiveWidth": 411,
+          "activeRect": {
+            "x": 515,
+            "y": 755,
+            "w": 444,
+            "h": 271,
+            "r": 958,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 785,
+            "w": 411,
+            "h": 251,
+            "r": 495,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Heute · Erledigt – Nico",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:12",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Erinnerung",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute: Papier & Karton · Mor",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 offen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Papier & Karton",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Heute · Erledigt – Nico",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bioabfall",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Morgen · Offen · laut Rotati",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Restmüll",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen · Offen · Selina stel",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Schadstoffe",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "In einer Woche · Offen · lau",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "rest-2026-12-26",
+          "cardCount": 4,
+          "slugs": [
+            "papier-2026-12-25",
+            "bio-2026-12-26",
+            "rest-2026-12-26",
+            "schadstoff-2027-01-01"
+          ],
+          "titles": [
+            "Papier & Karton",
+            "Bioabfall",
+            "Restmüll",
+            "Schadstoffe"
+          ],
+          "staende": [
+            "Heute · Erledigt – Nico",
+            "Morgen · Offen · laut Rotation: Nico",
+            "Morgen · Offen · Selina stellt raus",
+            "In einer Woche · Offen · laut Rotation: Selina"
+          ],
+          "hrefs": [
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "rest-2026-12-26",
+          "activeCount": 1,
+          "focused": "rest-2026-12-26",
+          "title": "Erinnerung",
+          "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+          "field": "3 offen",
+          "clock": "21:12",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 444,
+          "inactiveWidth": 411,
+          "activeRect": {
+            "x": 962,
+            "y": 755,
+            "w": 444,
+            "h": 271,
+            "r": 1405,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 785,
+            "w": 411,
+            "h": 251,
+            "r": 495,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Heute · Erledigt – Nico",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:12",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Erinnerung",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute: Papier & Karton · Mor",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 offen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Papier & Karton",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Heute · Erledigt – Nico",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bioabfall",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen · Offen · laut Rotati",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Restmüll",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Morgen · Offen · Selina stel",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Schadstoffe",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "In einer Woche · Offen · lau",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "schadstoff-2027-01-01",
+          "cardCount": 4,
+          "slugs": [
+            "papier-2026-12-25",
+            "bio-2026-12-26",
+            "rest-2026-12-26",
+            "schadstoff-2027-01-01"
+          ],
+          "titles": [
+            "Papier & Karton",
+            "Bioabfall",
+            "Restmüll",
+            "Schadstoffe"
+          ],
+          "staende": [
+            "Heute · Erledigt – Nico",
+            "Morgen · Offen · laut Rotation: Nico",
+            "Morgen · Offen · Selina stellt raus",
+            "In einer Woche · Offen · laut Rotation: Selina"
+          ],
+          "hrefs": [
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "schadstoff-2027-01-01",
+          "activeCount": 1,
+          "focused": "schadstoff-2027-01-01",
+          "title": "Erinnerung",
+          "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+          "field": "3 offen",
+          "clock": "21:12",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 444,
+          "inactiveWidth": 411,
+          "activeRect": {
+            "x": 1408,
+            "y": 755,
+            "w": 444,
+            "h": 271,
+            "r": 1852,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 785,
+            "w": 411,
+            "h": 251,
+            "r": 495,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Heute · Erledigt – Nico",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:12",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Erinnerung",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute: Papier & Karton · Mor",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 offen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Papier & Karton",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Heute · Erledigt – Nico",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bioabfall",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen · Offen · laut Rotati",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Restmüll",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen · Offen · Selina stel",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Schadstoffe",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "In einer Woche · Offen · lau",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "vierKarten": true,
+        "reihenfolge": true,
+        "ziele": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "titelErinnerung": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Papier & Karton · Heute · Erledigt – Nico · /tv/erinnerung/abend",
+          "Bioabfall · Morgen · Offen · laut Rotation: Nico · /tv/erinnerung/abend",
+          "Restmüll · Morgen · Offen · Selina stellt raus · /tv/erinnerung/abend",
+          "Schadstoffe · In einer Woche · Offen · laut Rotation: Selina · /tv/erinnerung/abend"
+        ],
+        "aktiveKarte": {
+          "x": 68,
+          "y": 755,
+          "w": 444,
+          "h": 271,
+          "r": 512,
+          "b": 1027
+        },
+        "inaktiveKarte": {
+          "x": 531,
+          "y": 785,
+          "w": 411,
+          "h": 251,
+          "r": 942,
+          "b": 1037
+        },
+        "aktiveBreite": 444,
+        "inaktiveBreite": 411,
+        "skala": 1.08,
+        "minSchrift": 28,
+        "minSchriftText": "Heute · Erledigt – Nico",
+        "minZiel": {
+          "w": 368,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "src": "/art/keyart/start/erinnerung-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "21:12",
+          "titel": "Erinnerung",
+          "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+          "feld": "3 offen"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "papier-2026-12-25",
+            "aktiv": "papier-2026-12-25",
+            "titel": "Erinnerung",
+            "feld": "3 offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "bio-2026-12-26",
+            "aktiv": "bio-2026-12-26",
+            "titel": "Erinnerung",
+            "feld": "3 offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "rest-2026-12-26",
+            "aktiv": "rest-2026-12-26",
+            "titel": "Erinnerung",
+            "feld": "3 offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "schadstoff-2027-01-01",
+            "aktiv": "schadstoff-2027-01-01",
+            "titel": "Erinnerung",
+            "feld": "3 offen",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "papier-2026-12-25",
+        "wrapLinks": "schadstoff-2027-01-01",
+        "hoch": "rest-2026-12-26",
+        "runter": "schadstoff-2027-01-01",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/erinnerung/abend",
+        "ist": "papier-2026-12-25:/tv/erinnerung/abend",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "nachBrowserZurueck": {
+        "erwartet": "/tv",
+        "ist": "/tv",
+        "ok": true
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "papier-2026-12-25",
+          "cardCount": 4,
+          "slugs": [
+            "papier-2026-12-25",
+            "bio-2026-12-26",
+            "rest-2026-12-26",
+            "schadstoff-2027-01-01"
+          ],
+          "titles": [
+            "Papier & Karton",
+            "Bioabfall",
+            "Restmüll",
+            "Schadstoffe"
+          ],
+          "staende": [
+            "Heute · Erledigt – Nico",
+            "Morgen · Offen · laut Rotation: Nico",
+            "Morgen · Offen · Selina stellt raus",
+            "In einer Woche · Offen · laut Rotation: Selina"
+          ],
+          "hrefs": [
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "papier-2026-12-25",
+          "activeCount": 1,
+          "focused": "papier-2026-12-25",
+          "title": "Erinnerung",
+          "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+          "field": "3 offen",
+          "clock": "21:13",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 294,
+          "inactiveWidth": 273,
+          "activeRect": {
+            "x": 45,
+            "y": 415,
+            "w": 294,
+            "h": 267,
+            "r": 340,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 355,
+            "y": 444,
+            "w": 273,
+            "h": 247,
+            "r": 627,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:13",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Erinnerung",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute: Papier & Karton · Mor",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Papier & Karton",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Heute · Erledigt – Nico",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Bioabfall",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen · Offen · laut Rotati",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Restmüll",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen · Offen · Selina stel",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Schadstoffe",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "In einer Woche · Offen · lau",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 273,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "bio-2026-12-26",
+          "cardCount": 4,
+          "slugs": [
+            "papier-2026-12-25",
+            "bio-2026-12-26",
+            "rest-2026-12-26",
+            "schadstoff-2027-01-01"
+          ],
+          "titles": [
+            "Papier & Karton",
+            "Bioabfall",
+            "Restmüll",
+            "Schadstoffe"
+          ],
+          "staende": [
+            "Heute · Erledigt – Nico",
+            "Morgen · Offen · laut Rotation: Nico",
+            "Morgen · Offen · Selina stellt raus",
+            "In einer Woche · Offen · laut Rotation: Selina"
+          ],
+          "hrefs": [
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "bio-2026-12-26",
+          "activeCount": 1,
+          "focused": "bio-2026-12-26",
+          "title": "Erinnerung",
+          "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+          "field": "3 offen",
+          "clock": "21:13",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 294,
+          "inactiveWidth": 273,
+          "activeRect": {
+            "x": 344,
+            "y": 415,
+            "w": 294,
+            "h": 267,
+            "r": 638,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 444,
+            "w": 273,
+            "h": 247,
+            "r": 329,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:13",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Erinnerung",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute: Papier & Karton · Mor",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Papier & Karton",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Heute · Erledigt – Nico",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bioabfall",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Morgen · Offen · laut Rotati",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Restmüll",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen · Offen · Selina stel",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Schadstoffe",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "In einer Woche · Offen · lau",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 273,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "rest-2026-12-26",
+          "cardCount": 4,
+          "slugs": [
+            "papier-2026-12-25",
+            "bio-2026-12-26",
+            "rest-2026-12-26",
+            "schadstoff-2027-01-01"
+          ],
+          "titles": [
+            "Papier & Karton",
+            "Bioabfall",
+            "Restmüll",
+            "Schadstoffe"
+          ],
+          "staende": [
+            "Heute · Erledigt – Nico",
+            "Morgen · Offen · laut Rotation: Nico",
+            "Morgen · Offen · Selina stellt raus",
+            "In einer Woche · Offen · laut Rotation: Selina"
+          ],
+          "hrefs": [
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "rest-2026-12-26",
+          "activeCount": 1,
+          "focused": "rest-2026-12-26",
+          "title": "Erinnerung",
+          "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+          "field": "3 offen",
+          "clock": "21:13",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 294,
+          "inactiveWidth": 273,
+          "activeRect": {
+            "x": 642,
+            "y": 415,
+            "w": 294,
+            "h": 267,
+            "r": 936,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 444,
+            "w": 273,
+            "h": 247,
+            "r": 329,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:13",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Erinnerung",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute: Papier & Karton · Mor",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Papier & Karton",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Heute · Erledigt – Nico",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bioabfall",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen · Offen · laut Rotati",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Restmüll",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Morgen · Offen · Selina stel",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Schadstoffe",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "In einer Woche · Offen · lau",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 273,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "schadstoff-2027-01-01",
+          "cardCount": 4,
+          "slugs": [
+            "papier-2026-12-25",
+            "bio-2026-12-26",
+            "rest-2026-12-26",
+            "schadstoff-2027-01-01"
+          ],
+          "titles": [
+            "Papier & Karton",
+            "Bioabfall",
+            "Restmüll",
+            "Schadstoffe"
+          ],
+          "staende": [
+            "Heute · Erledigt – Nico",
+            "Morgen · Offen · laut Rotation: Nico",
+            "Morgen · Offen · Selina stellt raus",
+            "In einer Woche · Offen · laut Rotation: Selina"
+          ],
+          "hrefs": [
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend",
+            "/tv/erinnerung/abend"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "schadstoff-2027-01-01",
+          "activeCount": 1,
+          "focused": "schadstoff-2027-01-01",
+          "title": "Erinnerung",
+          "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+          "field": "3 offen",
+          "clock": "21:13",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/erinnerung-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 294,
+          "inactiveWidth": 273,
+          "activeRect": {
+            "x": 940,
+            "y": 415,
+            "w": 294,
+            "h": 267,
+            "r": 1235,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 444,
+            "w": 273,
+            "h": 247,
+            "r": 329,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:13",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Erinnerung",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Heute: Papier & Karton · Mor",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Papier & Karton",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Heute · Erledigt – Nico",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bioabfall",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen · Offen · laut Rotati",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Restmüll",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Morgen · Offen · Selina stel",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Schadstoffe",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "In einer Woche · Offen · lau",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 273,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "vierKarten": true,
+        "reihenfolge": true,
+        "ziele": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "titelErinnerung": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Papier & Karton · Heute · Erledigt – Nico · /tv/erinnerung/abend",
+          "Bioabfall · Morgen · Offen · laut Rotation: Nico · /tv/erinnerung/abend",
+          "Restmüll · Morgen · Offen · Selina stellt raus · /tv/erinnerung/abend",
+          "Schadstoffe · In einer Woche · Offen · laut Rotation: Selina · /tv/erinnerung/abend"
+        ],
+        "aktiveKarte": {
+          "x": 45,
+          "y": 415,
+          "w": 294,
+          "h": 267,
+          "r": 340,
+          "b": 681
+        },
+        "inaktiveKarte": {
+          "x": 355,
+          "y": 444,
+          "w": 273,
+          "h": 247,
+          "r": 627,
+          "b": 691
+        },
+        "aktiveBreite": 294,
+        "inaktiveBreite": 273,
+        "skala": 1.077,
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "minZiel": {
+          "w": 273,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "src": "/art/keyart/start/erinnerung-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "21:13",
+          "titel": "Erinnerung",
+          "status": "Heute: Papier & Karton · Morgen: Bioabfall + Restmüll · In einer Woche: Schadstoffe.",
+          "feld": "3 offen"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "papier-2026-12-25",
+            "aktiv": "papier-2026-12-25",
+            "titel": "Erinnerung",
+            "feld": "3 offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "bio-2026-12-26",
+            "aktiv": "bio-2026-12-26",
+            "titel": "Erinnerung",
+            "feld": "3 offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "rest-2026-12-26",
+            "aktiv": "rest-2026-12-26",
+            "titel": "Erinnerung",
+            "feld": "3 offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "schadstoff-2027-01-01",
+            "aktiv": "schadstoff-2027-01-01",
+            "titel": "Erinnerung",
+            "feld": "3 offen",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "papier-2026-12-25",
+        "wrapLinks": "schadstoff-2027-01-01",
+        "hoch": "rest-2026-12-26",
+        "runter": "schadstoff-2027-01-01",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/erinnerung/abend",
+        "ist": "papier-2026-12-25:/tv/erinnerung/abend",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "nachBrowserZurueck": {
+        "erwartet": "/tv",
+        "ist": "/tv",
+        "ok": true
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}

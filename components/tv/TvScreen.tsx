@@ -231,7 +231,7 @@ export default function TvScreen({
   // Erinnerung nur im Ruhezustand und nur, wenn keine Spielrunde läuft
   // (serverseitig geprüft); die eigene Route übernimmt den Bildschirm.
   useEffect(() => {
-    if (ambient && reminderKind) router.push("/tv/erinnerung");
+    if (ambient && reminderKind) router.push("/tv/erinnerung/abend");
   }, [ambient, reminderKind, router]);
 
   // Uhr: aktualisiert sich leise, ohne Sekunden und ohne Blinken.

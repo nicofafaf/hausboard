@@ -1,80 +1,137 @@
-import { redirect } from "next/navigation";
-import TvReminder from "@/components/tv/TvReminder";
+import type { Metadata } from "next";
+import { forbidden, redirect } from "next/navigation";
 import TvPagePresence from "@/components/tv/TvPagePresence";
-import { requireTvPage } from "@/lib/auth";
-import WasteReminderCard from "@/components/waste/WasteReminderCard";
-import { now } from "@/lib/clock";
-import { addDays, formatClock, formatLongDate } from "@/lib/date";
-import { buildDailyClose, buildWeekStart, reminderWindow } from "@/lib/haushalt/reminders";
+import TvErinnerungStart, { type ErinnerungArt, type ErinnerungKarte } from "@/components/tv/TvErinnerungStart";
+import { canSeeTv } from "@/lib/access";
+import { getTvPageViewer } from "@/lib/auth";
+import { addDays, diffDays, todayKey } from "@/lib/date";
+import { wastePickupsBetween } from "@/lib/haushalt/waste";
+import { wasteReminderItems, type WasteReminderItem } from "@/lib/haushalt/wasteReminder";
 import {
   listWasteConfirmations,
   listWasteExceptions,
   listWasteSchedules,
   loadSnapshot,
 } from "@/lib/repo";
-import { rotationCandidates } from "@/lib/haushalt/rotation";
-import { wastePickupsBetween } from "@/lib/haushalt/waste";
-import { wasteReminderItems } from "@/lib/haushalt/wasteReminder";
-import { wasteTvToken } from "@/lib/haushalt/wasteTvToken";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Erinnerung · TV · HausBoard" };
 
-/** Ruhige TV-Erinnerung als eigene Route – kein Overlay über dem Haus. */
-export default async function TvReminderPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ zustand?: string }>;
-}) {
-  const { zustand } = await searchParams;
-  await requireTvPage();
-  const current = now();
-  const window = reminderWindow(current);
-  if (!window) redirect(zustand ? `/tv?ambient=1&zustand=${encodeURIComponent(zustand)}` : "/tv?ambient=1");
+/** Der ruhige Satz, wenn heute und morgen nichts ansteht. */
+const LEER = "Heute und morgen steht nichts an.";
 
-  const snapshot = await loadSnapshot(window.dayKey);
+function labelsText(items: WasteReminderItem[]): string {
+  const labels: string[] = [];
+  for (const item of items) {
+    if (!labels.includes(item.pickup.label)) labels.push(item.pickup.label);
+  }
+  return labels.join(" + ");
+}
 
-  // Müll, der morgen (bzw. in einer Woche bei Schadstoffen) raus muss.
-  // Am TV gibt es keine Sitzung – die Knöpfe tragen deshalb einen Schlüssel
-  // mit, den nur diese Seite kennt.
+/**
+ * Erinnerung am TV: eigenes Keyart, Kopf wie der Start, Status zu heute und
+ * morgen, die offenen Erinnerungen als Karten. Grundlage sind die vorhandenen
+ * Müll-Erinnerungen (wasteReminderItems) für Termine heute, morgen und in
+ * einer Woche; die Daten kommen aus Müllplan und Bestätigungen. Das
+ * Abend-Ritual mit den Knöpfen bleibt unter `/tv/erinnerung/abend`.
+ */
+export default async function TvErinnerungPage() {
+  const viewer = await getTvPageViewer();
+  if (!viewer) redirect("/tv");
+  if (!canSeeTv(viewer)) forbidden();
+
+  const dayKey = todayKey();
+  const snapshot = await loadSnapshot(dayKey);
   const [schedules, exceptions, confirmations] = await Promise.all([
     listWasteSchedules(),
     listWasteExceptions(),
-    listWasteConfirmations(addDays(window.dayKey, 1), addDays(window.dayKey, 7)),
+    listWasteConfirmations(addDays(dayKey, -1), addDays(dayKey, 8)),
   ]);
   const pickups = wastePickupsBetween(
     schedules,
-    addDays(window.dayKey, 1),
-    addDays(window.dayKey, 7),
-    window.dayKey,
+    addDays(dayKey, -1),
+    addDays(dayKey, 8),
+    dayKey,
     confirmations,
     exceptions,
   );
-  const wasteItems = wasteReminderItems(pickups, window.dayKey, snapshot.people, snapshot.pauses);
-  const people = rotationCandidates(snapshot.people).map((person) => ({
-    id: person.id,
-    name: person.name,
+  // Heute fällige Termine (Erinnerungsabend war gestern) und die Erinnerungen
+  // für morgen bzw. in einer Woche (Schadstoffe), ohne Dopplung.
+  const heute = wasteReminderItems(pickups, addDays(dayKey, -1), snapshot.people, snapshot.pauses);
+  const morgen = wasteReminderItems(pickups, dayKey, snapshot.people, snapshot.pauses);
+  const gesehen = new Set<string>();
+  const items = [...heute, ...morgen]
+    .filter((item) => {
+      const schluessel = `${item.pickup.kind}|${item.pickup.date}`;
+      if (gesehen.has(schluessel)) return false;
+      gesehen.add(schluessel);
+      return true;
+    })
+    .sort(
+      (a, b) =>
+        a.pickup.date.localeCompare(b.pickup.date) ||
+        a.pickup.label.localeCompare(b.pickup.label, "de"),
+    );
+
+  function wann(item: WasteReminderItem): string {
+    const days = diffDays(dayKey, item.pickup.date);
+    if (days <= 0) return "Heute";
+    if (days === 1) return "Morgen";
+    if (item.hazardous && days === 7) return "In einer Woche";
+    return `In ${days} Tagen`;
+  }
+
+  function zustand(item: WasteReminderItem): string {
+    const zeit = wann(item);
+    if (item.done) {
+      const wer = item.pickup.confirmation?.putOutByName;
+      return wer ? `${zeit} · Erledigt – ${wer}` : `${zeit} · Erledigt`;
+    }
+    const tun = item.hazardous ? "bringt hin" : "stellt raus";
+    const zusage = item.claimedByName
+      ? `${item.claimedByName} ${tun}`
+      : item.suggestedName
+        ? `laut Rotation: ${item.suggestedName}`
+        : null;
+    return zusage ? `${zeit} · Offen · ${zusage}` : `${zeit} · Offen`;
+  }
+
+  const karten: ErinnerungKarte[] = items.map((item) => ({
+    slug: `${item.pickup.kind}-${item.pickup.date}`,
+    titel: item.pickup.label,
+    zustand: zustand(item),
+    href: "/tv/erinnerung/abend",
+    symbol: item.pickup.kind as ErinnerungArt,
   }));
-  const tokens = Object.fromEntries(
-    wasteItems.map((item) => [
-      `${item.pickup.kind}|${item.pickup.date}`,
-      wasteTvToken(item.pickup.kind, item.pickup.date),
-    ]),
-  );
+
+  // Der Satz nennt, was heute oder morgen ansteht – und was später folgt.
+  const heuteItems = items.filter((item) => diffDays(dayKey, item.pickup.date) <= 0);
+  const morgenItems = items.filter((item) => diffDays(dayKey, item.pickup.date) === 1);
+  const spaeterItems = items.filter((item) => diffDays(dayKey, item.pickup.date) > 1);
+  const teile: string[] = [];
+  if (heuteItems.length > 0) teile.push(`Heute: ${labelsText(heuteItems)}`);
+  if (morgenItems.length > 0) teile.push(`Morgen: ${labelsText(morgenItems)}`);
+  if (spaeterItems.length > 0) {
+    const tag = spaeterItems.some((item) => wann(item) === "In einer Woche")
+      ? "In einer Woche"
+      : `In ${diffDays(dayKey, spaeterItems[0].pickup.date)} Tagen`;
+    teile.push(`${tag}: ${labelsText(spaeterItems)}`);
+  }
+  const status = teile.length > 0 ? `${teile.join(" · ")}.` : LEER;
+
+  // Das ruhige Feld zeigt die wichtigste Zahl: die offenen Erinnerungen.
+  const offen = items.filter((item) => !item.done).length;
+  const feld = items.length === 0 ? "Nichts offen" : `${offen} offen`;
 
   return (
     <>
-      <TvPagePresence stage="heute" title="Erinnerung" hint="Ruhiger Blick auf den Tag" />
-      <TvReminder
-      kind={window.kind}
-      time={formatClock(current)}
-      dateLabel={formatLongDate(window.dayKey)}
-      weekly={window.kind === "wochenstart" ? buildWeekStart(snapshot, window.dayKey) : null}
-      daily={window.kind === "tagesabschluss" ? buildDailyClose(snapshot, null) : null}
-      waste={
-        wasteItems.length > 0 ? (
-          <WasteReminderCard items={wasteItems} people={people} mode="tv" tokens={tokens} />
-        ) : null
-      }
+      <TvPagePresence stage="heute" title="Erinnerung" hint={status} />
+      <TvErinnerungStart
+        titel="Erinnerung"
+        status={status}
+        feld={feld}
+        karten={karten}
+        leer={LEER}
       />
     </>
   );

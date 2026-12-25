@@ -43,12 +43,15 @@ function refresh() {
   revalidatePath("/bereich/muell");
   revalidatePath("/tv");
   revalidatePath("/tv/erinnerung");
+  revalidatePath("/tv/erinnerung/abend");
 }
 
 /** Nur die eigenen Seiten als Rücksprungziel – nichts von außen Steuerbares. */
 function returnTo(formData: FormData): string {
   const raw = formData.get("returnTo");
-  return raw === "/tv/erinnerung" ? "/tv/erinnerung" : "/muell";
+  return raw === "/tv/erinnerung" || raw === "/tv/erinnerung/abend"
+    ? "/tv/erinnerung/abend"
+    : "/muell";
 }
 
 /**

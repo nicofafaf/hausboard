@@ -31,7 +31,7 @@ export default function WasteReminderCard({
   viewerName = null,
 }: Props) {
   if (items.length === 0) return null;
-  const back = mode === "tv" ? "/tv/erinnerung" : "/muell";
+  const back = mode === "tv" ? "/tv/erinnerung/abend" : "/muell";
 
   return (
     <Karte as="section" className={`waste-remind waste-remind--${mode}`} aria-label="Müll-Erinnerung">
