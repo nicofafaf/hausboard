@@ -22,7 +22,7 @@ const REIHEN: BuehneReihe[] = [
         hinweis: "Start am TV",
         href: "/tv",
         art: "/art/karten/heute-v1.svg",
-        bg: "/art/keyart/heute-v1.svg",
+        bg: "/art/keyart/heute-v1.png",
       },
       {
         slug: "essen",

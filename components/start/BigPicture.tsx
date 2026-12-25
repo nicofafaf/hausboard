@@ -25,7 +25,7 @@ const REIHEN: BuehneReihe[] = [
         hinweis: "Was ansteht",
         href: "/tag",
         art: "/art/karten/heute-v1.svg",
-        bg: "/art/keyart/heute-v1.svg",
+        bg: "/art/keyart/heute-v1.png",
       },
       {
         slug: "woche",

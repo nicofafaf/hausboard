@@ -19,7 +19,7 @@ const KARTEN: BuehneKarte[] = [
     hinweis: "Übersicht",
     href: "/tv/buehne",
     art: "/art/karten/heute-v1.svg",
-    bg: "/art/keyart/heute-v1.svg",
+    bg: "/art/keyart/heute-v1.png",
   },
   {
     slug: "essen",
