@@ -144,6 +144,14 @@ Für die TV-Seite Bühne (`/tv/buehne`) wurde am 2026-12-25 ein Keyart mit KI er
 | --- | --- | --- |
 | Leere Bühne mit Spot bei Nacht | `public/art/keyart/start/buehne-detail.jpg` | `3d96b98472b3b343e313704ae0da0832c1381c6ecef6eecfc23049c5c137fa95` |
 
+## KI-erzeugte Keyart TV-Wochenzug
+
+Für die TV-Seite Wochenzug (`/tv/zug`) wurde am 2026-12-25 ein Keyart mit KI erzeugt: ein kleiner Zug auf einem Feldweg vor dem dunklen Haus bei Nacht, warme Fenster, zwei Messinglaternen am Weg, dunkle Tannen, klarer Nachthimmel, keine Gesichter. Die Datei ist ein echtes JPG mit 1392 × 752 px. Die Zeichen auf den Karten sind eigene Linien-SVGs im Code (`components/tv/TvZugStart.tsx`), keine Bilddateien.
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Zug auf dem Feldweg vor dem Haus bei Nacht | `public/art/keyart/start/zug-detail.jpg` | `2948aed691f47239884965efd8760911b923891b75e701ca7f6103053f18a8af` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

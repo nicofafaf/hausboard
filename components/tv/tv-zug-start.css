@@ -1,0 +1,316 @@
+/*
+ * TV-Seite Wochenzug (/tv/zug): Keyart als Vollbild, gleicher Kopf und
+ * Titelblock wie der Start, unten die Personen des Wochenzugs als Karten mit
+ * eigenem Zeichen, Name und Zustand.
+ * Ruhig, kein Scrollen. Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad
+ * (Tönungen nur als Alpha). Text ab 28 px, Ziele ab 56 px, Kontrast ab 4,5:1,
+ * kein Leuchtschein.
+ */
+
+.tvzu {
+  --tvzu-bg: #0b0d10;
+  --tvzu-brass: #c9a227;
+  --tvzu-light: #f2efe9;
+  --tvzu-muted: #9aa3ad;
+  --tvzu-pad: clamp(40px, 4.4vw, 88px);
+  --tvzu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tvzu-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
+    "Liberation Serif", "DejaVu Serif", "Times New Roman", serif;
+
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0 var(--tvzu-pad) clamp(24px, 4vh, 52px);
+  overflow: hidden;
+  background: var(--tvzu-bg);
+  color: var(--tvzu-light);
+  font-family: "Inter Tight", var(--font-head, "Inter Tight"), "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 28px;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tvzu *,
+.tvzu *::before,
+.tvzu *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Hintergrund: Zug auf dem Feldweg vor dem Haus bei Nacht ------- */
+
+.tvzu__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--tvzu-bg);
+}
+
+.tvzu__bgimg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Links und unten dunkel, leichte Vignette, warmer Messington rechts. */
+.tvzu__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(11, 13, 16, 0.91) 0%, rgba(11, 13, 16, 0.84) 28%, rgba(11, 13, 16, 0.5) 54%, rgba(11, 13, 16, 0.08) 82%),
+    linear-gradient(0deg, rgba(11, 13, 16, 0.96) 0%, rgba(11, 13, 16, 0.78) 24%, rgba(11, 13, 16, 0.24) 48%, rgba(11, 13, 16, 0) 68%),
+    radial-gradient(120% 120% at 50% 42%, rgba(11, 13, 16, 0) 42%, rgba(11, 13, 16, 0.66) 100%),
+    radial-gradient(60% 80% at 86% 34%, rgba(201, 162, 39, 0.22) 0%, rgba(201, 162, 39, 0) 68%);
+}
+
+/* ---------- Kopf: Wortzeichen links, Uhr rechts --------------------------- */
+
+.tvzu__head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: clamp(76px, 9vh, 108px);
+}
+
+.tvzu__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 56px;
+  color: var(--tvzu-light);
+  text-decoration: none;
+  outline: none;
+}
+
+.tvzu__brand:focus,
+.tvzu__brand:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.tvzu__mark {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: var(--tvzu-brass);
+  transform: rotate(45deg);
+}
+
+.tvzu__word {
+  font-family: var(--tvzu-serif);
+  font-size: clamp(28px, 2vw, 36px);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tvzu__clock {
+  color: var(--tvzu-light);
+  font-family: var(--tvzu-serif);
+  font-size: clamp(32px, 2.4vw, 44px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* ---------- Titelblock links oben ----------------------------------------- */
+
+.tvzu__hero {
+  position: relative;
+  z-index: 2;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: min(52rem, 66vw);
+  padding-top: clamp(8px, 2.4vh, 32px);
+  color: var(--tvzu-light);
+}
+
+.tvzu__title {
+  margin: 0;
+  color: var(--tvzu-light);
+  font-family: var(--tvzu-serif);
+  font-size: clamp(72px, 7.4vw, 140px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tvzu__rule {
+  display: block;
+  width: clamp(64px, 5.6vw, 96px);
+  height: 3px;
+  margin: clamp(14px, 2.2vh, 26px) 0 clamp(14px, 2.2vh, 24px);
+  border-radius: 2px;
+  background: var(--tvzu-brass);
+}
+
+.tvzu__status {
+  margin: 0;
+  color: var(--tvzu-light);
+  font-size: clamp(28px, 1.9vw, 36px);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.tvzu__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58px;
+  margin: clamp(16px, 2.4vh, 28px) 0 0;
+  padding: 0 clamp(24px, 2vw, 36px);
+  border: 1px solid rgba(201, 162, 39, 0.72);
+  border-radius: 999px;
+  background: rgba(201, 162, 39, 0.05);
+  color: var(--tvzu-light);
+  font-size: clamp(28px, 1.7vw, 32px);
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ---------- Unten: die Personen als Karten -------------------------------- */
+
+.tvzu__stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
+  padding-top: clamp(16px, 3vh, 36px);
+}
+
+/* Eine Reihe, egal wie viele Personen der Zug hat. */
+.tvzu__row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(18px, 2.2vw, 44px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvzu__item {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.tvzu__card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: clamp(18px, 1.5vw, 28px);
+  border: 2px solid rgba(154, 163, 173, 0.22);
+  border-radius: 16px;
+  background: rgba(11, 13, 16, 0.84);
+  color: var(--tvzu-muted);
+  text-decoration: none;
+  outline: none;
+  transform-origin: center bottom;
+  transition: border-color 220ms var(--tvzu-ease), transform 260ms var(--tvzu-ease);
+}
+
+/* Kein globaler Leuchtschein: Fokus zeigt sich über Größe, Messingkante,
+   Messingzeichen und Messingnamen. */
+.tvzu a.tvzu__card:focus,
+.tvzu a.tvzu__card:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tvzu__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tvzu__symbol {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  color: var(--tvzu-muted);
+  transition: color 220ms var(--tvzu-ease);
+}
+
+.tvzu__label {
+  display: block;
+  padding-top: clamp(10px, 1.4vh, 16px);
+  color: var(--tvzu-muted);
+  font-family: var(--tvzu-serif);
+  font-size: clamp(28px, 2vw, 38px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: color 220ms var(--tvzu-ease);
+}
+
+.tvzu__stand {
+  display: block;
+  margin-top: auto;
+  padding-top: clamp(10px, 1.4vh, 16px);
+  color: var(--tvzu-muted);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+  transition: color 220ms var(--tvzu-ease);
+}
+
+.tvzu__card.is-active {
+  border-color: var(--tvzu-brass);
+  transform: translateY(-10px) scale(1.08);
+}
+
+.tvzu__card.is-active .tvzu__symbol {
+  color: var(--tvzu-brass);
+}
+
+.tvzu__card.is-active .tvzu__label {
+  color: var(--tvzu-brass);
+}
+
+.tvzu__card.is-active .tvzu__stand {
+  color: var(--tvzu-light);
+}
+
+/* ---------- Reduzierte Bewegung ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tvzu__card,
+  .tvzu__symbol,
+  .tvzu__label,
+  .tvzu__stand {
+    transition: none;
+  }
+}

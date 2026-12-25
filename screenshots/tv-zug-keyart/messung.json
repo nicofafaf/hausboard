@@ -1,0 +1,1328 @@
+{
+  "generatedAt": "2026-12-25T19:29:47.919Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "nico",
+          "cardCount": 3,
+          "slugs": [
+            "nico",
+            "selina",
+            "lukas"
+          ],
+          "titles": [
+            "Nico",
+            "Selina",
+            "Lukas"
+          ],
+          "staende": [
+            "Noch nicht gezogen · Spülmaschine",
+            "Noch nicht gezogen · Waschmaschine",
+            "Noch nicht gezogen · Frei"
+          ],
+          "hrefs": [
+            "/tv/zug/ziehen",
+            "/tv/zug/ziehen",
+            "/tv/zug/ziehen"
+          ],
+          "symbols": [
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "nico",
+          "activeCount": 1,
+          "focused": "nico",
+          "title": "Wochenzug",
+          "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+          "field": "3 Personen",
+          "clock": "20:29",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/zug-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 600,
+          "inactiveWidth": 556,
+          "activeRect": {
+            "x": 62,
+            "y": 793,
+            "w": 600,
+            "h": 234,
+            "r": 662,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 682,
+            "y": 820,
+            "w": 556,
+            "h": 217,
+            "r": 1238,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Noch nicht gezogen · Spülmasch",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:29",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Wochenzug",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "KW 52 · Noch kein Zug · Spül",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 Personen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nico",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch nicht gezogen · Spülmas",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Selina",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch nicht gezogen · Waschma",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Lukas",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch nicht gezogen · Frei",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "selina",
+          "cardCount": 3,
+          "slugs": [
+            "nico",
+            "selina",
+            "lukas"
+          ],
+          "titles": [
+            "Nico",
+            "Selina",
+            "Lukas"
+          ],
+          "staende": [
+            "Noch nicht gezogen · Spülmaschine",
+            "Noch nicht gezogen · Waschmaschine",
+            "Noch nicht gezogen · Frei"
+          ],
+          "hrefs": [
+            "/tv/zug/ziehen",
+            "/tv/zug/ziehen",
+            "/tv/zug/ziehen"
+          ],
+          "symbols": [
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "selina",
+          "activeCount": 1,
+          "focused": "selina",
+          "title": "Wochenzug",
+          "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+          "field": "3 Personen",
+          "clock": "20:29",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/zug-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 600,
+          "inactiveWidth": 556,
+          "activeRect": {
+            "x": 660,
+            "y": 793,
+            "w": 600,
+            "h": 234,
+            "r": 1260,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 820,
+            "w": 556,
+            "h": 217,
+            "r": 640,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Noch nicht gezogen · Spülmasch",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:29",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Wochenzug",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "KW 52 · Noch kein Zug · Spül",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 Personen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nico",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch nicht gezogen · Spülmas",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Selina",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch nicht gezogen · Waschma",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Lukas",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch nicht gezogen · Frei",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "lukas",
+          "cardCount": 3,
+          "slugs": [
+            "nico",
+            "selina",
+            "lukas"
+          ],
+          "titles": [
+            "Nico",
+            "Selina",
+            "Lukas"
+          ],
+          "staende": [
+            "Noch nicht gezogen · Spülmaschine",
+            "Noch nicht gezogen · Waschmaschine",
+            "Noch nicht gezogen · Frei"
+          ],
+          "hrefs": [
+            "/tv/zug/ziehen",
+            "/tv/zug/ziehen",
+            "/tv/zug/ziehen"
+          ],
+          "symbols": [
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "lukas",
+          "activeCount": 1,
+          "focused": "lukas",
+          "title": "Wochenzug",
+          "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+          "field": "3 Personen",
+          "clock": "20:29",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/zug-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 600,
+          "inactiveWidth": 556,
+          "activeRect": {
+            "x": 1258,
+            "y": 793,
+            "w": 600,
+            "h": 234,
+            "r": 1858,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 820,
+            "w": 556,
+            "h": 217,
+            "r": 640,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Noch nicht gezogen · Spülmasch",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:29",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Wochenzug",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "KW 52 · Noch kein Zug · Spül",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 Personen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nico",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch nicht gezogen · Spülmas",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Selina",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch nicht gezogen · Waschma",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Lukas",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch nicht gezogen · Frei",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "dreiKarten": true,
+        "reihenfolge": true,
+        "zielZiehung": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "diensteVollstaendig": true,
+        "titelWochenzug": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Nico · Noch nicht gezogen · Spülmaschine · /tv/zug/ziehen",
+          "Selina · Noch nicht gezogen · Waschmaschine · /tv/zug/ziehen",
+          "Lukas · Noch nicht gezogen · Frei · /tv/zug/ziehen"
+        ],
+        "aktiveKarte": {
+          "x": 62,
+          "y": 793,
+          "w": 600,
+          "h": 234,
+          "r": 662,
+          "b": 1027
+        },
+        "inaktiveKarte": {
+          "x": 682,
+          "y": 820,
+          "w": 556,
+          "h": 217,
+          "r": 1238,
+          "b": 1037
+        },
+        "aktiveBreite": 600,
+        "inaktiveBreite": 556,
+        "skala": 1.079,
+        "minSchrift": 28,
+        "minSchriftText": "Noch nicht gezogen · Spülmasch",
+        "minZiel": {
+          "w": 368,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "src": "/art/keyart/start/zug-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "20:29",
+          "titel": "Wochenzug",
+          "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+          "feld": "3 Personen"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "nico",
+            "aktiv": "nico",
+            "titel": "Wochenzug",
+            "feld": "3 Personen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "selina",
+            "aktiv": "selina",
+            "titel": "Wochenzug",
+            "feld": "3 Personen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "lukas",
+            "aktiv": "lukas",
+            "titel": "Wochenzug",
+            "feld": "3 Personen",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "nico",
+        "wrapLinks": "lukas",
+        "hoch": "selina",
+        "runter": "lukas",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/zug/ziehen",
+        "ist": "nico:/tv/zug/ziehen",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "vorherigerOrt": {
+        "erwartet": "/tv/buehne",
+        "ist": "/tv/buehne",
+        "ok": true
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "nico",
+          "cardCount": 3,
+          "slugs": [
+            "nico",
+            "selina",
+            "lukas"
+          ],
+          "titles": [
+            "Nico",
+            "Selina",
+            "Lukas"
+          ],
+          "staende": [
+            "Noch nicht gezogen · Spülmaschine",
+            "Noch nicht gezogen · Waschmaschine",
+            "Noch nicht gezogen · Frei"
+          ],
+          "hrefs": [
+            "/tv/zug/ziehen",
+            "/tv/zug/ziehen",
+            "/tv/zug/ziehen"
+          ],
+          "symbols": [
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "nico",
+          "activeCount": 1,
+          "focused": "nico",
+          "title": "Wochenzug",
+          "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+          "field": "3 Personen",
+          "clock": "20:29",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/zug-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 400,
+          "inactiveWidth": 370,
+          "activeRect": {
+            "x": 41,
+            "y": 452,
+            "w": 400,
+            "h": 229,
+            "r": 441,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 455,
+            "y": 479,
+            "w": 370,
+            "h": 212,
+            "r": 825,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:29",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Wochenzug",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "KW 52 · Noch kein Zug · Spül",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 Personen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nico",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch nicht gezogen · Spülmas",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Selina",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch nicht gezogen · Waschma",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Lukas",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch nicht gezogen · Frei",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 294,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "selina",
+          "cardCount": 3,
+          "slugs": [
+            "nico",
+            "selina",
+            "lukas"
+          ],
+          "titles": [
+            "Nico",
+            "Selina",
+            "Lukas"
+          ],
+          "staende": [
+            "Noch nicht gezogen · Spülmaschine",
+            "Noch nicht gezogen · Waschmaschine",
+            "Noch nicht gezogen · Frei"
+          ],
+          "hrefs": [
+            "/tv/zug/ziehen",
+            "/tv/zug/ziehen",
+            "/tv/zug/ziehen"
+          ],
+          "symbols": [
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "selina",
+          "activeCount": 1,
+          "focused": "selina",
+          "title": "Wochenzug",
+          "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+          "field": "3 Personen",
+          "clock": "20:29",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/zug-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 400,
+          "inactiveWidth": 370,
+          "activeRect": {
+            "x": 440,
+            "y": 452,
+            "w": 400,
+            "h": 229,
+            "r": 840,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 479,
+            "w": 370,
+            "h": 212,
+            "r": 427,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:29",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Wochenzug",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "KW 52 · Noch kein Zug · Spül",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 Personen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nico",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch nicht gezogen · Spülmas",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Selina",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch nicht gezogen · Waschma",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Lukas",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch nicht gezogen · Frei",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 294,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "lukas",
+          "cardCount": 3,
+          "slugs": [
+            "nico",
+            "selina",
+            "lukas"
+          ],
+          "titles": [
+            "Nico",
+            "Selina",
+            "Lukas"
+          ],
+          "staende": [
+            "Noch nicht gezogen · Spülmaschine",
+            "Noch nicht gezogen · Waschmaschine",
+            "Noch nicht gezogen · Frei"
+          ],
+          "hrefs": [
+            "/tv/zug/ziehen",
+            "/tv/zug/ziehen",
+            "/tv/zug/ziehen"
+          ],
+          "symbols": [
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "lukas",
+          "activeCount": 1,
+          "focused": "lukas",
+          "title": "Wochenzug",
+          "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+          "field": "3 Personen",
+          "clock": "20:29",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/zug-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 400,
+          "inactiveWidth": 370,
+          "activeRect": {
+            "x": 839,
+            "y": 452,
+            "w": 400,
+            "h": 229,
+            "r": 1238,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 479,
+            "w": 370,
+            "h": 212,
+            "r": 427,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:29",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Wochenzug",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "KW 52 · Noch kein Zug · Spül",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 Personen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nico",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch nicht gezogen · Spülmas",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Selina",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch nicht gezogen · Waschma",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Lukas",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch nicht gezogen · Frei",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 294,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "dreiKarten": true,
+        "reihenfolge": true,
+        "zielZiehung": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "diensteVollstaendig": true,
+        "titelWochenzug": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Nico · Noch nicht gezogen · Spülmaschine · /tv/zug/ziehen",
+          "Selina · Noch nicht gezogen · Waschmaschine · /tv/zug/ziehen",
+          "Lukas · Noch nicht gezogen · Frei · /tv/zug/ziehen"
+        ],
+        "aktiveKarte": {
+          "x": 41,
+          "y": 452,
+          "w": 400,
+          "h": 229,
+          "r": 441,
+          "b": 681
+        },
+        "inaktiveKarte": {
+          "x": 455,
+          "y": 479,
+          "w": 370,
+          "h": 212,
+          "r": 825,
+          "b": 691
+        },
+        "aktiveBreite": 400,
+        "inaktiveBreite": 370,
+        "skala": 1.081,
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "minZiel": {
+          "w": 294,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "src": "/art/keyart/start/zug-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "20:29",
+          "titel": "Wochenzug",
+          "status": "KW 52 · Noch kein Zug · Spülmaschine: Nico, Waschmaschine: Selina.",
+          "feld": "3 Personen"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "nico",
+            "aktiv": "nico",
+            "titel": "Wochenzug",
+            "feld": "3 Personen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "selina",
+            "aktiv": "selina",
+            "titel": "Wochenzug",
+            "feld": "3 Personen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "lukas",
+            "aktiv": "lukas",
+            "titel": "Wochenzug",
+            "feld": "3 Personen",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "nico",
+        "wrapLinks": "lukas",
+        "hoch": "selina",
+        "runter": "lukas",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/zug/ziehen",
+        "ist": "nico:/tv/zug/ziehen",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "vorherigerOrt": {
+        "erwartet": "/tv/buehne",
+        "ist": "/tv/buehne",
+        "ok": true
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}
