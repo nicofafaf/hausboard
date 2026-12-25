@@ -168,6 +168,14 @@ Für die TV-Seite Erinnerung (`/tv/erinnerung`) wurde am 2026-12-25 ein Keyart m
 | --- | --- | --- |
 | Kühlschrank mit Kreidetafel und Zetteln bei Nachtlicht | `public/art/keyart/start/erinnerung-detail.jpg` | `f806d2029bfc4a0fb2e1862c30c46adbd048961230fcd5b2344856a24cd558b1` |
 
+## KI-erzeugte Keyart TV-Pack
+
+Für die TV-Seite Pack (`/tv/pack`) wurde am 2026-12-25 ein Keyart mit KI erzeugt: ein Flur bei Nachtlicht mit gepackter Stofftasche und Einkaufskorb auf der Holzbank, Messinghaken an der Wand, warme Lampe, keine Gesichter. Die Datei ist ein echtes JPG mit 1392 × 752 px. Die Tageszeichen auf den Karten sind eigene Linien-SVGs im Code (`components/tv/TvPackStart.tsx`), keine Bilddateien.
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Gepackte Tasche und Einkaufskorb im Flur bei Nachtlicht | `public/art/keyart/start/pack-detail.jpg` | `b0d8389eaf8b41557ca356dfc58706d73ebff8a6c3ac676ffec1c2ceedaac0e8` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

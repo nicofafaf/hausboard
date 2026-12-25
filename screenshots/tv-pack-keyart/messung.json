@@ -1,0 +1,3838 @@
+{
+  "generatedAt": "2026-12-25T20:38:42.726Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "tag-0",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 84,
+            "y": 388,
+            "w": 222,
+            "h": 58,
+            "r": 306,
+            "b": 446
+          },
+          "cardTopMin": 629,
+          "bgLoaded": true,
+          "activeSlug": "tag-0",
+          "activeCount": 1,
+          "focused": "tag-0",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 458,
+          "inactiveWidth": 424,
+          "activeRect": {
+            "x": 67,
+            "y": 629,
+            "w": 458,
+            "h": 203,
+            "r": 526,
+            "b": 832
+          },
+          "inactiveRect": {
+            "x": 527,
+            "y": 654,
+            "w": 424,
+            "h": 188,
+            "r": 951,
+            "b": 842
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Rollmops mit Brot,…",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Dienstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Donnerstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Freitag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sonntag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "tag-1",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 84,
+            "y": 388,
+            "w": 222,
+            "h": 58,
+            "r": 306,
+            "b": 446
+          },
+          "cardTopMin": 629,
+          "bgLoaded": true,
+          "activeSlug": "tag-1",
+          "activeCount": 1,
+          "focused": "tag-1",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 458,
+          "inactiveWidth": 424,
+          "activeRect": {
+            "x": 510,
+            "y": 629,
+            "w": 458,
+            "h": 203,
+            "r": 968,
+            "b": 832
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 654,
+            "w": 424,
+            "h": 188,
+            "r": 509,
+            "b": 842
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Rollmops mit Brot,…",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Dienstag",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mittwoch",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Donnerstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Freitag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sonntag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "tag-2",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 84,
+            "y": 388,
+            "w": 222,
+            "h": 58,
+            "r": 306,
+            "b": 446
+          },
+          "cardTopMin": 629,
+          "bgLoaded": true,
+          "activeSlug": "tag-2",
+          "activeCount": 1,
+          "focused": "tag-2",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 458,
+          "inactiveWidth": 424,
+          "activeRect": {
+            "x": 952,
+            "y": 629,
+            "w": 458,
+            "h": 203,
+            "r": 1410,
+            "b": 832
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 654,
+            "w": 424,
+            "h": 188,
+            "r": 509,
+            "b": 842
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Rollmops mit Brot,…",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Dienstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Donnerstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Freitag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sonntag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "tag-3",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 84,
+            "y": 388,
+            "w": 222,
+            "h": 58,
+            "r": 306,
+            "b": 446
+          },
+          "cardTopMin": 629,
+          "bgLoaded": true,
+          "activeSlug": "tag-3",
+          "activeCount": 1,
+          "focused": "tag-3",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 458,
+          "inactiveWidth": 424,
+          "activeRect": {
+            "x": 1394,
+            "y": 629,
+            "w": 458,
+            "h": 203,
+            "r": 1853,
+            "b": 832
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 654,
+            "w": 424,
+            "h": 188,
+            "r": 509,
+            "b": 842
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Rollmops mit Brot,…",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Dienstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Donnerstag",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Freitag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sonntag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "tag-4",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 84,
+            "y": 388,
+            "w": 222,
+            "h": 58,
+            "r": 306,
+            "b": 446
+          },
+          "cardTopMin": 654,
+          "bgLoaded": true,
+          "activeSlug": "tag-4",
+          "activeCount": 1,
+          "focused": "tag-4",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 458,
+          "inactiveWidth": 424,
+          "activeRect": {
+            "x": 67,
+            "y": 835,
+            "w": 458,
+            "h": 203,
+            "r": 526,
+            "b": 1038
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 654,
+            "w": 424,
+            "h": 188,
+            "r": 509,
+            "b": 842
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Rollmops mit Brot,…",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Dienstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Donnerstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Freitag",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Samstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sonntag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "tag-5",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 84,
+            "y": 388,
+            "w": 222,
+            "h": 58,
+            "r": 306,
+            "b": 446
+          },
+          "cardTopMin": 654,
+          "bgLoaded": true,
+          "activeSlug": "tag-5",
+          "activeCount": 1,
+          "focused": "tag-5",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 458,
+          "inactiveWidth": 424,
+          "activeRect": {
+            "x": 510,
+            "y": 835,
+            "w": 458,
+            "h": 203,
+            "r": 968,
+            "b": 1038
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 654,
+            "w": 424,
+            "h": 188,
+            "r": 509,
+            "b": 842
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Rollmops mit Brot,…",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Dienstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Donnerstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Freitag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "tag-6",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 84,
+            "y": 388,
+            "w": 222,
+            "h": 58,
+            "r": 306,
+            "b": 446
+          },
+          "cardTopMin": 654,
+          "bgLoaded": true,
+          "activeSlug": "tag-6",
+          "activeCount": 1,
+          "focused": "tag-6",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 458,
+          "inactiveWidth": 424,
+          "activeRect": {
+            "x": 952,
+            "y": 835,
+            "w": 458,
+            "h": 203,
+            "r": 1410,
+            "b": 1038
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 654,
+            "w": 424,
+            "h": 188,
+            "r": 509,
+            "b": 842
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Rollmops mit Brot,…",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Dienstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Donnerstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Freitag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sonntag",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "siebenKarten": true,
+        "reihenfolge": true,
+        "ziele": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "titelPack": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "kartenFrei": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Montag · Rollmops mit Brot,… · /tv/essen/alltag",
+          "Dienstag · Garnelen-Knoblauch-Pf… · /tv/essen/alltag",
+          "Mittwoch · Noch verdeckt · /tv/essen/alltag",
+          "Donnerstag · Noch verdeckt · /tv/essen/alltag",
+          "Freitag · Noch verdeckt · /tv/essen/alltag",
+          "Samstag · Noch verdeckt · /tv/essen/alltag",
+          "Sonntag · Noch verdeckt · /tv/essen/alltag"
+        ],
+        "aktiveKarte": {
+          "x": 67,
+          "y": 629,
+          "w": 458,
+          "h": 203,
+          "r": 526,
+          "b": 832
+        },
+        "inaktiveKarte": {
+          "x": 527,
+          "y": 654,
+          "w": 424,
+          "h": 188,
+          "r": 951,
+          "b": 842
+        },
+        "aktiveBreite": 458,
+        "inaktiveBreite": 424,
+        "skala": 1.08,
+        "minSchrift": 28,
+        "minSchriftText": "Rollmops mit Brot,…",
+        "minZiel": {
+          "w": 368,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "src": "/art/keyart/start/pack-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "21:38",
+          "titel": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "feld": "5 verdeckt"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "tag-0",
+            "aktiv": "tag-0",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tag-1",
+            "aktiv": "tag-1",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tag-2",
+            "aktiv": "tag-2",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tag-3",
+            "aktiv": "tag-3",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tag-4",
+            "aktiv": "tag-4",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tag-5",
+            "aktiv": "tag-5",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tag-6",
+            "aktiv": "tag-6",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "tag-0",
+        "wrapLinks": "tag-6",
+        "hoch": "tag-5",
+        "runter": "tag-6",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/essen/alltag",
+        "ist": "tag-0:/tv/essen/alltag",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "nachBrowserZurueck": {
+        "erwartet": "/tv",
+        "ist": "/tv",
+        "ok": true
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "tag-0",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 56,
+            "y": 246,
+            "w": 180,
+            "h": 58,
+            "r": 237,
+            "b": 304
+          },
+          "cardTopMin": 312,
+          "bgLoaded": true,
+          "activeSlug": "tag-0",
+          "activeCount": 1,
+          "focused": "tag-0",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 305,
+          "inactiveWidth": 282,
+          "activeRect": {
+            "x": 45,
+            "y": 312,
+            "w": 305,
+            "h": 207,
+            "r": 350,
+            "b": 519
+          },
+          "inactiveRect": {
+            "x": 351,
+            "y": 338,
+            "w": 282,
+            "h": 191,
+            "r": 634,
+            "b": 529
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Dienstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Donnerstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Freitag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sonntag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 282,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "tag-1",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 56,
+            "y": 246,
+            "w": 180,
+            "h": 58,
+            "r": 237,
+            "b": 304
+          },
+          "cardTopMin": 312,
+          "bgLoaded": true,
+          "activeSlug": "tag-1",
+          "activeCount": 1,
+          "focused": "tag-1",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 305,
+          "inactiveWidth": 282,
+          "activeRect": {
+            "x": 340,
+            "y": 312,
+            "w": 305,
+            "h": 207,
+            "r": 645,
+            "b": 519
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 338,
+            "w": 282,
+            "h": 191,
+            "r": 339,
+            "b": 529
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Dienstag",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Donnerstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Freitag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sonntag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 282,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "tag-2",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 56,
+            "y": 246,
+            "w": 180,
+            "h": 58,
+            "r": 237,
+            "b": 304
+          },
+          "cardTopMin": 312,
+          "bgLoaded": true,
+          "activeSlug": "tag-2",
+          "activeCount": 1,
+          "focused": "tag-2",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 305,
+          "inactiveWidth": 282,
+          "activeRect": {
+            "x": 635,
+            "y": 312,
+            "w": 305,
+            "h": 207,
+            "r": 940,
+            "b": 519
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 338,
+            "w": 282,
+            "h": 191,
+            "r": 339,
+            "b": 529
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Dienstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Donnerstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Freitag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sonntag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 282,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "tag-3",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 56,
+            "y": 246,
+            "w": 180,
+            "h": 58,
+            "r": 237,
+            "b": 304
+          },
+          "cardTopMin": 312,
+          "bgLoaded": true,
+          "activeSlug": "tag-3",
+          "activeCount": 1,
+          "focused": "tag-3",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 305,
+          "inactiveWidth": 282,
+          "activeRect": {
+            "x": 930,
+            "y": 312,
+            "w": 305,
+            "h": 207,
+            "r": 1235,
+            "b": 519
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 338,
+            "w": 282,
+            "h": 191,
+            "r": 339,
+            "b": 529
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Dienstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Donnerstag",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Freitag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sonntag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 282,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "tag-4",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 56,
+            "y": 246,
+            "w": 180,
+            "h": 58,
+            "r": 237,
+            "b": 304
+          },
+          "cardTopMin": 338,
+          "bgLoaded": true,
+          "activeSlug": "tag-4",
+          "activeCount": 1,
+          "focused": "tag-4",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 305,
+          "inactiveWidth": 282,
+          "activeRect": {
+            "x": 45,
+            "y": 519,
+            "w": 305,
+            "h": 169,
+            "r": 350,
+            "b": 688
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 338,
+            "w": 282,
+            "h": 191,
+            "r": 339,
+            "b": 529
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Dienstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Donnerstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Freitag",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sonntag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 282,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "tag-5",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 56,
+            "y": 246,
+            "w": 180,
+            "h": 58,
+            "r": 237,
+            "b": 304
+          },
+          "cardTopMin": 338,
+          "bgLoaded": true,
+          "activeSlug": "tag-5",
+          "activeCount": 1,
+          "focused": "tag-5",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 305,
+          "inactiveWidth": 282,
+          "activeRect": {
+            "x": 340,
+            "y": 519,
+            "w": 305,
+            "h": 169,
+            "r": 645,
+            "b": 688
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 338,
+            "w": 282,
+            "h": 191,
+            "r": 339,
+            "b": 529
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Dienstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Donnerstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Freitag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 282,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "tag-6",
+          "cardCount": 7,
+          "slugs": [
+            "tag-0",
+            "tag-1",
+            "tag-2",
+            "tag-3",
+            "tag-4",
+            "tag-5",
+            "tag-6"
+          ],
+          "titles": [
+            "Montag",
+            "Dienstag",
+            "Mittwoch",
+            "Donnerstag",
+            "Freitag",
+            "Samstag",
+            "Sonntag"
+          ],
+          "staende": [
+            "Rollmops mit Brot,…",
+            "Garnelen-Knoblauch-Pf…",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt",
+            "Noch verdeckt"
+          ],
+          "hrefs": [
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag",
+            "/tv/essen/alltag"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "pillRect": {
+            "x": 56,
+            "y": 246,
+            "w": 180,
+            "h": 58,
+            "r": 237,
+            "b": 304
+          },
+          "cardTopMin": 338,
+          "bgLoaded": true,
+          "activeSlug": "tag-6",
+          "activeCount": 1,
+          "focused": "tag-6",
+          "title": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "field": "5 verdeckt",
+          "clock": "21:38",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/pack-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 305,
+          "inactiveWidth": 282,
+          "activeRect": {
+            "x": 635,
+            "y": 519,
+            "w": 305,
+            "h": 169,
+            "r": 940,
+            "b": 688
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 338,
+            "w": 282,
+            "h": 191,
+            "r": 339,
+            "b": 529
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "21:38",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Pack",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Noch 5 verdeckt für KW 52 · ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Montag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rollmops mit Brot,…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Dienstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Garnelen-Knoblauch-Pf…",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mittwoch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Donnerstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Freitag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Samstag",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sonntag",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch verdeckt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 282,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "siebenKarten": true,
+        "reihenfolge": true,
+        "ziele": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "titelPack": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "kartenFrei": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Montag · Rollmops mit Brot,… · /tv/essen/alltag",
+          "Dienstag · Garnelen-Knoblauch-Pf… · /tv/essen/alltag",
+          "Mittwoch · Noch verdeckt · /tv/essen/alltag",
+          "Donnerstag · Noch verdeckt · /tv/essen/alltag",
+          "Freitag · Noch verdeckt · /tv/essen/alltag",
+          "Samstag · Noch verdeckt · /tv/essen/alltag",
+          "Sonntag · Noch verdeckt · /tv/essen/alltag"
+        ],
+        "aktiveKarte": {
+          "x": 45,
+          "y": 312,
+          "w": 305,
+          "h": 207,
+          "r": 350,
+          "b": 519
+        },
+        "inaktiveKarte": {
+          "x": 351,
+          "y": 338,
+          "w": 282,
+          "h": 191,
+          "r": 634,
+          "b": 529
+        },
+        "aktiveBreite": 305,
+        "inaktiveBreite": 282,
+        "skala": 1.082,
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "minZiel": {
+          "w": 282,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "src": "/art/keyart/start/pack-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "21:38",
+          "titel": "Pack",
+          "status": "Noch 5 verdeckt für KW 52 · nächster Zug: Mittwoch, 23.12.",
+          "feld": "5 verdeckt"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "tag-0",
+            "aktiv": "tag-0",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tag-1",
+            "aktiv": "tag-1",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tag-2",
+            "aktiv": "tag-2",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tag-3",
+            "aktiv": "tag-3",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tag-4",
+            "aktiv": "tag-4",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tag-5",
+            "aktiv": "tag-5",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "tag-6",
+            "aktiv": "tag-6",
+            "titel": "Pack",
+            "feld": "5 verdeckt",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "tag-0",
+        "wrapLinks": "tag-6",
+        "hoch": "tag-5",
+        "runter": "tag-6",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/essen/alltag",
+        "ist": "tag-0:/tv/essen/alltag",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "nachBrowserZurueck": {
+        "erwartet": "/tv",
+        "ist": "/tv",
+        "ok": true
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}
