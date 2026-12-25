@@ -1,0 +1,1312 @@
+{
+  "generatedAt": "2026-12-25T15:37:37.126Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "familieparty",
+          "cardCount": 3,
+          "slugs": [
+            "familieparty",
+            "kistenstaffel",
+            "rueckblick"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Kistenstaffel",
+            "Rückblick"
+          ],
+          "notes": [
+            "Startet am Handy",
+            "Noch kein Zug",
+            "Diese Woche nichts"
+          ],
+          "hrefs": [
+            "/tv/familieparty",
+            "/tv/kisten",
+            "/tv/rueckblick"
+          ],
+          "arts": [
+            "/art/keyart/start/spiele/familieparty.jpg",
+            "/art/keyart/start/spiele/kistenstaffel.jpg",
+            "/art/keyart/start/spiele/rueckblick.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "familieparty",
+          "activeCount": 1,
+          "focused": "familieparty",
+          "title": "Spiele",
+          "status": "FamilieParty, Kistenstaffel und Rückblick.",
+          "field": "3 Spiele",
+          "clock": "16:37",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/spiele-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 600,
+          "inactiveWidth": 556,
+          "activeRect": {
+            "x": 62,
+            "y": 592,
+            "w": 600,
+            "h": 434,
+            "r": 662,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 682,
+            "y": 635,
+            "w": 556,
+            "h": 402,
+            "r": 1238,
+            "b": 1037
+          },
+          "frameRatio": 1.78,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Startet am Handy",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:37",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Spiele",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty, Kistenstaffel ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 Spiele",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch kein Zug",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rückblick",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Diese Woche nichts",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "kistenstaffel",
+          "cardCount": 3,
+          "slugs": [
+            "familieparty",
+            "kistenstaffel",
+            "rueckblick"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Kistenstaffel",
+            "Rückblick"
+          ],
+          "notes": [
+            "Startet am Handy",
+            "Noch kein Zug",
+            "Diese Woche nichts"
+          ],
+          "hrefs": [
+            "/tv/familieparty",
+            "/tv/kisten",
+            "/tv/rueckblick"
+          ],
+          "arts": [
+            "/art/keyart/start/spiele/familieparty.jpg",
+            "/art/keyart/start/spiele/kistenstaffel.jpg",
+            "/art/keyart/start/spiele/rueckblick.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "kistenstaffel",
+          "activeCount": 1,
+          "focused": "kistenstaffel",
+          "title": "Spiele",
+          "status": "FamilieParty, Kistenstaffel und Rückblick.",
+          "field": "3 Spiele",
+          "clock": "16:37",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/spiele-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 600,
+          "inactiveWidth": 556,
+          "activeRect": {
+            "x": 660,
+            "y": 592,
+            "w": 600,
+            "h": 434,
+            "r": 1260,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 635,
+            "w": 556,
+            "h": 402,
+            "r": 640,
+            "b": 1037
+          },
+          "frameRatio": 1.78,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Startet am Handy",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:37",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Spiele",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty, Kistenstaffel ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 Spiele",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch kein Zug",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Rückblick",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Diese Woche nichts",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "rueckblick",
+          "cardCount": 3,
+          "slugs": [
+            "familieparty",
+            "kistenstaffel",
+            "rueckblick"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Kistenstaffel",
+            "Rückblick"
+          ],
+          "notes": [
+            "Startet am Handy",
+            "Noch kein Zug",
+            "Diese Woche nichts"
+          ],
+          "hrefs": [
+            "/tv/familieparty",
+            "/tv/kisten",
+            "/tv/rueckblick"
+          ],
+          "arts": [
+            "/art/keyart/start/spiele/familieparty.jpg",
+            "/art/keyart/start/spiele/kistenstaffel.jpg",
+            "/art/keyart/start/spiele/rueckblick.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "rueckblick",
+          "activeCount": 1,
+          "focused": "rueckblick",
+          "title": "Spiele",
+          "status": "FamilieParty, Kistenstaffel und Rückblick.",
+          "field": "3 Spiele",
+          "clock": "16:37",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/spiele-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 600,
+          "inactiveWidth": 556,
+          "activeRect": {
+            "x": 1258,
+            "y": 592,
+            "w": 600,
+            "h": 434,
+            "r": 1858,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 635,
+            "w": 556,
+            "h": 402,
+            "r": 640,
+            "b": 1037
+          },
+          "frameRatio": 1.78,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Startet am Handy",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:37",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Spiele",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty, Kistenstaffel ",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 Spiele",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch kein Zug",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rückblick",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Diese Woche nichts",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "dreiKarten": true,
+        "reihenfolge": true,
+        "eigeneBilder": true,
+        "titelSpiele": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "karten16zu9": true,
+        "messingrand2": true,
+        "messingname": true,
+        "bildHell": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "kartenTexte": [
+          "FamilieParty · Startet am Handy",
+          "Kistenstaffel · Noch kein Zug",
+          "Rückblick · Diese Woche nichts"
+        ],
+        "aktiveKarte": {
+          "x": 62,
+          "y": 592,
+          "w": 600,
+          "h": 434,
+          "r": 662,
+          "b": 1027
+        },
+        "inaktiveKarte": {
+          "x": 682,
+          "y": 635,
+          "w": 556,
+          "h": 402,
+          "r": 1238,
+          "b": 1037
+        },
+        "aktiveBreite": 600,
+        "inaktiveBreite": 556,
+        "skala": 1.079,
+        "minSchrift": 28,
+        "minSchriftText": "Startet am Handy",
+        "minZiel": {
+          "w": 368,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "src": "/art/keyart/start/spiele-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "16:37",
+          "titel": "Spiele",
+          "status": "FamilieParty, Kistenstaffel und Rückblick.",
+          "feld": "3 Spiele"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "titelFarbe": "rgb(201, 162, 39)",
+          "aktivFilter": "saturate(0.95) brightness(1)",
+          "inaktivFilter": "saturate(0.3) brightness(0.46)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "familieparty",
+            "aktiv": "familieparty",
+            "titel": "Spiele",
+            "feld": "3 Spiele",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "kistenstaffel",
+            "aktiv": "kistenstaffel",
+            "titel": "Spiele",
+            "feld": "3 Spiele",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "rueckblick",
+            "aktiv": "rueckblick",
+            "titel": "Spiele",
+            "feld": "3 Spiele",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "familieparty",
+        "wrapLinks": "rueckblick",
+        "hoch": "kistenstaffel",
+        "runter": "rueckblick",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/familieparty",
+        "ist": "familieparty:/tv/familieparty",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "familieparty",
+          "cardCount": 3,
+          "slugs": [
+            "familieparty",
+            "kistenstaffel",
+            "rueckblick"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Kistenstaffel",
+            "Rückblick"
+          ],
+          "notes": [
+            "Startet am Handy",
+            "Noch kein Zug",
+            "Diese Woche nichts"
+          ],
+          "hrefs": [
+            "/tv/familieparty",
+            "/tv/kisten",
+            "/tv/rueckblick"
+          ],
+          "arts": [
+            "/art/keyart/start/spiele/familieparty.jpg",
+            "/art/keyart/start/spiele/kistenstaffel.jpg",
+            "/art/keyart/start/spiele/rueckblick.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "familieparty",
+          "activeCount": 1,
+          "focused": "familieparty",
+          "title": "Spiele",
+          "status": "FamilieParty, Kistenstaffel und Rückblick.",
+          "field": "3 Spiele",
+          "clock": "16:37",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/spiele-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 400,
+          "inactiveWidth": 370,
+          "activeRect": {
+            "x": 41,
+            "y": 373,
+            "w": 400,
+            "h": 308,
+            "r": 441,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 455,
+            "y": 406,
+            "w": 370,
+            "h": 286,
+            "r": 825,
+            "b": 691
+          },
+          "frameRatio": 1.778,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:37",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Spiele",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty, Kistenstaffel ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 Spiele",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch kein Zug",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rückblick",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Diese Woche nichts",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 294,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "kistenstaffel",
+          "cardCount": 3,
+          "slugs": [
+            "familieparty",
+            "kistenstaffel",
+            "rueckblick"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Kistenstaffel",
+            "Rückblick"
+          ],
+          "notes": [
+            "Startet am Handy",
+            "Noch kein Zug",
+            "Diese Woche nichts"
+          ],
+          "hrefs": [
+            "/tv/familieparty",
+            "/tv/kisten",
+            "/tv/rueckblick"
+          ],
+          "arts": [
+            "/art/keyart/start/spiele/familieparty.jpg",
+            "/art/keyart/start/spiele/kistenstaffel.jpg",
+            "/art/keyart/start/spiele/rueckblick.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "kistenstaffel",
+          "activeCount": 1,
+          "focused": "kistenstaffel",
+          "title": "Spiele",
+          "status": "FamilieParty, Kistenstaffel und Rückblick.",
+          "field": "3 Spiele",
+          "clock": "16:37",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/spiele-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 400,
+          "inactiveWidth": 370,
+          "activeRect": {
+            "x": 440,
+            "y": 373,
+            "w": 400,
+            "h": 308,
+            "r": 840,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 406,
+            "w": 370,
+            "h": 286,
+            "r": 427,
+            "b": 691
+          },
+          "frameRatio": 1.778,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:37",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Spiele",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty, Kistenstaffel ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 Spiele",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Noch kein Zug",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Rückblick",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Diese Woche nichts",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 294,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "rueckblick",
+          "cardCount": 3,
+          "slugs": [
+            "familieparty",
+            "kistenstaffel",
+            "rueckblick"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Kistenstaffel",
+            "Rückblick"
+          ],
+          "notes": [
+            "Startet am Handy",
+            "Noch kein Zug",
+            "Diese Woche nichts"
+          ],
+          "hrefs": [
+            "/tv/familieparty",
+            "/tv/kisten",
+            "/tv/rueckblick"
+          ],
+          "arts": [
+            "/art/keyart/start/spiele/familieparty.jpg",
+            "/art/keyart/start/spiele/kistenstaffel.jpg",
+            "/art/keyart/start/spiele/rueckblick.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "rueckblick",
+          "activeCount": 1,
+          "focused": "rueckblick",
+          "title": "Spiele",
+          "status": "FamilieParty, Kistenstaffel und Rückblick.",
+          "field": "3 Spiele",
+          "clock": "16:37",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/spiele-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 400,
+          "inactiveWidth": 370,
+          "activeRect": {
+            "x": 839,
+            "y": 373,
+            "w": 400,
+            "h": 308,
+            "r": 1238,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 406,
+            "w": 370,
+            "h": 286,
+            "r": 427,
+            "b": 691
+          },
+          "frameRatio": 1.778,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:37",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Spiele",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty, Kistenstaffel ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "3 Spiele",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Noch kein Zug",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rückblick",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Diese Woche nichts",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 294,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "dreiKarten": true,
+        "reihenfolge": true,
+        "eigeneBilder": true,
+        "titelSpiele": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "karten16zu9": true,
+        "messingrand2": true,
+        "messingname": true,
+        "bildHell": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "kartenTexte": [
+          "FamilieParty · Startet am Handy",
+          "Kistenstaffel · Noch kein Zug",
+          "Rückblick · Diese Woche nichts"
+        ],
+        "aktiveKarte": {
+          "x": 41,
+          "y": 373,
+          "w": 400,
+          "h": 308,
+          "r": 441,
+          "b": 681
+        },
+        "inaktiveKarte": {
+          "x": 455,
+          "y": 406,
+          "w": 370,
+          "h": 286,
+          "r": 825,
+          "b": 691
+        },
+        "aktiveBreite": 400,
+        "inaktiveBreite": 370,
+        "skala": 1.081,
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "minZiel": {
+          "w": 294,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "src": "/art/keyart/start/spiele-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "16:37",
+          "titel": "Spiele",
+          "status": "FamilieParty, Kistenstaffel und Rückblick.",
+          "feld": "3 Spiele"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "titelFarbe": "rgb(201, 162, 39)",
+          "aktivFilter": "saturate(0.95) brightness(1)",
+          "inaktivFilter": "saturate(0.3) brightness(0.46)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "familieparty",
+            "aktiv": "familieparty",
+            "titel": "Spiele",
+            "feld": "3 Spiele",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "kistenstaffel",
+            "aktiv": "kistenstaffel",
+            "titel": "Spiele",
+            "feld": "3 Spiele",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "rueckblick",
+            "aktiv": "rueckblick",
+            "titel": "Spiele",
+            "feld": "3 Spiele",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "familieparty",
+        "wrapLinks": "rueckblick",
+        "hoch": "kistenstaffel",
+        "runter": "rueckblick",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/familieparty",
+        "ist": "familieparty:/tv/familieparty",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}

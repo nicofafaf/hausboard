@@ -1,71 +1,89 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Icon } from "@/components/ui/hb";
-import { BrandCorner } from "@/components/brand";
-import TvClock from "@/components/tv/TvClock";
-import TvFace from "@/components/tv/TvFace";
+import { forbidden, redirect } from "next/navigation";
 import TvPagePresence from "@/components/tv/TvPagePresence";
-import { requireTvPage } from "@/lib/auth";
+import TvSpieleStart, { type SpieleKarte } from "@/components/tv/TvSpieleStart";
+import { canSeeTv } from "@/lib/access";
+import { getTvPageViewer } from "@/lib/auth";
+import { endOfIsoWeek, startOfIsoWeek, todayKey } from "@/lib/date";
 import { runningRooms } from "@/lib/games/runtime";
-import "./spiele.css";
+import { buildTaskViews } from "@/lib/haushalt/board";
+import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
+import { loadKistenOverview } from "@/lib/kisten/store";
+import { listJokersBetween, loadSnapshot } from "@/lib/repo";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Spiele · TV · HausBoard" };
 
-/** Spiele-Auswahl am TV: drei große Ziele, ruhig und ohne Scrollen. */
+/** Spiele am TV: die drei Ziele, die die Seite schon hatte, mit eigenem Bild und Zustand. */
 export default async function TvSpielePage() {
-  await requireTvPage();
-  const running = runningRooms(Date.now(), "familieparty")[0] ?? null;
+  const viewer = await getTvPageViewer();
+  if (!viewer) redirect("/tv");
+  if (!canSeeTv(viewer)) forbidden();
+
+  const now = Date.now();
+  const running = runningRooms(now, "familieparty")[0] ?? null;
+
+  let kisten: { balance: number; latest: boolean } | null = null;
+  try {
+    const overview = await loadKistenOverview();
+    kisten = { balance: overview.balance, latest: overview.latest !== null };
+  } catch {
+    // Ohne Kistendaten bleibt die Karte ruhig.
+  }
+
+  let woche: { count: number } | null = null;
+  try {
+    const dayKey = todayKey();
+    const snapshot = await loadSnapshot(dayKey);
+    const summary = buildWeekSummary({
+      dayKey,
+      people: snapshot.people,
+      tasks: buildTaskViews(snapshot),
+      completions: snapshot.completions,
+      jokers: await listJokersBetween(startOfIsoWeek(dayKey), endOfIsoWeek(dayKey)),
+    });
+    woche = { count: summary.totalCount };
+  } catch {
+    // Ohne Rückblickdaten bleibt die Karte ruhig.
+  }
+
+  const status = running
+    ? `FamilieParty läuft · Runde ${running.round} von ${running.totalRounds}.`
+    : "FamilieParty, Kistenstaffel und Rückblick.";
+
+  const karten: SpieleKarte[] = [
+    {
+      slug: "familieparty",
+      titel: "FamilieParty",
+      text: running ? "Runde läuft" : "Startet am Handy",
+      href: "/tv/familieparty",
+      art: "/art/keyart/start/spiele/familieparty.jpg",
+    },
+    {
+      slug: "kistenstaffel",
+      titel: "Kistenstaffel",
+      text: kisten === null ? "Nicht erreichbar" : kisten.latest ? `${kisten.balance} Taler` : "Noch kein Zug",
+      href: "/tv/kisten",
+      art: "/art/keyart/start/spiele/kistenstaffel.jpg",
+    },
+    {
+      slug: "rueckblick",
+      titel: "Rückblick",
+      text:
+        woche === null
+          ? "Nicht erreichbar"
+          : woche.count === 0
+            ? "Diese Woche nichts"
+            : `${woche.count} diese Woche`,
+      href: "/tv/rueckblick",
+      art: "/art/keyart/start/spiele/rueckblick.jpg",
+    },
+  ];
 
   return (
     <>
-      <TvPagePresence stage="spiele" title="Spiele" hint="FamilieParty und Kistenstaffel" />
-      <main className="tvspiele tvframe" aria-label="Spiele am Fernseher">
-        <TvFace topic="spiele" />
-        <header className="tvspiele__head">
-          <div className="tvspiele__headtext">
-            <p className="tvspiele__kicker">HausBoard · Spiele</p>
-            <h1 className="tvspiele__title">Spiele</h1>
-          </div>
-          <BrandCorner className="tvspiele__brand" />
-          <TvClock />
-        </header>
-
-        <section className="tvspiele__grid" aria-label="Spiel auswählen">
-          <Link href="/tv/familieparty" className="tvspiele__card tv-card">
-            <span className="tvspiele__icon" aria-hidden="true">
-              <Icon name="gamepad" size={44} variant="filled" />
-            </span>
-            <span className="tvspiele__name">FamilieParty</span>
-            <span className="tvspiele__text">
-              {running
-                ? `Runde ${running.round} von ${running.totalRounds} läuft. Öffne die Bühne.`
-                : "Starte eine Partie am Handy und öffne hier die Bühne."}
-            </span>
-            <span className="tvspiele__action">Öffnen</span>
-          </Link>
-
-          <Link href="/tv/kisten" className="tvspiele__card tv-card">
-            <span className="tvspiele__icon" aria-hidden="true">
-              <Icon name="box" size={44} variant="filled" />
-            </span>
-            <span className="tvspiele__name">Kistenstaffel</span>
-            <span className="tvspiele__text">Sieh dir die Talerkisten, Schlüssel und Züge an.</span>
-            <span className="tvspiele__action">Öffnen</span>
-          </Link>
-
-          <Link href="/tv/rueckblick" className="tvspiele__card tv-card">
-            <span className="tvspiele__icon" aria-hidden="true">
-              <Icon name="trophy" size={44} variant="filled" />
-            </span>
-            <span className="tvspiele__name">Rückblick</span>
-            <span className="tvspiele__text">Sieh dir die letzten Runden und Punkte an.</span>
-            <span className="tvspiele__action">Öffnen</span>
-          </Link>
-        </section>
-
-        <footer className="tvspiele__foot">Wähle ein Spiel. Die Partie startet am Handy.</footer>
-      </main>
+      <TvPagePresence stage="spiele" title="Spiele" hint="FamilieParty, Kistenstaffel und Rückblick" />
+      <TvSpieleStart titel="Spiele" status={status} feld={`${karten.length} Spiele`} karten={karten} />
     </>
   );
 }

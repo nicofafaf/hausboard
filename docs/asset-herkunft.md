@@ -70,12 +70,25 @@ Für die TV-Seite Übersicht (`/tv/uebersicht`) waren am 2026-12-25 keine neuen 
 
 | Bild | Datei | Quelle | SHA-256 |
 | --- | --- | --- | --- |
-| Keyart TV | `public/art/keyart/start/tv-detail.jpg` | Ausschnitt aus `public/art/keyart/start/tv.jpg` | `320ad45009d6cd1d7a200fce764a6819c0959d4cc57ee84e6096485751cb39bf` |
+| Keyart TV | `public/art/keyart/start/tv-detail.jpg` | von Nico am 2026-12-25 geladen von `https://vorschau.hausnsu.de/neu/tv-detail.jpg` (als JPG gespeichert, ersetzt den bisherigen Ausschnitt) | `0b82bd1817244a5742fdbddab8a49c89461ce207f5bc329f1a9276d72ea5dd19` |
 | Fernbedienung | `public/art/keyart/start/tv/fernbedienung.jpg` | Ausschnitt aus `public/art/keyart/start/tv.jpg` | `8fab05d234a1b93253525570a7dabaaaa37902d2e7a64f3211bcdeeb1625963b` |
 | FamilieParty | `public/art/keyart/start/tv/familieparty.jpg` | Ausschnitt aus `public/art/keyart/start/spiele.jpg` | `5c9c98b94cfb8fd8311d74390297a564fbf33978f44dcecd5822b0cef6e4d929` |
 | Räume | `public/art/keyart/start/tv/raeume.jpg` | Ausschnitt aus `public/art/keyart/start/haus.jpg` | `d77a3cd5e24a6a64b447bbeee53bf5c711f98c21eae45dc871ac3c58b7ccac9e` |
 | Ruhebildschirm | `public/art/keyart/start/tv/ruhebildschirm.jpg` | Ausschnitt aus `public/art/keyart/start/haus/wohnzimmer.jpg` | `11bf986be07120ec529db37a60847bac96cbeb41f7a7105ce78a3f71778631bb` |
 | Müll | `public/art/keyart/start/tv/muell.jpg` | Ausschnitt aus `public/kulissen/tonnen-nacht.jpg` | `1aa43348e8debb3c245bb47f51740c780ee41bda065ea7f14b48a03890df48ca` |
+
+Der bisherige Ausschnitt für das Keyart TV ist durch die von Nico freigegebene Fassung `tv-detail.jpg` ersetzt (siehe Tabelle oben).
+
+## Keyart und Karten TV-Spiele
+
+Für die TV-Seite Spiele (`/tv/spiele`) war der Bildgenerator am 2026-12-25 erneut belegt (Meldung „sehr beschäftigt“ bzw. Limit). Keyart und Karten sind daher vorhandene, freigegebene KI-Bilder bzw. Ausschnitte daraus; alle Dateien sind echte JPGs mit 1392 × 752 px.
+
+| Bild | Datei | Quelle | SHA-256 |
+| --- | --- | --- | --- |
+| Keyart Spiele | `public/art/keyart/start/spiele-detail.jpg` | Kopie von `public/art/keyart/start/spiele.jpg` (Spieltisch bei Nacht mit Karten, Messing-Würfel, Brett) | `957133e46d624db5bda3f09aedf0c076b38941248d488703fa5ca4c052dc7e6a` |
+| FamilieParty | `public/art/keyart/start/spiele/familieparty.jpg` | Ausschnitt aus `public/art/keyart/start/spiele.jpg` (Karten und Würfel) | `ed725376de449ce6d88c82060b079440c2ee48a267756e92a5005eabd6f7ff06` |
+| Kistenstaffel | `public/art/keyart/start/spiele/kistenstaffel.jpg` | Ausschnitt aus `public/art/keyart/start/spiele.jpg` (Talerstapel und Brett) | `df9c8337ea74cf5dffe412d1560f82a0698e242fb8bcc668d0db25b81b577ac9` |
+| Rückblick | `public/art/keyart/start/spiele/rueckblick.jpg` | `public/kulissen/podest-konfetti.jpg` (bereits vorhandene Kulisse, auf 1392 × 752 gebracht) | `832d5dd97336d63848ee25c499116d0c84e25ee788479ea18f45befbf478d491` |
 
 ## Nicht extern
 

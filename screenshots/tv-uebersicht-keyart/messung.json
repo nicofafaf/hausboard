@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T15:06:12.965Z",
+  "generatedAt": "2026-12-25T15:37:57.948Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -52,7 +52,7 @@
           "status": "Gerade läuft nichts.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "16:06",
+          "clock": "16:37",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -107,7 +107,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:06",
+              "text": "16:37",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -257,7 +257,7 @@
           "status": "Gerade läuft nichts.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "16:06",
+          "clock": "16:37",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -312,7 +312,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:06",
+              "text": "16:37",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -462,7 +462,7 @@
           "status": "Gerade läuft nichts.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "16:06",
+          "clock": "16:37",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -517,7 +517,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:06",
+              "text": "16:37",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -667,7 +667,7 @@
           "status": "Gerade läuft nichts.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "16:06",
+          "clock": "16:37",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -722,7 +722,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:06",
+              "text": "16:37",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -872,7 +872,7 @@
           "status": "Gerade läuft nichts.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "16:06",
+          "clock": "16:37",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -927,7 +927,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:06",
+              "text": "16:37",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1111,7 +1111,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "16:06",
+          "uhr": "16:37",
           "titel": "TV",
           "status": "Gerade läuft nichts.",
           "feld": "28 Aufgaben offen"
@@ -1188,7 +1188,7 @@
         "card": "1e-05s"
       },
       "rest": {
-        "clock": "16:06",
+        "clock": "16:38",
         "esc": "/tv",
         "ok": true,
         "ziel": "/tv"
@@ -1244,7 +1244,7 @@
           "status": "Gerade läuft nichts.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "16:06",
+          "clock": "16:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -1299,7 +1299,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:06",
+              "text": "16:38",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1449,7 +1449,7 @@
           "status": "Gerade läuft nichts.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "16:06",
+          "clock": "16:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -1504,7 +1504,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:06",
+              "text": "16:38",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1654,7 +1654,7 @@
           "status": "Gerade läuft nichts.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "16:06",
+          "clock": "16:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -1709,7 +1709,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:06",
+              "text": "16:38",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1859,7 +1859,7 @@
           "status": "Gerade läuft nichts.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "16:06",
+          "clock": "16:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -1914,7 +1914,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:06",
+              "text": "16:38",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2064,7 +2064,7 @@
           "status": "Gerade läuft nichts.",
           "field": "28 Aufgaben offen",
           "total": null,
-          "clock": "16:06",
+          "clock": "16:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/tv-detail.jpg",
@@ -2119,7 +2119,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:06",
+              "text": "16:38",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2303,7 +2303,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "16:06",
+          "uhr": "16:38",
           "titel": "TV",
           "status": "Gerade läuft nichts.",
           "feld": "28 Aufgaben offen"
@@ -2380,7 +2380,7 @@
         "card": "1e-05s"
       },
       "rest": {
-        "clock": "16:06",
+        "clock": "16:38",
         "esc": "/tv",
         "ok": true,
         "ziel": "/tv"
