@@ -90,6 +90,16 @@ Für die TV-Seite Spiele (`/tv/spiele`) war der Bildgenerator am 2026-12-25 erne
 | Kistenstaffel | `public/art/keyart/start/spiele/kistenstaffel.jpg` | Ausschnitt aus `public/art/keyart/start/spiele.jpg` (Talerstapel und Brett) | `df9c8337ea74cf5dffe412d1560f82a0698e242fb8bcc668d0db25b81b577ac9` |
 | Rückblick | `public/art/keyart/start/spiele/rueckblick.jpg` | `public/kulissen/podest-konfetti.jpg` (bereits vorhandene Kulisse, auf 1392 × 752 gebracht) | `832d5dd97336d63848ee25c499116d0c84e25ee788479ea18f45befbf478d491` |
 
+## KI-erzeugte Keyart TV-Chronik
+
+Für die TV-Seite Chronik (`/tv/chronik`) wurde am 2026-12-25 ein Keyart mit KI erzeugt: ein offenes Hausbuch mit handgeschriebenen Zeilen auf dunklem Holztisch bei Nacht, Messinglampe, Füller und Siegel. Stil wie die anderen, Farben `#0b0d10`, `#c9a227`, `#f2efe9`, kein lesbarer Text. Die Datei ist ein echtes JPG mit 1392 × 752 px.
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Offenes Hausbuch bei Nacht | `public/art/keyart/start/chronik-detail.jpg` | `ada6852b117c8acf2ab94a3c939b9ae37fee098166868b086f0ba132cee448b9` |
+
+Die Einträge auf der Seite kommen aus der bestehenden Hauschronik (`ChronikEntry`); die Bilder sind vorhandene KI-Bilder und Ausschnitte aus `docs/asset-herkunft.md`.
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

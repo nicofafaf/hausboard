@@ -1,24 +1,35 @@
 import type { Metadata } from "next";
-import ChronikTv from "@/components/chronik/ChronikTv";
+import { forbidden, redirect } from "next/navigation";
+import TvChronikStart from "@/components/tv/TvChronikStart";
 import TvPagePresence from "@/components/tv/TvPagePresence";
-import Welcome from "@/components/ui/Welcome";
+import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
+import { startOfIsoWeek, todayKey } from "@/lib/date";
 import { loadChronik } from "@/lib/mythic/chronik";
-import "./chronik-tv.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Hauschronik · TV · HausBoard" };
 
-/** Hauschronik groß am TV: Mythic im warmen Licht, lesbar aus drei Metern, kein Scrollen. */
+/** Hauschronik am TV: eigenes Keyart, Kopf wie der Start, letzte Einträge als Karten. */
 export default async function TvChronikPage() {
   const viewer = await getTvPageViewer();
-  if (!viewer) return <Welcome message={null} tv />;
+  if (!viewer) redirect("/tv");
+  if (!canSeeTv(viewer)) forbidden();
 
-  const entries = await loadChronik(12);
+  const dayKey = todayKey();
+  const entries = await loadChronik();
+  const eintraege = entries.map((entry) => ({
+    id: entry.id,
+    recipeName: entry.recipeName,
+    personName: entry.personName,
+    chestLabel: entry.chestLabel,
+    drawnAt: entry.drawnAt,
+  }));
+
   return (
     <>
       <TvPagePresence stage="chronik" title="Hauschronik" hint="Mythic am TV" />
-      <ChronikTv initial={entries} />
+      <TvChronikStart titel="Chronik" wocheAb={startOfIsoWeek(dayKey)} eintraege={eintraege} />
     </>
   );
 }

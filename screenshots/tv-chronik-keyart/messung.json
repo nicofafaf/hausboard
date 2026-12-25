@@ -1,0 +1,2528 @@
+{
+  "generatedAt": "2026-12-25T15:51:29.366Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "karten": [
+        {
+          "id": "test-chronik-1",
+          "cardCount": 4,
+          "ids": [
+            "test-chronik-1",
+            "test-chronik-2",
+            "test-chronik-3",
+            "test-chronik-4"
+          ],
+          "hrefs": [
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten"
+          ],
+          "dishes": [
+            "Kässpätzle mit Röstzwiebeln",
+            "Butter-Chicken mit Basmatireis",
+            "Spaghetti Carbonara",
+            "Grießnockerlsuppe"
+          ],
+          "whos": [
+            "Gezogen von Nico",
+            "Gezogen von Selina",
+            "Gezogen von Nico",
+            "Gezogen von Selina"
+          ],
+          "dates": [
+            "25.12.2026",
+            "24.12.2026",
+            "22.12.2026",
+            "17.12.2026"
+          ],
+          "times": [
+            "14:46",
+            "14:46",
+            "16:46",
+            "16:46"
+          ],
+          "chests": [
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste"
+          ],
+          "crowns": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeId": "test-chronik-1",
+          "activeCount": 1,
+          "focused": "test-chronik-1",
+          "title": "Chronik",
+          "status": "Diese Woche 3 Einträge.",
+          "field": "5 Einträge",
+          "clock": "16:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/chronik-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 68,
+            "y": 732,
+            "w": 439,
+            "h": 295,
+            "r": 507,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 533,
+            "y": 764,
+            "w": 406,
+            "h": 273,
+            "r": 939,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeDishColor": "rgb(201, 162, 39)",
+          "inactiveDishColor": "rgb(154, 163, 173)",
+          "activeWhoColor": "rgb(242, 239, 233)",
+          "activeWhenColor": "rgb(242, 239, 233)",
+          "activeCrownColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Mythic-Kiste",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:51",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Chronik",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Diese Woche 3 Einträge.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 Einträge",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kässpätzle mit Röstzwiebeln",
+              "px": 33.6,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "25.12.2026",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Butter-Chicken mit Basmatire",
+              "px": 33.6,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "24.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spaghetti Carbonara",
+              "px": 33.6,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "22.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Grießnockerlsuppe",
+              "px": 33.6,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "17.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "id": "test-chronik-2",
+          "cardCount": 4,
+          "ids": [
+            "test-chronik-1",
+            "test-chronik-2",
+            "test-chronik-3",
+            "test-chronik-4"
+          ],
+          "hrefs": [
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten"
+          ],
+          "dishes": [
+            "Kässpätzle mit Röstzwiebeln",
+            "Butter-Chicken mit Basmatireis",
+            "Spaghetti Carbonara",
+            "Grießnockerlsuppe"
+          ],
+          "whos": [
+            "Gezogen von Nico",
+            "Gezogen von Selina",
+            "Gezogen von Nico",
+            "Gezogen von Selina"
+          ],
+          "dates": [
+            "25.12.2026",
+            "24.12.2026",
+            "22.12.2026",
+            "17.12.2026"
+          ],
+          "times": [
+            "14:46",
+            "14:46",
+            "16:46",
+            "16:46"
+          ],
+          "chests": [
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste"
+          ],
+          "crowns": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeId": "test-chronik-2",
+          "activeCount": 1,
+          "focused": "test-chronik-2",
+          "title": "Chronik",
+          "status": "Diese Woche 3 Einträge.",
+          "field": "5 Einträge",
+          "clock": "16:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/chronik-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 517,
+            "y": 732,
+            "w": 439,
+            "h": 295,
+            "r": 955,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 764,
+            "w": 406,
+            "h": 273,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeDishColor": "rgb(201, 162, 39)",
+          "inactiveDishColor": "rgb(154, 163, 173)",
+          "activeWhoColor": "rgb(242, 239, 233)",
+          "activeWhenColor": "rgb(242, 239, 233)",
+          "activeCrownColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Mythic-Kiste",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:51",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Chronik",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Diese Woche 3 Einträge.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 Einträge",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kässpätzle mit Röstzwiebeln",
+              "px": 33.6,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Butter-Chicken mit Basmatire",
+              "px": 33.6,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "24.12.2026",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spaghetti Carbonara",
+              "px": 33.6,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "22.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Grießnockerlsuppe",
+              "px": 33.6,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "17.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "id": "test-chronik-3",
+          "cardCount": 4,
+          "ids": [
+            "test-chronik-1",
+            "test-chronik-2",
+            "test-chronik-3",
+            "test-chronik-4"
+          ],
+          "hrefs": [
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten"
+          ],
+          "dishes": [
+            "Kässpätzle mit Röstzwiebeln",
+            "Butter-Chicken mit Basmatireis",
+            "Spaghetti Carbonara",
+            "Grießnockerlsuppe"
+          ],
+          "whos": [
+            "Gezogen von Nico",
+            "Gezogen von Selina",
+            "Gezogen von Nico",
+            "Gezogen von Selina"
+          ],
+          "dates": [
+            "25.12.2026",
+            "24.12.2026",
+            "22.12.2026",
+            "17.12.2026"
+          ],
+          "times": [
+            "14:46",
+            "14:46",
+            "16:46",
+            "16:46"
+          ],
+          "chests": [
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste"
+          ],
+          "crowns": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeId": "test-chronik-3",
+          "activeCount": 1,
+          "focused": "test-chronik-3",
+          "title": "Chronik",
+          "status": "Diese Woche 3 Einträge.",
+          "field": "5 Einträge",
+          "clock": "16:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/chronik-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 965,
+            "y": 732,
+            "w": 439,
+            "h": 295,
+            "r": 1403,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 764,
+            "w": 406,
+            "h": 273,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeDishColor": "rgb(201, 162, 39)",
+          "inactiveDishColor": "rgb(154, 163, 173)",
+          "activeWhoColor": "rgb(242, 239, 233)",
+          "activeWhenColor": "rgb(242, 239, 233)",
+          "activeCrownColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Mythic-Kiste",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:51",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Chronik",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Diese Woche 3 Einträge.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 Einträge",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kässpätzle mit Röstzwiebeln",
+              "px": 33.6,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Butter-Chicken mit Basmatire",
+              "px": 33.6,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "24.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spaghetti Carbonara",
+              "px": 33.6,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "22.12.2026",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Grießnockerlsuppe",
+              "px": 33.6,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "17.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "id": "test-chronik-4",
+          "cardCount": 4,
+          "ids": [
+            "test-chronik-1",
+            "test-chronik-2",
+            "test-chronik-3",
+            "test-chronik-4"
+          ],
+          "hrefs": [
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten"
+          ],
+          "dishes": [
+            "Kässpätzle mit Röstzwiebeln",
+            "Butter-Chicken mit Basmatireis",
+            "Spaghetti Carbonara",
+            "Grießnockerlsuppe"
+          ],
+          "whos": [
+            "Gezogen von Nico",
+            "Gezogen von Selina",
+            "Gezogen von Nico",
+            "Gezogen von Selina"
+          ],
+          "dates": [
+            "25.12.2026",
+            "24.12.2026",
+            "22.12.2026",
+            "17.12.2026"
+          ],
+          "times": [
+            "14:46",
+            "14:46",
+            "16:46",
+            "16:46"
+          ],
+          "chests": [
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste"
+          ],
+          "crowns": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeId": "test-chronik-4",
+          "activeCount": 1,
+          "focused": "test-chronik-4",
+          "title": "Chronik",
+          "status": "Diese Woche 3 Einträge.",
+          "field": "5 Einträge",
+          "clock": "16:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/chronik-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 1413,
+            "y": 732,
+            "w": 439,
+            "h": 295,
+            "r": 1852,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 764,
+            "w": 406,
+            "h": 273,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeDishColor": "rgb(201, 162, 39)",
+          "inactiveDishColor": "rgb(154, 163, 173)",
+          "activeWhoColor": "rgb(242, 239, 233)",
+          "activeWhenColor": "rgb(242, 239, 233)",
+          "activeCrownColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Mythic-Kiste",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:51",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Chronik",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Diese Woche 3 Einträge.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 Einträge",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kässpätzle mit Röstzwiebeln",
+              "px": 33.6,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Butter-Chicken mit Basmatire",
+              "px": 33.6,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "24.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spaghetti Carbonara",
+              "px": 33.6,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "22.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Grießnockerlsuppe",
+              "px": 33.6,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17.12.2026",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "vierKarten": true,
+        "zielKistenstaffel": true,
+        "zeichenJeKarte": true,
+        "texteJeKarte": true,
+        "datumZeit": true,
+        "titelChronik": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Kässpätzle mit Röstzwiebeln · Gezogen von Nico · Mythic-Kiste · 25.12.2026 14:46",
+          "Butter-Chicken mit Basmatireis · Gezogen von Selina · Mythic-Kiste · 24.12.2026 14:46",
+          "Spaghetti Carbonara · Gezogen von Nico · Mythic-Kiste · 22.12.2026 16:46",
+          "Grießnockerlsuppe · Gezogen von Selina · Mythic-Kiste · 17.12.2026 16:46"
+        ],
+        "aktiveKarte": {
+          "x": 68,
+          "y": 732,
+          "w": 439,
+          "h": 295,
+          "r": 507,
+          "b": 1027
+        },
+        "inaktiveKarte": {
+          "x": 533,
+          "y": 764,
+          "w": 406,
+          "h": 273,
+          "r": 939,
+          "b": 1037
+        },
+        "aktiveBreite": 439,
+        "inaktiveBreite": 406,
+        "skala": 1.081,
+        "minSchrift": 28,
+        "minSchriftText": "Mythic-Kiste",
+        "minZiel": {
+          "w": 368,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "src": "/art/keyart/start/chronik-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "16:51",
+          "titel": "Chronik",
+          "status": "Diese Woche 3 Einträge.",
+          "feld": "5 Einträge"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "gerichtFarbe": "rgb(201, 162, 39)",
+          "personFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "test-chronik-1",
+            "aktiv": "test-chronik-1",
+            "titel": "Chronik",
+            "feld": "5 Einträge",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "test-chronik-2",
+            "aktiv": "test-chronik-2",
+            "titel": "Chronik",
+            "feld": "5 Einträge",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "test-chronik-3",
+            "aktiv": "test-chronik-3",
+            "titel": "Chronik",
+            "feld": "5 Einträge",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "test-chronik-4",
+            "aktiv": "test-chronik-4",
+            "titel": "Chronik",
+            "feld": "5 Einträge",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "test-chronik-1",
+        "wrapLinks": "test-chronik-4",
+        "hoch": "test-chronik-3",
+        "runter": "test-chronik-4",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/kisten",
+        "ist": "test-chronik-1:/tv/kisten",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "karten": [
+        {
+          "id": "test-chronik-1",
+          "cardCount": 4,
+          "ids": [
+            "test-chronik-1",
+            "test-chronik-2",
+            "test-chronik-3",
+            "test-chronik-4"
+          ],
+          "hrefs": [
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten"
+          ],
+          "dishes": [
+            "Kässpätzle mit Röstzwiebeln",
+            "Butter-Chicken mit Basmatireis",
+            "Spaghetti Carbonara",
+            "Grießnockerlsuppe"
+          ],
+          "whos": [
+            "Gezogen von Nico",
+            "Gezogen von Selina",
+            "Gezogen von Nico",
+            "Gezogen von Selina"
+          ],
+          "dates": [
+            "25.12.2026",
+            "24.12.2026",
+            "22.12.2026",
+            "17.12.2026"
+          ],
+          "times": [
+            "14:46",
+            "14:46",
+            "16:46",
+            "16:46"
+          ],
+          "chests": [
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste"
+          ],
+          "crowns": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeId": "test-chronik-1",
+          "activeCount": 1,
+          "focused": "test-chronik-1",
+          "title": "Chronik",
+          "status": "Diese Woche 3 Einträge.",
+          "field": "5 Einträge",
+          "clock": "16:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/chronik-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 45,
+            "y": 395,
+            "w": 292,
+            "h": 286,
+            "r": 338,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 355,
+            "y": 426,
+            "w": 271,
+            "h": 265,
+            "r": 626,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeDishColor": "rgb(201, 162, 39)",
+          "inactiveDishColor": "rgb(154, 163, 173)",
+          "activeWhoColor": "rgb(242, 239, 233)",
+          "activeWhenColor": "rgb(242, 239, 233)",
+          "activeCrownColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:51",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Chronik",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Diese Woche 3 Einträge.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 Einträge",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kässpätzle mit Röstzwiebeln",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "25.12.2026",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Butter-Chicken mit Basmatire",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "24.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spaghetti Carbonara",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "22.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Grießnockerlsuppe",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "17.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "id": "test-chronik-2",
+          "cardCount": 4,
+          "ids": [
+            "test-chronik-1",
+            "test-chronik-2",
+            "test-chronik-3",
+            "test-chronik-4"
+          ],
+          "hrefs": [
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten"
+          ],
+          "dishes": [
+            "Kässpätzle mit Röstzwiebeln",
+            "Butter-Chicken mit Basmatireis",
+            "Spaghetti Carbonara",
+            "Grießnockerlsuppe"
+          ],
+          "whos": [
+            "Gezogen von Nico",
+            "Gezogen von Selina",
+            "Gezogen von Nico",
+            "Gezogen von Selina"
+          ],
+          "dates": [
+            "25.12.2026",
+            "24.12.2026",
+            "22.12.2026",
+            "17.12.2026"
+          ],
+          "times": [
+            "14:46",
+            "14:46",
+            "16:46",
+            "16:46"
+          ],
+          "chests": [
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste"
+          ],
+          "crowns": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeId": "test-chronik-2",
+          "activeCount": 1,
+          "focused": "test-chronik-2",
+          "title": "Chronik",
+          "status": "Diese Woche 3 Einträge.",
+          "field": "5 Einträge",
+          "clock": "16:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/chronik-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 344,
+            "y": 395,
+            "w": 292,
+            "h": 286,
+            "r": 637,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 426,
+            "w": 271,
+            "h": 265,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeDishColor": "rgb(201, 162, 39)",
+          "inactiveDishColor": "rgb(154, 163, 173)",
+          "activeWhoColor": "rgb(242, 239, 233)",
+          "activeWhenColor": "rgb(242, 239, 233)",
+          "activeCrownColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:51",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Chronik",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Diese Woche 3 Einträge.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 Einträge",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kässpätzle mit Röstzwiebeln",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Butter-Chicken mit Basmatire",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "24.12.2026",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spaghetti Carbonara",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "22.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Grießnockerlsuppe",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "17.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "id": "test-chronik-3",
+          "cardCount": 4,
+          "ids": [
+            "test-chronik-1",
+            "test-chronik-2",
+            "test-chronik-3",
+            "test-chronik-4"
+          ],
+          "hrefs": [
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten"
+          ],
+          "dishes": [
+            "Kässpätzle mit Röstzwiebeln",
+            "Butter-Chicken mit Basmatireis",
+            "Spaghetti Carbonara",
+            "Grießnockerlsuppe"
+          ],
+          "whos": [
+            "Gezogen von Nico",
+            "Gezogen von Selina",
+            "Gezogen von Nico",
+            "Gezogen von Selina"
+          ],
+          "dates": [
+            "25.12.2026",
+            "24.12.2026",
+            "22.12.2026",
+            "17.12.2026"
+          ],
+          "times": [
+            "14:46",
+            "14:46",
+            "16:46",
+            "16:46"
+          ],
+          "chests": [
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste"
+          ],
+          "crowns": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeId": "test-chronik-3",
+          "activeCount": 1,
+          "focused": "test-chronik-3",
+          "title": "Chronik",
+          "status": "Diese Woche 3 Einträge.",
+          "field": "5 Einträge",
+          "clock": "16:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/chronik-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 643,
+            "y": 395,
+            "w": 292,
+            "h": 286,
+            "r": 936,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 426,
+            "w": 271,
+            "h": 265,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeDishColor": "rgb(201, 162, 39)",
+          "inactiveDishColor": "rgb(154, 163, 173)",
+          "activeWhoColor": "rgb(242, 239, 233)",
+          "activeWhenColor": "rgb(242, 239, 233)",
+          "activeCrownColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:51",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Chronik",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Diese Woche 3 Einträge.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 Einträge",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kässpätzle mit Röstzwiebeln",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Butter-Chicken mit Basmatire",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "24.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spaghetti Carbonara",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "22.12.2026",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Grießnockerlsuppe",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "17.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "id": "test-chronik-4",
+          "cardCount": 4,
+          "ids": [
+            "test-chronik-1",
+            "test-chronik-2",
+            "test-chronik-3",
+            "test-chronik-4"
+          ],
+          "hrefs": [
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten",
+            "/tv/kisten"
+          ],
+          "dishes": [
+            "Kässpätzle mit Röstzwiebeln",
+            "Butter-Chicken mit Basmatireis",
+            "Spaghetti Carbonara",
+            "Grießnockerlsuppe"
+          ],
+          "whos": [
+            "Gezogen von Nico",
+            "Gezogen von Selina",
+            "Gezogen von Nico",
+            "Gezogen von Selina"
+          ],
+          "dates": [
+            "25.12.2026",
+            "24.12.2026",
+            "22.12.2026",
+            "17.12.2026"
+          ],
+          "times": [
+            "14:46",
+            "14:46",
+            "16:46",
+            "16:46"
+          ],
+          "chests": [
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste",
+            "Mythic-Kiste"
+          ],
+          "crowns": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeId": "test-chronik-4",
+          "activeCount": 1,
+          "focused": "test-chronik-4",
+          "title": "Chronik",
+          "status": "Diese Woche 3 Einträge.",
+          "field": "5 Einträge",
+          "clock": "16:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/chronik-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 942,
+            "y": 395,
+            "w": 292,
+            "h": 286,
+            "r": 1235,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 426,
+            "w": 271,
+            "h": 265,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeDishColor": "rgb(201, 162, 39)",
+          "inactiveDishColor": "rgb(154, 163, 173)",
+          "activeWhoColor": "rgb(242, 239, 233)",
+          "activeWhenColor": "rgb(242, 239, 233)",
+          "activeCrownColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:51",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Chronik",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Diese Woche 3 Einträge.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "5 Einträge",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Kässpätzle mit Röstzwiebeln",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Butter-Chicken mit Basmatire",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "24.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "14:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Spaghetti Carbonara",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "22.12.2026",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Grießnockerlsuppe",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Gezogen von",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17.12.2026",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:46",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "vierKarten": true,
+        "zielKistenstaffel": true,
+        "zeichenJeKarte": true,
+        "texteJeKarte": true,
+        "datumZeit": true,
+        "titelChronik": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Kässpätzle mit Röstzwiebeln · Gezogen von Nico · Mythic-Kiste · 25.12.2026 14:46",
+          "Butter-Chicken mit Basmatireis · Gezogen von Selina · Mythic-Kiste · 24.12.2026 14:46",
+          "Spaghetti Carbonara · Gezogen von Nico · Mythic-Kiste · 22.12.2026 16:46",
+          "Grießnockerlsuppe · Gezogen von Selina · Mythic-Kiste · 17.12.2026 16:46"
+        ],
+        "aktiveKarte": {
+          "x": 45,
+          "y": 395,
+          "w": 292,
+          "h": 286,
+          "r": 338,
+          "b": 681
+        },
+        "inaktiveKarte": {
+          "x": 355,
+          "y": 426,
+          "w": 271,
+          "h": 265,
+          "r": 626,
+          "b": 691
+        },
+        "aktiveBreite": 292,
+        "inaktiveBreite": 271,
+        "skala": 1.077,
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "minZiel": {
+          "w": 271,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "src": "/art/keyart/start/chronik-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "16:51",
+          "titel": "Chronik",
+          "status": "Diese Woche 3 Einträge.",
+          "feld": "5 Einträge"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "gerichtFarbe": "rgb(201, 162, 39)",
+          "personFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "test-chronik-1",
+            "aktiv": "test-chronik-1",
+            "titel": "Chronik",
+            "feld": "5 Einträge",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "test-chronik-2",
+            "aktiv": "test-chronik-2",
+            "titel": "Chronik",
+            "feld": "5 Einträge",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "test-chronik-3",
+            "aktiv": "test-chronik-3",
+            "titel": "Chronik",
+            "feld": "5 Einträge",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "test-chronik-4",
+            "aktiv": "test-chronik-4",
+            "titel": "Chronik",
+            "feld": "5 Einträge",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "test-chronik-1",
+        "wrapLinks": "test-chronik-4",
+        "hoch": "test-chronik-3",
+        "runter": "test-chronik-4",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/kisten",
+        "ist": "test-chronik-1:/tv/kisten",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}
