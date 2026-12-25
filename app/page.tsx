@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import GuestHome from "@/components/guest/GuestHome";
 import Welcome from "@/components/ui/Welcome";
 import HandyStart from "@/components/start/HandyStart";
+import DesktopStart from "@/components/start/DesktopStart";
 import { getViewer } from "@/lib/auth";
 import { loginMessageForError } from "@/lib/login/messages";
 import { prisma } from "@/lib/db";
@@ -16,11 +17,10 @@ import { readWeekDrawState } from "@/lib/zug/server";
 export const dynamic = "force-dynamic";
 
 /**
- * Start „/“ am Handy: Aufbau der neuen TV-Seiten. Vollflächige Keyart
- * heute.jpg, Wortzeichen mit Messing-Raute und Uhr, Titelblock mit Datum,
- * großem „Heute“ in Serifenschrift, Messingstrich, Statussatz und Messingfeld.
- * Direkt darunter die fünf Bereiche als Karten mit denselben Keyarts wie am
- * TV; unten Zurück und Start. Die erste Ansicht nach dem Login landet hier.
+ * Start „/“: am Handy Aufbau der neuen TV-Seiten (Keyart heute.jpg
+ * vollflächig, Titelblock, Karten, unten Zurück und Start), am Rechner ab
+ * 1024 px großer Textblock links, Keyart rechts und die fünf Karten darunter.
+ * Die erste Ansicht nach dem Login landet hier.
  */
 export default async function TodayStartPage({
   searchParams,
@@ -80,5 +80,12 @@ export default async function TodayStartPage({
       ? "Alles erledigt"
       : `${openToday} ${openToday === 1 ? "Aufgabe" : "Aufgaben"} offen`;
 
-  return <HandyStart dateLabel={dateLabel} status={status} field={field} />;
+  // Schmale Fenster zeigen den Handy-Aufbau, breite Fenster (ab 1024 px)
+  // den Rechner-Aufbau. Die Umschaltung macht das CSS.
+  return (
+    <>
+      <DesktopStart dateLabel={dateLabel} status={status} field={field} />
+      <HandyStart dateLabel={dateLabel} status={status} field={field} />
+    </>
+  );
 }

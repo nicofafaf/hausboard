@@ -398,6 +398,13 @@
   }
 }
 
+/* Breites Fenster am Rechner: dort übernimmt DesktopStart. */
+@media (min-width: 1024px) {
+  .hstart {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hstart__card,
   .hstart__frame,
