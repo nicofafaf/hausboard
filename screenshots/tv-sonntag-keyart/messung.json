@@ -1,0 +1,1820 @@
+{
+  "generatedAt": "2026-12-25T19:51:13.471Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "abschluss",
+          "cardCount": 4,
+          "slugs": [
+            "abschluss",
+            "rueckblick",
+            "budget",
+            "ausblick"
+          ],
+          "titles": [
+            "Abschluss",
+            "Rückblick",
+            "Budget",
+            "Ausblick"
+          ],
+          "staende": [
+            "0 Taler gutgeschrieben",
+            "0 Punkte · 0,00 € ausgegeben · 0,00 € gespart",
+            "150,00 € pro Woche",
+            "Geräte-Rotation und Müll der neuen Woche"
+          ],
+          "hrefs": [
+            "/tv/sonntag/ritual?schritt=0",
+            "/tv/sonntag/ritual?schritt=1",
+            "/tv/sonntag/ritual?schritt=2",
+            "/tv/sonntag/ritual?schritt=3"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "abschluss",
+          "activeCount": 1,
+          "focused": "abschluss",
+          "title": "Sonntag",
+          "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+          "field": "0 Taler gutgeschrieben",
+          "clock": "20:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 68,
+            "y": 718,
+            "w": 439,
+            "h": 309,
+            "r": 507,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 533,
+            "y": 751,
+            "w": 406,
+            "h": 286,
+            "r": 939,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "0 Taler gutgeschrieben",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:51",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag, 27.12. · Abschluss,",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Abschluss",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Rückblick",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Punkte · 0,00 € ausgegeben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Budget",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "150,00 € pro Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ausblick",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Geräte-Rotation und Müll der",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "rueckblick",
+          "cardCount": 4,
+          "slugs": [
+            "abschluss",
+            "rueckblick",
+            "budget",
+            "ausblick"
+          ],
+          "titles": [
+            "Abschluss",
+            "Rückblick",
+            "Budget",
+            "Ausblick"
+          ],
+          "staende": [
+            "0 Taler gutgeschrieben",
+            "0 Punkte · 0,00 € ausgegeben · 0,00 € gespart",
+            "150,00 € pro Woche",
+            "Geräte-Rotation und Müll der neuen Woche"
+          ],
+          "hrefs": [
+            "/tv/sonntag/ritual?schritt=0",
+            "/tv/sonntag/ritual?schritt=1",
+            "/tv/sonntag/ritual?schritt=2",
+            "/tv/sonntag/ritual?schritt=3"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "rueckblick",
+          "activeCount": 1,
+          "focused": "rueckblick",
+          "title": "Sonntag",
+          "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+          "field": "0 Taler gutgeschrieben",
+          "clock": "20:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 517,
+            "y": 718,
+            "w": 439,
+            "h": 309,
+            "r": 955,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 751,
+            "w": 406,
+            "h": 286,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "0 Taler gutgeschrieben",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:51",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag, 27.12. · Abschluss,",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Abschluss",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rückblick",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "0 Punkte · 0,00 € ausgegeben",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Budget",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "150,00 € pro Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ausblick",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Geräte-Rotation und Müll der",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "budget",
+          "cardCount": 4,
+          "slugs": [
+            "abschluss",
+            "rueckblick",
+            "budget",
+            "ausblick"
+          ],
+          "titles": [
+            "Abschluss",
+            "Rückblick",
+            "Budget",
+            "Ausblick"
+          ],
+          "staende": [
+            "0 Taler gutgeschrieben",
+            "0 Punkte · 0,00 € ausgegeben · 0,00 € gespart",
+            "150,00 € pro Woche",
+            "Geräte-Rotation und Müll der neuen Woche"
+          ],
+          "hrefs": [
+            "/tv/sonntag/ritual?schritt=0",
+            "/tv/sonntag/ritual?schritt=1",
+            "/tv/sonntag/ritual?schritt=2",
+            "/tv/sonntag/ritual?schritt=3"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "budget",
+          "activeCount": 1,
+          "focused": "budget",
+          "title": "Sonntag",
+          "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+          "field": "0 Taler gutgeschrieben",
+          "clock": "20:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 965,
+            "y": 718,
+            "w": 439,
+            "h": 309,
+            "r": 1403,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 751,
+            "w": 406,
+            "h": 286,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "0 Taler gutgeschrieben",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:51",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag, 27.12. · Abschluss,",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Abschluss",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rückblick",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Punkte · 0,00 € ausgegeben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Budget",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "150,00 € pro Woche",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Ausblick",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Geräte-Rotation und Müll der",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "ausblick",
+          "cardCount": 4,
+          "slugs": [
+            "abschluss",
+            "rueckblick",
+            "budget",
+            "ausblick"
+          ],
+          "titles": [
+            "Abschluss",
+            "Rückblick",
+            "Budget",
+            "Ausblick"
+          ],
+          "staende": [
+            "0 Taler gutgeschrieben",
+            "0 Punkte · 0,00 € ausgegeben · 0,00 € gespart",
+            "150,00 € pro Woche",
+            "Geräte-Rotation und Müll der neuen Woche"
+          ],
+          "hrefs": [
+            "/tv/sonntag/ritual?schritt=0",
+            "/tv/sonntag/ritual?schritt=1",
+            "/tv/sonntag/ritual?schritt=2",
+            "/tv/sonntag/ritual?schritt=3"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "ausblick",
+          "activeCount": 1,
+          "focused": "ausblick",
+          "title": "Sonntag",
+          "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+          "field": "0 Taler gutgeschrieben",
+          "clock": "20:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 1413,
+            "y": 718,
+            "w": 439,
+            "h": 309,
+            "r": 1852,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 751,
+            "w": 406,
+            "h": 286,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "0 Taler gutgeschrieben",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:51",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag, 27.12. · Abschluss,",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Abschluss",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rückblick",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Punkte · 0,00 € ausgegeben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Budget",
+              "px": 38,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "150,00 € pro Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ausblick",
+              "px": 38,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Geräte-Rotation und Müll der",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "vierKarten": true,
+        "reihenfolge": true,
+        "ziele": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "titelSonntag": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Abschluss · 0 Taler gutgeschrieben · /tv/sonntag/ritual?schritt=0",
+          "Rückblick · 0 Punkte · 0,00 € ausgegeben · 0,00 € gespart · /tv/sonntag/ritual?schritt=1",
+          "Budget · 150,00 € pro Woche · /tv/sonntag/ritual?schritt=2",
+          "Ausblick · Geräte-Rotation und Müll der neuen Woche · /tv/sonntag/ritual?schritt=3"
+        ],
+        "aktiveKarte": {
+          "x": 68,
+          "y": 718,
+          "w": 439,
+          "h": 309,
+          "r": 507,
+          "b": 1027
+        },
+        "inaktiveKarte": {
+          "x": 533,
+          "y": 751,
+          "w": 406,
+          "h": 286,
+          "r": 939,
+          "b": 1037
+        },
+        "aktiveBreite": 439,
+        "inaktiveBreite": 406,
+        "skala": 1.081,
+        "minSchrift": 28,
+        "minSchriftText": "0 Taler gutgeschrieben",
+        "minZiel": {
+          "w": 368,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "src": "/art/keyart/start/sonntag-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "20:51",
+          "titel": "Sonntag",
+          "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+          "feld": "0 Taler gutgeschrieben"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "abschluss",
+            "aktiv": "abschluss",
+            "titel": "Sonntag",
+            "feld": "0 Taler gutgeschrieben",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "rueckblick",
+            "aktiv": "rueckblick",
+            "titel": "Sonntag",
+            "feld": "0 Taler gutgeschrieben",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "budget",
+            "aktiv": "budget",
+            "titel": "Sonntag",
+            "feld": "0 Taler gutgeschrieben",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "ausblick",
+            "aktiv": "ausblick",
+            "titel": "Sonntag",
+            "feld": "0 Taler gutgeschrieben",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "abschluss",
+        "wrapLinks": "ausblick",
+        "hoch": "budget",
+        "runter": "ausblick",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/sonntag/ritual?schritt=0",
+        "ist": "abschluss:/tv/sonntag/ritual?schritt=0",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "nachBrowserZurueck": {
+        "erwartet": "/tv",
+        "ist": "/tv",
+        "ok": true
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "abschluss",
+          "cardCount": 4,
+          "slugs": [
+            "abschluss",
+            "rueckblick",
+            "budget",
+            "ausblick"
+          ],
+          "titles": [
+            "Abschluss",
+            "Rückblick",
+            "Budget",
+            "Ausblick"
+          ],
+          "staende": [
+            "0 Taler gutgeschrieben",
+            "0 Punkte · 0,00 € ausgegeben · 0,00 € gespart",
+            "150,00 € pro Woche",
+            "Geräte-Rotation und Müll der neuen Woche"
+          ],
+          "hrefs": [
+            "/tv/sonntag/ritual?schritt=0",
+            "/tv/sonntag/ritual?schritt=1",
+            "/tv/sonntag/ritual?schritt=2",
+            "/tv/sonntag/ritual?schritt=3"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "abschluss",
+          "activeCount": 1,
+          "focused": "abschluss",
+          "title": "Sonntag",
+          "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+          "field": "0 Taler gutgeschrieben",
+          "clock": "20:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 45,
+            "y": 415,
+            "w": 292,
+            "h": 267,
+            "r": 338,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 355,
+            "y": 444,
+            "w": 271,
+            "h": 247,
+            "r": 626,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:51",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag, 27.12. · Abschluss,",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Abschluss",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Rückblick",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Punkte · 0,00 € ausgegeben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Budget",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "150,00 € pro Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ausblick",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Geräte-Rotation und Müll der",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "rueckblick",
+          "cardCount": 4,
+          "slugs": [
+            "abschluss",
+            "rueckblick",
+            "budget",
+            "ausblick"
+          ],
+          "titles": [
+            "Abschluss",
+            "Rückblick",
+            "Budget",
+            "Ausblick"
+          ],
+          "staende": [
+            "0 Taler gutgeschrieben",
+            "0 Punkte · 0,00 € ausgegeben · 0,00 € gespart",
+            "150,00 € pro Woche",
+            "Geräte-Rotation und Müll der neuen Woche"
+          ],
+          "hrefs": [
+            "/tv/sonntag/ritual?schritt=0",
+            "/tv/sonntag/ritual?schritt=1",
+            "/tv/sonntag/ritual?schritt=2",
+            "/tv/sonntag/ritual?schritt=3"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "rueckblick",
+          "activeCount": 1,
+          "focused": "rueckblick",
+          "title": "Sonntag",
+          "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+          "field": "0 Taler gutgeschrieben",
+          "clock": "20:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 344,
+            "y": 415,
+            "w": 292,
+            "h": 267,
+            "r": 637,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 444,
+            "w": 271,
+            "h": 247,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:51",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag, 27.12. · Abschluss,",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Abschluss",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rückblick",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "0 Punkte · 0,00 € ausgegeben",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Budget",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "150,00 € pro Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ausblick",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Geräte-Rotation und Müll der",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "budget",
+          "cardCount": 4,
+          "slugs": [
+            "abschluss",
+            "rueckblick",
+            "budget",
+            "ausblick"
+          ],
+          "titles": [
+            "Abschluss",
+            "Rückblick",
+            "Budget",
+            "Ausblick"
+          ],
+          "staende": [
+            "0 Taler gutgeschrieben",
+            "0 Punkte · 0,00 € ausgegeben · 0,00 € gespart",
+            "150,00 € pro Woche",
+            "Geräte-Rotation und Müll der neuen Woche"
+          ],
+          "hrefs": [
+            "/tv/sonntag/ritual?schritt=0",
+            "/tv/sonntag/ritual?schritt=1",
+            "/tv/sonntag/ritual?schritt=2",
+            "/tv/sonntag/ritual?schritt=3"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "budget",
+          "activeCount": 1,
+          "focused": "budget",
+          "title": "Sonntag",
+          "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+          "field": "0 Taler gutgeschrieben",
+          "clock": "20:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 643,
+            "y": 415,
+            "w": 292,
+            "h": 267,
+            "r": 936,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 444,
+            "w": 271,
+            "h": 247,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:51",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag, 27.12. · Abschluss,",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Abschluss",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rückblick",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Punkte · 0,00 € ausgegeben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Budget",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "150,00 € pro Woche",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Ausblick",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Geräte-Rotation und Müll der",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "ausblick",
+          "cardCount": 4,
+          "slugs": [
+            "abschluss",
+            "rueckblick",
+            "budget",
+            "ausblick"
+          ],
+          "titles": [
+            "Abschluss",
+            "Rückblick",
+            "Budget",
+            "Ausblick"
+          ],
+          "staende": [
+            "0 Taler gutgeschrieben",
+            "0 Punkte · 0,00 € ausgegeben · 0,00 € gespart",
+            "150,00 € pro Woche",
+            "Geräte-Rotation und Müll der neuen Woche"
+          ],
+          "hrefs": [
+            "/tv/sonntag/ritual?schritt=0",
+            "/tv/sonntag/ritual?schritt=1",
+            "/tv/sonntag/ritual?schritt=2",
+            "/tv/sonntag/ritual?schritt=3"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "ausblick",
+          "activeCount": 1,
+          "focused": "ausblick",
+          "title": "Sonntag",
+          "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+          "field": "0 Taler gutgeschrieben",
+          "clock": "20:51",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/sonntag-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 942,
+            "y": 415,
+            "w": 292,
+            "h": 267,
+            "r": 1235,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 444,
+            "w": 271,
+            "h": 247,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "20:51",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sonntag, 27.12. · Abschluss,",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Abschluss",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Taler gutgeschrieben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Rückblick",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "0 Punkte · 0,00 € ausgegeben",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Budget",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "150,00 € pro Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ausblick",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Geräte-Rotation und Müll der",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "vierKarten": true,
+        "reihenfolge": true,
+        "ziele": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "titelSonntag": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Abschluss · 0 Taler gutgeschrieben · /tv/sonntag/ritual?schritt=0",
+          "Rückblick · 0 Punkte · 0,00 € ausgegeben · 0,00 € gespart · /tv/sonntag/ritual?schritt=1",
+          "Budget · 150,00 € pro Woche · /tv/sonntag/ritual?schritt=2",
+          "Ausblick · Geräte-Rotation und Müll der neuen Woche · /tv/sonntag/ritual?schritt=3"
+        ],
+        "aktiveKarte": {
+          "x": 45,
+          "y": 415,
+          "w": 292,
+          "h": 267,
+          "r": 338,
+          "b": 681
+        },
+        "inaktiveKarte": {
+          "x": 355,
+          "y": 444,
+          "w": 271,
+          "h": 247,
+          "r": 626,
+          "b": 691
+        },
+        "aktiveBreite": 292,
+        "inaktiveBreite": 271,
+        "skala": 1.077,
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "minZiel": {
+          "w": 271,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "src": "/art/keyart/start/sonntag-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "20:51",
+          "titel": "Sonntag",
+          "status": "Sonntag, 27.12. · Abschluss, Rückblick, Budget und Ausblick.",
+          "feld": "0 Taler gutgeschrieben"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "abschluss",
+            "aktiv": "abschluss",
+            "titel": "Sonntag",
+            "feld": "0 Taler gutgeschrieben",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "rueckblick",
+            "aktiv": "rueckblick",
+            "titel": "Sonntag",
+            "feld": "0 Taler gutgeschrieben",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "budget",
+            "aktiv": "budget",
+            "titel": "Sonntag",
+            "feld": "0 Taler gutgeschrieben",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "ausblick",
+            "aktiv": "ausblick",
+            "titel": "Sonntag",
+            "feld": "0 Taler gutgeschrieben",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "abschluss",
+        "wrapLinks": "ausblick",
+        "hoch": "budget",
+        "runter": "ausblick",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/sonntag/ritual?schritt=0",
+        "ist": "abschluss:/tv/sonntag/ritual?schritt=0",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "nachBrowserZurueck": {
+        "erwartet": "/tv",
+        "ist": "/tv",
+        "ok": true
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}

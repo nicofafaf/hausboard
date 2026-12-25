@@ -32,11 +32,16 @@ function shortDate(dayKey: string): string {
 export default function SonntagTv({
   taler,
   ausblick,
+  startStep = 0,
 }: {
   taler: TalerWeekView;
   ausblick: SonntagAusblick;
+  /** Einstiegsschritt aus der Adresse (Karten auf /tv/sonntag); sonst 0. */
+  startStep?: number;
 }) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(() =>
+    Math.max(0, Math.min(SONNTAG_STEPS.length - 1, startStep)),
+  );
   const [abschluss, setAbschluss] = useState(false);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const previous = taler.previous;

@@ -152,6 +152,14 @@ Für die TV-Seite Wochenzug (`/tv/zug`) wurde am 2026-12-25 ein Keyart mit KI er
 | --- | --- | --- |
 | Zug auf dem Feldweg vor dem Haus bei Nacht | `public/art/keyart/start/zug-detail.jpg` | `2948aed691f47239884965efd8760911b923891b75e701ca7f6103053f18a8af` |
 
+## KI-erzeugte Keyart TV-Sonntag
+
+Für die TV-Seite Sonntag (`/tv/sonntag`) wurde am 2026-12-25 ein Keyart mit KI erzeugt: ein gedeckter Holztisch am Fenster an einem ruhigen Sonntagmorgen, Kaffeekanne, Tassen, Brot, warmes Licht durch Stickvorhänge, Messingdetails an Kerzenhalter und Besteck, keine Gesichter. Die Datei ist ein echtes JPG mit 1392 × 752 px. Die Zeichen auf den Karten sind eigene Linien-SVGs im Code (`components/tv/TvSonntagStart.tsx`), keine Bilddateien.
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Gedeckter Tisch am Fenster am Sonntagmorgen | `public/art/keyart/start/sonntag-detail.jpg` | `7da407baf83246303a4b52e38e81153ca9b45aea41380f881457d7704831b859` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.
