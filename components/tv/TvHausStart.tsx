@@ -35,11 +35,13 @@ function uhrzeit(): string {
 export default function TvHausStart({
   titel,
   status,
+  gesamt,
   feld,
   karten,
 }: {
   titel: string;
   status: string;
+  gesamt?: string | null;
   feld: string;
   karten: HausKarte[];
 }) {
@@ -116,6 +118,11 @@ export default function TvHausStart({
         <h1 className="tvh__title">{titel}</h1>
         <span className="tvh__rule" aria-hidden="true" />
         <p className="tvh__status">{status}</p>
+        {gesamt ? (
+          <p className="tvh__total" data-tvh-total>
+            {gesamt}
+          </p>
+        ) : null}
         <p className="tvh__pill" data-tvh-field>
           {feld}
         </p>

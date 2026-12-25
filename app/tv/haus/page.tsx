@@ -51,23 +51,28 @@ export default async function TvHausPage() {
     };
   });
 
-  const offenGesamt = house.openCount;
+  // Der Satz meint nur die Räume auf dem Schirm, damit er zu den Karten passt.
+  const offenAufDemSchirm = RAEUME.reduce((summe, raum) => summe + offenFuer(raum.areaId), 0);
   const status =
-    offenGesamt === 0
-      ? "Im Haus ist alles erledigt."
+    offenAufDemSchirm === 0
+      ? "In diesen Räumen sind keine Aufgaben offen."
+      : offenAufDemSchirm === 1
+        ? "In diesen Räumen ist 1 Aufgabe offen."
+        : `In diesen Räumen sind ${offenAufDemSchirm} Aufgaben offen.`;
+  const feld = `${karten.length} Räume`;
+  // Die Gesamtzahl steht höchstens einmal und nur, wenn sie abweicht.
+  const offenGesamt = house.openCount;
+  const gesamt =
+    offenGesamt === offenAufDemSchirm
+      ? null
       : offenGesamt === 1
-        ? "Im Haus ist 1 Aufgabe offen."
-        : `Im Haus sind ${offenGesamt} Aufgaben offen.`;
-  const raeumeMitAufgaben = karten.filter((karte) => !/^Nichts offen$/.test(karte.text)).length;
-  const feld =
-    raeumeMitAufgaben === 0
-      ? "Alle Räume ruhig"
-      : `${raeumeMitAufgaben} ${raeumeMitAufgaben === 1 ? "Raum" : "Räume"} mit Aufgaben`;
+        ? "Im ganzen Haus 1."
+        : `Im ganzen Haus ${offenGesamt}.`;
 
   return (
     <>
-      <TvPagePresence stage="haus" title="Haus" hint={`${house.floors.length} Etagen · ${offenGesamt} offen`} />
-      <TvHausStart titel="Haus" status={status} feld={feld} karten={karten} />
+      <TvPagePresence stage="haus" title="Haus" hint={`${house.floors.length} Etagen · ${offenAufDemSchirm} offen`} />
+      <TvHausStart titel="Haus" status={status} gesamt={gesamt} feld={feld} karten={karten} />
     </>
   );
 }

@@ -1,0 +1,2392 @@
+{
+  "generatedAt": "2026-12-25T15:06:12.965Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "fernbedienung",
+          "cardCount": 5,
+          "slugs": [
+            "fernbedienung",
+            "familieparty",
+            "raeume",
+            "ruhebildschirm",
+            "muell"
+          ],
+          "titles": [
+            "Fernbedienung",
+            "FamilieParty",
+            "Räume",
+            "Ruhebildschirm",
+            "Müll"
+          ],
+          "notes": [
+            "Gekoppelt",
+            "Startet am Handy",
+            "28 offen",
+            "Nach 2 Minuten",
+            "Nichts geplant"
+          ],
+          "hrefs": [
+            "/tv/koppeln",
+            "/tv/familieparty",
+            "/tv/haus",
+            "/tv/uebersicht?ruhe=1",
+            "/tv/muell"
+          ],
+          "arts": [
+            "/art/keyart/start/tv/fernbedienung.jpg",
+            "/art/keyart/start/tv/familieparty.jpg",
+            "/art/keyart/start/tv/raeume.jpg",
+            "/art/keyart/start/tv/ruhebildschirm.jpg",
+            "/art/keyart/start/tv/muell.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "fernbedienung",
+          "activeCount": 1,
+          "focused": "fernbedienung",
+          "title": "TV",
+          "status": "Gerade läuft nichts.",
+          "field": "28 Aufgaben offen",
+          "total": null,
+          "clock": "16:06",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/tv-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 354,
+          "inactiveWidth": 328,
+          "activeRect": {
+            "x": 71,
+            "y": 731,
+            "w": 354,
+            "h": 296,
+            "r": 425,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 440,
+            "y": 763,
+            "w": 328,
+            "h": 274,
+            "r": 768,
+            "b": 1037
+          },
+          "frameRatio": 1.779,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Gekoppelt",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:06",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "TV",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade läuft nichts.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "28 Aufgaben offen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernbedienung",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Gekoppelt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Räume",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "28 offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ruhebildschirm",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nach 2 Minuten",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Müll",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts geplant",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 328,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "familieparty",
+          "cardCount": 5,
+          "slugs": [
+            "fernbedienung",
+            "familieparty",
+            "raeume",
+            "ruhebildschirm",
+            "muell"
+          ],
+          "titles": [
+            "Fernbedienung",
+            "FamilieParty",
+            "Räume",
+            "Ruhebildschirm",
+            "Müll"
+          ],
+          "notes": [
+            "Gekoppelt",
+            "Startet am Handy",
+            "28 offen",
+            "Nach 2 Minuten",
+            "Nichts geplant"
+          ],
+          "hrefs": [
+            "/tv/koppeln",
+            "/tv/familieparty",
+            "/tv/haus",
+            "/tv/uebersicht?ruhe=1",
+            "/tv/muell"
+          ],
+          "arts": [
+            "/art/keyart/start/tv/fernbedienung.jpg",
+            "/art/keyart/start/tv/familieparty.jpg",
+            "/art/keyart/start/tv/raeume.jpg",
+            "/art/keyart/start/tv/ruhebildschirm.jpg",
+            "/art/keyart/start/tv/muell.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "familieparty",
+          "activeCount": 1,
+          "focused": "familieparty",
+          "title": "TV",
+          "status": "Gerade läuft nichts.",
+          "field": "28 Aufgaben offen",
+          "total": null,
+          "clock": "16:06",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/tv-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 354,
+          "inactiveWidth": 328,
+          "activeRect": {
+            "x": 427,
+            "y": 731,
+            "w": 354,
+            "h": 296,
+            "r": 781,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 763,
+            "w": 328,
+            "h": 274,
+            "r": 412,
+            "b": 1037
+          },
+          "frameRatio": 1.779,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Gekoppelt",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:06",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "TV",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade läuft nichts.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "28 Aufgaben offen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernbedienung",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gekoppelt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "FamilieParty",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Räume",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "28 offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ruhebildschirm",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nach 2 Minuten",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Müll",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts geplant",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 328,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "raeume",
+          "cardCount": 5,
+          "slugs": [
+            "fernbedienung",
+            "familieparty",
+            "raeume",
+            "ruhebildschirm",
+            "muell"
+          ],
+          "titles": [
+            "Fernbedienung",
+            "FamilieParty",
+            "Räume",
+            "Ruhebildschirm",
+            "Müll"
+          ],
+          "notes": [
+            "Gekoppelt",
+            "Startet am Handy",
+            "28 offen",
+            "Nach 2 Minuten",
+            "Nichts geplant"
+          ],
+          "hrefs": [
+            "/tv/koppeln",
+            "/tv/familieparty",
+            "/tv/haus",
+            "/tv/uebersicht?ruhe=1",
+            "/tv/muell"
+          ],
+          "arts": [
+            "/art/keyart/start/tv/fernbedienung.jpg",
+            "/art/keyart/start/tv/familieparty.jpg",
+            "/art/keyart/start/tv/raeume.jpg",
+            "/art/keyart/start/tv/ruhebildschirm.jpg",
+            "/art/keyart/start/tv/muell.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "raeume",
+          "activeCount": 1,
+          "focused": "raeume",
+          "title": "TV",
+          "status": "Gerade läuft nichts.",
+          "field": "28 Aufgaben offen",
+          "total": null,
+          "clock": "16:06",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/tv-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 354,
+          "inactiveWidth": 328,
+          "activeRect": {
+            "x": 783,
+            "y": 731,
+            "w": 354,
+            "h": 296,
+            "r": 1137,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 763,
+            "w": 328,
+            "h": 274,
+            "r": 412,
+            "b": 1037
+          },
+          "frameRatio": 1.779,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Gekoppelt",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:06",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "TV",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade läuft nichts.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "28 Aufgaben offen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernbedienung",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gekoppelt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "FamilieParty",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Räume",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "28 offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Ruhebildschirm",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nach 2 Minuten",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Müll",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts geplant",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 328,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "ruhebildschirm",
+          "cardCount": 5,
+          "slugs": [
+            "fernbedienung",
+            "familieparty",
+            "raeume",
+            "ruhebildschirm",
+            "muell"
+          ],
+          "titles": [
+            "Fernbedienung",
+            "FamilieParty",
+            "Räume",
+            "Ruhebildschirm",
+            "Müll"
+          ],
+          "notes": [
+            "Gekoppelt",
+            "Startet am Handy",
+            "28 offen",
+            "Nach 2 Minuten",
+            "Nichts geplant"
+          ],
+          "hrefs": [
+            "/tv/koppeln",
+            "/tv/familieparty",
+            "/tv/haus",
+            "/tv/uebersicht?ruhe=1",
+            "/tv/muell"
+          ],
+          "arts": [
+            "/art/keyart/start/tv/fernbedienung.jpg",
+            "/art/keyart/start/tv/familieparty.jpg",
+            "/art/keyart/start/tv/raeume.jpg",
+            "/art/keyart/start/tv/ruhebildschirm.jpg",
+            "/art/keyart/start/tv/muell.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "ruhebildschirm",
+          "activeCount": 1,
+          "focused": "ruhebildschirm",
+          "title": "TV",
+          "status": "Gerade läuft nichts.",
+          "field": "28 Aufgaben offen",
+          "total": null,
+          "clock": "16:06",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/tv-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 354,
+          "inactiveWidth": 328,
+          "activeRect": {
+            "x": 1139,
+            "y": 731,
+            "w": 354,
+            "h": 296,
+            "r": 1493,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 763,
+            "w": 328,
+            "h": 274,
+            "r": 412,
+            "b": 1037
+          },
+          "frameRatio": 1.779,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Gekoppelt",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:06",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "TV",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade läuft nichts.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "28 Aufgaben offen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernbedienung",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gekoppelt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "FamilieParty",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Räume",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "28 offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ruhebildschirm",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Nach 2 Minuten",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Müll",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts geplant",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 328,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "muell",
+          "cardCount": 5,
+          "slugs": [
+            "fernbedienung",
+            "familieparty",
+            "raeume",
+            "ruhebildschirm",
+            "muell"
+          ],
+          "titles": [
+            "Fernbedienung",
+            "FamilieParty",
+            "Räume",
+            "Ruhebildschirm",
+            "Müll"
+          ],
+          "notes": [
+            "Gekoppelt",
+            "Startet am Handy",
+            "28 offen",
+            "Nach 2 Minuten",
+            "Nichts geplant"
+          ],
+          "hrefs": [
+            "/tv/koppeln",
+            "/tv/familieparty",
+            "/tv/haus",
+            "/tv/uebersicht?ruhe=1",
+            "/tv/muell"
+          ],
+          "arts": [
+            "/art/keyart/start/tv/fernbedienung.jpg",
+            "/art/keyart/start/tv/familieparty.jpg",
+            "/art/keyart/start/tv/raeume.jpg",
+            "/art/keyart/start/tv/ruhebildschirm.jpg",
+            "/art/keyart/start/tv/muell.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "muell",
+          "activeCount": 1,
+          "focused": "muell",
+          "title": "TV",
+          "status": "Gerade läuft nichts.",
+          "field": "28 Aufgaben offen",
+          "total": null,
+          "clock": "16:06",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/tv-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 354,
+          "inactiveWidth": 328,
+          "activeRect": {
+            "x": 1495,
+            "y": 731,
+            "w": 354,
+            "h": 296,
+            "r": 1849,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 763,
+            "w": 328,
+            "h": 274,
+            "r": 412,
+            "b": 1037
+          },
+          "frameRatio": 1.779,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Gekoppelt",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:06",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "TV",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade läuft nichts.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "28 Aufgaben offen",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernbedienung",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gekoppelt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "FamilieParty",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Räume",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "28 offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ruhebildschirm",
+              "px": 34.56,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nach 2 Minuten",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Müll",
+              "px": 34.56,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Nichts geplant",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 328,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "fuenfKarten": true,
+        "reihenfolge": true,
+        "eigeneBilder": true,
+        "titelTv": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "statusRuhig": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "karten16zu9": true,
+        "messingrand2": true,
+        "messingname": true,
+        "bildHell": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "kartenTexte": [
+          "Fernbedienung · Gekoppelt",
+          "FamilieParty · Startet am Handy",
+          "Räume · 28 offen",
+          "Ruhebildschirm · Nach 2 Minuten",
+          "Müll · Nichts geplant"
+        ],
+        "aktiveKarte": {
+          "x": 71,
+          "y": 731,
+          "w": 354,
+          "h": 296,
+          "r": 425,
+          "b": 1027
+        },
+        "inaktiveKarte": {
+          "x": 440,
+          "y": 763,
+          "w": 328,
+          "h": 274,
+          "r": 768,
+          "b": 1037
+        },
+        "aktiveBreite": 354,
+        "inaktiveBreite": 328,
+        "skala": 1.079,
+        "minSchrift": 28,
+        "minSchriftText": "Gekoppelt",
+        "minZiel": {
+          "w": 328,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "src": "/art/keyart/start/tv-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "16:06",
+          "titel": "TV",
+          "status": "Gerade läuft nichts.",
+          "feld": "28 Aufgaben offen"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "titelFarbe": "rgb(201, 162, 39)",
+          "aktivFilter": "saturate(0.95) brightness(1)",
+          "inaktivFilter": "saturate(0.3) brightness(0.46)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "fernbedienung",
+            "aktiv": "fernbedienung",
+            "titel": "TV",
+            "feld": "28 Aufgaben offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "familieparty",
+            "aktiv": "familieparty",
+            "titel": "TV",
+            "feld": "28 Aufgaben offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "raeume",
+            "aktiv": "raeume",
+            "titel": "TV",
+            "feld": "28 Aufgaben offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "ruhebildschirm",
+            "aktiv": "ruhebildschirm",
+            "titel": "TV",
+            "feld": "28 Aufgaben offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "muell",
+            "aktiv": "muell",
+            "titel": "TV",
+            "feld": "28 Aufgaben offen",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "fernbedienung",
+        "wrapLinks": "muell",
+        "hoch": "ruhebildschirm",
+        "runter": "muell",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/koppeln",
+        "ist": "fernbedienung:/tv/koppeln",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "rest": {
+        "clock": "16:06",
+        "esc": "/tv",
+        "ok": true,
+        "ziel": "/tv"
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "fernbedienung",
+          "cardCount": 5,
+          "slugs": [
+            "fernbedienung",
+            "familieparty",
+            "raeume",
+            "ruhebildschirm",
+            "muell"
+          ],
+          "titles": [
+            "Fernbedienung",
+            "FamilieParty",
+            "Räume",
+            "Ruhebildschirm",
+            "Müll"
+          ],
+          "notes": [
+            "Gekoppelt",
+            "Startet am Handy",
+            "28 offen",
+            "Nach 2 Minuten",
+            "Nichts geplant"
+          ],
+          "hrefs": [
+            "/tv/koppeln",
+            "/tv/familieparty",
+            "/tv/haus",
+            "/tv/uebersicht?ruhe=1",
+            "/tv/muell"
+          ],
+          "arts": [
+            "/art/keyart/start/tv/fernbedienung.jpg",
+            "/art/keyart/start/tv/familieparty.jpg",
+            "/art/keyart/start/tv/raeume.jpg",
+            "/art/keyart/start/tv/ruhebildschirm.jpg",
+            "/art/keyart/start/tv/muell.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "fernbedienung",
+          "activeCount": 1,
+          "focused": "fernbedienung",
+          "title": "TV",
+          "status": "Gerade läuft nichts.",
+          "field": "28 Aufgaben offen",
+          "total": null,
+          "clock": "16:06",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/tv-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 236,
+          "inactiveWidth": 218,
+          "activeRect": {
+            "x": 48,
+            "y": 465,
+            "w": 236,
+            "h": 216,
+            "r": 283,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 294,
+            "y": 491,
+            "w": 218,
+            "h": 200,
+            "r": 512,
+            "b": 691
+          },
+          "frameRatio": 1.774,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:06",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "TV",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade läuft nichts.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "28 Aufgaben offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernbedienung",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Gekoppelt",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Räume",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "28 offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ruhebildschirm",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nach 2 Minuten",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Müll",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts geplant",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 218,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "familieparty",
+          "cardCount": 5,
+          "slugs": [
+            "fernbedienung",
+            "familieparty",
+            "raeume",
+            "ruhebildschirm",
+            "muell"
+          ],
+          "titles": [
+            "Fernbedienung",
+            "FamilieParty",
+            "Räume",
+            "Ruhebildschirm",
+            "Müll"
+          ],
+          "notes": [
+            "Gekoppelt",
+            "Startet am Handy",
+            "28 offen",
+            "Nach 2 Minuten",
+            "Nichts geplant"
+          ],
+          "hrefs": [
+            "/tv/koppeln",
+            "/tv/familieparty",
+            "/tv/haus",
+            "/tv/uebersicht?ruhe=1",
+            "/tv/muell"
+          ],
+          "arts": [
+            "/art/keyart/start/tv/fernbedienung.jpg",
+            "/art/keyart/start/tv/familieparty.jpg",
+            "/art/keyart/start/tv/raeume.jpg",
+            "/art/keyart/start/tv/ruhebildschirm.jpg",
+            "/art/keyart/start/tv/muell.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "familieparty",
+          "activeCount": 1,
+          "focused": "familieparty",
+          "title": "TV",
+          "status": "Gerade läuft nichts.",
+          "field": "28 Aufgaben offen",
+          "total": null,
+          "clock": "16:06",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/tv-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 236,
+          "inactiveWidth": 218,
+          "activeRect": {
+            "x": 285,
+            "y": 465,
+            "w": 236,
+            "h": 216,
+            "r": 520,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 491,
+            "w": 218,
+            "h": 200,
+            "r": 274,
+            "b": 691
+          },
+          "frameRatio": 1.774,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:06",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "TV",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade läuft nichts.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "28 Aufgaben offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernbedienung",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gekoppelt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "FamilieParty",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Räume",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "28 offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ruhebildschirm",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nach 2 Minuten",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Müll",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts geplant",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 218,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "raeume",
+          "cardCount": 5,
+          "slugs": [
+            "fernbedienung",
+            "familieparty",
+            "raeume",
+            "ruhebildschirm",
+            "muell"
+          ],
+          "titles": [
+            "Fernbedienung",
+            "FamilieParty",
+            "Räume",
+            "Ruhebildschirm",
+            "Müll"
+          ],
+          "notes": [
+            "Gekoppelt",
+            "Startet am Handy",
+            "28 offen",
+            "Nach 2 Minuten",
+            "Nichts geplant"
+          ],
+          "hrefs": [
+            "/tv/koppeln",
+            "/tv/familieparty",
+            "/tv/haus",
+            "/tv/uebersicht?ruhe=1",
+            "/tv/muell"
+          ],
+          "arts": [
+            "/art/keyart/start/tv/fernbedienung.jpg",
+            "/art/keyart/start/tv/familieparty.jpg",
+            "/art/keyart/start/tv/raeume.jpg",
+            "/art/keyart/start/tv/ruhebildschirm.jpg",
+            "/art/keyart/start/tv/muell.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "raeume",
+          "activeCount": 1,
+          "focused": "raeume",
+          "title": "TV",
+          "status": "Gerade läuft nichts.",
+          "field": "28 Aufgaben offen",
+          "total": null,
+          "clock": "16:06",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/tv-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 236,
+          "inactiveWidth": 218,
+          "activeRect": {
+            "x": 522,
+            "y": 465,
+            "w": 236,
+            "h": 216,
+            "r": 758,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 491,
+            "w": 218,
+            "h": 200,
+            "r": 274,
+            "b": 691
+          },
+          "frameRatio": 1.774,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:06",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "TV",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade läuft nichts.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "28 Aufgaben offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernbedienung",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gekoppelt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "FamilieParty",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Räume",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "28 offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Ruhebildschirm",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nach 2 Minuten",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Müll",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts geplant",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 218,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "ruhebildschirm",
+          "cardCount": 5,
+          "slugs": [
+            "fernbedienung",
+            "familieparty",
+            "raeume",
+            "ruhebildschirm",
+            "muell"
+          ],
+          "titles": [
+            "Fernbedienung",
+            "FamilieParty",
+            "Räume",
+            "Ruhebildschirm",
+            "Müll"
+          ],
+          "notes": [
+            "Gekoppelt",
+            "Startet am Handy",
+            "28 offen",
+            "Nach 2 Minuten",
+            "Nichts geplant"
+          ],
+          "hrefs": [
+            "/tv/koppeln",
+            "/tv/familieparty",
+            "/tv/haus",
+            "/tv/uebersicht?ruhe=1",
+            "/tv/muell"
+          ],
+          "arts": [
+            "/art/keyart/start/tv/fernbedienung.jpg",
+            "/art/keyart/start/tv/familieparty.jpg",
+            "/art/keyart/start/tv/raeume.jpg",
+            "/art/keyart/start/tv/ruhebildschirm.jpg",
+            "/art/keyart/start/tv/muell.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "ruhebildschirm",
+          "activeCount": 1,
+          "focused": "ruhebildschirm",
+          "title": "TV",
+          "status": "Gerade läuft nichts.",
+          "field": "28 Aufgaben offen",
+          "total": null,
+          "clock": "16:06",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/tv-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 236,
+          "inactiveWidth": 218,
+          "activeRect": {
+            "x": 760,
+            "y": 465,
+            "w": 236,
+            "h": 216,
+            "r": 995,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 491,
+            "w": 218,
+            "h": 200,
+            "r": 274,
+            "b": 691
+          },
+          "frameRatio": 1.774,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:06",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "TV",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade läuft nichts.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "28 Aufgaben offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernbedienung",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gekoppelt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "FamilieParty",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Räume",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "28 offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ruhebildschirm",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Nach 2 Minuten",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Müll",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nichts geplant",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 218,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "muell",
+          "cardCount": 5,
+          "slugs": [
+            "fernbedienung",
+            "familieparty",
+            "raeume",
+            "ruhebildschirm",
+            "muell"
+          ],
+          "titles": [
+            "Fernbedienung",
+            "FamilieParty",
+            "Räume",
+            "Ruhebildschirm",
+            "Müll"
+          ],
+          "notes": [
+            "Gekoppelt",
+            "Startet am Handy",
+            "28 offen",
+            "Nach 2 Minuten",
+            "Nichts geplant"
+          ],
+          "hrefs": [
+            "/tv/koppeln",
+            "/tv/familieparty",
+            "/tv/haus",
+            "/tv/uebersicht?ruhe=1",
+            "/tv/muell"
+          ],
+          "arts": [
+            "/art/keyart/start/tv/fernbedienung.jpg",
+            "/art/keyart/start/tv/familieparty.jpg",
+            "/art/keyart/start/tv/raeume.jpg",
+            "/art/keyart/start/tv/ruhebildschirm.jpg",
+            "/art/keyart/start/tv/muell.jpg"
+          ],
+          "imagesLoaded": true,
+          "activeSlug": "muell",
+          "activeCount": 1,
+          "focused": "muell",
+          "title": "TV",
+          "status": "Gerade läuft nichts.",
+          "field": "28 Aufgaben offen",
+          "total": null,
+          "clock": "16:06",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/tv-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 236,
+          "inactiveWidth": 218,
+          "activeRect": {
+            "x": 997,
+            "y": 465,
+            "w": 236,
+            "h": 216,
+            "r": 1232,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 491,
+            "w": 218,
+            "h": 200,
+            "r": 274,
+            "b": 691
+          },
+          "frameRatio": 1.774,
+          "activeFrameBorder": "rgb(201, 162, 39)",
+          "activeFrameBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeImgFilter": "saturate(0.95) brightness(1)",
+          "inactiveImgFilter": "saturate(0.3) brightness(0.46)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "16:06",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "TV",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade läuft nichts.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "28 Aufgaben offen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fernbedienung",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gekoppelt",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "FamilieParty",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Startet am Handy",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Räume",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "28 offen",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ruhebildschirm",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Nach 2 Minuten",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Müll",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Nichts geplant",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 218,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "fuenfKarten": true,
+        "reihenfolge": true,
+        "eigeneBilder": true,
+        "titelTv": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "statusRuhig": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "karten16zu9": true,
+        "messingrand2": true,
+        "messingname": true,
+        "bildHell": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "kartenTexte": [
+          "Fernbedienung · Gekoppelt",
+          "FamilieParty · Startet am Handy",
+          "Räume · 28 offen",
+          "Ruhebildschirm · Nach 2 Minuten",
+          "Müll · Nichts geplant"
+        ],
+        "aktiveKarte": {
+          "x": 48,
+          "y": 465,
+          "w": 236,
+          "h": 216,
+          "r": 283,
+          "b": 681
+        },
+        "inaktiveKarte": {
+          "x": 294,
+          "y": 491,
+          "w": 218,
+          "h": 200,
+          "r": 512,
+          "b": 691
+        },
+        "aktiveBreite": 236,
+        "inaktiveBreite": 218,
+        "skala": 1.083,
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "minZiel": {
+          "w": 218,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "src": "/art/keyart/start/tv-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "16:06",
+          "titel": "TV",
+          "status": "Gerade läuft nichts.",
+          "feld": "28 Aufgaben offen"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "titelFarbe": "rgb(201, 162, 39)",
+          "aktivFilter": "saturate(0.95) brightness(1)",
+          "inaktivFilter": "saturate(0.3) brightness(0.46)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "fernbedienung",
+            "aktiv": "fernbedienung",
+            "titel": "TV",
+            "feld": "28 Aufgaben offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "familieparty",
+            "aktiv": "familieparty",
+            "titel": "TV",
+            "feld": "28 Aufgaben offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "raeume",
+            "aktiv": "raeume",
+            "titel": "TV",
+            "feld": "28 Aufgaben offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "ruhebildschirm",
+            "aktiv": "ruhebildschirm",
+            "titel": "TV",
+            "feld": "28 Aufgaben offen",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "muell",
+            "aktiv": "muell",
+            "titel": "TV",
+            "feld": "28 Aufgaben offen",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "fernbedienung",
+        "wrapLinks": "muell",
+        "hoch": "ruhebildschirm",
+        "runter": "muell",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/koppeln",
+        "ist": "fernbedienung:/tv/koppeln",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      },
+      "rest": {
+        "clock": "16:06",
+        "esc": "/tv",
+        "ok": true,
+        "ziel": "/tv"
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}

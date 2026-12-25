@@ -64,6 +64,19 @@ Für die TV-Seite Haus (`/tv/haus`) wurden am 2026-12-25 sechs Bilder mit KI erz
 | Flur | `public/art/keyart/start/haus/flur.jpg` | `a0343a05e20129e995cf21839819b7faa137734eb5e195a1c1eb8b6d506f476a` |
 | Terrasse | `public/art/keyart/start/haus/terrasse.jpg` | `cf149716757a45986ad6df61176c7ba1b2938512f0d1637aaec883537d24cb5b` |
 
+## Keyart und Karten TV-Übersicht
+
+Für die TV-Seite Übersicht (`/tv/uebersicht`) waren am 2026-12-25 keine neuen KI-Bilder möglich (Bildgenerator meldete Limit). Daher sind Keyart und Karten Ausschnitte aus bereits vorhandenen, freigegebenen KI-Bildern; alle Dateien sind echte JPGs mit 1392 × 752 px.
+
+| Bild | Datei | Quelle | SHA-256 |
+| --- | --- | --- | --- |
+| Keyart TV | `public/art/keyart/start/tv-detail.jpg` | Ausschnitt aus `public/art/keyart/start/tv.jpg` | `320ad45009d6cd1d7a200fce764a6819c0959d4cc57ee84e6096485751cb39bf` |
+| Fernbedienung | `public/art/keyart/start/tv/fernbedienung.jpg` | Ausschnitt aus `public/art/keyart/start/tv.jpg` | `8fab05d234a1b93253525570a7dabaaaa37902d2e7a64f3211bcdeeb1625963b` |
+| FamilieParty | `public/art/keyart/start/tv/familieparty.jpg` | Ausschnitt aus `public/art/keyart/start/spiele.jpg` | `5c9c98b94cfb8fd8311d74390297a564fbf33978f44dcecd5822b0cef6e4d929` |
+| Räume | `public/art/keyart/start/tv/raeume.jpg` | Ausschnitt aus `public/art/keyart/start/haus.jpg` | `d77a3cd5e24a6a64b447bbeee53bf5c711f98c21eae45dc871ac3c58b7ccac9e` |
+| Ruhebildschirm | `public/art/keyart/start/tv/ruhebildschirm.jpg` | Ausschnitt aus `public/art/keyart/start/haus/wohnzimmer.jpg` | `11bf986be07120ec529db37a60847bac96cbeb41f7a7105ce78a3f71778631bb` |
+| Müll | `public/art/keyart/start/tv/muell.jpg` | Ausschnitt aus `public/kulissen/tonnen-nacht.jpg` | `1aa43348e8debb3c245bb47f51740c780ee41bda065ea7f14b48a03890df48ca` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

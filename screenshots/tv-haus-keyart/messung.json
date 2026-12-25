@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T14:50:51.093Z",
+  "generatedAt": "2026-12-25T15:02:05.787Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -49,9 +49,10 @@
           "activeCount": 1,
           "focused": "kueche",
           "title": "Haus",
-          "status": "Im Haus sind 28 Aufgaben offen.",
-          "field": "5 Räume mit Aufgaben",
-          "clock": "15:50",
+          "status": "In diesen Räumen sind 19 Aufgaben offen.",
+          "field": "5 Räume",
+          "total": "Im ganzen Haus 28.",
+          "clock": "16:02",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -106,7 +107,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:50",
+              "text": "16:02",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -118,13 +119,19 @@
               "contrast": 16.95
             },
             {
-              "text": "Im Haus sind 28 Aufgaben off",
+              "text": "In diesen Räumen sind 19 Auf",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "5 Räume mit Aufgaben",
+              "text": "Im ganzen Haus 28.",
+              "px": 32,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "5 Räume",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -253,9 +260,10 @@
           "activeCount": 1,
           "focused": "wohnzimmer",
           "title": "Haus",
-          "status": "Im Haus sind 28 Aufgaben offen.",
-          "field": "5 Räume mit Aufgaben",
-          "clock": "15:50",
+          "status": "In diesen Räumen sind 19 Aufgaben offen.",
+          "field": "5 Räume",
+          "total": "Im ganzen Haus 28.",
+          "clock": "16:02",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -310,7 +318,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:50",
+              "text": "16:02",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -322,13 +330,19 @@
               "contrast": 16.95
             },
             {
-              "text": "Im Haus sind 28 Aufgaben off",
+              "text": "In diesen Räumen sind 19 Auf",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "5 Räume mit Aufgaben",
+              "text": "Im ganzen Haus 28.",
+              "px": 32,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "5 Räume",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -457,9 +471,10 @@
           "activeCount": 1,
           "focused": "bad",
           "title": "Haus",
-          "status": "Im Haus sind 28 Aufgaben offen.",
-          "field": "5 Räume mit Aufgaben",
-          "clock": "15:50",
+          "status": "In diesen Räumen sind 19 Aufgaben offen.",
+          "field": "5 Räume",
+          "total": "Im ganzen Haus 28.",
+          "clock": "16:02",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -514,7 +529,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:50",
+              "text": "16:02",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -526,13 +541,19 @@
               "contrast": 16.95
             },
             {
-              "text": "Im Haus sind 28 Aufgaben off",
+              "text": "In diesen Räumen sind 19 Auf",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "5 Räume mit Aufgaben",
+              "text": "Im ganzen Haus 28.",
+              "px": 32,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "5 Räume",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -661,9 +682,10 @@
           "activeCount": 1,
           "focused": "flur",
           "title": "Haus",
-          "status": "Im Haus sind 28 Aufgaben offen.",
-          "field": "5 Räume mit Aufgaben",
-          "clock": "15:50",
+          "status": "In diesen Räumen sind 19 Aufgaben offen.",
+          "field": "5 Räume",
+          "total": "Im ganzen Haus 28.",
+          "clock": "16:02",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -718,7 +740,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:50",
+              "text": "16:02",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -730,13 +752,19 @@
               "contrast": 16.95
             },
             {
-              "text": "Im Haus sind 28 Aufgaben off",
+              "text": "In diesen Räumen sind 19 Auf",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "5 Räume mit Aufgaben",
+              "text": "Im ganzen Haus 28.",
+              "px": 32,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "5 Räume",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -865,9 +893,10 @@
           "activeCount": 1,
           "focused": "terrasse",
           "title": "Haus",
-          "status": "Im Haus sind 28 Aufgaben offen.",
-          "field": "5 Räume mit Aufgaben",
-          "clock": "15:50",
+          "status": "In diesen Räumen sind 19 Aufgaben offen.",
+          "field": "5 Räume",
+          "total": "Im ganzen Haus 28.",
+          "clock": "16:02",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -922,7 +951,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:50",
+              "text": "16:02",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -934,13 +963,19 @@
               "contrast": 16.95
             },
             {
-              "text": "Im Haus sind 28 Aufgaben off",
+              "text": "In diesen Räumen sind 19 Auf",
               "px": 36,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "5 Räume mit Aufgaben",
+              "text": "Im ganzen Haus 28.",
+              "px": 32,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "5 Räume",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1036,6 +1071,8 @@
         "messingstrich": true,
         "statusSatz": true,
         "ruhigesFeld": true,
+        "statusNurKarten": true,
+        "gesamtzahlEinmal": true,
         "wortzeichen": true,
         "uhr": true,
         "hintergrundDeckt": true,
@@ -1105,10 +1142,10 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "15:50",
+          "uhr": "16:02",
           "titel": "Haus",
-          "status": "Im Haus sind 28 Aufgaben offen.",
-          "feld": "5 Räume mit Aufgaben"
+          "status": "In diesen Räumen sind 19 Aufgaben offen.",
+          "feld": "5 Räume"
         },
         "fokus": {
           "outline": "none",
@@ -1126,7 +1163,7 @@
             "erwartet": "kueche",
             "aktiv": "kueche",
             "titel": "Haus",
-            "feld": "5 Räume mit Aufgaben",
+            "feld": "5 Räume",
             "ok": true
           },
           {
@@ -1134,7 +1171,7 @@
             "erwartet": "wohnzimmer",
             "aktiv": "wohnzimmer",
             "titel": "Haus",
-            "feld": "5 Räume mit Aufgaben",
+            "feld": "5 Räume",
             "ok": true
           },
           {
@@ -1142,7 +1179,7 @@
             "erwartet": "bad",
             "aktiv": "bad",
             "titel": "Haus",
-            "feld": "5 Räume mit Aufgaben",
+            "feld": "5 Räume",
             "ok": true
           },
           {
@@ -1150,7 +1187,7 @@
             "erwartet": "flur",
             "aktiv": "flur",
             "titel": "Haus",
-            "feld": "5 Räume mit Aufgaben",
+            "feld": "5 Räume",
             "ok": true
           },
           {
@@ -1158,7 +1195,7 @@
             "erwartet": "terrasse",
             "aktiv": "terrasse",
             "titel": "Haus",
-            "feld": "5 Räume mit Aufgaben",
+            "feld": "5 Räume",
             "ok": true
           }
         ],
@@ -1229,9 +1266,10 @@
           "activeCount": 1,
           "focused": "kueche",
           "title": "Haus",
-          "status": "Im Haus sind 28 Aufgaben offen.",
-          "field": "5 Räume mit Aufgaben",
-          "clock": "15:50",
+          "status": "In diesen Räumen sind 19 Aufgaben offen.",
+          "field": "5 Räume",
+          "total": "Im ganzen Haus 28.",
+          "clock": "16:02",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -1286,7 +1324,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:50",
+              "text": "16:02",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1298,13 +1336,19 @@
               "contrast": 16.95
             },
             {
-              "text": "Im Haus sind 28 Aufgaben off",
+              "text": "In diesen Räumen sind 19 Auf",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "5 Räume mit Aufgaben",
+              "text": "Im ganzen Haus 28.",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "5 Räume",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1433,9 +1477,10 @@
           "activeCount": 1,
           "focused": "wohnzimmer",
           "title": "Haus",
-          "status": "Im Haus sind 28 Aufgaben offen.",
-          "field": "5 Räume mit Aufgaben",
-          "clock": "15:50",
+          "status": "In diesen Räumen sind 19 Aufgaben offen.",
+          "field": "5 Räume",
+          "total": "Im ganzen Haus 28.",
+          "clock": "16:02",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -1490,7 +1535,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:50",
+              "text": "16:02",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1502,13 +1547,19 @@
               "contrast": 16.95
             },
             {
-              "text": "Im Haus sind 28 Aufgaben off",
+              "text": "In diesen Räumen sind 19 Auf",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "5 Räume mit Aufgaben",
+              "text": "Im ganzen Haus 28.",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "5 Räume",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1637,9 +1688,10 @@
           "activeCount": 1,
           "focused": "bad",
           "title": "Haus",
-          "status": "Im Haus sind 28 Aufgaben offen.",
-          "field": "5 Räume mit Aufgaben",
-          "clock": "15:50",
+          "status": "In diesen Räumen sind 19 Aufgaben offen.",
+          "field": "5 Räume",
+          "total": "Im ganzen Haus 28.",
+          "clock": "16:02",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -1694,7 +1746,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:50",
+              "text": "16:02",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1706,13 +1758,19 @@
               "contrast": 16.95
             },
             {
-              "text": "Im Haus sind 28 Aufgaben off",
+              "text": "In diesen Räumen sind 19 Auf",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "5 Räume mit Aufgaben",
+              "text": "Im ganzen Haus 28.",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "5 Räume",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1841,9 +1899,10 @@
           "activeCount": 1,
           "focused": "flur",
           "title": "Haus",
-          "status": "Im Haus sind 28 Aufgaben offen.",
-          "field": "5 Räume mit Aufgaben",
-          "clock": "15:50",
+          "status": "In diesen Räumen sind 19 Aufgaben offen.",
+          "field": "5 Räume",
+          "total": "Im ganzen Haus 28.",
+          "clock": "16:02",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -1898,7 +1957,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:50",
+              "text": "16:02",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1910,13 +1969,19 @@
               "contrast": 16.95
             },
             {
-              "text": "Im Haus sind 28 Aufgaben off",
+              "text": "In diesen Räumen sind 19 Auf",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "5 Räume mit Aufgaben",
+              "text": "Im ganzen Haus 28.",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "5 Räume",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2045,9 +2110,10 @@
           "activeCount": 1,
           "focused": "terrasse",
           "title": "Haus",
-          "status": "Im Haus sind 28 Aufgaben offen.",
-          "field": "5 Räume mit Aufgaben",
-          "clock": "15:50",
+          "status": "In diesen Räumen sind 19 Aufgaben offen.",
+          "field": "5 Räume",
+          "total": "Im ganzen Haus 28.",
+          "clock": "16:02",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/haus-detail.jpg",
@@ -2102,7 +2168,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:50",
+              "text": "16:02",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2114,13 +2180,19 @@
               "contrast": 16.95
             },
             {
-              "text": "Im Haus sind 28 Aufgaben off",
+              "text": "In diesen Räumen sind 19 Auf",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
             },
             {
-              "text": "5 Räume mit Aufgaben",
+              "text": "Im ganzen Haus 28.",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "5 Räume",
               "px": 28,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2216,6 +2288,8 @@
         "messingstrich": true,
         "statusSatz": true,
         "ruhigesFeld": true,
+        "statusNurKarten": true,
+        "gesamtzahlEinmal": true,
         "wortzeichen": true,
         "uhr": true,
         "hintergrundDeckt": true,
@@ -2285,10 +2359,10 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "15:50",
+          "uhr": "16:02",
           "titel": "Haus",
-          "status": "Im Haus sind 28 Aufgaben offen.",
-          "feld": "5 Räume mit Aufgaben"
+          "status": "In diesen Räumen sind 19 Aufgaben offen.",
+          "feld": "5 Räume"
         },
         "fokus": {
           "outline": "none",
@@ -2306,7 +2380,7 @@
             "erwartet": "kueche",
             "aktiv": "kueche",
             "titel": "Haus",
-            "feld": "5 Räume mit Aufgaben",
+            "feld": "5 Räume",
             "ok": true
           },
           {
@@ -2314,7 +2388,7 @@
             "erwartet": "wohnzimmer",
             "aktiv": "wohnzimmer",
             "titel": "Haus",
-            "feld": "5 Räume mit Aufgaben",
+            "feld": "5 Räume",
             "ok": true
           },
           {
@@ -2322,7 +2396,7 @@
             "erwartet": "bad",
             "aktiv": "bad",
             "titel": "Haus",
-            "feld": "5 Räume mit Aufgaben",
+            "feld": "5 Räume",
             "ok": true
           },
           {
@@ -2330,7 +2404,7 @@
             "erwartet": "flur",
             "aktiv": "flur",
             "titel": "Haus",
-            "feld": "5 Räume mit Aufgaben",
+            "feld": "5 Räume",
             "ok": true
           },
           {
@@ -2338,7 +2412,7 @@
             "erwartet": "terrasse",
             "aktiv": "terrasse",
             "titel": "Haus",
-            "feld": "5 Räume mit Aufgaben",
+            "feld": "5 Räume",
             "ok": true
           }
         ],
