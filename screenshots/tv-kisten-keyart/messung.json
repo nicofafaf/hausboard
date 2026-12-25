@@ -1,0 +1,3826 @@
+{
+  "generatedAt": "2026-12-25T16:44:16.172Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "nachttisch",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "nachttisch",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "nachttisch",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 68,
+            "y": 724,
+            "w": 439,
+            "h": 303,
+            "r": 507,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 533,
+            "y": 757,
+            "w": 406,
+            "h": 280,
+            "r": 939,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "10 Taler",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 132,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nachttischkiste",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "10 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Schnell etwas auf den Tisch",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Alltagskiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gratis",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einfache Küche für die Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Feierabendkiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Solide Gerichte nach der Arb",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "alltag",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "alltag",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "alltag",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 517,
+            "y": 724,
+            "w": 439,
+            "h": 303,
+            "r": 955,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 757,
+            "w": 406,
+            "h": 280,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "10 Taler",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 132,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nachttischkiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "10 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Schnell etwas auf den Tisch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alltagskiste",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Gratis",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Einfache Küche für die Woche",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Feierabendkiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Solide Gerichte nach der Arb",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "feierabend",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "feierabend",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "feierabend",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 965,
+            "y": 724,
+            "w": 439,
+            "h": 303,
+            "r": 1403,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 757,
+            "w": 406,
+            "h": 280,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "10 Taler",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 132,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nachttischkiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "10 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Schnell etwas auf den Tisch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alltagskiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gratis",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einfache Küche für die Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Feierabendkiste",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "25 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Solide Gerichte nach der Arb",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "festtag",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "festtag",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "festtag",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 1413,
+            "y": 724,
+            "w": 439,
+            "h": 303,
+            "r": 1852,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 757,
+            "w": 406,
+            "h": 280,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "10 Taler",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 132,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nachttischkiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "10 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Schnell etwas auf den Tisch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alltagskiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gratis",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einfache Küche für die Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Feierabendkiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Solide Gerichte nach der Arb",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "gold",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "gold",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "gold",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 1413,
+            "y": 724,
+            "w": 439,
+            "h": 303,
+            "r": 1852,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 757,
+            "w": 406,
+            "h": 280,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Gratis",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 132,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Alltagskiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gratis",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einfache Küche für die Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Feierabendkiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Solide Gerichte nach der Arb",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Goldene Kiste",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "150 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fast nur Festessen und Golds",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "regenbogen",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "regenbogen",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "regenbogen",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 1413,
+            "y": 724,
+            "w": 439,
+            "h": 303,
+            "r": 1852,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 757,
+            "w": 406,
+            "h": 280,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "25 Taler",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 132,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Feierabendkiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Solide Gerichte nach der Arb",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Goldene Kiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "150 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Fast nur Festessen und Golds",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Regenbogen-Kiste",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "250 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Festessen, Goldstücke und Pr",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "mythic",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "mythic",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "mythic",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 1413,
+            "y": 724,
+            "w": 439,
+            "h": 303,
+            "r": 1852,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 757,
+            "w": 406,
+            "h": 280,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "80 Taler",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 132,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Goldene Kiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "150 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Fast nur Festessen und Golds",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Regenbogen-Kiste",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "250 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen, Goldstücke und Pr",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Kein Schlüssel",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythisches Gericht mit eigen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "siebenKarten": true,
+        "reihenfolge": true,
+        "zielBuehne": true,
+        "zeichnungJeKarte": true,
+        "standJeKarte": true,
+        "bringtJeKarte": true,
+        "titelKistenstaffel": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "vierSichtbar": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Nachttischkiste · 10 Taler · bringt: Schnell etwas auf den Tisch",
+          "Alltagskiste · Gratis · bringt: Einfache Küche für die Woche",
+          "Feierabendkiste · 25 Taler · bringt: Solide Gerichte nach der Arbeit",
+          "Festtagskiste · 80 Taler · bringt: Festessen und Goldstücke",
+          "Goldene Kiste · 150 Taler · bringt: Fast nur Festessen und Goldstücke",
+          "Regenbogen-Kiste · 250 Taler · bringt: Festessen, Goldstücke und Prismenschimmer",
+          "Mythic-Kiste · Kein Schlüssel · bringt: Mythisches Gericht mit eigener Krone"
+        ],
+        "aktiveKarte": {
+          "x": 68,
+          "y": 724,
+          "w": 439,
+          "h": 303,
+          "r": 507,
+          "b": 1027
+        },
+        "inaktiveKarte": {
+          "x": 533,
+          "y": 757,
+          "w": 406,
+          "h": 280,
+          "r": 939,
+          "b": 1037
+        },
+        "aktiveBreite": 439,
+        "inaktiveBreite": 406,
+        "skala": 1.081,
+        "zahlGroesse": 28,
+        "minSchrift": 28,
+        "minSchriftText": "10 Taler",
+        "minZiel": {
+          "w": 368,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "src": "/art/keyart/start/kisten-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "17:44",
+          "titel": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "feld": "100 Taler"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "bringtFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "nachttisch",
+            "aktiv": "nachttisch",
+            "fenster": [
+              "nachttisch",
+              "alltag",
+              "feierabend",
+              "festtag"
+            ],
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "alltag",
+            "aktiv": "alltag",
+            "fenster": [
+              "nachttisch",
+              "alltag",
+              "feierabend",
+              "festtag"
+            ],
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "feierabend",
+            "aktiv": "feierabend",
+            "fenster": [
+              "nachttisch",
+              "alltag",
+              "feierabend",
+              "festtag"
+            ],
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "festtag",
+            "aktiv": "festtag",
+            "fenster": [
+              "nachttisch",
+              "alltag",
+              "feierabend",
+              "festtag"
+            ],
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "gold",
+            "aktiv": "gold",
+            "fenster": [
+              "alltag",
+              "feierabend",
+              "festtag",
+              "gold"
+            ],
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "regenbogen",
+            "aktiv": "regenbogen",
+            "fenster": [
+              "feierabend",
+              "festtag",
+              "gold",
+              "regenbogen"
+            ],
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "mythic",
+            "aktiv": "mythic",
+            "fenster": [
+              "festtag",
+              "gold",
+              "regenbogen",
+              "mythic"
+            ],
+            "ok": true
+          }
+        ],
+        "wrapRechts": "nachttisch",
+        "wrapLinks": "mythic",
+        "fensterRechts": [
+          "nachttisch",
+          "alltag",
+          "feierabend",
+          "festtag"
+        ],
+        "fensterLinks": [
+          "festtag",
+          "gold",
+          "regenbogen",
+          "mythic"
+        ],
+        "hoch": "regenbogen",
+        "runter": "mythic",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/buehne",
+        "ist": "nachttisch:/tv/buehne",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s",
+        "lid": "1e-05s"
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "nachttisch",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "nachttisch",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "nachttisch",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 45,
+            "y": 422,
+            "w": 292,
+            "h": 259,
+            "r": 338,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 355,
+            "y": 452,
+            "w": 271,
+            "h": 240,
+            "r": 626,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 89.6,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nachttischkiste",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "10 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Schnell etwas auf den Tisch",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Alltagskiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gratis",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einfache Küche für die Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Feierabendkiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Solide Gerichte nach der Arb",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "alltag",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "alltag",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "alltag",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 344,
+            "y": 422,
+            "w": 292,
+            "h": 259,
+            "r": 637,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 452,
+            "w": 271,
+            "h": 240,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 89.6,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nachttischkiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "10 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Schnell etwas auf den Tisch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alltagskiste",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Gratis",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Einfache Küche für die Woche",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Feierabendkiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Solide Gerichte nach der Arb",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "feierabend",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "feierabend",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "feierabend",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 643,
+            "y": 422,
+            "w": 292,
+            "h": 259,
+            "r": 936,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 452,
+            "w": 271,
+            "h": 240,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 89.6,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nachttischkiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "10 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Schnell etwas auf den Tisch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alltagskiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gratis",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einfache Küche für die Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Feierabendkiste",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "25 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Solide Gerichte nach der Arb",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "festtag",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "festtag",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "festtag",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 942,
+            "y": 422,
+            "w": 292,
+            "h": 259,
+            "r": 1235,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 452,
+            "w": 271,
+            "h": 240,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 89.6,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nachttischkiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "10 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Schnell etwas auf den Tisch",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Alltagskiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gratis",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einfache Küche für die Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Feierabendkiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Solide Gerichte nach der Arb",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "gold",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "gold",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "gold",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 942,
+            "y": 422,
+            "w": 292,
+            "h": 259,
+            "r": 1235,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 452,
+            "w": 271,
+            "h": 240,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 89.6,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Alltagskiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Gratis",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einfache Küche für die Woche",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Feierabendkiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Solide Gerichte nach der Arb",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Goldene Kiste",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "150 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Fast nur Festessen und Golds",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "regenbogen",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "regenbogen",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "regenbogen",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 942,
+            "y": 386,
+            "w": 292,
+            "h": 295,
+            "r": 1235,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 418,
+            "w": 271,
+            "h": 273,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 89.6,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Feierabendkiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "25 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Solide Gerichte nach der Arb",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Goldene Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "150 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Fast nur Festessen und Golds",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Regenbogen-Kiste",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "250 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Festessen, Goldstücke und Pr",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "mythic",
+          "cardCount": 7,
+          "visibleCount": 4,
+          "visibleSlugs": [
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "slugs": [
+            "nachttisch",
+            "alltag",
+            "feierabend",
+            "festtag",
+            "gold",
+            "regenbogen",
+            "mythic"
+          ],
+          "titles": [
+            "Nachttischkiste",
+            "Alltagskiste",
+            "Feierabendkiste",
+            "Festtagskiste",
+            "Goldene Kiste",
+            "Regenbogen-Kiste",
+            "Mythic-Kiste"
+          ],
+          "staende": [
+            "10 Taler",
+            "Gratis",
+            "25 Taler",
+            "80 Taler",
+            "150 Taler",
+            "250 Taler",
+            "Kein Schlüssel"
+          ],
+          "bringt": [
+            "Schnell etwas auf den Tisch",
+            "Einfache Küche für die Woche",
+            "Solide Gerichte nach der Arbeit",
+            "Festessen und Goldstücke",
+            "Fast nur Festessen und Goldstücke",
+            "Festessen, Goldstücke und Prismenschimmer",
+            "Mythisches Gericht mit eigener Krone"
+          ],
+          "hrefs": [
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne",
+            "/tv/buehne"
+          ],
+          "art": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "mythic",
+          "activeVisible": true,
+          "activeCount": 1,
+          "focused": "mythic",
+          "title": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "field": "100 Taler",
+          "clock": "17:44",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/kisten-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 942,
+            "y": 386,
+            "w": 292,
+            "h": 295,
+            "r": 1235,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 418,
+            "w": 271,
+            "h": 273,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeBringtColor": "rgb(242, 239, 233)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "17:44",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Kistenstaffel",
+              "px": 89.6,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Nächste Kiste: Festtagskiste",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "100 Taler",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Festtagskiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "80 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen und Goldstücke",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Goldene Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "150 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Fast nur Festessen und Golds",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Regenbogen-Kiste",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "250 Taler",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Festessen, Goldstücke und Pr",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Mythic-Kiste",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Kein Schlüssel",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Mythisches Gericht mit eigen",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "siebenKarten": true,
+        "reihenfolge": true,
+        "zielBuehne": true,
+        "zeichnungJeKarte": true,
+        "standJeKarte": true,
+        "bringtJeKarte": true,
+        "titelKistenstaffel": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "vierSichtbar": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "Nachttischkiste · 10 Taler · bringt: Schnell etwas auf den Tisch",
+          "Alltagskiste · Gratis · bringt: Einfache Küche für die Woche",
+          "Feierabendkiste · 25 Taler · bringt: Solide Gerichte nach der Arbeit",
+          "Festtagskiste · 80 Taler · bringt: Festessen und Goldstücke",
+          "Goldene Kiste · 150 Taler · bringt: Fast nur Festessen und Goldstücke",
+          "Regenbogen-Kiste · 250 Taler · bringt: Festessen, Goldstücke und Prismenschimmer",
+          "Mythic-Kiste · Kein Schlüssel · bringt: Mythisches Gericht mit eigener Krone"
+        ],
+        "aktiveKarte": {
+          "x": 45,
+          "y": 422,
+          "w": 292,
+          "h": 259,
+          "r": 338,
+          "b": 681
+        },
+        "inaktiveKarte": {
+          "x": 355,
+          "y": 452,
+          "w": 271,
+          "h": 240,
+          "r": 626,
+          "b": 691
+        },
+        "aktiveBreite": 292,
+        "inaktiveBreite": 271,
+        "skala": 1.077,
+        "zahlGroesse": 28,
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "minZiel": {
+          "w": 271,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "src": "/art/keyart/start/kisten-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "17:44",
+          "titel": "Kistenstaffel",
+          "status": "Nächste Kiste: Festtagskiste für 80 Taler.",
+          "feld": "100 Taler"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "bringtFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "nachttisch",
+            "aktiv": "nachttisch",
+            "fenster": [
+              "nachttisch",
+              "alltag",
+              "feierabend",
+              "festtag"
+            ],
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "alltag",
+            "aktiv": "alltag",
+            "fenster": [
+              "nachttisch",
+              "alltag",
+              "feierabend",
+              "festtag"
+            ],
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "feierabend",
+            "aktiv": "feierabend",
+            "fenster": [
+              "nachttisch",
+              "alltag",
+              "feierabend",
+              "festtag"
+            ],
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "festtag",
+            "aktiv": "festtag",
+            "fenster": [
+              "nachttisch",
+              "alltag",
+              "feierabend",
+              "festtag"
+            ],
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "gold",
+            "aktiv": "gold",
+            "fenster": [
+              "alltag",
+              "feierabend",
+              "festtag",
+              "gold"
+            ],
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "regenbogen",
+            "aktiv": "regenbogen",
+            "fenster": [
+              "feierabend",
+              "festtag",
+              "gold",
+              "regenbogen"
+            ],
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "mythic",
+            "aktiv": "mythic",
+            "fenster": [
+              "festtag",
+              "gold",
+              "regenbogen",
+              "mythic"
+            ],
+            "ok": true
+          }
+        ],
+        "wrapRechts": "nachttisch",
+        "wrapLinks": "mythic",
+        "fensterRechts": [
+          "nachttisch",
+          "alltag",
+          "feierabend",
+          "festtag"
+        ],
+        "fensterLinks": [
+          "festtag",
+          "gold",
+          "regenbogen",
+          "mythic"
+        ],
+        "hoch": "regenbogen",
+        "runter": "mythic",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/tv/buehne",
+        "ist": "nachttisch:/tv/buehne",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s",
+        "lid": "1e-05s"
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}

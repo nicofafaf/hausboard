@@ -120,6 +120,14 @@ Für die TV-Seite Budget (`/tv/budget`) wurde am 2026-12-25 ein Keyart mit KI er
 | --- | --- | --- |
 | Notizbuch mit Zahlen bei Nacht | `public/art/keyart/start/budget-detail.jpg` | `4922aaac87a52bcd141fc47b949bfa8016c11c1391210015f2f9c9fc820735b5` |
 
+## KI-erzeugte Keyart TV-Kistenstaffel
+
+Für die TV-Seite Kistenstaffel (`/tv/kisten`) wurde am 2026-12-25 ein Keyart mit KI erzeugt: eine Reihe aufsteigender Kisten auf dunklen Stufen bis zur goldenen Kiste im warmen Licht, Messingglanz, Nacht. Stil wie die anderen, Farben `#0b0d10`, `#c9a227`, `#f2efe9`, kein lesbarer Text. Die Datei ist ein echtes JPG mit 1392 × 752 px. Die Kisten auf den Karten sind die vorhandene Zeichnung `components/kisten/ChestArt.tsx` im Code, keine Bilddateien.
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Aufsteigende Kisten bis zur goldenen Kiste | `public/art/keyart/start/kisten-detail.jpg` | `b81093b20c0dedcdda0d8ba9958ada4b1bd03d673da5bc462a8175ab90521aa7` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.
