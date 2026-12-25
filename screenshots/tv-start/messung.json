@@ -1,0 +1,359 @@
+{
+  "generatedAt": "2026-12-25T12:08:20.424Z",
+  "base": "http://127.0.0.1:3019",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "checks": {
+        "status200": true,
+        "eineReihe": true,
+        "kartenReihenfolge": true,
+        "keineReiter": true,
+        "keineTastenkuerzel": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "fokusMessing": true,
+        "fokusDeutlich": true,
+        "keinLeuchtrahmen": true,
+        "hintergrundRuhig": true,
+        "fußHinweisFernbedienung": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          {
+            "x": 84,
+            "y": 284,
+            "w": 431,
+            "h": 688,
+            "r": 516,
+            "b": 972
+          },
+          {
+            "x": 548,
+            "y": 488,
+            "w": 297,
+            "h": 484,
+            "r": 846,
+            "b": 972
+          },
+          {
+            "x": 878,
+            "y": 488,
+            "w": 297,
+            "h": 484,
+            "r": 1176,
+            "b": 972
+          },
+          {
+            "x": 1208,
+            "y": 488,
+            "w": 297,
+            "h": 484,
+            "r": 1506,
+            "b": 972
+          },
+          {
+            "x": 1538,
+            "y": 488,
+            "w": 297,
+            "h": 484,
+            "r": 1836,
+            "b": 972
+          }
+        ],
+        "aktiveKarte": {
+          "x": 84,
+          "y": 284,
+          "w": 431,
+          "h": 688,
+          "r": 516,
+          "b": 972
+        },
+        "aktiveBreite": 431,
+        "inaktiveBreite": 297,
+        "aktiveBildHoehe": 575,
+        "inaktiveBildHoehe": 396,
+        "aktiverTitelPx": 46.08,
+        "inaktiverTitelPx": 28,
+        "minSchrift": 28,
+        "minSchriftText": "Essen",
+        "minZiel": {
+          "w": 297,
+          "h": 484
+        },
+        "kontrastMin": 7.61,
+        "farben": {
+          "badColors": [],
+          "blueish": []
+        },
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "opacity": "0.16",
+          "filter": "saturate(0.55) brightness(0.72)",
+          "src": "/art/keyart/heute-v1.svg"
+        },
+        "fokus": {
+          "outline": "none 3px",
+          "offset": "4px",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 3px",
+          "titelFarbe": "rgb(201, 162, 39)",
+          "titelPx": 46.08
+        },
+        "sichtRand": {
+          "stage": {
+            "x": 0,
+            "y": 93,
+            "w": 1920,
+            "h": 905,
+            "r": 1920,
+            "b": 998
+          },
+          "aktiveKarte": {
+            "x": 84,
+            "y": 284,
+            "w": 431,
+            "h": 688,
+            "r": 516,
+            "b": 972
+          },
+          "label": {
+            "x": 84,
+            "y": 858,
+            "w": 431,
+            "h": 114,
+            "r": 516,
+            "b": 972
+          },
+          "fuss": {
+            "x": 0,
+            "y": 998,
+            "w": 1920,
+            "h": 82,
+            "r": 1920,
+            "b": 1080
+          }
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          "ArrowRight->essen",
+          "ArrowRight->haus",
+          "ArrowRight->tv",
+          "ArrowRight->spiele",
+          "ArrowRight->heute"
+        ],
+        "linksZurueck": "spiele",
+        "hoch": "tv",
+        "runter": "spiele",
+        "ok": true
+      },
+      "enter": [],
+      "css": {
+        "has": false,
+        "colorMix": false
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "checks": {
+        "status200": true,
+        "eineReihe": true,
+        "kartenReihenfolge": true,
+        "keineReiter": true,
+        "keineTastenkuerzel": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "fokusMessing": true,
+        "fokusDeutlich": true,
+        "keinLeuchtrahmen": true,
+        "hintergrundRuhig": true,
+        "fußHinweisFernbedienung": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          {
+            "x": 56,
+            "y": 162,
+            "w": 287,
+            "h": 473,
+            "r": 344,
+            "b": 635
+          },
+          {
+            "x": 366,
+            "y": 290,
+            "w": 198,
+            "h": 345,
+            "r": 564,
+            "b": 635
+          },
+          {
+            "x": 585,
+            "y": 290,
+            "w": 198,
+            "h": 345,
+            "r": 784,
+            "b": 635
+          },
+          {
+            "x": 805,
+            "y": 290,
+            "w": 198,
+            "h": 345,
+            "r": 1004,
+            "b": 635
+          },
+          {
+            "x": 1025,
+            "y": 290,
+            "w": 198,
+            "h": 345,
+            "r": 1224,
+            "b": 635
+          }
+        ],
+        "aktiveKarte": {
+          "x": 56,
+          "y": 162,
+          "w": 287,
+          "h": 473,
+          "r": 344,
+          "b": 635
+        },
+        "aktiveBreite": 287,
+        "inaktiveBreite": 198,
+        "aktiveBildHoehe": 383,
+        "inaktiveBildHoehe": 264,
+        "aktiverTitelPx": 36,
+        "inaktiverTitelPx": 28,
+        "minSchrift": 28,
+        "minSchriftText": "Übersicht",
+        "minZiel": {
+          "w": 198,
+          "h": 345
+        },
+        "kontrastMin": 7.61,
+        "farben": {
+          "badColors": [],
+          "blueish": []
+        },
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "opacity": "0.16",
+          "filter": "saturate(0.55) brightness(0.72)",
+          "src": "/art/keyart/heute-v1.svg"
+        },
+        "fokus": {
+          "outline": "none 3px",
+          "offset": "4px",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 3px",
+          "titelFarbe": "rgb(201, 162, 39)",
+          "titelPx": 36
+        },
+        "sichtRand": {
+          "stage": {
+            "x": 0,
+            "y": 76,
+            "w": 1280,
+            "h": 576,
+            "r": 1280,
+            "b": 652
+          },
+          "aktiveKarte": {
+            "x": 56,
+            "y": 162,
+            "w": 287,
+            "h": 473,
+            "r": 344,
+            "b": 635
+          },
+          "label": {
+            "x": 56,
+            "y": 545,
+            "w": 287,
+            "h": 90,
+            "r": 344,
+            "b": 635
+          },
+          "fuss": {
+            "x": 0,
+            "y": 652,
+            "w": 1280,
+            "h": 68,
+            "r": 1280,
+            "b": 720
+          }
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          "ArrowRight->essen",
+          "ArrowRight->haus",
+          "ArrowRight->tv",
+          "ArrowRight->spiele",
+          "ArrowRight->heute"
+        ],
+        "linksZurueck": "spiele",
+        "hoch": "tv",
+        "runter": "spiele",
+        "ok": true
+      },
+      "enter": [
+        {
+          "karte": "heute",
+          "ziel": "/tv/buehne",
+          "ist": "/tv/buehne",
+          "ok": true
+        },
+        {
+          "karte": "essen",
+          "ziel": "/tv/essen",
+          "ist": "/tv/essen",
+          "ok": true
+        },
+        {
+          "karte": "haus",
+          "ziel": "/tv/haus",
+          "ist": "/tv/haus",
+          "ok": true
+        },
+        {
+          "karte": "tv",
+          "ziel": "/tv/uebersicht",
+          "ist": "/tv/uebersicht",
+          "ok": true
+        },
+        {
+          "karte": "spiele",
+          "ziel": "/tv/spiele",
+          "ist": "/tv/spiele",
+          "ok": true
+        }
+      ],
+      "css": {
+        "has": false,
+        "colorMix": false
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}

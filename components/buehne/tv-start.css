@@ -1,0 +1,273 @@
+/*
+ * TV-Startbildschirm (/tv): ruhiges Hauptmenü, eine Reihe, ein Fokus.
+ * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad.
+ * Kein :has(), kein color-mix(), kein Blur, kein Neon, keine dicken Rahmen.
+ * Text ab 28 px, Ziele ab 56 px, kein Scrollen.
+ */
+
+.tvs {
+  --tvs-bg: #0b0d10;
+  --tvs-brass: #c9a227;
+  --tvs-light: #f2efe9;
+  --tvs-muted: #9aa3ad;
+  --tvs-line: rgba(242, 239, 233, 0.14);
+  --tvs-pad: clamp(40px, 4.4vw, 88px);
+  --tvs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--tvs-bg);
+  color: var(--tvs-light);
+  font-family: "Inter Tight", var(--font-head, "Inter Tight"), "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: 28px;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tvs *,
+.tvs *::before,
+.tvs *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Hintergrund: alte Keyart, dunkel und ruhig -------------------- */
+
+.tvs__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--tvs-bg);
+}
+
+.tvs__bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+}
+
+.tvs__bgimg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.04);
+  filter: saturate(0.55) brightness(0.72);
+}
+
+.tvs__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(72% 78% at 50% 46%, rgba(11, 13, 16, 0.5) 0%, rgba(11, 13, 16, 0.84) 58%, #0b0d10 100%),
+    linear-gradient(180deg, rgba(11, 13, 16, 0.78) 0%, rgba(11, 13, 16, 0.36) 38%, rgba(11, 13, 16, 0.94) 100%);
+}
+
+/* ---------- Kopf: ruhiges Wortzeichen ------------------------------------- */
+
+.tvs__head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  min-height: clamp(76px, 8.6vh, 104px);
+  padding: 0 var(--tvs-pad);
+}
+
+.tvs__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  color: var(--tvs-light);
+  font-family: var(--font-head, "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.tvs__mark {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: var(--tvs-brass);
+  transform: rotate(45deg);
+}
+
+/* ---------- Bühne: eine Reihe, die aktive Karte wächst -------------------- */
+
+.tvs__stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: clamp(12px, 2vh, 28px) var(--tvs-pad) clamp(16px, 2.4vh, 32px);
+  overflow: hidden;
+}
+
+.tvs__row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(18px, 1.7vw, 34px);
+  width: 100%;
+  max-width: 1760px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tvs__item {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.tvs__item.is-active {
+  flex-grow: 1.45;
+}
+
+.tvs__card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  color: var(--tvs-muted);
+  text-decoration: none;
+  outline: none;
+  border-radius: 18px;
+  transition: color 220ms var(--tvs-ease);
+}
+
+.tvs__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 2px solid var(--tvs-line);
+  border-radius: 18px;
+  background: var(--tvs-bg);
+  transition: border-color 220ms var(--tvs-ease);
+}
+
+/* Der globale Fokusring mit Leuchtschein gilt hier nicht: Der Fokus zeigt
+   sich über Größe, helles Bild, Messingkante und Messing-Titel. */
+.tvs a.tvs__card:focus,
+.tvs a.tvs__card:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tvs__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.55) brightness(0.52);
+  transition: filter 320ms var(--tvs-ease);
+}
+
+.tvs__label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: clamp(12px, 1.8vh, 22px);
+  min-width: 0;
+}
+
+.tvs__title {
+  display: block;
+  color: var(--tvs-muted);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: color 220ms var(--tvs-ease), font-size 220ms var(--tvs-ease);
+}
+
+.tvs__hint {
+  display: block;
+  color: var(--tvs-muted);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Aktive Karte: groß, hell, Messingkante und Messing-Titel. Kein Glow. */
+.tvs__card.is-active .tvs__frame {
+  border-color: var(--tvs-brass);
+  border-width: 3px;
+}
+
+.tvs__card.is-active .tvs__img {
+  filter: saturate(0.9) brightness(0.94);
+}
+
+.tvs__card.is-active .tvs__title {
+  color: var(--tvs-brass);
+  font-size: clamp(36px, 2.4vw, 48px);
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.tvs__card.is-active .tvs__hint {
+  color: var(--tvs-light);
+  font-size: clamp(28px, 1.7vw, 34px);
+}
+
+/* ---------- Fuß: ein ruhiger Hinweis, der zur Fernbedienung passt -------- */
+
+.tvs__foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(68px, 7.6vh, 92px);
+  padding: 0 var(--tvs-pad);
+  border-top: 1px solid rgba(242, 239, 233, 0.1);
+}
+
+.tvs__cue {
+  margin: 0;
+  color: var(--tvs-muted);
+  font-size: 28px;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---------- Reduzierte Bewegung ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .tvs__card,
+  .tvs__frame,
+  .tvs__img,
+  .tvs__title {
+    transition: none;
+  }
+}
