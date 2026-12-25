@@ -128,6 +128,14 @@ Für die TV-Seite Kistenstaffel (`/tv/kisten`) wurde am 2026-12-25 ein Keyart mi
 | --- | --- | --- |
 | Aufsteigende Kisten bis zur goldenen Kiste | `public/art/keyart/start/kisten-detail.jpg` | `b81093b20c0dedcdda0d8ba9958ada4b1bd03d673da5bc462a8175ab90521aa7` |
 
+## KI-erzeugte Keyart TV-FamilieParty
+
+Für die TV-Seite FamilieParty (`/tv/familieparty`) wurde am 2026-12-25 ein Keyart mit KI erzeugt: eine Partie-Runde im Wohnzimmer bei Nacht, Brett mit Holzfiguren, Karten, Messing-Würfel und Messingglocke, warmes Lampenlicht, TV-Schimmer von rechts, keine Gesichter. Stil wie die anderen, Farben `#0b0d10`, `#c9a227`, `#f2efe9`, kein Text. Die Datei ist ein echtes JPG mit 1392 × 752 px. Die Zeichen auf den Karten sind eigene Linien-SVGs im Code (`components/tv/TvFamiliePartyStart.tsx`), keine Bilddateien.
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Partie-Runde im Wohnzimmer bei Nacht | `public/art/keyart/start/familieparty-detail.jpg` | `8adbb8a5bef4347439bdbbd36e6d40fa4df259c0d58e655d4d6986b3161c3fc8` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

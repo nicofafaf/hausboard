@@ -1,0 +1,1810 @@
+{
+  "generatedAt": "2026-12-25T18:55:37.351Z",
+  "base": "http://127.0.0.1:3017",
+  "breiten": [
+    {
+      "viewport": "1920x1080",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "partie",
+          "cardCount": 4,
+          "slugs": [
+            "partie",
+            "uebung",
+            "sofort",
+            "wo"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Übungsrunde",
+            "Sofortspiel",
+            "Wo liegt was?"
+          ],
+          "staende": [
+            "Bereit · 2 bis 4 Spieler · 15 bis 120 Minuten",
+            "73 Minispiele · 20 Minuten · ohne Einsatz",
+            "Ein Minispiel · ohne Brett und ohne Taler",
+            "Einzelspiel · ohne Raum und Code"
+          ],
+          "hrefs": [
+            "/familieparty#fp-start",
+            "/familieparty#fp-uebung",
+            "/familieparty/spiel/sofort",
+            "/wo-liegt-was"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "partie",
+          "activeCount": 1,
+          "focused": "partie",
+          "title": "FamilieParty",
+          "status": "Gerade spielt niemand.",
+          "field": "Keine Partie",
+          "clock": "19:55",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 68,
+            "y": 780,
+            "w": 439,
+            "h": 247,
+            "r": 507,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 533,
+            "y": 808,
+            "w": 406,
+            "h": 229,
+            "r": 939,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Bereit · 2 bis 4 Spieler · 15 ",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "19:55",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade spielt niemand.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Keine Partie",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Bereit · 2 bis 4 Spieler · 1",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Übungsrunde",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "73 Minispiele · 20 Minuten ·",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sofortspiel",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ein Minispiel · ohne Brett u",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Wo liegt was?",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einzelspiel · ohne Raum und ",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "uebung",
+          "cardCount": 4,
+          "slugs": [
+            "partie",
+            "uebung",
+            "sofort",
+            "wo"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Übungsrunde",
+            "Sofortspiel",
+            "Wo liegt was?"
+          ],
+          "staende": [
+            "Bereit · 2 bis 4 Spieler · 15 bis 120 Minuten",
+            "73 Minispiele · 20 Minuten · ohne Einsatz",
+            "Ein Minispiel · ohne Brett und ohne Taler",
+            "Einzelspiel · ohne Raum und Code"
+          ],
+          "hrefs": [
+            "/familieparty#fp-start",
+            "/familieparty#fp-uebung",
+            "/familieparty/spiel/sofort",
+            "/wo-liegt-was"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "uebung",
+          "activeCount": 1,
+          "focused": "uebung",
+          "title": "FamilieParty",
+          "status": "Gerade spielt niemand.",
+          "field": "Keine Partie",
+          "clock": "19:55",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 517,
+            "y": 780,
+            "w": 439,
+            "h": 247,
+            "r": 955,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 808,
+            "w": 406,
+            "h": 229,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Bereit · 2 bis 4 Spieler · 15 ",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "19:55",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade spielt niemand.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Keine Partie",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bereit · 2 bis 4 Spieler · 1",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übungsrunde",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "73 Minispiele · 20 Minuten ·",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sofortspiel",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ein Minispiel · ohne Brett u",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Wo liegt was?",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einzelspiel · ohne Raum und ",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "sofort",
+          "cardCount": 4,
+          "slugs": [
+            "partie",
+            "uebung",
+            "sofort",
+            "wo"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Übungsrunde",
+            "Sofortspiel",
+            "Wo liegt was?"
+          ],
+          "staende": [
+            "Bereit · 2 bis 4 Spieler · 15 bis 120 Minuten",
+            "73 Minispiele · 20 Minuten · ohne Einsatz",
+            "Ein Minispiel · ohne Brett und ohne Taler",
+            "Einzelspiel · ohne Raum und Code"
+          ],
+          "hrefs": [
+            "/familieparty#fp-start",
+            "/familieparty#fp-uebung",
+            "/familieparty/spiel/sofort",
+            "/wo-liegt-was"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "sofort",
+          "activeCount": 1,
+          "focused": "sofort",
+          "title": "FamilieParty",
+          "status": "Gerade spielt niemand.",
+          "field": "Keine Partie",
+          "clock": "19:55",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 965,
+            "y": 780,
+            "w": 439,
+            "h": 247,
+            "r": 1403,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 808,
+            "w": 406,
+            "h": 229,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Bereit · 2 bis 4 Spieler · 15 ",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "19:55",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade spielt niemand.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Keine Partie",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bereit · 2 bis 4 Spieler · 1",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übungsrunde",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "73 Minispiele · 20 Minuten ·",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sofortspiel",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Ein Minispiel · ohne Brett u",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Wo liegt was?",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einzelspiel · ohne Raum und ",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        },
+        {
+          "slug": "wo",
+          "cardCount": 4,
+          "slugs": [
+            "partie",
+            "uebung",
+            "sofort",
+            "wo"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Übungsrunde",
+            "Sofortspiel",
+            "Wo liegt was?"
+          ],
+          "staende": [
+            "Bereit · 2 bis 4 Spieler · 15 bis 120 Minuten",
+            "73 Minispiele · 20 Minuten · ohne Einsatz",
+            "Ein Minispiel · ohne Brett und ohne Taler",
+            "Einzelspiel · ohne Raum und Code"
+          ],
+          "hrefs": [
+            "/familieparty#fp-start",
+            "/familieparty#fp-uebung",
+            "/familieparty/spiel/sofort",
+            "/wo-liegt-was"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "wo",
+          "activeCount": 1,
+          "focused": "wo",
+          "title": "FamilieParty",
+          "status": "Gerade spielt niemand.",
+          "field": "Keine Partie",
+          "clock": "19:55",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          },
+          "rule": {
+            "w": 96,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 439,
+          "inactiveWidth": 406,
+          "activeRect": {
+            "x": 1413,
+            "y": 780,
+            "w": 439,
+            "h": 247,
+            "r": 1852,
+            "b": 1027
+          },
+          "inactiveRect": {
+            "x": 84,
+            "y": 808,
+            "w": 406,
+            "h": 229,
+            "r": 491,
+            "b": 1037
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "Bereit · 2 bis 4 Spieler · 15 ",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "19:55",
+              "px": 44,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 140,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade spielt niemand.",
+              "px": 36,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Keine Partie",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bereit · 2 bis 4 Spieler · 1",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übungsrunde",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "73 Minispiele · 20 Minuten ·",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sofortspiel",
+              "px": 30.72,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ein Minispiel · ohne Brett u",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Wo liegt was?",
+              "px": 30.72,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Einzelspiel · ohne Raum und ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 368,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1920,
+          "docScrollH": 1080,
+          "bodyScrollH": 1080,
+          "rootScrollW": 1920,
+          "rootScrollH": 1080,
+          "rootClientW": 1920,
+          "rootClientH": 1080,
+          "innerW": 1920,
+          "innerH": 1080
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "vierKarten": true,
+        "reihenfolge": true,
+        "ziele": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "titelFamilieParty": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "FamilieParty · Bereit · 2 bis 4 Spieler · 15 bis 120 Minuten · /familieparty#fp-start",
+          "Übungsrunde · 73 Minispiele · 20 Minuten · ohne Einsatz · /familieparty#fp-uebung",
+          "Sofortspiel · Ein Minispiel · ohne Brett und ohne Taler · /familieparty/spiel/sofort",
+          "Wo liegt was? · Einzelspiel · ohne Raum und Code · /wo-liegt-was"
+        ],
+        "aktiveKarte": {
+          "x": 68,
+          "y": 780,
+          "w": 439,
+          "h": 247,
+          "r": 507,
+          "b": 1027
+        },
+        "inaktiveKarte": {
+          "x": 533,
+          "y": 808,
+          "w": 406,
+          "h": 229,
+          "r": 939,
+          "b": 1037
+        },
+        "aktiveBreite": 439,
+        "inaktiveBreite": 406,
+        "skala": 1.081,
+        "minSchrift": 28,
+        "minSchriftText": "Bereit · 2 bis 4 Spieler · 15 ",
+        "minZiel": {
+          "w": 368,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1920x1080 / view 1920x1080 · wurzel 1920x1080 / 1920x1080",
+        "hintergrund": {
+          "src": "/art/keyart/start/familieparty-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080,
+            "r": 1920,
+            "b": 1080
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "19:55",
+          "titel": "FamilieParty",
+          "status": "Gerade spielt niemand.",
+          "feld": "Keine Partie"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "partie",
+            "aktiv": "partie",
+            "titel": "FamilieParty",
+            "feld": "Keine Partie",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "uebung",
+            "aktiv": "uebung",
+            "titel": "FamilieParty",
+            "feld": "Keine Partie",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "sofort",
+            "aktiv": "sofort",
+            "titel": "FamilieParty",
+            "feld": "Keine Partie",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "wo",
+            "aktiv": "wo",
+            "titel": "FamilieParty",
+            "feld": "Keine Partie",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "partie",
+        "wrapLinks": "wo",
+        "hoch": "sofort",
+        "runter": "wo",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/familieparty",
+        "ist": "partie:/familieparty",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      }
+    },
+    {
+      "viewport": "1280x720",
+      "ok": true,
+      "karten": [
+        {
+          "slug": "partie",
+          "cardCount": 4,
+          "slugs": [
+            "partie",
+            "uebung",
+            "sofort",
+            "wo"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Übungsrunde",
+            "Sofortspiel",
+            "Wo liegt was?"
+          ],
+          "staende": [
+            "Bereit · 2 bis 4 Spieler · 15 bis 120 Minuten",
+            "73 Minispiele · 20 Minuten · ohne Einsatz",
+            "Ein Minispiel · ohne Brett und ohne Taler",
+            "Einzelspiel · ohne Raum und Code"
+          ],
+          "hrefs": [
+            "/familieparty#fp-start",
+            "/familieparty#fp-uebung",
+            "/familieparty/spiel/sofort",
+            "/wo-liegt-was"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "partie",
+          "activeCount": 1,
+          "focused": "partie",
+          "title": "FamilieParty",
+          "status": "Gerade spielt niemand.",
+          "field": "Keine Partie",
+          "clock": "19:55",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 45,
+            "y": 426,
+            "w": 292,
+            "h": 255,
+            "r": 338,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 355,
+            "y": 455,
+            "w": 271,
+            "h": 236,
+            "r": 626,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "19:55",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade spielt niemand.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Keine Partie",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Bereit · 2 bis 4 Spieler · 1",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Übungsrunde",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "73 Minispiele · 20 Minuten ·",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sofortspiel",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ein Minispiel · ohne Brett u",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Wo liegt was?",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einzelspiel · ohne Raum und ",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "uebung",
+          "cardCount": 4,
+          "slugs": [
+            "partie",
+            "uebung",
+            "sofort",
+            "wo"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Übungsrunde",
+            "Sofortspiel",
+            "Wo liegt was?"
+          ],
+          "staende": [
+            "Bereit · 2 bis 4 Spieler · 15 bis 120 Minuten",
+            "73 Minispiele · 20 Minuten · ohne Einsatz",
+            "Ein Minispiel · ohne Brett und ohne Taler",
+            "Einzelspiel · ohne Raum und Code"
+          ],
+          "hrefs": [
+            "/familieparty#fp-start",
+            "/familieparty#fp-uebung",
+            "/familieparty/spiel/sofort",
+            "/wo-liegt-was"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "uebung",
+          "activeCount": 1,
+          "focused": "uebung",
+          "title": "FamilieParty",
+          "status": "Gerade spielt niemand.",
+          "field": "Keine Partie",
+          "clock": "19:55",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 344,
+            "y": 426,
+            "w": 292,
+            "h": 255,
+            "r": 637,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 455,
+            "w": 271,
+            "h": 236,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "19:55",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade spielt niemand.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Keine Partie",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bereit · 2 bis 4 Spieler · 1",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übungsrunde",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "73 Minispiele · 20 Minuten ·",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Sofortspiel",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ein Minispiel · ohne Brett u",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Wo liegt was?",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einzelspiel · ohne Raum und ",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "sofort",
+          "cardCount": 4,
+          "slugs": [
+            "partie",
+            "uebung",
+            "sofort",
+            "wo"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Übungsrunde",
+            "Sofortspiel",
+            "Wo liegt was?"
+          ],
+          "staende": [
+            "Bereit · 2 bis 4 Spieler · 15 bis 120 Minuten",
+            "73 Minispiele · 20 Minuten · ohne Einsatz",
+            "Ein Minispiel · ohne Brett und ohne Taler",
+            "Einzelspiel · ohne Raum und Code"
+          ],
+          "hrefs": [
+            "/familieparty#fp-start",
+            "/familieparty#fp-uebung",
+            "/familieparty/spiel/sofort",
+            "/wo-liegt-was"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "sofort",
+          "activeCount": 1,
+          "focused": "sofort",
+          "title": "FamilieParty",
+          "status": "Gerade spielt niemand.",
+          "field": "Keine Partie",
+          "clock": "19:55",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 643,
+            "y": 426,
+            "w": 292,
+            "h": 255,
+            "r": 936,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 455,
+            "w": 271,
+            "h": 236,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "19:55",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade spielt niemand.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Keine Partie",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bereit · 2 bis 4 Spieler · 1",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übungsrunde",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "73 Minispiele · 20 Minuten ·",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sofortspiel",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Ein Minispiel · ohne Brett u",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Wo liegt was?",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Einzelspiel · ohne Raum und ",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        },
+        {
+          "slug": "wo",
+          "cardCount": 4,
+          "slugs": [
+            "partie",
+            "uebung",
+            "sofort",
+            "wo"
+          ],
+          "titles": [
+            "FamilieParty",
+            "Übungsrunde",
+            "Sofortspiel",
+            "Wo liegt was?"
+          ],
+          "staende": [
+            "Bereit · 2 bis 4 Spieler · 15 bis 120 Minuten",
+            "73 Minispiele · 20 Minuten · ohne Einsatz",
+            "Ein Minispiel · ohne Brett und ohne Taler",
+            "Einzelspiel · ohne Raum und Code"
+          ],
+          "hrefs": [
+            "/familieparty#fp-start",
+            "/familieparty#fp-uebung",
+            "/familieparty/spiel/sofort",
+            "/wo-liegt-was"
+          ],
+          "symbols": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bgLoaded": true,
+          "activeSlug": "wo",
+          "activeCount": 1,
+          "focused": "wo",
+          "title": "FamilieParty",
+          "status": "Gerade spielt niemand.",
+          "field": "Keine Partie",
+          "clock": "19:55",
+          "wordmark": "HAUSBOARD",
+          "homeHref": "/tv",
+          "bgSrc": "/art/keyart/start/familieparty-detail.jpg",
+          "bgRect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          },
+          "rule": {
+            "w": 72,
+            "h": 3,
+            "bg": "rgb(201, 162, 39)"
+          },
+          "activeWidth": 292,
+          "inactiveWidth": 271,
+          "activeRect": {
+            "x": 942,
+            "y": 426,
+            "w": 292,
+            "h": 255,
+            "r": 1235,
+            "b": 681
+          },
+          "inactiveRect": {
+            "x": 56,
+            "y": 455,
+            "w": 271,
+            "h": 236,
+            "r": 327,
+            "b": 691
+          },
+          "activeBorder": "rgb(201, 162, 39)",
+          "activeBorderW": "2px",
+          "activeLabelColor": "rgb(201, 162, 39)",
+          "inactiveLabelColor": "rgb(154, 163, 173)",
+          "activeStandColor": "rgb(242, 239, 233)",
+          "inactiveStandColor": "rgb(154, 163, 173)",
+          "activeSymbolColor": "rgb(201, 162, 39)",
+          "outlineStyle": "none",
+          "boxShadow": "none",
+          "kbd": 0,
+          "minFont": 28,
+          "minFontText": "HAUSBOARD",
+          "textInfo": [
+            {
+              "text": "HAUSBOARD",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "19:55",
+              "px": 32,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 94.72,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Gerade spielt niemand.",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "Keine Partie",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            },
+            {
+              "text": "FamilieParty",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Bereit · 2 bis 4 Spieler · 1",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Übungsrunde",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "73 Minispiele · 20 Minuten ·",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Sofortspiel",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Ein Minispiel · ohne Brett u",
+              "px": 28,
+              "color": "rgb(154, 163, 173)",
+              "contrast": 7.61
+            },
+            {
+              "text": "Wo liegt was?",
+              "px": 28,
+              "color": "rgb(201, 162, 39)",
+              "contrast": 8.04
+            },
+            {
+              "text": "Einzelspiel · ohne Raum und ",
+              "px": 28,
+              "color": "rgb(242, 239, 233)",
+              "contrast": 16.95
+            }
+          ],
+          "badColors": [],
+          "lowContrast": [],
+          "smallTargets": [],
+          "minTarget": {
+            "w": 271,
+            "h": 56
+          },
+          "cut": [],
+          "clippedText": [],
+          "hasEmoji": false,
+          "docScrollW": 1280,
+          "docScrollH": 720,
+          "bodyScrollH": 720,
+          "rootScrollW": 1280,
+          "rootScrollH": 720,
+          "rootClientW": 1280,
+          "rootClientH": 720,
+          "innerW": 1280,
+          "innerH": 720
+        }
+      ],
+      "checks": {
+        "status200": true,
+        "vierKarten": true,
+        "reihenfolge": true,
+        "ziele": true,
+        "zeichenJeKarte": true,
+        "zustaende": true,
+        "titelFamilieParty": true,
+        "messingstrich": true,
+        "statusSatz": true,
+        "ruhigesFeld": true,
+        "wortzeichen": true,
+        "uhr": true,
+        "hintergrundDeckt": true,
+        "einFokus": true,
+        "aktiveGroesser": true,
+        "aktiveHoeher": true,
+        "messingrand2": true,
+        "messingzeichen": true,
+        "messingname": true,
+        "textHellAktiv": true,
+        "keinLeuchtschein": true,
+        "keineTastenhinweise": true,
+        "keineEmojis": true,
+        "farben": true,
+        "kontrast": true,
+        "schrift28": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true
+      },
+      "werte": {
+        "karten": [
+          "FamilieParty · Bereit · 2 bis 4 Spieler · 15 bis 120 Minuten · /familieparty#fp-start",
+          "Übungsrunde · 73 Minispiele · 20 Minuten · ohne Einsatz · /familieparty#fp-uebung",
+          "Sofortspiel · Ein Minispiel · ohne Brett und ohne Taler · /familieparty/spiel/sofort",
+          "Wo liegt was? · Einzelspiel · ohne Raum und Code · /wo-liegt-was"
+        ],
+        "aktiveKarte": {
+          "x": 45,
+          "y": 426,
+          "w": 292,
+          "h": 255,
+          "r": 338,
+          "b": 681
+        },
+        "inaktiveKarte": {
+          "x": 355,
+          "y": 455,
+          "w": 271,
+          "h": 236,
+          "r": 626,
+          "b": 691
+        },
+        "aktiveBreite": 292,
+        "inaktiveBreite": 271,
+        "skala": 1.077,
+        "minSchrift": 28,
+        "minSchriftText": "HAUSBOARD",
+        "minZiel": {
+          "w": 271,
+          "h": 56
+        },
+        "kontrastMin": 7.61,
+        "farben": [],
+        "scroll": "doc 1280x720 / view 1280x720 · wurzel 1280x720 / 1280x720",
+        "hintergrund": {
+          "src": "/art/keyart/start/familieparty-detail.jpg",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1280,
+            "h": 720,
+            "r": 1280,
+            "b": 720
+          }
+        },
+        "kopf": {
+          "wortzeichen": "HAUSBOARD",
+          "uhr": "19:55",
+          "titel": "FamilieParty",
+          "status": "Gerade spielt niemand.",
+          "feld": "Keine Partie"
+        },
+        "fokus": {
+          "outline": "none",
+          "shadow": "none",
+          "rahmen": "rgb(201, 162, 39) 2px",
+          "zeichenFarbe": "rgb(201, 162, 39)",
+          "nameFarbe": "rgb(201, 162, 39)",
+          "standFarbe": "rgb(242, 239, 233)"
+        }
+      },
+      "tastatur": {
+        "schritte": [
+          {
+            "taste": "Start",
+            "erwartet": "partie",
+            "aktiv": "partie",
+            "titel": "FamilieParty",
+            "feld": "Keine Partie",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "uebung",
+            "aktiv": "uebung",
+            "titel": "FamilieParty",
+            "feld": "Keine Partie",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "sofort",
+            "aktiv": "sofort",
+            "titel": "FamilieParty",
+            "feld": "Keine Partie",
+            "ok": true
+          },
+          {
+            "taste": "ArrowRight",
+            "erwartet": "wo",
+            "aktiv": "wo",
+            "titel": "FamilieParty",
+            "feld": "Keine Partie",
+            "ok": true
+          }
+        ],
+        "wrapRechts": "partie",
+        "wrapLinks": "wo",
+        "hoch": "sofort",
+        "runter": "wo",
+        "ok": true
+      },
+      "enter": {
+        "ziel": "/familieparty",
+        "ist": "partie:/familieparty",
+        "ok": true
+      },
+      "zurueck": {
+        "escape": "/tv",
+        "backspace": "/tv",
+        "ok": true
+      },
+      "reduziert": {
+        "card": "1e-05s"
+      }
+    }
+  ],
+  "ok": true,
+  "failures": []
+}

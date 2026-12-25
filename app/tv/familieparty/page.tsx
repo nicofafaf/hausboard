@@ -1,30 +1,35 @@
-import { Icon, PrimaerKnopf } from "@/components/ui/hb";
-import { BrandCorner } from "@/components/brand";
-import TvFace from "@/components/tv/TvFace";
-import TvClock from "@/components/tv/TvClock";
+import type { Metadata } from "next";
+import { forbidden, redirect } from "next/navigation";
 import TvPagePresence from "@/components/tv/TvPagePresence";
+import TvFamiliePartyStart, { type FamiliePartyKarte } from "@/components/tv/TvFamiliePartyStart";
 import FamiliePartyStage from "@/components/familieparty/stage/FamiliePartyStage";
 import { runningRooms, getRoom } from "@/lib/games/runtime";
 import { publicRoom } from "@/lib/games/engine";
 import { creditPartyTaler } from "@/lib/familieparty/taler";
-import { getViewer, requireTvPage } from "@/lib/auth";
-import "./familieparty-tv.css";
+import { brettTiles, type BrettTile } from "@/lib/familieparty/brettTiles";
+import { familyMinigameCatalog } from "@/lib/familieparty/minigames/framework";
+import { canSeeTv } from "@/lib/access";
+import { getTvPageViewer, getViewer } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "FamilieParty · TV · HausBoard" };
 
-/** FamilieParty am TV: laufende Runde als Bühne, sonst ruhiger Startbildschirm. */
+/** FamilieParty am TV: laufende Runde als Bühne, sonst Keyart mit den vorhandenen Einträgen. */
 export default async function TvFamiliePartyPage({
   searchParams,
 }: {
   searchParams: Promise<{ code?: string; debug?: string }>;
 }) {
-  await requireTvPage();
+  const tvViewer = await getTvPageViewer();
+  if (!tvViewer) redirect("/tv");
+  if (!canSeeTv(tvViewer)) forbidden();
+
   const params = await searchParams;
   const requested = (params.code ?? "").replace(/\D/g, "").slice(0, 6);
-  const room = requested ? getRoom(requested) : null;
+  const requestedRoom = requested ? getRoom(requested) : null;
 
-  if (room && room.game === "familieparty") {
-    await creditPartyTaler(room);
+  if (requestedRoom && requestedRoom.game === "familieparty") {
+    await creditPartyTaler(requestedRoom);
     const viewer = await getViewer();
     return (
       <FamiliePartyStage
@@ -32,50 +37,57 @@ export default async function TvFamiliePartyPage({
         viewerGuest={viewer?.kind === "guest"}
         viewerId={viewer && viewer.kind === "family" ? `p:${viewer.personId}` : null}
         view="tv"
-        initialCode={room.code}
-        initialRoom={publicRoom(room, "tv")}
+        initialCode={requestedRoom.code}
+        initialRoom={publicRoom(requestedRoom, "tv")}
       />
     );
   }
 
-  const running = runningRooms(Date.now(), "familieparty")[0] ?? null;
+  const now = Date.now();
+  const running = runningRooms(now, "familieparty")[0] ?? null;
+  const runningRoom = running ? getRoom(running.code) : null;
+  const active =
+    running && runningRoom && runningRoom.phase !== "lobby" && !runningRoom.finished ? running : null;
+  const spieler = active && runningRoom ? runningRoom.players.length : 0;
+
+  const status = active
+    ? `FamilieParty läuft · Runde ${active.round} von ${active.totalRounds}.`
+    : "Gerade spielt niemand.";
+  // Das ruhige Feld zeigt die wichtigste Zahl: die Spieler der laufenden Runde.
+  const feld = active ? `${spieler} Spieler` : "Keine Partie";
+
+  // Die vorhandenen Einträge der Seite: Name und Zustand kommen aus brettTiles.
+  const tiles = brettTiles({
+    running:
+      active && runningRoom
+        ? { code: active.code, round: active.round, phase: runningRoom.phase }
+        : null,
+    minigameCount: familyMinigameCatalog().length,
+  });
+
+  const hrefs: Record<BrettTile["id"], string> = {
+    partie: active ? `/tv/familieparty?code=${active.code}` : "/familieparty#fp-start",
+    uebung: "/familieparty#fp-uebung",
+    sofort: "/familieparty/spiel/sofort",
+    wo: "/wo-liegt-was",
+  };
+
+  const karten: FamiliePartyKarte[] = tiles.map((tile) => ({
+    slug: tile.id,
+    titel: tile.name,
+    zustand: tile.state,
+    href: hrefs[tile.id],
+    symbol: tile.id,
+  }));
 
   return (
     <>
       <TvPagePresence
         stage="spiele"
         title="FamilieParty"
-        hint={running ? "Partie läuft" : "Startet am Handy"}
+        hint={active ? "Partie läuft" : "Startet am Handy"}
       />
-      <main className="tvgate tvframe" aria-label="FamilieParty am TV">
-      <TvFace topic="spiele" />
-      <header className="tvgate__head tvframe__head">
-        <p className="tvgate__mark">FamilieParty</p>
-        <BrandCorner className="tvgate__brand" />
-        <TvClock />
-      </header>
-      <section className="tvgate__body">
-        <p className="tvgate__kicker">
-          {running ? `Partie läuft · Code ${running.code}` : "Keine Partie"}
-        </p>
-        <h1 className="tvgate__title"><Icon name="trophy" size={44} variant="filled" /> 
-          {running ? "Bühne bereit." : "Startet am Handy."}
-        </h1>
-        <p className="tvgate__text">
-          {running
-            ? "Die Runde läuft. Öffne die Bühne auf diesem Fernseher."
-            : "Öffne FamilieParty am Handy. Die Runde erscheint hier, sobald sie läuft."}
-        </p>
-        <PrimaerKnopf
-          className="tvgate__action"
-          href={running ? `/tv/familieparty?code=${running.code}` : "/familieparty"}
-        >
-          <Icon name={running ? "play" : "gamepad"} size={28} variant="filled" />
-          {running ? "Bühne öffnen" : "FamilieParty öffnen"}
-        </PrimaerKnopf>
-      </section>
-      <footer className="tvgate__foot">FamilieParty · TV</footer>
-      </main>
+      <TvFamiliePartyStart titel="FamilieParty" status={status} feld={feld} karten={karten} />
     </>
   );
 }
