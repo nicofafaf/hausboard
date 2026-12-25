@@ -31,7 +31,9 @@ export default function OfflineGate() {
     };
   }, []);
 
-  if (!offline) return null;
+  // Die Fernbedienung zeigt ihren eigenen ruhigen Hinweis mit „Neu verbinden“
+  // über dem gespiegelten TV-Bild, statt die Seite zu ersetzen.
+  if (!offline || pathname === "/fernbedienung/steuern") return null;
 
   const retry = () => {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {

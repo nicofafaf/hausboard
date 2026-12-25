@@ -19,11 +19,13 @@ export async function GET(request: Request) {
       { headers: { "Cache-Control": "public, max-age=3600" } },
     );
   }
+  // Farben der HausBoard-Palette: dunkles Zeichen #0b0d10 auf warmem Licht.
   const svg = await QRCode.toString(text, {
     type: "svg",
     margin: 1,
-    width: 220,
+    width: 440,
     errorCorrectionLevel: "M",
+    color: { dark: "#0b0d10ff", light: "#f2efe9ff" },
   });
   return new Response(svg, {
     headers: {

@@ -4,7 +4,7 @@ import { executeLocalTvCommand } from "@/lib/tv/remoteServer";
 
 export const dynamic = "force-dynamic";
 
-const ALLOWED = new Set(["dpad", "ok", "back", "home", "area", "pause"]);
+const ALLOWED = new Set(["dpad", "ok", "back", "home", "start", "card", "open", "area", "pause"]);
 
 /**
  * Physische Pfeiltasten am TV: der TV bewegt Auswahl und öffnet Bereiche mit

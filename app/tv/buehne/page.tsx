@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import BuehneTv from "@/components/buehne/BuehneTv";
+import TvPagePresence from "@/components/tv/TvPagePresence";
 import Welcome from "@/components/ui/Welcome";
 import { getTvPageViewer } from "@/lib/auth";
 import type { BuehneReihe } from "@/components/buehne/Buehne";
@@ -72,5 +73,10 @@ const REIHEN: BuehneReihe[] = [
 export default async function TvBuehnePage() {
   const viewer = await getTvPageViewer();
   if (!viewer) return <Welcome message={null} tv />;
-  return <BuehneTv bereich="heute" reihen={REIHEN} />;
+  return (
+    <>
+      <TvPagePresence stage="heute" title="Heute" hint="Bereiche" />
+      <BuehneTv bereich="heute" reihen={REIHEN} />
+    </>
+  );
 }

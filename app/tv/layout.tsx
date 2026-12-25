@@ -2,6 +2,8 @@ import TvColorKeys from "@/components/tv/TvColorKeys";
 import TvKeys from "@/components/tv/TvKeys";
 import TvPresencePing from "@/components/tv/TvPresencePing";
 import TvControllerNotice from "@/components/tv/TvControllerNotice";
+import TvRemoteBridge from "@/components/tv/TvRemoteBridge";
+import TvIdleRest from "@/components/tv/TvIdleRest";
 import "./tv-base.css";
 import "./tv-wave-i.css";
 import "./tv-hb.css";
@@ -31,6 +33,8 @@ export default function TvLayout({ children }: { children: React.ReactNode }) {
           <TvPresencePing />
         </div>
       </div>
+      <TvRemoteBridge />
+      <TvIdleRest />
       <div className="tv-handy-hinweis" role="note" aria-label="Hinweis für das Handy">
         <p className="tv-handy-hinweis__kicker">HausBoard · TV</p>
         <p className="tv-handy-hinweis__titel">Am Fernseher öffnen</p>

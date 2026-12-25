@@ -4,6 +4,7 @@
  * Die Server-Seite (lib/tv/remoteServer.ts) setzt genau diese Regeln um.
  */
 import { isExpired, type Role } from "../access";
+import { isStartCard, type StartCardId } from "./startCards";
 
 /** Die Bereiche, die es am TV wirklich gibt – in der Reihenfolge im Dock. */
 export const TV_REMOTE_AREAS = [
@@ -163,9 +164,18 @@ export const VOLUME_MIN = 0;
 export const VOLUME_MAX = 10;
 export const VOLUME_DEFAULT = 6;
 
+/** "areas" = alte Bereichsfernbedienung, "start" = Kartenstart am Handy. */
+export type TvRemoteMode = "areas" | "start";
+
+/** Letzte Navigation, die der TV ausführen soll; null = keine. */
+export type TvRemoteNav = `open:${StartCardId}` | "start" | "back";
+
 export interface TvRemoteState {
   seq: number;
-  focus: TvRemoteArea;
+  /** Bereich der alten Fernbedienung oder eine Karte des TV-Starts. */
+  focus: TvRemoteArea | StartCardId;
+  mode: TvRemoteMode;
+  nav: TvRemoteNav | null;
   volume: number;
   paused: boolean;
   screenOn: boolean;
@@ -178,6 +188,8 @@ export function defaultRemoteState(): TvRemoteState {
   return {
     seq: 0,
     focus: "heute",
+    mode: "areas",
+    nav: null,
     volume: VOLUME_DEFAULT,
     paused: false,
     screenOn: true,
@@ -187,6 +199,11 @@ export function defaultRemoteState(): TvRemoteState {
   };
 }
 
+/** Gültiger Fokus: alter Bereich oder Karte des TV-Starts. */
+export function isRemoteFocus(value: unknown): value is TvRemoteArea | StartCardId {
+  return isRemoteArea(value) || isStartCard(value);
+}
+
 export type DpadDirection = "left" | "right" | "up" | "down";
 
 export type TvRemoteCommand =
@@ -194,6 +211,9 @@ export type TvRemoteCommand =
   | { kind: "ok" }
   | { kind: "back" }
   | { kind: "home" }
+  | { kind: "start" }
+  | { kind: "card"; card: StartCardId }
+  | { kind: "open"; card: StartCardId }
   | { kind: "area"; area: TvRemoteArea }
   | { kind: "page"; page: TvRemotePage }
   | { kind: "pause" }
@@ -221,6 +241,12 @@ export function parseRemoteCommand(value: unknown): TvRemoteCommand | null {
       return { kind: "back" };
     case "home":
       return { kind: "home" };
+    case "start":
+      return { kind: "start" };
+    case "card":
+      return isStartCard(raw.card) ? { kind: "card", card: raw.card } : null;
+    case "open":
+      return isStartCard(raw.card) ? { kind: "open", card: raw.card } : null;
     case "area":
       return isRemoteArea(raw.area) ? { kind: "area", area: raw.area } : null;
     case "page":
@@ -269,19 +295,56 @@ export interface RemoteCommandResult {
  * der Befehl öffnet einen Bereich (OK, Home, Bereichstaste).
  */
 export function applyRemoteCommand(state: TvRemoteState, command: TvRemoteCommand): RemoteCommandResult {
-  const next: TvRemoteState = { ...state, seq: state.seq + 1 };
+  const next: TvRemoteState = { ...state, seq: state.seq + 1, nav: null };
   let stage: TvRemoteArea | TvPageStage | null = null;
 
   switch (command.kind) {
     case "dpad": {
-      next.focus = moveFocus(state.focus, command.dir);
+      next.mode = "areas";
+      next.focus = moveFocus(isRemoteArea(state.focus) ? state.focus : "heute", command.dir);
+      next.taskId = null;
+      next.taskTitle = null;
+      next.taskMeta = null;
+      break;
+    }
+    case "card": {
+      // Wischen am Handy: nur der Fokus auf dem Kartenstart wandert.
+      next.mode = "start";
+      next.focus = command.card;
+      next.paused = false;
+      next.taskId = null;
+      next.taskTitle = null;
+      next.taskMeta = null;
+      break;
+    }
+    case "open": {
+      // Tippen auf eine Karte: der TV öffnet sie.
+      next.mode = "start";
+      next.focus = command.card;
+      next.nav = `open:${command.card}`;
+      next.paused = false;
+      next.taskId = null;
+      next.taskTitle = null;
+      next.taskMeta = null;
+      break;
+    }
+    case "start": {
+      // „Start“ am Handy: zurück zum Kartenstart am TV.
+      next.mode = "start";
+      next.focus = "heute";
+      next.nav = "start";
+      next.paused = false;
       next.taskId = null;
       next.taskTitle = null;
       next.taskMeta = null;
       break;
     }
     case "ok": {
-      stage = state.focus;
+      if (state.mode === "start" && isStartCard(state.focus)) {
+        next.nav = `open:${state.focus}`;
+      } else {
+        stage = isRemoteArea(state.focus) ? state.focus : "heute";
+      }
       next.paused = false;
       next.taskId = null;
       next.taskTitle = null;
@@ -289,7 +352,14 @@ export function applyRemoteCommand(state: TvRemoteState, command: TvRemoteComman
       break;
     }
     case "back": {
-      if (state.taskId !== null) {
+      if (state.mode === "start") {
+        // Auf dem Kartenstart führt Zurück zum Start zurück, nicht zu Heute.
+        next.nav = "back";
+        next.paused = false;
+        next.taskId = null;
+        next.taskTitle = null;
+        next.taskMeta = null;
+      } else if (state.taskId !== null) {
         // Zurück schließt die große Aufgabe und lässt den Bereich stehen.
         next.paused = false;
         next.taskId = null;
@@ -306,6 +376,7 @@ export function applyRemoteCommand(state: TvRemoteState, command: TvRemoteComman
       break;
     }
     case "home": {
+      next.mode = "areas";
       next.focus = "heute";
       stage = "heute";
       next.paused = false;
@@ -315,6 +386,7 @@ export function applyRemoteCommand(state: TvRemoteState, command: TvRemoteComman
       break;
     }
     case "area": {
+      next.mode = "areas";
       next.focus = command.area;
       stage = command.area;
       next.paused = false;
@@ -407,7 +479,9 @@ export function controllerActive(at: Date | number | null | undefined, now: numb
 
 export interface RemoteStateView {
   seq: number;
-  focus: TvRemoteArea;
+  focus: TvRemoteArea | StartCardId;
+  mode: TvRemoteMode;
+  nav: TvRemoteNav | null;
   volume: number;
   paused: boolean;
   screenOn: boolean;
@@ -443,6 +517,8 @@ export interface RemotePoll {
   state: RemoteStateView | null;
   preview: RemotePreview | null;
   controllerName: string | null;
+  /** Darf dieses Handy gerade steuern? Nur das zuletzt gekoppelte schon. */
+  canControl?: boolean;
   tasks: RemoteTaskView[];
 }
 
@@ -450,6 +526,8 @@ export function stateView(state: TvRemoteState): RemoteStateView {
   return {
     seq: state.seq,
     focus: state.focus,
+    mode: state.mode,
+    nav: state.nav,
     volume: state.volume,
     paused: state.paused,
     screenOn: state.screenOn,

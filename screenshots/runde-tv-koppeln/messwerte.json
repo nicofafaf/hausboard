@@ -1,0 +1,202 @@
+{
+  "checks": {
+    "code-neu": "nach 286 s neuer 5-stelliger Code",
+    "tv-code": "5 Ziffern",
+    "tv-nur-code": true,
+    "tv-qr": true,
+    "phone-code-prefill": true,
+    "phone-paired": true,
+    "tv-angemeldet": "heute",
+    "spiegeln-start": "heute",
+    "wischen-spiegelt": "heute -> essen",
+    "karte-heute": "/tv/buehne · TV zeigt Heute",
+    "karte-heute-zurueck": "zurueck",
+    "karte-essen": "/tv/essen · TV zeigt Essen",
+    "karte-essen-zurueck": "zurueck",
+    "karte-haus": "/tv/haus · TV zeigt Haus",
+    "karte-haus-zurueck": "geste",
+    "karte-tv": "/tv/uebersicht · TV zeigt Übersicht",
+    "karte-tv-zurueck": "zurueck",
+    "karte-spiele": "/tv/spiele · TV zeigt Spiele",
+    "karte-spiele-zurueck": "start",
+    "zwei-handys-lock": "Selina steuert gerade",
+    "zwei-handys-aktiv": true,
+    "zwei-handys-spiegeln": "heute -> essen",
+    "zwei-handys-readonly": true,
+    "verbindung-weg": "Verbindung weg. /  / Neu verbinden",
+    "neu-verbunden": true,
+    "nach-reconnect-steuert": true,
+    "ruhe-uhr": "14:10",
+    "ruhe-haus": true,
+    "ruhe-aufwachen": true
+  },
+  "measurements": {
+    "tvPairing": {
+      "viewport": {
+        "w": 1920,
+        "h": 1080
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": null,
+      "minTargetH": null,
+      "targetCount": 0,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 211.2,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 8.04,
+      "contrastViolations": []
+    },
+    "phoneLogin": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": 44,
+      "minTargetH": 44,
+      "targetCount": 15,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 16,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.04,
+      "contrastViolations": []
+    },
+    "phoneConfirm": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": 358,
+      "minTargetH": 48,
+      "targetCount": 3,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 18,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.61,
+      "contrastViolations": []
+    },
+    "tvStart": {
+      "viewport": {
+        "w": 1920,
+        "h": 1080
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": 230,
+      "minTargetH": 56,
+      "targetCount": 6,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 28,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.61,
+      "contrastViolations": []
+    },
+    "phoneRemote": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": 59,
+      "minTargetH": 48,
+      "targetCount": 8,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 16,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.61,
+      "contrastViolations": []
+    },
+    "phoneLocked": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": 81,
+      "minTargetH": 48,
+      "targetCount": 4,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 16,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.06,
+      "contrastViolations": []
+    },
+    "phoneLost": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": 81,
+      "minTargetH": 48,
+      "targetCount": 4,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 16,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 8.04,
+      "contrastViolations": []
+    },
+    "tvIdle": {
+      "viewport": {
+        "w": 1920,
+        "h": 1080
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": null,
+      "minTargetH": null,
+      "targetCount": 0,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 280,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 16.95,
+      "contrastViolations": []
+    },
+    "phoneAfterAll": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "overflowX": false,
+      "overflowY": false,
+      "minTargetW": 59,
+      "minTargetH": 48,
+      "targetCount": 8,
+      "smallTargetsW": [],
+      "smallTargetsH": [],
+      "minFont": 16,
+      "smallText": [],
+      "paletteViolations": [],
+      "minContrast": 7.06,
+      "contrastViolations": []
+    }
+  },
+  "errors": [],
+  "pageErrors": {
+    "tv": [],
+    "phone": []
+  }
+}

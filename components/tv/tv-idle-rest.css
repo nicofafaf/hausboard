@@ -1,0 +1,31 @@
+/* Ruhebildschirm am TV: nur Uhr und Haus, ruhig auf #0b0d10.
+   Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad. */
+
+.tvidle {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(24px, 4vh, 56px);
+  background: #0b0d10;
+  color: #f2efe9;
+  cursor: default;
+}
+
+.tvidle__clock {
+  margin: 0;
+  color: #f2efe9;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: clamp(112px, 15vw, 280px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tvidle__house {
+  width: clamp(180px, 18vw, 320px);
+  height: auto;
+}

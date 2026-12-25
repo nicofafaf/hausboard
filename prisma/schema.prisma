@@ -967,6 +967,10 @@ model TvRemoteState {
   id             String    @id @default("haushalt")
   seq            Int       @default(0)
   focus          String    @default("heute")
+  /// "areas" = alte Bereichsfernbedienung, "start" = Kartenstart am Handy.
+  mode           String    @default("areas")
+  /// Letzte Navigation vom Handy: open:<karte> | start | back; null = keine.
+  nav            String?
   volume         Int       @default(6)
   paused         Boolean   @default(false)
   screenOn       Boolean   @default(true)

@@ -6,8 +6,9 @@ export const dynamic = "force-dynamic";
 
 /**
  * Der erste Eindruck am TV: Ein frischer Fernseher bekommt hier leise eine
- * TV-Gerätesitzung und sofort einen fünfstelligen Kopplungscode. Eine bereits
- * angemeldete Familie darf diesen Weg nicht nutzen; der TV selbst schon.
+ * TV-Gerätesitzung und sofort einen fünfstelligen Kopplungscode. Auch ein
+ * bereits gekoppelter TV holt hier einen frischen Code, damit ein zweites
+ * Handy dazukommen kann. Eine angemeldete Familie darf diesen Weg nicht nutzen.
  */
 export async function POST() {
   const viewer = await getTvPageViewer();
@@ -16,12 +17,9 @@ export async function POST() {
   }
   const tvViewer = viewer ?? (await createTvDevice());
   const pairedCount = await countPairedRemotes();
-  if (pairedCount > 0) {
-    return Response.json({ paired: true, pairedCount }, { headers: { "Cache-Control": "no-store" } });
-  }
   const issued = await issuePairCode(tvViewer.personId);
   return Response.json(
-    { paired: false, pairedCount, ...issued },
+    { paired: pairedCount > 0, pairedCount, ...issued },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

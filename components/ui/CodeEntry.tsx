@@ -13,7 +13,14 @@ const SLOTS = 5;
  * (Ziffern, Backspace, Enter) bedienbar. Fokus ist sichtbar, Abstände groß.
  * Face ID startet direkt in der Plattform-Abfrage; PIN bleibt immer sichtbar.
  */
-export default function CodeEntry({ message }: { message: string | null }) {
+export default function CodeEntry({
+  message,
+  redirectTo,
+}: {
+  message: string | null;
+  /** Nach der Anmeldung hierhin statt in den Start (z. B. zurück zur Kopplung). */
+  redirectTo?: string;
+}) {
   const [code, setCode] = useState("");
   const [remember, setRemember] = useState(true);
   const [passkeyBusy, setPasskeyBusy] = useState(false);
@@ -48,7 +55,7 @@ export default function CodeEntry({ message }: { message: string | null }) {
         };
       }
       if (result.ok) {
-        window.location.assign(result.href);
+        window.location.assign(redirectTo ?? result.href);
       } else {
         setError(result.error);
         setCode("");
@@ -117,7 +124,7 @@ export default function CodeEntry({ message }: { message: string | null }) {
         setPasskeyMessage(data?.error ?? "Face ID hat nicht geklappt. Nutze den PIN.");
         return;
       }
-      window.location.href = "/?neu=1";
+      window.location.href = redirectTo ?? "/?neu=1";
     } catch {
       // Abbruch im Systemdialog, fehlender Plattform-Authenticator oder
       // Home-Bildschirm-App: ruhig auf die PIN verweisen, nichts kaputt machen.

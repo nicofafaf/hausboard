@@ -80,8 +80,30 @@
   z-index: 2;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 24px;
   min-height: clamp(76px, 8.6vh, 104px);
   padding: 0 var(--tvs-pad);
+}
+
+.tvs__pair {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  border-radius: 999px;
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.tvs__pair:hover,
+.tvs__pair:focus-visible {
+  border-color: #c9a227;
+  color: #c9a227;
 }
 
 .tvs__brand {

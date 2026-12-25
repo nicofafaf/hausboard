@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
-import TvPairPage from "@/components/tv/TvPairPage";
-import TvPagePresence from "@/components/tv/TvPagePresence";
+import { redirect } from "next/navigation";
+import TvGate from "@/components/tv/TvGate";
 import Welcome from "@/components/ui/Welcome";
 import { getTvPageViewer } from "@/lib/auth";
-import "./koppeln-tv.css";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Koppeln · TV · HausBoard" };
 
-/** Eigene TV-Seite: Handy als Fernbedienung koppeln. */
+/**
+ * Koppeln am TV: dieselbe ruhige Ansicht mit QR-Code und Code wie auf /tv.
+ * Hier zeigt der TV auch dann einen frischen Code, wenn schon ein Handy
+ * gekoppelt ist – so kann ein zweites Handy dazukommen.
+ */
 export default async function TvKoppelnPage() {
   const viewer = await getTvPageViewer();
   if (!viewer) return <Welcome message={null} tv />;
-  return (
-    <>
-      <TvPagePresence stage="heute" title="Handy koppeln" hint="Code am Fernseher eingeben" />
-      <TvPairPage tvMode={viewer.role === "TV"} />
-    </>
-  );
+  if (viewer.role !== "TV") redirect("/tv");
+  return <TvGate allowPaired />;
 }

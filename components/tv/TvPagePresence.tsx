@@ -54,7 +54,10 @@ export default function TvPagePresence({
       try {
         const res = await fetch("/api/tv/buehne", { cache: "no-store" });
         if (!res.ok) return;
-        const data = (await res.json()) as { stage?: string };
+        const data = (await res.json()) as { stage?: string; remote?: { mode?: string } };
+        // Bei der Kartenfernbedienung führt die Brücke die Navigation aus;
+        // diese Seite soll dann nicht dazwischenfunken.
+        if (data.remote?.mode === "start") return;
         if (!alive || !isTvStage(data.stage)) return;
         if (baseline.current === null) {
           baseline.current = data.stage;

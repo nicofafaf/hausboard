@@ -66,10 +66,11 @@ export function useTvPageReport(
         if (!res.ok) return;
         const data = (await res.json()) as {
           stage?: string;
-          remote?: { seq?: number; volume?: number; paused?: boolean; screenOn?: boolean };
+          remote?: { seq?: number; mode?: string; volume?: number; paused?: boolean; screenOn?: boolean };
         };
         if (!alive) return;
         const remote = data.remote;
+        if (remote?.mode === "start") return;
         if (remote) {
           remoteRef.current = {
             volume: typeof remote.volume === "number" ? remote.volume : 6,

@@ -7,53 +7,13 @@ import { countPairedRemotes } from "@/lib/tv/remoteServer";
 import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import type { BuehneKarte } from "@/components/buehne/Buehne";
+import { START_CARDS } from "@/lib/tv/startCards";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "TV · HausBoard" };
 
-/** Start am Fernseher: die fünf Bereiche als eine Reihe, jeder mit eigenem Keyart. */
-const KARTEN: BuehneKarte[] = [
-  {
-    slug: "heute",
-    titel: "Heute",
-    hinweis: "Übersicht",
-    href: "/tv/buehne",
-    art: "/art/karten/heute-v1.svg",
-    bg: "/art/keyart/heute-v1.png",
-  },
-  {
-    slug: "essen",
-    titel: "Essen",
-    hinweis: "Was es gibt",
-    href: "/tv/essen",
-    art: "/art/karten/essen-v1.svg",
-    bg: "/art/keyart/essen-v1.svg",
-  },
-  {
-    slug: "haus",
-    titel: "Haus",
-    hinweis: "Was ansteht",
-    href: "/tv/haus",
-    art: "/art/karten/haus-v1.svg",
-    bg: "/art/keyart/haus-v1.svg",
-  },
-  {
-    slug: "tv",
-    titel: "TV",
-    hinweis: "Steuern",
-    href: "/tv/uebersicht",
-    art: "/art/karten/tv-v1.svg",
-    bg: "/art/keyart/tv-v1.svg",
-  },
-  {
-    slug: "spiele",
-    titel: "Spiele",
-    hinweis: "Runde läuft",
-    href: "/tv/spiele",
-    art: "/art/karten/spiele-v1.svg",
-    bg: "/art/keyart/spiele-v1.svg",
-  },
-];
+/** Start am Fernseher: dieselben fünf Karten, die auch das Handy spiegelt. */
+const KARTEN: BuehneKarte[] = START_CARDS;
 
 /**
  * Runde 63: /tv ist die TV-Bühne. Ein frischer Fernseher ohne gekoppeltes

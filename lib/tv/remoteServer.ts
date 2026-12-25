@@ -22,6 +22,7 @@ import {
   defaultRemoteState,
   isPairCode,
   isRemoteArea,
+  isRemoteFocus,
   normalizePairCode,
   pairCodeExpiresAt,
   parseTvScreenReport,
@@ -37,6 +38,8 @@ import {
   type RemoteTaskView,
   type TvRemoteArea,
   type TvRemoteCommand,
+  type TvRemoteMode,
+  type TvRemoteNav,
   type TvRemoteState,
   type TvScreenReport,
 } from "./remote";
@@ -52,6 +55,8 @@ export const TV_SCREEN_ID = "haushalt";
 type RemoteRow = {
   seq: number;
   focus: string;
+  mode: string;
+  nav: string | null;
   volume: number;
   paused: boolean;
   screenOn: boolean;
@@ -68,12 +73,20 @@ export interface RemoteStateRead {
   controllerAt: number | null;
 }
 
+function navOf(value: string | null): TvRemoteNav | null {
+  if (value === "start" || value === "back") return value;
+  if (value && /^open:(heute|essen|haus|tv|spiele)$/.test(value)) return value as TvRemoteNav;
+  return null;
+}
+
 function toState(row: RemoteRow | null): TvRemoteState {
   const base = defaultRemoteState();
   if (!row) return base;
   return {
     seq: Number.isInteger(row.seq) ? row.seq : 0,
-    focus: isRemoteArea(row.focus) ? row.focus : base.focus,
+    focus: isRemoteFocus(row.focus) ? row.focus : base.focus,
+    mode: row.mode === "start" ? "start" : "areas",
+    nav: navOf(row.nav),
     volume: Number.isFinite(row.volume) ? row.volume : VOLUME_DEFAULT,
     paused: row.paused === true,
     screenOn: row.screenOn !== false,
@@ -81,6 +94,14 @@ function toState(row: RemoteRow | null): TvRemoteState {
     taskTitle: row.taskTitle ?? null,
     taskMeta: row.taskMeta ?? null,
   };
+}
+
+/** Das zuletzt gekoppelte, noch gültige Handy ist der Steuerer. */
+async function latestRemote(now: number = Date.now()) {
+  return prisma.tvRemote.findFirst({
+    where: { expiresAt: { gt: new Date(now) } },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  });
 }
 
 // --- Gast-Freigabe ----------------------------------------------------------
@@ -264,7 +285,8 @@ export async function readRemoteState(): Promise<RemoteStateRead> {
 
 export type CommandOutcome =
   | { ok: true; state: RemoteStateView; controllerName: string | null }
-  | { ok: false; status: number; reason: "locked" | "unpaired" };
+  | { ok: false; status: number; reason: "locked" | "unpaired" }
+  | { ok: false; status: number; reason: "controller"; controllerName: string };
 
 /**
  * Führt einen Befehl aus. Rechte und Kopplung werden bei jedem Befehl neu
@@ -283,6 +305,11 @@ export async function executeRemoteCommand(
   const remote = await currentRemote(now);
   if (!remoteUsable(remote, identity, guestControl, now)) {
     return { ok: false, status: 403, reason: "unpaired" };
+  }
+  // Nur das zuletzt gekoppelte Handy steuert. Das andere sieht nur zu.
+  const newest = await latestRemote(now);
+  if (newest && remote && newest.id !== remote.id) {
+    return { ok: false, status: 409, reason: "controller", controllerName: newest.name };
   }
 
   const current = await readRemoteState();
@@ -313,6 +340,8 @@ async function writeRemoteState(
   const data = {
     seq: state.seq,
     focus: state.focus,
+    mode: state.mode,
+    nav: state.nav,
     volume: state.volume,
     paused: state.paused,
     screenOn: state.screenOn,
@@ -397,7 +426,9 @@ export async function readTvScreen(now: number = Date.now()): Promise<RemotePrev
 /** Für den TV selbst: was das Handy zuletzt verlangt hat (ohne Namen im Klartext). */
 export async function readTvRemoteView(): Promise<{
   seq: number;
-  focus: TvRemoteArea;
+  focus: TvRemoteArea | string;
+  mode: TvRemoteMode;
+  nav: TvRemoteNav | null;
   volume: number;
   paused: boolean;
   screenOn: boolean;
@@ -410,7 +441,6 @@ export async function readTvRemoteView(): Promise<{
   const { state, controllerName, controllerAt } = await readRemoteState();
   return {
     ...stateView(state),
-    focus: state.focus,
     controllerName,
     controllerAt,
   };
@@ -480,11 +510,14 @@ export async function readRemotePoll(
     };
   }
 
+  const me = await currentRemote(now);
+  const newest = await latestRemote(now);
   const [remote, preview, tasks] = await Promise.all([
     readRemoteState(),
     readTvScreen(now),
     loadRemoteTasks(),
   ]);
+  const canControl = !newest || !me || newest.id === me.id;
 
   return {
     allowed: true,
@@ -494,10 +527,14 @@ export async function readRemotePoll(
     tvPair: "paired",
     state: stateView(remote.state),
     preview,
-    controllerName:
-      controllerActive(remote.controllerAt, now) && remote.controllerName
+    // Das zuletzt gekoppelte Handy bekommt das Kommando; das andere zeigt
+    // ruhig, wer gerade steuert.
+    controllerName: !canControl
+      ? (newest?.name ?? null)
+      : controllerActive(remote.controllerAt, now) && remote.controllerName
         ? remote.controllerName
         : null,
+    canControl,
     tasks,
   };
 }

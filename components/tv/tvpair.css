@@ -1,0 +1,100 @@
+/* Koppeln am Fernseher: nur QR-Code und Code, ruhig auf #0b0d10.
+   Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad. Text >= 28 px, Ziele >= 56 px. */
+
+.tvpair {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background: #0b0d10;
+  color: #f2efe9;
+  font-family: var(--font-body, "Inter", ui-sans-serif, system-ui, sans-serif);
+  box-sizing: border-box;
+}
+
+.tvpair *,
+.tvpair *::before,
+.tvpair *::after {
+  box-sizing: border-box;
+}
+
+.tvpair__row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(40px, 4.5vw, 96px);
+  padding: 0 clamp(24px, 4vw, 80px);
+}
+
+.tvpair__qr {
+  display: block;
+  width: clamp(300px, 26vw, 500px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: clamp(10px, 0.9vw, 18px);
+  border-radius: clamp(18px, 1.6vw, 28px);
+  background: #f2efe9;
+}
+
+.tvpair__code {
+  margin: 0;
+  color: #c9a227;
+  font-family: var(--font-head, Georgia, serif);
+  font-size: clamp(96px, 11vw, 212px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-indent: 0.08em;
+}
+
+.tvpair__state {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  max-width: 34ch;
+  text-align: center;
+}
+
+.tvpair__state p {
+  margin: 0;
+  color: #f2efe9;
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.tvpair__state button {
+  min-height: 56px;
+  padding: 0 28px;
+  border: 1px solid #c9a227;
+  border-radius: 999px;
+  background: #c9a227;
+  color: #0b0d10;
+  font: inherit;
+  font-size: 28px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tvpair__state button:focus-visible {
+  outline: 3px solid #f2efe9;
+  outline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .tvpair__row {
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .tvpair__qr {
+    width: min(70vw, 360px);
+  }
+
+  .tvpair__code {
+    font-size: clamp(72px, 20vw, 120px);
+  }
+}

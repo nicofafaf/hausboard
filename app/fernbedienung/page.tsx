@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import Buehne, { type BuehneReihe } from "@/components/buehne/Buehne";
 import Welcome from "@/components/ui/Welcome";
 import { getViewer } from "@/lib/auth";
+import { readGuestControl, remotePaired } from "@/lib/tv/remoteServer";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "TV · HausBoard" };
@@ -51,5 +52,10 @@ export default async function FernbedienungPage() {
   const viewer = await getViewer();
   if (!viewer) return <Welcome message={null} />;
   if (viewer.kind === "family" && viewer.role === "TV") redirect("/tv");
+  // Einmal gekoppelt: beim nächsten Öffnen geht es sofort zur Fernbedienung.
+  if (viewer.kind === "family") {
+    const identity = { personId: viewer.personId, name: viewer.name, role: viewer.role };
+    if (await remotePaired(identity, await readGuestControl())) redirect("/fernbedienung/steuern");
+  }
   return <Buehne bereich="tv" reihen={REIHEN} />;
 }

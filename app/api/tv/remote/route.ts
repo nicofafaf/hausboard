@@ -31,10 +31,19 @@ export async function POST(request: Request) {
   const outcome = await executeRemoteCommand(identityOf(viewer), command);
   if (!outcome.ok) {
     const error =
-      outcome.reason === "locked"
-        ? "Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben."
-        : "Dieses Handy ist nicht mit dem TV gekoppelt.";
-    return Response.json({ error, reason: outcome.reason }, { status: outcome.status });
+      outcome.reason === "controller"
+        ? `${outcome.controllerName} steuert gerade.`
+        : outcome.reason === "locked"
+          ? "Der TV ist für Gäste gesperrt. Ein Bewohner kann ihn freigeben."
+          : "Dieses Handy ist nicht mit dem TV gekoppelt.";
+    return Response.json(
+      {
+        error,
+        reason: outcome.reason,
+        controllerName: outcome.reason === "controller" ? outcome.controllerName : null,
+      },
+      { status: outcome.status },
+    );
   }
   return Response.json(
     { ok: true, state: outcome.state, controllerName: outcome.controllerName },
