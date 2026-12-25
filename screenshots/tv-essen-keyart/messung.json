@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T14:30:01.657Z",
+  "generatedAt": "2026-12-25T14:38:37.658Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -51,7 +51,7 @@
           "title": "Essen",
           "status": "Noch 7 Züge für diese Woche.",
           "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:30",
+          "clock": "15:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -106,7 +106,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:30",
+              "text": "15:38",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -255,7 +255,7 @@
           "title": "Essen",
           "status": "Noch 7 Züge für diese Woche.",
           "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:30",
+          "clock": "15:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -310,7 +310,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:30",
+              "text": "15:38",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -459,7 +459,7 @@
           "title": "Essen",
           "status": "Noch 7 Züge für diese Woche.",
           "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:30",
+          "clock": "15:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -514,7 +514,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:30",
+              "text": "15:38",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -663,7 +663,7 @@
           "title": "Essen",
           "status": "Noch 7 Züge für diese Woche.",
           "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:30",
+          "clock": "15:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -718,7 +718,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:30",
+              "text": "15:38",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -867,7 +867,7 @@
           "title": "Essen",
           "status": "Noch 7 Züge für diese Woche.",
           "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:30",
+          "clock": "15:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -922,7 +922,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:30",
+              "text": "15:38",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1105,7 +1105,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "15:30",
+          "uhr": "15:38",
           "titel": "Essen",
           "status": "Noch 7 Züge für diese Woche.",
           "feld": "Nächste Kiste in 3 Tagen"
@@ -1231,7 +1231,7 @@
           "title": "Essen",
           "status": "Noch 7 Züge für diese Woche.",
           "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:30",
+          "clock": "15:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -1286,7 +1286,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:30",
+              "text": "15:38",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1435,7 +1435,7 @@
           "title": "Essen",
           "status": "Noch 7 Züge für diese Woche.",
           "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:30",
+          "clock": "15:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -1490,7 +1490,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:30",
+              "text": "15:38",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1639,7 +1639,7 @@
           "title": "Essen",
           "status": "Noch 7 Züge für diese Woche.",
           "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:30",
+          "clock": "15:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -1694,7 +1694,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:30",
+              "text": "15:38",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1843,7 +1843,7 @@
           "title": "Essen",
           "status": "Noch 7 Züge für diese Woche.",
           "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:30",
+          "clock": "15:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -1898,7 +1898,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:30",
+              "text": "15:38",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2047,7 +2047,7 @@
           "title": "Essen",
           "status": "Noch 7 Züge für diese Woche.",
           "field": "Nächste Kiste in 3 Tagen",
-          "clock": "15:30",
+          "clock": "15:38",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/essen.jpg",
@@ -2102,7 +2102,7 @@
               "contrast": 16.95
             },
             {
-              "text": "15:30",
+              "text": "15:38",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -2285,7 +2285,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "15:30",
+          "uhr": "15:38",
           "titel": "Essen",
           "status": "Noch 7 Züge für diese Woche.",
           "feld": "Nächste Kiste in 3 Tagen"

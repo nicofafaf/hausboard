@@ -31,25 +31,25 @@ Sie liegen im Repo, damit die App und die Vergleichsseite keine Hotlinks brauche
 
 ## KI-erzeugte Keyart TV-Start
 
-Die fünf Bilder für den TV-Start (`/tv`) sind mit KI erzeugt und von Nico am 2026-12-25 ausdrücklich freigegeben. Die KI-Ausgabe wurde auf 1392 × 752 px als JPG (16:9) gebracht. Die alten SVG-Keyarts unter `public/art/keyart/` bleiben unverändert liegen.
+Die fünf Bilder für den TV-Start (`/tv`) sind mit KI erzeugt und von Nico am 2026-12-25 ausdrücklich freigegeben. Die freigegebenen Fassungen wurden am 2026-12-25 von `https://vorschau.hausnsu.de/neu/` geladen (Heute: `heute-hero.jpg`, sonst `<karte>.jpg`), als JPG mit 1392 × 752 px (16:9) gespeichert und ersetzen die zuvor selbst erzeugten Platzhalter. Die alten SVG-Keyarts unter `public/art/keyart/` bleiben unverändert liegen.
 
 | Karte | Datei | SHA-256 |
 | --- | --- | --- |
-| Heute | `public/art/keyart/start/heute.jpg` | `2ae9e03bf02492b8391a6d0dd9d407c62875553cc3ef162ecac622147268ce4a` |
-| Essen | `public/art/keyart/start/essen.jpg` | `19da22929ad01e58a13515de6c43e49ba0bdc6e0beb6eee5d718e0699f01bf08` |
-| Haus | `public/art/keyart/start/haus.jpg` | `97678b9f83865b2c989101181781754bd636a6cef48be21d19b11da652ede83d` |
-| TV | `public/art/keyart/start/tv.jpg` | `a2af4711b582473148619f3a43640e08dad6e8f2e2f1e736fc2d32a880bd2d0d` |
-| Spiele | `public/art/keyart/start/spiele.jpg` | `ba146e995ede161b95533934b92472b9713139eb5a605f41ec69f3188065956c` |
+| Heute | `public/art/keyart/start/heute.jpg` | `efa85fd7d0e08bd473363bed75a5aaac01f32816b9eda7b6ae36a7018709876d` |
+| Essen | `public/art/keyart/start/essen.jpg` | `3a0b5573ff7b5037caee6bf6ae42a565d15d08e95704c3f9a5be8763e5c02d47` |
+| Haus | `public/art/keyart/start/haus.jpg` | `7b20dfcdf519fd56f66b781a93d9385596049535557923e929132786cf5699bf` |
+| TV | `public/art/keyart/start/tv.jpg` | `514ed577e5eabe0f1a1d3799666c94e1e61864ba2f0df15ded90cf9787835caf` |
+| Spiele | `public/art/keyart/start/spiele.jpg` | `957133e46d624db5bda3f09aedf0c076b38941248d488703fa5ca4c052dc7e6a` |
 
-Die fünf Kartenbilder der TV-Seite Essen sind Ausschnitte (16:9, per ffmpeg beschnitten) aus dem KI-Bild `public/art/keyart/start/essen.jpg`. Sie sind ebenfalls KI-erzeugt und von Nico am 2026-12-25 freigegeben.
+Die fünf Kartenbilder der TV-Seite Essen sind unterschiedliche Ausschnitte (16:9, per ffmpeg beschnitten) aus dem freigegebenen KI-Bild `public/art/keyart/start/essen.jpg`: Nah auf die Schale, Tischkante mit Gabel und Serviette, Kerze, volle Szene und Tischkante mit Messern.
 
-| Karte | Datei | SHA-256 |
-| --- | --- | --- |
-| Alltag | `public/art/keyart/start/essen/alltag.jpg` | `bc336903e721238c91e784515dbaded0fe4e2c48636d81ea262408ca0016f3f4` |
-| Feierabend | `public/art/keyart/start/essen/feierabend.jpg` | `805fb74e1be6ba061a4712f2b2b32e1c57e1655993417e3b8c467f805f2f1334` |
-| Festtag | `public/art/keyart/start/essen/festtag.jpg` | `0aec95c76152c175bc4ec32ad63d84e48271fe307e9734502a2fa4e46784a5f5` |
-| Sammlung | `public/art/keyart/start/essen/sammlung.jpg` | `3bd1d1e25b65719d56349f833ddf76c1397bf9b8c0bf2ee64c3777e45a8edc71` |
-| Koch-Duell | `public/art/keyart/start/essen/duell.jpg` | `15d53b309c6ecf5e20e4389e8e6543a1e34c01dc9ea7a0642d8aa4344820ef22` |
+| Karte | Ausschnitt | Datei | SHA-256 |
+| --- | --- | --- | --- |
+| Alltag | Nah auf die Schale (760 × 427) | `public/art/keyart/start/essen/alltag.jpg` | `2db9d3849fd4667f8c0ea34fc93c4fa0bdd950df135e907e9d127e04353ed9aa` |
+| Feierabend | Gabel und Serviette (800 × 450) | `public/art/keyart/start/essen/feierabend.jpg` | `4598916558c26370f4c4e5c0d166eff465fdd2d4cb2a6425f6cc08c4516a6d23` |
+| Festtag | Kerze (720 × 405) | `public/art/keyart/start/essen/festtag.jpg` | `ab25269b9c6cffb707f38a701d0ef1a309adaca9a7c9f6230f8a84104b3c189c` |
+| Sammlung | Volle Szene (1392 × 752) | `public/art/keyart/start/essen/sammlung.jpg` | `4fe149050859197d641b5001ebd54b3d02c98ac613736bb8c38744360cbe2d40` |
+| Koch-Duell | Tischkante mit Messern (760 × 427) | `public/art/keyart/start/essen/duell.jpg` | `4f967649165fcc3c89f2d7d6a4e91577ca149db722032cf01770f9eccb34933e` |
 
 ## Nicht extern
 
