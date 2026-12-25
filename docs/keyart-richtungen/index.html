@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyart Heute – fünf Richtungen | HausBoard</title>
+<style>
+  :root {
+    --grund: #0b0d10;
+    --karte: #111418;
+    --karte-rand: rgba(242, 239, 233, 0.09);
+    --gold: #c9a227;
+    --gold-weich: rgba(201, 162, 39, 0.38);
+    --text: #f2efe9;
+    --leise: #9aa3ad;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--grund); color: var(--text); }
+  body {
+    font-family: "Inter Tight", Inter, "Helvetica Neue", "DejaVu Sans", Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .seite { max-width: 1180px; margin: 0 auto; padding: 56px 24px 64px; }
+  a { color: var(--gold); }
+
+  .kopf__kicker {
+    margin: 0 0 10px; color: var(--gold); font-size: 13px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  h1 {
+    margin: 0; font-size: clamp(34px, 5.2vw, 58px); line-height: 1.04;
+    font-weight: 700; letter-spacing: -0.02em; max-width: 18ch;
+  }
+  h1 em { font-style: normal; color: var(--gold); }
+  .kopf__lead {
+    margin: 18px 0 0; max-width: 72ch; color: var(--leise);
+    font-size: clamp(16px, 1.6vw, 18px);
+  }
+
+  .wahl {
+    margin: 30px 0 0; padding: 20px 24px; display: flex; flex-wrap: wrap;
+    align-items: center; gap: 10px 24px;
+    border: 1px solid var(--gold); border-radius: 12px;
+    background: linear-gradient(135deg, rgba(201, 162, 39, 0.14), rgba(201, 162, 39, 0.03));
+  }
+  .wahl__titel { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .wahl__titel span { color: var(--gold); letter-spacing: 0.08em; }
+  .wahl__text { margin: 0; color: var(--text); opacity: 0.86; font-size: 15px; max-width: 62ch; }
+
+  .raster {
+    margin-top: 44px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 24px;
+  }
+  .karte {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--karte); border: 1px solid var(--karte-rand); border-radius: 14px;
+  }
+  .karte--breit { grid-column: 1 / -1; flex-direction: row; align-items: stretch; }
+  .karte__bild { margin: 0; background: #000; }
+  .karte__bild img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .karte--breit .karte__bild { flex: 1 1 62%; }
+  .karte__text { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; }
+  .karte--breit .karte__text { justify-content: center; padding: 28px 30px; }
+  .karte__kopf { display: flex; align-items: baseline; gap: 12px; }
+  .karte__buchstabe {
+    flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px;
+    border: 1px solid var(--gold-weich); border-radius: 8px;
+    color: var(--gold); font-size: 18px; font-weight: 700; line-height: 1;
+  }
+  .karte__titel { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -0.01em; }
+  .karte__satz { margin: 0; color: var(--text); font-size: 16px; line-height: 1.5; }
+  .karte__meta {
+    margin: 4px 0 0; padding-top: 12px; border-top: 1px solid var(--karte-rand);
+    color: var(--leise); font-size: 13px; letter-spacing: 0.03em;
+  }
+
+  .abschnitt { margin-top: 56px; }
+  .abschnitt__titel {
+    margin: 0 0 16px; font-size: 24px; font-weight: 700; letter-spacing: -0.01em;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px;
+  }
+  .abschnitt__titel span { color: var(--leise); font-size: 14px; font-weight: 500; letter-spacing: 0.04em; }
+
+  .master { margin: 0; }
+  .master img {
+    display: block; width: 100%; height: auto; border: 1px solid var(--gold-weich);
+    border-radius: 12px; background: #000;
+  }
+  .master figcaption { margin-top: 10px; color: var(--leise); font-size: 14px; }
+  .master figcaption code { color: var(--gold); }
+
+  .herkunft { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .herkunft__posten {
+    padding: 18px 20px; background: var(--karte); border: 1px solid var(--karte-rand);
+    border-radius: 12px;
+  }
+  .herkunft__posten h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+  .herkunft__posten p { margin: 0; color: var(--leise); font-size: 14px; }
+  .herkunft__posten code { color: var(--text); font-size: 13px; overflow-wrap: anywhere; }
+  .herkunft__fuss { margin: 14px 0 0; color: var(--leise); font-size: 14px; }
+  .herkunft__fuss code { color: var(--text); }
+
+  .fuss {
+    margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--karte-rand);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+    color: var(--leise); font-size: 13px;
+  }
+  .fuss code { color: var(--text); }
+
+  @media (max-width: 860px) {
+    .karte--breit { flex-direction: column; }
+    .herkunft { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .seite { padding: 36px 16px 48px; }
+    .raster { grid-template-columns: 1fr; gap: 22px; }
+    .wahl { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+<main class="seite">
+
+  <header class="kopf">
+    <p class="kopf__kicker">HausBoard · Keyart „Heute“ · Runde 2</p>
+    <h1>Fünf Richtungen,<br><em>eine Szene</em>.</h1>
+    <p class="kopf__lead">
+      Gleiches Buch, gleiche Tasse, gleicher Tisch – nur Licht und Kamera sind neu.
+      Alle fünf Bilder sind echte Blender-Cycles-Render (960 × 540, 48 Samples, Denoise)
+      mit echtem HDRI und echter Holztextur von Poly Haven (CC0). Gesucht ist die eine
+      Richtung, die für das Keyart „Heute“ endgültig ausgearbeitet wird.
+    </p>
+  </header>
+
+  <section class="wahl" aria-label="Deine Wahl">
+    <p class="wahl__titel">Deine Wahl: <span>A · B · C · D · E</span></p>
+    <p class="wahl__text">
+      Schau dir alle fünf an und sag mir einen Buchstaben. Die gewählte Richtung wird
+      dann als Master in 1920 × 1080 gerendert und in die App eingebaut.
+    </p>
+  </section>
+
+  <section class="raster" aria-label="Die fünf Richtungen">
+
+    <article class="karte">
+      <figure class="karte__bild">
+        <img src="a-abendlicht.png" width="960" height="540" alt="Richtung A, Abendlicht: warmes Licht von links auf Buch, Tasse und Holztisch, lange Schatten nach rechts.">
+      </figure>
+      <div class="karte__text">
+        <div class="karte__kopf"><span class="karte__buchstabe" aria-hidden="true">A</span><h2 class="karte__titel">Abendlicht</h2></div>
+        <p class="karte__satz">Warmes Fensterlicht von links wirft lange, weiche Schatten über den Tisch und lässt die Holzmaserung golden schimmern.</p>
+        <p class="karte__meta">Fensterlicht links · kühles Gegenlicht rechts · 50 mm · ausgewogen hell</p>
+      </div>
+    </article>
+
+    <article class="karte">
+      <figure class="karte__bild">
+        <img src="b-ein-licht.png" width="960" height="540" alt="Richtung B, Ein Licht: eine einzelne warme Lampe von oben beleuchtet Tasse und Buch, der Rest des Tisches liegt im Dunkeln.">
+      </figure>
+      <div class="karte__text">
+        <div class="karte__kopf"><span class="karte__buchstabe" aria-hidden="true">B</span><h2 class="karte__titel">Ein Licht</h2></div>
+        <p class="karte__satz">Eine einzige warme Lampe von oben setzt Tasse und Buch in einen kleinen Lichtkegel, während der Rest des Tisches im Schwarz versinkt.</p>
+        <p class="karte__meta">Ein Spot von oben · steilere Kamera · viel Dunkelheit, harter Kontrast</p>
+      </div>
+    </article>
+
+    <article class="karte">
+      <figure class="karte__bild">
+        <img src="c-morgen.png" width="960" height="540" alt="Richtung C, Morgen: kühles, helles Tageslicht auf Buch und Tasse vor einer hellen grauen Wand.">
+      </figure>
+      <div class="karte__text">
+        <div class="karte__kopf"><span class="karte__buchstabe" aria-hidden="true">C</span><h2 class="karte__titel">Morgen</h2></div>
+        <p class="karte__satz">Kühles, gleichmäßiges Tageslicht macht das Bild hell und ruhig, die Wand tritt zurück und Tasse wie Buch stehen klar und freundlich im Raum.</p>
+        <p class="karte__meta">Weiches Tageslicht · hellere Wand · 46 mm, weiter und höher · wenig Drama</p>
+      </div>
+    </article>
+
+    <article class="karte">
+      <figure class="karte__bild">
+        <img src="d-nacht.png" width="960" height="540" alt="Richtung D, Nacht: Kerzenlicht von rechts, das Messing der Tasse glüht, warme Spiegelungen auf der dunklen Tischplatte.">
+      </figure>
+      <div class="karte__text">
+        <div class="karte__kopf"><span class="karte__buchstabe" aria-hidden="true">D</span><h2 class="karte__titel">Nacht</h2></div>
+        <p class="karte__satz">Zwei Kerzen tauchen die Szene in sehr dunkles Warmlicht, das Messing der Tasse glüht und die polierte Platte wirft lange goldene Spiegelungen.</p>
+        <p class="karte__meta">Kerzenlicht rechts vorn · zweite Kerze links hinten · 50 mm, tief und nah · sehr dunkel</p>
+      </div>
+    </article>
+
+    <article class="karte karte--breit">
+      <figure class="karte__bild">
+        <img src="e-kino.png" width="960" height="540" alt="Richtung E, Kino: Gegenlicht von hinten, eine helle Lichtscheibe über der Tasse, weicher Dunst und dunkle Silhouetten von Tasse und Buch.">
+      </figure>
+      <div class="karte__text">
+        <div class="karte__kopf"><span class="karte__buchstabe" aria-hidden="true">E</span><h2 class="karte__titel">Kino</h2></div>
+        <p class="karte__satz">Eine helle Lichtscheibe von hinten stellt Tasse und Buch als dunkle Silhouetten in den warmen Dunst, und der Dampf leuchtet wie eine feine Flamme.</p>
+        <p class="karte__meta">Gegenlicht von hinten · Dunst im Raum · 50 mm, ganz tiefe Kamera · stärkster Kontrast</p>
+      </div>
+    </article>
+
+  </section>
+
+  <section class="abschnitt" aria-label="Master">
+    <h2 class="abschnitt__titel">Master in 1920 × 1080 <span>Richtung A · 64 Samples · Denoise</span></h2>
+    <figure class="master">
+      <img src="master-1920x1080-a.png" width="1920" height="1080" alt="Master-Render in 1920 × 1080 von Richtung A, Abendlicht.">
+      <figcaption>Vorläufiger Master aus der empfohlenen Richtung A: <code>master-1920x1080-a.png</code>. Wird nach deiner Wahl ersetzt oder umgebaut.</figcaption>
+    </figure>
+  </section>
+
+  <section class="abschnitt" aria-label="Herkunft der Materialien">
+    <h2 class="abschnitt__titel">Materialien <span>echt, lizenziert, im Repo</span></h2>
+    <div class="herkunft">
+      <div class="herkunft__posten">
+        <h3>HDRI-Licht</h3>
+        <p>Artist Workshop, Poly Haven, CC0 1.0.<br><code>public/art/keyart/hdri/artist_workshop_2k.hdr</code></p>
+      </div>
+      <div class="herkunft__posten">
+        <h3>Holztextur</h3>
+        <p>Wood Table 001, Poly Haven, CC0 1.0.<br><code>public/art/keyart/tex/wood_table_001_diff_2k.jpg</code> (dazu Roughness und Normal)</p>
+      </div>
+      <div class="herkunft__posten">
+        <h3>Dampf</h3>
+        <p>Kein Foto und keine fremde Textur: in der Szene als feine, gedrehte Schlieren modelliert, die nach oben ausfransen und verwehen.</p>
+      </div>
+    </div>
+    <p class="herkunft__fuss">
+      Autoren, Links, Lizenz, Abrufdatum und Prüfsummen stehen in <code>docs/asset-herkunft.md</code>.
+      Buch, Tasse, Untertasse, Kerze und Wände sind Eigenbau in <code>artifacts/blender/build_directions.py</code>.
+    </p>
+  </section>
+
+  <footer class="fuss">
+    <span>HausBoard · Keyart Heute · Vergleichsseite, nur als Datei im Repo</span>
+    <span>Bilder: <code>a-abendlicht.png</code> · <code>b-ein-licht.png</code> · <code>c-morgen.png</code> · <code>d-nacht.png</code> · <code>e-kino.png</code></span>
+  </footer>
+
+</main>
+</body>
+</html>
