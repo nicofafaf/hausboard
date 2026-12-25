@@ -81,14 +81,14 @@ Der bisherige Ausschnitt für das Keyart TV ist durch die von Nico freigegebene 
 
 ## Keyart und Karten TV-Spiele
 
-Für die TV-Seite Spiele (`/tv/spiele`) war der Bildgenerator am 2026-12-25 erneut belegt (Meldung „sehr beschäftigt“ bzw. Limit). Keyart und Karten sind daher vorhandene, freigegebene KI-Bilder bzw. Ausschnitte daraus; alle Dateien sind echte JPGs mit 1392 × 752 px.
+Das Keyart der TV-Seite Spiele (`/tv/spiele`) ist seit dem 2026-12-25 das von Nico freigegebene KI-Bild `spiele-detail.jpg` (Spieltisch bei Nacht, Brett mit Figuren, Messing-Würfel, Karten, kleine Messingglocke), geladen von `https://vorschau.hausnsu.de/neu/spiele-detail.jpg` und als JPG gespeichert. Es ersetzt den bisherigen Ausschnitt `spiele.jpg` (die Datei bleibt unverändert liegen und wird weiter für `/tv` verwendet). Die drei Kartenbilder sind eigene, ruhige 16:9-Ausschnitte (per ffmpeg beschnitten, auf 1392 × 752 gebracht) aus diesem neuen Bild. Alle Dateien sind echte JPGs mit 1392 × 752 px.
 
 | Bild | Datei | Quelle | SHA-256 |
 | --- | --- | --- | --- |
-| Keyart Spiele | `public/art/keyart/start/spiele-detail.jpg` | Kopie von `public/art/keyart/start/spiele.jpg` (Spieltisch bei Nacht mit Karten, Messing-Würfel, Brett) | `957133e46d624db5bda3f09aedf0c076b38941248d488703fa5ca4c052dc7e6a` |
-| FamilieParty | `public/art/keyart/start/spiele/familieparty.jpg` | Ausschnitt aus `public/art/keyart/start/spiele.jpg` (Karten und Würfel) | `ed725376de449ce6d88c82060b079440c2ee48a267756e92a5005eabd6f7ff06` |
-| Kistenstaffel | `public/art/keyart/start/spiele/kistenstaffel.jpg` | Ausschnitt aus `public/art/keyart/start/spiele.jpg` (Talerstapel und Brett) | `df9c8337ea74cf5dffe412d1560f82a0698e242fb8bcc668d0db25b81b577ac9` |
-| Rückblick | `public/art/keyart/start/spiele/rueckblick.jpg` | `public/kulissen/podest-konfetti.jpg` (bereits vorhandene Kulisse, auf 1392 × 752 gebracht) | `832d5dd97336d63848ee25c499116d0c84e25ee788479ea18f45befbf478d491` |
+| Keyart Spiele | `public/art/keyart/start/spiele-detail.jpg` | von Nico am 2026-12-25 geladen von `https://vorschau.hausnsu.de/neu/spiele-detail.jpg` (als JPG gespeichert, ersetzt den bisherigen Ausschnitt) | `41d977eda73518ce6a1ca3d5ae268b60a144fbb3f6f1e330428098723b94a20f` |
+| FamilieParty | `public/art/keyart/start/spiele/familieparty.jpg` | Ausschnitt aus `spiele-detail.jpg`, 700 × 394 ab (330, 140): Brett mit Figuren und Messing-Würfel | `97bf7811fd163a4132516257243a5a9b7b406d6523b7978fe91e6bc80d57b856` |
+| Kistenstaffel | `public/art/keyart/start/spiele/kistenstaffel.jpg` | Ausschnitt aus `spiele-detail.jpg`, 660 × 371 ab (720, 190): Messingglocke, Kartenstapel, Würfel | `b44220fe8770e7be6dae55548239ec9f989d1e8690f0f6a9ba6da29c15eee43f` |
+| Rückblick | `public/art/keyart/start/spiele/rueckblick.jpg` | Ausschnitt aus `spiele-detail.jpg`, 660 × 371 ab (0, 230): Karten, Messing-Würfel, Brettrand mit Figuren | `27d89185cf2bc1be49567cba503583edfc5c281bc7030d9129a53cc4ba8d49df` |
 
 ## KI-erzeugte Keyart TV-Chronik
 

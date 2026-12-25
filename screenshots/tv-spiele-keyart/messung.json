@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T15:37:37.126Z",
+  "generatedAt": "2026-12-25T18:14:50.156Z",
   "base": "http://127.0.0.1:3017",
   "breiten": [
     {
@@ -41,7 +41,7 @@
           "title": "Spiele",
           "status": "FamilieParty, Kistenstaffel und Rückblick.",
           "field": "3 Spiele",
-          "clock": "16:37",
+          "clock": "19:14",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/spiele-detail.jpg",
@@ -96,7 +96,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:37",
+              "text": "19:14",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -211,7 +211,7 @@
           "title": "Spiele",
           "status": "FamilieParty, Kistenstaffel und Rückblick.",
           "field": "3 Spiele",
-          "clock": "16:37",
+          "clock": "19:14",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/spiele-detail.jpg",
@@ -266,7 +266,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:37",
+              "text": "19:14",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -381,7 +381,7 @@
           "title": "Spiele",
           "status": "FamilieParty, Kistenstaffel und Rückblick.",
           "field": "3 Spiele",
-          "clock": "16:37",
+          "clock": "19:14",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/spiele-detail.jpg",
@@ -436,7 +436,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:37",
+              "text": "19:14",
               "px": 44,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -593,7 +593,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "16:37",
+          "uhr": "19:14",
           "titel": "Spiele",
           "status": "FamilieParty, Kistenstaffel und Rückblick.",
           "feld": "3 Spiele"
@@ -693,7 +693,7 @@
           "title": "Spiele",
           "status": "FamilieParty, Kistenstaffel und Rückblick.",
           "field": "3 Spiele",
-          "clock": "16:37",
+          "clock": "19:15",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/spiele-detail.jpg",
@@ -748,7 +748,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:37",
+              "text": "19:15",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -863,7 +863,7 @@
           "title": "Spiele",
           "status": "FamilieParty, Kistenstaffel und Rückblick.",
           "field": "3 Spiele",
-          "clock": "16:37",
+          "clock": "19:15",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/spiele-detail.jpg",
@@ -918,7 +918,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:37",
+              "text": "19:15",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1033,7 +1033,7 @@
           "title": "Spiele",
           "status": "FamilieParty, Kistenstaffel und Rückblick.",
           "field": "3 Spiele",
-          "clock": "16:37",
+          "clock": "19:15",
           "wordmark": "HAUSBOARD",
           "homeHref": "/tv",
           "bgSrc": "/art/keyart/start/spiele-detail.jpg",
@@ -1088,7 +1088,7 @@
               "contrast": 16.95
             },
             {
-              "text": "16:37",
+              "text": "19:15",
               "px": 32,
               "color": "rgb(242, 239, 233)",
               "contrast": 16.95
@@ -1245,7 +1245,7 @@
         },
         "kopf": {
           "wortzeichen": "HAUSBOARD",
-          "uhr": "16:37",
+          "uhr": "19:15",
           "titel": "Spiele",
           "status": "FamilieParty, Kistenstaffel und Rückblick.",
           "feld": "3 Spiele"
