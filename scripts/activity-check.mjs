@@ -467,13 +467,27 @@ try {
   // Die drei Tipps kommen zuerst, solange die Zugminute sicher noch läuft;
   // Messungen und Screenshots danach brauchen Zeit.
   const tvScore = async (teamId) => Number((await tv1920.locator(`[data-act-tv-score="${teamId}"] .act-tv__score-value`).innerText()).trim());
+  // Im Dev-Server kann eine Aktion einmal mit 500 enden, wenn Next eine Route
+  // neu übersetzt (das trifft auch bestehende Routen wie /api/tv/buehne). Dann
+  // bleibt der Begriff stehen und ein zweiter Tipp holt ihn.
   const clickAndNextTerm = async (phone, buttonName, currentTerm) => {
-    await phone.getByRole("button", { name: buttonName }).click();
-    await phone.waitForFunction((old) => {
-      const el = document.querySelector("[data-act-term]");
-      return !!el && el.textContent.trim() !== old;
-    }, currentTerm, { timeout: 15000 });
-    return (await phone.locator("[data-act-term]").innerText()).trim();
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      if ((await phone.locator("[data-act-term]").count()) === 0) break;
+      await phone.getByRole("button", { name: buttonName }).click({ timeout: 5000 }).catch(() => {});
+      const changed = await phone
+        .waitForFunction(
+          (old) => {
+            const el = document.querySelector("[data-act-term]");
+            return !!el && el.textContent.trim() !== old;
+          },
+          currentTerm,
+          { timeout: 6000 },
+        )
+        .then(() => true)
+        .catch(() => false);
+      if (changed) return (await phone.locator("[data-act-term]").innerText()).trim();
+    }
+    throw new Error(`Begriff wechselte nach ${buttonName} nicht (${currentTerm}).`);
   };
   let term = first.term;
   term = await clickAndNextTerm(nico, /^Richtig/, term);

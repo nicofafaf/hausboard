@@ -577,6 +577,22 @@ async function main() {
 
   // Erst Familie und Selina (TV aus), dann die TV-Seiten, zuletzt die Bühne bei laufendem TV.
   for (const stateKey of STATE_REIHENFOLGE) {
+    // Der Streifen „TV läuft“ braucht ein frisches Lebenszeichen (3,5 s). Im
+    // langsamen Dev-Server dauert der Seitenaufbau länger als das; deshalb
+    // bleibt für den Durchgang „family_nach_tv“ ein TV auf einer meldenden
+    // Seite offen (im schnellen Betrieb genügt der letzte TV-Besuch).
+    let tvWach = null;
+    if (stateKey === "family_nach_tv") {
+      const wachCtx = await browser.newContext({
+        viewport: { width: 1280, height: 720 },
+        storageState: TV_STATE,
+        deviceScaleFactor: 1,
+      });
+      const wachPage = await wachCtx.newPage();
+      await wachPage.goto(`${BASE}/tv/essen/alltag`, { waitUntil: "domcontentloaded", timeout: 30000 }).catch(() => {});
+      await wachPage.waitForTimeout(1200);
+      tvWach = wachCtx;
+    }
     for (const [breite, hoehe] of VIEWS_ALL) {
       const stateFile = STATES[stateKey];
       if (!fs.existsSync(stateFile)) continue;
@@ -719,6 +735,7 @@ async function main() {
       }
       await ctx.close();
     }
+    if (tvWach) await tvWach.close();
   }
 
   // --- Galerie /dev/kunst (nur Admin): alle neuen Bilder laden ---
@@ -742,7 +759,8 @@ async function main() {
       bericht.kunst = { status: res?.status() ?? 0, ...kunst };
       if (bericht.kunst.status !== 200 || kunst.pfad !== "/dev/kunst") fehl("kunst-zugriff", bericht.kunst);
       if (kunst.kaputt.length) fehl("kunst-bilder", kunst.kaputt);
-      if (kunst.werke !== 26) fehl("kunst-werke", { soll: 26, ist: kunst.werke });
+      // 26 Bilder aus der Keyart-Runde und das Activity-Kartenmotiv.
+      if (kunst.werke !== 27) fehl("kunst-werke", { soll: 27, ist: kunst.werke });
       console.log("ok  ", "dev/kunst".padEnd(20), `werke=${kunst.werke}`, `bilder=${kunst.anzahl}`, `groessen=${kunst.groessen.join(",")}`);
       await ctx.close();
     } catch (err) {

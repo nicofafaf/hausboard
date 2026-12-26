@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-12-26T20:20:16.376Z",
-  "base": "http://127.0.0.1:3012",
+  "generatedAt": "2026-12-26T22:30:28.845Z",
+  "base": "http://127.0.0.1:3017",
   "ok": true,
   "dateien": {
-    "geprueft": 26,
+    "geprueft": 27,
     "fehler": []
   },
   "kunst": {
     "status": 200,
     "pfad": "/dev/kunst",
-    "anzahl": 52,
+    "anzahl": 54,
     "kaputt": [],
-    "werke": 26,
+    "werke": 27,
     "groessen": [
       "1920x1080",
       "768x1024"
