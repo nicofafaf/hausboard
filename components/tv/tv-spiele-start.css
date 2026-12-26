@@ -24,9 +24,9 @@
 
 .tvs__row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: end;
-  gap: clamp(18px, 2.2vw, 44px);
+  gap: clamp(16px, 1.9vw, 38px);
   width: 100%;
   margin: 0;
   padding: 0;

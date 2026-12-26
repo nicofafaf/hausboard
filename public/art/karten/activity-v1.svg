@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 1024" width="768" height="1024">
+<defs>
+<radialGradient id="act-vignette" cx="50%" cy="47%" r="76%"><stop offset="0.42" stop-color="#0b0d10" stop-opacity="0"/><stop offset="0.74" stop-color="#0b0d10" stop-opacity="0.42"/><stop offset="1" stop-color="#0b0d10" stop-opacity="0.94"/></radialGradient>
+<linearGradient id="act-unten" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#0b0d10" stop-opacity="0"/><stop offset="1" stop-color="#0b0d10" stop-opacity="0.86"/></linearGradient>
+<radialGradient id="act-wand" cx="24%" cy="12%" r="62%"><stop offset="0" stop-color="#f2efe9" stop-opacity="0.12"/><stop offset="0.5" stop-color="#f2efe9" stop-opacity="0.04"/><stop offset="1" stop-color="#f2efe9" stop-opacity="0"/></radialGradient>
+<radialGradient id="act-lampe" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#c9a227" stop-opacity="0.62"/><stop offset="0.35" stop-color="#c9a227" stop-opacity="0.24"/><stop offset="1" stop-color="#c9a227" stop-opacity="0"/></radialGradient>
+<linearGradient id="act-papier" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2efe9"/><stop offset="0.55" stop-color="#e7e0d2"/><stop offset="1" stop-color="#c9b88f"/></linearGradient>
+<linearGradient id="act-tisch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a227" stop-opacity="0.16"/><stop offset="1" stop-color="#0b0d10" stop-opacity="0"/></linearGradient>
+<linearGradient id="act-stift" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a227"/><stop offset="1" stop-color="#8a6d17"/></linearGradient>
+<filter id="act-weich" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
+<filter id="act-schatten" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="16"/></filter>
+<filter id="act-korn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" seed="87" result="n"/><feColorMatrix in="n" type="saturate" values="0"/></filter>
+</defs>
+
+<rect width="768" height="1024" fill="#0b0d10"/>
+<rect width="768" height="1024" fill="url(#act-wand)"/>
+
+<!-- Warmes Lampenlicht rechts oben -->
+<circle cx="600" cy="220" r="300" fill="url(#act-lampe)" opacity="0.55"/>
+<path d="M64 0 V470" stroke="#c9a227" stroke-width="1.5" opacity="0.22"/>
+<path d="M704 0 V430" stroke="#c9a227" stroke-width="1.5" opacity="0.18"/>
+
+<!-- Tischflaeche -->
+<g id="tisch">
+<path d="M0 600 L768 548 V1024 H0 Z" fill="#120f0c"/>
+<path d="M0 600 L768 548 V1024 H0 Z" fill="url(#act-tisch)"/>
+<path d="M0 640 C220 630 520 606 768 590" fill="none" stroke="#c9a227" stroke-width="1.2" opacity="0.16"/>
+<path d="M0 748 C240 736 520 716 768 702" fill="none" stroke="#c9a227" stroke-width="1.2" opacity="0.12"/>
+<path d="M0 876 C260 862 540 848 768 834" fill="none" stroke="#c9a227" stroke-width="1.2" opacity="0.1"/>
+</g>
+
+<!-- Papierbogen mit Schatten -->
+<g id="papier">
+<ellipse cx="388" cy="742" rx="262" ry="176" fill="#000000" opacity="0.5" filter="url(#act-schatten)" transform="rotate(-7 388 742)"/>
+<g transform="rotate(-7 380 700)">
+<rect x="150" y="520" width="470" height="350" rx="10" fill="url(#act-papier)"/>
+<rect x="150" y="520" width="470" height="350" rx="10" fill="none" stroke="#f2efe9" stroke-opacity="0.35" stroke-width="2"/>
+<!-- Drei Kategorien als ruhige Messinglinien auf dem Blatt -->
+<g fill="none" stroke="#0b0d10" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.8">
+<!-- Stift: Zeichnen -->
+<path d="M214 610 L306 606 L318 618 L224 630 L206 624 Z"/>
+<path d="M206 624 L224 630 L208 640 Z" fill="#0b0d10"/>
+<path d="M238 748 C246 706 266 692 288 706 C296 686 322 690 326 716"/>
+<path d="M238 766 C270 780 304 778 330 760"/>
+</g>
+<g fill="none" stroke="#c9a227" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<!-- Sanduhr: Zeit -->
+<path d="M430 600 H510 M430 676 H510"/>
+<path d="M440 604 C440 626 466 634 470 638 C466 642 440 650 440 672"/>
+<path d="M500 604 C500 626 474 634 470 638 C474 642 500 650 500 672"/>
+<path d="M450 662 C458 652 482 652 490 662 Z" fill="#c9a227" stroke="none"/>
+<!-- Sprechblase: Beschreiben -->
+<path d="M396 724 H532 C542 724 548 730 548 740 V776 C548 786 542 792 532 792 H448 L420 812 V792 H396 C386 792 380 786 380 776 V740 C380 730 386 724 396 724 Z"/>
+<path d="M414 752 H514 M414 772 H486" stroke-width="6"/>
+</g>
+</g>
+</g>
+
+<!-- Bleistift auf dem Blatt -->
+<g id="stift" transform="rotate(22 430 870)">
+<rect x="250" y="850" width="330" height="30" rx="6" fill="url(#act-stift)"/>
+<path d="M250 850 L214 865 L250 880 Z" fill="#f2efe9"/>
+<path d="M214 865 L232 857 L232 873 Z" fill="#0b0d10"/>
+<rect x="556" y="850" width="26" height="30" rx="5" fill="#9aa3ad" opacity="0.7"/>
+<path d="M582 852 H620 V878 H582 Z" fill="#c9a227" opacity="0.9"/>
+</g>
+
+<!-- Zwei Messing-Teamsteine -->
+<g id="steine">
+<ellipse cx="150" cy="932" rx="46" ry="16" fill="#000000" opacity="0.5" filter="url(#act-weich)"/>
+<ellipse cx="226" cy="962" rx="46" ry="16" fill="#000000" opacity="0.5" filter="url(#act-weich)"/>
+<g transform="translate(150 900)">
+<path d="M-30 6 C-30 -10 -16 -22 0 -22 C16 -22 30 -10 30 6 L24 26 H-24 Z" fill="#c9a227"/>
+<ellipse cx="0" cy="-14" rx="20" ry="8" fill="#e3c45a" opacity="0.7"/>
+<ellipse cx="0" cy="24" rx="26" ry="7" fill="#8a6d17"/>
+</g>
+<g transform="translate(226 930)">
+<path d="M-30 6 C-30 -10 -16 -22 0 -22 C16 -22 30 -10 30 6 L24 26 H-24 Z" fill="#b08c22"/>
+<ellipse cx="0" cy="-14" rx="20" ry="8" fill="#d9bc55" opacity="0.6"/>
+<ellipse cx="0" cy="24" rx="26" ry="7" fill="#7a6014"/>
+</g>
+</g>
+
+<!-- Ruhige Lichtpunkte -->
+<g fill="#f2efe9">
+<circle cx="118" cy="268" r="2" opacity="0.2"/>
+<circle cx="650" cy="400" r="2.4" opacity="0.16"/>
+<circle cx="204" cy="420" r="1.6" opacity="0.14"/>
+<circle cx="548" cy="150" r="1.7" opacity="0.18"/>
+<circle cx="88" cy="760" r="1.8" opacity="0.1"/>
+<circle cx="676" cy="808" r="2" opacity="0.14"/>
+</g>
+
+<!-- Vignette und Korn -->
+<rect width="768" height="1024" fill="url(#act-vignette)"/>
+<rect y="700" width="768" height="324" fill="url(#act-unten)"/>
+<rect width="768" height="1024" filter="url(#act-korn)" opacity="0.025"/>
+</svg>

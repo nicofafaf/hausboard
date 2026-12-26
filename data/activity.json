@@ -1,0 +1,2927 @@
+{
+  "version": 1,
+  "terms": [
+    {
+      "id": "z-l-01",
+      "term": "Sonne",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-02",
+      "term": "Mond",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-03",
+      "term": "Stern",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-04",
+      "term": "Wolke",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-05",
+      "term": "Regenbogen",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-06",
+      "term": "Schneemann",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-07",
+      "term": "Baum",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-08",
+      "term": "Blume",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-09",
+      "term": "Pilz",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-10",
+      "term": "Haus",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-11",
+      "term": "Turm",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-12",
+      "term": "Brücke",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-13",
+      "term": "Leiter",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-14",
+      "term": "Zaun",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-15",
+      "term": "Gartenzwerg",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-16",
+      "term": "Vogelscheuche",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-17",
+      "term": "Karotte",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-18",
+      "term": "Kürbis",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-19",
+      "term": "Erdbeere",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-20",
+      "term": "Banane",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-21",
+      "term": "Ananas",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-22",
+      "term": "Wassermelone",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-23",
+      "term": "Brot",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-24",
+      "term": "Brezel",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-25",
+      "term": "Käse",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-26",
+      "term": "Eis am Stiel",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-27",
+      "term": "Torte",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-28",
+      "term": "Kerze",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-29",
+      "term": "Kerzenständer",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-30",
+      "term": "Kanne",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-31",
+      "term": "Tasse",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-32",
+      "term": "Löffel",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-33",
+      "term": "Gabel",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-34",
+      "term": "Messer",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-35",
+      "term": "Teller",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-36",
+      "term": "Kochtopf",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-37",
+      "term": "Pfanne",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-38",
+      "term": "Besen",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-39",
+      "term": "Schaufel",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-40",
+      "term": "Gießkanne",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-41",
+      "term": "Regenschirm",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-42",
+      "term": "Brille",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-43",
+      "term": "Hut",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-44",
+      "term": "Schuh",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-45",
+      "term": "Socke",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-46",
+      "term": "Handschuh",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-47",
+      "term": "Schal",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-48",
+      "term": "Knopf",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-49",
+      "term": "Nadel",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-50",
+      "term": "Schere",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-51",
+      "term": "Kamm",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-52",
+      "term": "Zahnbürste",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-53",
+      "term": "Seife",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-54",
+      "term": "Handtuch",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-55",
+      "term": "Spiegel",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-56",
+      "term": "Lampe",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-57",
+      "term": "Laterne",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-58",
+      "term": "Schlüssel",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-59",
+      "term": "Schloss",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-60",
+      "term": "Tür",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-61",
+      "term": "Fenster",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-62",
+      "term": "Treppe",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-63",
+      "term": "Stuhl",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-64",
+      "term": "Tisch",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-65",
+      "term": "Bett",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-66",
+      "term": "Sofa",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-67",
+      "term": "Kissen",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-68",
+      "term": "Bilderrahmen",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-69",
+      "term": "Uhr",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-70",
+      "term": "Wecker",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-71",
+      "term": "Telefon",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-72",
+      "term": "Fahrrad",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-73",
+      "term": "Auto",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-74",
+      "term": "Bus",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-75",
+      "term": "Zug",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-76",
+      "term": "Schiff",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-77",
+      "term": "Flugzeug",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-78",
+      "term": "Rakete",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-79",
+      "term": "Roboter",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-l-80",
+      "term": "Schnecke",
+      "category": "zeichnen",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "z-s-01",
+      "term": "Windmühle",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-02",
+      "term": "Leuchtturm",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-03",
+      "term": "Achterbahn",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-04",
+      "term": "Riesenrad",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-05",
+      "term": "Zirkuszelt",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-06",
+      "term": "Ritterburg",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-07",
+      "term": "Drache",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-08",
+      "term": "Einhorn",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-09",
+      "term": "Pfau",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-10",
+      "term": "Eule",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-11",
+      "term": "Krake",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-12",
+      "term": "Krokodil",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-13",
+      "term": "Elefant",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-14",
+      "term": "Giraffe",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-15",
+      "term": "Igel",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-16",
+      "term": "Fuchs",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-17",
+      "term": "Waschbär",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-18",
+      "term": "Pinguin",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-19",
+      "term": "Kamel",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-20",
+      "term": "Wal",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-21",
+      "term": "Delfin",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-22",
+      "term": "Schmetterling",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-23",
+      "term": "Libelle",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-24",
+      "term": "Marienkäfer",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-25",
+      "term": "Biene",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-26",
+      "term": "Ameise",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-27",
+      "term": "Spinnennetz",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-28",
+      "term": "Dinosaurier",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-29",
+      "term": "Gespenst",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-30",
+      "term": "Skelett",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-31",
+      "term": "Meerjungfrau",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-32",
+      "term": "Pirat",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-33",
+      "term": "Astronaut",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-34",
+      "term": "Wikinger",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-35",
+      "term": "Zauberer",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-36",
+      "term": "Hexe",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-37",
+      "term": "Clown",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-38",
+      "term": "Bäcker",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-39",
+      "term": "Feuerwehrmann",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-40",
+      "term": "Polizist",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-41",
+      "term": "Arzt",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-42",
+      "term": "Friseur",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-43",
+      "term": "Maler",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-44",
+      "term": "Koch",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-45",
+      "term": "Gärtner",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-46",
+      "term": "Musikant",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-47",
+      "term": "Motorrad",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-48",
+      "term": "Traktor",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-49",
+      "term": "Bagger",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-50",
+      "term": "Feuerwehrauto",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-51",
+      "term": "Krankenwagen",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-52",
+      "term": "Heißluftballon",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-53",
+      "term": "Segelboot",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-54",
+      "term": "U-Boot",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-55",
+      "term": "Skateboard",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-56",
+      "term": "Rollschuh",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-57",
+      "term": "Schlittschuh",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-58",
+      "term": "Snowboard",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-59",
+      "term": "Zelt",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-60",
+      "term": "Lagerfeuer",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-61",
+      "term": "Kompass",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-62",
+      "term": "Taschenmesser",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-63",
+      "term": "Fischernetz",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-64",
+      "term": "Angelrute",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-65",
+      "term": "Kescher",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-66",
+      "term": "Vogelhaus",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-67",
+      "term": "Bienenstock",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-68",
+      "term": "Gewächshaus",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-69",
+      "term": "Brunnen",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-70",
+      "term": "Wasserturm",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-71",
+      "term": "Schaukel",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-72",
+      "term": "Wippe",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-73",
+      "term": "Rutsche",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-74",
+      "term": "Klettergerüst",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-75",
+      "term": "Trampolin",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-76",
+      "term": "Karussell",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-77",
+      "term": "Seilbahn",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-78",
+      "term": "Zahnrad",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-79",
+      "term": "Angelhaken",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "z-s-80",
+      "term": "Globus",
+      "category": "zeichnen",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-l-01",
+      "term": "Zähneputzen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-02",
+      "term": "Händewaschen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-03",
+      "term": "Haare kämmen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-04",
+      "term": "Rasieren",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-05",
+      "term": "Nase putzen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-06",
+      "term": "Niesen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-07",
+      "term": "Husten",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-08",
+      "term": "Gähnen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-09",
+      "term": "Nicken",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-10",
+      "term": "Kopf schütteln",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-11",
+      "term": "Winken",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-12",
+      "term": "Klatschen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-13",
+      "term": "Zeigen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-14",
+      "term": "Flüstern",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-15",
+      "term": "Rufen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-16",
+      "term": "Singen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-17",
+      "term": "Pfeifen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-18",
+      "term": "Tanzen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-19",
+      "term": "Hüpfen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-20",
+      "term": "Klettern",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-21",
+      "term": "Schwimmen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-22",
+      "term": "Radfahren",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-23",
+      "term": "Skifahren",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-24",
+      "term": "Schlittschuhlaufen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-25",
+      "term": "Fußball spielen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-26",
+      "term": "Basketball werfen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-27",
+      "term": "Tennis spielen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-28",
+      "term": "Boxen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-29",
+      "term": "Jonglieren",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-30",
+      "term": "Seilspringen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-31",
+      "term": "Liegestütze",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-32",
+      "term": "Treppen steigen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-33",
+      "term": "Fenster putzen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-34",
+      "term": "Staub saugen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-35",
+      "term": "Kehren",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-36",
+      "term": "Wischen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-37",
+      "term": "Bügeln",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-38",
+      "term": "Nähen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-39",
+      "term": "Stricken",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-40",
+      "term": "Kochen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-41",
+      "term": "Brot schneiden",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-42",
+      "term": "Teig kneten",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-43",
+      "term": "Eier aufschlagen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-44",
+      "term": "Suppe löffeln",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-45",
+      "term": "Nudeln essen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-46",
+      "term": "Banane schälen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-47",
+      "term": "Apfel essen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-48",
+      "term": "Eis schlecken",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-49",
+      "term": "Kaffee trinken",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-50",
+      "term": "Wasser einschenken",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-51",
+      "term": "Tisch decken",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-52",
+      "term": "Abwaschen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-53",
+      "term": "Müll rausbringen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-54",
+      "term": "Paket tragen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-55",
+      "term": "Koffer packen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-56",
+      "term": "Krawatte binden",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-57",
+      "term": "Schuhe binden",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-58",
+      "term": "Mantel anziehen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-59",
+      "term": "Regenschirm aufspannen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-60",
+      "term": "Foto machen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-61",
+      "term": "Telefonieren",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-62",
+      "term": "Tippen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-63",
+      "term": "Lesen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-64",
+      "term": "Zeitung lesen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-65",
+      "term": "Brief schreiben",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-66",
+      "term": "Buch umblättern",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-67",
+      "term": "Wecker stellen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-68",
+      "term": "Aufwachen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-69",
+      "term": "Einschlafen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-70",
+      "term": "Schnarchen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-71",
+      "term": "Zelt aufbauen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-72",
+      "term": "Angel auswerfen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-73",
+      "term": "Auto waschen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-74",
+      "term": "Reifen wechseln",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-75",
+      "term": "Tanken",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-76",
+      "term": "Einparken",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-77",
+      "term": "An der Ampel warten",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-78",
+      "term": "Bus fahren",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-79",
+      "term": "Flugzeug starten",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-80",
+      "term": "Fallschirm springen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-81",
+      "term": "Lenkrad drehen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-l-82",
+      "term": "Blinker setzen",
+      "category": "pantomime",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "p-s-01",
+      "term": "Seiltänzer",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-02",
+      "term": "Dompteur",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-03",
+      "term": "Zaubertrick",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-04",
+      "term": "Bauchredner",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-05",
+      "term": "Dirigent",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-06",
+      "term": "Geigenspieler",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-07",
+      "term": "Trommler",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-08",
+      "term": "Pianist",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-09",
+      "term": "Gitarrist",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-10",
+      "term": "Schlagzeuger",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-11",
+      "term": "Balletttänzer",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-12",
+      "term": "Breakdance",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-13",
+      "term": "Eiskunstläufer",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-14",
+      "term": "Torwart",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-15",
+      "term": "Schiedsrichter",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-16",
+      "term": "Stabhochspringer",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-17",
+      "term": "Speerwerfer",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-18",
+      "term": "Kugelstoßer",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-19",
+      "term": "Diskuswerfer",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-20",
+      "term": "Eisschnellläufer",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-21",
+      "term": "Synchronschwimmer",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-22",
+      "term": "Surfer",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-23",
+      "term": "Segler",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-24",
+      "term": "Ruderer",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-25",
+      "term": "Kitesurfer",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-26",
+      "term": "Skateboarder",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-27",
+      "term": "Snowboarder",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-28",
+      "term": "Bergsteiger",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-29",
+      "term": "Höhlenforscher",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-30",
+      "term": "Schatzsucher",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-31",
+      "term": "Feuer löschen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-32",
+      "term": "Trage mit Verletztem",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-33",
+      "term": "Arzt untersuchen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-34",
+      "term": "Zahnarzt bohren",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-35",
+      "term": "Haare schneiden",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-36",
+      "term": "Brot backen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-37",
+      "term": "Schmied hämmern",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-38",
+      "term": "Töpfer formen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-39",
+      "term": "Wand streichen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-40",
+      "term": "Mauer mauern",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-41",
+      "term": "Dach decken",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-42",
+      "term": "Rohr reparieren",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-43",
+      "term": "Beet pflanzen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-44",
+      "term": "Honig schleudern",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-45",
+      "term": "Netz auswerfen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-46",
+      "term": "Pirsch schleichen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-47",
+      "term": "Flugzeug landen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-48",
+      "term": "Fahrkarten prüfen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-49",
+      "term": "Post austragen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-50",
+      "term": "Zeitung werfen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-51",
+      "term": "Tablett servieren",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-52",
+      "term": "Suppe abschmecken",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-53",
+      "term": "Wein einschenken",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-54",
+      "term": "Foto knipsen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-55",
+      "term": "Interview führen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-56",
+      "term": "Detektiv suchen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-57",
+      "term": "Spion schleichen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-58",
+      "term": "Schiff entern",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-59",
+      "term": "Ritter kämpfen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-60",
+      "term": "Bogen spannen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-61",
+      "term": "Lasso werfen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-62",
+      "term": "Verschwinden",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-63",
+      "term": "Roboter laufen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-64",
+      "term": "Gespenst spuken",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-65",
+      "term": "Zombie schleichen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-66",
+      "term": "Pinguin watscheln",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-67",
+      "term": "Affe kratzen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-68",
+      "term": "Elefant rüsseln",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-69",
+      "term": "Känguru hüpfen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-70",
+      "term": "Frosch quaken",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-71",
+      "term": "Hahn krähen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-72",
+      "term": "Hund bellen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-73",
+      "term": "Katze schleichen",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-74",
+      "term": "Esel bocken",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-75",
+      "term": "Pferd galoppieren",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-76",
+      "term": "Hase hoppeln",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-77",
+      "term": "Ente watscheln",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-78",
+      "term": "Schwan gleiten",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-79",
+      "term": "Truthahn stolzieren",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-80",
+      "term": "Fledermaus flattern",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "p-s-81",
+      "term": "Krake tasten",
+      "category": "pantomime",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-l-01",
+      "term": "Brötchen",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-02",
+      "term": "Butter",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-03",
+      "term": "Quark",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-04",
+      "term": "Wurst",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-05",
+      "term": "Apfel",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-06",
+      "term": "Birne",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-07",
+      "term": "Kirsche",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-08",
+      "term": "Traube",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-09",
+      "term": "Zitrone",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-10",
+      "term": "Kartoffel",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-11",
+      "term": "Tomate",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-12",
+      "term": "Gurke",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-13",
+      "term": "Zwiebel",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-14",
+      "term": "Knoblauch",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-15",
+      "term": "Salz",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-16",
+      "term": "Pfeffer",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-17",
+      "term": "Honig",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-18",
+      "term": "Marmelade",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-19",
+      "term": "Milch",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-20",
+      "term": "Kaffee",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-21",
+      "term": "Tee",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-22",
+      "term": "Wasser",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-23",
+      "term": "Saft",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-24",
+      "term": "Suppe",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-25",
+      "term": "Salat",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-26",
+      "term": "Nudeln",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-27",
+      "term": "Reis",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-28",
+      "term": "Ei",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-29",
+      "term": "Kuchen",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-30",
+      "term": "Keks",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-31",
+      "term": "Schokolade",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-32",
+      "term": "Eis",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-33",
+      "term": "Popcorn",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-34",
+      "term": "Pizza",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-35",
+      "term": "Pfannkuchen",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-36",
+      "term": "Spiegelei",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-37",
+      "term": "Bratwurst",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-38",
+      "term": "Sauerkraut",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-39",
+      "term": "Zwieback",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-40",
+      "term": "Hund",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-41",
+      "term": "Katze",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-42",
+      "term": "Maus",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-43",
+      "term": "Pferd",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-44",
+      "term": "Kuh",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-45",
+      "term": "Schwein",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-46",
+      "term": "Schaf",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-47",
+      "term": "Ziege",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-48",
+      "term": "Huhn",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-49",
+      "term": "Hahn",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-50",
+      "term": "Ente",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-51",
+      "term": "Gans",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-52",
+      "term": "Vogel",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-53",
+      "term": "Fisch",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-54",
+      "term": "Frosch",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-55",
+      "term": "Schlange",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-56",
+      "term": "Esel",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-57",
+      "term": "Hase",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-58",
+      "term": "Maulwurf",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-59",
+      "term": "Dachs",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-60",
+      "term": "Reh",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-61",
+      "term": "Hirsch",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-62",
+      "term": "Bär",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-63",
+      "term": "Löwe",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-64",
+      "term": "Tiger",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-65",
+      "term": "Nashorn",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-66",
+      "term": "Affe",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-67",
+      "term": "Antilope",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-68",
+      "term": "Zebra",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-69",
+      "term": "Pelikan",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-70",
+      "term": "Rochen",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-71",
+      "term": "Seehund",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-72",
+      "term": "Falke",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-73",
+      "term": "Specht",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-74",
+      "term": "Storch",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-75",
+      "term": "Schwan",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-76",
+      "term": "Wespe",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-77",
+      "term": "Grille",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-78",
+      "term": "Heuschrecke",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-79",
+      "term": "Spinne",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-80",
+      "term": "Tintenfisch",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-l-81",
+      "term": "Regenwurm",
+      "category": "beschreiben",
+      "difficulty": "leicht"
+    },
+    {
+      "id": "b-s-01",
+      "term": "Ampel",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-02",
+      "term": "Zebrastreifen",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-03",
+      "term": "Fußgängerzone",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-04",
+      "term": "Kreisverkehr",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-05",
+      "term": "Autobahn",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-06",
+      "term": "Baustelle",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-07",
+      "term": "Feuerwehr",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-08",
+      "term": "Krankenhaus",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-09",
+      "term": "Apotheke",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-10",
+      "term": "Bäckerei",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-11",
+      "term": "Metzgerei",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-12",
+      "term": "Friseursalon",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-13",
+      "term": "Postamt",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-14",
+      "term": "Bahnhof",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-15",
+      "term": "Flughafen",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-16",
+      "term": "Hafen",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-17",
+      "term": "Schleuse",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-18",
+      "term": "Rathaus",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-19",
+      "term": "Schule",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-20",
+      "term": "Bibliothek",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-21",
+      "term": "Museum",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-22",
+      "term": "Theater",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-23",
+      "term": "Kino",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-24",
+      "term": "Zirkus",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-25",
+      "term": "Freibad",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-26",
+      "term": "Fußballstadion",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-27",
+      "term": "Wochenmarkt",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-28",
+      "term": "Kaufhaus",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-29",
+      "term": "Spielplatz",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-30",
+      "term": "Friedhof",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-31",
+      "term": "Weihnachtsmarkt",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-32",
+      "term": "Jahrmarkt",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-33",
+      "term": "Silvester",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-34",
+      "term": "Adventskranz",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-35",
+      "term": "Osterhase",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-36",
+      "term": "Nikolausstiefel",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-37",
+      "term": "Christbaum",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-38",
+      "term": "Schneeballschlacht",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-39",
+      "term": "Schlittenfahrt",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-40",
+      "term": "Schlittschuhbahn",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-41",
+      "term": "Zeppelin",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-42",
+      "term": "Dampflok",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-43",
+      "term": "Fähre",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-44",
+      "term": "Schiffsschraube",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-45",
+      "term": "Fallschirm",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-46",
+      "term": "Gondel",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-47",
+      "term": "Ponyreiten",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-48",
+      "term": "Geisterbahn",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-49",
+      "term": "Zuckerwatte",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-50",
+      "term": "Zauberwürfel",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-51",
+      "term": "Brettspiel",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-52",
+      "term": "Kartenspiel",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-53",
+      "term": "Murmel",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-54",
+      "term": "Kreisel",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-55",
+      "term": "Jo-Jo",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-56",
+      "term": "Hula-Hoop-Reifen",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-57",
+      "term": "Federball",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-58",
+      "term": "Inliner",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-59",
+      "term": "Hüpfburg",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-60",
+      "term": "Kletterseil",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-61",
+      "term": "Werkzeugkasten",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-62",
+      "term": "Schraubenschlüssel",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-63",
+      "term": "Hammer",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-64",
+      "term": "Zange",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-65",
+      "term": "Säge",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-66",
+      "term": "Bohrmaschine",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-67",
+      "term": "Werkbank",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-68",
+      "term": "Rasenmäher",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-69",
+      "term": "Gartenschlauch",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-70",
+      "term": "Gartenschere",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-71",
+      "term": "Schubkarre",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-72",
+      "term": "Meisenknödel",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-73",
+      "term": "Insektenhotel",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-74",
+      "term": "Komposthaufen",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-75",
+      "term": "Frühbeet",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-76",
+      "term": "Backofen",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-77",
+      "term": "Holzstapel",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-78",
+      "term": "Wetterfahne",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-79",
+      "term": "Regenfass",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-80",
+      "term": "Sonnenschirm",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-81",
+      "term": "Liegestuhl",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-82",
+      "term": "Grill",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    },
+    {
+      "id": "b-s-83",
+      "term": "Feuerschale",
+      "category": "beschreiben",
+      "difficulty": "schwer"
+    }
+  ]
+}

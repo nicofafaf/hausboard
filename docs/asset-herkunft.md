@@ -184,6 +184,17 @@ Für die TV-Seite Rückblick (`/tv/rueckblick`) wurde am 2026-12-25 ein Keyart m
 | --- | --- | --- |
 | Offenes Notizbuch mit Wochenspalten und Messingsteinen am Tisch bei Dämmerung | `public/art/keyart/start/rueckblick-detail.jpg` | `32b61de25b9b5a1b1817f57c8e1831c23f931841865b296a154a95f30ff627c9` |
 
+## KI-erzeugte Keyart Activity
+
+Für den Activity-Modus (`/tv/activity`, Karte auf `/tv/spiele`) wurde am 2026-12-26 ein Keyart mit KI erzeugt: ein dunkler Holztisch am Abend mit einem Stapel leerer Karten, einem Zeichenblock mit Bleistift, einer Sanduhr, einer Messing-Tischlampe und einem gefalteten Stofftuch im warmen Licht, keine Gesichter, keine lesbare Schrift. Die Datei ist ein echtes JPG mit 1392 × 752 px. Das Kartenmotiv `spiele/activity.jpg` ist ein eigener Zuschnitt aus demselben Bild, ebenfalls 1392 × 752 px. Die Kartenzeichnung `public/art/karten/activity-v1.svg` ist eine eigene Vektorzeichnung (eigene Arbeit, keine Fremdquelle). Der Begriffs-Pool `data/activity.json` ist eine eigene Wortliste (keine Fremdquelle).
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Holztisch mit Kartenstapel, Zeichenblock, Sanduhr und Messinglampe | `public/art/keyart/start/activity-detail.jpg` | `9fd999bdcabef9ba6baebeed2f7419cd2283dee5f62e019bdc947c6870ad6d69` |
+| Kartenmotiv Activity (Zuschnitt) | `public/art/keyart/start/spiele/activity.jpg` | `78214e0ebc023604f38b5860b1ed0f784ef5e5e24d6d2f8e11057125ad028f2a` |
+| Kartenzeichnung Activity (eigenes SVG) | `public/art/karten/activity-v1.svg` | `7bec3ba6a55fa0d30bf65930f5fa20d1a15f260489c34fb05c3ff6b7da9bff67` |
+| Begriffs-Pool Activity (eigene Wortliste) | `data/activity.json` | `eb8d1355f5cde4cb81abed9fc4c8de1f851f18198f69647a7eda4c516fdf22c4` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.

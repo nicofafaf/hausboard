@@ -1,0 +1,322 @@
+/*
+ * TV-Seite Activity (/tv/activity): Hülle, Kopf, Datum, Titelblock und Scrim
+ * kommen aus TvKeyart (klassisch). Hier nur die Bühne: Timer, Kategorie,
+ * Runde, Teams und Punkte, Zwischenstand und Siegesbild.
+ * Farben nur #0b0d10, #c9a227, #f2efe9, #9aa3ad (Tönungen nur als Alpha).
+ * Text ab 28 px, Ziele ab 56 px, Kontrast ab 4,5:1, kein Scrollen.
+ */
+
+.tvka[data-tvka-page="activity"] .tvka__title {
+  white-space: nowrap;
+}
+
+.act-tv {
+  display: grid;
+  width: 100%;
+  align-items: center;
+  gap: clamp(24px, 3.2vw, 64px);
+  color: var(--ka-light);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.act-tv p {
+  margin: 0;
+}
+
+.act-tv__kicker {
+  color: var(--ka-muted);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+}
+
+.act-tv__meta {
+  color: var(--ka-muted);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+/* ---------- Ohne Raum ------------------------------------------------------ */
+
+.act-tv--leer {
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding-bottom: clamp(8px, 2vh, 24px);
+}
+
+.act-tv__leer-text {
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: clamp(32px, 2.6vw, 48px);
+  line-height: 1.2;
+}
+
+.act-tv__leer-teams {
+  color: var(--ka-muted);
+  font-size: 28px;
+}
+
+/* ---------- Lobby: Raumcode und Teams -------------------------------------- */
+
+.act-tv--lobby {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: end;
+  gap: clamp(28px, 4vw, 88px);
+}
+
+.act-tv__digits {
+  margin: 4px 0 6px;
+  color: var(--ka-brass);
+  font-family: var(--ka-serif);
+  font-size: clamp(96px, 14vh, 200px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.act-tv__path {
+  color: var(--ka-light);
+  font-size: 28px;
+  line-height: 1.25;
+}
+
+.act-tv__lobby-list {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.act-tv__lobby-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(8px, 1.4vh, 16px) clamp(16px, 1.6vw, 26px);
+  border: 2px solid rgba(201, 162, 39, 0.42);
+  border-radius: 14px;
+  background: rgba(11, 13, 16, 0.84);
+}
+
+.act-tv__lobby-name {
+  color: var(--ka-brass);
+  font-family: var(--ka-serif);
+  font-size: clamp(30px, 2.4vw, 44px);
+  font-weight: 500;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.act-tv__lobby-members {
+  color: var(--ka-light);
+  font-size: 28px;
+  line-height: 1.25;
+  text-align: right;
+}
+
+/* ---------- Zug: Timer, Kategorie, aktives Team, Punkte -------------------- */
+
+.act-tv--spiel {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  align-items: end;
+  gap: clamp(28px, 4vw, 88px);
+}
+
+.act-tv__timer {
+  margin: 2px 0 8px;
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: clamp(104px, 17vh, 220px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+}
+
+.act-tv__bar {
+  width: min(100%, 560px);
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(154, 163, 173, 0.28);
+}
+
+.act-tv__barfill {
+  display: block;
+  height: 100%;
+  background: var(--ka-brass);
+  transition: width 240ms linear;
+}
+
+.act-tv__category {
+  padding-top: clamp(8px, 1.6vh, 18px);
+  color: var(--ka-brass);
+  font-family: var(--ka-serif);
+  font-size: clamp(40px, 5.4vh, 72px);
+  font-weight: 500;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.act-tv__scorebox {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(8px, 1.4vh, 16px);
+  min-width: 0;
+}
+
+.act-tv__turn {
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: clamp(32px, 3vw, 54px);
+  font-weight: 500;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.act-tv__scores {
+  display: grid;
+  gap: clamp(8px, 1.2vh, 14px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.act-tv__score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(8px, 1.3vh, 16px) clamp(16px, 1.6vw, 28px);
+  border: 2px solid rgba(154, 163, 173, 0.26);
+  border-radius: 14px;
+  background: rgba(11, 13, 16, 0.84);
+}
+
+.act-tv__score.is-active {
+  border-color: var(--ka-brass);
+  background: rgba(11, 13, 16, 0.9);
+}
+
+.act-tv__score-name {
+  min-width: 0;
+  color: var(--ka-muted);
+  font-size: clamp(28px, 2.1vw, 40px);
+  font-weight: 500;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.act-tv__score.is-active .act-tv__score-name {
+  color: var(--ka-light);
+}
+
+.act-tv__score-value {
+  flex: 0 0 auto;
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: clamp(48px, 5.8vh, 92px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+}
+
+.act-tv__score.is-active .act-tv__score-value {
+  color: var(--ka-brass);
+}
+
+/* ---------- Zwischenstand -------------------------------------------------- */
+
+.act-tv--ende {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: clamp(28px, 4vw, 88px);
+}
+
+.act-tv__turnsatz {
+  margin: 2px 0 clamp(8px, 1.4vh, 16px);
+  color: var(--ka-light);
+  font-family: var(--ka-serif);
+  font-size: clamp(32px, 3.2vw, 58px);
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+.act-tv__nextteam {
+  margin: 2px 0 6px;
+  color: var(--ka-brass);
+  font-family: var(--ka-serif);
+  font-size: clamp(40px, 4.6vw, 80px);
+  font-weight: 500;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Ergebnis: Siegesbild im Keyart-Stil ---------------------------- */
+
+.act-tv--sieg {
+  grid-template-columns: 1fr;
+  align-items: end;
+}
+
+.act-tv__siegbild {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.act-tv__sieger {
+  color: var(--ka-brass);
+  font-family: var(--ka-serif);
+  font-size: clamp(56px, 7.2vw, 112px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+  text-shadow: none;
+}
+
+.act-tv__siegregel {
+  display: block;
+  width: clamp(80px, 7vw, 148px);
+  height: 4px;
+  margin: clamp(8px, 1.4vh, 16px) 0;
+  border-radius: 2px;
+  background: var(--ka-brass);
+}
+
+.act-tv__scores--sieg {
+  width: min(100%, 980px);
+}
+
+.act-tv__scores--sieg .act-tv__score {
+  padding-top: clamp(6px, 1vh, 12px);
+  padding-bottom: clamp(6px, 1vh, 12px);
+}
+
+.act-tv__scores--sieg .act-tv__score-name {
+  font-size: clamp(30px, 2.6vw, 46px);
+}
+
+.act-tv__scores--sieg .act-tv__score-value {
+  font-size: clamp(44px, 5.2vh, 84px);
+}
+
+/* ---------- Reduzierte Bewegung ------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .act-tv *,
+  .act-tv *::before,
+  .act-tv *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

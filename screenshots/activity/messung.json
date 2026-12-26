@@ -1,0 +1,572 @@
+{
+  "generatedAt": "2026-12-26T21:54:21.330Z",
+  "base": "http://127.0.0.1:3017",
+  "ok": true,
+  "failures": [],
+  "schritte": [
+    {
+      "schritt": "messen-1920-leer",
+      "phase": "leer",
+      "minFont": 28,
+      "minFontText": "Team Messing · Team Licht"
+    },
+    {
+      "schritt": "messen-1920-lobby",
+      "phase": "lobby",
+      "minFont": 28,
+      "minFontText": "Raumcode"
+    },
+    {
+      "schritt": "messen-1280-lobby",
+      "phase": "lobby",
+      "minFont": 28,
+      "minFontText": "HAUSBOARD"
+    },
+    {
+      "schritt": "beitritt",
+      "code": "8650",
+      "team": "Team Licht"
+    },
+    {
+      "schritt": "zug1-richtig-weiter",
+      "punkte": [
+        2,
+        0
+      ]
+    },
+    {
+      "schritt": "messen-1920-spiel",
+      "phase": "spiel",
+      "minFont": 28,
+      "minFontText": "Zeit"
+    },
+    {
+      "schritt": "messen-1280-spiel",
+      "phase": "spiel",
+      "minFont": 28,
+      "minFontText": "HAUSBOARD"
+    },
+    {
+      "schritt": "messen-1920-zug_ende",
+      "phase": "zug_ende",
+      "minFont": 28,
+      "minFontText": "Zwischenstand"
+    },
+    {
+      "schritt": "messen-1280-zug_ende",
+      "phase": "zug_ende",
+      "minFont": 28,
+      "minFontText": "HAUSBOARD"
+    },
+    {
+      "schritt": "messen-1920-ergebnis",
+      "phase": "ergebnis",
+      "minFont": 28,
+      "minFontText": "Endstand ·"
+    },
+    {
+      "schritt": "messen-1280-ergebnis",
+      "phase": "ergebnis",
+      "minFont": 28,
+      "minFontText": "HAUSBOARD"
+    },
+    {
+      "schritt": "ende",
+      "sieger": "Team Messing",
+      "stand": [
+        3,
+        1
+      ],
+      "runden": 2,
+      "zuege": 4
+    },
+    {
+      "schritt": "tv-spiele-oeffnet-activity",
+      "eingabe": "taste"
+    }
+  ],
+  "privacy": [
+    {
+      "label": "zug1",
+      "kanal": "tv1920",
+      "term": "Antilope",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1",
+      "kanal": "tv1280",
+      "term": "Antilope",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1",
+      "kanal": "anderes-handy",
+      "term": "Antilope",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1",
+      "kanal": "api-tv",
+      "term": "Antilope",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1",
+      "kanal": "api-anderes-handy",
+      "term": "Antilope",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1-nach-richtig1",
+      "kanal": "tv1920",
+      "term": "Pfeifen",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1-nach-richtig1",
+      "kanal": "tv1280",
+      "term": "Pfeifen",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1-nach-richtig1",
+      "kanal": "anderes-handy",
+      "term": "Pfeifen",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1-nach-richtig1",
+      "kanal": "api-tv",
+      "term": "Pfeifen",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1-nach-richtig1",
+      "kanal": "api-anderes-handy",
+      "term": "Pfeifen",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1-nach-weiter",
+      "kanal": "tv1920",
+      "term": "Brille",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1-nach-weiter",
+      "kanal": "tv1280",
+      "term": "Brille",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1-nach-weiter",
+      "kanal": "anderes-handy",
+      "term": "Brille",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1-nach-weiter",
+      "kanal": "api-tv",
+      "term": "Brille",
+      "sichtbar": false
+    },
+    {
+      "label": "zug1-nach-weiter",
+      "kanal": "api-anderes-handy",
+      "term": "Brille",
+      "sichtbar": false
+    },
+    {
+      "label": "zug2",
+      "kanal": "tv1920",
+      "term": "Dirigent",
+      "sichtbar": false
+    },
+    {
+      "label": "zug2",
+      "kanal": "tv1280",
+      "term": "Dirigent",
+      "sichtbar": false
+    },
+    {
+      "label": "zug2",
+      "kanal": "anderes-handy",
+      "term": "Dirigent",
+      "sichtbar": false
+    },
+    {
+      "label": "zug2",
+      "kanal": "api-tv",
+      "term": "Dirigent",
+      "sichtbar": false
+    },
+    {
+      "label": "zug2",
+      "kanal": "api-anderes-handy",
+      "term": "Dirigent",
+      "sichtbar": false
+    },
+    {
+      "label": "zug3",
+      "kanal": "tv1920",
+      "term": "Kugelstoßer",
+      "sichtbar": false
+    },
+    {
+      "label": "zug3",
+      "kanal": "tv1280",
+      "term": "Kugelstoßer",
+      "sichtbar": false
+    },
+    {
+      "label": "zug3",
+      "kanal": "anderes-handy",
+      "term": "Kugelstoßer",
+      "sichtbar": false
+    },
+    {
+      "label": "zug3",
+      "kanal": "api-tv",
+      "term": "Kugelstoßer",
+      "sichtbar": false
+    },
+    {
+      "label": "zug3",
+      "kanal": "api-anderes-handy",
+      "term": "Kugelstoßer",
+      "sichtbar": false
+    },
+    {
+      "label": "zug4",
+      "kanal": "tv1920",
+      "term": "Hase",
+      "sichtbar": false
+    },
+    {
+      "label": "zug4",
+      "kanal": "tv1280",
+      "term": "Hase",
+      "sichtbar": false
+    },
+    {
+      "label": "zug4",
+      "kanal": "anderes-handy",
+      "term": "Hase",
+      "sichtbar": false
+    },
+    {
+      "label": "zug4",
+      "kanal": "api-tv",
+      "term": "Hase",
+      "sichtbar": false
+    },
+    {
+      "label": "zug4",
+      "kanal": "api-anderes-handy",
+      "term": "Hase",
+      "sichtbar": false
+    }
+  ],
+  "messungen": {
+    "1920-leer": {
+      "phase": "leer",
+      "minSchrift": 28,
+      "minSchriftText": "Team Messing · Team Licht",
+      "groessteSchrift": 140,
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "1920x1080 / 1920x1080",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true,
+        "keineTastenhinweise": true
+      }
+    },
+    "handy-start": {
+      "minSchrift": 16,
+      "minSchriftText": "Activity",
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "390 / 390",
+      "checks": {
+        "schrift16": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele44": true,
+        "nichtsAbgeschnitten": true,
+        "keinQuerscrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "1920-lobby": {
+      "phase": "lobby",
+      "minSchrift": 28,
+      "minSchriftText": "Raumcode",
+      "groessteSchrift": 151.2,
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "1920x1080 / 1920x1080",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true,
+        "keineTastenhinweise": true
+      }
+    },
+    "1280-lobby": {
+      "phase": "lobby",
+      "minSchrift": 28,
+      "minSchriftText": "HAUSBOARD",
+      "groessteSchrift": 100.8,
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "1280x720 / 1280x720",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true,
+        "keineTastenhinweise": true
+      }
+    },
+    "handy-lobby": {
+      "minSchrift": 16,
+      "minSchriftText": "Activity",
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "390 / 390",
+      "checks": {
+        "schrift16": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele44": true,
+        "nichtsAbgeschnitten": true,
+        "keinQuerscrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "handy-teamwahl": {
+      "minSchrift": 16,
+      "minSchriftText": "Activity",
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "390 / 390",
+      "checks": {
+        "schrift16": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele44": true,
+        "nichtsAbgeschnitten": true,
+        "keinQuerscrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "handy-begriff": {
+      "minSchrift": 16,
+      "minSchriftText": "Activity",
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "390 / 390",
+      "checks": {
+        "schrift16": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele44": true,
+        "nichtsAbgeschnitten": true,
+        "keinQuerscrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "handy-anderes-team": {
+      "minSchrift": 16,
+      "minSchriftText": "Activity",
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "390 / 390",
+      "checks": {
+        "schrift16": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele44": true,
+        "nichtsAbgeschnitten": true,
+        "keinQuerscrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "1920-spiel": {
+      "phase": "spiel",
+      "minSchrift": 28,
+      "minSchriftText": "Zeit",
+      "groessteSchrift": 183.6,
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "1920x1080 / 1920x1080",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true,
+        "keineTastenhinweise": true
+      }
+    },
+    "1280-spiel": {
+      "phase": "spiel",
+      "minSchrift": 28,
+      "minSchriftText": "HAUSBOARD",
+      "groessteSchrift": 122.4,
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "1280x720 / 1280x720",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true,
+        "keineTastenhinweise": true
+      }
+    },
+    "1920-zug_ende": {
+      "phase": "zug_ende",
+      "minSchrift": 28,
+      "minSchriftText": "Zwischenstand",
+      "groessteSchrift": 140,
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "1920x1080 / 1920x1080",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true,
+        "keineTastenhinweise": true
+      }
+    },
+    "1280-zug_ende": {
+      "phase": "zug_ende",
+      "minSchrift": 28,
+      "minSchriftText": "HAUSBOARD",
+      "groessteSchrift": 94.72,
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "1280x720 / 1280x720",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true,
+        "keineTastenhinweise": true
+      }
+    },
+    "handy-zwischenstand": {
+      "minSchrift": 16,
+      "minSchriftText": "Activity",
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "390 / 390",
+      "checks": {
+        "schrift16": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele44": true,
+        "nichtsAbgeschnitten": true,
+        "keinQuerscrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "handy-begriff-selina": {
+      "minSchrift": 16,
+      "minSchriftText": "Activity",
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "390 / 390",
+      "checks": {
+        "schrift16": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele44": true,
+        "nichtsAbgeschnitten": true,
+        "keinQuerscrollen": true,
+        "keineEmojis": true
+      }
+    },
+    "1920-ergebnis": {
+      "phase": "ergebnis",
+      "minSchrift": 28,
+      "minSchriftText": "Endstand ·",
+      "groessteSchrift": 140,
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "1920x1080 / 1920x1080",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true,
+        "keineTastenhinweise": true
+      }
+    },
+    "1280-ergebnis": {
+      "phase": "ergebnis",
+      "minSchrift": 28,
+      "minSchriftText": "HAUSBOARD",
+      "groessteSchrift": 94.72,
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "1280x720 / 1280x720",
+      "checks": {
+        "schrift28": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele56": true,
+        "nichtsAngeschnitten": true,
+        "keinScrollen": true,
+        "keineEmojis": true,
+        "keineTastenhinweise": true
+      }
+    },
+    "handy-ergebnis": {
+      "minSchrift": 16,
+      "minSchriftText": "Activity",
+      "kontrastMin": 7.61,
+      "farben": [],
+      "scroll": "390 / 390",
+      "checks": {
+        "schrift16": true,
+        "farben": true,
+        "kontrast": true,
+        "ziele44": true,
+        "nichtsAbgeschnitten": true,
+        "keinQuerscrollen": true,
+        "keineEmojis": true
+      }
+    }
+  },
+  "code": "8650"
+}

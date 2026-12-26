@@ -1,0 +1,284 @@
+"use client";
+
+/**
+ * TV-Seite von Activity (/tv/activity): dieselbe Keyart-Hülle wie der neue
+ * TV-Start (TvKeyart, klassisch). Der Fernseher ist Bühne und Anzeigetafel:
+ * großer Timer, Kategorie, Runde, aktives Team und die Punkte beider Teams.
+ * Den Begriff bekommt der TV nie – der steht nur auf dem Handy der
+ * darstellenden Person. Am Ende steht das Siegesbild im Keyart-Stil.
+ */
+import { useEffect, useState } from "react";
+import TvKeyart from "@/components/tv/TvKeyart";
+import type { PublicActivityState } from "@/lib/activity/engine";
+import { ACTIVITY_CATEGORY_LABEL } from "@/lib/activity/pool";
+import { useLatestActivityRoom } from "./useActivityRoom";
+import "./tv-activity.css";
+
+const BG = "/art/keyart/start/activity-detail.jpg";
+const TURN_SECONDS = 60;
+
+// Vor dem ersten Bild im Browser gilt die Serverzeit aus dem Raum, damit die
+// Anzeige bei der Hydration nicht um eine Sekunde springt; danach tickt die Uhr.
+function useServerClock(serverNow: number): number | null {
+  const [offset, setOffset] = useState<number | null>(null);
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!serverNow) return;
+    setOffset(serverNow - Date.now());
+  }, [serverNow]);
+  useEffect(() => {
+    const timer = window.setInterval(() => setTick((value) => value + 1), 200);
+    return () => window.clearInterval(timer);
+  }, []);
+  return offset === null ? null : Date.now() + offset;
+}
+
+function teamName(room: PublicActivityState, id: string | null): string {
+  return room.teams.find((team) => team.id === id)?.name ?? "Team";
+}
+
+export default function ActivityTv({
+  code,
+  initial,
+}: {
+  code: string | null;
+  initial: PublicActivityState | null;
+}) {
+  const { room } = useLatestActivityRoom(initial ? code : null, initial);
+  const live = useServerClock(room?.now ?? 0);
+  const now = live ?? room?.now ?? Date.now();
+  const teams = room?.teams ?? [];
+  const currentTeam = room ? room.teams.find((team) => team.id === room.teamId) ?? null : null;
+  const nextTeam = room ? room.teams.find((team) => team.id === room.nextTeamId) ?? null : null;
+  const secondsLeft =
+    room && room.phase === "spiel"
+      ? room.endsAt !== null
+        ? Math.max(0, Math.min(TURN_SECONDS, Math.ceil((room.endsAt - now) / 1000)))
+        : TURN_SECONDS
+      : null;
+  const breakSeconds =
+    room && room.phase === "zug_ende" && room.nextAt !== null
+      ? Math.max(0, Math.ceil((room.nextAt - now) / 1000))
+      : null;
+  const timerPercent =
+    secondsLeft === null ? 0 : Math.max(0, Math.min(100, (secondsLeft / TURN_SECONDS) * 100));
+
+  // Der TV wird während der Partie nicht bedient (alles läuft am Handy).
+  // Jede Änderung im Raum weckt deshalb den Ruhebildschirm wie eine Taste,
+  // damit Timer und Punkte nicht nach zwei Minuten von der Uhr verdeckt werden.
+  const wakeKey = room
+    ? [
+        room.code,
+        room.phase,
+        room.round,
+        room.turnIndex,
+        room.teamId,
+        room.endsAt,
+        room.winnerTeamIds.join(","),
+        ...room.teams.map((team) => `${team.id}:${team.score}`),
+        room.players.length,
+        room.totalRounds,
+      ].join("|")
+    : "";
+  useEffect(() => {
+    if (wakeKey) window.dispatchEvent(new Event("tv-activity"));
+  }, [wakeKey]);
+
+  const status = !room
+    ? "Startet am Handy."
+    : room.phase === "lobby"
+      ? "Am Handy beitreten und Teams wählen."
+      : room.phase === "spiel"
+        ? `${currentTeam?.name ?? "Team"} ist dran.`
+        : room.phase === "zug_ende"
+          ? "Zug vorbei. Zwischenstand."
+          : room.winnerTeamIds.length === 1
+            ? `${teamName(room, room.winnerTeamIds[0] ?? null)} gewinnt.`
+            : "Partie beendet.";
+
+  const feld = !room
+    ? "Keine Partie"
+    : room.phase === "lobby"
+      ? `Code ${room.code}`
+      : room.phase === "spiel" || room.phase === "zug_ende"
+        ? `Runde ${room.round} von ${room.totalRounds}`
+        : "Endstand";
+
+  return (
+    <TvKeyart
+      page="activity"
+      klassisch
+      bg={BG}
+      titel="Activity"
+      status={status}
+      feld={feld}
+      aktiv={room?.phase ?? "leer"}
+      ariaLabel="Activity am TV"
+      stageLabel="Activity"
+    >
+      {!room ? (
+        <div className="act-tv act-tv--leer" data-act-tv-phase="leer">
+          <p className="act-tv__leer-text">
+            Eröffne Activity am Handy. Der Raumcode erscheint dann hier.
+          </p>
+          <p className="act-tv__leer-teams">Team Messing · Team Licht</p>
+        </div>
+      ) : null}
+
+      {room && room.phase === "lobby" ? (
+        <div className="act-tv act-tv--lobby" data-act-tv-phase="lobby">
+          <div className="act-tv__lobby-code">
+            <p className="act-tv__kicker">Raumcode</p>
+            <p className="act-tv__digits" data-act-tv-code aria-label={`Raumcode ${room.code}`}>
+              {room.code.split("").join(" ")}
+            </p>
+            <p className="act-tv__path">Am Handy: /activity</p>
+          </div>
+          <div className="act-tv__lobby-teams">
+            <p className="act-tv__kicker">
+              {room.players.length} {room.players.length === 1 ? "Person" : "Personen"} ·{" "}
+              {room.totalRounds} {room.totalRounds === 1 ? "Runde" : "Runden"}
+            </p>
+            <ul className="act-tv__lobby-list">
+              {teams.map((team) => {
+                const members = room.players.filter((player) => player.teamId === team.id);
+                return (
+                  <li key={team.id} className="act-tv__lobby-row">
+                    <span className="act-tv__lobby-name">{team.name}</span>
+                    <span className="act-tv__lobby-members">
+                      {members.length === 0
+                        ? "Noch niemand"
+                        : members.map((player) => player.name).join(", ")}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+
+      {room && room.phase === "spiel" ? (
+        <div className="act-tv act-tv--spiel" data-act-tv-phase="spiel">
+          <div className="act-tv__timerbox">
+            <p className="act-tv__kicker">Zeit</p>
+            <p className="act-tv__timer" data-act-tv-timer aria-live="off">
+              {String(secondsLeft ?? TURN_SECONDS).padStart(2, "0")}
+            </p>
+            <div className="act-tv__bar" aria-hidden="true">
+              <span className="act-tv__barfill" style={{ width: `${timerPercent}%` }} />
+            </div>
+            <p className="act-tv__category" data-act-tv-category>
+              {room.category ? ACTIVITY_CATEGORY_LABEL[room.category] : "Bereit"}
+            </p>
+          </div>
+
+          <div className="act-tv__scorebox">
+            <p className="act-tv__turn" data-act-tv-team>
+              {currentTeam?.name ?? "Team"} ist dran
+            </p>
+            <ul className="act-tv__scores" aria-label="Punkte">
+              {teams.map((team) => {
+                const aktiv = team.id === room.teamId;
+                return (
+                  <li
+                    key={team.id}
+                    className={aktiv ? "act-tv__score is-active" : "act-tv__score"}
+                    data-act-tv-score={team.id}
+                    data-active={aktiv ? "true" : "false"}
+                  >
+                    <span className="act-tv__score-name">{team.name}</span>
+                    <strong className="act-tv__score-value">{team.score}</strong>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="act-tv__meta" data-act-tv-round>
+              Runde {room.round} von {room.totalRounds} · Zug {room.turnIndex + 1} von{" "}
+              {room.totalTurns}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      {room && room.phase === "zug_ende" ? (
+        <div className="act-tv act-tv--ende" data-act-tv-phase="zug_ende">
+          <div className="act-tv__endebox">
+            <p className="act-tv__kicker">Zwischenstand</p>
+            <p className="act-tv__turnsatz" data-act-tv-lastturn>
+              {room.lastTurn
+                ? `${room.lastTurn.teamName}: ${room.lastTurn.points} ${
+                    room.lastTurn.points === 1 ? "Punkt" : "Punkte"
+                  } in diesem Zug`
+                : "Zug vorbei"}
+            </p>
+            <ul className="act-tv__scores act-tv__scores--ende" aria-label="Punkte">
+              {teams.map((team) => (
+                <li
+                  key={team.id}
+                  className={
+                    team.id === room.lastTurn?.teamId
+                      ? "act-tv__score is-active"
+                      : "act-tv__score"
+                  }
+                  data-act-tv-score={team.id}
+                >
+                  <span className="act-tv__score-name">{team.name}</span>
+                  <strong className="act-tv__score-value">{team.score}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="act-tv__nextbox">
+            {nextTeam ? (
+              <>
+                <p className="act-tv__kicker">Gleich dran</p>
+                <p className="act-tv__nextteam" data-act-tv-nextteam>
+                  {nextTeam.name}
+                </p>
+                <p className="act-tv__meta" data-act-tv-break>
+                  {breakSeconds !== null ? `in ${breakSeconds} s` : "gleich"}
+                </p>
+              </>
+            ) : null}
+            <p className="act-tv__meta" data-act-tv-round>
+              Runde {room.round} von {room.totalRounds}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      {room && room.phase === "ergebnis" ? (
+        <div className="act-tv act-tv--sieg" data-act-tv-phase="ergebnis" aria-live="polite">
+          <div className="act-tv__siegbild">
+            <p className="act-tv__kicker">Endstand · {room.totalRounds} {room.totalRounds === 1 ? "Runde" : "Runden"}</p>
+            <p className="act-tv__sieger" data-act-tv-winner>
+              {room.winnerTeamIds.length === 1
+                ? `${teamName(room, room.winnerTeamIds[0] ?? null)} gewinnt`
+                : "Gleichstand"}
+            </p>
+            <span className="act-tv__siegregel" aria-hidden="true" />
+            <ul className="act-tv__scores act-tv__scores--sieg" aria-label="Endstand">
+              {[...teams]
+                .sort((a, b) => b.score - a.score)
+                .map((team) => (
+                  <li
+                    key={team.id}
+                    className={
+                      room.winnerTeamIds.includes(team.id)
+                        ? "act-tv__score is-active"
+                        : "act-tv__score"
+                    }
+                    data-act-tv-score={team.id}
+                  >
+                    <span className="act-tv__score-name">{team.name}</span>
+                    <strong className="act-tv__score-value">{team.score}</strong>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+    </TvKeyart>
+  );
+}

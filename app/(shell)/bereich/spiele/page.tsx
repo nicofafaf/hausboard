@@ -22,6 +22,14 @@ const REIHEN: BuehneReihe[] = [
         bg: BG,
       },
       {
+        slug: "activity",
+        titel: "Activity",
+        hinweis: "Teams · am TV",
+        href: "/activity",
+        art: "/art/karten/activity-v1.svg",
+        bg: BG,
+      },
+      {
         slug: "solo",
         titel: "Solo",
         hinweis: "Ohne Raum",
