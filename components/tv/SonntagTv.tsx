@@ -13,7 +13,7 @@ import { sundayMoment } from "@/lib/moments/moments";
 import TvKeyart from "./TvKeyart";
 import "./sonntag-tv.css";
 
-const BG = "/art/keyart/start/sonntag-detail.jpg";
+const BG = "/art/keyart/start/sonntag-ritual-detail.jpg";
 
 function weekNumber(weekKey: string): string {
   return weekKey.split("-W")[1] ?? weekKey;

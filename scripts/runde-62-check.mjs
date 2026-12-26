@@ -2,7 +2,9 @@
 /**
  * Runde 62 – Bereichsseiten als Big-Picture-Bühnen.
  *
- * Prüft je Seite (/essen, /haus, /bereich/spiele, /fernbedienung, /mehr):
+ * Prüft je Seite (/bereich/spiele, /fernbedienung, /mehr). /essen und /haus sind
+ * seit Runde 63 Handy-Seiten (HandyPage) und keine Bühnen mehr; die Keyarts und
+ * Kartenmotive sind seit dem 2026-12-26 die neuen KI-Bilder (docs/asset-herkunft.md).
  * 1. Als Admin 200, Leiste sichtbar, die Seite ist current (Messinglinie),
  *    Kartenreihe im DOM mit den erwarteten Karten.
  * 2. Genau eine Karte mit .is-active, Skala 1,08, Messingrahmen am Bild;
@@ -31,38 +33,24 @@ const OUT = path.join(ROOT, "screenshots", "runde-62");
 
 const SEITEN = [
   {
-    key: "essen",
-    pfad: "/essen",
-    tab: "Essen",
-    bg: "/art/keyart/essen-v1.svg",
-    karten: ["woche", "kisten", "einkauf", "budget", "sammlung"],
-  },
-  {
-    key: "haus",
-    pfad: "/haus",
-    tab: "Haus",
-    bg: "/art/keyart/haus-v1.svg",
-    karten: ["haus3d", "personen", "raeume", "verlauf"],
-  },
-  {
     key: "spiele",
     pfad: "/bereich/spiele",
     tab: "Spiele",
-    bg: "/art/keyart/spiele-v1.svg",
+    bg: "/art/keyart/start/spiele-bereich-detail.jpg",
     karten: ["familieparty", "solo", "partie", "bestenliste"],
   },
   {
     key: "tv",
     pfad: "/fernbedienung",
     tab: "TV",
-    bg: "/art/keyart/tv-v1.svg",
+    bg: "/art/keyart/start/fernbedienung-detail.jpg",
     karten: ["koppeln", "steuern", "uebersicht"],
   },
   {
     key: "mehr",
     pfad: "/mehr",
     tab: "Mehr",
-    bg: "/art/karten/mehr-v1.svg",
+    bg: "/art/keyart/start/mehr-detail.jpg",
     karten: ["woche", "verlauf", "einkauf", "muell", "verwalten", "einstellungen"],
   },
 ];

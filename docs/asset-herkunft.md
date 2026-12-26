@@ -31,7 +31,7 @@ Sie liegen im Repo, damit die App und die Vergleichsseite keine Hotlinks brauche
 
 ## KI-erzeugte Keyart TV-Start
 
-Die fünf Bilder für den TV-Start (`/tv`) sind mit KI erzeugt und von Nico am 2026-12-25 ausdrücklich freigegeben. Die freigegebenen Fassungen wurden am 2026-12-25 von `https://vorschau.hausnsu.de/neu/` geladen (Heute: `heute-hero.jpg`, sonst `<karte>.jpg`), als JPG mit 1392 × 752 px (16:9) gespeichert und ersetzen die zuvor selbst erzeugten Platzhalter. Die alten SVG-Keyarts unter `public/art/keyart/` bleiben unverändert liegen.
+Die fünf Bilder für den TV-Start (`/tv`) sind mit KI erzeugt und von Nico am 2026-12-25 ausdrücklich freigegeben. Die freigegebenen Fassungen wurden am 2026-12-25 von `https://vorschau.hausnsu.de/neu/` geladen (Heute: `heute-hero.jpg`, sonst `<karte>.jpg`), als JPG mit 1392 × 752 px (16:9) gespeichert und ersetzen die zuvor selbst erzeugten Platzhalter. Die alten SVG-Keyarts unter `public/art/keyart/` sind inzwischen entfernt (siehe „KI-Keyarts und Kartenmotive 2026-12-26“).
 
 | Karte | Datei | SHA-256 |
 | --- | --- | --- |
@@ -187,3 +187,68 @@ Für die TV-Seite Rückblick (`/tv/rueckblick`) wurde am 2026-12-25 ein Keyart m
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.
+
+## KI-Keyarts und Kartenmotive 2026-12-26
+
+Für die Runde „Keyarts und Kartenmotive“ (Nico, 2026-12-26) sind 13 Keyarts (16:9, 1920 × 1080 px) und 13 Kartenmotive (3:4, 768 × 1024 px) mit KI erzeugt worden. Erzeugt wurden sie mit dem Freebuff-Bildgenerator (Rohbilder 1392 × 752 px bzw. 880 × 1184 px, PNG), danach per Skript auf die Sollgröße gebracht (LANCZOS, mittig beschnitten) und als progressives JPG (Qualität 88) gespeichert. Bildsprache wie die abgenommenen TV-Keyarts: Nacht, warmes Licht, Messing, nur `#0b0d10`, `#c9a227`, `#f2efe9`, `#9aa3ad`, kein Text im Bild, kein Neon, kein Blau, keine Emojis, keine Personen. Keines der Bilder ist eine Kopie, ein Platzhalter oder ein Ausschnitt eines anderen Bildes; jedes zeigt ein eigenes, zur Seite passendes Motiv.
+
+Eingebaut sind die Bilder hier:
+
+- `/mehr`: Keyart `mehr-detail.jpg` und sechs Karten (`woche-v2`, `verlauf-v2`, `einkauf-v2`, `muell-v2`, `verwalten-v2`, `einstellungen-v2`).
+- `/fernbedienung`: Keyart `fernbedienung-detail.jpg` und drei Karten (`koppeln-v2`, `steuern-v2`, `uebersicht-v2`).
+- `/bereich/spiele`: Keyart `spiele-bereich-detail.jpg` und vier Karten (`familieparty-v2`, `solo-v2`, `partie-v2`, `bestenliste-v2`).
+- `/tag`: eigenes Keyart `tag-detail.jpg` (vorher `/art/keyart/start/heute.jpg`).
+- `/woche` (Handy und TV-Ansicht): eigenes Keyart `woche-detail.jpg`.
+- `/muell` (Handy): eigenes Keyart `muell-handy-detail.jpg` (bewusst Hof und Tor, weil `muell-detail.jpg` schon die Tonnen an der Straße zeigt).
+- `/tv/essen/[box]`: `essen-box-detail.jpg` (vorher `essen.jpg`), `/tv/essen/sammlung`: `essen-sammlung-detail.jpg`, `/tv/essen/duell`: `essen-duell-detail.jpg`.
+- `/tv/zug/ziehen`: `zug-ziehen-detail.jpg`, `/tv/sonntag/ritual`: `sonntag-ritual-detail.jpg`, `/tv/erinnerung/abend`: `erinnerung-abend-detail.jpg` (jeweils vorher das Keyart der Mutter-Seite).
+- `/tv/koppeln`: `koppeln-detail.jpg` (vorher nur ein Farbverlauf).
+
+### Keyarts (1920 × 1080)
+
+| Seite | Motiv | Datei | SHA-256 |
+| --- | --- | --- | --- |
+| `/tag` | Schreibtisch bei Nacht: Messinglampe, leere Aufgabenkarten, Notizbuch, Teetasse | `public/art/keyart/start/tag-detail.jpg` | `06c327691ad9f9909fcaa9f2a2008692156bea18141392d16cdf4c55e2089dfc` |
+| `/woche` | Wochenplan aus Holz mit sieben Messingklammern, Kerze, Messingglocke, Lavendel | `public/art/keyart/start/woche-detail.jpg` | `aef06987b751910e4b91c8e73901bbec65e3bb7397d46cbdd86a23eca386ebb5` |
+| `/muell` | Hinterhof bei Nacht: Holztor mit Messingklinke, Laterne, Tonne, Papierbündel, nasses Pflaster | `public/art/keyart/start/muell-handy-detail.jpg` | `74802cfe8fdbfa367258d846c14f8bc784befe095df59fda613b27b1f9414f67` |
+| `/mehr` | Alte Kommode mit vielen Schubfächern und Messingknäufen, Messinglampe, Kartenstapel | `public/art/keyart/start/mehr-detail.jpg` | `2e65bc1981e3c56625aefb453daad2308815701e79e47bb4e6e9f99995fd2b9d` |
+| `/fernbedienung` | Fernbedienung mit Messingknöpfen auf dem Tisch, der Fernseher leuchtet weich im Hintergrund | `public/art/keyart/start/fernbedienung-detail.jpg` | `af7985d4de5165e5add924b9523e6291fd2ed7842630cf7dd6225a8578ac7793` |
+| `/bereich/spiele` | Spieltisch im Wohnzimmer bei Nacht: Brett mit Figuren, Karten, Messingwürfel, Glocke, Lichterkette | `public/art/keyart/start/spiele-bereich-detail.jpg` | `15939eb2452aa2505947185a1f821e8329ab49c9107c34bb1a597074c9cbca39` |
+| `/tv/essen/[box]` | Offene Rezeptkiste aus Holz auf steinerner Küchenanrichte: Karten, Rosmarin, Messinglöffel, Lampe | `public/art/keyart/start/essen-box-detail.jpg` | `84b0bac8499349a9b7bc7bf8d61f78ed882c720752a5594cc6983ca1bc7718b6` |
+| `/tv/essen/sammlung` | Offenes Rezeptalbum mit Messingring, Karten, Messingglocke und Lampe auf dunklem Holz | `public/art/keyart/start/essen-sammlung-detail.jpg` | `e301dced1008b9e7c7a7cfa2fc0cd8215f1e0b41452340ff30083012f72b7c4e` |
+| `/tv/essen/duell` | Zwei gefüllte Teller auf dunklem Holztisch, dazwischen eine Kerze im Messingleuchter, Messerbesteck | `public/art/keyart/start/essen-duell-detail.jpg` | `78297c236c3be3b8f02dad9ff7e4d973c50cf41a255aadf454bcb70415a09579` |
+| `/tv/zug/ziehen` | Holztrommel mit Messingkurbel, Lose, Messingschale und Glocke auf dunklem Tisch | `public/art/keyart/start/zug-ziehen-detail.jpg` | `5be49d8c82e22a735bf74a059cab3aec1519b400005c20fb02999690e33838c3` |
+| `/tv/sonntag/ritual` | Tisch am Fenster: aufgeschlagenes Tagebuch, Kaffee, Kerze, Messingglocke, Strickdecke | `public/art/keyart/start/sonntag-ritual-detail.jpg` | `93080109e02166954d299d9e714871e8400ea23f97a73fe203160b6a13ba5b92` |
+| `/tv/erinnerung/abend` | Flur bei Nacht: Messing-Wandleuchte, Jacke am Haken, Schlüsseltablett, Korb, Pflanze | `public/art/keyart/start/erinnerung-abend-detail.jpg` | `f5da91f54902bdc9c0cb8659f83192c01cce1e114d9fa8f38697b3444e82a64e` |
+| `/tv/koppeln` | Wohnzimmer bei Nacht: Fernseher mit warmem Bokeh über der Kommode, Handy leuchtet auf dem Tisch | `public/art/keyart/start/koppeln-detail.jpg` | `860d527f230daa8011e5ce2129982600aed8cbe1c3dff936ed55ec09f932899d` |
+
+### Kartenmotive (768 × 1024)
+
+| Karte | Motiv | Datei | SHA-256 |
+| --- | --- | --- | --- |
+| Woche (`/mehr`) | Hölzerner Wochenplan mit Messingklammern, Kerze und Lavendel | `public/art/karten/woche-v2.jpg` | `e0782ce972fa9cbac494be2a0f19743635abdedf22ca18398e0079be1357b0e9` |
+| Verlauf (`/mehr`) | Offenes Notizbuch mit Messing-Füller und Lesezeichen im Lampenlicht | `public/art/karten/verlauf-v2.jpg` | `4631d4f16652248f4f21c9a732b1a8b3ba7957949fd394ebf520405aa257e60f` |
+| Einkauf (`/mehr`) | Weidenkorb mit Brot, Lauch, Milchflasche und Leinentuch | `public/art/karten/einkauf-v2.jpg` | `6e48c4944c59a65df052cf2e82977e5923d461f3789855819dd836e7efbee950` |
+| Müll (`/mehr`) | Tonne mit Papierbündel und Karton an der Mauer im Laternenlicht | `public/art/karten/muell-v2.jpg` | `962040417de01e765780f2460c02f2f059a949c34dd746fd28152a2b235bccd0` |
+| Verwalten (`/mehr`) | Schlüsselbrett mit Messinghaken, drei Schlüsseln, Messingschale, Wandleuchte | `public/art/karten/verwalten-v2.jpg` | `913ba17a6e2b8469da73757437f9371f87101d526b06703256aa3ca2650e3ff5` |
+| Einstellungen (`/mehr`) | Messing-Drehregler auf dunkler Platte, kleiner Messingschalter an der Wand | `public/art/karten/einstellungen-v2.jpg` | `92346e0a80b8a6fa089a2147b51f76758406a4ee9630d7e00e80fa6bf5390a1d` |
+| Koppeln (`/fernbedienung`) | Handy und Fernbedienung mit Messingknöpfen auf dunklem Tisch, Schlüssel, Leinentuch | `public/art/karten/koppeln-v2.jpg` | `fca44d56e15298a25cc713597c69d8213175304fc3fd676b8e39ceaf360bc079` |
+| Steuern (`/fernbedienung`) | Fernbedienung mit runden Messingknöpfen auf der Sofalehne, Decke, Messingtasse, Lampe | `public/art/karten/steuern-v2.jpg` | `b6505d28caa609b432a6239ad649be2744f2a55a4e80e4df3ca6f49572dbdfbe` |
+| Übersicht (`/fernbedienung`) | Fernseher mit warmem Lichtmosaik über dunkler Kommode, Messinglampe, Bücherstapel | `public/art/karten/uebersicht-v2.jpg` | `4750a902953a6b0f1c80d8bb6927d35ea23d93ea42806c88bbc9ac4312e8eb0b` |
+| FamilieParty (`/bereich/spiele`) | Runder Tisch mit Kartenfächer, Messingchips, Gläsern, Lichterkette, Messinglampe | `public/art/karten/familieparty-v2.jpg` | `3117dd5962e016aa56904ed538f88af7ae8f1de1ad9ef7f6d75a25ad682caab7` |
+| Solo (`/bereich/spiele`) | Spielbrett mit Holzfiguren für eine Person, Karten, Messingbecher, Lampe, leerer Stuhl | `public/art/karten/solo-v2.jpg` | `f99556516239237a4d4f1812a9654733691f421e517fd773d677c306283ea90b` |
+| Partie (`/bereich/spiele`) | Fächer aus Spielkarten mit Messingrücken, Kartenstapel, Messingwürfel und -marke | `public/art/karten/partie-v2.jpg` | `b869b059dd04eefa9b96f29158d0e6f72e400f042d3ddfa5c7753d75eba45959` |
+| Bestenliste (`/bereich/spiele`) | Messingpokal mit Lorbeerzweig und Kartenstapel auf dunklem Holzregal im Spotlicht | `public/art/karten/bestenliste-v2.jpg` | `6abef34b9ef6b670a00125071580f9738e2ff14ab04eccb34f9cf7cacd3253f4` |
+
+### Entfernte alte SVGs
+
+Durch die neuen Bilder ersetzt und aus dem Repo entfernt:
+
+- Keyart-SVGs (6): `public/art/keyart/heute-v1.svg`, `essen-v1.svg`, `haus-v1.svg`, `start-v1.svg`, `tv-v1.svg`, `spiele-v1.svg`.
+- Karten-SVGs (14): `public/art/karten/einkauf-v1.svg`, `essen-v1.svg`, `familieparty-v1.svg`, `haus-v1.svg`, `heute-v1.svg`, `kisten-v1.svg`, `mehr-v1.svg`, `muell-v1.svg`, `personen-v1.svg`, `spiele-v1.svg`, `start-v1.svg`, `tv-v1.svg`, `verlauf-v1.svg`, `woche-v1.svg`.
+
+`public/art/keyart/heute-v1.png` und `heute-v1-1280x720.png` bleiben liegen (Altbestand, nicht Teil dieser Runde). Die Karten- und Keyart-Bilder der Start- und TV-Seiten (1392 × 752 px) bleiben unverändert.
+
+### Prüfung
+
+`scripts/keyart-karten-check.mjs` prüft die geänderten Seiten per Playwright (Screenshots und Messwerte unter `screenshots/keyart-karten/`): eingebundene Keyarts und Kartenmotive, Dateigrößen (1920 × 1080 bzw. 768 × 1024), Schrift ab 28 px am TV und ab 16 px sonst, Kontrast ab 4,5:1, kein Scrollen am TV, nichts angeschnitten, alle Bilder geladen. Dazu die Galerie `/dev/kunst` mit allen 26 neuen Bildern.

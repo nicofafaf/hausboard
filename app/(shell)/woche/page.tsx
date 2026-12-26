@@ -98,6 +98,8 @@ export default async function WeekPage({
       nav={AREA_NAV}
       activeHref="/woche"
       back={{ href: "/" }}
+      bg="/art/keyart/start/woche-detail.jpg"
+      bgPosition="66% center"
     >
       <Karte as="section" className="weekwin">
         <p className="eyebrow">Woche {ranking.weekKey}</p>
@@ -292,6 +294,8 @@ export default async function WeekPage({
 
   const tv = (
     <WeekTv
+      bg="/art/keyart/start/woche-detail.jpg"
+      bgPosition="66% center"
       view={{
         rangeLabel: view.rangeLabel,
         winner: winnerNames(ranking.winners),

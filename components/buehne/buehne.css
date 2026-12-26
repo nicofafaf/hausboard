@@ -398,6 +398,22 @@
   }
 }
 
+/* ---------- „TV läuft“ über der Bühne ------------------------------------ */
+
+/* Läuft der TV, setzt das Shell-Layout den Streifen „TV läuft“ über die Seite.
+   Die Bühne nimmt dann nur die Resthöhe ein, damit Karten und Fußzeile ganz
+   sichtbar bleiben und die Seite nicht scrollt. */
+.areashell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.areashell > .bp {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 /* ---------- Reduzierte Bewegung ------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {

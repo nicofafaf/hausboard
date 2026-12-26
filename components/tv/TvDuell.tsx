@@ -93,7 +93,7 @@ export default function TvDuell({
         titel="Koch-Duell"
         status="Noch kein Duell."
         feld="Kein Duell"
-        bg="/art/keyart/start/essen.jpg"
+        bg="/art/keyart/start/essen-duell-detail.jpg"
         ariaLabel="Koch-Duell am TV"
         stageLabel="Koch-Duell"
       >
@@ -173,7 +173,7 @@ export default function TvDuell({
       titel="Koch-Duell"
       status={status}
       feld={feld}
-      bg="/art/keyart/start/essen.jpg"
+      bg="/art/keyart/start/essen-duell-detail.jpg"
       aktiv={aktiv === 0 ? "a" : "b"}
       ariaLabel="Koch-Duell am TV"
       stageLabel="Koch-Duell"

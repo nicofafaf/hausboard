@@ -18,6 +18,38 @@ body.r-wtv {
     #0b0d10;
   color: #f2efe9;
   font-size: 28px;
+  isolation: isolate;
+}
+
+/* Ruhiges Keyart der Woche: 22 % Deckkraft, darüber ein dunkler Verlauf. */
+.wtv__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wtv__bgimg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.22;
+}
+
+.wtv__bgscrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(11, 13, 16, 0.86) 0%, rgba(11, 13, 16, 0.5) 26%, rgba(11, 13, 16, 0.56) 60%, rgba(11, 13, 16, 0.92) 100%),
+    radial-gradient(90% 70% at 50% 42%, rgba(11, 13, 16, 0.08) 0%, rgba(11, 13, 16, 0.7) 100%);
+}
+
+.wtv > :not(.wtv__bg) {
+  position: relative;
+  z-index: 1;
 }
 
 .wtv__head {

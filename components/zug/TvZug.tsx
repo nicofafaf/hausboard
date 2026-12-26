@@ -8,7 +8,7 @@ import type { ZugView } from "@/lib/zug/view";
 import TvKeyart from "@/components/tv/TvKeyart";
 import "./zug-tv.css";
 
-const BG = "/art/keyart/start/zug-detail.jpg";
+const BG = "/art/keyart/start/zug-ziehen-detail.jpg";
 
 /** Schritte der Zieh-Animation in Millisekunden (alle 0,3 bis 0,8 s). */
 const INTRO_MS = 500;

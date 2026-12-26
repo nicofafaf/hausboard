@@ -1193,6 +1193,33 @@ body.r-stage .footer {
   isolation: isolate;
 }
 
+/* Ruhiges Keyart hinter der Bühne (nur Seiten mit bg-Prop, z. B. Woche und
+   Müll): 22 % Deckkraft, darüber ein dunkler Verlauf für die Lesbarkeit. */
+.stage__art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.stage__artimg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.22;
+}
+
+.stage__artscrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(11, 13, 16, 0.9) 0%, rgba(11, 13, 16, 0.58) 26%, rgba(11, 13, 16, 0.42) 52%, rgba(11, 13, 16, 0.86) 100%),
+    radial-gradient(90% 70% at 50% 42%, rgba(11, 13, 16, 0.1) 0%, rgba(11, 13, 16, 0.72) 100%);
+}
+
 /* Filmkorn: sehr dezent, nur über der Bühne, ohne Klick zu fangen. */
 .stage::after {
   content: "";

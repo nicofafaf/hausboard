@@ -21,6 +21,8 @@ export default function DetailPage({
   back,
   showBack = true,
   action,
+  bg,
+  bgPosition,
   children,
 }: {
   title: string;
@@ -33,11 +35,27 @@ export default function DetailPage({
   showBack?: boolean;
   /** Der eine Hauptknopf der Seite. */
   action?: ReactNode;
+  /** Ruhiges Keyart (16:9) hinter der Seite, 22 % Deckkraft mit dunklem Verlauf. */
+  bg?: string;
+  /** Bildausschnitt des Keyarts, z. B. "64% center". */
+  bgPosition?: string;
   children: ReactNode;
 }) {
   return (
     <AreaSwipe areas={nav.map(({ href, label }) => ({ href, label }))}>
     <section className={action ? "stage stage--detail stage--detail--action" : "stage stage--detail"} aria-labelledby="stage-title">
+      {bg ? (
+        <div className="stage__art" aria-hidden="true">
+          <img
+            className="stage__artimg"
+            src={bg}
+            alt=""
+            decoding="async"
+            style={bgPosition ? { objectPosition: bgPosition } : undefined}
+          />
+          <div className="stage__artscrim" />
+        </div>
+      ) : null}
       <EscapeBack href={back?.href ?? "/"} />
       <StageHead title={title} context={context} icon={icon} />
       <main className="detail__main">

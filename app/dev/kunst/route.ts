@@ -6,129 +6,167 @@ import { isAdmin } from "@/lib/access";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+/** Neue KI-Keyarts (1920 × 1080) der Runde „Keyarts und Kartenmotive“ (docs/asset-herkunft.md). */
 const WERKE = [
   {
-    datei: "start-v1.svg",
-    titel: "Start",
-    alt: "Haus bei Nacht mit warmem Licht und der Familie davor",
-    beschreibung: "Das große Startbild: Haus, Garten, Familie und Tiefe im Licht von links oben.",
+    datei: "tag-detail.jpg",
+    titel: "Dein Tag",
+    alt: "Schreibtisch bei Nacht mit Messinglampe, leeren Karten, Notizbuch und Teetasse",
+    beschreibung: "Schreibtisch bei Nacht: Messinglampe, leere Aufgabenkarten, Notizbuch und Tee.",
   },
   {
-    datei: "heute-v1.svg",
-    titel: "Heute",
-    alt: "Haus bei Nacht mit drei Stockwerken, warmen Fenstern und Familie hinter den Scheiben",
-    beschreibung: "Das Haus von außen mit drei Stockwerken, Familie hinter zwei Fenstern und Vorgarten.",
+    datei: "woche-detail.jpg",
+    titel: "Woche",
+    alt: "Wochenplan aus dunklem Holz mit sieben Messingklammern, Kerze und Lavendel bei Nacht",
+    beschreibung: "Wochenplan aus Holz mit Messingklammern an einem Tisch bei Kerzenlicht.",
   },
   {
-    datei: "essen-v1.svg",
-    titel: "Essen",
-    alt: "Gedeckter Tisch bei warmem Licht mit Tellern, Besteck, Kräutern und Krug",
-    beschreibung: "Gedeckter Tisch mit Tellern, Besteck, Kräutern und Krug vor weichem Hintergrund.",
+    datei: "mehr-detail.jpg",
+    titel: "Mehr",
+    alt: "Dunkle Kommode mit vielen Schubfächern und Messingknäufen im warmen Lampenlicht",
+    beschreibung: "Alte Kommode mit Schubfächern und Messingknäufen, Messinglampe, Kartenstapel.",
   },
   {
-    datei: "haus-v1.svg",
-    titel: "Haus",
-    alt: "Schnitt durch das Haus mit warmen Räumen, Treppe und Messinglinien",
-    beschreibung: "Schnitt durch das Haus: warme Räume, Treppe und ruhige technische Linien in Messing.",
+    datei: "fernbedienung-detail.jpg",
+    titel: "Fernbedienung",
+    alt: "Schwarze Fernbedienung mit Messingknöpfen auf einem Tisch, dahinter ein warm leuchtender Fernseher",
+    beschreibung: "Fernbedienung mit Messingknöpfen, der Fernseher leuchtet weich im Hintergrund.",
   },
   {
-    datei: "tv-v1.svg",
-    titel: "TV",
-    alt: "Wohnzimmer bei Nacht mit großem Bildschirm, Sofa und gedämpftem Licht",
-    beschreibung: "Wohnzimmer bei Nacht: großer Bildschirm mit warmer Landschaft, Sofa, Lampe und Pflanze.",
-  },
-  {
-    datei: "spiele-v1.svg",
+    datei: "spiele-bereich-detail.jpg",
     titel: "Spiele",
-    alt: "Spielbrett in Perspektive mit Karten, Würfeln und Figuren bei warmem Licht",
-    beschreibung: "Spielbrett in Perspektive mit Karten, Würfeln, Figuren und Talern.",
+    alt: "Spieltisch im Wohnzimmer bei Nacht mit Brett, Karten, Messingwürfeln und Glocke",
+    beschreibung: "Spieltisch im Wohnzimmer: Brett, Karten, Messingwürfel, Glocke, warme Lichter.",
+  },
+  {
+    datei: "koppeln-detail.jpg",
+    titel: "Koppeln",
+    alt: "Dunkles Wohnzimmer bei Nacht mit Fernseher voller warmem Licht und Handy auf dem Tisch",
+    beschreibung: "Fernseher mit warmem Bokeh an der Wand, Handy leuchtet auf dem Tisch.",
+  },
+  {
+    datei: "essen-box-detail.jpg",
+    titel: "Kiste",
+    alt: "Offene Holzkiste mit Rezeptkarten, Rosmarin und Messinglöffel auf einer Küchenanrichte bei Nacht",
+    beschreibung: "Offene Rezeptkiste mit Karten, Rosmarin und Messinglöffel.",
+  },
+  {
+    datei: "essen-sammlung-detail.jpg",
+    titel: "Sammlung",
+    alt: "Offenes Rezeptbuch mit Karten, Messingring und Lampenlicht auf dunklem Holztisch",
+    beschreibung: "Offenes Rezeptbuch mit Karten, Messingring und Lampe.",
+  },
+  {
+    datei: "essen-duell-detail.jpg",
+    titel: "Koch-Duell",
+    alt: "Zwei gefüllte Teller auf dunklem Holztisch, dazwischen eine Kerze im Messingleuchter",
+    beschreibung: "Zwei Teller, Kerze im Messingleuchter, Messerbesteck auf Leinen.",
+  },
+  {
+    datei: "zug-ziehen-detail.jpg",
+    titel: "Wochenzug",
+    alt: "Kleine Holztrommel mit Messingkurbel und gefalteten Losen auf einem Tisch bei Nacht",
+    beschreibung: "Holztrommel mit Messingkurbel, Lose, Messingschale und Glocke.",
+  },
+  {
+    datei: "sonntag-ritual-detail.jpg",
+    titel: "Sonntag",
+    alt: "Gedeckter Tisch am Fenster mit Kerze, aufgeschlagenem Tagebuch, Kaffee und Messingglocke",
+    beschreibung: "Sonntagstisch am Fenster: Kerze, Tagebuch, Kaffee, Messingglocke.",
+  },
+  {
+    datei: "erinnerung-abend-detail.jpg",
+    titel: "Erinnerung",
+    alt: "Abendlicher Flur mit Messinglampe, Schlüsseltablett, Jacke und Korb",
+    beschreibung: "Flur bei Nacht: Messinglampe, Schlüssel, Jacke, Korb.",
+  },
+  {
+    datei: "muell-handy-detail.jpg",
+    titel: "Müll",
+    alt: "Tonne und Papierbündel an einem Holztor im Hinterhof bei Nacht, warme Laterne",
+    beschreibung: "Tonne und Papierbündel am Gartentor, warme Laterne, nasses Pflaster.",
   },
 ];
 
+/** Neue Kartenmotive (768 × 1024) der Bühnen-Seiten Mehr, TV und Spiele. */
 const KARTEN = [
   {
-    datei: "start-v1.svg",
-    titel: "Start",
-    alt: "Hochkantes Kartenmotiv: das Haus mit Familie im warmen Licht der Veranda",
-    beschreibung: "Das Haus mit Familie, gleiche Welt wie das Keyart: Veranda, Garten, warmes Licht von links oben.",
-  },
-  {
-    datei: "heute-v1.svg",
-    titel: "Heute",
-    alt: "Kalenderblatt und Aufgabenliste als gezeichnete Objekte auf einer Holzkonsole",
-    beschreibung: "Kalenderblatt, Klemmbrett mit Aufgabenliste, Tasse und Stift auf einer Holzkonsole.",
-  },
-  {
-    datei: "woche-v1.svg",
+    datei: "woche-v2.jpg",
     titel: "Woche",
-    alt: "Wochenplan mit sieben Feldern an der Wand, warm angestrahlt",
-    beschreibung: "Sieben Felder wie ein Wochenplan an der Wand, warmes Licht, ein Tag hervorgehoben.",
+    alt: "Hochkantes Kartenmotiv: hölzerner Wochenplan mit Messingklammern und Kerze bei Nacht",
+    beschreibung: "Wochenplan aus Holz, Messingklammern, Kerze und Lavendel.",
   },
   {
-    datei: "essen-v1.svg",
-    titel: "Essen",
-    alt: "Teller mit Gericht, Besteck und Kräutern auf gedunkeltem Holztisch",
-    beschreibung: "Teller mit Gericht, Besteck, Kräuter und warme Lampe auf dunklem Holz.",
-  },
-  {
-    datei: "kisten-v1.svg",
-    titel: "Kisten",
-    alt: "Holzkiste mit geöffnetem Deckel, Messingbeschlag und einem Rezeptblatt darin",
-    beschreibung: "Holzkiste mit Deckel, Messingbeschlägen und einem Rezeptblatt, das oben herausschaut.",
-  },
-  {
-    datei: "einkauf-v1.svg",
-    titel: "Einkauf",
-    alt: "Einkaufskorb aus Weide mit Brot, Gemüse und einer Milchflasche",
-    beschreibung: "Einkaufskorb mit Brot, Gemüse und Milchflasche, Tuch über dem Rand.",
-  },
-  {
-    datei: "haus-v1.svg",
-    titel: "Haus",
-    alt: "Haus im Schnitt mit drei warmen Etagen, Möbeln, Treppe und Messinglinien",
-    beschreibung: "Haus im Schnitt mit warmen Etagen, Möbeln, Treppe und ruhigen Messinglinien.",
-  },
-  {
-    datei: "personen-v1.svg",
-    titel: "Personen",
-    alt: "Drei gerahmte Familienporträts an der Wand über einer Konsole mit Kerze und Vase",
-    beschreibung: "Familienporträt als drei warme Rahmen an der Wand über einer Holzkonsole.",
-  },
-  {
-    datei: "tv-v1.svg",
-    titel: "TV",
-    alt: "Fernseher an der Wand mit warmem Bild, darunter eine schmale Konsole mit Fernbedienung",
-    beschreibung: "Fernseher an der Wand mit warmem Bild, schmale Konsole darunter, Fernbedienung.",
-  },
-  {
-    datei: "spiele-v1.svg",
-    titel: "Spiele",
-    alt: "Spielbrett mit Figuren, Würfeln und Karten auf einem Tisch unter warmem Licht",
-    beschreibung: "Spielbrett mit Figuren und Würfeln auf dem Tisch, warmes Licht von oben.",
-  },
-  {
-    datei: "familieparty-v1.svg",
-    titel: "FamilieParty",
-    alt: "Runder Tisch mit Karten, Chips und Gläsern, Stühle und warme Lichterkette",
-    beschreibung: "Runder Tisch mit Karten, Chips und Gläsern, Stühle, warmes Partylicht.",
-  },
-  {
-    datei: "muell-v1.svg",
-    titel: "Müll",
-    alt: "Drei Tonnen mit Etikettenschildern und Messingbeschlägen an der Wand",
-    beschreibung: "Drei Tonnen mit Etikettenschildern und Messingbeschlägen an der Wand.",
-  },
-  {
-    datei: "verlauf-v1.svg",
+    datei: "verlauf-v2.jpg",
     titel: "Verlauf",
-    alt: "Aufgeschlagenes Buch mit Zeilen und Lesezeichen auf einer Holzkonsole",
-    beschreibung: "Aufgeschlagenes Heft mit Zeilen und Lesezeichen auf der Konsole.",
+    alt: "Hochkantes Kartenmotiv: offenes Notizbuch mit Messing-Lesezeichen und Füller bei Lampenlicht",
+    beschreibung: "Offenes Notizbuch mit Messing-Lesezeichen und Füller.",
   },
   {
-    datei: "mehr-v1.svg",
-    titel: "Mehr",
-    alt: "Schubladenschrank mit vier beschrifteten Fächern und Messinggriffen",
-    beschreibung: "Schubladenschrank mit vier Fächern, Etiketten und Messinggriffen.",
+    datei: "einkauf-v2.jpg",
+    titel: "Einkauf",
+    alt: "Hochkantes Kartenmotiv: Weidenkorb mit Brot, Gemüse, Milchflasche und Leinentuch",
+    beschreibung: "Weidenkorb mit Brot, Lauch, Milchflasche und Leinentuch.",
+  },
+  {
+    datei: "muell-v2.jpg",
+    titel: "Müll",
+    alt: "Hochkantes Kartenmotiv: dunkle Tonne mit Papierbündel an der Mauer bei Nacht",
+    beschreibung: "Tonne, Papierbündel und Kartons im warmen Laternenlicht.",
+  },
+  {
+    datei: "verwalten-v2.jpg",
+    titel: "Verwalten",
+    alt: "Hochkantes Kartenmotiv: dunkles Schlüsselbrett mit Messinghaken und Schlüsseln",
+    beschreibung: "Schlüsselbrett mit Messinghaken, Schlüsseln und warmem Licht.",
+  },
+  {
+    datei: "einstellungen-v2.jpg",
+    titel: "Einstellungen",
+    alt: "Hochkantes Kartenmotiv: Messing-Drehregler an einer dunklen Wand bei warmem Licht",
+    beschreibung: "Messing-Drehregler und Schalter auf dunklem Grund.",
+  },
+  {
+    datei: "koppeln-v2.jpg",
+    titel: "Koppeln",
+    alt: "Hochkantes Kartenmotiv: Handy und Fernbedienung mit Messingknöpfen auf dunklem Tisch",
+    beschreibung: "Handy und Fernbedienung mit Messingknöpfen auf dunklem Holz.",
+  },
+  {
+    datei: "steuern-v2.jpg",
+    titel: "Steuern",
+    alt: "Hochkantes Kartenmotiv: Fernbedienung mit runden Messingknöpfen auf dunklem Holz",
+    beschreibung: "Fernbedienung mit runden Messingknöpfen im Lampenlicht.",
+  },
+  {
+    datei: "uebersicht-v2.jpg",
+    titel: "Übersicht",
+    alt: "Hochkantes Kartenmotiv: Fernseher mit warmem Lichtfeld über einer dunklen Kommode bei Nacht",
+    beschreibung: "Fernseher mit warmem Lichtfeld über der Kommode, Messinglampe.",
+  },
+  {
+    datei: "familieparty-v2.jpg",
+    titel: "FamilieParty",
+    alt: "Hochkantes Kartenmotiv: runder Tisch mit Karten, Würfeln und Gläsern im warmen Licht",
+    beschreibung: "Runder Tisch mit Karten, Würfeln, Gläsern und Lichterkette.",
+  },
+  {
+    datei: "solo-v2.jpg",
+    titel: "Solo",
+    alt: "Hochkantes Kartenmotiv: Spielbrett mit Figuren und Karten für eine Person unter der Messinglampe",
+    beschreibung: "Spielbrett für eine Person, Karten, Würfel, Messinglampe.",
+  },
+  {
+    datei: "partie-v2.jpg",
+    titel: "Partie",
+    alt: "Hochkantes Kartenmotiv: fächerförmig gelegte Spielkarten mit Messingrücken und Würfeln",
+    beschreibung: "Fächer aus Spielkarten, Würfel und Messingmarke.",
+  },
+  {
+    datei: "bestenliste-v2.jpg",
+    titel: "Bestenliste",
+    alt: "Hochkantes Kartenmotiv: polnischer Messingpokal mit Lorbeerzweig auf dunklem Holz",
+    beschreibung: "Messingpokal mit Lorbeerzweig im warmen Licht.",
   },
 ];
 
@@ -145,7 +183,7 @@ function werkHtml(dir: string, urlBase: string, idPrefix: string, w: (typeof WER
     size = 0;
   }
   const url = `${urlBase}/${w.datei}`;
-  return `<article class="werk" id="${idPrefix}${w.datei.replace(".svg", "")}">
+  return `<article class="werk" id="${idPrefix}${w.datei.replace(/\.[a-z]+$/, "")}">
       <header class="werk__kopf">
         <h3>${w.titel}</h3>
         <p class="werk__meta"><code>${w.datei}</code><span>${kb(size)}</span></p>
@@ -164,7 +202,7 @@ function werkHtml(dir: string, urlBase: string, idPrefix: string, w: (typeof WER
 
 function html(): string {
   const root = path.join(process.cwd(), "public", "art");
-  const werke = WERKE.map((w) => werkHtml(path.join(root, "keyart"), "/art/keyart", "keyart-", w, [1920, 1080], [960, 540])).join("\n");
+  const werke = WERKE.map((w) => werkHtml(path.join(root, "keyart", "start"), "/art/keyart/start", "keyart-", w, [1920, 1080], [960, 540])).join("\n");
   const karten = KARTEN.map((w) => werkHtml(path.join(root, "karten"), "/art/karten", "karte-", w, [768, 1024], [384, 512])).join("\n");
 
   return `<!DOCTYPE html>
@@ -172,7 +210,7 @@ function html(): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kunst · Welle 1 und 2 · HausBoard</title>
+<title>Kunst · Keyarts und Kartenmotive · HausBoard</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -224,19 +262,19 @@ function html(): string {
   <header class="kopf">
     <div>
       <p class="kopf__kicker">HausBoard · Dev · Kunst</p>
-      <h1>Wellen 1 und 2: Keyarts und Karten</h1>
-      <p class="kopf__lead">Eigene Vektorzeichnungen, Palette aus der Design-Bibel. Erst die sechs Keyarts in 1920 × 1080, darunter alle vierzehn hochkanten Karten in 768 × 1024. Jedes Bild in voller Größe und halbiert; Titel und Text bleiben außerhalb des Bildes.</p>
+      <h1>Keyarts und Kartenmotive</h1>
+      <p class="kopf__lead">Die neuen KI-Bilder der Runde „Keyarts und Kartenmotive“: 13 Keyarts in 1920 × 1080, darunter 13 hochkante Kartenmotive in 768 × 1024. Jedes Bild in voller Größe und halbiert; Titel und Text bleiben außerhalb des Bildes. Herkunft und SHA-256 stehen in docs/asset-herkunft.md.</p>
     </div>
     <a class="kopf__zurueck" href="/dev/styleguide">Zum Styleguide</a>
   </header>
   <section class="abschnitt" id="keyarts">
-    <h2 class="abschnitt__titel">Keyarts <span>1920 × 1080 · Welle 1</span></h2>
+    <h2 class="abschnitt__titel">Keyarts <span>1920 × 1080</span></h2>
     <div class="raster">
 ${werke}
     </div>
   </section>
   <section class="abschnitt" id="karten">
-    <h2 class="abschnitt__titel">Karten <span>768 × 1024 · Welle 2, Teile A und B</span></h2>
+    <h2 class="abschnitt__titel">Kartenmotive <span>768 × 1024</span></h2>
     <div class="raster raster--karten">
 ${karten}
     </div>

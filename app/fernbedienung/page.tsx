@@ -8,8 +8,8 @@ import { readGuestControl, remotePaired } from "@/lib/tv/remoteServer";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "TV · HausBoard" };
 
-/** Hintergrundkunst des Bereichs; alle Karten teilen sich das Keyart `tv`. */
-const BG = "/art/keyart/tv-v1.svg";
+/** Eigenes Keyart und eigene Kartenmotive des TV-Bereichs (siehe docs/asset-herkunft.md). */
+const BG = "/art/keyart/start/fernbedienung-detail.jpg";
 
 const REIHEN: BuehneReihe[] = [
   {
@@ -20,7 +20,7 @@ const REIHEN: BuehneReihe[] = [
         titel: "Koppeln",
         hinweis: "Mit dem TV",
         href: "/tv/koppeln",
-        art: "/art/karten/tv-v1.svg",
+        art: "/art/karten/koppeln-v2.jpg",
         bg: BG,
       },
       {
@@ -28,7 +28,7 @@ const REIHEN: BuehneReihe[] = [
         titel: "Steuern",
         hinweis: "Fernbedienung",
         href: "/fernbedienung/steuern",
-        art: "/art/karten/tv-v1.svg",
+        art: "/art/karten/steuern-v2.jpg",
         bg: BG,
       },
       {
@@ -36,7 +36,7 @@ const REIHEN: BuehneReihe[] = [
         titel: "TV-Übersicht",
         hinweis: "Alle Flächen",
         href: "/tv/uebersicht",
-        art: "/art/karten/mehr-v1.svg",
+        art: "/art/karten/uebersicht-v2.jpg",
         bg: BG,
       },
     ],

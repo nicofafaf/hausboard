@@ -82,7 +82,7 @@ type Karte =
 
 /** Ruhiger TV-Bildschirm, kein Overlay. Nach kurzer Zeit zurück zum Haus. */
 const RETURN_MS = 45 * 1000;
-const BG = "/art/keyart/start/erinnerung-detail.jpg";
+const BG = "/art/keyart/start/erinnerung-abend-detail.jpg";
 
 function anzahlText(n: number, eins: string, mehr: string): string {
   return `${n} ${n === 1 ? eins : mehr}`;

@@ -79,8 +79,8 @@ export default async function DeinTagPage() {
       dateLabel={dateLabel}
       status={status}
       feld={feld}
-      bg="/art/keyart/start/heute.jpg"
-      bgPosition="58% center"
+      bg="/art/keyart/start/tag-detail.jpg"
+      bgPosition="64% center"
     >
       <div className="hstart__stage">
         <TagHeute today={view.today} doneToday={view.doneToday} canWork={canWork} sound={sound} />

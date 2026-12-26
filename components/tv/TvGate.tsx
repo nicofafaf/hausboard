@@ -116,6 +116,16 @@ export default function TvGate({ allowPaired = false }: { allowPaired?: boolean 
 
   return (
     <main className="tvpair" data-pair-state={gate} aria-label="Mit dem Handy koppeln">
+      <div className="tvpair__bg" aria-hidden="true">
+        <img
+          className="tvpair__bgimg"
+          src="/art/keyart/start/koppeln-detail.jpg"
+          alt=""
+          decoding="async"
+        />
+        <div className="tvpair__bgscrim" />
+      </div>
+
       <header className="tvpair__head">
         <p className="tvpair__brand" data-tv-pair-brand>
           <span className="tvpair__mark" aria-hidden="true" />

@@ -54,7 +54,16 @@ export interface WeekTvView {
 
 const PAGES = ["Woche", "Zug", "Aufgaben", "Müll", "Last"] as const;
 
-export default function WeekTv({ view }: { view: WeekTvView }) {
+export default function WeekTv({
+  view,
+  bg,
+  bgPosition,
+}: {
+  view: WeekTvView;
+  /** Ruhiges Keyart (16:9) hinter der TV-Ansicht, 22 % Deckkraft. */
+  bg?: string;
+  bgPosition?: string;
+}) {
   const [page, setPage] = useState(0);
 
   useEffect(() => {
@@ -84,6 +93,18 @@ export default function WeekTv({ view }: { view: WeekTvView }) {
 
   return (
     <main className="wtv" aria-label="Woche am TV">
+      {bg ? (
+        <div className="wtv__bg" aria-hidden="true">
+          <img
+            className="wtv__bgimg"
+            src={bg}
+            alt=""
+            decoding="async"
+            style={bgPosition ? { objectPosition: bgPosition } : undefined}
+          />
+          <div className="wtv__bgscrim" />
+        </div>
+      ) : null}
       <header className="wtv__head">
         <div>
           <p className="wtv__brand"><Icon name="week" size={28} variant="filled" /> HausBoard · Woche</p>

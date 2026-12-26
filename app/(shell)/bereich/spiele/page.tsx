@@ -6,8 +6,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Spiele · HausBoard" };
 
-/** Hintergrundkunst des Bereichs; alle Karten teilen sich das Keyart `spiele`. */
-const BG = "/art/keyart/spiele-v1.svg";
+/** Eigenes Keyart und eigene Kartenmotive der Spiele-Seite (siehe docs/asset-herkunft.md). */
+const BG = "/art/keyart/start/spiele-bereich-detail.jpg";
 
 const REIHEN: BuehneReihe[] = [
   {
@@ -18,7 +18,7 @@ const REIHEN: BuehneReihe[] = [
         titel: "FamilieParty",
         hinweis: "Runde starten",
         href: "/familieparty",
-        art: "/art/karten/familieparty-v1.svg",
+        art: "/art/karten/familieparty-v2.jpg",
         bg: BG,
       },
       {
@@ -26,7 +26,7 @@ const REIHEN: BuehneReihe[] = [
         titel: "Solo",
         hinweis: "Ohne Raum",
         href: "/spiele/solo",
-        art: "/art/karten/spiele-v1.svg",
+        art: "/art/karten/solo-v2.jpg",
         bg: BG,
       },
       {
@@ -34,7 +34,7 @@ const REIHEN: BuehneReihe[] = [
         titel: "Partie",
         hinweis: "Mit Code",
         href: "/spiele/beitreten",
-        art: "/art/karten/spiele-v1.svg",
+        art: "/art/karten/partie-v2.jpg",
         bg: BG,
       },
       {
@@ -42,7 +42,7 @@ const REIHEN: BuehneReihe[] = [
         titel: "Bestenliste",
         hinweis: "Rekorde",
         href: "/verlauf",
-        art: "/art/karten/personen-v1.svg",
+        art: "/art/karten/bestenliste-v2.jpg",
         bg: BG,
       },
     ],

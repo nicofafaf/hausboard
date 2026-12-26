@@ -348,7 +348,7 @@ export default function WeekPackTv({
       titel={box.label}
       status={status}
       feld={feld}
-      bg="/art/keyart/start/essen.jpg"
+      bg="/art/keyart/start/essen-box-detail.jpg"
       aktiv={aktiv}
       ariaLabel="Kiste am TV"
       stageLabel="Kiste"

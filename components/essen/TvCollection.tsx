@@ -96,7 +96,7 @@ export default function TvCollection({ view }: { view: CollectionView }) {
       titel="Sammlung"
       status={status}
       feld={feld}
-      bg="/art/keyart/start/essen.jpg"
+      bg="/art/keyart/start/essen-sammlung-detail.jpg"
       aktiv={view.cards[aktiv]?.recipeId ?? view.stage}
       ariaLabel="Sammlung am TV"
       stageLabel="Gerichte der Sammlung"

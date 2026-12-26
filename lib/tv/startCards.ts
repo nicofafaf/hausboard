@@ -18,9 +18,11 @@ export interface StartCard {
   /** Kurzer ruhiger Satz für die Kartenfläche am Handy. */
   satz: string;
   href: string;
+  /** Keyart 16:9 der Karte (für Bühnenkarten; TV-Start und Spiegel nutzen startArt). */
   art: string;
+  /** Hintergrundkunst 16:9 der Karte (Altfeld der Bühne, gleiches Bild wie art). */
   bg: string;
-  /** Neues Keyart für Handy-Spiegel und Kartenfläche; wird genutzt, sobald die Datei da ist. */
+  /** Keyart 16:9 der Karte für TV-Start, Spiegel und Kartenfläche. */
   startArt: string;
   /** Aktionen dieser Karte, die das Handy direkt am TV öffnen kann. */
   aktionen: StartCardAction[];
@@ -33,8 +35,8 @@ export const START_CARDS: StartCard[] = [
     hinweis: "Übersicht",
     satz: "Was heute im Haus ansteht.",
     href: "/tv/buehne",
-    art: "/art/karten/heute-v1.svg",
-    bg: "/art/keyart/heute-v1.png",
+    art: "/art/keyart/start/heute.jpg",
+    bg: "/art/keyart/start/heute.jpg",
     startArt: "/art/keyart/start/heute.jpg",
     aktionen: [],
   },
@@ -44,8 +46,8 @@ export const START_CARDS: StartCard[] = [
     hinweis: "Was es gibt",
     satz: "Was es zu essen gibt und welche Kiste offen ist.",
     href: "/tv/essen",
-    art: "/art/karten/essen-v1.svg",
-    bg: "/art/keyart/essen-v1.svg",
+    art: "/art/keyart/start/essen.jpg",
+    bg: "/art/keyart/start/essen.jpg",
     startArt: "/art/keyart/start/essen.jpg",
     aktionen: [
       { label: "Kistenstaffel", href: "/tv/kisten" },
@@ -59,8 +61,8 @@ export const START_CARDS: StartCard[] = [
     hinweis: "Was ansteht",
     satz: "Was in den Räumen ansteht und offen ist.",
     href: "/tv/haus",
-    art: "/art/karten/haus-v1.svg",
-    bg: "/art/keyart/haus-v1.svg",
+    art: "/art/keyart/start/haus.jpg",
+    bg: "/art/keyart/start/haus.jpg",
     startArt: "/art/keyart/start/haus.jpg",
     aktionen: [
       { label: "Müll", href: "/tv/muell" },
@@ -73,8 +75,8 @@ export const START_CARDS: StartCard[] = [
     hinweis: "Steuern",
     satz: "Alle Bereiche auf einem Bild.",
     href: "/tv/uebersicht",
-    art: "/art/karten/tv-v1.svg",
-    bg: "/art/keyart/tv-v1.svg",
+    art: "/art/keyart/start/tv.jpg",
+    bg: "/art/keyart/start/tv.jpg",
     startArt: "/art/keyart/start/tv.jpg",
     aktionen: [
       { label: "Budget", href: "/tv/budget" },
@@ -88,8 +90,8 @@ export const START_CARDS: StartCard[] = [
     hinweis: "Runde läuft",
     satz: "FamilieParty, Kistenstaffel und Rückblick.",
     href: "/tv/spiele",
-    art: "/art/karten/spiele-v1.svg",
-    bg: "/art/keyart/spiele-v1.svg",
+    art: "/art/keyart/start/spiele.jpg",
+    bg: "/art/keyart/start/spiele.jpg",
     startArt: "/art/keyart/start/spiele.jpg",
     aktionen: [
       { label: "FamilieParty", href: "/tv/familieparty" },

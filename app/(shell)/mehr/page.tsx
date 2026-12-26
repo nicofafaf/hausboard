@@ -4,8 +4,8 @@ import { requireHouseholdPage } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mehr · HausBoard" };
 
-/** Kein eigenes Keyart für „Mehr“; Platzhalter ist das Kartenmotiv `mehr`. */
-const BG = "/art/karten/mehr-v1.svg";
+/** Eigenes Keyart und eigene Kartenmotive der Mehr-Seite (siehe docs/asset-herkunft.md). */
+const BG = "/art/keyart/start/mehr-detail.jpg";
 
 const REIHEN: BuehneReihe[] = [
   {
@@ -16,7 +16,7 @@ const REIHEN: BuehneReihe[] = [
         titel: "Woche",
         hinweis: "Der Plan",
         href: "/woche",
-        art: "/art/karten/woche-v1.svg",
+        art: "/art/karten/woche-v2.jpg",
         bg: BG,
       },
       {
@@ -24,7 +24,7 @@ const REIHEN: BuehneReihe[] = [
         titel: "Verlauf",
         hinweis: "Erledigt",
         href: "/verlauf",
-        art: "/art/karten/verlauf-v1.svg",
+        art: "/art/karten/verlauf-v2.jpg",
         bg: BG,
       },
       {
@@ -32,7 +32,7 @@ const REIHEN: BuehneReihe[] = [
         titel: "Einkauf",
         hinweis: "Einkaufsliste",
         href: "/einkauf",
-        art: "/art/karten/einkauf-v1.svg",
+        art: "/art/karten/einkauf-v2.jpg",
         bg: BG,
       },
       {
@@ -40,7 +40,7 @@ const REIHEN: BuehneReihe[] = [
         titel: "Müll",
         hinweis: "Termine",
         href: "/muell",
-        art: "/art/karten/muell-v1.svg",
+        art: "/art/karten/muell-v2.jpg",
         bg: BG,
       },
       {
@@ -48,7 +48,7 @@ const REIHEN: BuehneReihe[] = [
         titel: "Verwalten",
         hinweis: "Einrichten",
         href: "/verwalten",
-        art: "/art/karten/personen-v1.svg",
+        art: "/art/karten/verwalten-v2.jpg",
         bg: BG,
       },
       {
@@ -56,7 +56,7 @@ const REIHEN: BuehneReihe[] = [
         titel: "Einstellungen",
         hinweis: "Ton und Kisten",
         href: "/einstellungen",
-        art: "/art/karten/mehr-v1.svg",
+        art: "/art/karten/einstellungen-v2.jpg",
         bg: BG,
       },
     ],

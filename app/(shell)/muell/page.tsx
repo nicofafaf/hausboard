@@ -148,6 +148,8 @@ export default async function WastePage({
       activeHref="/muell"
       back={{ href: "/" }}
       action={<Link href="/muell#muell-einstellen">Termin eintragen</Link>}
+      bg="/art/keyart/start/muell-handy-detail.jpg"
+      bgPosition="64% center"
     >
       <section className="hero">
         <p className="eyebrow">Müllplan</p>
