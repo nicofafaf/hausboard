@@ -184,19 +184,30 @@ Für die TV-Seite Rückblick (`/tv/rueckblick`) wurde am 2026-12-25 ein Keyart m
 | --- | --- | --- |
 | Offenes Notizbuch mit Wochenspalten und Messingsteinen am Tisch bei Dämmerung | `public/art/keyart/start/rueckblick-detail.jpg` | `32b61de25b9b5a1b1817f57c8e1831c23f931841865b296a154a95f30ff627c9` |
 
+## KI-erzeugte Keyart Activity
+
+Für den Activity-Modus (`/tv/activity`, Karte auf `/tv/spiele`) wurde am 2026-12-26 ein Keyart mit KI erzeugt: ein dunkler Holztisch am Abend mit einem Stapel leerer Karten, einem Zeichenblock mit Bleistift, einer Sanduhr, einer Messing-Tischlampe und einem gefalteten Stofftuch im warmen Licht, keine Gesichter, keine lesbare Schrift. Die Datei ist ein echtes JPG mit 1392 × 752 px. Das Kartenmotiv `spiele/activity.jpg` ist ein eigener Zuschnitt aus demselben Bild, ebenfalls 1392 × 752 px. Für die Karte am Handy (`/bereich/spiele`) wurde am 2026-12-26 mit KI ein eigenes hochkantes Kartenmotiv `public/art/karten/activity-v2.jpg` (768 × 1024 px) erzeugt, in derselben Bildsprache wie die Kartenmotive der Runde „Keyarts und Kartenmotive“ (siehe unten). Der Begriffs-Pool `data/activity.json` ist eine eigene Wortliste (keine Fremdquelle).
+
+| Bild | Datei | SHA-256 |
+| --- | --- | --- |
+| Holztisch mit Kartenstapel, Zeichenblock, Sanduhr und Messinglampe | `public/art/keyart/start/activity-detail.jpg` | `9fd999bdcabef9ba6baebeed2f7419cd2283dee5f62e019bdc947c6870ad6d69` |
+| Kartenmotiv Activity (Zuschnitt) | `public/art/keyart/start/spiele/activity.jpg` | `78214e0ebc023604f38b5860b1ed0f784ef5e5e24d6d2f8e11057125ad028f2a` |
+| Kartenmotiv Activity am Handy (768 × 1024, KI) | `public/art/karten/activity-v2.jpg` | `29e7170e4b7d8fa2d7ef7f416c94bed1663584e37a90b25b92af28ecd837a07a` |
+| Begriffs-Pool Activity (eigene Wortliste) | `data/activity.json` | `eb8d1355f5cde4cb81abed9fc4c8de1f851f18198f69647a7eda4c516fdf22c4` |
+
 ## Nicht extern
 
 Dampf, Buch, Tasse, Untertasse, Kerze, Lichtscheiben und Wände sind in der Szene selbst gebaut (Prozedural-Materialien bzw. Mesh in `artifacts/blender/build_directions.py`). Der Dampf ist kein Foto und keine fremde Textur.
 
 ## KI-Keyarts und Kartenmotive 2026-12-26
 
-Für die Runde „Keyarts und Kartenmotive“ (Nico, 2026-12-26) sind 13 Keyarts (16:9, 1920 × 1080 px) und 13 Kartenmotive (3:4, 768 × 1024 px) mit KI erzeugt worden. Erzeugt wurden sie mit dem Freebuff-Bildgenerator (Rohbilder 1392 × 752 px bzw. 880 × 1184 px, PNG), danach per Skript auf die Sollgröße gebracht (LANCZOS, mittig beschnitten) und als progressives JPG (Qualität 88) gespeichert. Bildsprache wie die abgenommenen TV-Keyarts: Nacht, warmes Licht, Messing, nur `#0b0d10`, `#c9a227`, `#f2efe9`, `#9aa3ad`, kein Text im Bild, kein Neon, kein Blau, keine Emojis, keine Personen. Keines der Bilder ist eine Kopie, ein Platzhalter oder ein Ausschnitt eines anderen Bildes; jedes zeigt ein eigenes, zur Seite passendes Motiv.
+Für die Runde „Keyarts und Kartenmotive“ (Nico, 2026-12-26) sind 13 Keyarts (16:9, 1920 × 1080 px) und 13 Kartenmotive (3:4, 768 × 1024 px) mit KI erzeugt worden; mit dem Merge des Activity-Zweigs ist das Activity-Kartenmotiv `activity-v2.jpg` auf demselben Weg dazugekommen (14 Kartenmotive). Erzeugt wurden sie mit dem Freebuff-Bildgenerator (Rohbilder 1392 × 752 px bzw. 880 × 1184 px, PNG), danach per Skript auf die Sollgröße gebracht (LANCZOS, mittig beschnitten) und als progressives JPG (Qualität 88) gespeichert. Bildsprache wie die abgenommenen TV-Keyarts: Nacht, warmes Licht, Messing, nur `#0b0d10`, `#c9a227`, `#f2efe9`, `#9aa3ad`, kein Text im Bild, kein Neon, kein Blau, keine Emojis, keine Personen. Keines der Bilder ist eine Kopie, ein Platzhalter oder ein Ausschnitt eines anderen Bildes; jedes zeigt ein eigenes, zur Seite passendes Motiv.
 
 Eingebaut sind die Bilder hier:
 
 - `/mehr`: Keyart `mehr-detail.jpg` und sechs Karten (`woche-v2`, `verlauf-v2`, `einkauf-v2`, `muell-v2`, `verwalten-v2`, `einstellungen-v2`).
 - `/fernbedienung`: Keyart `fernbedienung-detail.jpg` und drei Karten (`koppeln-v2`, `steuern-v2`, `uebersicht-v2`).
-- `/bereich/spiele`: Keyart `spiele-bereich-detail.jpg` und vier Karten (`familieparty-v2`, `solo-v2`, `partie-v2`, `bestenliste-v2`).
+- `/bereich/spiele`: Keyart `spiele-bereich-detail.jpg` und fünf Karten (`familieparty-v2`, `activity-v2`, `solo-v2`, `partie-v2`, `bestenliste-v2`).
 - `/tag`: eigenes Keyart `tag-detail.jpg` (vorher `/art/keyart/start/heute.jpg`).
 - `/woche` (Handy und TV-Ansicht): eigenes Keyart `woche-detail.jpg`.
 - `/muell` (Handy): eigenes Keyart `muell-handy-detail.jpg` (bewusst Hof und Tor, weil `muell-detail.jpg` schon die Tonnen an der Straße zeigt).
@@ -236,6 +247,7 @@ Eingebaut sind die Bilder hier:
 | Steuern (`/fernbedienung`) | Fernbedienung mit runden Messingknöpfen auf der Sofalehne, Decke, Messingtasse, Lampe | `public/art/karten/steuern-v2.jpg` | `b6505d28caa609b432a6239ad649be2744f2a55a4e80e4df3ca6f49572dbdfbe` |
 | Übersicht (`/fernbedienung`) | Fernseher mit warmem Lichtmosaik über dunkler Kommode, Messinglampe, Bücherstapel | `public/art/karten/uebersicht-v2.jpg` | `4750a902953a6b0f1c80d8bb6927d35ea23d93ea42806c88bbc9ac4312e8eb0b` |
 | FamilieParty (`/bereich/spiele`) | Runder Tisch mit Kartenfächer, Messingchips, Gläsern, Lichterkette, Messinglampe | `public/art/karten/familieparty-v2.jpg` | `3117dd5962e016aa56904ed538f88af7ae8f1de1ad9ef7f6d75a25ad682caab7` |
+| Activity (`/bereich/spiele`) | Kartenstapel, Zeichenpapier mit Bleistift, Messing-Sanduhr, Lampe und Stofftuch auf dunklem Holz | `public/art/karten/activity-v2.jpg` | `29e7170e4b7d8fa2d7ef7f416c94bed1663584e37a90b25b92af28ecd837a07a` |
 | Solo (`/bereich/spiele`) | Spielbrett mit Holzfiguren für eine Person, Karten, Messingbecher, Lampe, leerer Stuhl | `public/art/karten/solo-v2.jpg` | `f99556516239237a4d4f1812a9654733691f421e517fd773d677c306283ea90b` |
 | Partie (`/bereich/spiele`) | Fächer aus Spielkarten mit Messingrücken, Kartenstapel, Messingwürfel und -marke | `public/art/karten/partie-v2.jpg` | `b869b059dd04eefa9b96f29158d0e6f72e400f042d3ddfa5c7753d75eba45959` |
 | Bestenliste (`/bereich/spiele`) | Messingpokal mit Lorbeerzweig und Kartenstapel auf dunklem Holzregal im Spotlicht | `public/art/karten/bestenliste-v2.jpg` | `6abef34b9ef6b670a00125071580f9738e2ff14ab04eccb34f9cf7cacd3253f4` |
@@ -251,4 +263,4 @@ Durch die neuen Bilder ersetzt und aus dem Repo entfernt:
 
 ### Prüfung
 
-`scripts/keyart-karten-check.mjs` prüft die geänderten Seiten per Playwright (Screenshots und Messwerte unter `screenshots/keyart-karten/`): eingebundene Keyarts und Kartenmotive, Dateigrößen (1920 × 1080 bzw. 768 × 1024), Schrift ab 28 px am TV und ab 16 px sonst, Kontrast ab 4,5:1, kein Scrollen am TV, nichts angeschnitten, alle Bilder geladen. Dazu die Galerie `/dev/kunst` mit allen 26 neuen Bildern.
+`scripts/keyart-karten-check.mjs` prüft die geänderten Seiten per Playwright (Screenshots und Messwerte unter `screenshots/keyart-karten/`): eingebundene Keyarts und Kartenmotive, Dateigrößen (1920 × 1080 bzw. 768 × 1024), Schrift ab 28 px am TV und ab 16 px sonst, Kontrast ab 4,5:1, kein Scrollen am TV, nichts angeschnitten, alle Bilder geladen. Dazu die Galerie `/dev/kunst` mit allen 27 neuen Bildern (26 aus der Keyart-Runde und das Activity-Motiv).

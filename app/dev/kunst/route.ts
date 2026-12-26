@@ -151,6 +151,12 @@ const KARTEN = [
     beschreibung: "Runder Tisch mit Karten, Würfeln, Gläsern und Lichterkette.",
   },
   {
+    datei: "activity-v2.jpg",
+    titel: "Activity",
+    alt: "Hochkantes Kartenmotiv: Kartenstapel, Zeichenpapier mit Bleistift, Messing-Sanduhr und Lampe auf dunklem Holz",
+    beschreibung: "Kartenstapel, Zeichenpapier, Sanduhr und Messinglampe.",
+  },
+  {
     datei: "solo-v2.jpg",
     titel: "Solo",
     alt: "Hochkantes Kartenmotiv: Spielbrett mit Figuren und Karten für eine Person unter der Messinglampe",
@@ -263,7 +269,7 @@ function html(): string {
     <div>
       <p class="kopf__kicker">HausBoard · Dev · Kunst</p>
       <h1>Keyarts und Kartenmotive</h1>
-      <p class="kopf__lead">Die neuen KI-Bilder der Runde „Keyarts und Kartenmotive“: 13 Keyarts in 1920 × 1080, darunter 13 hochkante Kartenmotive in 768 × 1024. Jedes Bild in voller Größe und halbiert; Titel und Text bleiben außerhalb des Bildes. Herkunft und SHA-256 stehen in docs/asset-herkunft.md.</p>
+      <p class="kopf__lead">Die neuen KI-Bilder der Runde „Keyarts und Kartenmotive“: 13 Keyarts in 1920 × 1080, darunter 14 hochkante Kartenmotive in 768 × 1024 (mit dem Activity-Motiv). Jedes Bild in voller Größe und halbiert; Titel und Text bleiben außerhalb des Bildes. Herkunft und SHA-256 stehen in docs/asset-herkunft.md.</p>
     </div>
     <a class="kopf__zurueck" href="/dev/styleguide">Zum Styleguide</a>
   </header>

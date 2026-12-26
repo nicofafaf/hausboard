@@ -37,7 +37,7 @@ const SEITEN = [
     pfad: "/bereich/spiele",
     tab: "Spiele",
     bg: "/art/keyart/start/spiele-bereich-detail.jpg",
-    karten: ["familieparty", "solo", "partie", "bestenliste"],
+    karten: ["familieparty", "activity", "solo", "partie", "bestenliste"],
   },
   {
     key: "tv",

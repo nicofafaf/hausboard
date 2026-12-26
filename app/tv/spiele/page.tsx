@@ -6,6 +6,7 @@ import { canSeeTv } from "@/lib/access";
 import { getTvPageViewer } from "@/lib/auth";
 import { endOfIsoWeek, startOfIsoWeek, todayKey } from "@/lib/date";
 import { runningRooms } from "@/lib/games/runtime";
+import { latestActivityRoom } from "@/lib/activity/runtime";
 import { buildTaskViews } from "@/lib/haushalt/board";
 import { buildWeekSummary } from "@/lib/haushalt/weekSummary";
 import { loadKistenOverview } from "@/lib/kisten/store";
@@ -22,6 +23,11 @@ export default async function TvSpielePage() {
 
   const now = Date.now();
   const running = runningRooms(now, "familieparty")[0] ?? null;
+  const activityRoom = latestActivityRoom();
+  const activity =
+    activityRoom && (activityRoom.phase === "spiel" || activityRoom.phase === "zug_ende")
+      ? activityRoom
+      : null;
 
   let kisten: { balance: number; latest: boolean } | null = null;
   try {
@@ -49,7 +55,9 @@ export default async function TvSpielePage() {
 
   const status = running
     ? `FamilieParty läuft · Runde ${running.round} von ${running.totalRounds}.`
-    : "FamilieParty, Kistenstaffel und Rückblick.";
+    : activity
+      ? `Activity läuft · Runde ${activity.round} von ${activity.totalRounds}.`
+      : "FamilieParty, Activity, Kistenstaffel und Rückblick.";
 
   const karten: SpieleKarte[] = [
     {
@@ -58,6 +66,17 @@ export default async function TvSpielePage() {
       text: running ? "Runde läuft" : "Startet am Handy",
       href: "/tv/familieparty",
       art: "/art/keyart/start/spiele/familieparty.jpg",
+    },
+    {
+      slug: "activity",
+      titel: "Activity",
+      text: activity
+        ? "Runde läuft"
+        : activityRoom?.phase === "lobby"
+          ? "Lobby offen"
+          : "Startet am Handy",
+      href: "/tv/activity",
+      art: "/art/keyart/start/spiele/activity.jpg",
     },
     {
       slug: "kistenstaffel",
@@ -82,7 +101,7 @@ export default async function TvSpielePage() {
 
   return (
     <>
-      <TvPagePresence stage="spiele" title="Spiele" hint="FamilieParty, Kistenstaffel und Rückblick" />
+      <TvPagePresence stage="spiele" title="Spiele" hint="FamilieParty, Activity, Kistenstaffel und Rückblick" />
       <TvSpieleStart titel="Spiele" status={status} feld={`${karten.length} Spiele`} karten={karten} />
     </>
   );

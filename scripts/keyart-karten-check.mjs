@@ -90,6 +90,7 @@ const SEITEN = [
     bg: `${KA}spiele-bereich-detail.jpg`,
     karten: [
       { slug: "familieparty", art: "/art/karten/familieparty-v2.jpg" },
+      { slug: "activity", art: "/art/karten/activity-v2.jpg" },
       { slug: "solo", art: "/art/karten/solo-v2.jpg" },
       { slug: "partie", art: "/art/karten/partie-v2.jpg" },
       { slug: "bestenliste", art: "/art/karten/bestenliste-v2.jpg" },
